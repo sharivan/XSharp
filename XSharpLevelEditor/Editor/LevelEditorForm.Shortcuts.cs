@@ -13,6 +13,8 @@ public partial class LevelEditorForm
         Action? action = keys switch
         {
             Keys.Escape when canvas.ActiveTool == MapTool.Entity => () => SelectTool(MapTool.Select),
+            Keys.P when canvas.PreviewCamera => () => pausePreviewItem.Checked = !pausePreviewItem.Checked,
+            Keys.OemPeriod when canvas.PreviewCamera => StepPreview,
             Keys.Delete => DeleteSelection,
             Keys.Control | Keys.C => canvas.Copy,
             Keys.Control | Keys.V => canvas.Paste,

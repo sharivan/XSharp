@@ -44,6 +44,7 @@ public partial class LevelEditorForm : Form
             return;
         InitializeEditorCommands();
         InitializeDocumentOutline();
+        InitializeEntityRename();
         InitializeWindowState(windowState);
         RefreshRecentProjects();
         canvas.EntitySelected += SelectEntity;
@@ -122,7 +123,12 @@ public partial class LevelEditorForm : Form
         EditorCatalog.ResolveImportedClasses(project, catalog);
         var loadDiagnostics = new List<ProjectDiagnostic>();
         var next = new MapDocument(project, path, loadDiagnostics.Add);
-        var nextImages = new MapImages(next, loadDiagnostics.Add);
+        var nextImages = new MapImages(next, diagnostic =>
+        {
+            // Playback and resource snapshots validate lazily, after the initial batch is displayed.
+            if (ReferenceEquals(document, next)) ReportDiagnostic(diagnostic);
+            else loadDiagnostics.Add(diagnostic);
+        });
         reportedDiagnostics.Clear(); diagnosticGrid.Rows.Clear(); diagnosticTab.Text = "Output";
         ReportDiagnostic(new(DiagnosticSeverity.Info, path, "Opening project."));
         foreach (var diagnostic in loadDiagnostics) ReportDiagnostic(diagnostic);
@@ -234,7 +240,7 @@ public partial class LevelEditorForm : Form
     }
     private void DocumentChanged()
     {
-        canvas.CancelPendingSelectionGesture();
+        canvas.SelectionDocumentChanged();
         if (canvas.PreviewCamera) canvas.ResetAnimation();
         // Defer rebuilding controls until an active PropertyGrid/DataGridView edit has returned.
         if (IsHandleCreated && !IsDisposed && !documentRefreshQueued)
@@ -325,9 +331,8 @@ public partial class LevelEditorForm : Form
             button.Checked = (MapTool) button.Tag! == tool;
         state.Text = tool switch
         {
-            MapTool.Select when canvas.SelectionTarget == SelectionTarget.Tiles => "Select tiles through entities. Drag inside to move, Shift+drag to reselect. Esc cancels or clears.",
-            MapTool.Select when canvas.SelectionTarget == SelectionTarget.Entities => "Click again to cycle overlapping entities. Click empty space to deselect.",
-            MapTool.Select => "Click again to cycle overlaps. Drag empty space for tiles or choose Tiles only.",
+            MapTool.Select => SelectionHint(),
+            MapTool.Move when !canvas.CanSelectTiles || canvas.Layer?.Locked == true => SelectionHint(),
             MapTool.Entity => $"Click the foreground to place {catalogList.SelectedItem}. Press Esc to cancel.",
             MapTool.CameraBounds => "Drag handles to resize, inside to move, outside to draw. Ctrl: 1 pixel. Esc: cancel.",
             MapTool.Move => "Drag a tile selection to move it. Hold V temporarily. Esc cancels; release the mouse to commit one undo step.",

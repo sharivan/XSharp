@@ -15,6 +15,8 @@ Press **F8** or choose **Select level** from the sandbox window's system menu
 to change the game, stage and checkpoint during play.
 The sandbox includes Visual Studio launch profiles for common test stages.
 See [level assets, importer commands, authored classes and game managers](docs/level-assets.md).
+Use the [Windows level editor](XSharpLevelEditor/README.md) to
+[build and test a room](docs/levels/editor-guide.md) or import a Tiled map.
 
 The Penguin demo opens the native **Mega Man X pause menu** with **Enter/Start**
 by default. Its small `XSharp.Assets.X1.Menus` data assembly is included by the
@@ -102,8 +104,7 @@ The [EnemyExtractor C# console and reusable API](EnemyExtractor/README.md) scan 
 
 Modifications currently in progress:
 
-- Level editor.
-- Level editor authoring/export for the standalone imported level format.
+- Level editor authoring and export workflows for standalone levels.
 - Complete gameplay/event coverage in the standalone level sandbox.
 - More kind of enemies.
 - More bosses.

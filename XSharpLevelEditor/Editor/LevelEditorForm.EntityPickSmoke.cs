@@ -212,5 +212,6 @@ public partial class LevelEditorForm
         Mouse("OnMouseUp", corner);
         Need(!document.Dirty && document.CanRedo && form.Selected?.X == 256 && !form.Selected.Properties.ContainsKey("Bounds"),
             "Undo failed to cancel an entity resize preview.");
+        RunSelectionEdgeSmoke(form, front.Id, middle.Id, back.Id, trigger.Id);
     }
 }

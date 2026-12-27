@@ -9,7 +9,8 @@ using XSharp.Engine.IO;
 namespace XSharp.LevelEditing;
 
 /// <summary>One index per map. Tiled IDs and forward references span all nested object groups.</summary>
-internal sealed class TiledObjects(LevelProject project, List<string> warnings)
+internal sealed class TiledObjects(LevelProject project, List<string> warnings,
+    IReadOnlyDictionary<uint, JsonElement>? objectTiles = null)
 {
     private sealed record Item(int Id, string ClassName, string Name, double X, double Y, double Width, double Height,
         double OffsetX, double OffsetY, Dictionary<string, JsonObject> Properties)
@@ -36,13 +37,44 @@ internal sealed class TiledObjects(LevelProject project, List<string> warnings)
             warnings.Add("Further Tiled object warnings omitted. Inspect tiledObjectLayers in project metadata.");
     }
 
+    private void CountSource(string raw)
+    {
+        if ((sourceBytes += Encoding.UTF8.GetByteCount(raw)) > 4 * 1024 * 1024)
+            throw new InvalidDataException("Tiled object layers including inherited tile data exceed the 4 MiB import limit.");
+    }
+
+    private JsonObject? TileDefaults(JsonNode? rawGid)
+    {
+        if (rawGid == null || objectTiles == null) return null;
+        if (rawGid is not JsonValue value || !value.TryGetValue<uint>(out uint gid))
+            throw new InvalidDataException("Expected an unsigned tile object GID.");
+        gid &= TiledGraphics.GidMask;
+        if (!objectTiles.TryGetValue(gid, out var tile)) return null;
+
+        // Charge every expansion to prevent a large default from multiplying
+        // across many entities. Archive the unmodified definition only once.
+        string raw = tile.GetRawText();
+        CountSource(raw);
+        var archive = (project.Metadata["tiledObjectTiles"] ??= new JsonObject()).AsObject();
+        string key = gid.ToString(CultureInfo.InvariantCulture);
+        return (archive[key] ??= JsonNode.Parse(raw, documentOptions: new() { MaxDepth = 48 }))!.AsObject();
+    }
+
+    private static string ClassName(JsonObject source, Dictionary<string, JsonObject> properties)
+    {
+        string name = Text(properties.GetValueOrDefault("xsharp.classname")?["value"] ??
+            properties.GetValueOrDefault("classname")?["value"]).Trim();
+        if (name.Length == 0) name = Text(source["class"]).Trim();
+        if (name.Length == 0) name = Text(source["type"]).Trim();
+        return name;
+    }
+
     internal void Import(JsonElement layer, double offsetX, double offsetY, bool visible)
     {
         // Keep the complete source once, including unsupported shapes, property types and layer membership.
         // It is plain data. No template, file property or script is opened by the object importer.
         string raw = layer.GetRawText();
-        if ((sourceBytes += Encoding.UTF8.GetByteCount(raw)) > 4 * 1024 * 1024)
-            throw new InvalidDataException("Tiled object layer metadata exceeds the 4 MiB import limit.");
+        CountSource(raw);
         if (JsonNode.Parse(raw, documentOptions: new() { MaxDepth = 48 }) is not JsonObject source ||
             source["objects"] is not JsonArray objects || !double.IsFinite(offsetX) || !double.IsFinite(offsetY))
             throw new InvalidDataException("Invalid Tiled object group or pixel offset.");
@@ -81,10 +113,19 @@ internal sealed class TiledObjects(LevelProject project, List<string> warnings)
                 throw new InvalidDataException($"Tiled object {id} requires a property array.");
 
             string name = Text(obj["name"]);
-            string className = Text(properties.GetValueOrDefault("xsharp.classname")?["value"] ??
-                properties.GetValueOrDefault("classname")?["value"]).Trim();
-            if (className.Length == 0) className = Text(obj["class"]).Trim();
-            if (className.Length == 0) className = Text(obj["type"]).Trim();
+            string className = ClassName(obj, properties);
+            if (TileDefaults(obj["gid"]) is { } tile)
+            {
+                if (tile["properties"] is JsonArray defaults)
+                    foreach (var inherited in defaults)
+                    {
+                        var field = inherited!.AsObject(); // Already validated by the tileset reader.
+                        string key = Text(field["name"]);
+                        if (key.ToLowerInvariant() is "solid" or "collision") continue;
+                        properties.TryAdd(key, field);
+                    }
+                if (className.Length == 0) className = ClassName(tile, properties);
+            }
             double x = Position(Number(obj["x"]) + offsetX), y = Position(Number(obj["y"]) + offsetY);
             double width = Number(obj["width"]), height = Number(obj["height"]);
             if (width is < 0 or > 65536 || height is < 0 or > 65536)

@@ -8,10 +8,11 @@ namespace XSharp.Editor;
 
 internal sealed partial class MapCanvas
 {
+    private bool triggerBounds = true, showEntities = true;
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    internal bool TriggerBounds { get; set; } = true;
+    internal bool TriggerBounds { get => triggerBounds; set => SetPickVisibility(ref triggerBounds, value); }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    internal bool ShowEntities { get; set; } = true;
+    internal bool ShowEntities { get => showEntities; set => SetPickVisibility(ref showEntities, value); }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool ShowConnections { get; set; } = true;
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -19,37 +20,97 @@ internal sealed partial class MapCanvas
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool PreviewCamera
     {
-        get => animationTimer.Enabled;
+        get => previewCamera;
         set
         {
-            if (value == animationTimer.Enabled) return;
-            animationTimer.Enabled = value;
+            if (value == previewCamera) return;
+            previewCamera = value;
+            if (!value) previewPaused = false;
             ResetAnimation();
         }
     }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool PreviewPaused
+    {
+        get => previewPaused;
+        set
+        {
+            if (!previewCamera || previewPaused == value) return;
+            previewPaused = value;
+            UpdatePreviewTimer();
+        }
+    }
+
+    private bool previewCamera, previewPaused;
     private readonly System.Windows.Forms.Timer animationTimer = new() { Interval = 16 };
     private readonly System.Diagnostics.Stopwatch animationTime = new();
     private long previousTick;
+    internal long PreviewTick { get; private set; }
+    internal bool PreviewTimerRunning => animationTimer.Enabled;
+
+    private void UpdatePreviewTimer()
+    {
+        bool run = previewCamera && !previewPaused && Document != null && Images != null &&
+            IsHandleCreated && Visible && !Disposing && !IsDisposed;
+        if (run) animationTime.Start();
+        else animationTime.Stop();
+        animationTimer.Enabled = run;
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        UpdatePreviewTimer();
+    }
+
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        UpdatePreviewTimer();
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        animationTimer.Stop();
+        animationTime.Stop();
+        base.OnHandleDestroyed(e);
+    }
 
     internal void ResetAnimation()
     {
         Images?.ResetAnimation(Surface);
         if (Document != null) Preview.ResetScroll(Document.Project);
-        animationTime.Restart();
-        previousTick = 0;
+        animationTime.Reset();
+        previousTick = PreviewTick = 0;
+        UpdatePreviewTimer();
         Invalidate();
     }
 
     private void AnimatePreview(object? sender, EventArgs args)
     {
-        long current = animationTime.ElapsedMilliseconds * 60 / 1000;
-        int ticks = (int)System.Math.Clamp(current - previousTick, 0, 60);
+        if (!animationTimer.Enabled) return;
+        long current = animationTime.ElapsedTicks * TICKRATE / System.Diagnostics.Stopwatch.Frequency;
+        int ticks = (int)System.Math.Clamp(current - previousTick, 0, TICKRATE);
         previousTick = current;
-        if (!Visible || ticks == 0) return;
-        bool moved = Preview.AdvanceScroll(ticks);
-        if (Images?.AdvanceAnimation(Preview, Surface, ticks) == true || moved) Invalidate();
+        if (ticks > 0) AdvancePreview(ticks);
     }
+
+    internal void StepPreview()
+    {
+        if (previewCamera && previewPaused) AdvancePreview(1);
+    }
+
+    private void AdvancePreview(int ticks)
+    {
+        PreviewTick += ticks;
+        bool moved = Preview.AdvanceScroll(ticks);
+        // The editor can display world cells beyond the simulated camera's gold rectangle.
+        CameraRegion visible = IsBackground || Layer == null ? default
+            : new(-Offset.X / Zoom, -Offset.Y / Zoom, Width / Zoom, Height / Zoom);
+        if (Images?.AdvanceAnimation(Preview, Surface, ticks, visible) == true || moved) Invalidate();
+    }
+
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool IsBackground => Layer != null && (Layer.Name == "BackgroundLayout" || Layer.ParentLayout == "BackgroundLayout");
     internal CameraPreview Preview { get; } = new();
@@ -72,6 +133,7 @@ internal sealed partial class MapCanvas
         if (layerViews.TryGetValue(layer.Name, out var view)) { Zoom = view.Zoom; Offset = view.Offset; }
         else { Zoom = 2; Offset = new(24, 24); }
         Selection = Rectangle.Empty;
+        ActiveToolChanged?.Invoke();
         Invalidate();
     }
     internal void NewProjectView()
@@ -97,15 +159,18 @@ internal sealed partial class MapCanvas
     {
         if (Document == null || Images == null) return;
         var (width, height) = Document.Size(layer);
+        var maps = PreviewCamera && layer.Name == "ForegroundLayout" ? Images.MapAnimation : null;
         for (int y = System.Math.Max(0, top.Y / 16); y <= System.Math.Min(height - 1, bottom.Y / 16); y++)
             for (int x = System.Math.Max(0, top.X / 16); x <= System.Math.Min(width - 1, bottom.X / 16); x++)
             {
                 if (HideMovingCell(layer, x, y)) continue;
-                var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x], layer.DownLayerVisible && upperPlane != true, layer.UpLayerVisible && upperPlane != false,
+                int index = y * width + x;
+                int map = maps?.Resolve(layer, index) ?? layer.Cells[index];
+                var image = Images.Get(layer.Tilemap, map, layer.DownLayerVisible && upperPlane != true, layer.UpLayerVisible && upperPlane != false,
                     PreviewCamera ? layer.ParentLayout == "BackgroundLayout" || layer.Name == "BackgroundLayout" : null);
                 if (image == null) continue;
                 g.DrawImage(image, x * 16, y * 16, 16, 16, layer.Opacity);
-                if (upperPlane != true && Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(layer.Cells[y * width + x]) != 0)
+                if (upperPlane != true && Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(map) != 0)
                 {
                     using var brush = new SolidBrush(Color.FromArgb(80, Color.Orange));
                     g.FillRectangle(brush, x * 16, y * 16, 16, 16);

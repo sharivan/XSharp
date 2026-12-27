@@ -71,6 +71,95 @@ public sealed class TiledMapRoundTripTests : IDisposable
         AssertRuntimeAtlas(package, saved);
     }
 
+    [Theory]
+    [InlineData("tmx", -16)]
+    [InlineData("tmj", -32)]
+    public void TileObjectsInheritExternalTileDefaultsAtTheirTranslatedAnchors(string extension, int originX)
+    {
+        string map = WriteMap(extension);
+        string source = Path.GetDirectoryName(map)!;
+        bool xml = extension == "tmx";
+        File.WriteAllText(Path.Combine(source, "sets", xml ? "actors.tsx" : "actors.tsj"), xml ? """
+            <tileset name="Actors" tilewidth="16" tileheight="16" columns="2" tilecount="2" margin="1" spacing="1">
+              <image source="art/colors.png" width="35" height="18"/>
+              <tile id="0" type="spawn"/>
+              <tile id="1" class="logic_timer"><properties>
+                <property name="Interval" type="int" value="37"/>
+                <property name="StartDisabled" type="bool" value="true"/>
+                <property name="solid" type="bool" value="true"/>
+              </properties></tile>
+            </tileset>
+            """ : """
+            {"name":"Actors","tilewidth":16,"tileheight":16,"columns":2,"tilecount":2,"margin":1,"spacing":1,
+             "image":"art/colors.png","tiles":[{"id":0,"type":"spawn"},{"id":1,"class":"logic_timer","properties":[
+               {"name":"Interval","type":"int","value":37},{"name":"StartDisabled","type":"bool","value":true},
+               {"name":"solid","type":"bool","value":true}]}]}
+            """);
+        // The same tile in the grid supplies pixels and collision only. The flipped GID
+        // on the object still resolves to local tile 1 of the second tileset.
+        File.WriteAllText(map, xml ? """
+            <map orientation="orthogonal" width="2" height="2" tilewidth="16" tileheight="16">
+              <tileset firstgid="1" source="sets/patterns.tsx"/><tileset firstgid="17" source="sets/actors.tsx"/>
+              <layer width="2" height="2" offsetx="-16" offsety="-16"><data encoding="csv">1,18,17,0</data></layer>
+              <group offsetx="4.25" offsety="-1.5"><objectgroup offsetx="0.75" offsety="-2.5">
+                <object id="1" gid="17" x="-8" y="-3" width="16" height="16"/>
+                <object id="2" gid="4026531858" name="clock" x="-12.5" y="-2" width="16" height="16">
+                  <properties><property name="Interval" type="int" value="43"/></properties>
+                </object>
+                <object id="3" gid="18" x="-18" y="7" width="16" height="16"/>
+                <object id="4" gid="17" type="checkpoint" x="-10" y="5"/>
+                <object id="5" gid="17" visible="0"/>
+              </objectgroup></group>
+            </map>
+            """ : """
+            {"orientation":"orthogonal","infinite":true,"width":0,"height":0,"tilewidth":16,"tileheight":16,
+             "tilesets":[{"firstgid":1,"source":"sets/patterns.tsj"},{"firstgid":17,"source":"sets/actors.tsj"}],
+             "layers":[{"type":"tilelayer","startx":-2,"starty":-1,
+               "chunks":[{"x":-2,"y":-1,"width":2,"height":2,"data":[1,18,17,0]}]},
+              {"type":"group","offsetx":4.25,"offsety":-1.5,"layers":[
+               {"type":"objectgroup","offsetx":0.75,"offsety":-2.5,"objects":[
+                {"id":1,"gid":17,"x":-8,"y":-3,"width":16,"height":16},
+                {"id":2,"gid":4026531858,"name":"clock","x":-12.5,"y":-2,"width":16,"height":16,
+                 "properties":[{"name":"Interval","type":"int","value":43}]},
+                {"id":3,"gid":18,"x":-18,"y":7,"width":16,"height":16},
+                {"id":4,"gid":17,"type":"checkpoint","x":-10,"y":5},
+                {"id":5,"gid":17,"visible":false}]}]}]}
+            """);
+
+        string project = Path.Combine(root, "actors.xproject");
+        TiledMapImporter.Import(map, project);
+        Directory.Move(source, Path.Combine(root, "offline"));
+        var document = MapDocument.Open(project);
+        string runtime = Path.Combine(root, "actors.xlevel");
+        document.Build(runtime);
+        var rebuilt = ProjectStorage.Import(runtime, Path.Combine(root, "rebuilt.xproject"));
+        foreach (var level in new[] { document.Project, rebuilt })
+        {
+            Assert.Equal(originX, level.Metadata["tiled"]!["originX"]!.GetValue<int>());
+            Assert.Equal(-16, level.Metadata["tiled"]!["originY"]!.GetValue<int>());
+            Assert.Equal(2, level.Checkpoints.Count);
+            Assert.True(JsonNode.DeepEquals(ProjectTemplate.Position(-3 - originX, 9), level.Metadata["spawn"]));
+            Assert.True(JsonNode.DeepEquals(ProjectTemplate.Position(-5 - originX, 17), level.Checkpoints[1]!["spawn"]));
+            Assert.Equal(2, level.Entities.Count);
+            Assert.All(level.Entities, timer =>
+            {
+                Assert.Equal("logic_timer", timer.ClassName);
+                Assert.True(timer.Properties["StartDisabled"]!.GetValue<bool>());
+                Assert.False(timer.Properties.ContainsKey("solid"));
+            });
+            var clock = level.Entities.Single(timer => timer.TargetName == "clock");
+            Assert.Equal((-7.5 - originX, 10d), (clock.X, clock.Y));
+            Assert.Equal(43, clock.Properties["Interval"]!.GetValue<int>());
+            Assert.Equal(37, level.Entities.Single(timer => timer != clock).Properties["Interval"]!.GetValue<int>());
+            var layer = Assert.Single(level.Layers);
+            Assert.Equal(0x3B, new TilemapPreview(document.Assets, layer.Tilemap).Collision(layer.Cells[1]));
+            Assert.Equal("logic_timer", level.Metadata["tiledObjectTiles"]!["18"]!["class"]!.GetValue<string>());
+            var original = level.Metadata["tiledObjectLayers"]![0]!["layer"]!["objects"]![1]!;
+            Assert.Equal(4026531858u, original["gid"]!.GetValue<uint>());
+            Assert.Single(original["properties"]!.AsArray());
+        }
+    }
+
     private static void AssertRuntimeEntities(LevelPackage package)
     {
         var start = package.Entries["level.json"].GetProperty("spawn");

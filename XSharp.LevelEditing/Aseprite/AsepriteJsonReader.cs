@@ -10,6 +10,9 @@ public static class AsepriteJsonReader
     {
         public bool Fits(int width, int height) =>
             X >= 0 && Y >= 0 && Width > 0 && Height > 0 && X <= width - Width && Y <= height - Height;
+
+        public bool Overlaps(int width, int height) =>
+            X < width && Y < height && (long) X + Width > 0 && (long) Y + Height > 0;
     }
 
     private readonly record struct Entry(Rect Packed, Rect Crop, int Width, int Height, int Padding, bool Rotated, int Duration);
@@ -94,13 +97,17 @@ public static class AsepriteJsonReader
 
         bool hasCrop = Field(value, "spriteSourceSize").ValueKind != JsonValueKind.Undefined;
         var source = Field(value, "sourceSize");
-        if (trimmed && (!hasCrop || source.ValueKind == JsonValueKind.Undefined))
+        bool hasSource = source.ValueKind != JsonValueKind.Undefined;
+        if (trimmed && (!hasCrop || !hasSource))
             throw new InvalidDataException($"Trimmed frame {index} needs both spriteSourceSize and sourceSize.");
 
-        var (width, height) = source.ValueKind != JsonValueKind.Undefined ? Size(source, "sourceSize")
+        var (width, height) = hasSource ? Size(source, "sourceSize")
             : rotated ? (packed.Height, packed.Width) : (packed.Width, packed.Height);
         var crop = hasCrop ? Rectangle(value, "spriteSourceSize") : new Rect(0, 0, width, height);
-        if (width < 1 || height < 1 || !crop.Fits(width, height))
+        // Aseprite's Trim by Grid rounds outwards. A shifted grid can extend past sourceSize
+        // even when the crop dimensions are unchanged and the export says trimmed: false.
+        bool validCrop = hasSource ? crop.Overlaps(width, height) : crop.Fits(width, height);
+        if (width < 1 || height < 1 || !validCrop)
             throw new InvalidDataException($"Aseprite frame {index} has a crop outside its original canvas.");
 
         // Aseprite includes symmetric inner padding in frame, but not in spriteSourceSize.
@@ -116,12 +123,18 @@ public static class AsepriteJsonReader
         var rgba = new byte[width * height * 4];
         var crop = entry.Crop;
         int left = entry.Packed.X + entry.Padding, top = entry.Packed.Y + entry.Padding;
-        for (int y = 0; y < crop.Height; y++)
+        // Clip in the unrotated crop's coordinates, using this frame's own source canvas.
+        // Padding and rotation still refer to the entire validated atlas rectangle.
+        int xStart = System.Math.Max(0, -crop.X), xEnd = System.Math.Min(crop.Width, entry.Width - crop.X);
+        int yStart = System.Math.Max(0, -crop.Y), yEnd = System.Math.Min(crop.Height, entry.Height - crop.Y);
+        for (int y = yStart; y < yEnd; y++)
         {
-            int dest = ((crop.Y + y) * width + crop.X) * 4;
+            int dest = ((crop.Y + y) * width + crop.X + xStart) * 4;
             // For clockwise storage, a logical row runs down one PNG column.
-            int source = entry.Rotated ? top * stride + left + crop.Height - 1 - y : (top + y) * stride + left;
-            for (int x = 0; x < crop.Width; x++)
+            int source = entry.Rotated
+                ? (top + xStart) * stride + left + crop.Height - 1 - y
+                : (top + y) * stride + left + xStart;
+            for (int x = xStart; x < xEnd; x++)
             {
                 uint argb = pixels[source];
                 rgba[dest++] = (byte) (argb >> 16);

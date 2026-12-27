@@ -286,6 +286,7 @@ internal static class LevelEntityLoader
             return result;
         var connections = ReadOutputs(entities);
         result.Add(engine => engine.EntityOutputs.Configure(connections));
+        MapAnimationPlacements mapAnimations = null;
         var genericClasses = EntitySchema.Classes().ToDictionary(c => c.ClassName, StringComparer.Ordinal);
         foreach (var entity in entities.EnumerateArray())
         {
@@ -552,6 +553,8 @@ internal static class LevelEntityLoader
             else if (genericClasses.TryGetValue(name, out var schema))
             {
                 var values = EntitySchema.ReadProperties(schema, properties);
+                if (schema.Type == typeof(Entities.Logical.MapAnimation))
+                    (mapAnimations ??= new MapAnimationPlacements(package)).Validate(values);
                 if (schema.Type == typeof(Entities.Logical.MagneticField))
                 {
                     foreach (string key in new[] { "UpwardPalette", "DownwardPalette" })

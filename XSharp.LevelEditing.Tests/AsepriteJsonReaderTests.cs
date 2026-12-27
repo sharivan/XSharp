@@ -83,6 +83,61 @@ public sealed class AsepriteJsonReaderTests : IDisposable
     }
 
     [Fact]
+    public void GridAlignedTrimClipsToEachSourceCanvasAndKeepsThePackedOffsets()
+    {
+        // Aseprite can round the crop out to an offset grid, past any edge of sourceSize.
+        // The first two frames have one pixel of inner padding on each side.
+        string path = Write("""
+            {"frames":[
+               {"duration":30,"trimmed":true,"frame":{"x":0,"y":0,"w":6,"h":6},
+                "spriteSourceSize":{"x":-1,"y":-1,"w":4,"h":4},"sourceSize":{"w":2,"h":2}},
+               {"duration":40,"trimmed":true,"frame":{"x":0,"y":0,"w":6,"h":6},
+                "spriteSourceSize":{"x":2,"y":1,"w":4,"h":4},"sourceSize":{"w":3,"h":2}},
+               {"duration":50,"trimmed":true,"rotated":true,"frame":{"x":0,"y":0,"w":5,"h":6},
+                "spriteSourceSize":{"x":-1,"y":-1,"w":4,"h":3},"sourceSize":{"w":2,"h":2}},
+               {"duration":60,"trimmed":false,"frame":{"x":0,"y":0,"w":3,"h":2},
+                "spriteSourceSize":{"x":-1,"y":0,"w":3,"h":2},"sourceSize":{"w":3,"h":2}}
+             ],"meta":{"size":{"w":6,"h":6}}}
+            """);
+        static byte[] Pixels(params byte[] values) =>
+            values.SelectMany(v => v == 0 ? new byte[4] : new byte[] { v, 31, 79, 128 }).ToArray();
+
+        File.WriteAllBytes(Path.Combine(root, "sprite.png"),
+            Png(6, 6, Pixels(Enumerable.Range(1, 36).Select(i => (byte) i).ToArray())));
+        var document = AsepriteJsonReader.Read(path);
+        Assert.Equal((3, 2), (document.Width, document.Height));
+        Assert.Equal(new[] { 30, 40, 50, 60 }, document.Frames.Select(frame => frame.DurationMs));
+        Assert.Equal(Pixels(15, 16, 0, 21, 22, 0), document.Frames[0].Rgba);
+        Assert.Equal(Pixels(0, 0, 0, 0, 0, 8), document.Frames[1].Rgba);
+        Assert.Equal(Pixels(15, 21, 0, 14, 20, 0), document.Frames[2].Rgba);
+        Assert.Equal(Pixels(2, 3, 0, 8, 9, 0), document.Frames[3].Rgba);
+    }
+
+    [Theory]
+    [InlineData(-2147483648, 1)]
+    [InlineData(-1, 1)]
+    [InlineData(1, 1)]
+    [InlineData(2147483647, 1)]
+    [InlineData(0, 2)] // The visible pixel is in the PNG but the full packed rectangle is not.
+    public void GridTrimStillRequiresCanvasOverlapAndACompleteAtlasRectangle(int x, int width)
+    {
+        string path = Write(JsonSerializer.Serialize(new
+        {
+            frames = new[]
+            {
+                new
+                {
+                    duration = 10, trimmed = true,
+                    frame = new { x = 0, y = 0, w = width, h = 1 },
+                    spriteSourceSize = new { x, y = 0, w = width, h = 1 },
+                    sourceSize = new { w = 1, h = 1 }
+                }
+            }
+        }));
+        Assert.Throws<InvalidDataException>(() => AsepriteJsonReader.Read(path));
+    }
+
+    [Fact]
     public void ExplicitLocalPngTakesPrecedenceOverUntrustedMetadata()
     {
         string path = Write(Single.Replace("{}", """{"image":"../other.png"}"""), "chosen.png");

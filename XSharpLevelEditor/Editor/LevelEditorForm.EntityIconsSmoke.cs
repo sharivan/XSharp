@@ -128,6 +128,10 @@ public partial class LevelEditorForm
         other.ClassName = "trigger_splitter";
         Print();
         Need(Pixel(48, 48) == Color.MediumPurple.ToArgb(), "An icon covered a directional splitter.");
+        canvas.ShowEntities = false;
+        Print();
+        Need(Pixel(48, 48) == canvas.BackColor.ToArgb(), "A hidden splitter still draws its directional line.");
+        canvas.ShowEntities = true;
         canvas.TriggerBounds = false;
         Print();
         Need(Matches(EntityIcons.Get("trigger_splitter"), Pixel, 40, 40), "A hidden splitter region lost its point icon.");

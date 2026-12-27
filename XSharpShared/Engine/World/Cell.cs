@@ -1,6 +1,6 @@
 ﻿namespace XSharp.Engine.World;
 
-public readonly struct Cell(int row, int col)
+public readonly struct Cell(int row, int col) : System.IEquatable<Cell>
 {
     public int Row
     {
@@ -19,17 +19,9 @@ public readonly struct Cell(int row, int col)
         return 65536 * Row + Col;
     }
 
-    public override bool Equals(object obj)
-    {
-        if (obj == null)
-            return false;
+    public bool Equals(Cell other) => Row == other.Row && Col == other.Col;
 
-        if (obj is not Cell)
-            return false;
-
-        var other = (Cell) obj;
-        return other.Row == Row && other.Col == Col;
-    }
+    public override bool Equals(object obj) => obj is Cell other && Equals(other);
 
     public override string ToString()
     {

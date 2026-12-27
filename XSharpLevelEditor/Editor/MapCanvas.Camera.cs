@@ -54,7 +54,9 @@ internal sealed partial class MapCanvas
     {
         if (Document == null)
             return;
-        if (TriggerBounds)
+        bool showRegions = ShowEntities && TriggerBounds;
+        if (!showRegions && !SelectedCheckpoint.HasValue && Tool != MapTool.CameraBounds) return;
+        if (showRegions)
             foreach (var entity in Document.Project.Entities)
                 if (IsSplitter(entity)) DrawSplitter(graphics, entity);
                 else if (CameraPreview.TriggerBounds(entity) is { } trigger)
@@ -65,7 +67,8 @@ internal sealed partial class MapCanvas
                     graphics.DrawRectangle(triggerPen, Rect(trigger).X, Rect(trigger).Y, Rect(trigger).Width, Rect(trigger).Height);
                 }
         var region = cameraDrag ?? CurrentCameraRegion();
-        var selectedLock = Document.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity && e.ClassName == "trigger_camera_lock");
+        var selectedLock = showRegions || Tool == MapTool.CameraBounds
+            ? Document.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity && e.ClassName == "trigger_camera_lock") : null;
         if (selectedLock != null)
         {
             var limits = Preview.SelectedLock(Document.Project, selectedLock);
@@ -101,11 +104,10 @@ internal sealed partial class MapCanvas
             Point("spawn", Color.Lime, false);
             Point("camera", Color.Gold, true);
         }
-        else if (Document.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity && e.ClassName == "trigger_camera_lock")?.Properties["extensions"] is JsonArray points)
+        else if (selectedLock?.Properties["extensions"] is JsonArray points)
             foreach (var point in points)
             {
-                var selected = Document.Project.Entities.First(e => e.Id == SelectedEntity);
-                var trigger = CameraPreview.TriggerBounds(selected) ?? new CameraRegion(selected.X, selected.Y, 0, 0);
+                var trigger = CameraPreview.TriggerBounds(selectedLock) ?? new CameraRegion(selectedLock.X, selectedLock.Y, 0, 0);
                 float x = (float)(trigger.X + trigger.Width / 2 + LevelSettingsEditor.Number(point?["x"])), y = (float)(trigger.Y + trigger.Height / 2 + LevelSettingsEditor.Number(point?["y"]));
                 using var pen = new Pen(Color.Violet, 1 / Zoom);
                 graphics.DrawEllipse(pen, x - 4, y - 4, 8, 8);
@@ -206,6 +208,7 @@ internal sealed partial class MapCanvas
     }
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (CycleEntityPick(keyData)) return true;
         if (keyData == Keys.Escape && CancelPendingSelectionGesture()) return true;
         if (keyData == Keys.Escape && cameraDrag.HasValue)
         {

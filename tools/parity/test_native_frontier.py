@@ -72,6 +72,23 @@ class FrontierTests(unittest.TestCase):
         first = frontier.boundary_gaps("X1", review)[0]
         self.assertEqual((first["target"], first["edges"]), ("00:8005", {"return site": ["00:8002"]}))
 
+    def test_follow_ups_read_each_title_once_per_batch_run_and_check_every_target(self):
+        group = dict(tests="test_example", targets={"X1 00:8000": "x1-example",
+                                                   "X1 00:8002": "x1-example"}, title="Example")
+        reviews = {"X1": fixture()}
+        visits = {("X1", 0x8000): {"test_example.C.test_a"}, ("X1", 0x8002): {"test_example.C.test_b"}}
+        with patch.object(asm, "read_note", side_effect=[{"title": "First"}, {"title": "Next"}]) as load:
+            for title in ("First", "Next"):
+                rows = frontier.follow_ups([group], reviews, visits, lambda *args: {})
+                self.assertEqual([(row["title"], row["entry"], row["tests"]) for row in rows],
+                                 [(title, "00:8000", ["test_example.C.test_a"]),
+                                  (title, "00:8002", ["test_example.C.test_b"])])
+            self.assertEqual(load.call_count, 2)
+        del visits["X1", 0x8002]
+        with patch.object(asm, "read_note", return_value={"title": "Table"}):
+            with self.assertRaisesRegex(ValueError, "No passing probe.*00:8002"):
+                frontier.follow_ups([group], reviews, visits, lambda *args: {})
+
     def test_follow_up_requires_execution_in_the_registered_module(self):
         group = dict(tests="test_example", targets={"X1 00:8000": "x1-example"}, title="Example")
         reviews = {"X1": fixture()}

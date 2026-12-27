@@ -34,6 +34,7 @@ internal sealed class TiledGraphics
     }
 
     private readonly List<Map> maps = [];
+    private readonly uint[] framePixels = new uint[Area];
     private readonly Dictionary<Map, int> mapIds = [];
     private readonly Dictionary<(uint Gid, int X, int Y), int> wholeCells = [];
 
@@ -117,8 +118,27 @@ internal sealed class TiledGraphics
         return id;
     }
 
+    internal int TileCount(uint firstGid)
+    {
+        int index = Array.BinarySearch(firstGids, firstGid);
+        return index < 0 ? 0 : atlases[index].Count;
+    }
+
+    // Animation frames select only the graphic. Flips and collision belong to
+    // the placed tile, even if its first frame points at another local tile.
+    internal int AddFrame(uint placement, int tileId, int sourceX, int sourceY)
+    {
+        var part = Draw(framePixels, placement, -sourceX, -sourceY, tileId);
+        if (part.Area != Area)
+            throw new InvalidDataException("An animated tile must cover its entire 16 × 16 map.");
+        return AddMap(framePixels, part.Collision);
+    }
+
+    internal delegate int? AnimatedCell(uint gid, int sourceX, int sourceY, int cellIndex);
+
     /// <summary>Source dimensions count Tiled cells. Offsets are pixels. Target dimensions count native maps.</summary>
-    public int[] Convert(uint[] gids, int width, int height, int offsetX, int offsetY, int mapWidth, int mapHeight)
+    public int[] Convert(uint[] gids, int width, int height, int offsetX, int offsetY, int mapWidth, int mapHeight,
+        AnimatedCell? animation = null)
     {
         if (width < 0 || height < 0 || (long)width * height != gids.Length ||
             mapWidth is < 1 or > 4096 || mapHeight is < 1 or > 4096 || (long)mapWidth * mapHeight > 1_048_576 ||
@@ -155,6 +175,13 @@ internal sealed class TiledGraphics
                     if (left >= 0 && top >= 0 && left + Side <= width * tileWidth && top + Side <= height * tileHeight)
                     {
                         key = (raw, left % tileWidth, top % tileHeight);
+                        // Every occurrence must register its own placement, including
+                        // duplicates and tiles already seen on a static background.
+                        if (animation?.Invoke(raw & (GidMask | Horizontal | Vertical | Diagonal), key.X, key.Y, index) is int first)
+                        {
+                            result[index] = first;
+                            continue;
+                        }
                         if (wholeCells.TryGetValue(key, out int cached))
                         {
                             result[index] = cached;
@@ -194,7 +221,7 @@ internal sealed class TiledGraphics
         return result;
     }
 
-    private (int Collision, int Area) Draw(uint[] pixels, uint raw, int dx, int dy)
+    private (int Collision, int Area) Draw(uint[] pixels, uint raw, int dx, int dy, int? frame = null)
     {
         uint gid = raw & GidMask;
         int slot = Array.BinarySearch(firstGids, gid);
@@ -205,7 +232,10 @@ internal sealed class TiledGraphics
 
         var atlas = atlases[slot];
         var source = atlas.Source;
-        int id = (int)(gid - source.FirstGid);
+        int placed = (int)(gid - source.FirstGid);
+        int id = frame ?? placed;
+        if ((uint)id >= atlas.Count)
+            throw new InvalidDataException($"Animation frame {id} falls outside tileset '{source.Name}'.");
         int sx = source.Margin + id % atlas.Columns * (tileWidth + source.Spacing);
         int sy = source.Margin + id / atlas.Columns * (tileHeight + source.Spacing);
         bool mirror = (raw & Horizontal) != 0, flip = (raw & Vertical) != 0, transpose = (raw & Diagonal) != 0;
@@ -226,7 +256,7 @@ internal sealed class TiledGraphics
             }
         }
 
-        int collision = source.Collisions?.GetValueOrDefault(id) ?? 0;
+        int collision = source.Collisions?.GetValueOrDefault(placed) ?? 0;
         if (collision != 0 && (mirror || flip || transpose))
             HasFlippedCollision = true;
         return (collision, (x1 - x0) * (y1 - y0));

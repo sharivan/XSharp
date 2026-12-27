@@ -6,6 +6,8 @@ namespace XSharp.LevelEditing;
 
 public sealed partial class TiledMapImporter
 {
+    private readonly Dictionary<uint, JsonElement> objectTiles = [];
+
     private void CheckFileSize(string path)
     {
         long length = new FileInfo(path).Length;
@@ -102,7 +104,7 @@ public sealed partial class TiledMapImporter
                 key = value;
             }
             var atlas = new TiledAtlas(first, name, File.ReadAllBytes(png), tileWidth, tileHeight, columns,
-                count, margin, spacing, key, ReadCollisions(tileset, name, count), imageWidth, imageHeight);
+                count, margin, spacing, key, ReadCollisions(tileset, name, count, first), imageWidth, imageHeight);
             result.Add(atlas);
             descriptions.Add(new JsonObject
             {
@@ -114,7 +116,7 @@ public sealed partial class TiledMapImporter
         return result;
     }
 
-    private Dictionary<int, int> ReadCollisions(JsonElement tileset, string name, int count)
+    private Dictionary<int, int> ReadCollisions(JsonElement tileset, string name, int count, uint firstGid)
     {
         var result = new Dictionary<int, int>();
         WarnProperties($"Tileset '{name}'", Properties(tileset));
@@ -131,10 +133,8 @@ public sealed partial class TiledMapImporter
                 throw new InvalidDataException($"Invalid or duplicate local tile {id} in '{name}'.");
             if (tile.TryGetProperty("image", out _))
                 throw new InvalidDataException($"Tileset '{name}' contains individual tile images.");
-            if (Text(tile, "class").Length != 0 || Text(tile, "type").Length != 0)
-                Warn($"Tile classes in '{name}' have no editor mapping. Use collision or solid to specify collision.");
-            if (tile.TryGetProperty("animation", out _))
-                Warn($"Animated tiles in '{name}' use the static atlas image.");
+            if (tile.TryGetProperty("animation", out var animation))
+                ReadAnimation(firstGid, id, animation);
             var properties = Properties(tile);
             bool hasCode = properties.Remove("collision", out var code);
             bool hasSolid = properties.Remove("solid", out var solid);
@@ -153,7 +153,14 @@ public sealed partial class TiledMapImporter
                     Warn($"Collision shapes in '{name}' were skipped unless a single full tile rectangle supplied the collision. Use collision or solid to specify it explicitly.");
             }
             if (collision != 0) result.Add(id, collision);
-            WarnProperties($"Tile {id} in '{name}'", properties);
+            // Only placed tile objects inherit class and keyvalues. Painting a tile
+            // in a grid never instantiates the tile object class.
+            if (properties.Count != 0 || Text(tile, "class").Length != 0 || Text(tile, "type").Length != 0)
+            {
+                if (objects.Count != 0 && !objectTiles.TryAdd(firstGid + (uint)id, tile))
+                    throw new InvalidDataException($"Overlapping tile definitions in '{name}'.");
+                Warn($"Tile classes and custom properties in '{name}' apply to tile objects. Use collision or solid for the grid.");
+            }
         }
         return result;
     }
@@ -161,7 +168,8 @@ public sealed partial class TiledMapImporter
     private bool IsFullTile(JsonElement shape) =>
         Number(shape, "x") == 0 && Number(shape, "y") == 0 && Number(shape, "rotation") == 0
         && Number(shape, "width") == tileWidth && Number(shape, "height") == tileHeight
-        && !Flag(shape, "ellipse") && !Flag(shape, "point")
+        && !Flag(shape, "ellipse") && !Flag(shape, "capsule") && !Flag(shape, "point")
+        && !shape.TryGetProperty("template", out _)
         && !shape.TryGetProperty("polygon", out _) && !shape.TryGetProperty("polyline", out _)
         && !shape.TryGetProperty("gid", out _) && !shape.TryGetProperty("text", out _);
 }

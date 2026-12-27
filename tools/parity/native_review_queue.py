@@ -5,6 +5,7 @@ coverage, a decoded entry, an isolated CPU probe and a certified movie distinct.
 """
 import argparse
 from collections import Counter, defaultdict
+from functools import lru_cache
 from hashlib import sha256
 import importlib
 import json
@@ -139,7 +140,22 @@ def trace_cases(images, modules, execution=None):
     never credited. Code fetched from RAM must match a known copy in the image.
     This is instruction reach within tests, not branch coverage.
     """
-    identities = {image: name for name, image in images.items()}
+    identities = {image: (name, image) for name, image in images.items()}
+    exact_images = all(type(image) is bytes for image in images.values())
+    previous_image = previous_match = None
+
+    def identify(image):
+        # A class fixture often reloads the same multi-megabyte cartridge.
+        # Compare its complete contents once, then retain the exact immutable
+        # object, so only that same instance can reuse the result.
+        nonlocal previous_image, previous_match
+        if not exact_images or type(image) is not bytes:
+            return identities[image] if isinstance(image, bytes) and image in identities else None
+        if image is not previous_image:
+            previous_match = identities.get(image)
+            previous_image = image
+        return previous_match
+
     visits = defaultdict(set)
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(name))
                                for name in modules)
@@ -147,6 +163,12 @@ def trace_cases(images, modules, execution=None):
     # Visits are sets per test. Deduplicate only after cartridge identity and
     # WRAM provenance checks. A new width or branch mask is new evidence.
     recorded = set()
+
+    # Probe already caches immutable ROM within one instance. Reuse the same
+    # pure default decode across fresh probes in one test only. Never cache
+    # WRAM, a reader override, a comment, or data from an unpinned image.
+    decode = asm.decode
+    pinned_decode = lru_cache(maxsize=8192, typed=True)(decode)
 
     class TraceResult(unittest.TestResult):
         case = None
@@ -158,16 +180,24 @@ def trace_cases(images, modules, execution=None):
 
         def stopTest(self, test):
             self.case = None
+            pinned_decode.cache_clear()
             super().stopTest(test)
 
     result = TraceResult()
+
+    def decode_rom(image, bus, m, x, *args, **kwargs):
+        if exact_images and type(image) is bytes and result.case is not None and not args and not kwargs:
+            match = identify(image)
+            if match is not None:
+                return pinned_decode(match[1], bus, m, x)
+        return decode(image, bus, m, x, *args, **kwargs)
 
     def trace(probe, *args, **kwargs):
         out = run(probe, *args, **kwargs)
         # Module and class fixtures run outside any method. Never attribute
         # their work to the previous test or the first method of the next class.
-        if result.case is not None and isinstance(probe.image, bytes) and probe.image in identities:
-            game = identities[probe.image]
+        if result.case is not None and (match := identify(probe.image)) is not None:
+            game, _ = match
             for ins in probe.executed.values():
                 pc = ins.bus
                 if pc in probe.ram_code:
@@ -187,7 +217,7 @@ def trace_cases(images, modules, execution=None):
                 visits[game, pc].add(result.case)
         return out
 
-    with patch.object(Probe, "run", trace):
+    with patch.object(Probe, "run", trace), patch.object(asm, "decode", decode_rom):
         suite.run(result)
     if (not result.wasSuccessful() or result.skipped or result.expectedFailures
             or not result.testsRun):

@@ -41,6 +41,9 @@
     <Compile Update="Editor/TiledMapImportForm.cs"><SubType>Form</SubType></Compile>
     <Compile Update="Editor/TiledMapImportForm.Designer.cs"><DependentUpon>TiledMapImportForm.cs</DependentUpon></Compile>
     <EmbeddedResource Update="Editor/TiledMapImportForm.resx"><DependentUpon>TiledMapImportForm.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Editor/RenameEntityForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/RenameEntityForm.Designer.cs"><DependentUpon>RenameEntityForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/RenameEntityForm.resx"><DependentUpon>RenameEntityForm.cs</DependentUpon></EmbeddedResource>
     <Compile Update="Editor/TextAssetForm.cs"><SubType>Form</SubType></Compile>
     <Compile Update="Editor/TextAssetForm.Bindings.cs"><DependentUpon>TextAssetForm.cs</DependentUpon></Compile>
     <Compile Update="Editor/TextAssetForm.Designer.cs"><DependentUpon>TextAssetForm.cs</DependentUpon></Compile>

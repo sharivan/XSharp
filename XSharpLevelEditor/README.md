@@ -5,16 +5,24 @@ referenced assets and compiles them into engine packages (`.xlevel`). Editing
 does not start the game renderer. Audio output is opened only when Preview is
 requested in the music picker.
 
-From the repository root, with the .NET 9 SDK installed:
+[Build and test a room](../docs/levels/editor-guide.md) walks through a timer,
+a console message and a muted playtest. It also covers overlapping entities,
+the document outline and animation preview controls.
+
+## Start the editor
+
+On Windows with the .NET 9 SDK, run these commands from the repository root.
 
 ```powershell
 dotnet build XSharp.LevelSandbox
-dotnet run --project XSharpLevelEditor -- Examples/ChillPenguin/SnowTraining.xproject
+dotnet run --project XSharpLevelEditor
 ```
 
-Use **File > New project** to start a playable map, or **File > Import runtime
-level** to edit an existing engine package. The two Chill Penguin examples are
-available under `Examples/ChillPenguin`.
+Use **File > New project...** (**Ctrl+N**) to start a playable map or
+**File > Import runtime level...** to edit an existing engine package.
+Use **Ctrl+O** to open an existing source project, such as
+`Examples/ChillPenguin/SnowTraining.xproject`. **Ctrl+Shift+S** saves a
+separate copy with its assets.
 
 Use **File > Import Tiled map...** to open an orthogonal `.tmj`, `.json` or
 `.tmx` map as a new source project. Choose X1, X2 or X3 and an unused
@@ -24,14 +32,24 @@ in **Output**. Reopen the resulting project from **File > Recent projects**.
 See [Tiled map import](../docs/levels/tiled-map-import.md) for supported
 tilesets, layer mapping and object properties.
 
-- Paint with Pencil, Line, Rectangle, Fill or Terrain. Right-click picks a tile;
-  the wheel zooms and middle drag pans. Ctrl+Z/Y undo and redo document edits.
+## Edit a map
+
+- Paint with Pencil, Line, Rectangle, Fill or Terrain. Right-click picks a tile.
+  The wheel zooms and middle-button drag pans. With the map focused, hold
+  Space for temporary Pan. Ctrl+Z and Ctrl+Y undo and redo document edits.
 - Use the menu beside **Select** to choose a target. **Automatic** picks visible
   entities first. **Tiles only** lets you start on a sprite, trigger or resize
   handle. Click for one cell or drag a rectangle on the active layer. Drag
   inside to move it, or Shift+drag to start a new rectangle. Esc cancels the
   drag or clears the selection. **Entities only** leaves tiles untouched when
   clicking or dragging in empty space.
+- When several entities overlap, the status bar shows the current selection
+  mode and stack position. Click again or use **PgDn** for the next entity
+  and **PgUp** for the previous one. The keys work while the map has focus.
+  Hiding trigger bounds leaves the point icons available.
+- A locked tile layer allows selection and copying. To select tiles, the active
+  layer must be visible with nonzero opacity and at least one priority plane
+  shown.
 - With the map focused, Ctrl+C copies tiles and Ctrl+X cuts them. Ctrl+V pastes
   at the pointer and activates **Move**. Drag the pasted area to adjust its
   position and restore the tiles it covered. Hold V for temporary Move.
@@ -57,13 +75,15 @@ tilesets, layer mapping and object properties.
   connection, including unnamed or disabled sources and incomplete rows.
   Search by name, class, selector, parameter, status or ID. Click a column
   header to sort ascending, descending or back into project order.
-  Double-click **Source** or **Target** to center the entity. Repeat **Next
-  target** to visit each match. **Edit output** or Enter opens the selected
-  connection in the Outputs inspector. Ctrl+F focuses search and Ctrl+Enter
-  visits a target. The status reports initial source flags and static target
-  matches. Dynamic selectors and forwarded replies resolve at runtime.
-- Ctrl+S saves source and external assets. Ctrl+B builds a runtime package.
-  F5 builds and starts a separate **muted** LevelSandbox process.
+  Double-click **Source** or a resolved **Target** to center the entity.
+  Repeat **Next target** to visit every match. From the grid, Enter opens
+  the selected connection in the Outputs inspector, Ctrl+F focuses search
+  and Ctrl+Enter visits a target. Status describes initial source flags
+  and static matches. Selectors such as `!activator` and forwarded replies
+  resolve at runtime.
+- Ctrl+S saves the source and external assets. F7 validates the runtime build.
+  Ctrl+B writes a runtime package. F5 builds a temporary package and starts
+  a separate **muted** LevelSandbox process.
 - **Level > Metadata / music / spawn** opens visual settings in the right-hand
   tree and Properties panel. Expand points/music to edit individual fields.
   Select a checkpoint to add, duplicate, remove or place its spawn/camera point.
@@ -84,6 +104,26 @@ one placement matches, it shows the first in map order and flags the ambiguity.
 Missing, invalid, runtime-only or cyclic links are labeled at the root. Browsing
 leaves the stored references unchanged.
 
+In **Document Outline** or **Placed entities**, right-click a row and choose
+**Rename and update references...** or press F2. Review the list of exact
+output targets, entity-valued input parameters, parent links and other known
+entity references. Camera group member lists keep their order and spacing.
+A single Undo restores the original names and spelling.
+Cancel leaves the project unchanged. Editing `targetname` directly in Properties
+still changes only that placement.
+
+The preview blocks ambiguous names, names that would capture another selector
+and changes to wildcard membership. GUIDs, procedural selectors, wildcard
+expressions, scripts and free text stay intact. Review any matching text
+parameters flagged by the preview separately. Inherited values get local
+overrides, so other placements keep their shared defaults.
+
+The runtime reports a broken output connection once and isolates it so
+other connections can continue. Validation and builds still report structural
+project errors.
+
+## Choose music
+
 Use **Level > Choose music...**, the **Choose music...** settings button, or the
 ellipsis on `music > file` to open the searchable audio library. Filter by
 Music/Effects/Other audio or folder, select a row and click **Preview** to listen.
@@ -96,35 +136,9 @@ timings so the runtime can use its audio manifest. No files are copied or decode
 while merely browsing. The library is discovered under the checkout's
 `XSharp/Assets/Sounds`, or `Assets/Sounds` beside the editor/project outside a checkout.
 
-The runtime diagnoses and isolates a broken output connection once instead of
-stopping the game or flooding its console. Structural project errors are still
-reported when validating/building.
+## Choose entity audio
 
-Use **File > Import Aseprite Animation...** to preview animation tags and
-convert a sprite or JSON export to an engine manifest and PNG. The
-[Aseprite import guide](../docs/development/aseprite-import.md) covers project
-attachments, runtime loading and the noninteractive `--import-aseprite` command.
-
-The authoring/compiler API is in `XSharp.LevelEditing`; extraction and batch
-compilation are available through [ROMExporter](../ROMExporter/README.md).
-See the [workflow and current boundaries](../docs/level-editor.md),
-[tile-library format](../docs/tile-definitions.md), and
-[validation record](../docs/level-editor-validation.json).
-
-For an automated STA interface smoke test:
-
-```powershell
-dotnet build XSharpLevelEditor
-& ./XSharpLevelEditor/bin/Debug/net9.0-windows7.0/XSharpLevelEditor.exe --self-test
-Get-Content "$env:TEMP/xsharp-editor-smoke.log"
-```
-
-`--self-test-music` checks picker bindings and real WAV/MP3/FLAC decoding without
-opening a sound device. Add `--device` to also run all three formats through the
-physical output at zero preview volume. Its report is
-`$env:TEMP/xsharp-editor-music-smoke.log`.
-
-Entity audio properties use this same picker. Place/select `ambient_generic`,
+Entity audio properties use the music picker. Place or select `ambient_generic`,
 then click the ellipsis on **Properties > file**. All audio categories are
 available, including effects; Preview and Stop work exactly as for level music.
 Use selected changes only the emitter and supports undo/redo. Switching its
@@ -137,3 +151,46 @@ Custom entities can mark a writable string path with
 editor. The attribute is an authoring hint: the entity's asset precache and
 playback implementation remain responsible for using that path. Cached sound
 names and unrelated strings are not treated as file paths automatically.
+
+## Import a sprite animation
+
+Use **File > Import Aseprite Animation...** to preview animation tags and
+convert a sprite or JSON export to an engine manifest and PNG. The
+[Aseprite import guide](../docs/development/aseprite-import.md) covers project
+attachments, runtime loading and the noninteractive `--import-aseprite` command.
+
+## Test the editor
+
+The authoring/compiler API is in `XSharp.LevelEditing`; extraction and batch
+compilation are available through [ROMExporter](../ROMExporter/README.md).
+See the [workflow and current boundaries](../docs/level-editor.md),
+[tile-library format](../docs/tile-definitions.md), and
+[validation record](../docs/level-editor-validation.json).
+
+Run the interface smoke test from the repository root. The DLL command waits
+for the editor to finish writing its report.
+
+```powershell
+dotnet build XSharpLevelEditor
+if ($LASTEXITCODE -ne 0) { throw 'Editor build failed' }
+$editor = '.\XSharpLevelEditor\bin\Debug\net9.0-windows7.0\XSharpLevelEditor.dll'
+dotnet $editor --self-test
+$result = $LASTEXITCODE
+Get-Content -LiteralPath "$env:TEMP\xsharp-editor-smoke.log"
+if ($result -ne 0) { throw 'Editor smoke test failed' }
+```
+
+The full smoke includes the Tiled and Aseprite dialogs, entity selection,
+the outline and output editing. For a focused check, run one command below
+in the same PowerShell session. The Sandbox check requires the Sandbox build.
+
+| Command | Coverage | Report in `%TEMP%` |
+| --- | --- | --- |
+| `dotnet $editor --self-test-aseprite` | Preview, attachment and command-line conversion | `xsharp-editor-aseprite-smoke.log` |
+| `dotnet $editor --self-test-rendering` | Viewport painting, icons and connections | `xsharp-editor-rendering.log` |
+| `dotnet $editor --self-test-sandbox` | Build and launch a muted Sandbox for 120 frames | `xsharp-editor-sandbox.log` |
+
+`--self-test-music` checks picker bindings and real WAV/MP3/FLAC decoding without
+opening a sound device. Add `--device` to also run all three formats through the
+physical output at zero preview volume. Its report is
+`$env:TEMP/xsharp-editor-music-smoke.log`.

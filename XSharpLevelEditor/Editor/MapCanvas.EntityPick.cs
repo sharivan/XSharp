@@ -13,7 +13,51 @@ internal sealed partial class MapCanvas
     }
 
     private EntityPick? lastEntityPick, pendingEntityPick;
-    private void ResetEntityPick() => lastEntityPick = pendingEntityPick = null;
+    private Point lastDragScreen;
+    internal (int Index, int Count)? OverlapPosition =>
+        lastEntityPick is { } pick && pick.Result == SelectedEntity
+            ? (pick.Order.Length - pick.Released, pick.Order.Length) : null;
+
+    private void ResetEntityPick()
+    {
+        bool hadStack = lastEntityPick != null;
+        lastEntityPick = pendingEntityPick = null;
+        if (hadStack) ActiveToolChanged?.Invoke();
+    }
+
+    private bool CycleEntityPick(Keys key)
+    {
+        if (key is not (Keys.PageDown or Keys.PageUp) || lastEntityPick is not { } pick ||
+            pick.Result != SelectedEntity || Document == null || ActiveTool != MapTool.Select ||
+            SelectionTarget == SelectionTarget.Tiles || IsBackground || !ShowEntities || Capture || drawing)
+            return false;
+
+        // The drawing order is back to front. PgDn follows the same order as a click.
+        int next = (pick.Released + pick.Order.Length + (key == Keys.PageDown ? -1 : 1)) % pick.Order.Length;
+        if (!Document.Project.Entities.Any(entity => entity.Id == pick.Order[next]))
+        {
+            ResetEntityPick();
+            return false;
+        }
+        lastEntityPick = pick with { Pressed = next, Released = next };
+        PublishEntityPick(pick.Order[next]);
+        UpdateToolPresentation();
+        Invalidate();
+        return true;
+    }
+
+    private void SetPickVisibility(ref bool flag, bool value)
+    {
+        if (flag == value) return;
+        flag = value;
+        if (entityDragDelta.HasValue || resizeBounds != null) CancelPointerGesture();
+        else
+        {
+            ResetEntityPick();
+            UpdateToolPresentation();
+            Invalidate();
+        }
+    }
 
     private static bool SamePickPoint(Point a, Point b) =>
         System.Math.Abs(a.X - b.X) <= 3 && System.Math.Abs(a.Y - b.Y) <= 3;
@@ -25,6 +69,9 @@ internal sealed partial class MapCanvas
 
     private Point EntityDragOffset(Point origin, Point screen)
     {
+        lastDragScreen = screen;
+        // At overview zoom even one pixel of click jitter may span a grid step.
+        if (pendingEntityPick != null && ModifierKeys == Keys.None && SamePickPoint(origin, screen)) return Point.Empty;
         int snap = ModifierKeys == Keys.Control ? 1 : 8;
         int Units(int pixels) => (int)System.Math.Round(pixels / (double)Zoom / snap) * snap;
         return new(Units(screen.X - origin.X), Units(screen.Y - origin.Y));

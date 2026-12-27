@@ -73,12 +73,13 @@ public sealed partial class TiledMapImporter
             if (atlas.Collisions is { } codes)
                 foreach (int id in codes.Keys)
                     collisionGids.Add(atlas.FirstGid + (uint)id);
-        if (collisionGids.Count == 0) return;
+        if (collisionGids.Count == 0 && animations.Count == 0) return;
 
         // The first occupied collision pixel in row order must be a native cell's
         // top-left corner. A chunk edge or an offset decoration need not be one.
         foreach (var grid in grids)
         {
+            if (collisionGids.Count == 0) break;
             int index = Array.FindIndex(grid.Gids, raw => collisionGids.Contains(raw & TiledGraphics.GidMask));
             if (index < 0) continue;
             long x = grid.X + (long)(index % grid.Width) * tileWidth;
@@ -86,6 +87,14 @@ public sealed partial class TiledMapImporter
             left -= (left - x) & 15L;
             top -= (top - y) & 15L;
             return; // Convert still rejects partial or conflicting collision coverage.
+        }
+
+        // In the absence of collision, align animated cells ahead of decoration.
+        if (animations.Count > 0 && tileWidth % 16 == 0 && tileHeight % 16 == 0
+            && ForegroundGrid() is { } front && front.Gids.Any(IsAnimated))
+        {
+            left -= (left - front.X) & 15L;
+            top -= (top - front.Y) & 15L;
         }
     }
 
@@ -128,12 +137,14 @@ public sealed partial class TiledMapImporter
         return (checked((int)left), checked((int)top), (int)columns, (int)rows);
     }
 
+    private Grid? ForegroundGrid() => grids.FirstOrDefault(g => LayoutName(g.Name) == Foreground)
+        ?? grids.FirstOrDefault(g => LayoutName(g.Name) != Background && g.State.Parent != Background && !g.State.AboveActors);
+
     private void WriteLayers(LevelProject project, TiledGraphics graphics, int originX, int originY)
     {
         // The engine owns collision on the foreground and draws the background
         // before it. Earlier unnamed grids can therefore back an explicit foreground.
-        Grid? front = grids.FirstOrDefault(g => LayoutName(g.Name) == Foreground)
-            ?? grids.FirstOrDefault(g => LayoutName(g.Name) != Background && g.State.Parent != Background && !g.State.AboveActors);
+        Grid? front = ForegroundGrid();
         int frontIndex = front == null ? 0 : grids.IndexOf(front);
         Grid? back = grids.FirstOrDefault(g => LayoutName(g.Name) == Background)
             ?? grids.FirstOrDefault(g => !ReferenceEquals(g, front) && !g.State.AboveActors && g.State.Parent == Background)
@@ -169,12 +180,13 @@ public sealed partial class TiledMapImporter
             else if (grid.State.AboveActors || grid.State.Parent is { } requested && requested != layout)
                 Warn($"Base layer '{original}' uses the native {layout} priority planes.");
             descriptions.Add(new JsonObject { ["sourceName"] = grid.Name, ["name"] = name });
+            int offsetX = grid.X - originX, offsetY = grid.Y - originY;
             project.Layers.Add(new()
             {
                 Name = name, ParentLayout = parent, Visible = grid.State.Visible, Locked = grid.State.Locked,
                 Opacity = (float)grid.State.Opacity, AboveActors = layout == null && grid.State.AboveActors,
                 Cells = grid.Width == 0 ? Empty() : graphics.Convert(grid.Gids, grid.Width, grid.Height,
-                    grid.X - originX, grid.Y - originY, project.Width, project.Height)
+                    offsetX, offsetY, project.Width, project.Height, AnimationForLayer(graphics, grid, name, offsetX, offsetY))
             });
         }
         if (addBackground)

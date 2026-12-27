@@ -67,7 +67,23 @@ public partial class LevelEditorForm
         entitiesItem.CheckedChanged += (_, _) => { canvas.ShowEntities = entitiesItem.Checked; canvas.Invalidate(); };
         connectionsItem.CheckedChanged += (_, _) => { canvas.ShowConnections = connectionsItem.Checked; canvas.Invalidate(); };
         sceneGridItem.CheckedChanged += (_, _) => { canvas.SceneGrid = sceneGridItem.Checked; canvas.Invalidate(); };
-        cameraPreviewItem.CheckedChanged += (_, _) => { canvas.PreviewCamera = cameraPreviewItem.Checked; canvas.Invalidate(); images?.SelectResources(cameraPreviewItem.Checked ? canvas.Preview.Resources : null); palette.Invalidate(); };
+        cameraPreviewItem.CheckedChanged += (_, _) =>
+        {
+            bool active = cameraPreviewItem.Checked;
+            canvas.PreviewCamera = active;
+            pausePreviewItem.Enabled = stepPreviewItem.Enabled = active;
+            if (!active) pausePreviewItem.Checked = false;
+            images?.SelectResources(active ? canvas.Preview.Resources : null);
+            palette.Invalidate();
+            canvas.Invalidate();
+            ShowPlaybackStatus();
+        };
+        pausePreviewItem.CheckedChanged += (_, _) =>
+        {
+            canvas.PreviewPaused = pausePreviewItem.Checked;
+            ShowPlaybackStatus();
+        };
+        Command(stepPreviewItem, StepPreview);
         gridItem.CheckedChanged += (_, _) => { canvas.Grid = gridItem.Checked; canvas.Invalidate(); };
         collisionsItem.CheckedChanged += (_, _) => { canvas.Collisions = collisionsItem.Checked; canvas.Invalidate(); };
         foreach (var button in tools.Items.OfType<ToolStripButton>().Where(b => b.Name.StartsWith("tool", StringComparison.Ordinal)))
@@ -96,6 +112,21 @@ public partial class LevelEditorForm
         diagnosticGrid.CellDoubleClick += DiagnosticSelected;
         FormClosing += EditorClosing;
     }
+    private void StepPreview()
+    {
+        if (!canvas.PreviewCamera) return;
+        pausePreviewItem.Checked = true;
+        canvas.StepPreview();
+        ShowPlaybackStatus();
+    }
+
+    private void ShowPlaybackStatus()
+    {
+        state.Text = !canvas.PreviewCamera ? "Camera preview off." : canvas.PreviewPaused
+            ? $"Preview paused at tick {canvas.PreviewTick} ({canvas.PreviewTick * XSharp.Engine.Consts.TICK:F3} s). Press P to play."
+            : "Camera preview playing. With the canvas focused, press P to pause or period to advance one tick.";
+    }
+
     private void SetPreviewCameraSize() => Safe(() =>
     {
         string[] parts = cameraSize.Text.Split('x', 'X');

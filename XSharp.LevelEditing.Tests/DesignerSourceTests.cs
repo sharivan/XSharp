@@ -15,6 +15,7 @@ public sealed class DesignerSourceTests
     [InlineData("ResourceBrowserForm")]
     [InlineData("TerrainEditorForm")]
     [InlineData("TextAssetForm")]
+    [InlineData("RenameEntityForm")]
     [InlineData("TiledMapImportForm")]
     public void FormsHaveDesignerResourcesMetadataAndConventionalInitialization(string name)
     {
