@@ -7,6 +7,10 @@ máquina exigem tratamento separado. O [balanço da pesquisa](../parity/cloud-re
 é o ponto de partida da engenharia reversa. A fila de **implementação da
 engine** está no balanço de desenvolvimento.
 
+Consulte também o [registro dos relatos e das verificações de 27/12](../parity/cloud-reviews/field-reports-2026-12-27.md).
+Ele reúne os casos adicionais informados durante a implementação, as rotas
+para reproduzi-los e as verificações que ainda dependem do Windows.
+
 ## 1. Escolha uma cópia atual
 
 1. No [aplicativo ou na web](https://learn.chatgpt.com/docs/cloud), entre no
