@@ -1,12 +1,21 @@
 namespace XSharp.Gameplay.X2;
 
 /// <summary>
-/// X2 USA $D36D through the JSL into $7E:2680. The old display post
-/// stays set during packing, so a sampled NMI runs the blocked handler.
-/// The caller owns the HUD prefix and keeps this interrupt line for CX4.
+/// X2 USA $CF4E or $D36D through the JSL into $7E:2680. The old display
+/// post stays set, so a sampled NMI runs the blocked handler. Keep the
+/// same interrupt line for the event scan, HUD, packing and CX4.
 /// </summary>
-internal sealed class X2SpritePreparationClock(X2GraphicsInterruptTiming timing, X2SpriteHdma? hdma = null)
+internal sealed partial class X2SpritePreparationClock
 {
+    private readonly X2GraphicsInterruptTiming timing;
+    private readonly X2SpriteHdma? hdma;
+
+    internal X2SpritePreparationClock(X2GraphicsInterruptTiming timing, X2SpriteHdma? hdma = null)
+    {
+        this.timing = timing;
+        this.hdma = hdma;
+    }
+
     internal void Run(int beforePlayer, bool playerVisible, int afterPlayer, ReadOnlySpan<byte> counts)
     {
         if (hdma != null && counts.IsEmpty)

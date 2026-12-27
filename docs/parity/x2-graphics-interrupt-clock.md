@@ -55,9 +55,10 @@ move the transition across a final store and across the SEP before BIT.
 ## A display interrupt during record preparation
 
 The [normal gameplay clock](../../XSharp.Gameplay.X2/X2NormalGameplayClock.cs)
-charges the event scan and HUD up to `$00:D36D` once. The
+keeps one interrupt line from `$00:CF4E` through the camera scan, HUD,
+priority lists and command zero. The
 [preparation clock](../../XSharp.Gameplay.X2/X2SpritePreparationClock.cs)
-then steps the six [priority queues](native-code/x2/x2-service-00d834.md),
+steps the six [priority queues](native-code/x2/x2-service-00d834.md),
 the three empty fixed slots, the optional player and the call to `$7E:2680`.
 Each queue has a 130-clock empty path. An occupied slot adds 280 loop
 clocks and 1,716 clocks for [packing](native-code/x2/x2-service-00d25a.md).
@@ -91,6 +92,44 @@ The [record tests](../../XSharp.Tests/X2SpritePreparationTests.cs) isolate
 the interrupted instruction. Two uninterrupted Gap controls start at the
 earlier `$D36D` boundary. Synthetic cases vary the absolute phase, queue
 membership, player visibility and the JSL handoff.
+
+### From the main return through the HUD
+
+[PrepareFromMain](../../XSharp.Gameplay.X2/X2SpriteCommandClock.cs)
+takes the clock at `$CF4E`, low WRAM and the six live priority lengths.
+It returns the times at `$DC50`, `$D25A` and `$D36D` and advances the CPU to
+`$7E:2680`. The [prefix](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Hud.cs)
+uses the two camera positions and [event directory](native-code/x2/x2-event-dispatch.md).
+Supply bank 29 for a crossing. On input 1994, camera X went from 384
+to 383. The [stage 02 directory](native-placements/x2.md) jumps from
+column `$08` to `$0D`, so column `$0B` takes the empty lookup. A populated
+column still needs instruction timing for HDMA or a concurrent interrupt.
+An uninterrupted populated scan uses its existing aggregate work once.
+
+The [pause check](native-code/x2/x2-pause-open.md) must reject the
+mapped edge at `$9F55`. The ordinary [HUD](native-code/x2/x2-shared-00d4bb.md)
+uses selectors 0 and 4 and a zero word at `$1F1F`. The filled loop skips a
+partial segment for an exact multiple of eight. The empty loop always
+writes its last segment. The two Gap instruction logs include that extra
+filled segment at 18 of 18. They give 10,038 HUD clocks over 441
+instructions. At 16 of 16 the earlier branch gives 9,666 clocks over 423.
+
+For the delayed Basic pass, PLP at `$CF4D` leaves the CPU at line 210 H=520.
+Each interval includes the instruction calling the next routine.
+
+| From | To | Intrinsic | Refresh | HDMA | Arrival |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `$CF4E` at 3300561972 | `$DC50` | 88 | 40 | 0 | 3300562100 |
+| `$DC50` | `$D25A` | 1,018 | 0 | 72 | 3300563190 |
+| `$D25A` | `$D36D` | 9,666 | 320 | 530 | 3300573706 |
+
+The transfers on lines 210 through 218 add 72, 72, 66, 64, 64, 72, 64,
+64 and 64 clocks. With the mask clear the first list starts at
+3300573104. [Prefix tests](../../XSharp.Tests/X2SpriteHudTests.cs)
+check all 15 complete Basic intervals, both Gap controls, camera direction,
+health clamping and the sampling point at `$D4AD`. Their stage directory
+is synthetic. The caller still supplies the initial CPU phase and the
+queue lengths before the display clears them.
 
 ### Weather HDMA during the queue scans
 
@@ -135,7 +174,7 @@ The [source receipt](../../XSharp.Tests/Fixtures/X2/basic-weather-source.json)
 identifies the matching scene memory. This component covers synchronized
 indirect runs with both channels active or a zero mask. It assumes stable
 descriptor layouts, the current field's setup and no simultaneous general DMA.
-The caller still owns timing before `$D36D` and after `$7E:2680`.
+The caller owns timing before the chosen entry and after `$7E:2680`.
 Normal gameplay admission and aggregate main work remain limited to the
 no-HDMA profile. These checks do not predict the full scene from frame zero.
 

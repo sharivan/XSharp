@@ -3,7 +3,7 @@ using XSharp.Engine.Parity;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>
-/// BSNESv115+ noninterlaced NTSC horizontal DMA during the X2 list scans.
+/// BSNESv115+ noninterlaced NTSC horizontal DMA during X2 sprite preparation.
 /// Supports the paired indirect mode-two descriptors of $07:FE93 with
 /// simultaneous runs of words. No row payload or next-field state is read.
 /// </summary>
@@ -20,7 +20,8 @@ internal sealed class X2SpriteHdma
 
     private X2SpriteHdma() { }
 
-    internal static X2SpriteHdma? FromPublished(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory)
+    internal static X2SpriteHdma? FromPublished(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        bool afterPlp = false)
     {
         if (memory.Length != X2SceneMemory.BytesPerFrame)
             throw new ArgumentException("Expected X2 low WRAM at sprite preparation.", nameof(memory));
@@ -59,11 +60,11 @@ internal sealed class X2SpriteHdma
             throw new NotSupportedException("Expected a nonempty pair of weather HDMA tables.");
         plan.transfers[line - 1] = Transfer.End;
 
-        // Entry at $D36D follows JSR $D36D. Its last two stack accesses
-        // each take eight clocks and can leave the HDMA request pending.
+        // $D36D follows JSR (two final eight-clock accesses). $CF4E
+        // follows PLP (a six-clock idle then an eight-clock pull).
         int sinceRequest = clock.HorizontalMasterCycles - RequestH;
-        if (sinceRequest is >= 0 and < 16 && clock.Scanline < line)
-            plan.cyclesBeforeHalt = 1 - sinceRequest / 8;
+        if (sinceRequest >= 0 && sinceRequest < (afterPlp ? 14 : 16) && clock.Scanline < line)
+            plan.cyclesBeforeHalt = sinceRequest < 8 ? 1 : 0;
         return plan;
     }
 

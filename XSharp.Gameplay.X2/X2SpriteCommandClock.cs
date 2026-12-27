@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using XSharp.Engine.Parity;
 using static XSharp.Gameplay.X2.X2SpriteCommandBoundary;
 
@@ -5,6 +6,9 @@ namespace XSharp.Gameplay.X2;
 
 public readonly record struct X2SpritePreparationResult(long IntrinsicMasterCycles, int HdmaLines, int HdmaMasterCycles,
     long? NmiEntry, long NmiDuration, bool ReplacedIdle, bool AwaitingSample);
+
+public readonly record struct X2SpritePostMainResult(long EventScanEntry, long HudEntry, long ListsEntry,
+    X2SpritePreparationResult Work);
 
 public readonly record struct X2SpriteCommandResult(long Masked, long PageSelected, int PageReads,
     long CommandStarted, int CommandReads, long Restored, int NmiCount, long LastNmiEntry);
@@ -28,20 +32,65 @@ public static class X2SpriteCommandClock
         bool playerVisible, ReadOnlySpan<byte> priorityCounts)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        var (before, after) = QueueSizes(playerVisible, priorityCounts);
+        var hdma = X2SpriteHdma.FromPublished(clock, memory);
+        var timing = new X2GraphicsInterruptTiming(clock);
+        new X2SpritePreparationClock(timing, hdma).Run(before, playerVisible, after, priorityCounts);
+        return Report(timing, hdma);
+    }
+
+    /// <summary>
+    /// Start at $CF4E, after PLP, with the display post still pending.
+    /// Supply low WRAM at that boundary and six live $E8..ED counts, before
+    /// the caller clears them. Camera crossings need the stage's bank 29.
+    /// Supports the ordinary player HUD, empty auxiliary slots and the
+    /// final pause rejection. Active HDMA requires empty scanned columns.
+    /// Work covers the entire interval through arrival at $7E:2680.
+    /// </summary>
+    public static X2SpritePostMainResult PrepareFromMain(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29 = default)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        var hdma = X2SpriteHdma.FromPublished(clock, memory, afterPlp: true);
+        if (memory[0x1F22] != 0 || memory[0x1F23] != 4 || Word(memory, 0x1F1F) != 0)
+            throw new NotSupportedException("Expected the ordinary X2 player HUD.");
+        if (memory[0x1F4F] != 0 || (memory[0xA56] & 1) != 0 || (memory[0xA13] & 0x10) != 0)
+            throw new NotSupportedException("Expected the ordinary X2 pause check with no mapped edge.");
+        if (memory[0xAE8] != 0 || memory[0xB08] != 0 || memory[0xB28] != 0)
+            throw new NotSupportedException("Expected the three X2 auxiliary slots to be empty.");
+
+        bool playerVisible = memory[0x9E6] != 0;
+        var (before, after) = QueueSizes(playerVisible, priorityCounts);
+        var timing = new X2GraphicsInterruptTiming(clock);
+        var preparation = new X2SpritePreparationClock(timing, hdma);
+        var (events, hud, lists) = preparation.BeforeLists(
+            Word(memory, 0x1E7A), Word(memory, 0x1E7C), Word(memory, 0x1E5D), Word(memory, 0x1E60),
+            memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD]);
+        preparation.Run(before, playerVisible, after, priorityCounts);
+        return new(events, hud, lists, Report(timing, hdma));
+
+        static ushort Word(ReadOnlySpan<byte> data, int address) =>
+            BinaryPrimitives.ReadUInt16LittleEndian(data[address..]);
+    }
+
+    private static (int Before, int After) QueueSizes(bool playerVisible, ReadOnlySpan<byte> priorityCounts)
+    {
         if (priorityCounts.Length != 6)
             throw new ArgumentException("Expected six X2 priority counts.", nameof(priorityCounts));
+        foreach (byte count in priorityCounts)
+            if (count > 32)
+                throw new ArgumentException("An X2 priority queue holds at most 32 slots.", nameof(priorityCounts));
         int before = priorityCounts[0] + priorityCounts[1] + priorityCounts[2];
         int after = priorityCounts[3] + priorityCounts[4] + priorityCounts[5];
         if (before + after + (playerVisible ? 1 : 0) > 64)
             throw new ArgumentException("The X2 record buffer holds at most 64 slots.", nameof(priorityCounts));
+        return (before, after);
+    }
 
-        var hdma = X2SpriteHdma.FromPublished(clock, memory);
-        var timing = new X2GraphicsInterruptTiming(clock);
-        new X2SpritePreparationClock(timing, hdma).Run(before, playerVisible, after, priorityCounts);
-        return new(timing.Intrinsic, hdma?.Lines ?? 0, hdma?.MasterCycles ?? 0,
+    private static X2SpritePreparationResult Report(X2GraphicsInterruptTiming timing, X2SpriteHdma? hdma) =>
+        new(timing.Intrinsic, hdma?.Lines ?? 0, hdma?.MasterCycles ?? 0,
             timing.Count == 0 ? null : timing.LastEntry, timing.LastHandler.ElapsedMasterCycles,
             timing.ReplacedIdle, timing.AwaitingSample);
-    }
 
     /// <summary>
     /// Start just after JSL and return at $D2AA. The $7F48 cache check uses

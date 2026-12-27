@@ -298,12 +298,13 @@ public sealed class X2NormalGameplayClock
         }
 
         int count = checked(beforePlayer.Length + afterPlayer.Length);
-        int preparation = X2SpriteCommandWorkPlanner.PrepareNormal(previousCameraX, previousCameraY, CameraX, CameraY,
-            life, maximumLife, visible, count,
-            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements);
-        Charge(preparation - X2SpriteCommandWorkPlanner.ListsToCommandMasterCycles(visible, count));
+        if (count > 6 * 32)
+            throw new ArgumentException("The six X2 priority queues hold at most 192 slots.");
         var spriteTiming = new X2GraphicsInterruptTiming(Clock);
-        new X2SpritePreparationClock(spriteTiming).Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
+        var preparation = new X2SpritePreparationClock(spriteTiming);
+        preparation.BeforeLists(previousCameraX, previousCameraY, CameraX, CameraY, life, maximumLife,
+            image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements);
+        preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
         Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count + (visible ? 1 : 0)];
         beforePlayer.CopyTo(records);
         if (visible)

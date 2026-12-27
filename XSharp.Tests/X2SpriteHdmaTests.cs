@@ -8,7 +8,7 @@ public sealed class X2SpriteHdmaTests
 {
     // Construct only the two descriptor layouts and their published run
     // lengths. Indirect source addresses and palette data do not affect work.
-    private static byte[] Published(bool enabled = true, bool requested = true)
+    internal static byte[] Published(bool enabled = true, bool requested = true)
     {
         var memory = new byte[X2SceneMemory.BytesPerFrame];
         if (enabled) memory[0xC4] = 0x30;
