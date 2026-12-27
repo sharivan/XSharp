@@ -166,7 +166,7 @@ Zero certified movies is zero coverage. Partial checks run separately.
 
 The [timeline fixture](../parity/movie-timeline-progress.json) names fields
 that matched the original from sample zero through the last input in 21
-recordings. It covers 24,196 states and 110,280 field comparisons. Twelve
+recordings. It covers 24,196 states and 114,294 field comparisons. Fourteen
 cases include position, stored velocity, camera, controller family, image
 and image timer together. The others protect only their listed fields.
 The scope test checks every recording by movie hash against the
@@ -175,9 +175,13 @@ sample count and scene digest. The simulator receives no timeline fixture,
 expected coordinates or timing corrections.
 
 The six-field checks include `Penguin Stage (entering the cave)` (2,839
-states), `Penguin Stage` (2,745) and `Tornado Fang` (2,036). The controller
-family tracks the active dispatcher. Raw controller state, RNG and other
-scene fields can still differ.
+states), `Penguin Stage (post capsule)` (733), `Penguin Stage (ride armor)`
+(605), `Penguin Stage` (2,745) and `Tornado Fang` (2,036). In the two
+X1 ride armor sequences, the checker verifies the linked pilot's atlas
+frame and reads the timer from its script while X is mounted. The
+controller family tracks the active dispatcher. The separate
+`rawStateFamily` measurement can differ while the vehicle handles input.
+RNG and other scene fields can also differ.
 
 Use a separate output directory for each build. Supply the BK2 directory
 as `XSHARP_PROGRESS_MOVIES`, the output of LevelSmoke as `XSHARP_TIMELINE_RUN`

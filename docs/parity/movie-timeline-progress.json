@@ -111,7 +111,7 @@
       "states": 733,
       "movieSha256": "eafcf9dd707c4875f1a61420fb67367b95c04297b2c0687fbc710204f800eaad",
       "sceneSha256": "ad9cbd16a78bc264c118141403b01fe89220190e86f18422b28659db7b40a375",
-      "fields": ["position", "velocity", "camera"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "Penguin Stage (ride armor).bk2",
@@ -121,7 +121,7 @@
       "states": 605,
       "movieSha256": "e74b9b39c9b6caaf47a2c0216d1483387069be3fbd41379748bfbd333866120d",
       "sceneSha256": "7431454a84272c46b2bfe846003c1feb7d09a83c7327f7e6f294b090be52305f",
-      "fields": ["position", "velocity", "camera"]
+      "fields": ["position", "velocity", "camera", "controllerFamily", "image", "imageTimer"]
     },
     {
       "movie": "Penguin Stage.bk2",

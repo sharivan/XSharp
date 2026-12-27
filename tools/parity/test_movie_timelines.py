@@ -14,8 +14,8 @@ class TimelineTests(unittest.TestCase):
         cases = gate.cases()
         self.assertEqual(len(cases), 21)
         self.assertEqual(sum(c['states'] for c in cases), 24196)
-        self.assertEqual(sum(c['states'] * len(c['fields']) for c in cases), 110280)
-        self.assertEqual(sum(tuple(c['fields']) == gate.FIELDS for c in cases), 12)
+        self.assertEqual(sum(c['states'] * len(c['fields']) for c in cases), 114294)
+        self.assertEqual(sum(tuple(c['fields']) == gate.FIELDS for c in cases), 14)
         inventory = gate.scene.document(gate.scene.ROOT / 'docs/parity/movie-coverage.json')['movies']
         captures = wram.read_manifest(gate.scene.ROOT / wram.RECEIPT)['movies']
         for case in cases:
@@ -30,17 +30,21 @@ class TimelineTests(unittest.TestCase):
     def test_penguin_and_tornado_fang_require_all_six_fields_through_the_last_input(self):
         cases = {case['movie']: case for case in gate.cases()}
         for name, states in (('Penguin Stage (entering the cave).bk2', 2839),
+                             ('Penguin Stage (post capsule).bk2', 733),
+                             ('Penguin Stage (ride armor).bk2', 605),
                              ('Penguin Stage.bk2', 2745), ('Tornado Fang.bk2', 2036)):
             case = cases[name]
             with self.subTest(movie=name):
                 self.assertEqual((case['states'], tuple(case['fields'])), (states, gate.FIELDS))
                 ok = dict(equal=states, different=0, unavailable=0)
+                metrics = dict.fromkeys(gate.FIELDS, ok)
+                gate.check_fields(case, dict(metrics=metrics))
                 for field in gate.FIELDS:
-                    metrics = dict.fromkeys(gate.FIELDS, ok)
-                    metrics[field] = dict(equal=states - 1, different=1, unavailable=0,
-                                          firstDifference=dict(frame=states - 1))
-                    with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
-                        gate.check_fields(case, dict(metrics=metrics))
+                    for failure in (dict(equal=states - 1, different=1, unavailable=0,
+                                         firstDifference=dict(frame=states - 1)),
+                                    dict(equal=states - 1, different=0, unavailable=1, firstUnavailable=states - 1)):
+                        with self.subTest(field=field, failure=failure), self.assertRaisesRegex(ValueError, field):
+                            gate.check_fields(case, dict(metrics={**metrics, field: failure}))
 
     def test_rejects_damaged_or_mislabeled_scopes(self):
         fixture = gate.scene.document(gate.FIXTURE)
@@ -105,7 +109,7 @@ class RecordedTimelineTests(unittest.TestCase):
         result = gate.check(Path(os.environ['XSHARP_PROGRESS_MOVIES']), Path(os.environ['XSHARP_TIMELINE_RUN']),
                             [Path(p) for p in paths if p])
         self.assertFalse(result['wholeSceneParity'])
-        self.assertEqual(result['comparisons'], 110280)
+        self.assertEqual(result['comparisons'], 114294)
 
 
 if __name__ == '__main__':
