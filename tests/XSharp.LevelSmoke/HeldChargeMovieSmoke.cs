@@ -5,10 +5,12 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using InputKeys = XSharp.Engine.Keys;
 
 internal static class HeldChargeMovieSmoke
 {
@@ -18,7 +20,6 @@ internal static class HeldChargeMovieSmoke
 
     // Read the presentation chosen by the renderer independently of the
     // controller. On a request tick they deliberately disagree.
-    private static readonly PropertyInfo Dash = PlayerProperty("HorizontalDashPresentation");
     private static readonly PropertyInfo Air = PlayerProperty("AirPresentation");
     private static readonly PropertyInfo Wall = PlayerProperty("WallSlidePresentation");
     private static readonly MethodInfo WallSide = typeof(Player)
@@ -26,21 +27,43 @@ internal static class HeldChargeMovieSmoke
     private static readonly PropertyInfo Walk = PlayerProperty("WalkingPresentationIndex");
     private static readonly PropertyInfo WalkTimer = PlayerProperty("WalkingPresentationTicks");
     private static readonly PropertyInfo Arm = PlayerProperty("NativeArmFiringState");
+    private static readonly PropertyInfo AirDash = PlayerProperty("ArmorAirDashState");
+    private static readonly PropertyInfo Command = PlayerProperty("CommandDashSnapshot");
+    private static readonly PropertyInfo Parser = Command.PropertyType.GetProperty("Parser")!;
+    private static readonly PropertyInfo CommandActive = Command.PropertyType.GetProperty("Active")!;
+    private static readonly PropertyInfo CommandUpward = Command.PropertyType.GetProperty("Upward")!;
+    private static readonly PropertyInfo CommandStarted = Command.PropertyType.GetProperty("Started")!;
+    private static readonly FieldInfo AirSpeed = typeof(Player)
+        .GetField("baseHSpeed", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    private static readonly PropertyInfo ArmRequest = PlayerProperty("PendingX3ArmRequest");
+    private static readonly FieldInfo ShotAge = typeof(Player)
+        .GetField("shotFrameCounter", BindingFlags.Instance | BindingFlags.NonPublic)!;
     private static readonly MethodInfo ArmorPose = typeof(Player)
         .GetMethod("TryGetNativeArmorPose", BindingFlags.Instance | BindingFlags.NonPublic)!;
     private static readonly PropertyInfo ArmorImage = ArmorPose.GetParameters()[0].ParameterType
         .GetElementType()!.GetProperty("Image")!;
+    private static readonly PropertyInfo ArmorUpward = ArmorImage.DeclaringType!.GetProperty("Upward")!;
 
-    private static (int Image, int? Ticks) MovementPose(Player x)
+    private static InputKeys X3ActionKeys(int pad) =>
+        ((pad & 0x0800) != 0 ? InputKeys.UP : 0) | ((pad & 0x0400) != 0 ? InputKeys.DOWN : 0) |
+        ((pad & 0x0200) != 0 ? InputKeys.LEFT : 0) | ((pad & 0x0100) != 0 ? InputKeys.RIGHT : 0) |
+        ((pad & 0x8000) != 0 ? InputKeys.JUMP : 0) | ((pad & 0x4000) != 0 ? InputKeys.SHOT : 0) |
+        ((pad & 0x0080) != 0 ? InputKeys.DASH : 0);
+
+    private static bool IsAirDash(byte action) => action is 0x54 or 0x56 or 0x68 or 0x6A;
+
+    internal static (int Image, int? Ticks)? MovementPose(Player x, out bool upward)
     {
+        upward = false;
         object?[] args = [null];
         if ((bool)ArmorPose.Invoke(x, args)!)
         {
             var firing = (SnesArmFiringControl.State)Arm.GetValue(x)!;
+            upward = (bool)ArmorUpward.GetValue(args[0])!;
             return ((byte)ArmorImage.GetValue(args[0])!, firing.Active ? firing.Remaining : null);
         }
-        if (Dash.GetValue(x) is ValueTuple<OriginalGame, byte, string> dash)
-            return (dash.Item2, null);
+        if (x.HorizontalDashPresentation is { } dash)
+            return (dash.Image, dash.Ticks);
         if ((x.MovementRequestPresentation ?? (Player.X1RequestPose?)Wall.GetValue(x)) is { } request)
             return (request.Image, null);
         if (Air.GetValue(x) is Player.X1AirPose air)
@@ -49,12 +72,12 @@ internal static class HeldChargeMovieSmoke
         {
             ReadOnlySpan<int> offsets = [0, 1, 3, 6, 9, 12, 14, 16, 19, 22];
             int cell = offsets.IndexOf(index);
-            if (cell >= 0 && x.CurrentAnimationName == "Walking")
-                return (3 + cell, ticks);
+            if (cell >= 0 && x.CurrentAnimationName is "Walking" or "ShootWalking")
+                return ((x.CurrentAnimationName == "ShootWalking" ? 0x0D : 3) + cell, ticks);
         }
         if (x.CurrentAnimationName == "PreWalking")
             return (0x51, null);
-        throw new InvalidDataException($"Unrecognized movement pose {x.State}/{x.CurrentAnimationName}.");
+        return null;
     }
 
     public static int Run(BaseEngine engine, string folder)
@@ -75,12 +98,15 @@ internal static class HeldChargeMovieSmoke
         var mismatches = new Dictionary<string, string>();
         int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
         bool heartRoute = start.Game == OriginalGame.X3 && Word(0x9EC) == 0xCEC3;
+        bool neonRoute = start.Game == OriginalGame.X3 && Word(0x9EC) == 0xCEC9;
+        bool climbRoute = start.Game == OriginalGame.X3 && Word(0x9EC) == 0xCEBD;
+        bool checkRandom = heartRoute || neonRoute || climbRoute;
         int samples = Word(0x9EC) switch
         {
             0xA4D1 => 283, // Moth, through the first eight fragments and the following task hold
-            0xCEC3 => 209, // Catfish, Heart Tank contact, hold, re-entry and next slide
-            0xCEBD => 456, // Catfish, both shots, wall jumps and the following dash jump
-            0xCEC9 => 82,  // Catfish, idle blink, dash jump and interrupted wall kick
+            0xCEC3 => 482, // Catfish, complete Heart Tank input stream plus the initial snapshot
+            0xCEBD => 1364, // Catfish, complete climb through the body capsule dialogue and return to idle
+            0xCEC9 => 702, // Catfish, complete Neons input stream plus the initial snapshot
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
         if (start.Game == OriginalGame.X2)
@@ -104,23 +130,24 @@ internal static class HeldChargeMovieSmoke
                 mismatches.TryAdd(field, $"{field} at {frame}: {detail}");
         }
 
-        int ShotAddress(Weapon weapon)
+        (int Address, SnesObjectPoolController Controller) ShotSlot(Weapon weapon)
         {
             foreach (var controller in engine.Entities.OfType<SnesObjectPoolController>())
                 if (controller.StartAddress == 0x10D8 && controller.Pool.TryGetOwnedSlot(weapon.Index, out var slot))
-                    return slot.Address;
+                    return (slot.Address, controller);
             throw new InvalidDataException($"Missing weapon slot for {weapon.Index} at {frame}.");
         }
 
-        void CheckArmShots(Weapon[] active)
+        void CheckX3Shots(Weapon[] active)
         {
             int count = sample[0xA0D];
-            Check(active.Length == count && sample[0xA55] == count,
-                "arm count", $"{active.Length} vs {count}");
+            int charged = active.Count(w => w is X3ArmOrbWeapon or NativeX3Buster { WeaponId: 1 or 3 });
+            Check(active.Length == count && sample[0xA55] == charged,
+                "buster counts", $"{active.Length}/{charged} vs {count}/{sample[0xA55]}");
             var seen = new HashSet<int>();
             foreach (var weapon in active)
             {
-                int address = ShotAddress(weapon);
+                var (address, slots) = ShotSlot(weapon);
                 Check(seen.Add(address) && sample[address] == 1, "arm occupancy", $"{address:X4}");
                 var origin = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(address + 5), sample[address + 4]),
                     FixedSingle.FromPixelsAndSubPixels(Word(address + 8), sample[address + 7]));
@@ -130,25 +157,28 @@ internal static class HeldChargeMovieSmoke
                 if (weapon is NativeX3Buster buster)
                 {
                     var shot = buster.OriginalState;
-                    Check(address == 0x10D8 && shot.Id == 3 && sample[address + 10] == shot.Id &&
+                    Check(shot.Id is 0 or 1 or 3 or 6 && sample[address + 10] == shot.Id &&
                         shot.Routine == sample[address + 1] && shot.State == sample[address + 2] &&
                         shot.Substate == sample[address + 3] && shot.CanDamage == (sample[address + 0x30] == 0),
-                        "second arm state", $"{address:X4} {shot}");
-                    // The firing pass still reads the gun. The reused slot retains the
-                    // carrier's velocity until flight and its pattern until initialization.
-                    if (sample[address + 2] == 2 && sample[address + 3] == 1)
-                        Check(buster.Velocity == speed, "second arm speed", $"{buster.Velocity} vs {speed}");
+                        "buster state", $"{address:X4} {shot}");
+                    // Only the full shot keeps its predecessor's velocity until flight.
+                    if (shot.Id is 0 or 1 or 6 || sample[address + 2] == 2 && sample[address + 3] == 1)
+                        Check(buster.Velocity == speed, "buster speed", $"{buster.Velocity} vs {speed}");
                     bool visible = (sample[address + 14] & 128) != 0;
-                    Check(buster.Visible == visible, "second arm visibility", $"{address:X4} {buster.Visible} vs {visible}");
+                    Check(buster.Visible == visible, "buster visibility", $"{address:X4} {buster.Visible} vs {visible}");
+                    // $01:8974 draws selector zero on reservation. The slot still
+                    // holds its preceding hitbox until $01:8A49 on the next visit.
+                    int hitbox = shot.Id == 1 && shot.State == 0 && shot.Substate == 0
+                        ? slots.Pool.ReadRetainedWord(weapon.Index, 0x20) : shot.HitboxAddress;
                     // A flight leaving the viewport clears +0E on the last
                     // visit but still has a live slot and a valid pattern.
                     if (visible || sample[address + 1] == 8)
-                        Check(shot.HitboxAddress == Word(address + 0x20) && shot.AnimationScript == Word(address + 0x14) &&
+                        Check(hitbox == Word(address + 0x20) && shot.AnimationScript == Word(address + 0x14) &&
                             shot.AnimationRemaining == sample[address + 0x13] && shot.AnimationFlags == sample[address + 15] &&
-                            shot.AnimationFrame == (sample[address + 0x17] & 127), "second arm pose", $"{shot}");
+                            shot.AnimationFrame == (sample[address + 0x17] & 127), "buster pose", $"{shot}, +20={hitbox:X4} vs {Word(address + 0x20):X4}");
                     else
                         Check(shot.State == 0 && shot.Substate == 0 && shot.AnimationScript == 0,
-                            "second arm reservation", $"{shot}");
+                            "buster reservation", $"{shot}");
                     continue;
                 }
                 if (weapon is not X3ArmOrbWeapon orb)
@@ -175,6 +205,67 @@ internal static class HeldChargeMovieSmoke
                         state.AnimationFrame == (sample[address + 0x17] & 127) && state.AnimationFlags == sample[address + 15],
                         "orb pose", $"{address:X4} {state}");
             }
+            // A second shot can reserve the adjacent slot while the first still shows its impact.
+            for (int address = 0x10D8; address < 0x1318; address += 0x40)
+                Check(seen.Contains(address) == (sample[address] != 0), "weapon slots", $"{address:X4}");
+        }
+
+        void CheckX3AirInput(Player x, byte previousAction, bool previousShot, SnesArmFiringControl.State firing)
+        {
+            const InputKeys mask = InputKeys.MOVEMENT_KEYS | InputKeys.DASH | InputKeys.JUMP | InputKeys.SHOT;
+            var held = X3ActionKeys(Word(0xA0E));
+            var pressed = X3ActionKeys(Word(0xA12));
+            Check(x.PhysicalKeys == movie[frame - 1] && (x.Keys & mask) == held &&
+                (x.Keys & ~x.LastKeys & mask) == pressed, "air input",
+                $"{x.PhysicalKeys}, {x.Keys & mask}/{x.Keys & ~x.LastKeys & mask} vs {movie[frame - 1]}, {held}/{pressed}");
+            var command = Command.GetValue(x)!;
+            var parser = (CommandDashControl.State)Parser.GetValue(command)!;
+            var direction = sample[0xA2C] == 2 ? X3ActionKeys(sample[0xA2B] << 8) : InputKeys.NONE;
+            Check(parser.Direction == direction && parser.Remaining == sample[0xA29], "command window",
+                $"{parser} vs {direction}/{sample[0xA29]}");
+
+            byte action = sample[0x9DA];
+            if (action == 0x6A && sample[0x9DB] == 1 || action == 8 && previousAction == 0x6A)
+            {
+                // $04:8BCA decrements +4E before testing horizontal steering.
+                // The exit tick keeps the current cell without advancing it.
+                var recovery = (ArmorAirDashControl.State)AirDash.GetValue(x)!;
+                int age = (action == 8 ? 7 : 8) - recovery.RecoveryRemaining;
+                Check(recovery.Upward && recovery.RecoveryRemaining == sample[0xA26] &&
+                    age is >= 0 and <= 7 && Word(0x9EC) == 0xD25F + 3 * (age / 3) && sample[0x9EB] == 3 - age % 3,
+                    "upward recovery", $"{recovery} vs {Word(0x9EC):X4}/{sample[0x9EB]}, +4E={sample[0xA26]}");
+            }
+            if (IsAirDash(action))
+            {
+                var dash = (ArmorAirDashControl.State)AirDash.GetValue(x)!;
+                bool upward = action is 0x68 or 0x6A;
+                bool active = action is 0x54 or 0x68;
+                Check(dash.Upward == upward && dash.Initialized == (sample[0x9DB] == 1) &&
+                    dash.Timer == sample[0xA2A], "air dash", $"{dash} vs {action:X2}/{sample[0x9DB]} timer {sample[0xA2A]}");
+                if (active)
+                {
+                    // +7E bit 6 distinguishes a button dash from a matching second direction edge.
+                    bool tapped = (sample[0xA56] & 0x40) == 0;
+                    Check((bool)CommandActive.GetValue(command)! == tapped &&
+                        (bool)CommandUpward.GetValue(command)! == (tapped && upward) &&
+                        (bool)CommandStarted.GetValue(command)! == (tapped && previousAction != action),
+                        "dash origin", $"{command} vs tapped={tapped}, upward={upward}");
+                    if (upward)
+                        Check(Word(0x9EC) == 0xD248 + 3 * dash.AnimationEntry && dash.AnimationRemaining == sample[0x9EB],
+                            "upward dash script", $"{dash.AnimationEntry}/{dash.AnimationRemaining} vs {Word(0x9EC):X4}/{sample[0x9EB]}");
+                }
+            }
+            else if (action is 0x4E or 0x50 && sample[0x9DB] == 0 && IsAirDash(previousAction))
+            {
+                // The first shot consumes a Y release, the stored shot a new Y press.
+                // Both carry B's fresh edge into the deferred air selector.
+                bool second = action == 0x50;
+                Check(x.PressedJump && (second ? x.PressedShot : previousShot && !x.PressingShot) &&
+                    firing.UpwardDash == (previousAction is 0x68 or 0x6A) &&
+                    firing.PendingSelector == (second ? 73 : 67) + (sample[0x9E7] & 7) &&
+                    Word(0x9F4) == 0x553 && (FixedSingle)AirSpeed.GetValue(x)! == FixedSingle.FromSubpixels(Word(0xA34)),
+                    "Neon jump", $"{firing}, jump={x.PressedJump}, shot={x.PressingShot}, air speed={AirSpeed.GetValue(x)}");
+            }
         }
 
         void CheckWheel(Weapon[] active)
@@ -189,7 +280,7 @@ internal static class HeldChargeMovieSmoke
                     Check(false, "weapon actor", weapon.GetType().Name);
                     continue;
                 }
-                int address = ShotAddress(wheel);
+                int address = ShotSlot(wheel).Address;
                 int fragment = wheel.FragmentNumber;
                 var actual = wheel.ChargedState;
                 if (!seen.Add(address) || address != 0x10D8 + (fragment == 0 ? 0 : 9 - fragment) * 64 ||
@@ -221,6 +312,9 @@ internal static class HeldChargeMovieSmoke
         {
             bool previousFreeze = engine.Freezing;
             byte previousTask = sample[0x9CB];
+            byte previousAction = sample[0x9DA];
+            bool previousGunTimer = sample[0xA28] != 0xFF;
+            bool previousShot = (Word(0xA0E) & 0x4000) != 0;
             scene.ReadExactly(sample);
             bool released = (Word(0xA0E) & 0x4000) == 0;
             if (frame > 0)
@@ -232,6 +326,8 @@ internal static class HeldChargeMovieSmoke
                     "task", $"held={engine.Demo.TaskHeld} vs {held}, elapsed={engine.FrameCounter - before}");
             }
 
+            if (checkRandom)
+                Check(engine.RNG.Value == Word(0x9D6), "RNG", $"{engine.RNG.Value:X4} vs {Word(0x9D6):X4}");
             Check(engine.Demo.Position == frame, "input", $"{engine.Demo.Position} vs {frame}");
             var x = engine.Player;
             Check(x.PressingShot == !released, "fire input", $"held={x.PressingShot} vs {Word(0xA0E):X4}");
@@ -268,10 +364,24 @@ internal static class HeldChargeMovieSmoke
             var active = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove).ToArray();
             if (start.Game == OriginalGame.X3)
             {
+                // +$50 belongs to ordinary firing poses. A stored arm script
+                // has its own clock, so compare from activation through expiry.
+                if (sample[0xA28] != 0xFF || previousGunTimer)
+                {
+                    int ticks = x.Shooting ? Consts.SHOT_DURATION - (int)ShotAge.GetValue(x)! : 0xFF;
+                    Check(ticks == sample[0xA28], "gun timer", $"{ticks} vs {sample[0xA28]}");
+                }
+                if (sample[0x9DA] is 0 or 0x56 or 0x6A ||
+                    sample[0x9DA] == 8 && previousAction is 0x56 or 0x6A)
+                    Check(x.WalkingResumeUpdatesRemaining == sample[0xA27], "walk resume",
+                        $"{x.WalkingResumeUpdatesRemaining} vs {sample[0xA27]}");
                 if (weapon == BaseEngine.TornadoFangWeaponId)
                     Check(engine.GetWeaponEnergy(weapon) == (Word(0x1FC9) & 0x3FFF), "Tornado Fang energy",
                         $"{engine.GetWeaponEnergy(weapon)} vs {Word(0x1FC9) & 0x3FFF}");
                 var firing = (SnesArmFiringControl.State)Arm.GetValue(x)!;
+                if (frame > 0 && !engine.Demo.TaskHeld && !previousFreeze &&
+                    (sample[0x9DA] is 6 or 8 or 0x4E or 0x50 || IsAirDash(sample[0x9DA])))
+                    CheckX3AirInput(x, previousAction, previousShot, firing);
                 if (sample[0x9DA] is 0x4E or 0x50)
                 {
                     bool second = sample[0x9DA] == 0x50;
@@ -280,7 +390,9 @@ internal static class HeldChargeMovieSmoke
                 }
                 else
                     Check(!firing.Active, "arm recovery", $"{firing}");
-                CheckArmShots(active);
+                var request = (byte)ArmRequest.GetValue(x)!;
+                Check(request == sample[0xA31], "stock request", $"{request} vs {sample[0xA31]}");
+                CheckX3Shots(active);
                 if (heartRoute)
                 {
                     Check(engine.Freezing == (sample[0x1F28] != 0), "item hold",
@@ -336,8 +448,12 @@ internal static class HeldChargeMovieSmoke
             }
             Check(facing == ((sample[0x9E9] & 64) == 0 ? Direction.LEFT : Direction.RIGHT)
                 && x.Health == (sample[0x9FF] & 127), "player", $"{x.State} {facing} {x.Health}");
+            // Walking to idle holds the outgoing walk cell for $00/00.
+            // The idle animation itself starts on the next visit.
+            bool idleRequest = start.Game == OriginalGame.X3 && sample[0x9DA] == 0 && sample[0x9DB] == 0;
             bool controller = sample[0x9DA] switch
             {
+                0 when idleRequest => x.Standing && x.MovementRequestPresentation != null,
                 0 => x.Standing && sample[0x9DB] == 2,
                 2 => x.PreWalking,
                 4 => x.WalkingOnly,
@@ -347,18 +463,42 @@ internal static class HeldChargeMovieSmoke
                 0x12 => x.WallSliding && ((sample[0x9DB] == 0) == (Wall.GetValue(x) == null)),
                 0x14 => x.Dashing,
                 0x18 => heartRoute && previousFreeze && x.Falling && sample[0x9DB] == 0,
+                0x1E => climbRoute && sample[0x9DB] == 4 && x.Standing,
                 0x20 => x.PostDashing,
-                0x4E => x.Falling && sample[0x9DB] == 2 && ((SnesArmFiringControl.State)Arm.GetValue(x)!).Active,
-                0x50 => x.Falling && ((SnesArmFiringControl.State)Arm.GetValue(x)!) is { Active: true, Second: true } shot &&
-                    sample[0x9DB] == (shot.PendingSelector == 0 ? 2 : 0),
-                0x54 => x.AirDashing,
-                0x56 => x.RecoveringAirDash,
+                0x4E or 0x50 => x.Falling && ((SnesArmFiringControl.State)Arm.GetValue(x)!) is { Active: true, Air: true } shot &&
+                    shot.Second == (sample[0x9DA] == 0x50) && sample[0x9DB] == (shot.PendingSelector == 0 ? 2 : 0),
+                0x54 or 0x68 => x.AirDashing,
+                0x56 or 0x6A => x.RecoveringAirDash,
                 _ => false
             };
             Check(controller, "controller", $"{x.State} vs {sample[0x9DA]:X2}/{sample[0x9DB]:X2}");
-            if (sample[0x9DA] != 0)
+            if (climbRoute && sample[0x9DA] == 0x1E)
             {
-                var movement = MovementPose(x);
+                // The capsule owns a separate idle script during the dialogue.
+                // Its release is requested after the last grounded player visit.
+                var capsule = engine.Entities.OfType<ArmorCapsule>().SingleOrDefault(c =>
+                    c.Alive && !c.MarkedToRemove && c.Game == OriginalGame.X3 &&
+                    c.Sequence == X3CapsuleSequence.Body && c.ControlsPlayer(x));
+                Check(capsule?.WaitState is { Animation: 0, Phase: X3PlayerWaitControl.Phase.Grounded or
+                    X3PlayerWaitControl.Phase.Releasing } wait && wait.Remaining == sample[0x9EB] &&
+                    Word(0x9EC) == 0xCEBD + 3 * wait.Entry && capsule.WaitImage == (sample[0x9EF] & 127),
+                    "capsule wait", $"{capsule?.WaitState}, image {capsule?.WaitImage} vs {Word(0x9EC):X4}/{sample[0x9EB]} image {sample[0x9EF] & 127}");
+                if (!engine.Demo.TaskHeld)
+                    Check(x.PhysicalKeys == movie[frame - 1], "capsule input", $"{x.PhysicalKeys} vs {movie[frame - 1]}");
+                continue;
+            }
+            if (sample[0x9DA] != 0 || idleRequest)
+            {
+                if (MovementPose(x, out bool upward) is not { } movement)
+                {
+                    // Keep the first differences in every field even if a later
+                    // controller diverges into a row with no movement image.
+                    Check(false, "unrecognized pose", $"{x.State}/{x.CurrentAnimationName} vs {sample[0x9EF] & 127}");
+                    continue;
+                }
+                if (start.Game == OriginalGame.X3)
+                    Check(upward == (sample[0x9EE] is 0x33 or 0x34), "movement sheet",
+                        $"upward={upward} vs {sample[0x9EE]:X2}");
                 Check(movement.Image == (sample[0x9EF] & 127), "movement pose",
                     $"{x.State} image {movement.Image} vs {sample[0x9EF] & 127}");
                 if (movement.Ticks is int remaining)
@@ -390,8 +530,7 @@ internal static class HeldChargeMovieSmoke
             Check(x.CurrentAnimationName == "Stand" && image == (sample[0x9EF] & 127),
                 "pose", $"{x.CurrentAnimationName} {shown} (image {image}) vs {sample[0x9EF] & 127}");
         }
-        if (start.Game == OriginalGame.X2)
-            Check(engine.Demo.Mode == DemoMode.Completed, "end", $"expected prefix completion, got {engine.Demo.Mode}");
+        Check(engine.Demo.Mode == DemoMode.Completed, "end", $"expected playback completion, got {engine.Demo.Mode}");
         if (frame != samples || mismatches.Count != 0)
             throw new InvalidDataException($"Compared {frame}/{samples} samples. " + string.Join(" | ", mismatches.Values));
         Console.WriteLine($"Matched {frame} initial snapshots including charge, weapon, palette, pose, HP, motion and camera.");

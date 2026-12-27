@@ -134,7 +134,7 @@ public partial class Player
     {
         if (nativeArmFiring?.Active == true)
         {
-            pose = new(nativeArmFiring.Game, false, nativeArmFiring.Image);
+            pose = new(nativeArmFiring.Game, nativeArmFiring.Snapshot.UsesUpwardSheet, nativeArmFiring.Image);
             return true;
         }
         if (x1RequestImage is byte outgoing && HasNativeArmUpgrade &&
@@ -144,9 +144,12 @@ public partial class Player
             pose = new(NativeChargeGame, false, outgoing);
             return true;
         }
-        if (armorAirDashControl?.UsesUpwardPose == true)
+        if (armorAirDashControl is { Upward: true } vertical &&
+            (vertical.Active || armorAirDashMotionPrepared && armorAirDashEntryUpward))
         {
-            pose = new(OriginalGame.X3, true, armorAirDashControl.UpwardImage);
+            // $04:8BCA keeps the vertical sheet through recovery and the
+            // $08/00 steering or expiry request. The gun reads the same cell.
+            pose = new(OriginalGame.X3, true, vertical.UpwardGunImage);
             return true;
         }
         pose = default;

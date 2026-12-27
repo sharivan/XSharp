@@ -463,6 +463,10 @@ internal static partial class Program
                 ? 0x1928 + puff.NativeSlot * 32
                 : s is XSharp.Engine.Entities.Weapons.BusterWeapon && shots != null &&
                     shots.Pool.TryGetOwnedSlot(s.Index, out var shot) ? shot.Address : (ushort)NativeSlot.GetValue(s)!,
+            tombot=s is XSharp.Engine.Entities.Enemies.Tombot.Tombot { Alive: true, Spawning: false, OriginalControl: { } flyer }
+                ? new { phase=flyer.Phase, subphase=flyer.Subphase, timer=flyer.Counter, interval=flyer.Interval,
+                    angle=flyer.Angle, turnPending=flyer.TurnPending, image=s.CurrentAnimation?.CurrentFrame,
+                    cursor=flyer.Animation.ScriptAddress, remaining=flyer.Animation.Remaining } : null,
             jamminger=s is XSharp.Engine.Entities.Enemies.Jamminger { Alive: true, Spawning: false, OriginalControl: { } pursuit }
                 ? new { phase=pursuit.Phase, subphase=pursuit.Subphase, timer=pursuit.Counter,
                     image=s.CurrentAnimation?.CurrentFrame, cursor=pursuit.Animation.ScriptAddress,

@@ -97,7 +97,10 @@ public partial class Player
         // $81:8514 returns without calling the native Player animation clock.
         // Keep blinking/palette handling alive while holding the existing pose.
         bool animating = Animating;
-        if (armorHeadMotionStopped || GigaCrushInvulnerable)
+        // The walk request still displays its outgoing cell. X3 initializes
+        // the standing script on the following visit without advancing it.
+        bool holdIdle = (x3WalkIdlePending || x3IdleInitializing) && Standing && !Shooting;
+        if (armorHeadMotionStopped || GigaCrushInvulnerable || holdIdle)
             Animating = false;
         try
         {

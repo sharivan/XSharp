@@ -61,26 +61,34 @@ public partial class Player
                 heldRise = held is >= 0x17 and <= 0x19 or >= 0x20 and <= 0x22;
             }
 
+            // The ceiling request keeps the outgoing rise cell for one
+            // update. Its first falling visit starts a fresh four-tick cell.
+            bool ceilingRequest = Physics is MegaManX3PhysicsProfile && Falling && initializeFallAfterTransition &&
+                WasBlockedUp && Velocity.Y < 0;
             int age;
             if (Falling && !initializeFallAfterTransition && !heldRise)
                 age = x1FallGunAge;
-            else if (heldRise || jumping && (NormalJumping || GoingUp))
+            else if (heldRise || ceilingRequest || jumping && (NormalJumping || GoingUp))
                 age = JumpScriptAge;
             else
                 return null;
-            if (age <= 0)
+            // $04:8505 selects the fall row before testing the kick.
+            // Its first image can be displayed with no elapsed ticks.
+            if (age <= 0 && !(Falling && WallJumpAge == 1 && Physics is MegaManX3PhysicsProfile &&
+                Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3))
                 return null;
 
-            int pose = (Falling && !heldRise ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);
+            int pose = (Falling && !heldRise && !ceilingRequest ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);
+            bool shooting = Shooting && !UsesX3DashRecoveryFallRow;
             (string sequence, int index) = pose switch
             {
-                0 => (Shooting ? "ShootJumping" : "Jumping", 0),
-                1 => (Shooting ? "ShootJumping" : "Jumping", 3),
-                2 => (Shooting ? "ShootGoingUp" : "GoingUp", 0),
-                3 => (Shooting ? "ShootFalling" : "Falling", 0),
-                _ => (Shooting ? "ShootFalling" : "Falling", 4)
+                0 => (shooting ? "ShootJumping" : "Jumping", 0),
+                1 => (shooting ? "ShootJumping" : "Jumping", 3),
+                2 => (shooting ? "ShootGoingUp" : "GoingUp", 0),
+                3 => (shooting ? "ShootFalling" : "Falling", 0),
+                _ => (shooting ? "ShootFalling" : "Falling", 4)
             };
-            return new X1AirPose((byte)((Shooting ? 0x20 : 0x17) + pose), (byte)(4 - (age & 3)), sequence, index);
+            return new X1AirPose((byte)((shooting ? 0x20 : 0x17) + pose), (byte)(4 - (age & 3)), sequence, index);
         }
     }
 }

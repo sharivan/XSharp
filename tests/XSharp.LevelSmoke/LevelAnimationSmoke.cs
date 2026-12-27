@@ -2919,6 +2919,9 @@ internal static class LevelAnimationSmoke
             var velocity = new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Word(0x9F2)),
                 XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Word(0x9F4)));
             var arm = (XSharp.Engine.Players.SnesArmFiringControl.State)armProperty.GetValue(x)!;
+            if (!burner)
+                X2MothCommandSmoke.Compare(i, x, movie[i - 1], scene.AsSpan((i - 1) * 8192 + 0x9D8, 0xC0),
+                    ram.Slice(0x9D8, 0xC0), charge, arm);
             // The heart temporarily replaces the action dispatch, preserving
             // the underlying dash and its countdown through the release tick.
             bool burning = false;

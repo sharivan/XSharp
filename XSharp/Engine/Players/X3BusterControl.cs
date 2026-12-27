@@ -200,7 +200,8 @@ public sealed class X3BusterControl
                 }
                 AdvanceAnimation();
             }
-            UpdateChargedHitbox();
+            // X3 $01:9068 and $01:90B4 bypass the flight tail at $01:9018.
+            // Impact and reflection advance their scripts without writing +20.
             return;
         }
 

@@ -14,6 +14,14 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
     [XSharp.Serialization.NamedSnapshotOnly] private bool suspended;
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<Player> rider;
 
+    // An imported owner that we cannot restore still prevents a later
+    // camera crossing from starting a second, stationary instance.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool UnresolvedImportedOwner { get; set; }
+
+    public override bool CanSpawnFromProximity() =>
+        !UnresolvedImportedOwner && base.CanSpawnFromProximity();
+
     protected override bool ContactsEnabledByDefault => false;
     protected override bool AutomaticallyRetireOffscreen => false;
 

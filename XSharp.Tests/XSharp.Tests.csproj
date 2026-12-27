@@ -7,6 +7,7 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../docs/parity/movie-wram-receipts.json" Link="Fixtures/movie-wram-receipts.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-fight/native/frames.csv" Link="Fixtures/X1/penguin-fight.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-fight/native/scene.bin.gz" Link="Fixtures/X1/penguin-fight.bin.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-cave/native/scene.bin.gz" Link="Fixtures/X1/penguin-cave.bin.gz" CopyToOutputDirectory="PreserveNewest" />

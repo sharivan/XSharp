@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Timing;
@@ -19,6 +20,25 @@ public partial class CommonEnemyIntegrationTests
     {
         using var trace = new GZipStream(File.OpenRead(Path.Combine(NativeLevelAnimationTests.Root,
             "docs", "parity", "penguin-stage-" + clip, "native", "scene.bin.gz")), CompressionMode.Decompress);
+        VerifyPenguinDispatches(trace, queueCount, expectedHolds);
+    }
+
+    [BizHawkCaptureTheory("XSHARP_TEST_X1_CAPTURES")]
+    [InlineData("Penguin Stage",
+        "BDE56202C5682849F3B26274502C6453D6EB7116F152B6169595B29AF56E72D9", 1234)]
+    [InlineData("Penguin Stage (non stop ostrich)",
+        "2010B10710B1801060F0D02B5CA9B3521214D5E723DFE4A4AAB20D5D3193E9CB", 79, 528, 545)]
+    public void X1PenguinGraphicsFollowsTheOtherRoutes(string movie, string sceneSha256, params int[] holds)
+    {
+        using var trace = File.OpenRead(Path.Combine(
+            Environment.GetEnvironmentVariable("XSHARP_TEST_X1_CAPTURES")!, movie, "scene.bin"));
+        Assert.Equal(sceneSha256, Convert.ToHexString(SHA256.HashData(trace)));
+        trace.Position = 0;
+        VerifyPenguinDispatches(trace, 2, holds);
+    }
+
+    private static void VerifyPenguinDispatches(Stream trace, int queueCount, int[] expectedHolds)
+    {
         var previous = new byte[8192];
         var current = new byte[8192];
         trace.ReadExactly(previous);
@@ -95,7 +115,7 @@ public partial class CommonEnemyIntegrationTests
         for (int address = 0x1228; address < 0x1428; address += 64)
         {
             if (current[address] == 0 || current[address + 1] == 0) continue;
-            Assert.Equal(0, current[address + 10]);
+            Assert.True(current[address + 10] is 0 or 6, "Unreviewed projectile in graphics fixture.");
             work.Shot(1, Word(current, address + 5) - left);
         }
 
@@ -111,6 +131,21 @@ public partial class CommonEnemyIntegrationTests
             parts = walkParts[image - 3];
             tiles = changed ? walkTiles[image - 3] : 0;
         }
+        else if (image is >= 0x0D and <= 0x16)
+        {
+            ReadOnlySpan<byte> firingParts = [5, 7, 8, 6, 8, 7, 10, 7, 6, 8];
+            ReadOnlySpan<byte> firingTiles = [24, 28, 29, 31, 29, 27, 27, 31, 29, 28];
+            parts = firingParts[image - 0x0D];
+            tiles = changed ? firingTiles[image - 0x0D] : 0;
+        }
+        else if (image is >= 0x36 and <= 0x38)
+        {
+            // Use the native cell pointer and countdown independently of
+            // the engine's dash counter. Equal images can request new DMA.
+            parts = image == 0x36 ? 5 : image == 0x37 ? 4 : 1;
+            bool reload = Word(previous, 0xBBC) != Word(current, 0xBBC) || previous[0xBBB] < current[0xBBB];
+            tiles = reload ? 32 : 0;
+        }
         else
         {
             Assert.InRange(image, 0x19, 0x1B);
@@ -119,6 +154,78 @@ public partial class CommonEnemyIntegrationTests
         }
         return work.Measure(Word(previous, 0x1E4D), Word(previous, 0x1E50), left, Word(current, 0x1E50),
             parts, current[0xC00] >= 4, current[0xBAA] == 8, tiles);
+    }
+
+    [Fact]
+    public void X1PenguinGraphicsTwoBatsMoveTheTailIntoTheSecondSlice()
+    {
+        // Penguin Stage 1232–1233. Page $4A follows a 25-tile walk cell.
+        var queue = new X1HighwayGraphics(2, 4, 0, 0, 25) { Stage = 8 };
+        var work = new X1StageGraphicsWork();
+        work.BattonBone();
+        work.BattonBone();
+        queue = queue.Advance(work.Measure(1855, 1280, 1857, 1280, 5, false, false, 0),
+            out var first, out bool held);
+        Assert.False(held);
+        Assert.Equal(new X1GraphicsSample(2, 0x4A, true, 0), first);
+        queue = queue.Advance(work.Measure(1857, 1280, 1858, 1280, 6, false, false, 31),
+            out var last, out held);
+        Assert.True(held);
+        Assert.Equal(new X1GraphicsSample(2, 0x4A, true, 31), last);
+        Assert.Equal(new X1GraphicsSample(2, 0x4A, false, 0), queue.CompletedDecode());
+    }
+
+    [Fact]
+    public void X1PenguinGraphicsClippedLemonStillLeavesTimeForTheFinalPoll()
+    {
+        // Non stop ostrich 76–78. The lemon exits the pool on the last
+        // update. $FA reaches precisely 31, the first uninterruptible group.
+        var queue = new X1HighwayGraphics(3, 2, 0, 0, 16) { Stage = 8 };
+        var work = new X1StageGraphicsWork();
+        work.Shot(1, 280);
+        queue = queue.Advance(work.Measure(2727, 512, 2730, 512, 10, true, true, 0),
+            out _, out bool held);
+        Assert.False(held);
+        work = default;
+        work.Shot(1, 282);
+        queue = queue.Advance(work.Measure(2730, 512, 2734, 512, 8, true, true, 32),
+            out _, out held);
+        Assert.False(held);
+        work = default;
+        queue = queue.Advance(work.Measure(2734, 512, 2737, 512, 8, true, true, 0),
+            out var last, out held);
+        Assert.True(held);
+        Assert.Equal(new X1GraphicsSample(3, 0x02, true, 0), last);
+        Assert.Equal(new X1GraphicsSample(3, 0x02, false, 0), queue.CompletedDecode());
+    }
+
+    [Fact]
+    public void X1PenguinGraphicsDashSubmitsRepeatedCellsBeforeTheObjectUpload()
+    {
+        // Non stop ostrich 546–552. $8B needs 27 tiles. The first
+        // four player submissions leave the object queue waiting.
+        var queue = new X1HighwayGraphics(4, 2, 0, 1, 31) { Stage = 8 };
+        var work = new X1StageGraphicsWork();
+        ReadOnlySpan<int> expectedParts = [5, 4, 4, 1, 1, 1];
+        ReadOnlySpan<int> expectedTotals = [32, 32, 32, 32, 27, 32];
+        for (int age = 1; age <= expectedParts.Length; age++)
+        {
+            var (parts, tiles) = X1StageGraphicsWork.GroundDashPose(age, false);
+            Assert.Equal(expectedParts[age - 1], parts);
+            queue = queue.Advance(work.Measure(0, 0, 0, 0, parts, false, false, tiles),
+                out var sample, out bool held);
+            Assert.False(held);
+            Assert.Equal(age <= 5 ? 0x8B : 0x36, sample.Key);
+            Assert.Equal(expectedTotals[age - 1], sample.Tiles);
+        }
+        var release = X1StageGraphicsWork.GroundDashPose(0, true);
+        queue.Advance(work.Measure(0, 0, 0, 0, release.Parts, false, false, release.Tiles),
+            out var upload, out bool late);
+        Assert.False(late);
+        Assert.Equal(new X1GraphicsSample(4, 0x36, false, 12), upload);
+        Assert.Equal((5, 32), X1StageGraphicsWork.GroundDashPose(1, true));
+        Assert.Equal((5, 32), X1StageGraphicsWork.GroundDashPose(2, true));
+        Assert.Equal((5, 0), X1StageGraphicsWork.GroundDashPose(3, true));
     }
 
     [Fact]

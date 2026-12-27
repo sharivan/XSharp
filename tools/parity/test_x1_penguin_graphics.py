@@ -12,6 +12,7 @@ import audit_x1_arrival_decode as decode
 
 ROOT = Path(decode.__file__).resolve().parents[2]
 ROM = os.getenv('XSHARP_TEST_ROM_X1_REV1')
+CAPTURES = os.getenv('XSHARP_TEST_X1_CAPTURES')
 
 # Descriptor, groups, literals, literals through the last poll, DMA tile runs.
 # Use the existing ROM reader here. No ROM or graphics data are stored.
@@ -39,14 +40,33 @@ class PenguinGraphicsTests(unittest.TestCase):
             self.assertEqual(expected, tuple((j.key, j.groups, j.literals, j.through_poll, j.transfers)
                                             for j in jobs))
 
-    def test_crossings_reach_the_object_queue_before_the_decoder_tail(self):
+    @unittest.skipUnless(ROM, 'Provide the X1 USA Rev 1 image')
+    def test_dash_clocks_and_obj_counts(self):
+        rom = decode.read_rom(Path(ROM).read_bytes())
+
+        def offset(address):
+            return ((address >> 16) & 127) * 0x8000 + (address & 0x7FFF)
+
+        def parts(image):
+            header = offset(0x8D8210) + 3 * image
+            pointer = int.from_bytes(rom[header:header + 3], 'little')
+            return rom[offset(pointer)]
+
+        # Duration and image only. The middle byte supplies gun flags.
+        cells = [offset(p) for p in (0xAFA4BB, 0xAFA4BE, 0xAFA4C1, 0xAFA4C4, 0xAFA4C9, 0xAFA4CC)]
+        self.assertEqual([(2, 0x36), (1, 0x37), (1, 0x37), (2, 0x38), (2, 0x36), (6, 0x36)],
+                         [(rom[p], rom[p + 2]) for p in cells])
+        self.assertEqual([5, 4, 1], [parts(image) for image in (0x36, 0x37, 0x38)])
+
+    def _windows(self, clips, root=None):
         with ZipFile(ROOT / 'XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel') as stage:
             events = json.loads(stage.read('events/native.json'))
         windows, holds = [], []
-        for clip in ('cave', 'post-capsule', 'ending'):
-            path = ROOT / 'docs/parity' / ('penguin-stage-' + clip) / 'native'
+        for clip in clips:
+            path = ROOT / 'docs/parity' / ('penguin-stage-' + clip) / 'native' if root is None else root / clip
             metadata = json.loads((path / 'metadata.json').read_bytes())
-            raw = gzip.decompress((path / 'scene.bin.gz').read_bytes())
+            raw = (gzip.decompress((path / 'scene.bin.gz').read_bytes()) if root is None
+                   else (path / 'scene.bin').read_bytes())
             self.assertEqual(decode.SHA1, metadata['rom_sha1'])
             self.assertEqual('BSNESv115+', metadata['core'])
             self.assertEqual(metadata['scene_sha256'], hashlib.sha256(raw).hexdigest().upper())
@@ -95,12 +115,26 @@ class PenguinGraphicsTests(unittest.TestCase):
                                       decode.word(current, 0x2BD)))
                 previous = current
             self.assertIsNone(group)
+        return windows, holds
+
+    def test_crossings_reach_the_object_queue_before_the_decoder_tail(self):
+        windows, holds = self._windows(('cave', 'post-capsule', 'ending'))
         self.assertEqual([('cave', 11, 1, 156, 161), ('cave', 20, 2, 465, 487),
                           ('post-capsule', 40, 3, 68, 84), ('post-capsule', 57, 4, 531, 553),
                           ('ending', 74, 5, 70, 84)], windows)
         self.assertEqual([(2, 469, 0x92, 16, 0xB2AB), (2, 472, 0x3C, 15, 0xB2C6),
                           (3, 76, 0x02, 14, 0xB2C4), (4, 549, 0x8B, 12, 0xB2BD),
                           (5, 72, 0x81, 5, 0xB2B1)], holds)
+
+    @unittest.skipUnless(CAPTURES, 'Provide the local X1 BizHawk capture directory')
+    def test_alternate_crossings_use_the_same_events_with_different_tails(self):
+        first, second = 'Penguin Stage', 'Penguin Stage (non stop ostrich)'
+        windows, holds = self._windows((first, second), Path(CAPTURES))
+        self.assertEqual([(first, 11, 1, 903, 908), (first, 20, 2, 1221, 1245),
+                          (second, 40, 3, 69, 86), (second, 57, 4, 526, 553)], windows)
+        self.assertEqual([(2, 1234, 0x4A, 1, 0xB2C4),
+                          (3, 79, 0x02, 31, 0xB2C4), (4, 528, 0x5F, 6, 0xB2DD),
+                          (4, 545, 0x8B, 3, 0xB2B5)], holds)
 
 
 if __name__ == '__main__':

@@ -16,7 +16,13 @@ public abstract class SnesArmFiringControl
     private int Shift => Game == OriginalGame.X2 ? 7 : 0;
     public readonly record struct State(bool Active, bool Second, bool Air, bool Buffered,
         byte Selector, ushort Script, byte Remaining, bool Emitted, byte PendingSelector = 0, bool EntryDeferred = false,
-        bool UpwardDash = false);
+        bool UpwardDash = false)
+    {
+        // $04:948C retains sheet $33/$34 only through the stored
+        // request. The next airborne visit switches to the player sheet.
+        internal bool UsesUpwardSheet => UpwardDash && Second && Selector == 0x36 &&
+            Script == X3ArmorDashData.StoredShotEntry.Address;
+    }
     public readonly record struct Result(byte Emit, bool JumpImpulse, bool ClearVertical, bool Finished, bool DeferredMotion = false);
     private bool buffered, emitted;
     private byte pendingSelector;
@@ -73,9 +79,7 @@ public abstract class SnesArmFiringControl
         else
         {
             var restored = new X3WeaponAnimation();
-            bool upwardEntry = state.UpwardDash && state.Second && state.Selector == 0x36 &&
-                state.Script == X3ArmorDashData.StoredShotEntry.Address;
-            restored.Restore(upwardEntry ? (byte)0x33 : (byte)0, state.Selector, state.Script, state.Remaining);
+            restored.Restore(state.UsesUpwardSheet ? (byte)0x33 : (byte)0, state.Selector, state.Script, state.Remaining);
             animation = restored;
         }
         Active = true;
@@ -103,7 +107,9 @@ public abstract class SnesArmFiringControl
         Active = true;
         UpwardDash = upwardDash&&Game==OriginalGame.X3;
         pendingSelector = 0;
-        entryDeferred = Game == OriginalGame.X2 && second && airborne;
+        // X3 $04:99FF..9A29, like X2, selects the airborne second-shot
+        // script and returns before steering, moving or advancing its timer.
+        entryDeferred = second && airborne;
         Set((byte) ((second ? (Air ? (fromBuffer ? 61 : 73) : (fromBuffer ? 42 : 54)) : (Air ? 67 : 48)) - Shift));
     }
     /// <summary>The default preserves native admission. A host can suppress

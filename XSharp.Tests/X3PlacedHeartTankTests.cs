@@ -1,5 +1,6 @@
 using System.Reflection;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
@@ -44,10 +45,17 @@ public partial class CommonEnemyIntegrationTests
         return (heart, player, slots);
     }
 
-    [Fact]
-    public void X3HeartTankReusesTheItemSlotAndRetainsTheContactPoseUntilTheNextVisit()
+    [Theory]
+    [InlineData(CollisionData.SOLID)]
+    [InlineData(CollisionData.LETHAL_SPIKE)]
+    [InlineData(CollisionData.NON_LETHAL_SPIKE)]
+    [InlineData(CollisionData.LAVA)]
+    public void X3HeartTankReusesTheItemSlotAndRetainsTheContactPoseUntilTheNextVisit(CollisionData floor)
     {
         var (heart, player, slots) = PlaceX3Heart();
+        // Catfish 49 reads $3F at the center probe, directly below the
+        // pickup. The two outer probes also fall in the same translated cell.
+        engine.World.ForegroundLayout.AddMap((144, 192), floor);
         Assert.True(heart.Alive);
         Assert.Equal(0x1518, heart.CameraEventSlotAddress);
         Assert.False(slots.Pool.IsVacant(0));

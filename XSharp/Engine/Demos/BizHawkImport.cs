@@ -621,6 +621,7 @@ namespace XSharp.Engine.Entities
                         slot[0x5B] == 0 && slot[0x82] is 0 or 2 or 4 or 6;
                     RestoreX1BusterCharge(idle ? new(slot[0x57], 0, 0, 0, slot[0x82], false) : default);
                 }
+                x1DashShotArmed = slot[0x55] != 0;
                 if (mounted)
                 {
                     // $83:8002 copies held input from the player. The first

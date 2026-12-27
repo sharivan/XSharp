@@ -95,14 +95,21 @@ public abstract partial class BaseEngine
         terrainWork = default;
         if (!TimeX1Transfers || CurrentLevel != 0 || Player == null || Camera == null)
         {
-            priorHighwayTiles = 0;
             priorFinalExplosions = 0;
             priorDeckPlayerX = null;
-            if (TimeX1Transfers && Player != null && Camera != null &&
-                highwayGraphics.Active && highwayGraphics.Stage == CurrentLevel)
+            if (TimeX1Transfers && CurrentLevel == 8 && Player != null && Camera != null)
+            {
+                // A late main pass can span two video samples while both
+                // graphics tasks are idle. Retain the prior tile demand.
+                if (highwayGraphics.Stage != CurrentLevel)
+                    highwayGraphics = default;
                 FinishX1StageGraphics();
+            }
             else
+            {
+                priorHighwayTiles = 0;
                 highwayGraphics = default;
+            }
             return;
         }
         int columns = X1HighwayWork.ChangedColumns(lastCameraLeftTop.X.Floor(), Camera.Left.Floor());

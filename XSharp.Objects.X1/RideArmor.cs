@@ -162,17 +162,21 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         // $80:D229 precedes the player. Release on the dismount entry tick
         // so the player's first airborne sweep retains both fractional bytes.
         if (Rider == player && Control.State == RideArmorState.Dismount)
-            LaunchRider(player);
+            LaunchRider(player, beforePlayerUpdate: true);
         else
             CheckBoarding(player);
     }
 
     void IPlayerUpdateObserver.AfterPlayerMotion(Player player) { }
 
-    private void LaunchRider(Player player)
+    private void LaunchRider(Player player, bool beforePlayerUpdate = false)
     {
-        player.DismountVehicle((FixedSingle.FromSubpixels(Control.Facing * Control.ExitHorizontalSpeed),
-            -FixedSingle.FromSubpixels(RideArmorControl.JumpSpeed)));
+        Vector velocity = (FixedSingle.FromSubpixels(Control.Facing * Control.ExitHorizontalSpeed),
+            -FixedSingle.FromSubpixels(RideArmorControl.JumpSpeed));
+        if (beforePlayerUpdate)
+            player.DismountVehicleBeforeUpdate(velocity);
+        else
+            player.DismountVehicle(velocity);
     }
 
     private void CheckBoarding(Player player)

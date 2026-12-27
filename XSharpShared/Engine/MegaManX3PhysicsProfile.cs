@@ -29,6 +29,11 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         // $04:C17B probes the center and both endpoints of the feet.
         // The final probe at $04:C1DF includes X + halfWidth.
         UseInclusiveWorldFloorProbes = true;
+        // X3 US $04:C21A..C23B uses Y-1 ± (17-8) for both player
+        // records ($06:B404/B418). $04:CA87 checks the same Y+8 on
+        // a kick. Include that last pixel in the half-open side box
+        // while keeping the upper Y-10 probe.
+        SideCollisionLegsHeight = 7;
         UseOriginalLandingTiming = true;
         // $04:8573 consumes last update's wall contact. $04:8961 and
         // $04:8844 prepare the slide and kick on separate updates.

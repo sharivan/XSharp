@@ -150,6 +150,15 @@ public sealed partial class SnesObjectPoolController : Entity
         engine.UseOriginalObjectSlots ? GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X2) : null;
 
     // A collision query must not create an entity for an empty weapon pool.
+    internal static SnesObjectPoolController FindX1PlayerWeapons(BaseEngine engine)
+    {
+        for (var e = engine.Entities.FirstEntity; e != null; e = e.next)
+            if (e is SnesObjectPoolController { addressSpace: null,
+                StartAddress: 0x1228, SlotSize: 64, Capacity: 8 } slots)
+                return slots;
+        return null;
+    }
+
     internal static SnesObjectPoolController FindX3PlayerWeapons(BaseEngine engine)
     {
         for (var e = engine.Entities.FirstEntity; e != null; e = e.next)

@@ -119,8 +119,10 @@ public sealed class NativeX3Buster : X3BusterWeapon
         {
             Vector? sharedGun = PlayerOwner.TryGetMotionGunOrigin(Direction, out Vector gun) ? gun : null;
             control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),sharedGun);
+            // $01:9000 uses $09CB, independently of the host and the
+            // $09CC gameplay clock. The reservation itself never emits.
             if (WeaponId == 3 && control.Alive && control.OriginalState.Routine == 2 && Engine.FrameCounter > SpawnFrame &&
-                X3BusterTrailControl.ShouldEmit(unchecked((byte) Engine.FrameCounter)))
+                X3BusterTrailControl.ShouldEmit(PlayerOwner.X3TaskCounter))
             {
                 Engine.EmitX3BusterTrail(this, TrailSequence++, false, control.Origin);
             }

@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Objects.X2;
@@ -13,7 +14,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>X2 $03:9790. The pilot boards the nearby armor unless it was already claimed.
 /// Only the stranded pilot uses projectile $21. Mounted attacks use the fist hitboxes.</summary>
 [RideroidGFragments]
-public sealed class RideroidG : ContentEnemy
+public sealed partial class RideroidG : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(RideroidG),
         new(EnemyMotion.Patrol, EnemyAttack.None, Health: 3, Damage: 2, Speed: 1.46875), nativeAnimation: true)
@@ -33,7 +34,11 @@ public sealed class RideroidG : ContentEnemy
     [XSharp.Serialization.NamedSnapshotOnly] internal RideroidAdmission CameraAdmission;
     private RideroidGMotion? motion;
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<RabbitRideArmor>? vehicle;
+    [XSharp.Serialization.NamedSnapshotOnly] private int cameraPriority;
     private int destruction;
+    // $00:CE92 visits the singleton before $00:D1C1 tests the pilot's claim.
+    public override int ControllerPriority => cameraPriority != 0 ? cameraPriority : vehicle is null ? 0 : 100;
+    protected override bool AutomaticallyRetireOffscreen => cameraPriority == 0;
     public override int ControllerAge => motion?.Age ?? base.ControllerAge;
 
     [Precache]
@@ -58,8 +63,11 @@ public sealed class RideroidG : ContentEnemy
         motion = null;
         vehicle = null;
         destruction = 0;
+        resistanceThrough = -1;
         bool reserved = CameraAdmission != RideroidAdmission.Unreserved;
-        bool duplicate = reserved && X2EnemyFactories.EnsureDispatcher(Engine).HasRideroidConflict(this);
+        var dispatcher = reserved ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        cameraPriority = dispatcher?.LinkedEnemyPriority(this) ?? 0;
+        bool duplicate = dispatcher?.HasRideroidConflict(this) == true;
         CameraAdmission = default;
         if (duplicate)
         {
@@ -111,6 +119,20 @@ public sealed class RideroidG : ContentEnemy
         }
     }
 
+    protected override void OnFrame()
+    {
+        // $03:9839 culls a live type-three slot before the action, including
+        // its first timer visit. $03:9C9B runs the death timer separately.
+        if (cameraPriority != 0 && destruction == 0 && KillOnOffscreen &&
+            X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        {
+            RetireForProximity();
+            return;
+        }
+        base.OnFrame();
+    }
+
     private void Sync()
     {
         Direction = motion!.Facing;
@@ -139,12 +161,24 @@ public sealed class RideroidG : ContentEnemy
             && Engine.Entities.OfType<Weapon>().Any(w => w.Shooter == player && !w.MarkedToRemove
                 && (w.Spawning || w.Alive && w.SpawnFrame == Engine.FrameCounter));
         bool wasMounted = m.Mounted;
+        // $03:9944 reads the singleton's current X. $03:9CE8 tests its
+        // rider bit independently of +0. Retirement alone is never a claim.
         var armor = vehicle?.Target;
-        bool claimed = ArmorOccupied || armor == null || armor.MarkedToRemove ||
-            armor.Rider != null || armor.Control.Overheating;
+        int? armorX = armor?.Origin.X.Floor();
+        if (m.Action is RideroidAction.Wait or RideroidAction.Board &&
+            (armor == null || armor.MarkedToRemove || !armor.Alive && !armor.Spawning))
+        {
+            armor = RabbitRideArmor.ActiveBody(Engine);
+            if (armor != null)
+            {
+                vehicle = Engine.Entities.GetReferenceTo(armor);
+                armorX = armor.Origin.X.Floor();
+            }
+        }
+        bool claimed = ArmorOccupied || armor?.Control.Mounted == true;
         m.Advance(Origin, target, Health.Floor(), claimed,
             Landed, BlockedUp, BlockedLeft || BlockedRight, incomingShot, Engine.RNG.NextValue,
-            armor?.Origin.X.Floor(), m.Action == RideroidAction.Board && armor != null ? armor.ConsumeForEnemy : null);
+            armorX, m.Action == RideroidAction.Board && armor != null ? armor.ConsumeForEnemy : null);
         if (!wasMounted && m.Mounted)
         {
             Health = 48;
@@ -159,10 +193,8 @@ public sealed class RideroidG : ContentEnemy
         // $03:9D5C checks a second hitbox without enlarging the weapon receiver.
         if (m.FistOffset != 0 && player is { Alive: true })
         {
-            int radius = m.FistOffset == 37 ? 13 : 9;
-            var fist = Origin + new Box(Direction.GetHorizontalSignal() * m.FistOffset - radius, -3, radius * 2, 14);
             Sprite victim = player.MountedVehicle is RabbitRideArmor rabbit ? rabbit : player;
-            if (fist.IsOverlaping(victim.Hitbox))
+            if (FistTouches(Origin, Direction.GetHorizontalSignal() * m.FistOffset, victim.Hitbox))
             {
                 var health = victim.Health;
                 Hurt(victim, 4);
@@ -197,8 +229,21 @@ public sealed class RideroidG : ContentEnemy
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
             return;
+        // $03:9BF6 requests one of the eight $1318 records. A failed
+        // request still consumes the animation's single firing marker.
+        IX2ProjectileSlotSource? slots = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2
+            ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        if (slots?.HasFreeProjectileSlot == false)
+            return;
         RideroidBullet shot = Engine.Entities.Create<RideroidBullet>();
         shot.Origin = Origin + (Direction.GetHorizontalSignal() * 19, -6);
+        if (slots != null)
+        {
+            if (!slots.ReserveProjectile(shot, out var slot))
+                throw new InvalidOperationException("Projectile allocation changed during Rideroid G's attack.");
+            // $03:9C10 and $03:9C20 write the two integer words only.
+            shot.Origin = slot.ApplyFractions(shot.Origin);
+        }
         shot.Facing = Direction;
         shot.Spawn();
     }

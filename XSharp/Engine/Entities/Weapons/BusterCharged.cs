@@ -96,6 +96,10 @@ public class BusterCharged : BusterWeapon, IFSMEntity<ChargedState>
 
     private void OnShooting(EntityState state, long frameCounter)
     {
+        // $83:8CD4 writes the X1 slot speed once at launch. The later
+        // $82:823E calls leave the preceding occupant's +$1C intact.
+        if (UsesX1ShotSlot)
+            return;
         Velocity = Direction == Direction.LEFT ? Profile.ChargedSpeed * Vector.LEFT_VECTOR : Profile.ChargedSpeed * Vector.RIGHT_VECTOR;
     }
 

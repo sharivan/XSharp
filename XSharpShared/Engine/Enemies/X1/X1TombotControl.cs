@@ -55,7 +55,7 @@ public sealed class X1TombotControl
                 if(--Counter==0)
                 {
                     Aim(target);
-                    if(!TurnPending)ApplyAim();
+                    if(!TurnPending)ApplyAim(Angle);
                     Retarget(globalFrame,schedulingPhase);
                 }
                 Move();
@@ -95,7 +95,13 @@ public sealed class X1TombotControl
         Select(3);Phase=6;
         emit?.Invoke(new(X1TombotEffectKind.FrontFragment,FragmentOrigin(1),Right));
         emit?.Invoke(new(X1TombotEffectKind.RearFragment,FragmentOrigin(9),Right));
-        Aim(target);ApplyAim();Retarget(frame,schedulingPhase);
+        Aim(target);
+        // $83:E5F6 calls $E66C unconditionally. On a first turn the
+        // selector at $84:8F1B has replaced X with 3 * assembly $64.
+        // $84:8F3A narrows X to $2C. Keep the target angle in +36.
+        const byte turnLookup = (0x64 * 3 & 0xFF) / 4;
+        ApplyAim(TurnPending ? turnLookup : Angle);
+        Retarget(frame,schedulingPhase);
     }
     private Vector FragmentOrigin(int offset) => new(unchecked((ushort)((x>>8)+(Right?offset:-offset))),unchecked((ushort)((y>>8)+9)));
     private void Aim(Vector target)
@@ -103,7 +109,7 @@ public sealed class X1TombotControl
         Angle=NativeAim32.Select((ushort)(x>>8),(ushort)(y>>8),(ushort)target.X.Floor(),(ushort)target.Y.Floor(),X1TombotData.Octant);
         if((Angle<16)!=Right) { Select(2);TurnPending=true; }
     }
-    private void ApplyAim() { Horizontal=X1TombotData.Horizontal(Angle);Upward=X1TombotData.Upward(Angle); }
+    private void ApplyAim(byte angle) { Horizontal=X1TombotData.Horizontal(angle);Upward=X1TombotData.Upward(angle); }
     private void Retarget(long frame,int phase) => Counter=(byte)(32+((phase+frame)&7));
     private void Move() { x=Wrap(x+Horizontal);y=Wrap(y-Upward); }
     private static int Wrap(int value) => (value<<8)>>8;
