@@ -1,0 +1,126 @@
+# X2 USA startup work clock
+
+The [startup controller](x2-bootstrap-control.md) can use a continuous
+nominal clock from power-on through the first call at `$CE5B`. The driver
+stops with the caller's display post still pending. The following service
+requires a separate host. These classes have no dependency on a capture,
+movie index, renderer, audio device or emulator process.
+
+## Running the pre-diagnostic path
+
+1. Construct [X2BootstrapReset](../../XSharp.Gameplay.X2/X2BootstrapReset.cs)
+   with the host's high-WRAM header comparison. Call `AdvanceToDisplay` until
+   `Control` exists. Those edges have no pad sample in the task controller.
+2. Pass the reset object, both reviewed list requests and the retained
+   validation word to [X2BootstrapListClock](../../XSharp.Gameplay.X2/X2BootstrapListClock.cs).
+   Call `Advance` for each subsequent input until `Completed`. The second upload
+   is still pending at this point. The driver invokes `BeginFirstPass` itself.
+3. Call `AdvanceSetup` per input until `AtDiagnostic`. The two refresh waits
+   are separate. The final rise suspends before the diagnostic can run.
+   Continue with the same controller and pad at the host boundary.
+
+The BSNESv115+ assumption uses the BizHawk 2.11 core's
+[reset sequence](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/cpu.cpp) and
+[vector entry](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/processor/wdc65816/instruction.cpp).
+Intrinsic work excludes refresh, which the existing NTSC clock applies.
+The [startup loops](native-code/x2/x2-boot-scheduler.md) give these counts.
+
+| Work | Intrinsic master clocks |
+| --- | ---: |
+| Reset and vector | 186 |
+| Cumulative work before the first descending store | 168744 |
+| 4079 descending word clears | 4079 × 88 − 6 |
+| Cumulative work to the first `$8100` poll | 530490 |
+| Empty poll with taken branch | 54 |
+| Native NMI entry, relocated jump and RTI | 62 + 32 + 52 |
+
+At line 225 the clock has admitted 297900 intrinsic clocks and 1468 word
+stores. The predicted first cleared byte is `$1466`. At the following display
+edge the registered slot is waiting in the branch. Later polling follows
+the [NMI transition](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/irq.cpp) and last-cycle sampling.
+Worker crossings still use decoder checkpoints. Logical occupancies are
+testable, while intermediate instruction positions remain approximate.
+
+The [palette service](native-code/x2/x2-service-018011.md) contributes 424
+clocks on entry, 548 per record, 234 per word and 248 on termination. The
+ROM-backed test checks the two counts 16 and 64 for `$5E` and 32 for `$12`.
+[Display setup](native-code/x2/x2-shared-0087af.md) and
+[refresh](native-code/x2/x2-shared-0087fc.md) share their work constants
+with the opening. The [rise](native-code/x2/x2-shared-0085f7.md) charges
+the saturation branch and the final completion visit separately.
+
+## Interrupt work
+
+[Normal mode](../../XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs) services
+[fixed fills](native-code/x2/x2-service-7e219d.md) before descriptors and
+tiles. The six bits select 4096, 4096, 4096, 1024, 768 and 768 bytes. A zero
+mask preserves the previous work. Each DMA uses the live divider phase.
+
+With a pending display post, [blocked service](../../XSharp.Gameplay.X2/X2BlockedNmiWorkPlanner.cs)
+skips the upload and sound paths of the [normal NMI](native-code/x2/x2-interrupts.md).
+Its input must be an absolute noninterlaced NTSC clock at handler entry,
+including a call delayed within lines 225 through 261. It uses the original
+line 225 origin to determine the [automatic read divider](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/timing.cpp),
+[busy bit](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/io.cpp) and [read strobe](https://raw.githubusercontent.com/TASEmulators/BizHawk/2.11/waterbox/bsnescore/bsnes/sfc/cpu/memory.cpp).
+Each unsuccessful comparison adds 66 intrinsic clocks. Both planners leave
+vector entry, the relocated jump and RTI to their caller.
+
+## Continuing after a host return
+
+The [cold continuation](../../XSharp.Gameplay.X2/X2BootstrapColdClock.cs)
+starts at `$CE63`. Pass the same controller, the absolute clock on return,
+the number of unequal header bytes and the resulting command byte from
+`$7E:FFCA`. The [header comparison](native-code/x2/x2-shared-0082b4.md)
+visits all 32 bytes and adds eight clocks for each difference. The supplied
+count must agree with the controller's original match decision. This driver
+covers the clear cold marker path and assumes it stays clear through both
+reads. An altered marker requires the other path in the controller.
+
+* At `Field`, call `AdvanceField` with the next sample. Supply command readiness
+  only if `PendingCommand` is present. A failed readiness test leaves the
+  command queued. An interrupted service resumes without a new ordinary pass.
+* At `Port`, inspect `PortPoll` and call `AdvancePort` with the result of that
+  comparison. A negative result takes the corresponding retry branch.
+* At `Opening`, the CPU has executed the jump at `$835C`. Continue with the
+  live clock and pad in this same pass. A late command can remain pending.
+
+The tile requests at `$823B` and `$828B` take the positive-selector path at
+`$8669`. Each record writes four queue bytes and two bytes per source word.
+The `$06` records contain 21, 1, 21, 1 and 20 words. Its indirect reads cross
+the page 65 times, including the final terminator read. The `$05` records
+contain 12 words each with no page crossing. The image-backed test checks
+these counts and the terminal `$11` selector. Palette requests follow the
+[copy waits](native-code/x2/x2-shared-0084f5.md) in the control flow.
+
+Synthetic immediate responses in the [clock tests](../../XSharp.Tests/X2BootstrapColdClockTests.cs)
+still require 30 interrupted NMIs for the three cold uploads at the tested
+entry phase. This is a lower-bound experiment with a synthetic diagnostic
+return. The tests also hold the ready comparison across multiple interrupts
+and leave a command waiting for another field. The planner splits work at
+VBlank and defers controller service completion through the following return
+path. Intermediate instruction addresses and the exact marker store within
+that interval are outside the comparison.
+
+## Outstanding timing dependencies
+
+The diagnostic's masked interval, yields and return are external.
+The [port transfer work](../../XSharp.Gameplay.X2/X2PortTransferWork.cs)
+tracks [CPU comparisons](native-code/x2/x2-service-008457.md), byte counts
+and bank crossings from the [reviewed framing](native-port-transfers/x2.md).
+Its constructor charges through the first comparison boundary. Each
+`Advance` takes the outcome at that boundary. The caller supplies port
+acknowledgements and schedules refresh and interrupts separately. No
+payload or receiving-device behavior enters this calculation.
+
+| Request | Opaque bytes | Blocks | Intrinsic lower bound for `$837B` through RTS |
+| --- | ---: | ---: | ---: |
+| `$00` | 2803 | 2 | 843902 |
+| `$01` | 7054 | 1 | 2121018 |
+| `$02` | 24244 | 3 | 7279610 |
+| `$11` | 356 | 1 | 111618 |
+
+These bounds suppose immediate success on every comparison. They exclude
+outer calls and selector work. A failed ready comparison adds 180 clocks,
+other retries add 52. The low-WRAM samples omit the port echoes and high-WRAM
+header. The assisted test therefore still supplies service boundaries after
+`$CE5B`. End-to-end independent playback remains unverified.

@@ -295,7 +295,8 @@ public sealed class X2ContinuationGridControlTests
     }
 
     // Component regression with observed external boundaries. Setup-list
-    // completion, the result of $F163 and completion of $DA55 are supplied.
+    // completion, the result of $F163, the post-entry inventory and the end
+    // of $DA55 are supplied. The stage gate resumes after the reset wait.
     // All controller input comes from the BK2. Between those boundaries we
     // require consecutive scheduler passes, with no clock or state correction.
     [BizHawkCaptureTheory(X2OpeningCapture.Root)]
@@ -307,7 +308,7 @@ public sealed class X2ContinuationGridControlTests
         var pad = new X2OpeningPad();
         int previousPass = -1;
         bool resumeList = false;
-        bool sawRequest = false;
+        X2ContinuationStageTransition? transition = null;
         while (capture.ReadNext())
         {
             byte[] ram = capture.Ram;
@@ -332,24 +333,43 @@ public sealed class X2ContinuationGridControlTests
             else
             {
                 Assert.Equal((previousPass + 1) & 255, ram[0x9CB]);
-                grid.Advance(pad.Pressed);
+                if (transition == null)
+                    grid.Advance(pad.Pressed);
+                else
+                    transition.Advance();
                 if (grid.Boundary == Boundary.Confirmation)
                 {
                     Assert.Equal(grid.Cells.ToArray(), ram.AsSpan(0x1E74, 16).ToArray());
                     Assert.True(ram[0x1E98] is 8 or 9);
-                    grid.ResolveConfirmation(accepted: ram[0x1E98] == 8);
-                    sawRequest = true;
+                    bool accepted = ram[0x1E98] == 8;
+                    grid.ResolveConfirmation(accepted);
+                    if (accepted)
+                        transition = new(grid, ram.AsSpan(X2StageProgress.Address, X2StageProgress.ByteCount));
                 }
             }
             previousPass = ram[0x9CB];
-            Assert.Equal(0, ram[0x1F63]);
-            Assert.Equal(HighByte(pad.Held), ram[0xA9]);
-            Assert.Equal(HighByte(pad.Previous), ram[0xAB]);
-            Assert.Equal(HighByte(pad.Pressed), ram[0xAD]);
+            CheckPad(pad, ram);
+            if (transition != null)
+                Assert.Equal(transition.EntryBytes.ToArray(), ram[0x1FAD..0x1FDA]);
+            if (transition?.Handoff is { } progress)
+            {
+                Assert.Equal(progress.Selector.Mode, ram[0xD1]);
+                Assert.Equal(progress.Selector.Submode, ram[0xD2]);
+                Assert.Equal(new X2StageWork(X2StageService.DisplayList, 0x2E),
+                    Assert.IsType<X2StageWork>(progress.Selector.PendingWork));
+                Assert.Equal(0x40, progress.Route.Gate);
+                Assert.Equal(0x21, progress.Route.WeaponMask);
+                Assert.Equal(2, progress.Lives);
+                Assert.Equal(0x42, progress.Armor);
+                Assert.Equal(18, progress.MaxHealth);
+                Assert.Equal(new byte[] { 0x80, 0, 0, 0 }, progress.SubTanks.ToArray());
+                CheckSelectorSetup(progress, capture, pad);
+                break;
+            }
             if (grid.Boundary == Boundary.Returned)
             {
-                Assert.Equal(2, ram[0xD0]); // Caller at $922F has regained control.
-                break;
+                CheckPostGridSetup(Assert.IsType<X2ContinuationStageTransition>(transition), capture);
+                continue;
             }
 
             Assert.Equal(grid.Phase == 0 ? 0 : 1, ram[0x1E58]);
@@ -396,8 +416,97 @@ public sealed class X2ContinuationGridControlTests
             if (grid.HasDisplay)
                 CheckDisplay(grid, capture);
         }
-        Assert.True(sawRequest);
+        Assert.NotNull(transition?.Handoff);
         Assert.Equal(Boundary.Returned, grid.Boundary);
+    }
+
+    private static void CheckPostGridSetup(X2ContinuationStageTransition transition, X2OpeningCapture capture)
+    {
+        byte[] ram = capture.Ram;
+        Assert.Equal(2, ram[0x30]);
+        Assert.Equal(transition.SetupDelay, ram[0x31]);
+        Assert.Equal(0x96D0, capture.Word(capture.Word(0x34) + 4));
+
+        var expected = new byte[8192];
+        transition.ApplySetup(expected);
+        Assert.Equal(expected[0xD0..0xD3], ram[0xD0..0xD3]);
+        Assert.Equal(expected[0xB5..0xC3], ram[0xB5..0xC3]);
+        Assert.Equal(expected[0xC5..0xC7], ram[0xC5..0xC7]);
+        Assert.Equal(expected[0xC9..0xCF], ram[0xC9..0xCF]);
+        Assert.Equal(expected[0x9D8..0x1F76], ram[0x9D8..0x1F76]);
+        foreach (int address in new[] { 0xA3, 0xE4, 0xE6, 0x1FA8, 0x1FA9 })
+            Assert.Equal(expected[address], ram[address]);
+        for (int address = 0x8D1; address <= 0x8FB; address += 7)
+            Assert.Equal(expected[address], ram[address]);
+    }
+
+    private static void CheckPad(X2OpeningPad pad, byte[] ram)
+    {
+        Assert.Equal(0, ram[0x1F63]);
+        Assert.Equal(HighByte(pad.Held), ram[0xA9]);
+        Assert.Equal(HighByte(pad.Previous), ram[0xAB]);
+        Assert.Equal(HighByte(pad.Pressed), ram[0xAD]);
+    }
+
+    // The service boundaries come from the observed task returns. This
+    // covers the gap up to the selector's first phase-two observation,
+    // including every field inside long-running commands.
+    private static void CheckSelectorSetup(X2StageProgress progress, X2OpeningCapture capture, X2OpeningPad pad)
+    {
+        ReadOnlySpan<byte> lists = [0x2E, 0x72, 0x40, 0x20, 0x44, 0x42, 0x7A, 0x80];
+        byte[] ram = capture.Ram;
+        var selector = progress.Selector;
+        int completed = 0;
+        bool resume = false;
+        while (selector.PendingWork.HasValue)
+        {
+            // $8105 advances on a new scheduler pass. A running slot
+            // can span multiple observations without another admission.
+            int expectedPass = ram[0x9CB] + (ram[0x30] == 3 ? 0 : 1);
+            Assert.True(capture.ReadNext());
+            pad = pad.Poll(capture.Input);
+            CheckPad(pad, ram);
+            Assert.Equal(expectedPass & 255, ram[0x9CB]);
+            Assert.Equal(progress.Bytes.ToArray(), ram[0x1FAD..0x1FDA]);
+            if (resume)
+            {
+                selector.CompleteWork(selector.PendingWork.Value);
+                completed++;
+                resume = false;
+            }
+
+            var work = Assert.IsType<X2StageWork>(selector.PendingWork);
+            bool suspended = ram[0x30] == 2;
+            Assert.True(suspended || ram[0x30] == 3);
+            int savedReturn = suspended ? capture.Word(capture.Word(0x34) + 4) : 0;
+            if (completed < lists.Length)
+            {
+                Assert.Equal(new X2StageWork(X2StageService.DisplayList, lists[completed]), work);
+                if (suspended && savedReturn != 0xAFD9)
+                {
+                    // $BCA9..BCE1 yields once after each $AFB6 list.
+                    Assert.Equal(0xBCAB + 8 * completed, savedReturn);
+                    resume = true;
+                }
+            }
+            else
+            {
+                Assert.Equal(new X2StageWork(X2StageService.SetupCommand, 0x1D), work);
+                if (suspended)
+                {
+                    Assert.Equal(0x9640, savedReturn);
+                    selector.CompleteWork(work);
+                }
+            }
+            Assert.Equal(selector.Mode, ram[0xD1]);
+            Assert.Equal(selector.Submode, ram[0xD2]);
+            Assert.Equal(selector.Phase, ram[0x1E59]);
+            Assert.Equal(selector.Cursor, ram[0x1E81]);
+            Assert.Equal(selector.PreviousCursor, ram[0x1E82]);
+            Assert.Equal(selector.WeaponCount, ram[0x1E84]);
+        }
+        Assert.Equal(lists.Length, completed);
+        Assert.Equal(2, selector.Phase);
     }
 
     private static int HighByte(Keys keys) =>

@@ -47,4 +47,38 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(observe ? X2ObjectGraphicsPhase.Requested : X2ObjectGraphicsPhase.Inactive, loader.Phase);
         Assert.False(loader.DecoderBusy);
     }
+
+    [Theory]
+    [InlineData("X2", true)]
+    [InlineData("X3", false)]
+    public void X2StagePaletteRequestPostsForRepeatedStreamedCommandsOnly(string game, bool observe)
+    {
+        PrepareCameraLocks(rows: [], game: game);
+        var player = Target();
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2;
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var queue = new X2GraphicsTransferQueue();
+        int count = 0;
+        engine.X2StagePaletteRequested += (stage, selector) =>
+        {
+            Assert.Equal((int) engine.CurrentStage, stage);
+            Assert.Equal(0, selector);
+            queue.RequestPalette();
+            count++;
+        };
+
+        engine.Palette = 0;
+        var line = engine.AddChangeDynamicPropertyTrigger((100, 100), DynamicProperty.PALETTE,
+            0, 0, SplitterTriggerOrientation.VERTICAL, true).Target;
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        FinishSpawn(line);
+        foreach (int x in new[] { 99, 100, 101, 99 })
+        {
+            player.Origin = (x, 100);
+            line.PreThink();
+            line.DoFrame();
+        }
+        Assert.Equal(observe ? 2 : 0, count);
+        Assert.Equal(observe, queue.PalettePending);
+    }
 }

@@ -181,12 +181,13 @@ public sealed class X2GraphicsDecodeDispatcherTests
         var slot = Fresh([0x60, 42, 40, 1, 40, 1], 21);
         var clock = new SnesNtscCpuClock(line * 1364 + horizontal, horizontal, line);
         var service = RunToInterruptBoundary(slot, clock);
-        Assert.Equal(225 * 1364 + handlerHorizontal, service.NmiEntry);
+        Assert.Equal(225 * 1364 + handlerHorizontal, service.LastNmiEntry);
+        Assert.Equal(!finalCopy, service.LastNmiReplacedIdle);
         Assert.True(slot.DisplaySignalPending);
         Assert.Equal(finalCopy ? 0 : 10, slot.RemainingBytes);
         Assert.Equal(finalCopy ? X2GraphicsDispatchBoundary.Release : X2GraphicsDispatchBoundary.Poll, slot.Boundary);
-        slot.Advance();
-        Assert.Equal(finalCopy, slot.Advance().DiscardedDisplaySignal);
+        service.Advance();
+        Assert.Equal(finalCopy, service.Advance().DiscardedDisplaySignal);
         Assert.Equal(!finalCopy, slot.DisplaySignalPending);
         Assert.Equal(finalCopy ? X2GraphicsSlotState.Inactive : X2GraphicsSlotState.Suspended, slot.State);
     }
@@ -212,14 +213,15 @@ public sealed class X2GraphicsDecodeDispatcherTests
         // the independent physical origins in snes-ntsc-refresh-gap-source.json.
         var clock = new SnesNtscCpuClock(4641981954, 846, 113, oddField: true);
         var first = RunToInterruptBoundary(earlier, clock);
-        Assert.Equal(4642133994, first.NmiEntry);
-        Assert.Equal(17846, first.Handler.ElapsedMasterCycles);
+        Assert.Equal(4642133994, first.LastNmiEntry);
+        Assert.True(first.LastNmiReplacedIdle); // $B2DE INY
+        Assert.Equal(17846, first.LastHandler.ElapsedMasterCycles);
         Assert.Equal(4642153812, clock.MasterCycles);
         Assert.Equal(X2GraphicsDispatchBoundary.Poll, earlier.Boundary);
         Assert.Equal(32, earlier.RemainingBytes);
         Assert.Equal(224, earlier.ConsumedBytes);
-        earlier.Advance();
-        earlier.Advance();
+        first.Advance();
+        first.Advance();
         Assert.Equal(X2GraphicsSlotState.Suspended, earlier.State);
         Assert.True(earlier.DisplaySignalPending);
 
@@ -227,85 +229,48 @@ public sealed class X2GraphicsDecodeDispatcherTests
         // the resume phase only at their return to $812B, never a hold decision.
         earlier = Restore(earlier);
         clock = new SnesNtscCpuClock(4642282152, 968, 71);
-        clock.AdvanceCpuWork(earlier.Dispatch().IntrinsicMasterCycles);
+        var resumed = new X2GraphicsDecodeClock(clock, earlier);
+        resumed.Dispatch();
         Assert.Equal(4642282512, clock.MasterCycles);
         while (earlier.Boundary != X2GraphicsDispatchBoundary.Release)
-            Assert.Equal(0, clock.AdvanceCpuWork(earlier.Advance().IntrinsicMasterCycles).VBlankEdges);
+            resumed.Advance();
+        Assert.Equal(0, resumed.NmiCount);
         Assert.Equal(4642294408, clock.MasterCycles);
-        clock.AdvanceCpuWork(earlier.Advance().IntrinsicMasterCycles);
+        resumed.Advance();
         Assert.Equal(4642294676, clock.MasterCycles);
-        Assert.False(earlier.Advance().DiscardedDisplaySignal);
+        Assert.False(resumed.Advance().DiscardedDisplaySignal);
 
         clock = new SnesNtscCpuClock(4767405128, 832, 104);
         var second = RunToInterruptBoundary(later, clock);
-        Assert.Equal(4767569484, second.NmiEntry);
-        Assert.Equal(17838, second.Handler.ElapsedMasterCycles);
+        Assert.Equal(4767569484, second.LastNmiEntry);
+        Assert.False(second.LastNmiReplacedIdle); // $B2DA STA
+        Assert.Equal(17838, second.LastHandler.ElapsedMasterCycles);
         Assert.Equal(4767588902, clock.MasterCycles);
         Assert.Equal(X2GraphicsDispatchBoundary.Release, later.Boundary);
         Assert.Equal(0, later.RemainingBytes);
         Assert.Equal(234, later.ConsumedBytes);
-        clock.AdvanceCpuWork(later.Advance().IntrinsicMasterCycles);
+        second.Advance();
         Assert.Equal(4767589210, clock.MasterCycles);
         Assert.True(later.DisplaySignalPending);
-        Assert.True(later.Advance().DiscardedDisplaySignal);
+        Assert.True(second.Advance().DiscardedDisplaySignal);
         Assert.False(later.DisplaySignalPending);
         Assert.Equal(earlier.Output.ToArray(), later.Output.ToArray());
         Assert.Equal("E6B86AADCF70D1B83A65C311C3AAF4815D98EA14978A671B045EC0BCC125BEB3",
             Convert.ToHexString(SHA256.HashData(later.Output)));
     }
 
-    // Test-only interrupt contexts for the two measured $B2D7..E1 loops.
-    // The clock finds the crossing. Both captures finish one more instruction
-    // before vectoring. No other interrupted instruction path is assumed here.
-    private static (long NmiEntry, X2NmiWorkResult Handler) RunToInterruptBoundary(
+    // Service the interrupt at the first eligible CPU instruction. The assertion
+    // targets above come from the measured run, independent of this clock.
+    private static X2GraphicsDecodeClock RunToInterruptBoundary(
         X2GraphicsDecodeDispatcher slot, SnesNtscCpuClock clock)
     {
-        Assert.Equal(0, clock.AdvanceCpuWork(slot.Dispatch().IntrinsicMasterCycles).VBlankEdges);
-        ReadOnlySpan<int> copyLoop = [38, 38, 14, 14, 38, 22];
-        while (slot.Boundary != X2GraphicsDispatchBoundary.Release)
-        {
-            var step = slot.Advance();
-            int count = step.Decode.CopiedBytes;
-            if (count == 0)
-            {
-                Assert.Equal(0, clock.AdvanceCpuWork(step.IntrinsicMasterCycles).VBlankEdges);
-                continue;
-            }
-
-            // The step already includes the loop and tail. Split its work
-            // around the interrupt instead of advancing that work twice.
-            int tail = slot.Boundary == X2GraphicsDispatchBoundary.Release ? 586 : 638;
-            int prefix = step.IntrinsicMasterCycles - (164 * count - 6) - tail;
-            Assert.Equal(0, clock.AdvanceCpuWork(prefix).VBlankEdges);
-            bool crossed = false;
-            long entry = 0;
-            X2NmiWorkResult handler = default;
-            for (int index = 0; index < count; index++)
-            {
-                for (int op = 0; op < copyLoop.Length; op++)
-                {
-                    int cost = index + 1 == count && op == 5 ? 16 : copyLoop[op];
-                    var elapsed = clock.AdvanceCpuWork(cost);
-                    if (crossed)
-                    {
-                        Assert.True(op is 1 or 3);
-                        // $B2DA STA and $B2DE INY respectively. The latter
-                        // substitutes a slow read for an internal idle cycle.
-                        clock.AdvanceCpuWork((op == 3 ? 2 : 0) + 62 + 32);
-                        entry = clock.MasterCycles;
-                        handler = X2NormalNmiWorkPlanner.Run(clock, [], [64, 64, 64, 64]);
-                        clock.AdvanceCpuWork(X2NormalNmiWorkPlanner.ReturnFromInterruptMasterCycles);
-                        slot.PostDisplaySignal();
-                    }
-                    crossed = elapsed.VBlankEdges != 0;
-                }
-            }
-            Assert.False(crossed);
-            Assert.Equal(0, clock.AdvanceCpuWork(tail).VBlankEdges);
-            if (slot.DisplaySignalPending)
-                return (entry, handler);
-        }
-        throw new InvalidOperationException("Expected a display edge during a native back-reference.");
+        var timing = new X2GraphicsDecodeClock(clock, slot);
+        timing.SetNextNmi([64, 64, 64, 64]);
+        timing.Dispatch();
+        while (timing.NmiCount == 0 && slot.Boundary != X2GraphicsDispatchBoundary.BetweenPasses)
+            timing.Advance();
+        Assert.Equal(1, timing.NmiCount);
+        return timing;
     }
 
     private sealed class SourceRomFactAttribute : FactAttribute

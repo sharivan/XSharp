@@ -66,10 +66,16 @@ public sealed class X2GraphicsTransferQueue
         for (int i = 0; i < entries.Length; i++)
             sizes[i] = entries[i].ByteCount;
         var result = X2NormalNmiWorkPlanner.Run(clock, sizes, tileSizes, PalettePending, audio);
+        Acknowledge();
+        return result;
+    }
+
+    // The caller may already have serviced an NMI using a shared clock.
+    internal void Acknowledge()
+    {
         // $7E:227A..227C clears the general upload pointer and budget.
         entries = [];
         UsedUnits = 0;
         PalettePending = false;
-        return result;
     }
 }

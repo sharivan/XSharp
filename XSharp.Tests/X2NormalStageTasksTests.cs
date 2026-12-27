@@ -1,0 +1,122 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using XSharp.Engine.Parity;
+using XSharp.Gameplay.X2;
+using XSharp.Serialization;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X2NormalStageTasksTests
+{
+    private static ReadOnlySpan<byte> Buttons => [0x40, 0x80, 0x20, 8, 4, 1];
+
+    [SourceFact]
+    public void LiveStageTasksAdvanceStandingAndWalkingFromOneInitialImport()
+    {
+        byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        if (image.Length % 0x8000 == 512)
+            image = image[512..];
+        Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(image)));
+        using var stream = File.OpenRead(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_GAP_SCENE")!);
+        Assert.Equal("3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+            Convert.ToHexString(SHA256.HashData(stream)));
+        stream.Position = 0;
+        byte[] memory = new byte[X2SceneMemory.BytesPerFrame];
+        ushort Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(memory.AsSpan(address));
+        stream.ReadExactly(memory);
+
+        // The upper-memory idle queue is a separate part of the initial state.
+        // Start at an ordinary synthetic wait phase. No intermediate state
+        // or CPU phase is resupplied. This test checks state and admissions.
+        var tasks = new X2NormalStageTasks(new(), memory, Buttons, new(4, 0, 0, 0, 0, 0, 13, 13, 24, 171));
+        var tile = X2LatePlayerWorkPlannerTests.WireStage();
+        const int p = X2SceneMemory.PlayerAddress;
+        int palettes = 0;
+        for (int i = 0; i < 79; i++)
+        {
+            ushort pad = (ushort) (i < 65 ? 0 : i < 73 ? 0x100 : 0x180);
+            if (i is 40 or 75)
+                tasks = Restore(tasks);
+            var result = tasks.Advance(image, pad, tile, previousResident: true, commandResident: true);
+            Assert.NotNull(result);
+            Assert.False(result.Value.Display.Discarded);
+            Assert.Equal(X2NormalGameplayPhase.Waiting, tasks.Gameplay.Phase);
+            stream.ReadExactly(memory);
+            var game = tasks.Gameplay;
+            Assert.Equal(memory[0x9CC], game.LogicCounter);
+            Assert.Equal(Word(0x9D6), game.Seed);
+            Assert.Equal(Word(p + 0x36), game.Held);
+            Assert.Equal(Word(p + 0x3A), game.Pressed);
+            Assert.Equal(memory[p + 4] | Word(p + 5) << 8, game.Player.Motion.XRaw);
+            Assert.Equal(memory[p + 7] | Word(p + 8) << 8, game.Player.Motion.YRaw);
+            Assert.Equal(Word(p + 20), game.Player.Animation.ScriptAddress);
+            Assert.Equal(Word(0x1E5D), game.CameraX);
+            Assert.Equal(Word(0x1E60), game.CameraY);
+            Assert.Equal(Word(0x1E9D), game.BackgroundX);
+            Assert.Equal(Word(0x1EA0), game.BackgroundY);
+            Assert.Equal(Word(0xA6), game.Tiles.QueueBytes);
+            Assert.Equal(memory[0xA4] / 8, game.Loader.Queue.Transfers.Length);
+            Assert.Equal(memory[0x1F38], game.Loader.Queue.UsedUnits);
+            Assert.Equal(memory[0xA1] != 0, game.Loader.Queue.PalettePending);
+            if (game.Loader.Queue.PalettePending) palettes++;
+            var item = tasks.Pickups[0];
+            Assert.Equal(Word(0x1518 + 20), item.ScriptAddress);
+            Assert.Equal(memory[0x1518 + 19], item.Remaining);
+            Assert.Equal(memory[0x1518 + 23], item.FrameFlags);
+            Assert.Equal(170 - i, tasks.Weather.Timer);
+            for (int slot = 0; slot < 40; slot++)
+            {
+                int a = 0x1818 + 32 * slot;
+                var effect = tasks.ReadEffect(slot);
+                if (memory[a] == 0 || memory[a + 10] is not (0x31 or 0x0B))
+                {
+                    Assert.Null(effect);
+                    continue;
+                }
+                Assert.NotNull(effect);
+                Assert.Equal(memory[a + 10], effect.Value.Id);
+                Assert.Equal(memory[a + 17], effect.Value.Flags11);
+                Assert.Equal(Word(a + 5), effect.Value.X);
+                Assert.Equal(memory[a + 7] | Word(a + 8) << 8, effect.Value.YRaw);
+                Assert.Equal(Word(a + 20), effect.Value.Animation.AnimationScript);
+                Assert.Equal(memory[a + 19], effect.Value.Animation.AnimationRemaining);
+                Assert.Equal(memory[a + 14] != 0, effect.Value.Visible);
+            }
+        }
+        Assert.True(palettes > 0);
+        // The first empty column was scanned. The next input starts a jump.
+        Assert.Throws<NotSupportedException>(() => tasks.Advance(image, 0x8180, tile, true, true));
+        Assert.True(tasks.Faulted);
+        Assert.Throws<InvalidOperationException>(() => tasks.Advance(image, 0, tile, true, true));
+    }
+
+    [Fact]
+    public void InvalidInitialPoolAndModeAreRejectedBeforeRunningTheClock()
+    {
+        var clock = new SnesNtscCpuClock();
+        Assert.Throws<ArgumentException>(() => new X2NormalStageTasks(clock, [], Buttons, default));
+        Assert.Throws<NotSupportedException>(() =>
+            new X2NormalStageTasks(clock, new byte[X2SceneMemory.BytesPerFrame], Buttons, default));
+        Assert.Equal(0, clock.MasterCycles);
+    }
+
+    private static X2NormalStageTasks Restore(X2NormalStageTasks tasks)
+    {
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(tasks);
+        stream.Position = 0;
+        return (X2NormalStageTasks) serializer.ReadObject();
+    }
+
+    private sealed class SourceFactAttribute : FactAttribute
+    {
+        public SourceFactAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")) ||
+                string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_GAP_SCENE")))
+                Skip = "Set XSHARP_TEST_ROM_X2 and XSHARP_TEST_X2_GAP_SCENE to verify the initial actor sequence.";
+        }
+    }
+}

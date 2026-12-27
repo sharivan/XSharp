@@ -12,22 +12,36 @@ public sealed class X2BootstrapCaptureTests
     {
         using var capture = X2OpeningCapture.Open(core, revision);
         byte[] ram = capture.Ram;
-        // The initial residue and the reset-time partial clear are outside this component.
-        // Verify the stubs and slot registration before the first admitted pass.
+        // The initial residue is external. The reset clock predicts the first
+        // cleared address and registration without importing either observation.
         Assert.True(capture.ReadNext());
-        Assert.True(capture.ReadNext());
-        Assert.Equal(0x2000, capture.Word(0x1FF0));
-        Assert.Equal(0x23C0, capture.Word(0x1FF4));
-        Assert.True(capture.ReadNext());
+        ushort retained = capture.Word(0x1FDE);
+        var reset = new X2BootstrapReset(headerMatches: false); // Header is above the captured range.
+        while (reset.Control == null)
+        {
+            reset.AdvanceToDisplay();
+            Assert.True(capture.ReadNext());
+            Assert.Equal(retained, capture.Word(0x1FDE));
+            Assert.Equal(0x2000, capture.Word(0x1FF0));
+            Assert.Equal(0x23C0, capture.Word(0x1FF4));
+            if (reset.Control == null)
+            {
+                int first = reset.FirstClearedAddress;
+                Assert.NotEqual(0, capture.Word(first - 2));
+                Assert.Equal(-1, ram.AsSpan(first, 0x1FDE - first).IndexOfAnyExcept((byte) 0));
+            }
+        }
+        Assert.Equal(2, capture.Frame);
         Assert.Equal(0x81D7, capture.Word(0x32));
         Assert.Equal(0x013F, capture.Word(0x36));
-
-        // Header bytes and marker are above $1FFF. This cold, mismatching-header path is
-        // an explicit precondition. The low capture only observes its consequences.
-        var boot = new X2BootstrapControl(headerMatches: false);
-        var graphics = BootstrapGraphicsSource.Available
-            ? new BootstrapGraphicsSource(BootstrapGraphicsSource.ReadImage())
-            : null;
+        var boot = reset.Control;
+        X2BootstrapListClock? lists = null;
+        if (BootstrapGraphicsSource.Available)
+        {
+            var image = BootstrapGraphicsSource.ReadImage();
+            lists = new X2BootstrapListClock(reset, BootstrapGraphicsSource.ReadRequest(image, 0x0F),
+                BootstrapGraphicsSource.ReadRequest(image, 0x24), validationWord: 0);
+        }
         for (int sample = 2; sample <= 448; sample++)
         {
             if (sample > 2)
@@ -38,17 +52,20 @@ public sealed class X2BootstrapCaptureTests
                 // are masked. Cold transfers, in contrast, still take controller polls.
                 if (boot.Service != X2BootstrapService.Diagnostic)
                 {
-                    if (graphics != null)
-                        graphics.Advance(boot, capture.Input);
+                    if (lists is { Completed: false })
+                        lists.Advance(capture.Input);
+                    else if (lists is { AtDiagnostic: false })
+                        lists.AdvanceSetup(capture.Input);
+                    else if (boot.SlotState == 1)
+                        reset.BeginFirstPass(capture.Input);
                     else
                     {
-                        // Capture-only fallback observes worker retirement. With an image
-                        // available, both lists instead run the ordinary decoder and clock.
                         boot.PostNmi(capture.Input);
-                        if (boot.GraphicsRunning)
+                        // Without a ROM the capture supplies slot-six checkpoints.
+                        if (lists == null && boot.GraphicsRunning)
                             boot.YieldGraphics();
                         boot.TryRunPass();
-                        if (boot.GraphicsResource is byte id && ram[0xF5] == 0)
+                        if (lists == null && boot.GraphicsResource is byte id && ram[0xF5] == 0)
                             boot.CompleteGraphics(id);
                     }
                 }
@@ -82,6 +99,11 @@ public sealed class X2BootstrapCaptureTests
             {
                 Assert.Equal(resource, ram[0x98]);
                 Assert.Equal(0xB25E, capture.Word(0x92));
+            }
+            if (lists is { AtDiagnostic: false })
+            {
+                Assert.Equal(lists.PalettePending ? 1 : 0, ram[0xA1]);
+                Assert.Equal(lists.FixedFillMask, ram[0xA3]);
             }
             Assert.Equal(boot.UploadBytes == 0 ? 0 : 8, ram[0xA4]);
             if (boot.UploadBytes != 0)

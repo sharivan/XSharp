@@ -567,3 +567,52 @@ player positions and requested bounds. A second check from camera endpoints
 alone produces the 52 observed normal NMI tile lists. The queues total 2,434
 descriptors and 106,048 payload bytes. The scene supplies consecutive samples
 and therefore cannot independently establish when an update is admitted.
+
+## Palette, small-object and trigger work
+
+`X2PaletteUploadTask` models an admitted ID 33 actor after duplicate checking.
+It reads the half-open gate at `$06:EE5B` and timed metadata through bank 05.
+It preserves the distinction between the first write and later updates.
+The latter observe the stage-8 upload gate and `$1F2C` before advancing.
+A timer expiry increments `$A1` even when another producer already requested
+the same palette DMA. There is no rendering or storage of colour data.
+
+`X2SmallObjectWorkPlanner` counts the normal 40-slot scan, long-call
+trampolines and supplied handler work. It has separate paths for gravity
+control, dash smoke, the dash spark and idle weather. The weather path
+takes the existing selector result, includes the CPU cost of that RNG call
+and draws no random value. Queue transitions, other subtypes and alternate
+dispatcher modes remain outside this measurement.
+
+`X2GraphicsTriggerWorkPlanner` counts the following normal 16-slot scan.
+Camera lock costs include initialization, bounds tests, action count and
+retirement checks. Object and palette splitters compare the live actor and
+player positions. Reversal selects the upper nibble. The object command
+charges registration through `$00:AD18`, leaving execution of `$AD38` to
+the later loader visit. A host can consume the emitted requests directly
+or subscribe to engine events, once per original command.
+
+The private source regressions require `XSHARP_TEST_ROM_X2` and
+`XSHARP_TEST_X2_GAP_SCENE`. They use the independent player callbacks as
+admitted visits, without deciding display cadence. Three initial palette
+actors reproduce 12,555 countdown and pointer comparisons, with 523 timed
+requests. Including 12 independently observed object completions and six
+stage palette changes matches all 541 pending palette samples and all 52
+normal NMI palette flags. A separate test evaluates 10,098 camera-lock and
+4,587 splitter visits. It produces the four object commands and six palette
+commands from actor state and positions alone.
+
+The [native phase measurements](parity/gap-graphics-workload-phases.csv)
+supply initial call clocks for the isolated timing checks. For the two
+resource-19 requests, the small pool costs 20,588 and 16,180 intrinsic clocks.
+The first call also updates dash smoke and a spark. The trigger pool costs
+7,456 and 9,094 intrinsic clocks. The second call includes an extra active
+camera lock. The full small-pool regression checks 13 measured intervals.
+
+The stationary weather test starts from the pinned Gap startup snapshot.
+The upper-WRAM queue has equal head and tail at 13, no pending transition
+and a timer of 171. All sampled ordinary weather visits remain in the same
+region with the same candidate. The test advances that timer on each actor
+visit. Importing only low WRAM cannot recover this high-memory state.
+The production runtime still needs a verified source of the complete
+pre-camera CPU phase, all required actors and CX4 completion signals.

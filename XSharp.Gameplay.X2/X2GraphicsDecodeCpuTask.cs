@@ -23,6 +23,8 @@ public sealed class X2GraphicsDecodeCpuTask
     private int sourceAddress;
     private bool matchingValidationWord;
     public long IntrinsicMasterCycles { get; private set; } = StartupMasterCycles;
+    internal int SourceAddress => sourceAddress;
+    internal bool MatchingValidationWord => matchingValidationWord;
     public X2GraphicsYieldPoint Boundary => decoder.Boundary;
     public bool Completed => decoder.Completed;
     public int ConsumedBytes => decoder.ConsumedBytes;

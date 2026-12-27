@@ -1,0 +1,374 @@
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Gameplay.X2;
+
+[Serializable]
+public readonly record struct X2PlayerDispatchMotion(int XRaw, int YRaw, short VelocityX, short VelocityY,
+    short AirSpeed, short TerminalY, byte GravityY, short SurfaceDrift = 0);
+
+[Serializable]
+public readonly record struct X2PlayerDispatchTimers(byte Sequence, byte SequenceTime, byte Tap, byte TapTime,
+    byte DashTime, byte DustCount, byte StepTime = 0, byte WalkGrace = 0,
+    byte TapDirection = 0);
+
+[Serializable]
+public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motion, X2PlayerDispatchTimers Timers,
+    X2PlayerAnimationState Animation, byte CachedFrame, byte Mode, byte Substate,
+    ushort Descriptor20, byte Flags11, byte Contacts2B, byte Slope2E);
+
+/// <summary>
+/// Live native held and pressed words, incremented $09CC and occupied two-byte
+/// slot headers starting at $1818. Bit zero is the first of 40 small slots.
+/// </summary>
+public readonly record struct X2PlayerDispatchInput(ushort Held, ushort Pressed, byte LogicCounter, ulong SmallSlots);
+
+public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2PlayerDispatchState Player,
+    ulong SmallSlots, int? DustSlot, int? SparkSlot, IReadOnlyList<X2SpriteTileTransfer> Transfers);
+
+/// <summary>
+/// Optional X2 USA $00:CEA4 JSL $08:9428 through return to $00:CEA8.
+/// Supports the ordinary dry, healthy, unarmed sprite-00 player with no
+/// status overrides, pending shot, damage, external impulse, or forced DMA.
+/// Includes standing, the first step, flat walking, manual dash and free fall.
+/// The caller owns admission, interrupts, refresh and late terrain resolution.
+/// </summary>
+public static class X2PlayerDispatchWorkPlanner
+{
+    private const int Right = 0x100;
+    private const int Left = 0x200;
+    private const int Dash = 0x80;
+
+    /// <summary>
+    /// Positions use unsigned 16.8 units. Positive native Y velocity moves up.
+    /// Supply a read-only terrain lookup in whole world pixels. The returned
+    /// transfers and new slots describe the work for this visit. A host that
+    /// already advances animation or effects must not post those events twice.
+    /// </summary>
+    public static X2PlayerDispatchWork MeasureNormal(X2PlayerDispatchState player, X2PlayerDispatchInput input,
+        Func<ushort, ushort, byte> readTile)
+    {
+        ArgumentNullException.ThrowIfNull(readTile);
+        int direction = input.Held & (Left | Right);
+        bool standing = player.Mode == 0 && player.Substate == 2;
+        bool fresh = player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
+        bool dash = fresh || (player.Mode == 0x14 && player.Substate == 1);
+        bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
+        bool falling = player.Mode == 8 && player.Substate == 2;
+        bool right = (player.Flags11 & 0x40) != 0;
+        if ((input.Held & ~(Dash | Left | Right)) != 0 || direction == (Right | Left) ||
+            (!ground && !dash && !falling) || (input.Pressed & ~input.Held) != 0)
+            throw new NotSupportedException("Expected normal ground controls, a manual dash or free fall.");
+        if (ground && ((input.Held & Dash) != 0 || (!standing && direction == 0) ||
+            (input.Pressed != 0 && (!standing || player.Timers.Tap != 0)) ||
+            player.Timers.WalkGrace != 0 || player.Descriptor20 != 0xA153))
+            throw new NotSupportedException("An X2 ground turn, stop or double tap requires a different path.");
+        if (!ground && input.Pressed != (fresh ? Dash : 0))
+            throw new NotSupportedException("Unexpected new button while dashing or falling.");
+        if (dash && (input.Held & Dash) == 0)
+            throw new NotSupportedException("Dash release requires another path.");
+        if ((ground || dash) && ((direction != 0 && direction != (right ? Right : Left)) ||
+            (player.Contacts2B & 4) == 0 || (player.Contacts2B & (right ? 1 : 2)) != 0))
+            throw new NotSupportedException("Turn, collision or support loss requires another path.");
+        if (falling && (player.Contacts2B & (4 | (direction >> 8))) != 0)
+            throw new NotSupportedException("Landing or wall contact requires another path.");
+        var motion = player.Motion;
+        if ((uint) motion.XRaw > 0xFFFFFF || (uint) motion.YRaw > 0xFFFFFF || motion.AirSpeed < 0 ||
+            player.Animation.Remaining == 0 || input.SmallSlots >> 40 != 0)
+            throw new ArgumentOutOfRangeException(nameof(player));
+        if (readTile((ushort) (motion.XRaw >> 8), unchecked((ushort) ((motion.YRaw >> 8) + 8))) == 0x0E)
+            throw new NotSupportedException("Water entry requires bubble and splash work.");
+
+        var animation = new X2PlayerAnimationClock();
+        animation.ImportInitialState(player.Animation.ScriptAddress, player.Animation.Remaining, player.Animation.FrameFlags);
+        if (animation.State.Flags != player.Animation.Flags)
+            throw new ArgumentException("Player animation flags disagree with the script.", nameof(player));
+
+        // $9428..947B includes the facing helper and one $C327 floor query.
+        // $BECC has no weapon-select input and $C43E/$C452/$C475 return early.
+        int clocks = 654 + Facing(motion.VelocityX, player.Slope2E, right) + 318 + 2792 + 138 + 714 + 694 + 330;
+        // $95CB dispatch, normal health, weapon and charge gates.
+        var timers = player.Timers;
+        clocks += 562 + DirectionTimers(ref timers, direction, right, input.Pressed) + 854 + 110 + 158 + 206;
+        ulong slots = input.SmallSlots;
+        int? dust = null, spark = null;
+        int animationEntry = 212;
+        if (ground)
+        {
+            clocks += Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
+        }
+        else if (dash)
+        {
+            if (fresh)
+            {
+                clocks += StartDash(motion, player.Descriptor20, right, readTile);
+                motion = motion with { VelocityX = (short) (right ? 0x375 : -0x375), VelocityY = 0,
+                    GravityY = 0, AirSpeed = 0x375 };
+                timers = timers with { DashTime = 32, DustCount = 0 };
+                player = player with { Mode = 0x14, Substate = 1, Descriptor20 = 0xB045 };
+                animation.Set(0x13 + 0x49);
+            }
+            if (timers.DashTime is 0 or > 128)
+                throw new NotSupportedException("Expected a continuing dash.");
+            // $9C70..9D01, button-held $C2FC and horizontal $00:D9E3.
+            clocks += 728 + 254 + (right ? 0 : 20) + 478 + (motion.VelocityX < 0 ? 6 : 0);
+            clocks += DashDust(input.LogicCounter, motion, readTile, ref timers, ref slots, out dust);
+            if ((animation.State.Flags & 0x40) != 0)
+            {
+                // $9CFA..9CFC and $C232. Allocation precedes animation advancement.
+                clocks += 166 + Allocate(ref slots, out spark) + (spark.HasValue ? 338 : 70);
+            }
+            timers = timers with { DashTime = (byte) (timers.DashTime - 1) };
+            motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
+        }
+        else
+        {
+            clocks += Fall(ref motion, direction);
+            if (direction != 0)
+                player = player with { Flags11 = (byte) ((player.Flags11 & ~0x40) | (direction == Right ? 0x40 : 0)) };
+        }
+
+        // $947E..94C5 includes $C029, $C624/$C640 with zero impulse, $C12D
+        // and the $949C cached-frame check. Charge a reload only if taken.
+        clocks += 996 + 148 + 500 + 116;
+        clocks += Animate(animation, player.CachedFrame, animationEntry, out var transfers);
+        player = player with { Motion = motion, Timers = timers, Animation = animation.State,
+            CachedFrame = (byte) (animation.State.FrameFlags & 127) };
+        return new(clocks, player, slots, dust, spark, transfers);
+    }
+
+    private static int Facing(short vx, byte slope, bool right)
+    {
+        // $D71C uses velocity if nonzero and +11 otherwise. $D6FA advances
+        // through CPX/BPL thresholds, testing the sign of each byte result.
+        int level = 4, clocks = 122;
+        if (slope != 0)
+        {
+            level = 0;
+            clocks = 16 + 30 + 22 + 44;
+            ReadOnlySpan<byte> limits = [3, 5, 9, 13];
+            foreach (byte limit in limits)
+            {
+                if (unchecked((sbyte) (slope - limit)) < 0)
+                {
+                    clocks += 32;
+                    break;
+                }
+                clocks += 52;
+                level++;
+            }
+        }
+        bool positive = vx == 0 ? right : vx > 0;
+        return clocks + 266 + (vx == 0 ? 6 : 0) + (level == 4 ? (positive ? 0 : 10) : (positive ? 46 : 6));
+    }
+
+    private static int DirectionTimers(ref X2PlayerDispatchTimers state, int direction, bool right,
+        ushort pressed)
+    {
+        // $C52E input sequence and $BAE7 horizontal tap window.
+        int clocks;
+        if (state.Sequence == 0)
+        {
+            clocks = 318 + (right ? 0 : 10);
+            if (direction == (right ? Right : Left))
+            {
+                state = state with { Sequence = 2, SequenceTime = 20 };
+                clocks += 86;
+            }
+        }
+        else if (state.Sequence == 2)
+        {
+            byte remaining = unchecked((byte) (state.SequenceTime - 1));
+            state = state with { SequenceTime = remaining, Sequence = (byte) (remaining == 0 ? 0 : 2) };
+            clocks = remaining == 0 ? 292 : 268;
+        }
+        else
+            throw new NotSupportedException("Unsupported directional sequence.");
+        if (state.Tap == 0)
+        {
+            int tap = (pressed >> 8) & 3;
+            if (tap == 0) return clocks + 234;
+            state = state with { TapDirection = (byte) tap, Tap = 2, TapTime = 12 };
+            return clocks + 350;
+        }
+        if (state.Tap != 2)
+            throw new NotSupportedException("Unsupported direction tap phase.");
+        byte time = unchecked((byte) (state.TapTime - 1));
+        state = state with { TapTime = time, Tap = (byte) (time == 0 ? 0 : 2) };
+        return clocks + (time == 0 ? 338 : 314);
+    }
+
+    // $969A, $974A and $97B1. The first directional press selects a
+    // different routine for the next pass and still advances the idle script.
+    private static int Ground(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, int direction, bool right, X2PlayerAnimationClock animation,
+        Func<ushort, ushort, byte> readTile, out int animationEntry)
+    {
+        animationEntry = 180; // $B957..B967, then $C65F.
+        int readDirection = direction == Right ? 188 : direction == Left ? 134 : 148; // $B96A.
+        if (player.Mode == 0)
+        {
+            int idle = 424 + readDirection + 242;
+            if (direction == 0)
+                return idle;
+            int probe = CheckLeadingEdge(motion, right, readTile);
+            player = player with { Mode = 2, Substate = 0 };
+            return idle - 22 + 310 + probe;
+        }
+
+        int clocks = readDirection;
+        if (player.Substate == 0)
+        {
+            // $BE74 reads the six-byte velocity record. $C65A sets the
+            // animation before the first movement. Walking resets +5C.
+            bool step = player.Mode == 2;
+            int speed = step ? 0x100 : 0x178;
+            motion = motion with { VelocityX = (short) (right ? speed : -speed), VelocityY = 0,
+                GravityY = 0, AirSpeed = step ? motion.AirSpeed : (short) 0x178 };
+            if (step)
+                timers = timers with { StepTime = 5 };
+            player = player with { Substate = 2 };
+            animation.Set((byte) (step ? 0x66 : 0x52));
+            clocks += (step ? 2026 : 2174) + (right ? 0 : 32);
+        }
+
+        if (player.Mode == 2)
+        {
+            if (timers.StepTime is 0 or > 5)
+                throw new NotSupportedException("Expected a running X2 walk-start timer.");
+            clocks += 492;
+            timers = timers with { StepTime = (byte) (timers.StepTime - 1) };
+            if (timers.StepTime == 0)
+            {
+                // $97A6 JMP $C664 returns without reaching $C610 or $B957.
+                animationEntry = 0;
+                player = player with { Mode = 4, Substate = 0 };
+                return clocks + 202;
+            }
+            clocks += 630;
+        }
+        else
+        {
+            // $BE9B repeats $D71C after setting the walking speed.
+            // $06:AF11 gives $0178 for either direction on flat ground.
+            if (player.Slope2E is > 0 and < 13 or > 130)
+                throw new NotSupportedException("X2 slope-specific walk speed is outside this path.");
+            clocks += 1484 + Facing(motion.VelocityX, player.Slope2E, right) + (right ? 0 : 32);
+            motion = motion with { VelocityX = (short) (right ? 0x178 : -0x178) };
+            animationEntry = 212; // $B930..B954, then $C65F.
+        }
+        motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
+        return clocks + (motion.VelocityX < 0 ? 6 : 0);
+    }
+
+    private static int CheckLeadingEdge(X2PlayerDispatchMotion motion, bool right,
+        Func<ushort, ushort, byte> readTile)
+    {
+        // $D60C with descriptor $06:A153. Negative offsets take the
+        // sign-extension branch in both $CB60 calls.
+        ushort x = unchecked((ushort) ((motion.XRaw >> 8) + (right ? 7 : -7)));
+        int y = motion.YRaw >> 8;
+        if ((readTile(x, unchecked((ushort) (y + 8))) & 63) >= 0x33 ||
+            (readTile(x, unchecked((ushort) (y - 10))) & 63) >= 0x33)
+            throw new NotSupportedException("The leading edge found a blocking tile.");
+        return 868 + 2284 + 2316 + (right ? 0 : 24 + 64);
+    }
+
+    private static int StartDash(X2PlayerDispatchMotion motion, ushort descriptor, bool right,
+        Func<ushort, ushort, byte> readTile)
+    {
+        // Walk descriptor $06:A153. $D60C checks both sides of the leading
+        // edge in sequence. A negative probe offset adds 32 clocks to $CB60.
+        if (descriptor != 0xA153)
+            throw new NotSupportedException("Expected the standard walk box.");
+        // Replace the ordinary $BB8D return. $9C74 initializes motion, sound
+        // request, sprite, animation and descriptor before continuing at $9CAB.
+        int admission = 584 + 252 + CheckLeadingEdge(motion, right, readTile) - 158;
+        return admission + 718 + 500 + (right ? 0 : 32) + 466 + 366 + 104 + 1178 - 6;
+    }
+
+    private static int DashDust(byte counter, X2PlayerDispatchMotion motion, Func<ushort, ushort, byte> readTile,
+        ref X2PlayerDispatchTimers timers, ref ulong slots, out int? slot)
+    {
+        slot = null;
+        if (timers.DustCount >= 6) return 130 + 64;
+        if ((counter & 3) != 0) return 194 + 64;
+        // $C1D0 checks water level then $C219 samples +34 and +16.
+        ushort x = (ushort) (motion.XRaw >> 8);
+        int y = motion.YRaw >> 8;
+        if (readTile(x, unchecked((ushort) (y + 34))) == 0x11)
+            return 404 + 2576 + 132;
+        if (readTile(x, unchecked((ushort) (y + 16))) == 0x11)
+            return 404 + 5052 + 132;
+        int clocks = 404 + 5052 + Allocate(ref slots, out slot);
+        if (!slot.HasValue) return clocks + 210;
+        timers = timers with { DustCount = (byte) (timers.DustCount + 1) };
+        return clocks + 140 + 534;
+    }
+
+    private static int Allocate(ref ulong slots, out int? slot)
+    {
+        // $00:DA97 checks both header bytes of each slot.
+        for (int i = 0; i < 40; i++)
+        {
+            if ((slots & (1UL << i)) != 0) continue;
+            slots |= 1UL << i;
+            slot = i;
+            return 46 + 174 * i + 68 + 66;
+        }
+        slot = null;
+        return 46 + 40 * 174 - 6 + 82;
+    }
+
+    private static int Fall(ref X2PlayerDispatchMotion motion, int direction)
+    {
+        // $98CD..9976. $BEB3 applies signed horizontal speed from +5C,
+        // then $9952 compares before $00:D919 subtracts gravity.
+        int clocks = 880 + (direction == Right ? 522 : direction == Left ? 500 : 330);
+        short vx = direction == Right ? motion.AirSpeed : direction == Left ? (short) -motion.AirSpeed : (short) 0;
+        short vy = motion.VelocityY;
+        if (unchecked((short) (motion.TerminalY - vy)) >= 0)
+        {
+            vy = motion.TerminalY;
+            clocks += 32;
+        }
+        vy = unchecked((short) (vy - motion.GravityY));
+        clocks += 1256 + (vx < 0 ? 8 : 0) + (vy < 0 ? 40 : 0);
+        clocks += 354 + (motion.SurfaceDrift < 0 ? 56 : 0); // $C2D3.
+        motion = motion with { XRaw = (motion.XRaw + vx + motion.SurfaceDrift) & 0xFFFFFF,
+            YRaw = (motion.YRaw - vy) & 0xFFFFFF, VelocityX = vx, VelocityY = vy };
+        return clocks;
+    }
+
+    private static int Animate(X2PlayerAnimationClock animation, byte cachedFrame, int entry,
+        out IReadOnlyList<X2SpriteTileTransfer> transfers)
+    {
+        // $B930 or $B957 and $C673. A marker pays for the signed jump even
+        // when it selects a frame whose tiles are already resident.
+        var previous = animation.State;
+        int clocks = entry;
+        if (entry != 0)
+        {
+            animation.Advance();
+            clocks += 232;
+        }
+        if (entry != 0 && previous.Remaining == 1)
+        {
+            int low = animation.State.ScriptAddress & 255;
+            clocks = entry + 806 + ((previous.Flags & 128) != 0 ? 108 : 0) +
+                (low == 255 ? 12 : low == 254 ? 6 : 0);
+        }
+
+        byte flags = animation.State.FrameFlags;
+        var graphics = new X2SpriteGraphicsControl();
+        graphics.Reset(cachedFrame);
+        var update = graphics.Step(flags, false, 0, 0x9609, 0, X2PlayerGraphicsData.Bank05);
+        animation.ApplyGraphicsUpdate(update.FrameFlags);
+        transfers = update.Transfers;
+        if ((flags & 127) == cachedFrame) return clocks;
+        // $08:C9B8 plus the untaken cache branch and JSL. The scan includes
+        // metadata only. A later NMI is responsible for the physical DMA.
+        if ((flags & 128) == 0) return clocks + 224;
+        if (transfers.Count == 0) return clocks + 936;
+        return clocks + 56 + 774 + (transfers.Count - 1) * 1060 + 840 + 308;
+    }
+}

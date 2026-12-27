@@ -15,7 +15,7 @@ public enum X2BootstrapService : byte
 /// </summary>
 public sealed class X2BootstrapControl(bool headerMatches)
 {
-    private enum Resume : byte
+    internal enum Resume : byte
     {
         FirstList, FirstWorker, SecondList, SecondWorker, PrepareDisplay, RefreshWait,
         DiagnosticRise, Diagnostic, DiagnosticRefresh, DiagnosticWait, ReadMarker,
@@ -35,6 +35,11 @@ public sealed class X2BootstrapControl(bool headerMatches)
     private Resume next;
     private byte delay = 1;
     private int copyIndex;
+
+    // The optional scheduler observes the same continuation as the controller.
+    internal Resume Continuation => next;
+    internal bool BrightnessActive => brightness.Active;
+    internal bool HeaderMatches => headerMatches;
 
     public X2OpeningPad Pad { get; private set; }
     public byte NmiCount { get; private set; }

@@ -13,6 +13,10 @@ public enum X2ObjectGraphicsPhase : byte
 public readonly record struct X2ObjectGraphicsVisit(int IntrinsicMasterCycles, bool RegisteredDecoder = false,
     bool UploadCompleted = false);
 
+/// <summary>One caller-supplied object job, without an image or palette contents.</summary>
+public readonly record struct X2ObjectGraphicsJob(X2ObjectGraphicsLoad Load, X2CompressedGraphicsResource Source,
+    ReadOnlyMemory<byte> Compressed, ReadOnlyMemory<byte> TransferScript, ReadOnlyMemory<byte> PaletteRowLengths);
+
 /// <summary>
 /// Device-free X2 USA object load task ($00:AD38), its slot-six decoder and
 /// shared general upload queue. One visit per admitted scheduler pass. A timing
@@ -49,6 +53,7 @@ public sealed class X2ObjectGraphicsLoader
     public ushort LoadedBase { get; private set; }
     public byte TilePage(byte resource) => tilePages[resource];
     public byte Attributes(byte resource) => attributes[resource];
+    internal X2GraphicsDecodeDispatcher Decoder => decoder;
     public X2GraphicsSlotState DecoderState => decoder.State;
     public bool DecoderBusy => DecoderState != X2GraphicsSlotState.Inactive;
     public int RemainingBytes => decoder.RemainingBytes;
@@ -93,7 +98,15 @@ public sealed class X2ObjectGraphicsLoader
     /// Visit ordinary slot one after main work and before slot six. The image
     /// is a headerless LoROM supplied by the caller and is never retained.
     /// </summary>
-    public X2ObjectGraphicsVisit Visit(ReadOnlySpan<byte> image, ushort validationWord = 0)
+    public X2ObjectGraphicsVisit Visit(ReadOnlySpan<byte> image, ushort validationWord = 0) =>
+        VisitCore(image, default, prepared: false, validationWord);
+
+    // The opening caller owns one immutable list for the entire slot-one job.
+    internal X2ObjectGraphicsVisit VisitPrepared(ReadOnlySpan<X2ObjectGraphicsJob> jobs, ushort validationWord) =>
+        VisitCore(default, jobs, prepared: true, validationWord);
+
+    private X2ObjectGraphicsVisit VisitCore(ReadOnlySpan<byte> image, ReadOnlySpan<X2ObjectGraphicsJob> jobs,
+        bool prepared, ushort validationWord)
     {
         if (visited || !DisplaySignalPending || DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
             throw new InvalidOperationException("Expected one slot-one visit in an admitted scheduler pass.");
@@ -102,9 +115,9 @@ public sealed class X2ObjectGraphicsLoader
             result = new(100); // $810A..8112.
         else
         {
-            if (image.Length < 0x2B * 0x8000 || image.Length % 0x8000 != 0)
+            if (!prepared && (image.Length < 0x2B * 0x8000 || image.Length % 0x8000 != 0))
                 throw new ArgumentException("Expected a headerless image including banks 06 and 2A.", nameof(image));
-            result = VisitLoader(image, validationWord);
+            result = VisitLoader(image, jobs, validationWord);
         }
         visited = true;
         return result;
@@ -122,16 +135,26 @@ public sealed class X2ObjectGraphicsLoader
 
     public X2GraphicsDispatchWork AdvanceDecoder() => decoder.Advance();
 
-    private X2ObjectGraphicsVisit VisitLoader(ReadOnlySpan<byte> image, ushort validationWord)
+    private X2ObjectGraphicsVisit VisitLoader(ReadOnlySpan<byte> image, ReadOnlySpan<X2ObjectGraphicsJob> jobs,
+        ushort validationWord)
     {
-        var bank06 = image.Slice(6 * 0x8000, 0x8000);
-        var bank2A = image.Slice(0x2A * 0x8000, 0x8000);
+        bool prepared = image.IsEmpty;
+        var bank06 = prepared ? default : image.Slice(6 * 0x8000, 0x8000);
+        var bank2A = prepared ? default : image.Slice(0x2A * 0x8000, 0x8000);
         if (Phase is X2ObjectGraphicsPhase.Requested or X2ObjectGraphicsPhase.NextResource)
         {
             // New list from $AD38, or return from $ADB7 via $ADD1. The
             // post-upload yield occurs even for the last entry in a list.
             bool fresh = Phase == X2ObjectGraphicsPhase.Requested;
-            var list = fresh ? X2ObjectGraphicsMetadata.ReadLoadSet(bank2A, Stage, LoadSet) : loads;
+            var list = loads;
+            if (fresh && prepared)
+            {
+                list = new X2ObjectGraphicsLoad[jobs.Length];
+                for (int i = 0; i < jobs.Length; i++)
+                    list[i] = jobs[i].Load;
+            }
+            else if (fresh)
+                list = X2ObjectGraphicsMetadata.ReadLoadSet(bank2A, Stage, LoadSet);
             int next = fresh ? 0 : index + 1;
             int cycles = fresh ? StartTask + 614 : ResumeTask + 92;
             if (next == list.Length)
@@ -143,16 +166,21 @@ public sealed class X2ObjectGraphicsLoader
             }
 
             byte id = list[next].Resource;
-            var resource = X2ObjectGraphicsMetadata.ReadResource(bank06, id);
-            int offset = (resource.SourceAddress >> 16) * 0x8000 + (resource.SourceAddress & 0x7FFF);
-            if ((uint) offset >= image.Length)
-                throw new InvalidDataException("Compressed object resource is outside the image.");
-            // Bound the task's private input by two source bytes per token
-            // and one control per eight, including the last partial group.
-            int limit = 2 * resource.OutputSize + (resource.OutputSize + 7) / 8;
-            var bytes = image.Slice(offset, System.Math.Min(limit, image.Length - offset));
             ushort destination = fresh ? (ushort) 0 : checked((ushort) (LoadedBase + decoder.Output.Length));
-            decoder.Register(resource, bytes, destination, validationWord);
+            if (prepared)
+                decoder.Register(jobs[next].Source, jobs[next].Compressed.Span, destination, validationWord);
+            else
+            {
+                var resource = X2ObjectGraphicsMetadata.ReadResource(bank06, id);
+                int offset = (resource.SourceAddress >> 16) * 0x8000 + (resource.SourceAddress & 0x7FFF);
+                if ((uint) offset >= image.Length)
+                    throw new InvalidDataException("Compressed object resource is outside the image.");
+                // Bound the task's private input by two source bytes per token
+                // and one control per eight, including the last partial group.
+                int limit = 2 * resource.OutputSize + (resource.OutputSize + 7) / 8;
+                var bytes = image.Slice(offset, System.Math.Min(limit, image.Length - offset));
+                decoder.Register(resource, bytes, destination, validationWord);
+            }
             loads = list;
             index = next;
             Resource = id;
@@ -170,7 +198,9 @@ public sealed class X2ObjectGraphicsLoader
                 return new(work + 162 + YieldTask); // $ADD1..AD77 loops on $F5.
             work += 280; // $ADD1 through arrival at $AE17.
             bool suppressed = load.DestinationWord == 0x8000;
-            byte[] script = suppressed ? [0] : X2ObjectGraphicsMetadata.ReadTransferScript(bank2A, Resource);
+            ReadOnlySpan<byte> script = suppressed ? [0] : prepared
+                ? jobs[index].TransferScript.Span
+                : X2ObjectGraphicsMetadata.ReadTransferScript(bank2A, Resource);
             upload = new(script, LoadedBase, load.DestinationWord);
             work += suppressed ? 410 : upload.Completed ? 692 : 674;
         }
@@ -191,7 +221,14 @@ public sealed class X2ObjectGraphicsLoader
 
         // $AEE4..AEFE publishes the page. $AD86..ADB7 loads its palette,
         // merges the palette flags and advances six bytes before yielding.
-        work += 1954 + PaletteRowsMasterCycles(bank06, load.PaletteOffset);
+        work += 1954;
+        if (prepared)
+        {
+            foreach (byte words in jobs[index].PaletteRowLengths.Span)
+                work += PaletteRowMasterCycles(words);
+        }
+        else
+            work += PaletteRowsMasterCycles(bank06, load.PaletteOffset);
         tilePages[Resource] = task.TilePage;
         attributes[Resource] = (byte) (0x20 | task.PaletteBank | (load.PalettePage >> 3));
         Queue.RequestPalette();
@@ -235,10 +272,17 @@ public sealed class X2ObjectGraphicsLoader
             int count = bank06[pointer];
             if (count == 0)
                 return clocks;
-            // $8031..8065. The final BNE is six clocks shorter.
-            clocks += 532 + 234 * count - 6 + 22;
+            clocks += PaletteRowMasterCycles(count);
             pointer += 4;
         }
         throw new InvalidDataException("Unterminated object palette list.");
+    }
+
+    private static int PaletteRowMasterCycles(int count)
+    {
+        if (count == 0)
+            throw new InvalidDataException("A palette row must contain at least one word.");
+        // $8031..8065. The final BNE is six clocks shorter.
+        return 532 + 234 * count - 6 + 22;
     }
 }

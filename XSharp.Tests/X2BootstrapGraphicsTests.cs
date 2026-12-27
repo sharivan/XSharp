@@ -43,6 +43,20 @@ public sealed class X2BootstrapGraphicsTests
     }
 
     [SourceRomFact]
+    public void StartupPaletteWorkUsesTheSuppliedRecordLengths()
+    {
+        var image = BootstrapGraphicsSource.ReadImage();
+        var bank = image.AsSpan(6 * 0x8000, 0x8000);
+        int first = BinaryPrimitives.ReadUInt16LittleEndian(bank[(0x017A + 0x5E)..]) - 0x8000;
+        int second = BinaryPrimitives.ReadUInt16LittleEndian(bank[(0x017A + 0x12)..]) - 0x8000;
+        Assert.Equal(16, bank[first]);
+        Assert.Equal(64, bank[first + 4]);
+        Assert.Equal(0, bank[first + 8]);
+        Assert.Equal(32, bank[second]);
+        Assert.Equal(0, bank[second + 4]);
+    }
+
+    [SourceRomFact]
     public void StartupListsRetireWithoutFeedingObservedBusyFlags()
     {
         byte[] image = BootstrapGraphicsSource.ReadImage();
@@ -95,6 +109,21 @@ internal sealed class BootstrapGraphicsSource(byte[] image, bool oddField = fals
         return image;
     }
 
+    internal static X2OpeningListRequest ReadRequest(byte[] image, byte id)
+    {
+        ReadOnlySpan<byte> bank = image.AsSpan(6 * 0x8000, 0x8000);
+        int list = id == 0x0F ? 0x20 : 0x2C;
+        int pointer = BinaryPrimitives.ReadUInt16LittleEndian(bank[(0x7831 + list)..]) - 0x8000;
+        Assert.Equal(id, bank[pointer]);
+        Assert.Equal(0xFF, bank[pointer + 5]);
+        var resource = X2ObjectGraphicsMetadata.ReadResource(bank, id);
+        ushort upload = BinaryPrimitives.ReadUInt16LittleEndian(bank[(pointer + 1)..]);
+        Assert.Equal(resource.OutputSize, upload);
+        int offset = (resource.SourceAddress >> 16) * 0x8000 + (resource.SourceAddress & 0x7FFF);
+        int size = 2 * resource.OutputSize + (resource.OutputSize + 7) / 8;
+        return new X2OpeningListRequest(id, resource, image.AsMemory(offset, size), upload);
+    }
+
     internal void Advance(X2BootstrapControl boot, Keys sample)
     {
         ushort upload = boot.UploadBytes;
@@ -105,18 +134,10 @@ internal sealed class BootstrapGraphicsSource(byte[] image, bool oddField = fals
             if (boot.GraphicsResource is not byte id)
                 return;
 
-            ReadOnlySpan<byte> bank = image.AsSpan(6 * 0x8000, 0x8000);
-            int list = id == 0x0F ? 0x20 : 0x2C;
-            int pointer = BinaryPrimitives.ReadUInt16LittleEndian(bank[(0x7831 + list)..]) - 0x8000;
-            Assert.Equal(id, bank[pointer]);
-            Assert.Equal(0xFF, bank[pointer + 5]);
-            var resource = X2ObjectGraphicsMetadata.ReadResource(bank, id);
-            Assert.Equal(resource, boot.GraphicsSource.GetValueOrDefault());
-            Assert.Equal(resource.OutputSize, BinaryPrimitives.ReadUInt16LittleEndian(bank[(pointer + 1)..]));
-            int offset = (resource.SourceAddress >> 16) * 0x8000 + (resource.SourceAddress & 0x7FFF);
-            int size = 2 * resource.OutputSize + (resource.OutputSize + 7) / 8;
-            worker = new X2BootstrapGraphics(boot, image.AsSpan(offset, size),
-                validationMatches ? resource.OutputSize : (ushort) 0);
+            var request = ReadRequest(image, id);
+            Assert.Equal(request.Source, boot.GraphicsSource.GetValueOrDefault());
+            worker = new X2BootstrapGraphics(boot, request.Compressed.Span,
+                validationMatches ? request.Source.OutputSize : (ushort) 0);
             // Each list follows a free-running $8100 wait. Start at its opening display
             // edge. There is no calibrated reset counter or previous field offset.
             clock = new SnesNtscCpuClock(scanline: 225, oddField: oddField);

@@ -1,0 +1,166 @@
+using System.Buffers.Binary;
+
+namespace XSharp.Gameplay.X2;
+
+public readonly record struct X2TriggerView(byte Stage, ushort PlayerX, ushort PlayerY, ushort CameraX, ushort CameraY);
+[XSharp.Serialization.Serializable]
+public readonly record struct X2GraphicsTrigger(byte Id, byte Packed, byte Routine, byte Side,
+    ushort X, ushort Y, bool Linked);
+public readonly record struct X2GraphicsTriggerVisit(int IntrinsicMasterCycles, bool Retired, byte Side = 0,
+    byte? LoadSet = null, byte? Palette = null, int BoundWrites = 0);
+
+/// <summary>
+/// Optional X2 USA camera-lock and streamed graphics work. Input is the live
+/// trigger before dispatch, plus the resolved camera and player position.
+/// Hosts may consume the emitted commands directly or observe the equivalent
+/// engine crossings. Applying both would register the same request twice.
+/// </summary>
+public static class X2GraphicsTriggerWorkPlanner
+{
+    // $CF2F..CF39 when $1F29 is clear, or $CF3C..CF46 when $1F2A is clear.
+    public const int NormalPoolSelectionMasterCycles = 54;
+
+    // $CF49..CF4E only when the three $0AE8..0B47 slots are empty.
+    public const int EmptyAuxiliaryMasterCycles = 796;
+
+    /// <summary>$CF46 JSR $D05E through arrival at $CF49. Includes all supplied Visit costs.</summary>
+    public static int ScanNormal(ReadOnlySpan<X2GraphicsTriggerVisit> handlers)
+    {
+        if (handlers.Length > 16)
+            throw new ArgumentOutOfRangeException(nameof(handlers));
+        int clocks = 92 + 16 * 194 - 6 + 64;
+        foreach (var handler in handlers)
+        {
+            if (handler.IntrinsicMasterCycles <= 0)
+                throw new ArgumentOutOfRangeException(nameof(handlers));
+            clocks = checked(clocks + 114 + 104 + handler.IntrinsicMasterCycles);
+        }
+        return clocks;
+    }
+
+    public static X2GraphicsTriggerVisit Visit(X2GraphicsTrigger actor, X2TriggerView view,
+        ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06)
+    {
+        if (actor.Routine is not (0 or 2))
+            throw new NotSupportedException("Unknown X2 trigger routine.");
+        if (actor.Id == 0)
+            return CameraLock(actor, view, bank02);
+        if (actor.Id is not (0x15 or 0x18 or 0x17 or 0x1A) || actor.Side is not (0 or 2))
+            throw new NotSupportedException("Expected an X2 object or palette splitter.");
+
+        // $01:FD77 selects the coordinate via $06:F1B8. CMP uses the
+        // sign bit, with equality belonging to the positive side.
+        bool acrossX = actor.Id is 0x15 or 0x17;
+        bool negative = acrossX ? Negative(view.PlayerX, actor.X) : Negative(view.PlayerY, actor.Y);
+        byte side = negative ? (byte) 2 : (byte) 0;
+        int clocks = 234 + 270;
+        byte? load = null, palette = null;
+        if (actor.Routine == 0 || actor.Side == side)
+        {
+            // $FD39 makes an extra side test before entering the normal handler.
+            if (actor.Routine == 0)
+                clocks += negative ? 424 : 384;
+            clocks += 110;
+        }
+        else
+        {
+            byte selector = (byte) (negative ? actor.Packed >> 4 : actor.Packed & 15);
+            clocks += negative ? 316 + 370 : 308 + 204;
+            if (actor.Id is 0x15 or 0x18)
+            {
+                load = selector;
+                clocks += 762; // $00:AD18 through RTL. The later $AD38 visit is separate.
+            }
+            else
+            {
+                palette = selector;
+                clocks += PaletteCommand(bank06, view.Stage, selector);
+            }
+        }
+
+        // $D813 checks lifetime after the command, even on a crossing.
+        bool outsideX = unchecked((ushort) (actor.X - view.CameraX + 64)) >= 384;
+        bool retired = outsideX || unchecked((ushort) (actor.Y - view.CameraY + 64)) >= 352;
+        clocks += outsideX ? 420 : 568;
+        if (retired) clocks += 56 + Clear(actor.Linked);
+        return new(clocks, retired, side, load, palette);
+    }
+
+    private static int PaletteCommand(ReadOnlySpan<byte> bank, int stage, int selector)
+    {
+        // $00:B1A8 uses DB=$06 and jumps past the alternate-stage selection.
+        // Every three-byte descriptor copies 16 colours. The terminator
+        // requests CGRAM even if no rows precede it.
+        const int table = 0x1DD1;
+        int list = Word(bank, table + 2 * stage);
+        int offset = table + Word(bank, table + list + 2 * selector);
+        int clocks = 744 + 224;
+        while (Word(bank, offset) != 0xFFFF)
+        {
+            clocks += 4284;
+            offset += 3;
+        }
+        return clocks;
+    }
+
+    private static X2GraphicsTriggerVisit CameraLock(X2GraphicsTrigger actor, X2TriggerView view, ReadOnlySpan<byte> bank)
+    {
+        // $02:EB1C. The static gate is cached by the actor on initialization.
+        // Re-read its metadata without charging initialization on later visits.
+        int list = Word(bank, 0x6BE9 + 2 * view.Stage) - 0x8000;
+        int gate = Word(bank, list + 2 * actor.Packed) - 0x8000;
+        int right = Word(bank, gate), left = Word(bank, gate + 2);
+        int bottom = Word(bank, gate + 4), top = Word(bank, gate + 6);
+        int clocks = 298 + (actor.Routine == 0 ? 474 : 0);
+        int writes = 0;
+        if (view.PlayerX >= right) clocks += 232;
+        else if (view.PlayerX < left) clocks += 294;
+        else if (view.PlayerY >= bottom) clocks += 396;
+        else if (view.PlayerY < top) clocks += 458;
+        else
+        {
+            writes = bank[(gate + 8)..].IndexOf((byte) 0);
+            if (writes < 0)
+                throw new InvalidDataException("Unterminated X2 camera lock.");
+            clocks += 598 + 432 * writes; // $EB77..EB94.
+        }
+
+        // $EB99 tests the rectangle against each expanded camera axis.
+        clocks += 252;
+        bool retired = Outside(view.CameraX, left, right, ref clocks);
+        if (!retired)
+        {
+            clocks += 192;
+            retired = Outside(view.CameraY, top, bottom, ref clocks);
+        }
+        clocks += retired ? 126 + Clear(actor.Linked) : 64;
+        return new(clocks, retired, BoundWrites: writes);
+    }
+
+    private static bool Outside(int camera, int low, int high, ref int clocks)
+    {
+        if (Negative(high, camera - 64))
+        {
+            clocks += 106;
+            return true;
+        }
+        if (Negative(high, camera + 320))
+        {
+            clocks += 160;
+            return false;
+        }
+        bool past = !Negative(low, camera + 320);
+        clocks += past ? 260 : 254;
+        return past;
+    }
+
+    private static bool Negative(int a, int b) => unchecked((short) (a - b)) < 0;
+    private static int Clear(bool linked) => linked ? 454 : 306; // $00:DB4B.
+
+    private static ushort Word(ReadOnlySpan<byte> bank, int offset)
+    {
+        if (bank.Length != 0x8000 || (uint) offset > bank.Length - 2)
+            throw new InvalidDataException("X2 trigger metadata leaves its bank.");
+        return BinaryPrimitives.ReadUInt16LittleEndian(bank[offset..]);
+    }
+}

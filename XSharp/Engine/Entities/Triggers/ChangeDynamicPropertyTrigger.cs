@@ -80,6 +80,8 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
 
             case DynamicProperty.PALETTE:
                 Engine.Palette = value;
+                if (Streamed)
+                    Engine.NotifyX2StagePaletteRequest(value);
                 break;
         }
     }

@@ -1,0 +1,171 @@
+namespace XSharp.Gameplay.X2;
+
+/// <summary>
+/// Predicted integer position and contact byte at $00:CF1E. A null
+/// Contacts2B means the routine did not write the old contact byte.
+/// </summary>
+public readonly record struct X2LatePlayerWork(int IntrinsicMasterCycles, ushort X, ushort Y, byte? Contacts2B);
+
+/// <summary>
+/// X2 USA, $00:CF1A JSL through the return to $CF1E with $1F2E = $80.
+/// Counts intrinsic CPU master clocks. Supply integer positions from
+/// +22/+24 and +05/+08, the signed +1C word (positive is up), and the
+/// other player fields as they stand after the first player call.
+/// The tile reader takes world pixels and returns the collision byte.
+/// This optional timing calculation does not mutate player or stage state.
+/// </summary>
+public static class X2LatePlayerWorkPlanner
+{
+    // Both $06:A153 and $06:B045 use (0,-1), half extents (6,17)
+    // and an eight-pixel inset in the collision shape at +5..+9.
+    private const int HalfWidth = 6, CenterY = -1, HalfHeight = 17, Inset = 8;
+
+    // $CEA8..CEB4 with the temporary position override at $14 clear.
+    private const int ReturnPosition = 24 + 22 + 42;
+
+    public static X2LatePlayerWork Measure(ushort previousX, ushort previousY, ushort x, ushort y,
+        short velocityY, byte flags11, byte floorState2F, byte skip64, ushort descriptor20,
+        Func<ushort, ushort, byte> readTile)
+    {
+        // $08:C314 selects D = $09D8. The two direct-page reads of +64
+        // and +20 each pay the unaligned-page penalty until $CD6B.
+        int clocks = 62 + 30 + 22 + 24 + 14 + 22 + 30 + 36 + 44;
+        if (skip64 != 0)
+            return new(clocks + 22, x, y, null);
+
+        // BNE falls through to JSL $CD5E. Include $CD7B PLD, PLP, RTL.
+        clocks += 16 + 62 + 22 + 30 + 22 + 38 + 36 + 28 + 44;
+        if (descriptor20 == 0)
+            return new(clocks + 22, x, y, null);
+        if (descriptor20 is not (0xA153 or 0xB045))
+            throw new NotSupportedException("Unreviewed X2 player terrain descriptor.");
+        ArgumentNullException.ThrowIfNull(readTile);
+
+        // $CD64..CD7B clears the contacts and calls both axes. BIT +11
+        // selects either BVC taken, or EOR and INC on the center offset.
+        clocks += 16 + 290;
+        int facing = (flags11 & 0x40) != 0 ? 16 + 14 : 6;
+        byte contacts = 0;
+        clocks += Horizontal(previousX, ref x, y, facing, readTile, ref contacts);
+        clocks += Vertical(previousY, x, ref y, velocityY, floorState2F, facing, readTile, ref contacts);
+        return new(clocks, x, y, contacts);
+    }
+
+    private static int Horizontal(ushort previousX, ref ushort x, ushort y, int facing,
+        Func<ushort, ushort, byte> readTile, ref byte contacts)
+    {
+        // $CE4C..CE57 compares the integer words. BIT $00 at $CE65 then
+        // tests bit 7 of the displacement, independently of facing.
+        int clocks = 182 + 64; // Entry and $CEA5 REP, RTS.
+        if (x == previousX)
+            return clocks + 6;
+
+        bool left = ((x - previousX) & 0x80) != 0;
+        int dx = left ? -HalfWidth : HalfWidth;
+        ushort sampleX = unchecked((ushort) (x + dx));
+        clocks += 122 + facing + (left ? 40 + 74 : 46 + 52);
+        for (int probe = 0; probe < 3; probe++)
+        {
+            // $CE73, $CE7F, $CE93. Center first, then inset top and bottom.
+            int dy = probe == 0 ? CenterY : probe == 1 ? CenterY - HalfHeight + Inset : CenterY + HalfHeight - Inset;
+            clocks += (probe == 0 ? 144 : 256) + 410 + Lookup(dx, dy);
+            int tile = readTile(sampleX, unchecked((ushort) (y + dy))) & 0x3F;
+            if (tile is 0x11 or 0x3E or 0x3F)
+                throw new NotSupportedException("X2 mud and spike side handlers require additional state.");
+
+            // $CEFD table. $CF7D uses the one-based local column at $0C.
+            bool hit = tile >= 0x33;
+            if (hit)
+            {
+                clocks += 156 + (left ? 6 : 92) + 346;
+                int column = (sampleX & 15) + 1;
+                x = unchecked((ushort) (x + (left ? 17 - column : -column)));
+                contacts |= (byte) (left ? 2 : 1);
+            }
+            else
+                clocks += 16 + 42; // $D351
+
+            // $CECF..CEF4 sets or clears the directional bit. Only the
+            // first two probes have a caller-side early-out branch.
+            clocks += 100 + (left ? 32 : 22) + 28 + (hit ? 16 : 22) + 180 + ReturnPosition;
+            if (probe != 2)
+                clocks += hit ? 22 : 16;
+            if (hit)
+                break;
+        }
+        return clocks;
+    }
+
+    private static int Vertical(ushort previousY, ushort x, ref ushort y, short velocityY, byte floorState,
+        int facing, Func<ushort, ushort, byte> readTile, ref byte contacts)
+    {
+        // $CD8D compares integer positions. Equal pixels use the sign
+        // of +1C instead, including the stationary $CD7E check of $14.
+        bool floor;
+        int clocks;
+        if (y != previousY)
+        {
+            floor = ((y - previousY) & 0x8000) == 0;
+            clocks = 76 + 16 + (floor ? 22 : 16);
+        }
+        else
+        {
+            floor = velocityY <= 0;
+            clocks = 76 + 22 + (velocityY == 0 ? 60 + 54 : 54 + (floor ? 16 + 22 : 22));
+        }
+
+        // $CDE2..CDF9 uses six extra pixels for a player with +2F clear.
+        // $CD95 takes the opposite edge without adding any reach.
+        int reach = floor && floorState == 0 ? 6 : 0;
+        int dy = CenterY + (floor ? HalfHeight + reach : -HalfHeight);
+        clocks += floor ? 118 + (reach == 0 ? 70 : 52) + 296 : 264;
+        ushort sampleY = unchecked((ushort) (y + dy));
+        for (int probe = 0; probe < 3; probe++)
+        {
+            int dx = probe == 0 ? 0 : probe == 1 ? -HalfWidth : HalfWidth;
+            // The left floor probe also clears bit 7 of $08 at $CE17.
+            clocks += facing + (probe == 0 ? 76 : (floor && probe == 1 ? 186 : 122) + 128);
+            clocks += Lookup(dx, dy);
+            int tile = readTile(unchecked((ushort) (x + dx)), sampleY) & 0x3F;
+            var (handler, hit) = VerticalHandler(floor, tile);
+
+            // $D14E..D1A9 or $D00E..D043, including JSR (table,X).
+            // Ground contact also runs $D5A9 with the negative player flag.
+            clocks += handler + ReturnPosition;
+            clocks += floor
+                ? 212 + 508 + 234 + (hit ? 274 + 154 : 22 + 120)
+                : 486 + (hit ? 228 : 22 + 120);
+            if (probe != 2)
+                clocks += hit ? 22 : 16;
+            if (hit)
+            {
+                int row = (sampleY & 15) + 1;
+                y = unchecked((ushort) (y + (floor ? reach - row : 17 - row)));
+                contacts |= (byte) (floor ? 4 : 8);
+                break;
+            }
+        }
+        return clocks + 64; // REP, RTS at $CE49 or $CDDF.
+    }
+
+    private static (int Clocks, bool Hit) VerticalHandler(bool floor, int tile) => (floor, tile) switch
+    {
+        // $D1AA and $D044 dispatch on the low six collision bits.
+        (_, 0 or 0x0F or 0x10) => (280, false), // $D22A / $D0C4
+        (_, 0x0D or 0x0E) => (344, false), // $D4EB / $D0F1
+        (true, 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D) => (546, true), // $D242
+        (false, >= 0x33 and <= 0x3D) => (294, true), // $D0DC
+        (false, 0x11) => (98, false), // $D10F
+        (false, >= 1 and <= 0x0C or 0x13) or (_, 0x12 or >= 0x14 and <= 0x32) => (58, false), // $D351
+        _ => throw new NotSupportedException("Unreviewed X2 vertical terrain handler.")
+    };
+
+    private static int Lookup(int dx, int dy)
+    {
+        // $CB6F with X16 and D=0. Prologue, coordinate setup, the
+        // $CC3C layout lookup and $CBB2..CBCC including JSR and RTS.
+        // Each negative byte replaces a taken BPL with BPL and DEC dp.
+        const int extend = 16 + 38 - 22;
+        return 126 + 686 + 910 + 474 + (dx < 0 ? extend : 0) + (dy < 0 ? extend : 0);
+    }
+}

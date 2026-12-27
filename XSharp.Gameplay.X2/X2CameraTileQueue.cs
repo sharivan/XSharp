@@ -54,33 +54,53 @@ public sealed class X2CameraTileQueue
             // $B419..B438, $B560..B699. Split the 18 blocks at each scene
             // edge. A row transmits a pair of four-byte units per block.
             clocks += dy < 0 ? 434 : 390;
-            clocks += 1624;
-            int remaining = 18;
-            int blocks = 16 - ((x >> 4) & 15);
-            while (true)
-            {
-                batch[count++] = (byte) (blocks * 4);
-                batch[count++] = (byte) (blocks * 4);
-                clocks += 1206 + 1572 * blocks - 6;
-                remaining -= blocks;
-                if (remaining == 0)
-                    break;
-                clocks += 172 + (remaining >= 16 ? 778 : 700);
-                blocks = System.Math.Min(16, remaining);
-            }
-            clocks += 234;
+            clocks += BuildRow(batch, ref count, x);
         }
         if (count != 0)
-        {
-            int bytes = QueueBytes + 4 * count;
-            for (int i = 0; i < count; i++)
-                bytes += batch[i];
-            if (bytes >= 0x800)
-                throw new InvalidOperationException("The X2 tile upload queue would wrap.");
-            sizes = [.. sizes, .. batch[..count]];
-            QueueBytes = bytes;
-        }
+            Append(batch[..count]);
         return clocks + 134;
+    }
+
+    // $B35A..B365 emits two rows before the scheduler regains control.
+    // Return only the two $B560 bodies. The caller owns the $B441 wrappers.
+    internal int AppendFillPair(ushort x)
+    {
+        Span<byte> batch = stackalloc byte[12];
+        int count = 0;
+        int first = BuildRow(batch, ref count, x);
+        int second = BuildRow(batch, ref count, x);
+        Append(batch[..count]);
+        return first + second;
+    }
+
+    private static int BuildRow(Span<byte> batch, ref int count, ushort x)
+    {
+        int clocks = 1624;
+        int remaining = 18;
+        int blocks = 16 - ((x >> 4) & 15);
+        while (true)
+        {
+            batch[count++] = (byte) (blocks * 4);
+            batch[count++] = (byte) (blocks * 4);
+            clocks += 1206 + 1572 * blocks - 6;
+            remaining -= blocks;
+            if (remaining == 0)
+                break;
+            clocks += 172 + (remaining >= 16 ? 778 : 700);
+            blocks = System.Math.Min(16, remaining);
+        }
+        return clocks + 234;
+    }
+
+    private void Append(ReadOnlySpan<byte> batch)
+    {
+        int bytes = QueueBytes + 4 * batch.Length;
+        for (int i = 0; i < batch.Length; i++)
+            bytes += batch[i];
+        if (bytes >= 0x800)
+            throw new InvalidOperationException("The X2 tile upload queue would wrap.");
+        sizes = [.. sizes, .. batch];
+        QueueBytes = bytes;
     }
 
     /// <summary>

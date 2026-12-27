@@ -6,6 +6,10 @@ NTSC path. On `OpeningReady`, run the first `X2OpeningSequenceControl.Advance`
 with `boot.Pad` in the **same** pass. The jump at `$835C` precedes the ordinary
 task scan's acknowledgement of `$09CE`.
 
+The [optional power-on clock](x2-bootstrap-clock.md) owns reset, the first
+two list workers and display setup through the call at `$CE5B`. The rest of
+the sequence accepts service boundaries from its caller.
+
 ## Host contract
 
 * Supply actual [normal NMIs](native-code/x2/x2-interrupts.md) with
@@ -80,7 +84,9 @@ the interval with masked normal NMIs. Without the image it also observes
 graphics retirement. The capture omits the high-WRAM header and marker,
 so the cold mismatch path is an explicit assumption.
 
-The comparison is **timing-assisted**. It excludes hardware reset timing,
-the initial memory residue, service internals, output devices, tile data,
-actor state and complete scene parity. It does not enable power-on playback
-in the movie host.
+The comparison is **timing-assisted**. The first clear and registration are
+clock predictions. With the image supplied the test also predicts list
+retirement, pending palette and fill flags through the diagnostic handoff.
+The comparison excludes initial memory residue, service internals, output
+devices, tile data, actor state and complete scene parity. It does not
+enable power-on playback in the movie host.

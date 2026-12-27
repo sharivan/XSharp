@@ -53,13 +53,38 @@ ordinals intact. This is a UI-level projection. It omits the separate
 `$F30B` data service and intermediate scratch format, palette controls,
 queue admission, drawing, audio and the enclosing CPU scheduler.
 
+## Return to the stage selector
+
+After an external acceptance, create
+[`X2ContinuationStageTransition`](../../XSharp.Gameplay.X2/X2ContinuationStageTransition.cs)
+from the grid and the 45 post-entry bytes at `$1FAD..1FD9`.
+Call the transition's `Advance()` on subsequent scheduler passes.
+Keep polling the same pad and complete the grid clear as above.
+
+At `$922F` the [mode dispatch](native-code/x2/x2-stage-route.md)
+enters `$9639` with `$D0=2`, skipping the fresh-game initializer.
+The same visit marks submode one and runs the
+[display reset](native-code/x2/x2-shared-00859d.md), clears
+`$09D8..1F75`, disables the [HDMA descriptors](native-code/x2/x2-shared-0087fc.md)
+and requests the final `$86CD` wait. A host with a low-WRAM shadow
+can project these writes with `ApplySetup` while `SetupDelay` is one.
+The host remains responsible for device operations and elapsed time.
+
+The next admitted pass publishes
+[`Handoff`](../../XSharp.Gameplay.X2/X2StageProgress.cs) at the
+[`$96D1` gate](native-code/x2/x2-stage-select.md).
+Its `Selector` owns further control. The snapshot preserves all eleven
+weapon words, raw equipment and tank bytes. Only bit 14 of the first
+eight words contributes to the selection mask. No progress is derived
+from UI cells.
+
 ## Regression scope
 
-Run the [component tests](../../XSharp.Tests/X2ContinuationGridControlTests.cs)
-with the following filter.
+Run the [grid](../../XSharp.Tests/X2ContinuationGridControlTests.cs) and
+[stage entry](../../XSharp.Tests/X2ContinuationStageTests.cs) tests together.
 
 ```powershell
-dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~X2ContinuationGridControlTests
+dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~X2Continuation
 ```
 
 Synthetic cases cover the 320 legal direction combinations, both feedback
@@ -69,7 +94,10 @@ uses the same `XSHARP_TEST_X2_OPENING` folder as the opening menu.
 It locates the route by state and starts with zero UI ordinals, an
 explicit assumption checked against the local grid when setup completes.
 All input comes from the BK2. The three list completions, the external
-decision and the end of the WRAM clear are observed boundaries. The
-test checks every intervening ordinary scheduler pass and display
-record. It is an assisted component comparison. It does not establish
-independent power-on timing, whole-scene parity or visual equivalence.
+decision, the post-entry inventory and the completion of the WRAM clear
+are observed inputs. The test follows intervening scheduler passes,
+display records and inventory retention through the first phase-two
+selector pass. The eight [list waits](native-code/x2/x2-shared-00bc9c.md)
+and the final setup command use observed task returns. This assisted
+comparison does not establish independent power-on timing, whole-scene
+parity or visual equivalence.

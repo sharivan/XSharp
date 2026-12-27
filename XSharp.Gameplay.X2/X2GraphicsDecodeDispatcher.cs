@@ -34,6 +34,8 @@ public sealed class X2GraphicsDecodeDispatcher
     public bool DisplaySignalPending { get; private set; }
     public int ConsumedBytes => task?.ConsumedBytes ?? 0;
     public int RemainingBytes => task?.RemainingBytes ?? 0;
+    internal int SourceAddress => task?.SourceAddress ?? 0;
+    internal bool MatchingValidationWord => task?.MatchingValidationWord ?? false;
     public ReadOnlySpan<byte> Output => task == null ? ReadOnlySpan<byte>.Empty : task.Output;
 
     /// <summary>$B23F / $81A0 register a fresh task, replacing any saved context in this slot.</summary>

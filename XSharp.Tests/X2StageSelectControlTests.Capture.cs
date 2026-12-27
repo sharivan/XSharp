@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
+using XSharp.Engine.IO;
 using XSharp.Gameplay.X2;
 using Xunit;
 
@@ -58,8 +59,9 @@ public sealed partial class X2StageSelectControlTests
             Assert.Equal(0x885C, Word(0x9D6));
         }
 
-        var route = new X2StageSelectRoute(0x40, WeaponMask: 0x21);
-        var control = new X2StageSelectControl(route);
+        var progress = X2StageProgress.Read(X2SelectedStageTests.Progress());
+        var route = progress.Route;
+        var control = progress.Selector;
         void CheckMode()
         {
             Assert.Equal(2, ram[0xD0]);
@@ -72,6 +74,7 @@ public sealed partial class X2StageSelectControlTests
         }
 
         ReadSample(1774);
+        Assert.True(progress.Bytes.SequenceEqual(ram.AsSpan(X2StageProgress.Address, X2StageProgress.ByteCount)));
         CheckMode();
         Assert.Equal(route.Gate, ram[0x1FD2]);
         Assert.Equal(route.Variant, ram[0x1FAE]);
@@ -148,8 +151,31 @@ public sealed partial class X2StageSelectControlTests
         ReadSample(2682);
         CheckMode();
         Assert.Equal(result.Checkpoint, ram[0x1FB4]);
+        var selected = progress.PrepareStage(X2SelectedStageTests.LevelDirectory());
+        Assert.True(selected.Progress.SequenceEqual(ram.AsSpan(X2StageProgress.Address, X2StageProgress.ByteCount)));
         result.RefillWeapons(words);
         for (int i = 0; i < words.Length; i++)
             Assert.Equal(words[i], Word(0x1FBA + 2 * i));
+
+        // External stage setup owns the intervening clocks. Compare what
+        // the selected package supplies at the first published checkpoint.
+        var manager = selected.CreateCampaign("capture");
+        using var levelInput = manager.InitialLevel.OpenPackage();
+        var package = LevelPackage.Read(levelInput);
+        var point = package.Entries["checkpoints/checkpoints.json"][manager.InitialCheckpoint];
+        var spawn = JsonLevelLoader.Position(point.GetProperty("spawn"));
+        var camera = JsonLevelLoader.Position(point.GetProperty("camera"));
+        ReadSample(2763);
+        Assert.Equal(package.Stage, ram[0x1FAD]);
+        Assert.Equal(manager.InitialCheckpoint, ram[0x1FB4]);
+        Assert.Equal(spawn.X.Floor(), Word(0x09DD));
+        Assert.Equal(spawn.Y.Floor(), Word(0x09E0));
+        Assert.Equal(camera.X.Floor(), Word(0x1E5D));
+        Assert.Equal(camera.Y.Floor(), Word(0x1E60));
+        Assert.Equal(JsonLevelLoader.ReadTeleportCollisionDelay(package.Game, package.Entries["level.json"], point),
+            ram[0x0A3C]);
+        Assert.Equal(manager.Context.Lives, ram[0x1FB3]);
+        ReadSample(2812);
+        Assert.Equal(progress.MaxHealth, ram[0x09FF] & 127);
     }
 }
