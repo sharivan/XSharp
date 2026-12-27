@@ -183,6 +183,8 @@ public sealed class TiledMapImporterTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"data\":[1,2],\"data\":[0,0]")]
+    [InlineData("\"d\\u0061ta\":[1,2],\"data\":[0,0]")]
     [InlineData("\"data\":[0]")]
     [InlineData("\"data\":[0,0,0]")]
     [InlineData("\"data\":[0,-1]")]
@@ -208,6 +210,16 @@ public sealed class TiledMapImporterTests : IDisposable
         string encoded = Encode("gzip", new byte[size]);
         Reject($$"""
             {"type":"tilelayer","width":2,"height":1,"encoding":"base64","compression":"gzip","data":"{{encoded}}"}
+            """);
+    }
+
+    [Fact]
+    public void DuplicateLayerListsCannotEraseAnEarlierGroupChild()
+    {
+        Reject("""
+            {"type":"group",
+             "layers":[{"type":"objectgroup","objects":[{"id":1,"class":"spawn","x":4,"y":8}]}],
+             "layers":[{"type":"tilelayer","width":2,"height":1,"data":[0,0]}]}
             """);
     }
 

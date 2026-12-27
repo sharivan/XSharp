@@ -94,7 +94,7 @@ public static class AsepriteImporter
         manifestPath = Path.GetFullPath(manifestPath);
         string sheetPath = Path.ChangeExtension(manifestPath, ".png");
         var source = Read(sourcePath, options.ImagePath);
-        AsepriteOutput.CheckDestinations(sourcePath, source.ImagePath, manifestPath, sheetPath, options.Overwrite);
+        AsepriteOutput.CheckDestinations(sourcePath, source, manifestPath, sheetPath, options.Overwrite);
         var conversion = Convert(source, Path.GetFileName(sheetPath), options);
         var manifest = conversion.Manifest;
         string? warning = AsepriteOutput.Publish(manifestPath, manifest.ToUtf8Bytes(), sheetPath, conversion.Png, options.Overwrite);

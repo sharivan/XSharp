@@ -323,9 +323,23 @@ public sealed partial class MapDocument
     public void AddEntity(ProjectEntity entity, EntityClassDefinition? definition = null)
     {
         bool addDefinition = definition != null && Project.EntityClasses.All(c => c.Name != definition.Name);
+        LevelProject.ValidateEntities([.. Project.Entities, entity],
+            addDefinition ? [.. Project.EntityClasses, definition!] : Project.EntityClasses);
+        var addition = LevelProject.Clone(entity);
+        var adapter = addDefinition ? LevelProject.Clone(definition!) : null;
         int index = Project.Entities.Count;
-        Edit("Add entity", () => { Project.Entities.RemoveAll(e => e.Id == entity.Id); if (addDefinition) Project.EntityClasses.RemoveAll(c => c.Name == definition!.Name); },
-            () => { if (addDefinition) Project.EntityClasses.Add(LevelProject.Clone(definition!)); Project.Entities.Insert(index, LevelProject.Clone(entity)); });
+        void Add()
+        {
+            var placed = LevelProject.Clone(addition);
+            if (adapter != null) Project.EntityClasses.Add(LevelProject.Clone(adapter));
+            Project.Entities.Insert(index, placed);
+        }
+        void Remove()
+        {
+            Project.Entities.RemoveAll(e => e.Id == addition.Id);
+            if (adapter != null) Project.EntityClasses.RemoveAll(c => c.Name == adapter.Name);
+        }
+        Edit("Add entity", Remove, Add);
     }
     public void RemoveEntity(Guid id)
     {
@@ -338,10 +352,17 @@ public sealed partial class MapDocument
     public void UpdateEntity(Guid id, Action<ProjectEntity> change, string name = "Edit entity")
     {
         var old = LevelProject.Clone(Project.Entities.Single(e => e.Id == id));
-        var next = LevelProject.Clone(old);
-        change(next);
-        if (System.Text.Json.JsonSerializer.Serialize(old, LevelProject.JsonOptions) == System.Text.Json.JsonSerializer.Serialize(next, LevelProject.JsonOptions))
+        var candidate = LevelProject.Clone(old);
+        change(candidate);
+        if (candidate.Id != id)
+            throw new InvalidDataException("Editing an entity cannot change its ID.");
+        if (System.Text.Json.JsonSerializer.Serialize(old, LevelProject.JsonOptions) == System.Text.Json.JsonSerializer.Serialize(candidate, LevelProject.JsonOptions))
             return;
+        var entities = Project.Entities.ToArray();
+        entities[Project.Entities.FindIndex(e => e.Id == id)] = candidate;
+        LevelProject.ValidateEntities(entities, Project.EntityClasses);
+        // A caller can retain the change callback's argument beyond this command.
+        var next = LevelProject.Clone(candidate);
         void Apply(ProjectEntity value)
         {
             int i = Project.Entities.FindIndex(e => e.Id == id);

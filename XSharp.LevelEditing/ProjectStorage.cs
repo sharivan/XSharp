@@ -140,6 +140,9 @@ public static partial class ProjectStorage
             if (layout.TryGetProperty("parentLayout", out var parent)) layer.ParentLayout = parent.GetString()!;
             if (layout.TryGetProperty("aboveActors", out var above)) layer.AboveActors = above.GetBoolean();
             if (layout.TryGetProperty("visible", out var visible)) layer.Visible = visible.GetBoolean();
+            if (layout.TryGetProperty("editorLocked", out var locked))
+                layer.Locked = locked.ValueKind is JsonValueKind.True or JsonValueKind.False
+                    ? locked.GetBoolean() : throw new InvalidDataException($"Invalid editor lock for layer '{layer.Name}'.");
             if (layout.TryGetProperty("downLayerVisible", out var down)) layer.DownLayerVisible = down.GetBoolean();
             if (layout.TryGetProperty("upLayerVisible", out var up)) layer.UpLayerVisible = up.GetBoolean();
             if (layout.TryGetProperty("opacity", out var alpha)) layer.Opacity = alpha.GetSingle();

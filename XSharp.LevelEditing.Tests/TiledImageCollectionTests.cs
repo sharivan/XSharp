@@ -289,6 +289,76 @@ public sealed class TiledImageCollectionTests : IDisposable
         Assert.Contains("Duplicate", Reject().Message);
     }
 
+    [Theory]
+    [InlineData("tiles", "[{\"id\":6,\"image\":\"../missing.png\"}]")]
+    [InlineData("animation", "[{\"tileid\":1,\"duration\":50}]")]
+    [InlineData("properties", "[{\"name\":\"solid\",\"value\":false}]")]
+    [InlineData("duration", "0")]
+    public void RepeatedTilesetFieldsCannotHideImagesFramesOrCollision(string field, string hidden)
+    {
+        WriteMap(false, 20);
+        string key = $"\"{field}\":";
+        File.WriteAllText(Set(false), Tsj.Replace(key, key + hidden + "," + key));
+        var error = Reject();
+        Assert.Contains("Duplicate", error.Message);
+        Assert.Contains(field, error.Message);
+    }
+
+    [Theory]
+    [InlineData(false, "\"image\":\"missing.png\"")]
+    [InlineData(false, "\"tiles\":[{\"id\":2,\"image\":\"missing.png\"}]")]
+    [InlineData(false, "\"properties\":[{\"name\":\"collision\",\"value\":4}]")]
+    [InlineData(true, "<tileoffset x='3'/>")]
+    [InlineData(true, "<image source='missing.png'/>")]
+    [InlineData(true, "<tile id='2'><image source='missing.png'/></tile>")]
+    public void ExternalTilesetCannotHideInlineImages(bool xml, string inline)
+    {
+        WriteMap(xml, 9);
+        string path = Path.ChangeExtension(Map, xml ? ".tmx" : ".tmj");
+        File.WriteAllText(path, xml ? $$"""
+            <map orientation="orthogonal" width="1" height="1" tilewidth="16" tileheight="16">
+              <tileset firstgid="7" source="sets/pieces.tsx">{{inline}}</tileset>
+              <layer width="1" height="1"><data encoding="csv">9</data></layer>
+            </map>
+            """ : $$"""
+            {"orientation":"orthogonal","width":1,"height":1,"tilewidth":16,"tileheight":16,
+             "tilesets":[{"firstgid":7,"source":"sets/pieces.tsj",{{inline}}}],
+             "layers":[{"type":"tilelayer","width":1,"height":1,"data":[9]}]}
+            """);
+        var error = Reject(path);
+        Assert.Contains("sets/pieces.", error.Message);
+        Assert.Contains("inline", error.Message);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExternalTilesetCannotHideAnotherSource(bool xml)
+    {
+        WriteMap(xml, 9);
+        File.WriteAllText(Set(xml), xml
+            ? Tsx.Replace("<tileset ", "<tileset source='missing.tsx' ")
+            : Tsj.Insert(1, "\"source\":\"missing.tsj\","));
+        Assert.Contains("source", Reject().Message);
+    }
+
+    [Fact]
+    public void BackgroundCollectionKeepsThePlacedImageAndWarnsAboutStaticPlayback()
+    {
+        WriteMap(false, 20);
+        var map = JsonNode.Parse(File.ReadAllText(Map))!;
+        map["layers"]![0]!["name"] = "Background";
+        File.WriteAllText(Map, map.ToJsonString());
+
+        var result = TiledMapImporter.Import(Map, Project);
+        Assert.Contains(result.Warnings, w => w.Contains("BackgroundLayout") && w.Contains("static tile image"));
+        Assert.DoesNotContain(result.Project.Entities, e => e.ClassName == "env_map_animation");
+        var document = MapDocument.Open(Project);
+        var layer = Assert.Single(document.Project.Layers, l => l.Name == "BackgroundLayout");
+        var preview = new TilemapPreview(document.Assets, layer.Tilemap);
+        Assert.All(preview.Pixels(layer.Cells[0]), pixel => Assert.Equal(0xFFCE45D7u, pixel));
+    }
+
     [Fact]
     public void SmallerAnimationOwnerKeepsItsSizeAcrossAspectFittedFrames()
     {

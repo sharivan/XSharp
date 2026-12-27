@@ -62,6 +62,7 @@ public sealed class TiledMapRoundTripTests : IDisposable
             Assert.Equal(layer.ParentLayout, actual.ParentLayout);
             Assert.Equal(layer.AboveActors, actual.AboveActors);
             Assert.Equal(layer.Visible, actual.Visible);
+            Assert.Equal(layer.Locked, actual.Locked);
             Assert.Equal(layer.Opacity, actual.Opacity);
             int[] expected = Enumerable.Repeat(-1, 256).ToArray();
             Array.Copy(layer.Cells, 0, expected, 0, 4);

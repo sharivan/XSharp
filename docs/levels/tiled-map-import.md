@@ -11,15 +11,20 @@
    spawn and object placement before playtesting. Save edits in the new project.
    Keep its `.assets` directory alongside the `.xproject` when moving it.
 
-The conversion is one-way. The original Tiled files stay intact. Each PNG is
-copied into `images/` under the new asset directory. The editable palette,
-8 × 8 tiles and 16 × 16 maps are generated from **placed** tiles, including
-their flips and offsets. Identical pixels with identical collision share a map.
-Unused sheet regions remain available in the PNG. Changes to that PNG do not
-automatically regenerate the indexed resources.
+The conversion is one-way. The original Tiled files stay intact. Each
+tileset PNG is copied into `images/` under the new asset directory. The
+editable palette, 8 × 8 tiles and 16 × 16 maps are generated from **placed**
+tiles, including their flips and offsets. Identical pixels with identical
+collision share a map. Unused sheet regions remain available in the PNG.
+Changing that PNG does not regenerate the indexed resources.
 
 ## Grids and artwork
 
+- Define each tileset inline or reference an external file with `firstgid`
+  and `source`. For an external tileset, keep its images, tile definitions,
+  offsets and properties in that file. Import stops if these declarations
+  appear alongside `source`, if a JSON field repeats in the same object, or
+  if an XML tile has duplicate animation or collision groups.
 - Use PNG atlases, [image collections](https://doc.mapeditor.org/en/stable/reference/tmx-map-format/#tileset)
   or a mix of the two. Collections can have gaps in their local IDs. A
   painted tile, active tile object or animation frame must reference an
@@ -113,7 +118,7 @@ Use tiles whose width and height are multiples of 16 pixels and keep the
 combined layer and group offsets aligned to the native 16-pixel grid. A
 32 × 16 tile yields two synchronized cells. Constant cells use the first
 frame without a controller. Background, extra or unaligned grids keep the
-static atlas graphic and generate a warning.
+placed tile's own image without animation and generate a warning.
 
 The controller stores `Frames` as alternating native map IDs and durations
 in milliseconds. `Cells` alternates X and Y pixel offsets relative to its

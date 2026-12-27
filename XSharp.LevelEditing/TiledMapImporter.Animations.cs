@@ -66,7 +66,7 @@ public sealed partial class TiledMapImporter
         if (name != Foreground || (tileWidth | tileHeight | x | y) % 16 != 0)
         {
             if (grid.Gids.Any(IsAnimated))
-                Warn($"Animated tiles on '{name}' use the static atlas image. Playback requires whole aligned 16 × 16 cells in the foreground layout.");
+                Warn($"Animated tiles on '{name}' use the static tile image. Playback requires whole aligned 16 × 16 cells in the foreground layout.");
             return null;
         }
 

@@ -19,6 +19,10 @@ public sealed record AsepriteDocument(int Width, int Height, IReadOnlyList<Asepr
     IReadOnlyList<AsepriteTag> Tags, IReadOnlyList<string>? Warnings = null, string? ImagePath = null,
     IReadOnlyList<AsepriteSlice>? Slices = null)
 {
+    // An explicit PNG replaces the pixels we decode. The JSON's original companion still
+    // belongs to the source export and must survive an overwrite.
+    internal string? OverriddenImagePath { get; init; }
+
     internal const int MaxDimension = 8192;
     internal const int MaxPixels = 16_777_216;
 

@@ -32,32 +32,37 @@ public static class LevelSettingsEditor
             ["maxs"] = ProjectTemplate.Position(region.Width, region.Height)
         };
     }
+    /// <summary>Only name, metadata, checkpoints and entities are committed. Other draft fields provide detached context.</summary>
     public static void Edit(MapDocument document, string command, Action<LevelProject> change)
     {
-        var source = document.Project;
-        LevelProject Copy() => new()
+        static LevelProject Settings(LevelProject project) => new()
         {
-            Name = source.Name,
-            Width = source.Width,
-            Height = source.Height,
-            Metadata = (JsonObject) source.Metadata.DeepClone(),
-            Checkpoints = (JsonArray) source.Checkpoints.DeepClone(),
-            Entities = LevelProject.Clone(source.Entities),
-            EntityClasses = source.EntityClasses,
-            Assets = source.Assets,
-            Layers = source.Layers,
-            Terrains = source.Terrains
+            Name = project.Name,
+            Width = project.Width,
+            Height = project.Height,
+            Metadata = (JsonObject) project.Metadata.DeepClone(),
+            Checkpoints = (JsonArray) project.Checkpoints.DeepClone(),
+            Entities = LevelProject.Clone(project.Entities)
         };
-        var before = Copy();
-        var after = Copy();
-        change(after);
-        Validate(after);
-        after.Validate(); // Editing must allow repairing one issue while unrelated runtime diagnostics remain.
-        if (!JsonNode.DeepEquals(before.Metadata["music"], after.Metadata["music"]) && after.Metadata["music"] is { } music)
+        var source = document.Project;
+        var draft = Settings(source);
+        draft.EntityClasses = LevelProject.Clone(source.EntityClasses);
+        draft.Assets = LevelProject.Clone(source.Assets);
+        draft.Layers = source.Layers.ConvertAll(l => l.DetachedCopy());
+        draft.Terrains = LevelProject.Clone(source.Terrains);
+        draft.Compositions = LevelProject.Clone(source.Compositions);
+        change(draft);
+        Validate(draft);
+        draft.Validate(); // Unrelated runtime diagnostics must not veto a repair.
+        if (!JsonNode.DeepEquals(source.Metadata["music"], draft.Metadata["music"]) && draft.Metadata["music"] is { } music)
             XSharp.Engine.IO.LevelPackage.ValidateMusicDefinition(System.Text.Json.JsonSerializer.SerializeToElement(music));
-        if (before.Name == after.Name && JsonNode.DeepEquals(before.Metadata, after.Metadata) && JsonNode.DeepEquals(before.Checkpoints, after.Checkpoints)
-            && System.Text.Json.JsonSerializer.Serialize(before.Entities) == System.Text.Json.JsonSerializer.Serialize(after.Entities))
+        if (source.Name == draft.Name && JsonNode.DeepEquals(source.Metadata, draft.Metadata) && JsonNode.DeepEquals(source.Checkpoints, draft.Checkpoints)
+            && System.Text.Json.JsonSerializer.Serialize(source.Entities) == System.Text.Json.JsonSerializer.Serialize(draft.Entities))
             return;
+
+        // Keep the mutable callback draft and the potentially large tile grids out of history.
+        var before = Settings(source);
+        var after = Settings(draft);
         void Apply(LevelProject value)
         {
             source.Name = value.Name;

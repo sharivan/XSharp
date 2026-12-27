@@ -130,6 +130,12 @@ internal sealed class TiledXmlReader(XmlReader xml)
                 return fields;
         }
 
+        void AddUnique(string child, object value)
+        {
+            if (!fields.TryAdd(child, value))
+                throw new InvalidDataException($"Duplicate <{child}> in Tiled <{tag}>.");
+        }
+
         Children(child =>
         {
             switch (child)
@@ -162,10 +168,10 @@ internal sealed class TiledXmlReader(XmlReader xml)
                 case "tileoffset" or "grid" or "transformations" when tag == "tileset":
                 case "objectgroup" when tag == "tile":
                 case "text" when tag == "object":
-                    fields[child] = Element();
+                    AddUnique(child, Element());
                     break;
                 case "animation" when tag == "tile":
-                    fields[child] = Collection("frame");
+                    AddUnique(child, Collection("frame"));
                     break;
                 case "point" or "ellipse" or "capsule" when tag == "object":
                     fields[child] = true;
@@ -176,7 +182,7 @@ internal sealed class TiledXmlReader(XmlReader xml)
                     Skip();
                     break;
                 case "properties":
-                    fields[child] = Collection("property");
+                    AddUnique(child, Collection("property"));
                     break;
                 default:
                     Skip();
@@ -247,7 +253,12 @@ internal sealed class TiledXmlReader(XmlReader xml)
             fields["imageheight"] = XmlConvert.ToInt32(height);
         if (xml.GetAttribute("trans") is string color)
             fields["transparentcolor"] = color.StartsWith('#') ? color : "#" + color;
-        Skip();
+        Children(child =>
+        {
+            if (child == "data")
+                throw new InvalidDataException("A Tiled image cannot specify both a source and embedded data.");
+            Skip();
+        });
     }
 
     private Fields Property()
