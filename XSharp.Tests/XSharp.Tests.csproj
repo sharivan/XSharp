@@ -123,6 +123,8 @@
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
     <None Include="../docs/parity/native-ice-handoff/native.csv" Link="Fixtures/X3/native-ice-handoff.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.LevelSandbox/Assets/Levels/X2/06.xlevel" Link="Fixtures/X2/06.xlevel" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel" Link="Fixtures/X2/08.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel" Link="Fixtures/X3/Catfish.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpDemo/Assets/Levels/Penguin.xlevel" Link="Fixtures/Penguin.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/common-enemy-inventory.json" Link="Fixtures/common-enemy-inventory.json" CopyToOutputDirectory="PreserveNewest" />

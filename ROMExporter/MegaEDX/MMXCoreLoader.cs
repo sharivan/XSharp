@@ -1010,6 +1010,22 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x03:
                         props.origin = new Vector(info.xpos, info.ypos);
                         // Native packed bytes belong to the importer, not the authored entity API.
+                        if (Type == 1 && info.eventId == 0x2F && info.eventSubId is 0 or 1 or 0x80)
+                        {
+                            // $03:9790 uses the event as a marker. Approach and
+                            // vehicle occupancy are resolved only on admission.
+                            if (info.eventSubId == 1)
+                            {
+                                props.OffsetFromApproach = true;
+                                writer.AddEntity("vehicle_rabbit_ride_armor", props);
+                            }
+                            else
+                            {
+                                props.StartsMounted = info.eventSubId == 0x80;
+                                writer.AddEntity("enemy_rideroid_g", props);
+                            }
+                            break;
+                        }
                         if (Type == 2 && info.eventId == 0x2F && Level is >= 1 and <= 14)
                         {
                             // $03:D6C4 keeps the event column but relocates the deck.

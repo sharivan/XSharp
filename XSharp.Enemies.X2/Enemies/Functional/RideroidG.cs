@@ -1,7 +1,9 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Objects.X2;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -28,6 +30,7 @@ public sealed class RideroidG : ContentEnemy
     public bool ArmorOccupied { get; set; }
     public override bool UsesGenericController => ArmorOnly;
     private RideroidGMotion? motion;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<RabbitRideArmor>? vehicle;
     private int destruction;
     public override int ControllerAge => motion?.Age ?? base.ControllerAge;
 
@@ -36,6 +39,7 @@ public sealed class RideroidG : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<RideroidBullet>();
+        Engine.CallPrecacheAction<RabbitRideArmor>();
     }
 
     protected override void OnCreate()
@@ -48,6 +52,7 @@ public sealed class RideroidG : ContentEnemy
     protected override void OnSpawn()
     {
         motion = null;
+        vehicle = null;
         destruction = 0;
         base.OnSpawn();
         if (ArmorOnly)
@@ -56,8 +61,22 @@ public sealed class RideroidG : ContentEnemy
             return;
         }
         var player = Engine.Player;
-        motion = new(StartsMounted, player != null && player.PixelOrigin.X.Floor() >= Origin.X.Floor());
-        if (StartsMounted)
+        // $03:97DA..9838. A waiting pilot allocates the same standalone body
+        // as a neutral placement. A busy slot selects the pre-mounted branch.
+        bool mounted = StartsMounted;
+        if (!mounted && !ArmorOccupied)
+        {
+            if (RabbitRideArmor.SlotOccupied(Engine) ||
+                !Engine.Entities.TryCreate<RabbitRideArmor>(out var armor, new { Origin, OffsetFromApproach = true }))
+                mounted = true;
+            else
+            {
+                vehicle = armor;
+                armor.Target.Spawn();
+            }
+        }
+        motion = new(mounted, player != null && player.PixelOrigin.X.Floor() >= Origin.X.Floor());
+        if (mounted)
         {
             Origin += (0, -16);
             Health = 48;
@@ -104,10 +123,17 @@ public sealed class RideroidG : ContentEnemy
             && Engine.Entities.OfType<Weapon>().Any(w => w.Shooter == player && !w.MarkedToRemove
                 && (w.Spawning || w.Alive && w.SpawnFrame == Engine.FrameCounter));
         bool wasMounted = m.Mounted;
-        m.Advance(Origin, target, Health.Floor(), ArmorOccupied || player?.MountedVehicle != null,
-            Landed, BlockedUp, BlockedLeft || BlockedRight, incomingShot, Engine.RNG.NextValue);
+        var armor = vehicle?.Target;
+        bool claimed = ArmorOccupied || armor == null || armor.MarkedToRemove ||
+            armor.Rider != null || armor.Control.Overheating;
+        m.Advance(Origin, target, Health.Floor(), claimed,
+            Landed, BlockedUp, BlockedLeft || BlockedRight, incomingShot, Engine.RNG.NextValue,
+            armor?.Origin.X.Floor(), m.Action == RideroidAction.Board && armor != null ? armor.ConsumeForEnemy : null);
         if (!wasMounted && m.Mounted)
+        {
             Health = 48;
+            vehicle = null;
+        }
         Sync();
         if (m.Fire)
             Fire(target);
@@ -119,11 +145,12 @@ public sealed class RideroidG : ContentEnemy
         {
             int radius = m.FistOffset == 37 ? 13 : 9;
             var fist = Origin + new Box(Direction.GetHorizontalSignal() * m.FistOffset - radius, -3, radius * 2, 14);
-            if (fist.IsOverlaping(player.Hitbox))
+            Sprite victim = player.MountedVehicle is RabbitRideArmor rabbit ? rabbit : player;
+            if (fist.IsOverlaping(victim.Hitbox))
             {
-                var health = player.Health;
-                Hurt(player, 4);
-                if (player.Health < health)
+                var health = victim.Health;
+                Hurt(victim, 4);
+                if (victim.Health < health)
                     PlayNativeSound(0x34, "Rideroid G punch impact");
             }
         }

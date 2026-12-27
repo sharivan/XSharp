@@ -1151,6 +1151,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Box GetHitbox()
     {
+        if (MountedVehicle is IPlayerVehicle { RiderHitbox: { } riderBox })
+            return riderBox;
         return Dashing || ArmorAirDashUsesDashPose ? DASHING_HITBOX : HITBOX;
     }
 
@@ -1921,6 +1923,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (InputLocked && ForcedState == PlayerState.STAND && Standing)
             return;
+        bool vehicleLaunch = false;
         if (MountedVehicle is { } vehicle)
         {
             armorAirDashControl?.Cancel();
@@ -1938,7 +1941,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 }
                 if (!Engine.Paused)
                     ((IPlayerVehicle) vehicle).ReadRiderInput(this, Keys, pressed);
-                return;
+                if (MountedVehicle != null || !jumping)
+                    return;
+                // X3 $03:A1E3 posts $86 before $04:845C runs. Steering and
+                // release belong to this update, even on a one-tick pulse.
+                vehicleLaunch = true;
             }
         }
         if (UpdateTriadCast() || UpdateRayCast() || UpdateGigaCrush())
@@ -2850,7 +2857,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                     if (jumping)
                     {
-                        jumpingFrames++;
+                        // DismountVehicle already counted the launch pose.
+                        if (!vehicleLaunch) jumpingFrames++;
 
                         if (WallJumping)
                         {
@@ -2921,7 +2929,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         }
                         else
                         {
-                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse, immediateWalkingJump);
+                            var jumpAction = vehicleLaunch
+                                ? (PressingJump ? GroundJumpAction.Wait : GroundJumpAction.Release)
+                                : GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse, immediateWalkingJump);
                             if (jumpAction == GroundJumpAction.Prepare)
                             {
                                 // The original prepares the speed now, but its jump substate returns before moving.
@@ -4632,7 +4642,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return true;
     }
 
-    public void DismountVehicle(Vector launchVelocity)
+    public void DismountVehicle(Vector launchVelocity) =>
+        DismountVehicle(launchVelocity, launchVelocity.X.Abs);
+
+    /// <summary>Some vehicles launch vertically and supply a separate air steering speed.</summary>
+    public void DismountVehicle(Vector launchVelocity, FixedSingle airSpeed)
     {
         Sprite vehicle = mountedVehicle;
         if (vehicle == null)
@@ -4656,7 +4670,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             jumping = launchVelocity.Y < 0;
             jumpingFrames = 2;
             immediateWalkingJump = false;
-            baseHSpeed = launchVelocity.X != 0 ? launchVelocity.X.Abs : Physics.WalkingSpeed;
+            baseHSpeed = airSpeed != 0 ? airSpeed.Abs : Physics.WalkingSpeed;
             MakeInvincible(64);
         }
         ((IPlayerVehicle) vehicle).RiderDetached(this);

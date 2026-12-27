@@ -25,11 +25,19 @@ Static review used the supplied game data and the earlier projectile review.
 ## Scope and checks
 
 The host supplies terrain contacts and player weapon allocation pulses.
-`ArmorOccupied` or a mounted player signals the contested armor. Player vehicle
-creation, independent empty-armor placement, native slot arbitration, camera
-culling, exact terrain corrections, damage rows, knockback, drops, debris and
-death flashes remain open. Armor-only placements remain idle. This review
-does not establish frame parity.
+The optional X2 objects module handles standalone armor. An unmounted pilot
+checks its singleton slot before creating a Rabbit, re-reads the body position
+at takeoff and consumes it on an unclaimed landing. An existing vehicle at
+placement time starts the enemy already mounted. A player claim during the
+wait or jump leaves the pilot on foot with the shared bullet. The authored
+`ArmorOccupied` override remains available for isolated encounters.
+
+`RabbitRideArmorIntegrationTests.cs` covers placement from either side, queued
+slot ownership, the mounted fallback, live takeoff direction and transfer.
+See [Rabbit controls](../../../parity/x2-rabbit-ride-armor.md) for the player
+vehicle. Transient enemy-slot admission, exact terrain corrections, damage
+rows, enemy knockback, drops, debris and death flashes remain open. This
+review does not establish whole-scene parity.
 
 `X2RideroidGReview` covers both ends of the approach interval, early boarding,
 marker-based shots, pause wraparound, post-movement thresholds, fist timing,

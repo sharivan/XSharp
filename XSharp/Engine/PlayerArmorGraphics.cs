@@ -112,6 +112,7 @@ public abstract partial class BaseEngine
             }
             nativePlayerArmorFrames[pose] = layers;
         }
+        BuildRideArmorPilotGraphics(armor);
     }
 
     internal void BuildExtractedPlayerArmorGraphics(SpriteSheet armor, OriginalGame game)

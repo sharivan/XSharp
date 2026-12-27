@@ -50,7 +50,7 @@ public static class X2EnemyRoster
         {
             if (!definition.Art.Game.Equals("X2", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Enemy registered against another original game.");
-            registry.Register(OriginalGame.X2, (ushort) definition.Art.EventId, (engine, subtype, origin) =>
+            OriginalObjectFactory create = (engine, subtype, origin) =>
             {
                 if (definition.Art.EventId == 0x2F && subtype == 1) return null;
                 // Prepare the optional dispatcher during level load, even in
@@ -65,7 +65,10 @@ public static class X2EnemyRoster
                     driver.FollowIntroBike = true;
                 }
                 return enemy;
-            });
+            };
+            registry.Register(OriginalGame.X2, (ushort) definition.Art.EventId, create);
+            if (definition.ActorType == typeof(RideroidG))
+                registry.RegisterEntityFactory("enemy_rideroid_g", (engine, origin) => create(engine, 0, origin));
         }
     }
 }

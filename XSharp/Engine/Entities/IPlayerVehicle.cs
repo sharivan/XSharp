@@ -1,3 +1,5 @@
+using XSharp.Math.Fixed.Geometry;
+
 namespace XSharp.Engine.Entities;
 
 /// <summary>Optional game content may own player movement while mounted.
@@ -5,6 +7,8 @@ namespace XSharp.Engine.Entities;
 /// owns motion, presentation and its own damage rules.</summary>
 public interface IPlayerVehicle
 {
+    /// <summary>Optional local sensor used while the player is hidden in the vehicle.</summary>
+    Box? RiderHitbox => null;
     void ReadRiderInput(Player player, Keys held, Keys pressed);
     void RiderDetached(Player player);
 }

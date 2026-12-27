@@ -161,6 +161,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             RideArmorModels.Frog => "Frog",
             _ => "Chimera"
         };
+        SelectPilotPose(selector, age);
         int image = RideArmorArt.Image(Engine.RideArmorScripts, selector, age);
         SetCurrentAnimationByName(name, image);
         Animating = false;
@@ -205,6 +206,20 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         if (player != Rider) return;
         held = input;
         pressed = edge;
+        // $00:DA3B visits the fixed slot before the player. Consume an
+        // already queued air exit here so the pilot can move in this update.
+        if (Phase == ChimeraState.Dismounting && !StationHeld && recoil == 0 &&
+            !Engine.Paused && !Engine.FreezingSprites && !player.Freezed && !Landed)
+            LaunchAirborneRider(player);
+    }
+
+    private void LaunchAirborneRider(Player player)
+    {
+        // $03:A211..A227 compares +$34, not the current signed X velocity.
+        // Only positive $130 gives X walk speed. Dash and hop give dash
+        // speed even with VX zero. A swim uses the previous stride word.
+        bool fast = dashMomentum || Model == RideArmorModels.Frog && motion.FastFrogExit;
+        player.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)), FixedSingle.FromSubpixels(fast ? 0x375 : 0x178));
     }
 
     public void RiderDetached(Player player)
@@ -213,7 +228,9 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         rider = null;
         held = pressed = Keys.NONE;
         Velocity = Vector.NULL_VECTOR;
-        Enter(ChimeraState.Opening);
+        // Let the queued action finish the chassis handoff exactly once.
+        if (Phase != ChimeraState.Dismounting)
+            Enter(ChimeraState.Opening);
     }
 
     private void TryBoard()
@@ -227,6 +244,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             return;
         rider = Engine.Entities.GetReferenceTo(player);
         Enter(ChimeraState.Boarding);
+        SelectPilotPose(RidePose.Board);
         SynchronizeRider();
     }
 
@@ -321,6 +339,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         landingShake.Advance();
         if (Overheating) UpdateWarning();
         UpdatePunchSlot();
+        AdvancePilot();
         pressed = Keys.NONE;
     }
 
@@ -478,6 +497,10 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     {
         int age = ticks++;
         bool kangaroo = Model == RideArmorModels.Kangaroo && Rider != null && !Flooded;
+        // $03:968D, $03:976F and $03:9A68 run only if the ground action
+        // dispatches. A swim accepted by the dash check bypasses these.
+        if (age == 0 && Model == RideArmorModels.Frog && Phase is ChimeraState.Idle or ChimeraState.Walking or ChimeraState.Landing)
+            motion.BeginFrogGround(Phase == ChimeraState.Walking);
         if (jumpFallPending)
         {
             // $03:9D8C clears the previous impulse only on the first fall visit.
@@ -518,7 +541,9 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 Enter(ChimeraState.Falling);
                 return;
             case ChimeraState.Opening:
-                ShowPose(RidePose.Open, age);
+                // $03:9D52 selects the row, then $03:9D74 advances it on
+                // this same visit. The terminal flag is tested next time.
+                ShowPose(RidePose.Open, age + 1);
                 if (age >= 24) Enter(ChimeraState.Empty);
                 return;
             case ChimeraState.Empty:
@@ -550,7 +575,17 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 UpdatePunch();
                 return;
             case ChimeraState.Dismounting:
-                Rider.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
+                // $03:9D40..9D50. Without support, keep the outgoing pose
+                // and queue $18. Gravity first runs at the next $03:9D79.
+                // An early handoff already sampled support. Clearing VY can
+                // otherwise make the launch floor appear solid a second time.
+                bool supported = Rider != null && Landed;
+                if (Rider is { } pilot)
+                {
+                    if (supported) pilot.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
+                    else LaunchAirborneRider(pilot);
+                }
+                Enter(supported ? ChimeraState.Opening : ChimeraState.Falling);
                 return;
         }
 
@@ -584,8 +619,14 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 return;
             }
         }
-        if (Rider != null && held.HasUp() && pressed.HasJump())
+        // Frog actions $20/$22 also wait for selector 03's launch marker.
+        bool preparingFrog = Model == RideArmorModels.Frog &&
+            (age < 8 && Phase is (ChimeraState.FrogHop or ChimeraState.Jumping) ||
+             age == 0 && Phase == ChimeraState.Swimming);
+        if (Rider != null && !preparingFrog && held.HasUp() && pressed.HasJump())
         {
+            if (!kangaroo && age == 8 && Phase is (ChimeraState.FrogHop or ChimeraState.Jumping))
+                ShowPose(RidePose.Jump, age);
             Enter(ChimeraState.Dismounting);
             return;
         }

@@ -410,7 +410,7 @@ Finish a board attempt in flight or after a claim.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-03:999A   8   8   JSL $00D919       ; Apply the normal arc step. RideroidGMotion.Board changes to Shoot without MoveArc on an occupied floor contact.
+03:999A   8   8   JSL $00D919       ; Apply the normal arc step, including the occupied landing branch.
 03:999E   8   8   RTS
 ```
 
@@ -869,10 +869,13 @@ Prepare death-effect arguments on each remaining update.
 - `XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs`
 - `XSharp.Enemies.X2/Roster.cs`
 - `XSharp.Tests/X2RideroidGReviewTests.cs`
+- `XSharp.Tests/RabbitRideArmorIntegrationTests.cs`
+- `XSharp.Objects.X2/RabbitRideArmor.cs`
+- [Rabbit control review](../../x2-rabbit-ride-armor.md)
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
 
 ## Open questions
 
-- Roster.cs returns null for subtype 1. The native initializer can create a standalone vehicle for that subtype before retiring the enemy record. Other vehicle systems and actual slot occupancy on a route are unverified.
-- RideroidG.Data derives StartsMounted only from bit 7. The native subtype-zero occupied-slot branch and the exact vehicle origin are absent from that mapping. RideroidGMotion chooses boarding direction from the initial player side, while the native takeoff compares the current vehicle and pilot X.
+- The X2 objects module now handles the exact subtype 1 placement. The enemy-only fallback still returns null for that marker. Normal pilot events share the pending or active standalone vehicle slot, and the pilot samples vehicle X at takeoff. The short-lived enemy record used to initialize a neutral placement and duplicate-pilot admission under a full enemy pool remain unverified.
+- The Rabbit host uses the shared collision solver and a shared explosion. Its driver and fist have separate collision records, and a full player-weapon pool suppresses the fist. Native debris, exact terrain corner corrections and stage-specific lifetime still require complete route comparisons.
 - RideroidGMotion has no corresponding temporary resistance row, recoil velocity swap or grounded effect counter. Shared host damage, terrain responses, all attack-specific handlers and visible timing were not compared in play. The reviewed activation paths do not establish which placements coexist.

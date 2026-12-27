@@ -109,6 +109,12 @@ internal static class LevelEntityLoader
         ["small_health_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallHealthRecover(origin)),
         ["sub_tank"] = (engine, subid, origin) => Resolve(engine.AddSubTank(origin)),
         ["vehicle_minecart"] = X1Placement(0x2B, (engine, subtype, origin) => engine.AddMineCart(subtype, origin)),
+        ["vehicle_rabbit_ride_armor"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("vehicle_rabbit_ride_armor", engine, origin, out var vehicle)
+                ? vehicle : throw new InvalidDataException("Rabbit Ride Armor requires the X2 objects module."),
+        ["enemy_rideroid_g"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("enemy_rideroid_g", engine, origin, out var pilot)
+                ? pilot : throw new InvalidDataException("Rideroid G requires the X2 enemy content module."),
         ["enemy_jamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
         ["boss_spark_mandrill"] = X1Boss(0x31)
     };
