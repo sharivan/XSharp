@@ -502,7 +502,46 @@
     }
   ],
   "gaps": [
-    "Static admission and update code do not establish which marker enters first, the runtime values of $1F29 or $1F3F, other writers in the same frame or visible output.",
+    "Other routes, the order of first admission, writes within a display and visible output remain unverified.",
     "The live handler contains no direct lifetime check after initialization. The complete set of external releases and gate owners remains untraced."
-  ]
+  ],
+  "observations": {
+    "title": "Resident slot during the stage 04 climb",
+    "lines": [
+      "All 3,488 low-WRAM states in the [Stag Final Climb receipt](../../stag-final-climb-source.json)",
+      "have the initialized owner at $1838. Its event link $FA89 selects record",
+      "27 at (912,1696). Both $1F29 and $1F3F are zero throughout these samples.",
+      "Both shadow words equal the corresponding unsigned camera word shifted",
+      "right once. These observations cover one route and the saved states at",
+      "its display boundaries.",
+      "",
+      "The [scenery import](../../../../XSharp/Engine/Demos/X2Bg3ScrollImport.cs)",
+      "matches the event link, family, selector, parameter and integer coordinates",
+      "in the active stage package. It reserves only the exact owned address",
+      "and keeps the stale position bytes. Rendering remains separate. Omitting",
+      "the owner lets a wall flash take $1838 in place of $1898. With the",
+      "reservation restored, $1898 supplies the retained Y fraction 128 and",
+      "a simultaneous second puff at $18B8 supplies 16. The",
+      "[allocation tests](../../../../XSharp.Tests/X2Bg3ScrollImportTests.cs)",
+      "exercise both placements, duplicate headers, disabled controllers and",
+      "occupied addresses. The optional capture test checks 78 active dust",
+      "observations before the first repeated logic counter.",
+      "",
+      "### Ordinary scan work",
+      "",
+      "Under the [small-pool clock](../../../../XSharp.Gameplay.X2/X2SpritePreparationClock.SmallObjects.cs)",
+      "convention, the initialized path takes 354 intrinsic master clocks from",
+      "$01:8AA0 through RTL. The unaligned direct-page LDX costs 30, the taken",
+      "branch 22, REP 22, absolute LDX 32 and untaken BMI 16. Each axis then",
+      "costs 40 + 14 + 40 and RTL costs 44. Taking BMI instead costs 22 and",
+      "skips both axes, giving 172 for that path.",
+      "",
+      "Compared with an empty ordinary slot, the earlier BEQ saves six clocks,",
+      "the dispatch costs 180 and JSL and RTS add 62 and 42. The net additional",
+      "work is 632 clocks with writes or 450 when inhibited. The calculation",
+      "excludes refresh, DMA and interrupts. It applies only to an initialized",
+      "owner on the ordinary path. The owner persists during both normal and",
+      "held displays. Its presence alone cannot predict a missed admission."
+    ]
+  }
 }

@@ -1280,8 +1280,5 @@ case follows the disassembly. Both movies had a free slot.
 
 ## Open questions
 
-- The fixtures cover X with the standard buster and the X3 arms.
-  Ladder exits, the other character, special weapon selection and
-  exceptional spike or interlock paths need separate comparisons.
-- Per-slot residual data and the complete actor order still require
-  replay comparisons beyond these two transitions.
+- The fixtures cover X with the standard buster and the X3 arms. Ladder exits, the other character, special weapon selection and exceptional spike or interlock paths need separate comparisons.
+- Per-slot residual data and the complete actor order still require replay comparisons beyond these two transitions.

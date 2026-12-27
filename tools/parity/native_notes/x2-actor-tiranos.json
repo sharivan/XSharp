@@ -2,13 +2,14 @@
   "id": "x2-actor-tiranos",
   "game": "X2",
   "title": "Tiranos patrol, timed spawns and projectile ownership",
-  "summary": "The USA X2 enemy dispatch for $3F reaches $03:C796. Among 1,427 seven-byte records in the 13 event streams indexed by $29:D3D1, type 3 and ID $3F occur 13 times in stage $08 ($29:F0EF through $29:F3AD) and four times in $0B ($29:FAC1 through $29:FCEB). Parameters are $00 or $40, with respective counts 9 and 4 in $08, then 2 and 2 in $0B. A separate projectile-pool actor $2C can allocate a body with the same ID via $29:CF64 and seed a 378-tick counter. Ordinary dispatch scans shots before bodies and effects afterward. A successful shot links to the owner's slot and may independently allocate effect $22. A surviving shot moves 59 times including initialization. XSharp models that lifetime but uses object identity and a managed count, so reuse of an enemy slot or exhaustion of a native pool can diverge. The original also clears fractional X on several word-sized substate writes. These are static control and data observations, with no gameplay execution. The shot contributes only one pixel per axis to the inclusive contact test at $08:D865. Its descriptor bytes at +7 and +8 both read four, but the overlap code uses +2 and +3. The managed eight-by-eight box therefore merits a separate boundary test.",
+  "summary": "The USA X2 enemy dispatch for $3F reaches $03:C796. Among 1,427 seven-byte records in the 13 event streams indexed by $29:D3D1, type 3 and ID $3F occur 13 times in stage $08 ($29:F0EF through $29:F3AD) and four times in $0B ($29:FAC1 through $29:FCEB). Parameters are $00 or $40, with respective counts 9 and 4 in $08, then 2 and 2 in $0B. A separate projectile-pool actor $2C can allocate a body with the same ID via $29:CF64 and seed a 378-tick counter. Ordinary dispatch scans shots before bodies and effects afterward. A successful shot links to the owner's slot and may independently allocate effect $22. A surviving shot moves 59 times including initialization. XSharp models that lifetime and the eight projectile slots when native limits are enabled. It still counts shot references on the individual owner, so reuse of a body slot can diverge. The optional effect at $03:CA4B remains separate work. The original also clears fractional X on several word-sized substate writes. The dispatch and data analysis is static. The scheduled death section also uses the existing Gator Capsule trace. The shot contributes only one pixel per axis to the inclusive contact test at $08:D865. Its descriptor bytes at +7 and +8 both read four, but the overlap code uses +2 and +3. The managed eight-by-eight box therefore merits a separate boundary test.",
   "sources": [
     "docs/enemies/native/review/X2-Tiranos.md",
     "XSharp.Enemies.X2/Enemies/Functional/Tiranos.cs",
     "XSharp.Enemies.X2/Enemies/Functional/TiranosMotion.cs",
     "XSharp.Enemies.X2/Enemies/Functional/TiranosProjectile.cs",
     "XSharp.Tests/X2TiranosReviewTests.cs",
+    "XSharp.Tests/X2TiranosMaterialTests.cs",
     "XSharp.Enemies.X2/X2ActorCulling.cs",
     "XSharp.Enemies.X2/X2ActorDispatcher.cs",
     "MegaEDXCore/MegaEDX/MMXCore.cs",
@@ -564,7 +565,7 @@
         "03C8AD": "Negate a negative delta.",
         "03C8B6": "For ordinary stage coordinates, distances of 64 or more reach the terrain probe.",
         "03C8BB": "Store the word $0004 across +$02 and +$03.",
-        "03C8BD": "M16 also clears the subpixel byte at +$04. TiranosMotion retains this fraction.",
+        "03C8BD": "M16 also clears the subpixel byte at +$04. The Y fraction is preserved.",
         "03C8BF": "Skip terrain on this branch. The accumulator remains wide for the common tick."
       }
     },
@@ -573,7 +574,7 @@
       "count": 22,
       "m": 16,
       "x": 8,
-      "role": "Patrol checks support and then full terrain resolution.",
+      "role": "Patrol checks support before terrain resolution. In Gator Capsule the body moving left at Y=735 reaches X=1067.5 with its leading probe inside the solid tile at X=1040 through 1055. $08:CF7D moves the probe to 1056, leaving the body at X=1069.5 for its turn.",
       "notes": {
         "03C8C1": "Restore byte accumulator.",
         "03C8C7": "Direction chooses minus eight or plus eight.",
@@ -737,10 +738,10 @@
       "count": 4,
       "m": 8,
       "x": 8,
-      "role": "Scheduled death.",
+      "role": "The lethal hit changes the outer state to four without submitting the body. On the following visit the explosion precedes the drop roll. Row three at $06:B0AE assigns 0 through 219 to no item, 220 through 243 to small ammo and 244 through 255 to large ammo. In the Gator Capsule trace the first five Tiranos rolls select no item and the sixth selects small ammo. Its $1548 owner starts motion under $01:D3ED after $1518 was reserved by the stage scroll controller.",
       "notes": {
         "03CAC3": "Call the common death handler.",
-        "03CAC9": "Pass three to the secondary handler.",
+        "03CAC9": "Draw from row three before searching for an available recovery slot.",
         "03CACD": "Release the body. The routine leaves X16."
       }
     },
@@ -898,7 +899,7 @@
       "count": 42,
       "m": 8,
       "x": 16,
-      "role": "Point-material lookup. The body tests zero directly while TiranosMotion takes a Boolean from the engine.",
+      "role": "Point-material lookup. Both $03:C8D5 in patrol and $03:C9B2 while stopped compare the material with zero. TiranosMotion takes the collision value directly. Its separate side and foot tests still require a solid block.",
       "notes": {
         "08CB78": "Read signed horizontal probe offset.",
         "08CB7C": "Sign extend when negative.",
@@ -909,9 +910,12 @@
         "08CBB5": "Read the tile entry as a word.",
         "08CBBD": "Build the lookup pointer from $09C2 onward.",
         "08CBC4": "Read material through the long indirect pointer.",
-        "08CBC6": "Keep exactly the low byte. Tiranos tests zero directly. The managed Solid callback instead uses IsSolidBlock.",
+        "08CBC6": "Keep the low material byte for the zero test.",
         "08CBC9": "Restore byte mode before returning to the caller."
-      }
+      },
+      "observations": [
+        "In the Gator Capsule capture, the patrol probe at Y=759 crosses the ladder top at (1072,752). The level 08 package gives material $13 on visits 567 through 576. Treating that cell as empty begins a turn at X=1094.5. The captured turn begins at 585 with X=1069.5, after the left side reaches the solid wall. The following semi-charged and dash hits occur at 588 and 589. The next enemy visit runs the drop at 590."
+      ]
     },
     {
       "at": "08CBCA",
@@ -1263,7 +1267,7 @@
       "count": 14,
       "m": 8,
       "x": 8,
-      "role": "Surviving projectile lifetime and alternating submission.",
+      "role": "Surviving projectile lifetime and alternating submission. The three launches in the Gator Capsule trace occupy $1318, $1358 and $1398. All three retire after 59 movements. Their final 16 surviving visits use the low bit of $09CC.",
       "notes": {
         "03E2A3": "Advance the sequence before the lifetime test.",
         "03E2A9": "A nonnegative pre-decrement counter includes zero on movement 43.",
@@ -1634,7 +1638,7 @@
       "base": "Tiranos body direct page, $40-byte slot",
       "offset": "+$20",
       "size": 2,
-      "meaning": "Descriptor at $06:D4F9 for the usual data bank. Its overlap extents at +2 and +3 are 12 and 12.",
+      "meaning": "Descriptor at $06:D4F9 for the usual data bank. The damage rectangle is centered with half-extents 12 by 12. The terrain half-extents are 13 by 16 with an 8-pixel vertical inset for side probes. The floor probes visit the center, then the left and right edges.",
       "refs": [
         "03C7DA"
       ]
@@ -1652,7 +1656,7 @@
       "base": "Tiranos body direct page, $40-byte slot",
       "offset": "+$27",
       "size": 1,
-      "meaning": "Health starts at ten. Both damage tails mask out bit seven.",
+      "meaning": "Health starts at ten. Both damage tails mask out bit seven. Row 1 of $06:F40A gives 3, 5, 8 and 5 damage for ordinary, semi-charged, charged and dash buster shots respectively.",
       "refs": [
         "03C7C5",
         "03C843",
@@ -1892,7 +1896,7 @@
       "base": "Projectile $1C direct page, $40-byte slot",
       "offset": "+$05",
       "size": 2,
-      "meaning": "Body integer X on successful allocation. TiranosProjectile.Initialize floors the managed position, whereas the original copies only the integer bytes.",
+      "meaning": "Body integer X on successful allocation. TiranosProjectile.Initialize keeps the old projectile slot fractions on both axes.",
       "refs": [
         "03CA30",
         "00D816"
@@ -2717,6 +2721,6 @@
     "Event records and the $2C factory establish possible creation paths. Whether each event loads, which selector wins and whether a free slot exists require a trace. The $1F72 sign and the stage that activates it are separate from the initial $017A store.",
     "Ordinary forward passes are traced. Alternate passes, pauses, preemption by an earlier actor and same-frame reuse require checking actual scheduler and pool state. The same-ID owner reuse hazard is a code path, not an observed failure.",
     "The near-player branch through $03:C8F3 can restore a wide accumulator into $03:C864. Capture processor status and $1F73 before interpreting the negative branch on this path. The demonstrated $01 and $FF stores to $1F72 establish possible values, with no proof of simultaneous producer activity.",
-    "Compare raw material with IsSolidBlock on slopes and one-way surfaces. Test a player whose center is exactly its radius plus one pixel from the shot, then one pixel farther, on each axis. Shared terrain resolution, reaction handlers and the final drop result are not fully expanded."
+    "Compare the full foot and wall solver on slopes and one-way surfaces. Test a player whose center is exactly its radius plus one pixel from the shot, then one pixel farther, on each axis. Shared terrain resolution, reaction handlers and the final drop result are not fully expanded."
   ]
 }

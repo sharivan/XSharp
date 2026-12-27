@@ -2,7 +2,7 @@
   "id": "x2-actor-tubamail-s",
   "game": "X2",
   "title": "Tubamail S release, slot accounting and child retirement",
-  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The generator tests the shared count before opening but increments it at $08:F844 before requesting a child slot. Failure returns without a local rollback. The C# count of live ascending children cannot model a failed reservation. The generator never keeps a pointer to its $58 child. The child's +$3A points instead to a separate launch effect, with a reverse link at effect +$0C. A falling child gets a setup visit followed by at most 20 moving visits. The effect allocation at $08:FAB3 runs even on setup and the terminal visit. Only successful allocations consume the random value. These are static branches, not measured scene timings.",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The generator tests the shared count before opening but increments it at $08:F844 before requesting a child slot. Failure returns without a local rollback. The X2 dispatcher preserves the increment on failed reservations and decrements it on generated-child cleanup. The generator never keeps a pointer to its $58 child. The child's +$3A points instead to a separate launch effect, with a reverse link at effect +$0C. A falling child gets a setup visit followed by at most 20 moving visits. The effect allocation at $08:FAB3 runs even on setup and the terminal visit. Only successful allocations consume the random value. The falling setup and its effect allocations remain based on static analysis.",
   "sources": [
     "docs/enemies/native/review/X2-TubamailS.md",
     "docs/enemies/native/review/X2-SemanticPlacement.md",
@@ -13,6 +13,9 @@
     "XSharp.Enemies.X2/X2ActorDispatcher.cs",
     "XSharp.Enemies.X2/Module.cs",
     "XSharp.Tests/X2TubamailSReviewTests.cs",
+    "XSharp.Tests/X2TubamailSlotTests.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/TubamailSlot.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.Tubamail.cs",
     "XSharp.Tests/X2SemanticPlacementReviewTests.cs",
     "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel",
     "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
@@ -1566,8 +1569,8 @@
   "gaps": [
     "The checked 880-byte source range matches SHA-256 B824E81F34E8CAA6EDC3264DF145448F2E53087F78F671D5B1014D17A44ABBC9. Its final byte at $08:FB02 is the JML opcode, so the review also verified the three operand bytes through $08:FB05. This is a source-span boundary observation, not evidence that the managed controller executes truncated code.",
     "The packaged native event lists contain six $57/00 generators and seven $58/01 children in 08.xlevel, plus two $57/00 generators in 11.xlevel. No standalone $58/00 was found in the checked X2 packages. Placement alone does not establish activation or simultaneous occupancy. No other parameter values are validated by the native two-entry variant table. The legacy save adapter uses bit 0, whereas native dispatch doubles the byte directly.",
-    "The release counter starts at $08:F844, one byte earlier than the address in the local semantic placement note and C# comment. Two generators admitted at count two could each release because opening has no second cap test. A full pool also leaves the pre-increment in place. Other writers or resets of $1F61 and the reachability of these cases in actual stages remain unverified.",
-    "TubamailS.ThinkOriginalControl counts live non-descending instances and tests the engine entity budget before calling Create and Spawn. The camera admission code separately uses a fifteen-slot pool. Verify a failed generated allocation, retained destination fractions, simultaneous openings and death before cleanup against a captured slot scan.",
-    "C# clamps acceleration numerically. The native branch instead disables acceleration when the existing word reaches the limit. The normal $01C0 plus eleven increments of $40 reaches $0480 exactly. The native falling setup has no integration, can attempt a separate effect on each of 21 uninterrupted visits, and tests low contact bits only before timeout. No original-game frame, terrain or full-scene comparison was run."
+    "The release counter starts at $08:F844. Two generators admitted at count two could each release because opening has no second cap test. A full pool also leaves the pre-increment in place. Other writers or resets of $1F61 and the reachability of these cases in actual stages remain unverified.",
+    "The Gator Capsule capture places the $57 owner in $0D18 at 206. Setup finishes at 207 and preparation begins at 208. The opening admits $58 in $0D58 at 262 and that later slot initializes on the same pass. Vertical motion begins at 264 and aligns at Y=639.5 on 277. The child enters cleanup at 515 before any movement, keeping the shared count at one until 516. A failed reservation, recycled lower slot and nonzero slot fractions are covered by synthetic tests. Simultaneous openings and falling destruction still need a native capture.",
+    "C# clamps acceleration numerically. The native branch instead disables acceleration when the existing word reaches the limit. The normal $01C0 plus eleven increments of $40 reaches $0480 exactly. The native falling setup has no integration, can attempt a separate effect on each of 21 uninterrupted visits, and tests low contact bits only before timeout. Terrain and full-scene equivalence remain unverified."
   ]
 }

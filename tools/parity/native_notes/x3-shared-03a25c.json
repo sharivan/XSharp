@@ -2,7 +2,7 @@
   "id": "x3-shared-03a25c",
   "game": "X3",
   "title": "Ride Armor dismount gate and same-visit Frog shot priority",
-  "summary": "$03:A25C (headerless file offset $01A25C). The bank-$03 JSR sees D=$0CC8 and byte registers. On return Z is clear exactly for held Up and a newly pressed Jump. When Up is absent A remains +$37, otherwise A is +$3B. Each immediate BIT sets only Z, so N is the sign of that last loaded byte. C, V, B, X, Y, D and DBR are unchanged. Twelve local JSR sequences test Z immediately. They queue action $16 with step zero on success and leave the release itself to the next action dispatch. In the swimming branch a fresh Shot can allocate projectiles before the chord is tested. XSharp currently checks the chord before firing there.",
+  "summary": "$03:A25C (headerless file offset $01A25C). The bank-$03 JSR sees D=$0CC8 and byte registers. On return Z is clear exactly for held Up and a newly pressed Jump. When Up is absent A remains +$37, otherwise A is +$3B. Each immediate BIT sets only Z, so N is the sign of that last loaded byte. C, V, B, X, Y, D and DBR are unchanged. Twelve local JSR sequences test Z immediately. They queue action $16 with step zero on success and leave the release itself to the next action dispatch. In the swimming branch a fresh Shot can allocate projectiles before the chord is tested. The X3 swimming controller now tests the volley first and defers release until the next dispatch.",
   "sources": [
     "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
     "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
@@ -10,7 +10,9 @@
     "docs/parity/native-code/x3/x3-shared-00e49e.md",
     "docs/parity/native-code/x3/x3-actor-hangerter.md",
     "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
-    "XSharp.Tests/X3RideArmorSlotTests.cs"
+    "XSharp.Tests/X3RideArmorSlotTests.cs",
+    "XSharp.Tests/X3RideArmorPilotHandoffTests.cs",
+    "tools/parity/test_x3_vehicle_exit.py"
   ],
   "blocks": [
     {
@@ -703,6 +705,6 @@
   ],
   "gaps": [
     "Regression for X3. At $03:9860 use model three, +$4C=$01, held high byte $C8, edge high byte $C0, +$4D=5 and two free weapon records. The launcher emits two ID $24 shots, increments the count to seven, then the setter queues $16 and clears +$03. Starting at six blocks the shots while retaining the dismount. With no Jump edge the helper returns Z set even if Up remains held.",
-    "ChimeraRideArmor.UpdateVehicle returns from its Up and Jump check before the swimming FirePair branch. Compare a piloted, unflooded Frog already swimming with no busy shot or recoil, and guard against a fresh dash. Preserve the order of weapon creation, the queued action and the subsequent pilot release. The twelve matching call sequences establish a shared byte contract. They do not show that every path accepts the same inputs during play. No timing or whole-scene parity is claimed."
+    "The controlled swimming case supplies the prior count and keeps weapon records available. The managed test uses live and spawning shots from the same Frog. The twelve matching call sequences establish a common input predicate. Whether every action reaches it under the same conditions remains open."
   ]
 }

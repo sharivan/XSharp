@@ -1116,7 +1116,6 @@ Resume patrol only when the current sequence reaches its terminal flag.
 
 The lethal hit changes the outer state to four without submitting the body. On the following visit the explosion precedes the drop roll. Row three at $06:B0AE assigns 0 through 219 to no item, 220 through 243 to small ammo and 244 through 255 to large ammo. In the Gator Capsule trace the first five Tiranos rolls select no item and the sixth selects small ammo. Its $1548 owner starts motion under $01:D3ED after $1518 was reserved by the stage scroll controller.
 
-
 ```asm
 ; Source    M   X   Instruction       Interpretation
 03:CAC3   8   8   JSL $08E0F0       ; Call the common death handler.

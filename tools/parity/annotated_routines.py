@@ -505,6 +505,8 @@ def render_note(note, image, revision, review=None):
             raise ValueError("Split the block at the boundary of the relocated code")
         heading = "; Source    M   X   Instruction       Interpretation"
         assembly += [f"### {label(start)}", "", text(block["role"]), ""]
+        for observation in block.get("observations", []):
+            assembly += [text(observation), ""]
         if pc != start:
             assembly += [f"Executed from `{label(pc)}` after the boot copy. "
                          "Relative targets in the listing use source addresses.", ""]
@@ -585,6 +587,12 @@ def render_note(note, image, revision, review=None):
 
     sources = ["- `" + text(source) + "`" for source in nonempty(note["sources"])]
     gaps = ["- " + text(gap) for gap in nonempty(note["gaps"])]
+    observations = []
+    if "observations" in note:
+        section = note["observations"]
+        observations = ["## " + text(section["title"]), ""]
+        observations.extend(text(line) if line != "" else "" for line in nonempty(section["lines"]))
+        observations.append("")
     lines = [
         f"# {game} — {text(note['title'])}", "", text(note["summary"]), "",
         f"USA revision with SHA-1 `{revision}`. [Review index](../README.md).", "",
@@ -593,7 +601,7 @@ def render_note(note, image, revision, review=None):
         *data, "## Annotated 65C816 instructions", "",
         "M and X give the accumulator and index widths in bits before each instruction. "
         "Each block starts with the indicated widths.", "",
-        *assembly, "## Sources", "", *sources, "", "## Open questions", "", *gaps, ""
+        *assembly, "## Sources", "", *sources, "", *observations, "## Open questions", "", *gaps, ""
     ]
     return "\n".join(lines), ranges, len(instructions)
 

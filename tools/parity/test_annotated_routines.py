@@ -286,6 +286,18 @@ class CrossReviewTests(unittest.TestCase):
 
 
 class TrackedReviewTests(unittest.TestCase):
+    def test_generated_reviews_keep_local_observations_distinct_from_open_questions(self):
+        note = sample()
+        note["blocks"][0]["observations"] = ["First observation.", "Second observation."]
+        note["observations"] = {"title": "Recorded transitions",
+                                "lines": ["Initial state.", "", "### Return", "", "Restored state."]}
+        output, spans, count = asm.render_note(note, IMAGE, "fixture")
+        self.assertIn("First observation.\n\nSecond observation.\n\n```asm", output)
+        self.assertIn("## Recorded transitions\n\nInitial state.\n\n### Return\n\n"
+                      "Restored state.\n\n## Open questions", output)
+        _, original_spans, original_count = asm.render_note(sample(), IMAGE, "fixture")
+        self.assertEqual((spans, count), (original_spans, original_count))
+
     def test_each_source_has_a_review_and_revision_pinned_ranges(self):
         catalog = asm.read_note(asm.DEST / "ranges.json")["entries"]
         sources = sorted(asm.SOURCE.glob("*.json"))
