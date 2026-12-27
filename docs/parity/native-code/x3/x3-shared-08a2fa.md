@@ -22,6 +22,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Global WRAM | $1F54 | 1 | Published body mode. | `08:A1DA` |
 | Global WRAM | $1F56 | 1 | Published body step. | `08:A385` |
 | Global WRAM | $09CC | 1 | Only bit zero gates this display path. | `08:A2F3` |
+| Low WRAM | $1818 | 1280 | Forty $20-byte effect slots. $02:D859 requires an empty status word for the $02/05 ownerless effect. | `08:A506` |
 
 ## Pointers
 
@@ -47,6 +48,8 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `08:A33D` | `67 B9 04` | encoded | `04:B967` | `08:A33C` | Select pose one. |
 | `08:A361` | `67 B9 04` | encoded | `04:B967` | `08:A360` | Select pose two. |
 | `08:A536` | `33 D9 02` | encoded | `02:D933` | `08:A535` | Release. |
+| `08:A507` | `E0 D6 04` | encoded | `04:D6E0` | `08:A506` | Common $04:D6E0 command and effect path. The matching PLP restores status after the effect allocator. |
+| `08:A50B` | `33 D9 02` | encoded | `02:D933` | `08:A50A` | Projectile deletion, restoring byte A and returning to the scanner. |
 
 ## Annotated 65C816 instructions
 
@@ -271,6 +274,16 @@ Select retirement by role.
 08:A4F3   8   8   JMP ($A4FE,X)     ; The role at cleanup decides whether to publish expiry.
 ```
 
+### 08:A506
+
+Forced cleanup at $08:A506 (headerless file $042506). Every active $21 role reaches this entry when $1F54 is four. The role is already six and D still selects the projectile.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+08:A506   8   8   JSL $04D6E0       ; Request command $23 at the shot coordinates, then attempt one small effect. Even a full pool returns to the same tail.
+08:A50A   8   8   JML $02D933       ; Forget the active slot without bee credit or tracker expiry. The tail clears words +$00, +$02, +$0E and +$2C. The owner address itself remains in +$38.
+```
+
 ### 08:A527
 
 Preserve any existing lock on normal retirement.
@@ -298,9 +311,16 @@ Preserve any existing lock on normal retirement.
 - `XSharp.Bosses.X3/Controllers/BlastHornetTrackerControl.cs`
 - `XSharp.Tests/X3BlastHornetTrackerControlTests.cs`
 - `docs/parity/native-code/x3/x3-pool-f527-1d.md`
+- `docs/parity/native-code/x3/x3-pool-f527-02.md`
+- `docs/parity/native-code/x3/x3-service-01802b.md`
+- `docs/parity/native-code/x3/x3-actor-atareeter.md`
+- `XSharp.Bosses.X3/BlastHornetProjectiles.cs`
 
 ## Open questions
 
 - Regression. test_x3_hornet_tracker.py uses $39:A211 at a supplied parent position. After initialization the first moving visit reaches an inclusive player overlap. For odd or even first motion, the marker appears on motion 39 or 40 respectively. The next visit grants lock. A separate straight run accepts contact on seeking turn 300 but after timeout turns 301 and 302 move without testing it.
 - With both sweeps, select the parent's tracker countdown at one and supply a stationary player at (114,108). Count from the first projectile initialization as zero. Launch clock zero or one gives contact on 90 or 89 and lock on 129 or 128. Both launch bees on 65, 92 and 119. On 146 the locked controller enters the next pose with one unused count. The zero-capacity test in test_x3_banks08_3f.py covers the separate missing-tracker route.
 - XSharp. BlastHornetTrackerControlTests models the odd gate and delayed expiry. The host uses Engine.FrameCounter for parity. Test any future clock changes against $09CC on paused and resumed rooms. No live rendering, action choice before the selected attack, or moving-player pursuit is inferred here.
+- test_x3_weapon_bridges.py uses $39:A1DA, $39:A1A1 and $39:A211 with both facings. Initialization at $08:A112 skips $1F54. The next scan with $1F54=4 reaches $08:A506 in every case. It neither returns a bee nor sets tracker expiry. The right tracker at (100,101) with player X=114 posts $23 and argument $F9 even when all 40 effect slots are occupied. With 39 reserved, the slot at $1CF8 receives ID 2, parameter 5, selector 8 and the shot position.
+- The early-defeat control supplies $1F54=4 before the first projectile dispatch. It tests the difference between a pending initialization and an active role. No room path to that particular ordering is established. This branch differs from interception by a shield and from the ordinary $A527 expiry writer.
+- In the .NET 9 fixture at 62966228, BlastHornetProjectile.OnThink invokes Interrupt on owner defeat. Volley and Bee match the command and effect coordinates after initialization. Interrupt omits the tracker effect and command in both orientations. Removal still agrees on visit two. A separate early-defeat input removes all three in XSharp on visit one. The measurement excludes actual damage, hardware output, effect rendering and a complete room trace.

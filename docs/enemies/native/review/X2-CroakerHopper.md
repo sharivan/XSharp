@@ -10,9 +10,14 @@ events include mobile placements at (432, 948) and (656, 884).
   48 proximity limits, a 128-pixel home limit and the high nibble of the
   low RNG byte. $06:C4BB/C4CB hold the normal and post-rest choices.
 - $07:A7CC–A949 and $07:AA12–AAFE coordinate idle repeats, the vertical
-  toss and two hop patterns. The marked windup precedes a four-update
-  delay. Only the airborne step integrates velocity. Landing animation
-  gates the second hop, including zero horizontal velocity after a wall.
+  toss and two hop patterns. The double hop counts down four updates
+  before waiting for the pose-6 marker. The single hop waits for that
+  marker without the countdown. After the first landing the double hop
+  waits for pose 6 again, retaining zero horizontal speed after a wall.
+  With activation at visit zero, [the CPU tests](../../../parity/native-croaker-hop/README.md)
+  first move the single-hop body on 10 and start the two arcs on 14 and 45.
+  In the managed fixture those visits are 4, 14 and 40. These are controlled
+  actions on stage 02 terrain, with the entrance timing supplied by the test.
   $07:ABD8–AE23 governs the companion and independent fall after release.
 - $07:A94A–AA11 reads $06:C4DB backwards one update after consuming the
   volley marker and requests sound 2E. $01:CE56 handles projectile 05,

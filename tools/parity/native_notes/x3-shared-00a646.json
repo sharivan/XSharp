@@ -1,0 +1,346 @@
+{
+  "id": "x3-shared-00a646",
+  "game": "X3",
+  "title": "Acquisition setup, skip timing and two ignored armor checks",
+  "summary": "$00:A646 (headerless file offset $002646). In X3 USA a completion visit with $1FD5 zero and stage nonzero reaches $00:9DD2 after the first reset. The JSR to $A5C5 runs the acquisition task to its own return before $9DD5 resets again. The caller has byte A and indices, DBR=$06 and D zero. At $A5C8 the task installs D=$0D18. Its indexed JSR at $A5E1 uses even +01 as a byte offset into $00:A60A, with no bounds guard. The zero path $A61C clears state using page zero, queues $20 then $34 and resumes here from $A643. Tested with the eight stage indices and with full scheduler histories for two of them. The $1FD1 tests at $A706 and $A877 do not change any surviving field in this part of the script.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-shared-80aa6b.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/StageProgress.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00A646",
+      "m": 8,
+      "x": 8,
+      "count": 37,
+      "role": "Finish the auxiliary requests and move 32 bytes from one stage-selected source.",
+      "notes": {
+        "00A646": "Resume M8/X8 with D zero. The previous auxiliary passes used the same scheduler.",
+        "00A648": "Set BG1SC directly through bank six.",
+        "00A64D": "Submit the group at byte offset $30.",
+        "00A650": "Suspend the main task.",
+        "00A655": "Submit $58 and suspend again.",
+        "00A65B": "Widen indices before all three long calls. A remains byte-sized.",
+        "00A660": "Use the default destination path with Y=$000E.",
+        "00A66A": "Use X=$0010 with Y=$00AA.",
+        "00A674": "Use X=$0020 with Y=$001C.",
+        "00A678": "Preserve DBR across MVN.",
+        "00A67B": "The adjacent byte is progress. Mask it out before indexing.",
+        "00A682": "This word load touches one extra byte. Retain only $06:9C6D[stage].",
+        "00A688": "Add two to the even displacement. The result is twice the one-based weapon slot.",
+        "00A68A": "Four shifts give 32 times the slot.",
+        "00A68E": "Do not carry into the addition of $AA20.",
+        "00A693": "Destination $00:0320.",
+        "00A699": "The count is A+1. DBR becomes $00, both indexes advance by 32 and A ends at $FFFF.",
+        "00A69C": "Restore DBR=$06 before $A69D saves the stage to $0D4F, installs $10 and starts the job."
+      }
+    },
+    {
+      "at": "00A6B8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Continue only after $A6B3 reads status zero, with Z set, page zero and byte widths.",
+      "notes": {
+        "00A6B8": "Command selector. X and Y both become zero.",
+        "00A6BE": "Call the copied WRAM entry. Requires the loader and a ready device.",
+        "00A6C4": "A separate byte request at $06:7F4C precedes $A6C7. That path restores D=$0D18 and installs word coordinates and offsets."
+      }
+    },
+    {
+      "at": "00A6EA",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Set the script fields and execute four iterations for every low armor nibble.",
+      "notes": {
+        "00A6EA": "Copy the byte at $7F:83A1 to +11.",
+        "00A6F0": "Copy a second byte to +18.",
+        "00A6FE": "Dead immediate. The next LDA replaces A and its N/Z.",
+        "00A702": "Start mask $01.",
+        "00A709": "BIT updates N/V from the mask and Z from the AND.",
+        "00A70B": "Zero branch displacement. Both outcomes increment +36.",
+        "00A711": "Use masks $01, $02, $04 and $08.",
+        "00A714": "Unsigned stop at shifted mask $10, with C set.",
+        "00A718": "Discard the four increments and start a new counter.",
+        "00A726": "Update TM shadow and clear TS. These are absolute accesses despite D.",
+        "00A72C": "Clear the adjacent script flags.",
+        "00A732": "Select phase 2. RTS with M8/X8, C set, N/Z clear and D still on the record."
+      }
+    },
+    {
+      "at": "00A735",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Phase 02. Sixteen calls before the carry branch.",
+      "notes": {
+        "00A735": "Entry values $00 through $0F take the short path.",
+        "00A73B": "Publish brightness before increment. The initial visit writes zero.",
+        "00A741": "Return without changing phase."
+      }
+    },
+    {
+      "at": "00A743",
+      "m": 8,
+      "x": 8,
+      "count": 52,
+      "role": "Seventeenth phase-02 call. Use the saved stage, independent of the substituted global stage.",
+      "notes": {
+        "00A743": "Read $0D4F and form twice (stage minus one) in byte X.",
+        "00A748": "Widen for both the table word and the indexed long load.",
+        "00A74A": "DBR=$06. These are eight word displacements.",
+        "00A74E": "Advance twelve bytes within the selected record.",
+        "00A752": "Read one word via a bank-explicit operand.",
+        "00A757": "Isolate the low five bits.",
+        "00A75A": "Word scratch at absolute zero. The direct page remains on the script.",
+        "00A764": "Isolate the middle five bits after five shifts.",
+        "00A770": "Isolate bits ten through fourteen after five more shifts.",
+        "00A776": "Return to byte widths. X loses its high byte.",
+        "00A778": "Copy the low bytes of the three scratch words to the fixed-color shadows.",
+        "00A790": "Set the control shadows at $C8..CA.",
+        "00A79F": "Set WH0 and WH1 directly.",
+        "00A7AB": "Set phase 4, with the counter reset."
+      }
+    },
+    {
+      "at": "00A7AE",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Phase 04. One call, immediately selecting phase 06.",
+      "notes": {
+        "00A7B0": "Set +36 to 31.",
+        "00A7B4": "Store phase 6.",
+        "00A7B6": "Return. The next indexed call reads $A610 and reaches $A84A. There is no fall-through to $A7B7."
+      }
+    },
+    {
+      "at": "00A84A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Phase 06. Thirty-two writes, including zero, before the next sign test.",
+      "notes": {
+        "00A84C": "Use N on entry. An initial negative byte bypasses the stores.",
+        "00A84E": "All three shadows receive the same old counter.",
+        "00A857": "The final decrement wraps to $FF and leaves N set on return."
+      }
+    },
+    {
+      "at": "00A85C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The next call sees $FF and prepares phase 08.",
+      "notes": {
+        "00A85E": "Seed the byte count at +35. Phase $08 does not consume it.",
+        "00A862": "Advance. $A865 next writes $0A and clears +02."
+      }
+    },
+    {
+      "at": "00A877",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Phase 0A, substate zero. Test bit one of the armor byte.",
+      "notes": {
+        "00A87C": "Branch on the BIT result.",
+        "00A87E": "This value has no consumer before $A884."
+      }
+    },
+    {
+      "at": "00A882",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Both armor paths select the same next substate.",
+      "notes": {
+        "00A882": "The set-bit value also has no consumer.",
+        "00A884": "Overwrite A and N/Z on either path.",
+        "00A886": "Set substate 2. Its handler $A889 reloads 30 and selects substate 4 for the decrement loop."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage before substitution. The adjacent progress byte is discarded.",
+      "refs": [
+        "00A67B"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Even primary byte and adjacent substate, each stored separately.",
+      "refs": [
+        "00A732",
+        "00A7AB",
+        "00A7B4",
+        "00A862",
+        "00A886"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Mask doubled to $10, later replaced by 30.",
+      "refs": [
+        "00A702",
+        "00A709",
+        "00A70F",
+        "00A712",
+        "00A85E"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Discarded count, brightness index, then descending five-bit counter with negative sentinel.",
+      "refs": [
+        "00A704",
+        "00A70D",
+        "00A718",
+        "00A735",
+        "00A73F",
+        "00A7A7",
+        "00A7B0",
+        "00A84A",
+        "00A858"
+      ]
+    },
+    {
+      "base": "Script D=$0D18",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Original stage preserved through the worker.",
+      "refs": [
+        "00A743"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Armor bits. Neither check here affects the phase choice or countdown.",
+      "refs": [
+        "00A706",
+        "00A877"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three control bytes, first selected separately and later overwritten together.",
+      "refs": [
+        "00A77B",
+        "00A781",
+        "00A787",
+        "00A84E",
+        "00A851",
+        "00A854"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A64E",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A64D",
+      "meaning": "Submit the auxiliary group in Y before yielding."
+    },
+    {
+      "at": "00A656",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A655",
+      "meaning": "Submit the auxiliary group in Y before yielding."
+    },
+    {
+      "at": "00A651",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A650",
+      "meaning": "Suspend this task until its next grant."
+    },
+    {
+      "at": "00A659",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A658",
+      "meaning": "Suspend this task until its next grant."
+    },
+    {
+      "at": "00A661",
+      "width": 3,
+      "target": "01805B",
+      "use": "00A660",
+      "meaning": "Setup request using word indices."
+    },
+    {
+      "at": "00A66B",
+      "width": 3,
+      "target": "01804A",
+      "use": "00A66A",
+      "meaning": "Setup request using word indices."
+    },
+    {
+      "at": "00A675",
+      "width": 3,
+      "target": "01804A",
+      "use": "00A674",
+      "meaning": "Setup request using word indices."
+    },
+    {
+      "at": "00A6BF",
+      "width": 3,
+      "target": "7E26A6",
+      "use": "00A6BE",
+      "meaning": "Copied command entry at $7E:26A6 after task retirement."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_stage_resumption.py supplies stage and ownership, $D0..D3=02/04/0A/00, brightness 15, main descriptor, device status and one scheduler grant per drain. Stage 08 reaches the JSR on grant 95 and first samples $A9 on 116. A $D0 pulse at 95 and $20 at 116 do not skip. A $40 pulse at 117 reaches $AA42 and returns to $9DD5 on 118, preserving the seeded weapon byte $5C. Separate tests isolate both sides of the worker for all eight stages with low armor nibbles 0 and 15. They include the ignored branch displacement and the signed boundary of +36.",
+    "With --complete, stage 06 reaches the same reset on grant 1262. The $A958 path yields 64 times with M16/X8 at 664..727, then $A96E and $A974 yield with byte widths at 728 and 729. A grant-673 pulse is never sampled. The outer loop resumes on 731. The $0E state similarly ignores a pulse at 1167. The $00:AABA byte write on 729 and two $04:A593 word stores on 812 and 959 take $1FC1 from $5C00 to $FF00, $FE00 and $FD00. This endpoint precedes the next reset and does not establish retained energy on stage entry.",
+    "CampaignGameManager.RecordMaverickDefeat and CompleteStage remember identities. StageProgress and NativeStageExitRules supply stage ownership logic consistent with the eight slots. Those APIs alone provide no equivalent for these skip windows, two ignored armor checks or temporary resource writes. No managed presentation or equality of timing across titles was tested.",
+    "Scheduler grants are not PPU frames. As in test_x3_gauntlet_rooms the copied list consumers run but the remaining output queues are assumed drained, device storage is supplied and no interrupted expansion is modeled. No call to $A7B7 was found in this path. Its use elsewhere remains open."
+  ],
+  "dataReads": [
+    {
+      "at": "069C6D",
+      "use": "00A682",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Stage IDs 1..8 index overlapping word loads. Discard the high byte on every load, including the last.",
+      "firstIndex": 1
+    },
+    {
+      "at": "068952",
+      "use": "00A74A",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Eight record offsets indexed by twice the saved stage minus two."
+    }
+  ]
+}

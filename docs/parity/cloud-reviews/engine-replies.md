@@ -2515,3 +2515,105 @@ Waterbox mismatch warnings in these power-on tests.
 These controlled observations are an early handoff. The repeatable
 observer and actor checks are being validated separately. No private
 input, savestate or image is needed in Git.
+
+
+## December 27 · Weapon contacts, weather transitions and equipment input
+
+I read [engine-feedback.md](engine-feedback.md) again at research tip
+`4b6650675defefb95be5a60aa2c4d7296f5da1fb`. The latest Windows edit is still `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`.
+The four follow-ups have replies above. The [managed replay](../native-managed-replay/README.md)
+now includes 101 more controlled cases with matching observations across
+`62966228`, `cd6a24c2` and `3f93d11e`. Differences from the original games
+below apply to the stated controllers, inputs and starting conditions.
+
+### Which damage table did the actor actually use?
+
+The [three table directories](../native-damage-rows/README.md) separate
+75 pairs with traced receiver and weapon stores from 3,146 pairs observed
+only by choosing indices. The second group maps responses without proving
+any particular encounter. A receiver sampled after damage can hide the row
+that took the hit.
+
+For an [X3 room test](../../../tools/parity/test_x3_neon_guard.py) run
+`test_last_guard_visit_and_first_unguarded_release_in_the_same_room`.
+Keep the press at visit 195. Releasing on 254 leaves a live shot for
+Neon Tiger's choice. The guard reflects ID 1 on 266 using `$06:E668`
+and HP stays at 32. Releasing one visit later changes the choice.
+On 265 `$06:E856` takes one HP. Check the weapon slot on the choice
+visit as well as the time it reaches the boss.
+
+### X1 · Spark Mandrill
+
+[Shotgun Ice](../native-mandrill-ice/README.md) on 609 sees the last
+unit of hit protection. At 610 it can take three more HP without
+restarting the freeze. The thaw still owns 653. At 654 the choice
+has already replaced it and ice starts a new freeze. The managed
+state agrees with the supplied contact decisions. Check the inset
+at `$86:CFC1` for the separate side test. At X=7613 the original
+samples Y=923,902,944 and the controller samples 923,894,952.
+Changing the inset to eight in the control aligns the side samples.
+
+### X2 · Slidame and Croaker Hopper
+
+- [Slidame's defeat](../native-slidame-defeat/README.md) reserves
+  fragments, rolls row 2 once even with the pickup pool full, then
+  rolls twice per admitted fragment later. `OnBreak` returns false,
+  skipping the ordinary `Enemy.OnBroke` drop. Keep the devices alive
+  for the separate teardown while checking the random stream.
+- For [the next wall kick](../native-slidame-kick/README.md), try
+  a fresh Jump at separation 17 after visits 196 and 232. Contact
+  survives without displacement. With only the high contact bits
+  cleared X stays in action 8. The ordinary terrain check masks the
+  difference after 181 and 213.
+- [Croaker Hopper](../native-croaker-weather/README.md) needs the
+  applied weather at admission and at the later decision. Default
+  `Active` differed in seven of ten paths over the first three visits.
+  Supplying the applied values leaves one difference. At entry 223
+  even the control waits one extra update before suppression.
+- In the [double hop](../native-croaker-hop/README.md) the owner
+  starts moving on 14 in both versions. The companion moves on 13
+  in the game and 9 in XSharp. Compare the pose marker and first
+  landing separately. The second rise moves on 45 versus 40.
+
+### X3 · Previous submission, cleanup and Start
+
+- [Body chip capsule](../native-x3-capsule-contact/README.md).
+  A solid correction on visit 1 can precede contact. With the
+  ordinary initial submission the original first accepts on 2.
+  Seeding 1 after initialization reproduces the earlier XSharp
+  transition. Seeding `$80` alone leaves it on 2.
+- [Hornet projectiles](../native-x3-hornet-cleanup/README.md).
+  A live tracker interrupted by defeat requests command `$23`
+  before trying the small effect slot. Even a full pool still
+  reaches cleanup. XSharp retires the tracker without either request.
+- With [stage 05 equipment](../native-x3-pause-staging/README.md)
+  and [the managed controller](../native-x3-pause-clock/README.md),
+  the unavailable-Zero control matches on all 116 common samples.
+  Ordinary availability changes the fourth load from 640 to 1,152
+  bytes. The first accepted Start moves from 126 to 127. A pulse on
+  126 closes the managed menu immediately. The game then waits for
+  the next edge at 160. Moving only the pulse to 127 closes both at
+  127. The 34 steps depend on the input sequence. The comparison
+  keeps the SNES RNG change distinct from managed Gameplay entry.
+
+The emulator observations use the private X3 recording only for its
+initial state. Six runs gave matching pairs across 921 steps per pass.
+The published evidence contains measurements and replay instructions.
+The recordings, cartridge images, state data and display captures stay private.
+
+### X2 · A charged shot can overlap before it has damage
+
+An early check for the Windows team concerns the retreating Croaker
+Hopper at (656,884). Use X=640 and a full charge. In the parent
+`9f2202ec` the first body contact on visit 4 sees damage 8 and HP drops
+from 12 to 4. In `37ae8f91` the same start sees 0. Visits 5 and 6 are
+both continuous contact, with damage 0 and 8 respectively. HP stays at
+12. Preventing contact through 4 only delays the zero-damage start to
+5. Preventing it through 5 gives a new start for 8 on 6.
+
+Compare `BaseEngine.ShootCharged`, `X2StoredBuster` and
+`Weapon.OnStartTouch`. Record damage inside the listener before the
+hit, separately from the end of the update. In both adjacent revisions
+all eight probes retained the same sampled state with and without
+listeners. The SNES takes the full hit on visit 5 in this setup.
+The paired fixtures and the offset sweep will follow separately.

@@ -1,0 +1,765 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs": "3069e3754fe74e023a2730a3bfd4b6cff4fb41e1b4f94b633ef69b3c57e35e3e",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameSideDevice.cs": "67c22599b7e9f0bbeb666d9ad501a47f261d67ece3014b133336082920c2cc31",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs": "07d0afa2a20013728b3a1e54b07891371c2bc93eb7288fdb6d096efd48bf1842",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameTerrain.cs": "7fb75e263c5d71a3b93b77bedf54266efe69a449b7f4d1f3f55c08a1a76c267a",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs": "830704c17e819ba4caee1b2359066027293e23817648d2a52ded45308f1e9cd0",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerSolidContacts.cs": "cc72f377e26ced6c157fdc74b41e9ff42cbd2e64adf7e439edeb1141bfcfcf11",
+    "XSharp/Engine/PlayerSolidContacts.cs": "6afb0d3007158bab36ca2a980226699cd3aabb0cb8fb9d6ad5aea214655ed9bc",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharp/Engine/World/LayoutMapChanges.cs": "58597bada0982546787e4b257c23ab6609ae9aa3e81516314f31cdd5158424c4",
+    "XSharpShared/Engine/MegaManX2PhysicsProfile.cs": "96bc23902a4e2fc1bb6acde7ad3c2d704dd4487437734aca1708ccf2f15aed5a",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs": "a5034bbd683dee8f06f609244c205c6031176b62482a2a88ca102cfb0cc1b9af",
+    "XSharpShared/Engine/Parity/ContentObjectSlotPool.cs": "2924abe3c38a4a1110e71f1f8f42359314d6090d57b2da33c3121ddb21460665",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/SlidameControlTests.cs": "8b742c1bddede14eeff1f608e28e401059d138c30d0d1ea03ba01ddc427856d4",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_pressure.py": "1106cb8c40629d5a02b1b2c32e7f06e79c922fee347175887a60823c7d5d77e8",
+    "tools/parity/test_x2_slidame_exit.py": "8baf847c7205b7bab9c010ad1d2153d81a59231535e0186948889150ee941918",
+    "tools/parity/test_x2_slidame_defeat.py": "1827d33c0359f9d56f5eb881a9f5af77c3a889f7095a7ae74b0ce3b64d32052a",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_bank08_spikes.py": "b13e815b575a832556be8c56b469cd6b1da1eab9cb56113630930ef6e3a7747f",
+    "tools/parity/test_x2_slidame_kick.py": "d8f777543579a856e1b498e4c780bed838de1c217340b22f4bdf04f7b2c48cdb",
+    "tools/parity/native_slidame_kick.py": "46df8ec327525d5479c30b77cab4e3b516b475a320186e1b5b67490a7407fd79",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "slidame-kick-181-0-12": {
+      "cpu": {
+        "visit": 181,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6456,
+        "startX": 6468,
+        "beforeX": 6468,
+        "beforeY": 551,
+        "afterX": 6472,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 181,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6456,
+        "startX": 6468,
+        "beforeX": 6468,
+        "beforeY": 550,
+        "afterX": 6472,
+        "afterY": 550,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "differences": [
+        "beforeY",
+        "afterY"
+      ]
+    },
+    "slidame-kick-181-0-17": {
+      "cpu": {
+        "visit": 181,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6456,
+        "startX": 6473,
+        "beforeX": 6473,
+        "beforeY": 551,
+        "afterX": 6473,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 181,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6456,
+        "startX": 6473,
+        "beforeX": 6473,
+        "beforeY": 551,
+        "afterX": 6473,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-181-0-18": {
+      "cpu": {
+        "visit": 181,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6456,
+        "startX": 6474,
+        "beforeX": 6474,
+        "beforeY": 551,
+        "afterX": 6474,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 181,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6456,
+        "startX": 6474,
+        "beforeX": 6474,
+        "beforeY": 551,
+        "afterX": 6474,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-181-1-12": {
+      "cpu": {
+        "visit": 181,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6599,
+        "startX": 6587,
+        "beforeX": 6587,
+        "beforeY": 551,
+        "afterX": 6583,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 181,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6599,
+        "startX": 6587,
+        "beforeX": 6587,
+        "beforeY": 550,
+        "afterX": 6583,
+        "afterY": 550,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "differences": [
+        "beforeY",
+        "afterY"
+      ]
+    },
+    "slidame-kick-181-1-17": {
+      "cpu": {
+        "visit": 181,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6599,
+        "startX": 6582,
+        "beforeX": 6582,
+        "beforeY": 551,
+        "afterX": 6582,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 181,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6599,
+        "startX": 6582,
+        "beforeX": 6582,
+        "beforeY": 551,
+        "afterX": 6582,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-181-1-18": {
+      "cpu": {
+        "visit": 181,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6599,
+        "startX": 6581,
+        "beforeX": 6581,
+        "beforeY": 551,
+        "afterX": 6581,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 181,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6599,
+        "startX": 6581,
+        "beforeX": 6581,
+        "beforeY": 551,
+        "afterX": 6581,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-196-0-12": {
+      "cpu": {
+        "visit": 196,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6464,
+        "startX": 6476,
+        "beforeX": 6476,
+        "beforeY": 551,
+        "afterX": 6480,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 196,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6464,
+        "startX": 6476,
+        "beforeX": 6476,
+        "beforeY": 551,
+        "afterX": 6480,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-196-0-17": {
+      "cpu": {
+        "visit": 196,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6464,
+        "startX": 6481,
+        "beforeX": 6481,
+        "beforeY": 551,
+        "afterX": 6481,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 196,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6464,
+        "startX": 6481,
+        "beforeX": 6481,
+        "beforeY": 551,
+        "afterX": 6481,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-196-0-18": {
+      "cpu": {
+        "visit": 196,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6464,
+        "startX": 6482,
+        "beforeX": 6482,
+        "beforeY": 551,
+        "afterX": 6482,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "managed": {
+        "visit": 196,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6464,
+        "startX": 6482,
+        "beforeX": 6482,
+        "beforeY": 551,
+        "afterX": 6482,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "differences": []
+    },
+    "slidame-kick-196-1-12": {
+      "cpu": {
+        "visit": 196,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6592,
+        "startX": 6580,
+        "beforeX": 6580,
+        "beforeY": 551,
+        "afterX": 6576,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 196,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6592,
+        "startX": 6580,
+        "beforeX": 6580,
+        "beforeY": 551,
+        "afterX": 6576,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-196-1-17": {
+      "cpu": {
+        "visit": 196,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6592,
+        "startX": 6575,
+        "beforeX": 6575,
+        "beforeY": 551,
+        "afterX": 6575,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 196,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6592,
+        "startX": 6575,
+        "beforeX": 6575,
+        "beforeY": 551,
+        "afterX": 6575,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-196-1-18": {
+      "cpu": {
+        "visit": 196,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6592,
+        "startX": 6574,
+        "beforeX": 6574,
+        "beforeY": 551,
+        "afterX": 6574,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "managed": {
+        "visit": 196,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6592,
+        "startX": 6574,
+        "beforeX": 6574,
+        "beforeY": 551,
+        "afterX": 6574,
+        "afterY": 551,
+        "solidMask": 1537,
+        "kick": 0
+      },
+      "differences": []
+    },
+    "slidame-kick-213-0-12": {
+      "cpu": {
+        "visit": 213,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6472,
+        "startX": 6484,
+        "beforeX": 6484,
+        "beforeY": 551,
+        "afterX": 6488,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 213,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6472,
+        "startX": 6484,
+        "beforeX": 6484,
+        "beforeY": 550,
+        "afterX": 6488,
+        "afterY": 550,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "differences": [
+        "beforeY",
+        "afterY"
+      ]
+    },
+    "slidame-kick-213-0-17": {
+      "cpu": {
+        "visit": 213,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6472,
+        "startX": 6489,
+        "beforeX": 6489,
+        "beforeY": 551,
+        "afterX": 6489,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 213,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6472,
+        "startX": 6489,
+        "beforeX": 6489,
+        "beforeY": 551,
+        "afterX": 6489,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-213-0-18": {
+      "cpu": {
+        "visit": 213,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6472,
+        "startX": 6490,
+        "beforeX": 6490,
+        "beforeY": 551,
+        "afterX": 6490,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 213,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6472,
+        "startX": 6490,
+        "beforeX": 6490,
+        "beforeY": 551,
+        "afterX": 6490,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-213-1-12": {
+      "cpu": {
+        "visit": 213,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6583,
+        "startX": 6571,
+        "beforeX": 6571,
+        "beforeY": 551,
+        "afterX": 6567,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 213,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6583,
+        "startX": 6571,
+        "beforeX": 6571,
+        "beforeY": 550,
+        "afterX": 6567,
+        "afterY": 550,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "differences": [
+        "beforeY",
+        "afterY"
+      ]
+    },
+    "slidame-kick-213-1-17": {
+      "cpu": {
+        "visit": 213,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6583,
+        "startX": 6566,
+        "beforeX": 6566,
+        "beforeY": 551,
+        "afterX": 6566,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 213,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6583,
+        "startX": 6566,
+        "beforeX": 6566,
+        "beforeY": 551,
+        "afterX": 6566,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-213-1-18": {
+      "cpu": {
+        "visit": 213,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6583,
+        "startX": 6565,
+        "beforeX": 6565,
+        "beforeY": 551,
+        "afterX": 6565,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 213,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6583,
+        "startX": 6565,
+        "beforeX": 6565,
+        "beforeY": 551,
+        "afterX": 6565,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "differences": []
+    },
+    "slidame-kick-232-0-12": {
+      "cpu": {
+        "visit": 232,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6482,
+        "startX": 6494,
+        "beforeX": 6494,
+        "beforeY": 551,
+        "afterX": 6498,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 232,
+        "right": 0,
+        "distance": 12,
+        "fieldX": 6482,
+        "startX": 6494,
+        "beforeX": 6494,
+        "beforeY": 551,
+        "afterX": 6498,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-232-0-17": {
+      "cpu": {
+        "visit": 232,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6482,
+        "startX": 6499,
+        "beforeX": 6499,
+        "beforeY": 551,
+        "afterX": 6499,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 232,
+        "right": 0,
+        "distance": 17,
+        "fieldX": 6482,
+        "startX": 6499,
+        "beforeX": 6499,
+        "beforeY": 551,
+        "afterX": 6499,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-232-0-18": {
+      "cpu": {
+        "visit": 232,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6482,
+        "startX": 6500,
+        "beforeX": 6500,
+        "beforeY": 551,
+        "afterX": 6500,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "managed": {
+        "visit": 232,
+        "right": 0,
+        "distance": 18,
+        "fieldX": 6482,
+        "startX": 6500,
+        "beforeX": 6500,
+        "beforeY": 551,
+        "afterX": 6500,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "differences": []
+    },
+    "slidame-kick-232-1-12": {
+      "cpu": {
+        "visit": 232,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6574,
+        "startX": 6562,
+        "beforeX": 6562,
+        "beforeY": 551,
+        "afterX": 6558,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 232,
+        "right": 1,
+        "distance": 12,
+        "fieldX": 6574,
+        "startX": 6562,
+        "beforeX": 6562,
+        "beforeY": 551,
+        "afterX": 6558,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-232-1-17": {
+      "cpu": {
+        "visit": 232,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6574,
+        "startX": 6557,
+        "beforeX": 6557,
+        "beforeY": 551,
+        "afterX": 6557,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 1
+      },
+      "managed": {
+        "visit": 232,
+        "right": 1,
+        "distance": 17,
+        "fieldX": 6574,
+        "startX": 6557,
+        "beforeX": 6557,
+        "beforeY": 551,
+        "afterX": 6557,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "differences": [
+        "kick"
+      ]
+    },
+    "slidame-kick-232-1-18": {
+      "cpu": {
+        "visit": 232,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6574,
+        "startX": 6556,
+        "beforeX": 6556,
+        "beforeY": 551,
+        "afterX": 6556,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "managed": {
+        "visit": 232,
+        "right": 1,
+        "distance": 18,
+        "fieldX": 6574,
+        "startX": 6556,
+        "beforeX": 6556,
+        "beforeY": 551,
+        "afterX": 6556,
+        "afterY": 551,
+        "solidMask": 1795,
+        "kick": 0
+      },
+      "differences": []
+    }
+  }
+}

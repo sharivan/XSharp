@@ -156,6 +156,35 @@ The .NET tests produced 23 outputs on each of the [historical](glen-historical.j
 | [X1 Mandrill ceiling stride, release and landing](../native-mandrill-climb/README.md) | 12 | 0 |
 | [X2 Slidame closure and restoration order](../native-slidame-exit/README.md) | 11 | 0 |
 
+## Freeze, defeat and capsule contact
+
+The .NET tests produced 36 outputs on each of the [historical](fern-historical.json) and [later](fern-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X1 Mandrill leap, frozen descent and the ice hit](../native-mandrill-ice/README.md) | 11 | 0 |
+| [X2 Slidame item and fragment draws](../native-slidame-defeat/README.md) | 13 | 0 |
+| [X3 capsule admission and delayed contact](../native-x3-capsule-contact/README.md) | 12 | 0 |
+
+## Wall contact, projectile cleanup and equipment timing
+
+The .NET tests produced 36 outputs on each of the [historical](grove-historical.json) and [later](grove-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 field contact and wall kick](../native-slidame-kick/README.md) | 24 | 0 |
+| [X3 Hornet effect and retirement](../native-x3-hornet-cleanup/README.md) | 9 | 0 |
+| [X3 equipment opening and one-step Start pulses](../native-x3-pause-clock/README.md) | 3 | 0 |
+
+## Weather admission and Croaker Hopper jump timing
+
+The .NET tests produced 29 outputs on each of the [historical](birch-historical.json) and [later](birch-current.json) builds. The last column compares the builds. Each linked study compares the individual visits with the CPU tests.
+
+| Study | Outputs | Changed |
+| --- | ---: | ---: |
+| [X2 weather queue and Croaker Hopper spawn](../native-croaker-weather/README.md) | 21 | 0 |
+| [X2 Croaker Hopper jump timing](../native-croaker-hop/README.md) | 8 | 0 |
+
 ## Thunder Slimer and the vertical background transition
 
 The [two X1 controls](../native-slimer-anchor/README.md) require `BackgroundTransition.BandMode` and `MinimumY`. The historical revision `62966228` lacks both members and `X1BackgroundTransitionTests.cs`. The fixture cannot compile there, so that build contributes no sample. Use the matching report with `--check` when selecting a subset for an older build.

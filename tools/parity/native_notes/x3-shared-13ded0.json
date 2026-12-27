@@ -1,0 +1,360 @@
+{
+  "id": "x3-shared-13ded0",
+  "game": "X3",
+  "title": "Neon Tiger can guard on the release visit, until the decision timer expires",
+  "summary": "X3 USA stage 08, actor $56. The idle entry $13:DED0 is at headerless offset $09DED0. Mode two selects combat and action zero selects idle at $13:DE4A. The existing x3-neon-tiger review covers the caller and charge action. Only the indexed JSR is repeated here to bind its idle word. This action has an independent substate at +$03. Enter in binary mode with D pointing to the body ($0D18), DBR $06, M8 and X8. The combat caller invokes $04:D8D5 and $02:DF64 first. All normal idle returns resume the post-action weapon scan at $13:DE4D, so changing +$28 in this handler changes the very next response. X is a scratch index. No time elapses between this JSR and the scan in the actor pass.",
+  "sources": [
+    "docs/bosses/review/X3-NeonTiger.md",
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "docs/parity/native-code/x3/x3-shared-00fcb5.md",
+    "docs/parity/native-code/x3/x3-shared-13e398.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-01.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-03.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-04.md",
+    "docs/parity/native-damage-rows/README.md",
+    "tools/parity/test_x3_neon_guard.py",
+    "tools/parity/test_x3_dispatch_boundaries.py",
+    "tools/parity/test_x3_saber_motion.py",
+    "XSharp.Bosses.X3/Controllers/NeonTigerControl.cs",
+    "XSharp.Bosses.X3/Controllers/NeonTigerContact.cs",
+    "XSharp.Bosses.X3/NeonTiger.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X3NeonTigerControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13DE4A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bind only the idle word in the existing eight-action table.",
+      "notes": {
+        "13DE4A": "LDX +$02 selects byte offset zero. JSR through the PBR-relative word at $13:DEC0. RTS from an idle substate resumes the caller at $13:DE4D."
+      }
+    },
+    {
+      "at": "13DED0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the idle substate, preserving the return address.",
+      "notes": {
+        "13DED0": "Even offsets 0, 2 and 4 select initialization, tracking and guard. There is no bounds check.",
+        "13DED2": "No new return address. The last word uses $13:DED9."
+      }
+    },
+    {
+      "at": "13DEDB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the initial wait once. Do not face, decrement or inspect shots yet.",
+      "notes": {
+        "13DEDD": "Next visit enters tracking.",
+        "13DEE1": "Load decimal 60. The first decrement comes on the following visit.",
+        "13DEE5": "Script 0 for group $79. Standalone selection sets cursor $BC90 before the actor tail ticks it.",
+        "13DEE9": "No receiver change, including after the unavailable-player exit."
+      }
+    },
+    {
+      "at": "13DEEA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Face, then decrement. Only a nonzero result admits a guard request.",
+      "notes": {
+        "13DEEA": "$02:E13F sets bit 6 of +$11 when the signed word difference player X minus body X is nonnegative. Equality faces right.",
+        "13DEEE": "Eight-bit decrement. Timer 1 expires and a synthetic 0 wraps to $FF.",
+        "13DEF0": "Z takes priority over the weapon test even when a charged shot was just created.",
+        "13DEF2": "Player $09D8 +$33. An equipped special returns without reading the live counter.",
+        "13DEF7": "Player +$7D. A nonzero count is required. Merely holding Y and building charge does not set this byte.",
+        "13DEFE": "Rearm to a full 60, even on the last eligible guard visit.",
+        "13DF02": "Install row $0D before the weapon scan. This also replaces temporary row 1 while +$37 is counting down.",
+        "13DF04": "Change the saved receiver too. A later flash expiry restores the guard instead of row $19.",
+        "13DF09": "Enter guarded wait. No further automatic turn on step 4.",
+        "13DF0D": "Group $79 script $11 selects cursor $BD87 before the actor tail advances it.",
+        "13DF11": "Also the early return for an inactive request and a nonexpired guarded timer."
+      }
+    },
+    {
+      "at": "13DF12",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "On either timer expiry, check the current player action before drawing.",
+      "notes": {
+        "13DF12": "Player +$02. This is a single byte equality test.",
+        "13DF17": "Any value other than $74 goes to the ordinary draw.",
+        "13DF19": "Clear only the action and substate here. Leave +$3B, +$3D and both receiver bytes unchanged.",
+        "13DF1D": "Return with Z still set by CMP. The next idle setup reloads 60 without restoring receiver $19."
+      }
+    },
+    {
+      "at": "13DF1E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose an action for the next visit, then restore ordinary weapon acceptance.",
+      "notes": {
+        "13DF1E": "Clear +$3D on the draw branch only.",
+        "13DF20": "$04:BE35 advances the word at $09D6. Isolate this call from unrelated draws in the player pass.",
+        "13DF26": "X = low two bits, a byte index from zero through three.",
+        "13DF29": "Remove the previous-hit flag before the ten-HP comparison.",
+        "13DF2D": "BPL is equivalent to masked HP >= 10 for 0..127. Equality uses the normal table.",
+        "13DF2F": "Low-HP bytes 02, 0A, 0C, 0C. The last two keys choose the charge action."
+      }
+    },
+    {
+      "at": "13DF34",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The normal row and shared exit restore ordinary acceptance.",
+      "notes": {
+        "13DF34": "Regular bytes 02, 0A, 04, 0A. The second and fourth keys both select volley.",
+        "13DF37": "Write +$02, clear step and +$3B. The caller still scans weapons before this newly selected action can run.",
+        "13DF3F": "Commit ordinary row $19 on the decision visit, before returning to the weapon scan.",
+        "13DF41": "Record the same choice for flash expiry. The early return through $13:DF1D leaves it intact."
+      }
+    },
+    {
+      "at": "13DF45",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Count down guard without turning or testing the projectile again.",
+      "notes": {
+        "13DF45": "Leaving this step depends on the counter alone. The shot may already have retired.",
+        "13DF47": "Nonzero returns with Z clear. Zero falls through to the same availability gate as a tracking timeout.",
+        "13DF49": "Unconditional branch to $13:DF12."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even combat action. Zero enters idle. A new choice takes effect on the next action pass.",
+      "refs": [
+        "13DE4A",
+        "13DF19",
+        "13DF37"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Idle byte substate. Values 0, 2 and 4 are not ordinal word indices.",
+      "refs": [
+        "13DED0",
+        "13DEDD",
+        "13DF09",
+        "13DF1B",
+        "13DF39"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 set for facing right by the tracking helper. Guard preserves this orientation.",
+      "refs": [
+        "13DEEA",
+        "13DF45"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven health bits, previous-hit flag in bit 7.",
+      "refs": [
+        "13DF27",
+        "13DF29",
+        "13DF2B"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Current damage row. $0D guards, $19 is ordinary and the common hit path can temporarily set 1.",
+      "refs": [
+        "13DF02",
+        "13DF3F"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wait counter measured in actor calls. Tracking decrements first and may reload. A later guarded visit can only decrement.",
+      "refs": [
+        "13DEE1",
+        "13DEEE",
+        "13DEFE",
+        "13DF45"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Movement leg counter reset when the new action is selected.",
+      "refs": [
+        "13DF3B"
+      ]
+    },
+    {
+      "base": "Neon Tiger direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Reset on the ordinary draw. This handler alone does not establish its subsequent use.",
+      "refs": [
+        "13DF1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "X's live action. $74 suppresses the selection.",
+      "refs": [
+        "13DF12",
+        "13DF15"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "X's weapon selection. Only zero permits the guard.",
+      "refs": [
+        "13DEF2",
+        "13DEF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Count of live charged shots. ID 01 increments at $01:898B and ID 03 at $01:8FBE. The request reads its current value.",
+      "refs": [
+        "13DEF7",
+        "13DEFA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Receiver to restore on flash expiry at $02:DF87. Updated alongside +$28 for ordinary and guarded states.",
+      "refs": [
+        "13DF04",
+        "13DF41"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Word consumed and updated by the random routine. The returned byte is masked with three.",
+      "refs": [
+        "13DF20",
+        "13DF24"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13DEC0",
+      "width": 2,
+      "bank": "13",
+      "target": "13DED0",
+      "use": "13DE4A",
+      "meaning": "Action zero enters the idle selector."
+    },
+    {
+      "at": "13DED5",
+      "width": 2,
+      "bank": "13",
+      "target": "13DEDB",
+      "use": "13DED2",
+      "meaning": "Step zero sets up the first wait."
+    },
+    {
+      "at": "13DED7",
+      "width": 2,
+      "bank": "13",
+      "target": "13DEEA",
+      "use": "13DED2",
+      "meaning": "Step two faces X before decrementing."
+    },
+    {
+      "at": "13DED9",
+      "width": 2,
+      "bank": "13",
+      "target": "13DF45",
+      "use": "13DED2",
+      "meaning": "Step four counts down the fixed guard."
+    },
+    {
+      "at": "13DEE6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "13DEE5",
+      "meaning": "Set ordinary pose."
+    },
+    {
+      "at": "13DEEB",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "13DEEA",
+      "meaning": "Update orientation from the player coordinate."
+    },
+    {
+      "at": "13DF0E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "13DF0D",
+      "meaning": "Set guarded pose."
+    },
+    {
+      "at": "13DF21",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "use": "13DF20",
+      "meaning": "Read and advance the random state."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06ECCF",
+      "use": "13DF2F",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Keys 0..3 at health below ten."
+    },
+    {
+      "at": "06ECD3",
+      "use": "13DF34",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Keys 0..3 at ten or more HP."
+    }
+  ],
+  "gaps": [
+    "The earlier damage-row matrix intentionally starts the receiver in combat at its marker and fixes the camera position without simulating both pairs of camera limits. In that short setup the player can move to X=248 after the first shot has launched. Its cells are evidence of the lookup, not room timing. Here the real stage 08 foreground, both camera limits and the entire player-to-actor pass $00:9C40..9C53 keep the player at (7552,1455) in the tested release window. The body lands at (7632,1447). The fixed camera is (7424,1280).",
+    "Regression in test_x3_neon_guard.py. Count t0 as the first room pass. Start at the admitted original placement with player floor, pose, health and counter limits supplied. No shot, charge, body state or movement is assigned later. Only clocks, controller state and queue cursors are supplied. The CPU transfer request at $00:83D5 is acknowledged at its boundary. No synchronization with video or device execution is inferred.",
+    "The t194 player release request precedes combat. Hold Y from t195. Releasing on t215 with counter 19 does not launch, t216 with 20 does. At t254 the prior idle count is two. A release on this visit stores ID 01, increments $0A55 and selects guard. The t266 weapon load sees $06:E668 = $80. The guard expires at t314. Releasing at t255 instead sees timer one. It skips $0A55, chooses action 02 and sets row $19. At t265 the moving body at (7620,1441) takes one from $06:E856 and then enters row 01.",
+    "Shift the press to t196 and release at t226. A pellet reduces health to 31 at t205. The charged shot then replaces the flash row with $0D when 39 flash visits remain. It reflects at t238. At t265 the last flash visit restores the saved $0D. The charge count reaches zero at t253, independently of the guard expiry at t286.",
+    "NeonTigerControl.Fight and Idle decrement the flash and wait in the observed order. NeonTigerContact.GuardRequested also requires the Buster and an active charged projectile. The controller tests cover a supplied request and the ten-HP split. A managed replay of the complete player request, admission, projectile lifetime, first damaging visit and simultaneous flash remains open. Cross-title guard equivalence has not been established."
+  ]
+}

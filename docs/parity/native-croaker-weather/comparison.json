@@ -1,0 +1,1631 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopper.cs": "9d8c734f959c8fcf67791480da7e1d05086dce90b35858ac9263a0d567816946",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperCompanion.cs": "dc183437f47fc0c94c85cefa6135460e46f47cb4d52f287605e3deadc2f52e1f",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperPose.cs": "f02d54337c4223fbeb0eaf60be3baae9200f432ad8ecdfb5aaf3704b72e4d7a1",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharp.Gameplay.X2/WeatherSelectionController.cs": "1f0db95f3b7ce46667f26652f9d578c98888447d68df9329a911f876e8fbbe26",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs": "039205977092d0a35b4f08bd62b7877c396fbc577ff871c83053b9253363289c",
+    "XSharp.Gameplay.X2/Module.cs": "2bf84d74f0524b5e7a9db83ffa900cdea9a57293fc39fe06567fa73b0b4902be",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs": "a20de34cb45b61a8b4b91afc78a67479d0f418fda7f009d2e73e9231841a0d97",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/native_croaker_weather.py": "ad9e083e6a6949fe1a8af88799eca4e09e17db280b671a993113bbe2ff2f0ccb",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "croaker-weather-entry-0-0": {
+      "path": "entry",
+      "entry": 0,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "cpu": [
+        [
+          0,
+          0,
+          3,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          3,
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          0,
+          0,
+          3,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          3,
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 2,
+          "fields": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-buster-19-0": {
+      "path": "buster",
+      "entry": 19,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "cpu": [
+        [
+          19,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          20,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          19,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          20,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 21,
+          "fields": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-buster-20-0": {
+      "path": "buster",
+      "entry": 20,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cpu": [
+        [
+          20,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          22,
+          2,
+          6,
+          1,
+          14,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          20,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          22,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 22,
+          "fields": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-buster-223-0": {
+      "path": "buster",
+      "entry": 223,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cpu": [
+        [
+          223,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          225,
+          2,
+          6,
+          1,
+          14,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          223,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          225,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 225,
+          "fields": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-east-104-0": {
+      "path": "east",
+      "entry": 104,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "cpu": [
+        [
+          104,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          105,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          104,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          105,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 106,
+          "fields": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-east-105-0": {
+      "path": "east",
+      "entry": 105,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "cpu": [
+        [
+          105,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          107,
+          8,
+          9,
+          1,
+          12,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          105,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          107,
+          8,
+          9,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-crystal-220-0": {
+      "path": "crystal",
+      "entry": 220,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          220,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          221,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          220,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          221,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 222,
+          "fields": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-crystal-221-0": {
+      "path": "crystal",
+      "entry": 221,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          221,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          221,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-crystal-222-0": {
+      "path": "crystal",
+      "entry": 222,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          222,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          222,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-crystal-223-0": {
+      "path": "crystal",
+      "entry": 223,
+      "mode": 0,
+      "appliedBeforeAfter": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          223,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ],
+        [
+          225,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "managed": [
+        [
+          223,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          225,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 223,
+          "fields": [
+            "live",
+            "action"
+          ]
+        },
+        {
+          "visit": 224,
+          "fields": [
+            "live",
+            "action",
+            "companion"
+          ]
+        },
+        {
+          "visit": 225,
+          "fields": [
+            "live",
+            "action",
+            "companion"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-entry-0-1": {
+      "path": "entry",
+      "entry": 0,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "cpu": [
+        [
+          0,
+          0,
+          3,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          3,
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          0,
+          0,
+          3,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          3,
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1,
+          10,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-buster-19-1": {
+      "path": "buster",
+      "entry": 19,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "cpu": [
+        [
+          19,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          20,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          19,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          20,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          10,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-buster-20-1": {
+      "path": "buster",
+      "entry": 20,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cpu": [
+        [
+          20,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          22,
+          2,
+          6,
+          1,
+          14,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          20,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          21,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          22,
+          2,
+          6,
+          1,
+          14,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-buster-223-1": {
+      "path": "buster",
+      "entry": 223,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cpu": [
+        [
+          223,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          225,
+          2,
+          6,
+          1,
+          14,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          223,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          225,
+          2,
+          6,
+          1,
+          14,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-east-104-1": {
+      "path": "east",
+      "entry": 104,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "cpu": [
+        [
+          104,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          105,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          104,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          105,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          10,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-east-105-1": {
+      "path": "east",
+      "entry": 105,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "cpu": [
+        [
+          105,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          107,
+          8,
+          9,
+          1,
+          12,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          105,
+          8,
+          9,
+          1,
+          0,
+          0
+        ],
+        [
+          106,
+          8,
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          107,
+          8,
+          9,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-crystal-220-1": {
+      "path": "crystal",
+      "entry": 220,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          220,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          221,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          10,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          220,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          221,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          10,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-crystal-221-1": {
+      "path": "crystal",
+      "entry": 221,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          221,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          221,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          222,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-crystal-222-1": {
+      "path": "crystal",
+      "entry": 222,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          222,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          222,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "differences": []
+    },
+    "croaker-weather-crystal-223-1": {
+      "path": "crystal",
+      "entry": 223,
+      "mode": 1,
+      "appliedBeforeAfter": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          223,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ],
+        [
+          225,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "managed": [
+        [
+          223,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ],
+        [
+          225,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 223,
+          "fields": [
+            "live",
+            "action"
+          ]
+        }
+      ]
+    },
+    "croaker-weather-crystal-222-2": {
+      "path": "crystal",
+      "entry": 222,
+      "mode": 2,
+      "appliedBeforeAfter": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "cpu": [
+        [
+          222,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          223,
+          2,
+          6,
+          1,
+          2,
+          1
+        ],
+        [
+          224,
+          2,
+          6,
+          1,
+          12,
+          1
+        ]
+      ],
+      "managed": [
+        [
+          222,
+          2,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          223,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ],
+        [
+          224,
+          2,
+          6,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "differences": [
+        {
+          "visit": 223,
+          "fields": [
+            "live",
+            "action",
+            "companion"
+          ]
+        },
+        {
+          "visit": 224,
+          "fields": [
+            "live",
+            "action",
+            "companion"
+          ]
+        }
+      ]
+    }
+  }
+}

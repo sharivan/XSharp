@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "files": 3396,
+    "sha256": "c9d2360b7ca7874b38d668cb5806c8a890dfc5eddffadb55748bee465d02fae0"
+  },
+  "cases": 36,
+  "changed": 0,
+  "families": {
+    "slidame_kick": {
+      "cases": 24,
+      "fixtureSha256": "bf01c9418b3643337ae70d9749aff55f7f04baf3e2b740551223022c561823eb",
+      "recordedSha256": "1d852d67b5f85a5debb289a10bab4e20420703d257c87d5c653954a5dc8bffaf",
+      "measuredSha256": "1d852d67b5f85a5debb289a10bab4e20420703d257c87d5c653954a5dc8bffaf",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_hornet_cleanup": {
+      "cases": 9,
+      "fixtureSha256": "51af41fb30c7f6cfe823f75a11eeffaa717069c6d2ee7c58b53a97912f0b365f",
+      "recordedSha256": "4594f9b8ec5a68bd6473dd7238765b6a9aae78f91c9a63078eb68299ccea2cbf",
+      "measuredSha256": "4594f9b8ec5a68bd6473dd7238765b6a9aae78f91c9a63078eb68299ccea2cbf",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "x3_pause_clock": {
+      "cases": 3,
+      "fixtureSha256": "2b861539833f44a645ae8c89527cfe1c452740aaf97ab4698d9956c25d0933cc",
+      "recordedSha256": "0f5461dba4e80d4630306bb172b25658c0a70709104c8a79cfb03dfe96b4c08c",
+      "measuredSha256": "0f5461dba4e80d4630306bb172b25658c0a70709104c8a79cfb03dfe96b4c08c",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

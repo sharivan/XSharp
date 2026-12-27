@@ -1,0 +1,1678 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "hashes": {
+    "annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "native_dispatch.py": "42dcabd763a4ac03caa79f553cb2fec339098f5ffbc1819990ef9b6a69402345",
+    "native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9",
+    "test_x1_bank82_successors.py": "144d1914b66ca872d3e4c699b328558d594f0695920c3c36506a5eb5d80bb908",
+    "test_x1_bank83_weapons.py": "f7a3c23ab811f0ae6fc4c65d144a2e726610741c52413d66840f53797e787a9e",
+    "test_x1_boss_victory.py": "c14df6d8cf8a622aa3c0fb93f3b17f9aca364fd07dd6c2c2f395da348036afd0",
+    "native_damage_rows.py": "66c99a7f7aa559fbcb93080465059d41a3b67fbd4339c6434f020b5075f23570"
+  },
+  "reader": "x1-pool-f793-06",
+  "db": "86",
+  "directory": "86EF37",
+  "directoryPC": "849E25",
+  "responsePC": "849E40",
+  "subtractPC": "849E6E",
+  "rowsByAddress": {
+    "86EFB9": [
+      "00"
+    ],
+    "86EF7D": [
+      "01",
+      "02"
+    ],
+    "86EFD7": [
+      "03"
+    ],
+    "86EFF5": [
+      "04"
+    ],
+    "86EF9B": [
+      "05"
+    ],
+    "86F013": [
+      "06"
+    ],
+    "86F031": [
+      "07"
+    ],
+    "86F04F": [
+      "08"
+    ],
+    "86F06D": [
+      "09"
+    ],
+    "86F08B": [
+      "0A"
+    ],
+    "86F0A9": [
+      "0B"
+    ],
+    "86F0C7": [
+      "0C"
+    ],
+    "86F0E5": [
+      "0D"
+    ],
+    "86F103": [
+      "0E"
+    ],
+    "86F121": [
+      "0F"
+    ],
+    "86F13F": [
+      "10"
+    ],
+    "86F15D": [
+      "11"
+    ],
+    "86F17B": [
+      "12"
+    ],
+    "86F199": [
+      "13"
+    ]
+  },
+  "distinctBytes": 72,
+  "ranges": [
+    {
+      "address": "86:EF43",
+      "length": 16,
+      "sha256": "04118d0630697e1b2120c0cc6738b63b53bc3d13ee847f93f06f2a4650d3d25e",
+      "fileOffset": "036F43",
+      "kind": "damageDirectory",
+      "uses": [
+        "849E25"
+      ]
+    },
+    {
+      "address": "86:F013",
+      "length": 2,
+      "sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+      "fileOffset": "037013",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F020",
+      "length": 2,
+      "sha256": "67294d0eff78c6dbf4ae91576d495f81ca8f9967119cff318132f79d41285dfc",
+      "fileOffset": "037020",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F029",
+      "length": 2,
+      "sha256": "b7586d310e5efb1b7d10a917ba5af403adbf54f4f77fe7fdcb4880a95dac7e7e",
+      "fileOffset": "037029",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F030",
+      "length": 3,
+      "sha256": "75c8fd04ad916aec3e3d5cb76a452b116b3d4d0912a0a485e9fb8e3d240e210c",
+      "fileOffset": "037030",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F03E",
+      "length": 2,
+      "sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+      "fileOffset": "03703E",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F047",
+      "length": 2,
+      "sha256": "50cff72c8e550546d661ec235431888fb2f9f7bada40c17020d47f6ccc117aae",
+      "fileOffset": "037047",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F04E",
+      "length": 3,
+      "sha256": "75c8fd04ad916aec3e3d5cb76a452b116b3d4d0912a0a485e9fb8e3d240e210c",
+      "fileOffset": "03704E",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F05C",
+      "length": 2,
+      "sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+      "fileOffset": "03705C",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F065",
+      "length": 2,
+      "sha256": "50cff72c8e550546d661ec235431888fb2f9f7bada40c17020d47f6ccc117aae",
+      "fileOffset": "037065",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F06C",
+      "length": 3,
+      "sha256": "5e98aaa886032724db1ffd795b2f63b93a1d90f236e77eabfcc2913e4dd6e1d6",
+      "fileOffset": "03706C",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F07A",
+      "length": 2,
+      "sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+      "fileOffset": "03707A",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F083",
+      "length": 2,
+      "sha256": "50cff72c8e550546d661ec235431888fb2f9f7bada40c17020d47f6ccc117aae",
+      "fileOffset": "037083",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F08A",
+      "length": 3,
+      "sha256": "5e98aaa886032724db1ffd795b2f63b93a1d90f236e77eabfcc2913e4dd6e1d6",
+      "fileOffset": "03708A",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F098",
+      "length": 2,
+      "sha256": "c79b932e1e1da3c0e098e5ad2c422937eb904a76cf61d83975a74a68fbb04b99",
+      "fileOffset": "037098",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0A1",
+      "length": 2,
+      "sha256": "421dd6c30feb9149b349ae67525aae7556eb6c552e0b363edd78f8a8d8646ab8",
+      "fileOffset": "0370A1",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0A8",
+      "length": 3,
+      "sha256": "75c8fd04ad916aec3e3d5cb76a452b116b3d4d0912a0a485e9fb8e3d240e210c",
+      "fileOffset": "0370A8",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0B6",
+      "length": 2,
+      "sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+      "fileOffset": "0370B6",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0BF",
+      "length": 2,
+      "sha256": "50cff72c8e550546d661ec235431888fb2f9f7bada40c17020d47f6ccc117aae",
+      "fileOffset": "0370BF",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0C6",
+      "length": 3,
+      "sha256": "5e98aaa886032724db1ffd795b2f63b93a1d90f236e77eabfcc2913e4dd6e1d6",
+      "fileOffset": "0370C6",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0D4",
+      "length": 2,
+      "sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+      "fileOffset": "0370D4",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0DD",
+      "length": 2,
+      "sha256": "50cff72c8e550546d661ec235431888fb2f9f7bada40c17020d47f6ccc117aae",
+      "fileOffset": "0370DD",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0E4",
+      "length": 3,
+      "sha256": "5e98aaa886032724db1ffd795b2f63b93a1d90f236e77eabfcc2913e4dd6e1d6",
+      "fileOffset": "0370E4",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0F2",
+      "length": 2,
+      "sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+      "fileOffset": "0370F2",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F0FB",
+      "length": 2,
+      "sha256": "50cff72c8e550546d661ec235431888fb2f9f7bada40c17020d47f6ccc117aae",
+      "fileOffset": "0370FB",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    },
+    {
+      "address": "86:F102",
+      "length": 1,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+      "fileOffset": "037102",
+      "kind": "damageResponse",
+      "uses": [
+        "849E40"
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "stage": "01",
+      "actor": "07",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "81C547",
+      "shotStore": "8194BC",
+      "row": "0C",
+      "column": "00",
+      "pointer": "86EF4F",
+      "response": "86F0C7",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0C",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "01",
+      "actor": "07",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "81C547",
+      "shotStore": "8194BC",
+      "row": "0C",
+      "column": "01",
+      "pointer": "86EF4F",
+      "response": "86F0C8",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0C",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "01",
+      "actor": "07",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "81C547",
+      "shotStore": "819D54",
+      "row": "0C",
+      "column": "1D",
+      "pointer": "86EF4F",
+      "response": "86F0E4",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0C",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "01",
+      "actor": "07",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "81C547",
+      "shotStore": "81952C",
+      "row": "0C",
+      "column": "0D",
+      "pointer": "86EF4F",
+      "response": "86F0D4",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0C",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "01",
+      "actor": "07",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "81C547",
+      "shotStore": "81952C",
+      "row": "0C",
+      "column": "0E",
+      "pointer": "86EF4F",
+      "response": "86F0D5",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0C",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "01",
+      "actor": "07",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "81C547",
+      "shotStore": "81952C",
+      "row": "0C",
+      "column": "16",
+      "pointer": "86EF4F",
+      "response": "86F0DD",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0C",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "01",
+      "actor": "07",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "81C547",
+      "shotStore": "81952C",
+      "row": "0C",
+      "column": "17",
+      "pointer": "86EF4F",
+      "response": "86F0DE",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0C",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    },
+    {
+      "stage": "02",
+      "actor": "0A",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "888739",
+      "shotStore": "8194BC",
+      "row": "06",
+      "column": "00",
+      "pointer": "86EF43",
+      "response": "86F013",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "06",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "02",
+      "actor": "0A",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "888739",
+      "shotStore": "8194BC",
+      "row": "06",
+      "column": "01",
+      "pointer": "86EF43",
+      "response": "86F014",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "06",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "02",
+      "actor": "0A",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "888739",
+      "shotStore": "819D54",
+      "row": "06",
+      "column": "1D",
+      "pointer": "86EF43",
+      "response": "86F030",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "06",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "02",
+      "actor": "0A",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "888739",
+      "shotStore": "81952C",
+      "row": "06",
+      "column": "0D",
+      "pointer": "86EF43",
+      "response": "86F020",
+      "value": "03",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 149,
+      "receiverAfter": "06",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "02",
+      "actor": "0A",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "888739",
+      "shotStore": "81952C",
+      "row": "06",
+      "column": "0E",
+      "pointer": "86EF43",
+      "response": "86F021",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "06",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "02",
+      "actor": "0A",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "888739",
+      "shotStore": "81952C",
+      "row": "06",
+      "column": "16",
+      "pointer": "86EF43",
+      "response": "86F029",
+      "value": "04",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 148,
+      "receiverAfter": "06",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "02",
+      "actor": "0A",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "888739",
+      "shotStore": "81952C",
+      "row": "06",
+      "column": "17",
+      "pointer": "86EF43",
+      "response": "86F02A",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "06",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    },
+    {
+      "stage": "03",
+      "actor": "14",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "83B30B",
+      "shotStore": "8194BC",
+      "row": "0B",
+      "column": "00",
+      "pointer": "86EF4D",
+      "response": "86F0A9",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0B",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "03",
+      "actor": "14",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "83B30B",
+      "shotStore": "8194BC",
+      "row": "0B",
+      "column": "01",
+      "pointer": "86EF4D",
+      "response": "86F0AA",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0B",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "03",
+      "actor": "14",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "83B30B",
+      "shotStore": "819D54",
+      "row": "0B",
+      "column": "1D",
+      "pointer": "86EF4D",
+      "response": "86F0C6",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0B",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "03",
+      "actor": "14",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "83B30B",
+      "shotStore": "81952C",
+      "row": "0B",
+      "column": "0D",
+      "pointer": "86EF4D",
+      "response": "86F0B6",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0B",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "03",
+      "actor": "14",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "83B30B",
+      "shotStore": "81952C",
+      "row": "0B",
+      "column": "0E",
+      "pointer": "86EF4D",
+      "response": "86F0B7",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0B",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "03",
+      "actor": "14",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "83B30B",
+      "shotStore": "81952C",
+      "row": "0B",
+      "column": "16",
+      "pointer": "86EF4D",
+      "response": "86F0BF",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0B",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "03",
+      "actor": "14",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "83B30B",
+      "shotStore": "81952C",
+      "row": "0B",
+      "column": "17",
+      "pointer": "86EF4D",
+      "response": "86F0C0",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0B",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    },
+    {
+      "stage": "04",
+      "actor": "0C",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "879314",
+      "shotStore": "8194BC",
+      "row": "08",
+      "column": "00",
+      "pointer": "86EF47",
+      "response": "86F04F",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "08",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "04",
+      "actor": "0C",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "879314",
+      "shotStore": "8194BC",
+      "row": "08",
+      "column": "01",
+      "pointer": "86EF47",
+      "response": "86F050",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "08",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "04",
+      "actor": "0C",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "879314",
+      "shotStore": "819D54",
+      "row": "08",
+      "column": "1D",
+      "pointer": "86EF47",
+      "response": "86F06C",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "08",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "04",
+      "actor": "0C",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "879314",
+      "shotStore": "81952C",
+      "row": "08",
+      "column": "0D",
+      "pointer": "86EF47",
+      "response": "86F05C",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "08",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "04",
+      "actor": "0C",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "879314",
+      "shotStore": "81952C",
+      "row": "08",
+      "column": "0E",
+      "pointer": "86EF47",
+      "response": "86F05D",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "08",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "04",
+      "actor": "0C",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "879314",
+      "shotStore": "81952C",
+      "row": "08",
+      "column": "16",
+      "pointer": "86EF47",
+      "response": "86F065",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "08",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "04",
+      "actor": "0C",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "879314",
+      "shotStore": "81952C",
+      "row": "08",
+      "column": "17",
+      "pointer": "86EF47",
+      "response": "86F066",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "08",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    },
+    {
+      "stage": "05",
+      "actor": "52",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "87D9B5",
+      "shotStore": "8194BC",
+      "row": "07",
+      "column": "00",
+      "pointer": "86EF45",
+      "response": "86F031",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "07",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "05",
+      "actor": "52",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "87D9B5",
+      "shotStore": "8194BC",
+      "row": "07",
+      "column": "01",
+      "pointer": "86EF45",
+      "response": "86F032",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "07",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "05",
+      "actor": "52",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "87D9B5",
+      "shotStore": "819D54",
+      "row": "07",
+      "column": "1D",
+      "pointer": "86EF45",
+      "response": "86F04E",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "07",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "05",
+      "actor": "52",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "87D9B5",
+      "shotStore": "81952C",
+      "row": "07",
+      "column": "0D",
+      "pointer": "86EF45",
+      "response": "86F03E",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "07",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "05",
+      "actor": "52",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "87D9B5",
+      "shotStore": "81952C",
+      "row": "07",
+      "column": "0E",
+      "pointer": "86EF45",
+      "response": "86F03F",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "07",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "05",
+      "actor": "52",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "87D9B5",
+      "shotStore": "81952C",
+      "row": "07",
+      "column": "16",
+      "pointer": "86EF45",
+      "response": "86F047",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "07",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "05",
+      "actor": "52",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "87D9B5",
+      "shotStore": "81952C",
+      "row": "07",
+      "column": "17",
+      "pointer": "86EF45",
+      "response": "86F048",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "07",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    },
+    {
+      "stage": "06",
+      "actor": "31",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "889D8D",
+      "shotStore": "8194BC",
+      "row": "0A",
+      "column": "00",
+      "pointer": "86EF4B",
+      "response": "86F08B",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0A",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "06",
+      "actor": "31",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "889D8D",
+      "shotStore": "8194BC",
+      "row": "0A",
+      "column": "01",
+      "pointer": "86EF4B",
+      "response": "86F08C",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0A",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "06",
+      "actor": "31",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "889D8D",
+      "shotStore": "819D54",
+      "row": "0A",
+      "column": "1D",
+      "pointer": "86EF4B",
+      "response": "86F0A8",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0A",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "06",
+      "actor": "31",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "889D8D",
+      "shotStore": "81952C",
+      "row": "0A",
+      "column": "0D",
+      "pointer": "86EF4B",
+      "response": "86F098",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0A",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "06",
+      "actor": "31",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "889D8D",
+      "shotStore": "81952C",
+      "row": "0A",
+      "column": "0E",
+      "pointer": "86EF4B",
+      "response": "86F099",
+      "value": "03",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 149,
+      "receiverAfter": "0A",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "06",
+      "actor": "31",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "889D8D",
+      "shotStore": "81952C",
+      "row": "0A",
+      "column": "16",
+      "pointer": "86EF4B",
+      "response": "86F0A1",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0A",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "06",
+      "actor": "31",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "889D8D",
+      "shotStore": "81952C",
+      "row": "0A",
+      "column": "17",
+      "pointer": "86EF4B",
+      "response": "86F0A2",
+      "value": "04",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 148,
+      "receiverAfter": "0A",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    },
+    {
+      "stage": "07",
+      "actor": "05",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "878C41",
+      "shotStore": "8194BC",
+      "row": "0D",
+      "column": "00",
+      "pointer": "86EF51",
+      "response": "86F0E5",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0D",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "07",
+      "actor": "05",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "878C41",
+      "shotStore": "8194BC",
+      "row": "0D",
+      "column": "01",
+      "pointer": "86EF51",
+      "response": "86F0E6",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0D",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "07",
+      "actor": "05",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "878C41",
+      "shotStore": "819D54",
+      "row": "0D",
+      "column": "1D",
+      "pointer": "86EF51",
+      "response": "86F102",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0D",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "07",
+      "actor": "05",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "878C41",
+      "shotStore": "81952C",
+      "row": "0D",
+      "column": "0D",
+      "pointer": "86EF51",
+      "response": "86F0F2",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0D",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "07",
+      "actor": "05",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "878C41",
+      "shotStore": "81952C",
+      "row": "0D",
+      "column": "0E",
+      "pointer": "86EF51",
+      "response": "86F0F3",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "0D",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "07",
+      "actor": "05",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "878C41",
+      "shotStore": "81952C",
+      "row": "0D",
+      "column": "16",
+      "pointer": "86EF51",
+      "response": "86F0FB",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0D",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "07",
+      "actor": "05",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "878C41",
+      "shotStore": "81952C",
+      "row": "0D",
+      "column": "17",
+      "pointer": "86EF51",
+      "response": "86F0FC",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "0D",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    },
+    {
+      "stage": "08",
+      "actor": "02",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "81B639",
+      "shotStore": "8194BC",
+      "row": "09",
+      "column": "00",
+      "pointer": "86EF49",
+      "response": "86F06D",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "09",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE1D"
+    },
+    {
+      "stage": "08",
+      "actor": "02",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "81B639",
+      "shotStore": "8194BC",
+      "row": "09",
+      "column": "01",
+      "pointer": "86EF49",
+      "response": "86F06E",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "09",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BE21"
+    },
+    {
+      "stage": "08",
+      "actor": "02",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "81B639",
+      "shotStore": "819D54",
+      "row": "09",
+      "column": "1D",
+      "pointer": "86EF49",
+      "response": "86F08A",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "09",
+      "slot": "1268",
+      "weaponPhase": "08",
+      "hitbox": "C052"
+    },
+    {
+      "stage": "08",
+      "actor": "02",
+      "request": [
+        14,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "81B639",
+      "shotStore": "81952C",
+      "row": "09",
+      "column": "0D",
+      "pointer": "86EF49",
+      "response": "86F07A",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "09",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF68"
+    },
+    {
+      "stage": "08",
+      "actor": "02",
+      "request": [
+        16,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "81B639",
+      "shotStore": "81952C",
+      "row": "09",
+      "column": "0E",
+      "pointer": "86EF49",
+      "response": "86F07B",
+      "value": "01",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 151,
+      "receiverAfter": "09",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "BF6C"
+    },
+    {
+      "stage": "08",
+      "actor": "02",
+      "request": [
+        14,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "81B639",
+      "shotStore": "81952C",
+      "row": "09",
+      "column": "16",
+      "pointer": "86EF49",
+      "response": "86F083",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "09",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C01C"
+    },
+    {
+      "stage": "08",
+      "actor": "02",
+      "request": [
+        16,
+        4
+      ],
+      "visit": 1,
+      "bodyStore": "81B639",
+      "shotStore": "81952C",
+      "row": "09",
+      "column": "17",
+      "pointer": "86EF49",
+      "response": "86F084",
+      "value": "02",
+      "subtract": true,
+      "hpBefore": 24,
+      "hpAfter": 150,
+      "receiverAfter": "09",
+      "slot": "1228",
+      "weaponPhase": "08",
+      "hitbox": "C020"
+    }
+  ],
+  "controls": {
+    "entry": "849E10",
+    "stopBefore": "849EA4",
+    "rows": 20,
+    "columns": 30,
+    "cases": 600,
+    "forcedOnly": 544,
+    "routes": {
+      "damage": 447,
+      "deplete": 34,
+      "reflect": 79,
+      "zero": 40
+    },
+    "extraReads": 0,
+    "unreferenced": {
+      "first": "86EF5F",
+      "length": 30
+    },
+    "distinctBytes": 610,
+    "controlOnlyBytes": 538,
+    "syntheticRanges": [
+      {
+        "address": "86:EF37",
+        "length": 40,
+        "sha256": "1154786eade1deed49f872f16bc03e23e16f4cac4b5afcda8e4a8f8e37a676d8",
+        "fileOffset": "036F37",
+        "kind": "damageDirectory",
+        "uses": [
+          "849E25"
+        ]
+      },
+      {
+        "address": "86:EF7D",
+        "length": 570,
+        "sha256": "c7d0d7e78fbeecef58668420aeadfd1c12032e01e40de041f73ed87d2d61f15d",
+        "fileOffset": "036F7D",
+        "kind": "damageResponse",
+        "uses": [
+          "849E40"
+        ]
+      }
+    ]
+  }
+}

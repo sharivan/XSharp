@@ -109,6 +109,20 @@ For X3 see the [stage 12 transfer history](../native-code/x3/x3-service-00b1dc.m
 See the [X1 ceiling and drop controls](../native-mandrill-climb/README.md),
 [X2 terrain restoration](../native-slidame-exit/README.md) and
 [X3 stage previews](../native-code/x3/x3-shared-00bf32.md).
+
+The [Mandrill ice trial](../native-mandrill-ice/README.md) and the
+[Slidame final hit](../native-slidame-defeat/README.md) trace the damage pass.
+See also the [X3 capsule entry](../native-x3-capsule-contact/README.md),
+[pause transfer](../native-code/x3/x3-shared-00cc03.md) and [REX-2000 timers](../native-code/x3/x3-actor-51.md).
+
+The [damage table audit](../native-damage-rows/README.md) separates actor reads
+from injected indices. See the [X2 wall kick](../native-slidame-kick/README.md),
+[X3 projectile cleanup](../native-x3-hornet-cleanup/README.md),
+[live menu timing](../native-x3-pause-staging/README.md) and the
+[clock comparison](../native-x3-pause-clock/README.md).
+
+The X2 Croaker Hopper tests trace [admission with weather effects](../native-croaker-weather/README.md)
+and [the two jump sequences](../native-croaker-hop/README.md).
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

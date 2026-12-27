@@ -1,0 +1,708 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopper.cs": "9d8c734f959c8fcf67791480da7e1d05086dce90b35858ac9263a0d567816946",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperCompanion.cs": "dc183437f47fc0c94c85cefa6135460e46f47cb4d52f287605e3deadc2f52e1f",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperPose.cs": "f02d54337c4223fbeb0eaf60be3baae9200f432ad8ecdfb5aaf3704b72e4d7a1",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs": "bbc58bf02b75c1ab27a4ba1a0afd9095bc9f46a8e4f492b0c04b2c37f1650366",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharpShared/Engine/Collision/CollisionData.cs": "a94f91d9114f5b033cf0faf07762336d7cb9c0012f852066058b95af93f59c67",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs": "a20de34cb45b61a8b4b91afc78a67479d0f418fda7f009d2e73e9231841a0d97",
+    "tools/parity/native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "tools/parity/native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "tools/parity/native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "tools/parity/test_x2_slidame_contact.py": "28fe1320f91928314cd1122db925945baa7be943a1c16e138c6afb13274e33e0",
+    "tools/parity/test_x2_croaker_weather.py": "c050c7228fd14282c4f6c7de3a7a6398f5faa9c9f6b13ae3519e35c1fb3aa11b",
+    "tools/parity/test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
+    "tools/parity/native_croaker_hop.py": "9fa687505785a1e57ad4695da618cbd8758e436df771d3c99ff29bdd74b64252",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "croaker-hop-432-0": {
+      "cpu": {
+        "markers": [
+          12,
+          43
+        ],
+        "bodyStarts": [
+          14,
+          45
+        ],
+        "landings": [
+          27,
+          57
+        ],
+        "companionStart": 13,
+        "companionLoss": null,
+        "nextDecision": 69,
+        "finalXY": [
+          128736,
+          242688
+        ]
+      },
+      "managed": {
+        "markers": [
+          8,
+          18,
+          44
+        ],
+        "bodyStarts": [
+          14,
+          40
+        ],
+        "landings": [
+          28,
+          54
+        ],
+        "companionStart": 9,
+        "companionLoss": null,
+        "nextDecision": 66,
+        "finalXY": [
+          130752,
+          242688
+        ]
+      },
+      "firstDifference": {
+        "frame": {
+          "visit": 7,
+          "cpu": 3,
+          "managed": 5
+        },
+        "vx": {
+          "visit": 7,
+          "cpu": 672,
+          "managed": 0
+        },
+        "vy": {
+          "visit": 7,
+          "cpu": -512,
+          "managed": 0
+        },
+        "marker": {
+          "visit": 8,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childX": {
+          "visit": 9,
+          "cpu": 110592,
+          "managed": 110976
+        },
+        "childY": {
+          "visit": 9,
+          "cpu": 242688,
+          "managed": 241088
+        },
+        "y": {
+          "visit": 27,
+          "cpu": 242752,
+          "managed": 242240
+        },
+        "x": {
+          "visit": 28,
+          "cpu": 120000,
+          "managed": 120672
+        },
+        "action": {
+          "visit": 66,
+          "cpu": 12,
+          "managed": 2
+        }
+      }
+    },
+    "croaker-hop-432--1": {
+      "cpu": {
+        "markers": [
+          12,
+          43
+        ],
+        "bodyStarts": [
+          14,
+          45
+        ],
+        "landings": [
+          27,
+          57
+        ],
+        "companionStart": 13,
+        "companionLoss": null,
+        "nextDecision": 69,
+        "finalXY": [
+          92448,
+          242688
+        ]
+      },
+      "managed": {
+        "markers": [
+          8,
+          18,
+          44
+        ],
+        "bodyStarts": [
+          14,
+          40
+        ],
+        "landings": [
+          28,
+          54
+        ],
+        "companionStart": 9,
+        "companionLoss": null,
+        "nextDecision": 66,
+        "finalXY": [
+          90432,
+          242688
+        ]
+      },
+      "firstDifference": {
+        "frame": {
+          "visit": 7,
+          "cpu": 3,
+          "managed": 5
+        },
+        "vx": {
+          "visit": 7,
+          "cpu": -672,
+          "managed": 0
+        },
+        "vy": {
+          "visit": 7,
+          "cpu": -512,
+          "managed": 0
+        },
+        "marker": {
+          "visit": 8,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childX": {
+          "visit": 9,
+          "cpu": 110592,
+          "managed": 110208
+        },
+        "childY": {
+          "visit": 9,
+          "cpu": 242688,
+          "managed": 241088
+        },
+        "y": {
+          "visit": 27,
+          "cpu": 242752,
+          "managed": 242240
+        },
+        "x": {
+          "visit": 28,
+          "cpu": 101184,
+          "managed": 100512
+        },
+        "action": {
+          "visit": 66,
+          "cpu": 12,
+          "managed": 2
+        }
+      }
+    },
+    "croaker-hop-432-64": {
+      "cpu": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          10
+        ],
+        "landings": [
+          31
+        ],
+        "companionStart": 10,
+        "companionLoss": null,
+        "nextDecision": 42,
+        "finalXY": [
+          119040,
+          242752
+        ]
+      },
+      "managed": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          4
+        ],
+        "landings": [
+          26
+        ],
+        "companionStart": 4,
+        "companionLoss": null,
+        "nextDecision": 37,
+        "finalXY": [
+          119424,
+          242688
+        ]
+      },
+      "firstDifference": {
+        "x": {
+          "visit": 4,
+          "cpu": 110592,
+          "managed": 110976
+        },
+        "y": {
+          "visit": 4,
+          "cpu": 242688,
+          "managed": 241984
+        },
+        "vy": {
+          "visit": 4,
+          "cpu": -768,
+          "managed": -704
+        },
+        "childX": {
+          "visit": 4,
+          "cpu": 110592,
+          "managed": 110976
+        },
+        "childY": {
+          "visit": 4,
+          "cpu": 242688,
+          "managed": 241984
+        },
+        "frame": {
+          "visit": 26,
+          "cpu": 14,
+          "managed": 13
+        },
+        "action": {
+          "visit": 37,
+          "cpu": 8,
+          "managed": 2
+        }
+      }
+    },
+    "croaker-hop-432--64": {
+      "cpu": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          10
+        ],
+        "landings": [
+          31
+        ],
+        "companionStart": 10,
+        "companionLoss": null,
+        "nextDecision": 42,
+        "finalXY": [
+          102144,
+          242752
+        ]
+      },
+      "managed": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          4
+        ],
+        "landings": [
+          26
+        ],
+        "companionStart": 4,
+        "companionLoss": null,
+        "nextDecision": 37,
+        "finalXY": [
+          101760,
+          242688
+        ]
+      },
+      "firstDifference": {
+        "x": {
+          "visit": 4,
+          "cpu": 110592,
+          "managed": 110208
+        },
+        "y": {
+          "visit": 4,
+          "cpu": 242688,
+          "managed": 241984
+        },
+        "vy": {
+          "visit": 4,
+          "cpu": -768,
+          "managed": -704
+        },
+        "childX": {
+          "visit": 4,
+          "cpu": 110592,
+          "managed": 110208
+        },
+        "childY": {
+          "visit": 4,
+          "cpu": 242688,
+          "managed": 241984
+        },
+        "frame": {
+          "visit": 26,
+          "cpu": 14,
+          "managed": 13
+        },
+        "action": {
+          "visit": 37,
+          "cpu": 8,
+          "managed": 2
+        }
+      }
+    },
+    "croaker-hop-1416-0": {
+      "cpu": {
+        "markers": [
+          12,
+          43
+        ],
+        "bodyStarts": [
+          14,
+          45
+        ],
+        "landings": [
+          27,
+          57
+        ],
+        "companionStart": 13,
+        "companionLoss": 67,
+        "nextDecision": 69,
+        "finalXY": [
+          364928,
+          230400
+        ]
+      },
+      "managed": {
+        "markers": [
+          8,
+          18,
+          44
+        ],
+        "bodyStarts": [
+          14,
+          40
+        ],
+        "landings": [
+          28,
+          54
+        ],
+        "companionStart": 9,
+        "companionLoss": 62,
+        "nextDecision": 66,
+        "finalXY": [
+          364928,
+          230400
+        ]
+      },
+      "firstDifference": {
+        "frame": {
+          "visit": 7,
+          "cpu": 3,
+          "managed": 5
+        },
+        "vx": {
+          "visit": 7,
+          "cpu": 672,
+          "managed": 0
+        },
+        "vy": {
+          "visit": 7,
+          "cpu": -512,
+          "managed": 0
+        },
+        "marker": {
+          "visit": 8,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childX": {
+          "visit": 9,
+          "cpu": 362496,
+          "managed": 362880
+        },
+        "childY": {
+          "visit": 9,
+          "cpu": 230400,
+          "managed": 228800
+        },
+        "y": {
+          "visit": 27,
+          "cpu": 230464,
+          "managed": 229952
+        },
+        "companion": {
+          "visit": 62,
+          "cpu": 1,
+          "managed": 0
+        },
+        "action": {
+          "visit": 66,
+          "cpu": 12,
+          "managed": 2
+        }
+      }
+    },
+    "croaker-hop-1416--1": {
+      "cpu": {
+        "markers": [
+          12,
+          43
+        ],
+        "bodyStarts": [
+          14,
+          45
+        ],
+        "landings": [
+          27,
+          69
+        ],
+        "companionStart": 13,
+        "companionLoss": null,
+        "nextDecision": 81,
+        "finalXY": [
+          336288,
+          238720
+        ]
+      },
+      "managed": {
+        "markers": [
+          8,
+          18,
+          44
+        ],
+        "bodyStarts": [
+          14,
+          40
+        ],
+        "landings": [
+          28,
+          65
+        ],
+        "companionStart": 9,
+        "companionLoss": 65,
+        "nextDecision": 77,
+        "finalXY": [
+          334944,
+          238784
+        ]
+      },
+      "firstDifference": {
+        "frame": {
+          "visit": 7,
+          "cpu": 3,
+          "managed": 5
+        },
+        "vx": {
+          "visit": 7,
+          "cpu": -672,
+          "managed": 0
+        },
+        "vy": {
+          "visit": 7,
+          "cpu": -512,
+          "managed": 0
+        },
+        "marker": {
+          "visit": 8,
+          "cpu": 0,
+          "managed": 1
+        },
+        "childX": {
+          "visit": 9,
+          "cpu": 362496,
+          "managed": 362112
+        },
+        "childY": {
+          "visit": 9,
+          "cpu": 230400,
+          "managed": 228800
+        },
+        "y": {
+          "visit": 27,
+          "cpu": 230464,
+          "managed": 229952
+        },
+        "x": {
+          "visit": 28,
+          "cpu": 353088,
+          "managed": 352416
+        },
+        "companion": {
+          "visit": 65,
+          "cpu": 1,
+          "managed": 0
+        },
+        "action": {
+          "visit": 77,
+          "cpu": 12,
+          "managed": 2
+        }
+      }
+    },
+    "croaker-hop-1416-64": {
+      "cpu": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          10
+        ],
+        "landings": [
+          31
+        ],
+        "companionStart": 10,
+        "companionLoss": null,
+        "nextDecision": 42,
+        "finalXY": [
+          364928,
+          230464
+        ]
+      },
+      "managed": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          4
+        ],
+        "landings": [
+          26
+        ],
+        "companionStart": 4,
+        "companionLoss": null,
+        "nextDecision": 37,
+        "finalXY": [
+          364800,
+          230400
+        ]
+      },
+      "firstDifference": {
+        "x": {
+          "visit": 4,
+          "cpu": 362496,
+          "managed": 362880
+        },
+        "y": {
+          "visit": 4,
+          "cpu": 230400,
+          "managed": 229696
+        },
+        "vy": {
+          "visit": 4,
+          "cpu": -768,
+          "managed": -704
+        },
+        "childX": {
+          "visit": 4,
+          "cpu": 362496,
+          "managed": 362880
+        },
+        "childY": {
+          "visit": 4,
+          "cpu": 230400,
+          "managed": 229696
+        },
+        "vx": {
+          "visit": 9,
+          "cpu": 384,
+          "managed": 0
+        },
+        "frame": {
+          "visit": 26,
+          "cpu": 14,
+          "managed": 13
+        },
+        "action": {
+          "visit": 37,
+          "cpu": 8,
+          "managed": 2
+        }
+      }
+    },
+    "croaker-hop-1416--64": {
+      "cpu": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          10
+        ],
+        "landings": [
+          31
+        ],
+        "companionStart": 10,
+        "companionLoss": null,
+        "nextDecision": 42,
+        "finalXY": [
+          354048,
+          230464
+        ]
+      },
+      "managed": {
+        "markers": [
+          8
+        ],
+        "bodyStarts": [
+          4
+        ],
+        "landings": [
+          26
+        ],
+        "companionStart": 4,
+        "companionLoss": null,
+        "nextDecision": 37,
+        "finalXY": [
+          353664,
+          230400
+        ]
+      },
+      "firstDifference": {
+        "x": {
+          "visit": 4,
+          "cpu": 362496,
+          "managed": 362112
+        },
+        "y": {
+          "visit": 4,
+          "cpu": 230400,
+          "managed": 229696
+        },
+        "vy": {
+          "visit": 4,
+          "cpu": -768,
+          "managed": -704
+        },
+        "childX": {
+          "visit": 4,
+          "cpu": 362496,
+          "managed": 362112
+        },
+        "childY": {
+          "visit": 4,
+          "cpu": 230400,
+          "managed": 229696
+        },
+        "frame": {
+          "visit": 26,
+          "cpu": 14,
+          "managed": 13
+        },
+        "action": {
+          "visit": 37,
+          "cpu": 8,
+          "managed": 2
+        }
+      }
+    }
+  }
+}

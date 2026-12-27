@@ -321,6 +321,32 @@ def glen_controls(series):
     return unchanged_controls(series, "glen", "Mandrill ceiling checks and Slidame terrain restoration", names, 23)
 
 
+def fern_controls(series):
+    names = {
+        "mandrill_ice": "X1 Mandrill leap, frozen descent and the ice hit",
+        "slidame_defeat": "X2 Slidame item and fragment draws",
+        "x3_capsule_contact": "X3 capsule admission and delayed contact",
+    }
+    return unchanged_controls(series, "fern", "Freeze, defeat and capsule contact", names, 36)
+
+
+def grove_controls(series):
+    names = {
+        "slidame_kick": "X2 field contact and wall kick",
+        "x3_hornet_cleanup": "X3 Hornet effect and retirement",
+        "x3_pause_clock": "X3 equipment opening and one-step Start pulses",
+    }
+    return unchanged_controls(series, "grove", "Wall contact, projectile cleanup and equipment timing", names, 36)
+
+
+def birch_controls(series):
+    names = {
+        "croaker_weather": "X2 weather queue and Croaker Hopper spawn",
+        "croaker_hop": "X2 Croaker Hopper jump timing",
+    }
+    return unchanged_controls(series, "birch", "Weather admission and Croaker Hopper jump timing", names, 29)
+
+
 def scene_controls(series):
     names = {
         "bee_admission": ("X1", "Bee Blader admission and first rotor request"),
@@ -474,6 +500,9 @@ def guide():
     lines.extend(brook_controls(series))
     lines.extend(vale_controls(series))
     lines.extend(glen_controls(series))
+    lines.extend(fern_controls(series))
+    lines.extend(grove_controls(series))
+    lines.extend(birch_controls(series))
     lines.extend(anchor_controls(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "

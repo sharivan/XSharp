@@ -1,0 +1,260 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "hashes": {
+    "annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "native_dispatch.py": "42dcabd763a4ac03caa79f553cb2fec339098f5ffbc1819990ef9b6a69402345",
+    "native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
+    "native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
+    "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
+    "test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
+    "test_x2_bank08_charge_switch.py": "a24734df8f00e744625a15ff85c93e19f8ba77651f0d1b117a158d142df503a4",
+    "test_x2_slidame_exit.py": "8baf847c7205b7bab9c010ad1d2153d81a59231535e0186948889150ee941918",
+    "test_x2_slidame_pressure.py": "1106cb8c40629d5a02b1b2c32e7f06e79c922fee347175887a60823c7d5d77e8",
+    "native_damage_rows.py": "66c99a7f7aa559fbcb93080465059d41a3b67fbd4339c6434f020b5075f23570"
+  },
+  "reader": "x2-boss-damage",
+  "db": "06",
+  "directory": "06F3A4",
+  "directoryPC": "08DAB9",
+  "responsePC": "08DAD4",
+  "subtractPC": "08DB02",
+  "rowsByAddress": {
+    "06F456": [
+      "00"
+    ],
+    "06F40A": [
+      "01"
+    ],
+    "06F4A2": [
+      "02"
+    ],
+    "06F4C8": [
+      "03",
+      "04",
+      "11",
+      "12",
+      "13"
+    ],
+    "06F430": [
+      "05"
+    ],
+    "06F4EE": [
+      "06"
+    ],
+    "06F514": [
+      "07"
+    ],
+    "06F53A": [
+      "08"
+    ],
+    "06F560": [
+      "09"
+    ],
+    "06F586": [
+      "0A"
+    ],
+    "06F5AC": [
+      "0B"
+    ],
+    "06F5D1": [
+      "0C"
+    ],
+    "06F5F7": [
+      "0D"
+    ],
+    "06F61D": [
+      "0E"
+    ],
+    "06F643": [
+      "0F"
+    ],
+    "06F669": [
+      "10"
+    ],
+    "06F68F": [
+      "14"
+    ],
+    "06F6B5": [
+      "15"
+    ],
+    "06F6DB": [
+      "16"
+    ],
+    "06F47C": [
+      "17"
+    ],
+    "06F701": [
+      "18"
+    ],
+    "06F727": [
+      "19"
+    ],
+    "06F74D": [
+      "1A"
+    ],
+    "06F773": [
+      "1B"
+    ],
+    "06F799": [
+      "1C"
+    ],
+    "06F7BF": [
+      "1D"
+    ],
+    "06F7E5": [
+      "1E"
+    ],
+    "06F80B": [
+      "1F"
+    ]
+  },
+  "distinctBytes": 5,
+  "ranges": [
+    {
+      "address": "06:F3AA",
+      "length": 2,
+      "sha256": "20bd5ef69e629c299cebb132138caeffe1a216683957dc8dcbc8330b5c8bb4d3",
+      "fileOffset": "0373AA",
+      "kind": "damageDirectory",
+      "uses": [
+        "08DAB9"
+      ]
+    },
+    {
+      "address": "06:F4C8",
+      "length": 2,
+      "sha256": "67df21b268fabeed13b2f2e4cf69906b8f4df1c3af6602263347ee894f875f93",
+      "fileOffset": "0374C8",
+      "kind": "damageResponse",
+      "uses": [
+        "08DAD4"
+      ]
+    },
+    {
+      "address": "06:F4CB",
+      "length": 1,
+      "sha256": "beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829a",
+      "fileOffset": "0374CB",
+      "kind": "damageResponse",
+      "uses": [
+        "08DAD4"
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "stage": "00",
+      "actor": "04",
+      "request": [
+        0,
+        0
+      ],
+      "visit": 1,
+      "bodyStore": "01AE4B",
+      "shotStore": "08B86A",
+      "row": "03",
+      "column": "00",
+      "pointer": "06F3AA",
+      "response": "06F4C8",
+      "value": "03",
+      "subtract": true,
+      "hpBefore": 1,
+      "hpAfter": 128,
+      "receiverAfter": "03",
+      "slot": "10D8",
+      "weaponPhase": "06",
+      "hitbox": "B5DA"
+    },
+    {
+      "stage": "00",
+      "actor": "04",
+      "request": [
+        0,
+        2
+      ],
+      "visit": 1,
+      "bodyStore": "01AE4B",
+      "shotStore": "08B86A",
+      "row": "03",
+      "column": "01",
+      "pointer": "06F3AA",
+      "response": "06F4C9",
+      "value": "05",
+      "subtract": true,
+      "hpBefore": 1,
+      "hpAfter": 128,
+      "receiverAfter": "03",
+      "slot": "10D8",
+      "weaponPhase": "06",
+      "hitbox": "B5DE"
+    },
+    {
+      "stage": "00",
+      "actor": "04",
+      "request": [
+        0,
+        4
+      ],
+      "visit": 2,
+      "bodyStore": "01AE4B",
+      "shotStore": "08B86A",
+      "row": "03",
+      "column": "03",
+      "pointer": "06F3AA",
+      "response": "06F4CB",
+      "value": "08",
+      "subtract": true,
+      "hpBefore": 1,
+      "hpAfter": 128,
+      "receiverAfter": "03",
+      "slot": "10D8",
+      "weaponPhase": "06",
+      "hitbox": "B688"
+    }
+  ],
+  "controls": {
+    "entry": "08DA9B",
+    "stopBefore": "08DB38",
+    "rows": 32,
+    "columns": 38,
+    "cases": 1216,
+    "forcedOnly": 1213,
+    "routes": {
+      "damage": 744,
+      "deplete": 56,
+      "reflect": 361,
+      "zero": 55
+    },
+    "extraReads": 0,
+    "unreferenced": {
+      "first": "06F3E4",
+      "length": 38
+    },
+    "distinctBytes": 1127,
+    "controlOnlyBytes": 1122,
+    "syntheticRanges": [
+      {
+        "address": "06:F3A4",
+        "length": 64,
+        "sha256": "1d1cc8e7491148aa3951a599fdd70daab7bad07664d559dcc2fd14ee4da5a74a",
+        "fileOffset": "0373A4",
+        "kind": "damageDirectory",
+        "uses": [
+          "08DAB9"
+        ]
+      },
+      {
+        "address": "06:F40A",
+        "length": 1063,
+        "sha256": "14f43d6b503d381c9bf8c682d3402a4109ac563380fa68d3f7d124e11f3354ca",
+        "fileOffset": "03740A",
+        "kind": "damageResponse",
+        "uses": [
+          "08DAD4"
+        ]
+      }
+    ]
+  }
+}

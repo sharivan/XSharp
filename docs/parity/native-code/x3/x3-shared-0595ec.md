@@ -15,6 +15,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Cap (D) | +$3A | 1 | Last pattern to offer. Spent only on allocation success. | `05:95CF`, `05:95F7`, `05:988F`, `05:9894` |
 | Projectile (X) | +$37 | 1 | Child launch pattern, written before the parent decrement. | `05:9891` |
 | Long WRAM | $7F:CD91 | 1 | Linked-path marker. Zero selects the jump after the last launch. | `05:95FF` |
+| Cap Sigma D | +$05 | 1 | Low byte only in the excluded fallthrough. Neither selected direction changes this field at $05:983A. | `05:9858`, `05:985A` |
 
 ## Pointers
 
@@ -140,13 +141,25 @@ The signed two-pixel candidate cannot be zero on the observed call path.
 05:9842   8   8   BEQ $05:9848
 05:9844   8   8   LDX #$02          ; Facing bit 6 instead selects +2 and +16.
 05:9846   8   8   LDY #$10
-05:9848   8   8   STY $29           ; The point query uses these X and Y offsets relative to the body.
+05:9848   8   8   STY $29           ; Write the horizontal point offset. STZ +$2A sets vertical offset zero.
 05:984A   8   8   STZ $2A
 05:984C   8   8   PHX               ; Preserve the proposed two-pixel step across the query.
 05:984D   8   8   JSL $04BE4F
 05:9851   8   8   BIT #$03          ; BIT tests the two low bits returned by the terrain helper.
 05:9853   8   8   PLX               ; PLX replaces N and Z. Neither saved byte is zero.
-05:9854   8   8   BNE $05:985C      ; Thus BNE returns without changing X position even for a clear point. No execution credit is taken for $05:9856..985B.
+05:9854   8   8   BNE $05:985C      ; BNE returns on both normal paths. Only the artificial X=0 control below reaches the intervening bytes.
+```
+
+### 05:9856
+
+Static fallthrough $05:9856 (headerless file $029856), excluded by both known choices at $983A. M8/X8 and D at the boss. Only the optional zero-X control reaches this path.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+05:9856   8   8   TXA               ; Z must still be set from PLX. With the reviewed widths, X and the low byte of A after TXA are zero.
+05:9857   8   8   CLC               ; Clear carry before reading the low X coordinate byte.
+05:9858   8   8   ADC $05           ; Binary addition leaves the old low coordinate in A and sets N and Z from that byte.
+05:985A   8   8   STZ $05           ; STZ clears only the coordinate low byte. It does not store the sum or change flags. The high byte survives.
 ```
 
 ### 05:985C
@@ -155,7 +168,7 @@ Return with X equal to the saved candidate.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-05:985C   8   8   RTS               ; A is still the terrain result. The next call allocates a projectile.
+05:985C   8   8   RTS               ; On the real path A retains the terrain result. The artificial fallthrough retains the previous low coordinate in A.
 ```
 
 ### 05:987F
@@ -195,3 +208,6 @@ Read the pattern before decrementing only on success.
 - Capacity controls start the actor directly at action 2. An empty pool gives attempts at 12 through 157, 29 visits apart, and exits on 169. Reserve all eight words through visit 12 and free them on 13. The first success is 41, the sixth 186 and exit 198. With no release, all seven opportunities through 198 fail and +$3A stays 5. No projectile walker runs in these synthetic reservations.
 - The active-path branch uses a supplied $7F:CD91=1. The shield trajectories tested here both end earlier than the next ground volley ends. A normal route reaching this branch remains open.
 - XSharp. The reviewed CapSigma derives from Boss without an attack selector. A future controller needs a successful-reservation counter, distinct from a fire marker and from the independent projectile pass. The inherited damage policy does not establish either clock. No live engine boss, audio or PPU timing was measured.
+- test_x3_cap_step_control.py finds only $05:95E6 as a candidate direct JSR/JMP to $05:983A..985B in the local ROM bank. No JSL/JML signature targets this interval in either $05 or $85. The sole matching short or long relative branch in the bank is $05:9842 to $9848. These byte checks cannot exclude computed transfers, copied code or external entries.
+- Every possible +$11 byte gives X=$FE or $02 before PHX. At $05:9853 in the $95DC marker path, S=$01FC with the saved byte above it and $95E8 at $01FE. Clear and $3B terrain results differ in Z at BIT. After PLX the zero flag is always clear, S returns to $01FF at the $95E9 allocator boundary and neither coordinate byte has been written.
+- The optional --counterfactual control supplies X=0 immediately before the real PHX at $05:984C. For X coordinate $07D1 it reaches $9856 and leaves $0700 in memory and $D1 in A. No known entry from $05:983A produces this state. The fallthrough is excluded from the ordinary test ledger and gives no basis for a movement correction in XSharp.

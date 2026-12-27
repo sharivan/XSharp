@@ -2,13 +2,20 @@
   "id": "x3-capsule",
   "game": "X3",
   "title": "Capsule admission, chip refusals and reward selection",
-  "summary": "Static review of the pinned X3 USA revision. The active object loop dispatches $4D to the capsule body and $4E to its separate reward overlay. The body chooses a stage reward, removes duplicate or ineligible Hyper Chip capsules, and keeps ordinary refusals visible with reason 1 or 2. Missing base equipment takes precedence over a different installed chip. The overlay receives the reward index, applies the matching bit mask and shares a resource update between arm chip and Hyper Chip. The body checks a saved slot address for overlay completion. In XSharp, distinguish admission, refusal, visual direction and delivery. Code uses DB $06 for the data tables as in the extraction receipts, equivalent to $86 in this LoROM image. The loop sets 8-bit accumulator and indexes before dispatch. The allocator returns 8-bit A with 16-bit indexes.",
+  "summary": "$13:C000 (headerless file offset $09C000). The pinned X3 USA revision admits a stage marker before the first body visit. Player contact requires a prior submission as well as a hit. In the stage 6 control, visit 0 sets up the body, visit 1 submits it and visit 2 can request the scene. The active object loop dispatches $4D to the capsule body and $4E to its separate reward overlay. The body chooses a stage reward, removes duplicate or ineligible Hyper Chip capsules, and keeps ordinary refusals visible with reason 1 or 2. Missing base equipment takes precedence over a different installed chip. The overlay receives the reward index, applies the matching bit mask and shares a resource update between arm chip and Hyper Chip. The body checks a saved slot address for overlay completion. In XSharp, distinguish admission, refusal, visual direction and delivery. Code uses DB $06 for the data tables as in the extraction receipts, equivalent to $86 in this LoROM image. The loop sets 8-bit accumulator and indexes before dispatch. The allocator returns 8-bit A with 16-bit indexes.",
   "sources": [
     "docs/parity/armor-capsules.md",
     "docs/parity/x3-hyper-chip.md",
     "tools/parity/extract_armor_capsule_source.py",
     "tools/parity/extract_x3_capsule_world.py",
-    "docs/parity/x3-capsule-overlay-source.json"
+    "docs/parity/x3-capsule-overlay-source.json",
+    "docs/parity/native-code/x3/x3-shared-13c0b2.md",
+    "docs/parity/native-code/x3/x3-shared-13c591.md",
+    "docs/parity/native-code/x3/x3-shared-399e0f.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-event-21.md",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleWorldControl.cs"
   ],
   "blocks": [
     {
@@ -71,6 +78,99 @@
         "00FC91": "Return to the actor loop."
       },
       "count": 2
+    },
+    {
+      "at": "02D8A7",
+      "m": 8,
+      "x": 8,
+      "role": "Scan the fifteen possible slots for a free status word.",
+      "notes": {
+        "02D8A7": "Widen A and indexes before reading slot headers.",
+        "02D8A9": "Start at $0D18.",
+        "02D8AC": "Read both status and main state in a single word.",
+        "02D8AF": "Both bytes must be zero to use this slot.",
+        "02D8B3": "Advance by the $40-byte record stride.",
+        "02D8B7": "The upper boundary $10D8 is exclusive.",
+        "02D8BA": "Try the next record while below the boundary.",
+        "02D8BC": "Restore 8-bit A but leave X wide.",
+        "02D8BE": "Return a nonzero result when the pool is full."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot in X.",
+      "notes": {
+        "02D8C1": "Set M and Z explicitly and preserve the 16-bit index from the search."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "role": "Check the precise extent of retirement.",
+      "notes": {
+        "02D928": "Clear three words without disturbing index width.",
+        "02D92A": "Clear status and state together.",
+        "02D92C": "Clear both nested state bytes.",
+        "02D92E": "Clear the pair of actor flags at $0E and $0F.",
+        "02D930": "Leave the accumulator in byte mode."
+      },
+      "count": 6
+    },
+    {
+      "at": "05C794",
+      "m": 8,
+      "x": 8,
+      "role": "Select the reward handler only when the animation exposes bit 6.",
+      "notes": {
+        "05C794": "BIT copies flag bit 6 to overflow.",
+        "05C796": "Without the flag, return without a reward dispatch.",
+        "05C79A": "Request the palette before applying the reward.",
+        "05C79E": "Tail-dispatch with the overlay as current direct page."
+      },
+      "count": 5
+    },
+    {
+      "at": "05C7C0",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the overlay's reward ID through nine local words.",
+      "notes": {
+        "05C7C0": "Load the copied ID from this overlay.",
+        "05C7C2": "Scale by two for the handler address table.",
+        "05C7C4": "IDs 0 through 8 map to four part paths and two shared chip paths."
+      },
+      "count": 4
+    },
+    {
+      "at": "05C81B",
+      "m": 8,
+      "x": 8,
+      "role": "Common tail after the four ordinary part handlers.",
+      "notes": {
+        "05C81B": "Index with the original ID, without word scaling.",
+        "05C81D": "Read the corresponding ordinary low-nibble mask.",
+        "05C820": "OR the selected bit into part ownership, preserving sub-tank flags."
+      },
+      "count": 4
+    },
+    {
+      "at": "05C824",
+      "m": 8,
+      "x": 8,
+      "role": "Select the resource update and merge acquired chip bits.",
+      "notes": {
+        "05C826": "Arm and Hyper Chip set every bit of the Hyper Charge high byte.",
+        "05C82B": "Additionally set bit 1 of $0A84 without touching the other bits.",
+        "05C82E": "All chip paths use the original ID to select their mask.",
+        "05C830": "IDs 4 through 7 select a single bit and 8 selects $F0.",
+        "05C833": "Accumulate chip bits without rewriting the ride-model nibble."
+      },
+      "count": 8
     },
     {
       "at": "13C000",
@@ -161,20 +261,6 @@
       "count": 1
     },
     {
-      "at": "02D928",
-      "m": 8,
-      "x": 8,
-      "role": "Check the precise extent of retirement.",
-      "notes": {
-        "02D928": "Clear three words without disturbing index width.",
-        "02D92A": "Clear status and state together.",
-        "02D92C": "Clear both nested state bytes.",
-        "02D92E": "Clear the pair of actor flags at $0E and $0F.",
-        "02D930": "Leave the accumulator in byte mode."
-      },
-      "count": 6
-    },
-    {
       "at": "13C071",
       "m": 8,
       "x": 8,
@@ -183,6 +269,22 @@
         "13C071": "Initialize active actor fields. The shared helper ends with SEP #$30 at $02:E1A9."
       },
       "count": 1
+    },
+    {
+      "at": "13C075",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Complete $4D initialization after $02:E15C with D at the admitted enemy slot, DBR=$06, M8/X8. The two words loaded at $C093 replace the marker coordinates.",
+      "notes": {
+        "13C075": "Common to an available capsule and both visible refusals.",
+        "13C079": "Zero makes $04:CD70 return a positive contact result without adding player damage.",
+        "13C07D": "Set the body attributes before any solid resolution.",
+        "13C081": "Submission selector and matching saved byte.",
+        "13C087": "Enable the $04:CB3A path, still gated by the prior submission byte +$0E.",
+        "13C089": "Initial marker selects the first solid pair.",
+        "13C091": "Start at $02 so the next active dispatch selects $C145."
+      }
     },
     {
       "at": "13C093",
@@ -198,7 +300,8 @@
         "13C0A3": "Second word of that same record.",
         "13C0A6": "Replace the integer Y coordinate.",
         "13C0AB": "Install the initial contact record address $CC96 in the actor.",
-        "13C0AF": "This initialization path returns with 16-bit A."
+        "13C0AF": "This initialization path returns with 16-bit A.",
+        "13C0B1": "Return to $00:FC8C without $02:D611. The next enemy scan restores byte widths before dispatch."
       },
       "count": 15
     },
@@ -213,6 +316,76 @@
         "13C0FD": "Use the local five-word table to call the handler for this phase."
       },
       "count": 3
+    },
+    {
+      "at": "13C145",
+      "m": 8,
+      "x": 8,
+      "count": 44,
+      "role": "Outer contact after the body solids. Indexed JSR at $13:C0FD selects the phase with +$02. A and both indices are eight bits on entry.",
+      "notes": {
+        "13C145": "Phase $02. Start animation 0 on the first subphase only.",
+        "13C151": "An interaction inhibit skips even the descriptor change.",
+        "13C158": "Build $CCB6 in actor +$20, after the two body solids.",
+        "13C15E": "Read +$0E before this visit submits. Zero bypasses $04:CC5C at $04:CB3C.",
+        "13C162": "Z=1 covers a failed precondition or no overlap. With +$26=0 the overlap path instead returns A=1.",
+        "13C166": "One CPU command request before changing control.",
+        "13C16A": "Increment an existing count, then select the opening phase.",
+        "13C173": "The traced body posts $9E at $0A7B. Player execution is a separate service.",
+        "13C177": "Save all four camera limit words before testing the stage target.",
+        "13C195": "Low byte of stage times four. TAX retains only the low byte.",
+        "13C1A1": "A zero X target keeps all current limits and skips the Y read.",
+        "13C1A3": "Otherwise set both X bounds to the same word.",
+        "13C1AC": "Clamp both Y bounds to the stage Y word.",
+        "13C1B4": "Advance even if inhibited or just accepted. The parent submits after RTS."
+      }
+    },
+    {
+      "at": "13C1C4",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Opening $04/$00 via $C1BE. A moving camera holds the phase without advancing the script.",
+      "notes": {
+        "13C1C4": "Read the same table with the same byte-sized stage displacement.",
+        "13C1D2": "A zero target bypasses both scroll comparisons.",
+        "13C1D7": "Compare current and previous X, not current and target.",
+        "13C1DF": "Y must also be stationary.",
+        "13C1E6": "Different on either axis. Return with +$03 unchanged."
+      }
+    },
+    {
+      "at": "13C1E7",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "No camera target or no movement.",
+      "notes": {
+        "13C1EB": "Schedule opening animation on the following visit."
+      }
+    },
+    {
+      "at": "13C1EE",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Opening $04/$02 via $C1C0. Continue at the existing marker check $13:C1FE.",
+      "notes": {
+        "13C1EE": "Choose +$03=$04 first so the command runs once.",
+        "13C1F4": "CPU command $5C. The later creation of actor $5C is a separate operation.",
+        "13C1FA": "Select animation 1 before checking +$0F bit 7."
+      }
+    },
+    {
+      "at": "13C20F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Nonnegative opening marker.",
+      "notes": {
+        "13C20F": "Advance animation once, including on the visit that started it. A newly set bit 7 is observed on the next visit.",
+        "13C213": "Return to $C100. The alternate path through $C208 and $C591 is traced in the hologram review."
+      }
     },
     {
       "at": "13C214",
@@ -232,6 +405,35 @@
       "count": 11
     },
     {
+      "at": "13C22F",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Open body with reason zero on first dispatch.",
+      "notes": {
+        "13C22F": "Increment +$03 from zero once. Refusals instead jump directly to $C261.",
+        "13C233": "Select animation 2, then test inner contact on this visit."
+      }
+    },
+    {
+      "at": "13C237",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Recheck the reason on both initial and subsequent open visits. No caller flag is required.",
+      "notes": {
+        "13C237": "A nonzero reason here suppresses the gate without selecting a new phase.",
+        "13C23D": "The same player inhibit also suppresses the inner test.",
+        "13C244": "Select $CCBA, only two pixels in horizontal half-width.",
+        "13C24A": "Use X after any corrections from the old marker at the start of the scan.",
+        "13C24E": "Z=1 stays in $06/$01.",
+        "13C252": "An accepted contact chooses acquisition $08/$00 for the next visit.",
+        "13C256": "STZ above did not replace A. Overwrite $0A08 with eight.",
+        "13C259": "A second control increment. This is not an equipment write.",
+        "13C25C": "Advance animation even on success, then return to the submission tail."
+      }
+    },
+    {
       "at": "13C261",
       "m": 8,
       "x": 8,
@@ -241,29 +443,6 @@
         "13C263": "Index the nine local words from $C266 through $C277."
       },
       "count": 2
-    },
-    {
-      "at": "13C45C",
-      "m": 8,
-      "x": 8,
-      "role": "Final open phase shared by the refused and completed paths.",
-      "notes": {
-        "13C45C": "Check the actor exit condition.",
-        "13C460": "When carry is clear, retain the current state.",
-        "13C464": "Schedule retirement through main state $04.",
-        "13C466": "Run the animation update."
-      },
-      "count": 6
-    },
-    {
-      "at": "13C46B",
-      "m": 8,
-      "x": 8,
-      "role": "Retirement after the final phase.",
-      "notes": {
-        "13C46B": "Use the same status-clearing path as a suppressed spawn."
-      },
-      "count": 1
     },
     {
       "at": "13C342",
@@ -315,6 +494,29 @@
       "count": 13
     },
     {
+      "at": "13C45C",
+      "m": 8,
+      "x": 8,
+      "role": "Final open phase shared by the refused and completed paths.",
+      "notes": {
+        "13C45C": "Check the actor exit condition.",
+        "13C460": "When carry is clear, retain the current state.",
+        "13C464": "Schedule retirement through main state $04.",
+        "13C466": "Run the animation update."
+      },
+      "count": 6
+    },
+    {
+      "at": "13C46B",
+      "m": 8,
+      "x": 8,
+      "role": "Retirement after the final phase.",
+      "notes": {
+        "13C46B": "Use the same status-clearing path as a suppressed spawn."
+      },
+      "count": 1
+    },
+    {
       "at": "13C4F3",
       "m": 8,
       "x": 8,
@@ -322,34 +524,6 @@
       "notes": {
         "13C4F3": "Preserve the byte parameter in absolute scratch RAM.",
         "13C4F6": "The search returns Z for success and X at 16-bit width."
-      },
-      "count": 2
-    },
-    {
-      "at": "02D8A7",
-      "m": 8,
-      "x": 8,
-      "role": "Scan the fifteen possible slots for a free status word.",
-      "notes": {
-        "02D8A7": "Widen A and indexes before reading slot headers.",
-        "02D8A9": "Start at $0D18.",
-        "02D8AC": "Read both status and main state in a single word.",
-        "02D8AF": "Both bytes must be zero to use this slot.",
-        "02D8B3": "Advance by the $40-byte record stride.",
-        "02D8B7": "The upper boundary $10D8 is exclusive.",
-        "02D8BA": "Try the next record while below the boundary.",
-        "02D8BC": "Restore 8-bit A but leave X wide.",
-        "02D8BE": "Return a nonzero result when the pool is full."
-      },
-      "count": 13
-    },
-    {
-      "at": "02D8C1",
-      "m": 16,
-      "x": 16,
-      "role": "Return a free slot in X.",
-      "notes": {
-        "02D8C1": "Set M and Z explicitly and preserve the 16-bit index from the search."
       },
       "count": 2
     },
@@ -380,57 +554,6 @@
         "13C51D": "Success enters with 16-bit A, failure with 8-bit A. Both return with M and X set."
       },
       "count": 2
-    },
-    {
-      "at": "05C794",
-      "m": 8,
-      "x": 8,
-      "role": "Select the reward handler only when the animation exposes bit 6.",
-      "notes": {
-        "05C794": "BIT copies flag bit 6 to overflow.",
-        "05C796": "Without the flag, return without a reward dispatch.",
-        "05C79A": "Request the palette before applying the reward.",
-        "05C79E": "Tail-dispatch with the overlay as current direct page."
-      },
-      "count": 5
-    },
-    {
-      "at": "05C7C0",
-      "m": 8,
-      "x": 8,
-      "role": "Dispatch the overlay's reward ID through nine local words.",
-      "notes": {
-        "05C7C0": "Load the copied ID from this overlay.",
-        "05C7C2": "Scale by two for the handler address table.",
-        "05C7C4": "IDs 0 through 8 map to four part paths and two shared chip paths."
-      },
-      "count": 4
-    },
-    {
-      "at": "05C81B",
-      "m": 8,
-      "x": 8,
-      "role": "Common tail after the four ordinary part handlers.",
-      "notes": {
-        "05C81B": "Index with the original ID, without word scaling.",
-        "05C81D": "Read the corresponding ordinary low-nibble mask.",
-        "05C820": "OR the selected bit into part ownership, preserving sub-tank flags."
-      },
-      "count": 4
-    },
-    {
-      "at": "05C824",
-      "m": 8,
-      "x": 8,
-      "role": "Select the resource update and merge acquired chip bits.",
-      "notes": {
-        "05C826": "Arm and Hyper Chip set every bit of the Hyper Charge high byte.",
-        "05C82B": "Additionally set bit 1 of $0A84 without touching the other bits.",
-        "05C82E": "All chip paths use the original ID to select their mask.",
-        "05C830": "IDs 4 through 7 select a single bit and 8 selects $F0.",
-        "05C833": "Accumulate chip bits without rewriting the ride-model nibble."
-      },
-      "count": 8
     }
   ],
   "fields": [
@@ -670,6 +793,100 @@
       "refs": [
         "05C82B"
       ]
+    },
+    {
+      "base": "Capsule D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission writes $81. Each enemy sweep clears only bit 7 before the two $04:CB31 gates read the remaining byte.",
+      "refs": [
+        "00DD1E",
+        "13C15E",
+        "13C24A"
+      ]
+    },
+    {
+      "base": "Capsule D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Clear on initialization. Opening uses bit 7 before advancing the next script row.",
+      "refs": [
+        "13C089",
+        "13C20F"
+      ]
+    },
+    {
+      "base": "Capsule D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary hit descriptor in bank $06. Outer $CCB6 and inner $CCBA replace the current solid address.",
+      "refs": [
+        "13C158",
+        "13C15C",
+        "13C244",
+        "13C248"
+      ]
+    },
+    {
+      "base": "Capsule D",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Contact payload zero, enabled selector one. $04:CB31 can report overlap without applying damage.",
+      "refs": [
+        "13C079",
+        "13C087"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Nonzero skips either contact check.",
+      "refs": [
+        "13C151",
+        "13C23D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Increment on outer and inner entry. The fixture starts at zero and excludes competing control owners.",
+      "refs": [
+        "13C16A",
+        "13C259"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Set to 8 on successful inner entry.",
+      "refs": [
+        "13C256"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$F000",
+      "size": 8,
+      "meaning": "Backup of four prior camera limit words, in the order $1E6E, $1E70, $1E78, $1E7E.",
+      "refs": [
+        "13C17C",
+        "13C183",
+        "13C18A",
+        "13C191"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7A",
+      "size": 4,
+      "meaning": "Prior camera X and Y compared as separate words against $1E5D and $1E60.",
+      "refs": [
+        "13C1D7",
+        "13C1DF"
+      ]
     }
   ],
   "pointers": [
@@ -907,12 +1124,196 @@
       "target": "13C261",
       "use": "13C0FD",
       "meaning": "Offset $08 runs the acquisition substate machine on subsequent updates."
+    },
+    {
+      "at": "13C14E",
+      "width": 3,
+      "target": "04B967",
+      "use": "13C14D",
+      "meaning": "Select the idle animation."
+    },
+    {
+      "at": "13C15F",
+      "width": 3,
+      "target": "04CB31",
+      "use": "13C15E",
+      "meaning": "Gate the outer contact."
+    },
+    {
+      "at": "13C167",
+      "width": 3,
+      "target": "00856D",
+      "use": "13C166",
+      "meaning": "CPU command request."
+    },
+    {
+      "at": "13C174",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "13C173",
+      "meaning": "Request the scene entry action."
+    },
+    {
+      "at": "13C1B5",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13C1B4",
+      "meaning": "Advance idle animation."
+    },
+    {
+      "at": "13C1F5",
+      "width": 3,
+      "target": "018000",
+      "use": "13C1F4",
+      "meaning": "Opening command."
+    },
+    {
+      "at": "13C1FB",
+      "width": 3,
+      "target": "04B967",
+      "use": "13C1FA",
+      "meaning": "Select the opening animation."
+    },
+    {
+      "at": "13C210",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13C20F",
+      "meaning": "Advance while the opening marker is nonnegative."
+    },
+    {
+      "at": "13C234",
+      "width": 3,
+      "target": "04B967",
+      "use": "13C233",
+      "meaning": "Select the open animation."
+    },
+    {
+      "at": "13C24B",
+      "width": 3,
+      "target": "04CB31",
+      "use": "13C24A",
+      "meaning": "Gate the inner contact."
+    },
+    {
+      "at": "13C25D",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13C25C",
+      "meaning": "Advance the open animation."
+    },
+    {
+      "at": "13C108",
+      "width": 2,
+      "bank": "13",
+      "target": "13C1B9",
+      "use": "13C0FD",
+      "meaning": "Opening subphase dispatcher in x3-shared-13c591."
+    },
+    {
+      "at": "13C106",
+      "width": 2,
+      "bank": "13",
+      "target": "13C145",
+      "use": "13C0FD",
+      "meaning": "Outer contact after solid updates."
     }
   ],
   "gaps": [
-    "Static CPU and table inspection only. No original scheduler timing, player route, display or host equivalence was tested.",
+    "test_x3_capsule_admission.py checks all nine original markers through $00:DD75, $00:DE3A, $00:DED3, $00:DCC0 and $00:FC88. The stage $06 marker at $3C:E568 places (1328,1936) before $13:C093 changes the body to (1344,1922). The placement byte $7E:FA70 stays set on immediate removal. Inventory, scroll, player position and action are supplied. These are enemy visits, without a live route, player consumption or display.",
     "The installed DB register is inferred from existing source receipts and matching data, without tracing its setup. The $FF entries for stages 0, 9 and $0B through $0E are outside the supported placement set. The lookup itself has no range check.",
     "The allocation failure branch leaves the saved overlay address untouched. The later check reads status and state only. Prior initialization of this address, slot reuse and failure behavior in a live scene remain unverified.",
-    "Resource conversion, the effects of the post-walkout helpers, and changes to unrelated player fields require their own traces."
+    "Resource conversion, the effects of the post-walkout helpers, and changes to unrelated player fields require their own traces.",
+    "With a standing $B404 player, the $CCB6 test accepts corrected dx from -40 to 40 and dy from -32 to 50 inclusive. Even inside it, the first active scan can only submit. $00:DD1E clears bit 7, so initial +$0E=0 skips the comparator. After $02:D65F writes $81 the following scan sees 1. Changing only +$0E to 1 immediately after creation advances entry one visit. Setting $80 alone does not.",
+    "At dx=27, dy=11, static scroll and no blockers, visits 0/1/2 initialize, submit and enter. Visit 3 schedules opening, 4..9 advance it and 10 observes the negative marker. Visit 11 selects animation 2 or sends reasons 1 and 2 to $08/$10. At dy=11 an artificial dx=8 with action $1E on visit 11 becomes 14 before $C24A. With the open marker in effect on visit 12, dx=8 succeeds and 9 misses, symmetric on the left.",
+    "In the 62966228 .NET 9 ArmorCapsule fixture, Advance resolves solids then measures OuterContact directly. The body reports EnterScene on visit 1 for an already overlapping player. The native scan first admits the same standing control on visit 2. An approach from dx=41 to 40 on visit 2 agrees. The comparison concerns admission order for supplied positions. It does not predict whether normal movement can reach those positions at the same time in a populated stage."
+  ],
+  "dataReads": [
+    {
+      "at": "06CCFA",
+      "use": "13C034",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Stage to reward index for the placed bodies. Unsupported $FF entries are excluded.",
+      "firstIndex": 1
+    },
+    {
+      "at": "06CCBE",
+      "uses": [
+        "13C09E",
+        "13C0A3"
+      ],
+      "firstIndex": 4,
+      "count": 8,
+      "stride": 4,
+      "meaning": "Body origin as two words, indexed by four times the stage."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C034",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage to reward index for the placed bodies. Unsupported $FF entries are excluded.",
+      "firstIndex": 10
+    },
+    {
+      "at": "06CCBE",
+      "uses": [
+        "13C09E",
+        "13C0A3"
+      ],
+      "firstIndex": 40,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body origin as two words, indexed by four times the stage."
+    },
+    {
+      "at": "06BBFD",
+      "use": "13C037",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Y=0..8. Reward mask selected through $CCFA. The Hyper Chip uses $F0."
+    },
+    {
+      "at": "06CD9F",
+      "uses": [
+        "13C19E",
+        "13C1A9"
+      ],
+      "firstIndex": 4,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Nonzero X and corresponding Y camera limits read on outer entry."
+    },
+    {
+      "at": "06CD9F",
+      "uses": [
+        "13C19E",
+        "13C1A9"
+      ],
+      "firstIndex": 12,
+      "count": 6,
+      "stride": 4,
+      "meaning": "Nonzero X and corresponding Y camera limits read on outer entry."
+    },
+    {
+      "at": "06CD9F",
+      "uses": [
+        "13C19E",
+        "13C1A9"
+      ],
+      "firstIndex": 40,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Nonzero X and corresponding Y camera limits read on outer entry."
+    },
+    {
+      "at": "06CD9F",
+      "use": "13C19E",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 2 X is zero. The Y word is skipped.",
+      "firstIndex": 8
+    }
   ]
 }

@@ -1,0 +1,239 @@
+{
+  "id": "x1-shared-88a17d",
+  "game": "X1",
+  "title": "Spark Mandrill leap, landing and the simultaneous attack decision",
+  "summary": "X1 USA v1.0. $88:A17D begins at headerless file offset $04217D. Stage 06 actor $31 in phase 4 selects combat action +$02=$06 through $88:9D78 and the word at $88:9E32. The x1-spark-mandrill note owns the dispatch at $88:A16E and last word to recovery at $88:A1FB. Only the shared indexed JMP is included here to bind the other four words. M=8, X=8, binary mode, D at the actor ($0E68 here), DBR=$86. The handlers resume the post-action hit check at $88:9D7B by RTS. A weapon can replace the new action before the visit ends.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-spark-mandrill.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-06.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "docs/parity/native-code/x1/x1-shared-83a3c4.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-actor-30.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_bank83_weapons.py",
+    "tools/parity/test_x1_mandrill_ice.py",
+    "tools/parity/native_mandrill_ice.py",
+    "XSharp.Bosses.X1/Mandrill.cs",
+    "XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs",
+    "XSharp.Bosses.X1/Controllers/MandrillContact.cs",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "88A170",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Branch through the PBR-relative word selected by the even substate.",
+      "notes": {
+        "88A170": "The fifth word remains in the existing recovery review."
+      }
+    },
+    {
+      "at": "88A17D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the windup and both speeds without integrating position.",
+      "notes": {
+        "88A17F": "Select substate 2 before setting the pose.",
+        "88A183": "Pose 2 gates launch on the negative marker.",
+        "88A187": "Set facing from the current integer X comparison.",
+        "88A18D": "Read player integer X in word mode.",
+        "88A191": "Subtract actor integer X with SEC. Fractions do not participate.",
+        "88A194": "Two left shifts multiply the signed separation by four modulo 65536.",
+        "88A195": "Horizontal displacement per movement call in units of 1/256 pixel.",
+        "88A19A": "Initial upward word $070D equals 1805.",
+        "88A1A0": "Store byte gravity $40. The first update comes after the marked visit."
+      }
+    },
+    {
+      "at": "88A1A3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the pose until its end bit first appears.",
+      "notes": {
+        "88A1A3": "Advance pose 2 before testing +$0F.",
+        "88A1A9": "N clear keeps the actor on the floor.",
+        "88A1AD": "Set airborne to $FF. No translation on this visit.",
+        "88A1B1": "Select the flight handler."
+      }
+    },
+    {
+      "at": "88A1B4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate first, then correct against the room. A floor contact selects the landing pose.",
+      "notes": {
+        "88A1B4": "Apply gravity before movement, subtracting positive upward velocity from Y.",
+        "88A1BA": "Use the same temporary record as the drop from the ceiling.",
+        "88A1BD": "Publish $CFB8. The terrain pass indexes five bytes beyond that pointer.",
+        "88A1C1": "Read the side fields at $86:CFBD..CFC1 on nonzero horizontal movement, then test head or floor.",
+        "88A1C5": "The original contact flags include floor at bit 2.",
+        "88A1C9": "Return without a pose advance if the floor bit is clear.",
+        "88A1CD": "Select pose 5 on landing.",
+        "88A1D1": "Clear airborne but retain both velocity words.",
+        "88A1D5": "Switch to landing substate 6.",
+        "88A1D9": "Queue command $4D.",
+        "88A1DF": "Request 30 visits of vertical shake."
+      }
+    },
+    {
+      "at": "88A1E4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing marker before starting recovery.",
+      "notes": {
+        "88A1E4": "Advance pose 5 once.",
+        "88A1EA": "Wait while bit 7 is clear.",
+        "88A1EE": "Select recovery at $88:A1FB for the next visit.",
+        "88A1F2": "Return to pose zero.",
+        "88A1F8": "Set the counter to 32. The expiry visit performs the weighted draw."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate. Values 0, 2, 4, 6 and 8 mean launch, wait, fly, land and recover.",
+      "refs": [
+        "88A17F",
+        "88A1B1",
+        "88A1D5",
+        "88A1EE"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used to calculate the horizontal word once.",
+      "refs": [
+        "88A191"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Updated marker. Negative selects launch or recovery according to the current substate.",
+      "refs": [
+        "88A1A7",
+        "88A1E8"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal step equal to four times the initial integer offset.",
+      "refs": [
+        "88A195"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity before gravity.",
+      "refs": [
+        "88A19A"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity subtracted on each flight visit.",
+      "refs": [
+        "88A1A0"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary terrain record. The ordinary body lookup replaces it after RTS.",
+      "refs": [
+        "88A1BD"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact. Only bit 2 switches to landing here.",
+      "refs": [
+        "88A1C5"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne flag, also read if Shotgun Ice interrupts the leap.",
+      "refs": [
+        "88A1AD",
+        "88A1D1"
+      ]
+    },
+    {
+      "base": "Spark Mandrill direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery counter loaded on the last landing visit.",
+      "refs": [
+        "88A1F8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88A173",
+      "width": 2,
+      "bank": "88",
+      "target": "88A17D",
+      "use": "88A170",
+      "meaning": "Load horizontal and vertical speeds."
+    },
+    {
+      "at": "88A175",
+      "width": 2,
+      "bank": "88",
+      "target": "88A1A3",
+      "use": "88A170",
+      "meaning": "Wait on pose 2."
+    },
+    {
+      "at": "88A177",
+      "width": 2,
+      "bank": "88",
+      "target": "88A1B4",
+      "use": "88A170",
+      "meaning": "Fly and test the floor."
+    },
+    {
+      "at": "88A179",
+      "width": 2,
+      "bank": "88",
+      "target": "88A1E4",
+      "use": "88A170",
+      "meaning": "Wait on pose 5."
+    }
+  ],
+  "gaps": [
+    "Regression. Stage 06 event 94, fixed player X=7576, starting boss (7632,930.5), input seed $0003 before visit 429. Windup starts at 430 with velocity (−224,1805). Airborne is set at 450. Movement occupies 451..506. The 56 steps move left 49 pixels. Floor at (7583,963) restores Y to 930+168/256 while retaining upward velocity −1779. Recovery starts at 518.",
+    "Choice collision. At fixed player Y=930 the real player helper, weapon loop and first actor dispatch allow a single shot on 550 to interrupt the weighted choice. With energy $DC00, request zero on weapon $10 produces $0E and leaves $DB00. Request four produces $17 and leaves $DA80. Both start at (7592,927). The choice writes $06 before the hit writes $0A. A buster deals one without interruption. With energy $C0FF the ordinary ice request produces no shot.",
+    "XSharp comparison. The 3f93d11e controller agrees on the measured trajectory and choice at the supplied contacts. MandrillContact.Collider uses inset zero where $86:CFC1 supplies 8. On the first step at X=7613 the native side Y samples are 923, 902, 944. The managed values are 923, 894, 952. The difference affects 49 visits without changing material in this room. See native_mandrill_ice.py. No general wall, input timing or stage parity is inferred. The actor is specific to X1."
+  ]
+}

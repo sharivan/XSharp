@@ -37,6 +37,9 @@ STANDARD = (
     "slimer_anchor", "pararoid_choice", "x3_barrier_order",
     "mandrill_dash", "slidame_pressure",
     "mandrill_climb", "slidame_exit",
+    "mandrill_ice", "slidame_defeat", "x3_capsule_contact",
+    "slidame_kick", "x3_hornet_cleanup", "x3_pause_clock",
+    "croaker_weather", "croaker_hop",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD

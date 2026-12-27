@@ -1,0 +1,210 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "tools/parity/native_x3_pause_clock.py": "210ea6c0cf87efab03a7a2c5531933ae4fc773e3d3e1732305ab1be89711aa92",
+    "tools/parity/linux_x3_pause_staging.py": "76ad86361b5e6b1fde4257620034e2c31104b223bda00a8d967e439209ad35a7",
+    "XSharpShared/Engine/Menus/NativePauseMenuClock.cs": "4652127fc71c19fd356dafc0b618c7cfba665d314f4e2cf0acea1e6600ed3e21",
+    "XSharpShared/Engine/Menus/NativePauseMenuContracts.cs": "32ef9cfb8341a27d0c7f494d6ce98e3fe5bb3f7512ed7f93e4db794fa93899af",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs": "390a963598dc4fa348baaeb76644f8af19412600f6b3482a49f3ef459165f4a4",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs": "b802d8e0299e6973556020a50357aeb622b2e9d0533f5b0acd37319f9ed49581",
+    "XSharp/Engine/NativePauseMenu.cs": "afe44299f2372416d54ce323975f1fe6a692e2bd12206812ff73dc6b55ed9408",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/PauseEquipmentMenu.cs": "bc11a2b745f2b98bd25cd2f8b15198493a7b432ae127f0596dfde93774f1534d",
+    "XSharp.Tests/NativePauseMenuClockTests.cs": "02db01e77ff10257a2f2e6757c293119713c37e1874869466b07a296593c5ea3",
+    "XSharp.Tests/X3PauseMenuTests.cs": "d1e8577b07c3173676c9ff259c0d1e9c9225a12764bbef91bfa8e752b86346bf",
+    "docs/parity/native-x3-pause-staging/paired.json": "1d1a63392aec5e61ae03fe1df5c99a166f5aac02016f56a038ff315acb404ffb",
+    "docs/parity/pause-menus/x3-restore-contexts.csv": "5f807824457adc60d33ed1cc7af4a112fb8fdfef4fefa63f16af21f35cb38f2c",
+    "XSharp.Assets.X3/Menus/equipment.xmenu": "bafcacc53e9b5726755ca5344046ec117b670c661c30124338c5acd621d37295",
+    "tools/parity/native_visit_reports.py": "849680b56bc16a7cdf036cd738780da0a4f5583c2012232bb6fe19661688ed0e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "x3_pulse": {
+      "original": [
+        126,
+        127,
+        160,
+        220,
+        229
+      ],
+      "managed": [
+        125,
+        126,
+        126,
+        186,
+        195
+      ],
+      "closeDelta": -34,
+      "commonSteps": 116,
+      "differences": {
+        "pad": [
+          [
+            126,
+            126
+          ],
+          [
+            160,
+            195
+          ]
+        ],
+        "history": [
+          [
+            117,
+            117
+          ],
+          [
+            127,
+            160
+          ],
+          [
+            186,
+            195
+          ]
+        ],
+        "pressed": [
+          [
+            126,
+            126
+          ],
+          [
+            160,
+            160
+          ]
+        ],
+        "brightness": [
+          [
+            117,
+            124
+          ],
+          [
+            127,
+            167
+          ],
+          [
+            186,
+            195
+          ]
+        ],
+        "accept": [
+          [
+            126,
+            160
+          ]
+        ]
+      },
+      "forcedBlank": [
+        88,
+        89,
+        90,
+        169
+      ],
+      "keySampleFrames": [
+        80,
+        91,
+        117,
+        126,
+        127,
+        186,
+        195
+      ]
+    },
+    "x3_blocked": {
+      "original": [
+        125,
+        126,
+        126,
+        186,
+        195
+      ],
+      "managed": [
+        125,
+        126,
+        126,
+        186,
+        195
+      ],
+      "closeDelta": 0,
+      "commonSteps": 116,
+      "differences": {
+        "pad": [],
+        "history": [],
+        "pressed": [],
+        "brightness": [],
+        "accept": []
+      },
+      "forcedBlank": [
+        88,
+        89,
+        90,
+        135
+      ],
+      "keySampleFrames": [
+        80,
+        91,
+        117,
+        126,
+        127,
+        186,
+        195
+      ]
+    },
+    "x3_single": {
+      "original": [
+        126,
+        127,
+        127,
+        187,
+        196
+      ],
+      "managed": [
+        125,
+        126,
+        127,
+        187,
+        196
+      ],
+      "closeDelta": 0,
+      "commonSteps": 117,
+      "differences": {
+        "pad": [],
+        "history": [
+          [
+            117,
+            117
+          ]
+        ],
+        "pressed": [],
+        "brightness": [
+          [
+            117,
+            124
+          ]
+        ],
+        "accept": [
+          [
+            126,
+            126
+          ]
+        ]
+      },
+      "forcedBlank": [
+        88,
+        89,
+        90,
+        136
+      ],
+      "keySampleFrames": [
+        80,
+        91,
+        117,
+        126,
+        127,
+        128,
+        187,
+        196
+      ]
+    }
+  }
+}

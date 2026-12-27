@@ -1,0 +1,113 @@
+{
+  "id": "x3-shared-00f826",
+  "game": "X3",
+  "title": "Weapon scan bridges for Spinning Blade and charged Tornado Fang",
+  "summary": "$00:F826 (headerless file offset $007826). ID $0A jumps here and ID $17 selects $00:F867 (file $007867). The indexed jump uses PB=$00 and leaves the short return from the scanner on the stack. These two near entries each add exactly one long call to bank $01. An ordinary scan snapshots position before dispatch. A restricted scan checks activity and submission separately and reaches these same handlers only for negative status. M8/X8 at each bridge, D on a $40-byte weapon slot and DBR=$06 in the probes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-06.md",
+    "docs/parity/native-code/x3/x3-shared-01a08f.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "docs/parity/native-code/x3/x3-tornado-fang.md",
+    "docs/parity/native-code/x3/x3-shared-01befe.md",
+    "XSharp/Engine/FrameAdmission.cs",
+    "XSharp/Engine/Entities/Weapons/X3SpinningBladeWeapon.cs",
+    "XSharp/Engine/Entities/Weapons/X3TornadoFangWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DBF9",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Common dispatch after $00:DBEF saves X/Y, or directly from $00:DBCF without a snapshot. M starts at 16 on the ordinary path shown. The restricted entry has M8 before this width reset.",
+      "notes": {
+        "00DBF9": "Make A a byte. The slot scan has already set byte indexes.",
+        "00DBFD": "Clear only the submitted bit at +$0E.",
+        "00DBFF": "Read the selector, independent of the adjacent subtype.",
+        "00DC01": "ASL doubles the byte. The reviewed selectors fit without carry.",
+        "00DC03": "PB-relative table of near addresses, X=$14 or $2E. JMP pushes nothing."
+      }
+    },
+    {
+      "at": "00F826",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Both Spinning Blade siblings use the same bridge.",
+      "notes": {
+        "00F826": "Push PB=$00 and the return word $F829. The bank $01 entry reads the primary state at +$01.",
+        "00F82A": "RTS consumes the earlier scanner return, resuming at $DBAE or $DBD2."
+      }
+    },
+    {
+      "at": "00F867",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Charged Tornado Fang. This is distinct from the ordinary ID $0E.",
+      "notes": {
+        "00F867": "Push PB and $F86A. The bank $01 handler starts in the current slot, with +$22/+$24 left intact on restricted dispatch.",
+        "00F86B": "The long callee returned here. Consume the short return address from the scan."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID byte. Both blade subtypes select the same table word.",
+      "refs": [
+        "00DBFF",
+        "00DC03"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "TRB masks bit 7 before a real handler call. The positive-status restricted path can instead redraw without calling the bridge.",
+      "refs": [
+        "00DBFD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F7BC",
+      "width": 2,
+      "bank": "00",
+      "target": "00F826",
+      "use": "00DC03",
+      "meaning": "Spinning Blade near address in the current program bank."
+    },
+    {
+      "at": "00F827",
+      "width": 3,
+      "target": "01A035",
+      "use": "00F826",
+      "meaning": "Spinning Blade state dispatcher."
+    },
+    {
+      "at": "00F7D6",
+      "width": 2,
+      "bank": "00",
+      "target": "00F867",
+      "use": "00DC03",
+      "meaning": "Charged Tornado Fang near address in the current program bank."
+    },
+    {
+      "at": "00F868",
+      "width": 3,
+      "target": "01BE58",
+      "use": "00F867",
+      "meaning": "Charged Tornado Fang state dispatcher."
+    }
+  ],
+  "gaps": [
+    "test_x3_weapon_bridges.py reuses a pair of blades from a real Shot and a charged Fang from the abbreviated stock control. At the first handler S=$01FA with long return $00:F829 or $00:F86A and underlying $DBAD or $DBD1. The full sweep restores $01FF. Holding $1F25=1 on entry to $DB9F permits the first blade to move to X=2477. Its positive-status sibling remains at 2481. A supplied status $81 instead admits both.",
+    "The negative statuses, snapshot sentinels and timing of $1F25 are controls. The normal tests in test_x3_bank01_successors.py cover the original charge and paired motion. These probes do not claim a live freeze during either weapon.",
+    "XSharp. FrameAdmission stores a player-weapon hold independently of the OnThink guards in X3SpinningBladeWeapon and X3TornadoFangWeapon. Neither guard alone expresses the two slot-specific entry paths or the preserved prior position. The synthetic switch between slots has no verified engine counterpart. No managed difference is claimed for this scan."
+  ]
+}
