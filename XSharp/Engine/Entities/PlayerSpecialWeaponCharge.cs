@@ -131,7 +131,13 @@ public partial class Player
             if (x1.StartSound) Engine.StartNativeChargeSound(OriginalGame.X1);
             if (x1.StopSound) Engine.StopNativeChargeSound(OriginalGame.X1);
             if (x1.WeaponRequest != 0)
-                FireSpecialWithPose(x1.WeaponRequest == 4);
+            {
+                // $81:9895..98A2 demotes a charged release before choosing
+                // the weapon cost. The last palette tick still owns the slot.
+                bool cloakedSting = selected?.Id == BaseEngine.ChameleonStingWeaponId &&
+                    StingCloak is { Alive: true, MarkedToRemove: false };
+                FireSpecialWithPose(x1.WeaponRequest == 4 && !cloakedSting);
+            }
             AdvanceWeaponFiringPoseClock();
             return;
         }

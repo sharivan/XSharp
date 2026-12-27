@@ -63,7 +63,9 @@ public sealed class X1BoomerangCutterWeapon : Weapon, INativeWeaponAttack
     protected override void OnThink()
     {
         base.OnThink();
-        if (PlayerOwner is not { Alive: true, Dying: false } player) { Kill(); return; }
+        // Actions 4 (reflection) and 8 (surviving target) retire before
+        // the next motion, catch or item scan. Keep the slot until then.
+        if (Damage <= 0 || PlayerOwner is not { Alive: true, Dying: false } player) { Kill(); return; }
         if (initializedFrame == Engine.FrameCounter) return;
         // $82:8456 returns immediately after arming the turn. Only dispatch
         // through $82:8479 reaches the post-movement player check at $84B0.
@@ -131,12 +133,17 @@ public sealed class X1BoomerangCutterWeapon : Weapon, INativeWeaponAttack
     protected override void DoPhysics() { }
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
-        control.Contact();
         base.OnHit(enemy, damage);
+        // $84:9E69..9E9D selects action 6 only for a lethal subtraction.
+        // Enemy notifies us with the resolved damage and pre-hit health.
+        if (!enemy.Invincible && damage > 0 && damage >= enemy.Health)
+            control.Contact(); // $82:8421 resumes the same phase without a refund.
+        else
+            Damage = 0;
     }
     public override void Reflect()
     {
-        control.Contact();
+        Damage = 0;
         PlayReflectionSound();
     }
     protected override void OnDeath()

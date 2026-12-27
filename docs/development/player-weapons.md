@@ -85,6 +85,21 @@ weapon. With cheats enabled, a plus marks a weapon granted on selection.
 Equipment actions still require their armor parts. Only registered content
 from mounted packages can appear.
 
+## Boomerang Cutter on contact
+
+X1 resolves damage against the enemy's health before subtraction.
+The result at `$84:9E69..9E9D` applies independently to each blade.
+
+| Result | Action | Next weapon visit |
+| --- | --- | --- |
+| Defeat, including exact HP | 6 | Continue the current leg and velocity. A normal blade marks the contact at `$82:8421`, disabling its catch refund. |
+| Survival or a zero-damage hit | 8 | Retire before moving, collecting an item or meeting X. |
+| Reflection | 4 | Play the reflection cue and retire before the next motion. |
+
+`tools/parity/test_x1_cutter_impact.py` executes the X1 receiver with damage
+6 and 10 on either side of the HP boundary. `X1CutterImpactTests` checks
+ordinary and charged blades, motion, catch and energy.
+
 ## Chameleon Sting
 
 Use `XSHARP_WEAPONS=chameleon_sting`, `XSHARP_WEAPON=chameleon_sting` and
@@ -118,6 +133,12 @@ Sprites.X.Weapons.png. See the [X1 Sting graphics audit](../parity/x1-chameleon-
   updates through rows 2, 3, 4, 5, 6, 7 and 0. The engine
   stores the timer on the weapon and reconnects the player after loading
   the entity pool. Removing the effect leaves independent immunity intact.
+* The initialized cloak adds one slot at `$83:9B97`. This lets X fire one
+  normal emitter while protected. Split rays still consume the quota.
+  A second charged release becomes an ordinary shot before the cost lookup
+  at `$81:9895`. The last palette visit retains the slot until the cloak
+  retires at `$83:9BC2`. `X1StingAdmissionTests` covers admission with
+  both allocation policies, energy limits and a full projectile pool.
 
 The cross-game regression runs with God Mode off during the cloak test.
 It checks costs, three ray velocities, damage immunity, cancellation on

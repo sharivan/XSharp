@@ -26,8 +26,12 @@ public abstract partial class BaseEngine
 
     private bool FireSting(Player player, bool charged)
     {
-        if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null ||
-            ActivePlayerWeapons(player).OfType<X1ChameleonStingWeapon>().Any()) return false;
+        if (player == null || player.Dying || player.NoClip || player.CaptureBlocksWeaponInput || player.MountedVehicle != null)
+            return false;
+        // $83:9B97 adds one slot to the normal quota until $83:9BC2.
+        // Only the initialized cloak is exempt. Pending spawns and split rays still count.
+        if (ActivePlayerWeapons(player).OfType<X1ChameleonStingWeapon>()
+            .Any(shot => charged || !ReferenceEquals(shot, player.StingCloak))) return false;
         var direction = player.WallSliding ? player.Direction.Oposite() : player.Direction;
         var origin = charged ? player.Origin : X1ShotgunIceControl.Muzzle(player.Origin, player.X1ArmGunPose / 2, direction == Direction.RIGHT);
         if (!SpawnSting(player, origin, direction, charged, 0)) return false;
