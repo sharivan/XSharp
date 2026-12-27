@@ -4,6 +4,7 @@ Only fields that agree through the last input are listed. Each reference
 digest is resolved from the independent WRAM receipt, never from the run.
 An entry here does not certify the movie or supply any playback state.
 """
+import json
 from pathlib import Path
 import re
 
@@ -49,14 +50,16 @@ def cases(fixture=None):
     return result
 
 
-def check(movies: Path, run: Path, captures):
-    rows = cases()
-    report = scene.document(run / 'report.json')
-    require(report['schema'] == 'xsharp-movie-scene-diagnostic-v1' and report['wholeSceneParity'] is False,
-            'Expected an unassisted scene diagnostic')
-    inventory = scene.document(ROOT / 'docs/parity/movie-coverage.json')['movies']
-    # Read the BK2, managed trace and native observations together. A
-    # previously saved metrics table cannot stand in for this comparison.
-    result = [timeline.check_case(row, movies, run, report, inventory, captures) for row in rows]
-    return dict(wholeSceneParity=False, movies=result, states=sum(row['states'] for row in result),
-                comparisons=sum(row['states'] * len(row['fields']) for row in result))
+def check(movies: Path, run: Path, captures, *, with_timelines=False):
+    if with_timelines:
+        scopes = timeline.check_scopes(movies, run, captures, world=cases(), timelines=timeline.cases())
+        return dict(wholeSceneParity=False, **scopes)
+    return timeline.check_scopes(movies, run, captures, world=cases())['world']
+
+
+if __name__ == '__main__':
+    parser = timeline.arguments(__doc__)
+    parser.add_argument('--with-timelines', action='store_true',
+                        help='Check timeline and world fields in one pass over each recording.')
+    args = parser.parse_args()
+    print(json.dumps(check(args.movies, args.run, args.captures, with_timelines=args.with_timelines), indent=2))

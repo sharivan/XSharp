@@ -188,6 +188,24 @@ the platform path separator. Generate the diagnostic with
 a complete run of the listed cases. Other recordings may still be under
 investigation. Preserve their failures in the diagnostic report.
 
+For a run that covers every saved start, check both the timeline and
+[world fields](../parity/movie-world-state.json) in one pass per recording.
+Use the same run and capture roots for both scopes.
+
+```powershell
+$captureArgs = foreach ($folder in $env:XSHARP_PROGRESS_CAPTURES.Split([IO.Path]::PathSeparator)) {
+    if ($folder) { '--captures', $folder }
+}
+python -B tools/parity/check_movie_world_state.py --with-timelines `
+    --movies $env:XSHARP_PROGRESS_MOVIES --run $env:XSHARP_TIMELINE_RUN @captureArgs
+```
+
+The command checks the union of requested fields and keeps all timeline
+actor observations. It reports each scope separately, so their state counts
+overlap. Only matching identities, launch settings and reference digests
+can share a pass. Each invocation reads the inputs, trace and native capture
+again. Omit `--with-timelines` for a world-only pass.
+
 The [actor fixture](../parity/movie-timeline-actors.json) extends this check
 to Kuwanger elevator, Moth slope jumps and the cars before Vile. Each observation
 links a native slot to one object, including hidden and logical owners,

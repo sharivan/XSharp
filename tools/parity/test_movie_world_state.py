@@ -58,6 +58,47 @@ class WorldStateTests(unittest.TestCase):
                 gate.check(Path('movies'), run, [])
             replay.assert_called_once_with(case, Path('movies'), run, report, [], [])
 
+    def test_shared_run_replays_each_movie_once_and_keeps_both_scopes(self):
+        worlds = gate.cases()
+        timelines = gate.timeline.cases()[::-1]
+        report = {'schema': 'xsharp-movie-scene-diagnostic-v1', 'wholeSceneParity': False}
+        args = Path('movies'), Path('run'), []
+
+        def replay(case, *_):
+            summary = dict(movie=case['movie'], states=case['states'], fields=case['fields'])
+            if 'actors' in case:
+                summary['actors'] = {'occupied': case['actors']['occupied']}
+            return summary
+
+        with patch.object(gate, 'cases', return_value=worlds), \
+                patch.object(gate.timeline, 'cases', return_value=timelines), \
+                patch.object(gate.scene, 'document', side_effect=[report, {'movies': []}] * 4), \
+                patch.object(gate.timeline, 'check_case', side_effect=replay) as checked:
+            world = gate.check(*args)
+            player = gate.timeline.check(*args)
+            checked.reset_mock()
+            both = gate.check(*args, with_timelines=True)
+            self.assertEqual(both, dict(wholeSceneParity=False, world=world, timelines=player))
+            self.assertEqual(checked.call_count, len(worlds))
+            requests = {call.args[0]['movie']: call.args[0] for call in checked.call_args_list}
+            for case in worlds + timelines:
+                self.assertTrue(set(case['fields']) <= set(requests[case['movie']]['fields']))
+            checked.side_effect = ValueError('changed trace')
+            with self.assertRaisesRegex(ValueError, 'changed trace'):
+                gate.check(*args, with_timelines=True)
+
+    def test_shared_run_rejects_conflicting_pins_before_replay(self):
+        case = gate.timeline.cases()[0]
+        world = gate.one(gate.cases(), case, 'world')
+        for change in (dict(sceneSha256='0' * 64), dict(states=case['states'] - 1),
+                       dict(checkpoint=case['checkpoint'] + 1), dict(stage='X3/FF'), dict(movie='other.bk2')):
+            with self.subTest(change=change), patch.object(gate, 'cases', return_value=[world]), \
+                    patch.object(gate.timeline, 'cases', return_value=[{**case, **change}]), \
+                    patch.object(gate.timeline, 'check_case') as replay:
+                with self.assertRaisesRegex(ValueError, 'Conflicting'):
+                    gate.check(Path('movies'), Path('run'), [], with_timelines=True)
+                replay.assert_not_called()
+
 
 @unittest.skipUnless(os.environ.get('XSHARP_WORLD_STATE_RUN'), 'Set XSHARP_WORLD_STATE_RUN for local captures')
 class RecordedWorldStateTests(unittest.TestCase):
