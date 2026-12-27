@@ -1,7 +1,7 @@
 # Importing a Tiled map
 
 1. Save an **orthogonal** map in Tiled as `.tmj`, `.json` or `.tmx`. Keep any
-   external `.tsj`, `.json` or `.tsx` tilesets and PNG sheets in the map folder
+   external `.tsj`, `.json` or `.tsx` tilesets and PNG files in the map folder
    or its subfolders. Each relative path starts at the file containing it.
    A tileset in `sets/` can use `../art/terrain.png` inside the same map tree.
 2. In XSharp Level Editor, choose **File > Import Tiled map...**, select the
@@ -11,7 +11,7 @@
    spawn and object placement before playtesting. Save edits in the new project.
    Keep its `.assets` directory alongside the `.xproject` when moving it.
 
-The conversion is one-way. The original Tiled files stay intact. Each sheet is
+The conversion is one-way. The original Tiled files stay intact. Each PNG is
 copied into `images/` under the new asset directory. The editable palette,
 8 × 8 tiles and 16 × 16 maps are generated from **placed** tiles, including
 their flips and offsets. Identical pixels with identical collision share a map.
@@ -20,7 +20,15 @@ automatically regenerate the indexed resources.
 
 ## Grids and artwork
 
-- Use one PNG atlas per tileset and the same tile dimensions as the map grid.
+- Use PNG atlases, [image collections](https://doc.mapeditor.org/en/stable/reference/tmx-map-format/#tileset)
+  or a mix of the two. Atlas cells must match the map grid. Collections
+  can have gaps in their local IDs. Each tile and animation frame must
+  point to an existing image. The importer keeps the original ID in
+  `metadata.tiled` and saves the PNG under `images/`.
+- A collection image may be smaller than its cell. The importer anchors
+  it to the lower left, pads the rest with transparency and applies the
+  placed flips to the cell. Crop regions, overhangs and rescaling require
+  adjustment in Tiled first.
   Multiple tilesets, margins, spacing, transparent RGB keys and horizontal or
   vertical flips are supported. Diagonal flips require square source tiles.
   The importer follows [Tiled's global tile ID conventions](https://doc.mapeditor.org/en/stable/reference/global-tile-ids/).
@@ -43,7 +51,7 @@ automatically regenerate the indexed resources.
 - Layer groups flatten in source order. Visibility, locking, opacity and
   offsets accumulate down the hierarchy. A tile layer's final offset must
   land on whole pixels. Object coordinates may be fractional.
-- Image collections, per-tileset drawing offsets and nonorthogonal maps
+- Per-tileset drawing offsets and nonorthogonal maps
   require conversion in Tiled first. Warnings identify skipped image layers,
   tint, blend modes, parallax and terrain rules. The map background color
   remains in metadata only.
@@ -161,7 +169,7 @@ ProjectCompiler.Build(result.Project, "build/room.xproject", "build/room.xlevel"
 The importer accepts up to 32 MiB per source file and 128 MiB combined.
 It rejects absolute resource paths, URLs, links, junctions and references
 outside the map tree. The total PNG budget is 16,777,216 decoded pixels.
-The map may reference up to 256 tilesets and 256 layers including groups.
+The map may reference up to 4,096 images, 256 tilesets and 256 layers including groups.
 The project permits 4,096 cells per axis and 1,048,576 cells per layer.
 Both the source grids, including chunk gaps, and the assembled project
 grids have separate totals of 4,194,304 cells. Object layer metadata is

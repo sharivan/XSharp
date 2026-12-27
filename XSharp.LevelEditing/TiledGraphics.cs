@@ -2,9 +2,12 @@ using System.Runtime.InteropServices;
 
 namespace XSharp.LevelEditing;
 
+internal sealed record TiledImage(byte[] Png, int Width, int Height, uint? TransparentRgb);
+
 internal sealed record TiledAtlas(uint FirstGid, string Name, byte[] Png, int TileWidth, int TileHeight,
     int Columns = 0, int TileCount = 0, int Margin = 0, int Spacing = 0, uint? TransparentRgb = null,
-    IReadOnlyDictionary<int, int>? Collisions = null, int ImageWidth = 0, int ImageHeight = 0);
+    IReadOnlyDictionary<int, int>? Collisions = null, int ImageWidth = 0, int ImageHeight = 0,
+    IReadOnlyDictionary<int, TiledImage>? Images = null, bool ScaleToGrid = false);
 
 /// <summary>
 /// Reassembles orthogonal layers into editable 16x16 maps. All layers share a native atlas.
@@ -16,7 +19,11 @@ internal sealed class TiledGraphics
     internal const uint GidMask = 0x0FFFFFFF; // Tiled retains bit 29 after switching from a hexagonal map.
     private const int Side = 16, Area = Side * Side;
     private readonly int tileWidth, tileHeight;
-    private readonly record struct Atlas(TiledAtlas Source, int Width, int Columns, int Count, uint[] Pixels);
+    private readonly record struct Atlas(TiledAtlas Source, int Width, int Columns, int Count, uint[] Pixels,
+        IReadOnlyDictionary<int, CellImage>? Images = null)
+    {
+        public bool Contains(int id) => (uint)id < Count && (Images == null || Images.ContainsKey(id));
+    }
     private readonly Atlas[] atlases;
     private readonly uint[] firstGids;
 
@@ -41,6 +48,56 @@ internal sealed class TiledGraphics
     public bool HasPartialAlpha { get; private set; }
     public bool HasFlippedCollision { get; private set; }
 
+    private readonly record struct CellImage(int Width, int Height, uint[] Pixels);
+
+    private CellImage ReadImage(byte[] png, string name, uint? colorKey, int width, int height, ref int remainingPixels)
+    {
+        (int Width, int Height, uint[] Pixels) image;
+        try
+        {
+            image = ProjectPng.Decode(png, remainingPixels);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new InvalidDataException($"Cannot decode the PNG for tileset '{name}'. {error.Message}", error);
+        }
+        remainingPixels -= image.Pixels.Length;
+        if (width != 0 && width != image.Width || height != 0 && height != image.Height)
+            throw new InvalidDataException($"Tileset '{name}' image dimensions disagree with its PNG.");
+
+        // Normalize before deduplication, using IndexedTilesheet's native one-bit alpha threshold.
+        for (int p = 0; p < image.Pixels.Length; p++)
+        {
+            uint color = image.Pixels[p];
+            if (colorKey == (color & 0xFFFFFF))
+                color = 0;
+            if ((color >> 24) is > 0 and < 255)
+                HasPartialAlpha = true;
+            image.Pixels[p] = color < 0x80000000 ? 0 : color | 0xFF000000;
+        }
+        return new(image.Width, image.Height, image.Pixels);
+    }
+
+    private Atlas ReadCollection(TiledAtlas source, IReadOnlyDictionary<int, TiledImage> images, ref int remainingPixels)
+    {
+        var cells = new Dictionary<int, CellImage>(images.Count);
+        int extent = 0;
+        foreach (var (id, input) in images)
+        {
+            if (id < 0 || id > GidMask - source.FirstGid)
+                throw new InvalidDataException($"Invalid tile {id} in collection '{source.Name}'.");
+            var image = ReadImage(input.Png, source.Name, input.TransparentRgb, input.Width, input.Height, ref remainingPixels);
+            if (image.Width > tileWidth || image.Height > tileHeight ||
+                (source.ScaleToGrid && (image.Width != tileWidth || image.Height != tileHeight)))
+                throw new InvalidDataException($"Tile {id} in '{source.Name}' cannot fit its grid without resizing.");
+            cells.Add(id, image);
+            extent = System.Math.Max(extent, id + 1);
+        }
+        if (extent == 0 || source.Collisions?.Any(c => !cells.ContainsKey(c.Key) || c.Value is < 0 or > 255) == true)
+            throw new InvalidDataException($"Invalid tile range or collision property in collection '{source.Name}'.");
+        return new(source, 0, 1, extent, [], cells);
+    }
+
     public TiledGraphics(int tileWidth, int tileHeight, IReadOnlyList<TiledAtlas> atlases)
     {
         if (tileWidth is < 1 or > 4096 || tileHeight is < 1 or > 4096)
@@ -63,19 +120,16 @@ internal sealed class TiledGraphics
             if (source.Margin is < 0 or > 65_536 || source.Spacing is < 0 or > 65_536)
                 throw new InvalidDataException($"Invalid spacing or margin in tileset '{source.Name}'.");
 
-            (int Width, int Height, uint[] Pixels) image;
-            try
+            if (source.Images is { } images)
             {
-                image = ProjectPng.Decode(source.Png, remainingPixels);
+                var group = ReadCollection(source, images, ref remainingPixels);
+                this.atlases[i] = group;
+                firstGids[i] = source.FirstGid;
+                nextGid = source.FirstGid + (uint)group.Count;
+                continue;
             }
-            catch (InvalidDataException error)
-            {
-                throw new InvalidDataException($"Cannot decode the PNG for tileset '{source.Name}'. {error.Message}", error);
-            }
-            remainingPixels -= image.Pixels.Length;
-            if (source.ImageWidth != 0 && source.ImageWidth != image.Width ||
-                source.ImageHeight != 0 && source.ImageHeight != image.Height)
-                throw new InvalidDataException($"Tileset '{source.Name}' image dimensions disagree with its PNG.");
+            var image = ReadImage(source.Png, source.Name, source.TransparentRgb, source.ImageWidth,
+                source.ImageHeight, ref remainingPixels);
             int columns = (image.Width - 2 * source.Margin + source.Spacing) / (tileWidth + source.Spacing);
             int rows = (image.Height - 2 * source.Margin + source.Spacing) / (tileHeight + source.Spacing);
             if (columns <= 0 || rows <= 0 || source.Columns != 0 && source.Columns != columns)
@@ -84,17 +138,6 @@ internal sealed class TiledGraphics
             if (count <= 0 || count > columns * rows || source.FirstGid + count - 1 > GidMask ||
                 source.Collisions?.Any(c => c.Key < 0 || c.Key >= count || c.Value is < 0 or > 255) == true)
                 throw new InvalidDataException($"Invalid tile range or collision property in tileset '{source.Name}'.");
-
-            // Normalize before deduplication, using IndexedTilesheet's native one-bit alpha threshold.
-            for (int p = 0; p < image.Pixels.Length; p++)
-            {
-                uint color = image.Pixels[p];
-                if (source.TransparentRgb == (color & 0xFFFFFF))
-                    color = 0;
-                if ((color >> 24) is > 0 and < 255)
-                    HasPartialAlpha = true;
-                image.Pixels[p] = color < 0x80000000 ? 0 : color | 0xFF000000;
-            }
             this.atlases[i] = new(source, image.Width, columns, count, image.Pixels);
             firstGids[i] = source.FirstGid;
             nextGid = source.FirstGid + (uint)count;
@@ -118,10 +161,10 @@ internal sealed class TiledGraphics
         return id;
     }
 
-    internal int TileCount(uint firstGid)
+    internal bool HasTile(uint firstGid, int id)
     {
         int index = Array.BinarySearch(firstGids, firstGid);
-        return index < 0 ? 0 : atlases[index].Count;
+        return index >= 0 && atlases[index].Contains(id);
     }
 
     // Animation frames select only the graphic. Flips and collision belong to
@@ -233,11 +276,30 @@ internal sealed class TiledGraphics
         var atlas = atlases[slot];
         var source = atlas.Source;
         int placed = (int)(gid - source.FirstGid);
+        if (!atlas.Contains(placed))
+            throw new InvalidDataException($"Missing tile {placed} in collection '{source.Name}'.");
         int id = frame ?? placed;
         if ((uint)id >= atlas.Count)
             throw new InvalidDataException($"Animation frame {id} falls outside tileset '{source.Name}'.");
-        int sx = source.Margin + id % atlas.Columns * (tileWidth + source.Spacing);
-        int sy = source.Margin + id / atlas.Columns * (tileHeight + source.Spacing);
+        // Orthogonal tile layers anchor the image to the bottom-left of
+        // the cell. Leave the padding transparent, also on animation changes.
+        uint[] input = atlas.Pixels;
+        int stride = atlas.Width;
+        int sx, sy;
+        if (atlas.Images is { } images)
+        {
+            if (!images.TryGetValue(id, out var tile))
+                throw new InvalidDataException($"Missing tile {id} in collection '{source.Name}'.");
+            stride = tile.Width;
+            input = tile.Pixels;
+            sx = 0;
+            sy = tile.Height - tileHeight;
+        }
+        else
+        {
+            sx = source.Margin + id % atlas.Columns * (tileWidth + source.Spacing);
+            sy = source.Margin + id / atlas.Columns * (tileHeight + source.Spacing);
+        }
         bool mirror = (raw & Horizontal) != 0, flip = (raw & Vertical) != 0, transpose = (raw & Diagonal) != 0;
         if (transpose && tileWidth != tileHeight)
             throw new InvalidDataException($"Diagonal flip on non-square Tiled GID {gid} cannot be represented.");
@@ -252,7 +314,7 @@ internal sealed class TiledGraphics
                 // Inverse sampling undoes H/V first, then the diagonal (Tiled swaps axes first when drawing).
                 int u = mirror ? tileWidth - 1 - (x - dx) : x - dx;
                 int sourceX = sx + (transpose ? v : u), sourceY = sy + (transpose ? u : v);
-                pixels[y * Side + x] = atlas.Pixels[sourceY * atlas.Width + sourceX];
+                pixels[y * Side + x] = sourceY < 0 || sourceX >= stride ? 0u : input[sourceY * stride + sourceX];
             }
         }
 

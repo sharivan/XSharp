@@ -125,8 +125,16 @@ public sealed partial class TiledMapImporter
                 Warn("The foreground contains invisible collision tiles. Check visibility before playtesting.");
         }
         foreach (var atlas in atlases)
-            assets.Add(ImageEntry(atlas), atlas.Png);
-        if (atlases.Count == 1)
+        {
+            if (atlas.Images is { } images)
+            {
+                foreach (var (id, image) in images)
+                    assets.Add(CollectionEntry(atlas.FirstGid, id), image.Png);
+            }
+            else
+                assets.Add(ImageEntry(atlas), atlas.Png);
+        }
+        if (atlases.Count == 1 && atlases[0].Images == null)
             definitions.SourceImage = ImageEntry(atlases[0]);
         assets.Add("authoring/tiles/Tiled" + TileDefinitions.Extension, definitions.Bytes());
 

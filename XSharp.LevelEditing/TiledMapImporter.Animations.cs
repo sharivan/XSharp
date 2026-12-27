@@ -9,7 +9,7 @@ public sealed partial class TiledMapImporter
     // The entity schema accepts at most 4096 unsigned words per array.
     private const int MaxPairs = 2048;
     private readonly record struct Frame(int TileId, ushort Milliseconds);
-    private sealed record Animation(uint FirstGid, int HighestId, Frame[] Frames);
+    private sealed record Animation(uint FirstGid, int LocalId, Frame[] Frames);
     private readonly record struct AnimationKey(uint RawGid, int SourceX, int SourceY);
     private sealed record AnimationTrack(ushort[] Frames, List<int>? Cells);
 
@@ -22,13 +22,11 @@ public sealed partial class TiledMapImporter
         if (sourceFrames.GetArrayLength() is 0 or > MaxPairs || localId > TiledGraphics.GidMask - firstGid)
             throw new InvalidDataException($"Invalid or oversized animation for local tile {localId}.");
         var frames = new List<Frame>();
-        int highest = localId;
         foreach (var sourceFrame in sourceFrames.EnumerateArray())
         {
             int id = Integer(sourceFrame, "tileid"), duration = Integer(sourceFrame, "duration");
             if (id < 0 || duration <= 0)
                 throw new InvalidDataException($"Tile {localId} needs nonnegative frame IDs and positive millisecond durations.");
-            highest = System.Math.Max(id, highest);
             // Split only at the storage limit. Keep the original timescale,
             // including repeated frames and durations shorter than an update.
             while (duration > 0)
@@ -40,17 +38,24 @@ public sealed partial class TiledMapImporter
                 duration -= step;
             }
         }
-        if (!animations.TryAdd(firstGid + (uint)localId, new(firstGid, highest, frames.ToArray())))
+        if (!animations.TryAdd(firstGid + (uint)localId, new(firstGid, localId, frames.ToArray())))
             throw new InvalidDataException($"Duplicate animation for tile {localId} in tileset {firstGid}.");
     }
 
     private void ValidateAnimations(TiledGraphics graphics)
     {
-        // A missing tilecount is derived from the actual PNG. A local frame
-        // index must never resolve into a neighboring sheet's global range.
+        // A collection can have missing IDs even below the declared tilecount.
         foreach (var animation in animations.Values)
-            if (animation.HighestId >= graphics.TileCount(animation.FirstGid))
-                throw new InvalidDataException($"Animated tile or frame {animation.HighestId} falls outside tileset {animation.FirstGid}.");
+        {
+            Validate(animation.LocalId);
+            foreach (var frame in animation.Frames) Validate(frame.TileId);
+
+            void Validate(int id)
+            {
+                if (!graphics.HasTile(animation.FirstGid, id))
+                    throw new InvalidDataException($"Animated tile or frame {id} falls outside tileset {animation.FirstGid}.");
+            }
+        }
     }
 
     private bool IsAnimated(uint gid) => animations.ContainsKey(gid & TiledGraphics.GidMask);
