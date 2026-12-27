@@ -731,6 +731,15 @@ namespace XSharp.Engine.Entities
                             // cell and must not rebind it on the next input.
                             if (start.Game == OriginalGame.X2 && Physics is MegaManX2PhysicsProfile)
                                 x1RequestImage = x2MovementRequestTicks = null;
+                            else if (start.Game == OriginalGame.X3 && UsesX3GroundPresentation)
+                            {
+                                x1RequestImage = x2MovementRequestTicks = null;
+                                x3WalkIdlePending = x3IdleInitializing = false;
+                                x3StandingShotAge = null;
+                                // $04:8376 -> $A617 advances the imported row
+                                // unless +$50 underflows and rebinds it once.
+                                x3NeutralRecoilExpiry = slot[0x50] == 0;
+                            }
                             CurrentAnimation.Start(frame);
                         }
                     }
