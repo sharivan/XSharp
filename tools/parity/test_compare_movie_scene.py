@@ -221,6 +221,60 @@ class SceneComparisonTests(unittest.TestCase):
                 managed = scene.compare(self.movie, self.trace, None, [], self.root)
                 self.assertEqual(managed['observations'], totals)
 
+    def test_two_generations_cannot_link_different_slots_in_one_registry_frame(self):
+        self.fixture('x2')
+        row = self.rows[1]
+        for generation, address in ((1, 0xD18), (2, 0xD58)):
+            row['entities'][f'entity:2:{generation}'] = dict(
+                type='XSharp.Engine.Entities.Enemies.Scriver', index=2, slot=address,
+                position=[0, 0], visible=False, state=dict(alive=True, spawning=False))
+            self.samples[scene.SIZE + address] = 1
+            self.samples[scene.SIZE + address + 10] = 9
+        self.rows[0]['entities'].pop('entity:2:1')
+        self.rows[2]['entities'].pop('entity:2:1')
+        self.write()
+        for entry in (self.entry, None):
+            with self.subTest(paired=bool(entry)):
+                observed = []
+                with self.assertRaisesRegex(ValueError, 'identity.*frame 1'):
+                    scene.compare(self.movie, self.trace, entry, [], self.root, actor_observer=observed.append)
+                self.assertFalse(observed)
+
+    def test_managed_registry_identity_and_trigger_references_are_checked_per_frame(self):
+        for fault in ('malformed', 'zero', 'alias', 'index', 'bool', 'player', 'type', 'stale', 'trigger'):
+            with self.subTest(fault=fault):
+                self.fixture('x1')
+                row = self.rows[1]
+                actors = row['entities']
+                key = 'entity:2:1'
+                if fault in ('malformed', 'zero', 'alias'):
+                    bad = dict(malformed='other', zero='entity:2:0', alias='entity:02:1')[fault]
+                    actors[bad] = actors.pop(key)
+                elif fault == 'index':
+                    actors[key]['index'] = 3
+                elif fault == 'bool':
+                    actors['entity:1:1'] = dict(actors.pop(key), index=True)
+                elif fault == 'player':
+                    row['player']['index'] = 2
+                elif fault == 'type':
+                    actors[key]['type'] = 'DifferentOwner'
+                elif fault == 'stale':
+                    actors['entity:2:2'] = actors.pop(key)
+                    # The last frame still claims generation one.
+                else:
+                    row['other']['triggers']['entity:2:2'] = dict(enabled=True, contacts=[])
+                self.write()
+                with self.assertRaisesRegex(ValueError, 'identity'):
+                    self.compare()
+
+    def test_reused_index_can_change_type_with_a_new_generation(self):
+        for row in self.rows[1:]:
+            actors = row['entities']
+            actors['entity:2:2'] = dict(actors.pop('entity:2:1'), index=2, type='Replacement')
+            row['other']['triggers']['entity:2:2'] = dict(enabled=True, contacts=[])
+        self.write()
+        self.assertEqual(self.compare()['actorComparison']['states'], 3)
+
     def test_census_preserves_zero_counts_and_the_empty_inventory(self):
         for row in self.rows:
             row['entities'].clear()

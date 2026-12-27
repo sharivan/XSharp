@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import zipfile
 import zlib
 
@@ -169,6 +170,11 @@ def managed_pose(actor, game):
     """Project only reviewed presentation choices. Atlas offsets are not native image IDs."""
     x = actor['state']['player']
     clocks = x if game == 'x2' else (x.get('x1') or {}) if game == 'x1' else {}
+    if game == 'x2' and x.get('x2Scene') is not None:
+        pose = x['x2Scene']
+        require(isinstance(pose, dict) and type(pose.get('image')) is int and 0 <= pose['image'] < 128 and
+                type(pose.get('ticks')) is int and 0 < pose['ticks'] <= 255, 'Invalid X2 scene pose')
+        return pose['image'], pose['ticks']
     if x.get('armorImage') is not None:
         arm = x.get('arm', {})
         if arm.get('active'):
@@ -390,6 +396,33 @@ def score(metrics, frame, observed):
             record.setdefault('firstDifference', dict(frame=frame, native=expected, managed=actual))
 
 
+ENTITY_KEY = re.compile(r'entity:(0|[1-9][0-9]*):([1-9][0-9]*)')
+
+
+def check_identities(row, frame, registry):
+    """MovieSceneTrace.Identity assigns generations per managed factory index, independent of WRAM."""
+    actors = row['entities']
+    message = f'Invalid managed identity at frame {frame}'
+    require(isinstance(actors, dict) and row['other']['triggers'].keys() <= actors.keys(), message)
+    player = (row['player'] or {}).get('index')
+    require(player is None or type(player) is int and player >= 0, message)
+    seen = set()
+    for key, actor in actors.items():
+        match = ENTITY_KEY.fullmatch(key)
+        require(match and isinstance(actor, dict) and isinstance(actor.get('type'), str) and actor['type'].strip(),
+                message)
+        index, generation = int(match[1]), int(match[2])
+        declared = actor.get('index', index)
+        require(type(declared) is int and declared == index and index != player and index not in seen, message)
+        seen.add(index)
+        # The player and camera have separate domains. A generation can
+        # advance by more than one between appearances in this registry.
+        previous = registry.get(index)
+        owner = generation, actor['type']
+        require(previous is None or previous == owner or generation > previous[0], message)
+        registry[index] = owner
+
+
 def inventory(actors, data, game, observations):
     # Census only. A link to the same address never proves a slot's identity or its state.
     require(isinstance(actors, dict), 'Expected managed entities by identity')
@@ -495,6 +528,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
     animation = None
     password = PasswordComparison() if source and identity['game'] == 'x1' else None
     observations = Counter()
+    registry = {}
     digest = hashlib.sha256()
     engine_digest = hashlib.sha256()
     missing = set()
@@ -516,6 +550,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
                     isinstance(row['unmapped'], list) and row['unmapped'] and
                     all(isinstance(k, str) and k.strip() for k in row['unmapped']),
                     f'Invalid diagnostic coverage at frame {frame}')
+            check_identities(row, frame, registry)
             missing.update(row['unmapped'])
             data = native.read(SIZE) if native else None
             if native:

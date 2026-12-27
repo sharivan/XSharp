@@ -179,6 +179,10 @@ class X1PasswordMovieTests(unittest.TestCase):
         test.samples[0x1F9B], test.samples[0x1FA0], test.samples[0xB9E] = 4, 0x16, 249
         for index in (1, 2):
             data, row = stage(index - 1)
+            # Replacing the gameplay actors with HUD widgets reuses their indices.
+            for key in test.rows[0]['entities']:
+                actor = row['entities'].pop(key)
+                row['entities'][f'entity:{actor["index"]}:2'] = actor
             test.rows[index].update(row)
             test.samples[index * 8192:(index + 1) * 8192] = data
         test.write()

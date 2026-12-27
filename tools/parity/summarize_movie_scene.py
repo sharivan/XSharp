@@ -117,11 +117,19 @@ def metrics(row):
     if animation is None and row.get('game') == 'x2':
         fields['X2 script', 'observer'] = 'not reported'
     elif animation is not None:
+        require(row.get('game') == 'x2', 'Unexpected X2 animation observer')
         status = animation['status']
         require(status in ('unsupported', 'queue-only', 'managed-only', 'compared'), 'Unknown animation scope')
-        require(status != 'unsupported' or not animation.get('metrics'), 'Unsupported script has scores')
+        script = animation.get('metrics', {})
+        require(status != 'unsupported' or not script, 'Unsupported script has scores')
+        require(status == 'unsupported' or (status == 'compared') == (row['status'] == 'compared'),
+                'Script and scene disagree about the WRAM reference')
+        require(status != 'queue-only' or 'transferQueue' in script, 'Missing queue comparison')
         fields['X2 script', 'observer'] = status
-        for key, metric in animation.get('metrics', {}).items():
+        for key, metric in script.items():
+            # Only the independently recorded transfer queue can be scored without WRAM.
+            if status != 'compared' and not (status == 'queue-only' and key == 'transferQueue'):
+                require(not metric['equal'] and not metric['different'], 'Script scores without a reference')
             fields['X2 script', field(key)] = score(metric, row['observedStates'])
     return fields
 

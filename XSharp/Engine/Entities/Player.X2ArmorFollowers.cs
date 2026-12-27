@@ -51,11 +51,12 @@ public partial class Player
             return;
         }
 
-        var (image, ticks) = X2FollowerCell();
+        var scene = X2ScenePresentation;
+        var (image, ticks) = scene is { } pose ? ((byte?)pose.Image, (byte?)pose.Ticks) : X2FollowerCell();
         // $2F:A617 and A61A both draw 55. On dash tick three the script
         // advances to the other one-tick entry. $08:C43E and B76F can also
         // reselect a firing image while the chain sustains the shot timer.
-        bool rebind = DashingOnly && dashFrameCounter == 3 ||
+        bool rebind = scene?.Rebind == true || DashingOnly && dashFrameCounter == 3 ||
             Shooting && shotFrameCounter <= 1 && UsesX2ChainFiringTimer ||
             Falling && x1FallGunAge == 1;
         x2ArmorFollowers.Advance(Origin, Visible, Direction == Direction.RIGHT, image, ticks, rebind);
@@ -65,7 +66,6 @@ public partial class Player
     {
         // Match the player's existing presentation precedence without
         // advancing its clocks or looking up graphics on a render device.
-        if (GigaCrushInvulnerable) return (GigaCrush.Image, null);
         if (TryGetNativeArmorPose(out var armor) && armor.Game == OriginalGame.X2)
             return (armor.Image, nativeArmFiring?.Snapshot.Remaining);
         if (HorizontalDashPresentation is { } dash) return (dash.Image, dash.Ticks);

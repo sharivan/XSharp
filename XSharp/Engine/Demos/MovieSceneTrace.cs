@@ -246,6 +246,7 @@ public sealed class MovieSceneTrace
             charge = x.NativeBusterChargeState, x1Charge = x.X1BusterChargeState,
             arm = x.NativeArmFiringState,
             x2ArmorFollowers = x.X2Followers == null ? null : MovieSceneActors.X2Armor(x, Identity(x)),
+            x2Scene = engine.CurrentGame == OriginalGame.X2 ? x.X2ScenePresentation : null,
             armorImage = x.TryGetNativeArmorPose(out var armor, out var x3ArmorTicks) ? (int?)armor.Image : null,
             x3ArmorTicks,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new

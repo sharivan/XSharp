@@ -111,7 +111,9 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public void RequestCelebration()
     {
         if (!owned) return;
-        wait?.Cancel(); celebration = new(); Phase = ScenePhase.Celebration;
+        // $29:962D queues $08:B613 after the current player pass. Keep
+        // the outgoing wait cell through this update's presentation.
+        celebration = new(); Phase = ScenePhase.Celebration;
     }
     /// <summary>The admitting body invokes this after the native inner contact.
     /// Capture retains X's fraction and vertical motion. Body position supplies
@@ -195,6 +197,8 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public PlayerControlFrame AdvancePlayerControl(Player player)
     {
         static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
+        if (Phase == ScenePhase.Celebration && wait?.Active == true)
+            wait.Cancel();
         if (wait?.Active == true)
         {
             if (Phase == ScenePhase.AcquisitionWait && wait.Snapshot.Phase == X2PlayerWaitControl.Phase.Pending)
@@ -215,11 +219,28 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         }
         return new(player.Velocity, Vector.NULL_VECTOR, PlayerState.STAND);
     }
+    // $08:B613 releases control before the next idle visit. The final
+    // celebration record stays selected through the release update.
+    private bool ShowsCelebration => Phase == ScenePhase.Celebration && celebration?.Snapshot is { Entry: >= 0 };
+
+    internal Player.X2SceneImage? PresentationFor(Player player)
+    {
+        if (!owned || !ReferenceEquals(player, owner?.Target)) return null;
+        if (ShowsCelebration)
+        {
+            var state = celebration.Snapshot;
+            var entry = X2CapsulePlayerData.Celebration[state.Entry];
+            return new Player.X2SceneImage(entry.Image, state.Remaining,
+                state.Entry > 0 && !state.Finished && state.Remaining == entry.Duration);
+        }
+        return wait?.Waiting == true ? new Player.X2SceneImage(wait.Image, wait.Snapshot.Remaining) : null;
+    }
+
     public PlayerPoseOverlay? GetPlayerPose(Player player)
     {
         if (!owned || !ReferenceEquals(player, owner?.Target)) return null;
         bool Prepared(string key) => Engine.GetSpriteSheetByName(key) != null;
-        if (celebration?.Presenting == true) return X2CapsulePresentation.SelectCelebration(Engine.PlayerArmorEquipment, Prepared);
+        if (ShowsCelebration) return X2CapsulePresentation.SelectCelebration(Engine.PlayerArmorEquipment, Prepared);
         return wait?.Waiting == true ? X3CapsulePresentation.SelectWaitPose(Engine.PlayerArmorEquipment, wait.Image,
             Engine.PlayerProfile.SourceGame ?? OriginalGame.X2, Prepared) : null;
     }

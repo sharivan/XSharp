@@ -369,7 +369,10 @@ class X2ActorsTests(unittest.TestCase):
         case.write()
         records = []
         result = scene.compare(case.movie, case.trace, case.entry, [], case.root, actor_observer=records.append)
-        self.assertEqual(result['observations']['noUniqueManagedLink'], 3)
+        census = result['observations']
+        self.assertEqual(census['occupiedEnemySlots'], 3)
+        self.assertEqual(census['linkedPositionsEqual'], 3)
+        self.assertEqual(census.get('noUniqueManagedLink', 0), 0)
         self.assertEqual(result['actorComparison']['pools']['enemy']['matchedHidden'], 3)
         self.assertEqual([record['frame'] for record in records], [0, 1, 2])
         self.assertFalse(result['wholeSceneParity'])
