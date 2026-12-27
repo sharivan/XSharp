@@ -485,11 +485,13 @@ public class Camera : Entity
         player is { Physics: StrictMegaManXPhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
         !NoConstraints && !Engine.NoCameraConstraints && Engine.CameraFocusScreenBounds == null;
 
-    internal void RestoreX1HorizontalFollow(int? left, int right, int focusX)
+    internal void RestoreX1Follow(int? left, int right, int focusX, Vector? previousScroll)
     {
         followLeft = left;
         followRight = right;
         previousFocusX = focusX;
+        if (previousScroll is Vector saved)
+            PreviousScroll = saved;
     }
 
     private void FollowX1HorizontalBounds(Player player)

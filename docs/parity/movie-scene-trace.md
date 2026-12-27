@@ -232,6 +232,25 @@ reports a native buster controller, `chargeClock`, `chargePhase` and
 X2 and X3 use a counter. Older traces can still supply READY and finite
 invincibility observations. All metrics remain partial diagnostics.
 
+For the standard constrained X1 camera in [foreground phase 2](native-code/x1/x1-camera-scroll.md),
+`requestedBounds` compares the live engine constraints with the requested
+origin limits at `$1E5E/$1E60/$1E68/$1E6E`. `bounds` compares the effective
+limits at `$1E56/$1E58/$1E5A/$1E5C` with the current vertical follow edges
+and horizontal pin. A released horizontal pair uses the engine constraints.
+Both metrics use world edges in 16.16 and add the 256 by 224 viewport to
+the maximum origin. A missing follow sample leaves the effective limits
+unavailable. `x1PreviousScroll` compares `$1E6A/$1E6C` to the previous
+camera position, seeded once on import and then saved before movement.
+
+The [X1 buster](native-code/x1/x1-buster-charge.md) also exposes the release
+level (`x1ChargePaletteLevel`, `+$5B`), the next palette offset
+(`x1ChargePaletteIndex`, `+$82`) and the cue flag (`x1ChargeCue`, `+$87`
+bit 6). These values do not measure rendered colors or sound output. The
+idle countdown and palette offset survive a release. On the next hold,
+the first update resets the countdown and the transition into phase 4
+resets the palette offset. The importer retains valid dormant values for
+initialized players with an idle level and timer.
+
 ## Managed entities
 
 Each managed entity key names a factory slot and generation. Reuse creates

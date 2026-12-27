@@ -7,7 +7,8 @@ from verified_movies import require
 FIELDS = ('logicCounter', 'taskCounter', 'brightness', 'readyRemaining', 'invincibilityTimer',
           'chargePhase', 'chargeClock', 'chargePaletteTimer', 'x2BaseCharging', 'resourceKey',
           'healthCapacity', 'lives', 'heartTankCount',
-          'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset')
+          'armorMask', 'chipMask', 'rideArmorMask', 'subTanks', 'weaponMask', 'weaponEnergy', 'selectedWeaponOffset',
+          'x1PreviousScroll', 'x1ChargePaletteLevel', 'x1ChargePaletteIndex', 'x1ChargeCue')
 
 # Per-game addresses from the life-cycle and pause-open reviews, BizHawkStart,
 # BizHawkImport and the StageOpening tests. The weapon address is the flag
@@ -54,6 +55,10 @@ def validate(other, player, frame):
                                  all(type(n) is int for n in resource)), message)
     if values['chargeMapped']:
         require(player and all(_integer(n) for n in _charge(game, player)), message)
+        if game == 'x1':
+            charge = player['state']['player']['x1Charge']
+            require(all(k not in charge or _integer(charge[k]) for k in ('paletteLevel', 'paletteIndex')) and
+                    ('soundActive' not in charge or type(charge['soundActive']) is bool), message)
     base = values.get('x2BaseCharge')
     if base is not None:
         require(game == 'x2' and player and not values['chargeMapped'] and isinstance(base, dict) and
@@ -113,11 +118,58 @@ def _fraction(value, units):
     return [value // common, units // common]
 
 
+def _x1_camera(data, camera):
+    """X1 scroll work area $1E48. The two limit pairs can move independently."""
+    if not camera or data[0x1E49] != 2:
+        return {}
+    state = camera.get('state')
+    if (not isinstance(state, dict) or state.get('size') != [256 << 16, 224 << 16] or
+            state.get('unconstrained') is not False or 'focus' not in state or state['focus'] is not None):
+        return {}
+
+    def word(address):
+        return int.from_bytes(data[address:address+2], 'little')
+
+    def limits(key, addresses, actual):
+        left, right, top, bottom = map(word, addresses)
+        if actual is not None and left <= right and top <= bottom:
+            result[key] = ([left << 16, top << 16, (right + 256) << 16, (bottom + 224) << 16], actual)
+
+    result = {}
+    previous = state.get('previousScroll')
+    if previous is not None:
+        require(isinstance(previous, list) and len(previous) == 2 and all(type(v) is int for v in previous),
+                'Invalid X1 previous camera scroll')
+        result['x1PreviousScroll'] = ([word(0x1E6A) << 16, word(0x1E6C) << 16], previous)
+
+    # Engine.CameraConstraintsBox holds the live request. FollowSnapshot
+    # holds the effective vertical edges and any temporary horizontal pin.
+    requested = camera.get('bounds')
+    limits('requestedBounds', (0x1E5E, 0x1E60, 0x1E68, 0x1E6E), requested)
+    follow = camera.get('transition')
+    if not isinstance(follow, dict) or not {'left', 'right', 'top', 'bottom'} <= follow.keys():
+        return result
+    left, right, top, bottom = (follow[k] for k in ('left', 'right', 'top', 'bottom'))
+    require(all(v is None or type(v) is int for v in (left, right, top, bottom)),
+            'Invalid X1 camera follow limits')
+    if top is None or bottom is None:
+        return result
+    if left is None and right is None and requested is not None:
+        left, right = requested[0], requested[2]
+    elif left is not None and right is not None:
+        # Only the horizontal pair is in origin coordinates.
+        right += 256 << 16
+    else:
+        return result
+    limits('bounds', (0x1E56, 0x1E58, 0x1E5A, 0x1E5C), [left, top, right, bottom])
+    return result
+
+
 def measurements(game, data, row):
     logic, intensity, lives, equipment, tanks, flags, slot, ready, cursor = _LAYOUT[game]
     other, player = row['other'], row['player']
     values = other.get('globals', {})
-    observed = {}
+    observed = _x1_camera(data, row.get('camera')) if game == 'x1' else {}
     remaining = _ready_remaining(game, data, ready, cursor)
     if remaining is not None:
         observed['readyRemaining'] = (remaining, other['timing'].get('ready'))
@@ -129,13 +181,27 @@ def measurements(game, data, row):
         active = player['state'].get('invincible')
         if timer is not None and ((active is False and timer == 0) or (active is True and timer > 0)):
             observed['invincibilityTimer'] = (data[slot+0x6B], timer)
+        base_x2 = (game == 'x2' and not data[equipment] & 2 and
+                   data[slot+0x33] == 0 and data[slot+0x58] in (0, 2, 4, 6))
         if values.get('chargeMapped'):
             phase, clock, palette = _charge(game, player)
             observed['chargePhase'] = (data[slot+0x58], phase)
             observed['chargeClock'] = (data[slot+0x57], clock)
             observed['chargePaletteTimer'] = (data[slot+0x5A], palette)
-        elif (game == 'x2' and values.get('x2BaseCharge') is not None and not data[equipment] & 2 and
-              data[slot+0x33] == 0 and data[slot+0x58] in (0, 2, 4, 6)):
+            if game == 'x1':
+                charge = player['state']['player']['x1Charge']
+                if 'paletteLevel' in charge:
+                    observed['x1ChargePaletteLevel'] = (data[slot+0x5B], charge['paletteLevel'])
+                if 'paletteIndex' in charge:
+                    observed['x1ChargePaletteIndex'] = (data[slot+0x82], charge['paletteIndex'])
+                if 'soundActive' in charge:
+                    observed['x1ChargeCue'] = (bool(data[slot+0x87] & 64), charge['soundActive'])
+            inventory = values.get('inventory')
+            if base_x2 and inventory and not inventory['armorMask'] & 2 and inventory['selectedWeaponOffset'] == 0:
+                # Keep the base-buster diagnostic across the move to a
+                # native charge clock, including idle and wrapped counters.
+                observed['x2BaseCharging'] = (data[slot+0x58] != 0, phase != 0)
+        elif base_x2 and values.get('x2BaseCharge') is not None:
             base = values['x2BaseCharge']
             active = data[slot+0x58] != 0
             observed['x2BaseCharging'] = (active, base['active'])

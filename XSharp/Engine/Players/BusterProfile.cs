@@ -131,6 +131,8 @@ public sealed record MegaManX2BusterProfile : BusterProfile
         Name = "x2";
         SourceGame = OriginalGame.X2;
         SpritePrefix = "X2/";
+        MinimumChargeFrames = 20;
+        FullChargeFrames = 80;
         // X2 $06:F4A2/F4C8, weapon indexes 00/01/03. Bosses use their own rows.
         LemonDamage = 3;
         SemiChargedDamage = 5;

@@ -281,7 +281,10 @@ public sealed class MovieSceneTrace
         var follow = camera.FollowSnapshot;
         return new
         {
-            position = Raw(camera.LeftTop), velocity = Raw(camera.Velocity),
+            // The X1 scroll registers include the current vertical pulse. Keep the
+            // tracking position separate so a shake is neither hidden nor added twice.
+            position = Raw(camera.LeftTop), foreground = Raw(engine.WorldCameraLeftTop),
+            velocity = Raw(camera.Velocity),
             bounds = Edges(engine.CameraConstraintsBox),
             requestedBounds = requested.HasValue ? Edges(requested.Value) : null,
             target = Identity(camera.FocusOn),

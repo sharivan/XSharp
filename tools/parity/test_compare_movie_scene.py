@@ -266,6 +266,31 @@ class SceneComparisonTests(unittest.TestCase):
         self.assertEqual(result['metrics']['image']['equal'], 3)
         self.assertEqual(result['metrics']['imageTimer']['equal'], 3)
 
+    def test_x1_uses_post_shake_scroll_even_if_another_camera_value_would_match(self):
+        first = self.rows[0]['camera']
+        first['position'][1] = 29 << 16
+        first['foreground'] = [13 << 16, 31 << 16]
+        # A correct anchor cannot rescue a wrong foreground, even by one subpixel.
+        self.rows[1]['camera']['foreground'] = [13 << 16, (31 << 16) + 1]
+        self.write()
+        metrics = self.compare()['metrics']
+        self.assertEqual(metrics['camera']['equal'], 2)
+        self.assertEqual(metrics['camera']['firstDifference']['frame'], 1)
+        self.assertEqual(metrics['motionCameraHealthRng']['equal'], 2)
+
+    def test_other_camera_layouts_keep_their_own_measurement(self):
+        for game in ('x2', 'x3'):
+            self.fixture(game)
+            self.rows[0]['camera']['foreground'] = [13 << 16, 33 << 16]
+            self.write()
+            self.assertEqual(self.compare()['metrics']['camera']['equal'], 3)
+
+    def test_invalid_foreground_cannot_fall_back_to_tracking_position(self):
+        self.rows[1]['camera']['foreground'] = [13 << 16]
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'camera'):
+            self.compare()
+
     def test_subpixels_and_stored_vs_physical_velocity(self):
         self.rows[0]['player']['position'][0] += 1
         self.rows[1]['player']['velocity'][0] += 2
@@ -395,6 +420,31 @@ class SceneComparisonTests(unittest.TestCase):
                 self.assertEqual(dict(frame=0, native=2, managed=4), metrics['chargePhase']['firstDifference'])
                 self.assertEqual(2, metrics['chargePhase']['unavailable'])
                 self.assertEqual(3, metrics['weaponMask']['unavailable'])
+
+    def test_native_x2_base_charge_includes_idle_counter_and_excludes_armed_or_special_slots(self):
+        self.fixture('x2')
+        for i, row in enumerate(self.rows):
+            data = memoryview(self.samples)[i*8192:(i+1)*8192]
+            data[0xA2F], data[0xA30], data[0xA32] = ((103, 0, 0), (0, 2, 0), (20, 4, 4))[i]
+            row['other']['globals'] = dict(logicCounter=None, taskCounter=None, healthCapacity=16 << 16,
+                                           brightness=15, chargeMapped=True, x2BaseCharge=None,
+                                           inventory=dict(lives=2, heartTankCount=0, armorMask=0, subTanks=[-1]*4,
+                                                          chipMask=None, rideArmorMask=None, weaponMask=0,
+                                                          selectedWeaponOffset=0, weaponEnergy=[None]*8))
+            row['player']['state']['player']['charge'] = dict(
+                counter=(103, 0, 20)[i], phase=(0, 0, 4)[i], paletteTimer=(0, 0, 4)[i])
+        self.write()
+        metrics = self.compare()['metrics']
+        self.assertEqual(3, metrics['chargeClock']['equal'])
+        self.assertEqual(3, metrics['chargePaletteTimer']['equal'])
+        self.assertEqual(2, metrics['x2BaseCharging']['equal'])
+        self.assertEqual(dict(frame=1, native=True, managed=False), metrics['x2BaseCharging']['firstDifference'])
+
+        self.samples[0x1FD0] = 2
+        self.samples[8192+0xA0B] = 2
+        self.rows[2]['other']['globals']['inventory']['armorMask'] = 2
+        self.write()
+        self.assertEqual(3, self.compare()['metrics']['x2BaseCharging']['unavailable'])
 
     def test_x2_elapsed_buster_observes_real_active_clock_and_skips_released_native_bytes(self):
         self.fixture('x2')

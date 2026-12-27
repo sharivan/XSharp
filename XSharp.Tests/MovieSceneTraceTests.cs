@@ -116,6 +116,7 @@ public sealed class MovieSceneTraceTests : IDisposable
         {
             bool result = HoldTask();
             int frame = Engine.Demo.Position;
+            SetField("entityCameraShakeOffset", new Vector(0, frame == 2 ? 2 : 0));
             player.CurrentAnimation.CurrentFrame = frame;
             if (frame == 2)
             {
@@ -165,6 +166,8 @@ public sealed class MovieSceneTraceTests : IDisposable
             var view = row.GetProperty("camera");
             Assert.Equal(10 << 16, view.GetProperty("position")[0].GetInt32());
             Assert.Equal(20 << 16, view.GetProperty("position")[1].GetInt32());
+            Assert.Equal(10 << 16, view.GetProperty("foreground")[0].GetInt32());
+            Assert.Equal((frame == 2 ? 22 : 20) << 16, view.GetProperty("foreground")[1].GetInt32());
             Assert.Equal(501 << 16, view.GetProperty("bounds")[2].GetInt32());
             var other = row.GetProperty("other");
             Assert.Equal(123, other.GetProperty("rng").GetInt32());
@@ -417,8 +420,10 @@ public sealed class MovieSceneTraceTests : IDisposable
         }
     }
 
-    [Fact]
-    public void GlobalsObserveUnarmoredX2ElapsedChargeWithoutPublishingAnInactiveController()
+    [Theory]
+    [InlineData(true, 7, 2)]
+    [InlineData(false, 67, 4)]
+    public void GlobalsObserveOnlyTheActiveUnarmoredX2ChargeController(bool nativeTiming, byte counter, byte phase)
     {
         var runtime = new Mock<IRomLevelRuntime>();
         runtime.SetupGet(x => x.Type).Returns((byte)OriginalGame.X2);
@@ -426,10 +431,11 @@ public sealed class MovieSceneTraceTests : IDisposable
         var manager = new LevelTestGameManager(new LevelDefinition("diagnostic", () => Stream.Null));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Engine, manager);
         SetField("precachedPalettesByName", new Dictionary<string, int>());
-        Engine.PlayerBuster = XSharp.Engine.Players.BusterProfile.X2;
+        var x2 = XSharp.Engine.Players.BusterProfile.X2;
+        Engine.PlayerBuster = nativeTiming ? x2 : x2 with { MinimumChargeFrames = 4, FullChargeFrames = 60 };
         var slot = new byte[0x90];
-        slot[0x57] = 67;
-        slot[0x58] = 4;
+        slot[0x57] = counter;
+        slot[0x58] = phase;
         player.RestoreMovieCharge(OriginalGame.X2, slot);
         Engine.Demo.StartInputPlayback(movie);
         host.Protected().Setup<bool>("OnFrame").Returns(() =>
@@ -443,12 +449,26 @@ public sealed class MovieSceneTraceTests : IDisposable
         });
 
         Assert.Equal(4, Write());
-        var rows = Rows().Select(row => row.GetProperty("other").GetProperty("globals")).ToArray();
-        Assert.All(rows, globals => Assert.False(globals.GetProperty("chargeMapped").GetBoolean()));
-        Assert.True(rows[0].GetProperty("x2BaseCharge").GetProperty("active").GetBoolean());
-        Assert.Equal(67, rows[0].GetProperty("x2BaseCharge").GetProperty("elapsed").GetInt32());
-        Assert.False(rows[1].GetProperty("x2BaseCharge").GetProperty("active").GetBoolean());
-        Assert.Equal(0, rows[1].GetProperty("x2BaseCharge").GetProperty("elapsed").GetInt32());
+        var trace = Rows();
+        var rows = trace.Select(row => row.GetProperty("other").GetProperty("globals")).ToArray();
+        Assert.Equal(new[] { nativeTiming, nativeTiming, false, false },
+            rows.Select(row => row.GetProperty("chargeMapped").GetBoolean()));
+        if (nativeTiming)
+        {
+            Assert.All(rows, globals => Assert.Equal(JsonValueKind.Null, globals.GetProperty("x2BaseCharge").ValueKind));
+            static JsonElement Charge(JsonElement row) => row.GetProperty("player").GetProperty("state")
+                .GetProperty("player").GetProperty("charge");
+            Assert.Equal(counter, Charge(trace[0]).GetProperty("counter").GetByte());
+            Assert.Equal(phase, Charge(trace[0]).GetProperty("phase").GetByte());
+            Assert.Equal(0, Charge(trace[1]).GetProperty("phase").GetByte());
+        }
+        else
+        {
+            Assert.True(rows[0].GetProperty("x2BaseCharge").GetProperty("active").GetBoolean());
+            Assert.Equal(counter, rows[0].GetProperty("x2BaseCharge").GetProperty("elapsed").GetInt32());
+            Assert.False(rows[1].GetProperty("x2BaseCharge").GetProperty("active").GetBoolean());
+            Assert.Equal(0, rows[1].GetProperty("x2BaseCharge").GetProperty("elapsed").GetInt32());
+        }
         Assert.Equal(JsonValueKind.Null, rows[2].GetProperty("x2BaseCharge").ValueKind);
     }
 

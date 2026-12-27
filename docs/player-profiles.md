@@ -43,6 +43,21 @@ The types live in `XSharp.Engine.Players`. Environment selection is available as
 Custom remains the default for both. Configuration after level precache throws,
 so it cannot trigger first-use IO or change shots already in flight.
 
+### X2 base charge
+
+The built-in X2 buster and its packaged profile use the X2 clock at
+`$08:BBD1`. The first held update starts phase 2 at zero, even while
+a normal shot is firing. Counter 20 selects the semi-charged shot on held
+update 21. Counter 80 selects full charge on held update 81. The counter
+wraps after 255 while the full-charge phase remains active. A live charged
+projectile suspends the clock and still allows a new normal shot.
+
+An X2 buster with a custom pair of charge thresholds keeps the elapsed
+clock. Equipped arm upgrades retain their own rules. The
+[controller tests](../XSharp.Tests/X2BaseChargeTests.cs) and
+[native probes](../tools/parity/test_x2_bank08_base_charge.py) cover the
+shot edge, release thresholds, projectile gate and byte wrap.
+
 ### X1 charge policy
 
 `BusterProfile.X1` and `BusterProfile.X1Strict` share X1 sounds, artwork, damage

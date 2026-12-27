@@ -17,10 +17,14 @@ public partial class Player
             // Wall-kick release at $9B8B and landing completion at $99B0
             // also return before $B930.
             if (Physics is MegaManX2PhysicsProfile && Engine.PlayerBuster is Players.MegaManX2BusterProfile &&
-                Engine.SelectedSpecialWeapon == null &&
-                (NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 ||
-                 X2WallKickFallRequest || X2LandingIdleRequest || X2GroundRequestPresentation.HasValue))
-                return;
+                Engine.SelectedSpecialWeapon == null)
+            {
+                if (shotFrameCounter == 0)
+                    CaptureX2WalkResumeShot();
+                if (NormalJumping && jumping && !WallJumping && JumpScriptAge == 0 ||
+                    X2WallKickFallRequest || X2LandingIdleRequest || X2GroundRequestPresentation.HasValue)
+                    return;
+            }
 
             if (++shotFrameCounter > Consts.SHOT_DURATION)
             {

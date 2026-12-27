@@ -25,6 +25,22 @@ public partial class Player
          TopLadderDescending && topLadderDescentPhase == TopLadderDescentPhase.INITIALIZE)
             ? x2GroundRequest : null;
 
+    private void CaptureX2WalkResumeShot()
+    {
+        // $08:96E9 calls $B79A on the outgoing idle action. A successful
+        // launch installs $2F:A540 with all five ticks before $9717 returns.
+        // UpdateWeaponInput runs after managed movement selected WALK.
+        if (x2ControllerGroundPose != 0 || !WalkingOnly || !initializeWalkingAfterTransition ||
+            !Physics.UseOriginalWalkingStartTiming || !Physics.UseOriginalWalkingResumeTiming ||
+            WalkingResumeUpdatesRemaining == 0 || HasNativeArmUpgrade || IsCaptured || EncounterHeld || ScriptedWalking)
+            return;
+
+        var held = new X1AirPose(49, 5, "Shooting", 0);
+        x2GroundRequest = held;
+        x1RequestImage = held.Image;
+        x2MovementRequestTicks = held.Ticks;
+    }
+
     private void CaptureX2GroundRequest(PlayerState next)
     {
         x2GroundRequest = null;
@@ -50,9 +66,14 @@ public partial class Player
             return;
         }
 
-        bool startPreWalk = next == PlayerState.PRE_WALK && Physics.UseOriginalWalkingStartTiming &&
-            !Shooting && !PressedShot && !charging && !PressedJump && !PressedDash;
-        if (!Standing || !(startPreWalk || next == PlayerState.JUMP && jumping && !immediateWalkingJump && JumpScriptAge == 0 ||
+        // $08:96FB decrements +$4F. A remaining tick takes the fast
+        // resume at $9717, returning before idle's animation advance.
+        bool resumeWalk = next == PlayerState.WALK && Physics.UseOriginalWalkingResumeTiming &&
+            WalkingResumeUpdatesRemaining > 0;
+        bool walkRequest = Physics.UseOriginalWalkingStartTiming && !PressedJump && !PressedDash &&
+            ((next == PlayerState.PRE_WALK || resumeWalk) && !Shooting && !PressedShot && !charging ||
+             resumeWalk && X2StandingBuster);
+        if (!Standing || !(walkRequest || next == PlayerState.JUMP && jumping && !immediateWalkingJump && JumpScriptAge == 0 ||
             next == PlayerState.TOP_LADDER_DESCEND && Physics.UseOriginalLadderTiming))
             return;
 
@@ -71,7 +92,7 @@ public partial class Player
             return;
         // A pre-walk request falls through $08:970E to $9747. The idle
         // clock advances once, even if that selects a different blink cell.
-        if (startPreWalk)
+        if (next == PlayerState.PRE_WALK)
             frame = (frame + 1) % row.Count;
         int end = frame + 1;
         while (end < row.Count && ReferenceEquals(row[frame], row[end]))

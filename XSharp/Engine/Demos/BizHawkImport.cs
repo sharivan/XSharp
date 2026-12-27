@@ -144,7 +144,13 @@ namespace XSharp.Engine
                 }
                 CameraConstraintsBox = new(left, top, max - left + Camera.Width, bottom - top + Camera.Height);
             }
-            Camera.RestoreX1HorizontalFollow(opening, right, focusX);
+            // Rev 1 $80:DE42/DE46 save the pre-scroll position, including any
+            // carried pulse. Camera.SetOrigin replaces only the current position.
+            Vector? previousScroll = follow
+                ? new Vector(BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6A..]),
+                    BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6C..]))
+                : null;
+            Camera.RestoreX1Follow(opening, right, focusX, previousScroll);
             return y;
         }
 
@@ -349,6 +355,7 @@ namespace XSharp.Engine
                     receiver.AlignLogicClock(counter);
                 if (!start.LoadingCheckpoint)
                 {
+                    RestoreX2EnemySlots(ram);
                     RestoreX2WeatherSlots(ram);
                     RestoreX2RightodControllers(ram);
                 }
@@ -549,6 +556,15 @@ namespace XSharp.Engine.Entities
                 WaterReference = start.Stage == 1 ? ram[0x1F2D] : 0;
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
+                byte phase = slot[0x58];
+                if (phase == 0)
+                {
+                    // Rev 1 $81:97FC clears +58/+5B/+5A only. The first
+                    // hold writes +57, but +82 survives until $81:9885.
+                    bool idle = start.PlayerInitialized && slot[0x57] <= 180 && slot[0x5A] == 0 &&
+                        slot[0x5B] == 0 && slot[0x82] is 0 or 2 or 4 or 6;
+                    RestoreX1BusterCharge(idle ? new(slot[0x57], 0, 0, 0, slot[0x82], false) : default);
+                }
                 if (mounted)
                 {
                     // $83:8002 copies held input from the player. The first
@@ -568,9 +584,9 @@ namespace XSharp.Engine.Entities
                     x1WalkGunRemaining = slot[0x13];
                 }
                 PushKeys((ram[0xBDF] & 64) != 0 ? Keys.SHOT : Keys.NONE);
-                byte phase = ram[0xC00];
-                RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],
-                    ram[0xC02], ram[0xC2A], phase == 4), MovieChargePalette(start.Game, ram));
+                if (phase != 0)
+                    RestoreX1BusterCharge(new(slot[0x57], phase, slot[0x5B], slot[0x5A], slot[0x82], phase == 4),
+                        MovieChargePalette(start.Game, ram));
                 if (X1BusterChargeState.PaletteLevel != 0)
                     UpdateX1ChargeEffects();
             }
@@ -664,7 +680,7 @@ namespace XSharp.Engine.Entities
             PushKeys((slot[0x37] & 0x40) != 0 ? Keys.SHOT : Keys.NONE);
             if (!UsesNativeCharge)
             {
-                // Without arms the X2 base profile uses the elapsed-time controller.
+                // A custom X2 timing policy still uses the elapsed-time controller.
                 if (game == OriginalGame.X2 && Engine.PlayerBuster is MegaManX2BusterProfile &&
                     Engine.SelectedSpecialWeapon == null && slot[0x58] is 2 or 4 or 6)
                 {

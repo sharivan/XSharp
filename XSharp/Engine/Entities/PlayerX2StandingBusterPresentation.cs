@@ -9,7 +9,7 @@ public partial class Player
     private bool X2StandingBuster =>
         Standing && Shooting && Physics is MegaManX2PhysicsProfile &&
         Engine.PlayerProfile.UsesLegacyVisualProjection &&
-        Engine.PlayerBuster is Players.MegaManX2BusterProfile && !UsesNativeCharge &&
+        Engine.PlayerBuster is Players.MegaManX2BusterProfile && !HasNativeArmUpgrade &&
         Engine.SelectedSpecialWeapon == null && !IsCaptured && !EncounterHeld && !ScriptedWalking &&
         CurrentAnimationName == "Shooting";
 

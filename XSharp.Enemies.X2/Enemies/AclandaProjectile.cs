@@ -45,6 +45,9 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
     internal void AssignNativeSlot(SnesObjectSlot slot)
     {
         nativeSlot = slot;
+        // $29:AFC4/$AFCD and the other five producers write +05/+08
+        // before the projectile's first visit to $29:CA69.
+        if (slot.Address != 0) Origin = slot.ApplyFractions(Origin);
     }
 
     public AclandaProjectileOriginalState OriginalState => new(Kind, control.Routine, control.Timer, control.FlashRemaining,

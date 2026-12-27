@@ -230,7 +230,10 @@ def measurements(game, data, row):
     camera, player, other = row['camera'], row['player'], row['other']
     observed = {}
     if camera:
-        observed['camera'] = ([word(view) << 16, word(view + 3) << 16], camera['position'])
+        # X1 Rev 1 $80:E184 mutates $1E50 after follow and clamping. Preserve
+        # the old tracking measurement for legacy exports without this field.
+        scroll = camera.get('foreground', camera['position']) if first else camera['position']
+        observed['camera'] = ([word(view) << 16, word(view + 3) << 16], scroll)
         if not first:
             # X2SceneMemory and X3CameraBoundsController store top-left limits in WRAM.
             for field, addresses in [('bounds', (0x1E66, 0x1E68, 0x1E6A, 0x1E6C)),
@@ -343,6 +346,7 @@ def check_domains(row, frame):
     camera = row['camera']
     if camera is not None:
         require(isinstance(camera, dict) and vector(camera.get('position')) and
+                ('foreground' not in camera or vector(camera['foreground'])) and
                 all(camera.get(k) is None or vector(camera[k], 4) for k in ('bounds', 'requestedBounds')),
                 f'Invalid managed camera at frame {frame}')
 

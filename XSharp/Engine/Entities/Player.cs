@@ -2006,6 +2006,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 baseHSpeed = PreWalking ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                 if (PreWalking)
                     CurrentAnimation?.Start();
+                else if (Physics is MegaManX2PhysicsProfile { UseOriginalWalkingStopTiming: true } &&
+                    UsesOriginalWalkClock && !Shooting && !PressedShot && !charging && x1WalkGunRemaining == 0)
+                {
+                    // $08:97BA initializes the walking cell before side or
+                    // direction checks. An immediate stop keeps its full time.
+                    x1WalkGunRemaining = X1WalkingDurations[x1WalkGunFrame];
+                }
                 Velocity = (stateDirection == Direction.LEFT ? -baseHSpeed : baseHSpeed, 0);
             }
             initializeWalkingAfterTransition = false;

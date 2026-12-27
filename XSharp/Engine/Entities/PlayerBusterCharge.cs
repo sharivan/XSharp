@@ -21,8 +21,16 @@ public partial class Player
     internal bool HasX2ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X2;
     internal bool HasX3ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3;
     internal bool HasNativeArmUpgrade => HasX2ArmUpgrade || HasX3ArmUpgrade;
-    internal OriginalGame NativeChargeGame => Engine.SelectedSpecialWeapon?.ChargeGame ?? (HasX2ArmUpgrade ? OriginalGame.X2 : OriginalGame.X3);
-    internal bool UsesNativeCharge => !UsesX1Charge && (Engine.SelectedSpecialWeapon?.ChargeGame != null || Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade);
+    // $08:9602 dispatches $08:BBD1 before shot admission, including
+    // without the arms. Explicit timing overrides keep the elapsed clock.
+    private bool UsesX2BaseCharge => Engine.SelectedSpecialWeapon == null &&
+        Engine.PlayerArmorEquipment.Arms == null && Engine.PlayerBuster is MegaManX2BusterProfile
+        { SourceGame: OriginalGame.X2, MinimumChargeFrames: 20, FullChargeFrames: 80 };
+
+    internal OriginalGame NativeChargeGame => Engine.SelectedSpecialWeapon?.ChargeGame ??
+        (HasX2ArmUpgrade || UsesX2BaseCharge ? OriginalGame.X2 : OriginalGame.X3);
+    internal bool UsesNativeCharge => !UsesX1Charge && (Engine.SelectedSpecialWeapon?.ChargeGame != null ||
+        Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade || UsesX2BaseCharge);
     /// <summary>Raw X2/X3 charge clock for actors that sample the counter independently of input and charge phase.</summary>
     public byte? NativeWeaponChargeCounter => UsesNativeCharge ? NativeBusterChargeState.Counter : null;
 
@@ -130,7 +138,11 @@ public partial class Player
                     ShootCharged();
             }
         }
-        if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
+        // The X2 body controller still owns the firing row and its +$50
+        // holds across landing, walking and jump requests.
+        if (UsesX2BaseCharge)
+            AdvanceWeaponFiringPoseClock();
+        else if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
         {
             Shooting = false;
             RefreshAnimation();

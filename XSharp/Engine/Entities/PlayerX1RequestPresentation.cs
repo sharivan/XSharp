@@ -45,7 +45,7 @@ public partial class Player
     {
         x2MovementRequestTicks = null;
         CaptureX2GroundRequest(next);
-        if (x2GroundRequest is { } held && (PreWalking || next == PlayerState.PRE_WALK))
+        if (x2GroundRequest is { } held && (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK))
         {
             x1RequestImage = held.Image;
             x2MovementRequestTicks = held.Ticks;

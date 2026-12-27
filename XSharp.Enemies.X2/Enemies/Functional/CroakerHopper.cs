@@ -62,7 +62,7 @@ public sealed class CroakerHopper : ContentEnemy
     internal CroakerHopperPose Pose { get; private set; } = new();
 
     private EntityReference<CroakerHopperCompanion>? linked;
-    private CroakerHopperCompanion? Companion => linked?.Target is { MarkedToRemove: false } child ? child : null;
+    internal CroakerHopperCompanion? Companion => linked?.Target is { MarkedToRemove: false } child ? child : null;
     private Step step;
     private int age, homeX, remaining, hops;
     private bool alternateChoices, combined;

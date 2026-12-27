@@ -75,6 +75,9 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
     void IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot)
     {
         nativeSlot = slot;
+        // Camera admission and the head copy at $29:AEE8/$AEED write
+        // integer words only. A pending birth already exposes these bytes.
+        if (slot.Address != 0) Origin = slot.ApplyFractions(Origin);
     }
 
     public AclandaOriginalState OriginalState => IsHead

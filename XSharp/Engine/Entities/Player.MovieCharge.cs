@@ -4,8 +4,8 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    // The base X2 profile uses the elapsed buster clock in Player. It has
-    // no phase byte or palette countdown. Keep the full, unwrapped count.
+    // X2 profiles with custom timing still use the elapsed clock. Native
+    // timing publishes the live phase, byte counter and timer instead.
     internal object ObserveMovieX2BaseCharge() =>
         Engine.PlayerBuster is MegaManX2BusterProfile && Engine.SelectedSpecialWeapon == null &&
         !UsesX1Charge && !UsesNativeCharge
