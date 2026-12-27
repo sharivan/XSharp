@@ -4,10 +4,12 @@ using Moq;
 using Moq.Protected;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -143,6 +145,65 @@ public partial class CommonEnemyIntegrationTests
             writer.Write(SHA256.HashData(samples));
         }
         Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GatorOilOnlyANewWallCellPreemptsTheLure(bool repeat)
+    {
+        engine.PlayerProfile = PlayerProfile.X2;
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var player = PrepareX2Captive();
+        var sheet = Get<List<SpriteSheet>>("spriteSheets").Last();
+        sheet.AddFrameSquence("WallSliding").AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX, 6, true);
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>()).Returns<int>(id => new Mock<Scene>(id).Object);
+        Set("cameraConstraints", new List<Vector>());
+        engine.CameraConstraintsBox = engine.World.ForegroundLayout.BoundingBox;
+        engine.Camera.SetOrigin(128, 128, false);
+        for (int y = 0; y < 224; y += 16)
+            engine.World.ForegroundLayout.AddMap((0, y), CollisionData.SOLID);
+        player.Origin = (23, 130);
+        player.EnableVehicleCollisions();
+        player.Fall();
+        player.PushKeys(Keys.LEFT);
+        player.PushKeys(Keys.LEFT);
+        player.Velocity = (-player.Physics.WalkingSpeed, 1);
+        var room = PrepareGatorRoom();
+        var boss = Assert.IsType<WheelGator>(engine.Boss);
+        boss.Alive = true;
+        player.Tick(Keys.LEFT);
+        player.Tick(Keys.LEFT);
+        Assert.True(player.WallSliding);
+        var observer = (IPlayerUpdateObserver)room;
+        if (repeat) player.Tick(Keys.LEFT);
+        room.PreThink();
+        observer.BeforePlayerUpdate(player);
+        player.Tick(Keys.NONE);
+        observer.AfterPlayerMotion(player);
+        Assert.Equal((byte?)0x27, player.X2TransferImage);
+        var type = typeof(WheelGatorShot);
+        PrepareFacingSprite<WheelGatorShot>(WheelGatorAtlas.Sheet, "Body", 128);
+        var actor = engine.Entities.Create<WheelGatorShot>().Target;
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        type.GetField("owner", hidden)!.SetValue(actor, engine.Entities.GetReferenceTo(boss));
+        var shot = new WheelGatorProjectile(new(WheelGatorControl.ChildKind.Lure, 184, 465, false));
+        type.GetMethod("Launch", hidden)!.Invoke(actor, [shot]);
+        actor.NotifySpawn();
+        actor.PostSpawn();
+        Assert.True(actor.ControllerPriority < room.ControllerPriority && room.ControllerPriority < boss.ControllerPriority);
+        actor.PreThink();
+        actor.DoFrame();
+        if (repeat)
+        {
+            Assert.False(actor.MarkedToRemove);
+            Assert.Equal((WheelGatorProjectile.Phase.Rise, 24, 192 * 256 - 832, 0x4D, true),
+                (shot.State, shot.X, shot.Y256, (int)shot.Cue, shot.HoldsDrill));
+            return;
+        }
+        Assert.True(actor.MarkedToRemove);
+        Assert.Equal((WheelGatorProjectile.Phase.Removed, 184, 465, 0, false),
+            (shot.State, shot.X, shot.Y, (int)shot.Cue, shot.HoldsDrill));
     }
 
     [Fact]

@@ -21,7 +21,8 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
     public byte? ShieldResponse => 0;
     public bool ExcludeFromShieldScan => Projectile?.Damage != 2;
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => Projectile?.Role == null ? 2 : -2;
+    private int projectileIndex;
+    public override int ControllerPriority => Projectile?.Role == null ? 2 : -100 + projectileIndex;
 
     [Precache]
     internal static void Precache() { } // Shared owner atlas.
@@ -53,6 +54,7 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
             throw new InvalidOperationException("Wheel Gator slot disappeared during allocation.");
         if (reserved.Address != 0)
             slot = (reserved.Address - pool.StartAddress) / pool.SlotSize;
+        if (!small) actor.projectileIndex = slot;
         actor.Origin = reserved.ApplyFractions(Vector.NULL_VECTOR);
         return actor;
     }
@@ -110,7 +112,10 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
 
         var camera = Engine.Camera.LeftTop;
         var shot = Projectile;
-        shot.Advance(camera.X.Floor(), camera.Y.Floor(), player.Origin.X.Floor(), boss.Sample, WheelGator.MaterialAt);
+        var surface = boss.Surface;
+        shot.Advance(camera.X.Floor(), camera.Y.Floor(), player.Origin.X.Floor(), boss.Sample, WheelGator.MaterialAt,
+            loading: surface?.TransferBusy == true);
+        if (surface != null && shot.UploadedGraphics) surface.TransferBusy = true;
         PlaceWithoutCollision(WheelGator.FromQ8(shot.X256, shot.Y256));
         Velocity = WheelGator.FromQ8(shot.Horizontal, -shot.Upward);
         if (shot.Cue != 0) boss.PlayCue(shot.Cue);

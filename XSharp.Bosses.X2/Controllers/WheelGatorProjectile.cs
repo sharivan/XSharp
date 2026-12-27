@@ -34,6 +34,7 @@ public sealed class WheelGatorProjectile
     public bool Visible { get; private set; }
     public int Damage => Visible && Role is not (null or Kind.Splash) ? 2 : 0;
     public byte Cue { get; private set; }
+    [XSharp.Serialization.NotSerializable] internal bool UploadedGraphics;
     public Box Hitbox => Role switch
     {
         null or Kind.Splash => Box.EMPTY_BOX,
@@ -119,6 +120,7 @@ public sealed class WheelGatorProjectile
         Func<int, int, CollisionData> material, bool loading = false)
     {
         Cue = 0;
+        UploadedGraphics = false;
         Visible = false;
         if (!Active) return;
         if (State == Phase.Requested)
@@ -137,6 +139,7 @@ public sealed class WheelGatorProjectile
             else if (Role == Kind.Splash)
             {
                 if (loading) return;
+                UploadedGraphics = true;
                 State = Phase.Splash;
             }
             else
@@ -161,6 +164,7 @@ public sealed class WheelGatorProjectile
                     State = Phase.Removed;
                 return;
             }
+            UploadedGraphics = true;
             Cue = 0x4D;
             Timer = 96;
             if (Role is Kind.Lure or Kind.Submerged)

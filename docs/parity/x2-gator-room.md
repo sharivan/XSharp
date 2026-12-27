@@ -20,6 +20,14 @@ A zero sample starts the visible liquid at local Y 192. The unsigned collision t
 
 The captured player runs action 16 with script 6D and image 33 for eight visits, then 34. The three measured surviving damage visits request sound command 0D. The fatal branch omits that command. `X2CapturePoseTests` and `test_x2_held_actions.py` check this distinction with audio output disabled.
 
+## Graphics queue during a lure
+
+The queue at $1F38 opens once per visit. Player image changes go through $08:C9B8 before projectile dispatch. The projectile slots run in pool order, then the room and the boss. A full projectile upload reserves the transfer for subsequent occupants. A repeated player image uses the existing cache entry.
+
+The two checkpoint 3 branches differ by one input near the left wall. With left held on visit 1133 and released on 1134, the wall image changes from $19 to $27. The second presentation survives the action change to $08. The original writes 16, 32 and 34 to the cursor before $03:E35E. The lure at Y 1745 is then culled without snapping. Keeping the original image leaves the transfer free. The tests exercise both paths, a repeat of the same image and contention within the pool.
+
+The managed observer uses the early player motion pass. Hosts without that phase can still arbitrate between shots. The room models ordinary player cell changes and complete shot uploads. Other producers and partial queue loads need an independent comparison.
+
 ## Limits
 
 The focused tests do not establish a movie match. Windows LevelSmoke and final pixels on each rendering backend remain independent checks. Complete slot reuse, scene timing, enemy decisions and the defeat and retry sequence must be evaluated separately.

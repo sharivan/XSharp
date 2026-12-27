@@ -13,6 +13,12 @@ public partial class Player
 
     internal X2ArmorFollowers X2Followers => x2ArmorFollowers;
 
+    // The base body issues pose uploads even when no armor followers are
+    // equipped. Reading the current cell must not advance a presentation clock.
+    public byte? X2TransferImage => Physics is MegaManX2PhysicsProfile &&
+        Engine.PlayerProfile.UsesLegacyVisualProjection
+            ? X2ScenePresentation?.Image ?? X2FollowerCell().Image : null;
+
     private bool UsesX2ArmorFollowers => Engine.UseOriginalObjectSlots &&
         Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection;
 

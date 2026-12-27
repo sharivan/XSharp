@@ -9,11 +9,13 @@ using Terrain = XSharp.Bosses.X2.WheelGatorArenaTerrain;
 namespace XSharp.Bosses.X2;
 
 /// <summary>Event $45. The room service starts during the door transition, before event $3C.</summary>
-public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidContactSource
+public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidContactSource, IPlayerUpdateObserver
 {
     private EntityReference<WheelGator>? owner;
     private bool pendingWave, supporting, waitingForCamera;
     private int switchDelay;
+    [XSharp.Serialization.NotSerializable] private byte? precedingImage;
+    [XSharp.Serialization.NotSerializable] internal bool TransferBusy;
 
     public Body.Arena Control { get; private set; } = new();
     public bool WaveActive => Control.WaveActive;
@@ -61,8 +63,29 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
     private bool AheadOfCamera => Engine.Player is { CrossingBossDoor: true } &&
         Engine.Camera.Right.Floor() <= Origin.X.Floor();
 
+    protected override bool OnPreThink()
+    {
+        // The transfer queue opens every pass, including in a host
+        // without the early player motion phase.
+        TransferBusy = false;
+        return base.OnPreThink();
+    }
+
+    // $08:C9B8. An X2 cell change posts the graphics list before the
+    // projectile pool. A repeated entry with the same image hits the
+    // player's pose cache and leaves the transfer cursor untouched.
+    void IPlayerUpdateObserver.BeforePlayerUpdate(Player player)
+    {
+        precedingImage = player.X2TransferImage;
+    }
+
+    void IPlayerUpdateObserver.AfterPlayerMotion(Player player)
+    {
+        TransferBusy = player.X2TransferImage is byte image && image != precedingImage;
+    }
+
     internal Body.Input Prepare(Body body, Body.Input input) =>
-        input with { WaveActive = WaveActive, WaveSample = Sample(body.X) };
+        input with { WaveActive = WaveActive, WaveSample = Sample(body.X), DrillBusy = input.DrillBusy || TransferBusy };
 
     internal void Handle(Body body, Body.Result result)
     {
@@ -135,6 +158,7 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
     internal void Clear()
     {
         pendingWave = supporting = false;
+        TransferBusy = false;
         if ((Alive || Spawning) && !MarkedToRemove) Kill();
     }
 
