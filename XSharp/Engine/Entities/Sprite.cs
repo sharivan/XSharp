@@ -1404,11 +1404,16 @@ public abstract partial class Sprite : Entity, IRenderable
         }
     }
 
+    // Some controllers resolve the integer floor only after the lateral sweep.
+    protected virtual bool ResolveFloorAfterHorizontalSweep => false;
+
     private void MoveX(SpriteCollider collider, Vector delta, bool gravity, bool wasLanded, bool autoAdjustOnTheFloor)
     {
         var dx = delta.X;
 
-        if (collider.LandedOnSlope)
+        if (delta.Y == 0 && collider == worldCollider && wasLanded && ResolveFloorAfterHorizontalSweep)
+            MoveX(collider, dx, gravity, false, false);
+        else if (collider.LandedOnSlope)
         {
             if (collider.LandedSlope.HCathetusSign == dx.Signal)
             {

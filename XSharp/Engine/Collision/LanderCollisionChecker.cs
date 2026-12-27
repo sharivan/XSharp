@@ -3,6 +3,7 @@ using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 using static XSharp.Engine.Consts;
+using static XSharp.Engine.Functions;
 
 namespace XSharp.Engine.Collision;
 
@@ -50,6 +51,34 @@ public class LanderCollisionChecker : PixelCollisionChecker
         return found;
     }
 
+    // Native floor dispatch samples the destination column using the stored
+    // integer heights. At a tile boundary the sample can be in the base row.
+    internal static bool SampleCenterFloor(Vector foot, int reach, out CollisionData material,
+        out FixedSingle correction, out Box cell)
+    {
+        var point = foot + (0, reach);
+        var map = World.ForegroundLayout.GetMapFrom(point);
+        if (map?.CollisionData is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or
+            CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE)
+        {
+            point -= (0, MAP_SIZE);
+            map = World.ForegroundLayout.GetMapFrom(point);
+        }
+
+        material = map?.CollisionData ?? CollisionData.NONE;
+        correction = 0;
+        cell = default;
+        if (map == null)
+            return false;
+
+        cell = GetMapBoundingBox(GetMapCellFromPos(point));
+        correction = cell.Top - foot.Y;
+        if (!SnesSlopeSurface.TryGetHeight(material, (int)(point.X - cell.Left), out int height))
+            return false;
+        correction += height;
+        return true;
+    }
+
     private CollisionFlags ProbeWorldFloor(Box feet)
     {
         CollisionFlags Probe(FixedSingle x, CollisionFlags ignore)
@@ -68,11 +97,23 @@ public class LanderCollisionChecker : PixelCollisionChecker
             return flags;
         }
 
-        var contact = Probe(feet.Origin.X, IgnoreFlags);
+        // The three-point controller must see the same floor at rest as
+        // during movement, including the flat step between two ramp cells.
+        var center = new Vector(feet.Origin.X, feet.Top);
+        if (!IgnoreFlags.IsSlope() &&
+            SampleCenterFloor(center, 0, out var material, out var correction, out var cell) && correction <= 0)
+        {
+            slopeTriangle = material.MakeSlopeTriangle() + cell.LeftTop;
+            if (ComputePlacements)
+                placements.Add(new CollisionPlacement(material, slopeTriangle));
+            return CollisionFlags.SLOPE;
+        }
+
+        var sideIgnore = IgnoreFlags | CollisionFlags.SLOPE;
+        var contact = Probe(feet.Origin.X, sideIgnore);
         if (contact != CollisionFlags.NONE)
             return contact;
 
-        var sideIgnore = IgnoreFlags | CollisionFlags.SLOPE;
         contact = Probe(feet.Left, sideIgnore);
         return contact != CollisionFlags.NONE ? contact : Probe(feet.Right - STEP_SIZE, sideIgnore);
     }
