@@ -60,6 +60,9 @@ internal sealed class StingChameleonControl
     public byte Health { get; private set; }
     public byte HitTimer { get; private set; }
     public bool Hidden { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public byte DistortionPhase { get; private set; }
+    public bool UsesSubscreen => State is Phase.Hover or Phase.Descend or Phase.Appear || Hidden;
     public bool Airborne { get; private set; }
     public bool FacingRight { get; private set; }
     public int RepeatCount { get; private set; }
@@ -120,6 +123,14 @@ internal sealed class StingChameleonControl
                 ScriptTicks++;
             return result;
         }
+        // $88:85D1 primes the list on the last delay tick. The entrance
+        // and cloak dispatchers refresh it even while the palette is
+        // stationary. Hidden travel retains the previous phase until a
+        // reveal or the volley/tongue hold rebuilds the table.
+        if (State == Phase.Delay && Timer == 1 ||
+            State is >= Phase.Hover and <= Phase.Release or >= Phase.StartCloak and <= Phase.HiddenWait
+                or Phase.RevealForVolley or Phase.VolleyWait or Phase.RevealForTongue or Phase.TongueWait or Phase.RevealToFall)
+            DistortionPhase = (byte)((DistortionPhase + 1) & 31);
         if ((int) State < (int) Phase.Choose)
         {
             Enter(input, ref result);

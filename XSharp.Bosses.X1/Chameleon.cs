@@ -19,9 +19,10 @@ using static XSharp.Bosses.X1.StingChameleonControl;
 
 namespace XSharp.Bosses.X1;
 
-public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShakeSource
+public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShakeSource, IX1ChameleonSubscreen
 {
     public bool Fortress { get; set; }
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)5;
     public override OriginalGame SoundGame => OriginalGame.X1;
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
@@ -37,6 +38,16 @@ public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShake
     private bool cutter;
     private X1HorizontalShakeControl shake = new();
     public Vector CameraShakeOffset => new(shake.Offset, 0);
+
+    // $88:8573..8588 removes BG2 from the main screen and selects
+    // a separate authored copy of each room for the cloak.
+    public bool ControlsBackground => Control is { State: > Phase.Admission and < Phase.Defeat };
+    public bool BackgroundVisible => false;
+    public bool RepeatHorizontally => false;
+    public Vector BackgroundCameraPosition => new(0, Fortress ? 256 : 512);
+    public bool UsesSubscreen => Control?.UsesSubscreen == true;
+    public bool BlackPalette => shade == 0;
+    public byte DistortionPhase => Control?.DistortionPhase ?? 0;
 
     [Precache]
     internal static void Precache()
@@ -196,7 +207,8 @@ public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShake
         if (before is Phase.RevealForVolley or Phase.RevealForTongue or Phase.RevealToFall ||
             before == Phase.Appear && odd) shade = System.Math.Min(31, shade + 1);
         if (before == Phase.Fade && odd) shade = System.Math.Max(0, shade - 1);
-        Visible = shade != 0;
+        // A black, opaque palette remains a mask for additive BG2.
+        Visible = shade != 0 || UsesSubscreen;
         PaletteName = !result.BeginDefeat && Control.HitTimer > 0 && (Control.HitTimer & 3) == 0 && !Control.Hidden
             ? "flashingPalette" : ChameleonAtlas.Shade(shade, state == Phase.Fade);
         SetCurrentAnimationByName("Body", Pose);

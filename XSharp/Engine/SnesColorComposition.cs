@@ -108,6 +108,8 @@ public abstract partial class BaseEngine
             if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite)
                 || Stage.EntityLayer(sprite) != "actors" || sprite == Player && (!drawX || !Demo.ShowPlayer))
                 continue;
+            if (sprite is IX1ChameleonSubscreen { UsesSubscreen: true } source && DrawChameleonSubscreen(sprite, source))
+                continue;
             sprite.Render(this);
         }
     }
