@@ -22,6 +22,31 @@ The control needs one Advance call per admitted actor update. Origin includes th
 * $08:DFA9 renews shake for 32 updates when (LogicCounter & 31) == 0 during ascent. $01:CD10 / $08:E10B request effects during braking and on whitening updates 3 through 64. The first two setup visits return directly. Both branches at $01:CC63 and $01:CC77 reach $01:CCD7, as does the transfer after the palette and coordinate changes. The logic clock requests a command on multiples of 16 and an effect on multiples of four. Neither the falling wait nor the clearing phase requests effects. For ExplosionSound draw once to select $23 or $26 by bit zero. For Explosion draw twice more for offsets (random & 63) - 32 and (random & 127) - 64 about the integer rocket origin. The host owns those draws, in that order. Warnings and ignition use Output.Sound directly.
 * At full white the source sets $1FB4 to 1. Group $6E via $01:8011 reloads the stage base palette. $00:B1A8 uses $1F1A = 2 to select the dynamic palette via $06:9DD1. Both layers in the stage 07 package have palette state 2. The host keeps object and background tiles unchanged and selects the palette during transfer when the package includes it.
 
+## Shaft composition and landing
+
+The stage 07 package already contains the rocket. At selectors (9,0,4)
+the pivot at BG2 (1408,496) samples high tile 638, index 11.
+The shaft at world (7808,4992) samples low BG1 tile 1, index 7.
+The same test 68 pixels above the pivot samples high tile 617 against
+the same opaque BG1 cell. Drawing both BG2 passes before BG1 covered the
+whole rocket. During visible flight the scroll owner draws high BG2
+after low BG1 and before actors. The regular follower regains ownership
+on transfer. No graphics or package entries change.
+
+The feet can arrive after player physics. Calling StopMoving at that
+point selected the in-air pose. The pad now resolves the integer foot
+sample while preserving the fraction, then calls normal landing with
+the requested facing. The attached rocket supplies floor contact until
+transfer or interruption. The separate action $40 and animation $49
+at ignition remain outside this landing correction.
+
+`X2OstrichRocketTests.cs` reproduces both failures. It checks the real
+package pixels, phase ownership, the inclusive sides and landing depth,
+an upward miss, the landing and idle poses, ascent, interruption and the
+first free fall after transfer. `X2OverdriveRocketEffectsTests.cs` covers
+the separate explosion clock. The device-free tests do not compare a
+rendered frame, the full palette transition or the final mixed audio.
+
 ## Camera pulse and replay phase
 
 The three calls at $01:CB86, $01:CBF8 and $01:CC26 all go to $08:DFA9.

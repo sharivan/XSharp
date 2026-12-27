@@ -1,0 +1,169 @@
+using System.Reflection;
+using XSharp.Bosses.X2;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
+using XSharp.Engine.World;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Fact]
+    public void X2OstrichRocketUpperBackgroundClearsTheOpaqueShaftButStaysBelowActors()
+    {
+        PrepareEventSpawning();
+        var root = PalettePackage("X2", 7);
+        var package = root.ForResources(new LevelResourceState(9, 0, 4));
+        var entries = package.Entries;
+        (bool High, int Tile, int Index) Sample(int layer, int x, int y)
+        {
+            string name = layer == 0 ? "Foreground" : "Background";
+            int scene = entries["layouts/layouts.json"][layer].GetProperty("scenes")[y / 256][x / 256].GetInt32();
+            int block = entries["scenes/scenes.json"][scene].GetProperty("blocks")[y / 32 % 8][x / 32 % 8].GetInt32();
+            int map = entries["blocks/blocks.json"][block].GetProperty("maps")[y / 16 % 2][x / 16 % 2].GetInt32();
+            var cell = entries[$"tilemaps/{name}Tilemap.json"].GetProperty("maps")[map]
+                .GetProperty("cells")[y / 8 % 2][x / 8 % 2];
+            int id = cell.GetProperty("tile").GetInt32();
+            var pixels = entries[$"tilesets/{name}Tileset.json"].GetProperty("tiles")[id].GetProperty("data");
+            int col = (x & 7) ^ (cell.GetProperty("mirrored").GetBoolean() ? 7 : 0);
+            int row = (y & 7) ^ (cell.GetProperty("flipped").GetBoolean() ? 7 : 0);
+            return (cell.GetProperty("upLayer").GetBoolean(), id, pixels[row][col].GetInt32());
+        }
+        Assert.Equal((false, 1, 7), Sample(0, 7808, 4992));
+        Assert.Equal((true, 638, 11), Sample(1, 1408, 496));
+        Assert.Equal((false, 1, 7), Sample(0, 7808, 4924));
+        Assert.Equal((true, 617, 11), Sample(1, 1408, 428));
+
+        foreach (var type in new[] { typeof(OverdriveRocket), typeof(BackgroundFollow) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new(type) { Called = true };
+        var follow = engine.Entities.Create<BackgroundFollow>(new { Enabled = true }).Target;
+        var rocket = engine.Entities.Create<OverdriveRocket>().Target;
+        follow.Alive = rocket.Alive = true;
+        IBackgroundScrollSource scroll = rocket;
+        var input = new OverdriveRocketControl.Input(7792, 4972, 7680, 1, OnLaunchPad: true);
+        rocket.Control.Initialize((7424, 5040));
+        Assert.False(scroll.ControlsBackground);
+        Assert.Same(follow, BackgroundLayout.FindScroll());
+        rocket.Control.Advance(input);
+        for (int i = 0; i < 33; i++)
+        {
+            Assert.True(scroll.ControlsBackground);
+            Assert.Same(rocket, BackgroundLayout.FindScroll());
+            Assert.False(scroll.BackgroundVisible);
+            rocket.Control.Advance(input);
+        }
+        for (int i = 0; i <= 120 + 511 + 64; i++)
+        {
+            rocket.Origin = rocket.Control.Origin;
+            Assert.Same(rocket, BackgroundLayout.FindScroll());
+            Assert.True(scroll.BackgroundVisible);
+            Assert.True(scroll.UpperBackgroundOverTerrain);
+            Assert.False(scroll.UpperBackgroundOverActors);
+            Assert.Equal(new Vector(1408, 496), scroll.BackgroundCameraPosition +
+                rocket.PixelOrigin - engine.Camera.LeftTop.RoundToFloor());
+            rocket.Control.Advance(input);
+        }
+        Assert.False(scroll.ControlsBackground);
+        Assert.False(scroll.BackgroundVisible);
+        Assert.Same(follow, BackgroundLayout.FindScroll());
+    }
+}
+
+public sealed partial class LadderGapPhysicsTests
+{
+    // Explosion timing is covered separately by OverdriveRocketWhiteRequests.
+    private sealed class BoardingClock : Entity, ILogicClockSource
+    {
+        public byte LogicCounter => 1;
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
+    [Theory]
+    [InlineData(-32, 0, 2, true)]
+    [InlineData(32, 6, 2, true)]
+    [InlineData(33, 0, 2, false)]
+    [InlineData(0, 7, 2, false)]
+    [InlineData(0, 0, -1, false)]
+    public void X2OstrichRocketBoardingUsesTheLandingTransitionAndCarriesOnlySupportedPlayers(
+        int dx, int penetration, int velocity, bool board)
+    {
+        Set("partition", new Partition<Entity>(new Box(0, 0, 8192, 8192), 32, 32));
+        Set("cameraConstraints", new List<Vector>());
+        engine.Camera.Size = (256, 224);
+        engine.Camera.SetOrigin((7808, 4992), false);
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(OverdriveRocket), typeof(OverdriveRocketNose), typeof(BoardingClock) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, new FadingControl());
+        engine.Entities.Create<BoardingClock>().Target.Alive = true;
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        player.Origin = (7808, 4972);
+        player.Fall();
+        player.Velocity = (0, velocity);
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var rocket = engine.Entities.Create<OverdriveRocket>(new { Origin = new Vector(7424, 5040) }).Target;
+        rocket.Spawn();
+        rocket.NotifySpawn();
+        rocket.PostSpawn();
+        void Step()
+        {
+            rocket.PreThink();
+            rocket.DoFrame();
+            rocket.PostThink();
+        }
+        for (int i = 0; i < 34; i++) Step();
+        Assert.Equal(OverdriveRocketControl.State.WaitingForBoarding, rocket.Control.Mode);
+        int edge = dx == 0 ? 0 : dx + System.Math.Sign(dx) * player.Hitbox.Width.Floor() / 2;
+        player.Origin += (edge, 4987 - player.Hitbox.Bottom.Floor() + penetration + 0.5);
+        Step();
+        Assert.Equal(board, player.InputLocked);
+        Assert.Equal(board, player.Static);
+        if (!board)
+        {
+            Assert.True(player.Falling);
+            return;
+        }
+        Assert.True(player.Landing);
+        Assert.Equal("Landing", player.CurrentAnimationName);
+        Assert.Equal(4986.5, (double)player.Hitbox.Bottom);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        Assert.Equal(dx < 0 ? Direction.RIGHT : Direction.LEFT, player.Direction);
+        var contact = Assert.IsAssignableFrom<IPlayerSolidContactSource>(rocket);
+        Assert.Equal(Direction.DOWN, contact.GetPlayerSolidContact(player).BlockingSides);
+        for (int i = 0; i < 120; i++)
+        {
+            player.Tick(Keys.NONE, true);
+            Step();
+        }
+        Assert.True(player.Standing);
+        Assert.True(player.InputLocked);
+        for (int i = 0; i < 8; i++) Step();
+        Assert.Equal(rocket.PixelOrigin.Y.Floor() - 6, player.Hitbox.Bottom.Floor());
+        if (dx < 0)
+        {
+            int x = player.PixelOrigin.X.Floor() - engine.Camera.Left.Floor();
+            for (int i = 8; i < 511 + 64; i++) Step();
+            Assert.Equal(OverdriveRocketControl.State.Falling, rocket.Control.Mode);
+            Assert.Equal(new Vector(5984 + x, 96), player.Origin);
+            Assert.Same(player, engine.Camera.FocusOn);
+        }
+        else
+            rocket.Kill();
+        Assert.False(player.InputLocked);
+        Assert.False(player.Static);
+        Assert.Equal(Direction.NONE, contact.GetPlayerSolidContact(player).BlockingSides);
+        if (dx < 0)
+        {
+            player.Tick(Keys.NONE, true);
+            Assert.True(player.Falling);
+        }
+    }
+}

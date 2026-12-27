@@ -15,7 +15,7 @@ using Phase = XSharp.Bosses.X2.OverdriveRocketControl.State;
 namespace XSharp.Bosses.X2;
 
 /// <summary>Stage 07 entrance. BG2 carries the art, two solid rectangles carry the player.</summary>
-public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraShakeSource
+public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource
 {
     public OverdriveRocketControl Control { get; private set; } = new();
     private EntityReference<OverdriveRocketNose> nose;
@@ -26,6 +26,9 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     public Vector CameraShakeOffset => new(0, shake.Offset);
     public bool ControlsBackground => Control.Mode is >= Phase.Preparing and <= Phase.Whitening;
     public bool BackgroundVisible => Control.Visible;
+    // The rocket is high BG2. Low BG1 fills the entire shaft, including
+    // the launch pad. Neither layer should cover X during the ascent.
+    public bool UpperBackgroundOverTerrain => Control.Visible;
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition => new Vector(1408, 496) + Engine.Camera.LeftTop.RoundToFloor() - Origin.RoundToFloor();
 
@@ -49,6 +52,9 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
 
     protected override Box GetHitbox() => new(-32, -5, 64, 192);
     protected override void DoPhysics() { }
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        attached && player == Engine.Player ? new(Direction.DOWN) : default;
 
     protected override void OnThink()
     {
@@ -89,9 +95,11 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             wasInvincible = player.Invincible;
             wasStatic = player.Static;
             attached = true;
-            player.StopMoving();
             player.InputLocked = player.Invincible = player.Static = true;
-            player.Direction = output.FaceRight ? Direction.RIGHT : Direction.LEFT;
+            // $08:CC7F resolves a one-based foot sample. The correction
+            // writes the integer word and leaves the vertical fraction.
+            player.Origin += (0, top - 1 - feet.Bottom.Floor());
+            player.BeginScriptedLanding(output.FaceRight ? Direction.RIGHT : Direction.LEFT);
         }
         if (attached && output.CarryY != 0)
             player.Origin += (0, output.CarryY);
