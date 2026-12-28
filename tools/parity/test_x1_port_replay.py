@@ -98,3 +98,21 @@ class PortReplayTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_capsule_matches_each_occupied_slot_and_every_published_actor_field(self):
+        route = self.report['routes']['capsule']
+        pools = route['pools']
+        self.assertEqual(9916, sum(p['occupied'] for p in pools.values()))
+        for p in pools.values():
+            self.assertEqual(p['occupied'], p['matched'])
+            self.assertEqual(0, p['emptyLinked'])
+        self.assertEqual([sum(p['fields'][k] for p in pools.values()) for k in port.COUNTS], [65336, 0, 0])
+        for pool, fields in [('enemy', dict(phase=2896, animationCursor=2892, blinkRemaining=730, portrait=1203,
+                                            reward=83, renderedImage=2710)),
+                             ('effect', dict(windowPhase=655, windowExtent=653, growth=2778, targetY=2778,
+                                             renderedImage=8))]:
+            for key, count in fields.items():
+                self.assertEqual(pools[pool]['fields']['byField'][key], [count, 0, 0], (pool, key))
+        player = route['globals']['byField']
+        self.assertEqual(player['controllerFamily'], [1610, 0, 0])
+        self.assertEqual(player['rawStateFamily'][1], 1320)

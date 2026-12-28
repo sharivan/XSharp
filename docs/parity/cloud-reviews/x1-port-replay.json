@@ -1357,17 +1357,15 @@
       "pools": {
         "enemy": {
           "occupied": 6374,
-          "matched": 4965,
+          "matched": 6374,
           "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
-          "unmappedSelector": 1409,
+          "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unmappedSelector": 2908
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 33410,
+            "equal": 56725,
             "different": 5,
             "unavailable": 1710,
             "byField": {
@@ -1386,18 +1384,33 @@
                 0,
                 0
               ],
+              "animation": [
+                1,
+                0,
+                0
+              ],
               "animationCursor": [
-                896,
+                3413,
                 0,
                 0
               ],
               "animationFlags": [
-                896,
+                3413,
                 0,
                 0
               ],
               "below": [
                 740,
+                0,
+                0
+              ],
+              "blinkHidden": [
+                833,
+                0,
+                0
+              ],
+              "blinkRemaining": [
+                833,
                 0,
                 0
               ],
@@ -1431,6 +1444,11 @@
                 0,
                 0
               ],
+              "entry": [
+                3,
+                0,
+                0
+              ],
               "grade": [
                 740,
                 0,
@@ -1452,27 +1470,32 @@
                 0
               ],
               "image": [
-                1441,
+                3958,
                 0,
                 0
               ],
               "imageTimer": [
-                896,
+                3413,
                 0,
                 0
               ],
               "lifecycle": [
-                4965,
+                6374,
                 0,
                 0
               ],
               "phase": [
-                1597,
+                4117,
                 0,
                 285
               ],
+              "portrait": [
+                1409,
+                0,
+                0
+              ],
               "position": [
-                4680,
+                6089,
                 0,
                 285
               ],
@@ -1480,6 +1503,16 @@
                 156,
                 0,
                 285
+              ],
+              "remaining": [
+                1,
+                0,
+                0
+              ],
+              "renderedImage": [
+                2309,
+                0,
+                0
               ],
               "salvo": [
                 140,
@@ -1517,7 +1550,7 @@
                 0
               ],
               "visible": [
-                1441,
+                3961,
                 0,
                 0
               ]
@@ -1789,20 +1822,19 @@
         },
         "effect": {
           "occupied": 5532,
-          "matched": 431,
+          "matched": 1189,
           "unlinked": 4093,
           "ambiguous": 0,
           "selectorMismatch": 250,
-          "unmappedSelector": 758,
+          "unmappedSelector": 0,
           "emptyLinked": 48,
           "firstMismatch": {
             "unlinked": 0,
             "selectorMismatch": 1196,
-            "unmappedSelector": 2945,
             "emptyLinked": 1204
           },
           "fields": {
-            "equal": 2580,
+            "equal": 4094,
             "different": 12,
             "unavailable": 0,
             "byField": {
@@ -1863,6 +1895,16 @@
               ],
               "visible": [
                 425,
+                0,
+                0
+              ],
+              "windowExtent": [
+                756,
+                0,
+                0
+              ],
+              "windowPhase": [
+                758,
                 0,
                 0
               ]
@@ -2214,27 +2256,95 @@
       "pools": {
         "enemy": {
           "occupied": 2896,
-          "matched": 1610,
+          "matched": 2896,
           "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
-          "unmappedSelector": 1286,
+          "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unmappedSelector": 167
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 3220,
+            "equal": 28778,
             "different": 0,
             "unavailable": 0,
             "byField": {
+              "animationCursor": [
+                2892,
+                0,
+                0
+              ],
+              "animationFlags": [
+                2892,
+                0,
+                0
+              ],
+              "blinkHidden": [
+                730,
+                0,
+                0
+              ],
+              "blinkRemaining": [
+                730,
+                0,
+                0
+              ],
+              "direction": [
+                83,
+                0,
+                0
+              ],
+              "entry": [
+                4,
+                0,
+                0
+              ],
+              "image": [
+                2892,
+                0,
+                0
+              ],
+              "imageTimer": [
+                2892,
+                0,
+                0
+              ],
               "lifecycle": [
-                1610,
+                2896,
+                0,
+                0
+              ],
+              "outbound": [
+                83,
+                0,
+                0
+              ],
+              "phase": [
+                2896,
+                0,
+                0
+              ],
+              "portrait": [
+                1203,
                 0,
                 0
               ],
               "position": [
-                1610,
+                2896,
+                0,
+                0
+              ],
+              "renderedImage": [
+                2710,
+                0,
+                0
+              ],
+              "reward": [
+                83,
+                0,
+                0
+              ],
+              "visible": [
+                2896,
                 0,
                 0
               ]
@@ -2416,62 +2526,90 @@
         },
         "effect": {
           "occupied": 3607,
-          "matched": 165,
+          "matched": 3607,
           "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
-          "unmappedSelector": 3442,
+          "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unmappedSelector": 204
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 1470,
+            "equal": 25082,
             "different": 0,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                165,
+                174,
                 0,
                 0
               ],
               "animationFlags": [
-                165,
+                174,
+                0,
+                0
+              ],
+              "growth": [
+                2778,
                 0,
                 0
               ],
               "image": [
-                165,
+                2952,
                 0,
                 0
               ],
               "imageTimer": [
-                165,
+                174,
                 0,
                 0
               ],
               "lifecycle": [
-                165,
+                2952,
                 0,
                 0
               ],
               "parameter": [
-                165,
+                174,
+                0,
+                0
+              ],
+              "phase": [
+                2778,
                 0,
                 0
               ],
               "position": [
-                165,
+                2952,
+                0,
+                0
+              ],
+              "renderedImage": [
+                8,
+                0,
+                0
+              ],
+              "targetY": [
+                2778,
                 0,
                 0
               ],
               "verticalVelocity": [
-                150,
+                2928,
                 0,
                 0
               ],
               "visible": [
-                165,
+                2952,
+                0,
+                0
+              ],
+              "windowExtent": [
+                653,
+                0,
+                0
+              ],
+              "windowPhase": [
+                655,
                 0,
                 0
               ]
@@ -3259,11 +3397,11 @@
         },
         "effect": {
           "occupied": 10273,
-          "matched": 7532,
+          "matched": 7541,
           "unlinked": 2520,
           "ambiguous": 0,
           "selectorMismatch": 34,
-          "unmappedSelector": 187,
+          "unmappedSelector": 178,
           "emptyLinked": 31,
           "firstMismatch": {
             "unlinked": 1763,
@@ -3272,17 +3410,17 @@
             "emptyLinked": 1847
           },
           "fields": {
-            "equal": 53776,
-            "different": 4719,
+            "equal": 53847,
+            "different": 4728,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                4935,
+                4944,
                 4,
                 0
               ],
               "animationFlags": [
-                4939,
+                4948,
                 0,
                 0
               ],
@@ -3297,12 +3435,12 @@
                 0
               ],
               "image": [
-                4935,
+                4944,
                 4,
                 0
               ],
               "imageTimer": [
-                4923,
+                4932,
                 16,
                 0
               ],
@@ -3312,18 +3450,23 @@
                 0
               ],
               "lifecycle": [
-                7532,
+                7541,
                 0,
                 0
               ],
               "parameter": [
-                7526,
+                7535,
                 6,
                 0
               ],
               "position": [
                 3301,
-                4231,
+                4240,
+                0
+              ],
+              "renderedImage": [
+                8,
+                0,
                 0
               ],
               "sourceShot": [
@@ -3342,7 +3485,7 @@
                 0
               ],
               "visible": [
-                7084,
+                7093,
                 442,
                 0
               ]

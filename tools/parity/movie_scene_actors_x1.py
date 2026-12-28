@@ -4,6 +4,7 @@ Only observe fields owned by the current native controller. Recycled slots can
 still hold the preceding owner's animation or speeds on their reservation tick.
 """
 from movie_scene_actor_fields import position, velocity
+import movie_scene_x1_capsule as capsule
 
 
 # BizHawkImport, CameraEventSpawner, X1SmallEffectSlots and X1IntroCameraLocks.
@@ -41,6 +42,7 @@ CHECKPOINT = TRIGGER + 'CheckpointTriggerOnce'
 # Selectors are local to one pool. Some dispatchers have multiple subtypes.
 SELECTORS = {
     'enemy': {
+        **capsule.ENEMIES,
         ENEMY + 'Hoganmer.Hoganmer': 0x01, ENEMY + 'Bosses.ChillPenguin.ChillPenguin': 0x02,
         ENEMY + 'Flammingle.Flammingle': 0x04, ENEMY + 'AxeMax.AxeMax': 0x0B,
         X1 + 'Crusher': 0x0F, ENEMY + 'SineFaller': 0x10, X1 + 'GroundSineFaller': 0x10,
@@ -58,7 +60,7 @@ SELECTORS = {
         OBJECT + 'BoomerKuwangerElevator': 0x3D, X1 + 'SlideCannon': 0x3F, X1 + 'SlideCannonBase': 0x3F,
         X1 + 'RayField': 0x42, X1 + 'RayFieldBeam': 0x43, X1 + 'RayTrap': 0x44,
         X1 + 'SkyClawBlast': 0x4A,
-        CORE + 'Objects.ArmorCapsule': 0x4D, ENEMY + 'RayBit.RayBit': 0x51,
+        ENEMY + 'RayBit.RayBit': 0x51,
         ENEMY + 'SnowShooter.SnowShooter': 0x53, ENEMY + 'Snowball.Snowball': 0x54,
         ENEMY + 'Igloo': 0x57, ENEMY + 'MegaTortoise.MegaTortoise': 0x5B,
     },
@@ -79,6 +81,7 @@ SELECTORS = {
         BOSS + 'BeeBladerDeck': 8, X1 + 'HighwayCollapse': 9, ITEM + 'HeartTank': 0x0B
     },
     'effect': {
+        **capsule.EFFECTS,
         EFFECT + 'X1SmallExplosionEffect': 2, EFFECT + 'X1LemonImpact': 9, EFFECT + 'X1BossSmoke': 9,
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
         X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
@@ -691,11 +694,15 @@ def measurements(pool, actor, slot):
         # $83:F51A..F74A. The small record drives an HDMA task. +1/+2
         # are a dispatch pair, +6 selects the short window. Positions and
         # submission bits belong to neither the panel nor its portraits.
-        fields = {'windowPhase': ([slot[1], slot[2]], WINDOW_PHASES.get(details.get('window'))),
-                  'introFarewell': ({0: True, 1: False}.get(slot[6]), details.get('introFarewell'))}
+        fields = {'windowPhase': ([slot[1], slot[2]], WINDOW_PHASES.get(details.get('window')))}
+        if name != capsule.WINDOW:
+            fields['introFarewell'] = {0: True, 1: False}.get(slot[6]), details.get('introFarewell')
         if slot[1]:
             fields['windowExtent'] = [slot[26], slot[27]], [details.get('halfWidth'), details.get('halfHeight')]
         return fields
+
+    if name in capsule.ENEMIES or name in capsule.EFFECTS:
+        return capsule.measurements(actor, slot)
 
     if pool == 'child' and code == 9:
         # The Crusher head is already a live sprite during the undrawn

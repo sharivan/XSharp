@@ -10,8 +10,10 @@ using XSharp.Engine.Entities.Enemies.RayBit;
 using XSharp.Engine.Entities.Enemies.Snowball;
 using XSharp.Engine.Entities.Enemies.SnowShooter;
 using XSharp.Engine.Entities.Enemies.Tombot;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 
@@ -54,6 +56,21 @@ internal static partial class MovieSceneActors
 
     private static object X1(Entity actor) => actor switch
     {
+        // The portrait and the world hologram share the $5C dispatcher but
+        // have different position and blink fields. Keep the control record.
+        X1ArmorCapsuleHologramEffect hologram => hologram.ControlState,
+        X1CapsulePortraitHUD portrait => portrait.ControlState,
+        X1CapsuleDialogueHUD { WindowState: { } panel } => new
+        {
+            window = panel.Phase.ToString(), panel.HalfWidth, panel.HalfHeight
+        },
+        X1ArmorCapsuleOverlayEffect overlay => overlay.ControlState,
+        X1ArmorCapsuleParticleEffect particle => particle.ControlState,
+        X1CapsuleCrystalEffect crystal => crystal.ControlState,
+        ArmorCapsule { X1ControlState: { } capsule } => new
+        {
+            capsule.Phase, capsule.Animation, capsule.Entry, capsule.AnimationRemaining
+        },
         // See X1IntroCameraLocks. An active camera lock no longer stores its
         // placement coordinates, but its region index remains in the record.
         CameraLockTrigger region when region.X1RegionIndex.HasValue => new { region = region.X1RegionIndex },
