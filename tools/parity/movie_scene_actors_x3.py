@@ -30,6 +30,7 @@ EFFECT = ENTITIES + 'Effects.'
 WEAPON = ENTITIES + 'Weapons.'
 PALETTE = ENTITIES + 'Logical.PaletteAnimation'
 LIFT = ENTITIES + 'Objects.VerticalLift'
+GRAVITY_PLATFORM = ENTITIES + 'Objects.X3GravityWellPlatform'
 MOTOR = EFFECT + 'VerticalLiftMotor'
 LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
 CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
@@ -51,7 +52,7 @@ SHARDS = (ENEMY + 'CrablasterShellPiece', ENEMY + 'EarthCommanderFragment',
 STATIC = {
     'enemy': {ENEMY + 'EarthCommander': 6, ENEMY + 'Caterkiller': 0x0B, CRAB: 0x11,
               ENEMY + 'MetaCapsule': 0x16, **dict.fromkeys(GUNS, 0x18), LIFT: 0x26,
-              ENEMY + 'WallShock': 0x32, SENSOR: 0x3D},
+              ENEMY + 'WallShock': 0x32, GRAVITY_PLATFORM: 0x37, SENSOR: 0x3D},
     'projectile': {ENEMY + 'EarthCommanderRotor': 3, ENEMY + 'EarthCommanderArc': 4,
                    ENEMY + 'CaterkillerShot': 5, SPARK: 9, ENEMY + 'MetaCapsuleShot': 0x0A,
                    ENEMY + 'HeadGunnerShot': 0x0B},
@@ -217,6 +218,10 @@ def effect(actor, slot, details):
 
 def body(actor, slot, details):
     kind = actor['type']
+    if kind == GRAVITY_PLATFORM:
+        # x3-actor-37.md. The stationary deck retains the enemy slot offscreen.
+        # Its managed support controller has no animation or health projection.
+        return dict(velocity=velocity(actor, slot))
     if kind == LIFT:
         fields = dict(animationFrame=(slot[23] & 127, image(actor, details, ('Wide', 'Narrow'))))
         # X3LiftStart: routine four no longer encodes the travel phase.

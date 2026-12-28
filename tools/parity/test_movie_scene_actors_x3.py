@@ -18,6 +18,30 @@ def managed(kind, address, *, visible=False, spawning=False, **details):
 
 
 class X3MovieSceneActorsTests(unittest.TestCase):
+    def test_stationary_gravity_deck_owns_a_hidden_enemy_slot(self):
+        memory = bytearray(8192)
+        slot = 0xD18
+        memory[slot:slot+2] = bytes((1, 2))
+        memory[slot+10] = 0x37
+        struct.pack_into("<H", memory, slot + 5, 1080)
+        struct.pack_into("<H", memory, slot + 8, 896)
+        platform = managed(ENGINE + "Objects.X3GravityWellPlatform", slot)
+        platform["position"] = [1080 << 16, 896 << 16]
+        self.assertIsNone(dispatch("effect", platform))  # Same number as the frost fragments.
+        audit = ActorComparison("x3")
+        audit.observe(0, {"deck": platform}, memory)
+        memory[slot+4] = 1
+        struct.pack_into("<h", memory, slot + 28, 192)
+        audit.observe(1, {"deck": platform}, memory)
+        memory[slot+10] = 0x26
+        audit.observe(2, {"deck": platform}, memory)
+        report = audit.report()["pools"]["enemy"]
+        self.assertEqual((2, 0, 1), (report["matchedHidden"], report["unmappedSelector"], report["selectorMismatch"]))
+        self.assertEqual({"position", "velocity"}, set(report["metrics"]))
+        for field in report["metrics"].values():
+            self.assertEqual(1, field["equal"])
+            self.assertEqual(1, field["firstDifference"]["frame"])
+
     def test_frame_zero_includes_first_enemy_slot_and_hidden_projectile(self):
         memory = bytearray(8192)
         for address, selector in ((0x0D18, 6), (0x1098, 0x37), (0x14D8, 3)):
