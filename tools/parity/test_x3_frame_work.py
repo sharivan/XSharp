@@ -35,6 +35,19 @@ def map_strips(ram):
     return columns, rows
 
 
+def map_cursor(ram):
+    columns, rows = map_strips(ram)
+    # The ordinary two-segment row takes $A0. At X column fifteen
+    # $BA32..BB68 splits its 18 cells as 1 + 16 + 1 instead.
+    extra = 0
+    if rows:
+        for camera in (0x1E58, 0x1E98):
+            if (ram[camera] and (ram[camera + 5] & 0xF0) == 0xF0 and
+                    word(ram, camera + 8) >> 3 != word(ram, camera + 0x24) >> 3):
+                extra += 8
+    return 0x88 * columns + 0xA0 * rows + extra
+
+
 def sprite_lists(ram):
     """Reconstruct the ordinary submitted lists for a live $03:8DA0 invocation."""
     # $00:D997..D9F7. A nonzero $1F35 moves the weapon passes after
@@ -85,6 +98,16 @@ class X3FrameWorkTests(unittest.TestCase):
         self.assertEqual((1, 1), map_strips(ram))
         ram[0x1F2B] = 1
         self.assertEqual((0, 0), map_strips(ram))
+
+    def test_a_row_starting_in_the_last_column_needs_an_extra_header_pair(self):
+        ram = bytearray(FRAME)
+        ram[0x1E58] = 1
+        WORD.pack_into(ram, 0x1E7C, 8)
+        for x in (0xEF, 0xF0, 0xFF, 0x100):
+            WORD.pack_into(ram, 0x1E5D, x)
+            WORD.pack_into(ram, 0x1E7A, x)
+            self.assertEqual((0, 1), map_strips(ram))
+            self.assertEqual(0xA8 if 0xF0 <= x <= 0xFF else 0xA0, map_cursor(ram))
 
     def test_order_reverses_only_the_weapon_pass(self):
         ram = bytearray(FRAME)
@@ -187,6 +210,7 @@ class X3FrameWorkTests(unittest.TestCase):
                 observed += 1
                 x, y = map_strips(ram)
                 self.assertEqual(0x88 * x + 0xA0 * y, word(ram, 0xA6), f"{name} at {offset // FRAME}")
+                self.assertEqual(map_cursor(ram), word(ram, 0xA6), f"{name} at {offset // FRAME}")
                 if data[offset - FRAME + 0x9CB] == ram[0x9CB]:
                     continue
                 passes += 1

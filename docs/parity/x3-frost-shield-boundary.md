@@ -75,9 +75,51 @@ At H1190 the JSL is already complete at acceptance. From $00:998C at
 line 224 H1062–1096 the return PC is $00:817F. A start on line 223 H1104
 takes the interrupt before the STZ and H1102 takes it on the STZ. These
 phases are synthetic. No capture provides the absolute command completion
-time. The clock assumes IRQ masked and no HDMA, models the blocked NMI
-including both pad histories and RTI, and stops before a normal transfer
-handler. It neither reads later observations nor controls playback.
+time. The clock assumes IRQ masked and no HDMA. It models the blocked
+NMI including both pad histories and RTI.
+
+## From the acknowledgement to the next task
+
+[The continuation](../../XSharpShared/Engine/Parity/X3TaskResumeClock.cs)
+now follows both entry points through the next fetch at $00:9987. A
+post lost before $00:812E consumes its controller edges. A normal
+interrupt after the clear preserves the accumulator across RTI, so
+an interrupted load can require one more empty poll. The caller
+provides the two JOY samples separately. The clock checks the intervening
+descriptors and includes OAM, palette, descriptor, inline and high
+WRAM uploads. Unresolved port acknowledgements, other runnable tasks
+and HDMA require more context.
+
+[Camera work](../../XSharpShared/Engine/Parity/X3CameraStripClock.cs)
+also keeps the individual payloads. For a row at starting column 15,
+eighteen cells split as 1, 16 and 1. Each span needs headers for both
+halves. The resulting cursor is $A8 instead of the two-span $A0.
+The tests compare both the command lengths and the cost of issuing them.
+
+## Weapon state at a held post
+
+[The original CPU control](../../tools/parity/test_x3_frost_task_boundary.py)
+starts with the published launcher and two vacant slot fractions. Each
+pass includes $00:D973, which clears the prior $1F1E request. Starting
+at the later player entry would reject shot two at $04:A424. With
+graphics resident at $1F64, 147 records from the first shot and 153
+from the second match the 12 weapon fields, including contact gates,
+draw state, phase and stored speeds. A separate cold start clears the
+gate on the second upload.
+
+The CPU enters the command interrupt with both slots populated.
+From $03:8DF0 to the new poll, all 192 player bytes and both 64-byte
+weapon records stay unchanged. The next normal post advances the
+second shot by 1,040 subpixels. A separate charged release reaches 254
+on its own timer. Interrupting at $00:817F preserves 254 until the next
+post decrements it to 253. Interrupting after the clear at $00:8131
+reaches the same state with one fewer display in both controls.
+
+These probes control the entry point, launch inputs and camera. They
+do not reconstruct the entire earlier scene, the first shot's later
+contacts or the instant at which the hardware interrupts the movie.
+The managed return tests use synthetic beam phases. Neither test drives
+the engine from recorded hold bits.
 
 ## Earlier controller gap
 
@@ -126,8 +168,8 @@ release, pose, motion and profile isolation.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
-(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~X3TaskResumeClock|FullyQualifiedName~X3CameraStrip|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
+(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary)
 ```
 
 The cloud checks use published tables and synthetic inputs. With the
@@ -136,7 +178,7 @@ rerun the conditional checks and capture all six scenes unpaced and muted.
 Check every missing $18 owner, obtain the entrance phase, CX4 busy polls,
 cache and HDMA activity independently, then compare 722–735, 789, 827–828,
 2910–2912, 4011–4012 and both Catfish controls. The 23 other sprite
-interruptions and the full normal transfer handler need their own work
-paths. Neither the first disagreement nor complete scene parity is
+interruptions and the remaining display configurations need their own
+work paths. Neither the first disagreement nor complete scene parity is
 certified. Full parity still requires frame zero and every input, all
 player, camera and entity states including invisible and logical actors.

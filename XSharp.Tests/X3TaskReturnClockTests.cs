@@ -69,6 +69,21 @@ public sealed class X3TaskReturnClockTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void TheFirstYieldInstructionCanBeginAtTheUnsampledVBlankEdge(int horizontal)
+    {
+        var result = X3TaskReturnClock.FromYield(Start(225, horizontal), Task(), 0x13D);
+        var nmi = Assert.IsType<X3TaskInterrupt>(result.Interrupt);
+        Assert.Equal((0x8162, 0x13B, (long)VBlank + horizontal + 46),
+            (nmi.ResumePc, nmi.StackPointer, nmi.AcceptedAt));
+        Assert.NotNull(nmi.BlockedHandler);
+        Assert.True(result.PostCleared);
+    }
+
+    [Theory]
     [InlineData(1104, 0x812E, 12, true)]
     [InlineData(1102, 0x8131, 42, false)]
     [InlineData(1074, 0x8131, 14, false)]

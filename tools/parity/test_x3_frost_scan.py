@@ -22,18 +22,23 @@ SLOTS = range(ARM, SHOT, 64)
 SHOTS = range(SHOT, 0x1518, 64)
 
 
-def charged(image):
-    """Use the same flat footing as the Triad test. Supply the charged release."""
-    p = foreground(image, 1, 1)
+def frost_player(image, stage, x, y, left, top):
+    p = foreground(image, stage, stage)
     p.d = D
-    for address, word in ((D, 0x0201), (D + 5, 2495), (D + 8, 1439), (0x09FA, 2495), (0x09FC, 1439),
+    for address, word in ((D, 0x0201), (D + 5, x), (D + 8, y), (0x09FA, x), (0x09FC, y),
                           (0x09D6, 0x8A95), (0x09F8, 0xB404), (0x0A37, 0xFA80),
-                          (0x1E5D, 2304), (0x1E60, 1280), (0x1FC7, 0x5C00)):
+                          (0x1E5D, left), (0x1E60, top), (0x1FC7, 0x5C00)):
         p.put(address, word, 2)
     for address, value in ((0x1FD1, 4), (0x1F18, 2), (0x09F6, 64), (0x09FF, 16),
                            (0x0A03, 4), (D + 0x67, 1), (D + 0x33, 14)):
         p.put(address, value)
     p.run(0x04823F)
+    return p
+
+
+def charged(image):
+    """Use the same flat footing as the Triad test. Supply the charged release."""
+    p = frost_player(image, 1, 2495, 1439, 2304, 1280)
     p.put(D + 0x59, 4)
     return p
 

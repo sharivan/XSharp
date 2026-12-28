@@ -24,19 +24,24 @@ internal readonly record struct X3TaskReturn(int CpuMasterCycles, int NextPc, in
 /// needs the normal transfer path, so stop before vectoring in that case.
 /// The task cost excludes refresh, interrupt work and any replaced idle.
 /// </summary>
-internal ref struct X3TaskReturnClock
+internal ref partial struct X3TaskReturnClock
 {
     private readonly SnesNtscCpuClock clock;
     private readonly ReadOnlySpan<byte> memory;
     private readonly ushort joy1, joy2;
     private int cpu, stack;
     private X3TaskInterrupt? interrupt;
+    private bool waitForNextField;
 
     private X3TaskReturnClock(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory, ushort joy1, ushort joy2, bool command, int stackPointer)
     {
         ArgumentNullException.ThrowIfNull(clock);
         long origin = clock.MasterCycles - clock.HorizontalMasterCycles - clock.Scanline * 1364;
-        if (origin < 0 || (origin & 3) != 0 || (clock.MasterCycles & 1) != 0 || clock.Scanline > (command ? 225 : 224))
+        // At H0..6 on line 225 the preceding instruction cannot have sampled
+        // this edge yet. Later direct yields need prior bus-cycle evidence.
+        // The command wrapper still has NMI disabled at its final poll.
+        if (origin < 0 || (origin & 3) != 0 || (clock.MasterCycles & 1) != 0 || clock.Scanline > 225 ||
+            !command && clock.Scanline == 225 && clock.HorizontalMasterCycles > 6)
             throw new ArgumentException("Expected an absolute NTSC clock before an outstanding NMI.", nameof(clock));
         if (memory.Length != 8192)
             throw new ArgumentException("Expected X3 low WRAM.", nameof(memory));
@@ -179,10 +184,12 @@ internal ref struct X3TaskReturnClock
     {
         cpu += cycles;
         stack += stackDelta;
-        // This bounded path cannot reach a second VBlank. BSNES exposes
-        // the first at H6, sampled before the final bus cycle or idle.
+        // BSNES exposes the edge at H6, sampled before the final bus
+        // cycle or idle. A consumed edge must remain disarmed until wrap.
         clock.AdvanceCpuWork(cycles - last);
-        bool take = !interrupt.HasValue && (clock.Scanline > 225 ||
+        if (clock.Scanline < 225)
+            waitForNextField = false;
+        bool take = !waitForNextField && !interrupt.HasValue && (clock.Scanline > 225 ||
             clock.Scanline == 225 && clock.HorizontalMasterCycles >= 6);
         clock.AdvanceCpuWork(take && implied ? 8 : last);
         if (!take) return;
@@ -192,12 +199,16 @@ internal ref struct X3TaskReturnClock
 
     private ushort Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(memory[address..]);
 
-    private X3Pad Poll(int address, ushort raw)
+    private static X3Pad Poll(ushort previous, ushort raw)
     {
         ushort current = (raw & 15) == 0 ? raw : (ushort)0;
-        ushort previous = Word(address);
         return new(current, previous, (ushort)(current & ~previous));
     }
+
+    private static int PortCycles(bool skipFirst, ushort first, ushort second) =>
+        138 + (skipFirst ? 6 : (first & 15) == 0 ? 302 : 320) + ((second & 15) == 0 ? 302 : 320) + 42;
+
+    private X3Pad FirstPad() => new(Word(0xA8), Word(0xAA), Word(0xAC));
 
     private X3BlockedNmi BlockedHandler()
     {
@@ -219,10 +230,10 @@ internal ref struct X3TaskReturnClock
         }
         // $25E2..2621. BNE can preserve all three P1 words. P2 always runs.
         bool skipFirst = memory[0x1F63] != 0;
-        int ports = 138 + (skipFirst ? 6 : (joy1 & 15) == 0 ? 302 : 320) + ((joy2 & 15) == 0 ? 302 : 320) + 42;
+        int ports = PortCycles(skipFirst, joy1, joy2);
         int tail = 60 - sample + ports + 172 + 52; // Final probe, controller words, pulls, RTI.
         clock.AdvanceCpuWork(tail);
-        var first = skipFirst ? new X3Pad(Word(0xA8), Word(0xAA), Word(0xAC)) : Poll(0xA8, joy1);
-        return new(cost + retries * 66 + tail, retries, unchecked((byte)(memory[0x9CF] + 1)), first, Poll(0xAE, joy2));
+        var first = skipFirst ? FirstPad() : Poll(Word(0xA8), joy1);
+        return new(cost + retries * 66 + tail, retries, unchecked((byte)(memory[0x9CF] + 1)), first, Poll(Word(0xAE), joy2));
     }
 }
