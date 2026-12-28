@@ -44,7 +44,8 @@ public partial class CommonEnemyIntegrationTests
 
     [Theory]
     [InlineData(80, 232, Direction.LEFT)]
-    [InlineData(320, 168, Direction.RIGHT)]
+    // $83:C61D keeps CPX's carry on this side, so the offset is -31.
+    [InlineData(320, 169, Direction.RIGHT)]
     public void EmptyRideArmorFacesThePlayerAndCopiesOnlyIntegerPosition(int playerX, int bodyX, Direction facing)
     {
         PrepareArmorContent();

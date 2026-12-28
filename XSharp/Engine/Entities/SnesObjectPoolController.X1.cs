@@ -84,6 +84,47 @@ public sealed partial class SnesObjectPoolController
         Pool.WriteRetainedWord(actor.Index, 0x16, (ushort)(assembly | image << 8));
     }
 
+    // $2F/01 occupies a regular enemy record until $83:C5C7 runs once.
+    // The live, independent vehicle continues in the fixed $0E18 record.
+    public void ReleaseX1RideArmorPlacement(Entity actor)
+    {
+        if (actor is not IPlayerVehicle || !actor.UseX1CameraEventSlot ||
+            (StartAddress, SlotSize, Capacity) != (0x0E68, 64, 15) ||
+            !Pool.TryGetOwnedSlot(actor.Index, out var slot) || slot.Address != actor.CameraEventSlotAddress)
+            throw new System.InvalidOperationException("Expected an X1 Ride Armor placement in its own enemy slot.");
+
+        Selector(actor, 0x2F, 1);
+        RetainX1Placement(actor, 3, 0x2F, 1);
+        PreviousWords(actor, actor.Origin);
+        int owner = actor.Index;
+        // $82:827D looks up graphics through $7F8200 and $7F8300.
+        // The green armor binding is known for the snowfield.
+        if (Engine.CurrentStage == 8)
+        {
+            Pool.WriteRetainedByte(owner, 0x11, 0x2B);
+            Pool.WriteRetainedByte(owner, 0x18, 0x40);
+        }
+        Pool.WriteRetainedByte(owner, 0x16, 0x4F);
+        Pool.WriteRetainedByte(owner, 0x30, 0);
+        Pool.WriteRetainedWord(owner, 0x1A, 0);
+        Pool.WriteRetainedWord(owner, 0x1C, 0);
+        // $83:C5CB..C5F7 updates the foot soldier fields. No image is
+        // selected on this path, so preserve the preceding script bytes.
+        Pool.WriteRetainedByte(owner, 0x10, 0);
+        Pool.WriteRetainedByte(owner, 0x12, 4);
+        Pool.WriteRetainedWord(owner, 0x1E, 0x0040);
+        Pool.WriteRetainedWord(owner, 0x20, 0xCF31);
+        Pool.WriteRetainedWord(owner, 0x26, 0x0302);
+        Pool.WriteRetainedByte(owner, 0x28, 3);
+        Pool.WriteRetainedByte(owner, 0x2F, 0);
+        Pool.WriteRetainedWord(owner, 0x32, 0);
+        Pool.WriteRetainedByte(owner, 0x35, 0);
+        Pool.WriteRetainedWord(owner, 0x36, 0);
+        Pool.WriteRetainedWord(owner, 0x38, 0);
+        Pool.WriteRetainedByte(owner, 0x3B, 3);
+        ReleaseSlot(actor, actor.Origin);
+    }
+
     private void RetainJamminger(Jamminger actor)
     {
         Selector(actor, 0x36, 0);

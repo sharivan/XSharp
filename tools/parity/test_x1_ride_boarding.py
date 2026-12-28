@@ -104,14 +104,30 @@ def boarding_trace(image, *, save=()):
 class RideBoarding(unittest.TestCase):
     def test_placement_boarding_and_egress(self):
         self.image = asm.load_game("X1")
-        self.rows, self.sites, self.forks, self.last = boarding_trace(self.image, save=(120, 121, 122))
+        self.rows, self.sites, self.forks, self.last = boarding_trace(self.image, save=(68, 120, 121, 122))
         for check in (self._actual_placement_creates_the_vehicle_before_the_walking_route,
+                      self._neutral_placement_compares_only_integer_words,
                       self._repeated_selector_restarts_setup_before_the_same_player_pass,
                       self._integer_edge_and_gear_controls,
                       self._selector_and_entry_latch_are_separate_inputs,
                       self._exit_chord_queues_a_distinct_next_visit):
             with self.subTest(check=check.__name__):
                 check()
+
+    def _neutral_placement_compares_only_integer_words(self):
+        # Isolate the first soldier visit. The fixed record starts empty
+        # while an earlier owner left fractions in the enemy record.
+        for x, body, facing in ((4607, 4640, 0), (4608, 4577, 64), (4609, 4577, 64)):
+            p = deepcopy(self.forks[68])
+            self.assertEqual((p.byte(ACTOR), p.word(ACTOR + 10), p.byte(V)), (1, 0x012F, 0))
+            p.put(ACTOR + 4, 0xE4)
+            p.put(ACTOR + 7, 0x36)
+            p.put(P + 4, x * 256, 3)
+            select(p, ACTOR)
+            p.run(0x83C5C7, stop=(0x828387,), limit=200)
+            self.assertEqual((p.pc, p.byte(V), p.byte(V + 0x33)), (0x828387, 1, facing))
+            self.assertEqual((p.word(V + 5), p.word(V + 8), p.byte(V + 4), p.byte(V + 7)), (body, 912, 0, 0))
+            self.assertEqual((p.byte(ACTOR + 4), p.byte(ACTOR + 7), p.word(ACTOR + 0x20)), (0xE4, 0x36, 0xCF31))
 
     def _actual_placement_creates_the_vehicle_before_the_walking_route(self):
         e = placements.decode_directory(self.image, placements.DIRECTORIES["X1"])[8][2][61]

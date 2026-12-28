@@ -5367,7 +5367,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             jumpingFrames = 2;
             immediateWalkingJump = false;
             baseHSpeed = airSpeed != 0 ? airSpeed.Abs : Physics.WalkingSpeed;
-            MakeInvincible(64);
+            int protection = ((IPlayerVehicle) vehicle).DismountInvincibilityFrames;
+            if (protection > 0)
+                MakeInvincible(protection);
+            else
+                Invincible = false;
         }
         ((IPlayerVehicle) vehicle).RiderDetached(this);
     }

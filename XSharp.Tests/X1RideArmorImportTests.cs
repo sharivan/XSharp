@@ -127,11 +127,14 @@ public sealed partial class LadderGapPhysicsTests
         player.PushKeys(held);
         ((IPlayerUpdateObserver)armor).BeforePlayerUpdate(player);
         Assert.Null(player.MountedVehicle);
+        Assert.False(player.Invincible);
+        Assert.Equal(0, player.RemainingInvincibilityFrames);
         for (int i = 141; i <= 143; ++i)
         {
             trace.ReadExactly(ram);
             Assert.Equal(0x8980, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0xBDE)));
             player.Tick(held, animate: true);
+            Assert.Equal((int)ram[0xC13], player.RemainingInvincibilityFrames);
             Assert.Equal(new Vector(Position(0xBAC, 4816), Position(0xBAF, 672)), player.Origin);
             var pose = Assert.IsType<Player.X1AirPose>(player.X1AirPresentation);
             Assert.Equal(ram[0xBBF] & 127, pose.Image);

@@ -90,6 +90,8 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(pilot.MountedVehicle);
         Assert.Null(armor.Rider);
         Assert.True(pilot.Visible && !pilot.InputLocked && pilot.NormalJumping);
+        Assert.True(pilot.Invincible);
+        Assert.Equal(64, pilot.RemainingInvincibilityFrames);
         Assert.Equal(ChimeraState.Falling, armor.Phase);
         Assert.Equal(body, armor.Origin);
         Assert.Equal(Vector.NULL_VECTOR, armor.Velocity);

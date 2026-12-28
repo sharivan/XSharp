@@ -2689,8 +2689,8 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 201214,
-        "different": 872,
+        "equal": 201282,
+        "different": 804,
         "unavailable": 79390,
         "byField": {
           "armorMask": [
@@ -2769,8 +2769,8 @@
             92
           ],
           "invincibilityTimer": [
-            3621,
-            68,
+            3689,
+            0,
             1724
           ],
           "lives": [
@@ -2956,7 +2956,6 @@
         },
         "firstDifference": {
           "brightness": 5382,
-          "invincibilityTimer": 873,
           "weaponMask": 4850,
           "rawStateFamily": 663
         }
@@ -2964,17 +2963,15 @@
       "pools": {
         "enemy": {
           "occupied": 11262,
-          "matched": 11261,
-          "unlinked": 1,
+          "matched": 11262,
+          "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
           "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unlinked": 589
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 106208,
+            "equal": 106210,
             "different": 0,
             "unavailable": 0,
             "byField": {
@@ -3049,7 +3046,7 @@
                 0
               ],
               "lifecycle": [
-                11261,
+                11262,
                 0,
                 0
               ],
@@ -3064,7 +3061,7 @@
                 0
               ],
               "position": [
-                11261,
+                11262,
                 0,
                 0
               ],

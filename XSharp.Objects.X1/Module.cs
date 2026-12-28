@@ -20,6 +20,7 @@ public sealed partial class X1ObjectsModule : IGameContentModule
             RideArmor armor = engine.Entities.Create<RideArmor>(new
             {
                 Origin = origin,
+                SpawnOnCameraColumn = true,
                 NativeEventPlacement = true
             });
             armor.Place();

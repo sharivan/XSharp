@@ -22,6 +22,29 @@ public sealed partial class LadderGapPhysicsTests
         return (player, body);
     }
 
+    [Theory]
+    [InlineData(127, 160, Direction.LEFT)]
+    [InlineData(128, 97, Direction.RIGHT)]
+    [InlineData(129, 97, Direction.RIGHT)]
+    public void X1NeutralArmorPlacementUsesIntegerComparisonAndRetainsCarry(
+        int x, int expected, Direction direction)
+    {
+        using var trace = OpenRideTrace();
+        var ram = new byte[8192];
+        trace.ReadExactly(ram);
+        var (player, body) = PrepareRideImport(ram);
+        player.Origin = (x, 286);
+        body.Spawn();
+        // An earlier owner may have left a positive fraction in each
+        // enemy coordinate, even with player X equal to the marker word.
+        body.Origin += new Vector(0.75, 0.25);
+        engine.spawnedEntities.Remove(body);
+        body.NotifySpawn();
+        body.PostSpawn();
+        Assert.Equal(new Vector(expected, 288), body.Origin);
+        Assert.Equal(direction, body.Direction);
+    }
+
     [Fact]
     public void X1RideArmorEventHasNoPoseOrBodyWorkUntilItsEmptyHandlerRuns()
     {

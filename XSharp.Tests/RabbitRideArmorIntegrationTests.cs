@@ -313,6 +313,8 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(player.MountedVehicle);
         Assert.Null(armor.Rider);
         Assert.False(player.InputLocked);
+        Assert.True(player.Invincible);
+        Assert.Equal(64, player.RemainingInvincibilityFrames);
         Assert.True(player.Visible);
         Assert.True(player.CheckCollisionWithWorld && player.CheckCollisionWithSolidSprites && player.CheckTouchingEntities);
         Assert.Equal(12, player.Hitbox.Width.Floor());

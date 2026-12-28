@@ -119,11 +119,16 @@ if __name__ == '__main__':
 
     def test_released_capsule_hands_both_fractions_to_following_enemies_and_boss(self):
         pool = self.report['routes']['ride']['pools']['enemy']
-        # The neutral Ride Armor's single placement record still lacks a binding.
         self.assertEqual(pool['occupied'], 11262)
-        self.assertEqual(pool['matched'], 11261)
-        self.assertEqual(pool['firstMismatch'], {'unlinked': 589})
-        self.assertEqual([pool['fields'][key] for key in port.COUNTS], [106208, 0, 0])
-        for name, count in dict(position=11261, velocity=2548, animationCursor=5511,
+        self.assertEqual(pool['matched'], pool['occupied'])
+        self.assertEqual(pool['emptyLinked'], 0)
+        self.assertEqual(pool['firstMismatch'], {})
+        self.assertEqual([pool['fields'][key] for key in port.COUNTS], [106210, 0, 0])
+        for name, count in dict(position=11262, lifecycle=11262, velocity=2548, animationCursor=5511,
                                 imageTimer=5912, health=10905, phase=8782).items():
             self.assertEqual(pool['fields']['byField'][name], [count, 0, 0], name)
+
+    def test_ride_release_supplies_no_extra_player_protection(self):
+        values = self.report['routes']['ride']['globals']
+        self.assertEqual(values['byField']['invincibilityTimer'], [3689, 0, 1724])
+        self.assertNotIn('invincibilityTimer', values['firstDifference'])

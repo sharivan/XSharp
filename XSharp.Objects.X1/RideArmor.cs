@@ -26,6 +26,8 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         get; set;
     }
     public Player Rider => rider;
+    // $83:861C clears $0C13. $83:8673..86DE supplies no new timer.
+    public int DismountInvincibilityFrames => 0;
     public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X1;
     public byte NativeWeaponIndex => (byte) Control.PunchKind;
     public WeaponAttackIdentity AttackIdentity => new("ride_armor", Control.PunchKind == 0x1A ? "dash_punch" : "punch");
@@ -58,10 +60,16 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         base.OnSpawn();
         if (NativeEventPlacement)
         {
-            // $83:C5FD places the body on the far side, facing the approaching player.
-            bool fromRight = Engine.Player != null && Engine.Player.Origin.X >= Origin.X;
+            // $83:C637 frees the temporary soldier record. Its subpixels
+            // remain in the enemy pool when the vehicle takes over at $0E18.
+            if (CameraEventSlotAddress != 0)
+                SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15).ReleaseX1RideArmorPlacement(this);
+
+            // $83:C610 compares integer words. CPX's carry survives TSB
+            // and feeds ADC at $C61D on the right (including equality).
+            bool fromRight = Engine.Player != null && Engine.Player.Origin.X.Floor() >= Origin.X.Floor();
             Direction = fromRight ? Direction.RIGHT : Direction.LEFT;
-            Origin += (fromRight ? -32 : 32, -16);
+            Origin = PixelOrigin + (fromRight ? -31 : 32, -16);
         }
         landingShake = new();
         lift = null;

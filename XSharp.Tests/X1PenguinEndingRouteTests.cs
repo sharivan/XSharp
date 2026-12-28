@@ -240,6 +240,39 @@ public sealed class X1PenguinEndingRouteTests
             var row = capture.AsSpan(count * Size, Size);
             Assert.NotEqual(0, row[0x1F26]);
             ReusedCapsuleSlot(count, row, engine);
+            // $2F/01 is a one-visit enemy placement. The fixed vehicle
+            // gets integer coordinates of its own on the following pass.
+            if (count is >= 588 and <= 592)
+            {
+                const int slot = 0xF28;
+                var armor = Assert.Single(engine.Entities.OfType<XSharp.Objects.X1.RideArmor>(),
+                    a => a.NativeEventPlacement && a.ProximitySpawnOrigin.X.Floor() == 4608);
+                var pool = Assert.Single(engine.Entities.OfType<SnesObjectPoolController>(),
+                    c => c.StartAddress == 0xE68).Pool;
+                Assert.Equal((count, row[slot] != 0), (count, pool.TryGetOwnedSlot(armor.Index, out var occupied)));
+                if (count == 589)
+                {
+                    Assert.True(armor.Spawning);
+                    Assert.Equal(slot, occupied.Address);
+                    Assert.Equal(slot, armor.CameraEventSlotAddress);
+                    Assert.Equal((Coordinate(row, slot + 4), Coordinate(row, slot + 7)),
+                        (armor.Origin.X.RawValue >> 8, armor.Origin.Y.RawValue >> 8));
+                }
+                if (count >= 590)
+                {
+                    Assert.True(armor.Alive && !armor.Spawning);
+                    Assert.Equal(0, armor.CameraEventSlotAddress);
+                    Assert.Equal((Coordinate(row, 0xE1C), Coordinate(row, 0xE1F)),
+                        (armor.Origin.X.RawValue >> 8, armor.Origin.Y.RawValue >> 8));
+                    var free = pool.VacantRecord(3);
+                    Assert.Equal(row.Slice(slot, 64).ToArray(), free.ToArray());
+                }
+            }
+            if (count is >= 873 and <= 955)
+            {
+                Assert.False(engine.Player.Invincible);
+                Assert.Equal((count, (int)row[0xC13]), (count, engine.Player.RemainingInvincibilityFrames));
+            }
             if (count <= 35)
             {
                 var body = Assert.Single(engine.Entities.OfType<ArmorCapsule>(), c => c.Game == OriginalGame.X1);
