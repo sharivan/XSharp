@@ -100,6 +100,12 @@ public sealed class X2NormalGameplayClock
             p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
             new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
             (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A));
+        if (player.Mode == 0x50)
+            player = player with
+            {
+                Shot = new(p[0x50], p[0x57], p[0x58], p[0x35]),
+                Arm = new(p[0x7E], p[0x8F], p[0xA5], p[0x69], p[0x33], p[0x5B])
+            };
         var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
             memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0))
@@ -145,7 +151,7 @@ public sealed class X2NormalGameplayClock
     /// host uses newly occupied slots to initialize the corresponding actors.
     /// </summary>
     public X2PlayerDispatchWork DispatchPlayer(ulong smallSlots, Func<ushort, ushort, byte> readTile,
-        bool canStartDashShot = false)
+        bool canStartDashShot = false, ushort? weaponSlots = null)
     {
         Start(X2NormalGameplayPhase.Player);
         previousX = X;
@@ -153,7 +159,7 @@ public sealed class X2NormalGameplayClock
         Charge(X2MainActorWorkPlanner.NormalEntryMasterCycles);
         LogicCounter = unchecked((byte) (LogicCounter + 1)); // $CE8C before $CEA4.
         var work = X2PlayerDispatchWorkPlanner.MeasureNormal(Player,
-            new(Held, Pressed, LogicCounter, smallSlots, Seed, canStartDashShot), readTile);
+            new(Held, Pressed, LogicCounter, smallSlots, Seed, canStartDashShot, weaponSlots), readTile);
         Charge(work.IntrinsicMasterCycles);
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;

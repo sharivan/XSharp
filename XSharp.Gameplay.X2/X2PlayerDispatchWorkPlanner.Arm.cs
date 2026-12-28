@@ -1,0 +1,122 @@
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Gameplay.X2;
+
+[Serializable]
+public readonly record struct X2ArmDispatchState(byte Active7E, byte Stock8F, byte TriggerA5, byte Direction69,
+    byte Weapon33 = 0, byte PaletteTimer5B = 0);
+
+/// <summary>Writes made by $08:B078 before the $10D8 pool starts. The
+/// projectile handler owns its position, motion and subsequent clock.</summary>
+public readonly record struct X2ArmDispatchRequest(int Slot)
+{
+    public ushort Address => (ushort)(0x10D8 + Slot * 64);
+    public byte Actor => 0x1D;
+    public byte Attribute12 => 4;
+    public byte Pose18 => 8;
+    public byte Command3C => 0x84;
+    public byte Posted1F1E => (byte)(Actor + 1);
+    public byte Sound => 6;
+}
+
+public static partial class X2PlayerDispatchWorkPlanner
+{
+    // $08:AF4E..B030. The held second arm shot uses the same animation
+    // and direction timers as the regular path. Its marker is tested
+    // before $C65F advances the script, even on a graphics cache hit.
+    private static X2PlayerDispatchWork MeasureAirborneArm(X2PlayerDispatchState player, X2PlayerDispatchInput input,
+        Func<ushort, ushort, byte> readTile)
+    {
+        var arm = player.Arm;
+        var shot = player.Shot;
+        var motion = player.Motion;
+        int direction = input.Held & (Right | Left);
+        if (player.Substate != 2 || player.Contacts2B != 0 || player.Descriptor20 != 0xA153 ||
+            player.Ladder.Skip64 != 0 || (arm.Active7E & 1) == 0 || arm.Weapon33 != 0 ||
+            arm.PaletteTimer5B != 0 || shot.ChargeMode58 != 2 || shot.Charge57 >= 19 ||
+            input.Pressed != 0 || (input.Held & FireButton) == 0 || direction == (Left | Right) ||
+            (input.Held & ~(Left | Right | FireButton | JumpButton)) != 0 ||
+            player.Animation.ScriptAddress is < 0xA3C8 or > 0xA3D7 ||
+            motion.GravityY != 64 || motion.SurfaceDrift != 0)
+            throw new NotSupportedException("Expected the dry airborne second arm shot before the first charge threshold.");
+        if ((uint)motion.XRaw > 0xFFFFFF || (uint)motion.YRaw > 0xFFFFFF || motion.AirSpeed < 0 ||
+            player.Animation.Remaining == 0 || input.SmallSlots >> 40 != 0 || input.WeaponSlots > 0x1FF)
+            throw new ArgumentOutOfRangeException(nameof(player));
+        if (readTile((ushort)(motion.XRaw >> 8), unchecked((ushort)((motion.YRaw >> 8) + 8))) == 0x0E)
+            throw new NotSupportedException("Water entry requires bubble and splash work.");
+
+        var animation = new X2PlayerAnimationClock();
+        animation.ImportInitialState(player.Animation.ScriptAddress, player.Animation.Remaining, player.Animation.FrameFlags);
+        if (animation.State.Flags != player.Animation.Flags)
+            throw new ArgumentException("Player animation flags disagree with the script.", nameof(player));
+
+        bool right = (player.Flags11 & 0x40) != 0;
+        var timers = player.Timers;
+        // $CEA4..$946D. $BECC returns first for a live weapon, otherwise
+        // it sees the active arm bit. $BBD1 only advances +57 here.
+        int clocks = 4340 + Facing(motion.VelocityX, player.Slope2E, right);
+        clocks += (shot.Active35 != 0 ? 286 : 346) + 718;
+        clocks += 46 + DirectionTimers(ref timers, direction, right, 0) + 1080 + 156 + 46 + 204 + 304;
+        if (player.Wall.DashWindow56 != 0)
+        {
+            player = player with { Wall = player.Wall with { DashWindow56 = (byte)(player.Wall.DashWindow56 - 1) } };
+            clocks += 38;
+        }
+        shot = shot with { Charge57 = (byte)(shot.Charge57 + 1) };
+
+        // $962F..AFDE. Releasing jump clips positive upward velocity.
+        short vx = direction == Right ? motion.AirSpeed : direction == Left ? (short)-motion.AirSpeed : (short)0;
+        short vy = motion.VelocityY;
+        clocks += 348 + (direction == Right ? 818 : direction == Left ? 796 : 626);
+        if (vy < 0)
+            clocks -= 62;
+        else if ((input.Held & JumpButton) == 0)
+        {
+            vy = 0;
+            clocks += 54;
+        }
+        byte facing = direction == 0 ? arm.Direction69 : (byte)(direction == Right ? 0x40 : 0);
+        arm = arm with { Direction69 = facing };
+
+        X2ArmDispatchRequest? request = null;
+        if ((player.Animation.Flags & 0x40) != 0)
+        {
+            if (input.WeaponSlots is not ushort mask || arm.Stock8F is not (1 or 2))
+                throw new NotSupportedException("A live weapon slot mask and second arm stock are required at the marker.");
+            // $00:DB02 checks all nine slots. The full branch leaves +8F
+            // intact and still consumes the animation marker.
+            int slot = 0;
+            while (slot < 9 && (mask & (1 << slot)) != 0) slot++;
+            clocks += 144 + 174 * slot;
+            if (slot == 9)
+                clocks += 206;
+            else
+            {
+                clocks += 7174;
+                request = new(slot);
+                arm = arm with { Stock8F = 0, TriggerA5 = (byte)(arm.TriggerA5 | 8) };
+                shot = shot with { Active35 = unchecked((byte)(shot.Active35 + 1)) };
+            }
+        }
+        else clocks += 150;
+
+        // $B010..C2D3 includes the command clock and a signed terminal
+        // clamp before gravity. The last 354 clocks integrate surface drift.
+        clocks += 52 + Animate(animation, player.CachedFrame, 212, out var transfers);
+        if (unchecked((short)(motion.TerminalY - vy)) >= 0)
+        {
+            vy = motion.TerminalY;
+            clocks += 32;
+        }
+        vy = unchecked((short)(vy - motion.GravityY));
+        clocks += 1406 + (vx < 0 ? 8 : 0) + (vy < 0 ? 40 : 0) + 354;
+        motion = motion with { XRaw = (motion.XRaw + vx) & 0xFFFFFF, YRaw = (motion.YRaw - vy) & 0xFFFFFF,
+            VelocityX = vx, VelocityY = vy };
+        clocks += 996 + 148 + 500 + 116;
+
+        player = player with { Motion = motion, Timers = timers, Shot = shot, Arm = arm,
+            Flags11 = (byte)((player.Flags11 & 0x1F) | facing), Animation = animation.State,
+            CachedFrame = (byte)(animation.State.FrameFlags & 127) };
+        return new(clocks, player, input.SmallSlots, null, null, transfers, ArmRequest: request);
+    }
+}

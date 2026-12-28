@@ -86,14 +86,41 @@ Cx4 routine has its own test. [Admission tests](../../XSharp.Tests/X2ArmorAdmiss
 also exercise the runnable normal clock, including an earlier start and
 the same display without armor.
 
+## Player work before the copy
+
+The dry, rising $50/$02 path reads the arm stock and the previous
+animation marker before advancing the script. The local CPU test
+and the managed clock use the player graphics directory at $9609.
+With a zero directory the CPU undercounts cache misses. From $A3C8
+the first 14 admitted player calls produce three pairs of transfers,
+with 27, 28 and 27 bytes in the respective lists. The marker at
+$A3D1 invokes $08:B078. The new $A3D4 entry has frame byte $E1,
+which reuses cached image $61 without another transfer.
+
+The marker costs 21,204 intrinsic master clocks with weapon slot zero
+free and another 174 for each occupied slot it passes. If all nine
+are occupied, the 15,802-clock failure keeps the stock. The caller
+must supply occupancy for this operation. A successful dispatch exposes
+the request for actor $1D, updates +$35, +$8F and +$A5 and posts cue 6.
+The weapon slot still has its own work after the player.
+
+`X2AirborneBusterWorkTests` generates all 14 transitions before opening
+the table of observations. The states, positions, stored velocities,
+script pointer and remaining duration agree with the admitted updates
+at 475–490. The comparison checks the duplicate row at 484 separately.
+It does not use the recorded advance bit to pace the simulation.
+`tools/parity/test_x2_airborne_buster_work.py` also covers release of
+jump, horizontal direction, falling, the slot scan and exhaustion.
+
 ## Limits and reproduction
 
 The times above are **phase controls**, not measured entry clocks for
 the movie. The available samples do not give the pre-copy CPU phase,
 the full live queues, item owner and cache state together. A real
-bank-$29 check validates the directory independently. The normal player
-work planner does not yet cover the armed $50 dispatch and its entire
-actor pass. This change cannot certify autonomous selection of 484 or
+bank-$29 check validates the directory independently. The supported
+arm branch ends before the next charge threshold. Live weapon dispatch,
+the rest of the actor pass and its starting phase are still needed.
+This change cannot certify autonomous selection of 484 or
 491. It adds no movie-dependent delay to the engine.
 
 On Windows, use the existing muted BSNESv115+ capture path and sample
@@ -109,5 +136,5 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife'
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBusterWork'
 ```

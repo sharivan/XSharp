@@ -19,26 +19,33 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     X2PlayerAnimationState Animation, byte CachedFrame, byte Mode, byte Substate,
     ushort Descriptor20, byte Flags11, byte Contacts2B, byte Slope2E,
     byte DashBoost55 = 0, byte FallFlags87 = 0, byte SideTile2D = 0, X2PlayerWallState Wall = default,
-    bool AirDashEquipped = false, X2PlayerLadderState Ladder = default, X2JumpShotState Shot = default);
+    bool AirDashEquipped = false, X2PlayerLadderState Ladder = default, X2JumpShotState Shot = default)
+{
+    [field: XSharp.Serialization.NamedSnapshotOnly] public X2ArmDispatchState Arm { get; init; }
+}
 
 /// <summary>
 /// Live native held and pressed words, incremented $09CC and occupied two-byte
 /// slot headers starting at $1818. Bit zero is the first of 40 small slots.
 /// Seed is the post-admission seed. Only an actual slide particle requires it.
 /// CanStartDashShot certifies the ordinary weapon, charge and vacant-slot gates.
+/// WeaponSlots is the live occupancy of the nine $10D8 entries, low bit first.
+/// The stored arm marker requires a known mask, including when it is zero.
 /// </summary>
 public readonly record struct X2PlayerDispatchInput(ushort Held, ushort Pressed, byte LogicCounter, ulong SmallSlots,
-    ushort? Seed = null, bool CanStartDashShot = false);
+    ushort? Seed = null, bool CanStartDashShot = false, ushort? WeaponSlots = null);
 
 public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2PlayerDispatchState Player,
     ulong SmallSlots, int? DustSlot, int? SparkSlot, IReadOnlyList<X2SpriteTileTransfer> Transfers,
-    X2WallKickFlash? WallKick = null, X2WallSlideParticle? WallDust = null, byte? FiredPose = null);
+    X2WallKickFlash? WallKick = null, X2WallSlideParticle? WallDust = null, byte? FiredPose = null,
+    X2ArmDispatchRequest? ArmRequest = null);
 
 /// <summary>
 /// Optional X2 USA $00:CEA4 JSL $08:9428 through return to $00:CEA8.
 /// Supports the ordinary dry, healthy sprite-00 player with no status
 /// overrides, damage, external impulse or forced DMA. A single uncharged
-/// dash shot during a rising jump requires explicit weapon admission.
+/// dash shot during a rising jump requires explicit weapon admission. The
+/// airborne second arm shot has a separate slot scan and charge clock.
 /// Includes standing, the first step, flat walking, manual dash, dash jump, free fall,
 /// a supported slide and wall kick, airborne ladder entry, climbing and release.
 /// The caller owns admission, interrupts, refresh and late terrain resolution.
@@ -61,6 +68,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         Func<ushort, ushort, byte> readTile)
     {
         ArgumentNullException.ThrowIfNull(readTile);
+        if (player.Mode == 0x50)
+            return MeasureAirborneArm(player, input, readTile);
         int direction = input.Held & (Left | Right);
         bool standing = player.Mode == 0 && player.Substate == 2;
         bool fresh = player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
