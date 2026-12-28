@@ -234,8 +234,44 @@ The cave and capsule start records do not join. At fight sample 3239
 the stage record clears. The last 15 source samples belong to the
 transition to the weapon demonstration. They are outside these checks.
 The historical [fight report](penguin-fight/README.md) ends earlier,
-at the viewport crossing. Retained weapon timers after mounting,
-damage and defeat still need separate comparisons.
+at the viewport crossing.
+
+## Buster and blink clocks
+
+The joined runs and the separate capsule check now compare phase,
+countdown, palette level, timer, cursor and sound flag. They also
+compare the firing selector and the remaining pose timer while the
+selector is active. The first 128 READY records have an empty player
+bank. The zero there is not a firing request. After a hit or in a boss
+wait, the inactive selector can coexist with a stale timer.
+
+* Boarding at post-capsule sample 663 erased countdown 139 and cursor 2.
+  The vehicle gate at $81:97E4 cancels the charge and leaves those two
+  bytes alone. A control with an active charge at 101 reaches the same
+  idle phase at 101. Stepping out of the armor retains the registers.
+  Idle values also survive the capsule and the boss defeat hold.
+* At fight sample 1856, $81:97C8 precedes $81:BD16. The dash stop cell
+  reaches five ticks and the countdown drops from 125 to 124 before the
+  ice takes control. Idle begins at 80 ticks on 1857. The palette
+  advances through the lock. The countdown stays at 124 through 1976,
+  then falls to 123. A charged shot owner at +$7D instead returns
+  before the palette step.
+* The recoil exit on 2006 installs protection after $81:826C. On 2007
+  the current low bit of $0B9C hides the sprite. The renderer latches
+  the result later, but $81:97F9 already sees +$0E clear. This delays
+  only the palette, leaving the countdown at 93. Changing the previous
+  clock by one reverses the hidden and visible steps. The installation
+  and expiration steps remain visible for either clock phase.
+
+The [CPU checks](../../tools/parity/test_x1_snow_scheduler.py) run the
+USA 1.0 routines with the previous Rev 1 player and stage records.
+They check $0BA8 through $0C2F across 18 dispatches, then vary the
+charge, ownership and blink clock independently. The
+[player tests](../../XSharp.Tests/X1RecoilBlinkTests.cs) run the
+recovery with and without a charge on both phases through wraparound.
+There are 10,853 samples across the three runs. The 839 ending samples
+are already part of the longer join. These checks do not measure audio
+output, unseen input during the capsule sequence or the PPU palette.
 
 ## Door checkpoint
 

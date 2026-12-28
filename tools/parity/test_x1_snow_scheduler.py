@@ -59,10 +59,7 @@ class Stage(Probe):
 class SnowScheduler(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path = asm.ROOT / "docs/parity/penguin-stage-ending/native/scene.bin.gz"
-        with gzip.open(path, "rb") as source:
-            data = source.read()
-        cls.rows = [data[i:i + 8192] for i in range(0, len(data), 8192)]
+        cls.rows = cls.recording("penguin-stage-ending")
         image = cls.image = asm.load_game("X1")
         cls.base = foreground(image, 8)
         spec = layouts.GAMES["X1"]
@@ -201,11 +198,80 @@ class SnowScheduler(unittest.TestCase):
         self.assertIn(0x81FF4E, high.trace)
         self.assertEqual((2, 0), (high.byte(0x1F81), high.byte(0x1D28)))
 
-    def test_departure_dispatch_and_the_suspended_cue(self):
-        path = asm.ROOT / "docs/parity/penguin-fight/native/scene.bin.gz"
+    @staticmethod
+    def recording(name):
+        path = asm.ROOT / "docs/parity" / name / "native/scene.bin.gz"
         with gzip.open(path, "rb") as source:
             data = source.read()
-        rows = [data[i:i + 8192] for i in range(0, len(data), 8192)]
+        return [data[i:i + 8192] for i in range(0, len(data), 8192)]
+
+    def test_buster_dispatch_distinguishes_vehicle_cancel_ice_wait_and_shot_ownership(self):
+        for name, samples in (
+                ("penguin-stage-post-capsule", (662, 663, 664)),
+                ("penguin-stage-ride-armor", (140, 141, 142)),
+                ("penguin-stage-cave", (1849,)),
+                ("penguin-stage-capsule", (99, 947, 948)),
+                ("penguin-fight", (1855, 1856, 1857, 1976, 1977, 2172, 2173, 2234))):
+            self.rows = self.recording(name)
+            for t in samples:
+                with self.subTest(name=name, t=t):
+                    if t == 947:
+                        # $87:CCD4 clears the input after the dispatched walk.
+                        row = bytearray(self.rows[t])
+                        row[0xA7:0xA9] = self.rows[t-1][0xA7:0xA9]
+                        self.rows[t] = row
+                    cpu = self.dispatch(t)
+                    self.assertIn(0x8197C8, cpu.trace)
+                    self.assertEqual(self.rows[t][0xBA8:0xC30],
+                                     bytes(cpu.byte(i) for i in range(0xBA8, 0xC30)))
+                    if t == 1856:
+                        self.assertLess(cpu.trace.index(0x8197C8), cpu.trace.index(0x81BD16))
+
+        def held(t, owner=0):
+            prior = bytearray(self.rows[t - 1])
+            prior[0xC25] = owner
+            prior[0xBFF:0xC01] = bytes((101, 4))
+            prior[0xC02:0xC04] = bytes((1, 3))
+            prior[0xC2A] = 2
+            prior[0xC2F] |= 64
+            current = bytearray(self.rows[t])
+            current[0xA8] |= 64
+            cpu = self.task(prior, current)
+            cpu.run(0x809A6A, limit=20000)
+            self.assertEqual(0x809B04, cpu.pc)
+            return tuple(cpu.byte(i) for i in (0xBFF, 0xC00, 0xC02, 0xC03, 0xC2A))
+
+        self.assertEqual((100, 4, 2, 3, 0), held(1856))
+        self.assertEqual((101, 4, 2, 3, 0), held(1857))
+        self.assertEqual((101, 4, 2, 3, 0), held(1976))
+        self.assertEqual((100, 4, 2, 3, 0), held(1977))
+        self.assertEqual((101, 4, 1, 3, 2), held(2234, owner=1))
+        self.assertEqual((101, 4, 2, 3, 0), held(2234))
+        self.rows = self.recording("penguin-stage-post-capsule")
+        for t in (663, 664):
+            self.assertEqual((101, 0, 0, 0, 2), held(t))
+
+    def test_recoil_blink_precedes_the_palette_tick_but_never_stops_the_charge(self):
+        self.rows = self.recording("penguin-fight")
+        for t in (2006, 2007, 2008, 2065, 2066, 2067):
+            for shift in (0, 1):
+                with self.subTest(t=t, shift=shift):
+                    prior = bytearray(self.rows[t - 1])
+                    prior[0xB9C] += shift
+                    prior[0xC25] = 0
+                    prior[0xBFF:0xC01] = bytes((101, 4))
+                    prior[0xC02:0xC04] = bytes((1, 3))
+                    prior[0xC2A] = 2
+                    prior[0xC2F] |= 64
+                    cpu = self.dispatch(t, previous=prior)
+                    self.assertLess(cpu.trace.index(0x81826C), cpu.trace.index(0x8197F9))
+                    clock = (self.rows[t][0xB9C] + shift) & 255
+                    visible = t in (2006, 2066, 2067) or clock & 1
+                    self.assertEqual((clock, int(visible), 100, 2 if visible else 1, 0 if visible else 2),
+                                     tuple(cpu.byte(i) for i in (0xB9C, 0xBB6, 0xBFF, 0xC02, 0xC2A)))
+
+    def test_departure_dispatch_and_the_suspended_cue(self):
+        rows = self.recording("penguin-fight")
         self.assertEqual(0x809B86, 0x800000 | word(asm.read(self.image, 0x80997B, 10), 8))
         # Stop before the audio call or the video standard read. Neither
         # device is simulated. The actor records are complete at both stops.

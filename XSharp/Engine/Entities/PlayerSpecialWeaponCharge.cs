@@ -126,7 +126,7 @@ public partial class Player
         if (X1SpecialSelected)
         {
             var x1 = X1Charge.StepSpecial(PressingShot || PressedShot, PressedShot, X1ChargeArms, canFire,
-                !available || TakingDamage || InputLocked || spawning || CrossingBossDoor, Visible);
+                !available || TakingDamage || InputLocked || spawning || CrossingBossDoor, X1ChargeVisible);
             RestoreX1BusterCharge(X1Charge.Snapshot);
             if (x1.StartSound) Engine.StartNativeChargeSound(OriginalGame.X1);
             if (x1.StopSound) Engine.StopNativeChargeSound(OriginalGame.X1);

@@ -74,15 +74,11 @@ public class PenguinFrozenBlock : Sprite
     {
         base.OnSpawn();
 
-        var player = Engine.Player;
-        player.ForcedStateException = PlayerState.TAKING_DAMAGE;
-        player.ForcedState = PlayerState.STAND;
-        player.Velocity = player.Velocity.XVector;
-        player.InputLocked = true;
-        player.TakeDamageEvent += OnPlayerTakedamage;
-        Origin = player.Origin;
-        Parent = player;
-        Direction = player.Direction;
+        // $81:BD16 takes control after X's charge and movement dispatch.
+        // The first $1E wait visit belongs to the following update.
+        attachAfterMotion = Engine.UpdatePlayerPhysicsBeforeActors;
+        if (!attachAfterMotion)
+            AttachToPlayer(Engine.Player);
         Health = 8;
         Invincible = true;
 
@@ -92,6 +88,20 @@ public class PenguinFrozenBlock : Sprite
         hitFrame = -1;
 
         SetCurrentAnimationByName("FrozenBlock");
+    }
+
+    [XSharp.Serialization.NamedSnapshotOnly] private bool attachAfterMotion;
+
+    private void AttachToPlayer(Player player)
+    {
+        player.ForcedStateException = PlayerState.TAKING_DAMAGE;
+        player.ForcedState = PlayerState.STAND;
+        player.Velocity = player.Velocity.XVector;
+        player.InputLocked = true;
+        player.TakeDamageEvent += OnPlayerTakedamage;
+        Origin = player.Origin;
+        Parent = player;
+        Direction = player.Direction;
     }
 
     protected override void OnBroke()
@@ -135,6 +145,11 @@ public class PenguinFrozenBlock : Sprite
     {
         base.OnThink();
         var player = Engine.Player;
+        if (attachAfterMotion)
+        {
+            attachAfterMotion = false;
+            AttachToPlayer(player);
+        }
         if (hitFrame >= 0)
         {
             if (Engine.FrameCounter != hitFrame)

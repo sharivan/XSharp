@@ -34,6 +34,11 @@ public partial class Player
 
     [XSharp.Serialization.NamedSnapshotOnly] private bool x1RecoilBlink;
 
+    // $81:826C writes the current +$0E before $81:97F9 samples it. The
+    // renderer latches this blink only after this update's weapon pass.
+    private bool HiddenByX1Recoil => x1RecoilBlink && (X1LogicCounter & 1) == 0;
+    private bool X1ChargeVisible => Visible && !HiddenByX1Recoil;
+
     protected override void OnBlink(int frameCounter)
     {
         if (frameCounter == 0)
@@ -46,7 +51,7 @@ public partial class Player
         // USA $81:826C samples +$6B before dispatch. The exit from
         // recoil installs protection later, leaving that visit visible.
         // Every subsequent blink reads $0B9C bit 0, including wraparound.
-        InvisibleOnNextFrame = frameCounter != 0 && (X1LogicCounter & 1) == 0;
+        InvisibleOnNextFrame = frameCounter != 0 && HiddenByX1Recoil;
     }
 
     protected override void OnEndBlinking()

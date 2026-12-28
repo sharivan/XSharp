@@ -57,7 +57,7 @@ public partial class Player
             // Recoil blocks firing, but the X1 charge clock still runs.
             frozen: originalRules && shootingCharged || TakingDamage && Physics is not StrictMegaManXPhysicsProfile || Dying,
             cancelled: spawning && !UsesStrictX1BusterControl || teleporting || CrossingBossDoor,
-            controlLocked: InputLocked, visible: Visible,
+            controlLocked: InputLocked, visible: X1ChargeVisible,
             originalTiming: originalRules);
         charging = X1Charge.Charging;
         chargingFrameCounter = 180 - X1BusterChargeState.Countdown;
@@ -161,18 +161,18 @@ public partial class Player
             StartX1StandingRequest(PlayerState.PRE_WALK);
     }
 
-    // USA Rev 1 $81:8295 calls $81:97D2 before the door actions.
+    // USA Rev 1 $81:8295 calls $81:97C8 before door and wait actions.
     // +$6E blocks input at $81:983B, after +$5A and +$82 advance.
     // Do not consume Shot, the stored countdown or the firing pose.
-    private void AdvanceX1DoorCharge()
+    private void AdvanceX1LockedCharge()
     {
         if (Engine.Paused || !InputLocked || Engine.CurrentGame != OriginalGame.X1 ||
             !UsesStrictX1BusterControl || nativeX1Charge is not { Charging: true } charge)
             return;
         charge.Step(held: false, arms: HasX1ArmUpgrade, canEmit: false,
-            frozen: shootingCharged || Health <= 0, controlLocked: true, visible: Visible);
+            frozen: shootingCharged || Health <= 0, controlLocked: true, visible: X1ChargeVisible);
         // The normal tail still applies the palette while crossing.
-        if (doorLanding || HoldDoorLanding)
+        if (doorLanding || HoldDoorLanding || X1ForcedWait)
             UpdateX1ChargeEffects();
     }
 

@@ -856,7 +856,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1StandResumeTimer = (byte)(Consts.SHOT_DURATION - shotFrameCounter);
         // $84:9FEB and $84:A075 set +$6E. The idle charge dispatcher
         // returns at $81:983B without writing +$57 or +$82.
-        CancelBusterCharge(preserveIdleX1: UsesStrictX1BusterControl);
+        SuspendBusterForWait();
         EndFiringPose();
         ResetExternalVelocity();
         // X1 $84:9FEB requests $1E without clearing the speed registers.
@@ -2119,7 +2119,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
         }
         if (CrossingBossDoor || HoldDoorLanding)
-            AdvanceX1DoorCharge();
+            AdvanceX1LockedCharge();
         // Opening holds the incoming cell. Once the panel releases the
         // animation, the door owns displacement but the walk row still
         // advances once per player visit, in either physics order.
@@ -2188,6 +2188,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (X1ForcedWait && !holdWaitRequest && !Engine.Paused)
             {
+                AdvanceX1LockedCharge();
                 // $81:8B58 selects the neutral row on the first wait visit.
                 if (Shooting)
                     EndFiringPose();
@@ -5087,6 +5088,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void CancelBusterCharge() => CancelBusterCharge(preserveIdleX1: false);
 
+    internal void SuspendBusterForWait() => CancelBusterCharge(preserveIdleX1: UsesStrictX1BusterControl);
+
+    private void CancelVehicleCharge()
+    {
+        // $81:97E4 clears the active phase, level and palette timer while
+        // mounted. The countdown and palette cursor survive the ejection.
+        if (UsesStrictX1BusterControl && nativeX1Charge is { Charging: true } charge)
+            charge.Step(held: false, arms: HasX1ArmUpgrade, cancelled: true);
+        CancelBusterCharge(preserveIdleX1: UsesStrictX1BusterControl);
+    }
+
     private void CancelBusterCharge(bool preserveIdleX1, bool preserveX2Clock = false)
     {
         CancelHyperCharge();
@@ -5301,7 +5313,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         dashSparkEffect?.Target?.KillOnNextFrame();
         dashSparkEffect = null;
         StopMoving();
-        CancelBusterCharge();
+        CancelVehicleCharge();
         ChargingEffect?.KillOnNextFrame();
         chargingEffect = null;
         InputLocked = true;
@@ -5341,7 +5353,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         CheckCollisionWithSolidSprites = vehicleSpriteCollision;
         CheckTouchingEntities = vehicleTouching;
         InputLocked = false;
-        CancelBusterCharge();
+        CancelVehicleCharge();
         jumping = false;
         WallJumping = false;
         if (!Dying && !teleporting)

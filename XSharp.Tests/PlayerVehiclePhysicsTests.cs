@@ -3,6 +3,8 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -29,13 +31,37 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
-    private (Probe Player, VehicleProbe Vehicle) EjectPlayer(PlayerPhysicsProfile profile, int speed)
+    private VehicleProbe NewVehicle()
     {
         var actions = (Dictionary<string, PrecacheAction>) typeof(BaseEngine)
             .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
         actions[typeof(VehicleProbe).AssemblyQualifiedName!] = new PrecacheAction(typeof(VehicleProbe)) { Called = true };
         VehicleProbe vehicle = engine.Entities.Create<VehicleProbe>();
         vehicle.Alive = true;
+        return vehicle;
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void BoardingCancelsX1ChargeWithoutSpendingTheCountdown(bool strict, bool charged)
+    {
+        PrepareNativeChargeResources();
+        engine.PlayerBuster = BusterProfile.X1Strict;
+        var player = StandingPlayer(strict ? PlayerPhysicsProfile.MegaManXStrict : PlayerPhysicsProfile.MegaManX);
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var idle = new X1BusterChargeControl.State(101, 0, 0, 0, 2, false);
+        player.RestoreX1BusterCharge(charged ? new(101, 4, 3, 1, 2, true) : idle);
+        Assert.True(player.MountVehicle(NewVehicle()));
+        Assert.Equal(strict ? idle : default, player.X1BusterChargeState);
+        player.DismountVehicle(Vector.NULL_VECTOR);
+        Assert.Equal(strict ? idle : default, player.X1BusterChargeState);
+    }
+
+    private (Probe Player, VehicleProbe Vehicle) EjectPlayer(PlayerPhysicsProfile profile, int speed)
+    {
+        var vehicle = NewVehicle();
         Probe player = engine.Entities.Create<Probe>(new
         {
             Origin = new Vector(256, 256)

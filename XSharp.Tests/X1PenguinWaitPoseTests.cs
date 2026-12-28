@@ -29,7 +29,8 @@ public sealed partial class LadderGapPhysicsTests
     public void X1PenguinWaitKeepsTheIdleCursorUntilTheSculptureHit(bool animate)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict, Keys.NONE);
-        // PenguinFrozenBlock.OnSpawn installs the wait before the player pass.
+        // The block took control after the contact update. Begin with
+        // the state consumed by the first player wait dispatch.
         player.ForcedStateException = PlayerState.TAKING_DAMAGE;
         player.ForcedState = PlayerState.STAND;
         player.InputLocked = true;

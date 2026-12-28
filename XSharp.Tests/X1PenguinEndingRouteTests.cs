@@ -89,6 +89,14 @@ public sealed class X1PenguinEndingRouteTests
         Assert.Equal((t, (int)(short)Word(row, 0xBC2), (int)(short)Word(row, 0xBC4)),
             (t, p.ControllerVelocity.X.RawValue >> 8, -p.ControllerVelocity.Y.RawValue >> 8));
         Assert.Equal((t, (int)row[0x1F81]), (t, (int)engine.CurrentCheckpoint.Point));
+        var charge = p.X1BusterChargeState;
+        Assert.Equal((t, row[0xC00], row[0xBFF], row[0xC03], row[0xC02], row[0xC2A], (row[0xC2F] & 64) != 0),
+            (t, charge.Phase, charge.Countdown, charge.PaletteLevel, charge.PaletteTimer, charge.PaletteIndex, charge.SoundActive));
+        // READY begins with a zero-filled player. Only a live action bank
+        // can use zero at +$6F to select the firing row.
+        Assert.Equal((t, row[0xBA9] != 0 && row[0xC17] == 0), (t, p.Shooting));
+        if (p.Shooting)
+            Assert.Equal((t, row[0xBF8]), (t, (byte)(p.X1BusterPoseTimer ?? 0xFF)));
         var camera = engine.ObserveForegroundScroll();
         Assert.Equal((t, Word(row, 0x1E4D), Word(row, 0x1E50)),
             (t, camera.X.Floor(), camera.Y.Floor()));
@@ -99,9 +107,7 @@ public sealed class X1PenguinEndingRouteTests
     {
         MotionRecord(t, row, engine);
         var p = engine.Player;
-        var charge = p.X1BusterChargeState;
-        Assert.Equal((t, row[0xC00], row[0xBFF], row[0xBF8]),
-            (t, charge.Phase, charge.Countdown, (byte)(p.X1BusterPoseTimer ?? 0xFF)));
+        Assert.Equal((t, row[0xBF8]), (t, (byte)(p.X1BusterPoseTimer ?? 0xFF)));
 
         // Control is shared with the panel. During crossing X retains the
         // outgoing air cell, including the request to close at the far edge.
@@ -321,6 +327,27 @@ public sealed class X1PenguinEndingRouteTests
             if (count != 0) stage.Tick();
             var row = capture.AsSpan(count * Size, Size);
             MotionRecord(count, row, engine);
+            // The block requests a wait after movement. Only the next
+            // player dispatch replaces the outgoing dash cell with idle.
+            const int fightStart = 732 + 604 + 838;
+            int fight = count - fightStart;
+            if (fight is >= 1856 and < 1975)
+            {
+                Assert.True(engine.Player.InputLocked && engine.Player.Standing);
+                Assert.Equal(PlayerState.TAKING_DAMAGE, engine.Player.ForcedStateException);
+            }
+            if (fight == 1856)
+            {
+                var dash = engine.Player.HorizontalDashPresentation;
+                Assert.True(dash.HasValue);
+                Assert.Equal((count, row[0xBBF], (byte?)row[0xBBB]), (count, dash.Value.Image, dash.Value.Ticks));
+            }
+            if (fight is >= 1857 and < 1975)
+            {
+                var idle = engine.Player.X1StandPresentation;
+                Assert.True(idle.HasValue);
+                Assert.Equal((count, row[0xBBF], row[0xBBB]), (count, idle.Value.Image, idle.Value.Ticks));
+            }
             count++;
         }
         Assert.Equal(5413, count);

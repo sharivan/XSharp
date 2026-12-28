@@ -71,7 +71,8 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         var player = PlayerOwner;
         if (player == null) { Kill(); return; }
         savedInputLocked = player.InputLocked; savedInvincible = player.Invincible; owned = true;
-        player.InputLocked = player.Invincible = true; player.CancelBusterCharge();
+        player.InputLocked = player.Invincible = true;
+        player.SuspendBusterForWait();
         if (!pendingCaptureX.HasValue) player.SuspendX1CapsuleFiring();
         wait = new(); celebration = null; palette = new(); acquisition = null; overlay = null;
         Phase = ScenePhase.Waiting;
