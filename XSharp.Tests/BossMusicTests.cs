@@ -103,13 +103,18 @@ public sealed class BossMusicTests : IDisposable
         Assert.True(engine.BossBattle);
         Assert.True(engine.BossIntroducing);
         if (boss is XSharp.Bosses.X1.RangdaRoom or XSharp.Bosses.X1.Eagle or XSharp.Bosses.X1.Chameleon or XSharp.Bosses.X1.Octopus or XSharp.Bosses.X1.Mammoth or XSharp.Bosses.X1.Armadillo or XSharp.Bosses.X1.Mandrill or XSharp.Bosses.X1.Kuwanger or
-            XSharp.Bosses.X2.WheelGator or XSharp.Bosses.X2.MagnaCentipede or XSharp.Bosses.X2.CrystalSnail or XSharp.Bosses.X2.BubbleCrab or XSharp.Bosses.X2.MorphMoth or XSharp.Bosses.X2.WireSponge or XSharp.Bosses.X2.FlameStag or XSharp.Bosses.X3.BlizzardBuffalo or XSharp.Bosses.X3.BlastHornet or XSharp.Bosses.X3.GravityBeetle or
+            XSharp.Bosses.X2.WheelGator or XSharp.Bosses.X2.MagnaCentipede or XSharp.Bosses.X2.CrystalSnail or XSharp.Bosses.X2.BubbleCrab or XSharp.Bosses.X2.MorphMoth or XSharp.Bosses.X2.WireSponge or XSharp.Bosses.X2.FlameStag or
+            XSharp.Bosses.X2.Violen or XSharp.Bosses.X2.SergesTank or XSharp.Bosses.X2.AgileFlyer or
+            XSharp.Bosses.X3.BlizzardBuffalo or XSharp.Bosses.X3.BlastHornet or XSharp.Bosses.X3.GravityBeetle or
             XSharp.Bosses.X3.ToxicSeahorse or XSharp.Bosses.X3.VoltCatfish or XSharp.Bosses.X3.CrushCrawfish or
             XSharp.Bosses.X3.TunnelRhino or XSharp.Bosses.X3.NeonTiger or XSharp.Bosses.X3.PressDisposer or
             XSharp.Bosses.X3.Godkarmachine or XSharp.Bosses.X3.VileMkII or XSharp.Bosses.X3.VoltKurageil)
         {
+            Assert.True(boss.ControlsDoorIntroduction);
             Assert.Equal(0, engine.DelayedActionFrames);
-            Assert.Same(boss, engine.DelayedAction?.Target);
+            Assert.NotNull(engine.DelayedAction);
+            Assert.Same(boss, engine.DelayedAction.Target);
+            Assert.Equal(nameof(Boss.Spawn), engine.DelayedAction.Method.Name);
             Assert.Empty(played);
             return;
         }
