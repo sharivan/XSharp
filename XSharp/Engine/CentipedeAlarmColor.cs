@@ -48,13 +48,7 @@ public abstract partial class BaseEngine
         bool upper = drawUpLayer && GameplayLayerVisible("foreground");
         bool actors = drawSprites && GameplayLayerVisible("actors");
         var scroll = background ? BackgroundLayout.FindScroll() : null;
-        if (actors && HasRearSprites()) RenderSnesSprites(0, worldActorsOnly: true, rear: true);
-        if (background || lower)
-        {
-            BeginSnesPass();
-            RenderMapPlanes(0, background, lower, background, scroll?.UpperBackgroundOverTerrain == true, scroll, Color.Transparent);
-            FinishSnesPass(SnesColorLayer.Bg1);
-        }
+        RenderLowerWorld(background, lower, background, actors, scroll, Color.Transparent, colorMath: true);
         if (actors) RenderSnesSprites(0, worldActorsOnly: true);
         if (upper)
         {

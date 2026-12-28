@@ -18,8 +18,8 @@ public sealed class MechaniloidPart : Enemy
     private int push, delta, horizontal, upward, gravity, terminal;
     private bool bounced;
     public int Ordinal { get; private set; }
-    public override bool BehindLowTiles => Ordinal < 20 && Owner is { Control.Assembled: true } boss &&
-        (boss.Control.Pieces[Ordinal].Attribute & 0x30) == 0x10;
+    public override byte? OriginalObjectPriority => Ordinal < 20 && Owner is { Control.Assembled: true } boss
+        ? (byte)((boss.Control.Pieces[Ordinal].Attribute >> 4) & 3) : null;
     public override byte? OriginalObjectPalette => Ordinal < 20 && Owner is { Control.Assembled: true } boss
         ? (byte)((boss.Control.Pieces[Ordinal].Attribute >> 1) & 7) : (byte)4;
     public ushort NativeSlot { get; private set; }

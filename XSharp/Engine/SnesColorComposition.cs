@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.World;
 using XSharp.Graphics;
 using XSharp.Graphics.Snes;
 
@@ -101,14 +102,61 @@ public abstract partial class BaseEngine
         UploadSnesPass(layer);
     }
 
-    private bool HasRearSprites() => sprites[0].Exists(static sprite => sprite.UsesRearPlane);
+    // A negative plane is a priority within the low sprite queue. BGMODE
+    // changes the order of the tile planes around these same OBJ bits.
+    internal enum LowerPass { Bg2Low, Obj0, Bg1Low, Obj1, Bg2High, Maps }
 
-    internal void DrawWorldActors(int layer, bool rear = false)
+    internal static ReadOnlySpan<LowerPass> LowerPasses(bool interleaved) => interleaved
+        ? [LowerPass.Bg2Low, LowerPass.Obj0, LowerPass.Bg1Low, LowerPass.Obj1, LowerPass.Bg2High]
+        : [LowerPass.Obj0, LowerPass.Obj1, LowerPass.Maps];
+
+    private bool HasRearSprites() => sprites[0].Exists(static sprite => sprite.ObjectPlane < 0);
+
+    internal void RenderLowerWorld(bool background, bool terrain, bool highBackground, bool actors,
+        IBackgroundScrollSource scroll, Color backdrop, bool colorMath = false, bool worldOnly = true)
     {
+        bool middle = highBackground && scroll?.UpperBackgroundOverTerrain == true;
+        // Preserve the combined map pass when no sprite separates the maps.
+        if (!actors || !HasRearSprites())
+        {
+            Maps(background, terrain, highBackground, middle, SnesColorLayer.Bg1);
+            return;
+        }
+        foreach (var pass in LowerPasses(scroll?.UpperBackgroundOverTerrain == true))
+        {
+            switch (pass)
+            {
+                case LowerPass.Bg2Low: Maps(background, false, false, false, SnesColorLayer.Bg2); break;
+                case LowerPass.Bg1Low: Maps(false, terrain, false, false, SnesColorLayer.Bg1); break;
+                case LowerPass.Bg2High: Maps(false, false, highBackground, false, SnesColorLayer.Bg2); break;
+                case LowerPass.Maps: Maps(background, terrain, highBackground, false, SnesColorLayer.Bg1); break;
+                case LowerPass.Obj0: Objects(-2); break;
+                case LowerPass.Obj1: Objects(-1); break;
+            }
+        }
+
+        void Objects(int plane)
+        {
+            if (colorMath) RenderSnesSprites(plane, worldOnly);
+            else DrawWorldActors(plane);
+        }
+
+        void Maps(bool lowBg, bool lowFg, bool highBg, bool after, SnesColorLayer source)
+        {
+            if (!lowBg && !lowFg && !highBg) return;
+            if (colorMath) BeginSnesPass();
+            RenderMapPlanes(0, lowBg, lowFg, highBg, after, scroll, backdrop);
+            if (colorMath) FinishSnesPass(source);
+        }
+    }
+
+    internal void DrawWorldActors(int plane)
+    {
+        int layer = System.Math.Max(plane, 0);
         BeginSearchlightLayer(layer);
         foreach (var sprite in sprites[layer])
         {
-            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.UsesRearPlane != rear || IsInterfaceEntity(sprite)
+            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.ObjectPlane != plane || IsInterfaceEntity(sprite)
                 || Stage.EntityLayer(sprite) != "actors" || sprite == Player && (!drawX || !Demo.ShowPlayer))
                 continue;
             if (sprite is IX1ChameleonSubscreen { UsesSubscreen: true } source && DrawChameleonSubscreen(sprite, source))
@@ -149,12 +197,13 @@ public abstract partial class BaseEngine
         UploadSnesPixels(native ? blendUpload : snesUpload, pixels);
     }
 
-    private void RenderSnesSprites(int layer, bool worldActorsOnly = false, bool rear = false)
+    private void RenderSnesSprites(int plane, bool worldActorsOnly = false)
     {
+        int layer = System.Math.Max(plane, 0);
         bool pending = false;
         foreach (var sprite in sprites[layer])
         {
-            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.UsesRearPlane != rear || sprite == Player && !drawX)
+            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.ObjectPlane != plane || sprite == Player && !drawX)
                 continue;
             if (worldActorsOnly && (IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors" ||
                 sprite == Player && !Demo.ShowPlayer)) continue;
@@ -190,20 +239,27 @@ public abstract partial class BaseEngine
             r[8], r[9], r[10], r[11], r[12], snesWindowOne, snesWindowTwo);
         Array.Fill(snesPixels, unchecked((int) 0xFF000000));
         UploadSnesPass(SnesColorLayer.Backdrop);
-        if (drawSprites && HasRearSprites()) RenderSnesSprites(0, rear: true);
-        if (drawBackground)
+        if (drawSprites && HasRearSprites())
         {
-            RenderParallaxPlanes();
-            BeginSnesPass();
-            World.RenderBackground(0);
-            World.RenderBackground(1);
-            FinishSnesPass(SnesColorLayer.Bg2);
+            RenderLowerWorld(drawBackground, drawDownLayer, drawBackground, true, BackgroundLayout.FindScroll(),
+                Color.Transparent, colorMath: true, worldOnly: false);
         }
-        if (drawDownLayer)
+        else
         {
-            BeginSnesPass();
-            RenderScrolledForeground(0);
-            FinishSnesPass(SnesColorLayer.Bg1);
+            if (drawBackground)
+            {
+                RenderParallaxPlanes();
+                BeginSnesPass();
+                World.RenderBackground(0);
+                World.RenderBackground(1);
+                FinishSnesPass(SnesColorLayer.Bg2);
+            }
+            if (drawDownLayer)
+            {
+                BeginSnesPass();
+                RenderScrolledForeground(0);
+                FinishSnesPass(SnesColorLayer.Bg1);
+            }
         }
         if (drawSprites)
             RenderSnesSprites(0);

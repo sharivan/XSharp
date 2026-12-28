@@ -3668,11 +3668,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 var blend = ActiveLayerBlend();
                 bool blendBackground = background && blend?.BlendUpperBackground == true;
                 bool priorityBackground = blend == null && scroll?.UpperBackgroundOverActors == true;
-                bool middleBackground = background && blend == null && !priorityBackground &&
-                    scroll?.UpperBackgroundOverTerrain == true;
-                if (actors && HasRearSprites()) DrawWorldActors(0, rear: true);
-                RenderMapPlanes(0, background, lower && !blendBackground,
-                    background && !blendBackground && !priorityBackground, middleBackground, scroll, backdropColor);
+                RenderLowerWorld(background, lower && !blendBackground,
+                    background && !blendBackground && !priorityBackground, actors, scroll, backdropColor);
 
                 if (blendBackground)
                 {

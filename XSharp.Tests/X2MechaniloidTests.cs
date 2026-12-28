@@ -16,6 +16,7 @@ using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -115,7 +116,7 @@ public partial class CommonEnemyIntegrationTests
         var boss = PrepareMechaniloid(true);
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x0D18, 64, 15).Pool;
         for (int i = 0; i < 5; i++) Assert.True(pool.TryAllocate(9000 + i, out _));
-        VisitMechaniloid(boss, 40);
+        VisitMechaniloid(boss, 46 + 40);
         Assert.False(boss.BackgroundVisible);
         pool.Release(9000, Vector.NULL_VECTOR);
         VisitMechaniloid(boss, 350);
@@ -136,7 +137,7 @@ public partial class CommonEnemyIntegrationTests
         LoadStageGraphics(engine.CurrentLevelPackage, new LevelResourceState(2, 2, 4));
         var expected = new Color[256];
         engine.BackgroundPalette.CopyColors(expected);
-        VisitMechaniloid(boss, 344);
+        VisitMechaniloid(boss, 46 + 344);
         Assert.Equal(Phase.Battle, boss.Control.State);
         var actual = new Color[256];
         engine.BackgroundPalette.CopyColors(actual);
@@ -174,6 +175,70 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(engine.Player.X2VictoryActive);
         Assert.Equal(480, engine.Player.VictoryTimer);
         Assert.True(engine.Player.X2VictoryBypass);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2MechaniloidLetsTheHatchFallFinishBeforeTheFirstPieces(bool limited)
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(limited);
+        var player = Assert.IsType<LadderGapPhysicsTests.Probe>(engine.Player);
+        FallAtX2Encounter(player, (7304, FixedSingle.FromSubpixels(811 * 256 + 192)), Direction.RIGHT);
+        engine.Camera.LeftTop = (7168, 767);
+        VisitMechaniloid(boss);
+        Assert.True(player.InputLocked);
+        int landing = -1, assembled = -1;
+        for (int t = 1; t <= 82; t++)
+        {
+            player.Tick(Keys.NONE);
+            engine.Camera.LeftTop = (7176, System.Math.Max(768, player.Origin.Y.Floor() - 128));
+            VisitMechaniloid(boss);
+            if (t == 45) Assert.Equal((Phase.Loading, 1), (boss.Control.State, boss.Control.Timer));
+            if (t == 46) Assert.Equal((Phase.Wait, 33, 7424), (boss.Control.State, boss.Control.Timer, boss.Control.X));
+            if (landing < 0 && player.Landed) landing = t;
+            if (assembled < 0 && boss.BackgroundVisible) assembled = t;
+            if (t <= 80)
+            {
+                Assert.False(boss.Visible, $"Boss visible on fall visit {t} while X is at {player.Origin}.");
+                Assert.False(boss.HealthHUD.Visible);
+            }
+        }
+        Assert.Equal((76, 81), (landing, assembled));
+        Assert.Equal((7304, 1183), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
+        Assert.True(player.Landed && player.InputLocked && boss.Visible);
+    }
+
+    [Fact]
+    public void X2MechaniloidKeepsTheFarArmAboveTheOpaqueLowTerrain()
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(false);
+        for (int t = 0; t < 480 && boss.Control.State != Phase.Battle; t++) VisitMechaniloid(boss);
+        var parts = engine.Entities.OfType<MechaniloidPart>().Where(p => p.Ordinal < 20)
+            .OrderBy(p => p.Ordinal).ToArray();
+        Assert.Equal(20, parts.Length);
+        Assert.All(parts[13..18], p => Assert.Equal(0, p.ObjectPlane));
+        VisitMechaniloid(boss);
+        Assert.All(parts[13..18], p =>
+        {
+            Assert.True(p.Visible && p.Origin.X < boss.Origin.X);
+            Assert.Equal(-1, p.ObjectPlane);
+            Assert.False(p.BehindLowTiles);
+        });
+        Assert.All(parts[8..13], p => Assert.Equal(0, p.ObjectPlane));
+        Assert.Equal(new[] { BaseEngine.LowerPass.Bg2Low, BaseEngine.LowerPass.Obj0, BaseEngine.LowerPass.Bg1Low,
+                BaseEngine.LowerPass.Obj1, BaseEngine.LowerPass.Bg2High },
+            BaseEngine.LowerPasses(boss.UpperBackgroundOverTerrain).ToArray());
+        Assert.Equal(new[] { BaseEngine.LowerPass.Obj0, BaseEngine.LowerPass.Obj1, BaseEngine.LowerPass.Maps },
+            BaseEngine.LowerPasses(false).ToArray());
+        var mock = Mock.Get(engine);
+        mock.Invocations.Clear();
+        engine.DrawWorldActors(-1);
+        var far = mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+        Assert.Equal(parts.Count(p => p.ObjectPlane == -1), far.Length);
+        Assert.Equal(5, parts[13..18].Count(p => p.ObjectPlane == -1));
     }
 
     private void VisitMechaniloid(Mechaniloid boss, int count = 1)
@@ -215,7 +280,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(11, boss.SpriteSheet.GetFrameSequence("Original").Count);
         Assert.Equal(22, engine.GetSpriteSheetByName("X2.Mechaniloid.Joint").GetFrameSequence("Original").Count);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
-        VisitMechaniloid(boss, 36);
+        VisitMechaniloid(boss, 46 + 36);
         Assert.True(boss.Visible && boss.BackgroundVisible);
         Assert.Equal(new Vector(7340, 585), boss.Origin);
         Assert.Equal(new Vector(0x670 + 7168 - 7340, 0x758 + 1000 - 688), boss.BackgroundCameraPosition);

@@ -39,13 +39,12 @@ public abstract partial class Sprite : Entity, IRenderable
     /// Custom/unclassified sprites have no native palette assignment.</summary>
     public virtual byte? OriginalObjectPalette => null;
 
-    // Mode 1 priority 1 uses the low sprite queue's order, but precedes
-    // even the low BG1/BG2 tiles. A forced high layer still wins.
+    // OBJ0 and OBJ1 share the low sibling list, but their positions relative
+    // to the two maps depend on the active background mode. A raised layer wins.
     public virtual bool BehindLowTiles => false;
-    // OBJ0 and OBJ1 share this pass when there is no high BG3 between them.
-    public virtual bool BehindHighBg3 => false;
-    internal bool UsesRearPlane => Layer == 0 && (BehindLowTiles || BehindHighBg3);
-    internal int ObjectPlane => UsesRearPlane ? (BehindHighBg3 ? -2 : -1) : Layer;
+    public virtual byte? OriginalObjectPriority => BehindLowTiles ? (byte)1 : null;
+    internal int ObjectPlane => Layer == 0 && OriginalObjectPriority is byte priority && priority < 2
+        ? priority - 2 : Layer;
     public event TakeDamageEvent TakeDamageEvent;
     public event HurtEvent HurtEvent;
     public event HealthChangedEvent HealthChangedEvent;

@@ -4,11 +4,12 @@ The [map controls](../../level-editor.md#sprite-layers) address the two
 world sprite planes already drawn by the engine. The low plane corresponds
 to OBJ priority 2. It follows low foreground tiles. The high plane corresponds
 to priority 3 and follows high foreground tiles. `Sprite.Priority` orders
-siblings on one plane. A live OBJ1 request, such as the far side of
-[CF-0](x2-mechaniloid.md), uses a separate rear pass of the low queue.
-It precedes both low maps, including during fixed-color composition.
-The [X2 factory cover](x2-factory.md) uses OBJ0. The trace records -2 for
-OBJ0 and -1 for OBJ1. Both share the rear pass where no high BG3 separates them.
+siblings on one plane. The trace records -2 for OBJ0 and -1 for OBJ1.
+Both priorities keep their own passes within the low queue. In mode 1
+these precede both low maps, as for the [X2 factory cover](x2-factory.md).
+For an interleaved mode 2 background such as [CF-0](x2-mechaniloid.md),
+OBJ0 draws above low BG2 and below low BG1. OBJ1 then draws above low BG1
+and below high BG2. This also applies during fixed-color composition.
 HUDs, interface objects and explicit background
 programs use separate passes.
 

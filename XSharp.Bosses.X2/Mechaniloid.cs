@@ -143,7 +143,7 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         player.StopMoving();
         player.Invincible = player.InputLocked = true;
         if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x26);
-        Control.Enter(player.PixelOrigin.X.Floor());
+        Control.RequestEntry();
     }
 
     private bool Assemble()

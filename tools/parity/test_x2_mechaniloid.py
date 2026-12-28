@@ -51,6 +51,30 @@ def observations(image, seed=0, length=830):
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 USA image")
 class MechaniloidTests(unittest.TestCase):
+    def test_hatch_load_selects_mode_two_and_holds_the_owner_until_the_transfer_finishes(self):
+        p = launch(load_game("X2"), 7270, 1150, camera_x=7168, camera_y=767)
+        p.put(SHOT, 0)
+        p.d = BODY
+        for a, v in ((BODY, 1), (BODY + 10, 14), (0x1F39, 0), (0x1FAD, 0),
+                     (0x1F18, 9), (0x1F1A, 4), (0xCF, 9)):
+            p.put(a, v)
+        p.put(0x09DD, 7304, 2)
+        p.put(0x09E0, 811, 2)
+        p.run(0x07934F, stop={0xB1A8})
+        self.assertEqual((2, 10, 5, 2, 0x30, 0x101, 0xAD38),
+                         (p.byte(BODY + 1), p.byte(0x1F18), p.byte(0x1F1A), p.byte(0xCF),
+                          p.byte(0x0A7A) & 0x30, p.word(0x40), p.word(0x42)))
+        # Isolate the gate. The active loader span is a separate observation
+        # in x2-mechaniloid.md, not a measurement of decompression here.
+        for busy in (1, 2, 0x80, 0xFF):
+            p.put(0x40, busy)
+            p.run(0x07937B)
+            self.assertEqual((2, 0, 0), (p.byte(BODY + 1), p.word(BODY + 5), p.byte(BODY + 51)))
+        p.put(0x40, 0)
+        p.run(0x07937B)
+        self.assertEqual((4, 7424, 688, 33), (p.byte(BODY + 1), p.word(BODY + 5),
+                                              p.word(BODY + 8), p.byte(BODY + 51)))
+
     def test_owner_roles_and_effect_slots_for_each_visit_through_the_first_punch(self):
         states = list(observations(load_game("X2")))
         self.assertEqual(len(states), 796)

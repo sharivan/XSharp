@@ -16,12 +16,52 @@ before the arena owner takes input. A player in a transition cannot be admitted.
   from $05:D3C0. The preceding map trigger selects 4. Entering this room
   changes neither the other rows nor the checkpoint used by a retry.
 - BG2 follows the body using source coordinates ($0670, $0758). The shell
-  uses high BG2 tiles over the lower platforms. OBJ1 pieces go behind both
-  maps, OBJ2 is above the shell and below high BG1 and OBJ3 clears the ladders.
+  uses high BG2 tiles over the lower platforms. OBJ1 clears low BG1 behind
+  the shell. OBJ2 clears the shell below high BG1 and OBJ3 clears the ladders.
   The moving links have independent priority, orientation and palette fields.
 - The loaded object graphics use keys 5 and 6. The atlas for group $0A
   applies $05:A3B0 transfers against the resident neutral head. The iris
   and the damage receiver occupy separate slots.
+
+## Hatch and draw order measurement
+
+The supplied USA image (SHA-1 `637079014421563283cded6aeaa0604597b2e33c`)
+was run with BSNES Mercury Accuracy 094 (20220807, Cx4 HLE), muted, with
+a 60.099 Hz frame limit and no skipped updates. The reference is an
+isolated checkpoint probe, separate from the BizHawk movie suite.
+At the first entry to stage initialization ($D1 = 4, $D2 = 0), select
+checkpoint 2 at $1FB4 and allow the fall with no other input. Keep the
+returned video, WRAM, VRAM, OAM, CGRAM and PPU writes for each update.
+Use the first $1E/02 player visit at (7304, 811.75) as the origin.
+
+| Relative visit | Observation |
+| ---: | --- |
+| -191 | Camera top 595. The type 3 slot is allocated and remains in state zero. |
+| -27 | Setup writes 2 to $CF and requests object load 10 with palette 5. |
+| 0 | $2105 is 2. The second transfer is still busy. |
+| 45 | The transfer ends. X has reached Y 1007.25. |
+| 46 | $07:937B puts the owner at (7424, 688) and sets the delay to 33. |
+| 76 | X lands at Y 1183.5. The owner's delay is now 3. |
+| 79, 80, 81 | The owner enters modes 6, 8, then $0A. The limbs are assembled. |
+| 110 | The first pixels of the descending foot appear in the upper-right region. |
+| 432 | The meter has finished and the walk is selected. |
+| 433 | The arm at screen left changes to OBJ1 while the other remains OBJ2. |
+
+The C# room models the remaining busy period after the hatch releases X.
+It samples the current player position only once that period has elapsed.
+The standalone owner tests start at the already-ready $07:937B entry.
+The isolated CPU test independently verifies that every nonzero $0040
+blocks that entry. The measured interval is specific to this load and
+is not a general decompressor simulation.
+
+At visit 470 the owner is at (7335, 1200). The far hand includes OAM
+entries at (60, 117) and (44, 117) with attribute $1B. The arm's $19
+and $1B entries sit behind the shell while the $29 and $2B entries are
+in front. The low foreground is opaque even in the empty-looking area.
+In mode 2, the order from back to front is low BG2, OBJ0, low BG1,
+OBJ1, high BG2, OBJ2, high BG1 and OBJ3. Drawing OBJ1 before low BG1
+therefore loses the entire arm. The ordinary and fixed-color passes now
+use the same ordering. A high player layer continues to clear the ladders.
 
 ## Checks
 
@@ -65,6 +105,13 @@ exercises the long path but does not represent a normal stage start.
 the player. `X2VictoryTimingTests` checks the same boundaries with and
 without campaign state. The room fixture checks the latch after debris.
 Ordinary first-clear victories still select the active game's bank.
+
+In a second muted BSNES Mercury accuracy run from the same CP2 route,
+I set the head's remaining HP to one before a jump shot to isolate the
+last hit. In this recording the hit was on update 112, the clear signal
+on 886, the preparation on 922 and the rise on 930. X was off screen by
+946. The pose substate was absent. The CPU test checks the music command
+separately. Counts here include display updates during transfer delays.
 
 The integration tests use the packaged terrain, camera scanner, an active
 player, real atlases, a device-free sound channel, limited and open slot

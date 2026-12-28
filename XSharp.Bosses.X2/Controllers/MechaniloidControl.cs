@@ -6,7 +6,7 @@ namespace XSharp.Bosses.X2;
 /// Velocities use 8.8 pixels per visit and positive upward is subtracted.</summary>
 public sealed partial class MechaniloidControl
 {
-    public enum Phase { Entry, Wait, Assemble, Intro, Fill, Battle, Lethal, Hold, Drop, Pulse, Parity, Window, Scatter, Fade, Delay, Victory }
+    public enum Phase { Loading = -1, Entry = 0, Wait, Assemble, Intro, Fill, Battle, Lethal, Hold, Drop, Pulse, Parity, Window, Scatter, Fade, Delay, Victory }
     public enum Move { Fall = 2, WalkLeft = 4, Stomp = 6, Crouch = 8, Cross = 10, Turn = 12, Jump = 14, Swing = 16, Punch = 18, Watch = 20, Open = 22 }
 
     public Phase State { get; private set; }
@@ -39,6 +39,15 @@ public sealed partial class MechaniloidControl
     private int motion, eyes, headAction, headClock, headOffset, headSpeed, spacing, growth;
     private bool respond;
 
+    // $07:9362 requests set $0A. The hatch still owns X during the first
+    // transfer. From the first $1E player update, the remaining transfers
+    // occupy $0040 for 45 more visits. $07:937B then samples the live X.
+    public void RequestEntry()
+    {
+        State = Phase.Loading;
+        Timer = 46;
+    }
+
     public void Enter(int playerX)
     {
         X256 = (playerX + 120) << 8;
@@ -61,6 +70,9 @@ public sealed partial class MechaniloidControl
         switch (State)
         {
             case Phase.Entry: Enter(playerX); return;
+            case Phase.Loading:
+                if (--Timer == 0) Enter(playerX);
+                return;
             case Phase.Wait:
                 if (--Timer == 0) State = Phase.Assemble;
                 return;

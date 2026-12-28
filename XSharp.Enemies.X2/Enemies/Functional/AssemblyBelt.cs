@@ -138,7 +138,7 @@ internal sealed class AssemblyCover : AssemblyPart
     private EntityReference<AssemblyBelt> item = null!;
     private EntityReference<Scrambler> body = null!;
     private AssemblyCoverMotion motion = new();
-    public override bool BehindHighBg3 => true;
+    public override byte? OriginalObjectPriority => 0;
     public override byte? OriginalObjectPalette => 4;
 
     [Precache]
