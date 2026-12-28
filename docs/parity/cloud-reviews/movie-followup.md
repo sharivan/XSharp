@@ -10,7 +10,7 @@ A última coluna identifica o grupo com mais registros ocupados sem correspondê
 
 ## X1
 
-A [verificação posterior de Penguin](../x1-penguin-end-boundary.md#continuous-ending) cobre as 839 amostras do final da fase, inclusive a pausa em 286 e a troca de checkpoint em 810. Dois percursos contínuos conferem movimento, câmera, vida, checkpoint, contadores e RNG em 3.830 e 5.413 amostras. A cápsula tem um teste separado com 662 entradas reconstruídas. Ainda faltam registros de atores, efeitos e a comparação visual. Os números da tabela continuam sendo os da medição de dezembro.
+A [verificação posterior de Penguin](../x1-penguin-end-boundary.md#continuous-ending) cobre as 839 amostras do final da fase, inclusive a pausa em 286 e a troca de checkpoint em 810. Dois percursos contínuos conferem movimento, câmera, vida, checkpoint, contadores e RNG em 3.830 e 5.413 amostras. A cápsula tem um teste separado com 662 entradas reconstruídas. Os [testes da arma](../x1-penguin-end-boundary.md#buster-and-blink-clocks) conferem os contadores e a paleta nas 10.853 amostras desses três percursos, inclusive na entrada da Ride Armor, no gelo e durante a proteção após o dano. Ainda faltam registros de atores, efeitos e a comparação visual. Os números da tabela continuam sendo os da medição de 27 de dezembro.
 
 Conferir a câmera e os limites em Kuwanger. Separar os quadros de carga e as mudanças de ação dos intervalos sem leitura.
 
