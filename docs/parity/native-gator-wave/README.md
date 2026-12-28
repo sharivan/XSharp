@@ -32,7 +32,8 @@ pixel. The ring sample is an unsigned byte. The probe at (3867,1492) tests the
 same projected landing independently of whether the host permits movement.
 The CPU route's actual player Y agrees with this projection from 293 onward
 through the measured switch paths. The full checkpoint test verifies this
-separately. The existing WheelGatorSmoke admission assertion expects Y=1472.
+separately. WheelGatorSmoke expected Y=1472 at the time of this comparison.
+The [current room test](../x2-gator-room.md) checks Y=1469 on admission.
 
 | Case | Pass | Delay | Cursor | Height | Sample | Landing Y |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

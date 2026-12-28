@@ -1,0 +1,163 @@
+using System.Reflection;
+using Moq;
+using Moq.Protected;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Sound;
+using XSharp.Graphics;
+using XSharp.LevelEditing;
+using XSharp.LevelSandbox;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Tests;
+
+/// <summary>Runs the two logical passes around presentation, with memory textures
+/// and no device, audio decoder or output. Call from the engine singleton collection.</summary>
+internal sealed class PackagedStage : IDisposable
+{
+    private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic;
+    private static readonly PropertyInfo Singleton = typeof(BaseEngine).GetProperty(nameof(BaseEngine.Engine))!;
+    private readonly List<LevelReaderTests.MemoryTexture> textures = [];
+    private readonly BaseEngine? previous = BaseEngine.Engine;
+    private readonly Func<bool> update;
+    private readonly Action<bool> finish;
+    private delegate Keys ReadPad(out bool next);
+    private Keys buttons;
+    private bool initialized;
+
+    public BaseEngine Game { get; }
+
+    public PackagedStage(bool originalSlots)
+    {
+        var mock = new Mock<BaseEngine> { CallBase = true };
+        Game = mock.Object;
+        Singleton.SetValue(null, Game);
+        try
+        {
+            LevelReaderTests.PrepareMemoryGraphics(mock, textures);
+            mock.Protected().Setup("ResetDevice");
+            mock.Protected().Setup("LoadInitialLevel");
+            mock.Protected().Setup<Keys>("ReadFrameInput", ItExpr.Ref<bool>.IsAny).Returns(new ReadPad(Read));
+            mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
+                .Returns((bool dispose, bool precache) => new Sheet(dispose, precache));
+            mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<ITexture>(), ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
+                .Returns((ITexture texture, bool dispose, bool precache) => new Sheet(texture, dispose, precache));
+            mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<string>(), ItExpr.IsAny<bool>())
+                .Returns((string path, bool precache) => new Sheet(path, precache));
+            mock.Setup(g => g.CreateImageTextureFromStream(It.IsAny<Stream>(), It.IsAny<bool>()))
+                .Returns((Stream source, bool _) => ReadImage(source));
+            mock.Protected().Setup<SoundChannel>("CreateSoundChannel", ItExpr.IsAny<float>()).Returns(() => new MutedChannel());
+            var decoder = new Mock<WaveStreamFactory>();
+            decoder.Setup(w => w.FromStream(It.IsAny<Stream>())).Returns(SilentStream);
+            decoder.Setup(w => w.FromFile(It.IsAny<string>())).Returns(SilentStream);
+            mock.Protected().Setup<WaveStreamFactory>("CreateWaveStreamUtil").Returns(decoder.Object);
+
+            typeof(BaseEngine).GetMethod("Initialize", Instance)!.Invoke(Game, [null]);
+            initialized = true;
+            update = typeof(BaseEngine).GetMethod("OnFrame", Instance)!.CreateDelegate<Func<bool>>(Game);
+            finish = typeof(BaseEngine).GetMethod("CompleteLogicalFrame", Instance)!.CreateDelegate<Action<bool>>(Game);
+            Game.UseOriginalObjectSlots = originalSlots;
+            foreach (var module in SandboxContent.CreateModules(nativeDust: originalSlots))
+                Game.Content.RegisterModule(module);
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
+    }
+
+    public void LoadX2(int stage, ushort checkpoint)
+    {
+        // Use the data files under the same logical names as the optional
+        // package. A silent stream satisfies the legacy shot sound lookup.
+        var data = new Mock<Assembly>();
+        data.Setup(a => a.GetName()).Returns(new AssemblyName("StageData"));
+        const string shot = "Sounds/X2/X Semi Charged Shot.wav";
+        var names = new List<string> { shot };
+        data.Setup(a => a.GetManifestResourceStream(shot)).Returns(() => Stream.Null);
+        string root = NativeLevelAnimationTests.Root;
+        foreach (var folder in new[] { "Capsules", "HUD", "Menus", "Objects", "Profiles", "Techniques", "Weapons" })
+        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "XSharp.Assets.X2", folder)))
+        {
+            string name = $"{folder}/X2/{Path.GetFileName(path)}";
+            names.Add(name);
+            data.Setup(a => a.GetManifestResourceStream(name)).Returns(() => File.OpenRead(path));
+        }
+        data.Setup(a => a.GetManifestResourceNames()).Returns(names.ToArray());
+        Game.RegisterAssetAssembly(data.Object);
+        Game.PlayerProfile = Engine.Players.PlayerProfile.X2;
+
+        var file = NativeStageFiles.Resolve(Path.Combine(root, "XSharp.LevelSandbox", "Assets", "Levels", "X2", $"{stage:00}.xlevel"));
+        var level = LevelDefinition.FromFile(file);
+        var manager = new CampaignGameManager("X2", [level], level.Id) { SourceGame = OriginalGame.X2 };
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Game, manager);
+        Game.LoadLevel(level, checkpoint);
+    }
+
+    private Keys Read(out bool next)
+    {
+        next = true;
+        return buttons;
+    }
+
+    public void Tick(Keys input = Keys.NONE)
+    {
+        buttons = input;
+        finish(update());
+    }
+
+    private ITexture ReadImage(Stream source)
+    {
+        using var png = new MemoryStream();
+        source.CopyTo(png);
+        var (width, height, pixels) = ProjectPng.Decode(png.ToArray());
+        var texture = (LevelReaderTests.MemoryTexture)Game.CreateEmptyTexture(width, height, Format.A8R8G8B8);
+        int stride = width * sizeof(uint);
+        for (int y = 0; y < height; y++)
+            Buffer.BlockCopy(pixels, y * stride, texture.Bytes, y * texture.Pitch, stride);
+        return texture;
+    }
+
+    private sealed class Sheet : SpriteSheet
+    {
+        internal Sheet(bool dispose, bool precache) : base(dispose, precache) { }
+        internal Sheet(ITexture texture, bool dispose, bool precache) : base(texture, dispose, precache) { }
+        internal Sheet(string path, bool precache) : base(path, precache) { }
+
+        public override Frame AddFrame(Box box, Box hitbox)
+        {
+            var frame = CreateFrame(frames.Count, box, hitbox, null!, true);
+            frames.Add(frame);
+            return frame;
+        }
+    }
+
+    private static IWaveStream SilentStream() =>
+        Mock.Of<IWaveStream>(w => w.SampleRate == 32000 && w.BlockAlign == 4 && w.Length == 128000);
+
+    private sealed class MutedChannel : SoundChannel
+    {
+        public override float Volume { get; set; }
+        protected override ISoundStream CreateSoundStream() => new SoundStreamHelper();
+        protected override void Init(ISoundStream stream) { }
+        protected override void Play() { }
+        public override void StopPlayer() { }
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (initialized) typeof(BaseEngine).GetMethod("Unload", Instance)!.Invoke(Game, null);
+        }
+        finally
+        {
+            foreach (var texture in textures) texture.Dispose();
+            Singleton.SetValue(null, previous);
+        }
+    }
+}

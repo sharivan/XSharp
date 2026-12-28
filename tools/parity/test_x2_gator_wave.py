@@ -239,8 +239,34 @@ class GatorWave(unittest.TestCase):
             679: (3867, 1465, 3840, 1280),
         }
 
+        # The contact visit submits the first open cell. $01:E126
+        # advances selector one on subsequent visits until $0F goes
+        # negative. Neither wait is the reverse of the other.
+        def cells(entries):
+            return [image for image, duration in entries for _ in range(duration)]
+
+        opening = cells(((0, 4), (4, 2), (5, 4), (4, 2), (1, 4), (2, 4), (3, 4), (0, 4),
+                         (1, 2), (2, 4), (3, 2), (4, 2), (5, 4), (4, 2), (6, 4), (7, 4)))
+        closing = cells(((8, 16), (7, 4), (6, 4), (4, 2), (5, 4), (4, 2), (0, 16), (1, 4),
+                         (2, 4), (3, 4), (0, 4), (1, 4), (2, 4), (3, 4), (4, 2), (5, 4)))
+        self.assertEqual((52, 82), (len(opening), len(closing)))
+        entry = hashlib.sha256()
+        panels = bytearray()
+
         def observe(t, p, display):
             pcs = set(p.trace)
+            if 3 <= t <= 539:
+                x, y, left, top = world(p)
+                entry.update(struct.pack("<4H", x, p.byte(PLAYER + 4), y, p.byte(PLAYER + 7)))
+                if t >= 149:
+                    entry.update(struct.pack("<2H", left, top))
+            if 97 <= t < 349:
+                slot = 0x1548
+                self.assertEqual((7, 0x8F, 0x1B), tuple(p.byte(slot + x) for x in (10, 11, 22)), t)
+                image = opening[t - 97] if t < 149 else 8 if t < 267 else closing[t - 267]
+                panels.append(p.byte(slot + 23) & 127)
+                self.assertEqual((4 if t < 149 else 6 if t < 267 else 8, image),
+                                 (p.byte(slot + 1), panels[-1]), t)
             for pc in pcs.intersection(expected):
                 hits[pc].append(t)
             if t in checkpoints:
@@ -331,6 +357,8 @@ class GatorWave(unittest.TestCase):
                 self.assertEqual((p.byte(ARENA + 1), p.byte(ARENA + 57)), (12, 0))
 
         branch, jobs = prefix(self.image, observe)
+        self.assertEqual("07a63f07342e75d31d4bbed2ee868426d220641f98d66e49647f43f52f6db7c1", entry.hexdigest())
+        self.assertEqual("488b1f9158996ec63b3de73fd2f8e96329d3c34f57a6063d32e1f7d10ac56cda", hashlib.sha256(panels).hexdigest())
         self.assertEqual(hits, expected)
         self.assertEqual(tasks, {0x9371: [149], 0x9388: list(range(149, 267)), 0x93A5: [267]})
         self.assertEqual(len(jobs), 1)

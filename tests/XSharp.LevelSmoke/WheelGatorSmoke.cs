@@ -14,7 +14,7 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class WheelGatorSmoke
 {
-    internal static int Run(BaseEngine engine, Action<Keys> input)
+    internal static int Run(BaseEngine engine, Action<Keys> input, Action? advance = null)
     {
         if (engine.CurrentGame != OriginalGame.X2 || engine.CurrentStage != 8 || engine.CurrentCheckpoint?.Point != 3)
             throw new InvalidOperationException("Use X2/08.xlevel at checkpoint 3 with the X2 player profile.");
@@ -48,14 +48,14 @@ internal static class WheelGatorSmoke
         int admitted = frame;
         // Checkpoint 3. The room service has been moving since the camera
         // passed the source, including the visits before $3C wakes.
-        Require(player.Origin.Y.Floor() == 1469 && boss.Surface.Sample(player.Origin.X.Floor()) == 253,
+        Require(player.Origin.Y.Floor() == 1469 && boss.Surface?.Sample(player.Origin.X.Floor()) == 253,
             "The oil and X did not reach the admission sample together.");
         Require(ReferenceEquals(engine.Boss, boss) && engine.BossIntroducing && player.InputLocked &&
             !player.CrossingBossDoor && boss.Health == 0 && camera.LeftTop.Y == 1280 && !player.DeadByAbiss, "Incorrect boss or room lock.");
 
-        Until(() => boss.Control.Current == Phase.IntroRise, 8, "No arrival.");
+        Until(() => boss.Control.Current == Phase.IntroRise, 12, "No arrival.");
         int arrival = frame;
-        Require(boss.Visible && boss.Surface.Alive && boss.Control.Selector == 5 &&
+        Require(arrival == admitted + 12 && boss.Visible && boss.Surface is { Alive: true } && boss.Control.Selector == 5 &&
             boss.Origin.X == 4024 && boss.Control.Y256 == 1512 * 256 + 64 && boss.Control.Upward == 1984,
             "Incorrect first rise.");
         Until(() => boss.Control.Current == Phase.Fill, 54, "No HP fill.");
@@ -77,7 +77,7 @@ internal static class WheelGatorSmoke
             Require(music.TakeLast(2).SequenceEqual(new byte[] { 0x27, 0x1A }), "Missing boss music.");
 
         Until(() => boss.Control.Current == Phase.Sink, 23, "No dive.");
-        Require(boss.Surface.WaveActive && boss.Control.Timer == 224, "Missing wave or sink timer.");
+        Require(boss.Surface is { WaveActive: true } && boss.Control.Timer == 224, "Missing wave or sink timer.");
         int sinking = frame;
         using var snapshot = Save();
         var trace = new List<string>();
@@ -167,19 +167,29 @@ internal static class WheelGatorSmoke
         Require(sounds.Contains(0x71) && sounds.Contains(0x72), "Missing drill sound.");
         int defeats = 0;
         boss.BossDefeatedEvent += (_, _) => defeats++;
+        var oil = boss.Surface ?? throw new InvalidOperationException("Missing room surface.");
         probe.Hurt(boss, 1);
         Tick();
+        int lethal = frame;
         Require(boss.Health == 0 && boss.Control.Current == Phase.Defeat, "Missing lethal hit.");
         Require(boss.Control.Selector == 10 && boss.CurrentAnimation.CurrentFrame == 33,
             "Missing Wheel Gator defeat pose on the lethal hit.");
         X2BossOpening.CheckBurst(engine, boss, Tick, visitsToRegistration: 62);
-        Until(() => !boss.Alive, 700, "No clear.");
+        Until(() => defeats != 0, 581, "No clear.");
+        int cleared = frame;
+        Require(cleared == lethal + 644 && player.VictoryTimer == 480, "Wrong room clear signal.");
         Tick();
-        Require(defeats == 1 && !engine.Entities.OfType<WheelGatorArena>().Any(e => e.Alive) &&
-            !engine.Entities.OfType<WheelGatorShot>().Any(e => e.Alive), "Incorrect defeat cleanup.");
+        Require(!boss.Alive && !engine.Entities.OfType<WheelGatorShot>().Any(e => e.Alive), "Incorrect defeat cleanup.");
+        // Event $45 belongs to the room. Retiring $3C must leave it active
+        // through the victory wait and teleport out of the camera.
+        Until(() => !player.Visible, 386, "X did not leave the room.");
+        Require(defeats == 1 && player.StageExitActive && player.VictoryTimer == 93 &&
+            frame == cleared + 387 && oil.Alive && !oil.MarkedToRemove &&
+            ReferenceEquals(oil, engine.Entities.OfType<WheelGatorArena>().Single(e => e.Alive)),
+            "Incorrect oil lifetime or victory exit.");
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            wheelGator = true, admitted, arrival, filling, battle, sinking, ambush, bite, guard, volley, charge, cleared = frame,
+            wheelGator = true, admitted, arrival, filling, battle, sinking, ambush, bite, guard, volley, charge, cleared, departed = frame,
             noRom = engine.ROMPath == null
         }));
         return 0;
@@ -218,7 +228,8 @@ internal static class WheelGatorSmoke
 
         void Tick()
         {
-            BaseEngine.RunSingleFrame();
+            if (advance == null) BaseEngine.RunSingleFrame();
+            else advance();
             frame++;
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }

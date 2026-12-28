@@ -2001,6 +2001,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
+        // $01:E133 releases the door before the room and body see the
+        // admission bit in the same visit. Waiting for post-think adds
+        // another wave step. Only the door's own freeze can release it.
+        if (!Freezing && FreezingSprites && FreezingSpritesFrames == -1 && OnFreezeSpritesComplete == null &&
+            CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
+            Player is { CrossingBossDoor: true, Freezed: false } crossing && freezingSpriteExceptions.Contains(crossing))
+            freezingSpriteExceptions.OfType<BossDoorSprite>().FirstOrDefault()?.FinishX2PanelBeforeActors();
+
         if (DelayedAction != null)
         {
             if (DelayedActionFrameCounter >= DelayedActionFrames)

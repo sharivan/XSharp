@@ -14,13 +14,24 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     private const string RoomSheet = "RoomDoor";
     private const string FloorSheet = "HorizontalDoor";
 
+    // $2F:C87F/$C8B4 and $2F:C8E9/$C91E. Family $1B uses the same
+    // durations in both orientations, with poses 0..8 and 9..17.
+    private static readonly (int Pose, int Ticks)[] X2Opening = [
+        (0, 4), (4, 2), (5, 4), (4, 2), (1, 4), (2, 4), (3, 4), (0, 4),
+        (1, 2), (2, 4), (3, 2), (4, 2), (5, 4), (4, 2), (6, 4), (7, 4)
+    ];
+    private static readonly (int Pose, int Ticks)[] X2Closing = [
+        (8, 16), (7, 4), (6, 4), (4, 2), (5, 4), (4, 2), (0, 16), (1, 4),
+        (2, 4), (3, 4), (0, 4), (1, 4), (2, 4), (3, 4), (4, 2), (5, 4)
+    ];
+
     [Precache(PerLevel = true)]
     internal static void Precache()
     {
         // The cache outlives the map. A previous stage may have needed only
         // the standard sheet, even when it belonged to the same game.
         var sheet = Engine.GetSpriteSheetByName(StandardSheet) ?? PrecacheStandardDoor();
-        PrepareStandardClosing(sheet, Engine.CurrentGame);
+        PrepareStandardPanels(sheet, Engine.CurrentGame);
         PrecacheLevelPanels();
     }
 
@@ -37,6 +48,16 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         sequence.AddFrame(0, 0, 32, 0, 32, 48, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("Opening");
+        sequence.OriginOffset = -bossDoorHitbox.Mins;
+        sequence.Hitbox = bossDoorHitbox;
+        var crossing = spriteSheet.AddFrameSquence("PlayerCrossing");
+        crossing.OriginOffset = -bossDoorHitbox.Mins;
+        crossing.Hitbox = bossDoorHitbox;
+        var closing = spriteSheet.AddFrameSquence("Closing");
+        closing.OriginOffset = -bossDoorHitbox.Mins;
+        closing.Hitbox = bossDoorHitbox;
+
+        sequence = spriteSheet.AddFrameSquence("OpeningCells");
         sequence.OriginOffset = -bossDoorHitbox.Mins;
         sequence.Hitbox = bossDoorHitbox;
         sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
@@ -56,24 +77,40 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         sequence.AddFrame(0, 0, 256, 0, 32, 48, 4);
         sequence.AddFrame(0, 0, 288, 0, 32, 48, 4);
 
-        sequence = spriteSheet.AddFrameSquence("PlayerCrossing");
-        sequence.OriginOffset = -bossDoorHitbox.Mins;
-        sequence.Hitbox = bossDoorHitbox;
-        sequence.AddFrame(0, 0, 32, 48, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Closing");
-        sequence.OriginOffset = -bossDoorHitbox.Mins;
-        sequence.Hitbox = bossDoorHitbox;
+        crossing.AddFrame(0, 0, 32, 48, 1, true);
         spriteSheet.ReleaseCurrentTexture();
         return spriteSheet;
     }
 
-    private static void PrepareStandardClosing(SpriteSheet sheet, OriginalGame game)
+    private static void PrepareStandardPanels(SpriteSheet sheet, OriginalGame game)
     {
-        // Keep the sequence object and reuse its already uploaded poses across map switches.
+        // Rebuild both clocks from immutable cells when switching maps. State
+        // entry consumes the first animation tick on the contact update.
+        var cells = sheet.GetFrameSequence("OpeningCells");
         var opening = sheet.GetFrameSequence("Opening");
         var closing = sheet.GetFrameSequence("Closing");
+        opening.Clear();
         closing.Clear();
+        var poses = new SpriteSheet.Frame[10];
+        poses[0] = sheet.GetFrameSequence("PlayerCrossing")[0];
+        for (int i = 0; i < cells.Count; i++)
+            poses[(int)cells[i].SourceBox.Left / 32] = cells[i];
+
+        if (game == OriginalGame.X2)
+        {
+            // The standard atlas groups the lit cells before the turns.
+            System.ReadOnlySpan<int> column = [2, 5, 6, 7, 3, 4, 8, 9, 0];
+            opening.Add(poses[column[X2Opening[0].Pose]]);
+            closing.Add(poses[column[X2Closing[0].Pose]]);
+            foreach (var (pose, ticks) in X2Opening)
+                opening.AddRepeated(poses[column[pose]], ticks);
+            foreach (var (pose, ticks) in X2Closing)
+                closing.AddRepeated(poses[column[pose]], ticks);
+            return;
+        }
+
+        for (int i = 0; i < cells.Count; i++)
+            opening.Add(cells[i]);
         if (game != OriginalGame.X1)
         {
             for (int i = opening.Count - 1; i >= 0; i--)
@@ -82,12 +119,7 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         }
 
         // X1 door slot $1688, cursor $169C, closing frames $B055..$B085.
-        // State entry consumes the first animation tick on the crossing update.
-        closing.AddRepeated(sheet.GetFrameSequence("PlayerCrossing")[0], 1 + 16);
-        var poses = new SpriteSheet.Frame[10];
-        for (int i = 0; i < opening.Count; i++)
-            poses[(int)opening[i].SourceBox.Left / 32] = opening[i];
-
+        closing.AddRepeated(poses[0], 1 + 16);
         System.ReadOnlySpan<(int Column, int Ticks)> timing = [
             (9, 4), (8, 4), (6, 2), (7, 4), (6, 2), (2, 16), (3, 4), (4, 4),
             (5, 4), (2, 4), (3, 4), (4, 4), (5, 4), (6, 2), (7, 4), (6, 2)
@@ -112,12 +144,7 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         }
         else if (Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0 && Engine.GetSpriteSheetByName(FloorSheet) == null)
         {
-            // $2F:C8E9 and $2F:C91E. Atlas cell zero is native pose 9.
-            PrecachePanels(FloorSheet, "Objects/X2/HorizontalDoor.png", 48, 16,
-                [(0, 4), (4, 2), (5, 4), (4, 2), (1, 4), (2, 4), (3, 4), (0, 4),
-                 (1, 2), (2, 4), (3, 2), (4, 2), (5, 4), (4, 2), (6, 4), (7, 4)],
-                [(8, 16), (7, 4), (6, 4), (4, 2), (5, 4), (4, 2), (0, 16), (1, 4),
-                 (2, 4), (3, 4), (0, 4), (1, 4), (2, 4), (3, 4), (4, 2), (5, 4)]);
+            PrecachePanels(FloorSheet, "Objects/X2/HorizontalDoor.png", 48, 16, X2Opening, X2Closing);
         }
     }
 
@@ -203,7 +230,8 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         }
         if (owner?.ClosingMaps != null && Engine.ForegroundTilemap != null &&
             ((State == BossDoorState.OPENING && animation.CurrentFrame == 0) ||
-             (State == BossDoorState.CLOSING && animation.CurrentFrame == animation.SequenceLength - 1)))
+             (State == BossDoorState.CLOSING && Engine.CurrentGame != OriginalGame.X2 &&
+              animation.CurrentFrame == animation.SequenceLength - 1)))
         {
             var transform = XSharp.Math.Geometry.Matrix.Scaling(Engine.AnimationDrawScale);
             for (int i = 0; i < 6; i++)
@@ -262,6 +290,14 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     private void OnStartClosing(EntityState state, EntityState lastState)
     {
         Door?.OnStartClosing();
+    }
+
+    internal void FinishX2PanelBeforeActors()
+    {
+        if (State == BossDoorState.CLOSING && Door is { Orientation: BossDoorOrientation.VERTICAL, Style: BossDoorStyle.Standard } &&
+            CurrentAnimation is { Name: "Closing", Animating: true } panel &&
+            panel.CurrentFrame == panel.SequenceLength - 1)
+            panel.NextFrame();
     }
 
     private void OnEndClosing(EntityState state)

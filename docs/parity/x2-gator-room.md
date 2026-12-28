@@ -23,6 +23,34 @@ On this route Gator rises at 361, falls at 393, lands at 415 and gives
 control back at 539. Removing an owner during the load releases the
 introduction lock without consuming the outstanding transfer.
 
+## Continuous stage run
+
+`X2GatorStageTests` starts X2/08 at checkpoint 3 and plays through
+two entries under each allocation policy (ordinary and original
+object slots). `PackagedStage` drives the engine's input and
+logical frame passes. It uses the package, placement controllers,
+collision data, animation clocks, in-memory textures and a silent
+sound channel. It never assigns the door state, positions, boss actions,
+camera or checkpoint during play. The test begins sampling after the
+first visible teleport step. It holds right on visits 20–97.
+
+The earlier fixture supplied the panel endpoints, which hid a difference
+in the standard sheet. The original door at $1548 uses family $1B,
+script zero at $2F:C87F and script one at $2F:C8B4. The two waits use
+52 and 82 visits. Reversing the opening shortened the second wait,
+and the contact visit had consumed an extra opening tick. At visits
+107 and 108 the original selects image 4. The old atlas path repeated
+image 0. The horizontal door uses the same waits and cell changes
+with a nine-image offset.
+
+The panel trace compares all 252 selectors from contact through the
+last closing cell. On 349, $01:E133 closes the maps and $01:E187
+admits the room before $03:B691. The first dive starts on 539.
+An independent comparison records both coordinates and fractions of
+X from 3 through 539, plus the camera from 149. Before scrolling, the
+CPU X camera word alternates by two pixels on some visits. That
+earlier difference needs a separate camera and display check.
+
 ## Defeat while standing on oil
 
 The terminal-hit control replaces ordinary combat at the first vulnerable
@@ -128,9 +156,30 @@ decrements to zero. Restarting that same instance preserves checkpoint
 the door and boss again on 97 and 349. The trace does not measure
 display time through the scheduler transition.
 
+## Restoring the combat branches
+
+The portable test and Windows LevelSmoke use the same `WheelGatorSmoke`
+routine. The portable run selects the X2 player profile, loads the authored
+checkpoint and advances inputs without a renderer or audio device. It
+exercises both allocation policies. Its frame counter starts at the
+checkpoint landing, 16 visits after the CPU trace begins.
+
+The routine saves during the dive, restores the same snapshot and
+compares 60 updates of the surface, boss and projectiles. From the
+ambush it verifies the grab, first bite at +80, alternating-direction
+escape and capture immunity. Separate restored branches use selected
+seeds, a repositioned player and controlled damage. They test a real
+X2 Buster pellet entering the mouth, four counter shots, a wheel,
+two damage rows, drilling into the wall, the lethal pose and the first
+explosion. The room receives one victory signal 644 visits after the
+hit. The original surface stays active until X leaves the screen 387
+visits later. The routine checks sound request IDs without playing them.
+
 ## Limits
 
-Windows LevelSmoke, final pixels on each renderer, a full player fight
-and uninterrupted managed playback through the death effect and second
-entry remain separate checks. The terminal-hit and low-HP controls
-cannot certify a movie.
+The managed checkpoint test continues through the death effect, campaign
+reload and second entry without resetting the host. It checks the spare
+count, weapon selection, replacement boss, absence of live shots and
+the second handoff on visit 539. Windows LevelSmoke, final pixels on
+each renderer and an uninterrupted player victory remain separate
+checks. The terminal-hit and low-HP controls cannot certify a movie.

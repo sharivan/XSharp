@@ -93,6 +93,9 @@
     <ProjectReference Include="../XSharp.Gameplay.X2/XSharp.Gameplay.X2.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X3/XSharp.Enemies.X3.csproj" />
     <Compile Include="../XSharp.LevelSandbox/SandboxContent.cs" Link="Sandbox/SandboxContent.cs" />
+    <Compile Include="../XSharp.LevelEditing/ProjectPng.Decode.cs" Link="Fixtures/ProjectPng.Decode.cs" />
+    <Compile Include="../tests/XSharp.LevelSmoke/WheelGatorSmoke.cs" Link="LevelSmoke/WheelGatorSmoke.cs" />
+    <Compile Include="../tests/XSharp.LevelSmoke/X2BossOpening.cs" Link="LevelSmoke/X2BossOpening.cs" />
     <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X2/XSharp.Bosses.X2.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X3/XSharp.Bosses.X3.csproj" />
