@@ -9,6 +9,34 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 0)]
+    [InlineData(true, 4)]
+    [InlineData(false, 4)]
+    public void X2IdleJumpSkipsTheTurnAndWalkResumeCounterUntilTheFirstMovingVisit(bool faceRight, int resume)
+    {
+        using var sheet = X2LadderSheet();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2, Keys.NONE);
+        var incoming = faceRight ? Direction.RIGHT : Direction.LEFT;
+        player.Direction = incoming;
+        player.WalkingResumeUpdates = resume;
+        var origin = player.Origin;
+        var buttons = Keys.JUMP | (faceRight ? Keys.LEFT : Keys.RIGHT);
+        player.Tick(buttons, true);
+        Assert.True(player.NormalJumping);
+        Assert.Equal(resume, player.WalkingResumeUpdates);
+        Assert.Equal(incoming, player.Direction);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(FixedSingle.ZERO, player.Velocity.X);
+        Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
+        player.Tick(buttons, true);
+        Assert.Equal(incoming.Oposite(), player.Direction);
+        var speed = faceRight ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed;
+        Assert.Equal(speed, player.Velocity.X);
+        Assert.Equal(origin.X + speed, player.Origin.X);
+    }
+
+    [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(false, true)]

@@ -59,15 +59,40 @@ request only on a compatible X2 controller.
 velocity, orientation, stock, normalized action, the active script and
 timer, weapon and pose. In the [shaft fixture](native-arm-shaft/native.csv)
 the tests drive both stocks from held input, including the four shorter
-approaches. Position, stock, normalized action, weapon and pose agree
+approaches. Position, speed, facing, stock, normalized action, weapon and pose agree
 over 288 visits. The twelve launch visits also match the recorded
 direction and post-motion muzzle coordinates. The earlier managed CSVs
 and comparison reports document the behavior before this change.
 
-Three one-visit differences remain in the shaft sequence. X turns left
-early on the initial jump. A direct airborne second shot with no direction
-clears horizontal speed early. At slide entry the CPU has horizontal
-speed magnitude 256 and vertical speed 512, while the host has 376 and
-384 in units of 1/256 pixel. None changes the tested launch position.
-The tests do not measure projectile flight, display timing or a complete
-stage route.
+## Stored velocity during stationary transitions
+
+The [CPU checks](../../tools/parity/test_x2_arm_entry_speed.py) start
+in the first stage-12 shaft. Fourteen visits across ten of the twelve
+approaches used to differ even when X occupied the expected position.
+The stored values below are in units of 1/256 pixel per update.
+
+* A jump accepted at $08:96F8 skips the idle counter at $96FB and the
+  turn at $9701. X keeps the incoming direction and prepares (0, −1363).
+  The first moving ascent accepts the opposite direction. This also
+  happens with an empty arm and with a pending walk resume.
+* Direct entry to the second airborne shot at $08:AF09 retains both
+  velocity words and the incoming direction. For the shorter approaches
+  they are (±376, 64). Releasing or reversing the direction takes
+  effect on the next visit at $08:AF48. The first shot takes a separate
+  route through $08:ADF6. A live charged projectile inhibits the
+  accumulator at $08:BBD7 after $08:BDDF has accepted the second press.
+* A new jump at $08:AF77 can interrupt that second shot. The kick
+  retains the horizontal speed from $08:AF48 even though it skips
+  motion. With either wall, the first three visits store 0 or ±376
+  horizontally and 64 vertically. Steering determines the request's
+  facing. The palette restore described above selects right on the
+  next visit without changing either speed.
+* A slide can lose contact while the gun request is pending. $08:9BB1
+  still prepares (±256, 512) before $08:B797 consumes the request and
+  the empty contact test selects fall. X stays in place for this update.
+  The following fall initializes both velocities before steering.
+
+The movement regression compares facing and both speeds on every
+visit. [Flight work](x2-moth-interrupt-boundary.md#the-second-shot-between-the-two-player-calls)
+has its own coverage. These shaft tests do not establish display timing
+or a complete stage route.

@@ -53,9 +53,11 @@ public partial class Player
         nativeArmMotionPrepared = false;
     }
 
-    private bool CanRequestNativeDashShot => !InputLocked && HasNativeArmUpgrade && UsesNativeCharge &&
-        Engine.SelectedSpecialWeapon == null && !shootingCharged && !Engine.SaberWeaponsActive &&
+    private bool CanRequestNativeArmShot => !InputLocked && HasNativeArmUpgrade && UsesNativeCharge &&
+        Engine.SelectedSpecialWeapon == null && !Engine.SaberWeaponsActive &&
         shots < Engine.PlayerBuster.MaximumShots && Engine.CanEmitPlayerWeaponFamily(this, "buster");
+
+    private bool CanRequestNativeDashShot => !shootingCharged && CanRequestNativeArmShot;
 
     // $08:9602 / $04:8207 dispatch charge before the movement controller.
     // The arm's own jump test ($08:A7E1 / $04:942C) precedes its support
@@ -84,7 +86,15 @@ public partial class Player
              (NativeChargeGame == Content.OriginalGame.X2 && PressedShot &&
               NativeBusterChargeState is { FirstStored: 0, SecondStored: > 0 })) &&
             CanRequestNativeDashShot;
-        if (!wasActive && !dashShot)
+        // X2 $08:BDDF can enter $50 directly before normal air control.
+        // $AF09 retains both velocity words and the incoming facing.
+        // $AF48 accepts steering on the next visit. The second press
+        // precedes the charged projectile gate at $BBD7.
+        bool secondAirShot = !wasActive && PressedShot && (Falling || GoingUp || NormalJumping) &&
+            !Landed && !WallJumping && !PressedLWeaponSwitch && !PressedRWeaponSwitch &&
+            UsesX2ArmInterruptions && NativeBusterChargeState is { FirstStored: 0, SecondStored: > 0 } &&
+            !x2ArmGateBeforeDispatch.HasValue && CanRequestNativeArmShot;
+        if (!wasActive && !dashShot && !secondAirShot)
             return false;
         if (!HasNativeArmUpgrade || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null)
         {
@@ -207,27 +217,30 @@ public partial class Player
             // $04:AFA6 reads horizontal input and reapplies the retained +5C speed
             // after $04:98EE clears VX. The jump/support-loss helper $04:986B
             // separately resets +5C to $0178 through $04:B905.
-            FixedSingle horizontal = 0;
-            if (!InputLocked)
-            {
-                // Catfish 207 turns on the first moving tick after the stored shot.
-                if (Keys.HasLeft())
-                {
-                    horizontal = -baseHSpeed;
-                    Direction = Direction.LEFT;
-                }
-                else if (Keys.HasRight())
-                {
-                    horizontal = baseHSpeed;
-                    Direction = Direction.RIGHT;
-                }
-            }
+            FixedSingle horizontal = ReadNativeArmSteering();
             var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, MovementGravity(),
                 Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, false, BlockedUp, false);
             Velocity = (horizontal, step.Velocity);
             nativeArmMotion = Velocity;
             SetState(PlayerState.FALL, Direction, -1);
         }
+    }
+
+    private FixedSingle ReadNativeArmSteering()
+    {
+        // Catfish 207 turns on the first moving tick after the stored shot.
+        if (InputLocked) return 0;
+        if (Keys.HasLeft())
+        {
+            Direction = Direction.LEFT;
+            return -baseHSpeed;
+        }
+        if (Keys.HasRight())
+        {
+            Direction = Direction.RIGHT;
+            return baseHSpeed;
+        }
+        return 0;
     }
 
     // $08:9ADA and $08:9B21 share the ordinary kick's muzzle selector.

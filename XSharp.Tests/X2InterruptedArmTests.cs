@@ -10,6 +10,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -199,6 +200,63 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(-1, -1)]
+    [InlineData(-1, 0)]
+    [InlineData(-1, 1)]
+    [InlineData(1, -1)]
+    [InlineData(1, 0)]
+    [InlineData(1, 1)]
+    public void X2InterruptedArmDirectSecondShotRetainsTheIncomingSpeedAndFacing(int incoming, int steer)
+    {
+        var player = PrepareX2InterruptedArm(true, 0, 1);
+        player.RestoreNativeArmFiring(default);
+        player.Direction = incoming < 0 ? Direction.LEFT : Direction.RIGHT;
+        var direction = player.Direction;
+        var origin = player.Origin;
+        player.Velocity = (FixedSingle.FromSubpixels(incoming * 376), FixedSingle.FromSubpixels(64));
+        var steering = steer < 0 ? Keys.LEFT : steer > 0 ? Keys.RIGHT : Keys.NONE;
+        player.Tick(Keys.SHOT | steering, true);
+        Assert.True(player.NativeArmFiringState is { Active: true, Second: true, Air: true });
+        Assert.Equal(direction, player.Direction);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(incoming * 376, player.Velocity.X.RawValue >> 8);
+        Assert.Equal(64, player.Velocity.Y.RawValue >> 8);
+        player.Tick(steering, true);
+        Assert.Equal(steer == 0 ? direction : steer < 0 ? Direction.LEFT : Direction.RIGHT, player.Direction);
+        Assert.Equal(steer * 376, player.Velocity.X.RawValue >> 8);
+        Assert.Equal(128, player.Velocity.Y.RawValue >> 8);
+        Assert.Equal(origin + player.Velocity, player.Origin);
+    }
+
+    [Theory]
+    [InlineData(-1, -1)]
+    [InlineData(-1, 0)]
+    [InlineData(-1, 1)]
+    [InlineData(1, -1)]
+    [InlineData(1, 0)]
+    [InlineData(1, 1)]
+    public void X2InterruptedArmKickKeepsTheNewSpeedWhileItsFacingIsRestored(int incoming, int steer)
+    {
+        var player = PrepareX2InterruptedArm(true, incoming < 0 ? 1 : 2);
+        player.Direction = incoming < 0 ? Direction.LEFT : Direction.RIGHT;
+        player.Velocity = (FixedSingle.FromSubpixels(incoming * 376), FixedSingle.FromSubpixels(64));
+        var origin = player.Origin;
+        player.Tick(Keys.NONE, true);
+        Assert.Equal(incoming * 376, player.Velocity.X.RawValue >> 8);
+        var steering = steer < 0 ? Keys.LEFT : steer > 0 ? Keys.RIGHT : Keys.NONE;
+        var selected = (steer == 0 ? incoming : steer) < 0 ? Direction.LEFT : Direction.RIGHT;
+        for (int t = 1; t <= 3; t++)
+        {
+            player.Tick(Keys.JUMP | steering, true);
+            Assert.Equal(PlayerState.WALL_JUMP, player.State);
+            Assert.Equal(origin, player.Origin);
+            Assert.Equal(steer * 376, player.Velocity.X.RawValue >> 8);
+            Assert.Equal(64, player.Velocity.Y.RawValue >> 8);
+            Assert.Equal(t == 1 ? selected : Direction.RIGHT, player.Direction);
+        }
+    }
+
+    [Theory]
     [InlineData(0, 0, 0)]
     [InlineData(0, 0, 1)]
     [InlineData(0, 0, 2)]
@@ -239,6 +297,7 @@ public sealed partial class LadderGapPhysicsTests
         int start = stock == 0 ? -141 : -198;
         Keys side = left == 1 ? Keys.LEFT : Keys.RIGHT;
         bool launched = false;
+        var differences = new List<string>();
         for (int t = start; t <= 8; t++)
         {
             Keys input = t < start + 141 || t == 0 && stock == 1 ? Keys.SHOT : Keys.NONE;
@@ -259,6 +318,11 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(t, row[0]);
             Assert.Equal(row[1], player.Origin.X.RawValue >> 8);
             Assert.Equal(row[2], (player.Origin.Y.RawValue >> 8) + dy * 256);
+            var expected = (row[3], row[4], row[5]);
+            var observed = (player.Velocity.X.RawValue >> 8, player.Velocity.Y.RawValue >> 8,
+                player.Direction == Direction.RIGHT ? 64 : 0);
+            if (observed != expected)
+                differences.Add($"Visit {t}, expected (VX, VY, facing) {expected}, got {observed}");
             Assert.Equal(row[6], charge.FirstStored);
             Assert.Equal(row[7], charge.SecondStored);
             Assert.Equal(row[8], action);
@@ -275,5 +339,6 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(row[21], muzzle.Y.Floor() + dy);
         }
         Assert.True(launched);
+        Assert.Empty(differences);
     }
 }

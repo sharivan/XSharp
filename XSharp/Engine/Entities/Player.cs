@@ -2494,13 +2494,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // $81:8340 requests jump before $834D decrements +4F and $8353
             // samples the new facing. Blocked requests still run idle control.
             bool x1IdleDash = Physics is StrictMegaManXPhysicsProfile && Standing && PressedDash && !commandDashStarted && Landed;
-            // X2 $08:BBB8 dispatches a newly accepted button dash before
-            // $96FB can decrement +$4F or $9701 can turn the player.
-            // $9CCC requests jump with that incoming facing. Steering
-            // then belongs to the first moving ascent.
+            // X2 $08:96F8 and the button dash path at $9CCC both
+            // request jump before $96FB decrements +$4F or $9701
+            // turns X. $9834 reads direction on the first moving ascent.
             bool jumpBeforeIdleTurn = (Physics is StrictMegaManXPhysicsProfile ||
-                Physics is MegaManX2PhysicsProfile { UseOriginalDashStopTiming: true } &&
-                dashPreemptsWalkingJump && !commandDashStarted) &&
+                Physics is MegaManX2PhysicsProfile { UseOriginalDashStopTiming: true } && !commandDashStarted) &&
                 Standing && PressedJump && Landed && !BlockedUp;
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0 &&
                 !x3IdleInitializing && !jumpBeforeIdleTurn && !(Physics is StrictMegaManXPhysicsProfile && dashPreemptsWalkingJump))
@@ -4458,12 +4456,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool touching = (PreviousHorizontalContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
         if (!touching || GetWallJumpDir() != stateDirection)
         {
-            // X1 and X3 ($04:8961) initialize both slide speeds even if
-            // support is lost before the first slide update.
+            // $08:9BB1 initializes both slide speeds before the old
+            // contact test. The fall request preserves them without
+            // moving, including a launch through $08:B797.
+            if (wallSlideFrameCounter == 0 &&
+                Physics is StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile or MegaManX3PhysicsProfile)
+                PrepareOriginalWallSlideSpeeds();
             if (Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile)
             {
-                if (wallSlideFrameCounter == 0)
-                    PrepareOriginalWallSlideSpeeds();
                 // The second slide pose flips the facing bit on update six
                 // ($81:8887, $04:89A7). Carry that facing into fall.
                 if (wallSlideFrameCounter >= 5 && !PressingLeft && !PressingRight)

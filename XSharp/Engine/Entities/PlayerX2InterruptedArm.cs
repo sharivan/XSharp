@@ -44,6 +44,9 @@ public partial class Player
                 TouchingLethalSpikeRight || TouchingNonLethalSpikeRight))
             return false;
 
+        // $08:ADF6/AF48 re-read steering before the kick request. The
+        // request retains this speed without moving or applying gravity.
+        Velocity = (ReadNativeArmSteering(), Velocity.Y);
         byte image = NativeArmFiring.Image;
         byte remaining = NativeArmFiring.Snapshot.Remaining;
         QueueX2InterruptedArm();
