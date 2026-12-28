@@ -170,11 +170,16 @@ public sealed partial class LadderGapPhysicsTests
         // The terminal marker already committed on the previous visit.
         // An otherwise eligible wall contact cannot take priority now.
         var last = player.Origin;
+        if (game == OriginalGame.X1)
+            Assert.Equal(FixedSingle.FromSubpixels(body ? 1472 : 1344), player.Velocity.Y);
         player.ResolvedWallContact = Direction.RIGHT;
         player.Tick(Keys.RIGHT);
         Assert.True(player.Falling);
         Assert.False(player.WallSliding);
         Assert.Equal(last, player.Origin);
         Assert.Equal(60, player.RemainingInvincibilityFrames);
+        if (game == OriginalGame.X1)
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(-138),
+                FixedSingle.FromSubpixels(body ? 1408 : 1344)), player.Velocity);
     }
 }

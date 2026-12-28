@@ -290,9 +290,11 @@ def documents(data):
         "", "The ROM shifts the upward word at `$81:868D` and selects script $4D with Body or $44 without. "
         "The previous script marker gates the exit. In the Body case the final moving visit reaches "
         "1472 downward. The next visit caps it at 1408 before reading the marker and exits without "
-        "moving. Check both the impulse in `DoHurtAnimationCore` and the recovery condition in "
-        "`Player.OnThink`. The controller proof starts after damage selection. It leaves map-driven "
-        "wall and floor contacts, equipment acquisition, animation drawing and normal hit timing open.",
+        "moving. The original managed trace applied the unarmored impulse and held recoil for an extra "
+        "visit. `DoHurtAnimationCore` now selects the impulse and duration, and `Player.OnThink` applies "
+        "the last speed limit before recovery. See [wall contact and armor tests](../player-recoil-contact.md) "
+        "for contacts. This trace starts after damage selection and does not cover equipment acquisition, "
+        "animation drawing or normal hit timing.",
         "", "## Pulse at the player marker", "",
         f"The neutral action calls `$81:9C66` on visits `{native_data['triggers']}`. "
         f"The managed predicate `X1HurtPulse.Triggered` accepts `{measured['triggers']}` in visits 1–31. "

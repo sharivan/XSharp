@@ -10,10 +10,10 @@ The .NET fixture uses `x1-strict`, a player in free fall at rest and the same or
 |---|---|---|---|---|---|---|
 | off | left | 31 / 31 | none | 0 / 31 | -512 / -512 | (36770, 38592) / (36770, 38592) |
 | off | right | 31 / 31 | none | 0 / 31 | -512 / -512 | (28766, 38592) / (28766, 38592) |
-| on | left | 30 / 31 | 1 | 30 / 30 | -256 / -512 | (36632, 44352) / (36770, 38592) |
-| on | right | 30 / 31 | 1 | 30 / 30 | -256 / -512 | (28904, 44352) / (28766, 38592) |
+| on | left | 30 / 30 | none | 0 / 30 | -256 / -256 | (36632, 44352) / (36632, 44352) |
+| on | right | 30 / 30 | none | 0 / 30 | -256 / -256 | (28904, 44352) / (28904, 44352) |
 
-The ROM shifts the upward word at `$81:868D` and selects script $4D with Body or $44 without. The previous script marker gates the exit. In the Body case the final moving visit reaches 1472 downward. The next visit caps it at 1408 before reading the marker and exits without moving. Check both the impulse in `DoHurtAnimationCore` and the recovery condition in `Player.OnThink`. The controller proof starts after damage selection. It leaves map-driven wall and floor contacts, equipment acquisition, animation drawing and normal hit timing open.
+The ROM shifts the upward word at `$81:868D` and selects script $4D with Body or $44 without. The previous script marker gates the exit. In the Body case the final moving visit reaches 1472 downward. The next visit caps it at 1408 before reading the marker and exits without moving. The original managed trace applied the unarmored impulse and held recoil for an extra visit. `DoHurtAnimationCore` now selects the impulse and duration, and `Player.OnThink` applies the last speed limit before recovery. See [wall contact and armor tests](../player-recoil-contact.md) for contacts. This trace starts after damage selection and does not cover equipment acquisition, animation drawing or normal hit timing.
 
 ## Pulse at the player marker
 

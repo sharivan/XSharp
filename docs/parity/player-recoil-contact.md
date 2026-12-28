@@ -6,7 +6,7 @@ within kick range alone is insufficient. No new blocked event is required.
 
 | Revision | Wall test | Last hurt visit without body armor | Last hurt visit with body armor |
 | --- | --- | ---: | ---: |
-| X1 USA Rev 1 | $81:86D3 | 30 | 29 |
+| X1 USA (header $00) | $81:86D3 | 30 | 29 |
 | X2 USA | $08:9A4D | 30 | 21 |
 | X3 USA | $04:86B6 | 30 | 21 |
 
@@ -22,6 +22,13 @@ $4D through $4F, halves the magnitude of the initial vertical impulse from
 512 to 256 subpixels and shortens the late hold. The horizontal impulse has
 magnitude 138 subpixels. The atlas uses the existing hurt sequence for both
 rows, with the last cell sampled at the corresponding marker.
+
+X1 caps downward speed at 1,408 subpixels at $81:869B before testing the
+terminal marker. With Body, the last moving visit ends at 1,472. The next
+visit applies the cap without moving or adding gravity, even if the previous
+sweep reached the floor. Without Body, the corresponding speed of 1,344
+remains below the cap. The [free fall comparison](native-x1-effects/README.md)
+checks both directions from the initial impulse through the first recovery visit.
 
 ## Reproduction
 

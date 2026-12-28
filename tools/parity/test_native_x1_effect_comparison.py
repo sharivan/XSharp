@@ -21,17 +21,20 @@ class EffectComparison(unittest.TestCase):
         for name, contents in effects.documents(report).items():
             self.assertEqual((effects.DEST / name).read_text(encoding="utf-8"), contents)
 
-    def test_unarmored_recoil_control_and_the_body_exit_leave_distinct_evidence(self):
+    def test_unarmored_and_body_recoil_match_in_both_directions_including_the_exit(self):
         for right in ("0", "1"):
             ordinary = "recoil-0-" + right
             armor = "recoil-1-" + right
             self.assertEqual(self.native[ordinary], self.measured[ordinary])
+            self.assertEqual(self.native[ordinary][0][6], -512)
+            self.assertEqual(self.native[ordinary][-1][0:3], [31, 0, 0])
+            self.assertEqual(self.native[ordinary][-1][4:7:2], [38592, 1344])
             self.assertEqual(self.native[armor][0][6], -256)
+            self.assertEqual(self.native[armor][-2][4:7:2], [44352, 1472])
             self.assertEqual(self.native[armor][-1][0:3], [30, 0, 0])
             self.assertEqual(self.native[armor][-1][4:7:2], [44352, 1408])
-            self.assertEqual(self.measured[armor][0][6], -512)
-            self.assertEqual(self.measured[armor][-1][0:3], [31, 0, 0])
-            self.assertEqual(self.data["recoil"][armor]["differentFields"]["vx"], 0)
+            self.assertEqual(self.native[armor], self.measured[armor])
+            self.assertEqual(self.data["recoil"][armor]["mismatchedRows"], 0)
             self.assertEqual(self.data["recoil"][armor]["compared"], 30)
 
     def test_all_pulse_ages_and_both_continuation_checks(self):

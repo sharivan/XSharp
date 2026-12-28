@@ -2273,11 +2273,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (TakingDamage && AdvanceX23RecoilTransition())
             return;
-        // $81:86A3 exits recoil before the floor response at $86ED.
-        // Keep both incoming speeds until the first idle controller update.
         if (!Engine.Paused && TakingDamage && Physics is StrictMegaManXPhysicsProfile &&
             TakingDamageFrameCounter == RecoilTerminalAge)
         {
+            // $81:869B..86A8 caps the incoming speed before testing the
+            // marker. This visit skips both the floor response and gravity.
+            Velocity = (Velocity.X, FixedSingle.Min(Velocity.Y, FixedSingle.FromSubpixels(0x580)));
             RecoverBodyBarrier();
             MakeInvincible(60, true);
             startedRecoilProtection = true;
