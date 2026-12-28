@@ -29,7 +29,8 @@ NEXT = {
         "efeitos e a comparação visual. Os números da tabela continuam sendo os da medição de 27 de dezembro.\n\n"
         "O [teste de Kuwanger](x1-port-replay.md) confirma a câmera e os limites em Iceless e no "
         "percurso das paredes com três inimigos já derrotados. As duas entradas da cápsula também "
-        "preservam os quatro limites em 5.312 amostras. Conferir os itens, efeitos e eventos de Penguin."
+        "preservam os quatro limites em 5.312 amostras. A rota isolada da cápsula identifica todas as 9.916 ocupações "
+        "e confere 65.336 campos dos objetos. Conferir a saída da cápsula, os efeitos e a vitória."
     ),
     "X2": "Comparar a primeira mudança de imagem de Burner com Neon. Inspecionar as outras entradas de Moth e a primeira chamada de Stag com os mesmos controles de pausa, fila e câmera.",
     "X3": (

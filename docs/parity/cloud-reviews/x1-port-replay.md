@@ -10,9 +10,9 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | --- | ---: | ---: | ---: | ---: |
 | Iceless, Heart Tank de Kuwanger | 419 | 17.011 / 0 | 1.404 / 1.404 | 8.089 / 0 |
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
-| Início de Penguin e caverna | 3.830 | 143.344 / 901 | 13.506 / 20.016 | 83.182 / 17 |
-| Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 5.188 / 9.916 | 16.166 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.214 / 872 | 23.135 / 36.217 | 177.807 / 9.428 |
+| Início de Penguin e caverna | 3.830 | 143.344 / 901 | 15.673 / 20.016 | 108.011 / 17 |
+| Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.214 / 872 | 23.144 / 36.217 | 177.878 / 9.437 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -107,3 +107,30 @@ Os limites solicitados e efetivos coincidem em 1.610 amostras da cápsula e
 observáveis outras 1.699 leituras. A câmera visível coincide nas 5.440
 amostras, incluindo as 128 iniciais em que os limites ainda não estavam
 ativos.
+
+## Atores da cápsula
+
+O comparador usa o endereço, o tipo efetivo e a rotina de cada objeto. Quando
+duas entidades usam $5C, distingue o holograma no mundo do retrato na janela.
+O primeiro preserva as frações de posição e o relógio do piscar. O segundo
+escreve só as coordenadas inteiras. A janela $2A tem fase e dimensões, sem
+posição comparável à de um sprite. O primeiro despacho do corpo $4D ainda
+conserva bytes da animação do ocupante anterior. O [teste de
+troca](../../../tools/parity/test_movie_scene_x1_capsule.py) confere essa
+passagem nas amostras 2.719 e 2.720 da caverna.
+
+A partir da animação e da entrada selecionadas pela engine, o [leitor de
+scripts](../../../tools/parity/movie_scene_x1_capsule.py) determina o endereço,
+a imagem e os atributos esperados. Também compara o tempo restante e, para
+imagens exibidas, a célula do atlas. Uma imagem correta com um ponteiro de
+script incorreto continua visível como erro.
+
+Na rota isolada, todas as 9.916 ocupações têm um dono, sem diferenças nos
+65.336 campos verificados. As 4.728 novas identificações incluem o holograma
+(730), o retrato (473), a janela (655), a troca da armadura (83), as partículas
+(2.778) e o cristal (9). A rota que parte de READY identifica mais 2.167
+ocupações. No fim da luta, a mesma leitura do cristal identifica outras nove.
+Os nove registros do cristal de vitória divergem nas frações de posição.
+O teste isolado inicializa a memória desocupada com os bytes da captura.
+O percurso completo precisa conservar esses bytes entre os usuários do mesmo
+endereço. O [relatório](x1-port-replay.json) mantém essa diferença.
