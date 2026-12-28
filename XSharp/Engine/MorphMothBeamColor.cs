@@ -16,6 +16,8 @@ public abstract partial class BaseEngine
 {
     internal bool ConfigureX2WorldColor()
     {
+        if (Boss is IX2FlashSource { ActiveFlash: { } flash })
+            return ConfigureX2Flash(flash);
         if (Boss is not IX2BeamSource { ActiveBeam: { } beam })
             return ConfigureCentipedeAlarm();
 

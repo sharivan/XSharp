@@ -192,7 +192,9 @@ The older `layers` list describes simultaneous animations on a single actor.
 The player metric `playerObjPriority` and the mapped actor metric
 `objPriority` compare bits 4 and 5 of the live attribute at slot +$11.
 For X this is $0BB9 in X1 or $09E9 in X2 and X3. The world queues 0 and
-1 correspond to OBJ2 and OBJ3. The original scene preference at +$A2
+1 correspond to OBJ2 and OBJ3. A sprite submitted in the rear pass of
+queue 0 reports layer -1 (OBJ1), keeping its order within the source queue.
+The original scene preference at +$A2
 can differ during a transition. Sibling sort keys describe a separate
 ordering within each queue. See [source evidence](cloud-reviews/sprite-priority.md).
 

@@ -36,6 +36,16 @@ class ActorComparisonTests(unittest.TestCase):
     def pool(self, name):
         return self.audit.report()['pools'][name]
 
+    def test_rear_objects_use_the_plane_below_lower_map_tiles(self):
+        slot = self.native(0xD18, 9)
+        slot[14] = 0x80
+        slot[17] = 0x1D
+        actor = managed(ENEMY + 'Scriver', 0xD18, visible=True, draw=dict(group='actors', layer=-1, order=2))
+        from movie_scene_actor_fields import validate_draw
+        validate_draw(actor)
+        self.run_frame(0, actor)
+        self.assertEqual(self.pool('enemy')['metrics']['objPriority']['equal'], 1)
+
     def test_obj_priority_follows_only_a_visible_initialized_unique_owner(self):
         slot = self.native(0xD18, 9)
         sprite = managed(ENEMY + 'Scriver', 0xD18, visible=True, draw=dict(group='actors', layer=0, order=2))

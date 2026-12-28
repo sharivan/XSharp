@@ -32,22 +32,27 @@ public abstract partial class BaseEngine
         return true;
     }
 
-    private bool RenderX2WorldColor()
+    private bool RenderX2WorldColor(Color backdrop)
     {
         if (!ConfigureX2WorldColor()) return false;
 
-        // Both effects preserve the backdrop and add the same fixed color
-        // to BG1 and BG2. The beam restricts that sum to the color window.
+        // Only a window enabling bit 5 also adds to the uncovered backdrop.
+        if ((snesColor.MathEnable & 0x20) != 0)
+        {
+            System.Array.Fill(snesPixels, backdrop.ToBgra());
+            UploadSnesPass(SnesColorLayer.Backdrop);
+        }
         BeginHighwayLighting();
         bool background = drawBackground && GameplayLayerVisible("background");
         bool lower = drawDownLayer && GameplayLayerVisible("foreground");
         bool upper = drawUpLayer && GameplayLayerVisible("foreground");
         bool actors = drawSprites && GameplayLayerVisible("actors");
         var scroll = background ? BackgroundLayout.FindScroll() : null;
+        if (actors && HasRearSprites()) RenderSnesSprites(0, worldActorsOnly: true, rear: true);
         if (background || lower)
         {
             BeginSnesPass();
-            RenderMapPlanes(0, background, lower, background, false, scroll, Color.Transparent);
+            RenderMapPlanes(0, background, lower, background, scroll?.UpperBackgroundOverTerrain == true, scroll, Color.Transparent);
             FinishSnesPass(SnesColorLayer.Bg1);
         }
         if (actors) RenderSnesSprites(0, worldActorsOnly: true);

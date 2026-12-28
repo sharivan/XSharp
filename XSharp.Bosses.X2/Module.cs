@@ -8,6 +8,15 @@ public sealed class X2BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X2";
     public void Register(EnemyContentRegistry registry)
     {
+        // The horizontal hatch only posts its closing cue. CF-0 is
+        // a separate camera event, also after a checkpoint-two retry.
+        registry.Register(OriginalGame.X2, 0x0E, (engine, variant, origin) =>
+        {
+            if (engine.CurrentStage != 0 || variant != 0) return null;
+            Mechaniloid boss = engine.Entities.Create<Mechaniloid>(new { Origin = origin, SpawnOnCameraColumn = true });
+            boss?.Place(respawnable: false);
+            return boss;
+        }, typeof(Mechaniloid));
         registry.Register(OriginalGame.X2, 0x5A, (engine, variant, origin) =>
             engine.CurrentStage == 9 && variant == 0 ? engine.CreateBoss<Violen>(origin)?.Target : null,
             typeof(Violen));

@@ -442,6 +442,65 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "Mechaniloid" || Game == "MechaniloidHead")
+            {
+                // X2/00 object list 2. Group 09 and the detached parts in 2A
+                // use the fixed page. Only 0A reads the separate WRAM image.
+                bool head = Game == "MechaniloidHead";
+                int row = head ? 0x2AB4DE : 0x2AB4E4;
+                int entry = 0x06FA01 + 5 * rom[offset(row)];
+                if (rom[offset(row)] != (head ? 6 : 5) || word(row + 1) != (head ? 0x8000 : 0x1000)
+                    || word(row + 3) != 0x20 || word(entry + 3) != (head ? 8512 : 6656))
+                    throw new InvalidDataException("Unexpected CF-0 transfer.");
+                int colors = 0x060000 | word(0x06817A + word(row + 3));
+                if (rom[offset(colors)] != 64) throw new InvalidDataException("Invalid CF-0 palette count.");
+                data.Write(rom, offset(0x050000 | word(colors + 1)), head ? 32 : 128);
+                var tiles = new byte[word(entry + 3)];
+                decompress(offset(pointer(entry)), tiles);
+                if (!head) data.Write(tiles, 0, tiles.Length);
+                foreach (int group in head ? new[] { 10 } : new[] { 9, 42 })
+                {
+                    int table = pointer(0x0D8000 + 3 * group);
+                    int count = group == 10 ? 11 : group == 9 ? 14 : 8;
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (head)
+                        {
+                            // $07:9F5F selects $05:A3B0. The independent eye
+                            // animations reuse the resident neutral head tiles.
+                            int transfer = 0x05A3B0 + word(0x05A3B0 + i * 2);
+                            if (rom[offset(transfer)] == 0) transfer = 0x05A3B0 + word(0x05A3B0);
+                            for (;; transfer += 6)
+                            {
+                                int size = 16 * rom[offset(transfer)], address = pointer(transfer + 1);
+                                int vram = word(transfer + 4), dest = (vram & 0x7FFF) - 0x6000;
+                                if ((address >> 16) != 0x7F || (address & 65535) + size > tiles.Length ||
+                                    size == 0 || (size & 31) != 0 || dest < 0 || (dest & 15) != 0 || dest * 2 + size > 4096)
+                                    throw new InvalidDataException("Invalid CF-0 head tile transfer.");
+                                data.WriteByte((byte)(size / 32));
+                                data.WriteByte((byte)(dest / 16));
+                                data.Write(tiles, address & 65535, size);
+                                if ((vram & 0x8000) != 0) break;
+                            }
+                            data.WriteByte(0);
+                        }
+                        int pose = offset(pointer(table + 3 * i));
+                        data.Write(rom, pose, 1 + 4 * rom[pose]);
+                    }
+                }
+                if (!head)
+                {
+                    data.Write(rom, offset(0x06A15D), 332); // Eight linked layouts
+                    data.Write(rom, offset(0x0885DF), 3657); // 38 commands including movement
+                    data.Write(rom, offset(0x06F4C8), 38); // Head damage, receiver 3
+                    // $07:935D installs stage 00 list 5 after the last map trigger.
+                    int lists = 0x069DD1;
+                    int shell = lists + word(lists + word(lists) + 5 * 2);
+                    if (rom[offset(shell + 2)] != 0x50 || word(shell + 3) != 0xFFFF)
+                        throw new InvalidDataException("Unexpected CF-0 map colors.");
+                    data.Write(rom, offset(0x050000 | word(shell)), 32);
+                }
+            }
             else if (Game == "AgileFlyer")
             {
                 // X2/0B selector 02. $59 and its projectiles use group
@@ -770,6 +829,8 @@
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
+                : Game == "Mechaniloid" ? "BE0FF16D34385B9624494E3BC5DE2058551625F8514AB50575837B447BD4EA21"
+                : Game == "MechaniloidHead" ? "4A7B652A05E34BF1797DC0875AFAFFEE65E92F0708598C1D2FE8F79AC1C39690"
                 : Game == "AgileFlyer" ? "4ED9F235EA93E2E82CAAC900ACE9BA1D58ADA9FCD65BCCE1ED6C702DCEC60F1F"
                 : Game == "SergesTank" ? "0DE90B53E53C3A48FD6F7B603CEB53E41DF8DE7ED807552C7FA45EEE8C9F3EBE"
                 : Game == "SlidamePalette" ? "2B0AA04C92E5E1A5DDCAB0EC4FCF22BCF1C1CAB135F76F23BD5DF9DD82C5C0C7"
@@ -820,7 +881,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="AgileFlyer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

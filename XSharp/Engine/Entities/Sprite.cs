@@ -38,6 +38,11 @@ public abstract partial class Sprite : Entity, IRenderable
     /// <summary>Reviewed original OAM palette0..7 for optional SNES color math.
     /// Custom/unclassified sprites have no native palette assignment.</summary>
     public virtual byte? OriginalObjectPalette => null;
+
+    // Mode 1 priority 1 uses the low sprite queue's order, but precedes
+    // even the low BG1/BG2 tiles. A forced high layer still wins.
+    public virtual bool BehindLowTiles => false;
+    internal bool UsesRearPlane => Layer == 0 && BehindLowTiles;
     public event TakeDamageEvent TakeDamageEvent;
     public event HurtEvent HurtEvent;
     public event HealthChangedEvent HealthChangedEvent;

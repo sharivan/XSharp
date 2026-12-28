@@ -3657,7 +3657,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         Palette waterPalette = null;
         try
         {
-            if (!RenderGigaColorWorld())
+            if (!RenderGigaColorWorld(backdropColor))
             {
                 if (CurrentStage == 1 && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
                     RenderWaterColors(null, seedLaunchBackdrop: true);
@@ -3670,6 +3670,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 bool priorityBackground = blend == null && scroll?.UpperBackgroundOverActors == true;
                 bool middleBackground = background && blend == null && !priorityBackground &&
                     scroll?.UpperBackgroundOverTerrain == true;
+                if (actors && HasRearSprites()) DrawWorldActors(0, rear: true);
                 RenderMapPlanes(0, background, lower && !blendBackground,
                     background && !blendBackground && !priorityBackground, middleBackground, scroll, backdropColor);
 

@@ -4,7 +4,10 @@ The [map controls](../../level-editor.md#sprite-layers) address the two
 world sprite planes already drawn by the engine. The low plane corresponds
 to OBJ priority 2. It follows low foreground tiles. The high plane corresponds
 to priority 3 and follows high foreground tiles. `Sprite.Priority` orders
-siblings on one plane. HUDs, interface objects and explicit background
+siblings on one plane. A live OBJ1 request, such as the far side of
+[CF-0](x2-mechaniloid.md), uses a separate rear pass of the low queue.
+It precedes both low maps, including during fixed-color composition.
+HUDs, interface objects and explicit background
 programs use separate passes.
 
 ## Evidence

@@ -1,0 +1,262 @@
+using Moq;
+using Moq.Protected;
+using XSharp.Bosses.X2;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Sound;
+using XSharp.Util;
+using XSharp.Graphics;
+using XSharp.Graphics.Snes;
+using Phase = XSharp.Bosses.X2.MechaniloidControl.Phase;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Fact]
+    public void X2MechaniloidRegistersOnlyTheStageZeroCameraEvent()
+    {
+        var level = PalettePackage("X2", 0);
+        var spawn = Assert.Single(level.Entries["events/native.json"].EnumerateArray(),
+            e => e.GetProperty("type").GetInt32() == 3 && e.GetProperty("id").GetInt32() == 0x0E);
+        Assert.Equal((7296, 864, 0), (spawn.GetProperty("x").GetInt32(), spawn.GetProperty("y").GetInt32(),
+            spawn.GetProperty("subtype").GetInt32()));
+        engine.Content.RegisterModule(new X2BossesModule());
+        var target = engine.Content.GetDefaultActorType(OriginalGame.X2, 0x0E);
+        Assert.NotNull(target);
+        Assert.True(typeof(Boss).IsAssignableFrom(target));
+        Set("<CurrentStage>k__BackingField", (ushort)1);
+        Assert.True(engine.Content.TryCreate(OriginalGame.X2, 0x0E, engine, 0, (7296, 864), out var other));
+        Assert.Null(other);
+        Set("<CurrentStage>k__BackingField", (ushort)0);
+        Assert.True(engine.Content.TryCreate(OriginalGame.X2, 0x0E, engine, 2, (7296, 864), out var child));
+        Assert.Null(child);
+    }
+
+    private sealed class MechaniloidProbe(byte column) : Sprite, INativeWeaponAttack
+    {
+        public OriginalGame WeaponGame => OriginalGame.X2;
+        public byte NativeWeaponIndex => column;
+    }
+
+    private Mechaniloid PrepareMechaniloid(bool limited)
+    {
+        PrepareFortressArt(false);
+        Mock.Get(engine).Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
+            .Returns(() => new RoomObjectSheet());
+        PrepareX2EncounterPlayer();
+        PrepareEventSpawning();
+        PrepareEnemyExplosion();
+        Set("cameraConstraints", new List<Vector>());
+        Set("freezingSpriteExceptions", new EntitySet<Sprite>());
+        PrepareFacingSprite<BossHealthHUD>("HP", "Boss", 1);
+        PrepareFacingSprite<BossDefeatSmoke>("Smoke", "Smoke", 24);
+        PrepareFacingSprite<BossDefeatExplosion>("Explosion", "Explosion", 22);
+        foreach (var type in EntityAssetDependencies.For(typeof(MechaniloidPart)).Append(typeof(Smoke)))
+        {
+            if (type == typeof(MechaniloidPart)) continue;
+            Get<HashSet<Type>>("preparedEntityAssets").Add(type);
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new PrecacheAction(type) { Called = true };
+        }
+        engine.CallPrecacheAction<Mechaniloid>();
+        engine.UseOriginalObjectSlots = limited;
+        var room = new Box(6688, 768, 960, 752);
+        var level = X2EncounterTerrain("00", room);
+        var door = Assert.Single(level.Entries["entities/entities.json"].EnumerateArray(),
+            e => e.GetProperty("ClassName").GetString() == "boss_door").GetProperty("Properties");
+        Assert.False(door.GetProperty("secondDoor").GetBoolean());
+        Assert.True(door.GetProperty("FinalSound").GetBoolean());
+        engine.CameraConstraintsBox = room;
+        engine.Camera.LeftTop = (7168, 1000);
+        var player = NewX2EncounterPlayer();
+        player.Origin = (7220, 1200);
+        player.NoClip = true;
+        player.InputLocked = player.Invincible = false;
+        engine.Content.RegisterModule(new X2BossesModule());
+        var marker = level.Entries["events/native.json"][72];
+        var location = new Vector(marker.GetProperty("x").GetInt32(), marker.GetProperty("y").GetInt32());
+        Assert.True(engine.Content.TryCreate(OriginalGame.X2, marker.GetProperty("id").GetUInt16(),
+            engine, marker.GetProperty("subtype").GetUInt16(), location, out var actor));
+        var boss = Assert.IsType<Mechaniloid>(actor);
+        Assert.True(boss.SpawnOnNear && boss.SpawnOnCameraColumn);
+        Assert.False(boss.Alive);
+        engine.CompleteGameplaySpawns();
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        engine.Camera.NoConstraints = true;
+        engine.Camera.LeftTop = (7168, 0);
+        scanner.OnCameraUpdated();
+        Assert.False(boss.Alive || boss.Spawning);
+        engine.Camera.LeftTop = (7168, 592);
+        scanner.OnCameraUpdated();
+        Assert.False(boss.Alive || boss.Spawning);
+        engine.Camera.LeftTop = (7168, 593);
+        scanner.OnCameraUpdated();
+        engine.Camera.LeftTop = (7168, 1000);
+        engine.CompleteGameplaySpawns();
+        Assert.True(boss.Alive);
+        return boss;
+    }
+
+    [Fact]
+    public void X2MechaniloidAdmitsPartsOnceAfterTemporaryActorPressure()
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(true);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x0D18, 64, 15).Pool;
+        for (int i = 0; i < 5; i++) Assert.True(pool.TryAllocate(9000 + i, out _));
+        VisitMechaniloid(boss, 40);
+        Assert.False(boss.BackgroundVisible);
+        pool.Release(9000, Vector.NULL_VECTOR);
+        VisitMechaniloid(boss, 350);
+        Assert.Equal(Phase.Battle, boss.Control.State);
+        Assert.False(engine.Player.InputLocked);
+        var parts = engine.Entities.OfType<MechaniloidPart>().Where(x => x.Alive && !x.MarkedToRemove).ToArray();
+        Assert.Equal(26, parts.Length);
+        Assert.Equal(26, parts.Select(x => x.NativeSlot).Distinct().Count());
+        boss.Kill();
+        Assert.DoesNotContain(parts, x => x.Alive && !x.MarkedToRemove);
+    }
+
+    [Fact]
+    public void X2MechaniloidLoadsTheShellRowAndOnlyAddsLightInsideTheDefeatWindow()
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(false);
+        LoadStageGraphics(engine.CurrentLevelPackage, new LevelResourceState(2, 2, 4));
+        var expected = new Color[256];
+        engine.BackgroundPalette.CopyColors(expected);
+        VisitMechaniloid(boss, 344);
+        Assert.Equal(Phase.Battle, boss.Control.State);
+        var actual = new Color[256];
+        engine.BackgroundPalette.CopyColors(actual);
+        Assert.Equal(new Color(72, 40, 56, 255), actual[81]);
+        Assert.Equal(expected[..80], actual[..80]);
+        Assert.Equal(expected[96..], actual[96..]);
+        Assert.False(engine.ConfigureX2WorldColor());
+        new MechaniloidProbe(4) { Alive = true }.Hurt(boss, 9);
+        Assert.True(boss.Control.Defeated);
+        VisitMechaniloid(boss, 352);
+        Assert.True(engine.ConfigureX2WorldColor());
+        var frame = Get<SnesWindowColorFrame>("snesColor");
+        int black = unchecked((int)0xFF000000);
+        Assert.Equal((2, 2, 2), ((int)frame.Red, (int)frame.Green, (int)frame.Blue));
+        foreach (var layer in new[] { SnesColorLayer.Bg1, SnesColorLayer.Bg2, SnesColorLayer.ObjectHigh,
+            SnesColorLayer.ObjectLow, SnesColorLayer.Backdrop })
+        {
+            int[] pixels = Enumerable.Repeat(black, 256 * 224).ToArray();
+            frame.Apply(pixels, 256, 224, layer);
+            foreach (int y in new[] { 0, 112, 223 })
+                for (int x = 0; x < 256; x++)
+                    Assert.Equal(layer != SnesColorLayer.ObjectLow && x == boss.Control.WindowCenter
+                        ? black | 0x101010 : black, pixels[y * 256 + x]);
+        }
+        VisitMechaniloid(boss, 36);
+        Assert.False(boss.BackgroundVisible);
+        Assert.True(engine.ConfigureX2WorldColor());
+        Assert.Equal(Phase.Scatter, boss.Control.State);
+        Assert.Equal(10, boss.Control.Pose);
+        Assert.True(boss.Origin.Y < engine.Camera.Top);
+        VisitMechaniloid(boss, 145);
+        Assert.False(engine.ConfigureX2WorldColor());
+        Assert.InRange(boss.Origin.Y.Floor(), engine.Camera.Top.Floor() - 32, 1456);
+        for (int i = 0; i < 260 && !engine.Player.StageExitActive; i++) VisitMechaniloid(boss);
+        Assert.True(engine.Player.X2VictoryActive);
+        Assert.Equal(480, engine.Player.VictoryTimer);
+    }
+
+    private void VisitMechaniloid(Mechaniloid boss, int count = 1)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+            VisitViolenSprite(boss);
+            engine.CompleteGameplaySpawns();
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2MechaniloidCameraEventClaimsTheHatchRoomAndPublishesItsMovingLayers(bool limited)
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(limited);
+        var player = engine.Player;
+        List<byte> music = [];
+        List<NativeSoundRequest> effects = [];
+        engine.NativeMusicRequested += (_, command) => music.Add(command);
+        engine.NativeSoundRequested += effects.Add;
+        player.InputLocked = true;
+        VisitMechaniloid(boss);
+        Assert.False(engine.BossBattle);
+        player.InputLocked = false;
+        player.Origin = (7220, 496);
+        VisitMechaniloid(boss);
+        Assert.False(engine.BossBattle);
+        player.Origin = (7220, 1200);
+        VisitMechaniloid(boss);
+        Assert.True(engine.BossBattle && engine.BossIntroducing && player.InputLocked);
+        Assert.Same(boss, engine.Boss);
+        Assert.Equal(SpriteLayerMode.AboveHighTiles, player.SceneLayer);
+        Assert.Equal(1, player.Layer);
+        Assert.False(boss.BackgroundVisible);
+        Assert.Equal(11, boss.SpriteSheet.GetFrameSequence("Original").Count);
+        Assert.Equal(22, engine.GetSpriteSheetByName("X2.Mechaniloid.Joint").GetFrameSequence("Original").Count);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
+        VisitMechaniloid(boss, 36);
+        Assert.True(boss.Visible && boss.BackgroundVisible);
+        Assert.Equal(new Vector(7340, 585), boss.Origin);
+        Assert.Equal(new Vector(0x670 + 7168 - 7340, 0x758 + 1000 - 688), boss.BackgroundCameraPosition);
+        var parts = engine.Entities.OfType<MechaniloidPart>().Where(p => p.Alive).ToArray();
+        Assert.Equal(27, parts.Length);
+        Assert.Equal(21, parts.Count(p => p.Visible));
+        if (limited)
+        {
+            Assert.Equal(10, parts.Count(p => p.NativeSlot is >= 0xD58 and < 0x10D8));
+            Assert.Equal(17, parts.Count(p => p.NativeSlot is >= 0x1818 and < 0x1D18));
+        }
+        VisitMechaniloid(boss, 140);
+        AssertRoomDraw(boss, "X2.Mechaniloid.Head");
+        AssertRoomDraw(parts.Single(p => p.Ordinal == 20), "X2.Mechaniloid.Head");
+        VisitMechaniloid(boss, 166);
+        Assert.True(engine.BossIntroducing);
+        Assert.Equal(32, boss.Health.Floor());
+        Assert.Contains(effects, e => e.Command == 0x74 && e.Context == "Overlay-57");
+        Assert.Equal(32, effects.Count(e => e.Command == 0x15));
+        VisitMechaniloid(boss);
+        Assert.False(player.InputLocked || engine.BossIntroducing);
+        Assert.Equal(new byte[] { 0x26, 0x1B }, music);
+        Assert.Equal(Phase.Battle, boss.Control.State);
+        Assert.True(boss.IntersectsHitbox(new Box(7339, 1107, 2, 2)));
+        Assert.False(boss.IntersectsHitbox(new Box(7339, 1200, 2, 2)));
+        new MechaniloidProbe(0) { Alive = true }.Hurt(boss, 9);
+        Assert.Equal(29, boss.Health.Floor());
+        new MechaniloidProbe(0) { Alive = true }.Hurt(boss, 9);
+        Assert.Equal(29, boss.Health.Floor());
+        VisitMechaniloid(boss, 63);
+        string[] banks = ["X2.Mechaniloid.Metal", "X2.Mechaniloid.Joint", "X2.Mechaniloid.FarMetal", "X2.Mechaniloid.FarJoint"];
+        var queues = new Dictionary<Sprite, BaseEngine.MovieDraw>();
+        engine.ObserveMovieDrawQueues(queues);
+        foreach (var part in parts.Where(p => p.Ordinal < 20))
+        {
+            int original = boss.Control.Pieces[part.Ordinal].Attribute;
+            Assert.Equal((original >> 4) & 3, queues[part].Layer + 2);
+            Assert.Equal((byte)((original >> 1) & 7), part.OriginalObjectPalette);
+            AssertRoomDraw(part, banks[0], paletteName: banks[(original >> 1) & 3]);
+        }
+        boss.Kill();
+        Assert.Equal(SpriteLayerMode.Automatic, player.SceneLayer);
+        Assert.DoesNotContain(parts, p => p.Alive && !p.MarkedToRemove);
+    }
+}

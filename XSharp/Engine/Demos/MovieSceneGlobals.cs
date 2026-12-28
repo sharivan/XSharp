@@ -36,7 +36,8 @@ public abstract partial class BaseEngine
                     var sprite = queue[order];
                     string group = IsInterfaceEntity(sprite) ? "interface" :
                         sprite.IsWorldGeometry ? "geometry" : liveStage?.EntityLayer(sprite) ?? fallback;
-                    result.Add(sprite, new(group, layer, order));
+                    int plane = group == "actors" && layer == 0 && sprite.UsesRearPlane ? -1 : layer;
+                    result.Add(sprite, new(group, plane, order));
                 }
             }
         }

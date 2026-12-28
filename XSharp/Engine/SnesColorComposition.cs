@@ -101,12 +101,14 @@ public abstract partial class BaseEngine
         UploadSnesPass(layer);
     }
 
-    private void DrawWorldActors(int layer)
+    private bool HasRearSprites() => sprites[0].Exists(static sprite => sprite.UsesRearPlane);
+
+    private void DrawWorldActors(int layer, bool rear = false)
     {
         BeginSearchlightLayer(layer);
         foreach (var sprite in sprites[layer])
         {
-            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite)
+            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.UsesRearPlane != rear || IsInterfaceEntity(sprite)
                 || Stage.EntityLayer(sprite) != "actors" || sprite == Player && (!drawX || !Demo.ShowPlayer))
                 continue;
             if (sprite is IX1ChameleonSubscreen { UsesSubscreen: true } source && DrawChameleonSubscreen(sprite, source))
@@ -147,12 +149,12 @@ public abstract partial class BaseEngine
         UploadSnesPixels(native ? blendUpload : snesUpload, pixels);
     }
 
-    private void RenderSnesSprites(int layer, bool worldActorsOnly = false)
+    private void RenderSnesSprites(int layer, bool worldActorsOnly = false, bool rear = false)
     {
         bool pending = false;
         foreach (var sprite in sprites[layer])
         {
-            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite == Player && !drawX)
+            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.UsesRearPlane != rear || sprite == Player && !drawX)
                 continue;
             if (worldActorsOnly && (IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors" ||
                 sprite == Player && !Demo.ShowPlayer)) continue;
@@ -175,11 +177,11 @@ public abstract partial class BaseEngine
             FinishSnesPass(SnesColorLayer.ObjectHigh);
     }
 
-    private bool RenderGigaColorWorld()
+    private bool RenderGigaColorWorld(Color backdrop)
     {
         var window = Player?.GigaWindow;
         PrepareSearchlight(window?.Active == true);
-        if (!Editing && snesPass != null && window?.Active != true && RenderX2WorldColor()) return true;
+        if (!Editing && snesPass != null && window?.Active != true && RenderX2WorldColor(backdrop)) return true;
         if (Editing || snesPass == null || window?.Active != true)
             return false;
         window.CopyWindowRows(snesWindowOne, snesWindowTwo);
@@ -188,6 +190,7 @@ public abstract partial class BaseEngine
             r[8], r[9], r[10], r[11], r[12], snesWindowOne, snesWindowTwo);
         Array.Fill(snesPixels, unchecked((int) 0xFF000000));
         UploadSnesPass(SnesColorLayer.Backdrop);
+        if (drawSprites && HasRearSprites()) RenderSnesSprites(0, rear: true);
         if (drawBackground)
         {
             RenderParallaxPlanes();
