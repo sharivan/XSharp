@@ -267,6 +267,54 @@ Both runs starting on line 1 finish without a discarded update. These
 controls do not identify the movie's vacant slot bytes or cover the
 other enemy and fragment slots, the earlier shot, a hit or a landing.
 
+## Both holds from a single ascent
+
+The [X2 CPU control](../../tools/parity/test_x2_moth_approach.py)
+starts the first stored shot from the airborne state at 428. The
+preceding proximity bands and seed $6BAA are explicit setup inputs.
+The seed is a predecessor of the observed drop, so agreement with that
+drop is a consistency check. There are 61 calls through $CE75..CF49.
+The support on $0D58 releases at 437, the 8 HP body receives lethal
+damage at 442, and the drop and six fragment spawns leave $79B9 and
+$2F44. Disk Boy draws $CB27 at 457. The other released body in $0D98
+lands at Y = 927 + 128/256. The shield retains its previous visibility
+bit while absent from the live sprite list.
+
+The [managed approach](../../XSharp.Tests/X2AirborneSearchTests.Approach.cs)
+uses separate motion controllers to reach those enemy states. Its
+player and physical clock join at 475 with the preceding X, Y,
+air-dash descriptor $B045, charge 1 and camera (565,723). The old
+descriptor shortens the combat box. The early scan at camera X = 545
+has already admitted the Item Tracer marker, graphics splitter and
+camera lock. These three handlers add 3,856 clocks at 483. They also
+occupy the first two trigger slots, adding 348 clocks to the preceding
+placement scan. The marker has no draw call.
+
+| Observation | Main before refresh | $CF49 line / H | Next display |
+| ---: | ---: | --- | --- |
+| 483 | 296,982 | 209 / 806 | No admission |
+| 490 | 250,140 | 168 / 374 | No admission |
+
+These numbers use the controlled case with no palette actor, an
+already posted first display at line 1 H0 and empty decoder. The same
+pad stays held. Of 16 displays, 14 advance gameplay. Both repeats and
+the subsequent player dispatch match all 18 rows from 475 through 492
+in position, stored velocity, action, step, script, duration and
+admission. No recorded hold drives the test. The first interrupt
+occurs **after** the camera search in this control. The second falls
+at the register save for object set 12, with continuation $B24A.
+Neither is a measurement of the exact interruption in the recording.
+
+At 490, rising past Y = 784 requests the first resource $36. The
+[task scan](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Slots.cs)
+retains the old post from $810A through the branch reaching $812B.
+Starting that job takes 2,276 clocks against 100 without a job. Slots
+two through five and the last branch take another 1,008. The
+[instruction tests](../../XSharp.Tests/X2ObjectSlotInterruptTests.cs)
+cover 142 and 63 polling points respectively. An NMI accepted on the
+last branch is blocked. An edge after its sample reaches the store
+that clears $09CE, which allows a fresh display post.
+
 ## Limits and reproduction
 
 The times above are **phase controls**, not measured entry clocks for
@@ -276,8 +324,8 @@ bank-$29 check validates the directory independently. The timing model
 covers uninterrupted flight before the speed cap. Impacts, detachment,
 other live actors and the starting phase still need a combined timing
 check against the recording.
-This change cannot certify autonomous selection of 484 or
-491. It adds no movie-dependent delay to the engine.
+The controlled interval selects both holds independently. It does not
+establish the uninterrupted route from the beginning of the movie.
 
 On Windows, use the existing muted BSNESv115+ capture path and sample
 $CF49, $CF4E, $DC50, $DD18, $9F3E, $D36D, $7E:2680, $D2AA, $817E and
@@ -292,6 +340,6 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver'
-(cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
+(cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach)
 ```
