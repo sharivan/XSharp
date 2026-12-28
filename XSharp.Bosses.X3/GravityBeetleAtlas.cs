@@ -9,6 +9,7 @@ namespace XSharp.Bosses.X3;
 public static class GravityBeetleAtlas
 {
     internal const string Sheet = "X3.GravityBeetle";
+    internal const string ShotPalette = Sheet + ".Shot";
     private const string BodyAsset = "GravityBeetle";
     private const string ProjectileAsset = "GravityBeetleProjectile";
     private const string Revision = "B226F7EC59283B05C1E276E2F433893F45027CAC";
@@ -73,10 +74,22 @@ public static class GravityBeetleAtlas
 
         var palette = ReadPalette(BodyAsset, 0x5B, BodyBounds.Length, Body);
         if (!palette.SequenceEqual(ReadPalette(ProjectileAsset, 0x5C, 17, Field)))
-            throw new InvalidDataException("Gravity Beetle requires one shared palette.");
+            throw new InvalidDataException("Gravity Beetle source sheets use different index mappings.");
 
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, palette);
+        // Both PNGs encode indices using row 4, but $22 objects carry
+        // $2B at +$11. CGRAM row 5 ($0C:EAA8) stays fixed during the dash.
+        var shots = new Color[16];
+        ReadOnlySpan<ushort> words = [
+            0x4A0D, 0x2042, 0x5D63, 0x65E5, 0x6F64, 0x7FE4, 0x0DDD, 0x12DE,
+            0x1BDF, 0x1C9C, 0x40CC, 0x3D69, 0x522F, 0x66D5, 0x7BDE, 0x18A5 ];
+        for (int i = 1; i < shots.Length; i++)
+        {
+            int word = words[i];
+            shots[i] = new Color((word & 31) << 3, ((word >> 5) & 31) << 3, ((word >> 10) & 31) << 3);
+        }
+        engine.PrecachePalette(ShotPalette, shots);
         Load("Body", BodyAsset, BodyBounds.Length, Body);
         var field = Load("Field", ProjectileAsset, 17, Field);
         var orb = sheet.AddFrameSquence("Orb");

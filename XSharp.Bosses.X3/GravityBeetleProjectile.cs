@@ -58,7 +58,8 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
         SpawnFacedToPlayer = false;
         DefaultDirection = Direction.LEFT;
         if (!GravityBeetleAtlas.Available) return;
-        SpriteSheetName = PaletteName = GravityBeetleAtlas.Sheet;
+        SpriteSheetName = GravityBeetleAtlas.Sheet;
+        PaletteName = GravityBeetleAtlas.ShotPalette;
         SetAnimationNames("Orb", "Field");
         InitialAnimationName = "Orb";
     }

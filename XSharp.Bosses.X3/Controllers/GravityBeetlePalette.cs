@@ -2,7 +2,7 @@ using Phase = XSharp.Bosses.X3.GravityBeetleControl.Phase;
 
 namespace XSharp.Bosses.X3;
 
-/// <summary>X3 USA event $59, native BGR555 words for the shared OBJ row.</summary>
+/// <summary>X3 USA event $59, native BGR555 words for the body OBJ row.</summary>
 [XSharp.Serialization.Serializable]
 public sealed partial class GravityBeetlePalette
 {

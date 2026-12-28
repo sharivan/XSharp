@@ -50,6 +50,24 @@ public abstract partial class BaseEngine
             if (backgroundOverTerrain) World.RenderBackground(1, scroll);
         }
 
+        if (visibleMapBandCount != 0)
+        {
+            if (!lowerBackground && !terrain && !upperBackground) return;
+            var output = GetRenderTarget(0);
+            try
+            {
+                SetRenderTarget(0, snesPass.RenderTarget);
+                Clear(Color.Transparent);
+                DrawPlanes();
+            }
+            finally
+            {
+                SetRenderTarget(0, output);
+            }
+            DrawPowerPlantBands(snesPass, visibleMapBands.AsSpan(0, visibleMapBandCount));
+            return;
+        }
+
         DrawPlanes();
         if (plantWindows.Bands.IsEmpty || plantWindows.SubtractionFor(SnesColorLayer.Bg1) == 0 ||
             layer == 1 && !terrain && !upperBackground) return;

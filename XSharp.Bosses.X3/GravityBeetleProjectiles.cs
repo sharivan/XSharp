@@ -46,6 +46,33 @@ public sealed class GravityBeetleFieldWindow
     public int Expansion { get; private set; } = 80;
     public int Closing { get; private set; }
 
+    // $06:DA01..DA1B. $01:D175 writes both directions from the center.
+    // $01:D1F2 widens each edge by one pixel for 80 visits. The first
+    // arithmetic wraps at eight bits. Movement afterwards saturates.
+    private static ReadOnlySpan<byte> Insets =>
+        [64, 56, 48, 40, 36, 32, 28, 24, 22, 20, 18, 17, 15, 14, 12, 11,
+         10, 9, 8, 7, 6, 6, 5, 5, 4, 4, 4];
+
+    private static int CloseDuration(int x) =>
+        System.Math.Max(1, x - System.Math.Max(0, ((x + 4) & 255) - 80));
+
+    public (byte Left, byte Right) Edges(int centerX, int centerY, int row)
+    {
+        if ((uint)row > 88) return (255, 0);
+        int x = centerX & 255, distance = System.Math.Abs(row - (centerY & 255));
+        int left = 255, right = 0;
+        if (distance < Insets.Length)
+        {
+            int inset = Insets[Insets.Length - 1 - distance];
+            left = (x + inset) & 255;
+            right = (x - inset) & 255;
+        }
+        int opened = 80 - Expansion;
+        int closed = Closing > 0 ? CloseDuration(x) - Closing : 0;
+        return ((byte)System.Math.Min(255, System.Math.Max(0, left - opened) + closed),
+                (byte)System.Math.Max(0, System.Math.Min(255, right + opened) - closed));
+    }
+
     /// <summary>Return true on the dispatch that releases the slot.</summary>
     public bool Advance(int centerX, bool defeated)
     {
@@ -59,20 +86,21 @@ public sealed class GravityBeetleFieldWindow
         {
             // $01:D21B polls only after expansion. The arena's center line
             // starts at low X + 4 and moves left for 80 updates, saturating at 0.
-            int x = centerX & 255;
-            int edge = System.Math.Max(0, ((x + 4) & 255) - 80);
-            Closing = System.Math.Max(1, x - edge);
+            Closing = CloseDuration(centerX & 255);
         }
         return false;
     }
 }
 
 /// <summary>Reserves the independent small-effect slot and issues its initialization sound.</summary>
-public sealed class GravityBeetleFieldEffect : Entity
+public sealed class GravityBeetleFieldEffect : Entity, IBackgroundWindowSource
 {
     private EntityReference<GravityBeetle> owner;
     internal GravityBeetle? Owner => owner?.Target;
     public GravityBeetleFieldWindow Window { get; private set; } = new();
+    public (byte Left, byte Right) BackgroundWindow(int row) =>
+        Window.Edges(Origin.X.Floor(), Origin.Y.Floor(), row);
+
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 

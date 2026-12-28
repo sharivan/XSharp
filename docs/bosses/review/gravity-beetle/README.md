@@ -32,8 +32,9 @@ pixel, starting at Y 425.67578125. The next grounded update stays put.
 The previous visibility gate applies only to the subsequent contact test. It exercises integration
 and snapshot continuity. It cannot establish original movie equivalence.
 Stage 12 still needs portal admission and return. Check normal combat
-without GodMode, capture against armor, vehicle and ceiling contact, native actions `$2C` and `$74`, rendering of the field window,
+without GodMode, capture against armor, vehicle and ceiling contact, native actions `$2C` and `$74`,
 particles, dash dust, panning and visual palette timing separately.
+The [field and projectile review](../../../parity/cloud-reviews/x3-gravity-beetle.md) covers the BG1/BG2 window and OBJ row selection.
 
 The body checks `$09DA == $74` at `$13:F4B2`. This action reaches
 `$04:86F8` and the escape routine at `$04:8799..87F5`. A capture requests
@@ -71,7 +72,7 @@ The X3 boss module now embeds both native sheets and manifests listed above. The
 ### Integration
 
 - Place the two reviewed PNG and JSON pairs in `XSharp.Bosses.X3/Assets/Enemies/` and include `<EmbeddedResource Include="Assets/Enemies/*" />` there. The logical prefix is `XSharp.Bosses.X3.Assets.Enemies.`. BaseEngine adds the assembly name and `.Assets.` when loading an image. The JSON keys match `RuntimeArtExporter` and the conventions of `XSharp.Enemies.Common/EnemyDefinition.cs`. The boss module can load them without an enemy module dependency.
-- Check `GravityBeetleAtlas.Available` before binding sprite sequences. Missing pairs leave `Precache` inert. With all four resources present, precache validates both manifests and registers `X3.GravityBeetle` with a shared palette. The two PNGs must be the matching exporter results at native resolution.
+- Check `GravityBeetleAtlas.Available` before binding sprite sequences. Missing pairs leave `Precache` inert. With all four resources present, precache validates both manifests and registers `X3.GravityBeetle` for the body and `X3.GravityBeetle.Shot` for the projectiles. The two PNGs must be the matching exporter results at native resolution.
 - Use the actor origin and apply the facing bit once. The default art faces left. Supply native image numbers and disable automatic animation. Negative or invalid lookups yield an empty cut. `Body` exposes 0–42. Draw the controller's 0–37 poses and skip the hidden value −1. Image 38 belongs to selector 1 and 39–42 to the separate particle effect. `Orb` shares 0–11 with `Field`. Field selector 3 uses nonconsecutive indices up to 13. The remaining images 14–16 are available to other effects. Carry has no drawing.
 - Palette cycling, screen effects, collision and animation timing belong to the controllers or host. No alternate actor art is substituted when resources are missing.
 

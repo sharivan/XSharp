@@ -3650,6 +3650,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             : background && World.BackgroundLayout.Visible && BackgroundColor == Color.Black && customLevel?.NativeBackdrop is { } native
                 ? native : BackgroundColor;
         Clear(PreparePowerPlantLighting(backdropColor));
+        PrepareBackgroundWindow();
 
         RefreshEntityCameraShake();
         renderingShakenWorld = !Editing;
