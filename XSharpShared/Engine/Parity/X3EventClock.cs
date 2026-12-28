@@ -23,12 +23,13 @@ internal ref partial struct X3TaskReturnClock
     /// </summary>
     public static X3EventTaskResume ResumeFromCameraEvents(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ReadOnlySpan<X3EventMarker> directory, ReadOnlySpan<byte> tilePayloads, X3PadSample admitted,
-        X3PadSample discarded = default, X3Cx4BusyReads waits = default, bool? portReady = null)
+        X3PadSample discarded = default, X3Cx4BusyReads waits = default, bool? portReady = null,
+        X3Cx4Program? program = null)
     {
         byte[] state = memory.ToArray();
         var path = new X3TaskReturnClock(clock, state, discarded.First, discarded.Second, Entry.CameraEvents, 0x13B);
         var transfers = path.PlanNormal(tilePayloads, admitted, portReady);
-        int records = path.ValidateLists(waits);
+        int records = path.ValidateLists(waits, program);
         path.ValidateMeters();
         if (state[0x1F4F] == 0 && (state[0xA56] & 1) == 0 &&
             (((state[0x1F5D] & 32) != 0 && state[0x9DA] != 0x76) || (state[0xA13] & 16) != 0))
@@ -39,7 +40,7 @@ internal ref partial struct X3TaskReturnClock
         var events = new X3EventWork(path.cpu, scan.Columns.Count, scan.Reads, scan.Checks, scan.Searches,
             scan.Allocations.AsReadOnly());
         var meters = path.Meters();
-        return new(events, meters, path.SubmitSprites(records, waits, transfers, admitted));
+        return new(events, meters, path.SubmitSprites(records, waits, transfers, admitted, program, meters.ReservedSprites & 255));
     }
 
     private readonly record struct EventPool(int Start, int Stride, int Count, int Routine);

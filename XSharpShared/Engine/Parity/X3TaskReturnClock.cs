@@ -92,11 +92,11 @@ internal ref partial struct X3TaskReturnClock
         ushort joy1 = 0, ushort joy2 = 0) =>
         new X3TaskReturnClock(clock, memory, joy1, joy2, Entry.Yield, stackPointer).Yield();
 
-    private void CommandTail()
+    private void CommandTail(int readClocks = 0)
     {
         // LDA $007F5E, AND, untaken BNE, LDA $0000C3, STA $4200.
         // A pending VBlank is visible only after the final enable write.
-        const int poll = 40 + 16 + 16 + 40 + 30;
+        int poll = 40 + 16 + 16 + 40 + 30 - readClocks;
         cpu += poll;
         clock.AdvanceCpuWork(poll);
         Step(0x038DF0, 44, stackDelta: 3); // RTL

@@ -15,7 +15,7 @@ public sealed class X3EventClockTests
 
     private static readonly int[][] States = Read("states");
 
-    private static void Set(byte[] memory, int address, int value) =>
+    internal static void Set(byte[] memory, int address, int value) =>
         BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(address), (ushort)value);
 
     private static byte[] Setup(int[] row)
@@ -42,7 +42,7 @@ public sealed class X3EventClockTests
         return m;
     }
 
-    private static readonly X3EventMarker[] Catfish = LoadMarkers();
+    internal static readonly X3EventMarker[] Catfish = LoadMarkers();
 
     private static X3EventMarker[] LoadMarkers()
     {
@@ -61,7 +61,7 @@ public sealed class X3EventClockTests
         return X3TaskReturnClock.ResumeFromCameraEvents(clock, memory, markers, [], new(0x4100), new(0x4100));
     }
 
-    private static SnesNtscCpuClock BeforeVBlank(int available)
+    internal static SnesNtscCpuClock BeforeVBlank(int available)
     {
         var clock = new SnesNtscCpuClock(180 * 1364, 0, 180);
         clock.AdvanceCpuWork(45 * (1364 - 40) + 6 - available);

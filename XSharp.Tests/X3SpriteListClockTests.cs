@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using XSharp.Engine.Parity;
+using XSharp.Gameplay.X2;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -190,6 +191,60 @@ public sealed class X3SpriteListClockTests
         Assert.Throws<NotSupportedException>(() => Run(memory, 180));
     }
 
+    [Theory]
+    [InlineData(true, true, 0)]
+    [InlineData(false, true, 0)]
+    [InlineData(true, false, 0)]
+    [InlineData(false, false, 0)]
+    [InlineData(true, true, 930)]
+    [InlineData(true, true, 932)]
+    public void MatchingWrapperEntriesUseTheSamePageAndCommandStrobes(bool previous, bool current, int horizontal)
+    {
+        var image = X2Cx4SpriteWorkTests.Image(1);
+        var work = X2Cx4SpriteWork.Measure(image, 0, 16, [new(0, 0, 0, 0)]);
+        var reference = X2SpriteCommandClock.Run(Start(100, horizontal), work, previous, current);
+        var clock = Start(96, 0);
+        // One visible player. Reach BRL at the same physical cycle as X2,
+        // accounting for the four line refreshes preceding that cycle.
+        const int beforeWrapper = 4306 - (218 + 178 + 126);
+        clock.AdvanceCpuWork(4 * 1324 - beforeWrapper + horizontal - (horizontal > 540 ? 40 : 0));
+        var memory = Entry();
+        memory[0xE4] = 16;
+        memory[0x9E6] = 1;
+        var result = X3TaskReturnClock.ResumeFromSpriteLists(clock, memory, [], default,
+            program: new X3Cx4Program(image, previous, current));
+        var cmd = result.Command!.Value;
+        Assert.Equal(reference.Masked, cmd.MaskedAt);
+        Assert.Equal(reference.PageSelected, cmd.PageSelected);
+        Assert.Equal(reference.PageReads, cmd.PageReads);
+        Assert.Equal(reference.CommandStarted, cmd.CommandStarted);
+        Assert.Equal(reference.CommandReads, cmd.CommandReads);
+        Assert.Equal(work.DeviceCycles, cmd.Work.DeviceCycles);
+        var control = Start(96, 0);
+        control.AdvanceCpuWork(4 * 1324 - beforeWrapper + horizontal - (horizontal > 540 ? 40 : 0));
+        var counted = X3TaskReturnClock.ResumeFromSpriteLists(control, memory, [], default,
+            waits: new(0, cmd.PageReads - 1, cmd.CommandReads - 1));
+        Assert.Equal(counted.Task, result.Task);
+        Assert.Equal(control.MasterCycles, clock.MasterCycles);
+    }
+
+    [Fact]
+    public void ClippedComponentsCannotSilentlyExtendTheMaskPastTheSinglePostModel()
+    {
+        var memory = Entry();
+        // No accepted entries. The device cannot exit early at the OAM limit.
+        for (int n = 0; n < 4; n++)
+        {
+            int slot = 0xD18 + n * 64;
+            Submit(memory, 0, slot);
+            BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(slot + 8), 500);
+        }
+        var source = new X3Cx4Program(X2Cx4SpriteWorkTests.Image(255));
+        var error = Assert.Throws<NotSupportedException>(() =>
+            X3TaskReturnClock.ResumeFromSpriteLists(Start(200, 0), memory, [], default, program: source));
+        Assert.Contains("masked", error.Message);
+    }
+
     [Fact]
     public void RejectBadCallerAndQueueRangesBeforeConsumingTime()
     {
@@ -206,6 +261,8 @@ public sealed class X3SpriteListClockTests
         Assert.Throws<NotSupportedException>(() => X3TaskReturnClock.ResumeFromSpriteLists(clock, memory, [], default));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             X3TaskReturnClock.ResumeFromSpriteLists(clock, Entry(), [], default, waits: new(-1, 0, 0)));
+        Assert.Throws<ArgumentException>(() => X3TaskReturnClock.ResumeFromSpriteLists(clock, Entry(), [], default,
+            waits: new(0, 0, 1), program: new X3Cx4Program(ReadOnlyMemory<byte>.Empty)));
         Assert.Equal(origin, clock.MasterCycles);
     }
 }

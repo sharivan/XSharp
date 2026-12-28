@@ -17,14 +17,14 @@ internal ref partial struct X3TaskReturnClock
     /// </summary>
     public static X3MeterTaskResume ResumeFromMeters(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, X3PadSample discarded = default,
-        X3Cx4BusyReads waits = default, bool? portReady = null)
+        X3Cx4BusyReads waits = default, bool? portReady = null, X3Cx4Program? program = null)
     {
         var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, Entry.Meters, 0x139);
         var transfers = path.PlanNormal(tilePayloads, admitted, portReady);
-        int records = path.ValidateLists(waits);
+        int records = path.ValidateLists(waits, program);
         path.ValidateMeters();
         var meters = path.Meters();
-        return new(meters, path.SubmitSprites(records, waits, transfers, admitted));
+        return new(meters, path.SubmitSprites(records, waits, transfers, admitted, program, meters.ReservedSprites & 255));
     }
 
     private void ValidateMeters()

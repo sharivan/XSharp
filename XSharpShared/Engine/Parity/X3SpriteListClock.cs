@@ -8,27 +8,38 @@ internal readonly record struct X3Cx4BusyReads(int BeforeMask, int BeforeTrigger
 
 internal readonly record struct X3SpriteCall(int CallerReturn, int EmitReturn, int Slot, byte Event);
 
+/// <summary>Ordinary idle CX4, with a headerless source image and independent page residency.</summary>
+internal readonly record struct X3Cx4Program(ReadOnlyMemory<byte> Image, bool PreviousResident = true,
+    bool CommandResident = true);
+
+internal readonly record struct X3Cx4Command(Cx4SpriteWork Work, long MaskedAt, long PageSelected, int PageReads,
+    long CommandStarted, int CommandReads, long FinalStrobe);
+
 internal sealed record X3SpriteTaskResume(int CpuToFinalPoll, IReadOnlyList<X3SpriteCall> Records,
-    int? InterruptedRecord, X3TaskResume Task);
+    int? InterruptedRecord, X3TaskResume Task)
+{
+    public X3Cx4Command? Command { get; init; }
+}
 
 internal ref partial struct X3TaskReturnClock
 {
     /// <summary>
     /// X3 USA $03:8DAE. The three setup calls have returned. The caller supplies
-    /// the actual six pointer lists, the current flags, and independent CX4
-    /// waits. Time the CPU through the next $00:9987 fetch. This does not
-    /// estimate the device's execution speed or draw anything.
+    /// the actual six pointer lists, the current flags and either independent
+    /// CX4 waits or the source for measuring command zero. Time the CPU
+    /// through the next $00:9987 fetch.
     /// </summary>
     public static X3SpriteTaskResume ResumeFromSpriteLists(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, X3PadSample discarded = default,
-        X3Cx4BusyReads waits = default, bool? portReady = null)
+        X3Cx4BusyReads waits = default, bool? portReady = null, X3Cx4Program? program = null)
     {
         var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, Entry.SpriteLists, 0x135);
         var transfers = path.PlanNormal(tilePayloads, admitted, portReady);
-        return path.SubmitSprites(path.ValidateLists(waits), waits, transfers, admitted);
+        return path.SubmitSprites(path.ValidateLists(waits, program), waits, transfers, admitted, program, memory[0xE4]);
     }
 
-    private X3SpriteTaskResume SubmitSprites(int records, X3Cx4BusyReads waits, NormalWork transfers, X3PadSample admitted)
+    private X3SpriteTaskResume SubmitSprites(int records, X3Cx4BusyReads waits, NormalWork transfers,
+        X3PadSample admitted, X3Cx4Program? program, int reserved)
     {
         var calls = new List<X3SpriteCall>(records);
         int? interrupted = null;
@@ -36,19 +47,39 @@ internal ref partial struct X3TaskReturnClock
         ListGroup(0, 0x038EB3, 0x038DDA, calls, ref interrupted);
         FixedSlots(calls, ref interrupted);
         ListGroup(3, 0x038EF9, 0x038DE3, calls, ref interrupted);
-        CommandStart(waits);
-        int prefix = cpu;
-        CommandTail();
-        return new(prefix, calls.AsReadOnly(), interrupted, Resume(transfers, admitted));
+        CommandStart(waits.BeforeMask);
+        X3Cx4Command? command = null;
+        if (program is { } source)
+        {
+            Span<Cx4SpriteRecord> inputs = stackalloc Cx4SpriteRecord[calls.Count];
+            for (int i = 0; i < inputs.Length; i++)
+            {
+                int s = calls[i].Slot;
+                inputs[i] = new(memory[s + 22], memory[s + 23], memory[s + 17], Word(s + 8));
+            }
+            var work = Cx4SpriteWork.Measure(source.Image.Span, Word(0x1E60), reserved, inputs);
+            command = MeasureCommand(work, source);
+        }
+        else
+        {
+            // Up to, but excluding, the first cycle of the successful LDA.
+            MaskedWork(PageWrite + Trigger + Retry * (waits.BeforeTrigger + waits.AfterTrigger));
+        }
+        int strobe = command.HasValue ? StatusStrobe : 0;
+        int prefix = cpu - strobe;
+        CommandTail(strobe);
+        return new(prefix, calls.AsReadOnly(), interrupted, Resume(transfers, admitted)) { Command = command };
     }
 
-    private int ValidateLists(X3Cx4BusyReads waits)
+    private int ValidateLists(X3Cx4BusyReads waits, X3Cx4Program? program)
     {
+        if (program.HasValue && waits != default)
+            throw new ArgumentException("Supply either CX4 work or explicit busy reads.", nameof(waits));
         // Keep both the complete submission and the masked interval within
         // the single-edge model. In particular an edge during the mask must
         // still be in VBlank when $4200 is restored.
-        if (waits.BeforeMask is < 0 or > 512 || waits.BeforeTrigger < 0 || waits.AfterTrigger < 0 ||
-            (long)waits.BeforeTrigger + waits.AfterTrigger > 512)
+        if (waits.BeforeMask is < 0 or > MaxBusyReads || waits.BeforeTrigger < 0 || waits.AfterTrigger < 0 ||
+            (long)waits.BeforeTrigger + waits.AfterTrigger > MaxBusyReads)
             throw new ArgumentOutOfRangeException(nameof(waits));
         int records = memory[0x9E6] == 0 ? 0 : 1;
         for (int i = 0; i < 3; i++)
@@ -231,7 +262,7 @@ internal ref partial struct X3TaskReturnClock
         Step(pc + 12, 14, 6, implied: true);
     }
 
-    private void CommandStart(X3Cx4BusyReads waits)
+    private void CommandStart(int beforeMask)
     {
         Step(0x038DE4, 22, stackDelta: -1);
         Step(0x038DE6, 22, 6);
@@ -245,7 +276,7 @@ internal ref partial struct X3TaskReturnClock
         {
             Step(0x7E26BA, 40);
             Step(0x7E26BC, 16);
-            if (i == waits.BeforeMask)
+            if (i == beforeMask)
             {
                 Step(0x7E26BE, 16);
                 break;
@@ -256,12 +287,47 @@ internal ref partial struct X3TaskReturnClock
         Step(0x7E26C4, 16);
         Step(0x7E26C8, 38, 6); // STA $004200
 
-        // NMI disabled. PLA, payload, selector, second poll, trigger,
-        // unsuccessful completion polls. CommandTail owns the final read.
-        stack++;
-        int masked = 28 + 40 + 16 + 40 + 14 + 40 + 72 + 14 + 40 +
-            78 * (waits.BeforeTrigger + waits.AfterTrigger);
-        cpu += masked;
-        clock.AdvanceCpuWork(masked);
+        stack++; // NMI disabled. The first instruction below is PLA.
+    }
+
+    private const int PageWrite = 28 + 40 + 16 + 40 + 14 + 40;
+    private const int Trigger = 40 + 16 + 16 + 14 + 40;
+    private const int Retry = 40 + 16 + 22;
+    private const int MaxBusyReads = 512;
+    private const int StatusStrobe = 36; // Four clocks before the end of LDA $007F5E.
+
+    private void MaskedWork(int cycles)
+    {
+        cpu += cycles;
+        clock.AdvanceCpuWork(cycles);
+    }
+
+    private int ReadUntilReady(long ready, int remaining)
+    {
+        MaskedWork(StatusStrobe);
+        int reads = 1;
+        while (clock.MasterCycles < ready)
+        {
+            if (reads > remaining)
+                throw new NotSupportedException("The masked CX4 waits exceed the single-post timing window.");
+            MaskedWork(Retry);
+            reads++;
+        }
+        return reads;
+    }
+
+    private X3Cx4Command MeasureCommand(Cx4SpriteWork work, X3Cx4Program program)
+    {
+        long mask = clock.MasterCycles;
+        MaskedWork(PageWrite);
+        long page = clock.MasterCycles;
+        int pageReads = ReadUntilReady(Cx4DeviceTiming.Completion(clock,
+            program.PreviousResident ? 0 : Cx4DeviceTiming.CacheFill, false), MaxBusyReads);
+        MaskedWork(Trigger - StatusStrobe);
+        long command = clock.MasterCycles;
+        int commandReads = ReadUntilReady(Cx4DeviceTiming.Completion(clock,
+            work.DeviceCycles + (program.CommandResident ? 0 : Cx4DeviceTiming.CacheFill), true),
+            MaxBusyReads - (pageReads - 1));
+        return new(work, mask, page, pageReads, command, commandReads, clock.MasterCycles);
     }
 }
