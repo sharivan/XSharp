@@ -31,6 +31,9 @@ public abstract class BattonControl : OriginalAnimatedEnemy
     public bool LimitVerticalPursuit { get; set; }
 
     private byte mode, phase, flapTimer, flapPeriod;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte trailDelay;
+
     private ushort timer;
     private short vx, vy;
     private Vector home;
@@ -44,6 +47,7 @@ public abstract class BattonControl : OriginalAnimatedEnemy
         unfolding = outsideHome = clearOfTerrain = false;
         vx = vy = 0;
         timer = 1;
+        trailDelay = 8;
         ResetFlapClock();
         SetOriginalAnimation(0);
         Invincible = !Bone;
@@ -118,6 +122,7 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 if (--timer == 0)
                 {
                     BeginReturn(false);
+                    AdvanceTrail();
                     return;
                 }
                 if (--flapTimer == 0)
@@ -138,12 +143,14 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 }
                 MoveOriginal(vx, vy);
                 AdvanceOriginalAnimation();
+                AdvanceTrail();
                 return;
             case 6 when phase == 0:
                 PlayWingbeat();
                 CheckCollisionWithWorld = clearOfTerrain && !outsideHome;
                 // $82:825D only integrates Y. Contact may have left a stored X speed.
                 MoveOriginal(0, vy);
+                AdvanceTrail();
                 if (vx != 0)
                     Velocity = (FixedSingle.FromSubpixels(vx), Velocity.Y);
                 if (!outsideHome)
@@ -186,6 +193,25 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 return;
         }
     }
+
+    // $87:A2B0/$A2DD share one byte across pursuit and ascent. Reset
+    // it before asking for a slot, even on a failed request.
+    private void AdvanceTrail()
+    {
+        if (!Bone) return;
+        if (trailDelay == 0) trailDelay = 8;
+        if (--trailDelay != 0) return;
+        trailDelay = 8;
+        if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
+            return;
+        BattonBoneTrail trail = Engine.Entities.Create<BattonBoneTrail>();
+        if (trail == null) return;
+        trail.Origin = Origin.RoundToFloor();
+        trail.NativeSlot = slot;
+        Engine.RetainX1SmallEffectPosition(trail, slot);
+        trail.Spawn();
+    }
+
     private void BeginReturn(bool outside, bool afterContact = false)
     {
         mode = 6;

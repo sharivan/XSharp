@@ -99,7 +99,7 @@ public abstract class BusterWeapon : Weapon, IBusterAttack
     private EntityReference<SnesObjectPoolController> x1ShotPool;
     internal SnesObjectPoolController X1ShotPool => x1ShotPool?.Target;
 
-    protected ushort X1ShotAddress =>
+    protected internal ushort X1ShotAddress =>
         x1ShotPool?.Target is { Pool.UsesNativeSlots: true } shots && shots.Pool.TryGetOwnedSlot(Index, out var slot)
             ? slot.Address : (ushort)0;
 

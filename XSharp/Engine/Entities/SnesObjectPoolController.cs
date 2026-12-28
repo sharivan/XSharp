@@ -47,6 +47,7 @@ public sealed partial class SnesObjectPoolController : Entity
     {
         if (!Pool.TryAllocate(actor.Index, out slot))
             return false;
+        ReadX1DisplaySelector(actor);
         actor.DeathEvent += ReleaseSlot;
         return true;
     }
@@ -93,7 +94,10 @@ public sealed partial class SnesObjectPoolController : Entity
         actor.Origin = slot.ApplyFractions(actor.Origin);
         if (Pool.UsesNativeSlots && StartAddress == 0x1928 && SlotSize == 32 && Capacity == 31 &&
             Engine.CurrentGame == OriginalGame.X1 && BelongsToGame(OriginalGame.X1))
+        {
             RetainX1EffectFacing(actor);
+            ReadX1DisplaySelector(actor);
+        }
         if (actor is Sprite sprite and IX1MovingPoolEffect)
         {
             // Until the small-effect dispatcher initializes this record,
@@ -108,6 +112,7 @@ public sealed partial class SnesObjectPoolController : Entity
         if (!Pool.TryRestoreOwner(actor.Index, address, record))
             return false;
         actor.CameraEventSlotAddress = address;
+        ReadX1DisplaySelector(actor);
         actor.DeathEvent += ReleaseSlot;
         return true;
     }

@@ -128,6 +128,7 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
         {
             var mode = Engine.CurrentLevelPackage?.ActorLayer ?? SpriteLayerMode.Automatic;
             Layer = GetConfigurationValue(nameof(Layer), SpriteLayers.Resolve(mode, 1));
+            Engine.RefreshObjectOrder(this);
         }
         if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
             return;

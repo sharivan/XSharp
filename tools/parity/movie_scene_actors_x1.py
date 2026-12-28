@@ -34,6 +34,7 @@ DIALOGUE = CORE + 'HUD.Dialogue'
 WINDOW_PHASES = {'WaitForResources': [0, 0], 'Initialize': [0, 1], 'Opening': [1, 0],
                  'WaitForText': [1, 2], 'Closing': [1, 4], 'Cleanup': [1, 6]}
 TORTOISE_LAUNCH = ENEMY + 'MegaTortoise.X1MegaTortoiseLaunch'
+BATTON_TRAIL = X1 + 'BattonBoneTrail'
 SNOWBALL_DUST = ENEMY + 'Snowball.SnowballDustEffect'
 LOCK = TRIGGER + 'CameraLockTrigger'
 LINE = TRIGGER + 'ChangeDynamicPropertyTrigger'
@@ -88,7 +89,7 @@ SELECTORS = {
         EFFECT + 'X1SmallExplosionEffect': 2, EFFECT + 'X1LemonImpact': 9, EFFECT + 'X1BossSmoke': 9,
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
         X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
-        SNOWBALL_DUST: 0x10,
+        SNOWBALL_DUST: 0x10, BATTON_TRAIL: 0x10,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
         X1 + 'IntroArmorFragment': 0x2B, ARMOR_FLASH: 0x2C, ARMOR_DUST: 9,
@@ -519,7 +520,7 @@ def effect_fields(actor, slot, details, fields):
         return
     if code in (2, 9, 0x0B, 0x0F, 0x10, 0x11, 0x12, 0x1F, 0x2B, 0x2C, 0x2D, 0x31):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
-    if name in (FLASH, TORTOISE_LAUNCH, ARMOR_TRAIL, ARMOR_FLASH, ARMOR_DUST,
+    if name in (FLASH, BATTON_TRAIL, TORTOISE_LAUNCH, ARMOR_TRAIL, ARMOR_FLASH, ARMOR_DUST,
                 EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
                 ENEMY + 'TurnCannon.TurnCannonSmoke'):
         clock(fields, slot, details)
@@ -684,7 +685,7 @@ def measurements(pool, actor, slot):
     """Return native and managed pairs only after the common selector check."""
     details = actor.get('nativeActor') or {}
     name, code = actor['type'], slot[10]
-    if name == SNOWBALL_DUST and (pool != 'effect' or code != 0x10):
+    if name in (SNOWBALL_DUST, BATTON_TRAIL) and (pool != 'effect' or code != 0x10):
         return {}
     if pool == 'event':
         return event_fields(actor, slot, details)
@@ -797,7 +798,7 @@ def measurements(pool, actor, slot):
                     EFFECT + 'X1DashDust': 0, EFFECT + 'X1BossSmoke': 0x80,
                     ARMOR_FLASH: 0x0D, ARMOR_TRAIL: 0x0C if code == 0x2C else 0x0B,
                     ARMOR_DUST: 0, X1 + 'CrusherBurst': 0,
-                    TORTOISE_LAUNCH: 0x28, SNOWBALL_DUST: 0x27}.get(name)
+                    TORTOISE_LAUNCH: 0x28, SNOWBALL_DUST: 0x27, BATTON_TRAIL: 0x0C}.get(name)
         if expected is not None:
             fields['parameter'] = slot[11], expected
             if slot[11] != expected:

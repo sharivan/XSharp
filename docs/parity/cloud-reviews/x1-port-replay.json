@@ -336,16 +336,9 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 254,
-        "different": 44,
+        "equal": 298,
+        "different": 0,
         "unavailable": 220,
-        "firstDifference": {
-          "frame": 85,
-          "address": 6472,
-          "peer": 6440,
-          "native": 0,
-          "managed": 1
-        },
         "firstUnavailable": {
           "frame": 88,
           "address": 6504,
@@ -1441,9 +1434,9 @@
         }
       },
       "layers": {
-        "equal": 11508,
+        "equal": 15119,
         "different": 0,
-        "unavailable": 3452,
+        "unavailable": 4057,
         "byField": {
           "child": [
             1158,
@@ -1451,9 +1444,9 @@
             848
           ],
           "effect": [
-            425,
+            4036,
             0,
-            764
+            1369
           ],
           "enemy": [
             4738,
@@ -1479,20 +1472,13 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 8219,
-        "different": 4890,
-        "unavailable": 3940,
+        "equal": 25625,
+        "different": 0,
+        "unavailable": 7618,
         "firstUnavailable": {
           "frame": 193,
           "address": 4712,
           "peer": 4648
-        },
-        "firstDifference": {
-          "frame": 206,
-          "address": 3688,
-          "peer": 2984,
-          "native": 0,
-          "managed": 1
         }
       },
       "pools": {
@@ -1963,79 +1949,77 @@
         },
         "effect": {
           "occupied": 5532,
-          "matched": 1189,
-          "unlinked": 4093,
+          "matched": 5405,
+          "unlinked": 127,
           "ambiguous": 0,
-          "selectorMismatch": 250,
+          "selectorMismatch": 0,
           "unmappedSelector": 0,
-          "emptyLinked": 48,
+          "emptyLinked": 0,
           "firstMismatch": {
-            "unlinked": 0,
-            "selectorMismatch": 1196,
-            "emptyLinked": 1204
+            "unlinked": 0
           },
           "fields": {
-            "equal": 4094,
-            "different": 12,
+            "equal": 37268,
+            "different": 0,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                12,
+                3936,
                 0,
                 0
               ],
               "animationFlags": [
-                12,
+                3936,
                 0,
                 0
               ],
               "animationFrame": [
-                308,
+                550,
                 0,
                 0
               ],
               "explosionAge": [
-                308,
+                550,
                 0,
                 0
               ],
               "image": [
-                12,
+                3936,
                 0,
                 0
               ],
               "imageTimer": [
-                12,
+                3936,
                 0,
                 0
               ],
               "impactAge": [
-                105,
+                161,
                 0,
                 0
               ],
               "lifecycle": [
-                431,
+                4647,
                 0,
                 0
               ],
               "parameter": [
-                425,
-                6,
+                4647,
+                0,
                 0
               ],
               "position": [
-                425,
-                6,
+                4647,
+                0,
                 0
               ],
               "sourceShot": [
-                105,
+                161,
                 0,
                 0
               ],
               "visible": [
-                425,
+                4647,
                 0,
                 0
               ],
@@ -2050,10 +2034,7 @@
                 0
               ]
             },
-            "firstDifference": {
-              "position": 2020,
-              "parameter": 2020
-            }
+            "firstDifference": {}
           }
         },
         "event": {
@@ -2424,20 +2405,13 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 4989,
-        "different": 1108,
+        "equal": 6097,
+        "different": 0,
         "unavailable": 15284,
         "firstUnavailable": {
           "frame": 89,
           "address": 4712,
           "peer": 4648
-        },
-        "firstDifference": {
-          "frame": 168,
-          "address": 3752,
-          "peer": 2984,
-          "native": 0,
-          "managed": 1
         }
       },
       "pools": {
@@ -3185,20 +3159,13 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 17312,
-        "different": 8575,
+        "equal": 25887,
+        "different": 0,
         "unavailable": 14950,
         "firstUnavailable": {
           "frame": 29,
           "address": 6440,
           "peer": 4648
-        },
-        "firstDifference": {
-          "frame": 123,
-          "address": 3688,
-          "peer": 2984,
-          "native": 0,
-          "managed": 1
         }
       },
       "pools": {

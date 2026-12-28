@@ -10,7 +10,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | --- | ---: | ---: | ---: | ---: |
 | Iceless, Heart Tank de Kuwanger | 419 | 17.011 / 0 | 1.404 / 1.404 | 8.089 / 0 |
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
-| Início de Penguin e caverna | 3.830 | 143.344 / 901 | 15.673 / 20.016 | 108.011 / 17 |
+| Início de Penguin e caverna | 3.830 | 143.344 / 901 | 19.889 / 20.016 | 141.185 / 5 |
 | Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
 | Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.439 / 210 | 29.328 / 36.217 | 221.352 / 4.733 |
 
@@ -23,9 +23,9 @@ pode coincidir sem que exista uma leitura da sua próxima animação.
 
 ## Prioridades gráficas
 
-Das 37.511 comparações com dados disponíveis, 11.992 são de X e 25.519
+Das 41.122 comparações com dados disponíveis, 11.992 são de X e 29.130
 dos outros sprites. Todas coincidiram. O campo `layers` separa essas
-medições dos demais resultados e registra as 15.262 visitas sem comparação
+medições dos demais resultados e registra as 15.867 visitas sem comparação
 possível. Entre elas há 128 amostras de preparação e 302 com X oculto.
 A visita de um objeto corresponde a uma observação em um quadro.
 
@@ -33,7 +33,7 @@ A visita de um objeto corresponde a uma observação em um quadro.
 | --- | ---: | ---: | ---: |
 | Iceless | 678 | 0 | 848 |
 | Paredes | 1.326 | 0 | 1.160 |
-| Início | 11.508 | 0 | 3.452 |
+| Início | 15.119 | 0 | 4.057 |
 | Cápsula | 6.884 | 0 | 1.323 |
 | Ride Armor | 17.115 | 0 | 8.479 |
 
@@ -56,16 +56,29 @@ ordem interna indeterminada.
 
 | Percurso | Iguais | Diferentes | Indeterminados | Primeira diferença |
 | --- | ---: | ---: | ---: | ---: |
-| Sem gelo | 254 | 44 | 220 | 85 |
+| Sem gelo | 298 | 0 | 220 | — |
 | Paredes | 176 | 0 | 88 | — |
-| Início | 8.219 | 4.890 | 3.940 | 206 |
-| Cápsula | 4.989 | 1.108 | 15.284 | 168 |
-| Ride Armor | 17.312 | 8.575 | 14.950 | 123 |
+| Início | 25.625 | 0 | 7.618 | — |
+| Cápsula | 6.097 | 0 | 15.284 | — |
+| Ride Armor | 25.887 | 0 | 14.950 | — |
 
-As prioridades dos planos coincidem nas amostras conhecidas. A ordem
-relativa ainda difere em 14.617 pares, incluindo a fumaça das explosões
-e a posição de X em relação a Chill Penguin. Essa contagem mede a ordem
-de envio e não quantos pixels se sobrepõem.
+A primeira medição apontava 14.617 divergências na ordem de envio. Com as
+filas e a ordem de processamento de X1, os 58.083 pares comparáveis
+coincidiram. Outros 38.160 pares continuam sem ordem comprovada. Os totais
+cresceram porque a engine passou a emitir os rastros de Batton Bone.
+Essas medidas descrevem a ordem de desenho. A sobreposição de pixels
+depende também da imagem, do recorte e da posição de cada peça.
+
+### Rastro de Batton Bone
+
+A fase de Penguin contém 3.918 observações do efeito $10/$0C e 18 da
+faísca de salto na parede $10/$0E. Ambos usam o mesmo grupo de memória.
+A primeira comparação confundia os dois no quadro 2.020. Agora a posição,
+a visibilidade, o parâmetro, o índice da imagem, o contador, o endereço
+e as marcas da animação coincidem nos registros identificados. As 127
+ocupações de efeito sem correspondência vêm de $1CE8, tipo $0A/$00,
+nas amostras de preparação de 0 a 126. As cinco diferenças de campos
+restantes nessa parte do percurso pertencem ao grupo de inimigos.
 
 ## Reprodução
 

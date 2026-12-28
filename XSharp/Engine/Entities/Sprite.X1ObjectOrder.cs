@@ -1,0 +1,65 @@
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.AxeMax;
+using XSharp.Engine.Entities.Enemies.BombBeen;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
+using XSharp.Engine.Entities.Enemies.Flammingle;
+using XSharp.Engine.Entities.Enemies.RayBit;
+using XSharp.Engine.Entities.Enemies.SnowShooter;
+using XSharp.Engine.Entities.Enemies.Snowball;
+using XSharp.Engine.Entities.Enemies.Tombot;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
+
+namespace XSharp.Engine.Entities;
+
+public abstract partial class Sprite
+{
+    // Normal pass at $80:D23D..D29D. Each sweep is ascending.
+    // Stage records and enemies are scanned after the two projectile pools.
+    private (int Pool, int Address) X1Submission => this switch
+    {
+        BusterWeapon shot => (0, shot.X1ShotAddress),
+        AxeMaxTrunk or AxeMaxTrunkBase or SnowShooterShot or BombBeenBomb => (2, CameraEventSlotAddress),
+        Item => (3, CameraEventSlotAddress),
+        IX1SmallPoolEffect effect => (5, effect.NativeSlot),
+        _ => (4, CameraEventSlotAddress)
+    };
+
+    private bool SubmittedAfter(Sprite other)
+    {
+        if (Engine?.CurrentGame == Content.OriginalGame.X1)
+        {
+            var a = X1Submission;
+            var b = other.X1Submission;
+            if (a.Pool != b.Pool) return a.Pool > b.Pool;
+            if (a.Pool == 5 || a.Address != 0 && b.Address != 0)
+                return a.Address >= b.Address;
+        }
+        return ControllerPriority >= other.ControllerPriority;
+    }
+
+    internal byte? X1ReleasedQueue => OriginalObjectQueue;
+
+    // X1 $82:80DF reads the slot's +$12. Only classify reviewed
+    // controllers. A value of zero explicitly selects the second list.
+    private byte? X1ObjectQueue => this switch
+    {
+        X1BossSmoke or X1LemonImpact => 0xFF,
+        BusterLemon or BusterSemiCharged or X1FullCharge or BombBeenBomb => 0,
+        SmallAmmoRecover or BigAmmoRecover or SmallHealthRecover or BigHealthRecover or HeartTank => 0,
+        X1DashDust or X1SmallExplosionEffect or X1CapsuleCrystalEffect or SnowballDustEffect => 0,
+        X1MovementFlash spark => spark.WallKick ? (byte)2 : spark.RetainedQueue,
+        ArmorCapsule or X1ArmorCapsuleOverlayEffect or X1ArmorCapsuleParticleEffect => 2,
+        BombBeen or Flammingle => 2,
+        AxeMax or AxeMaxTrunkBase or ChillPenguin or HoverPlatform or Jamminger or RayBit or
+            SnowShooter or Spiky or X1ArmorCapsuleHologramEffect => 4,
+        AxeMaxTrunk trunk => trunk.DisplayQueue,
+        Snowball ball => ball.RetainedQueue,
+        Tombot flyer => flyer.OriginalControl.Phase >= 6 ? (byte)0 : (byte)6,
+        SnowShooterShot => 6,
+        Igloo => 8,
+        _ => null
+    };
+}

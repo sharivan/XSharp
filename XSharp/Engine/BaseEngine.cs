@@ -7378,6 +7378,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         sprite.layer = newLayer;
     }
 
+    // Only reinsert the actor that switched submission lists. A scripted
+    // priority on an unrelated actor must not trigger a layer-wide sort.
+    internal void RefreshObjectOrder(Sprite sprite)
+    {
+        if (!sprite.Alive || sprite.Priority < 0 || CurrentGame != XSharp.Engine.Content.OriginalGame.X1) return;
+        var layer = sprites[sprite.Layer];
+        int current = sprite.Priority;
+        if (current >= layer.Count || layer[current] != sprite) return;
+        int target = sprite.GetSpawnPriority(layer);
+        if (target < 0) target = layer.Count;
+        if (target > current) target--;
+        if (target != current) UpdateSpritePriority(sprite, target);
+    }
+
     internal void UpdateSpritePriority(Sprite sprite, int priority)
     {
         int layerIndex = sprite.Layer;

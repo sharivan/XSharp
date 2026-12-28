@@ -31,6 +31,10 @@ public static class X1ObjectSlotResources
             (0x08, 4, 0x49) => (0x1400, 0x50),
             (0x09, 4, 0x49) => (0x1000, 0x40),
             (0x0A, 3 or 4, 0x49) => (0x1400, 0x70),
+            (0x03, >= 0 and <= 6, 0x4A) => (0x0400, 0x50),
+            (0x08, >= 0 and <= 3, 0x4A) => (0x1000, 0x50),
+            (0x0A, 0 or 1 or 6, 0x4A) => (0x1000, 0x40),
+            (0x0B, 2, 0x4A) => (0x1400, 0x50),
             (0x00, 6, 0x58) => (0x1D00, 0x50),
             (0x02, 6, 0x58) => (0x0400, 0x70),
             (0x06, 6, 0x58) => (0x1700, 0x60),
@@ -144,6 +148,29 @@ public static class X1ObjectSlotResources
         pool.WriteRetainedByte(owner, 0x11, flags);
         pool.WriteRetainedByte(owner, 0x16, (byte)sheet);
         pool.WriteRetainedByte(owner, 0x18, tile);
+    }
+
+    // $82:ED9E reads row $86:DD51. Only the low nibble of the
+    // resource attributes replaces the previous slot's draw flags.
+    public static byte InitializeBattonTrail(Sprite trail)
+    {
+        var engine = Entity.Engine;
+        if (!TryResolve(engine.CurrentStage, engine.CurrentResourceState.ObjectTile, 0x4A, out var tile, out var flags))
+            return 0x2B;
+        if (!Enabled(engine) || trail is not IX1SmallPoolEffect effect) return flags;
+        var pool = trail.OwnedX1ObjectPool(0x1928, 32, 31);
+        if (pool == null || !pool.TryGetOwnedSlot(trail.Index, out var slot) ||
+            slot.Address != 0x1928 + effect.NativeSlot * 32)
+            return flags;
+        int owner = trail.Index;
+        byte attributes = (byte)((pool.ReadRetainedByte(owner, 0x11) & 0x70) | (flags & 15));
+        pool.WriteRetainedByte(owner, 10, 0x10);
+        pool.WriteRetainedByte(owner, 11, 0x0C);
+        pool.WriteRetainedByte(owner, 0x11, attributes);
+        pool.WriteRetainedByte(owner, 0x12, 6);
+        pool.WriteRetainedByte(owner, 0x16, 0x4B);
+        pool.WriteRetainedByte(owner, 0x18, tile);
+        return attributes;
     }
 
     internal static void InitializeSnowballDust(Enemies.Snowball.SnowballDustEffect dust)

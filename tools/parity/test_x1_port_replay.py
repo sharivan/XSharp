@@ -38,7 +38,7 @@ class PortReplayTests(unittest.TestCase):
     def test_layers_cover_each_submitted_owner_and_keep_unavailable_visits_separate(self):
         for key, player, actors, unavailable in (
             ('iceless', 419, 259, 848), ('walls', 1150, 176, 1160),
-            ('opening', 3702, 7806, 3324), ('capsule', 1610, 5274, 1323),
+            ('opening', 3702, 11417, 3929), ('capsule', 1610, 5274, 1323),
             ('ride', 5111, 12004, 8177),
         ):
             route = self.report['routes'][key]
@@ -56,17 +56,35 @@ class PortReplayTests(unittest.TestCase):
 
     def test_same_plane_order_counts_pairs_without_reusing_old_pointer_lists(self):
         for key, expected in {
-                'iceless': (254, 44, 220, 85),
+                'iceless': (298, 0, 220, None),
                 'walls': (176, 0, 88, None),
-                'opening': (8219, 4890, 3940, 206),
-                'capsule': (4989, 1108, 15284, 168),
-                'ride': (17312, 8575, 14950, 123),
+                'opening': (25625, 0, 7618, None),
+                'capsule': (6097, 0, 15284, None),
+                'ride': (25887, 0, 14950, None),
         }.items():
             with self.subTest(route=key):
                 counts = self.report['routes'][key]['order']
                 self.assertEqual(tuple(counts[k] for k in port.COUNTS), expected[:3])
                 self.assertEqual(counts.get('firstDifference', {}).get('frame'), expected[3])
                 self.assertLess(counts['firstUnavailable']['frame'], self.report['routes'][key]['states'])
+
+    def test_opening_bat_trails_keep_their_slots_and_animation_clocks(self):
+        route = self.report['routes']['opening']
+        effects = route['pools']['effect']
+        self.assertEqual((effects['occupied'], effects['matched'], effects['unlinked']), (5532, 5405, 127))
+        self.assertEqual(effects['firstMismatch'], {'unlinked': 0})
+        self.assertEqual((effects['selectorMismatch'], effects['emptyLinked']), (0, 0))
+        self.assertEqual(effects['fields']['different'], 0)
+        for field in ('image', 'imageTimer', 'animationCursor', 'animationFlags'):
+            self.assertEqual(effects['fields']['byField'][field], [3918 + 18, 0, 0])
+        self.assertEqual(route['layers']['byField']['effect'], [4036, 0, 1369])
+        # The 127 missing observations are one object in the loading interval.
+        raw = port.capture('opening')
+        for sample in range(128):
+            start = sample * 8192 + 0x1CE8
+            self.assertEqual(raw[start], int(sample < 127))
+            if sample < 127:
+                self.assertEqual(raw[start + 10:start + 12], bytes((10, 0)))
 
     def test_each_hardware_button_has_its_own_host_bit(self):
         for i, button in enumerate('B Y Select Start Up Down Left Right A X L R'.split()):

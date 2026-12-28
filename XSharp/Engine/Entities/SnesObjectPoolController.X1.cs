@@ -10,6 +10,17 @@ namespace XSharp.Engine.Entities;
 
 public sealed partial class SnesObjectPoolController
 {
+    // The dash spark and Snowball do not initialize +$12. Retain it
+    // separately from the palette at +$11 and the animation cursor.
+    private void ReadX1DisplaySelector(Entity actor)
+    {
+        if (!Pool.UsesNativeSlots || Engine.CurrentGame != Content.OriginalGame.X1) return;
+        if (StartAddress == 0x0E68 && actor is Enemies.Snowball.Snowball snow)
+            snow.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
+        if (StartAddress == 0x1928 && actor is X1MovementFlash spark)
+            spark.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
+    }
+
     // $82:8398 and $82:83A3 clear only +00..03 and +0E..0F.
     // Commit the fields the outgoing X1 controller actually wrote. Leave
     // other bytes alone, including data retained from earlier owners.
@@ -18,6 +29,9 @@ public sealed partial class SnesObjectPoolController
         if (!Pool.TryGetOwnedSlot(actor.Index, out var slot))
             return origin;
 
+        if (actor is Sprite { Alive: true, X1ReleasedQueue: byte queue } &&
+            StartAddress is 0x0E68 or 0x1928)
+            Pool.WriteRetainedByte(actor.Index, 0x12, queue);
         switch (StartAddress, SlotSize, Capacity)
         {
             case (0x0E68, 64, 15) when actor is X1ArmorCapsuleHologramEffect or HUD.X1CapsulePortraitHUD:

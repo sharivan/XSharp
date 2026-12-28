@@ -47,6 +47,16 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         set => SetState(value);
     }
 
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal byte DisplayQueue { get; private set; } = 4;
+
+    private void SelectQueue(byte queue)
+    {
+        if (DisplayQueue == queue) return;
+        DisplayQueue = queue;
+        Engine.RefreshObjectOrder(this);
+    }
+
     public int TrunkIndex
     {
         get;
@@ -100,6 +110,9 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
 
     private void OnIdle(EntityState state, long frameCounter)
     {
+        // $81:B20E writes four on the first resting visit, after the
+        // visit that reaches the destination at $81:B22F.
+        SelectQueue(4);
         var origin = PixelOrigin;
         var targetOrigin = TrunkBase.GetTrunkPositionFromIndex(TrunkIndex);
 
@@ -111,6 +124,7 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
     {
         if (Engine.UpdatePlayerPhysicsBeforeActors && FrameCounter == 0)
             return;
+        SelectQueue(6); // $81:B221, with the first upward pixel.
         var origin = PixelOrigin;
         var targetOrigin = TrunkBase.GetTrunkPositionFromIndex(TrunkIndex);
 
@@ -209,7 +223,8 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         AutoAdjustOnTheFloor = false;
         CollisionData = CollisionData.SOLID;
 
-        SendToBack();
+        DisplayQueue = 4;
+        if (Engine.CurrentGame != Content.OriginalGame.X1) SendToBack();
 
         if (initiallyStacked ?? TrunkBase.FirstRegenerating)
         {

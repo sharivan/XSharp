@@ -33,6 +33,29 @@ the peer. The lists describe submission, including objects that never
 overlap. They cannot prove individual tile coverage, clipping or the
 final PPU result. Older records without draw metadata supply no pairs.
 
+## X1 list selection and ties
+
+The ordinary loop at $80:D23D..D29D visits shot records at $1228, the
+$0C98 group, child objects at $1428, stage records at $1628, enemies
+at $0E68 and finally effects at $1928. Each sweep is ascending. In
+particular, an enemy and a shot on the same list can have opposite
+address and submission orders. The dash spark and Snowball retain
++$12 when the allocator recycles a record. Tombot changes lists at
+takeoff. At $81:B20E..B221 the rising trunk keeps its list through the
+update on which it arrives. The next idle dispatch selects the other
+list. Unreviewed objects retain the existing engine ordering.
+
+The [Batton Bone trace](../native-code/x1/x1-actor-batton-bone.md)
+explains the second type of small $10 effect in the opening. At
+$87:A3C8, only whole coordinates are copied. The slot keeps both
+fractions. At $82:ED9E the row $86:DD51 selects resource $4A, sheet
+$4B, program three and list six. Bits 4..6 of +$11 survive the low
+nibble merge. The initial visit has image 9 without submission.
+Visits 1..18 display images 9..12, and visit 19 retires on the
+existing script end bit. The animation continues independently of
+the parent. The five controller replays check the script state at
+every matched address, including the invisible initial visit.
+
 ## X3 stage 07
 
 The checks use the USA image already supplied to the project. Independent

@@ -550,6 +550,7 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
 /// <summary>Vehicle dust ($09/00) uses the shared 24-update smoke sequence.</summary>
 public sealed partial class RideArmorDust : X1ExpandingSmoke
 {
+    protected override byte? OriginalObjectQueue => 0xFF;
     public override bool InitializeInCurrentUpdate => true;
 
     public static void EmitPair(Sprite armor)

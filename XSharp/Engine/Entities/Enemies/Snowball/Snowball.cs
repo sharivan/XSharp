@@ -89,6 +89,9 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
     }
     #endregion
 
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal byte RetainedQueue { get; set; }
+
     public SnowballState State
     {
         get => GetState<SnowballState>();

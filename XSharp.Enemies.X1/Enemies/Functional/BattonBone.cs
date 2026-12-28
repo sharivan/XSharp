@@ -8,6 +8,8 @@ namespace XSharp.Enemies.X1;
 /// <summary>Bone variant of the original Batton controller, using assembly $4B and resource $4A.</summary>
 public sealed class BattonBone : BattonControl, IX1StageGraphicsController
 {
+    protected override byte? OriginalObjectQueue => 4;
+
     void IX1StageGraphicsController.Measure(ref X1StageGraphicsWork work) => work.BattonBone();
 
     public static EnemyDefinition Data { get; } = new(typeof(BattonBone), new(EnemyMotion.Dive, EnemyAttack.None, Health: 2, Damage: 1), nativeAnimation: true)
@@ -31,5 +33,6 @@ public sealed class BattonBone : BattonControl, IX1StageGraphicsController
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<BattonBoneTrail>();
     }
 }

@@ -69,6 +69,12 @@ public partial class CommonEnemyIntegrationTests
         for (int frame = 188; frame <= 201; frame++)
             TickRecoveryActor(bat);
 
+        // $87:A2B0 decrements a clock separate from the first aim.
+        // The child is allocated from the small-effect pool on visit 8.
+        var wing = Assert.Single(engine.Entities.OfType<BattonBoneTrail>());
+        Assert.Equal(new Vector(1629, 1107), wing.Origin);
+        Assert.Equal(0, wing.NativeSlot);
+
         // Start at the captured $1228 launch position, including its retained fraction.
         // The weapon and receiver supply their own damage, velocity and hitboxes.
         player.Origin = (1569.40625, 1101.41015625);
@@ -111,6 +117,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(FixedSingle.ZERO, bat.Health);
         Assert.True(bat.MarkedToRemove);
         Assert.False(bat.KilledOnOffscreen);
+        var second = Assert.Single(engine.Entities.OfType<BattonBoneTrail>(), effect => effect != wing);
+        Assert.Equal(new Vector(1622, 1111), second.Origin);
+        Assert.Equal(1, second.NativeSlot);
+        Assert.False(wing.MarkedToRemove || second.MarkedToRemove);
         Assert.Equal(LemonState.EXPLODING, lemon.State);
         Assert.Equal((ushort)42389, engine.RNG.Value);
     }

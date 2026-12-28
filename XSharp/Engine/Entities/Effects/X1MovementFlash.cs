@@ -6,6 +6,8 @@ public sealed class X1MovementFlash : SpriteEffect, IX1SmallPoolEffect
 {
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal byte RetainedQueue { get; set; }
     public int NativeSlot { get; private set; }
     public bool WallKick { get; private set; }
     private EntityReference<Player> owner;

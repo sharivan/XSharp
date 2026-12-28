@@ -145,7 +145,8 @@ public abstract partial class Sprite : Entity, IRenderable
 
     // +$12 chooses a submission queue. The +$11 priority bits select a
     // plane relative to the maps, so those bits alone cannot order two OBJs.
-    protected virtual byte? OriginalObjectQueue => null;
+    protected virtual byte? OriginalObjectQueue => Engine?.CurrentGame == Content.OriginalGame.X1
+        ? X1ObjectQueue : null;
 
     internal const int PlayerDrawGroup = 3;
 
@@ -174,8 +175,8 @@ public abstract partial class Sprite : Entity, IRenderable
         for (int i = 0; i < sprites.Count; i++)
         {
             Sprite other = sprites[i];
-            if (other.DrawGroup is not int previous) continue;
-            if (group > previous || group == previous && ControllerPriority >= other.ControllerPriority)
+            if (other == this || other.DrawGroup is not int previous) continue;
+            if (group > previous || group == previous && SubmittedAfter(other))
                 return i;
         }
         return -1;
