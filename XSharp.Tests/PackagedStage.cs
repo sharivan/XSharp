@@ -72,10 +72,10 @@ internal sealed class PackagedStage : IDisposable
         }
     }
 
-    public void LoadX1(int stage, ushort checkpoint) => Load(OriginalGame.X1, stage, checkpoint);
+    public void LoadX1(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X1, stage, checkpoint, levelTest);
     public void LoadX2(int stage, ushort checkpoint) => Load(OriginalGame.X2, stage, checkpoint);
 
-    private void Load(OriginalGame game, int stage, ushort checkpoint)
+    private void Load(OriginalGame game, int stage, ushort checkpoint, bool levelTest = false)
     {
         // Use the data files under the same logical names as the optional
         // package. A silent stream satisfies the legacy shot sound lookup.
@@ -101,7 +101,11 @@ internal sealed class PackagedStage : IDisposable
 
         var file = NativeStageFiles.Resolve(Path.Combine(root, "XSharp.LevelSandbox", "Assets", "Levels", game.ToString(), $"{stage:00}.xlevel"));
         var level = LevelDefinition.FromFile(file);
-        var manager = new CampaignGameManager(game.ToString(), [level], level.Id) { SourceGame = game };
+        // Partial playback can import the movie inventory in an isolated
+        // level. A real campaign keeps ownership of its progression.
+        GameManager manager = levelTest
+            ? new LevelTestGameManager(level)
+            : new CampaignGameManager(game.ToString(), [level], level.Id) { SourceGame = game };
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Game, manager);
         Game.LoadLevel(level, checkpoint);
     }

@@ -724,7 +724,15 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
     identity = inspect_movie(movie)
     inputs = controls(movie, identity)
     source, pin = reference(identity, entry, captures, root)
-    if source:
+    read_native = (lambda: open_binary(source)) if source else None
+    return compare_records(trace, identity, inputs, read_native, pin, entry, root,
+                           observer=observer, actor_observer=actor_observer)
+
+
+def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=ROOT, *,
+                    observer=None, actor_observer=None):
+    """Check already identified records. Only compare() authenticates a BK2."""
+    if read_native:
         from movie_scene_actors import ActorComparison
         actor_comparison = ActorComparison(identity['game'], actor_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
@@ -740,13 +748,13 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
         for name in X1_TIMERS:
             metrics['x1' + name[0].upper() + name[1:]] = dict(equal=0, different=0, unavailable=0)
     animation = None
-    password = PasswordComparison() if source and identity['game'] == 'x1' else None
+    password = PasswordComparison() if read_native and identity['game'] == 'x1' else None
     observations = Counter()
     registry = {}
     digest = hashlib.sha256()
     engine_digest = hashlib.sha256()
     missing = set()
-    with open_binary(trace) as stream, (open_binary(source) if source else nullcontext()) as native:
+    with open_binary(trace) as stream, (read_native() if read_native else nullcontext()) as native:
         for frame, keys in enumerate(inputs):
             line = stream.readline()
             require(line, f'Missing managed frame {frame}')
@@ -792,14 +800,14 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
             require(not native.read(1), 'Excess native length')
             require(digest.hexdigest() == pin, 'Wrong native scene digest')
     result = dict(**identity, wholeSceneParity=False, unmapped=sorted(missing),
-                  status='compared' if source else 'managed-only', observedStates=len(inputs),
-                  comparedStates=len(inputs) if source else 0, observations=dict(observations),
+                  status='compared' if read_native else 'managed-only', observedStates=len(inputs),
+                  comparedStates=len(inputs) if read_native else 0, observations=dict(observations),
                   traceSha256=engine_digest.hexdigest())
     if animation is not None:
         result['x2PlayerAnimation'] = animation.report()
     if password is not None and password.states:
         result['x1Password'] = password.report()
-    if source:
+    if read_native:
         result.update(sceneSha256=pin, metrics=metrics, actorComparison=actor_comparison.report())
     else:
         kind = ((entry or {}).get('native') or {}).get('kind', 'none')

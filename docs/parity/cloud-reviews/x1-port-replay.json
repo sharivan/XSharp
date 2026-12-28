@@ -1,0 +1,3433 @@
+{
+  "wholeSceneParity": false,
+  "scope": "Partial low WRAM comparisons, not BK2 validation.",
+  "byFieldOrder": [
+    "equal",
+    "different",
+    "unavailable"
+  ],
+  "modeledInitialPlacements": {
+    "walls": [
+      22,
+      25,
+      28
+    ]
+  },
+  "controlledInputs": {
+    "capsule": 662
+  },
+  "excludedResetStates": {
+    "ride": 15
+  },
+  "routes": {
+    "iceless": {
+      "clips": [
+        "iceless"
+      ],
+      "states": 419,
+      "sceneSha256": "875310e5544f4bc8bd4856375918cb7233ce9c19f60780625a5877ccc6377ed2",
+      "unmapped": [
+        "actor-specific memory",
+        "native actor identity and inactive slots",
+        "partial savestate import",
+        "presentation overrides",
+        "remaining global state"
+      ],
+      "globals": {
+        "equal": 17011,
+        "different": 0,
+        "unavailable": 4777,
+        "byField": {
+          "armorMask": [
+            419,
+            0,
+            0
+          ],
+          "bounds": [
+            419,
+            0,
+            0
+          ],
+          "brightness": [
+            419,
+            0,
+            0
+          ],
+          "camera": [
+            419,
+            0,
+            0
+          ],
+          "chargeClock": [
+            419,
+            0,
+            0
+          ],
+          "chargePaletteTimer": [
+            419,
+            0,
+            0
+          ],
+          "chargePhase": [
+            419,
+            0,
+            0
+          ],
+          "checkpoint": [
+            419,
+            0,
+            0
+          ],
+          "chipMask": [
+            0,
+            0,
+            419
+          ],
+          "controllerFamily": [
+            419,
+            0,
+            0
+          ],
+          "health": [
+            419,
+            0,
+            0
+          ],
+          "healthCapacity": [
+            419,
+            0,
+            0
+          ],
+          "heartTankCount": [
+            419,
+            0,
+            0
+          ],
+          "image": [
+            419,
+            0,
+            0
+          ],
+          "imageTimer": [
+            419,
+            0,
+            0
+          ],
+          "invincibilityTimer": [
+            419,
+            0,
+            0
+          ],
+          "lives": [
+            419,
+            0,
+            0
+          ],
+          "logicCounter": [
+            419,
+            0,
+            0
+          ],
+          "motionCameraHealthRng": [
+            419,
+            0,
+            0
+          ],
+          "position": [
+            419,
+            0,
+            0
+          ],
+          "rawStateFamily": [
+            419,
+            0,
+            0
+          ],
+          "readyRemaining": [
+            0,
+            0,
+            419
+          ],
+          "requestedBounds": [
+            419,
+            0,
+            0
+          ],
+          "resourceKey": [
+            419,
+            0,
+            0
+          ],
+          "rideArmorMask": [
+            0,
+            0,
+            419
+          ],
+          "rng": [
+            419,
+            0,
+            0
+          ],
+          "selectedWeaponOffset": [
+            419,
+            0,
+            0
+          ],
+          "stage": [
+            419,
+            0,
+            0
+          ],
+          "subTanks": [
+            419,
+            0,
+            0
+          ],
+          "taskCounter": [
+            419,
+            0,
+            0
+          ],
+          "velocity": [
+            419,
+            0,
+            0
+          ],
+          "weaponEnergy": [
+            419,
+            0,
+            0
+          ],
+          "weaponMask": [
+            419,
+            0,
+            0
+          ],
+          "x1ActionTimer": [
+            68,
+            0,
+            351
+          ],
+          "x1BusterShooting": [
+            419,
+            0,
+            0
+          ],
+          "x1BusterTimer": [
+            0,
+            0,
+            419
+          ],
+          "x1ChargeCue": [
+            419,
+            0,
+            0
+          ],
+          "x1ChargePaletteIndex": [
+            419,
+            0,
+            0
+          ],
+          "x1ChargePaletteLevel": [
+            419,
+            0,
+            0
+          ],
+          "x1ChargedBusterActive": [
+            419,
+            0,
+            0
+          ],
+          "x1DashTimer": [
+            31,
+            0,
+            388
+          ],
+          "x1Facing": [
+            419,
+            0,
+            0
+          ],
+          "x1PlayerActive": [
+            419,
+            0,
+            0
+          ],
+          "x1PreviousScroll": [
+            419,
+            0,
+            0
+          ],
+          "x1ResourceRequest": [
+            419,
+            0,
+            0
+          ],
+          "x1RideArmorCursor": [
+            0,
+            0,
+            419
+          ],
+          "x1SavedControllerFamily": [
+            89,
+            0,
+            330
+          ],
+          "x1SlideTimer": [
+            5,
+            0,
+            414
+          ],
+          "x1WalkingResume": [
+            419,
+            0,
+            0
+          ],
+          "x1WallKickSubstate": [
+            52,
+            0,
+            367
+          ],
+          "x1WallSide": [
+            6,
+            0,
+            413
+          ],
+          "x2BaseCharging": [
+            0,
+            0,
+            419
+          ]
+        },
+        "firstDifference": {}
+      },
+      "pools": {
+        "enemy": {
+          "occupied": 710,
+          "matched": 710,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 3387,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "direction": [
+                101,
+                0,
+                0
+              ],
+              "lifecycle": [
+                710,
+                0,
+                0
+              ],
+              "phase": [
+                419,
+                0,
+                0
+              ],
+              "position": [
+                710,
+                0,
+                0
+              ],
+              "step": [
+                419,
+                0,
+                0
+              ],
+              "supported": [
+                419,
+                0,
+                0
+              ],
+              "velocity": [
+                609,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "shot": {
+          "occupied": 0,
+          "matched": 0,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 0,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {},
+            "firstDifference": {}
+          }
+        },
+        "child": {
+          "occupied": 20,
+          "matched": 20,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 78,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "lifecycle": [
+                20,
+                0,
+                0
+              ],
+              "position": [
+                20,
+                0,
+                0
+              ],
+              "shotAge": [
+                18,
+                0,
+                0
+              ],
+              "velocity": [
+                20,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "item": {
+          "occupied": 160,
+          "matched": 160,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 957,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "animationFrame": [
+                159,
+                0,
+                0
+              ],
+              "collected": [
+                159,
+                0,
+                0
+              ],
+              "lifecycle": [
+                160,
+                0,
+                0
+              ],
+              "position": [
+                160,
+                0,
+                0
+              ],
+              "velocity": [
+                160,
+                0,
+                0
+              ],
+              "visible": [
+                159,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "effect": {
+          "occupied": 217,
+          "matched": 217,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 1886,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "animationCursor": [
+                217,
+                0,
+                0
+              ],
+              "animationFlags": [
+                217,
+                0,
+                0
+              ],
+              "image": [
+                217,
+                0,
+                0
+              ],
+              "imageTimer": [
+                217,
+                0,
+                0
+              ],
+              "lifecycle": [
+                217,
+                0,
+                0
+              ],
+              "parameter": [
+                217,
+                0,
+                0
+              ],
+              "position": [
+                217,
+                0,
+                0
+              ],
+              "verticalVelocity": [
+                150,
+                0,
+                0
+              ],
+              "visible": [
+                217,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "event": {
+          "occupied": 297,
+          "matched": 297,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 1781,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "backward": [
+                297,
+                0,
+                0
+              ],
+              "forward": [
+                297,
+                0,
+                0
+              ],
+              "lifecycle": [
+                297,
+                0,
+                0
+              ],
+              "phase": [
+                297,
+                0,
+                0
+              ],
+              "position": [
+                297,
+                0,
+                0
+              ],
+              "side": [
+                296,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        }
+      }
+    },
+    "walls": {
+      "clips": [
+        "x1-collision-regression"
+      ],
+      "states": 1150,
+      "sceneSha256": "1cf145d23c7b29941b51a8006c872d9ea16756266bce2484242700009e9288e9",
+      "unmapped": [
+        "actor-specific memory",
+        "native actor identity and inactive slots",
+        "partial savestate import",
+        "presentation overrides",
+        "remaining global state"
+      ],
+      "globals": {
+        "equal": 46068,
+        "different": 0,
+        "unavailable": 13732,
+        "byField": {
+          "armorMask": [
+            1150,
+            0,
+            0
+          ],
+          "bounds": [
+            1150,
+            0,
+            0
+          ],
+          "brightness": [
+            1150,
+            0,
+            0
+          ],
+          "camera": [
+            1150,
+            0,
+            0
+          ],
+          "chargeClock": [
+            1150,
+            0,
+            0
+          ],
+          "chargePaletteTimer": [
+            1150,
+            0,
+            0
+          ],
+          "chargePhase": [
+            1150,
+            0,
+            0
+          ],
+          "checkpoint": [
+            1150,
+            0,
+            0
+          ],
+          "chipMask": [
+            0,
+            0,
+            1150
+          ],
+          "controllerFamily": [
+            1150,
+            0,
+            0
+          ],
+          "health": [
+            1150,
+            0,
+            0
+          ],
+          "healthCapacity": [
+            1150,
+            0,
+            0
+          ],
+          "heartTankCount": [
+            1150,
+            0,
+            0
+          ],
+          "image": [
+            1150,
+            0,
+            0
+          ],
+          "imageTimer": [
+            1150,
+            0,
+            0
+          ],
+          "invincibilityTimer": [
+            1150,
+            0,
+            0
+          ],
+          "lives": [
+            1150,
+            0,
+            0
+          ],
+          "logicCounter": [
+            1150,
+            0,
+            0
+          ],
+          "motionCameraHealthRng": [
+            1150,
+            0,
+            0
+          ],
+          "position": [
+            1150,
+            0,
+            0
+          ],
+          "rawStateFamily": [
+            1150,
+            0,
+            0
+          ],
+          "readyRemaining": [
+            0,
+            0,
+            1150
+          ],
+          "requestedBounds": [
+            1150,
+            0,
+            0
+          ],
+          "resourceKey": [
+            1150,
+            0,
+            0
+          ],
+          "rideArmorMask": [
+            0,
+            0,
+            1150
+          ],
+          "rng": [
+            1150,
+            0,
+            0
+          ],
+          "selectedWeaponOffset": [
+            1150,
+            0,
+            0
+          ],
+          "stage": [
+            1150,
+            0,
+            0
+          ],
+          "subTanks": [
+            1150,
+            0,
+            0
+          ],
+          "taskCounter": [
+            1150,
+            0,
+            0
+          ],
+          "velocity": [
+            1150,
+            0,
+            0
+          ],
+          "weaponEnergy": [
+            1150,
+            0,
+            0
+          ],
+          "weaponMask": [
+            1150,
+            0,
+            0
+          ],
+          "x1ActionTimer": [
+            46,
+            0,
+            1104
+          ],
+          "x1BusterShooting": [
+            1150,
+            0,
+            0
+          ],
+          "x1BusterTimer": [
+            0,
+            0,
+            1150
+          ],
+          "x1ChargeCue": [
+            1150,
+            0,
+            0
+          ],
+          "x1ChargePaletteIndex": [
+            1150,
+            0,
+            0
+          ],
+          "x1ChargePaletteLevel": [
+            1150,
+            0,
+            0
+          ],
+          "x1ChargedBusterActive": [
+            1150,
+            0,
+            0
+          ],
+          "x1DashTimer": [
+            22,
+            0,
+            1128
+          ],
+          "x1Facing": [
+            1150,
+            0,
+            0
+          ],
+          "x1PlayerActive": [
+            1150,
+            0,
+            0
+          ],
+          "x1PreviousScroll": [
+            1150,
+            0,
+            0
+          ],
+          "x1ResourceRequest": [
+            1150,
+            0,
+            0
+          ],
+          "x1RideArmorCursor": [
+            0,
+            0,
+            1150
+          ],
+          "x1SavedControllerFamily": [
+            0,
+            0,
+            1150
+          ],
+          "x1SlideTimer": [
+            0,
+            0,
+            1150
+          ],
+          "x1WalkingResume": [
+            1150,
+            0,
+            0
+          ],
+          "x1WallKickSubstate": [
+            0,
+            0,
+            1150
+          ],
+          "x1WallSide": [
+            0,
+            0,
+            1150
+          ],
+          "x2BaseCharging": [
+            0,
+            0,
+            1150
+          ]
+        },
+        "firstDifference": {}
+      },
+      "pools": {
+        "enemy": {
+          "occupied": 1150,
+          "matched": 1150,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 6900,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "lifecycle": [
+                1150,
+                0,
+                0
+              ],
+              "phase": [
+                1150,
+                0,
+                0
+              ],
+              "position": [
+                1150,
+                0,
+                0
+              ],
+              "step": [
+                1150,
+                0,
+                0
+              ],
+              "supported": [
+                1150,
+                0,
+                0
+              ],
+              "velocity": [
+                1150,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "shot": {
+          "occupied": 0,
+          "matched": 0,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 0,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {},
+            "firstDifference": {}
+          }
+        },
+        "child": {
+          "occupied": 0,
+          "matched": 0,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 0,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {},
+            "firstDifference": {}
+          }
+        },
+        "item": {
+          "occupied": 0,
+          "matched": 0,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 0,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {},
+            "firstDifference": {}
+          }
+        },
+        "effect": {
+          "occupied": 186,
+          "matched": 186,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 1663,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "animationCursor": [
+                186,
+                0,
+                0
+              ],
+              "animationFlags": [
+                186,
+                0,
+                0
+              ],
+              "image": [
+                186,
+                0,
+                0
+              ],
+              "imageTimer": [
+                186,
+                0,
+                0
+              ],
+              "lifecycle": [
+                186,
+                0,
+                0
+              ],
+              "parameter": [
+                186,
+                0,
+                0
+              ],
+              "position": [
+                186,
+                0,
+                0
+              ],
+              "verticalVelocity": [
+                175,
+                0,
+                0
+              ],
+              "visible": [
+                186,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "event": {
+          "occupied": 2210,
+          "matched": 2210,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 10082,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "backward": [
+                1150,
+                0,
+                0
+              ],
+              "forward": [
+                1150,
+                0,
+                0
+              ],
+              "lifecycle": [
+                2210,
+                0,
+                0
+              ],
+              "phase": [
+                2210,
+                0,
+                0
+              ],
+              "position": [
+                1152,
+                0,
+                0
+              ],
+              "region": [
+                1060,
+                0,
+                0
+              ],
+              "side": [
+                1150,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        }
+      }
+    },
+    "opening": {
+      "clips": [
+        "penguin-stage-begin",
+        "penguin-stage-cave"
+      ],
+      "states": 3830,
+      "sceneSha256": "f41ea687809da2b6b59903daa8471f2367c313cd01b162736de9a1212c50b862",
+      "unmapped": [
+        "actor-specific memory",
+        "native actor identity and inactive slots",
+        "partial savestate import",
+        "presentation overrides",
+        "remaining global state"
+      ],
+      "globals": {
+        "equal": 142384,
+        "different": 960,
+        "unavailable": 55816,
+        "byField": {
+          "armorMask": [
+            3830,
+            0,
+            0
+          ],
+          "bounds": [
+            2742,
+            59,
+            1029
+          ],
+          "brightness": [
+            3830,
+            0,
+            0
+          ],
+          "camera": [
+            3830,
+            0,
+            0
+          ],
+          "chargeClock": [
+            3702,
+            0,
+            128
+          ],
+          "chargePaletteTimer": [
+            3702,
+            0,
+            128
+          ],
+          "chargePhase": [
+            3702,
+            0,
+            128
+          ],
+          "checkpoint": [
+            3830,
+            0,
+            0
+          ],
+          "chipMask": [
+            0,
+            0,
+            3830
+          ],
+          "controllerFamily": [
+            3702,
+            0,
+            128
+          ],
+          "health": [
+            3702,
+            0,
+            128
+          ],
+          "healthCapacity": [
+            3830,
+            0,
+            0
+          ],
+          "heartTankCount": [
+            3830,
+            0,
+            0
+          ],
+          "image": [
+            3702,
+            0,
+            128
+          ],
+          "imageTimer": [
+            3702,
+            0,
+            128
+          ],
+          "invincibilityTimer": [
+            2802,
+            0,
+            1028
+          ],
+          "lives": [
+            3830,
+            0,
+            0
+          ],
+          "logicCounter": [
+            3830,
+            0,
+            0
+          ],
+          "motionCameraHealthRng": [
+            3702,
+            0,
+            128
+          ],
+          "position": [
+            3702,
+            0,
+            128
+          ],
+          "rawStateFamily": [
+            2801,
+            901,
+            128
+          ],
+          "readyRemaining": [
+            127,
+            0,
+            3703
+          ],
+          "requestedBounds": [
+            3702,
+            0,
+            128
+          ],
+          "resourceKey": [
+            3675,
+            0,
+            155
+          ],
+          "rideArmorMask": [
+            0,
+            0,
+            3830
+          ],
+          "rng": [
+            3830,
+            0,
+            0
+          ],
+          "selectedWeaponOffset": [
+            3702,
+            0,
+            128
+          ],
+          "stage": [
+            3830,
+            0,
+            0
+          ],
+          "subTanks": [
+            3830,
+            0,
+            0
+          ],
+          "taskCounter": [
+            3830,
+            0,
+            0
+          ],
+          "velocity": [
+            3702,
+            0,
+            128
+          ],
+          "weaponEnergy": [
+            0,
+            0,
+            3830
+          ],
+          "weaponMask": [
+            3830,
+            0,
+            0
+          ],
+          "x1ActionTimer": [
+            80,
+            0,
+            3750
+          ],
+          "x1BusterShooting": [
+            2771,
+            0,
+            1059
+          ],
+          "x1BusterTimer": [
+            564,
+            0,
+            3266
+          ],
+          "x1ChargeCue": [
+            3702,
+            0,
+            128
+          ],
+          "x1ChargePaletteIndex": [
+            3702,
+            0,
+            128
+          ],
+          "x1ChargePaletteLevel": [
+            3702,
+            0,
+            128
+          ],
+          "x1ChargedBusterActive": [
+            3702,
+            0,
+            128
+          ],
+          "x1DashTimer": [
+            0,
+            0,
+            3830
+          ],
+          "x1Facing": [
+            2771,
+            0,
+            1059
+          ],
+          "x1PlayerActive": [
+            3830,
+            0,
+            0
+          ],
+          "x1PreviousScroll": [
+            3702,
+            0,
+            128
+          ],
+          "x1ResourceRequest": [
+            3702,
+            0,
+            128
+          ],
+          "x1RideArmorCursor": [
+            0,
+            0,
+            3830
+          ],
+          "x1SavedControllerFamily": [
+            0,
+            0,
+            3830
+          ],
+          "x1SlideTimer": [
+            5,
+            0,
+            3825
+          ],
+          "x1WalkingResume": [
+            3702,
+            0,
+            128
+          ],
+          "x1WallKickSubstate": [
+            78,
+            0,
+            3752
+          ],
+          "x1WallSide": [
+            10,
+            0,
+            3820
+          ],
+          "x2BaseCharging": [
+            0,
+            0,
+            3830
+          ]
+        },
+        "firstDifference": {
+          "bounds": 2839,
+          "rawStateFamily": 2839
+        }
+      },
+      "pools": {
+        "enemy": {
+          "occupied": 6374,
+          "matched": 4965,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 1409,
+          "emptyLinked": 0,
+          "firstMismatch": {
+            "unmappedSelector": 2908
+          },
+          "fields": {
+            "equal": 33410,
+            "different": 5,
+            "unavailable": 1710,
+            "byField": {
+              "actionTimer": [
+                156,
+                0,
+                285
+              ],
+              "aimLeft": [
+                140,
+                0,
+                0
+              ],
+              "airborne": [
+                740,
+                0,
+                0
+              ],
+              "animationCursor": [
+                896,
+                0,
+                0
+              ],
+              "animationFlags": [
+                896,
+                0,
+                0
+              ],
+              "below": [
+                740,
+                0,
+                0
+              ],
+              "bone": [
+                1951,
+                0,
+                0
+              ],
+              "contact": [
+                740,
+                0,
+                0
+              ],
+              "counter": [
+                545,
+                0,
+                0
+              ],
+              "deathCounter": [
+                740,
+                0,
+                0
+              ],
+              "destruction": [
+                740,
+                0,
+                0
+              ],
+              "direction": [
+                896,
+                0,
+                0
+              ],
+              "grade": [
+                740,
+                0,
+                0
+              ],
+              "gravity": [
+                740,
+                0,
+                0
+              ],
+              "health": [
+                1597,
+                0,
+                285
+              ],
+              "history": [
+                545,
+                0,
+                0
+              ],
+              "image": [
+                1441,
+                0,
+                0
+              ],
+              "imageTimer": [
+                896,
+                0,
+                0
+              ],
+              "lifecycle": [
+                4965,
+                0,
+                0
+              ],
+              "phase": [
+                1597,
+                0,
+                285
+              ],
+              "position": [
+                4680,
+                0,
+                285
+              ],
+              "regenerationTimer": [
+                156,
+                0,
+                285
+              ],
+              "salvo": [
+                140,
+                0,
+                0
+              ],
+              "side": [
+                737,
+                3,
+                0
+              ],
+              "slopePhase": [
+                740,
+                0,
+                0
+              ],
+              "spentHealth": [
+                738,
+                2,
+                0
+              ],
+              "subphase": [
+                896,
+                0,
+                285
+              ],
+              "suppressDrop": [
+                740,
+                0,
+                0
+              ],
+              "velocity": [
+                1441,
+                0,
+                0
+              ],
+              "visible": [
+                1441,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {
+              "side": 1754,
+              "spentHealth": 1776
+            }
+          }
+        },
+        "shot": {
+          "occupied": 1001,
+          "matched": 1001,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 17010,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "action": [
+                197,
+                0,
+                0
+              ],
+              "animationCursor": [
+                813,
+                0,
+                0
+              ],
+              "animationFlags": [
+                813,
+                0,
+                0
+              ],
+              "animationTable": [
+                813,
+                0,
+                0
+              ],
+              "contactWords": [
+                813,
+                0,
+                0
+              ],
+              "direction": [
+                813,
+                0,
+                0
+              ],
+              "gunPose": [
+                813,
+                0,
+                0
+              ],
+              "hitboxPointer": [
+                813,
+                0,
+                0
+              ],
+              "image": [
+                813,
+                0,
+                0
+              ],
+              "imageTimer": [
+                813,
+                0,
+                0
+              ],
+              "lemonState": [
+                616,
+                0,
+                0
+              ],
+              "lifecycle": [
+                1001,
+                0,
+                0
+              ],
+              "parameter": [
+                813,
+                0,
+                0
+              ],
+              "pendingImpact": [
+                23,
+                0,
+                0
+              ],
+              "phase": [
+                813,
+                0,
+                0
+              ],
+              "position": [
+                1001,
+                0,
+                0
+              ],
+              "previousPixels": [
+                813,
+                0,
+                0
+              ],
+              "scanExclusion": [
+                813,
+                0,
+                0
+              ],
+              "semiCell": [
+                197,
+                0,
+                0
+              ],
+              "semiClock": [
+                197,
+                0,
+                0
+              ],
+              "semiState": [
+                197,
+                0,
+                0
+              ],
+              "status": [
+                813,
+                0,
+                0
+              ],
+              "step": [
+                197,
+                0,
+                0
+              ],
+              "velocity": [
+                1001,
+                0,
+                0
+              ],
+              "visible": [
+                1001,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "child": {
+          "occupied": 2006,
+          "matched": 2006,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 11149,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "fuseRemaining": [
+                696,
+                0,
+                0
+              ],
+              "fuseStage": [
+                696,
+                0,
+                0
+              ],
+              "image": [
+                870,
+                0,
+                0
+              ],
+              "lifecycle": [
+                2006,
+                0,
+                0
+              ],
+              "part": [
+                1129,
+                0,
+                0
+              ],
+              "phase": [
+                870,
+                0,
+                0
+              ],
+              "position": [
+                2006,
+                0,
+                0
+              ],
+              "velocity": [
+                2006,
+                0,
+                0
+              ],
+              "visible": [
+                870,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "item": {
+          "occupied": 560,
+          "matched": 560,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 3136,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "animationFrame": [
+                175,
+                0,
+                0
+              ],
+              "collected": [
+                553,
+                0,
+                0
+              ],
+              "drawEnabled": [
+                175,
+                0,
+                0
+              ],
+              "lifecycle": [
+                560,
+                0,
+                0
+              ],
+              "position": [
+                560,
+                0,
+                0
+              ],
+              "small": [
+                553,
+                0,
+                0
+              ],
+              "velocity": [
+                560,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "effect": {
+          "occupied": 5532,
+          "matched": 431,
+          "unlinked": 4093,
+          "ambiguous": 0,
+          "selectorMismatch": 250,
+          "unmappedSelector": 758,
+          "emptyLinked": 48,
+          "firstMismatch": {
+            "unlinked": 0,
+            "selectorMismatch": 1196,
+            "unmappedSelector": 2945,
+            "emptyLinked": 1204
+          },
+          "fields": {
+            "equal": 2580,
+            "different": 12,
+            "unavailable": 0,
+            "byField": {
+              "animationCursor": [
+                12,
+                0,
+                0
+              ],
+              "animationFlags": [
+                12,
+                0,
+                0
+              ],
+              "animationFrame": [
+                308,
+                0,
+                0
+              ],
+              "explosionAge": [
+                308,
+                0,
+                0
+              ],
+              "image": [
+                12,
+                0,
+                0
+              ],
+              "imageTimer": [
+                12,
+                0,
+                0
+              ],
+              "impactAge": [
+                105,
+                0,
+                0
+              ],
+              "lifecycle": [
+                431,
+                0,
+                0
+              ],
+              "parameter": [
+                425,
+                6,
+                0
+              ],
+              "position": [
+                425,
+                6,
+                0
+              ],
+              "sourceShot": [
+                105,
+                0,
+                0
+              ],
+              "visible": [
+                425,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {
+              "position": 2020,
+              "parameter": 2020
+            }
+          }
+        },
+        "event": {
+          "occupied": 4543,
+          "matched": 4543,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 15897,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "backward": [
+                753,
+                0,
+                0
+              ],
+              "forward": [
+                753,
+                0,
+                0
+              ],
+              "lifecycle": [
+                4543,
+                0,
+                0
+              ],
+              "phase": [
+                4543,
+                0,
+                0
+              ],
+              "position": [
+                765,
+                0,
+                0
+              ],
+              "region": [
+                3790,
+                0,
+                0
+              ],
+              "side": [
+                750,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        }
+      }
+    },
+    "capsule": {
+      "clips": [
+        "penguin-stage-capsule"
+      ],
+      "states": 1610,
+      "sceneSha256": "922a38a4a6aab176c67eaf6aa66474ce4f3ab340331f226cf48c64724f6b7e3b",
+      "unmapped": [
+        "actor-specific memory",
+        "native actor identity and inactive slots",
+        "partial savestate import",
+        "presentation overrides",
+        "remaining global state"
+      ],
+      "globals": {
+        "equal": 56605,
+        "different": 1366,
+        "unavailable": 25749,
+        "byField": {
+          "armorMask": [
+            1610,
+            0,
+            0
+          ],
+          "bounds": [
+            766,
+            46,
+            798
+          ],
+          "brightness": [
+            1610,
+            0,
+            0
+          ],
+          "camera": [
+            1610,
+            0,
+            0
+          ],
+          "chargeClock": [
+            1610,
+            0,
+            0
+          ],
+          "chargePaletteTimer": [
+            1610,
+            0,
+            0
+          ],
+          "chargePhase": [
+            1610,
+            0,
+            0
+          ],
+          "checkpoint": [
+            1610,
+            0,
+            0
+          ],
+          "chipMask": [
+            0,
+            0,
+            1610
+          ],
+          "controllerFamily": [
+            1610,
+            0,
+            0
+          ],
+          "health": [
+            1610,
+            0,
+            0
+          ],
+          "healthCapacity": [
+            1610,
+            0,
+            0
+          ],
+          "heartTankCount": [
+            1610,
+            0,
+            0
+          ],
+          "image": [
+            1610,
+            0,
+            0
+          ],
+          "imageTimer": [
+            1610,
+            0,
+            0
+          ],
+          "invincibilityTimer": [
+            151,
+            0,
+            1459
+          ],
+          "lives": [
+            1610,
+            0,
+            0
+          ],
+          "logicCounter": [
+            1610,
+            0,
+            0
+          ],
+          "motionCameraHealthRng": [
+            1610,
+            0,
+            0
+          ],
+          "position": [
+            1610,
+            0,
+            0
+          ],
+          "rawStateFamily": [
+            290,
+            1320,
+            0
+          ],
+          "readyRemaining": [
+            0,
+            0,
+            1610
+          ],
+          "requestedBounds": [
+            1610,
+            0,
+            0
+          ],
+          "resourceKey": [
+            1610,
+            0,
+            0
+          ],
+          "rideArmorMask": [
+            0,
+            0,
+            1610
+          ],
+          "rng": [
+            1610,
+            0,
+            0
+          ],
+          "selectedWeaponOffset": [
+            1610,
+            0,
+            0
+          ],
+          "stage": [
+            1610,
+            0,
+            0
+          ],
+          "subTanks": [
+            1610,
+            0,
+            0
+          ],
+          "taskCounter": [
+            1610,
+            0,
+            0
+          ],
+          "velocity": [
+            1610,
+            0,
+            0
+          ],
+          "weaponEnergy": [
+            0,
+            0,
+            1610
+          ],
+          "weaponMask": [
+            1610,
+            0,
+            0
+          ],
+          "x1ActionTimer": [
+            16,
+            0,
+            1594
+          ],
+          "x1BusterShooting": [
+            290,
+            0,
+            1320
+          ],
+          "x1BusterTimer": [
+            30,
+            0,
+            1580
+          ],
+          "x1ChargeCue": [
+            1610,
+            0,
+            0
+          ],
+          "x1ChargePaletteIndex": [
+            1610,
+            0,
+            0
+          ],
+          "x1ChargePaletteLevel": [
+            1610,
+            0,
+            0
+          ],
+          "x1ChargedBusterActive": [
+            1610,
+            0,
+            0
+          ],
+          "x1DashTimer": [
+            32,
+            0,
+            1578
+          ],
+          "x1Facing": [
+            290,
+            0,
+            1320
+          ],
+          "x1PlayerActive": [
+            1610,
+            0,
+            0
+          ],
+          "x1PreviousScroll": [
+            1610,
+            0,
+            0
+          ],
+          "x1ResourceRequest": [
+            1610,
+            0,
+            0
+          ],
+          "x1RideArmorCursor": [
+            0,
+            0,
+            1610
+          ],
+          "x1SavedControllerFamily": [
+            0,
+            0,
+            1610
+          ],
+          "x1SlideTimer": [
+            0,
+            0,
+            1610
+          ],
+          "x1WalkingResume": [
+            1610,
+            0,
+            0
+          ],
+          "x1WallKickSubstate": [
+            0,
+            0,
+            1610
+          ],
+          "x1WallSide": [
+            0,
+            0,
+            1610
+          ],
+          "x2BaseCharging": [
+            0,
+            0,
+            1610
+          ]
+        },
+        "firstDifference": {
+          "bounds": 98,
+          "rawStateFamily": 98
+        }
+      },
+      "pools": {
+        "enemy": {
+          "occupied": 2896,
+          "matched": 1610,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 1286,
+          "emptyLinked": 0,
+          "firstMismatch": {
+            "unmappedSelector": 167
+          },
+          "fields": {
+            "equal": 3220,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "lifecycle": [
+                1610,
+                0,
+                0
+              ],
+              "position": [
+                1610,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "shot": {
+          "occupied": 94,
+          "matched": 94,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 1419,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "action": [
+                17,
+                0,
+                0
+              ],
+              "animationCursor": [
+                65,
+                0,
+                0
+              ],
+              "animationFlags": [
+                65,
+                0,
+                0
+              ],
+              "animationTable": [
+                65,
+                0,
+                0
+              ],
+              "contactWords": [
+                65,
+                0,
+                0
+              ],
+              "direction": [
+                65,
+                0,
+                0
+              ],
+              "gunPose": [
+                65,
+                0,
+                0
+              ],
+              "hitboxPointer": [
+                65,
+                0,
+                0
+              ],
+              "image": [
+                65,
+                0,
+                0
+              ],
+              "imageTimer": [
+                65,
+                0,
+                0
+              ],
+              "lemonState": [
+                48,
+                0,
+                0
+              ],
+              "lifecycle": [
+                94,
+                0,
+                0
+              ],
+              "parameter": [
+                65,
+                0,
+                0
+              ],
+              "phase": [
+                65,
+                0,
+                0
+              ],
+              "position": [
+                94,
+                0,
+                0
+              ],
+              "previousPixels": [
+                65,
+                0,
+                0
+              ],
+              "scanExclusion": [
+                65,
+                0,
+                0
+              ],
+              "semiCell": [
+                17,
+                0,
+                0
+              ],
+              "semiClock": [
+                17,
+                0,
+                0
+              ],
+              "semiState": [
+                17,
+                0,
+                0
+              ],
+              "status": [
+                65,
+                0,
+                0
+              ],
+              "step": [
+                17,
+                0,
+                0
+              ],
+              "velocity": [
+                94,
+                0,
+                0
+              ],
+              "visible": [
+                94,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "child": {
+          "occupied": 0,
+          "matched": 0,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 0,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {},
+            "firstDifference": {}
+          }
+        },
+        "item": {
+          "occupied": 0,
+          "matched": 0,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 0,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {},
+            "firstDifference": {}
+          }
+        },
+        "effect": {
+          "occupied": 3607,
+          "matched": 165,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 3442,
+          "emptyLinked": 0,
+          "firstMismatch": {
+            "unmappedSelector": 204
+          },
+          "fields": {
+            "equal": 1470,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "animationCursor": [
+                165,
+                0,
+                0
+              ],
+              "animationFlags": [
+                165,
+                0,
+                0
+              ],
+              "image": [
+                165,
+                0,
+                0
+              ],
+              "imageTimer": [
+                165,
+                0,
+                0
+              ],
+              "lifecycle": [
+                165,
+                0,
+                0
+              ],
+              "parameter": [
+                165,
+                0,
+                0
+              ],
+              "position": [
+                165,
+                0,
+                0
+              ],
+              "verticalVelocity": [
+                150,
+                0,
+                0
+              ],
+              "visible": [
+                165,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "event": {
+          "occupied": 3319,
+          "matched": 3319,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {},
+          "fields": {
+            "equal": 10057,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "backward": [
+                33,
+                0,
+                0
+              ],
+              "forward": [
+                33,
+                0,
+                0
+              ],
+              "lifecycle": [
+                3319,
+                0,
+                0
+              ],
+              "phase": [
+                3319,
+                0,
+                0
+              ],
+              "position": [
+                35,
+                0,
+                0
+              ],
+              "region": [
+                3286,
+                0,
+                0
+              ],
+              "side": [
+                32,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        }
+      }
+    },
+    "ride": {
+      "clips": [
+        "penguin-stage-post-capsule",
+        "penguin-stage-ride-armor",
+        "penguin-stage-ending",
+        "penguin-fight"
+      ],
+      "states": 5413,
+      "sceneSha256": "453c6f9c39da8e224a1e2aa8ad5eef4ffa08f5a94cec877c4916d86cc6f302c6",
+      "unmapped": [
+        "actor-specific memory",
+        "native actor identity and inactive slots",
+        "partial savestate import",
+        "presentation overrides",
+        "remaining global state"
+      ],
+      "globals": {
+        "equal": 201214,
+        "different": 872,
+        "unavailable": 79390,
+        "byField": {
+          "armorMask": [
+            5413,
+            0,
+            0
+          ],
+          "bounds": [
+            5309,
+            0,
+            104
+          ],
+          "brightness": [
+            5382,
+            31,
+            0
+          ],
+          "camera": [
+            5413,
+            0,
+            0
+          ],
+          "chargeClock": [
+            5413,
+            0,
+            0
+          ],
+          "chargePaletteTimer": [
+            5413,
+            0,
+            0
+          ],
+          "chargePhase": [
+            5413,
+            0,
+            0
+          ],
+          "checkpoint": [
+            5413,
+            0,
+            0
+          ],
+          "chipMask": [
+            0,
+            0,
+            5413
+          ],
+          "controllerFamily": [
+            3675,
+            0,
+            1738
+          ],
+          "health": [
+            5413,
+            0,
+            0
+          ],
+          "healthCapacity": [
+            5413,
+            0,
+            0
+          ],
+          "heartTankCount": [
+            5413,
+            0,
+            0
+          ],
+          "image": [
+            5321,
+            0,
+            92
+          ],
+          "imageTimer": [
+            5321,
+            0,
+            92
+          ],
+          "invincibilityTimer": [
+            3621,
+            68,
+            1724
+          ],
+          "lives": [
+            5413,
+            0,
+            0
+          ],
+          "logicCounter": [
+            5413,
+            0,
+            0
+          ],
+          "motionCameraHealthRng": [
+            5413,
+            0,
+            0
+          ],
+          "position": [
+            5413,
+            0,
+            0
+          ],
+          "rawStateFamily": [
+            3465,
+            210,
+            1738
+          ],
+          "readyRemaining": [
+            0,
+            0,
+            5413
+          ],
+          "requestedBounds": [
+            5309,
+            0,
+            104
+          ],
+          "resourceKey": [
+            4776,
+            0,
+            637
+          ],
+          "rideArmorMask": [
+            0,
+            0,
+            5413
+          ],
+          "rng": [
+            5413,
+            0,
+            0
+          ],
+          "selectedWeaponOffset": [
+            5413,
+            0,
+            0
+          ],
+          "stage": [
+            5413,
+            0,
+            0
+          ],
+          "subTanks": [
+            5413,
+            0,
+            0
+          ],
+          "taskCounter": [
+            5413,
+            0,
+            0
+          ],
+          "velocity": [
+            5413,
+            0,
+            0
+          ],
+          "weaponEnergy": [
+            0,
+            0,
+            5413
+          ],
+          "weaponMask": [
+            4850,
+            563,
+            0
+          ],
+          "x1ActionTimer": [
+            292,
+            0,
+            5121
+          ],
+          "x1BusterShooting": [
+            3353,
+            0,
+            2060
+          ],
+          "x1BusterTimer": [
+            649,
+            0,
+            4764
+          ],
+          "x1ChargeCue": [
+            5413,
+            0,
+            0
+          ],
+          "x1ChargePaletteIndex": [
+            5413,
+            0,
+            0
+          ],
+          "x1ChargePaletteLevel": [
+            5413,
+            0,
+            0
+          ],
+          "x1ChargedBusterActive": [
+            5413,
+            0,
+            0
+          ],
+          "x1DashTimer": [
+            555,
+            0,
+            4858
+          ],
+          "x1Facing": [
+            3353,
+            0,
+            2060
+          ],
+          "x1PlayerActive": [
+            5413,
+            0,
+            0
+          ],
+          "x1PreviousScroll": [
+            5309,
+            0,
+            104
+          ],
+          "x1ResourceRequest": [
+            5413,
+            0,
+            0
+          ],
+          "x1RideArmorCursor": [
+            210,
+            0,
+            5203
+          ],
+          "x1SavedControllerFamily": [
+            164,
+            0,
+            5249
+          ],
+          "x1SlideTimer": [
+            84,
+            0,
+            5329
+          ],
+          "x1WalkingResume": [
+            4640,
+            0,
+            773
+          ],
+          "x1WallKickSubstate": [
+            157,
+            0,
+            5256
+          ],
+          "x1WallSide": [
+            94,
+            0,
+            5319
+          ],
+          "x2BaseCharging": [
+            0,
+            0,
+            5413
+          ]
+        },
+        "firstDifference": {
+          "brightness": 5382,
+          "invincibilityTimer": 873,
+          "weaponMask": 4850,
+          "rawStateFamily": 663
+        }
+      },
+      "pools": {
+        "enemy": {
+          "occupied": 11262,
+          "matched": 11226,
+          "unlinked": 36,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {
+            "unlinked": 0
+          },
+          "fields": {
+            "equal": 101634,
+            "different": 4259,
+            "unavailable": 0,
+            "byField": {
+              "action": [
+                1625,
+                0,
+                0
+              ],
+              "animationCursor": [
+                5476,
+                0,
+                0
+              ],
+              "animationFlags": [
+                5476,
+                0,
+                0
+              ],
+              "contact": [
+                401,
+                0,
+                0
+              ],
+              "counter": [
+                578,
+                0,
+                0
+              ],
+              "direction": [
+                7101,
+                0,
+                0
+              ],
+              "feedback": [
+                4782,
+                0,
+                0
+              ],
+              "gravity": [
+                401,
+                0,
+                0
+              ],
+              "groundTick": [
+                401,
+                0,
+                0
+              ],
+              "growthStep": [
+                401,
+                0,
+                0
+              ],
+              "health": [
+                10905,
+                0,
+                0
+              ],
+              "homeX": [
+                261,
+                0,
+                0
+              ],
+              "image": [
+                7647,
+                0,
+                0
+              ],
+              "imageTimer": [
+                5877,
+                0,
+                0
+              ],
+              "lifecycle": [
+                11226,
+                0,
+                0
+              ],
+              "pendingContact": [
+                261,
+                0,
+                0
+              ],
+              "phase": [
+                8747,
+                0,
+                0
+              ],
+              "position": [
+                7029,
+                4197,
+                0
+              ],
+              "quadrant": [
+                82,
+                0,
+                0
+              ],
+              "remaining": [
+                2870,
+                0,
+                0
+              ],
+              "routine": [
+                4782,
+                0,
+                0
+              ],
+              "slowdownHorizontal": [
+                82,
+                0,
+                0
+              ],
+              "slowdownUpward": [
+                82,
+                0,
+                0
+              ],
+              "spawnCounter": [
+                1735,
+                0,
+                0
+              ],
+              "subphase": [
+                5043,
+                0,
+                0
+              ],
+              "velocity": [
+                2486,
+                62,
+                0
+              ],
+              "visible": [
+                5877,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {
+              "position": 122,
+              "velocity": 4034
+            }
+          }
+        },
+        "shot": {
+          "occupied": 1106,
+          "matched": 1106,
+          "unlinked": 0,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 2,
+          "firstMismatch": {
+            "emptyLinked": 2957
+          },
+          "fields": {
+            "equal": 9216,
+            "different": 449,
+            "unavailable": 129,
+            "byField": {
+              "action": [
+                159,
+                0,
+                0
+              ],
+              "animationCursor": [
+                275,
+                0,
+                43
+              ],
+              "animationFlags": [
+                275,
+                0,
+                43
+              ],
+              "animationTable": [
+                318,
+                0,
+                0
+              ],
+              "contactWords": [
+                315,
+                3,
+                0
+              ],
+              "direction": [
+                318,
+                0,
+                0
+              ],
+              "gunPose": [
+                318,
+                0,
+                0
+              ],
+              "hitboxPointer": [
+                318,
+                0,
+                0
+              ],
+              "image": [
+                318,
+                0,
+                0
+              ],
+              "imageTimer": [
+                275,
+                0,
+                43
+              ],
+              "lemonState": [
+                159,
+                0,
+                0
+              ],
+              "lifecycle": [
+                1106,
+                0,
+                0
+              ],
+              "parameter": [
+                318,
+                0,
+                0
+              ],
+              "pendingImpact": [
+                7,
+                0,
+                0
+              ],
+              "phase": [
+                317,
+                1,
+                0
+              ],
+              "position": [
+                711,
+                395,
+                0
+              ],
+              "previousPixels": [
+                318,
+                0,
+                0
+              ],
+              "scanExclusion": [
+                317,
+                1,
+                0
+              ],
+              "semiCell": [
+                159,
+                0,
+                0
+              ],
+              "semiClock": [
+                116,
+                0,
+                0
+              ],
+              "semiState": [
+                159,
+                0,
+                0
+              ],
+              "status": [
+                318,
+                0,
+                0
+              ],
+              "step": [
+                159,
+                0,
+                0
+              ],
+              "velocity": [
+                1057,
+                49,
+                0
+              ],
+              "visible": [
+                1106,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {
+              "position": 2924,
+              "scanExclusion": 3500,
+              "contactWords": 3498,
+              "phase": 3500,
+              "velocity": 2924
+            }
+          }
+        },
+        "child": {
+          "occupied": 2394,
+          "matched": 25,
+          "unlinked": 2369,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
+          "firstMismatch": {
+            "unlinked": 3262
+          },
+          "fields": {
+            "equal": 194,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "animationCursor": [
+                24,
+                0,
+                0
+              ],
+              "animationFlags": [
+                24,
+                0,
+                0
+              ],
+              "image": [
+                24,
+                0,
+                0
+              ],
+              "imageTimer": [
+                24,
+                0,
+                0
+              ],
+              "lifecycle": [
+                25,
+                0,
+                0
+              ],
+              "position": [
+                25,
+                0,
+                0
+              ],
+              "velocity": [
+                24,
+                0,
+                0
+              ],
+              "visible": [
+                24,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        },
+        "item": {
+          "occupied": 4613,
+          "matched": 247,
+          "unlinked": 301,
+          "ambiguous": 0,
+          "selectorMismatch": 0,
+          "unmappedSelector": 4065,
+          "emptyLinked": 1266,
+          "firstMismatch": {
+            "unlinked": 1845,
+            "unmappedSelector": 82,
+            "emptyLinked": 1892
+          },
+          "fields": {
+            "equal": 1546,
+            "different": 1,
+            "unavailable": 0,
+            "byField": {
+              "animationFrame": [
+                213,
+                0,
+                0
+              ],
+              "collected": [
+                242,
+                0,
+                0
+              ],
+              "drawEnabled": [
+                109,
+                0,
+                0
+              ],
+              "lifecycle": [
+                247,
+                0,
+                0
+              ],
+              "position": [
+                247,
+                0,
+                0
+              ],
+              "small": [
+                138,
+                0,
+                0
+              ],
+              "velocity": [
+                246,
+                1,
+                0
+              ],
+              "visible": [
+                104,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {
+              "velocity": 955
+            }
+          }
+        },
+        "effect": {
+          "occupied": 10273,
+          "matched": 7532,
+          "unlinked": 2520,
+          "ambiguous": 0,
+          "selectorMismatch": 34,
+          "unmappedSelector": 187,
+          "emptyLinked": 31,
+          "firstMismatch": {
+            "unlinked": 1763,
+            "selectorMismatch": 3662,
+            "unmappedSelector": 688,
+            "emptyLinked": 1847
+          },
+          "fields": {
+            "equal": 53776,
+            "different": 4719,
+            "unavailable": 0,
+            "byField": {
+              "animationCursor": [
+                4935,
+                4,
+                0
+              ],
+              "animationFlags": [
+                4939,
+                0,
+                0
+              ],
+              "animationFrame": [
+                1982,
+                0,
+                0
+              ],
+              "explosionAge": [
+                1982,
+                0,
+                0
+              ],
+              "image": [
+                4935,
+                4,
+                0
+              ],
+              "imageTimer": [
+                4923,
+                16,
+                0
+              ],
+              "impactAge": [
+                91,
+                0,
+                0
+              ],
+              "lifecycle": [
+                7532,
+                0,
+                0
+              ],
+              "parameter": [
+                7526,
+                6,
+                0
+              ],
+              "position": [
+                3301,
+                4231,
+                0
+              ],
+              "sourceShot": [
+                91,
+                0,
+                0
+              ],
+              "velocity": [
+                1056,
+                0,
+                0
+              ],
+              "verticalVelocity": [
+                3399,
+                16,
+                0
+              ],
+              "visible": [
+                7084,
+                442,
+                0
+              ]
+            },
+            "firstDifference": {
+              "position": 1777,
+              "parameter": 4242,
+              "visible": 2391,
+              "image": 2512,
+              "imageTimer": 2512,
+              "animationCursor": 2512,
+              "verticalVelocity": 2512
+            }
+          }
+        },
+        "event": {
+          "occupied": 6569,
+          "matched": 2999,
+          "unlinked": 3485,
+          "ambiguous": 0,
+          "selectorMismatch": 85,
+          "unmappedSelector": 0,
+          "emptyLinked": 3267,
+          "firstMismatch": {
+            "unlinked": 2029,
+            "selectorMismatch": 2061,
+            "emptyLinked": 2146
+          },
+          "fields": {
+            "equal": 11441,
+            "different": 0,
+            "unavailable": 0,
+            "byField": {
+              "activation": [
+                326,
+                0,
+                0
+              ],
+              "backward": [
+                595,
+                0,
+                0
+              ],
+              "forward": [
+                595,
+                0,
+                0
+              ],
+              "lifecycle": [
+                2999,
+                0,
+                0
+              ],
+              "phase": [
+                2999,
+                0,
+                0
+              ],
+              "position": [
+                931,
+                0,
+                0
+              ],
+              "region": [
+                2078,
+                0,
+                0
+              ],
+              "side": [
+                592,
+                0,
+                0
+              ],
+              "target": [
+                326,
+                0,
+                0
+              ]
+            },
+            "firstDifference": {}
+          }
+        }
+      }
+    }
+  }
+}

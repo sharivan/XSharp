@@ -1,0 +1,92 @@
+"""Preserve the boundary between X1 port samples and actual movie input."""
+import hashlib
+import unittest
+
+from movie_scene_actors_x1 import POOLS
+import x1_port_replay as port
+
+
+class PortReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.report = port.scene.document(port.OUTPUT)
+
+    def test_retained_digests_overlap_and_controls(self):
+        self.assertIs(self.report['wholeSceneParity'], False)
+        self.assertEqual(self.report['byFieldOrder'], list(port.COUNTS))
+        self.assertEqual(self.report['modeledInitialPlacements'], {'walls': [22, 25, 28]})
+        self.assertEqual(self.report['controlledInputs'], {'capsule': 662})
+        self.assertEqual(self.report['excludedResetStates'], {'ride': 15})
+        self.assertEqual(set(self.report['routes']), set(port.ROUTES))
+        expected = dict(walls=1150, iceless=419, opening=3830, capsule=1610, ride=5413)
+        for key, route in self.report['routes'].items():
+            with self.subTest(route=key):
+                raw = port.capture(key)
+                self.assertEqual(route['clips'], list(port.ROUTES[key]))
+                self.assertEqual(route['states'], expected[key])
+                self.assertEqual(route['sceneSha256'], hashlib.sha256(raw).hexdigest())
+                pad = port.inputs(raw, key)
+                self.assertEqual(len(pad), route['states'])
+                self.assertIsNone(pad[0])
+                self.assertIn('partial savestate import', route['unmapped'])
+                self.assertIn('remaining global state', route['unmapped'])
+                if key == 'capsule':
+                    self.assertEqual(pad[946], pad[947])
+                    self.assertNotEqual(pad[947], 0)
+                    self.assertEqual(pad[948:1609], [0] * 661)
+
+    def test_each_hardware_button_has_its_own_host_bit(self):
+        for i, button in enumerate('B Y Select Start Up Down Left Right A X L R'.split()):
+            with self.subTest(button=button):
+                raw = bytearray(2 * port.scene.SIZE)
+                for address in (0xA7, 0xAB):
+                    start = port.scene.SIZE + address
+                    raw[start:start + 2] = (0x8000 >> i).to_bytes(2, 'little')
+                self.assertEqual(port.inputs(raw, 'iceless'), [None, port.scene.BUTTONS[button]])
+
+    def test_truncation_corrupt_edges_and_unexpected_takeover_are_rejected(self):
+        for offset in (0xA9, 0xAB, 0x1F48):
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                raw = bytearray(2 * port.scene.SIZE)
+                raw[port.scene.SIZE + offset] = 1
+                port.inputs(raw, 'iceless')
+        with self.assertRaises(ValueError):
+            port.inputs(bytes(port.scene.SIZE - 1), 'iceless')
+
+    def test_every_pool_and_observation_is_accounted_for(self):
+        for key, route in self.report['routes'].items():
+            with self.subTest(route=key):
+                pools = route['pools']
+                self.assertEqual(set(pools), {name for name, *_ in POOLS})
+                for pool in pools.values():
+                    self.assertEqual(pool['occupied'], sum(pool[k] for k in port.OUTCOMES))
+                    self.assertEqual(set(pool['firstMismatch']),
+                                     {k for k in (*port.OUTCOMES[1:], 'emptyLinked') if pool[k]})
+                self.assertEqual(len(route['globals']['byField']), 52)
+                for values in route['globals']['byField'].values():
+                    self.assertEqual(sum(values), route['states'])
+                for group in [route['globals'], *(p['fields'] for p in pools.values())]:
+                    by_field = group['byField']
+                    for i, field in enumerate(port.COUNTS):
+                        self.assertEqual(group[field], sum(v[i] for v in by_field.values()))
+                    self.assertEqual(set(group['firstDifference']), {k for k, v in by_field.items() if v[1]})
+                    for t in group['firstDifference'].values():
+                        self.assertIn(t, range(route['states']))
+
+    def test_kuwanger_heart_and_wall_control_keep_the_exact_observed_fields(self):
+        for key, states, checks, occupied, fields in (
+            ('iceless', 419, 17011, 1404, 8089), ('walls', 1150, 46068, 3546, 18645)
+        ):
+            route = self.report['routes'][key]
+            player, pools = route['globals'], route['pools'].values()
+            self.assertEqual((checks, 0), (player['equal'], player['different']))
+            for field in ('motionCameraHealthRng', 'controllerFamily', 'image', 'imageTimer',
+                          'bounds', 'requestedBounds', 'weaponMask', 'weaponEnergy'):
+                self.assertEqual(player['byField'][field], [states, 0, 0])
+            self.assertEqual(sum(p['occupied'] for p in pools), occupied)
+            self.assertEqual(sum(p['matched'] for p in pools), occupied)
+            self.assertEqual(sum(p['emptyLinked'] for p in pools), 0)
+            self.assertEqual([sum(p['fields'][k] for p in pools) for k in port.COUNTS], [fields, 0, 0])
+
+if __name__ == '__main__':
+    unittest.main()

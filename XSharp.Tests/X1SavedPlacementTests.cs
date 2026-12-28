@@ -174,7 +174,7 @@ public partial class CommonEnemyIntegrationTests
         if (retired) Assert.False(actor.SpawnOnNear);
     }
 
-    private static byte[] X1EventTable(LevelPackage level)
+    internal static byte[] X1EventTable(LevelPackage level)
     {
         var rows = level.Entries["events/native.json"].EnumerateArray().ToArray();
         var table = new byte[2048];
