@@ -11,6 +11,57 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0, "Automatic", 1, 1)]
+    [InlineData(0x10, "Automatic", 1, 1)]
+    [InlineData(0x12, "Automatic", 0, 1)]
+    [InlineData(0x12, AboveTiles, 1, 1)]
+    [InlineData(0x12, BehindTiles, 0, 0)]
+    public void TombotRaisesItsPriorityBeforeTheTwoFragments(int subtype, string actors, int start, int finish)
+    {
+        PrepareEventSpawning();
+        PrepareIglooGenerator();
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, LayerFixture("Automatic", actors));
+        Tombot body = engine.AddTombot((ushort)subtype, (100, 100));
+        body.Spawn();
+        FinishSpawn(body);
+        for (int i = 0; i < (body.ImmediateTakeoff ? 61 : 77); ++i)
+        {
+            Assert.Equal(start, body.Layer);
+            TickTombotActor(body);
+        }
+        Assert.Contains(body, engine.GetSprites(start));
+        Assert.Equal(3, engine.Entities.OfType<TombotTakeoffDust>().Count());
+        Assert.All(engine.Entities.OfType<TombotTakeoffDust>(), dust => Assert.Equal(start, dust.Layer));
+        Assert.Empty(engine.Entities.OfType<TombotLoad>());
+        TickTombotActor(body);
+        Assert.Equal(finish, body.Layer);
+        Assert.Contains(body, engine.GetSprites(finish));
+        Assert.DoesNotContain(body, engine.GetSprites(1 - finish));
+        Assert.Equal(2, engine.Entities.OfType<TombotLoad>().Count());
+        Assert.All(engine.Entities.OfType<TombotLoad>(), part => Assert.Equal(finish, part.Layer));
+    }
+
+    [Fact]
+    public void TombotFromIglooStartsBelowHighTilesAndChangesPlaneEvenWithAFullEffectPool()
+    {
+        PrepareEventSpawning();
+        var igloo = PrepareIglooGenerator();
+        Tombot body = igloo.SpawnTombot();
+        FinishSpawn(body);
+        engine.UseOriginalObjectSlots = true;
+        for (int i = 0; i < 31; i++)
+        {
+            TombotLoad part = engine.Entities.Create<TombotLoad>();
+            part.NativeSlot = i;
+            part.Spawn();
+        }
+        Assert.Contains(body, engine.GetSprites(0));
+        for (int i = 0; i < 62; i++) TickTombotActor(body);
+        Assert.Contains(body, engine.GetSprites(1));
+        Assert.Equal(31, engine.Entities.OfType<TombotLoad>().Count());
+    }
+
     private Igloo PrepareIglooGenerator()
     {
         PrepareArmorContent();

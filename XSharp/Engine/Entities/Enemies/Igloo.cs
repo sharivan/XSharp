@@ -154,6 +154,7 @@ public class Igloo : Enemy
         Tombot.Tombot tombot = Engine.Entities.Create<Tombot.Tombot>(new
         {
             ImmediateTakeoff = true,
+            LowPriorityTakeoff = true,
             Direction = player != null ? GetHorizontalDirection(player) : Direction.RIGHT
         });
         tombot.Origin = Origin + TOMBOT_SPAWN_OFFSET_Y * Vector.DOWN_VECTOR;

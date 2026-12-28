@@ -350,7 +350,7 @@ public sealed partial class SnesObjectPoolController
             case X1SmallExplosionEffect burst:
                 Selector(actor, 2, 5);
                 if (!actor.Alive) return;
-                Pool.WriteRetainedByte(owner, 0x11, 0x24);
+                Pool.WriteRetainedByte(owner, 0x11, (byte)(0x24 | burst.Layer << 4));
                 Pool.WriteRetainedByte(owner, 0x12, 0);
                 Pool.WriteRetainedByte(owner, 0x16, 8);
                 Pool.WriteRetainedByte(owner, 0x18, 0);

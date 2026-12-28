@@ -1,5 +1,6 @@
 ﻿using XSharp.Gameplay.X1;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -62,6 +63,8 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     #endregion
 
     public bool ImmediateTakeoff { get; set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool LowPriorityTakeoff { get; set; }
     public X1TombotControl OriginalControl { get; } = new();
     private long initializedFrame;
     internal EntityReference<Igloo> igloo = null;
@@ -120,10 +123,16 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     }
     private void Emit(X1TombotEmission emission)
     {
+        // $83:E5E6 raises the body before either allocation, even if both fail.
+        if (emission.Kind == X1TombotEffectKind.FrontFragment)
+        {
+            var mode = Engine.CurrentLevelPackage?.ActorLayer ?? SpriteLayerMode.Automatic;
+            Layer = GetConfigurationValue(nameof(Layer), SpriteLayers.Resolve(mode, 1));
+        }
         if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
             return;
         // $83:E6D7 and $E785 copy the unflashed attributes from the body.
-        byte attributes = (byte)((Igloo == null ? 0x39 : 0x29) | (emission.Right ? 0x40 : 0));
+        byte attributes = (byte)((0x29 | Layer << 4) | (emission.Right ? 0x40 : 0));
         if (emission.Kind == X1TombotEffectKind.TakeoffDust)
         {
             TombotTakeoffDust dust = Engine.Entities.Create<TombotTakeoffDust>(new { Layer });
@@ -154,6 +163,8 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     protected override void OnSpawn()
     {
         base.OnSpawn();CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;
+        // $83:E45C uses subtype bit 1 independently of the immediate launch bit.
+        Layer = GetConfigurationValue(nameof(Layer), LowPriorityTakeoff ? 0 : 1);
         Health=HEALTH;ContactDamage=CONTACT_DAMAGE;
         NothingDropOdd=9000;SmallHealthDropOdd=300;BigHealthDropOdd=100;
         SmallAmmoDropOdd=400;BigAmmoDropOdd=175;LifeUpDropOdd=25;

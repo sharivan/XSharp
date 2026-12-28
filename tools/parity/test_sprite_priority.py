@@ -40,6 +40,24 @@ class SpritePriority(unittest.TestCase):
         p.run(0x87C1D4, stop={0x87C1D9})
         self.assertEqual(p.byte(0xBB9), 0x72)
 
+    def test_x1_explosion_samples_live_player_and_tombot_raises_before_cargo(self):
+        if not os.environ.get("XSHARP_TEST_ROM_X1"):
+            self.skipTest("Supply the X1 image")
+        image = asm.load_game("X1")
+        for live in (0x62, 0x32, 0xF6, 0x26):
+            p = Probe(image, d=0x1928, db=6)
+            p.put(0xBB9, live)
+            p.run(0x81EE87, stop={0x81EE98})
+            self.assertEqual((p.byte(p.d + 1), p.byte(p.d + 17)), (1, (live & 0x30) | 4))
+        for subtype in (0, 2, 0x10, 0x12, 0x13, 0x80):
+            p = Probe(image, d=0xF68, db=6)
+            p.put(p.d + 17, 0x29)
+            p.put(p.d + 11, subtype)
+            p.run(0x83E45C, stop={0x83E477})
+            self.assertEqual(p.byte(p.d + 17), 0x29 if subtype & 2 else 0x39)
+            p.run(0x83E5E6, stop={0x83E5EC})
+            self.assertEqual(p.byte(p.d + 17), 0x39)
+
     def test_x2(self):
         image = self.verify_player("X2", 0x9D8, 0x1FAD, 0xA2, 0x089577, 0x08957F,
                                    [2] * 5 + [3] + [2] * 7)

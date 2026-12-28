@@ -40,6 +40,7 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
         burst.EffectSound = ExplosionEffectSound.NONE;
         burst.Origin = (FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[5..]), record[4]),
             FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[8..]), record[7]));
+        burst.Layer = (record[0x11] >> 4) & 1;
         burst.importedAge = age;
         burst.importedVisibility = (record[0x0E] & 0x80) != 0;
         return burst;
@@ -48,14 +49,19 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
     protected override void OnCreate()
     {
         base.OnCreate();
-        DefaultDirection = Direction.LEFT; // $81:EEA0 copies priority only.
+        DefaultDirection = Direction.LEFT;
     }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
         if (importedAge is not int age)
+        {
+            // $81:EE8D takes only the player's live OBJ priority on the
+            // initialization tick. Imported bursts already own their priority.
+            Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
             return;
+        }
         importedAge = null;
         RestoreImportedAge(age);
         CurrentAnimation.CurrentFrame = age + 1;
