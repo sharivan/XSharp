@@ -10,7 +10,9 @@ A última coluna identifica o grupo com mais registros ocupados sem correspondê
 
 ## X1
 
-Conferir a câmera e os limites em Kuwanger e Penguin. Separar os quadros de carga e as mudanças de ação dos intervalos sem leitura.
+A [verificação posterior de Penguin](../x1-penguin-end-boundary.md#continuous-ending) cobre as 839 amostras do final da fase, inclusive a pausa em 286 e a troca de checkpoint em 810. Dois percursos contínuos conferem movimento, câmera, vida, checkpoint, contadores e RNG em 3.830 e 5.413 amostras. A cápsula tem um teste separado com 662 entradas reconstruídas. Ainda faltam registros de atores, efeitos e a comparação visual. Os números da tabela continuam sendo os da medição de dezembro.
+
+Conferir a câmera e os limites em Kuwanger. Separar os quadros de carga e as mudanças de ação dos intervalos sem leitura.
 
 Os seis campos coincidem em 14 de 22 gravações.
 

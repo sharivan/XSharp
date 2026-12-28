@@ -18,7 +18,16 @@ POOLS = {
 POOLS["X3"] = POOLS["X2"]
 LINKS = ("matched", "unlinked", "ambiguous", "unmappedSelector", "selectorMismatch")
 NEXT = {
-    "X1": "Conferir a câmera e os limites em Kuwanger e Penguin. Separar os quadros de carga e as mudanças de ação dos intervalos sem leitura.",
+    "X1": (
+        "A [verificação posterior de Penguin](../x1-penguin-end-boundary.md#continuous-ending) cobre "
+        "as 839 amostras do final da fase, inclusive a pausa em 286 e a troca de checkpoint em 810. "
+        "Dois percursos contínuos conferem movimento, câmera, vida, checkpoint, contadores e RNG em "
+        "3.830 e 5.413 amostras. A cápsula tem um teste separado com 662 entradas reconstruídas. "
+        "Ainda faltam registros de atores, efeitos e a comparação visual. Os números da tabela "
+        "continuam sendo os da medição de dezembro.\n\n"
+        "Conferir a câmera e os limites em Kuwanger. Separar os quadros de carga e as mudanças de "
+        "ação dos intervalos sem leitura."
+    ),
     "X2": "Comparar a primeira mudança de imagem de Burner com Neon. Inspecionar as outras entradas de Moth e a primeira chamada de Stag com os mesmos controles de pausa, fila e câmera.",
     "X3": "Comparar as interrupções na abertura e na subida de Catfish com Frost Shield. Verificar a ação bruta separadamente quando os seis campos já coincidem.",
 }
