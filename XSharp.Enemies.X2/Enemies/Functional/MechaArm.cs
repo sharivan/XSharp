@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -54,6 +55,10 @@ public sealed class MechaArm : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        // $07:8D8D requests $73. Only the stage overlays supply this
+        // entry, and the Intro and Counter Hunter I upload different banks.
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-19");
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-29");
     }
 
     protected override void OnCreate()
@@ -144,7 +149,7 @@ public sealed class MechaArm : ContentEnemy
                     phase = Phase.Carrying;
                     HoldRemaining = 50;
                     Select(2);
-                    PlayNativeSound(0x73, "Mecha Arm grip");
+                    PlayNativeSound(0x73, "Mecha Arm grip", Engine.CurrentStage == 9 ? "Song-29" : "Song-19");
                 }
                 else
                     TurnClaw(bend);

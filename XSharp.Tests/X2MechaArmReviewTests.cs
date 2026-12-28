@@ -1,4 +1,6 @@
 using XSharp.Enemies.X2;
+using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -62,10 +64,13 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void MechaArmFreezesTheLinksThenCarriesAndReleasesOnTheSelectedSide(bool left)
+    [InlineData(false, 0, "Song-19")]
+    [InlineData(true, 0, "Song-19")]
+    [InlineData(false, 9, "Song-29")]
+    [InlineData(true, 9, "Song-29")]
+    public void MechaArmFreezesTheLinksThenCarriesAndReleasesOnTheSelectedSide(bool left, ushort stage, string context)
     {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, stage);
         Prepare(typeof(MechaArm));
         var player = Target();
         player.Origin = (100, 186);
@@ -82,6 +87,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(requests);
         AdvanceMechaArm(arm);
         Assert.Equal(50, arm.HoldRemaining);
+        var grip = Assert.Single(requests);
+        Assert.Equal((OriginalGame.X2, 0x73, context), (grip.Game, (int)grip.Command, grip.Context));
         Assert.Equal(1, arm.CurrentAnimation.CurrentFrame);
         AdvanceMechaArm(arm, 3);
         Assert.Equal(4, arm.CurrentAnimation.CurrentFrame);
