@@ -39,11 +39,14 @@ public partial class CommonEnemyIntegrationTests
         return loader;
     }
 
-    [Fact]
-    public void X2StagSceneryDrawsTheTwoDirectTransfersFromOneRepeatedPage()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2StagSceneryDrawsTheTwoDirectTransfersFromOneRepeatedPage(bool mounted)
     {
         using var graphics = new StageGraphics(engine);
-        engine.RegisterAssetAssembly(GetType().Assembly);
+        engine.Content.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule());
+        if (mounted) engine.RegisterAssetAssembly(GetType().Assembly);
         var root = PalettePackage("X2", 4);
         var loader = LoadStageGraphics(root, root.DefaultResources);
         var planes = Get<Dictionary<(string, bool), BaseEngine.ScenerySource>>("scenerySources");

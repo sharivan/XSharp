@@ -13,6 +13,7 @@ public sealed class X2EnemiesModule : IGameContentModule
     public string Id => "XSharp.Enemies.X2";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterObjectAssets(typeof(X2EnemiesModule).Assembly);
         X2EnemyRoster.Register(registry);
         registry.Register(OriginalGame.X2, 0x33, RaiderKiller.Create, typeof(RaiderKiller));
         registry.Register(OriginalGame.X2, 0x3D, TargetingScanner.Create, typeof(TargetingScanner));

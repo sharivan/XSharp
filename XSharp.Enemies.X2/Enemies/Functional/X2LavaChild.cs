@@ -133,7 +133,7 @@ internal sealed class X2LavaVent : X2LavaChild
                 fast = true;
                 Layer = 1;
                 WriteRow(1280, 3);
-                Engine.PlayNativeSound(OriginalGame.X2, 0x72, "Lava jet", nameof(X2LavaVent));
+                Engine.PlayNativeSound(OriginalGame.X2, 0x72, "Lava jet", nameof(X2LavaVent), "Song-16");
                 owner.PostCommand(1);
                 break;
 

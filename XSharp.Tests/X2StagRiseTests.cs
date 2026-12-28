@@ -99,6 +99,7 @@ public partial class CommonEnemyIntegrationTests
         engine.NativeSoundRequested += cues.Add;
         TickStagRise(actor, 36);
         Assert.Equal(0x71, Assert.Single(cues).Command);
+        Assert.Equal("Song-16", cues[0].Context);
         Assert.True(Assert.IsAssignableFrom<ICameraShakeSource>(actor).CameraShakeActive);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, 65L);
         TickStagRise(actor, 720);
@@ -184,6 +185,7 @@ public partial class CommonEnemyIntegrationTests
         engine.NativeSoundRequested += cues.Add;
         TickStagRise(vent);
         Assert.Equal(0x72, Assert.Single(cues).Command);
+        Assert.Equal("Song-16", cues[0].Context);
         Assert.Equal(1640, vent.Origin.Y.Floor());
         CheckRow(1280, 16, 17, 18);
         TickStagRise(receiver);

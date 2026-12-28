@@ -37,6 +37,7 @@ internal class X2StagPillar : Sprite, IPlayerSolidContactSource, ICameraShakeSou
     internal static void Precache()
     {
         const string path = "Objects/X2/StagPillar.bin";
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-16");
         if (Engine.AssetExistsForPrecache(path))
             Engine.PrecacheObjectBank(path, [Sheet], 28, 1, 0, maxHeight: 176);
     }
@@ -166,7 +167,7 @@ internal class X2StagPillar : Sprite, IPlayerSolidContactSource, ICameraShakeSou
         }
         if (--PeriodicTicks == 0)
         {
-            Engine.PlayNativeSound(OriginalGame.X2, 0x70, "Pillar pulse", nameof(X2StagPillar));
+            Engine.PlayNativeSound(OriginalGame.X2, 0x70, "Pillar pulse", nameof(X2StagPillar), "Song-16");
             ReloadPeriod();
         }
 
@@ -224,7 +225,7 @@ internal class X2StagPillar : Sprite, IPlayerSolidContactSource, ICameraShakeSou
                     return;
                 }
                 if ((--Remaining & 63) == 0)
-                    Engine.PlayNativeSound(OriginalGame.X2, 0x71, "Pillar descent", nameof(X2StagPillar));
+                    Engine.PlayNativeSound(OriginalGame.X2, 0x71, "Pillar descent", nameof(X2StagPillar), "Song-16");
                 Origin += StoredVelocity;
                 if ((ILogicClockSource.GetTick(this) & 1) != 0)
                     IX2DustEmitter.RequestPillarDust(this, new Vector(Origin.X, LavaSurface));

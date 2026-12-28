@@ -8,6 +8,28 @@ namespace XSharp.Tests;
 
 public class EnemyContentRegistryTests
 {
+    [Fact]
+    public void StageBankRegistrationIsTransactionalAndDoesNotPublishOtherResources()
+    {
+        var registry = new EnemyContentRegistry();
+        const string path = "Objects/X2/StagPillar.bin";
+        var assembly = GetType().Assembly;
+        Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(new Module("partial", staged =>
+        {
+            staged.RegisterObjectAssets(assembly);
+            throw new InvalidOperationException();
+        })));
+        Assert.Null(registry.ObjectAssetSource(path));
+        registry.RegisterModule(new Module("objects", staged => staged.RegisterObjectAssets(assembly)));
+        var owner = registry.ObjectAssetSource(path);
+        Assert.NotNull(owner);
+        Assert.Same(owner, registry.ObjectAssetSource(@"objects\x2\stagpillar.bin"));
+        Assert.Null(registry.ObjectAssetSource("Profiles/Tests/X2/buster-profile.json"));
+        Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(
+            new Module("duplicate", staged => staged.RegisterObjectAssets(assembly))));
+        Assert.Same(owner, registry.ObjectAssetSource(path));
+    }
+
     private sealed class Module(string id, Action<EnemyContentRegistry> register) : IGameContentModule
     {
         public string Id => id;

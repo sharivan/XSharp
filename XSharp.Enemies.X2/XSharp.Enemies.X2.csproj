@@ -20,6 +20,7 @@
     <StageEffectGame Include="SeaCanthllerLight" />
     <StageEffectGame Include="WheelGatorBarrier" />
     <StageEffectGame Include="SlidamePalette;SlidameIntro;SlidameFortress" />
+    <StageEffectGame Include="StagScenery;StagPillar;StagLavaSurface;StagLavaRise;StagVent" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>

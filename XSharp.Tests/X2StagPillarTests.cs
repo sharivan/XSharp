@@ -1,10 +1,12 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Sound;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -13,6 +15,23 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2StagPillarAndVentUseTheSameSourceBanksWithOrWithoutAMountedProfile(bool mounted)
+    {
+        engine.Content.RegisterModule(new X2EnemiesModule());
+        if (mounted) engine.RegisterAssetAssembly(GetType().Assembly);
+        foreach (string name in new[] { "StagPillar", "StagVent" })
+        {
+            string path = $"Objects/X2/{name}.bin";
+            Assert.True(engine.AssetExistsForPrecache(path), path);
+            using var expected = GetType().Assembly.GetManifestResourceStream(path);
+            using var actual = engine.OpenAssetForPrecache(path);
+            Assert.Equal(SHA256.HashData(expected!), SHA256.HashData(actual));
+        }
+    }
+
     [Fact]
     public void X2StagPillarUsesTheTwoScatteredRowsAndTheOriginalAsymmetricPivot()
     {
@@ -91,6 +110,8 @@ public partial class CommonEnemyIntegrationTests
         }
         var pillar = Assert.IsAssignableFrom<Sprite>(marker);
         var source = Assert.IsAssignableFrom<IPlayerSolidContactSource>(marker);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
         var fraction = limited ? 40.0 / 256 : 0;
         engine.Camera.SetOrigin(288, 274, false);
         TickRecoveryActor(marker);
@@ -125,6 +146,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(marker.MarkedToRemove);
         TickRecoveryActor(marker);
         Assert.True(marker.MarkedToRemove);
+        Assert.Equal(2, cues.Count(cue => cue.Command == 0x71));
+        Assert.All(cues.Where(cue => cue.Command is 0x70 or 0x71), cue => Assert.Equal("Song-16", cue.Context));
         Assert.Equal(32, player.Health.Floor());
     }
 }

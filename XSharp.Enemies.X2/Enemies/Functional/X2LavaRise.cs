@@ -42,6 +42,7 @@ internal sealed class X2LavaRise : Sprite, ICameraEnemyMarker, IBackgroundScroll
     internal static void Precache()
     {
         const string path = "Objects/X2/StagVent.bin";
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-16");
         if (Engine.AssetExistsForPrecache(path)) Engine.PrecacheObjectBank(path, [X2LavaVent.Sheet], 92, 19, 0);
         Engine.PrecacheEntityAssets<X2LavaTiles>();
         Engine.PrecacheEntityAssets<X2LavaVent>();
@@ -134,7 +135,7 @@ internal sealed class X2LavaRise : Sprite, ICameraEnemyMarker, IBackgroundScroll
         bool rising = phase == Phase.Rise;
         if ((tick & (rising ? 63 : 31)) == 0)
         {
-            Engine.PlayNativeSound(OriginalGame.X2, 0x71, "Lava tremor", nameof(X2LavaRise));
+            Engine.PlayNativeSound(OriginalGame.X2, 0x71, "Lava tremor", nameof(X2LavaRise), "Song-16");
             if (rising) shake.Begin(32, 1, 2);
             else shake.Begin(32, 3, 1);
         }

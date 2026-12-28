@@ -19,11 +19,14 @@ public partial class CommonEnemyIntegrationTests
         return bytes.ToArray();
     }
 
-    [Fact]
-    public void X2StagLavaRunsThreeForegroundTransfersWithoutChangingTheStaticLavaOrOtherPlanes()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2StagLavaRunsThreeForegroundTransfersWithoutChangingTheStaticLavaOrOtherPlanes(bool mounted)
     {
         using var graphics = new StageGraphics(engine);
-        engine.RegisterAssetAssembly(GetType().Assembly);
+        engine.Content.RegisterModule(new X2EnemiesModule());
+        if (mounted) engine.RegisterAssetAssembly(GetType().Assembly);
         PrepareEventSpawning();
         var root = PalettePackage("X2", 4);
         var loader = LoadStageGraphics(root, root.DefaultResources);
@@ -56,11 +59,14 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(hashes[0], Hash());
     }
 
-    [Fact]
-    public void X2StagLavaUsesASeparateTransferForTheRisingBackground()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2StagLavaUsesASeparateTransferForTheRisingBackground(bool mounted)
     {
         using var graphics = new StageGraphics(engine);
-        engine.RegisterAssetAssembly(GetType().Assembly);
+        engine.Content.RegisterModule(new X2EnemiesModule());
+        if (mounted) engine.RegisterAssetAssembly(GetType().Assembly);
         var root = PalettePackage("X2", 4);
         LoadStageGraphics(root, root.DefaultResources);
         var maps = Enumerable.Range(7, 15).Concat(Enumerable.Range(0x2BB, 12)).ToArray();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using XSharp.Assets;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
@@ -156,6 +157,24 @@ public sealed class EnemyContentRegistry
         => !cameraAdmissions.TryGetValue(engine.CurrentGame, out var admit) || admit(engine, enemy);
 
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);
+    private Dictionary<string, AssemblyAssetPackage> objectAssets = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Expose a module's baked stage banks to its level loader and actors.
+    /// Explicit host packages take precedence. Other assembly resources stay private.</summary>
+    public void RegisterObjectAssets(System.Reflection.Assembly assembly)
+    {
+        var package = new AssemblyAssetPackage(assembly);
+        foreach (string path in package.Paths)
+        {
+            if (!path.StartsWith("Objects/", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!objectAssets.TryAdd(path, package))
+                throw new InvalidOperationException($"Duplicate object bank {path}.");
+        }
+    }
+
+    internal AssemblyAssetPackage ObjectAssetSource(string path) =>
+        objectAssets.Count == 0 ? null : objectAssets.GetValueOrDefault(AssemblyAssetPackage.Normalize(path));
+
     public IReadOnlyCollection<string> Modules => modules;
     /// <summary>Metadata for tools; enumerating placements never constructs a gameplay entity.</summary>
     public IReadOnlyList<RegisteredObjectPlacement> RegisteredObjects => System.Linq.Enumerable.ToArray(
@@ -202,6 +221,7 @@ public sealed class EnemyContentRegistry
             throw new InvalidOperationException("The module ID is empty or already registered.");
         var staged = new EnemyContentRegistry
         {
+            objectAssets = new(objectAssets, StringComparer.OrdinalIgnoreCase),
             factories = new(factories),
             subtypeFactories = new(subtypeFactories),
             legacyTypes = new(legacyTypes),
@@ -217,6 +237,7 @@ public sealed class EnemyContentRegistry
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
+        objectAssets = staged.objectAssets;
         factories = staged.factories;
         subtypeFactories = staged.subtypeFactories;
         legacyTypes = staged.legacyTypes;

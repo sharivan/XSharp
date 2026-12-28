@@ -22,7 +22,7 @@ public abstract partial class BaseEngine
     public bool AssetExistsForPrecache(string path)
     {
         RequireAssetPrecache(path);
-        if (assetPackages.Contains(path)) return true;
+        if (assetPackages.Contains(path) || Content.ObjectAssetSource(path) != null) return true;
         defaultProfileAssets ??= new AssemblyAssetPackage(Assembly.Load("XSharp.Assets.Common"));
         return defaultProfileAssets.Contains(path);
     }
@@ -31,6 +31,8 @@ public abstract partial class BaseEngine
         RequireAssetPrecache(path);
         if (assetPackages.Contains(path))
             return assetPackages.Open(path);
+        if (Content.ObjectAssetSource(path) is { } source)
+            return source.Open(path);
 
         defaultProfileAssets ??= new AssemblyAssetPackage(Assembly.Load("XSharp.Assets.Common"));
         return defaultProfileAssets.Open(path);
