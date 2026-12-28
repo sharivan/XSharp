@@ -41,6 +41,21 @@ and eight on page `61`. Four unused tile positions must remain between
 the two runs for 16-pixel parts to reach the correct lower row. The
 build verifies this normalized bank and the tests verify pivot and colors.
 
+The hangar may have a live collision receiver even if the host's optional
+X2 package lacks this bank. The enemy module carries the same checked
+961-byte bank. Precache first looks in the mounted packages and only then
+reads the assembly resource. It never mounts another package, so custom
+resources retain precedence.
+
+`WheelGatorBarrierDrawsTheIntactOpeningUntilTheBreakingAttack` exercises
+both loading paths. It reads the pitched atlas through the indexed palette,
+checks every pixel against group 85 and dispatches the world actor layer
+at scroll (496,1568). The 64 by 64 frame starts at (480,1664). Its first
+16 columns are offscreen on this approach. The receiver stops drawing
+during the column sequence, while the explosions are independent actors.
+This is a device-free regression. It does not identify the asset package
+version in the reported Windows session.
+
 `X2CrystalAndGatorReceiverTests`, `X2CrystalRoomTests`,
 `X2WheelGatorBarrierTests` and `X2WheelGatorPunchTests` exercise admission,
 weapon selection, contact, both damage paths, map changes, camera request,

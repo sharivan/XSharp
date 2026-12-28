@@ -26,8 +26,10 @@ internal sealed class WheelGatorBarrier : X2ReinforcedBlock, IPlayerSolidContact
     internal static void Precache()
     {
         const string path = "Objects/X2/WheelGatorBarrier.bin";
-        if (Engine.AssetExistsForPrecache(path))
-            Engine.PrecacheObjectBank(path, [SheetName], 24, 1, 0, 0, 64, 1);
+        // A legacy host or an older X2 package can still load the stage
+        // and its solid receiver. Carry the matching bank with that receiver.
+        Engine.PrecacheObjectBank(path, [SheetName], 24, 1, 0, 0, 64, 1, 64,
+            fallback: typeof(WheelGatorBarrier).Assembly);
         Engine.PrecacheEntityAssets<X2ActorDispatcher>();
     }
 

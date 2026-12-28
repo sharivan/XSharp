@@ -18,6 +18,7 @@
   <ItemGroup>
     <StageEffectGame Include="ChopRegisterGeometry" />
     <StageEffectGame Include="SeaCanthllerLight" />
+    <StageEffectGame Include="WheelGatorBarrier" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>

@@ -13,11 +13,13 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private void PrepareReinforcedBlocks(byte id)
+    private void PrepareReinforcedBlocks(byte id, bool packaged = false)
     {
         PrepareX2CameraPool(true);
         if (id == 0x40) PrepareFacingSprite<IceBlock>(IceBlock.SheetName, "Original", 5);
-        else PrepareFacingSprite<WheelGatorBarrier>(WheelGatorBarrier.SheetName, "Original", 1);
+        else if (!packaged) PrepareFacingSprite<WheelGatorBarrier>(WheelGatorBarrier.SheetName, "Original", 1);
+        else Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(Enemy).AssemblyQualifiedName!] =
+            new PrecacheAction(typeof(Enemy)) { Called = true };
         foreach (var type in new[] { typeof(X2EnemyDebris), typeof(ReinforcedProbe) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
                 new PrecacheAction(type) { Called = true };

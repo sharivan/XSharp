@@ -1,4 +1,6 @@
 using System.Reflection;
+using Moq;
+using Moq.Protected;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
@@ -6,6 +8,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -15,9 +18,9 @@ public partial class CommonEnemyIntegrationTests
 {
     private static readonly Box GatorBarrierApproach = new(256, 1536, 768, 416);
 
-    private WheelGatorBarrier EnterGatorBarrier()
+    private WheelGatorBarrier EnterGatorBarrier(bool packaged = false)
     {
-        PrepareReinforcedBlocks(0x42);
+        PrepareReinforcedBlocks(0x42, packaged);
         var package = X2EncounterTerrain("08", new Box(400, 1584, 224, 192));
         var record = package.Entries["events/native.json"][9];
         Assert.Equal(0x42, record.GetProperty("id").GetInt32());
@@ -39,6 +42,73 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(body.Visible);
         Assert.Equal(32, body.Health.Floor());
         return body;
+    }
+
+    private sealed class BarrierSheet : SpriteSheet
+    {
+        internal int[] Pixels { get; private set; } = [];
+
+        public override Frame AddFrame(Box box, Box hitbox)
+        {
+            // Reproduce the indexed crop, including the source pitch and
+            // the renderer's transparent index when a color has no match.
+            var source = Assert.IsType<LevelReaderTests.MemoryTexture>(CurrentTexture);
+            var colors = new HashSet<int>();
+            for (int i = 1; i < CurrentPalette.Count; i++)
+                colors.Add(CurrentPalette.GetColor(i).ToBgra());
+            Pixels = new int[(int)box.Width * (int)box.Height];
+            int cursor = 0;
+            for (int y = (int)box.Top; y < box.Bottom; y++)
+            for (int x = (int)box.Left; x < box.Right; x++)
+            {
+                int color = BitConverter.ToInt32(source.Bytes, y * source.Pitch + x * 4);
+                Pixels[cursor++] = colors.Contains(color) ? color : 0;
+            }
+            var texture = Mock.Of<ITexture>(t => t.Width == (int)box.Width && t.Height == (int)box.Height);
+            var frame = CreateFrame(frames.Count, box - box.Origin, hitbox, texture, true);
+            frames.Add(frame);
+            return frame;
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WheelGatorBarrierDrawsTheIntactOpeningUntilTheBreakingAttack(bool withAssets)
+    {
+        using var graphics = new StageGraphics(engine);
+        var mock = Mock.Get(engine);
+        mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
+            .Returns(() => new BarrierSheet());
+        mock.Setup(e => e.CreateAtlasSource(It.IsAny<int>(), It.IsAny<int>())).CallBase();
+        Get<HashSet<Type>>("preparedEntityAssets").Add(typeof(X2ActorDispatcher));
+        if (withAssets) engine.RegisterAssetAssembly(GetType().Assembly);
+        var barrier = EnterGatorBarrier(true);
+        engine.Camera.LeftTop = (496, 1568);
+        StepCrystalRoom(barrier);
+        var sheet = Assert.IsType<BarrierSheet>(engine.GetSpriteSheetByName(WheelGatorBarrier.SheetName));
+        using var reader = new BinaryReader(GetType().Assembly.GetManifestResourceStream("Objects/X2/WheelGatorBarrier.bin")!);
+        var colors = NativeObjectArt.ReadColors(reader);
+        var group = NativeObjectArt.ReadGroup(reader, "Original", 1, reader.ReadBytes(24 * 32), colors, 64);
+        Assert.Equal(Assert.Single(group.Frames).Pixels, sheet.Pixels);
+        Assert.Contains(barrier, engine.GetSprites(barrier.Layer));
+        Assert.Equal("actors", engine.Stage.EntityLayer(barrier));
+        var draw = typeof(BaseEngine).GetMethod("DrawWorldActors", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        mock.Invocations.Clear();
+        draw.Invoke(engine, [barrier.Layer]);
+        var call = Assert.Single(mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)));
+        var palette = engine.GetPaletteByName(WheelGatorBarrier.SheetName);
+        Assert.NotNull(palette);
+        Assert.Same(palette, call.Arguments[1]);
+        Assert.Equal(new Box(480, 1664, 64, 64), Assert.IsType<Box>(call.Arguments[3]));
+        TestReinforcedAttack(0x25).Hit(barrier);
+        StepCrystalRoom(barrier);
+        Assert.Equal(BarrierPhase.Columns, barrier.Phase);
+        Assert.False(barrier.Visible);
+        mock.Invocations.Clear();
+        // The demolition pass now contains separate explosion actors.
+        barrier.Render(engine);
+        Assert.DoesNotContain(mock.Invocations, i => i.Method.Name == nameof(BaseEngine.RenderSprite));
     }
 
     [Fact]

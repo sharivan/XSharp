@@ -91,10 +91,20 @@ public abstract partial class BaseEngine
     /// must opt in without widening the bounds on any other bank.</summary>
     public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
         int dynamicTileCount, int maxHeight, int indexedSheetCount, int maxWidth)
+        => PrecacheObjectBank(path, sheetNames, tileCount, poseCount, scriptLength,
+            dynamicTileCount, maxHeight, indexedSheetCount, maxWidth, null);
+
+    /// <summary>Prefer a mounted bank. An actor library can supply its own optional
+    /// copy without mounting unrelated resources or overriding a host package.</summary>
+    public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
+        int dynamicTileCount, int maxHeight, int indexedSheetCount, int maxWidth, System.Reflection.Assembly fallback)
     {
         if ((uint)indexedSheetCount > sheetNames.Length)
             throw new ArgumentOutOfRangeException(nameof(indexedSheetCount));
-        using var stream = OpenAssetForPrecache(path);
+        using var stream = fallback == null || AssetExistsForPrecache(path)
+            ? OpenAssetForPrecache(path)
+            : fallback.GetManifestResourceStream(path);
+        if (stream == null) return [];
         using var reader = new BinaryReader(stream);
         var palettes = new int[sheetNames.Length][];
         for (int i = 0; i < palettes.Length; i++)
