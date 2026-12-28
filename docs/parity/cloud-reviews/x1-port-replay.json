@@ -1085,9 +1085,9 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 142384,
-        "different": 960,
-        "unavailable": 55816,
+        "equal": 143344,
+        "different": 901,
+        "unavailable": 54915,
         "byField": {
           "armorMask": [
             3830,
@@ -1095,9 +1095,9 @@
             0
           ],
           "bounds": [
-            2742,
-            59,
-            1029
+            3702,
+            0,
+            128
           ],
           "brightness": [
             3830,
@@ -1351,7 +1351,6 @@
           ]
         },
         "firstDifference": {
-          "bounds": 2839,
           "rawStateFamily": 2839
         }
       },
@@ -1943,9 +1942,9 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 56605,
-        "different": 1366,
-        "unavailable": 25749,
+        "equal": 57449,
+        "different": 1320,
+        "unavailable": 24951,
         "byField": {
           "armorMask": [
             1610,
@@ -1953,9 +1952,9 @@
             0
           ],
           "bounds": [
-            766,
-            46,
-            798
+            1610,
+            0,
+            0
           ],
           "brightness": [
             1610,
@@ -2209,7 +2208,6 @@
           ]
         },
         "firstDifference": {
-          "bounds": 98,
           "rawStateFamily": 98
         }
       },

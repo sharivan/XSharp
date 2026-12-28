@@ -88,6 +88,55 @@ public class Camera : Entity
         (requestedTop, requestedBottom, followTop, followBottom, followLeft, followLeft.HasValue ? followRight : null,
             moveDistance, previousVerticalPulse);
 
+    // $80:E1CB..E2D1. Each edge already at its request stays there. A
+    // closing edge steps from the published scroll. An opening edge follows
+    // player motion until the focus subtraction and carry release it.
+    internal static int X1ScrollEdge(int prior, int request, bool minimum, int scroll, int excess, int delta)
+    {
+        if (prior == request) return prior;
+        if (minimum && request >= scroll) return System.Math.Min(request, scroll + 2);
+        if (!minimum && request < scroll) return System.Math.Max(request, scroll - 2);
+        if (excess is >= -2 and <= 0) return request;
+        return minimum
+            ? System.Math.Max(request, scroll - 2 + System.Math.Min(delta, 0))
+            : System.Math.Min(request, scroll + 2 + System.Math.Max(delta, 0));
+    }
+
+    internal Box? CaptureX1PanLimits()
+    {
+        if (FocusOn is not Player player || !UsesX1HorizontalFollow(player) || Height != 224)
+            return null;
+        // A previous region can still be opening when the new request arrives.
+        var request = Engine.CameraConstraintsBox;
+        int left = followLeft ?? request.Left.Floor();
+        int right = followLeft.HasValue ? followRight + 256 : request.Right.Floor();
+        var top = followTop ?? request.Top;
+        return new Box(left, top, right - left, (followBottom ?? request.Bottom) - top);
+    }
+
+    // The capsule temporarily owns camera movement. Keep the four limits
+    // advancing even with no follow target, including the handoff frame.
+    internal Box PublishX1PanLimits(Player player, Box previous)
+    {
+        var request = Engine.CameraConstraintsBox;
+        int left = Left.Floor(), top = Top.Floor();
+        int x = player.Origin.X.Floor(), y = player.Origin.Y.Floor();
+        int dx = x - player.LastOrigin.X.Floor(), dy = y - player.LastOrigin.Y.Floor();
+        int minX = X1ScrollEdge(previous.Left.Floor(), request.Left.Floor(), true, left, x - left - 128, dx);
+        int maxX = X1ScrollEdge(previous.Right.Floor() - 256, request.Right.Floor() - 256, false, left, x - left - 128, dx);
+        int minY = X1ScrollEdge(previous.Top.Floor(), request.Top.Floor(), true, top, y - top - 96, dy);
+        int maxY = X1ScrollEdge(previous.Bottom.Floor() - 224, request.Bottom.Floor() - 224, false, top, y - top - 128, dy);
+        followLeft = minX;
+        followRight = maxX;
+        followTop = minY;
+        followBottom = maxY + 224;
+        requestedTop = request.Top;
+        requestedBottom = request.Bottom;
+        previousFocusX = x;
+        previousFocusY = y;
+        return new(minX, minY, maxX + 256 - minX, maxY + 224 - minY);
+    }
+
     public bool NoConstraints
     {
         get;

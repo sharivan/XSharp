@@ -34,6 +34,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     private EntityReference<CapsuleSolid> x1Ceiling, x1Floor;
     private EntityReference x1SavedCameraFocus;
     private Box x1SavedCameraBounds;
+    [XSharp.Serialization.NamedSnapshotOnly] private Box? x1PanLimits;
     private bool x1CameraOwned, x1Captured, x1SolidsOpen;
     private bool x1CameraEntryPending, x1CameraReturnPending;
     private bool x1CameraAtTarget, x1CameraSettled;
@@ -148,6 +149,9 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             x1CameraReturnPending = false;
             Engine.CameraConstraintsBox = x1SavedCameraBounds;
             Engine.Camera.RestoreFocus(x1SavedCameraFocus?.Target, 2);
+            if (x1PanLimits is { } limits && x1SavedCameraFocus?.Target is Player player)
+                Engine.Camera.PublishX1PanLimits(player, limits);
+            x1PanLimits = null;
             x1CameraOwned = false;
         }
         else if (x1CameraOwned && CameraTarget is { } target)
@@ -155,9 +159,12 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             if (x1CameraEntryPending)
             {
                 x1CameraEntryPending = false;
+                x1PanLimits = Engine.Camera.CaptureX1PanLimits();
                 Engine.CameraConstraintsBox = new(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
                 Engine.Camera.MoveToLeftTop(target, (2, 2));
             }
+            if (x1PanLimits is { } limits && x1SavedCameraFocus?.Target is Player player)
+                x1PanLimits = Engine.Camera.PublishX1PanLimits(player, limits);
             // Wait until a complete camera update has held the target position.
             bool atTarget = Engine.Camera.LeftTop == target;
             x1CameraSettled = atTarget && x1CameraAtTarget;
@@ -171,6 +178,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
         x1CameraEntryPending = false;
         x1CameraReturnPending = afterCamera && CameraTarget.HasValue;
         if (x1CameraReturnPending) return;
+        x1PanLimits = null;
         Engine.CameraConstraintsBox = x1SavedCameraBounds; Engine.Camera.FocusOn = x1SavedCameraFocus?.Target;
         x1CameraOwned = false;
     }

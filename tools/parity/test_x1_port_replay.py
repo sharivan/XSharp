@@ -88,5 +88,13 @@ class PortReplayTests(unittest.TestCase):
             self.assertEqual(sum(p['emptyLinked'] for p in pools), 0)
             self.assertEqual([sum(p['fields'][k] for p in pools) for k in port.COUNTS], [fields, 0, 0])
 
+    def test_effective_and_requested_capsule_limits_cover_the_same_samples(self):
+        for name, active, not_initialized in [('opening', 3702, 128), ('capsule', 1610, 0)]:
+            metrics = self.report['routes'][name]['globals']['byField']
+            self.assertEqual(metrics['requestedBounds'], [active, 0, not_initialized])
+            self.assertEqual(metrics['bounds'], metrics['requestedBounds'])
+            self.assertEqual(metrics['camera'], [active + not_initialized, 0, 0])
+
+
 if __name__ == '__main__':
     unittest.main()

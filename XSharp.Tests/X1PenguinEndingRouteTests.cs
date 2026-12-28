@@ -139,6 +139,18 @@ public sealed class X1PenguinEndingRouteTests
         Assert.Equal((t, k, row[k + 23] & 127, row[k + 19], Word(row, k + 20)),
             (t, k, (int)animation.Frame, animation.Remaining, (int)animation.ScriptAddress));
 
+    private static void CameraLimits(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        if (row[0x1E49] != 2) return; // The scroll work area is still being initialized.
+        var follow = engine.Camera.FollowSnapshot;
+        var request = engine.CameraConstraintsBox;
+        Assert.Equal((t, Word(row, 0x1E5E), Word(row, 0x1E60), Word(row, 0x1E68), Word(row, 0x1E6E)),
+            (t, request.Left.Floor(), request.Right.Floor() - 256, request.Top.Floor(), request.Bottom.Floor() - 224));
+        Assert.Equal((t, Word(row, 0x1E56), Word(row, 0x1E58), Word(row, 0x1E5A), Word(row, 0x1E5C)),
+            (t, follow.Left ?? request.Left.Floor(), follow.Right ?? request.Right.Floor() - 256,
+                follow.Top?.Floor() ?? -1, (follow.Bottom?.Floor() ?? 0) - 224));
+    }
+
     [Fact]
     public void OccupiedCapsuleKeepsItsSlotAndAnimationThroughTheScriptedWalkout()
     {
@@ -148,6 +160,7 @@ public sealed class X1PenguinEndingRouteTests
         {
             body ??= Assert.Single(engine.Entities.OfType<ArmorCapsule>(), c => c.Game == OriginalGame.X1);
             var row = capture.AsSpan(t * Size, Size);
+            CameraLimits(t, row, engine);
             const int k = 0xE68;
             Assert.True(body.Alive && !body.Spawning && !body.MarkedToRemove);
             Assert.Equal(k, body.CameraEventSlotAddress);
@@ -176,7 +189,7 @@ public sealed class X1PenguinEndingRouteTests
     public void OpeningAndCaveKeepBothClocksFromReady()
     {
         byte[] capture = Join(("penguin-stage-begin", 991), ("penguin-stage-cave", 2838));
-        Replay("opening", capture);
+        Replay("opening", capture, (t, engine) => CameraLimits(t, capture.AsSpan(t * Size, Size), engine));
     }
 
     [Fact]

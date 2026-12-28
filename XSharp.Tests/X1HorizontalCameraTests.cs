@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -10,6 +11,29 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     private Probe PinnedX1Player(FixedSingle x) => PinnedPlayer(x, PlayerPhysicsProfile.MegaManXStrict);
+
+    [Theory]
+    [InlineData(-3, -4, 250, 258)]
+    [InlineData(-2, -4, 128, 512)]
+    [InlineData(-1, 0, 128, 512)]
+    [InlineData(0, 3, 128, 512)]
+    [InlineData(1, 3, 254, 261)]
+    public void X1CapsulePanReleasesOnlyInsideTheFocusBand(int excess, int delta, int minimum, int maximum)
+    {
+        Assert.Equal(minimum, Camera.X1ScrollEdge(256, 128, true, 256, excess, delta));
+        Assert.Equal(maximum, Camera.X1ScrollEdge(256, 512, false, 256, excess, delta));
+    }
+
+    [Fact]
+    public void X1CapsulePanKeepsMatchedEdgesAndStopsAtTheirDestinations()
+    {
+        Assert.Equal(128, Camera.X1ScrollEdge(128, 128, true, 256, -4, -4));
+        Assert.Equal(512, Camera.X1ScrollEdge(512, 512, false, 256, 4, 4));
+        Assert.Equal(258, Camera.X1ScrollEdge(128, 384, true, 256, 0, 3));
+        Assert.Equal(254, Camera.X1ScrollEdge(512, 128, false, 256, 0, -4));
+        Assert.Equal(257, Camera.X1ScrollEdge(128, 257, true, 256, 4, 3));
+        Assert.Equal(255, Camera.X1ScrollEdge(512, 255, false, 256, -4, -4));
+    }
 
     private Probe PinnedPlayer(FixedSingle x, PlayerPhysicsProfile profile)
     {
