@@ -39,17 +39,22 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(0, 0, 105, 410, 6)]
-    [InlineData(9, 3, 175, 226, 10)]
+    [InlineData(0, 0, 105, 410, 6, false)]
+    [InlineData(0, 0, 105, 410, 6, true)]
+    [InlineData(9, 3, 175, 226, 10, false)]
+    [InlineData(9, 3, 175, 226, 10, true)]
     public void SlidameHeadAttachmentsAndWallSpritesUseTheirOwnScripts(
-        ushort stage, ushort layout, int rise, int anchor, int count)
+        ushort stage, ushort layout, int rise, int anchor, int count, bool mounted)
     {
         using var graphics = new StageGraphics(engine);
         Mock.Get(engine).Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
             .Returns(() => new MemorySheet());
         Mock.Get(engine).Setup(e => e.CreateAtlasSource(It.IsAny<int>(), It.IsAny<int>())).CallBase();
-        engine.RegisterAssetAssembly(GetType().Assembly);
+        if (mounted)
+            engine.RegisterAssetAssembly(GetType().Assembly);
         SlidameArt.Precache();
+        Assert.NotNull(engine.GetPaletteByName(SlidameArt.Palette));
+        Assert.NotNull(engine.GetSpriteSheetByName(SlidameArt.Sheet(layout == 0 ? 0 : 3)));
         Assert.Equal(3, engine.GetSpriteSheetByName(SlidameArt.Sheet(0)).GetFrameSequence("Original").Count);
         Assert.Equal(16, engine.GetSpriteSheetByName(SlidameArt.Sheet(3)).GetFrameSequence("Original").Count);
         Assert.Equal(new Color(200, 208, 224, 255), engine.GetPaletteByName(SlidameArt.Palette).GetColor(1));

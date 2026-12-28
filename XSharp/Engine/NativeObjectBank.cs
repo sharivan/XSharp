@@ -59,8 +59,19 @@ public abstract partial class BaseEngine
 
     /// <summary>Read a standalone CGRAM row for an existing indexed sheet.</summary>
     public Graphics.Palette PrecacheObjectPalette(string name, string path)
+        => PrecacheObjectPalette(name, path, null);
+
+    private Stream OpenObjectAsset(string path, System.Reflection.Assembly fallback)
+        => fallback == null || AssetExistsForPrecache(path)
+            ? OpenAssetForPrecache(path)
+            : fallback.GetManifestResourceStream(path);
+
+    /// <summary>Use the actor's embedded row when the host has no mounted copy.</summary>
+    public Graphics.Palette PrecacheObjectPalette(string name, string path, System.Reflection.Assembly fallback)
     {
-        using var reader = new BinaryReader(OpenAssetForPrecache(path));
+        using var stream = OpenObjectAsset(path, fallback);
+        if (stream == null) return null;
+        using var reader = new BinaryReader(stream);
         var colors = NativeObjectArt.ReadColors(reader);
         if (reader.BaseStream.ReadByte() != -1)
             throw new InvalidDataException($"Unexpected OBJ palette size in {path}.");
@@ -101,9 +112,7 @@ public abstract partial class BaseEngine
     {
         if ((uint)indexedSheetCount > sheetNames.Length)
             throw new ArgumentOutOfRangeException(nameof(indexedSheetCount));
-        using var stream = fallback == null || AssetExistsForPrecache(path)
-            ? OpenAssetForPrecache(path)
-            : fallback.GetManifestResourceStream(path);
+        using var stream = OpenObjectAsset(path, fallback);
         if (stream == null) return [];
         using var reader = new BinaryReader(stream);
         var palettes = new int[sheetNames.Length][];

@@ -23,12 +23,12 @@ internal static class SlidameArt
         const string palette = "Objects/X2/SlidamePalette.bin";
         const string intro = "Objects/X2/SlidameIntro.bin";
         const string fortress = "Objects/X2/SlidameFortress.bin";
-        if (engine.AssetExistsForPrecache(palette))
-            engine.PrecacheObjectPalette(Palette, palette);
-        if (engine.AssetExistsForPrecache(intro))
-            engine.PrecacheObjectBank(intro, [Intro], 30, 3, 0, 0, 144, 1);
-        if (engine.AssetExistsForPrecache(fortress))
-            engine.PrecacheObjectBank(fortress, [Fortress], 22, 16, 0, 0, 128, 1);
+        // The actor can be loaded without XSharp.Assets.X2. Its leading
+        // edges and palette must still be available to the moving fields.
+        var fallback = typeof(Slidame).Assembly;
+        engine.PrecacheObjectPalette(Palette, palette, fallback);
+        engine.PrecacheObjectBank(intro, [Intro], 30, 3, 0, 0, 144, 1, 96, fallback);
+        engine.PrecacheObjectBank(fortress, [Fortress], 22, 16, 0, 0, 128, 1, 96, fallback);
     }
 
     // The existing sheet's diagnostic shades are palette indices. Replace
