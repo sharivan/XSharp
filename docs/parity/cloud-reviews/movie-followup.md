@@ -125,6 +125,8 @@ Os seis campos coincidem em 1 de 10 gravações.
 
 ## X3
 
+O [teste de Frost Shield](../x3-frost-shield-boundary.md#two-shots-with-the-camera-and-actors-running) confere a câmera e os dois disparos até 733. O controle com os atores da sala ainda adianta o segundo tiro em 734. A plataforma de Gravity Well ocupa o primeiro espaço de inimigo mesmo fora da tela. O leitor agora compara sua posição e velocidade. As tabelas mantêm a contagem histórica anterior a essa mudança.
+
 Comparar as interrupções na abertura e na subida de Catfish com Frost Shield. Verificar a ação bruta separadamente quando os seis campos já coincidem.
 
 Os seis campos coincidem em 3 de 6 gravações.

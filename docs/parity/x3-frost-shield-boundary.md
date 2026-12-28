@@ -184,6 +184,94 @@ With the same amounts a clean pair costs 1,250 clocks and two refresh
 requests cost 5,138. At line 218 H0 only the latter loses the next post
 in the isolated one-player control. The test supplies both dirty bits.
 
+## Two shots with the camera and actors running
+
+[The corridor probe](../../tools/parity/test_x3_frost_corridor.py)
+starts at the first launch with the previous subpixels, the arm and leg
+upgrades, 21 of 22 HP, the two current meters and the Catfish directory.
+It loads both maps, applies the forward transition at placement 35 and
+keeps the room between locks $12 and $16. It taps Shoot, releases for
+nine updates, holds Shoot from update 10 and adds Right from update 34.
+Each task runs from $9987 through the ordinary handler to the next $9987.
+This control assumes one normal post per update, ready ports and no HDMA.
+It does not consult the observed holds or reset the actors on each pass.
+
+The native run matches the previous camera coordinates and all twelve
+projectile fields on 147 rows in the first slot and 151 rows in the second
+through sample 733. At 734 it already reaches 493632, the position observed
+at 735. The extra update is a deliberate negative control.
+
+[The offscreen platform](../../XSharp.Tests/X3GravityWellPlatformImportTests.cs)
+occupies $0D18 at the start of both Frost Shield and Tornado Fang.
+The probe initializes this ordinary $37 owner at (1080,896) through
+$01:CBA9. Removing it leaves the two shots, camera, sprite counts and
+transfers unchanged at both crossings. It saves 4,446 clocks on each
+of those visits and moves the Earth Commander from $0D98 to $0D58.
+Only the first location agrees with the later return at 756. The test
+does not establish the exact animation timer at the start. The
+[actor reader](../../tools/parity/movie_scene_actors_x3.py) now measures
+the hidden deck's position and velocity independently of effect $37.
+
+The [task rows](../../XSharp.Tests/Fixtures/Armor/x3-frost-tasks.csv)
+cover 26 consecutive updates starting at index 137 after the launch.
+Their [310 records](../../XSharp.Tests/Fixtures/Armor/x3-frost-records.csv)
+contain only the inputs needed to recheck order and command timing.
+The native check executes page zero on the data the CPU actually wrote.
+The [managed check](../../XSharp.Tests/X3FrostCorridorTests.cs) uses
+the packaged event directory, six lists, both upgrades and the player.
+It measures the sprite components from the source image and checks
+cost, OAM use, transfer count and byte total independently.
+
+| Work | 722 | 733 |
+| --- | ---: | ---: |
+| CPU from $9987 to $9C54 | 250,816 | 269,842 |
+| CPU from $9C54 to final LDA, immediately ready | 32,308 | 33,450 |
+| Submitted actors | 14 | 14 |
+| Examined and accepted OAM entries, with 16 reserved | 56 | 55 |
+| CX4 device cycles | 8,156 | 8,049 |
+| Bytes in preceding normal post | 640 | 640 |
+| Bytes queued for next normal post | 800 | 1,824 |
+
+Of the 20,168 extra intrinsic CPU clocks, 19,026 precede the event scan.
+The extra 1,024 bytes are two player graphics transfers **after**
+acknowledgement. Charging them to the preceding handler would move the
+edge in the wrong update.
+
+### Delay before the next post
+
+The [shared device model](../../XSharpShared/Engine/Parity/Cx4DeviceTiming.cs)
+uses the [same NTSC synchronization rule as X2](x2-graphics-interrupt-clock.md#measuring-command-zero).
+Starting with an idle device, it checks the two cache choices separately
+and samples status four clocks before the end of each long load. Tests
+compare the same BRL phase in the two games, including both sides of
+a strobe boundary. A caller can still provide busy-read counts instead.
+The single-post path rejects excessively long masked waits.
+
+Start the control at a neutral yield, then carry the same physical clock
+through all 26 prefixes, camera events, meter calls, sprite submissions,
+DMA and controller polls. Use only the measured CPU prefix for each
+task before $9C54. The remaining CPU budget at acknowledgement is positive
+in all four residency controls.
+
+| Resident pages | 722 spare clocks | 733 spare clocks |
+| --- | ---: | ---: |
+| Both | 37,040 | 17,200 |
+| Only one, either way | 35,734 | 15,854 |
+| Neither | 34,432 | 14,548 |
+
+In a separate phase sweep with both pages resident, giving the later
+pass 43,922 clocks at $9C54 reaches the inferred $03:8DF0 return.
+Two more clocks place the interrupt at $00:817F. The corresponding
+values with neither page resident are 46,570 and 46,572. The chained
+control has 63,464 clocks available in those two cases. A lost post
+by itself does not identify the call interrupted.
+
+These are controlled estimates for a populated room. They leave the
+first held post **unexplained**. In particular the initial RNG,
+previous slot contents, prior palette and port work, exact device phase
+and any other active actors are independent inputs. No measured delay
+or frame-specific exception is inserted into gameplay.
+
 ## From the acknowledgement to the next task
 
 [The continuation](../../XSharpShared/Engine/Parity/X3TaskResumeClock.cs)
@@ -274,11 +362,12 @@ release, pose, motion and profile isolation.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~X3TaskResumeClock|FullyQualifiedName~X3CameraStrip|FullyQualifiedName~X3EventClock|FullyQualifiedName~X3MeterClock|FullyQualifiedName~X3SpriteListClock|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
-(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary test_x3_sprite_list_work test_x3_meter_work test_x3_event_work)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~X3TaskResumeClock|FullyQualifiedName~X3CameraStrip|FullyQualifiedName~X3EventClock|FullyQualifiedName~X3FrostCorridor|FullyQualifiedName~X2Cx4SpriteWork|FullyQualifiedName~X2SpriteCommandClock|FullyQualifiedName~X3MeterClock|FullyQualifiedName~X3SpriteListClock|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
+(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary test_x3_frost_corridor test_movie_scene_actors_x3 test_x3_sprite_list_work test_x3_meter_work test_x3_event_work)
 ```
 
-The cloud checks use published tables and synthetic inputs. With the
+Source-dependent checks use XSHARP_TEST_ROM_X3 with the reviewed image.
+The cloud checks also use published tables and synthetic inputs. With the
 private data on Windows, set XSHARP_TEST_X3_CAPTURES and XSHARP_TEST_ROM_X3,
 rerun the conditional checks and capture all six scenes unpaced and muted.
 Check every missing $18 owner, obtain the entrance phase, CX4 busy polls,
