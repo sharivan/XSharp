@@ -170,7 +170,7 @@ public sealed class X2AirborneBusterTask
 
         // $C1FA..C283 including $01892B, $C690, $C9B8 and $D859.
         // $DB02 re-scans every word from the beginning for each child.
-        int root = 6932 + (right ? 0 : 50);
+        int root = 6924 + (right ? 0 : 50);
         for (byte variant = 2; variant > 0; variant--)
         {
             if (!weapons.TryAllocate(partCount, out var slot))
@@ -186,7 +186,7 @@ public sealed class X2AirborneBusterTask
             parts[index].InitializeSatellite(variant, right, slot.ApplyFractions(origin), cameraX, cameraY);
             // $C4DF initializes 32 history cells. $C4AB keeps earlier
             // followers if a subsequent reservation fails.
-            int child = 4496 + 13750 + (variant == 1 ? 3038 : 0);
+            int child = 4488 + 13750 + (variant == 1 ? 3038 : 0);
             for (int ordinal = 2; ordinal >= 0; ordinal--)
             {
                 if (!effects.TryAllocate(followerCount, out var effect))
@@ -212,14 +212,14 @@ public sealed class X2AirborneBusterTask
             // loop only on expiration of a flagged script entry.
             if (System.Math.Abs(velocity.X.RawValue >> 8) >= 2048)
                 throw new NotSupportedException("The arm core reached the speed limit.");
-            int clocks = 2942 + (velocity.X < 0 ? 40 : 0);
+            int clocks = 2934 + (velocity.X < 0 ? 40 : 0);
             if (before.AnimationScript != after.AnimationScript)
                 clocks += 3388 + ((before.AnimationFlags & 128) != 0 ? 108 : 0);
             return X2MainActorWorkPlanner.LongHandler(clocks);
         }
         // $C432 wraps the pattern when it reads duration zero. $D9AF
         // takes separate signed paths for X and the stored upward Y.
-        return X2MainActorWorkPlanner.LongHandler(3916 + (after.PatternIndex < before.PatternIndex ? 130 : 0) +
+        return X2MainActorWorkPlanner.LongHandler(3908 + (after.PatternIndex < before.PatternIndex ? 130 : 0) +
             (velocity.X < 0 ? 8 : 0) + (velocity.Y > 0 ? 40 : 0));
     }
 
@@ -236,6 +236,6 @@ public sealed class X2AirborneBusterTask
         return new(slot.Address, effect.Ordinal, slots[effect.Parent].Address,
             (point.X << 8) | slot.FractionX, (point.Y << 8) | slot.FractionY, 0, 0,
             point.RenderClass, 16, (byte)(effect.Ordinal == 0 ? 0x81 : 0x80), flags,
-            X2MainActorWorkPlanner.LongHandler(1200 + (launch ? 1386 : 0) + (visible ? 548 : 0)), visible);
+            X2MainActorWorkPlanner.LongHandler(1192 + (launch ? 1386 : 0) + (visible ? 548 : 0)), visible);
     }
 }

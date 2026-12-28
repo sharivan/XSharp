@@ -52,6 +52,18 @@ class X2ClockTests(unittest.TestCase):
                 holds = [i for i in range(1, len(rows)) if scene[i*8192 + 0x9D9] == 2
                          and scene[i*8192 + 0x9CB] == scene[(i-1)*8192 + 0x9CB]]
                 self.assertEqual([484, 491], holds)
+                # The published totals alone cannot distinguish the ninth
+                # column from an interrupt after the camera has returned.
+                def word(frame, address):
+                    at = frame * 8192 + address
+                    return int.from_bytes(scene[at:at + 2], "little")
+
+                for frame in (479, 483, 490):
+                    self.assertEqual([True, False, True],
+                                     [bool(scene[frame * 8192 + d]) for d in (0xAE8, 0xB08, 0xB28)])
+                self.assertEqual([0x963D, 0x9904, 0xDCD8, 0x321, 2],
+                                 [word(483, a) for a in (0x13C, 0x13A, 0x134, 0x00, 0x06)])
+                self.assertEqual((0x9640, 0x102), (word(490, 0x13C), word(490, 0x30)))
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires the US X2 ROM")
     def test_dispatch_and_interrupt_counters(self):

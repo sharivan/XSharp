@@ -47,6 +47,10 @@ def cost(item, unaligned, carry, following):
     # All accesses on these paths are to slow ROM, stack or WRAM.
     op, mode = asm.OPCODES[item.raw[0]]
     m, x = item.m // 8, item.x // 8
+    if op == 'JML' and mode == 'l':
+        # $5C fetches the opcode and 24-bit destination. Unlike LDA
+        # long it never reads an additional accumulator-sized operand.
+        return 32
     if op in ('PHA', 'PHX', 'PHY', 'PHB', 'PHD', 'PHP', 'PLA', 'PLX', 'PLY', 'PLB', 'PLD', 'PLP'):
         size = {'X': x, 'Y': x, 'B': 1, 'D': 2, 'P': 1, 'A': m}[op[-1]]
         return (20 if op[1] == 'L' else 14) + 8 * size
@@ -105,6 +109,12 @@ class AirborneBusterWork(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = asm.load_game('X2')
+
+    def test_long_jump_fetches_its_destination_without_reading_data(self):
+        for width in (8, 16):
+            jump = asm.decode(self.image, 0x01F21B, width, width)
+            self.assertEqual(("JML", 4), (jump.mnemonic, len(jump.raw)))
+            self.assertEqual(4 * 8, cost(jump, True, False, 0x08C92B))
 
     def test_same_clock_handles_ordinary_fall_and_animation_loop(self):
         p = player(self.image, script=0xA530, ticks=4, buttons=0x100, charge=0,

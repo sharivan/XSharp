@@ -95,20 +95,20 @@ public sealed class X2DiskBoyHopTests
     private static byte Air(ushort x, ushort y) => 0;
 
     [Theory]
-    [InlineData(false, true, 578, 700, 696, 760, 66, 0xA153, 7926, true)]
-    [InlineData(true, true, 578, 700, 696, 760, 66, 0xA153, 7958, true)]
-    [InlineData(false, false, 578, 700, 696, 760, 66, 0xA153, 3600, true)]
-    [InlineData(false, true, 433, 700, 696, 760, 66, 0xA153, 7926, true)]
-    [InlineData(false, true, 432, 700, 696, 760, 66, 0xA153, 7378, false)]
-    [InlineData(false, true, 578, 607, 696, 760, 66, 0xA153, 7542, false)]
-    [InlineData(false, true, 578, 608, 696, 760, 66, 0xA153, 7926, true)]
-    [InlineData(false, true, 578, 700, 735, 760, 66, 0xA153, 7980, true)]
-    [InlineData(false, true, 578, 700, 734, 760, 66, 0xA153, 8722, true)]
-    [InlineData(false, true, 578, 700, 734, 760, 2, 0xA153, 8690, true)]
-    [InlineData(true, true, 578, 700, 734, 760, 2, 0xA153, 8722, true)]
-    [InlineData(false, true, 578, 700, 734, 760, 2, 0xB045, 8672, true)]
-    [InlineData(true, true, 578, 700, 735, 760, 2, 0xB045, 8704, true)]
-    [InlineData(false, true, 578, 700, 719, 900, 66, 0xA153, 8722, true)]
+    [InlineData(false, true, 578, 700, 696, 760, 66, 0xA153, 7918, true)]
+    [InlineData(true, true, 578, 700, 696, 760, 66, 0xA153, 7950, true)]
+    [InlineData(false, false, 578, 700, 696, 760, 66, 0xA153, 3592, true)]
+    [InlineData(false, true, 433, 700, 696, 760, 66, 0xA153, 7918, true)]
+    [InlineData(false, true, 432, 700, 696, 760, 66, 0xA153, 7370, false)]
+    [InlineData(false, true, 578, 607, 696, 760, 66, 0xA153, 7534, false)]
+    [InlineData(false, true, 578, 608, 696, 760, 66, 0xA153, 7918, true)]
+    [InlineData(false, true, 578, 700, 735, 760, 66, 0xA153, 7972, true)]
+    [InlineData(false, true, 578, 700, 734, 760, 66, 0xA153, 8714, true)]
+    [InlineData(false, true, 578, 700, 734, 760, 2, 0xA153, 8682, true)]
+    [InlineData(true, true, 578, 700, 734, 760, 2, 0xA153, 8714, true)]
+    [InlineData(false, true, 578, 700, 734, 760, 2, 0xB045, 8664, true)]
+    [InlineData(true, true, 578, 700, 735, 760, 2, 0xB045, 8696, true)]
+    [InlineData(false, true, 578, 700, 719, 900, 66, 0xA153, 8714, true)]
     public void PreviousVisibilityControlsBothScansAndTheNewCameraControlsTheQueue(
         bool right, bool prior, ushort cx, ushort cy, int px, int py, byte flags, ushort box, int cost, bool posted)
     {
@@ -121,10 +121,10 @@ public sealed class X2DiskBoyHopTests
     }
 
     [Theory]
-    [InlineData(true, 0, 20826)]
-    [InlineData(true, 8, 20844)]
-    [InlineData(false, 0, 20722)]
-    [InlineData(false, 8, 20740)]
+    [InlineData(true, 0, 20818)]
+    [InlineData(true, 8, 20836)]
+    [InlineData(false, 0, 20714)]
+    [InlineData(false, 8, 20732)]
     public void PreviousNegativeVelocityStartsThreeTerrainProbes(bool right, byte floor, int cost)
     {
         var probes = new List<(int X, int Y)>();

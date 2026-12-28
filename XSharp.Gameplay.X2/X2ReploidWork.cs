@@ -66,7 +66,7 @@ public readonly record struct X2ReploidWork(int HandlerMasterCycles, X2PlayerAni
     {
         bool outsideX = unchecked((ushort)(x - cameraX + 32)) >= 320;
         bool outsideY = unchecked((ushort)(y - cameraY + 16)) >= 256;
-        clocks += 40 + (outsideX ? 294 : outsideY ? 458 : 842); // JML $00:D859
+        clocks += 32 + (outsideX ? 294 : outsideY ? 458 : 842); // JML $00:D859
         return outsideX || outsideY ? null :
             new(0x0D, (byte)(pose.FrameFlags & 127), (byte)(right ? 64 : 0), y);
     }

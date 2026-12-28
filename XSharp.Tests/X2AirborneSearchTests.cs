@@ -208,8 +208,8 @@ public sealed partial class X2AirborneSearchTests
         Assert.Null(earlier.Result.BlockedNmi);
         Assert.NotNull(earlier.Game.BeginDisplay(0xC100));
 
-        foreach (var (h, entry, resume) in new[] { (1002, 307038, 0xDD1A), (1004, 307008, 0xDD18),
-            (1026, 307030, 0xDD18), (1028, 307008, 0xDD15) })
+        foreach (var (h, entry, resume) in new[] { (1074, 307038, 0xDD1A), (1076, 307008, 0xDD18),
+            (1098, 307030, 0xDD18), (1100, 307008, 0xDD15) })
         {
             var (game, task, result) = Marker(image, 40, h);
             var interrupt = result.BlockedNmi!.Value;

@@ -31,7 +31,38 @@ def place(p, events, index, d):
     p.put(d + 12, 0xFA02 + 5 * index, 2)
 
 
-def approach(image):
+def entrance_palette(image):
+    """Execute the actual CP0 preload, READY and first 39 player dispatches."""
+    from test_ready_palette_dispatch import x2
+    from test_x2_crab_rematch import play
+
+    for n, boot in enumerate(x2(image, 1)):
+        assert not boot.byte(0x1818)
+    assert n == 164 and boot.word(0x1E60) == 512
+    for tick in range(1, 40):
+        play(boot)
+        assert boot.byte(PLAYER + 1) == 2 and boot.byte(0x9CC) == tick
+        if tick < 37:
+            assert not boot.byte(0x1818)
+        else:
+            assert boot.word(0x1E60) == 632 + (tick - 37) * 8
+            assert boot.byte(0x1819) == (tick - 37) * 2
+            assert (boot.word(0x1822), boot.word(0x1824)) == (0x2033, 0xFA07)
+    assert (boot.word(0x182C), boot.byte(0x182B)) == (0x8128, 12)
+
+    # The paired player count gives 240 active samples at 428 (189..428).
+    # Carry only the palette actor across the gap. During these calls X
+    # stays inside its activation window and no palette pause is requested.
+    # The final 34 of those 240 calls are in approach().
+    for _ in range(40, 207):
+        boot.d = 0x1818
+        boot.p |= M | X
+        boot.put(0xA1, 0)
+        boot.run(0x01F1BB)
+    return boot
+
+
+def approach(image, with_palette=False):
     p = launch(image)
     first = player(image, script=0xA3F3, ticks=2, charge=0, buttons=0x8100,
                    vx=885, vy=1363, x=159011, y=223521)
@@ -44,7 +75,7 @@ def approach(image):
     p.put(PLAYER + 0x2F, 8)
     for a, value in ((0x1E5D, 493), (0x1E60, 760), (0x1E9D, 246), (0x1EA0, 380)):
         p.put(a, value, 2)
-    p.put(0x9CC, 34)
+    p.put(0x9CC, 240 if with_palette else 34)
     p.put(0x7F8300 + p.byte(0x6A36E), 43)
 
     # Keep the starting decision bands explicit. The earlier approach to
@@ -52,6 +83,13 @@ def approach(image):
     events = decode_directory(image, DIRECTORIES["X2"])[1][2]
     place(p, events, 3, FRONT)
     place(p, events, 4, BACK)
+    if with_palette:
+        boot = entrance_palette(image)
+        # Reserve $1818 before either support takes ownership of a slot.
+        for a in range(0x1818, 0x1838):
+            p.put(a, boot.byte(a))
+        for a in (0x1E66, 0x1E68, 0x1E6A, 0x1E6C, 0x1E6E, 0x1E70, 0x1E78, 0x1E7E):
+            p.put(a, boot.word(a), 2)
     for i in range(34):
         if i == 2:
             place(p, events, 5, BOY)
@@ -78,8 +116,8 @@ def advance(p, pad):
     assert p.pc == 0xCF49
 
 
-def visits(image):
-    p = approach(image)
+def visits(image, with_palette=False):
+    p = approach(image, with_palette)
     i = 0
     for count, pad in ((15, 0x8100), (6, 0x8000), (5, 0x8100), (6, 0x8000),
                        (6, 0x8100), (7, 0x100), (16, 0xC100)):
@@ -133,17 +171,41 @@ def scheduler_table(image):
             *scheduler(image, False), *scheduler(image, True)]
 
 
-def controls(image):
+def pending_uploads(p, visit):
+    assert p.byte(0xA3) == 0 and p.byte(0xA4) % 8 == 0
+    general = bytes(p.byte(0x500 + n) for n in range(p.byte(0xA4)))
+    sizes = bytearray()
+    cursor = 0
+    while cursor < p.word(0xA6):
+        length = p.byte(0x7EF003 + cursor)
+        assert length
+        sizes.append(length)
+        cursor += length + 4
+    assert cursor == p.word(0xA6)
+    return f"{visit},{p.byte(0x1F38)},{cursor},{sizes.hex().upper()},{general.hex().upper()}"
+
+
+def controls(image, with_palette=False):
     main = ["visit,main,player,seed,descriptor,charge,trigger,x256,y256,cameraX,cameraY,bgX,bgY,body,"
             "shield,reploid,script,ticks,pose,flags,qE8,qE9,qEA,qEB,qEC,qED,search"]
+    if with_palette:
+        main[0] += ",palette,cursor,remaining,posted"
     debris = ["visit,slot,intrinsic,counter,x256,y256,vx,vy,script,ticks,frame,flags,queued"]
-    for visit, p in visits(image):
+    uploads = ["visit,units,tileBytes,tileSizesHex,descriptorsHex"]
+    marker = 0x1838 if with_palette else 0x1818
+    slots = range(marker + 32, marker + 7 * 32, 32)
+    for visit, p in visits(image, with_palette):
         if visit <= 47:
+            if with_palette:
+                assert p.word(0x1822) == 0x2033 and p.byte(0x1819) == 4
+                if visit == 47:
+                    assert p.byte(0x9CC) == 31
+                    assert (p.word(0x182C), p.byte(0x182B)) == (0x812E, 4)
             p.d = 0
             p.p |= M | X
             scan(p)
             if visit == 39:
-                assert [p.word(s + 12) for s in (0x1818, 0x1D18, 0x1D28)] == [0xFA25, 0xFA2A, 0xFA2F]
+                assert [p.word(s + 12) for s in (marker, 0x1D18, 0x1D28)] == [0xFA25, 0xFA2A, 0xFA2F]
             continue
         costs = clocks(p)
         body, = intervals(p, costs, 0xFDC7)
@@ -151,11 +213,11 @@ def controls(image):
         reploid, = intervals(p, costs, 0xFCB3)
         fragments = intervals(p, costs, 0xF7AE)
         # $D008 receives the new camera, after the enemy and item passes.
-        assert [s for s in range(0x1818, 0x1D18, 32) if p.byte(s)] == [0x1818, *FRAGMENTS]
-        assert p.byte(0x1822) == 0x3B
+        assert [s for s in range(0x1818, 0x1D18, 32) if p.byte(s)] == list(range(0x1818, slots.stop, 32))
+        assert p.byte(marker + 10) == 0x3B
         assert intervals(p, costs, 0xF7FE) == [104 + 540]
         queued = [p.word(0x780 + 2 * k) for k in range(p.byte(0xEA))]
-        for d, c in zip(FRAGMENTS, fragments, strict=True):
+        for d, c in zip(slots, fragments, strict=True):
             assert p.byte(d + 10) == 0x2B
             values = [visit, d, c - 104, p.byte(d + 16), position(p, d + 4), position(p, d + 7),
                       signed(p, d + 26), signed(p, d + 28), p.word(d + 20), p.byte(d + 19),
@@ -172,11 +234,28 @@ def controls(image):
                   *(p.word(a) for a in (0x1E5D, 0x1E60, 0x1E9D, 0x1EA0)),
                   body, shield, reploid, p.word(BACK + 20), p.byte(BACK + 19), p.byte(BACK + 23),
                   p.byte(BACK + 15), *(p.byte(a) for a in range(0xE8, 0xEE))]
+        if with_palette:
+            uploads.append(pending_uploads(p, visit))
+            palette, = intervals(p, costs, 0xF7D6)
+            values.extend([palette - 104, p.word(0x182C), p.byte(0x182B), p.byte(0xA1)])
         p.d = 0
         p.p |= M | X
-        values.append(scan(p))
+        values.insert(26, scan(p))
+        if visit == 55:
+            # $DCD6 JSR through $DDB4 RTS, ninth of ten vertical strip
+            # calls. Locate the interrupt polls with the preceding BNE
+            # and the final RTS (last cycle internal in both cases).
+            calls = [i for i, pc in enumerate(p.trace) if pc == 0xDCD6]
+            assert len(calls) == 10
+            a = calls[8]
+            b = p.trace.index(0xDDB4, a)
+            assert p.trace[a - 1] == 0xDCE3 and p.trace[b + 1] == 0xDCD9
+            work = clocks(p)
+            assert (sum(work[:a]) - 6, sum(work[:b + 1]) - 6) == (10248, 12424)
+            k = p.trace.index(0xDD15, a)
+            assert (sum(work[:k]) - 8, sum(work[:k + 1]) - 8) == (10920, 10944)
         main.append(",".join(map(str, values)))
-    return main, debris
+    return (main, debris, uploads) if with_palette else (main, debris)
 
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires the X2 USA image")
@@ -229,8 +308,8 @@ class MothApproach(unittest.TestCase):
     def test_tracer_marker_checks_outer_camera_bounds_before_its_link(self):
         p = launch(self.image)
         d = 0x1818
-        for x, y, base in ((-64, -64, 540), (319, 287, 540), (-65, 0, 688), (320, 0, 688),
-                           (0, -65, 836), (0, 288, 836)):
+        for x, y, base in ((-64, -64, 540), (319, 287, 540), (-65, 0, 680), (320, 0, 680),
+                           (0, -65, 828), (0, 288, 828)):
             for link in (0, 0xFA25):
                 p.d = d
                 p.p |= M | X
@@ -243,6 +322,11 @@ class MothApproach(unittest.TestCase):
                 p.run(0x018A95)
                 self.assertEqual(int(base == 540), p.byte(d))
                 self.assertEqual(base + (148 if link and base != 540 else 0), sum(clocks(p)))
+
+    def test_teleport_placement_precedes_both_support_owners(self):
+        for rows, suffix in zip(controls(self.image, True), ("main", "fragments", "uploads"), strict=True):
+            reference = ROOT / ("x2-moth-approach-entry-" + suffix + ".csv")
+            self.assertEqual(reference.read_text().splitlines(), rows)
 
     def test_main_intervals_and_individual_fragment_submissions(self):
         for rows, suffix in zip(controls(self.image), ("main", "fragments"), strict=True):

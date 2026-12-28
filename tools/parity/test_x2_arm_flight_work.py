@@ -116,20 +116,20 @@ class ArmFlight(unittest.TestCase):
                 self.assertEqual([0x6300, 0x6400, 0x6340, 0x6440], [p.word(0x501 + 8*j) for j in range(4)])
                 self.assertEqual([0x8BC0, 0x8C40, 0x8AC0, 0x8B40], [p.word(0x505 + 8*j) for j in range(4)])
             results.append((clocks, p.trace.clocks() - 62, p.byte(0x1F38) - before[2], p.byte(0xEA)))
-        self.assertEqual(results, [(21204, 79940, 16, 1), (16548, 26476, 0, 1),
-                                   (12936, 30960, 8, 2), (12936, 32056, 8, 3),
-                                   (12936, 29764, 0, 4), (12936, 33152, 8, 4),
-                                   (12936, 33260, 8, 4)])
+        self.assertEqual(results, [(21204, 79868, 16, 1), (16548, 26404, 0, 1),
+                                   (12936, 30888, 8, 2), (12936, 31984, 8, 3),
+                                   (12936, 29692, 0, 4), (12936, 33080, 8, 4),
+                                   (12936, 33188, 8, 4)])
 
     def test_word_occupancy_truncates_only_the_remaining_allocations(self):
         for weapons, effects, costs, trails in (
-                (2, 0, [9626, 21200, 25804], 6),
-                (0x1FC, 0, [9848, 21200], 3),
-                (0x1FE, 0, [8814], 0),
-                (0, 3, [9278, 22244, 26848], 6),
-                (0, 0xFFC, [9278, 22376, 23688], 2),
-                (0, 0xFFF, [9278, 20650, 23688], 0),
-                (0, 0xAAA, [9278, 21722, 27892], 6)):
+                (2, 0, [9618, 21192, 25796], 6),
+                (0x1FC, 0, [9840, 21192], 3),
+                (0x1FE, 0, [8806], 0),
+                (0, 3, [9270, 22236, 26840], 6),
+                (0, 0xFFC, [9270, 22368, 23680], 2),
+                (0, 0xFFF, [9270, 20642, 23680], 0),
+                (0, 0xAAA, [9270, 21714, 27884], 6)):
             with self.subTest(weapons=weapons, effects=effects):
                 p = start(self.image)
                 for i in range(9):
@@ -139,7 +139,7 @@ class ArmFlight(unittest.TestCase):
                     if effects & 1 << i:
                         p.put(EFFECT + 32 * i + 1, 2)
                 current = list(visits(p, 8))[-1]
-                self.assertEqual(costs + [2690] * trails, current[-1])
+                self.assertEqual(costs + [2682] * trails, current[-1])
                 self.assertEqual(len(costs), p.byte(PLAYER + 0x35))
                 self.assertEqual(len(costs), p.byte(PLAYER + 0x7D))
 

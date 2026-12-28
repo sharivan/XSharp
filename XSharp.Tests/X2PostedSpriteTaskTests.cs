@@ -99,6 +99,24 @@ public sealed class X2PostedSpriteTaskTests
     }
 
     [Fact]
+    public void TheRecordedColumnConstrainsTheDifferenceFromThePaletteRun()
+    {
+        // The palette approach independently reached $CF49 at 210/714.
+        // This synthetic sweep only locates the call to $DCE9. It never
+        // changes the clock used by the player or the approach test.
+        var (memory, image) = Posted();
+        for (int offset = 4402; offset <= 6580; offset += 2)
+        {
+            var clock = new SnesNtscCpuClock(210 * 1364 + 714, 714, 210);
+            clock.AdvanceCpuWork(offset);
+            var task = X2SpriteCommandClock.FinishPostedTask(clock, memory, image, true, true);
+            var interrupt = task.BlockedNmi!.Value;
+            Assert.Equal(offset is >= 4404 and <= 6578, interrupt.CameraColumn == 0x19);
+            Assert.Equal(offset is >= 5884 and <= 5906, interrupt.Continuation == 0xDD18);
+        }
+    }
+
+    [Fact]
     public void TheTwoQueueGroupsBracketTheFixedSlotsAndPlayer()
     {
         var (memory, image) = Posted();

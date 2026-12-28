@@ -39,7 +39,7 @@ public static class X2SmallObjectWorkPlanner
         bool outsideX = unchecked((ushort)(x - cameraX + 64)) >= 384;
         retired = outsideX || unchecked((ushort)(y - cameraY + 64)) >= 352;
         if (!retired) return 540;
-        return (outsideX ? 382 : 530) + (linked ? 454 : 306);
+        return (outsideX ? 374 : 522) + (linked ? 454 : 306);
     }
 
     /// <summary>ID $21 at $02:C640, including the gravity write and retirement paths.</summary>

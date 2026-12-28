@@ -70,7 +70,7 @@ public sealed class X2AirborneBusterTaskTests
                 if (side == 1 && visit is >= 7 and <= 13)
                 {
                     int[] playerCosts = [21204, 16548, 12936, 12936, 12936, 12936, 12936];
-                    int[] pools = [79940, 26476, 30960, 32056, 29764, 33152, 33260];
+                    int[] pools = [79868, 26404, 30888, 31984, 29692, 33080, 33188];
                     Assert.Equal(playerCosts[visit - 7], dispatch.IntrinsicMasterCycles);
                     int extra = X2MainActorWorkPlanner.BetweenPlayerCalls(step.WeaponHandlers, step.EffectHandlers) -
                         X2MainActorWorkPlanner.BetweenPlayerCalls();
@@ -104,13 +104,13 @@ public sealed class X2AirborneBusterTaskTests
     }
 
     [Theory]
-    [InlineData(2, 0, 6, 9626, 21200, 25804)]
-    [InlineData(0x1FC, 0, 3, 9848, 21200)]
-    [InlineData(0x1FE, 0, 0, 8814)]
-    [InlineData(0, 3, 6, 9278, 22244, 26848)]
-    [InlineData(0, 0xFFC, 2, 9278, 22376, 23688)]
-    [InlineData(0, 0xFFF, 0, 9278, 20650, 23688)]
-    [InlineData(0, 0xAAA, 6, 9278, 21722, 27892)]
+    [InlineData(2, 0, 6, 9618, 21192, 25796)]
+    [InlineData(0x1FC, 0, 3, 9840, 21192)]
+    [InlineData(0x1FE, 0, 0, 8806)]
+    [InlineData(0, 3, 6, 9270, 22236, 26840)]
+    [InlineData(0, 0xFFC, 2, 9270, 22368, 23680)]
+    [InlineData(0, 0xFFF, 0, 9270, 20642, 23680)]
+    [InlineData(0, 0xAAA, 6, 9270, 21714, 27884)]
     public void EachBankHasItsOwnWordSearch(ushort weapons, ushort effects, int readers, params int[] costs)
     {
         var ram = Memory(weapons, effects);
@@ -128,7 +128,7 @@ public sealed class X2AirborneBusterTaskTests
             Assert.Equal(costs.Length, p.Shot.Active35);
             Assert.Equal(costs.Length, p.Arm.Charged7D);
             Assert.Equal(costs, step.WeaponHandlers.ToArray());
-            Assert.Equal(Enumerable.Repeat(2690, readers), step.EffectHandlers.ToArray());
+            Assert.Equal(Enumerable.Repeat(2682, readers), step.EffectHandlers.ToArray());
             Assert.Equal(costs.Length == 3 ? 16 : 8, queue.UsedUnits);
         }
     }

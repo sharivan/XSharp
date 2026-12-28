@@ -163,7 +163,7 @@ public sealed partial class X2AirborneSearchTests
         }
 
         internal int[] Fragments(ushort cx, ushort cy, ReadOnlySpan<byte> bank, List<X2Cx4SpriteRecord> before,
-            byte[] queues, int visit, int[][] expected)
+            byte[] queues, int visit, int[][] expected, ushort first)
         {
             int[] handlers = new int[fragments.Length];
             for (int i = 0; i < handlers.Length; i++)
@@ -173,7 +173,7 @@ public sealed partial class X2AirborneSearchTests
                 var pose = new X2PlayerAnimationState(anim.Remaining, anim.Flags,
                     (byte)(anim.Frame | 128), anim.ScriptAddress);
                 Assert.True(piece.Step(cx, cy));
-                ushort slot = (ushort)(0x1838 + i * 32);
+                ushort slot = (ushort)(first + i * 32);
                 int x = piece.Origin.X.RawValue >> 8, y = piece.Origin.Y.RawValue >> 8;
                 var work = X2ReploidWork.Fragment(slot, piece.Counter, x, y, piece.VelocityX,
                     piece.VelocityY, false, cx, cy, pose, bank);
@@ -196,7 +196,12 @@ public sealed partial class X2AirborneSearchTests
 
 
     [CartridgeFact]
-    public void FromFirstShotDamageThroughSecondLaunch()
+    public void FromFirstShotDamageThroughSecondLaunch() => RunApproach(false);
+
+    [CartridgeFact]
+    public void TheFirstTeleportAdmitsPaletteBeforeTheTwoSupportOwners() => RunApproach(true);
+
+    private static void RunApproach(bool entryPalette)
     {
         var encounter = new Approach();
         var image = BootstrapGraphicsSource.ReadImage();
@@ -213,13 +218,31 @@ public sealed partial class X2AirborneSearchTests
         ram[p + 0xA5] = ram[p + 0x81] = 2;
         ram[p + 0x52] = 3;
         ram[p + 0x53] = 1;
+        X2PaletteUploadTask? palette = null;
+        if (entryPalette)
+        {
+            // The CP0 preload and READY miss (128,896). In the CPU
+            // control, teleport dispatch 37 admits $FA07, 38 scans for
+            // duplicates, and 39 makes the first write. Carry its clock
+            // through the active player samples 189..475 inclusive.
+            ram[0x9CC] = unchecked((byte)(475 - 189 + 1));
+            palette = new(0x20);
+            var priorQueue = new X2GraphicsTransferQueue();
+            for (int pass = 39; pass <= 475 - 189 + 1; pass++)
+                palette.Visit(priorQueue, image.AsSpan(5 * 32768, 32768), image.AsSpan(6 * 32768, 32768),
+                    1, 128, 776, 16);
+            Assert.Equal((0x812E, 4), ((int)palette.Instruction, (int)palette.Remaining));
+        }
+        ushort firstFragment = entryPalette ? (ushort)0x1858 : (ushort)0x1838;
+        ulong occupied = entryPalette ? 0xFFu : 0x7Fu;
         var task = new X2AirborneBusterTask(ram);
         var loader = new X2ObjectGraphicsLoader();
         loader.PostDisplaySignal();
         var clock = new SnesNtscCpuClock(1364, 0, 1);
         var game = X2NormalGameplayClock.FromInitialState(clock, loader, new(), ram, [0x40, 0x80, 0x20, 8, 4, 1]);
         var bounds = new X2CameraBoundsControl();
-        bounds.Initialize(new(0, 6000, 0, 2000), new(0, 6000, 0, 2000));
+        var limits = entryPalette ? new X2CameraLimits(0, 2048, 512, 760) : new(0, 6000, 0, 2000);
+        bounds.Initialize(limits, limits);
         var items = new byte[0x300];
         // The scan at X = 545 has already admitted marker $FA25,
         // the Y splitter at $FA2A and the second camera gate at $FA2F.
@@ -232,9 +255,13 @@ public sealed partial class X2AirborneSearchTests
         static int[][] Read(string suffix) =>
             File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x2-moth-approach-" + suffix + ".csv"))
                 .Skip(1).Select(line => line.Split(',').Select(n => int.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray();
-        var rows = Read("main");
-        var pieces = Read("fragments");
+        var prefix = entryPalette ? "entry-" : "";
+        var rows = Read(prefix + "main");
+        var pieces = Read(prefix + "fragments");
+        var uploads = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor",
+            "x2-moth-approach-entry-uploads.csv")).Skip(1).ToArray();
         Assert.Equal(14, rows.Length);
+        Assert.Equal(rows.Length, uploads.Length);
         Assert.Equal(6 * rows.Length, pieces.Length);
 
         var observed = new List<int[]> { Snapshot(game.Player, true) };
@@ -256,7 +283,7 @@ public sealed partial class X2AirborneSearchTests
             var row = rows[index];
             var timeline = new SnesNtscCpuClock(clock.MasterCycles, clock.HorizontalMasterCycles,
                 clock.Scanline, clock.OddField);
-            var work = game.DispatchAirborneBuster(task, 0x7F, Tile);
+            var work = game.DispatchAirborneBuster(task, occupied, Tile);
             Assert.Equal(row[3], game.Seed);
             var counts = work.PriorityCounts.ToArray();
             var before = work.BeforePlayer.ToArray().ToList();
@@ -276,11 +303,24 @@ public sealed partial class X2AirborneSearchTests
             var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank, before, after, counts, row);
             game.ResolvePlayer(8, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers, pool0D18: enemies);
             game.TrackCamera(bounds);
-            var small = encounter.Fragments(game.CameraX, game.CameraY, bank, before, counts, index, pieces);
+            var small = encounter.Fragments(game.CameraX, game.CameraY, bank, before, counts, index, pieces, firstFragment);
             int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(816, 768, game.CameraX, game.CameraY, true, out bool retired);
             Assert.False(retired);
+            int[] handlersAfterTracking = [marker, .. small];
+            if (palette is not null)
+            {
+                var update = palette.Visit(loader.Queue, image.AsSpan(5 * 32768, 32768),
+                    image.AsSpan(6 * 32768, 32768), 1, (ushort)(game.Player.Motion.XRaw >> 8),
+                    (ushort)(game.Player.Motion.YRaw >> 8), 16);
+                handlersAfterTracking = [update.IntrinsicMasterCycles, .. handlersAfterTracking];
+                Assert.Equal(row[27..31], new int[] { update.IntrinsicMasterCycles, palette.Instruction,
+                    palette.Remaining, update.Posted ? 1 : 0 });
+            }
             var placements = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1));
-            var result = game.CompleteDisplay(image, 1, [marker, .. small], triggers, 16, 16, true, before.ToArray(), after.ToArray(),
+            // Capture the two pending queues before the normal NMI can
+            // drain them. Palette state has its own comparison above.
+            Assert.Equal(uploads[index], Uploads(index + 48, loader.Queue, game.Tiles));
+            var result = game.CompleteDisplay(image, 1, handlersAfterTracking, triggers, 16, 16, true, before.ToArray(), after.ToArray(),
                 true, true, placements: placements, priorityCounts: counts, itemSlots: items);
             Assert.Equal(triggers.Length, result.Triggers.Count);
             for (int i = 0; i < triggers.Length; i++)
@@ -301,13 +341,31 @@ public sealed partial class X2AirborneSearchTests
             else
                 Assert.Empty(placements.Added);
 
-            Assert.Equal(row[0] + 34, game.LogicCounter);
+            Assert.Equal(unchecked((byte)(row[0] + (entryPalette ? 240 : 34))), game.LogicCounter);
             Assert.Equal(row[4..9], new int[] { game.Player.Descriptor20, game.Player.Shot.Charge57,
                 game.Player.Arm.TriggerA5, game.Player.Motion.XRaw, game.Player.Motion.YRaw });
             Assert.Equal(row[9..13], new int[] { game.CameraX, game.CameraY, game.BackgroundX, game.BackgroundY });
             Assert.Equal(row[20..26], counts.Select(n => (int)n));
             timeline.AdvanceCpuWork(row[1]);
             Assert.Equal(timeline.MasterCycles, result.ArmorEntry);
+            // These are the two controlled runs' arrivals, not measured
+            // movie phases. Observe only after the scheduler has returned.
+            var beam = ((int)timeline.Scanline, (int)timeline.HorizontalMasterCycles);
+            switch (index)
+            {
+                case 3:
+                    Assert.Equal(entryPalette ? (122, 576) : (119, 1322), beam);
+                    Assert.Null(result.BlockedNmi);
+                    break;
+                case 7:
+                    Assert.Equal(entryPalette ? (210, 714) : (209, 688), beam);
+                    Assert.True(result.BlockedNmi!.Value.Entry >= result.HudEntry);
+                    break;
+                case 13:
+                    Assert.Equal(entryPalette ? (169, 320) : (168, 308), beam);
+                    Assert.Equal((ushort)(entryPalette ? 0x817E : 0xB247), result.BlockedNmi!.Value.Continuation);
+                    break;
+            }
             timeline.AdvanceCpuWork(796 + 2 * 740 + 42 + 46); // Two fixed slots, $CF4E, $9902.
             Assert.Equal(timeline.MasterCycles, result.EventScanEntry);
             timeline.AdvanceCpuWork(row[26] + 46 + 286 + 46); // Scan, pause check, call to HUD.
@@ -319,7 +377,7 @@ public sealed partial class X2AirborneSearchTests
         Assert.Equal((12, 0x36), (loader.LoadSet, (int)loader.Resource));
         Assert.NotNull(game.BeginDisplay(0xC100));
         // One more player admission. Stop before advancing the weapon pool.
-        var next = game.DispatchPlayer(0x7F, Tile, weaponSlots: task.WeaponMask);
+        var next = game.DispatchPlayer(occupied, Tile, weaponSlots: task.WeaponMask);
         observed.Add(Snapshot(next.Player, true));
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
             .Skip(1).Select(line => line.Split(',')).Where(f => f[0] == "x2" && f[1] == "474" &&
@@ -331,6 +389,23 @@ public sealed partial class X2AirborneSearchTests
             Assert.Equal("...R..YB....", row[3]);
             Assert.Equal(475 + i, int.Parse(row[2], CultureInfo.InvariantCulture));
             Assert.Equal(row.Skip(4).Select(n => int.Parse(n, CultureInfo.InvariantCulture)), observed[i]);
+        }
+
+        static string Uploads(int visit, X2GraphicsTransferQueue queue, X2CameraTileQueue tiles)
+        {
+            var raw = new byte[8 * queue.Transfers.Length];
+            for (int i = 0; i < queue.Transfers.Length; i++)
+            {
+                var transfer = queue.Transfers[i];
+                var record = raw.AsSpan(8 * i, 8);
+                record[0] = transfer.VramIncrement;
+                BinaryPrimitives.WriteUInt16LittleEndian(record[1..], transfer.DestinationWord);
+                BinaryPrimitives.WriteUInt16LittleEndian(record[3..], transfer.ByteCount);
+                BinaryPrimitives.WriteUInt16LittleEndian(record[5..], (ushort)transfer.SourceAddress);
+                record[7] = (byte)(transfer.SourceAddress >> 16);
+            }
+            return string.Create(CultureInfo.InvariantCulture,
+                $"{visit},{queue.UsedUnits},{tiles.QueueBytes},{Convert.ToHexString(tiles.Sizes)},{Convert.ToHexString(raw)}");
         }
 
         static int[] Snapshot(X2PlayerDispatchState p, bool advanced) =>

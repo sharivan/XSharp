@@ -162,15 +162,20 @@ base of zero and dry terrain. All counts refer to admitted calls.
 
 | Call, starting at one | Player clocks | $CEAB to $CECA | Additional $1F38 units | Queues $EA, $EB, $EC |
 | ---: | ---: | ---: | ---: | --- |
-| 8 | 21,204 | 79,940 | 16 | 1, 1, 1 |
-| 9 | 16,548 | 26,476 | 0 | 1, 1, 1 |
-| 10 | 12,936 | 30,960 | 8 | 2, 1, 2 |
-| 11 | 12,936 | 32,056 | 8 | 3, 1, 3 |
-| 12 | 12,936 | 29,764 | 0 | 4, 1, 4 |
-| 13 | 12,936 | 33,152 | 8 | 4, 1, 4 |
-| 14 | 12,936 | 33,260 | 8 | 4, 1, 4 |
+| 8 | 21,204 | 79,868 | 16 | 1, 1, 1 |
+| 9 | 16,548 | 26,404 | 0 | 1, 1, 1 |
+| 10 | 12,936 | 30,888 | 8 | 2, 1, 2 |
+| 11 | 12,936 | 31,984 | 8 | 3, 1, 3 |
+| 12 | 12,936 | 29,692 | 0 | 4, 1, 4 |
+| 13 | 12,936 | 33,080 | 8 | 4, 1, 4 |
+| 14 | 12,936 | 33,188 | 8 | 4, 1, 4 |
 
-The empty dispatch loop costs 4,962 clocks. The shot adds 74,978
+The local [clock](../../tools/parity/test_x2_airborne_buster_work.py)
+counts four slow fetches for a long jump ($5C), irrespective of the
+accumulator width. The previous counter charged an extra data read.
+Correcting it removes eight clocks from each of the three projectiles
+and six readers per visit. Only timing columns changed in the existing
+five tables. The empty dispatch loop costs 4,962 clocks. The shot adds 74,906
 clocks on the marker visit. Each satellite requests small effect $05
 three times, in order 2, 1, 0. The readers keep their own fractions
 and read the earlier integer coordinates and draw selector from the
@@ -203,8 +208,8 @@ included in the main column. No enemies are active in this control.
 | ---: | ---: | --- | ---: | ---: | ---: |
 | 4 | 479 | 571,717 | 139,180 | 0 | 13,786 |
 | 7 | 482 | 576,705 | 133,144 | 0 | 19,664 |
-| 8 | 483 | 577,702 | 227,068 | 2,656 | 14,344 |
-| 14 | 490 | 586,687 | 180,720 | 11,730 | 14,438 |
+| 8 | 483 | 577,702 | 226,996 | 2,656 | 14,344 |
+| 14 | 490 | 586,687 | 180,648 | 11,730 | 14,438 |
 
 Call 7 moves right from X = 574 to 576. The new column admits both
 the [extra life](x2-life-up-placement.md) at $FA34 and a type 3 camera
@@ -225,7 +230,7 @@ between the two experiments.
 
 Starting $80F8 on line 1 at horizontal clock 0 admits all 14 calls
 in this control. In a separate test, start the shot visit on line 40
-at horizontal clocks 1002, 1004, 1026 and 1028. The NMI interrupts
+at horizontal clocks 1074, 1076, 1098 and 1100. The NMI interrupts
 column $19 with continuations $DD1A, $DD18, $DD18 and $DD15. The
 discarded update leaves the three shot parts, 16 transfer units,
 player and seed intact. The next admitted call advances the shot once.
@@ -247,13 +252,13 @@ The camera, lock, item and weapon controls are the same as above.
 
 | Call | Body | Shield | Combined main work | What changed |
 | ---: | ---: | ---: | ---: | --- |
-| 1 | 7,926 | 798 | 148,704 | Rising |
-| 3 | 8,006 | 798 | 81,164 | First negative vertical speed |
-| 4 | 20,722 | 798 | 161,500 | Three floor probes without integer Y movement |
-| 7 | 21,388 | 798 | 156,130 | Player contact reaches the Y test |
-| 8 | 30,162 | 798 | 258,828 | Core and two satellites |
-| 9 | 30,886 | 798 | 132,176 | Both satellites reach the Y test |
-| 14 | 28,714 | 798 | 211,032 | All three weapon checks reject on X |
+| 1 | 7,918 | 798 | 148,696 | Rising |
+| 3 | 7,998 | 798 | 81,156 | First negative vertical speed |
+| 4 | 20,714 | 798 | 161,492 | Three floor probes without integer Y movement |
+| 7 | 21,380 | 798 | 156,122 | Player contact reaches the Y test |
+| 8 | 30,154 | 798 | 258,748 | Core and two satellites |
+| 9 | 30,878 | 798 | 132,096 | Both satellites reach the Y test |
+| 14 | 28,706 | 798 | 210,952 | All three weapon checks reject on X |
 
 The [two 14-call runs](../../XSharp.Tests/Fixtures/Armor/x2-disk-boy-ascent.csv)
 vary the incoming fractions of the vacant weapon and reader slots. With
@@ -290,20 +295,65 @@ camera lock. These three handlers add 3,856 clocks at 483. They also
 occupy the first two trigger slots, adding 348 clocks to the preceding
 placement scan. The marker has no draw call.
 
-| Observation | Main before refresh | $CF49 line / H | Next display |
-| ---: | ---: | --- | --- |
-| 483 | 296,982 | 209 / 806 | No admission |
-| 490 | 250,140 | 168 / 374 | No admission |
+### First teleport and palette phase
 
-These numbers use the controlled case with no palette actor, an
-already posted first display at line 1 H0 and empty decoder. The same
-pad stays held. Of 16 displays, 14 advance gameplay. Both repeats and
-the subsequent player dispatch match all 18 rows from 475 through 492
-in position, stored velocity, action, step, script, duration and
-admission. No recorded hold drives the test. The first interrupt
-occurs **after** the camera search in this control. The second falls
-at the register save for object set 12, with continuation $B24A.
-Neither is a measurement of the exact interruption in the recording.
+A second control starts with the [CP0 preload and READY](../../tools/parity/test_ready_palette_dispatch.py).
+The original stage 01 code leaves $1818 vacant until player dispatch 37.
+At camera Y = 632 the search admits $FA07 at (128,896), ID $33, selector
+$20. The next pass checks for a duplicate and pass 39 posts the first
+palette write, leaving $8128 and 12 ticks. The test advances that actor
+alone to pass 206, then includes it in the 34 setup passes and all 61
+ordinary visits. The player remains within its activation window during
+the gap. This assumes no palette pause or earlier missed player dispatch.
+The [earlier comparison](handoff-2026-12-27/metrics.csv) has 729 active
+player samples starting at 189. The first two [post-READY repeats](x23-movies/x2-clock-summary.csv)
+are later, at 484 and 491. This places the join at 475 on pass 287.
+
+The [palette variant](../../XSharp.Tests/Fixtures/Armor/x2-moth-approach-entry-main.csv)
+reaches $812E with four ticks at the join. The next write at 479
+advances to $8131. The actor occupies $1818 before the marker claims
+$1838. [All six fragments](../../XSharp.Tests/Fixtures/Armor/x2-moth-approach-entry-fragments.csv)
+move up one slot. Their draw parity changes with the slot and counter.
+The variant also uses the starting camera limits (0,2048,512,760).
+
+Both runs agree with the [14 original upload queues](../../XSharp.Tests/Fixtures/Armor/x2-moth-approach-entry-uploads.csv)
+before transfer. The check covers each $0500 descriptor byte and the
+ordered lengths at $7E:F000. On the pass preceding 483, X posts 512 and
+384 bytes for destinations $6000 and $6100. Four separate 64-byte tile
+runs bring $A6 to 272. No palette upload or fixed fill is pending then.
+These are the requests in the CPU control. The recording's corresponding
+queue contents still need verification.
+
+| Observation | Main without palette | $CF49 line / H | Main with palette | $CF49 line / H | Next display |
+| ---: | ---: | --- | ---: | --- | --- |
+| 479 | 192,360 | 119 / 1322 | 195,556 | 122 / 576 | Admitted |
+| 483 | 296,870 | 209 / 688 | 298,236 | 210 / 714 | No admission |
+| 490 | 250,028 | 168 / 308 | 251,394 | 169 / 320 | No admission |
+
+Both controls start with an already posted first display at line 1 H0
+and empty decoder. The same pad stays held. Of 16 displays, 14 advance
+gameplay. Both repeats and the subsequent player dispatch match all 18
+rows from 475 through 492 in position, stored velocity, action, step,
+script, duration and admission. No recorded hold drives either test.
+
+At 483 both runs reach the HUD before the interrupt. The captured stack
+still places it inside camera column $19, so the first hold agrees in
+admission but occurs at a different point. At 490 the continuation is
+$B247 without the palette and $817E with it. The latter agrees with the
+captured task having yielded. The exact PC is a prediction of the
+controlled clock and has not been observed in the recording.
+
+The CPU trace locates the interrupt polls in the ninth call. Relative to
+$DC50, the preceding branch polls at 10,248 and the return at 12,424.
+At $CF49 on line 210 H714 there are 19,192 CPU clocks to the first
+eligible interrupt, after fourteen refreshes. Subtract 2,364 for both
+followers, the return and the call. That leaves 16,828 for the search.
+The [independent sweep](../../XSharp.Tests/X2PostedSpriteTaskTests.cs)
+tests all 1,090 even offsets from 4,402 through 6,580. The ninth call
+requires **4,404 to 6,578 additional clocks** relative to that run.
+The narrower 5,884 to 5,906 interval applies only if the continuation
+is $DD18. Neither interval identifies a missing handler. These offsets
+are diagnostics and are never supplied to the approach or host.
 
 At 490, rising past Y = 784 requests the first resource $36. The
 [task scan](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Slots.cs)

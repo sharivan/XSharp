@@ -11,10 +11,10 @@ public sealed class X2SmallObjectWorkPlannerTests
     [Theory]
     [InlineData(-64, -64, 540, false)]
     [InlineData(319, 287, 540, false)]
-    [InlineData(-65, 0, 688, true)]
-    [InlineData(320, 0, 688, true)]
-    [InlineData(0, -65, 836, true)]
-    [InlineData(0, 288, 836, true)]
+    [InlineData(-65, 0, 680, true)]
+    [InlineData(320, 0, 680, true)]
+    [InlineData(0, -65, 828, true)]
+    [InlineData(0, 288, 828, true)]
     public void TracerMarkerUsesTheOuterCameraWindowAndReleasesItsPlacement(int dx, int dy, int cost, bool retired)
     {
         // Crossing zero exercises the word-sized subtraction in $D813.
