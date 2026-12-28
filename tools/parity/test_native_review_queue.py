@@ -1,5 +1,6 @@
 """Check the handoff independently of the ROMs, then verify live evidence when configured."""
 from collections import Counter
+from functools import lru_cache
 import os
 from pathlib import Path
 import sys
@@ -72,6 +73,42 @@ class ReviewTests(unittest.TestCase):
                      dict(rows=SOURCE.replace("x1-sample", "x1-other"))]:
             with self.subTest(change=args), self.assertRaises(ValueError):
                 check(**args)
+
+    def test_repeated_trace_executes_a_warm_room_inside_the_credited_test(self):
+        @lru_cache(maxsize=1)
+        def entrance():
+            p = Probe(IMAGE, db=0)
+            p.run(0x8005, stop={0x8020})
+            return p.pc
+
+        @lru_cache(maxsize=1)
+        def room():
+            p = Probe(IMAGE, db=0)
+            p.run(0x8000, stop={0x8005})
+            return p.pc, entrance()
+
+        @lru_cache(maxsize=1)
+        def imported():
+            return object()
+
+        class Example(unittest.TestCase):
+            def test_room(self):
+                self.assertEqual((0x8005, 0x8020), room())
+                self.assertEqual((0x8005, 0x8020), room())
+
+        room.__module__ = "example"
+        imported.__module__ = "other_library"
+        module = SimpleNamespace(Example=Example, room=room, entrance=entrance, imported=imported)
+        self.assertEqual((0x8005, 0x8020), room())
+        foreign = imported()
+        with patch.object(queue.importlib, "import_module", return_value=module):
+            for _ in range(2):
+                visits, tests = queue.trace_cases({"X1": IMAGE}, ["example"])
+                self.assertEqual(1, tests)
+                self.assertIn(("X1", 0x8000), visits)
+                self.assertIn(("X1", 0x8005), visits)
+                self.assertEqual(1, room.cache_info().hits)
+                self.assertIs(foreign, imported())
 
     def test_probes_ignore_mocked_calls_unexecuted_stops_and_modified_roms(self):
         class Example(unittest.TestCase):

@@ -157,8 +157,21 @@ def trace_cases(images, modules, execution=None):
         return previous_match
 
     visits = defaultdict(set)
-    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(name))
-                               for name in modules)
+    suite = unittest.TestSuite()
+    for name in modules:
+        module = importlib.import_module(name)
+        # A previous report may have built a room before Probe.run was
+        # instrumented. Replay its setup in the first test that requests
+        # it, including fixtures imported from another local test module.
+        # Keep library caches and reuse within this suite intact.
+        for fixture in vars(module).values():
+            if not (callable(getattr(fixture, "cache_info", None)) and
+                    callable(getattr(fixture, "cache_clear", None))):
+                continue
+            owner = getattr(fixture, "__module__", "") or ""
+            if owner == name or (owner.startswith("test_") and (HERE / f"{owner}.py").is_file()):
+                fixture.cache_clear()
+        suite.addTest(unittest.defaultTestLoader.loadTestsFromModule(module))
     run = Probe.run
     # Visits are sets per test. Deduplicate only after cartridge identity and
     # WRAM provenance checks. A new width or branch mask is new evidence.
