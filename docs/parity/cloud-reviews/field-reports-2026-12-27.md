@@ -47,7 +47,7 @@ and play through the reported routes before closing the corresponding manual che
 | P01 | X2 Moth Stage, begin with neons. Investigate 484 first. Compare 479, 483 and 490, including pause, armor transfers, camera and return to scheduler. | Partial. [Interrupt and armor model](../x2-moth-interrupt-boundary.md), `851bea2d`, extra-life ownership `29bb4eac` and second arm shot `f91287ab`. The 14 admitted player transitions match. Verify the phase before the copy and the remaining live actors without pacing from frame 484. |
 | P02 | X3 Frost Shield. Find the first difference at 733–734 and check later task returns, including charge and item holds. | Partial. [Task timing](../x3-frost-shield-boundary.md), `53791ac0` and `b4e0886b`. The normal return, 300 ordinary shot records and charged counter agree under controlled interrupt conditions. Establish the beam phase and remaining work in the live scene. |
 | P03 | X1 Penguin end at 286. Include live enemies, snow, camera and adjacent returns. | Partial. [Snow and task boundary](../x1-penguin-end-boundary.md), `f1a79aca`. Validate the budget and remaining actor state on Windows. |
-| P04 | Work through the remaining movies by game and subsystem. Preserve earlier agreements and identify missing data. | Open. Use [metrics](../handoff-2026-12-27/metrics.csv) and [actors](../handoff-2026-12-27/actors.csv). |
+| P04 | Work through the remaining movies by game and subsystem. Preserve earlier agreements and identify missing data. | Partial. [Movie review](movie-followup.md) distinguishes first differences, missing observations, consecutive six-field matches and actor coverage for 38 starts. The reset run, remaining comparisons and fresh whole-scene replays are outstanding. |
 
 ## Shared systems and tooling
 
