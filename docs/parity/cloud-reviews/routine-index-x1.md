@@ -1,6 +1,6 @@
 # X1 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 491 fichas · 1.869 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 491 fichas · 1.868 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -277,7 +277,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D500`](../native-code/x1/x1-actor-0e.md) | `005500` | Flame Mammoth trunk admission, attachment and release | 0 | 351/398 | 21/37 | [3](../native-code/x1/x1-actor-0e.md#open-questions) |
 | [`80:D500`](../native-code/x1/x1-actor-1b.md) | `005500` | Road Attacker delivery clamp and its two parent links | 0 | 436/452 | 33/40 | [4](../native-code/x1/x1-actor-1b.md#open-questions) |
 | [`80:D500`](../native-code/x1/x1-actor-28.md) | `005500` | Launch Octopus stage, dynamically created sinking platform $28 | 0 | 104/667 | 9/49 | [3](../native-code/x1/x1-actor-28.md#open-questions) |
-| [`80:D500`](../native-code/x1/x1-actor-3a.md) | `005500` | Tombot takeoff, first aim and turning velocity | 0 | 124/573 | 6/49 | [4](../native-code/x1/x1-actor-3a.md#open-questions) |
+| [`80:D500`](../native-code/x1/x1-actor-3a.md) | `005500` | Tombot takeoff, first aim and turning velocity | 0 | 124/573 | 6/49 | [3](../native-code/x1/x1-actor-3a.md#open-questions) |
 | [`80:D500`](../native-code/x1/x1-actor-3c.md) | `005500` | Dialogue portrait allocation and cue-driven variants | 15 | 191/363 | 15/45 | [4](../native-code/x1/x1-actor-3c.md#open-questions) |
 | [`80:D500`](../native-code/x1/x1-actor-55.md) | `005500` | Storm Eagle egg flight, slot pressure and ordered hatching | 0 | 127/288 | 10/25 | [3](../native-code/x1/x1-actor-55.md#open-questions) |
 | [`80:D500`](../native-code/x1/x1-actor-57.md) | `005500` | Igloo spawner, resistance columns and deferred destruction | 0 | 194/465 | 19/40 | [5](../native-code/x1/x1-actor-57.md#open-questions) |

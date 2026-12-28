@@ -1,6 +1,6 @@
 # X3 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 587 fichas · 2.173 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 587 fichas · 2.172 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -338,7 +338,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`04:956D`](../native-code/x3/x3-shared-049672.md) | `02156D` | Opening flight, the two camera thresholds and a word-sized pose | 3 | 46/46 | 5/5 | [5](../native-code/x3/x3-shared-049672.md#open-questions) |
 | [`04:97C6`](../native-code/x3/x3-shared-07fd20.md) | `0217C6` | Diagonal scene particles consume a second draw only on allocation | 2 | 123/123 | 9/9 | [3](../native-code/x3/x3-shared-07fd20.md#open-questions) |
 | [`04:9B0B`](../native-code/x3/x3-shared-049b0b.md) | `021B0B` | Airborne second arm shot after the emission check | 4 | 17/17 | 2/2 | [4](../native-code/x3/x3-shared-049b0b.md#open-questions) |
-| [`04:9C31`](../native-code/x3/x3-shared-049c31.md) | `021C31` | Interrupted first airborne arm shot and pending request ownership | 0 | 312/556 | 26/87 | [3](../native-code/x3/x3-shared-049c31.md#open-questions) |
+| [`04:9C31`](../native-code/x3/x3-shared-049c31.md) | `021C31` | Interrupted first airborne arm shot and pending request ownership | 0 | 312/556 | 26/87 | [2](../native-code/x3/x3-shared-049c31.md#open-questions) |
 | [`04:A873`](../native-code/x3/x3-shared-04a873.md) | `022873` | Grounded first arm action $4A across stock release, Hyper Charge and landing | 0 | 479/644 | 48/114 | [4](../native-code/x3/x3-shared-04a873.md#open-questions) |
 | [`04:AA85`](../native-code/x3/x3-service-04b6d6.md) | `022A85` | Player palette selection, blink timing and descriptor writes | 0 | 140/152 | 12/15 | [4](../native-code/x3/x3-service-04b6d6.md#open-questions) |
 | [`04:AB15`](../native-code/x3/x3-shared-04ae9b.md) | `022B15` | Wall Hyper Charge restores the limit even after a failed launch | 7 | 50/50 | 3/3 | [3](../native-code/x3/x3-shared-04ae9b.md#open-questions) |
