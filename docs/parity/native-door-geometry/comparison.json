@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "hashes": {
-    "XSharp/Engine/Entities/Objects/BossDoor.cs": "55f777986a7fa00b7dc1596bb706efdbb250718eb0beaf28b35c76b8d69d1b6a",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs": "f8237d2aa250f51eba0f1e228de79be37eb50e42aef89afe6a33fe9d83dc77de",
     "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
     "XSharp/Engine/World/LayoutMapChanges.cs": "788b0346c30529876a0cb76a4e59e41134e2d5a00abb68903478c15e17e81ff6",
     "XSharp/Engine/World/LayoutWorldGeometry.cs": "1e4c53044d77af22f8e3dd6e4ee9f47b16c138f3d0420660abb5526d91c4f0d4",
@@ -9,7 +9,7 @@
     "XSharp/Engine/World/Block.cs": "36127dd63eaa5a67104ebad2e2dd246bf0f2bf2d8865340123ad523732d8e49f",
     "XSharp.Tests/LocalMapChangesTests.cs": "d0801705836af9dd2a6569651c95c89e9bab5e2acc6621c1f7ba22154477353a",
     "MegaEDXCore/MegaEDX/BossDoorMaps.cs": "9c9590d229f88d0c9cb06c86bd480da8accf001f0ef6d7cdda1505e26b73fcd5",
-    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c",
+    "tools/parity/native_managed_fixture.py": "609ed16787b4251421b322c703b5cdd3b69c7531b1e59801ac7fbaa80b2fd10f",
     "tools/parity/native_door_maps.py": "9d125f997f35c40d2f1b5c1c3ab5fe3c6bd15af6fc6ef4bcdda26c7b70bc9e23",
     "tools/parity/native_door_geometry.py": "1b81ab21851c3b8c07534f8384bca99e09a36faa9a3d984e3acec9cce96b9f86"
   },

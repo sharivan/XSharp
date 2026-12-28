@@ -47,8 +47,15 @@ def run_fixture(sources, selection, collect, *, enemy_definitions=False, extra_d
                 for child in list(group):
                     if child.tag in ("None", "Content", "EmbeddedResource", "Resource"):
                         group.remove(child)
-            if relative.parent.name in ("XSharp.Tests", "XSharp.Enemies.X1"):
-                for item in project.findall("Import"):
+            # Resource extraction also lives in transitive projects such
+            # as XSharp.Objects.X1. The source copy contains no asset
+            # targets. Leave SDK and unrelated build imports alone.
+            for item in project.findall("Import"):
+                path = Path(item.get("Project", "").replace("\\", "/"))
+                if path.parent == Path("../build") and (
+                        path.name.endswith("Resources.targets") or path.name in {
+                            "AuthoredMusic.targets", "NativeAudioAssets.targets", "PenguinMusic.props",
+                            "X1IntroDialogue.targets", "X2BubbleSplash.targets"}):
                     project.getroot().remove(item)
             if relative.parent.name in projects:
                 # EnemyDefinition requires the tracked JSON sidecars even for memory-only tests.
