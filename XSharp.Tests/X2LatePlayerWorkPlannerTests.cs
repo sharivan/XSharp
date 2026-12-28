@@ -114,10 +114,13 @@ public sealed class X2LatePlayerWorkPlannerTests
             X2LatePlayerWorkPlanner.Measure(100, 99, 100, 100, -256, 0x62, 8, 0, 0xA153, (_, _) => (byte) tile));
     }
 
-    internal static Func<ushort, ushort, byte> WireStage([CallerFilePath] string source = "")
+    internal static Func<ushort, ushort, byte> WireStage([CallerFilePath] string source = "") =>
+        StageForeground(2, source);
+
+    internal static Func<ushort, ushort, byte> StageForeground(byte stage, [CallerFilePath] string source = "")
     {
         using var stream = File.OpenRead(Path.Combine(Path.GetDirectoryName(source)!,
-            "..", "XSharp.LevelSandbox", "Assets", "Levels", "X2", "02.xlevel"));
+            "..", "XSharp.LevelSandbox", "Assets", "Levels", "X2", $"{stage:D2}.xlevel"));
         var data = LevelPackage.Read(stream).Entries;
         var layout = data["layouts/layouts.json"][0].GetProperty("scenes");
         var scenes = data["scenes/scenes.json"];

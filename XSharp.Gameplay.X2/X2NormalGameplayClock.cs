@@ -15,6 +15,11 @@ public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprite
 {
     /// <summary>Separate from decoder service. No tile or object transfers are consumed here.</summary>
     public X2BlockedSpriteNmi? BlockedNmi { get; init; }
+
+    /// <summary>CPU arrivals at $CF49, $DC50 and $D25A respectively, including any prior refresh.</summary>
+    public long ArmorEntry { get; init; }
+    public long EventScanEntry { get; init; }
+    public long HudEntry { get; init; }
 }
 
 /// <summary>
@@ -304,6 +309,9 @@ public sealed class X2NormalGameplayClock
     /// Supply the six $E8..ED counts to locate an interrupt in a nonempty
     /// priority list. They exclude the fixed slots and X and follow the
     /// two spans. The imported slots follow this visit's live player pose.
+    /// Supply the complete $1518..1817 bank after the item pass to check
+    /// live links or allocate a placed extra life. Consume a nonempty
+    /// placements.ItemSlots before the next item pass.
     /// </summary>
     public X2NormalDisplayResult CompleteDisplay(ReadOnlySpan<byte> image, byte stage,
         ReadOnlySpan<int> smallHandlers, ReadOnlySpan<X2GraphicsTrigger> triggers,
@@ -312,7 +320,7 @@ public sealed class X2NormalGameplayClock
         bool previousResident, bool commandResident, ushort validationWord = 0, X2NmiAudioState audio = default,
         bool requireNewObjectList = false, X2TriggerPlacementBuffer? placements = null,
         ReadOnlySpan<ushort> permanentItemLinks = default, ReadOnlySpan<ushort> enemyLinks = default,
-        ReadOnlySpan<byte> priorityCounts = default)
+        ReadOnlySpan<byte> priorityCounts = default, ReadOnlySpan<byte> itemSlots = default)
     {
         Start(X2NormalGameplayPhase.Actors);
         Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
@@ -348,9 +356,11 @@ public sealed class X2NormalGameplayClock
             throw new ArgumentException("The X2 record buffer holds at most 64 slots.");
         var spriteTiming = new X2GraphicsInterruptTiming(Clock);
         var preparation = new X2SpritePreparationClock(spriteTiming, armor: armor);
-        preparation.BeforeLists(previousCameraX, previousCameraY, CameraX, CameraY, life, maximumLife,
+        long armorEntry = Clock.MasterCycles;
+        var arrivals = preparation.BeforeLists(previousCameraX, previousCameraY, CameraX, CameraY, life, maximumLife,
             image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements,
-            afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(0, 0, life, (byte) (Pressed >> 8)));
+            afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(0, 0, life, (byte) (Pressed >> 8)),
+            itemSlots: itemSlots);
         pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
         Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count];
@@ -379,7 +389,13 @@ public sealed class X2NormalGameplayClock
         Phase = discarded ? X2NormalGameplayPhase.Discarded :
             Loader.DisplaySignalPending ? X2NormalGameplayPhase.Retained : X2NormalGameplayPhase.Waiting;
         return new(sprites, visits, entry, timing.NmiCount == 0 ? null : timing.LastNmiEntry,
-            timing.LastHandler.ElapsedMasterCycles, discarded) { BlockedNmi = preparation.Interruption };
+            timing.LastHandler.ElapsedMasterCycles, discarded)
+        {
+            BlockedNmi = preparation.Interruption,
+            ArmorEntry = armorEntry,
+            EventScanEntry = arrivals.EventScan,
+            HudEntry = arrivals.Hud
+        };
     }
 
     private X2GraphicsTriggerVisit[] VisitTriggers(ReadOnlySpan<byte> image, byte stage,

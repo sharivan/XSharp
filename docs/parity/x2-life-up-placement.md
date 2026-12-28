@@ -92,6 +92,17 @@ owners, selector conflicts and the eight animation ticks. Set
 `XSHARP_TEST_ROM_X2` to the local supported image to repeat the
 independent descriptor check.
 
+## Placement during the Moth ascent
+
+In the [moving camera control](x2-moth-interrupt-boundary.md#from-the-preceding-horizontal-strip-to-the-marker),
+the horizontal strip claims $FA34 on the call before the second shot.
+The first dispatch is hidden, even though computing visibility with
+the updated camera would show the item. A full item bank keeps the
+row open for the rising strip to retry. The original scan and the
+managed task agree through setup, descent, support and the first
+animation change on the real foreground. The slot at this controlled
+join starts empty. Its earlier contents in the movie remain unknown.
+
 ## Pending original checks
 
 Use the private muted BSNES run on Windows to compare every occupied

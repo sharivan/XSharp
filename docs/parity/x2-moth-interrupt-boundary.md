@@ -186,6 +186,52 @@ uses the engine's weapon factory and small slots. The scene comparison
 checks the core, satellite and reader links against unique active slots.
 The compiled transfer lists cover family $54 images 0 through 4.
 
+## From the preceding horizontal strip to the marker
+
+The [coupled check](../../XSharp.Tests/X2AirborneSearchTests.cs) starts
+the camera at (565,736) with the foreground from the stage 01 package,
+the airborne player and both armor followers. It holds Right + Y + B
+and retains the results of each visit. The [independent CPU control](../../tools/parity/test_x2_airborne_search.py)
+executes $CE75 up to $CF49, then the scan at $DC50, on the USA image.
+It reads the original stage foreground and event list and clears the
+consumed queues between calls. The [14 rows](../../XSharp.Tests/Fixtures/Armor/x2-airborne-search.csv)
+check the component times before refresh, camera and background,
+queue lengths and all 48 bytes of the first item. The item column is
+included in the main column. No enemies are active in this control.
+
+| Call | Matching player sample | Camera | Main | Item | Scan |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 4 | 479 | 571,717 | 139,180 | 0 | 13,786 |
+| 7 | 482 | 576,705 | 133,144 | 0 | 19,664 |
+| 8 | 483 | 577,702 | 227,068 | 2,656 | 14,344 |
+| 14 | 490 | 586,687 | 180,720 | 11,730 | 14,438 |
+
+Call 7 moves right from X = 574 to 576. The new column admits both
+the [extra life](x2-life-up-placement.md) at $FA34 and a type 3 camera
+lock at $FA39, (832,800). Each occupied item slot before the first free
+one adds 174 clocks. With all 16 slots occupied, both strips fail to
+place the life. The scan takes 24,884 clocks and still creates the lock.
+Releasing slot 4 allows the next scan to retry in 16,716 clocks. In
+the successful first case the next scan finds the life already owned.
+
+The first dispatch of the life uses the preceding camera at (576,705).
+Y = 688 is one pixel outside the top submission limit. Call 10 first
+queues it. Call 11 probes (849,695), reaches material 2 and sets Y to
+687 + 110/256. The last move before support leaves the fraction at 220.
+Tests also vary the incoming fraction, the ceiling flag, all twelve
+slope materials and flat support. A moving lower camera limit adds
+236 clocks per visit even when both camera coordinates are unchanged
+between the two experiments.
+
+Starting $80F8 on line 1 at horizontal clock 0 admits all 14 calls
+in this control. In a separate test, start the shot visit on line 40
+at horizontal clocks 1002, 1004, 1026 and 1028. The NMI interrupts
+column $19 with continuations $DD1A, $DD18, $DD18 and $DD15. The
+discarded update leaves the three shot parts, 16 transfer units,
+player and seed intact. The next admitted call advances the shot once.
+Starting on line 14 at clock 0 avoids the interruption. This bounds
+the effect of entry phase without choosing a phase from the movie.
+
 ## Limits and reproduction
 
 The times above are **phase controls**, not measured entry clocks for
@@ -211,5 +257,6 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2PurpleTrail'
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail'
+(cd tools/parity && python -B -m unittest test_x2_airborne_search)
 ```
