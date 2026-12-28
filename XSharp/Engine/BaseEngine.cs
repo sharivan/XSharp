@@ -5061,6 +5061,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void OnBossDefeated(Boss boss, Player killer)
     {
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && boss.UseX1DefeatSequence)
+            RecordX1StageWeapon();
+
         if (IsX2VictoryRoom(killer))
         {
             // $00:990E checks player health before $1F36. Do not let the
@@ -7283,7 +7286,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void OnPlayerTeleported()
     {
         FadingControl.Reset();
-        FadingControl.Start(Color.Black, 60, OnPlayerTeleportCompleted);
+        // On a strict X1 departure the timer still owns the completion
+        // callback. Scene intensity supplies all the darkening.
+        var channels = Player is { UsesX1ExitFade: true } ? FadingFlags.NONE : FadingFlags.COLORS;
+        FadingControl.Start(Color.Black, 60, channels, FadingFlags.NONE, OnPlayerTeleportCompleted);
     }
 
     private void OnPlayerTeleportCompleted()

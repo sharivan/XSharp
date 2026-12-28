@@ -45,12 +45,14 @@ public partial class Player
     [XSharp.Serialization.NamedSnapshotOnly]
     private byte? x1IntroExitClock;
 
-    // $80:8995 steps down twice per level, then $80:89B6 forces blank.
-    // The host's continuous fade includes the hold before those last steps.
-    internal static int X1IntroFadeBrightness(long remaining) =>
+    // $80:9BC3 finishes its hold before $80:8995 decrements the
+    // intensity once every two visits. $80:89B6 then forces blank.
+    internal static int X1ExitFadeBrightness(long remaining) =>
         (int)System.Math.Clamp((remaining - 1) / 2, 0, 15);
 
     internal bool IsExitingX1Intro => introExitCenter.HasValue && victoryPhase == X1VictoryPhase.Fade;
+    internal bool UsesX1ExitFade => victoryPhase == X1VictoryPhase.Fade &&
+        (introExitCenter.HasValue || UsesX1VictoryCrystal);
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
     // $81:8CA5 blocks inside the current task. The legacy pre-cue save
     // (one more tick) still has to dispatch the call that starts the hold.

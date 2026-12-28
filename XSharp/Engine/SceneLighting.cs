@@ -21,8 +21,16 @@ public abstract partial class BaseEngine
     private int frameBrightnessLimit = 15;
 
     /// <summary>A transient limit on this gameplay frame, independent of level lighting and menu fades.</summary>
-    public int GameplayBrightness => System.Math.Min(SceneBrightness,
-        Demo?.Opening?.Brightness ?? Demo?.X3PauseReturnBrightness ?? frameBrightnessLimit);
+    public int GameplayBrightness
+    {
+        get
+        {
+            int limit = Demo?.Opening?.Brightness ?? Demo?.X3PauseReturnBrightness ?? frameBrightnessLimit;
+            if (FadingControl is { Fading: true, Flags: FadingFlags.NONE } fade && Player is { UsesX1ExitFade: true })
+                limit = System.Math.Min(limit, XSharp.Engine.Entities.Player.X1ExitFadeBrightness(fade.FadingFrames - fade.FadingTick));
+            return System.Math.Min(SceneBrightness, limit);
+        }
+    }
 
     public void LimitFrameBrightness(int brightness)
     {

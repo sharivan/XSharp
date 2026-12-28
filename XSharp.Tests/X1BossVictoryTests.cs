@@ -43,6 +43,38 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(engine.DelayedAction);
     }
 
+    [Theory]
+    [InlineData(0, 16, -1, "homing_torpedo", OriginalGame.X1, false)]
+    [InlineData(1, 16, -1, "homing_torpedo", OriginalGame.X1, true)]
+    [InlineData(1, 16, -1, "homing_torpedo", OriginalGame.X2, false)]
+    [InlineData(8, 0, -1, "shotgun_ice", OriginalGame.X1, true)]
+    [InlineData(8, 8, 7, "shotgun_ice", OriginalGame.X1, true)]
+    [InlineData(9, 16, -1, "shotgun_ice", OriginalGame.X1, false)]
+    public void X1VictorySetsOnlyTheNativeWeaponFlagBeforeDeparture(
+        int stage, int hp, int existing, string id, OriginalGame source, bool owns)
+    {
+        var session = InventoryManager(demo: false).Context;
+        engine.RegisterSpecialWeapon(new(id, "Test", 28, 1) { SourceGame = source }, _ => false);
+        engine.RegisterSpecialWeapon(new("other", "Other", 28, 1), _ => false);
+        Assert.True(engine.TryUnlockWeapon("other"));
+        Assert.True(engine.TrySelectWeapon("other"));
+        if (existing >= 0)
+            session.WeaponEnergy[id] = existing;
+        var player = X1VictoryPlayer();
+        var boss = DefeatRoom(player);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort)stage);
+        player.Health = hp;
+        var finish = typeof(BaseEngine).GetMethod("OnBossDefeated", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .CreateDelegate<XSharp.Engine.Entities.Enemies.Bosses.BossDefeatedEvent>(engine);
+        finish(boss, player);
+
+        Assert.Equal(owns, session.WeaponEnergy.ContainsKey(id));
+        if (owns)
+            Assert.Equal(System.Math.Max(existing, 0), session.WeaponEnergy[id]);
+        Assert.Equal("other", session.SelectedWeaponId);
+        Assert.Equal(hp > 0, player.StageExitActive);
+    }
+
     // $81:8263 ignores a still-positive request once $1A is selected.
     // $81:8C47 tests the integer coordinate before moving, including at +/-2.
     [Theory]

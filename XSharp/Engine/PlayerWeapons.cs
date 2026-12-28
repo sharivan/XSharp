@@ -97,6 +97,18 @@ public abstract partial class BaseEngine
         OrderWeaponsForMenu(specialWeapons.Values.Select(weapon => weapon.Definition)
             .Where(definition => GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true && IsEquipmentActionAvailable(definition)));
 
+    // $84:AA10..AA18 sets bit 6 of the stage's own word even if X
+    // also died. Keep both energy bytes and the current selection.
+    private void RecordX1StageWeapon()
+    {
+        if (CurrentStage is < 1 or > 8 || GameManager?.Context is not { } session)
+            return;
+        string id = X1MenuWeaponIds[CurrentStage - 1];
+        if (specialWeapons.TryGetValue(id, out var weapon) &&
+            weapon.Definition is { SourceGame: OriginalGame.X1, ArmorAbility: null })
+            session.WeaponEnergy.TryAdd(id, 0);
+    }
+
     public bool TryUnlockWeapon(string id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);

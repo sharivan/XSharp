@@ -293,6 +293,23 @@ public sealed class X1PenguinEndingRouteTests
             // player dispatch replaces the outgoing dash cell with idle.
             const int fightStart = 732 + 604 + 838;
             int fight = count - fightStart;
+            // $84:AA15 records a clear before the departure request. It
+            // preserves energy and the weapon X had selected at the time.
+            var inventory = engine.GameManager.Context;
+            bool cleared = (row[0x1F96] & 64) != 0;
+            Assert.Equal((count, cleared), (count, inventory.WeaponEnergy.ContainsKey("shotgun_ice")));
+            if (cleared)
+            {
+                Assert.Equal(0, inventory.WeaponEnergy["shotgun_ice"]);
+                Assert.Null(inventory.SelectedWeaponId);
+            }
+            // $80:8995 waits until the countdown expires and changes
+            // brightness once every two visits. Apply that limit only once.
+            if (count >= 5320)
+            {
+                Assert.Equal((count, row[0xB3] & 15), (count, engine.GameplayBrightness));
+                Assert.Equal(0, engine.FadingControl.FadingLevel.X);
+            }
             if (fight is >= 1855 and <= 1976)
             {
                 const int block = 0x1948;

@@ -132,3 +132,13 @@ if __name__ == '__main__':
         values = self.report['routes']['ride']['globals']
         self.assertEqual(values['byField']['invincibilityTimer'], [3689, 0, 1724])
         self.assertNotIn('invincibilityTimer', values['firstDifference'])
+
+    def test_victory_sets_the_clear_bit_without_refilling_and_fades_in_discrete_steps(self):
+        values = self.report['routes']['ride']['globals']
+        for key in ('weaponMask', 'brightness'):
+            self.assertEqual(values['byField'][key], [5413, 0, 0], key)
+        self.assertEqual(values['byField']['weaponEnergy'], [563, 0, 4850])
+        # The mount owns the active controller while the player's own
+        # state remains visible to the independent raw-state comparison.
+        self.assertEqual(values['firstDifference'], {'rawStateFamily': 663})
+        self.assertEqual(values['byField']['rawStateFamily'], [3465, 210, 1738])

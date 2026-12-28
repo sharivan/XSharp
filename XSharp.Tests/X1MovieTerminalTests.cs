@@ -12,6 +12,38 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X1MovieTerminalUsesStageIntensityOnlyForTheVictoryExit(bool intro)
+    {
+        var x = X1VictoryPlayer();
+        Set("player", engine.Entities.GetReferenceTo<Player>(x));
+        if (intro)
+        {
+            x.RequestX1IntroExit();
+            typeof(Player).GetField("victoryPhase", System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic)!.SetValue(x, Player.X1VictoryPhase.Fade);
+        }
+        var fade = new FadingControl();
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, fade);
+        engine.OnPlayerTeleported();
+        int completions = 0;
+        Assert.NotNull(fade.OnFadingComplete);
+        fade.OnFadingComplete = () => completions++;
+        for (int visit = 0; visit <= 60; ++visit)
+        {
+            int brightness = visit < 30 ? 15 : System.Math.Max(0, 14 - (visit - 30) / 2);
+            Assert.Equal(intro ? brightness : 15, engine.GameplayBrightness);
+            Assert.Equal(intro ? 0f : visit / 60f, fade.FadingLevel.X);
+            Assert.True(fade.Fading);
+            Assert.Equal(0, completions);
+            fade.DoFrame();
+        }
+        Assert.False(fade.Fading);
+        Assert.Equal(1, completions);
+    }
+
     [Fact]
     public void X1MovieTerminalFreezesTheLastGameplayTickBeforeWalking()
     {
@@ -80,10 +112,10 @@ public sealed class X1MovieTerminalTests
     [Fact]
     public void X1MovieTerminalKeepsTheForcedBlankAfterTheThirtyFadeUpdates()
     {
-        Assert.Equal(15, Player.X1IntroFadeBrightness(31));
+        Assert.Equal(15, Player.X1ExitFadeBrightness(31));
         for (int i = 0; i < 30; i++)
-            Assert.Equal(14 - i / 2, Player.X1IntroFadeBrightness(30 - i));
-        Assert.Equal(0, Player.X1IntroFadeBrightness(0));
+            Assert.Equal(14 - i / 2, Player.X1ExitFadeBrightness(30 - i));
+        Assert.Equal(0, Player.X1ExitFadeBrightness(0));
     }
 
     [Fact]

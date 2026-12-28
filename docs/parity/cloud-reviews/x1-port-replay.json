@@ -2689,9 +2689,9 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 201282,
-        "different": 804,
-        "unavailable": 79390,
+        "equal": 202439,
+        "different": 210,
+        "unavailable": 78827,
         "byField": {
           "armorMask": [
             5413,
@@ -2704,8 +2704,8 @@
             104
           ],
           "brightness": [
-            5382,
-            31,
+            5413,
+            0,
             0
           ],
           "camera": [
@@ -2849,13 +2849,13 @@
             0
           ],
           "weaponEnergy": [
+            563,
             0,
-            0,
-            5413
+            4850
           ],
           "weaponMask": [
-            4850,
-            563,
+            5413,
+            0,
             0
           ],
           "x1ActionTimer": [
@@ -2955,8 +2955,6 @@
           ]
         },
         "firstDifference": {
-          "brightness": 5382,
-          "weaponMask": 4850,
           "rawStateFamily": 663
         }
       },

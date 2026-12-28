@@ -41,9 +41,7 @@ public abstract partial class BaseEngine
             },
             // Compare the logic update, before the one-update presentation delay.
             brightness = password != null ? password.Brightness :
-                game == OriginalGame.X1 && x is { IsExitingX1Intro: true } && FadingControl is { Fading: true } fade
-                    ? XSharp.Engine.Entities.Player.X1IntroFadeBrightness(fade.FadingFrames - fade.FadingTick)
-                    : opening.HasValue ? System.Math.Min(SceneBrightness, opening.Value) : GameplayBrightness,
+                opening.HasValue ? System.Math.Min(SceneBrightness, opening.Value) : GameplayBrightness,
             x1Password = password == null ? null : ObserveMoviePassword(password),
             healthCapacity = HealthCapacity.RawValue,
             resourceKey = game == OriginalGame.X1 && CurrentLevelPackage != null ?
