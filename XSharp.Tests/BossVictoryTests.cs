@@ -34,7 +34,7 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(OriginalGame.X2, 8)]
     [InlineData(OriginalGame.X2, 9)]
     [InlineData(OriginalGame.X3, 1)]
-    public void VictoryCommandsUseTheActiveGameExactlyOnceAtTheFourthVisit(OriginalGame game, ushort stage)
+    public void VictoryCommandsRespectTheStageRouteAndActiveGameAtTheFourthVisit(OriginalGame game, ushort stage)
     {
         var (player, signal) = game switch
         {
@@ -56,7 +56,8 @@ public sealed partial class LadderGapPhysicsTests
         engine.NativeMusicRequested += (source, command) => music.Add((tick, source, command));
         signal();
         for (tick = 1; tick <= 10; tick++) player.Tick(Keys.NONE);
-        Assert.Equal([(4, game, (byte)0x24)], music);
+        if (game == OriginalGame.X2 && stage == 0) Assert.Empty(music);
+        else Assert.Equal([(4, game, (byte)0x24)], music);
     }
 
     private void DefeatBoss(Probe player)

@@ -53,6 +53,23 @@ class X2VictoryDeparture(unittest.TestCase):
     def setUpClass(cls):
         cls.terrain = stage_fixture(load_game("X2"), 8)[1]
 
+    def test_cf0_uses_the_gate_from_stage_selection_before_victory(self):
+        route = deepcopy(self.terrain)
+        route.put(0x1FAD, 0)
+        route.put(0x1FD4, 0)
+        route.d = 0
+        route.p |= M | X
+        route.run(0x9700)
+        self.assertEqual((1, 4), (route.byte(0x1FD4), route.byte(0xD2)))
+        p = signal(route, stage=0, bypass=route.byte(0x1FD4))
+        for t in range(1, 46):
+            self.assertEqual([], visit(p), t)
+            self.assertNotEqual(10, p.byte(PLAYER + 3), t)
+            self.assertNotIn(0x08B206, p.trace, t)
+            self.assertEqual(t == 44, 0x08B21C in p.trace, t)
+            self.assertEqual(36 <= t < 44, p.byte(PLAYER + 3) == 12, t)
+            self.assertEqual(t >= 44, p.byte(PLAYER + 3) == 14, t)
+
     def test_setup_cue_and_expiration_use_independent_guards(self):
         for stage, seed, cleared, admitted, cue, expiry, wait, depart in (
             (0, 0, 0, 1, 0, 0, 300, 358),

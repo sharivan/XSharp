@@ -173,6 +173,7 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i < 260 && !engine.Player.StageExitActive; i++) VisitMechaniloid(boss);
         Assert.True(engine.Player.X2VictoryActive);
         Assert.Equal(480, engine.Player.VictoryTimer);
+        Assert.True(engine.Player.X2VictoryBypass);
     }
 
     private void VisitMechaniloid(Mechaniloid boss, int count = 1)

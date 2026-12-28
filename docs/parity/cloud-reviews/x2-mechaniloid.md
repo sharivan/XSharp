@@ -51,12 +51,20 @@ bypass addition. No common explosion sprite is requested.
 
 ## Leaving the arena
 
-CF-0 raises $1F36 and $1FD2. The first signal selects the normal 480-visit
-X2 departure, including on stage 00. `test_x2_victory_departure.py` checks
-the stage-zero command and pose with an isolated, supported player. The active
-stage bank supplies command $24 for X2 ($08:B198) and X3 ($04:9E11).
-The simulated sound channel and native request audit check selection and
-timing. They do not check the contents of an installed soundtrack.
+CF-0 raises $1F36 and $1FD2 after scattering its parts. The 480-visit
+room timeout and the player's departure sequence use different counters.
+[Stage setup](../native-code/x2/x2-stage-route.md) at $00:9700 sets $1FD4
+to one for stage zero before checking any weapon. The guard at $08:B177
+therefore uses the short wait. The guards at $08:B1B4 and $08:B1E3 suppress
+both command $24 and the pose. With a supported player, the preparation
+for teleport begins on visit 36 and the rise on 44. Imported saves retain
+their actual flags. A zero bypass byte in an artificial stage-zero test
+exercises the long path but does not represent a normal stage start.
+
+`test_x2_victory_departure.py` runs stage selection before dispatching
+the player. `X2VictoryTimingTests` checks the same boundaries with and
+without campaign state. The room fixture checks the latch after debris.
+Ordinary first-clear victories still select the active game's bank.
 
 The integration tests use the packaged terrain, camera scanner, an active
 player, real atlases, a device-free sound channel, limited and open slot

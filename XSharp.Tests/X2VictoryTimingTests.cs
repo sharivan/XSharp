@@ -54,7 +54,7 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(0, 0, 0, 0, false, 300, 358, 366)]
+    [InlineData(0, 0, 0, 0, false, 36, 36, 44)]
     [InlineData(8, 0, 0, 0, false, 300, 358, 366)]
     [InlineData(8, 0, 0, 0, true, 36, 36, 44)]
     [InlineData(7, 5, 5, 5, false, 36, 36, 44)]
@@ -84,7 +84,7 @@ public sealed partial class LadderGapPhysicsTests
             if (t == 4) context.NativeStageVariant = command;
             if (t == endWait) context.NativeStageVariant = expiry;
             player.Tick(Keys.JUMP | Keys.RIGHT, animate: true);
-            Assert.Equal(t >= 4 && command != 5 && !repeat ? 1L : 0L, cue.PlaybackRevision);
+            Assert.Equal(t >= 4 && stage != 0 && command != 5 && !repeat ? 1L : 0L, cue.PlaybackRevision);
             Assert.Equal(480 - t, player.VictoryTimer);
             Assert.True(player.StageExitActive && player.InputLocked && player.Invincible);
             Assert.Equal(t >= endWait && t < depart, player.VictoryPosing);
@@ -109,6 +109,8 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(0, 1, 0, 0, true)] // Imported states retain the actual gate, even when altered.
+    [InlineData(0, 1, 0, 1, false)]
     [InlineData(8, 0, 0, 0, false)]
     [InlineData(8, 1, 0, 0, true)]
     [InlineData(8, 1, 0, 1, false)]

@@ -129,6 +129,9 @@ public abstract partial class BaseEngine
             var ram = start.LowRam.Span;
             return ram[0x1F39] == 0 || ram[0x1FAE] == 5 || CurrentStage <= 8 && ram[0x1FD4] != 0;
         }
+        // $00:9700..970A sets $1FD4 unconditionally for the opening stage,
+        // before looking up a weapon or asking the campaign about a repeat.
+        if (CurrentStage == 0) return true;
         if (CurrentStage > 8 || GameManager?.Context is not CampaignContext campaign)
             return false;
         if (campaign.DefeatedMavericks.TryGetValue(OriginalGame.X2, out var cleared) && cleared.Contains(CurrentStage))
