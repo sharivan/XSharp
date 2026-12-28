@@ -11,7 +11,8 @@ namespace XSharp.Engine.Entities.Objects;
 
 public enum StationPhase
 {
-    Ready, Centering, Opening, Selecting, Closing, Beam, Clearing, Loading, Deploying, Releasing, WaitingForExit
+    Ready, Centering, Opening, Selecting, Closing, Beam, Clearing, Loading, Deploying, Releasing, WaitingForExit,
+    PreparingWindow
 }
 
 /// <summary>X3 event 2F. The camera column and physical deck are independent.</summary>
@@ -62,7 +63,7 @@ public sealed class RideArmorStation : Sprite, ISceneOverlayEntity
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         CheckTouchingEntities = Static = Invincible = true;
         CollisionData = CollisionData.SOLID;
-        // $03:D6DB initializes $34 once, not on each activation.
+        // $03:D6DA seeds $34 from the occupied chassis until the window opens.
         Selection = (Engine.Player?.MountedVehicle as ChimeraRideArmor)?.Model ?? RideArmorModels.Chimera;
         cursorAge = 0;
         Phase = StationPhase.Ready;
@@ -111,11 +112,6 @@ public sealed class RideArmorStation : Sprite, ISceneOverlayEntity
         }
 
         user = Engine.Entities.GetReferenceTo(player);
-        if ((Inventory & Selection) == 0)
-        {
-            Selection = RideArmorModels.Chimera;
-            cursorAge = 0;
-        }
         confirmed = false;
         approachAge = 0;
         Enter(StationPhase.Centering, armor == null ? 0 : 20);
@@ -215,17 +211,27 @@ public sealed class RideArmorStation : Sprite, ISceneOverlayEntity
                 }
                 else if (armor.Phase == ChimeraState.Walking)
                     armor.HoldForStation();
-                if (timer > 0) { timer--; return; }
-                // $1E88 is the shake enable mask, not the instantaneous displacement.
-                if (Engine.Entities.Any(entity => entity is ICameraShakeSource { CameraShakeActive: true } &&
-                    entity.Alive && !entity.MarkedToRemove && Engine.EntityLayout(entity) == Engine.EntityLayout(this)))
-                    return;
+                // $03:D7EB skips both checks on foot. A mounted pilot
+                // waits one more visit after the countdown reaches zero.
+                if (armor != null)
+                {
+                    if (timer > 0) { timer--; return; }
+                    if (Engine.Entities.Any(entity => entity is ICameraShakeSource { CameraShakeActive: true } &&
+                        entity.Alive && !entity.MarkedToRemove && Engine.EntityLayout(entity) == Engine.EntityLayout(this)))
+                        return;
+                }
                 if (Engine.Camera.FocusOn == player)
                 {
                     cameraFocus = Engine.Entities.GetReferenceTo(player);
                     Engine.Camera.FocusOn = null;
                     Engine.Camera.StopMoving();
                 }
+                Phase = StationPhase.PreparingWindow;
+                break;
+            case StationPhase.PreparingWindow:
+                // $03:D87B clears row zero on every opening. The inventory
+                // controls navigation only after the 52 opening updates.
+                Selection = RideArmorModels.Chimera;
                 Enter(StationPhase.Opening, 52);
                 break;
             case StationPhase.Opening:

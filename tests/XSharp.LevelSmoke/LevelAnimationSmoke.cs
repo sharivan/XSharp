@@ -219,10 +219,7 @@ internal static class LevelAnimationSmoke
             frog.Origin = center + (0, -40);
             frog.Velocity = Vector.NULL_VECTOR;
             Wait(StationPhase.Selecting, 120);
-            Require(station.Selection == RideArmorModels.Frog, "Lost the current Frog selection.");
-            Drive(XSharp.Engine.Keys.UP);
-            Drive(XSharp.Engine.Keys.NONE);
-            Drive(XSharp.Engine.Keys.UP);
+            Require(station.Selection == RideArmorModels.Chimera, "The Frog return did not start on Chimera.");
             Drive(XSharp.Engine.Keys.SHOT);
             Wait(StationPhase.WaitingForExit, 440);
             Require(frog.Model == RideArmorModels.Chimera, "Failed to replace Frog.");
@@ -252,11 +249,10 @@ internal static class LevelAnimationSmoke
         Require(player.Walking && player.Direction == Direction.RIGHT &&
             player.Origin.X == startX + FixedSingle.FromSubpixels(0x178),
             $"Unexpected station walk from {startX} to {player.Origin.X}, state {player.State}.");
-        Drive(XSharp.Engine.Keys.NONE, 16);
-        Require(station.Phase == StationPhase.Centering && player.Standing && player.Direction == Direction.RIGHT &&
+        Wait(StationPhase.Opening, 20);
+        Require(pulse.CameraShakeActive && player.Standing && player.Direction == Direction.RIGHT &&
             player.Origin.X == startX + FixedSingle.FromSubpixels(8 * 0x178),
-            $"Station advanced during shake or missed the stop window at {player.Origin}, {station.Phase}.");
-        Wait(StationPhase.Opening, 40);
+            $"Station did not open on foot during shake at {player.Origin}, {station.Phase}.");
         pulse.Kill();
         Drive(XSharp.Engine.Keys.DOWN, 52);
         Require(station.Phase == StationPhase.Selecting && player.InputLocked &&
@@ -285,10 +281,11 @@ internal static class LevelAnimationSmoke
             player.Origin.X == center.X + 10 - FixedSingle.FromSubpixels(6 * 0x178),
             $"Wrong last left step or early station opening, {player.Origin}.");
         Drive(XSharp.Engine.Keys.NONE);
-        Require(station.Phase == StationPhase.Opening && player.Standing && player.Direction == Direction.RIGHT,
+        Require(station.Phase == StationPhase.PreparingWindow && player.Standing && player.Direction == Direction.RIGHT,
             "Station did not open facing right after a stationary sample.");
         Wait(StationPhase.Selecting, 120);
-        Require(station.Selection == RideArmorModels.Hawk, "Cancel reset the native row.");
+        Require(station.Selection == RideArmorModels.Chimera, "Cancel and reentry failed to reset the row.");
+        Drive(XSharp.Engine.Keys.DOWN);
         Drive(XSharp.Engine.Keys.SHOT);
         Wait(StationPhase.Deploying, 325);
         Require(player.MountedVehicle is ChimeraRideArmor { Model: RideArmorModels.Hawk } &&
@@ -381,8 +378,7 @@ internal static class LevelAnimationSmoke
         Require(vehicle.Origin.X == center.X + 9 - FixedSingle.FromSubpixels(0x130) &&
             vehicle.Direction == Direction.LEFT, $"Station vehicle did not walk left, {vehicle.Origin}.");
         Wait(StationPhase.Selecting, 96);
-        Require(station.Selection == RideArmorModels.Hawk, "Reentry did not preserve Hawk.");
-        Drive(XSharp.Engine.Keys.UP);
+        Require(station.Selection == RideArmorModels.Chimera, "Hawk reentry failed to reset the row.");
         Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.JUMP);
         Wait(StationPhase.WaitingForExit, 430);
         Require(vehicle.Model == RideArmorModels.Chimera && vehicle.Rider == player &&
