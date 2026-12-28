@@ -45,19 +45,10 @@ public static class X2CrystalHunterCollision
         return new(origin, 0);
     }
 
-    // $08:D865 uses inclusive radii. $08:CC7F chooses a shallow vertical
-    // contact before a horizontal push. Player centers are at -1 or +5.
-    public static (Direction Side, int X, int Y) PlayerContact(int dx, int dy, bool dash)
-    {
-        int gapX = RadiusX + 6 - System.Math.Abs(dx);
-        int gapY = RadiusY + (dash ? 8 : 14) - System.Math.Abs(dy + (dash ? 5 : -1));
-        if (gapX < 0 || gapY < 0) return default;
-        if (gapY >= 7)
-        {
-            int push = System.Math.Min(gapX, 6);
-            return dx < 0 ? (Direction.RIGHT, -push, 0) : (Direction.LEFT, push, 0);
-        }
-        return dy < 0 ? (Direction.DOWN, 0, -System.Math.Min(gapY, 2))
-                      : (Direction.UP, 0, System.Math.Min(gapY + 1, 3));
-    }
+    public static (Direction Side, int X, int Y) PlayerContact(int dx, int dy, bool dash) =>
+        PlayerContact(dx, dy, dash, out _);
+
+    // $01:8F8E requests both the low contact bits and the separate wall test.
+    public static (Direction Side, int X, int Y) PlayerContact(int dx, int dy, bool dash, out Direction wall) =>
+        X2SolidCollision.Resolve(dx, dy, RadiusX, RadiusY, dash, out wall);
 }

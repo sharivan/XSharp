@@ -1,3 +1,4 @@
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
@@ -25,23 +26,9 @@ public static class X2MovingSolid
             !player.CheckCollisionWithSolidSprites)
             return Direction.NONE;
 
-        int dx = player.Origin.X.Floor() - center.X.Floor();
-        int dy = player.Origin.Y.Floor() + (player.Dashing ? 5 : -1) - center.Y.Floor();
-        int overlapX = radiusX + 6 - System.Math.Abs(dx);
-        int overlapY = radiusY + (player.Dashing ? 8 : 14) - System.Math.Abs(dy);
-        if (overlapX < 0 || overlapY < 0) return Direction.NONE;
-        var side = dx <= 0 ? Direction.RIGHT : Direction.LEFT;
-        if (overlapY >= 7)
-        {
-            int amount = System.Math.Min(6, overlapX);
-            push = (dx <= 0 ? -amount : amount, 0);
-            wall = side;
-            return side;
-        }
-
-        int shift = dy < 0 ? -System.Math.Min(2, overlapY) : System.Math.Min(3, overlapY + 1);
-        push = (0, shift);
-        if (System.Math.Abs(shift) <= overlapY) wall = side;
-        return dy < 0 ? Direction.DOWN : Direction.UP;
+        var hit = X2SolidCollision.Resolve(player.Origin.X.Floor() - center.X.Floor(),
+            player.Origin.Y.Floor() - center.Y.Floor(), radiusX, radiusY, player.Dashing, out wall);
+        push = (hit.X, hit.Y);
+        return hit.Side;
     }
 }

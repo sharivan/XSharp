@@ -3927,9 +3927,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return CheckCollisionWithWorld && CanWallJumpOnWorldRight() || CheckCollisionWithSolidSprites && CanWallJumpOnSpritesRight();
     }
 
+    // X2 $08:9938 and $08:9BB1 use the low contact bits for a slide.
+    // An object may set those without the early jump test at $08:98EE.
+    private bool CanSlideOnWall(Direction side) =>
+        Physics is MegaManX2PhysicsProfile && HasSolidContact(side) || GetWallJumpDir() == side;
+
     public Direction GetWallJumpDir()
     {
         if (SolidWallJumpSide != Direction.NONE) return SolidWallJumpSide;
+        // $08:9C11 permits the kick from a held slide on the same side.
+        if (Physics is MegaManX2PhysicsProfile && WallSliding && HasSolidContact(stateDirection))
+            return stateDirection;
         bool cwjl = CanWallJumpLeft();
         bool cwjr = CanWallJumpRight();
 
@@ -4470,7 +4478,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         }
         bool touching = (PreviousHorizontalContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
-        if (!touching || GetWallJumpDir() != stateDirection)
+        if (!touching || !CanSlideOnWall(stateDirection))
         {
             // $08:9BB1 initializes both slide speeds before the old
             // contact test. The fall request preserves them without
@@ -4666,7 +4674,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             ? PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ? Direction.LEFT :
                 PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
             : Direction.NONE;
-        if (wall != Direction.NONE && GetWallJumpDir() != wall)
+        if (wall != Direction.NONE && !CanSlideOnWall(wall))
             wall = Direction.NONE;
         // X2 $08:9868 and X3 $04:84A0 also test the sign before gravity.
         // Crossing the apex during this step cannot start a slide yet.

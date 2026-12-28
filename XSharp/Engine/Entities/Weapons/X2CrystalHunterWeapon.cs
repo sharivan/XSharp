@@ -15,6 +15,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
     private EntityReference<Enemy> captured;
     private long initializedFrame;
     private Direction contact;
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction wall;
     [XSharp.Serialization.NamedSnapshotOnly] private Vector? pendingImpact;
     private FixedSingle playerStartX,requestedPlayerSpeed;
     public bool Upward {get;set;}
@@ -46,7 +47,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
     protected override void OnThink()
     {
         base.OnThink();
-        contact = Direction.NONE;
+        contact = wall = Direction.NONE;
         bool wasSolid = control.Solid;
         var previousPhase = control.Phase;
         if(PlayerOwner==null||!PlayerOwner.Alive||PlayerOwner.Dying){Kill();return;}
@@ -96,7 +97,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
         {
             var player = PlayerOwner;
             var hit = X2CrystalHunterCollision.PlayerContact(player.Origin.X.Floor() - Origin.X.Floor(),
-                player.Origin.Y.Floor() - Origin.Y.Floor(), player.Dashing);
+                player.Origin.Y.Floor() - Origin.Y.Floor(), player.Dashing, out wall);
             contact = hit.Side;
             if (hit.X != 0 || hit.Y != 0)
                 player.Origin += new Vector(hit.X, hit.Y);
@@ -108,7 +109,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
             Dying: false, IsCaptured: false, PlayerSpawning: false, MountedVehicle: null, Physics: MegaManX2PhysicsProfile };
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
-        control.Solid && UsesCrystalContact(player) ? new(contact) : default;
+        control.Solid && UsesCrystalContact(player) ? new(contact, wall) : default;
 
     public void AddResolvedSolids(Player player, EntitySet<Sprite> solids)
     {
