@@ -12,6 +12,27 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
             _ => throw new NotSupportedException("Expected an ordinary X2 player contact box.")
         };
 
+    internal int FlightMisses(bool wasVisible, X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons)
+    {
+        if (!wasVisible)
+            return 264 + 356; // $D752 and $D79A skip both lists.
+        var target = Player((ushort)(player.Motion.XRaw >> 8), (ushort)(player.Motion.YRaw >> 8),
+            player.Descriptor20, player.Flags11);
+        int clocks = 510 + Miss(target) + 2186;
+        foreach (var weapon in weapons)
+        {
+            if (weapon.Address is < 0x10D8 or >= 0x1318 || ((weapon.Address - 0x10D8) & 63) != 0 ||
+                !weapon.Submitted || weapon.Variant > 2)
+                throw new NotSupportedException("Expected active X2 arm weapon slots.");
+            bool core = weapon.Variant == 0;
+            // $06:BA4D and $06:BA51. Replace the empty-header
+            // branch and test only the weapon's own integer center.
+            clocks += 132 + Miss(new((ushort)(weapon.XRaw >> 8), (ushort)(weapon.YRaw >> 8),
+                core ? -2 : 0, 0, core ? 15 : 8, core ? 18 : 8, (weapon.Flags & 64) != 0));
+        }
+        return clocks;
+    }
+
     private int CenterX => X + (Right ? -OffsetX : OffsetX);
 
     internal int Miss(X2ContactBox other, bool horizontalOnly = false)

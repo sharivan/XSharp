@@ -8,6 +8,25 @@ namespace XSharp.Tests;
 
 public sealed class X2SmallObjectWorkPlannerTests
 {
+    [Theory]
+    [InlineData(-64, -64, 540, false)]
+    [InlineData(319, 287, 540, false)]
+    [InlineData(-65, 0, 688, true)]
+    [InlineData(320, 0, 688, true)]
+    [InlineData(0, -65, 836, true)]
+    [InlineData(0, 288, 836, true)]
+    public void TracerMarkerUsesTheOuterCameraWindowAndReleasesItsPlacement(int dx, int dy, int cost, bool retired)
+    {
+        // Crossing zero exercises the word-sized subtraction in $D813.
+        foreach (bool linked in new[] { false, true })
+        {
+            int work = X2SmallObjectWorkPlanner.ItemTracerMarker(unchecked((ushort)dx), unchecked((ushort)dy),
+                0, 0, linked, out bool released);
+            Assert.Equal(retired, released);
+            Assert.Equal(cost + (linked && retired ? 148 : 0), work);
+        }
+    }
+
     [Fact]
     public void ScanChargesLiveHandlersOnlyAndWeatherRefusesUnsupportedQueueChanges()
     {

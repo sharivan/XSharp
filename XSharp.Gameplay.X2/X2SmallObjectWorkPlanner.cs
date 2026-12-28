@@ -33,6 +33,15 @@ public static class X2SmallObjectWorkPlanner
         return clocks;
     }
 
+    /// <summary>ID $3B at $01:8A95. The passive marker checks both axes before $DB4B unless X already failed.</summary>
+    public static int ItemTracerMarker(ushort x, ushort y, ushort cameraX, ushort cameraY, bool linked, out bool retired)
+    {
+        bool outsideX = unchecked((ushort)(x - cameraX + 64)) >= 384;
+        retired = outsideX || unchecked((ushort)(y - cameraY + 64)) >= 352;
+        if (!retired) return 540;
+        return (outsideX ? 382 : 530) + (linked ? 454 : 306);
+    }
+
     /// <summary>ID $21 at $02:C640, including the gravity write and retirement paths.</summary>
     public static int GravityControl(byte routine, ushort playerX, bool gravityEnabled)
     {

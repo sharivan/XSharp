@@ -7,7 +7,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-public sealed class X2AirborneSearchTests
+public sealed partial class X2AirborneSearchTests
 {
     private sealed class CartridgeFactAttribute : FactAttribute
     {

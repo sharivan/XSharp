@@ -32,6 +32,18 @@ internal sealed class X2GraphicsInterruptTiming
             edge = clock.MasterCycles - clock.HorizontalMasterCycles;
     }
 
+    // Begin a new accounting interval without losing an edge sampled on
+    // the final cycle of the previous instruction. A serviced NMI belongs
+    // only to the preceding interval, even if both share the same line.
+    internal X2GraphicsInterruptTiming ContinueLine() => new(Clock)
+    {
+        edge = edge,
+        withdraw = withdraw,
+        line = line,
+        pending = pending,
+        enabled = enabled
+    };
+
     // BSNES polls on H = 2 mod 4. The V counter is delayed two clocks,
     // then the transition is held for four more. A $4200 rising enable
     // during a still asserted line immediately exposes the pending NMI.

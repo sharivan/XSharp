@@ -91,7 +91,7 @@ internal sealed partial class X2SpritePreparationClock
     /// The scanner has not reached $812B, so an accepted NMI still sees
     /// the previous display post and cannot admit a second gameplay pass.
     /// </summary>
-    internal void ReturnToSlotOne(bool knownCleanup = false)
+    internal void ReturnToSlotOne(bool knownCleanup = false, bool continueScan = false)
     {
         if (hdma != null)
             throw new NotSupportedException("An X2 command return with active HDMA needs its own bus timing.");
@@ -106,29 +106,11 @@ internal sealed partial class X2SpritePreparationClock
                 "An interrupt during X2 command cleanup needs its instruction path.");
 
         Call(); // $963E JSR $815F
-        PushByte(); // PHX, PHY and PHP with byte-sized indices
-        PushByte();
-        PushByte();
-        Step(8, 8, 6); // REP #$20
-        Step(8, 8, 6); // SEP #$10
-        Bus(24); // LDA #$0102
-        Branch(true); // BRA $8175
-        Bus(24); // LDX $A0
-        Step(8, 8, 6, 8, 8); // STA $30,X
-        StepTo(0x817A, 8, 6); // TSC
-        StepTo(0x817C, 8, 8, 6, 8, 8); // STA $34,X
-        StepTo(0x817E, 8, 8, 6); // $817C SEP #$30
-        StepTo(0x8118, 8, 8, 6); // $817E BRA $8118
-
-        StepTo(0x8119, 8, 6); // TXA
-        Implied(); // CLC
-        Bus(16); // ADC #$10
-        Implied(); // TAX
-        Bus(16, 16, 16); // CPX #$60, BEQ not taken, CPX #$70
-        StepTo(0x810A, 8, 8, 6); // BNE $810A
+        YieldTask(wordIndices: false);
+        NextSlot(decoder: false);
         if (timing.Intrinsic - start != X2SpriteCommandWorkPlanner.ReturnToSlotOneMasterCycles)
             throw new InvalidOperationException("Instruction work disagrees with the X2 task-zero return.");
-        if (timing.AwaitingSample)
+        if (timing.AwaitingSample && !continueScan)
             throw new NotSupportedException("An interrupt entering X2 slot one needs its instruction path.");
     }
 

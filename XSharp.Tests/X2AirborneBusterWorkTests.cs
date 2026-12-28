@@ -61,6 +61,30 @@ public sealed class X2AirborneBusterWorkTests
         return clock;
     }
 
+    [Fact]
+    public void ComingFromTheAirDashPreservesTheCompactContactDescriptor()
+    {
+        var memory = Initial();
+        BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(P + 0x20), 0xB045);
+        memory[P + 0x57] = 1;
+        memory[P + 0x80] = 16;
+        memory[P + 0xA5] = 2;
+        var p = Load(memory).Player;
+        for (int i = 0; i < 8; i++)
+        {
+            var work = X2PlayerDispatchWorkPlanner.MeasureNormal(p,
+                new(Buttons, 0, (byte)(82 + i), 0, WeaponSlots: 0), static (_, _) => 0);
+            p = work.Player;
+            Assert.Equal(0xB045, p.Descriptor20);
+            Assert.Equal(i + 2, p.Shot.Charge57);
+            Assert.Equal(i == 7, work.ArmRequest.HasValue);
+        }
+        Assert.Equal(10, p.Arm.TriggerA5);
+        Assert.Equal((180668, 204412), (p.Motion.XRaw, p.Motion.YRaw));
+        Assert.Throws<NotSupportedException>(() => X2PlayerDispatchWorkPlanner.MeasureNormal(
+            p with { Descriptor20 = 0xFFFF }, new(Buttons, 0, 90, 0, WeaponSlots: 7), static (_, _) => 0));
+    }
+
     [Theory]
     [InlineData(0, 1, 17014, 9)]
     [InlineData(0, 3, 17014, 9)]

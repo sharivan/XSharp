@@ -42,27 +42,9 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
             clocks += 156 + Floor(x, y, y == previousY, right, floorState2F, readTile);
         }
 
-        if (!wasVisible)
-            clocks += 264 + 356; // $D752 and $D79A skip both lists.
-        else
-        {
-            // $06:D5D7 has separate combat and terrain dimensions.
-            var body = new X2ContactBox(x, y, -1, 2, 9, 16, right);
-            var target = X2ContactBox.Player((ushort)(player.Motion.XRaw >> 8), (ushort)(player.Motion.YRaw >> 8),
-                player.Descriptor20, player.Flags11);
-            clocks += 510 + body.Miss(target) + 2186;
-            foreach (var weapon in weapons)
-            {
-                if (weapon.Address is < 0x10D8 or >= 0x1318 || ((weapon.Address - 0x10D8) & 63) != 0 ||
-                    !weapon.Submitted || weapon.Variant > 2)
-                    throw new NotSupportedException("Expected active X2 arm weapon slots.");
-                bool core = weapon.Variant == 0;
-                // $06:BA4D and $06:BA51. Replace the empty-header
-                // branch and test only the weapon's own integer center.
-                clocks += 132 + body.Miss(new((ushort)(weapon.XRaw >> 8), (ushort)(weapon.YRaw >> 8),
-                    core ? -2 : 0, 0, core ? 15 : 8, core ? 18 : 8, (weapon.Flags & 64) != 0));
-            }
-        }
+        // $06:D5D7 has separate combat and terrain dimensions.
+        var body = new X2ContactBox(x, y, -1, 2, 9, 16, right);
+        clocks += body.FlightMisses(wasVisible, player, weapons);
 
         // $8C94 tail-calls $D859. The hop script retains frame 4 while
         // airborne. $8EBA checks the shield's link and exits on owner +$37.

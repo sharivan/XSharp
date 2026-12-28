@@ -43,6 +43,16 @@ public sealed class X2GraphicsDecodeClock
         this.loader = loader;
     }
 
+    // A late edge on the BEQ reaching $812B is first eligible after
+    // STZ $09CE clears the previous post. It must use the normal handler.
+    internal X2GraphicsDecodeClock(X2ObjectGraphicsLoader loader, X2GraphicsInterruptTiming scan)
+    {
+        this.loader = loader;
+        timing = scan.ContinueLine();
+        slot = loader.Decoder;
+        queue = loader.Queue;
+    }
+
     /// <summary>Additional work for the next normal NMI. A blocked visit leaves it pending.</summary>
     public void SetNextNmi(ReadOnlySpan<byte> tileSizes, X2NmiAudioState audio = default)
     {

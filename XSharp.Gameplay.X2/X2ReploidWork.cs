@@ -1,0 +1,73 @@
+namespace XSharp.Gameplay.X2;
+
+/// <summary>Timing for Hanged Reploid's landing wait and the fragments
+/// of a separate, defeated body. Both use the original group $0D scripts.</summary>
+public readonly record struct X2ReploidWork(int HandlerMasterCycles, X2PlayerAnimationState Animation,
+    X2Cx4SpriteRecord? Sprite)
+{
+    /// <summary>
+    /// Enemy $11, action 4 step 4. Use the camera before tracking and a
+    /// live body waiting for the last landing marker. Includes $FCB3/RTS.
+    /// </summary>
+    public static X2ReploidWork Landing(ushort x, ushort y, bool right, bool wasVisible,
+        ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F,
+        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons)
+    {
+        if ((pose.Flags & 128) != 0)
+            throw new NotSupportedException("A finished landing selects Hanged Reploid's next action.");
+        // $01:BF3C..BF62 selects $C2FE for both tests. $C298 scans
+        // weapons first. Only the no-hit path continues to player contact.
+        var body = new X2ContactBox(x, y, 0, 0, 5, 16, right);
+        int clocks = 982 + body.FlightMisses(wasVisible, player, weapons) + 178 + 42;
+        clocks += 62;
+        pose = X2ActorAnimationWork.Advance(pose, bank2F, ref clocks);
+        CheckLifetime(x, y, cameraX, cameraY);
+        clocks += 474 + 16; // $BE31..BE37 after the animation tick.
+        var sprite = Submit(x, y, right, cameraX, cameraY, pose, ref clocks);
+        return new(X2MainActorWorkPlanner.LongHandler(clocks), pose, sprite);
+    }
+
+    /// <summary>
+    /// Small actor $2B in ordinary flight. Position and velocities are
+    /// post-motion. The counter at +$10 has already advanced. Return
+    /// intrinsic clocks for ScanNormal, excluding the $F7AE trampoline.
+    /// </summary>
+    public static X2ReploidWork Fragment(ushort slot, byte counter, int xRaw, int yRaw, short vx, short vy,
+        bool right, ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F)
+    {
+        if (slot is < 0x1818 or >= 0x1D18 || (slot - 0x1818) % 32 != 0)
+            throw new ArgumentOutOfRangeException(nameof(slot));
+        // $F10C checks the previous position against the updated camera.
+        CheckLifetime(unchecked((ushort)((xRaw - vx) >> 8)), unchecked((ushort)((yRaw + vy) >> 8)),
+            cameraX, cameraY);
+        int clocks = 218 + 474 + 22 + 1214 + (vx < 0 ? 8 : 0) + (vy < 0 ? 40 : 0);
+        clocks += 62;
+        pose = X2ActorAnimationWork.Advance(pose, bank2F, ref clocks);
+
+        // $F127 compares slot parity saved at initialization with the
+        // incremented counter. Only mismatches reach the narrow window.
+        bool odd = ((slot - 0x1818) & 32) != 0;
+        if (odd == ((counter & 1) != 0))
+            return new(clocks + (odd ? 156 : 162), pose, null);
+        clocks += odd ? 128 : 112;
+        var sprite = Submit(unchecked((ushort)(xRaw >> 8)), unchecked((ushort)(yRaw >> 8)),
+            right, cameraX, cameraY, pose, ref clocks);
+        return new(clocks, pose, sprite);
+    }
+
+    private static void CheckLifetime(ushort x, ushort y, ushort cameraX, ushort cameraY)
+    {
+        if (unchecked((ushort)(x - cameraX + 64)) >= 384 || unchecked((ushort)(y - cameraY + 64)) >= 352)
+            throw new NotSupportedException("Reploid retirement requires the slot release path.");
+    }
+
+    private static X2Cx4SpriteRecord? Submit(ushort x, ushort y, bool right, ushort cameraX, ushort cameraY,
+        X2PlayerAnimationState pose, ref int clocks)
+    {
+        bool outsideX = unchecked((ushort)(x - cameraX + 32)) >= 320;
+        bool outsideY = unchecked((ushort)(y - cameraY + 16)) >= 256;
+        clocks += 40 + (outsideX ? 294 : outsideY ? 458 : 842); // JML $00:D859
+        return outsideX || outsideY ? null :
+            new(0x0D, (byte)(pose.FrameFlags & 127), (byte)(right ? 64 : 0), y);
+    }
+}

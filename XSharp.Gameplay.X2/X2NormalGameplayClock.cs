@@ -371,11 +371,11 @@ public sealed class X2NormalGameplayClock
         afterPlayer.CopyTo(records[(records.Length - afterPlayer.Length)..]);
         var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records);
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
-        preparation.ReturnToSlotOne(knownCleanup: true);
-        Charge(Loader.Visit(image, validationWord).IntrinsicMasterCycles);
-        Charge(X2ObjectGraphicsLoader.ScanInactiveSlotsToDecoderMasterCycles);
+        preparation.ReturnToSlotOne(knownCleanup: true, continueScan: true);
+        var slotOne = Loader.Phase;
+        preparation.ScanToDecoder(slotOne, Loader.Visit(image, validationWord));
 
-        var timing = new X2GraphicsDecodeClock(Clock, Loader);
+        var timing = new X2GraphicsDecodeClock(Loader, spriteTiming);
         timing.SetNextNmi(Tiles.Sizes, audio);
         timing.Dispatch();
         long entry = Clock.MasterCycles;

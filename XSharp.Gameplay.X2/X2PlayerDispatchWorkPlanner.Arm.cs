@@ -34,7 +34,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         var shot = player.Shot;
         var motion = player.Motion;
         int direction = input.Held & (Right | Left);
-        if (player.Substate != 2 || player.Contacts2B != 0 || player.Descriptor20 != 0xA153 ||
+        // Entering $50 from an air dash keeps $B045. Its terrain record
+        // matches $A153 but its combat center and half height differ.
+        if (player.Substate != 2 || player.Contacts2B != 0 || player.Descriptor20 is not (0xA153 or 0xB045) ||
             player.Ladder.Skip64 != 0 || (arm.Active7E & 1) == 0 || arm.Weapon33 != 0 ||
             arm.PaletteTimer5B != 0 || shot.ChargeMode58 != 2 || shot.Charge57 >= 19 ||
             input.Pressed != 0 || (input.Held & FireButton) == 0 || direction == (Left | Right) ||
