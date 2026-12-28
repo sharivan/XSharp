@@ -116,3 +116,14 @@ if __name__ == '__main__':
         player = route['globals']['byField']
         self.assertEqual(player['controllerFamily'], [1610, 0, 0])
         self.assertEqual(player['rawStateFamily'][1], 1320)
+
+    def test_released_capsule_hands_both_fractions_to_following_enemies_and_boss(self):
+        pool = self.report['routes']['ride']['pools']['enemy']
+        # The neutral Ride Armor's single placement record still lacks a binding.
+        self.assertEqual(pool['occupied'], 11262)
+        self.assertEqual(pool['matched'], 11261)
+        self.assertEqual(pool['firstMismatch'], {'unlinked': 589})
+        self.assertEqual([pool['fields'][key] for key in port.COUNTS], [106208, 0, 0])
+        for name, count in dict(position=11261, velocity=2548, animationCursor=5511,
+                                imageTimer=5912, health=10905, phase=8782).items():
+            self.assertEqual(pool['fields']['byField'][name], [count, 0, 0], name)

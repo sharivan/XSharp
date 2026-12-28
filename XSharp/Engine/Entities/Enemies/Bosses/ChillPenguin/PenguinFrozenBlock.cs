@@ -70,15 +70,19 @@ public class PenguinFrozenBlock : Sprite
         Kill();
     }
 
+    // $81:BD26 tests the puff after motion. The small-object pass
+    // ($81:BE40) takes ownership in this update, after the camera.
+    public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors;
+    public override bool UpdateAfterCamera => Engine.UpdatePlayerPhysicsBeforeActors;
+    internal int Remaining => remaining;
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
 
-        // $81:BD16 takes control after X's charge and movement dispatch.
-        // The first $1E wait visit belongs to the following update.
-        attachAfterMotion = Engine.UpdatePlayerPhysicsBeforeActors;
-        if (!attachAfterMotion)
-            AttachToPlayer(Engine.Player);
+        // X has already charged and moved. The first $1E wait visit
+        // belongs to the following update.
+        AttachToPlayer(Engine.Player);
         Health = 8;
         Invincible = true;
 
@@ -89,8 +93,6 @@ public class PenguinFrozenBlock : Sprite
 
         SetCurrentAnimationByName("FrozenBlock");
     }
-
-    [XSharp.Serialization.NamedSnapshotOnly] private bool attachAfterMotion;
 
     private void AttachToPlayer(Player player)
     {
@@ -145,15 +147,11 @@ public class PenguinFrozenBlock : Sprite
     {
         base.OnThink();
         var player = Engine.Player;
-        if (attachAfterMotion)
+        // A nonlethal hit changes X's next action, but +$6E stays
+        // latched for this small-object pass. $81:BEDB still decrements.
+        if (hitFrame >= 0 && (Engine.FrameCounter != hitFrame || player.Health <= 0))
         {
-            attachAfterMotion = false;
-            AttachToPlayer(player);
-        }
-        if (hitFrame >= 0)
-        {
-            if (Engine.FrameCounter != hitFrame)
-                Explode();
+            Explode();
             return;
         }
         int next = AdvanceTimer(remaining, player.Keys, player.LastKeys);

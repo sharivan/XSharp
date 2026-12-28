@@ -19,10 +19,12 @@ public partial class LadderGapPhysicsTests
         engine.PlayerProfile = PlayerProfile.FromName(profile);
         var capsule = new ArmorCapsule { Game = OriginalGame.X1, Part = ArmorParts.Legs, RequireStrictX1Dash = true };
         Assert.Equal(present, capsule.PlayerMeetsPresenceRequirement);
+        Assert.False(capsule.CanRestoreX1Body(released: true));
         if (present)
         {
             engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X1));
             Assert.False(capsule.PlayerMeetsPresenceRequirement);
+            Assert.True(capsule.CanRestoreX1Body(released: true));
             engine.EquipArmor(ArmorLoadout.Empty);
             Assert.True(capsule.PlayerMeetsPresenceRequirement);
         }

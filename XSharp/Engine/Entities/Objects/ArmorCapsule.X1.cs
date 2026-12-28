@@ -45,12 +45,32 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
         _ => throw new InvalidOperationException("The X1 capsule profile requires one ordinary part.") };
     public X1ArmorCapsuleWorldControl.State? X1ControlState => x1Control?.Snapshot;
 
-    internal void RestoreX1Idle(int entry, byte remaining)
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x1RestoringReleased;
+
+    // The $08/$10 loop remains live after the mandatory boots scene. Only
+    // new proximity requests are suppressed once the player can dash.
+    internal bool CanRestoreX1Body(bool released) => released
+        ? !RequireStrictX1Dash || Engine.PlayerProfile is StrictMegaManXPlayerProfile && Engine.CanPlayerDash
+        : CanSpawnFromProximity();
+
+    internal void RestoreX1Body(bool released, int entry, byte remaining, Action<Entity> spawn)
     {
+        // Bypass the admission check only during this synchronous spawn.
+        // Ordinary proximity spawns must still reject an owned upgrade.
+        x1RestoringReleased = released;
+        try { spawn(this); }
+        finally { x1RestoringReleased = false; }
         if (!Alive || MarkedToRemove || x1Control?.Snapshot.Phase != X1ArmorCapsuleWorldControl.Phase.Idle)
             throw new InvalidOperationException("The imported capsule did not enter idle.");
-        x1Control.Restore(x1Control.Snapshot with { Animation = 0, Entry = entry, AnimationRemaining = remaining });
-        SetCurrentAnimationByName("Original", X1CapsuleWorldData.Animations[0][entry].Image);
+        int animation = released ? 2 : 0;
+        x1Control.Restore(x1Control.Snapshot with
+        {
+            Phase = released ? X1ArmorCapsuleWorldControl.Phase.WaitForDespawn : X1ArmorCapsuleWorldControl.Phase.Idle,
+            AlreadyAcquired = released, Animation = animation, Entry = entry, AnimationRemaining = remaining
+        });
+        var cell = X1CapsuleWorldData.Animations[animation][entry];
+        SetCurrentAnimationByName("Original", cell.Image);
+        x1SyncSolids((cell.Flags & 8) != 0);
         Animating = false;
         Visible = true;
     }
@@ -60,10 +80,11 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     private void SpawnX1()
     {
         Visible = Animating = false; Invincible = true;
-        if (!PlayerMeetsPresenceRequirement) { Kill(); return; }
+        if (!x1RestoringReleased && !PlayerMeetsPresenceRequirement) { Kill(); return; }
         x1Owner = Engine.Entities.GetReferenceTo(Engine.Player);
         rewardTriggered = false;
-        x1Control = new(X1Stage, CheckOwnership && GrantUpgrade && Engine.InspectArmorCapsule(OriginalGame.X1, Part) == ArmorCapsuleAdmission.AlreadyAcquired);
+        x1Control = new(X1Stage, !x1RestoringReleased && CheckOwnership && GrantUpgrade &&
+            Engine.InspectArmorCapsule(OriginalGame.X1, Part) == ArmorCapsuleAdmission.AlreadyAcquired);
         x1InitializedFrame = Engine.FrameCounter; x1Captured = false; x1PlayerBlockingSides = x1PlayerWallJumpSide = Direction.NONE;
         x1Advance();
     }

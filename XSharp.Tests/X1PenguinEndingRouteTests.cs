@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.Snowball;
 using XSharp.Engine.Entities.Enemies.SnowShooter;
@@ -161,28 +162,33 @@ public sealed class X1PenguinEndingRouteTests
             body ??= Assert.Single(engine.Entities.OfType<ArmorCapsule>(), c => c.Game == OriginalGame.X1);
             var row = capture.AsSpan(t * Size, Size);
             CameraLimits(t, row, engine);
-            const int k = 0xE68;
-            Assert.True(body.Alive && !body.Spawning && !body.MarkedToRemove);
-            Assert.Equal(k, body.CameraEventSlotAddress);
-            Assert.Equal((t, Coordinate(row, k + 4), Coordinate(row, k + 7)),
-                (t, body.Origin.X.RawValue >> 8, body.Origin.Y.RawValue >> 8));
-            var state = body.X1ControlState!.Value;
-            int code = state.Phase switch
-            {
-                X1ArmorCapsuleWorldControl.Phase.Idle => 2,
-                X1ArmorCapsuleWorldControl.Phase.WaitForCamera or
-                    X1ArmorCapsuleWorldControl.Phase.OpeningStart or X1ArmorCapsuleWorldControl.Phase.Opening => 4,
-                X1ArmorCapsuleWorldControl.Phase.Open => 6,
-                X1ArmorCapsuleWorldControl.Phase.Acquiring or X1ArmorCapsuleWorldControl.Phase.WaitForDespawn => 8,
-                _ => throw new InvalidDataException($"Unexpected capsule state at {t}")
-            };
-            int script = state.Animation switch { 0 => 0xB6E5, 1 => 0xB6F3, 2 => 0xB70A,
-                _ => throw new InvalidDataException($"Unexpected capsule script at {t}") };
-            Assert.Equal((t, (int)row[k + 2], Word(row, k + 20), (int)row[k + 19]),
-                (t, code, script + 3 * state.Entry, (int)state.AnimationRemaining));
-            Assert.Equal((t, (row[k + 14] & 128) != 0, row[k + 23] & 127),
-                (t, body.Visible, body.CurrentAnimation!.CurrentFrame));
+            CapsuleRecord(t, body, row);
         }, capsule: true);
+    }
+
+    private static void CapsuleRecord(int t, ArmorCapsule body, ReadOnlySpan<byte> row)
+    {
+        const int k = 0xE68;
+        Assert.True(body.Alive && !body.Spawning && !body.MarkedToRemove);
+        Assert.Equal(k, body.CameraEventSlotAddress);
+        Assert.Equal((t, Coordinate(row, k + 4), Coordinate(row, k + 7)),
+            (t, body.Origin.X.RawValue >> 8, body.Origin.Y.RawValue >> 8));
+        var state = body.X1ControlState!.Value;
+        int code = state.Phase switch
+        {
+            X1ArmorCapsuleWorldControl.Phase.Idle => 2,
+            X1ArmorCapsuleWorldControl.Phase.WaitForCamera or
+                X1ArmorCapsuleWorldControl.Phase.OpeningStart or X1ArmorCapsuleWorldControl.Phase.Opening => 4,
+            X1ArmorCapsuleWorldControl.Phase.Open => 6,
+            X1ArmorCapsuleWorldControl.Phase.Acquiring or X1ArmorCapsuleWorldControl.Phase.WaitForDespawn => 8,
+            _ => throw new InvalidDataException($"Unexpected capsule state at {t}")
+        };
+        int script = state.Animation switch { 0 => 0xB6E5, 1 => 0xB6F3, 2 => 0xB70A,
+            _ => throw new InvalidDataException($"Unexpected capsule script at {t}") };
+        Assert.Equal((t, (int)row[k + 2], Word(row, k + 20), (int)row[k + 19]),
+            (t, code, script + 3 * state.Entry, (int)state.AnimationRemaining));
+        Assert.Equal((t, (row[k + 14] & 128) != 0, row[k + 23] & 127),
+            (t, body.Visible, body.CurrentAnimation!.CurrentFrame));
     }
 
     [Fact]
@@ -190,6 +196,33 @@ public sealed class X1PenguinEndingRouteTests
     {
         byte[] capture = Join(("penguin-stage-begin", 991), ("penguin-stage-cave", 2838));
         Replay("opening", capture, (t, engine) => CameraLimits(t, capture.AsSpan(t * Size, Size), engine));
+    }
+
+    private static void ReusedCapsuleSlot(int count, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        // The original allocator writes integer pixels at +5 and +8.
+        // Check both fractions even between successive live owners.
+        const int k = 0xE68;
+        var bank = Assert.Single(engine.Entities.OfType<SnesObjectPoolController>(), p => p.StartAddress == k).Pool;
+        Assert.Equal((count, row[k] == 0), (count, bank.IsVacant(0)));
+        if (row[k] == 0)
+        {
+            var vacant = bank.VacantRecord(0);
+            Assert.Equal((count, row[k + 4], row[k + 7]), (count, vacant[4], vacant[7]));
+            return;
+        }
+        var actor = Assert.Single(engine.Entities.OfType<Entity>(),
+            a => bank.TryGetOwnedSlot(a.Index, out var slot) && slot.Address == k);
+        int selector = actor switch
+        {
+            ArmorCapsule => 0x4D,
+            Jamminger => 0x36,
+            Flammingle => 4,
+            ChillPenguin => 2,
+            _ => throw new InvalidDataException($"Unexpected owner at {count}, slot {k:X}: {actor.GetType()}")
+        };
+        Assert.Equal((count, (int)row[k + 10], Coordinate(row, k + 4), Coordinate(row, k + 7)),
+            (count, selector, actor.Origin.X.RawValue >> 8, actor.Origin.Y.RawValue >> 8));
     }
 
     [Fact]
@@ -206,10 +239,36 @@ public sealed class X1PenguinEndingRouteTests
         {
             var row = capture.AsSpan(count * Size, Size);
             Assert.NotEqual(0, row[0x1F26]);
+            ReusedCapsuleSlot(count, row, engine);
+            if (count <= 35)
+            {
+                var body = Assert.Single(engine.Entities.OfType<ArmorCapsule>(), c => c.Game == OriginalGame.X1);
+                if (count == 35)
+                {
+                    Assert.False(body.Alive && !body.MarkedToRemove);
+                    Assert.Equal(0, row[0xE68]);
+                }
+                else
+                {
+                    Assert.Equal(X1ArmorCapsuleWorldControl.Phase.WaitForDespawn, body.X1ControlState?.Phase);
+                    Assert.False(body.Acquiring || body.PlayerControlled);
+                    Assert.Equal(0x10, row[0xE6B]);
+                    CapsuleRecord(count, body, row);
+                }
+            }
             // The block requests a wait after movement. Only the next
             // player dispatch replaces the outgoing dash cell with idle.
             const int fightStart = 732 + 604 + 838;
             int fight = count - fightStart;
+            if (fight is >= 1855 and <= 1976)
+            {
+                const int block = 0x1948;
+                var owner = Assert.Single(engine.Entities.OfType<PenguinFrozenBlock>());
+                bool attached = row[block] != 0 && row[block + 10] == 8 && row[block + 11] == 0;
+                Assert.Equal((count, attached), (count, owner.Alive && !owner.MarkedToRemove));
+                if (attached)
+                    Assert.Equal((count, Word(row, block + 26)), (count, owner.Remaining));
+            }
             if (fight is >= 1856 and < 1975)
             {
                 Assert.True(engine.Player.InputLocked && engine.Player.Standing);

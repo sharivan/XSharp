@@ -44,21 +44,27 @@ public sealed class X1ArmorCapsuleWorldControl
     private X1CapsuleWorldData.Stage Binding => X1CapsuleWorldData.Stages[state.Stage];
     private X1CapsuleWorldData.Entry Frame => X1CapsuleWorldData.Animations[state.Animation][state.Entry];
 
-    // $87:CA7B, body $4D. An active idle record has already selected
-    // animation zero. Match the pointer as two different rows use image 0.
-    internal static bool TryReadIdle(ReadOnlySpan<byte> record, out int entry)
+    // $87:CA7B, body $4D. Only the regular idle loop and the body left
+    // after the scripted walkout can resume without the other scene owners.
+    // Each loop repeats an image on distinct rows. Require the actual cursor.
+    internal static bool TryReadStationary(ReadOnlySpan<byte> record, out bool released, out int entry)
     {
         entry = 0;
-        if (record.Length != 64 || record[0] != 1 || record[1] != 2 || record[2] != 2 || record[3] != 1 ||
+        released = false;
+        if (record.Length != 64 || record[0] != 1 || record[1] != 2 ||
             record[10] != 0x4D || (record[14] & 0x80) == 0 || record[22] != 0x26)
             return false;
-        int offset = BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) - 0xB6E5;
-        var rows = X1CapsuleWorldData.Animations[0];
+        bool complete = record[2] == 8 && record[3] == 0x10;
+        if (!complete && (record[2] != 2 || record[3] != 1))
+            return false;
+        int offset = BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) - (complete ? 0xB70A : 0xB6E5);
+        var rows = X1CapsuleWorldData.Animations[complete ? 2 : 0];
         if (offset < 0 || offset >= rows.Length * 3 || offset % 3 != 0)
             return false;
         var row = rows[offset / 3];
         if (record[15] != row.Flags || record[19] == 0 || record[19] > row.Duration || record[23] != row.Image)
             return false;
+        released = complete;
         entry = offset / 3;
         return true;
     }
@@ -215,7 +221,10 @@ public sealed class X1ArmorCapsuleWorldControl
             Phase.Opening => value.Animation == 1 && value.Acquisition == null,
             Phase.Open => (value.Animation == 1 && value.Entry == 6 || value.Animation == 2) && value.Acquisition == null,
             Phase.Acquiring => value.Animation == 2 && value.Acquisition is { Phase: not X1ArmorCapsuleAcquisitionControl.Phase.Complete },
-            Phase.WaitForDespawn => value.Animation == 2 && value.Acquisition is { Phase: X1ArmorCapsuleAcquisitionControl.Phase.Complete },
+            // A restored, already owned capsule has no live acquisition to resume.
+            Phase.WaitForDespawn => value.Animation == 2 && (value.AlreadyAcquired
+                ? !X1CapsuleWorldData.Stages[value.Stage].Rises && value.Acquisition == null
+                : value.Acquisition is { Phase: X1ArmorCapsuleAcquisitionControl.Phase.Complete }),
             Phase.Removed => true,
             _ => false
         };
@@ -226,7 +235,7 @@ public sealed class X1ArmorCapsuleWorldControl
             nested = new(value.Stage); nested.Restore(saved);
         }
         if (!Enum.IsDefined(value.Phase) || !(unselected || selected) || !phaseMatches ||
-            value.AlreadyAcquired && value.Phase is not (Phase.Initialize or Phase.Removed) ||
+            value.AlreadyAcquired && value.Phase is not (Phase.Initialize or Phase.WaitForDespawn or Phase.Removed) ||
             !X1CapsuleWorldData.Stages[value.Stage].Rises && (value.Y != X1CapsuleWorldData.Stages[value.Stage].Y || value.RisingStarted) ||
             ((value.Y - X1CapsuleWorldData.Stages[value.Stage].Y) & 1) != 0 ||
             value.RisingStarted && value.Phase is not (Phase.Rising or Phase.Idle or Phase.Removed))

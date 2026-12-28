@@ -13,25 +13,66 @@ public sealed class X1CapsuleWorldTests
     [InlineData("0102020182E0097A70024D0098FA81002528020AE8B62600", 1)]
     [InlineData("0102020182E0097A70024D0098FA81002528020AEBB62602", 2)]
     [InlineData("0102020182E0097A70024D0098FA81802528020AEEB62600", 3)]
-    public void IdleImportChecksTheWholeScriptRow(string prefix, int expected)
+    [InlineData("0102081082E0097A70024D0098FA81082528020A0AB7260A", 0, true)]
+    [InlineData("0102081082E0097A70024D0098FA8108252802010DB72609", 1, true)]
+    [InlineData("0102081082E0097A70024D0098FA81082528020A10B7260B", 2, true)]
+    [InlineData("0102081082E0097A70024D0098FA81882528020A13B72609", 3, true)]
+    public void StationaryImportChecksTheWholeScriptRow(string prefix, int expected, bool completed = false)
     {
-        // First occurrence of each idle cell, Penguin capsule $0E68.
+        // First occurrence of each idle and post-walkout cell, Penguin capsule $0E68.
         var actor = new byte[64];
         Convert.FromHexString(prefix).CopyTo(actor, 0);
-        Assert.True(Control.TryReadIdle(actor, out int entry));
+        Assert.True(Control.TryReadStationary(actor, out bool released, out int entry));
+        Assert.Equal(completed, released);
         Assert.Equal(expected, entry);
-        Assert.False(Control.TryReadIdle(actor.AsSpan(0, 63), out _));
+        Assert.False(Control.TryReadStationary(actor.AsSpan(0, 63), out _, out _));
         foreach (int field in new[] { 0, 1, 2, 3, 10, 14, 15, 19, 20, 21, 22, 23 })
         {
             actor[field] ^= 128;
-            Assert.False(Control.TryReadIdle(actor, out _));
+            Assert.False(Control.TryReadStationary(actor, out _, out _));
             actor[field] ^= 128;
         }
         actor[20]++;
-        Assert.False(Control.TryReadIdle(actor, out _));
+        Assert.False(Control.TryReadStationary(actor, out _, out _));
         actor[20]--;
+        byte phase = actor[2], subphase = actor[3];
+        actor[2] = (byte)(completed ? 2 : 8);
+        actor[3] = (byte)(completed ? 1 : 0x10);
+        Assert.False(Control.TryReadStationary(actor, out _, out _));
+        actor[2] = phase;
+        actor[3] = subphase;
         actor[19] = 0;
-        Assert.False(Control.TryReadIdle(actor, out _));
+        Assert.False(Control.TryReadStationary(actor, out _, out _));
+    }
+
+    [Fact]
+    public void ReleasedImportLoopsWithoutRequestingTheRewardOrCapturingThePlayerAgain()
+    {
+        var body = new Control(8);
+        var released = body.Snapshot with
+        {
+            Phase = Control.Phase.WaitForDespawn, AlreadyAcquired = true,
+            Animation = 2, Entry = 1, AnimationRemaining = 1
+        };
+        Assert.Throws<ArgumentException>(() => body.Restore(released with { AlreadyAcquired = false }));
+        Assert.Throws<ArgumentException>(() => body.Restore(released with { Animation = 0 }));
+        Assert.Throws<ArgumentException>(() => body.Restore(released with { Stage = 2, Y = 496 }));
+        body.Restore(released);
+        for (int tick = 0; tick < 40; tick++)
+        {
+            var copy = new Control(8);
+            copy.Restore(JsonSerializer.Deserialize<Control.State>(JsonSerializer.Serialize(body.Snapshot)));
+            var contact = new Control.Input(InnerContact: true, OuterContact: true, CameraSettled: true);
+            var step = body.Advance(contact);
+            Assert.Equal(step, copy.Advance(contact));
+            Assert.Equal(Control.Request.None, step.Requests);
+            Assert.Null(step.Acquisition);
+            Assert.True(step.Draw);
+            Assert.Equal(8, step.AnimationFlags & 8);
+        }
+        Assert.Equal(released, body.Snapshot);
+        Assert.True(body.Advance(new(Despawn: true)).Remove);
+        Assert.False(body.Active);
     }
 
     [Theory]

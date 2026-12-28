@@ -2964,18 +2964,18 @@
       "pools": {
         "enemy": {
           "occupied": 11262,
-          "matched": 11226,
-          "unlinked": 36,
+          "matched": 11261,
+          "unlinked": 1,
           "ambiguous": 0,
           "selectorMismatch": 0,
           "unmappedSelector": 0,
           "emptyLinked": 0,
           "firstMismatch": {
-            "unlinked": 0
+            "unlinked": 589
           },
           "fields": {
-            "equal": 101634,
-            "different": 4259,
+            "equal": 106208,
+            "different": 0,
             "unavailable": 0,
             "byField": {
               "action": [
@@ -2984,12 +2984,12 @@
                 0
               ],
               "animationCursor": [
-                5476,
+                5511,
                 0,
                 0
               ],
               "animationFlags": [
-                5476,
+                5511,
                 0,
                 0
               ],
@@ -3039,17 +3039,17 @@
                 0
               ],
               "image": [
-                7647,
+                7682,
                 0,
                 0
               ],
               "imageTimer": [
-                5877,
+                5912,
                 0,
                 0
               ],
               "lifecycle": [
-                11226,
+                11261,
                 0,
                 0
               ],
@@ -3059,13 +3059,13 @@
                 0
               ],
               "phase": [
-                8747,
+                8782,
                 0,
                 0
               ],
               "position": [
-                7029,
-                4197,
+                11261,
+                0,
                 0
               ],
               "quadrant": [
@@ -3075,6 +3075,11 @@
               ],
               "remaining": [
                 2870,
+                0,
+                0
+              ],
+              "renderedImage": [
+                35,
                 0,
                 0
               ],
@@ -3104,20 +3109,17 @@
                 0
               ],
               "velocity": [
-                2486,
-                62,
+                2548,
+                0,
                 0
               ],
               "visible": [
-                5877,
+                5912,
                 0,
                 0
               ]
             },
-            "firstDifference": {
-              "position": 122,
-              "velocity": 4034
-            }
+            "firstDifference": {}
           }
         },
         "shot": {
@@ -3127,13 +3129,11 @@
           "ambiguous": 0,
           "selectorMismatch": 0,
           "unmappedSelector": 0,
-          "emptyLinked": 2,
-          "firstMismatch": {
-            "emptyLinked": 2957
-          },
+          "emptyLinked": 0,
+          "firstMismatch": {},
           "fields": {
-            "equal": 9216,
-            "different": 449,
+            "equal": 9660,
+            "different": 5,
             "unavailable": 129,
             "byField": {
               "action": [
@@ -3212,8 +3212,8 @@
                 0
               ],
               "position": [
-                711,
-                395,
+                1106,
+                0,
                 0
               ],
               "previousPixels": [
@@ -3252,8 +3252,8 @@
                 0
               ],
               "velocity": [
-                1057,
-                49,
+                1106,
+                0,
                 0
               ],
               "visible": [
@@ -3263,11 +3263,9 @@
               ]
             },
             "firstDifference": {
-              "position": 2924,
               "scanExclusion": 3500,
               "contactWords": 3498,
-              "phase": 3500,
-              "velocity": 2924
+              "phase": 3500
             }
           }
         },

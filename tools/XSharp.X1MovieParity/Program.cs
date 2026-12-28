@@ -169,7 +169,7 @@ internal static partial class Program
                 Console.WriteLine("Verified partial BizHawk startup and first input.");
                 return 0;
             }
-            int restoredIdleCapsules = 0;
+            int restoredIdleCapsules = 0, restoredReleasedCapsules = 0;
             bool initialShotHeld = false;
             X1BusterChargeControl.State initialCharge = default;
             if (playFromState)
@@ -238,10 +238,13 @@ internal static partial class Program
                     if (startFrame == 0 && movie.BizHawk != null)
                         engine.RestoreX1EnemyPlacements(movie.BizHawk);
                     var restored = new HashSet<Type>();
-                    if (engine.RestoreX1IdleCapsule(enemySlots, initialRam))
+                    if (engine.RestoreX1StationaryCapsule(enemySlots, initialRam) is { } body)
                     {
                         restored.Add(typeof(ArmorCapsule));
-                        restoredIdleCapsules = 1;
+                        if (body.X1ControlState?.Phase == X1ArmorCapsuleWorldControl.Phase.WaitForDespawn)
+                            restoredReleasedCapsules = 1;
+                        else
+                            restoredIdleCapsules = 1;
                     }
                     engine.RestartImportedCameraEvents(restored);
                     engine.RestoreX1DynamicLines(initialRam);
@@ -349,7 +352,7 @@ internal static partial class Program
                 positionPercent=100.0*exactPosition/comparedInputs,velocityPercent=100.0*exactVelocity/comparedInputs,motionPercent=100.0*exactMotion/comparedInputs,
                 maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,diagnostics=new{traceFirstDifference,traceActors},
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
-                initialCameraBounds,playFromState,initialShotHeld,initialCharge,restoredIdleCapsules,
+                initialCameraBounds,playFromState,initialShotHeld,initialCharge,restoredIdleCapsules,restoredReleasedCapsules,
                 initialization=playFromState ? "Console playdemo partial with the movie's own inputs and saved start." :
                     "One-time X1 strict profile/boots, facing, logic clock, walking restart counter, paused-ladder or idle script, held Shot and active charge, player motion/health, camera and RNG alignment. The optional initial camera scan also imports supported resource selectors, vacant slot residues, known small effects, matching event controllers and idle capsules. Consumed enemy placements require the original movie table. Checkpoint warmup remains. Active actors, pending events and SNES state are only partially covered."};
             File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
