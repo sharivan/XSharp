@@ -17,13 +17,46 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private void PrepareVictorySound()
+    private void PrepareVictorySound(OriginalGame game = OriginalGame.X1)
     {
         var channel = new Mock<SoundChannel>(1f);
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
         Set("soundChannels", Enumerable.Repeat(channel.Object, 4).ToList());
-        Set("precachedSounds", new List<PrecachedSound> { new("Boss Defeated", "fixture") });
-        Set("precachedSoundsByName", new Dictionary<string, int> { ["Boss Defeated"] = 0 });
+        string key = game == OriginalGame.X1 ? "Boss Defeated" : $"Native/{game}/Music/24";
+        if (game != OriginalGame.X1)
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.WaveStreamUtil))!.SetValue(engine, new Mock<WaveStreamFactory>().Object);
+        Set("precachedSounds", new List<PrecachedSound> { new(key, "fixture") });
+        Set("precachedSoundsByName", new Dictionary<string, int> { [key] = 0 });
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, 0)]
+    [InlineData(OriginalGame.X2, 8)]
+    [InlineData(OriginalGame.X2, 9)]
+    [InlineData(OriginalGame.X3, 1)]
+    public void VictoryCommandsUseTheActiveGameExactlyOnceAtTheFourthVisit(OriginalGame game, ushort stage)
+    {
+        var (player, signal) = game switch
+        {
+            OriginalGame.X2 => StartX2(),
+            _ => StartX3()
+        };
+        (Probe, Action) StartX2()
+        {
+            var room = PrepareX2VictoryRoom(stage);
+            return (room.Player, room.Boss.Visit);
+        }
+        (Probe, Action) StartX3()
+        {
+            var room = PrepareX3VictoryRoom(stage);
+            return (room.Player, room.Boss.Visit);
+        }
+        int tick = 0;
+        List<(int Tick, OriginalGame Game, byte Command)> music = [];
+        engine.NativeMusicRequested += (source, command) => music.Add((tick, source, command));
+        signal();
+        for (tick = 1; tick <= 10; tick++) player.Tick(Keys.NONE);
+        Assert.Equal([(4, game, (byte)0x24)], music);
     }
 
     private void DefeatBoss(Probe player)
@@ -44,7 +77,7 @@ public sealed partial class LadderGapPhysicsTests
 
     private (Probe Player, X2VictoryBoss Boss) PrepareX2VictoryRoom(ushort stage)
     {
-        PrepareVictorySound();
+        PrepareVictorySound(OriginalGame.X2);
         var runtime = new Mock<XSharp.Engine.IO.IRomLevelRuntime>();
         runtime.SetupGet(r => r.Type).Returns((byte) OriginalGame.X2);
         Set("mmx", runtime.Object);

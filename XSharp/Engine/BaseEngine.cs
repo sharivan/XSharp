@@ -5098,7 +5098,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     private bool IsX2VictoryRoom(Player killer) =>
-        CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage is >= 1 and <= 11 &&
+        CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage <= 11 &&
         Boss is { UsesX2Defeat: true } && killer?.Physics is MegaManX2PhysicsProfile;
 
     private bool IsX3VictoryRoom(Player killer) =>
@@ -5145,8 +5145,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         // The X2 room signals after this update's player pass. The three
-        // fortress fights also post the 480-tick request. The teleporter
-        // rematches use OnRematchDefeated and never request it.
+        // fortress fights and CF-0 also post the 480-tick request. The
+        // teleporter rematches use OnRematchDefeated and never request it.
         if (IsX2VictoryRoom(killer))
         {
             killer.BeginX2Victory();
@@ -7215,11 +7215,6 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void PlayWolfSigmaBatleOST()
     {
         PlayOST("Wolf Sigma Battle", 105.582, 52.020);
-    }
-
-    public void PlayVictorySound()
-    {
-        PlayOST("Boss Defeated");
     }
 
     internal void FinishBossIntroduction()

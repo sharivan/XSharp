@@ -129,7 +129,7 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     {
         Engine.PrecacheSound("Boss Intro", @"OST\X1\19 - Boss Intro.mp3");
         Engine.PrecacheSound("Boss Battle", @"OST\X1\20 - Boss Battle.mp3");
-        Engine.PrecacheSound("Boss Defeated", @"OST\X1\21 - Boss Defeated.mp3");
+        Engine.PrecacheVictorySound();
         Engine.PrecacheSound("Boss Explosion", @"X1\Boss Explosion.wav");
         Engine.PrecacheSound("Boss Final Explode", @"X1\Boss Final Explode.wav");
     }

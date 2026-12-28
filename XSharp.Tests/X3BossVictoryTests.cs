@@ -25,7 +25,7 @@ public sealed partial class LadderGapPhysicsTests
     // after the final worker status, independent of each caller's lead-in.
     private (Probe Player, X3VictoryBoss Boss) PrepareX3VictoryRoom(ushort stage)
     {
-        PrepareVictorySound();
+        PrepareVictorySound(OriginalGame.X3);
         var runtime = new Mock<XSharp.Engine.IO.IRomLevelRuntime>();
         runtime.SetupGet(r => r.Type).Returns((byte) OriginalGame.X3);
         Set("mmx", runtime.Object);

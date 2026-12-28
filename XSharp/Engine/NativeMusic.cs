@@ -11,6 +11,24 @@ public abstract partial class BaseEngine
     /// the controller resumes. Also available to hosts without audio.</summary>
     public event Action<OriginalGame, byte> NativeMusicRequested;
 
+    internal void PrecacheVictorySound()
+    {
+        if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
+            PrecacheNativeMusic(CurrentGame, 0x24);
+        else
+            PrecacheSound("Boss Defeated", @"OST\X1\21 - Boss Defeated.mp3");
+    }
+
+    public void PlayVictorySound()
+    {
+        // X2 $08:B198 and X3 $04:9E11 select the same command in
+        // independent banks. A missing optional bank stays silent.
+        if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
+            PlayNativeMusic(CurrentGame, 0x24);
+        else
+            PlayOST("Boss Defeated");
+    }
+
     private static string MusicName(OriginalGame game, byte command) => $"Native/{game}/Music/{command:X2}";
 
     public void PrecacheNativeMusic(OriginalGame game, params ReadOnlySpan<byte> commands)

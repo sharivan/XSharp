@@ -55,6 +55,7 @@ class X2VictoryDeparture(unittest.TestCase):
 
     def test_setup_cue_and_expiration_use_independent_guards(self):
         for stage, seed, cleared, admitted, cue, expiry, wait, depart in (
+            (0, 0, 0, 1, 0, 0, 300, 358),
             (8, 0, 0, 1, 0, 0, 300, 358), (8, 0, 1, 1, 0, 0, 36, 36),
             (8, 0, 0, 0, 0, 0, 36, 36), (7, 5, 0, 1, 5, 5, 36, 36),
             (6, 5, 0, 1, 0, 0, 36, 94), (5, 0, 0, 1, 5, 0, 300, 358),

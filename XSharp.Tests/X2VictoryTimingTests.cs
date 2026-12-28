@@ -49,11 +49,12 @@ public sealed partial class LadderGapPhysicsTests
         }
         engine.Camera.Top = player.Origin.Y.Floor() - 140;
         boss.Visit();
-        if (stage <= 8) Assert.Contains((int)stage, manager.Context.DefeatedMavericks[OriginalGame.X2]);
+        if (stage is >= 1 and <= 8) Assert.Contains((int)stage, manager.Context.DefeatedMavericks[OriginalGame.X2]);
         return (player, manager.Context, channels[3]);
     }
 
     [Theory]
+    [InlineData(0, 0, 0, 0, false, 300, 358, 366)]
     [InlineData(8, 0, 0, 0, false, 300, 358, 366)]
     [InlineData(8, 0, 0, 0, true, 36, 36, 44)]
     [InlineData(7, 5, 5, 5, false, 36, 36, 44)]
