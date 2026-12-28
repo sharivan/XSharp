@@ -51,6 +51,9 @@ these changes produced 37,511 equal and zero different live priorities.
 See the [movie trace](../movie-scene-trace.md#graphics-layers) for the
 eligibility rules and the limits of low-memory evidence.
 
+For order within a plane see [Object order](object-order.md). Both
+list selection and the sequence of submissions matter.
+
 ## Checks and scope
 
 The engine tests exercise render-list membership, the priority of neighbors,

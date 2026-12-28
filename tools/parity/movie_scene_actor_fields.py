@@ -14,13 +14,17 @@ def validate_draw(actor):
                 and type(draw.get('order')) is int and draw['order'] >= 0, 'Invalid managed draw queue')
 
 
-def obj_priority(actor, slot, *, player=False):
+def obj_priority(actor, slot, *, player=False, x3=False):
     """Live OBJ priority, not the actor's palette, direction, scene default or OAM index."""
     state = actor['state']
     draw = actor.get('draw')
     # X has a separate dispatcher. Ordinary actors can still draw during
     # phases 4, 6, 8 etc. (e.g. X1 Tombot). +$0E.7 requests submission.
     initialized = slot[1] == 2 if player else slot[1] != 0 and slot[14] & 0x80
+    # X3 $02:D669 dispatches +$12 = $0C straight to RTL. This
+    # includes the BG-driven treads even when +$0E still holds $81.
+    if x3 and not player and slot[18] == 12:
+        return None, None
     if (not initialized or not state['alive'] or state.get('spawning') or state.get('removing') or
             actor.get('visible') is not True or not draw or draw['group'] != 'actors'):
         return None, None

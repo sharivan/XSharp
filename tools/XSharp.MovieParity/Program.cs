@@ -372,7 +372,8 @@ internal static class Program
             var report = new
             {
                 status = firstDifference == null && firstCameraDifference == null && firstCameraBoundsDifference == null && firstCameraRequestDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null && firstRngCallCountDifference == null &&
-                    layers.Player.Different == 0 && layers.MatchedObjects.Different == 0 ? "incomplete-scene-parity" : "diverged",
+                    layers.Player.Different == 0 && layers.MatchedObjects.Different == 0 &&
+                    layers.SameLayerOrder.Different == 0 ? "incomplete-scene-parity" : "diverged",
                 timingAssistance = new { enabled = referenceCadence, source = referenceCadence ? "independent native logic counter; diagnostic only" : "one engine tick per movie input", skippedDisplayFrames = referenceCadence ? Enumerable.Range(startFrame + 1, framesToRun - startFrame).Where(frame => !sourceTick[frame]).ToArray() : [] },
                 movie = Path.GetFileName(moviePath), movieSha256 = Hash(moviePath), romSha1 = RomSha1,
                 referenceSha256 = Hash(reference), engineBuild = typeof(BaseEngine).Assembly.ManifestModule.ModuleVersionId,

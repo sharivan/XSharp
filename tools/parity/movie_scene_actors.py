@@ -41,9 +41,79 @@ def claims(actor):
     return slots
 
 
+# The packer takes these lists front-to-back, inserting the player after list 2.
+# Offsets are bytes, and a negative selector redirects to the first list.
+SUBMISSION_GROUPS = {10: 0, 0: 1, 2: 2, 4: 4, 6: 5, 8: 6}
+
+
+class SubmissionOrder:
+    def __init__(self, game):
+        self.player, self.counters, self.lists = ((0xBA8, 0xE7, 0x920) if game == 'x1'
+                                                  else (0x9D8, 0xE8, 0x700))
+        self.counts = dict(equal=0, different=0, unavailable=0)
+        self.submitted = []
+        self.positions = {}
+
+    def begin(self, frame, memory, player):
+        self.submitted.clear()
+        self.positions.clear()
+        slot = memory[self.player:self.player + 0x80]
+        if player and slot[14]:
+            self.add(frame, memory, self.player, player, obj_priority(player, slot, player=True))
+
+    def _in_front(self, memory, a, b, group, other):
+        if group is None or other is None:
+            return None
+        if group != other:
+            return int(group < other)
+        # Counters can be zero after the packer runs, with stale addresses
+        # still in WRAM. Accept each pointer only once in the active prefix.
+        if group not in self.positions:
+            index = group if group < 3 else group - 1
+            count = memory[self.counters + index]
+            positions = self.positions[group] = {}
+            if count <= 32:
+                for i in range(count):
+                    offset = self.lists + index * 64 + 2 * i
+                    key = memory[offset] | memory[offset + 1] << 8
+                    positions[key] = i if key not in positions else None
+        positions = self.positions[group]
+        if positions.get(a) is None or positions.get(b) is None:
+            return None
+        return int(positions[a] < positions[b])
+
+    def add(self, frame, memory, address, actor, planes):
+        plane, actual = planes
+        if plane is None:
+            return
+        selector = memory[address + 18]
+        group = 3 if address == self.player else SUBMISSION_GROUPS.get(10 if selector & 128 else selector)
+        order = actor['draw'].get('order') if actual == plane else None
+        for peer, priority, other, previous in self.submitted:
+            if plane != priority:
+                continue
+            native = self._in_front(memory, address, peer, group, other)
+            # Managed passes paint from the rear. Do not compare offsets
+            # between different queues or choose a winner in a tie.
+            managed = (int(order > previous) if order is not None and previous is not None and
+                       order != previous else None)
+            if native is None or managed is None:
+                self.counts['unavailable'] += 1
+                self.counts.setdefault('firstUnavailable', dict(frame=frame, address=address, peer=peer))
+            elif native == managed:
+                self.counts['equal'] += 1
+            else:
+                self.counts['different'] += 1
+                self.counts.setdefault('firstDifference', dict(frame=frame, address=address, peer=peer,
+                                                              native=native, managed=managed))
+        self.submitted.append((address, plane, group, order))
+
+
 class ActorComparison:
     def __init__(self, game, observer=None):
         self.layout = profile(game)
+        self.x3 = game == 'x3'
+        self.order = SubmissionOrder(game)
         self.related = getattr(self.layout, 'related_measurements', None)
         self.observer = observer
         self.managed = Counter()
@@ -62,8 +132,9 @@ class ActorComparison:
                 self.slots[address] = (name, size) if (address-start) % size == 0 else None
         self.slots = {key: value for key, value in self.slots.items() if value is not None}
 
-    def observe(self, frame, actors, memory):
+    def observe(self, frame, actors, memory, player=None):
         require(frame == self.states and len(memory) == 8192, 'Expected the next complete actor state')
+        self.order.begin(frame, memory, player)
         links = defaultdict(list)
         for key, actor in actors.items():
             state = actor['state']
@@ -130,7 +201,8 @@ class ActorComparison:
                     # Preserve older actor reports without drawing metadata.
                     if 'draw' in actor and actor['visible'] is not None and name in (
                             'enemy', 'shot', 'child', 'item', 'weapon', 'projectile', 'stage', 'effect'):
-                        fields['objPriority'] = obj_priority(actor, slot)
+                        fields['objPriority'] = obj_priority(actor, slot, x3=self.x3)
+                        self.order.add(frame, memory, address, actor, fields['objPriority'])
                     # Some controllers retain a reference to another pool. Resolve it only
                     # after the current row's active claims and selector have been checked.
                     if self.related is not None:
@@ -157,6 +229,7 @@ class ActorComparison:
 
     def report(self):
         return dict(states=self.states, wholeSceneParity=False, managed=dict(self.managed), pools=self.pools,
+                    sameLayerOrder=self.order.counts,
                     scope='Partial actor fields only. Matched means one active managed owner at the '
                           'same pool address with the same dispatcher selector. This does not prove '
                           'subtype, generation, lifecycle or complete state parity.')

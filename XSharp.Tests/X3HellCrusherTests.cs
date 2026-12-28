@@ -13,7 +13,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private HellCrusher PrepareHellCrusher()
+    private HellCrusher PrepareHellCrusher(bool draw = false)
     {
         Floor();
         Target().Origin = (30, 144);
@@ -36,8 +36,13 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(engine.Content.TryCreate(OriginalGame.X3, 0x30, engine, 0, (128,128), out var placed));
         var body = Assert.IsType<HellCrusher>(placed);
         body.Spawn();
-        body.NotifySpawn();
-        body.PostSpawn();
+        if (draw)
+            engine.CompleteGameplaySpawns();
+        else
+        {
+            body.NotifySpawn();
+            body.PostSpawn();
+        }
         StepGansekiCarrier(body, 5);
         Assert.Equal(HellCrusher.Phase.Waiting, body.Action);
         Assert.False(body.Visible);
@@ -45,6 +50,7 @@ public partial class CommonEnemyIntegrationTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentResourceState))!
             .SetValue(engine, new LevelResourceState(10, 0, 0));
         StepGansekiCarrier(body, 2);
+        if (draw) engine.CompleteGameplaySpawns();
         Assert.Equal(HellCrusher.Phase.Breaching, body.Action);
         Assert.True(engine.Player.InputLocked);
         StepGansekiCarrier(body, 59);

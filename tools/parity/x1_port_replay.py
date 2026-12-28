@@ -111,7 +111,8 @@ def compare(route, trace):
         pools[name] = dict(occupied=pool['occupied'], **{k: pool[k] for k in OUTCOMES},
                            emptyLinked=pool['emptyLinked'], firstMismatch=first, fields=fields(pool['metrics']))
     return dict(clips=list(ROUTES[route]), states=report['comparedStates'], sceneSha256=report['sceneSha256'],
-                unmapped=report['unmapped'], globals=fields(report['metrics']), layers=fields(layers), pools=pools)
+                unmapped=report['unmapped'], globals=fields(report['metrics']), layers=fields(layers),
+                order=report['actorComparison']['sameLayerOrder'], pools=pools)
 
 
 def main():

@@ -14,6 +14,11 @@ namespace XSharp.Enemies.X3;
 /// <summary>Event $30 in X3/07. The room's object-set splitter starts the encounter.</summary>
 public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControlSource
 {
+    // $3C:A0A1 submits the main assembly to the last OBJ list.
+    protected override byte? OriginalObjectQueue => 8;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 4;
+
     public enum Phase
     {
         Waiting, Loading, Breaching, Entering, Idle, Charge, Recover, BackUp,
@@ -122,6 +127,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         Vector at = arm ? Origin - (2, 0) : BasePosition;
         if (!CameraEventSpawner.TryCreateX3Enemy(at, out HellCrusherPart part)) return;
         part.IsArm = arm;
+        if (arm) part.Layer = 1; // $3C:A131 writes $39 (OBJ3).
         part.Owner = Engine.Entities.GetReferenceTo(this);
         part.Spawn();
     }
@@ -389,6 +395,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         {
             drill.Owner = Engine.Entities.GetReferenceTo(this);
             drill.Vertical = vertical;
+            if (!vertical) drill.Layer = 1;
             if (vertical) top = Engine.Entities.GetReferenceTo(drill);
             else side = Engine.Entities.GetReferenceTo(drill);
             drill.Spawn();

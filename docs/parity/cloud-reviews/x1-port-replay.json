@@ -335,6 +335,23 @@
         },
         "firstDifference": {}
       },
+      "order": {
+        "equal": 254,
+        "different": 44,
+        "unavailable": 220,
+        "firstDifference": {
+          "frame": 85,
+          "address": 6472,
+          "peer": 6440,
+          "native": 0,
+          "managed": 1
+        },
+        "firstUnavailable": {
+          "frame": 88,
+          "address": 6504,
+          "peer": 6440
+        }
+      },
       "pools": {
         "enemy": {
           "occupied": 710,
@@ -910,6 +927,16 @@
         },
         "firstDifference": {}
       },
+      "order": {
+        "equal": 176,
+        "different": 0,
+        "unavailable": 88,
+        "firstUnavailable": {
+          "frame": 750,
+          "address": 6472,
+          "peer": 6440
+        }
+      },
       "pools": {
         "enemy": {
           "occupied": 1150,
@@ -1450,6 +1477,23 @@
           ]
         },
         "firstDifference": {}
+      },
+      "order": {
+        "equal": 8219,
+        "different": 4890,
+        "unavailable": 3940,
+        "firstUnavailable": {
+          "frame": 193,
+          "address": 4712,
+          "peer": 4648
+        },
+        "firstDifference": {
+          "frame": 206,
+          "address": 3688,
+          "peer": 2984,
+          "native": 0,
+          "managed": 1
+        }
       },
       "pools": {
         "enemy": {
@@ -2379,6 +2423,23 @@
         },
         "firstDifference": {}
       },
+      "order": {
+        "equal": 4989,
+        "different": 1108,
+        "unavailable": 15284,
+        "firstUnavailable": {
+          "frame": 89,
+          "address": 4712,
+          "peer": 4648
+        },
+        "firstDifference": {
+          "frame": 168,
+          "address": 3752,
+          "peer": 2984,
+          "native": 0,
+          "managed": 1
+        }
+      },
       "pools": {
         "enemy": {
           "occupied": 2896,
@@ -3122,6 +3183,23 @@
           ]
         },
         "firstDifference": {}
+      },
+      "order": {
+        "equal": 17312,
+        "different": 8575,
+        "unavailable": 14950,
+        "firstUnavailable": {
+          "frame": 29,
+          "address": 6440,
+          "peer": 4648
+        },
+        "firstDifference": {
+          "frame": 123,
+          "address": 3688,
+          "peer": 2984,
+          "native": 0,
+          "managed": 1
+        }
       },
       "pools": {
         "enemy": {

@@ -45,6 +45,28 @@ a seleção pelo subtipo e a herança da prioridade no nascimento da explosão.
 Os registros de memória ainda deixam em aberto a prioridade por pixel dos
 cenários e a ordem de sobreposição das peças de cada sprite.
 
+## Ordem no mesmo plano
+
+A [ordem de envio ao processador gráfico](object-order.md) tem uma
+contagem própria em `order`. Cada par de atores visíveis no mesmo plano
+original conta uma vez por estado, mesmo quando estão longe um do outro.
+O primeiro endereço registrado em uma divergência está à frente do
+segundo quando o campo vale 1. Listas sem contagem válida deixam a
+ordem interna indeterminada.
+
+| Percurso | Iguais | Diferentes | Indeterminados | Primeira diferença |
+| --- | ---: | ---: | ---: | ---: |
+| Sem gelo | 254 | 44 | 220 | 85 |
+| Paredes | 176 | 0 | 88 | — |
+| Início | 8.219 | 4.890 | 3.940 | 206 |
+| Cápsula | 4.989 | 1.108 | 15.284 | 168 |
+| Ride Armor | 17.312 | 8.575 | 14.950 | 123 |
+
+As prioridades dos planos coincidem nas amostras conhecidas. A ordem
+relativa ainda difere em 14.617 pares, incluindo a fumaça das explosões
+e a posição de X em relação a Chill Penguin. Essa contagem mede a ordem
+de envio e não quantos pixels se sobrepõem.
+
 ## Reprodução
 
 A partir da raiz do XSharp, com as dependências de teste instaladas e o

@@ -143,9 +143,43 @@ public abstract partial class Sprite : Entity, IRenderable
         }
     }
 
-    // Resolve automatic ordering when joining a render layer. Headless
-    // simulation can instantiate a sprite without creating any render lists.
-    protected internal virtual int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites) => -1;
+    // +$12 chooses a submission queue. The +$11 priority bits select a
+    // plane relative to the maps, so those bits alone cannot order two OBJs.
+    protected virtual byte? OriginalObjectQueue => null;
+
+    internal const int PlayerDrawGroup = 3;
+
+    // X1 $82:80E7, X2 $00:D88C and X3 $02:D669. The player is packed
+    // between the first and last three lists. X3 selector $0C skips packing.
+    internal static int? ObjectDrawGroup(byte selector) => selector switch
+    {
+        10 or >= 128 => 0,
+        0 => 1,
+        2 => 2,
+        4 => 4,
+        6 => 5,
+        8 => 6,
+        _ => null
+    };
+
+    private int? DrawGroup => this is Player ? PlayerDrawGroup :
+        OriginalObjectQueue is byte selector ? ObjectDrawGroup(selector) : null;
+
+    // Resolve once at insertion. A smaller OAM index wins an overlap, so
+    // insert later submissions behind the earlier ones. Leave unclassified
+    // sprites in their existing relative order and keep explicit priorities.
+    protected internal virtual int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites)
+    {
+        if (DrawGroup is not int group) return -1;
+        for (int i = 0; i < sprites.Count; i++)
+        {
+            Sprite other = sprites[i];
+            if (other.DrawGroup is not int previous) continue;
+            if (group > previous || group == previous && ControllerPriority >= other.ControllerPriority)
+                return i;
+        }
+        return -1;
+    }
 
     public int Priority
     {

@@ -54,6 +54,20 @@ class PortReplayTests(unittest.TestCase):
         self.assertEqual(ride['enemy'], [3834, 0, 7428])
         self.assertEqual(ride['effect'], [6844, 0, 697])
 
+    def test_same_plane_order_counts_pairs_without_reusing_old_pointer_lists(self):
+        for key, expected in {
+                'iceless': (254, 44, 220, 85),
+                'walls': (176, 0, 88, None),
+                'opening': (8219, 4890, 3940, 206),
+                'capsule': (4989, 1108, 15284, 168),
+                'ride': (17312, 8575, 14950, 123),
+        }.items():
+            with self.subTest(route=key):
+                counts = self.report['routes'][key]['order']
+                self.assertEqual(tuple(counts[k] for k in port.COUNTS), expected[:3])
+                self.assertEqual(counts.get('firstDifference', {}).get('frame'), expected[3])
+                self.assertLess(counts['firstUnavailable']['frame'], self.report['routes'][key]['states'])
+
     def test_each_hardware_button_has_its_own_host_bit(self):
         for i, button in enumerate('B Y Select Start Up Down Left Right A X L R'.split()):
             with self.subTest(button=button):

@@ -17,6 +17,11 @@ namespace XSharp.Enemies.X3;
 /// at its own projectile priority, before the base consumes the hub signal.</summary>
 public sealed class DrillWaying : ContentEnemy
 {
+    // $07:F072 submits the fixed base to $07C0.
+    protected override byte? OriginalObjectQueue => 4;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 6;
+
     public static EnemyDefinition Data { get; } = new(typeof(DrillWaying),
         new(EnemyMotion.Extend, Health: 15, Damage: 3), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -267,6 +272,12 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
 {
     public enum Kind { Hub, Bit, Shaft }
     public Kind Role { get; set; }
+
+    // $08:C2AD/$C2D5/$C2FE. Hub before both extensions, then the
+    // projectile scan order within the shared bit and shaft queue.
+    protected override byte? OriginalObjectQueue => Role == Kind.Hub ? (byte)6 : (byte)8;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 6;
     public EntityReference<DrillWaying> Owner { get; set; }
     public bool Disabled { get; private set; }
     public override EnemyDefinition Definition => DrillWaying.Data;

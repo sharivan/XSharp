@@ -19,6 +19,20 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
 
     internal EntityReference<HellCrusher> Owner { get; set; }
     public bool IsArm { get; set; }
+    protected override byte? OriginalObjectQueue => IsArm ? (byte)2 : null;
+    public override byte? OriginalObjectPriority => IsArm ? (byte)3 : null;
+    public override byte? OriginalObjectPalette => IsArm ? (byte)4 : null;
+
+    protected override int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites)
+    {
+        // $3C:A171 suppresses the tread actor's OBJ. $3C:A763 updates
+        // the map. Keep the engine's tread graphic underneath the chassis.
+        if (!IsArm && Owner?.Target is { } body)
+            for (int i = 0; i < sprites.Count; i++)
+                if (sprites[i] == body) return i;
+        return base.GetSpawnPriority(sprites);
+    }
+
     public override OriginalGame SoundGame => OriginalGame.X3;
     public override bool OwnsPlayerCollisionPass => true;
     public override bool OwnsWeaponCollisionPass => true;

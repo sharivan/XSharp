@@ -15,6 +15,10 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
 {
     internal EntityReference<HellCrusher> Owner { get; set; }
     public bool Vertical { get; set; }
+    // $39:B3A9 / $B3CC. The overhead attack passes behind the arm.
+    protected override byte? OriginalObjectQueue => Vertical ? (byte)6 : (byte)0;
+    public override byte? OriginalObjectPriority => Vertical ? (byte)2 : (byte)3;
+    public override byte? OriginalObjectPalette => 4;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x2F;
     public bool ExcludeFromShieldScan => true;
@@ -81,6 +85,7 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
         var link = Engine.CreateX3SmallEffect<HellCrusherLink>(point);
         if (link == null) return false;
         link.Drill = Engine.Entities.GetReferenceTo(this);
+        if (!Vertical) link.Layer = 1;
         link.LinkIndex = linkCount++;
         link.Spawn();
         return true;
@@ -161,6 +166,12 @@ public sealed class HellCrusherLink : SpriteEffect
 {
     internal EntityReference<HellCrusherDrill> Drill { get; set; }
     internal int LinkIndex { get; set; }
+    // $39:B59D / $B5D8. The small-effect sweep follows the enemy sweep
+    // even when both the casing and chain use the same queue.
+    private bool Vertical => Drill?.Target?.Vertical == true;
+    protected override byte? OriginalObjectQueue => Vertical ? (byte)8 : (byte)2;
+    public override byte? OriginalObjectPriority => Vertical ? (byte)2 : (byte)3;
+    public override byte? OriginalObjectPalette => 4;
     private long initialized;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;

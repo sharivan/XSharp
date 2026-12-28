@@ -271,6 +271,14 @@ class X3HellCrusherTests(unittest.TestCase):
                 if not tracks or p.byte(0x0D9B) != tracks[-1][1]:
                     tracks.append((tick, p.byte(0x0D9B), p.word(0x0D9D) - 4096, p.word(0x0D20) - 1280))
                 p.run(0x00DB07, limit=9000)
+                # $39:B3A9/$B3CC, then $B5D8/$B59D. A missing slot
+                # must not manufacture a link or inherit the other axis.
+                if free and tick == (23 if y == 1415 else 37):
+                    for address, selector, group in (
+                            (0x1318, 0x2F, 0 if y == 1415 else 6),
+                            (0x1818, 0x35, 2 if y == 1415 else 8)):
+                        self.assertEqual(tuple(p.byte(address + i) for i in (10, 14, 17, 18)),
+                                         (selector, 0x81, 0x39 if y == 1415 else 0x29, group))
             self.assertEqual((new, body), (launches, transitions))
             self.assertEqual(tracks, [(1, 0, 143, 144)] + (
                 [(117, 2, 143, 80), (213, 4, 143, 80), (244, 6, 52, 80),

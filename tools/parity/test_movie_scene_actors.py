@@ -36,6 +36,68 @@ class ActorComparisonTests(unittest.TestCase):
     def pool(self, name):
         return self.audit.report()['pools'][name]
 
+    def test_player_and_packer_lists_in_all_three_games(self):
+        for game, address, kind, code in (
+                ('x1', 0xE68, ENEMY + 'Tombot.Tombot', 0x3A),
+                ('x2', 0xD18, ENEMY + 'Scriver', 9),
+                ('x3', 0xD18, 'XSharp.Enemies.X3.DrillWaying', 0x2B)):
+            with self.subTest(game=game):
+                audit = actors.ActorComparison(game)
+                self.memory = bytearray(8192)
+                hero = 0xBA8 if game == 'x1' else 0x9D8
+                player = managed('X', visible=True, draw=dict(group='actors', layer=0, order=5))
+                a = managed(kind, address, visible=True, draw=dict(group='actors', layer=0, order=2))
+                b = managed(kind, address + 64, visible=True, draw=dict(group='actors', layer=0, order=3))
+                entries = {'a': a, 'b': b}
+                for slot in (self.native(hero, 0), self.native(address, code), self.native(address + 64, code)):
+                    slot[14], slot[17], slot[18] = 0x81, 0x29, 4
+                start = (0x920 if game == 'x1' else 0x700) + 192
+                count = (0xE7 if game == 'x1' else 0xE8) + 3
+                self.memory[count] = 2
+                struct.pack_into('<HHH', self.memory, start, address + 64, address, address)
+                audit.observe(0, entries, self.memory, player)
+                self.memory[count] = 3  # duplicate in active prefix
+                audit.observe(1, entries, self.memory, None)
+                self.memory[count] = 33
+                audit.observe(2, entries, self.memory, None)
+                self.memory[address + 18] = 0x88
+                self.memory[address + 64 + 18] = 12
+                if game != 'x3':  # only X3 defines the skip selector
+                    self.memory[address + 64 + 14] = 0
+                audit.observe(3, entries, self.memory, player)
+                self.memory[hero + 14] = 0
+                audit.observe(4, entries, self.memory, player)
+                order = audit.report()['sameLayerOrder']
+                self.assertEqual((order['equal'], order['different'], order['unavailable']), (3, 1, 2))
+                self.assertEqual(order['firstDifference'], dict(frame=3, address=address, peer=hero,
+                                                              native=1, managed=0))
+
+    def test_same_plane_order_uses_group_then_active_list_not_stale_wram(self):
+        owner = ENEMY + 'Scriver'
+        a = managed(owner, 0xD18, visible=True, draw=dict(group='actors', layer=0, order=3))
+        b = managed(owner, 0xD58, visible=True, draw=dict(group='actors', layer=0, order=7))
+        for slot in (self.native(0xD18, 9), self.native(0xD58, 9)):
+            slot[14], slot[17], slot[18] = 0x81, 0x29, 8
+        self.memory[0x840:0x844] = bytes.fromhex('580D180D')
+        self.memory[0xED] = 2
+        self.run_frame(0, a, b)
+        b['draw']['order'] = 1
+        self.run_frame(1, a, b)
+        self.memory[0xED] = 0
+        self.run_frame(2, a, b)
+        self.memory[0xD18 + 18] = 6
+        self.run_frame(3, b, a)
+        self.memory[0xD18 + 17] = 0x39
+        self.run_frame(4, a, b)
+        self.memory[0xD18 + 17] = 0x29
+        self.memory[0xD18 + 14] = 0
+        self.run_frame(5, a, b)
+        order = self.audit.report()['sameLayerOrder']
+        self.assertEqual((order['equal'], order['different'], order['unavailable']), (2, 1, 1))
+        first = order['firstDifference']
+        self.assertEqual((first['frame'], first['address'], first['peer']), (1, 0xD58, 0xD18))
+        self.assertEqual(order['firstUnavailable']['frame'], 2)
+
     def test_rear_objects_use_the_plane_below_lower_map_tiles(self):
         slot = self.native(0xD18, 9)
         slot[14] = 0x80

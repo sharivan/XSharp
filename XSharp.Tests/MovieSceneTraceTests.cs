@@ -148,6 +148,66 @@ public sealed class MovieSceneTraceTests : IDisposable
         Assert.Throws<ArgumentException>(() => audit.ObserveFrame(3, game, new byte[8191], Engine));
     }
 
+    [Theory]
+    [InlineData(OriginalGame.X1, 0xE68, 0xE7, 0x920)]
+    [InlineData(OriginalGame.X2, 0xD18, 0xE8, 0x700)]
+    [InlineData(OriginalGame.X3, 0xD18, 0xE8, 0x700)]
+    public void SameLayerQueueOrderUsesSubmittedPairsAndRejectsStaleTailWords(
+        OriginalGame game, int address, int counts, int firstQueue)
+    {
+        Hidden first = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+        Hidden second = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+        first.Alive = first.Visible = second.Alive = second.Visible = true;
+        SetField("sprites", new List<Sprite>[] { [second, first], [] });
+        var memory = new byte[8192];
+        var audit = new MovieLayerAudit();
+        foreach (int a in new[] { address, address + 64 })
+        {
+            memory[a] = 1;
+            memory[a + 1] = 2;
+            memory[a + 14] = 0x81;
+            memory[a + 17] = 0x29;
+            memory[a + 18] = 8;
+        }
+        // The native list is front-to-back and the engine paints back-to-front.
+        int start = firstQueue + 5 * 64;
+        memory[start] = (byte)address;
+        memory[start + 1] = (byte)(address >> 8);
+        memory[start + 2] = (byte)(address + 64);
+        memory[start + 3] = (byte)((address + 64) >> 8);
+        void Read(int frame)
+        {
+            audit.ObserveFrame(frame, game, memory, Engine);
+            audit.ObserveMatched(address + 64, memory.AsSpan(address + 64, 64), second);
+            audit.ObserveMatched(address, memory.AsSpan(address, 64), first);
+        }
+        memory[counts + 5] = 2;
+        Read(0);
+        SetField("sprites", new List<Sprite>[] { [first, second], [] });
+        Read(1);
+        memory[counts + 5] = 0;
+        Read(2); // The two pointer words survive the counter clear.
+        memory[address + 64 + 18] = 6;
+        Read(3); // The groups themselves establish this order.
+        memory[address + 64 + 17] = 0x39;
+        Read(4); // Distinct native planes contribute no same-plane pair.
+        memory[address + 64 + 17] = 0x29;
+        memory[address + 64 + 14] = 0;
+        Read(5); // Neither a hidden part nor a previous frame supplies a pair.
+        if (game == OriginalGame.X3)
+        {
+            memory[address + 64 + 14] = 0x81;
+            memory[address + 64 + 18] = 12;
+            Read(6); // Treads keep $81 but skip the packer.
+        }
+        var order = audit.SameLayerOrder;
+        Assert.Equal((2, 1, 1), (order.Equal, order.Different, order.Unavailable));
+        Assert.Equal(1, order.FirstDifference.Frame);
+        Assert.Equal(2, order.FirstUnavailable);
+        Assert.Equal(address, order.FirstDifference.Address);
+        Assert.Equal(address + 64, audit.FirstOrderPeerAddress);
+    }
+
     [Fact]
     public void RenderQueueIsObservedAtImportAndEveryInputIndependentlyOfAnimationLayers()
     {

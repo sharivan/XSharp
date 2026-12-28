@@ -193,7 +193,7 @@ The player metric `playerObjPriority` and the mapped actor metric
 `objPriority` compare bits 4 and 5 of the live attribute at slot +$11.
 For X this is $0BB9 in X1 or $09E9 in X2 and X3. The world queues 0 and
 1 correspond to OBJ2 and OBJ3. A sprite submitted in the rear pass of
-queue 0 reports layer -1 (OBJ1), keeping its order within the source queue.
+queue 0 reports layer -2 (OBJ0) or -1 (OBJ1), retaining source order.
 The original scene preference at +$A2
 can differ during a transition. Sibling sort keys describe a separate
 ordering within each queue. See [source evidence](cloud-reviews/sprite-priority.md).
@@ -209,7 +209,12 @@ pin `playerObjPriority` once all states have complete evidence.
 The desktop X1 clip report exposes `playerLayers`. X2 reports
 `scene.layers` for X and matched objects. The
 [five X1 routes](cloud-reviews/x1-port-replay.md) have separate priority
-counts for each pool. This diagnostic leaves the original tile masks and
+counts for each pool. `actorComparison.sameLayerOrder` records pairs
+of matched sprites with equal native priority. Its desktop counterpart
+is `SameLayerOrder`. A difference also makes an X2 clip diverge.
+The [packing order and X3 examples](cloud-reviews/object-order.md)
+describe the six active lists and where to insert the player.
+This diagnostic leaves the original tile masks and
 per-piece OAM order unmapped. [Full verification](verified-movies.md)
 requires an independent plane inventory and a separate digest for the
 complete composition at frame zero and every input.
