@@ -13,6 +13,9 @@ public sealed class TrapperLight : Sprite
 {
     public enum Kind { Scanner, Segment, Flash }
     public Kind Part { get; private set; }
+    // $01:FBF4 clears both priority bits on role 4. Its dark endpoint
+    // belongs below the floor. The scanner and beam retain the sensor row.
+    public override byte? OriginalObjectPriority => Part == Kind.Flash ? (byte)0 : base.OriginalObjectPriority;
     public int Lifetime { get; private set; }
     public bool Retiring { get; private set; }
     public int AnimationTicks => script.Remaining;

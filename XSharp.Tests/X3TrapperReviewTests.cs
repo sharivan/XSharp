@@ -158,11 +158,16 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(2, sensor.AnimationTicks);
         var light = Assert.Single(engine.Entities.OfType<TrapperLight>(), e => e.Part == TrapperLight.Kind.Flash);
         Assert.Equal(sensor.Origin + (0, height), light.Origin);
+        // $01:FBF4 clears both OBJ priority bits only on the endpoint.
+        Assert.Equal(-2, light.ObjectPlane);
+        Assert.Equal(0, Assert.Single(engine.Entities.OfType<TrapperLight>(),
+            e => e.Part == TrapperLight.Kind.Scanner).ObjectPlane);
         for (int i = 0; i < count; i++)
         {
             AdvanceX3Trapper(sensor, 1);
             var segments = engine.Entities.OfType<TrapperLight>().Where(e => e.Part == TrapperLight.Kind.Segment).ToArray();
             Assert.Equal(i + 1, segments.Length);
+            Assert.All(segments, segment => Assert.Equal(0, segment.ObjectPlane));
             Assert.Contains(segments, e => e.Origin == sensor.Origin + (0, sign * (8 + i * 16)));
         }
         Assert.Equal(0x12, sensor.ActionCode);
