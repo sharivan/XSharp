@@ -564,8 +564,8 @@ This covers the active snapshot schema along this one initial world state.
 
 Run `dotnet test XSharp.Tests --filter 'FullyQualifiedName~Crawfish|FullyQualifiedName~HammaHamma|FullyQualifiedName~StageEffectArt'`
 for the ledge, vehicle, camera, retained probes, floor patches, effects,
-guard and destruction order. From `tools/parity`, run
-`python3 -B -m unittest test_x3_hamma_hamma` with `XSHARP_TEST_ROM_X3`
+guard, destruction order and ship transfer through the whiteout. From `tools/parity`, run
+`python3 -B -m unittest test_x3_hamma_hamma test_x3_crawfish_control` with `XSHARP_TEST_ROM_X3`
 set to the local USA image to execute the original routines as well.
 See the [Crush Crawfish reference](../parity/cloud-reviews/x3-crawfish.md)
 for the instrumented intervals and the separate mounted fixture.

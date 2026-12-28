@@ -32,9 +32,9 @@ public abstract partial class BaseEngine
         return true;
     }
 
-    private bool RenderX2WorldColor(Color backdrop)
+    private bool RenderStageColor(Color backdrop)
     {
-        if (!ConfigureX2WorldColor()) return false;
+        if (!ConfigureX2WorldColor() && !ConfigureX3StageFlash()) return false;
 
         // Only a window enabling bit 5 also adds to the uncovered backdrop.
         if ((snesColor.MathEnable & 0x20) != 0)

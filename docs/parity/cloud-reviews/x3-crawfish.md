@@ -15,6 +15,7 @@ claim of full XSharp movie parity.
 |---|---|---|---|
 | 18601–19200 | `8067ab67424ad99c9b7397a719074ebac2c276c7ed6dd2fd64d9e34e318c8f2c` | `a99733ffb48176501846be0dd903fa03cc49f84a66a18d38fb70ce8dc6e02744` | `096f616629a6328c95aeb716ff5e41f18ed14f4b89ef7c1f5f47290c02ed4cfa` |
 | 22501–22950 | `f9e23bb807fd0c0c28531f60a8c0683770a644b8c58e82db897d190774207b7f` | `c38874ff3dd1fef40db840d59ccfef529464a74c44dc57fb62de0b9d8ea63671` | `920b486d5353e56fbec4d27ea3c15bd1b86fa4e6859ce019e11da0e330b95fab` |
+| 23401–24450 | `1d6e5335d1177a67b03cfc95164cee1abc2b6e01fff61ba6107ed3d654cd901e` | `cd0b0e6152e3c0fe44ec04f087c3aeb38d33897b4e3f56950cf6f98ee2ba64bd` | `7193faec0ee006aa225e0b59fdbce9556e4266a8259d8855d1440781f560d52c` |
 
 Digests cover UTF-8 LF input (frame, tab, button string), domain CSV rows
 without the header (frame then BizHawk hashes in the order below), and
@@ -81,3 +82,41 @@ from the small effect slot. For example the first group uses 6,6,6,6,0 and
 the second uses 255,2,0,0,0. Queue order must be checked independently of
 priority. Adjacent tiles and the row beneath the patch are preserved.
 The guard that falls at the ledge does not open this hatch when defeated.
+
+## B149 · control unit and ship transfer
+
+Stage 06 event 108 places enemy `$2A` at (5608,2688). The artwork is part of
+the foreground. The invisible receiver has no contact damage, uses row 02
+and starts with 16 HP. With the four-pixel half-size basic shot, all four
+corners at (±28,±52) relative to the center are hits. Moving one pixel
+farther on either axis misses. The CPU fixture tests all 25 combinations.
+
+On the controller route, six ordinary hits end at 23832. Timing below is
+relative to that lethal result. The hit selects the script for the next
+actor visit.
+
+| Visit | Original dispatch |
+|---|---|
+| 1 | Request the same on-foot approach used at the ledge, now toward 5472, and a 192-visit stepped shake. |
+| 2–17 | Start the explosions and finish the 16-visit delay. |
+| 18–141 | Continue the bursts and increase the additive fixed color every four updates until level 31. |
+| 141 | At full white, clear sixteen foreground cells and clean up weapon slots. |
+| 142–157 | Hold the white frame for sixteen more updates. |
+| 158–285 | Add 2 to the player and both horizontal limit pairs each update. The player's fraction survives. |
+| 285 | On reaching left 5632, restore six cells and release the player. The new floor is 16 pixels lower. |
+| 286–409 | Decrease the fixed color from counter 127 through 3. The player is free during the fade. |
+| 410 | Disable color math and retire the receiver. |
+
+The fixed-color mask is `$37`. Main screen `$13` enables BG1, BG2 and OBJ.
+The CGADSUB bit for BG3 has no visible effect in this room. The backdrop and
+upper OBJ palette banks brighten while X, the HUD and the small explosions
+retain their colors. All 17 explosion requests use sheet 08, selector 05,
+OBJ priority 2, queue 0 and palette 2. The delay table is 10, 8, 6, 9.
+The two chained additions at `$07:EFD8` carry from X into Y on a negative
+X offset. The two map loops use the coordinates at `$06:C329` and the
+second samples the replacement words at `$06:C369` with stride four.
+
+The paired video measures an on-foot crossing. It does not exercise
+every possible weapon's auxiliary effects. The CPU fixture separately
+populates the nine weapon slots and checks the `$0B48` exception list.
+See the [annotated dispatch](../native-code/x3/x3-actor-2a.md).

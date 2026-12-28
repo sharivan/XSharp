@@ -211,6 +211,18 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         Publish();
     }
 
+    // $07:EF5B writes both pairs, including the effective pair. A queued
+    // approach request would lag behind the two-pixel shift of the pilot.
+    public bool TryPinHorizontalScroll(int left)
+    {
+        if (!initialized || !CanFollow) return false;
+        control.Initialize(control.Effective with { MinX = left, MaxX = left },
+            control.Requested with { MinX = left, MaxX = left });
+        hasPendingRequest = false;
+        Publish();
+        return true;
+    }
+
     // A scene owner runs before the camera pass. Unlike a streamed trigger,
     // it writes the destination consumed by this very update.
     public bool TrySetSceneBounds(Box bounds, out Box saved)
