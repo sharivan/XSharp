@@ -91,6 +91,8 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
 
         if (output.BeginCountdown)
         {
+            // $01:CB76 raises X over the silo as boarding takes control.
+            player.SetSceneLayer(XSharp.Engine.IO.SpriteLayerMode.AboveHighTiles);
             SetLaunchBounds(7680, 0);
             wasInvincible = player.Invincible;
             wasStatic = player.Static;

@@ -3,6 +3,7 @@ using System.Linq;
 
 using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -115,6 +116,12 @@ public abstract partial class Sprite : Entity, IRenderable
             UpdatePartition();
         }
     } = true;
+
+    internal void ResolveSpawnLayer(SpriteLayerMode mode)
+    {
+        int fallback = SpriteLayers.Resolve(mode, layer);
+        layer = GetConfigurationValue(nameof(Layer), fallback);
+    }
 
     public int Layer
     {

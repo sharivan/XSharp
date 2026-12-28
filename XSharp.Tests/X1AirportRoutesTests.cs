@@ -216,6 +216,12 @@ public partial class CommonEnemyIntegrationTests
         TickRecoveryActor(deck);
         Assert.Equal(new Vector(6208, 352), deck.Origin);
         Assert.Equal(EagleBoarding.Step.Waiting, deck.Phase);
+        foreach (var (x, layer) in new[] { (0x14FF, 0), (0x1500, 1), (0x191F, 1), (0x1920, 0) })
+        {
+            player.Origin = (x, 250);
+            TickRecoveryActor(deck);
+            Assert.Equal(layer, player.Layer);
+        }
         var marker = airport.Value.Entries["events/native.json"][99];
         Assert.True(engine.Content.TryCreateEntity("logic_airport_gate", engine, AirportPosition(marker), out var entity));
         var gate = Assert.IsType<X1AirportGate>(entity);
@@ -242,6 +248,7 @@ public partial class CommonEnemyIntegrationTests
         player.Origin += (0, 1);
         TickRecoveryActor(deck);
         Assert.Equal(EagleBoarding.Step.Folding, deck.Phase);
+        Assert.Equal(1, player.Layer);
         Assert.Same(engine.Checkpoints[2].Target, engine.CurrentCheckpoint);
         Assert.True(player.IsEncounterHeldBy(deck));
         if (!gateRoute)
@@ -254,6 +261,7 @@ public partial class CommonEnemyIntegrationTests
         for (int visit = 1; visit <= 410; visit++)
         {
             TickRecoveryActor(deck);
+            Assert.Equal(visit < 350 ? 0 : 1, player.Layer);
             int x = 6208 - 2 * System.Math.Clamp(visit - 79, 0, 80);
             int y = 352 - System.Math.Clamp(visit - 16, 0, 63) - System.Math.Clamp(visit - 159, 0, 68);
             Assert.Equal(new Vector(x, y), deck.Origin);

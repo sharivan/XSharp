@@ -40,6 +40,7 @@ public sealed class X2ItemTracerWeapon : Weapon
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        Layer = 1; // $01:897B ORA #$36 forces both priority bits.
         initializedFrame = Engine.FrameCounter;
         DefaultDirection = Direction.RIGHT;
         Direction = PlayerOwner.Direction;

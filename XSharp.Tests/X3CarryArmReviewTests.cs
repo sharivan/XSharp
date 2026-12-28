@@ -388,6 +388,30 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Keys.SHOT, engine.ApplyPlayerInputEffects(player, Keys.SHOT));
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 0)]
+    [InlineData(0, 1)]
+    public void CarryArmProtectsBothSpriteLayersAndRestoresOnCancellation(int priorPlayer, int priorVehicle)
+    {
+        var (arm, player) = SpawnCarryArmArena();
+        var vehicle = engine.Entities.Create<LadderGapPhysicsTests.VehicleProbe>().Target;
+        vehicle.Layer = priorVehicle;
+        vehicle.Origin = player.Origin;
+        vehicle.Spawn();
+        engine.CompleteGameplaySpawns();
+        Assert.True(player.MountVehicle(vehicle));
+        player.SetSceneLayer(priorPlayer == 1 ? SpriteLayerMode.AboveHighTiles : SpriteLayerMode.Automatic);
+        engine.Camera.SetOrigin((0x1480, 0x580), false);
+        TickCarryArm(arm, 3);
+        Assert.Equal((priorPlayer, priorVehicle), (player.Layer, vehicle.Layer));
+        TickCarryArm(arm);
+        Assert.Equal(CarryArmRequest.ProtectPlayer, arm.Encounter!.Request);
+        Assert.Equal((1, 1), (player.Layer, vehicle.Layer));
+        arm.Kill();
+        Assert.Equal((priorPlayer, priorVehicle), (player.Layer, vehicle.Layer));
+    }
+
     [Fact]
     public void CarryArmPreservesAnExternalCameraOverrideAndDropsControlWhenPlayerLeaves()
     {
@@ -432,6 +456,7 @@ public partial class CommonEnemyIntegrationTests
         engine.Camera.SetOrigin((0x1480, 0x580), false);
         TickCarryArm(arm, 241);
         Assert.Equal(CarryArmPhase.Deployed, encounter.Phase);
+        Assert.Equal(1, player.Layer);
         Assert.False(arm.GetInputOverlay(player).ReplaceInput);
         TickCarryArm(arm, 136);
         Assert.Empty(engine.Entities.OfType<CarryArmPayload>());
@@ -505,6 +530,7 @@ public partial class CommonEnemyIntegrationTests
         player.Origin = (0x1430, 0x590);
         TickCarryArm(arm);
         Assert.Equal(CarryArmPhase.Raising, encounter.Phase);
+        Assert.Equal(0, player.Layer);
         TickCarryArm(arm, 189 + 1 + 96 + 60 + 1);
         Assert.Equal(CarryArmRequest.UnlockArena, encounter.Request);
         Assert.Equal((FixedSingle) 0x0C00, engine.CameraConstraintsBox.Left);

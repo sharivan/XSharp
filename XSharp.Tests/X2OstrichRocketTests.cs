@@ -103,6 +103,7 @@ public sealed partial class LadderGapPhysicsTests
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, new FadingControl());
         engine.Entities.Create<BoardingClock>().Target.Alive = true;
+        Set("sprites", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray());
         var player = engine.Entities.Create<Probe>().Target;
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         player.Origin = (7808, 4972);
@@ -124,6 +125,7 @@ public sealed partial class LadderGapPhysicsTests
         int edge = dx == 0 ? 0 : dx + System.Math.Sign(dx) * player.Hitbox.Width.Floor() / 2;
         player.Origin += (edge, 4987 - player.Hitbox.Bottom.Floor() + penetration + 0.5);
         Step();
+        Assert.Equal(board ? 1 : 0, player.Layer);
         Assert.Equal(board, player.InputLocked);
         Assert.Equal(board, player.Static);
         if (!board)

@@ -568,6 +568,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         private set;
     } = null;
 
+    internal int NativePlayerLayer => CurrentLevelPackage?.NativePlayerLayer ??
+        (romLoaded ? SpriteLayers.PlayerDefault(CurrentGame, CurrentStage) : 0);
+
     public Checkpoint CurrentCheckpoint
     {
         get => currentCheckpoint;
@@ -1307,7 +1310,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (CurrentCheckpoint != value)
         {
+            var previousLayer = CurrentLevelPackage?.PlayerLayer(CurrentCheckpoint);
             currentCheckpoint = Entities.GetReferenceTo(value);
+            if (!loadingLevel && previousLayer != CurrentLevelPackage?.PlayerLayer(value) && Player is { Alive: true } currentPlayer)
+                currentPlayer.RefreshSpriteLayer();
             if (CurrentCheckpoint != null)
             {
                 CameraConstraintsBox = CurrentCheckpoint.Hitbox;
@@ -2141,6 +2147,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
             else
             {
+                // Keep HUDs on their own lists. A placement may pin a world
+                // sprite independently of its class and the global actor setting.
+                if (sprite is not XSharp.Engine.Entities.Player && CurrentLevelPackage is { } level)
+                    sprite.ResolveSpawnLayer(level.ActorLayer);
                 int newLayer = sprite.Layer;
                 if (newLayer < 0 || newLayer >= sprites.Length)
                     throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");

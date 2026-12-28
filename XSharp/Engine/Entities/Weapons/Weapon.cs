@@ -243,6 +243,10 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
     {
         base.OnSpawn();
 
+        // X1 $81:A562, X2 $01:88E1 and X3 $01:8B7F sample the player's
+        // live OBJ attribute at launch. A later scene change leaves the shot alone.
+        if (Shooter is Player player)
+            Layer = player.Layer;
         KillOnOffscreen = true;
         Damage = GetBaseDamage();
         captureEmissionChecked = false;

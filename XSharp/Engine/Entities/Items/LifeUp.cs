@@ -30,7 +30,9 @@ public partial class LifeUp : Item
         CurrentAnimation.StartFromBegin();
         if (X2PlacedLife)
         {
-            if (X2StageObjectPriority.DrawOverForeground(Engine)) Layer = 1;
+            // X2 $01:E369 reads the stage table, independent of current
+            // scene changes and the author's player-only layer setting.
+            Layer = Engine.NativePlayerLayer;
             StartX2Life();
         }
     }

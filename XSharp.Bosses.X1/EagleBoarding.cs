@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -83,11 +84,17 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
                 Phase = Step.Waiting;
                 break;
             case Step.Waiting:
+                // Both exits from $87:C0D6 reach $C242, including no contact.
+                player.SetSceneLayer(player.Origin.X.Floor() is >= 0x1500 and < 0x1920
+                    ? SpriteLayerMode.AboveHighTiles : SpriteLayerMode.BehindHighTiles);
                 Board(player);
                 break;
             case Step.Folding:
                 if (elapsed == 0)
+                {
+                    player.SetSceneLayer(SpriteLayerMode.BehindHighTiles); // $87:C114
                     vertical.Begin(16, 3, 1);
+                }
                 int marker = Present();
                 if ((marker & 128) == 0)
                 {
@@ -137,6 +144,7 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
                     delay = 6;
                 else
                 {
+                    player.SetSceneLayer(SpriteLayerMode.AboveHighTiles); // $87:C1D6
                     delay = 60;
                     Phase = Step.Loading;
                 }
@@ -209,6 +217,8 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
 
     protected override void OnDeath()
     {
+        if (Phase is > Step.Setup and < Step.Release && Engine.Player is { Alive: true } player)
+            player.SetSceneLayer(SpriteLayerMode.Automatic);
         Engine.Player?.EndEncounterHold(this);
         base.OnDeath();
     }

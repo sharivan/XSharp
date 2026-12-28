@@ -1,6 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
@@ -13,7 +14,10 @@ public sealed class CarryArmArena
     internal EntityReference<CarryArmPayload>? First, Second;
     internal EntityReference<MetaCapsule>? Capsule;
     internal Box PriorBounds, CurrentBounds;
-    internal bool OwnsBounds, Scripted;
+    internal bool OwnsBounds, Scripted, OwnsLayers;
+    internal SpriteLayerMode PriorPlayerLayer;
+    internal EntityReference<Sprite>? Vehicle;
+    internal int PriorVehicleLayer;
     internal Keys Movement;
 }
 
@@ -98,6 +102,23 @@ public sealed partial class CarryArm
                     Engine.Camera.MoveToLeftTop(arena.CurrentBounds.LeftTop);
                 DirectPlayer(arena);
                 break;
+            case CarryArmRequest.ProtectPlayer:
+                // $07:B10B saves +$A2 and the ride's priority bits separately.
+                // Keep the source setting so later checkpoint overrides still work.
+                var player = Engine.Player;
+                arena.PriorPlayerLayer = player.SceneLayer;
+                player.SetSceneLayer(SpriteLayerMode.AboveHighTiles);
+                if (player.MountedVehicle is { } vehicle)
+                {
+                    arena.Vehicle = Engine.Entities.GetReferenceTo(vehicle);
+                    arena.PriorVehicleLayer = vehicle.Layer;
+                    vehicle.Layer = 1;
+                }
+                arena.OwnsLayers = true;
+                break;
+            case CarryArmRequest.RestorePlayer:
+                RestoreLayers(arena);
+                break;
             case CarryArmRequest.ReleasePlayer:
                 arena.Scripted = false;
                 break;
@@ -153,6 +174,19 @@ public sealed partial class CarryArm
         }
     }
 
+    private static void RestoreLayers(CarryArmArena arena)
+    {
+        // $07:B212 restores the values when the arm starts rising. The player
+        // regains movement much earlier, while the screen is still lowered.
+        if (!arena.OwnsLayers) return;
+        if (arena.Player?.Target is { Alive: true } player)
+            player.SetSceneLayer(arena.PriorPlayerLayer);
+        if (arena.Vehicle?.Target is { Alive: true } vehicle)
+            vehicle.Layer = arena.PriorVehicleLayer;
+        arena.Vehicle = null;
+        arena.OwnsLayers = false;
+    }
+
     protected override void OnDeath()
     {
         if (Arena is { } arena)
@@ -161,6 +195,7 @@ public sealed partial class CarryArm
             if (arena.OwnsBounds && Engine.CameraConstraintsBox == arena.CurrentBounds)
                 Engine.CameraConstraintsBox = arena.PriorBounds;
             arena.OwnsBounds = false;
+            RestoreLayers(arena);
             arena.Player = null;
             arena.First?.Target?.Kill();
             arena.Second?.Target?.Kill();

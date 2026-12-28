@@ -1284,7 +1284,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         SpriteSheetName = Engine.PlayerProfile.SpriteSheetName;
         Respawnable = true;
-        if (X2StageObjectPriority.DrawOverForeground(Engine)) Layer = 1;
+        RefreshSpriteLayer();
     }
 
     protected override Box GetCollisionBox()
@@ -1691,6 +1691,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        SetSceneLayer(XSharp.Engine.IO.SpriteLayerMode.Automatic);
         RestoreX1Action();
         bubbleRepeat = 0;
         supportMomentumX = 0;

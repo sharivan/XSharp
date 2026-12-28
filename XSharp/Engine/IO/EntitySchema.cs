@@ -155,7 +155,12 @@ public static class EntitySchema
             }
             try
             {
-                values[property.Name] = ConvertValue(entry.Value, property.PropertyType);
+                var value = ConvertValue(entry.Value, property.PropertyType);
+                if (property.Name == nameof(Sprite.Layer) && typeof(Sprite).IsAssignableFrom(schema.Type)
+                    && !typeof(Entities.HUD.HUD).IsAssignableFrom(schema.Type)
+                    && (value is not int plane || plane < 0 || plane >= Consts.NUM_SPRITE_LAYERS))
+                    throw new InvalidDataException($"Invalid sprite layer on '{schema.ClassName}'. Expected 0 or 1.");
+                values[property.Name] = value;
             }
             catch (Exception e) when (e is FormatException or OverflowException or ArgumentException or InvalidOperationException)
             {

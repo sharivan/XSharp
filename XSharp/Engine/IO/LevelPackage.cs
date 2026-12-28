@@ -389,6 +389,7 @@ public sealed partial class LevelPackage
                 Require(Enum.TryParse<Content.OriginalGame>(game.GetString(), true, out var parsed) && Enum.IsDefined(parsed), "Invalid original game identity.");
             _ = Stage;
             _ = NativeControllersEnabled;
+            ReadSpriteLayers(metadata);
             Require(metadata.GetProperty("version").GetInt32() == 1, "Unsupported level format version.");
             foreach (string key in new[] { "spawn", "camera" })
                 if (metadata.TryGetProperty(key, out var position))
