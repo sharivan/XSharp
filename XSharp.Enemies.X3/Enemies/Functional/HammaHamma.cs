@@ -1,45 +1,72 @@
+using System.Linq;
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Levels;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Serialization;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:F1AD. Stage entrance and stationary guard with two separately recalled maces.</summary>
-public sealed class HammaHamma : ContentEnemy
+public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShakeSource
 {
     public static EnemyDefinition Data { get; } = new(typeof(HammaHamma),
         new(EnemyMotion.Stationary, EnemyAttack.Returning, EnemyDefense.FrontalShield,
             Health: 31, Damage: 3, Speed: 0, Range: 176, Period: 112, Active: 48, ShotSpeed: 4),
         nativeAnimation: true)
     {
-        PlacementParameters = (variant, origin) => new { Origin = origin, ScriptedEntrance = (variant & 1) != 0 }
+        PlacementParameters = (variant, origin) => new
+        {
+            Origin = origin, ScriptedEntrance = (variant & 1) != 0, BreaksFloorOnDefeat = variant == 2
+        }
     };
     public override EnemyDefinition Definition => Data;
     public bool ScriptedEntrance { get; set; }
+    [field: NamedSnapshotOnly] public bool BreaksFloorOnDefeat { get; set; }
+    private static readonly EnemyProfile FloorGuard = Data.Profile with { Defense = EnemyDefense.Normal };
+    protected override EnemyProfile SelectProfile() => BreaksFloorOnDefeat ? FloorGuard : Data.Profile;
+    public override bool IgnoresTriadThunderField => inheritedFlag;
+    protected override byte? OriginalObjectQueue => 8;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
-    protected override bool AutomaticallyRetireOffscreen => !Engine.UseOriginalObjectSlots || Engine.Player == null;
+    protected override bool AutomaticallyRetireOffscreen =>
+        !ScriptedEntrance && !BreaksFloorOnDefeat && (!Engine.UseOriginalObjectSlots || Engine.Player == null);
 
     private enum Phase
     {
         AwaitDrop, Dropping, BreakFloor, Guard, Wake, Raise, Ready, Windup,
-        LaunchFirst, LaunchSecond, RecallFirst, RecallSecond, Recover
+        LaunchFirst, LaunchSecond, RecallFirst, RecallSecond, Recover, Shattering
     }
     private Phase phase;
     private int age, poseTicks, wait;
     private EntityReference<HammaHammaMace> first, second;
 
+    [NamedSnapshotOnly] private SteppedShakeControl shake = new();
+    public bool CameraShakeActive => shake.Active;
+    public Vector CameraShakeOffset => new(0, shake.Offset);
+    [NamedSnapshotOnly] private Phase heldPose;
+    [NamedSnapshotOnly] private int loopPeriod;
+    [NamedSnapshotOnly] private bool inheritedFlag;
+    [NamedSnapshotOnly] private X3PlayerApproachControl approach;
+    [NamedSnapshotOnly] private EntityReference<X3CameraBoundsController> sceneCamera;
+    [NamedSnapshotOnly] private Box previousBounds;
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<HammaHammaFragment>();
         Engine.CallPrecacheAction<HammaHammaMace>();
         Engine.CallPrecacheAction<HammaHammaLink>();
+        Engine.CallPrecacheAction<X3CrawfishFloorFragment>();
     }
 
     protected override void OnCreate()
@@ -56,8 +83,10 @@ public sealed class HammaHamma : ContentEnemy
         Velocity = Vector.NULL_VECTOR;
         first = second = null;
         age = 0;
+        shake = new();
         // $07:F207 uses the no-draw priority and disables weapon contact until release.
-        KillOnOffscreen = !ScriptedEntrance;
+        KillOnOffscreen = !ScriptedEntrance && !BreaksFloorOnDefeat;
+        inheritedFlag = ScriptedEntrance && InheritedX3TerrainFlag();
         Enter(ScriptedEntrance ? Phase.AwaitDrop : Phase.Guard, ScriptedEntrance ? 144 : 0);
         if (Engine.Player is { } player)
             Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
@@ -68,6 +97,46 @@ public sealed class HammaHamma : ContentEnemy
             Invincible = true;
             CheckTouchingEntities = false;
         }
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (!ScriptedEntrance || Engine.CurrentGame != OriginalGame.X3 || Engine.CurrentStage != 6) return;
+
+        // $07:F21E..F22A. A mounted pilot is driven by the chassis instead.
+        approach = new();
+        approach.Begin(Engine, this, 0x520);
+        var camera = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault(c => !c.MarkedToRemove);
+        if (camera != null && camera.TrySetSceneBounds(EntranceBounds(false), out previousBounds))
+            sceneCamera = Engine.Entities.GetReferenceTo(camera);
+    }
+
+    // $07:F692 pins the destination. $F6A9 opens the vertical range to $0660.
+    private static Box EntranceBounds(bool falling) =>
+        new(0x500, 0x300, Engine.Camera.Width, Engine.Camera.Height + (falling ? 0x360 : 0));
+
+    public bool ControlsPlayer(Player player) => approach?.Controls(player) == true;
+    public PlayerControlFrame AdvancePlayerControl(Player player) => approach.Advance(player);
+
+    protected override void OnDeath()
+    {
+        approach?.End(this, cancelled: true);
+        sceneCamera?.Target?.TrySetSceneBounds(previousBounds, out _);
+        sceneCamera = null;
+        approach = null;
+        base.OnDeath();
+    }
+
+    protected override Box GetHitbox() => new(-17, -16, 34, 32);
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (BreaksFloorOnDefeat && damage > 0 && attacker is INativeWeaponAttack
+            { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver0F.Length)
+            return X3EnemyDamageData.Receiver0F[column];
+        return base.GetWeaponDamage(attacker, damage);
     }
 
     protected override void DoPhysics()
@@ -89,6 +158,7 @@ public sealed class HammaHamma : ContentEnemy
     protected override void UpdateController()
     {
         age++;
+        shake.Advance();
         // $07:F581 retains this placement below the camera during the descent.
         if (ScriptedEntrance && Engine.WorldCameraLeftTop.Y.Floor() >= Origin.Y.Floor())
         {
@@ -106,10 +176,14 @@ public sealed class HammaHamma : ContentEnemy
         }
         switch (phase)
         {
+            case Phase.Shattering:
+                Shatter();
+                return;
             case Phase.AwaitDrop:
                 // $07:F434 pauses the counter while 0520 - playerX >= 2.
                 if (player == null || player.Origin.X.Floor() < 0x51F || --wait != 0)
                     return;
+                sceneCamera?.Target?.TrySetSceneBounds(EntranceBounds(true), out _);
                 Origin += (0x5A0 - Origin.X.Floor(), 0x320 - Origin.Y.Floor());
                 Velocity = (0, FixedSingle.FromSubpixels(0x580));
                 Visible = true;
@@ -119,7 +193,7 @@ public sealed class HammaHamma : ContentEnemy
                 Drop();
                 break;
             case Phase.BreakFloor:
-                BreakFloor();
+                BreakPlatform();
                 Enter(Phase.Dropping);
                 break;
             case Phase.Guard:
@@ -213,23 +287,57 @@ public sealed class HammaHamma : ContentEnemy
         // two corners at +/-17 if the center probe missed.
         Origin += Velocity;
         var layout = Engine.World.ForegroundLayout;
-        int x = Origin.X.Floor(), y = Origin.Y.Floor() + 20;
+        // Unlike the even dispatch ($F1EB), $F207 retains +$2F from the
+        // last enemy. $04:C188 omits the lookahead until $04:C622 clears it.
+        int ahead = inheritedFlag ? 0 : 4;
+        int x = Origin.X.Floor(), y = Origin.Y.Floor() + 16 + ahead;
         bool FloorAt(int column) => layout.GetMapFrom(MapPoint(column, y))?.CollisionData.IsSolidBlock() == true;
         if (!FloorAt(x) && !FloorAt(x - 17) && !FloorAt(x + 17))
             return;
 
         // $04:C5EB subtracts local tile Y plus one from Y+4. The subpixel
         // fraction survives this word write. The impact test is at Y+26.
-        Origin += (0, 3 - (y & 15));
+        Origin += (0, ahead - 1 - (y & 15));
+        inheritedFlag = false;
+        shake.Begin(16, 3, 1); // $04:D599
+        shake.Advance();
         if (layout.GetMapFrom(MapPoint(x, Origin.Y.Floor() + 26))?.CollisionData == CollisionData.BREAKABLE)
         {
             Enter(Phase.BreakFloor);
             return;
         }
 
+        // $04:D169 returns input on the solid landing, leaving the new
+        // camera range for the next level trigger.
+        approach?.End(this);
+        sceneCamera = null;
         Invincible = false;
         CheckTouchingEntities = true;
         Enter(Phase.Guard);
+    }
+
+    private void BreakPlatform()
+    {
+        // $06:C3DD and $06:C40F have the same offsets encoded as signed
+        // byte pairs and as words. Pool pressure can admit just one group.
+        System.ReadOnlySpan<(int X, int Y)> points =
+        [
+            (-112, 24), (-112, 40), (-104, 32), (-96, 24), (-96, 40), (-80, 32),
+            (-64, 24), (-64, 40), (-48, 32), (-32, 24), (-32, 40), (-16, 32),
+            (0, 24), (0, 40), (16, 24), (16, 40)
+        ];
+        System.ReadOnlySpan<byte> selectors = [4, 6, 5, 7, 5, 4, 6, 7, 5, 6, 4, 7, 5, 6, 7, 4];
+        var center = Origin.RoundToFloor();
+        foreach (var point in points)
+            Engine.EmitX3SmallExplosion(center + point, nameof(HammaHamma));
+        BreakFloor();
+        for (int i = 0; i < points.Length; i++)
+        {
+            var fragment = Engine.CreateX3SmallEffect<X3CrawfishFloorFragment>(center + points[i]);
+            if (fragment == null) continue;
+            fragment.Selector = selectors[i];
+            fragment.Spawn();
+        }
     }
 
     private void BreakFloor()
@@ -259,6 +367,76 @@ public sealed class HammaHamma : ContentEnemy
         }
     }
 
+    protected override bool OnBreak()
+    {
+        if (!BreaksFloorOnDefeat) return base.OnBreak();
+        if (phase == Phase.Shattering) return wait == -2 && base.OnBreak();
+
+        // $07:F2C1 requests action $0C. Lethal contact leaves the body in
+        // place until the wait expires, including the visit decrementing to 0.
+        Invincible = true;
+        CheckTouchingEntities = false;
+        ContactDamage = 0;
+        HitResponse = HitResponse.IGNORE;
+        // The $0C action replaces the AI, while $07:F2A8 still clocks the
+        // existing $3F:9EF0 selector. A finished throw can already have
+        // changed to its single-image hold on the next ordinary visit.
+        heldPose = phase;
+        loopPeriod = phase switch
+        {
+            Phase.Wake => 22,
+            Phase.Raise => 48,
+            Phase.Windup => 8,
+            Phase.LaunchFirst or Phase.LaunchSecond or Phase.RecallSecond when poseTicks <= 4 => 6,
+            Phase.Recover => 6,
+            _ => 0
+        };
+        phase = Phase.Shattering;
+        wait = 64;
+        return false;
+    }
+
+    private void Shatter()
+    {
+        if (wait > 0)
+        {
+            if ((wait & 15) == 0) Engine.EmitX3FloorBurst(Origin);
+            if (loopPeriod != 0)
+            {
+                poseTicks = (poseTicks + 1) % loopPeriod;
+                DrawPose();
+            }
+            wait--;
+            return;
+        }
+
+        // The patch requests mode 4/0. Fragments and the center explosion
+        // belong to that mode's next visit, not to the last $0C dispatch.
+        if (wait == -1)
+        {
+            wait = -2;
+            Unplace();
+            Break();
+            return;
+        }
+
+        // $07:F60F, stage 6 patch six ($05:EC9A). Only the four placed
+        // cells change. The neighbouring tiles share the same map atlas.
+        var layout = Engine.World.ForegroundLayout;
+        int left = (Origin.X.Floor() - 24) & ~15;
+        int top = (Origin.Y.Floor() + 24) & ~15;
+        if (Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 6 && layout.GetMapByID(0x267) != null)
+        {
+            for (int col = 0; col < 4; col++)
+            {
+                var point = MapPoint(left + col * 16, top);
+                if (layout.GetSceneFrom(point) != null)
+                    layout.SetMapLocal(point, Engine.ResolveLevelMap("ForegroundTilemap", 0x266 + (col & 1)));
+            }
+        }
+        wait = -1;
+    }
+
     private bool Launch(bool rearArm)
     {
         int sign = Direction.GetHorizontalSignal();
@@ -283,14 +461,17 @@ public sealed class HammaHamma : ContentEnemy
         // The owner reference may already be gone by the next projectile pass.
         if (first?.Target is { } front && front.Owner?.Target == this) front.OwnerDefeated = true;
         if (second?.Target is { } rear && rear.Owner?.Target == this) rear.OwnerDefeated = true;
+        HammaHammaFragment.Emit(this);
         base.OnBroke();
     }
+
+    protected override void OnExplode() => Engine.EmitX3SmallExplosion(Origin, nameof(HammaHamma));
 
     // $3F:9EF0. The controller samples the end flag before advancing the
     // script. The last pose is already actionable on its first displayed tick.
     private void DrawPose()
     {
-        int frame = phase switch
+        int frame = (phase == Phase.Shattering ? heldPose : phase) switch
         {
             Phase.Wake => poseTicks switch
             {
@@ -314,4 +495,14 @@ public sealed class HammaHamma : ContentEnemy
         SetCurrentAnimationByName("Original", frame);
         Animating = false;
     }
+}
+
+public sealed class HammaHammaFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    protected override byte? OriginalObjectQueue => 8;
+    internal static void Emit(HammaHamma body) =>
+        EmitPieces<HammaHammaFragment>(body, [26, 27, 28, 29], randomOrientation: true);
 }

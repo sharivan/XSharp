@@ -559,3 +559,13 @@ The continuous Penguin phase now records and restores a production snapshot
 before playback. It checks live sprite state and game context immediately,
 then uses the original full input/actor audit to detect later divergences.
 This covers the active snapshot schema along this one initial world state.
+
+### X3 stage 06
+
+Run `dotnet test XSharp.Tests --filter 'FullyQualifiedName~Crawfish|FullyQualifiedName~HammaHamma|FullyQualifiedName~StageEffectArt'`
+for the ledge, vehicle, camera, retained probes, floor patches, effects,
+guard and destruction order. From `tools/parity`, run
+`python3 -B -m unittest test_x3_hamma_hamma` with `XSHARP_TEST_ROM_X3`
+set to the local USA image to execute the original routines as well.
+See the [Crush Crawfish reference](../parity/cloud-reviews/x3-crawfish.md)
+for the instrumented intervals and the separate mounted fixture.

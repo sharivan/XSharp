@@ -49,6 +49,71 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     public RideArmorModels Model { get; private set; } = RideArmorModels.Chimera;
     internal bool StationHeld { get; set; }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private int? sceneTarget;
+    [XSharp.Serialization.NamedSnapshotOnly] private int sceneAge;
+
+    internal void BeginSceneApproach(int target)
+    {
+        sceneTarget = target;
+        sceneAge = 0;
+        HoldForStation();
+    }
+
+    internal void EndSceneApproach()
+    {
+        if (sceneTarget == null) return;
+        sceneTarget = null;
+        HoldForStation();
+        StationHeld = false;
+    }
+
+    // $03:9F87..A0AC. The chassis owns motion while the pilot copies it.
+    // First choose a direction, then move on later visits. Do not snap to
+    // the target or release the hold when the last step is integrated.
+    private void ApproachSceneTarget(int target)
+    {
+        int dx = target - Origin.X.Floor();
+        if (Phase == ChimeraState.Idle && sceneAge != 0) return;
+        if (Phase == ChimeraState.Landing)
+        {
+            if (++sceneAge < 14)
+            {
+                ShowPose(RidePose.Land, sceneAge);
+                return;
+            }
+            sceneAge = 0;
+        }
+        else if (Phase == ChimeraState.Falling)
+        {
+            if (!Landed)
+            {
+                Velocity = (0, FallStep(Velocity.Y));
+                move = true;
+                return;
+            }
+            Velocity = Vector.NULL_VECTOR;
+            Enter(ChimeraState.Landing);
+            landingShake.Begin(10, 2, 1);
+            PlayCue(0x32);
+            ShowPose(RidePose.Land);
+            sceneAge = 0;
+            return;
+        }
+        else if (sceneAge == 0 && !Landed)
+        {
+            Direction = dx < 0 ? Direction.LEFT : Direction.RIGHT;
+            Enter(ChimeraState.Falling);
+            ShowPose(RidePose.Fall);
+            return;
+        }
+        if (sceneAge > 0 && dx is > -2 and < 2)
+        {
+            HoldForStation();
+            return;
+        }
+        WalkToStation(dx == 0 ? 1 : dx, sceneAge++);
+    }
+
     internal void HoldForStation()
     {
         StationHeld = true;
@@ -114,6 +179,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         Direction = Direction.LEFT;
         Health = 32;
         StationHeld = false;
+        sceneTarget = null;
         landingShake = new();
         Model = RideArmorModels.Chimera;
         motion.Reset();
@@ -238,6 +304,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     public void RiderDetached(Player player)
     {
         if (player != Rider) return;
+        EndSceneApproach();
         rider = null;
         held = pressed = Keys.NONE;
         // $03:9D0D clears the saved X speed. While +$0B bit 1 is set,
@@ -335,6 +402,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         if (StationHeld)
         {
             landingShake.Advance();
+            if (sceneTarget is int target) ApproachSceneTarget(target);
             return;
         }
         if (Engine.Camera is { } camera && Phase != ChimeraState.Suspended)

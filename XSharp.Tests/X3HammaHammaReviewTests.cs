@@ -447,8 +447,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(2, engine.Entities.OfType<HammaHammaMace>().Count());
     }
 
-    private (HammaHamma Body, Player Player) PrepareHammaHammaEntrance()
+    private (HammaHamma Body, Player Player) PrepareHammaHammaEntrance(bool reuseHelit = false, System.Action<Player> beforeSpawn = null)
     {
+        PrepareEventSpawning();
         // X3/06 native event 28. Use the stage's actual map indices with a small,
         // in-memory layout so this fixture needs neither a ROM nor graphics files.
         var rom = new MMXCoreLoader();
@@ -487,10 +488,37 @@ public partial class CommonEnemyIntegrationTests
         var body = Assert.IsType<HammaHamma>(actor);
         Assert.True(body.ScriptedEntrance);
         Assert.Equal((ushort) 0, body.Subtype);
+        if (reuseHelit)
+        {
+            EnableX3ProjectileSlots();
+            Prepare(typeof(Helit));
+            var previous = engine.Entities.Create<Helit>(new
+            {
+                Origin = new Vector(832, 782),
+                SpawnOnCameraColumn = true
+            }).Target;
+            var slots = CameraEventSpawner.X3EnemySlots;
+            Assert.True(slots.TryReserveUntilDeath(previous, out var slot));
+            previous.CameraEventSlotAddress = slot.Address;
+            previous.Spawn();
+            previous.CreateResources();
+            previous.NotifySpawn();
+            previous.PostSpawn();
+            previous.Origin = (832, 802.125);
+            previous.Kill();
+            FinishRemoval(previous);
+            body.SpawnOnCameraColumn = true;
+            Assert.True(CameraEventSpawner.TryReserveX3Enemy(body));
+            Assert.Equal(slot.Address, body.CameraEventSlotAddress);
+        }
+        PrepareFacingSprite<XSharp.Engine.Entities.Effects.X3CrawfishFloorFragment>(
+            "X3CrawfishFloorFragment", "Original", 4);
+        beforeSpawn?.Invoke(player);
         body.Spawn();
         body.CreateResources();
         body.NotifySpawn();
         body.PostSpawn();
+        PrepareEnemyExplosion();
         return (body, player);
     }
 

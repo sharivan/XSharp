@@ -3,6 +3,21 @@ using System.Buffers.Binary;
 
 namespace XSharp.Engine.Entities.Effects;
 
+// $07:F6E0 supplies fixed attributes $34 and action one before the
+// $10 handler. The animation is shared with $02 but never copies X's layer.
+internal sealed class X3FloorExplosion : BossDefeatExplosion
+{
+    internal byte InheritedQueue { get; set; }
+    protected override byte? OriginalObjectQueue => InheritedQueue;
+    protected override int InitialAge => 1; // $02:F2D6 advances the script on the first visit.
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Layer = 1;
+    }
+}
+
 /// <summary>X3 small effect 02, sheet 08, selector 05. The caller owns the cue.</summary>
 internal sealed class X3SmallExplosionEffect : BossDefeatExplosion
 {

@@ -324,6 +324,32 @@
                 data.Write(rom, offset(0x06C76E), 224); // Target CGRAM colors
                 data.Write(rom, offset(0x06C84E), 100); // Digit pointers and BG transfers
             }
+            else if (Game == "CrawfishDebris")
+            {
+                // X3 Crawfish object set 02. Effect $14 uses selectors 4..7 of sheet $7F.
+                int directory = 0x088623;
+                int level = directory + word(directory + 2 * 6);
+                int resource = directory + word(level + 2 * 2);
+                while (rom[offset(resource)] != 0xA7)
+                {
+                    if (rom[offset(resource)] == 0xFF)
+                        throw new InvalidDataException("Missing Crawfish floor fragment transfer.");
+                    resource += 6;
+                }
+                int palette = 0x060000 | word(0x068180 + word(resource + 3));
+                data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
+                int descriptor = 0x06F732 + 5 * 0xA7;
+                var tiles = new byte[word(descriptor + 3)];
+                decompress(offset(pointer(descriptor)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0x7F);
+                for (int i = 4; i < 8; i++)
+                {
+                    int at = offset(pointer(table + 3 * i));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+            }
+
             else if (Game == "GravityWellPlatform")
             {
                 // X3 Catfish object set 04. $37 loads assembly $73 and bank $70.
@@ -934,6 +960,7 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "X2DefeatEffects" ? "BDE11C2EF9748829D2046989E4DF91DC83D28DDDF5F488FF84BA5E636A3ED842"
+                : Game == "CrawfishDebris" ? "3CEBE3D16B4F7887AA8ECE13E5074E5F2BA7E21E509CB946B140DE12E7361E4D"
                 : Game == "ToxicPropellers" ? "8FB10E2BA20BD64D976FED28AA6C67CBDF22304BF8DFEFBD71A592D4F9619178"
                 : Game == "X3DefeatEffects" ? "C2FB1DE8F8BFCECEFF7E272E13CF3E2B2BE48760B7570F0B06FA892B124586B0"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
@@ -1031,7 +1058,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

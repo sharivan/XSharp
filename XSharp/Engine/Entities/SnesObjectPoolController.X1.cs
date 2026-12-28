@@ -29,7 +29,7 @@ public sealed partial class SnesObjectPoolController
         if (!Pool.TryGetOwnedSlot(actor.Index, out var slot))
             return origin;
 
-        if (actor is Sprite { Alive: true, X1ReleasedQueue: byte queue } &&
+        if (actor is Sprite { Alive: true, ReleasedQueue: byte queue } &&
             StartAddress is 0x0E68 or 0x1928)
             Pool.WriteRetainedByte(actor.Index, 0x12, queue);
         switch (StartAddress, SlotSize, Capacity)

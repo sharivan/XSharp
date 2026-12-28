@@ -14,5 +14,6 @@ internal static class X3EnemyDamageData
     internal static System.ReadOnlySpan<byte> Receiver09 => [3, 5, 30, 9, 18, 4, 5, 9, 9, 15, 1, 5, 1, 15, 2, 9, 9, 15, 15, 1, 9, 4, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
     internal static System.ReadOnlySpan<byte> Receiver0D => [128, 128, 128, 128, 128, 128, 128, 128, 0, 128, 128, 128, 0, 128, 128, 128, 128, 128, 128, 128, 128, 0, 128, 128, 128, 128, 128, 128, 128, 128, 0, 128, 128, 128, 128, 128, 128, 128];
     internal static System.ReadOnlySpan<byte> Receiver0E => [128, 128, 128, 128, 128, 128, 128, 0, 0, 128, 128, 128, 0, 0, 2, 128, 128, 128, 128, 128, 128, 0, 128, 4, 128, 16, 32, 128, 128, 128, 128, 128, 128, 128, 48, 128, 128, 128];
+    internal static System.ReadOnlySpan<byte> Receiver0F => [3, 5, 10, 8, 48, 4, 5, 0, 5, 15, 25, 4, 0, 0, 1, 30, 3, 5, 48, 50, 1, 0, 5, 1, 0, 16, 32, 15, 1, 10, 16, 30, 30, 10, 30, 1, 7, 127];
     internal static System.ReadOnlySpan<byte> Receiver1A => [1, 1, 16, 2, 8, 4, 1, 1, 1, 3, 1, 1, 0, 3, 128, 5, 1, 1, 1, 1, 1, 0, 5, 128, 1, 2, 3, 2, 1, 2, 128, 3, 2, 3, 2, 1, 1, 0];
 }

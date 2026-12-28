@@ -15,6 +15,7 @@ public sealed class HammaHammaLink : Sprite
     private bool returning, falling, retiring;
 
     public override bool InitializeInCurrentUpdate => true;
+    protected override byte? OriginalObjectQueue => 4;
     public override bool UpdateAfterCamera => true;
 
     [Precache]

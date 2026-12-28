@@ -30,12 +30,14 @@ internal class BossDefeatExplosion : ExplosionEffect
         Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
     }
 
+    protected virtual int InitialAge => 0;
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
         KillOnOffscreen = Animating = false;
         CheckCollisionWithSolidSprites = false;
-        age = 0;
+        age = InitialAge;
         Present();
     }
 

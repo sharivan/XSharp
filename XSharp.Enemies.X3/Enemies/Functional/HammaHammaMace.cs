@@ -14,6 +14,7 @@ namespace XSharp.Enemies.X3;
 public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
 {
     public override EnemyDefinition Definition => HammaHamma.Data;
+    protected override byte? OriginalObjectQueue => 4;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
     public OriginalGame ProjectileGame => OriginalGame.X3;

@@ -24,10 +24,24 @@ public abstract partial class BaseEngine
         {
             if (!slots.TryReserveUntilDeath(effect, out var slot))
                 throw new InvalidOperationException("Small-effect slot changed during allocation.");
+            if (effect is X3FloorExplosion burst)
+                burst.InheritedQueue = slots.Pool.ReadRetainedByte(burst.Index, 0x12);
             point = slot.ApplyFractions(point);
         }
         effect.Origin = point;
         return effect;
+    }
+
+    // $07:F6C8 consumes the upper byte only after successful allocation.
+    public void EmitX3FloorBurst(Vector origin)
+    {
+        for (int x = -32; x <= 32; x += 16)
+        {
+            var effect = CreateX3SmallEffect<X3FloorExplosion>(origin.RoundToFloor() + (x, 32));
+            if (effect == null) continue;
+            effect.Origin += (0, (RNG.NextValue() >> 8) & 7);
+            effect.Spawn();
+        }
     }
 
     public void EmitX3SmallExplosion(Vector point) => CreateX3SmallEffect<X3SmallExplosionEffect>(point)?.Spawn();

@@ -517,6 +517,16 @@ public abstract partial class Enemy : Sprite
     /// receivers. Its ground bolts and the following weapon slots still qualify.</summary>
     public virtual bool IgnoresTriadThunderField => false;
 
+    protected bool InheritedX3TerrainFlag()
+    {
+        if (CameraEventSlotAddress is < 0x0D18 or >= 0x10D8 ||
+            !Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X3)
+            return false;
+        var pool = CameraEventSpawner.X3EnemySlots.Pool;
+        return pool.TryGetOwnedSlot(Index, out var slot) && slot.Address == CameraEventSlotAddress &&
+            pool.ReadRetainedByte(Index, 0x2F) != 0;
+    }
+
     protected void CheckOriginalWeapons() => CheckOriginalWeapons(false);
 
     protected void CheckOriginalWeapons(bool stopAfterContact) =>

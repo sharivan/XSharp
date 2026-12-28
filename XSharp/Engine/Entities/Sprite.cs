@@ -148,6 +148,8 @@ public abstract partial class Sprite : Entity, IRenderable
     protected virtual byte? OriginalObjectQueue => Engine?.CurrentGame == Content.OriginalGame.X1
         ? X1ObjectQueue : null;
 
+    internal byte? ReleasedQueue => OriginalObjectQueue;
+
     internal const int PlayerDrawGroup = 3;
 
     // X1 $82:80E7, X2 $00:D88C and X3 $02:D669. The player is packed

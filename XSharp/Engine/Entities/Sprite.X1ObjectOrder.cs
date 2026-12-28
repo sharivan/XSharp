@@ -40,8 +40,6 @@ public abstract partial class Sprite
         return ControllerPriority >= other.ControllerPriority;
     }
 
-    internal byte? X1ReleasedQueue => OriginalObjectQueue;
-
     // X1 $82:80DF reads the slot's +$12. Only classify reviewed
     // controllers. A value of zero explicitly selects the second list.
     private byte? X1ObjectQueue => this switch

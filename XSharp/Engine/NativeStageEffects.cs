@@ -131,6 +131,17 @@ public abstract partial class BaseEngine
         return single ? data[0] : System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(data);
     }
 
+    internal void PrecacheCrawfishDebris()
+    {
+        if (GetSpriteSheetByName(nameof(X3CrawfishFloorFragment)) != null) return;
+        using var stream = OpenAssetForPrecache("Objects/X3/CrawfishDebris.bin");
+        using var reader = new BinaryReader(stream);
+        var colors = NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(1024);
+        var group = NativeObjectArt.ReadGroup(reader, "Original", 4, tiles, colors);
+        UploadObjectGroup(CreateSpriteSheet(nameof(X3CrawfishFloorFragment), true, true), group);
+    }
+
     internal void PrecacheGravityPlatform()
     {
         if (GetSpriteSheetByName(nameof(X3GravityWellPlatform)) != null) return;
