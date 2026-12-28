@@ -64,7 +64,7 @@ internal sealed class TiranosMotion
                     Origin = (Origin.X.Floor(), Origin.Y);
                     Phase = TiranosPhase.Stop;
                 }
-                else if (!Support(8, material) || Wall(material))
+                else if (!Support(8, material) || ResolvePatrolTerrain(material))
                 {
                     Phase = TiranosPhase.Turn;
                     Select(Pose.Turn);
@@ -173,16 +173,58 @@ internal sealed class TiranosMotion
     private bool Support(int offset, Func<int, int, CollisionData> material) =>
         material(Origin.X.Floor() + Sign * offset, Origin.Y.Floor() + 24) != CollisionData.NONE;
 
-    private bool Wall(Func<int, int, CollisionData> material)
+    private bool ResolvePatrolTerrain(Func<int, int, CollisionData> material)
     {
+        // $03:C8D9 calls the full solver even when walking horizontally.
+        // A side hit starts a turn, but the corrected X still samples the floor.
         // $08:CE4C tries the center and then each inset. $06:D4F9
         // supplies a radius of 13 and a vertical inset of 8 from 16.
         int x = Origin.X.Floor() + Sign * 13, y = Origin.Y.Floor();
-        if (!material(x, y).IsSolidBlock() && !material(x, y - 8).IsSolidBlock() && !material(x, y + 8).IsSolidBlock())
-            return false;
-        // $08:CF7D puts the sample just outside a solid 16-pixel tile.
-        Origin += ((Sign < 0 ? 16 : -1) - (x & 15), 0);
-        return true;
+        bool Wall(int py) => ((int)material(x, py) & 0x3F) >= 0x33;
+        bool blocked = Wall(y) || Wall(y - 8) || Wall(y + 8);
+        if (blocked)
+            Origin += ((Sign < 0 ? 16 : -1) - (x & 15), 0);
+        ResolveFloor(material);
+        return blocked;
+    }
+
+    // $03:CA76 runs after a successful primary allocation. At rest
+    // there is no lateral step, so only the floor can change position.
+    internal void OnRoundAllocated(Func<int, int, CollisionData> material) => ResolveFloor(material);
+
+    private bool ResolveFloor(Func<int, int, CollisionData> material)
+    {
+        // $03:C7F2 suppresses lookahead until $03:C82D clears +$2F.
+        // The stopped body's drop also gets the four-pixel reach.
+        int x = Origin.X.Floor(), y = Origin.Y.Floor();
+        int sample = y + 16 + (Phase == TiranosPhase.Fall ? 0 : 4);
+        ReadOnlySpan<int> offsets = [0, -13, 13];
+        foreach (int offset in offsets)
+        {
+            int value = (int)material(x + offset, sample) & 0x3F;
+            int height = value is 0x3E or 0x3F ? 2 : 0;
+            if (offset == 0 && value is 0x39 or 0x3A &&
+                SnesSlopeSurface.TryGetHeight(material(x, sample - 16), x & 15, out int upper))
+            {
+                // $08:D432 re-enters the upper ramp with penetration $80
+                // when the center reaches its base, even at height 16.
+                height = upper - 16;
+            }
+            else if (value is >= 1 and <= 12)
+            {
+                // $08:D26A..D425 only accept slopes at the center foot.
+                if (offset != 0 || !SnesSlopeSurface.TryGetHeight((CollisionData)value, x & 15, out height)
+                    || (sample & 15) < height)
+                    continue;
+            }
+            else if (value != (int)CollisionData.TOP_LADDER && value < 0x33)
+                continue;
+            // Change the integer word only. The nominal foot finishes
+            // one pixel above the surface regardless of the probe depth.
+            Origin += (0, (sample & ~15) + height - 17 - y);
+            return true;
+        }
+        return false;
     }
 
     private void Fall(Func<int, int, CollisionData> material)
@@ -191,13 +233,8 @@ internal sealed class TiranosMotion
         // limits positive upward speed, so a long descent can exceed eight pixels.
         downward += 32;
         Origin += Velocity;
-        int x = Origin.X.Floor(), foot = Origin.Y.Floor() + 16;
-        if (!material(x, foot).IsSolidBlock() && !material(x - 13, foot).IsSolidBlock() &&
-            !material(x + 13, foot).IsSolidBlock())
+        if (!ResolveFloor(material))
             return;
-        // $08:CD5E places the bottom probe one pixel above the floor.
-        // Only the integer Y word changes, preserving both slot fractions.
-        Origin = new Vector(x, (foot & ~15) - 17) + (Origin - Origin.RoundToFloor());
         downward = 0;
         if (Phase == TiranosPhase.Drop)
             Phase = TiranosPhase.Resume;

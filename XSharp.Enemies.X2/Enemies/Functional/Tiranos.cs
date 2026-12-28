@@ -177,6 +177,9 @@ public sealed class Tiranos : ContentEnemy
         shot.Spawn();
         shots.Add(Engine.Entities.GetReferenceTo(shot));
         PlayNativeSound(0x13, "Tiranos projectile launch");
+        // The round has already copied the pre-correction height.
+        motion.OnRoundAllocated(Material);
+        Origin = motion.Origin;
     }
 
     public override FixedSingle GetGravity() => 0;

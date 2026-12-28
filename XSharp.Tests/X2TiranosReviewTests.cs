@@ -148,15 +148,30 @@ public class X2TiranosReviewTests
         Assert.Equal(TiranosPhase.Drop, motion.Phase);
         motion.Advance((132, 179), (_, _) => CollisionData.NONE, 0);
         Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(32)), motion.Velocity);
-        for (int visit = 2; visit <= 4; visit++)
-        {
-            motion.Advance((132, 179), Floor, 0);
-            Assert.Equal(visit == 4 ? TiranosPhase.Resume : TiranosPhase.Drop, motion.Phase);
-        }
-        Assert.Equal(new Vector(101, 175.375), motion.Origin);
+        // $03:CA85 reuses the four-pixel depth enabled by the first
+        // landing. The returned floor is already within that reach.
+        motion.Advance((132, 179), Floor, 0);
+        Assert.Equal(TiranosPhase.Resume, motion.Phase);
+        Assert.Equal(new Vector(101, 175.5), motion.Origin);
         motion.Advance((132, 179), Floor, 0);
         Assert.Equal(TiranosPhase.Patrol, motion.Phase);
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(384), 0), motion.Velocity);
+    }
+
+    [Fact]
+    public void OnlyTheCenterFootAcceptsRampsAndTheLandingKeepsTheRecycledFraction()
+    {
+        var motion = new TiranosMotion((496, 1880.5), Direction.LEFT);
+        static CollisionData Ramp(int x, int y) => y < 1904 ? CollisionData.NONE :
+            (CollisionData)(x == 496 ? 8 : 12);
+        for (int i = 1; i < 14; i++)
+        {
+            motion.Advance(null, Ramp, 0);
+            Assert.Equal(TiranosPhase.Fall, motion.Phase);
+        }
+        motion.Advance(null, Ramp, 0);
+        Assert.Equal(TiranosPhase.Patrol, motion.Phase);
+        Assert.Equal(new Vector(496, 1891.625), motion.Origin);
     }
 
     [Theory]
