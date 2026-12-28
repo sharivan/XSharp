@@ -2,14 +2,14 @@
   "game": "X2",
   "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
   "hashes": {
-    "annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "annotated_routines.py": "d80ce509f29412252374bb56392f666d376f5fe89ecaa2bf06e2146e5c670f16",
     "native_dispatch.py": "42dcabd763a4ac03caa79f553cb2fec339098f5ffbc1819990ef9b6a69402345",
     "native_layouts.py": "438188279b11e0d430222b2fbae940efbd5e3cddfb7d61818c2ec82419c40abe",
     "native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
     "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
-    "test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "test_x2_bank01_pickups.py": "404f76bec7a5e226b861c7779bb4fe9a82939b4b2ab30f620be062c6fcb80d2f",
     "test_x2_bank02_actors.py": "6e864123fb4eb14547187df58b141fcc80d0da5a095e549740c63acbcaed660d",
-    "test_x2_bank08_charge_switch.py": "a24734df8f00e744625a15ff85c93e19f8ba77651f0d1b117a158d142df503a4",
+    "test_x2_bank08_charge_switch.py": "e9d0f6f9e29743940c9e0b53f5d4ed5637011804a98f1a2a518e03db93caa045",
     "test_x2_slidame_exit.py": "8baf847c7205b7bab9c010ad1d2153d81a59231535e0186948889150ee941918",
     "test_x2_slidame_pressure.py": "1106cb8c40629d5a02b1b2c32e7f06e79c922fee347175887a60823c7d5d77e8",
     "native_damage_rows.py": "66c99a7f7aa559fbcb93080465059d41a3b67fbd4339c6434f020b5075f23570"

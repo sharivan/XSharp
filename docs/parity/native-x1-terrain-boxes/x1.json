@@ -3,7 +3,7 @@
   "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
   "tests": 6,
   "hashes": {
-    "annotated_routines.py": "567931f5e0ac3ba82ca2a5542b5748a3a6b3af62418af2ce3a71b65fa94224fd",
+    "annotated_routines.py": "d80ce509f29412252374bb56392f666d376f5fe89ecaa2bf06e2146e5c670f16",
     "native_checkpoints.py": "07e27e1763e8be62e004f9e4248bd44ea9d4395ef563eed97d870a099036b937",
     "native_contact_watch.py": "5ca834479f0131742b1db677cada8fe871c4c7c3d5c6a561fba8efae70d2f792",
     "native_object_programs.py": "4ad54db2bc91299c52d68a374ae61e525ada8a60026c9ddbb34eac7076d2a3f2",
