@@ -4986,6 +4986,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return lift;
     }
 
+    private X3RideArmorFloor AddX3RideArmorFloor(Vector origin)
+    {
+        X3RideArmorFloor floor = Entities.Create<X3RideArmorFloor>(new { Origin = origin });
+        floor.Place(respawnable: false);
+        return floor;
+    }
+
     private X3GravityWellPlatform AddX3GravityWellPlatform(Vector origin)
     {
         X3GravityWellPlatform platform = Entities.Create<X3GravityWellPlatform>(new { Origin = origin });
@@ -5045,6 +5052,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     => AddVileLift(origin, subid),
                 0x37 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 5 && subid == 0
                     => AddX3GravityWellPlatform(origin),
+                0x3A when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 5 && subid == 0
+                    => AddX3RideArmorFloor(origin),
                 0x39 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid < 3
                     => AddVileFloor(origin, subid),
                 0x40 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid == 0

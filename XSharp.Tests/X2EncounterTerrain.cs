@@ -19,7 +19,11 @@ public partial class CommonEnemyIntegrationTests
     {
         using var stream = File.OpenRead(NativeStageFiles.Resolve(Path.Combine(Path.GetDirectoryName(source)!,
             "..", "XSharp.LevelSandbox", "Assets", "Levels", "X2", stage + ".xlevel")));
-        var package = LevelPackage.Read(stream);
+        return EncounterTerrain(LevelPackage.Read(stream), bounds);
+    }
+
+    private LevelPackage EncounterTerrain(LevelPackage package, Box bounds)
+    {
         Set("customLevel", new JsonLevelLoader(package));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, package.Stage);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, package);
