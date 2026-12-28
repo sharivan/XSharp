@@ -16,7 +16,7 @@ As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
 Os [testes posteriores](follow-ups.md) verificam **6.356 entradas**
-com 2.879 métodos. As contagens de entradas, fichas, testes e
+com 2.885 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -59,7 +59,7 @@ Os números abaixo medem trechos anotados que os testes executaram.
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 47.386/85.819 | 47.340 | 3.378/8.140 | 1.072 | 3.690 |
-| X2 | 62.409/102.059 | 62.326 | 4.518/8.965 | 1.087 | 3.360 |
+| X2 | 62.618/102.059 | 62.535 | 4.530/8.965 | 1.102 | 3.333 |
 | X3 | 56.498/102.901 | 56.348 | 3.897/9.452 | 1.329 | 4.226 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
@@ -92,7 +92,7 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 38.433 | 46 | 2 | 0 | 0 | 1 |
-| X2 | 39.650 | 83 | 1 | 1 | 1 | 2 |
+| X2 | 39.441 | 83 | 1 | 1 | 1 | 2 |
 | X3 | 46.403 | 150 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e

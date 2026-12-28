@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": 2975,
+  "tests": 2981,
   "tracked": [
     "x1-actor-01",
     "x1-actor-03",
@@ -13567,11 +13567,11 @@
     "X2": {
       "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
       "instructions": 102059,
-      "reached": 62409,
-      "matchingWidths": 62326,
+      "reached": 62618,
+      "matchingWidths": 62535,
       "conditionals": 8965,
-      "observed": 5605,
-      "bothDirections": 4518,
+      "observed": 5632,
+      "bothDirections": 4530,
       "openStarts": 13,
       "candidateRuns": [
         {
@@ -13716,6 +13716,14 @@
           "condition": "BEQ",
           "unseenOutcome": "taken",
           "canonicalNext": "00:99FB",
+          "review": "x2-additional-checkpoints-03"
+        },
+        {
+          "fileOffset": "001A00",
+          "canonicalSite": "00:9A00",
+          "condition": "BEQ",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "00:9A02",
           "review": "x2-additional-checkpoints-03"
         },
         {
@@ -14093,14 +14101,6 @@
           "unseenOutcome": "taken",
           "canonicalNext": "00:D169",
           "review": "x2-actor-croaker-hopper"
-        },
-        {
-          "fileOffset": "005376",
-          "canonicalSite": "00:D376",
-          "condition": "BCS",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "00:D378",
-          "review": "x2-service-00d25a"
         },
         {
           "fileOffset": "0053FC",
@@ -15244,14 +15244,6 @@
           "condition": "BPL",
           "unseenOutcome": "taken",
           "canonicalNext": "01:D485",
-          "review": "x2-shared-01d3ed"
-        },
-        {
-          "fileOffset": "00D54C",
-          "canonicalSite": "01:D54C",
-          "condition": "BNE",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "01:D54E",
           "review": "x2-shared-01d3ed"
         },
         {
@@ -16807,12 +16799,20 @@
           "review": "x2-actor-sea-canthller"
         },
         {
-          "fileOffset": "019388",
-          "canonicalSite": "03:9388",
-          "condition": "BNE",
+          "fileOffset": "01917F",
+          "canonicalSite": "03:917F",
+          "condition": "BPL",
+          "unseenOutcome": "taken",
+          "canonicalNext": "03:9184",
+          "review": "x2-actor-sea-canthller"
+        },
+        {
+          "fileOffset": "019199",
+          "canonicalSite": "03:9199",
+          "condition": "BEQ",
           "unseenOutcome": "not taken",
-          "canonicalNext": "03:938A",
-          "review": "x2-pool-fa37-13"
+          "canonicalNext": "03:919B",
+          "review": "x2-actor-sea-canthller"
         },
         {
           "fileOffset": "019394",
@@ -16845,6 +16845,14 @@
           "unseenOutcome": "taken",
           "canonicalNext": "03:9411",
           "review": "x2-pool-fa37-12"
+        },
+        {
+          "fileOffset": "019736",
+          "canonicalSite": "03:9736",
+          "condition": "BMI",
+          "unseenOutcome": "taken",
+          "canonicalNext": "03:973D",
+          "review": "x2-actor-sea-canthller"
         },
         {
           "fileOffset": "0197A6",
@@ -20151,6 +20159,126 @@
           "review": "x2-boss-victory"
         },
         {
+          "fileOffset": "043163",
+          "canonicalSite": "08:B163",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B17C",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "04316A",
+          "canonicalSite": "08:B16A",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B17C",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "043171",
+          "canonicalSite": "08:B171",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B17C",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "043175",
+          "canonicalSite": "08:B175",
+          "condition": "BCS",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B184",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "04317A",
+          "canonicalSite": "08:B17A",
+          "condition": "BEQ",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "08:B17C",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431A0",
+          "canonicalSite": "08:B1A0",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1BF",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431A7",
+          "canonicalSite": "08:B1A7",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1BF",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431AE",
+          "canonicalSite": "08:B1AE",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1BF",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431B2",
+          "canonicalSite": "08:B1B2",
+          "condition": "BCS",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1B9",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431B7",
+          "canonicalSite": "08:B1B7",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1BF",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431CC",
+          "canonicalSite": "08:B1CC",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1F6",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431D3",
+          "canonicalSite": "08:B1D3",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1F6",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431DA",
+          "canonicalSite": "08:B1DA",
+          "condition": "BEQ",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1F6",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431E1",
+          "canonicalSite": "08:B1E1",
+          "condition": "BCS",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1E8",
+          "review": "x2-boss-victory"
+        },
+        {
+          "fileOffset": "0431E6",
+          "canonicalSite": "08:B1E6",
+          "condition": "BNE",
+          "unseenOutcome": "taken",
+          "canonicalNext": "08:B1F6",
+          "review": "x2-boss-victory"
+        },
+        {
           "fileOffset": "0432B0",
           "canonicalSite": "08:B2B0",
           "condition": "BPL",
@@ -20882,14 +21010,6 @@
           "fileOffset": "044460",
           "canonicalSite": "08:C460",
           "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "08:C474",
-          "review": "x2-pool-f90d-08"
-        },
-        {
-          "fileOffset": "044466",
-          "canonicalSite": "08:C466",
-          "condition": "BEQ",
           "unseenOutcome": "taken",
           "canonicalNext": "08:C474",
           "review": "x2-pool-f90d-08"
@@ -22826,11 +22946,11 @@
         },
         "x2-actor-sea-canthller": {
           "instructions": 505,
-          "reached": 300,
-          "matchingWidths": 300,
+          "reached": 389,
+          "matchingWidths": 389,
           "conditionals": 41,
-          "observed": 25,
-          "bothDirections": 21
+          "observed": 30,
+          "bothDirections": 23
         },
         "x2-actor-sky-farmer": {
           "instructions": 404,
@@ -22890,16 +23010,16 @@
         },
         "x2-additional-checkpoints-03": {
           "instructions": 487,
-          "reached": 259,
-          "matchingWidths": 259,
+          "reached": 269,
+          "matchingWidths": 269,
           "conditionals": 38,
-          "observed": 20,
-          "bothDirections": 13
+          "observed": 22,
+          "bothDirections": 14
         },
         "x2-additional-checkpoints-05": {
           "instructions": 595,
-          "reached": 439,
-          "matchingWidths": 438,
+          "reached": 443,
+          "matchingWidths": 442,
           "conditionals": 40,
           "observed": 30,
           "bothDirections": 19
@@ -22962,11 +23082,11 @@
         },
         "x2-boss-victory": {
           "instructions": 747,
-          "reached": 386,
-          "matchingWidths": 386,
+          "reached": 492,
+          "matchingWidths": 492,
           "conditionals": 74,
-          "observed": 33,
-          "bothDirections": 21
+          "observed": 55,
+          "bothDirections": 27
         },
         "x2-bubble-crab": {
           "instructions": 252,
@@ -23838,7 +23958,7 @@
           "matchingWidths": 630,
           "conditionals": 100,
           "observed": 85,
-          "bothDirections": 60
+          "bothDirections": 61
         },
         "x2-pool-f90d-09": {
           "instructions": 630,
@@ -24098,19 +24218,19 @@
         },
         "x2-pool-fa37-12": {
           "instructions": 699,
-          "reached": 482,
-          "matchingWidths": 482,
+          "reached": 501,
+          "matchingWidths": 501,
           "conditionals": 78,
-          "observed": 57,
-          "bothDirections": 46
+          "observed": 61,
+          "bothDirections": 48
         },
         "x2-pool-fa37-13": {
           "instructions": 469,
-          "reached": 158,
-          "matchingWidths": 158,
+          "reached": 171,
+          "matchingWidths": 171,
           "conditionals": 45,
           "observed": 14,
-          "bothDirections": 9
+          "bothDirections": 10
         },
         "x2-pool-fa37-14": {
           "instructions": 421,
@@ -24306,8 +24426,8 @@
         },
         "x2-sea-canthller": {
           "instructions": 266,
-          "reached": 147,
-          "matchingWidths": 147,
+          "reached": 149,
+          "matchingWidths": 149,
           "conditionals": 17,
           "observed": 8,
           "bothDirections": 7
@@ -24362,11 +24482,11 @@
         },
         "x2-service-00d25a": {
           "instructions": 332,
-          "reached": 315,
-          "matchingWidths": 315,
+          "reached": 321,
+          "matchingWidths": 321,
           "conditionals": 18,
           "observed": 18,
-          "bothDirections": 17
+          "bothDirections": 18
         },
         "x2-service-00d834": {
           "instructions": 296,
@@ -25482,11 +25602,11 @@
         },
         "x2-shared-01d3ed": {
           "instructions": 568,
-          "reached": 459,
-          "matchingWidths": 459,
+          "reached": 464,
+          "matchingWidths": 464,
           "conditionals": 75,
           "observed": 64,
-          "bothDirections": 51
+          "bothDirections": 52
         },
         "x2-shared-01dc7e": {
           "instructions": 51,

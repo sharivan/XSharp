@@ -21360,7 +21360,7 @@
       }
     }
   },
-  "probeTests": 2879,
+  "probeTests": 2885,
   "followUps": [
     {
       "game": "X2",
@@ -46462,7 +46462,8 @@
         "test_x2_bank01_buster.X2Bank01Buster.test_865d_semi_marker_keeps_preparation_box_until_flight",
         "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume",
         "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 2,
       "missing": [],
@@ -46489,7 +46490,8 @@
         "test_x2_bank01_buster.X2Bank01Buster.test_865d_semi_marker_keeps_preparation_box_until_flight",
         "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume",
         "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 7,
       "missing": [],
@@ -46517,7 +46519,8 @@
         "test_x2_bank01_buster.X2Bank01Buster.test_865d_semi_marker_keeps_preparation_box_until_flight",
         "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume",
         "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 9,
       "missing": [],
@@ -46540,7 +46543,8 @@
       "title": "Semi-charged Buster retains its preparation hitbox for the transition update",
       "tests": [
         "test_x2_bank01_buster.X2Bank01Buster.test_865d_semi_marker_keeps_preparation_box_until_flight",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 12,
       "missing": [],
@@ -46564,7 +46568,8 @@
       "group": "Buster markers, impact and camera retirement",
       "title": "Semi-charged Buster retains its preparation hitbox for the transition update",
       "tests": [
-        "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 4,
       "missing": [],
@@ -46589,7 +46594,8 @@
       "tests": [
         "test_x2_bank01_buster.X2Bank01Buster.test_865d_semi_cull_returns_through_the_upload_service_on_release",
         "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 2,
       "missing": [],
@@ -46613,7 +46619,8 @@
         "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume",
         "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
         "test_x2_bank01_buster.X2Bank01Buster.test_8b09_full_launch_still_checks_camera",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 10,
       "missing": [],
@@ -46637,7 +46644,8 @@
       "title": "Full-charge launch still runs the camera test before the first movement",
       "tests": [
         "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_full_launch_still_checks_camera"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_full_launch_still_checks_camera",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 17,
       "missing": [],
@@ -46665,7 +46673,8 @@
         "test_x2_bank01_buster.X2Bank01Buster.test_865d_semi_cull_returns_through_the_upload_service_on_release",
         "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
         "test_x2_bank01_buster.X2Bank01Buster.test_8b09_full_launch_still_checks_camera",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 2,
       "missing": [],
@@ -46685,7 +46694,8 @@
       "group": "Buster markers, impact and camera retirement",
       "title": "Full-charge launch still runs the camera test before the first movement",
       "tests": [
-        "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 5,
       "missing": [],
@@ -46713,7 +46723,8 @@
         "test_x2_bank01_buster.X2Bank01Buster.test_8698_and_8b09_opposite_launch_widths_and_lethal_resume",
         "test_x2_bank01_buster.X2Bank01Buster.test_8714_and_8bb9_reflection_has_a_distinct_marker_exit",
         "test_x2_bank01_buster.X2Bank01Buster.test_8b09_full_launch_still_checks_camera",
-        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass"
+        "test_x2_bank01_buster.X2Bank01Buster.test_8b09_impact_dirties_the_next_pose_after_the_tile_pass",
+        "test_x2_bank01_buster.X2Bank01Buster.test_pose_transfer_costs_including_the_late_full_impact_upload"
       ],
       "localInstructions": 9,
       "missing": [],
@@ -51235,6 +51246,7 @@
         "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_placed_health_reuses_vertical_contact_through_setup",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
       ],
@@ -51290,6 +51302,7 @@
         "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_placed_health_reuses_vertical_contact_through_setup",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
       ],
@@ -51321,6 +51334,7 @@
         "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_placed_health_reuses_vertical_contact_through_setup",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
       ],
@@ -51344,6 +51358,7 @@
       "tests": [
         "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_placed_health_reuses_vertical_contact_through_setup",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
         "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
       ],
@@ -57426,8 +57441,10 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_fixed_color_follows_wrapped_rng_offset_and_ordered_coldata_writes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_real_subtype_dispatch_and_searchlight_initialization",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
       ],
@@ -57454,6 +57471,7 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_real_subtype_dispatch_and_searchlight_initialization",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
       ],
       "localInstructions": 23,
@@ -57478,6 +57496,7 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
       ],
       "localInstructions": 76,
@@ -57512,6 +57531,7 @@
       "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
       "tests": [
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_fixed_color_follows_wrapped_rng_offset_and_ordered_coldata_writes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
@@ -57547,7 +57567,8 @@
       "group": "Sea Canthller searchlight camera, acquisition and release",
       "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
       "tests": [
-        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance"
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes"
       ],
       "localInstructions": 8,
       "missing": [],
@@ -57576,6 +57597,7 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
       ],
       "localInstructions": 24,
@@ -57601,7 +57623,9 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_fixed_color_follows_wrapped_rng_offset_and_ordered_coldata_writes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
       ],
@@ -57627,6 +57651,7 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
       ],
       "localInstructions": 42,
@@ -57678,6 +57703,7 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
       ],
       "localInstructions": 21,
@@ -57702,6 +57728,7 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_wide_and_narrow_aim_result_bounds_preserve_ordered_cx4_parameters"
       ],
@@ -57729,7 +57756,9 @@
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_fixed_color_follows_wrapped_rng_offset_and_ordered_coldata_writes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_reflecting_parent_and_retained_piece_have_independent_damage_passes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_wide_and_narrow_aim_result_bounds_preserve_ordered_cx4_parameters"
       ],
@@ -57754,6 +57783,7 @@
       "title": "Sea Canthller narrow hit, second reversal and body release",
       "tests": [
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_fixed_color_follows_wrapped_rng_offset_and_ordered_coldata_writes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
@@ -57803,6 +57833,7 @@
       "title": "Sea Canthller narrow hit, second reversal and body release",
       "tests": [
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_fixed_color_follows_wrapped_rng_offset_and_ordered_coldata_writes",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
         "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_wide_and_narrow_aim_result_bounds_preserve_ordered_cx4_parameters"
@@ -96091,7 +96122,8 @@
       "tests": [
         "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_all_destination_limits_and_copy_order",
         "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_held_edge_then_release",
-        "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_nonzero_first_marker_skips_reset_and_counter_increments_wrap"
+        "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_nonzero_first_marker_skips_reset_and_counter_increments_wrap",
+        "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_switch_stock_gate_survives_dispatch_and_buster_bypasses_it"
       ],
       "localInstructions": 40,
       "missing": [],
@@ -96119,7 +96151,8 @@
         "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_all_destination_limits_and_copy_order",
         "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_chord_takes_base_path_and_eligibility_precedes_it",
         "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_held_edge_then_release",
-        "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_nonzero_first_marker_skips_reset_and_counter_increments_wrap"
+        "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_nonzero_first_marker_skips_reset_and_counter_increments_wrap",
+        "test_x2_bank08_charge_switch.X2Bank08ChargeSwitch.test_switch_stock_gate_survives_dispatch_and_buster_bypasses_it"
       ],
       "localInstructions": 17,
       "missing": [],
@@ -131457,7 +131490,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Vertical doors, hunter admission and the Wheel Gator handoff",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 49,
       "missing": [],
@@ -131488,7 +131522,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Vertical doors, hunter admission and the Wheel Gator handoff",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 15,
       "missing": [],
@@ -131512,7 +131547,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Vertical doors, hunter admission and the Wheel Gator handoff",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 23,
       "missing": [],
@@ -131538,7 +131574,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Vertical doors, hunter admission and the Wheel Gator handoff",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 3,
       "missing": [],
@@ -131560,7 +131597,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Vertical doors, hunter admission and the Wheel Gator handoff",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 40,
       "missing": [],
@@ -131584,7 +131622,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Vertical doors, hunter admission and the Wheel Gator handoff",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 5,
       "missing": [],
@@ -131604,7 +131643,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Cancel selected task headers with a seven-bit mask",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 22,
       "missing": [],
@@ -131626,7 +131666,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Cancel selected task headers with a seven-bit mask",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 1,
       "missing": [],
@@ -131647,6 +131688,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 15,
@@ -131694,6 +131736,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 6,
@@ -131717,6 +131760,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 7,
@@ -131740,7 +131784,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 4,
       "missing": [],
@@ -131760,7 +131805,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 8,
       "missing": [],
@@ -131784,6 +131830,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 5,
@@ -131807,6 +131854,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 15,
@@ -131828,6 +131876,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 13,
@@ -131851,6 +131900,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 4,
@@ -131872,6 +131922,7 @@
       "title": "Wheel Gator arena, player switch latch and wave timing",
       "tests": [
         "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss",
         "test_x2_gator_wave.GatorWave.test_omitting_the_player_countdown_changes_the_fourth_edge"
       ],
       "localInstructions": 108,
@@ -131920,7 +131971,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 5,
       "missing": [],
@@ -131942,7 +131994,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 22,
       "missing": [],
@@ -131969,7 +132022,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 15,
       "missing": [],
@@ -131995,7 +132049,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 50,
       "missing": [],
@@ -132020,7 +132075,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 23,
       "missing": [],
@@ -132043,7 +132099,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 23,
       "missing": [],
@@ -132068,7 +132125,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 12,
       "missing": [],
@@ -132093,7 +132151,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 23,
       "missing": [],
@@ -132120,7 +132179,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 26,
       "missing": [],
@@ -132146,7 +132206,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 12,
       "missing": [],
@@ -132170,7 +132231,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 66,
       "missing": [],
@@ -132227,7 +132289,8 @@
       "group": "X2 Wheel Gator door, room admission and arena wave",
       "title": "Wheel Gator admission, combat and rematch routing",
       "tests": [
-        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges"
+        "test_x2_gator_wave.GatorWave.test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges",
+        "test_x2_gator_wave.GatorWave.test_oil_support_outlives_the_defeated_boss"
       ],
       "localInstructions": 26,
       "missing": [],

@@ -68,7 +68,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:881D`](../native-code/x2/x2-actor-6c.md) | `00081D` | Opening actor $6C and its completion signal | 0 | 316/379 | 16/23 | [3](../native-code/x2/x2-actor-6c.md#open-questions) |
 | [`00:882D`](../native-code/x2/x2-shared-078000.md) | `00082D` | Opening transform preparation, interrupt handoff and actor release | 4 | 180/180 | 5/6 | [3](../native-code/x2/x2-shared-078000.md#open-questions) |
 | [`00:885B`](../native-code/x2/x2-shared-00885b.md) | `00085B` | Restoring the default IRQ target after two opening phases or a skip | 1 | 143/143 | 9/9 | [3](../native-code/x2/x2-shared-00885b.md#open-questions) |
-| [`00:88C4`](../native-code/x2/x2-additional-checkpoints-05.md) | `0008C4` | Stage 05 scripted checkpoint selection | 0 | 439/595 | 19/40 | [5](../native-code/x2/x2-additional-checkpoints-05.md#open-questions) |
+| [`00:88C4`](../native-code/x2/x2-additional-checkpoints-05.md) | `0008C4` | Stage 05 scripted checkpoint selection | 0 | 443/595 | 19/40 | [5](../native-code/x2/x2-additional-checkpoints-05.md#open-questions) |
 | [`00:88C4`](../native-code/x2/x2-shared-008a5d.md) | `0008C4` | Opening point five clears 32 VRAM words and defers display release | 1 | 35/35 | 1/1 | [3](../native-code/x2/x2-shared-008a5d.md#open-questions) |
 | [`00:8A33`](../native-code/x2/x2-shared-008a8d.md) | `000A33` | Three direct HDMA tables for the point-five opening scene | 1 | 77/77 | 1/1 | [3](../native-code/x2/x2-shared-008a8d.md#open-questions) |
 | [`00:8A33`](../native-code/x2/x2-shared-00a151.md) | `000A33` | Reverse word fill and a twelve-by-twelve numbered region in WRAM | 2 | 38/38 | 4/4 | [3](../native-code/x2/x2-shared-00a151.md#open-questions) |
@@ -88,9 +88,9 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:94E1`](../native-code/x2/x2-shared-0095fa.md) | `0014E1` | Three palette pulses and the two distinct WRAM snapshots | 4 | 60/60 | 1/1 | [3](../native-code/x2/x2-shared-0095fa.md#open-questions) |
 | [`00:9541`](../native-code/x2/x2-shared-009545.md) | `001541` | Saturating per-channel palette addition and subtraction | 6 | 77/77 | 4/4 | [3](../native-code/x2/x2-shared-009545.md#open-questions) |
 | [`00:9631`](../native-code/x2/x2-life-cycle.md) | `001631` | Spare lives, heart grants and death recovery | 0 | 181/538 | 17/50 | [4](../native-code/x2/x2-life-cycle.md#open-questions) |
-| [`00:9639`](../native-code/x2/x2-additional-checkpoints-03.md) | `001639` | Stage 03 scene loads for checkpoint records 4 and 5 | 0 | 259/487 | 13/38 | [3](../native-code/x2/x2-additional-checkpoints-03.md#open-questions) |
+| [`00:9639`](../native-code/x2/x2-additional-checkpoints-03.md) | `001639` | Stage 03 scene loads for checkpoint records 4 and 5 | 0 | 269/487 | 14/38 | [3](../native-code/x2/x2-additional-checkpoints-03.md#open-questions) |
 | [`00:9639`](../native-code/x2/x2-additional-checkpoints-07.md) | `001639` | Overdrive Ostrich and the two extra stage 07 checkpoint selectors | 1 | 380/471 | 19/35 | [5](../native-code/x2/x2-additional-checkpoints-07.md#open-questions) |
-| [`00:96AE`](../native-code/x2/x2-boss-victory.md) | `0016AE` | Victory admission, player departure and stage routing | 0 | 386/747 | 21/74 | [4](../native-code/x2/x2-boss-victory.md#open-questions) |
+| [`00:96AE`](../native-code/x2/x2-boss-victory.md) | `0016AE` | Victory admission, player departure and stage routing | 0 | 492/747 | 27/74 | [4](../native-code/x2/x2-boss-victory.md#open-questions) |
 | [`00:9761`](../native-code/x2/x2-additional-checkpoints-06.md) | `001761` | Crystal Snail checkpoint 4 and player state $18 | 2 | 329/361 | 10/13 | [5](../native-code/x2/x2-additional-checkpoints-06.md#open-questions) |
 | [`00:9785`](../native-code/x2/x2-pause-return.md) | `001785` | Pause close dispatch and the two mapped input samples | 0 | 117/258 | 8/22 | [3](../native-code/x2/x2-pause-return.md#open-questions) |
 | [`00:9823`](../native-code/x2/x2-shared-009823.md) | `001823` | Checkpoint handoff and the stage-five request override | 2 | 19/19 | 2/2 | [3](../native-code/x2/x2-shared-009823.md#open-questions) |
@@ -127,7 +127,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:BD62`](../native-code/x2/x2-shared-00bd62.md) | `003D62` | Stage Select conditionally appends two base and three independent template groups | 7 | 52/52 | 7/7 | [3](../native-code/x2/x2-shared-00bd62.md#open-questions) |
 | [`00:BDDE`](../native-code/x2/x2-shared-00bdfd.md) | `003DDE` | Stage Select raises brightness after the marker call and resets a separate page | 3 | 35/35 | 2/2 | [2](../native-code/x2/x2-shared-00bdfd.md#open-questions) |
 | [`00:BF11`](../native-code/x2/x2-shared-2aaf38.md) | `003F11` | Stage Select preview motion, cursor changes and three-part projection | 1 | 309/320 | 18/20 | [4](../native-code/x2/x2-shared-2aaf38.md#open-questions) |
-| [`00:C373`](../native-code/x2/x2-service-00d25a.md) | `004373` | Ordered sprite packing, C4 submission and conditional OAM staging | 3 | 315/332 | 17/18 | [6](../native-code/x2/x2-service-00d25a.md#open-questions) |
+| [`00:C373`](../native-code/x2/x2-service-00d25a.md) | `004373` | Ordered sprite packing, C4 submission and conditional OAM staging | 3 | 321/332 | 18/18 | [6](../native-code/x2/x2-service-00d25a.md#open-questions) |
 | [`00:C38F`](../native-code/x2/x2-shared-00c46e.md) | `00438F` | Pause close restores the window, reloads the foreground and waits on three bytes | 1 | 91/91 | 3/3 | [3](../native-code/x2/x2-shared-00c46e.md#open-questions) |
 | [`00:C3D2`](../native-code/x2/x2-shared-00cb05.md) | `0043D2` | Saving and restoring a VRAM window through DMA channel zero | 1 | 55/55 | n/a | [3](../native-code/x2/x2-shared-00cb05.md#open-questions) |
 | [`00:C446`](../native-code/x2/x2-shared-00c838.md) | `004446` | Direct pause bars, ownership and quarter-cell energy | 1 | 67/67 | 9/9 | [3](../native-code/x2/x2-shared-00c838.md#open-questions) |
@@ -256,7 +256,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`01:C981`](../native-code/x2/x2-shared-01c9b1.md) | `00C981` | Pararoid S-38 final item, bounds release and 180-visit defeat clock | 4 | 22/22 | 1/1 | [3](../native-code/x2/x2-shared-01c9b1.md#open-questions) |
 | [`01:CC30`](../native-code/x2/x2-shared-01cc61.md) | `00CC30` | Overdrive Rocket white transition, masked explosions and arena transfer | 8 | 99/99 | 4/4 | [3](../native-code/x2/x2-shared-01cc61.md#open-questions) |
 | [`01:D1AC`](../native-code/x2/x2-shared-01d205.md) | `00D1AC` | Two recovery items, launch, post-motion clamp and animation on a miss | 10 | 98/98 | 14/14 | [4](../native-code/x2/x2-shared-01d205.md#open-questions) |
-| [`01:D3ED`](../native-code/x2/x2-shared-01d3ed.md) | `00D3ED` | Pickup contact boxes before and after Strike Chain attachment | 0 | 459/568 | 51/75 | [3](../native-code/x2/x2-shared-01d3ed.md#open-questions) |
+| [`01:D3ED`](../native-code/x2/x2-shared-01d3ed.md) | `00D3ED` | Pickup contact boxes before and after Strike Chain attachment | 0 | 464/568 | 52/75 | [3](../native-code/x2/x2-shared-01d3ed.md#open-questions) |
 | [`01:DA9E`](../native-code/x2/x2-shared-01dc7e.md) | `00DA9E` | Sub-tank descriptor selected after every outer phase | 1 | 51/51 | 3/3 | [3](../native-code/x2/x2-shared-01dc7e.md#open-questions) |
 | [`01:DA9E`](../native-code/x2/x2-sub-tanks.md) | `00DA9E` | Sub-tank ownership, full-HP drops and pause transfer | 0 | 101/410 | 7/52 | [4](../native-code/x2/x2-sub-tanks.md#open-questions) |
 | [`01:E0A6`](../native-code/x2/x2-shared-08dcb1.md) | `00E0A6` | Door action override, save slot and competing release requests | 3 | 29/29 | 2/2 | [3](../native-code/x2/x2-shared-08dcb1.md#open-questions) |
@@ -418,7 +418,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`07:CAF8`](../native-code/x2/x2-service-07cff4.md) | `03CAF8` | Bubble Crab shield edge runs and BG2 transfer | 0 | 89/234 | 4/8 | [3](../native-code/x2/x2-service-07cff4.md#open-questions) |
 | [`07:CB50`](../native-code/x2/x2-shared-07cf2c.md) | `03CB50` | Bubble Crab channel-four indirect runs and zero padding | 2 | 80/80 | 5/5 | [3](../native-code/x2/x2-shared-07cf2c.md#open-questions) |
 | [`07:CB82`](../native-code/x2/x2-shared-07ce77.md) | `03CB82` | Bubble Crab 112-line horizontal wave and final discarded read | 1 | 65/65 | 8/8 | [3](../native-code/x2/x2-shared-07ce77.md#open-questions) |
-| [`07:D762`](../native-code/x2/x2-sea-canthller.md) | `03D762` | Sea Canthller gate timing and stage 03 foreground writes | 0 | 147/266 | 7/17 | [3](../native-code/x2/x2-sea-canthller.md#open-questions) |
+| [`07:D762`](../native-code/x2/x2-sea-canthller.md) | `03D762` | Sea Canthller gate timing and stage 03 foreground writes | 0 | 149/266 | 7/17 | [3](../native-code/x2/x2-sea-canthller.md#open-questions) |
 | [`07:D81C`](../native-code/x2/x2-shared-07db87.md) | `03D81C` | Sea Canthller next magnitude before the current motion step | 1 | 40/40 | 8/8 | [3](../native-code/x2/x2-shared-07db87.md#open-questions) |
 | [`07:DAA2`](../native-code/x2/x2-shared-07dc0b.md) | `03DAA2` | Sea Canthller exit selects four weapon-energy drops before the final signal | 3 | 96/96 | 6/6 | [3](../native-code/x2/x2-shared-07dc0b.md#open-questions) |
 | [`07:F283`](../native-code/x2/x2-shared-07f50f.md) | `03F283` | Opening group member two tests player overlap and latches contact | 1 | 31/31 | 5/5 | [3](../native-code/x2/x2-shared-07f50f.md#open-questions) |
@@ -689,7 +689,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`80:D05E`](../native-code/x2/x2-event-09.md) | `00505E` | Checkpoint-zero burst and child attachment checks | 0 | 130/198 | 11/21 | [3](../native-code/x2/x2-event-09.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-05.md) | `0050A0` | Weapon slot $05, eight-step flight and reflected return | 0 | 426/537 | 43/61 | [4](../native-code/x2/x2-pool-f90d-05.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-06.md) | `0050A0` | Dash Buster admission, reflected motion and two impact states | 0 | 633/727 | 66/100 | [5](../native-code/x2/x2-pool-f90d-06.md#open-questions) |
-| [`80:D0A0`](../native-code/x2/x2-pool-f90d-08.md) | `0050A0` | Normal Bubble Splash shot lifecycle and slot mask | 0 | 630/833 | 60/100 | [5](../native-code/x2/x2-pool-f90d-08.md#open-questions) |
+| [`80:D0A0`](../native-code/x2/x2-pool-f90d-08.md) | `0050A0` | Normal Bubble Splash shot lifecycle and slot mask | 0 | 630/833 | 61/100 | [5](../native-code/x2/x2-pool-f90d-08.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-0a.md) | `0050A0` | Spin Wheel $0A saves its movement state across impacts and links to a dust slot | 0 | 365/766 | 22/69 | [3](../native-code/x2/x2-pool-f90d-0a.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-0d.md) | `0050A0` | Magnet Mine steering, attachment and chain reaction | 0 | 412/540 | 39/81 | [3](../native-code/x2/x2-pool-f90d-0d.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-0e.md) | `0050A0` | Speed Burner shot $0E, ground child and underwater alias $23 | 0 | 302/594 | 29/76 | [3](../native-code/x2/x2-pool-f90d-0e.md#open-questions) |
@@ -710,8 +710,8 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`80:D15A`](../native-code/x2/x2-pool-fa37-0c.md) | `00515A` | Crystal Snail shot $0C, active counts and the final buffer byte | 0 | 113/314 | 11/33 | [3](../native-code/x2/x2-pool-fa37-0c.md#open-questions) |
 | [`80:D15A`](../native-code/x2/x2-pool-fa37-0f.md) | `00515A` | Projectile $0F from the stage 04 paired actor chain | 0 | 326/592 | 29/59 | [2](../native-code/x2/x2-pool-fa37-0f.md#open-questions) |
 | [`80:D15A`](../native-code/x2/x2-pool-fa37-10.md) | `00515A` | Projectile pool ID $10 and its eight subtype offsets | 7 | 532/1.165 | 26/81 | [3](../native-code/x2/x2-pool-fa37-10.md#open-questions) |
-| [`80:D15A`](../native-code/x2/x2-pool-fa37-12.md) | `00515A` | Sea Canthller bubble launch, velocity capture and expanded contact | 0 | 482/699 | 46/78 | [3](../native-code/x2/x2-pool-fa37-12.md#open-questions) |
-| [`80:D15A`](../native-code/x2/x2-pool-fa37-13.md) | `00515A` | Sea Canthller projectile $13 initial turn, periodic steering and deferred removal | 0 | 158/469 | 9/45 | [4](../native-code/x2/x2-pool-fa37-13.md#open-questions) |
+| [`80:D15A`](../native-code/x2/x2-pool-fa37-12.md) | `00515A` | Sea Canthller bubble launch, velocity capture and expanded contact | 0 | 501/699 | 48/78 | [3](../native-code/x2/x2-pool-fa37-12.md#open-questions) |
+| [`80:D15A`](../native-code/x2/x2-pool-fa37-13.md) | `00515A` | Sea Canthller projectile $13 initial turn, periodic steering and deferred removal | 0 | 171/469 | 10/45 | [4](../native-code/x2/x2-pool-fa37-13.md#open-questions) |
 | [`80:D15A`](../native-code/x2/x2-pool-fa37-19.md) | `00515A` | Stage $02 weather mode eight, linked movement helper and horizontal player displacement | 0 | 446/550 | 30/64 | [6](../native-code/x2/x2-pool-fa37-19.md#open-questions) |
 | [`80:D15A`](../native-code/x2/x2-pool-fa37-1f.md) | `00515A` | Wheel Gator projectile modes, ricochet and surface tracking | 17 | 511/770 | 32/61 | [4](../native-code/x2/x2-pool-fa37-1f.md#open-questions) |
 | [`80:D15A`](../native-code/x2/x2-pool-fa37-27.md) | `00515A` | Serges introduction projectile, camera checks and meter charge | 0 | 796/868 | 75/94 | [5](../native-code/x2/x2-pool-fa37-27.md#open-questions) |
@@ -733,7 +733,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`80:D1C1`](../native-code/x2/x2-actor-4d.md) | `0051C1` | Capsule admission, stage 7 state and Shoryuken routing | 0 | 147/654 | 15/60 | [6](../native-code/x2/x2-actor-4d.md#open-questions) |
 | [`80:D1C1`](../native-code/x2/x2-actor-50.md) | `0051C1` | Batton Bone wake range, pursuit and ceiling return | 0 | 268/494 | 28/50 | [7](../native-code/x2/x2-actor-50.md#open-questions) |
 | [`80:D1C1`](../native-code/x2/x2-actor-63.md) | `0051C1` | Actor $63 in the Serges Tank encounter | 4 | 489/809 | 19/58 | [9](../native-code/x2/x2-actor-63.md#open-questions) |
-| [`80:D1C1`](../native-code/x2/x2-actor-sea-canthller.md) | `0051C1` | Sea Canthller part allocation, breakage and drifting debris | 0 | 300/505 | 21/41 | [3](../native-code/x2/x2-actor-sea-canthller.md#open-questions) |
+| [`80:D1C1`](../native-code/x2/x2-actor-sea-canthller.md) | `0051C1` | Sea Canthller part allocation, breakage and drifting debris | 0 | 389/505 | 23/41 | [3](../native-code/x2/x2-actor-sea-canthller.md#open-questions) |
 | [`80:D1C3`](../native-code/x2/x2-actor-01.md) | `0051C3` | Type 3 actor $01 and its linked segments | 0 | 43/357 | 4/31 | [5](../native-code/x2/x2-actor-01.md#open-questions) |
 | [`80:D211`](../native-code/x2/x2-actor-0e.md) | `005211` | Gigantic Mechaniloid CF-0, six linked roles and defeat gates | 4 | 1.374/2.126 | 67/151 | [5](../native-code/x2/x2-actor-0e.md#open-questions) |
 | [`80:D211`](../native-code/x2/x2-actor-1c.md) | `005211` | Greenhouse platform group, rider motion and BG2 scroll | 0 | 172/301 | 17/36 | [3](../native-code/x2/x2-actor-1c.md#open-questions) |

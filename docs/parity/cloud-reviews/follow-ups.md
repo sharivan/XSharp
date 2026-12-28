@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 2879 additional test methods exercise the 6356 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 2885 additional test methods exercise the 6356 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1405,17 +1405,17 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`01:8623`](../native-code/x2/x2-shared-018623.md) | `01:8623` | `008623` | 8/8 | 2 | — | Ordinary Buster separates visibility retirement from two contact exits |
 | X2 | [`01:862C`](../native-code/x2/x2-shared-018623.md) | `01:862C` | `00862C` | 8/8 | 1 | — | Ordinary Buster separates visibility retirement from two contact exits |
 | X2 | [`01:864A`](../native-code/x2/x2-shared-018623.md) | `01:864A` | `00864A` | 8/8 | 1 | — | Ordinary Buster separates visibility retirement from two contact exits |
-| X2 | [`01:865D`](../native-code/x2/x2-shared-01865d.md) | `01:865D` | `00865D` | 8/8 | 6 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
-| X2 | [`01:8698`](../native-code/x2/x2-shared-01865d.md) | `01:8698` | `008698` | 16/8 | 6 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
-| X2 | [`01:86B2`](../native-code/x2/x2-shared-01865d.md) | `01:86B2` | `0086B2` | 8/8 | 6 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
-| X2 | [`01:86F6`](../native-code/x2/x2-shared-01865d.md) | `01:86F6` | `0086F6` | 8/8 | 2 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
-| X2 | [`01:8714`](../native-code/x2/x2-shared-01865d.md) | `01:8714` | `008714` | 8/8 | 1 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
-| X2 | [`01:874D`](../native-code/x2/x2-shared-01865d.md) | `01:874D` | `00874D` | 8/8 | 3 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
-| X2 | [`01:8B09`](../native-code/x2/x2-shared-018b09.md) | `01:8B09` | `008B09` | 16/8 | 5 | — | Full-charge launch still runs the camera test before the first movement |
-| X2 | [`01:8B45`](../native-code/x2/x2-shared-018b09.md) | `01:8B45` | `008B45` | 8/8 | 2 | — | Full-charge launch still runs the camera test before the first movement |
-| X2 | [`01:8B6D`](../native-code/x2/x2-shared-018b09.md) | `01:8B6D` | `008B6D` | 8/8 | 4 | — | Full-charge launch still runs the camera test before the first movement |
-| X2 | [`01:8BB9`](../native-code/x2/x2-shared-018b09.md) | `01:8BB9` | `008BB9` | 8/8 | 1 | — | Full-charge launch still runs the camera test before the first movement |
-| X2 | [`01:8BF6`](../native-code/x2/x2-shared-018b09.md) | `01:8BF6` | `008BF6` | 8/8 | 5 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:865D`](../native-code/x2/x2-shared-01865d.md) | `01:865D` | `00865D` | 8/8 | 7 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:8698`](../native-code/x2/x2-shared-01865d.md) | `01:8698` | `008698` | 16/8 | 7 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:86B2`](../native-code/x2/x2-shared-01865d.md) | `01:86B2` | `0086B2` | 8/8 | 7 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:86F6`](../native-code/x2/x2-shared-01865d.md) | `01:86F6` | `0086F6` | 8/8 | 3 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:8714`](../native-code/x2/x2-shared-01865d.md) | `01:8714` | `008714` | 8/8 | 2 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:874D`](../native-code/x2/x2-shared-01865d.md) | `01:874D` | `00874D` | 8/8 | 4 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:8B09`](../native-code/x2/x2-shared-018b09.md) | `01:8B09` | `008B09` | 16/8 | 6 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8B45`](../native-code/x2/x2-shared-018b09.md) | `01:8B45` | `008B45` | 8/8 | 3 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8B6D`](../native-code/x2/x2-shared-018b09.md) | `01:8B6D` | `008B6D` | 8/8 | 5 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8BB9`](../native-code/x2/x2-shared-018b09.md) | `01:8BB9` | `008BB9` | 8/8 | 2 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8BF6`](../native-code/x2/x2-shared-018b09.md) | `01:8BF6` | `008BF6` | 8/8 | 6 | — | Full-charge launch still runs the camera test before the first movement |
 
 ## Strike Chain launch, reflection and lethal contact
 
@@ -1658,11 +1658,11 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`01:D220`](../native-code/x2/x2-shared-01d205.md) | `01:D220` | `00D220` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
 | X2 | [`01:D257`](../native-code/x2/x2-shared-01d205.md) | `01:D257` | `00D257` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
 | X2 | [`01:D2A0`](../native-code/x2/x2-shared-01d205.md) | `01:D2A0` | `00D2A0` | 8/8 | 4 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
-| X2 | [`01:D497`](../native-code/x2/x2-shared-01d205.md) | `01:D497` | `00D497` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D497`](../native-code/x2/x2-shared-01d205.md) | `01:D497` | `00D497` | 8/8 | 7 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
 | X2 | [`01:D4E3`](../native-code/x2/x2-shared-01d205.md) | `01:D4E3` | `00D4E3` | 8/8 | 3 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
-| X2 | [`01:D4FC`](../native-code/x2/x2-shared-01d205.md) | `01:D4FC` | `00D4FC` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
-| X2 | [`01:D533`](../native-code/x2/x2-shared-01d205.md) | `01:D533` | `00D533` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
-| X2 | [`01:D588`](../native-code/x2/x2-shared-01d205.md) | `01:D588` | `00D588` | 8/8 | 4 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D4FC`](../native-code/x2/x2-shared-01d205.md) | `01:D4FC` | `00D4FC` | 8/8 | 7 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D533`](../native-code/x2/x2-shared-01d205.md) | `01:D533` | `00D533` | 8/8 | 7 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D588`](../native-code/x2/x2-shared-01d205.md) | `01:D588` | `00D588` | 8/8 | 5 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
 
 ## Spike contact and immunity
 
@@ -1992,21 +1992,21 @@ Follow the entry link for the contract, dependencies, known engine differences a
 
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
-| X2 | [`03:91B2`](../native-code/x2/x2-shared-0391b2.md) | `03:91B2` | `0191B2` | 8/8 | 8 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
-| X2 | [`03:91BF`](../native-code/x2/x2-shared-0391b2.md) | `03:91BF` | `0191BF` | 8/8 | 6 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
-| X2 | [`03:91F9`](../native-code/x2/x2-shared-0391b2.md) | `03:91F9` | `0191F9` | 8/8 | 5 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
-| X2 | [`03:92B1`](../native-code/x2/x2-shared-0391b2.md) | `03:92B1` | `0192B1` | 8/8 | 4 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
-| X2 | [`03:9375`](../native-code/x2/x2-shared-0391b2.md) | `03:9375` | `019375` | 8/8 | 1 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
-| X2 | [`03:94BD`](../native-code/x2/x2-shared-0391b2.md) | `03:94BD` | `0194BD` | 8/8 | 5 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
-| X2 | [`03:9561`](../native-code/x2/x2-shared-0391b2.md) | `03:9561` | `019561` | 8/8 | 7 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
-| X2 | [`03:924F`](../native-code/x2/x2-shared-03924f.md) | `03:924F` | `01924F` | 8/8 | 4 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:91B2`](../native-code/x2/x2-shared-0391b2.md) | `03:91B2` | `0191B2` | 8/8 | 10 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:91BF`](../native-code/x2/x2-shared-0391b2.md) | `03:91BF` | `0191BF` | 8/8 | 7 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:91F9`](../native-code/x2/x2-shared-0391b2.md) | `03:91F9` | `0191F9` | 8/8 | 6 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:92B1`](../native-code/x2/x2-shared-0391b2.md) | `03:92B1` | `0192B1` | 8/8 | 5 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:9375`](../native-code/x2/x2-shared-0391b2.md) | `03:9375` | `019375` | 8/8 | 2 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:94BD`](../native-code/x2/x2-shared-0391b2.md) | `03:94BD` | `0194BD` | 8/8 | 6 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:9561`](../native-code/x2/x2-shared-0391b2.md) | `03:9561` | `019561` | 8/8 | 9 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:924F`](../native-code/x2/x2-shared-03924f.md) | `03:924F` | `01924F` | 8/8 | 5 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
 | X2 | [`03:9267`](../native-code/x2/x2-shared-03924f.md) | `03:9267` | `019267` | 8/8 | 4 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
-| X2 | [`03:94E6`](../native-code/x2/x2-shared-03924f.md) | `03:94E6` | `0194E6` | 8/8 | 4 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
-| X2 | [`03:9508`](../native-code/x2/x2-shared-03924f.md) | `03:9508` | `019508` | 8/8 | 5 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
-| X2 | [`03:9596`](../native-code/x2/x2-shared-03924f.md) | `03:9596` | `019596` | 8/8 | 6 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
-| X2 | [`03:9331`](../native-code/x2/x2-shared-039331.md) | `03:9331` | `019331` | 8/8 | 4 | — | Sea Canthller narrow hit, second reversal and body release |
+| X2 | [`03:94E6`](../native-code/x2/x2-shared-03924f.md) | `03:94E6` | `0194E6` | 8/8 | 5 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:9508`](../native-code/x2/x2-shared-03924f.md) | `03:9508` | `019508` | 8/8 | 6 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:9596`](../native-code/x2/x2-shared-03924f.md) | `03:9596` | `019596` | 8/8 | 8 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:9331`](../native-code/x2/x2-shared-039331.md) | `03:9331` | `019331` | 8/8 | 5 | — | Sea Canthller narrow hit, second reversal and body release |
 | X2 | [`03:934B`](../native-code/x2/x2-shared-039331.md) | `03:934B` | `01934B` | 8/8 | 3 | — | Sea Canthller narrow hit, second reversal and body release |
-| X2 | [`03:952F`](../native-code/x2/x2-shared-039331.md) | `03:952F` | `01952F` | 8/8 | 4 | — | Sea Canthller narrow hit, second reversal and body release |
+| X2 | [`03:952F`](../native-code/x2/x2-shared-039331.md) | `03:952F` | `01952F` | 8/8 | 5 | — | Sea Canthller narrow hit, second reversal and body release |
 
 ## Ride Armor station handoff and player action 2E
 
@@ -4129,8 +4129,8 @@ Follow the entry link for the contract, dependencies, known engine differences a
 
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
-| X2 | [`08:BF56`](../native-code/x2/x2-shared-08bf56.md) | `08:BF56` | `043F56` | 8/8 | 3 | — | Shoulder selection • conditional charge reset and shared palette copies |
-| X2 | [`08:BF86`](../native-code/x2/x2-shared-08bf56.md) | `08:BF86` | `043F86` | 8/8 | 4 | — | Shoulder selection • conditional charge reset and shared palette copies |
+| X2 | [`08:BF56`](../native-code/x2/x2-shared-08bf56.md) | `08:BF56` | `043F56` | 8/8 | 4 | — | Shoulder selection • conditional charge reset and shared palette copies |
+| X2 | [`08:BF86`](../native-code/x2/x2-shared-08bf56.md) | `08:BF86` | `043F86` | 8/8 | 5 | — | Shoulder selection • conditional charge reset and shared palette copies |
 | X2 | [`08:C4F0`](../native-code/x2/x2-shared-08c4f0.md) | `08:C4F0` | `0444F0` | 8/8 | 2 | — | Buster request overrides before shot activation |
 
 ## Chop Register activation and release of camera limits
@@ -5951,39 +5951,39 @@ Follow the entry link for the contract, dependencies, known engine differences a
 
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
-| X2 | [`01:E01D`](../native-code/x2/x2-pool-f59a-07.md) | `01:E01D` | `00E01D` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
-| X2 | [`01:E0BD`](../native-code/x2/x2-pool-f59a-07.md) | `01:E0BD` | `00E0BD` | 16/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
-| X2 | [`01:E0EF`](../native-code/x2/x2-pool-f59a-07.md) | `01:E0EF` | `00E0EF` | 16/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
-| X2 | [`01:E118`](../native-code/x2/x2-pool-f59a-07.md) | `01:E118` | `00E118` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
-| X2 | [`01:E133`](../native-code/x2/x2-pool-f59a-07.md) | `01:E133` | `00E133` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
-| X2 | [`01:E187`](../native-code/x2/x2-pool-f59a-07.md) | `01:E187` | `00E187` | 8/8 | 1 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
-| X2 | [`00:9371`](../native-code/x2/x2-shared-0081bd.md) | `00:9371` | `001371` | 8/8 | 1 | — | Cancel selected task headers with a seven-bit mask |
-| X2 | [`00:93A5`](../native-code/x2/x2-shared-0081bd.md) | `00:93A5` | `0013A5` | 8/8 | 1 | — | Cancel selected task headers with a seven-bit mask |
-| X2 | [`05:8639`](../native-code/x2/x2-wheel-gator.md) | `05:8639` | `028639` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`01:E01D`](../native-code/x2/x2-pool-f59a-07.md) | `01:E01D` | `00E01D` | 8/8 | 2 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E0BD`](../native-code/x2/x2-pool-f59a-07.md) | `01:E0BD` | `00E0BD` | 16/8 | 2 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E0EF`](../native-code/x2/x2-pool-f59a-07.md) | `01:E0EF` | `00E0EF` | 16/8 | 2 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E118`](../native-code/x2/x2-pool-f59a-07.md) | `01:E118` | `00E118` | 8/8 | 2 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E133`](../native-code/x2/x2-pool-f59a-07.md) | `01:E133` | `00E133` | 8/8 | 2 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`01:E187`](../native-code/x2/x2-pool-f59a-07.md) | `01:E187` | `00E187` | 8/8 | 2 | — | Vertical doors, hunter admission and the Wheel Gator handoff |
+| X2 | [`00:9371`](../native-code/x2/x2-shared-0081bd.md) | `00:9371` | `001371` | 8/8 | 2 | — | Cancel selected task headers with a seven-bit mask |
+| X2 | [`00:93A5`](../native-code/x2/x2-shared-0081bd.md) | `00:93A5` | `0013A5` | 8/8 | 2 | — | Cancel selected task headers with a seven-bit mask |
+| X2 | [`05:8639`](../native-code/x2/x2-wheel-gator.md) | `05:8639` | `028639` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
 | X2 | [`05:8655`](../native-code/x2/x2-wheel-gator.md) | `05:8655` | `028655` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:8672`](../native-code/x2/x2-wheel-gator.md) | `05:8672` | `028672` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:8680`](../native-code/x2/x2-wheel-gator.md) | `05:8680` | `028680` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:86A3`](../native-code/x2/x2-wheel-gator.md) | `05:86A3` | `0286A3` | 8/8 | 1 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:86AA`](../native-code/x2/x2-wheel-gator.md) | `05:86AA` | `0286AA` | 8/8 | 1 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:86E4`](../native-code/x2/x2-wheel-gator.md) | `05:86E4` | `0286E4` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:8732`](../native-code/x2/x2-wheel-gator.md) | `05:8732` | `028732` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:87AF`](../native-code/x2/x2-wheel-gator.md) | `05:87AF` | `0287AF` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`05:87C3`](../native-code/x2/x2-wheel-gator.md) | `05:87C3` | `0287C3` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`08:BECC`](../native-code/x2/x2-wheel-gator.md) | `08:BECC` | `043ECC` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:8672`](../native-code/x2/x2-wheel-gator.md) | `05:8672` | `028672` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:8680`](../native-code/x2/x2-wheel-gator.md) | `05:8680` | `028680` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:86A3`](../native-code/x2/x2-wheel-gator.md) | `05:86A3` | `0286A3` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:86AA`](../native-code/x2/x2-wheel-gator.md) | `05:86AA` | `0286AA` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:86E4`](../native-code/x2/x2-wheel-gator.md) | `05:86E4` | `0286E4` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:8732`](../native-code/x2/x2-wheel-gator.md) | `05:8732` | `028732` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:87AF`](../native-code/x2/x2-wheel-gator.md) | `05:87AF` | `0287AF` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`05:87C3`](../native-code/x2/x2-wheel-gator.md) | `05:87C3` | `0287C3` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
+| X2 | [`08:BECC`](../native-code/x2/x2-wheel-gator.md) | `08:BECC` | `043ECC` | 8/8 | 3 | — | Wheel Gator arena, player switch latch and wave timing |
 | X2 | [`08:BED0`](../native-code/x2/x2-wheel-gator.md) | `08:BED0` | `043ED0` | 8/8 | 2 | — | Wheel Gator arena, player switch latch and wave timing |
-| X2 | [`03:B65D`](../native-code/x2/x2-actor-3c.md) | `03:B65D` | `01B65D` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B67E`](../native-code/x2/x2-actor-3c.md) | `03:B67E` | `01B67E` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B691`](../native-code/x2/x2-actor-3c.md) | `03:B691` | `01B691` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B6BB`](../native-code/x2/x2-actor-3c.md) | `03:B6BB` | `01B6BB` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B6F4`](../native-code/x2/x2-actor-3c.md) | `03:B6F4` | `01B6F4` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B733`](../native-code/x2/x2-actor-3c.md) | `03:B733` | `01B733` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B74C`](../native-code/x2/x2-actor-3c.md) | `03:B74C` | `01B74C` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B769`](../native-code/x2/x2-actor-3c.md) | `03:B769` | `01B769` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B7A3`](../native-code/x2/x2-actor-3c.md) | `03:B7A3` | `01B7A3` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B7BF`](../native-code/x2/x2-actor-3c.md) | `03:B7BF` | `01B7BF` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:B7DD`](../native-code/x2/x2-actor-3c.md) | `03:B7DD` | `01B7DD` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B65D`](../native-code/x2/x2-actor-3c.md) | `03:B65D` | `01B65D` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B67E`](../native-code/x2/x2-actor-3c.md) | `03:B67E` | `01B67E` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B691`](../native-code/x2/x2-actor-3c.md) | `03:B691` | `01B691` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B6BB`](../native-code/x2/x2-actor-3c.md) | `03:B6BB` | `01B6BB` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B6F4`](../native-code/x2/x2-actor-3c.md) | `03:B6F4` | `01B6F4` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B733`](../native-code/x2/x2-actor-3c.md) | `03:B733` | `01B733` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B74C`](../native-code/x2/x2-actor-3c.md) | `03:B74C` | `01B74C` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B769`](../native-code/x2/x2-actor-3c.md) | `03:B769` | `01B769` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B7A3`](../native-code/x2/x2-actor-3c.md) | `03:B7A3` | `01B7A3` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B7BF`](../native-code/x2/x2-actor-3c.md) | `03:B7BF` | `01B7BF` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:B7DD`](../native-code/x2/x2-actor-3c.md) | `03:B7DD` | `01B7DD` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
 | X2 | [`03:B98E`](../native-code/x2/x2-actor-3c.md) | `03:B98E` | `01B98E` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
-| X2 | [`03:C008`](../native-code/x2/x2-actor-3c.md) | `03:C008` | `01C008` | 8/8 | 1 | — | Wheel Gator admission, combat and rematch routing |
+| X2 | [`03:C008`](../native-code/x2/x2-actor-3c.md) | `03:C008` | `01C008` | 8/8 | 2 | — | Wheel Gator admission, combat and rematch routing |
 
 ## Eight rematch pads, checkpoint selection and inventory restoration
 
