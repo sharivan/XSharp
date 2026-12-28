@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 143.344 / 901 | 15.673 / 20.016 | 108.011 / 17 |
 | Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.214 / 872 | 23.144 / 36.217 | 177.878 / 9.437 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.214 / 872 | 23.179 / 36.217 | 182.896 / 4.734 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -134,3 +134,35 @@ Os nove registros do cristal de vitória divergem nas frações de posição.
 O teste isolado inicializa a memória desocupada com os bytes da captura.
 O percurso completo precisa conservar esses bytes entre os usuários do mesmo
 endereço. O [relatório](x1-port-replay.json) mantém essa diferença.
+
+## Quando a cápsula já entregou as botas
+
+No início do percurso seguinte, a cápsula ainda ocupa $0E68. O par $08/$10
+indica que X saiu e que o corpo aberto continua animado. A regra que impede
+o aparecimento de outra cápsula depois que X ganhou o dash descartava também
+esse corpo. A importação agora exige o equipamento correspondente e confere
+a posição no mapa, o estado, a linha da animação e o tempo restante. A cena
+de aquisição não é reiniciada.
+
+O [teste de percurso](../../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+segue o mesmo endereço nas 5.413 amostras, incluindo quando fica livre.
+
+| Amostra | Uso de $0E68 | Frações X e Y na entrada |
+| ---: | --- | --- |
+| 0 | Cápsula aberta, até a amostra 34 | $82 e $7A |
+| 122 | Jamminger | $82 e $7A |
+| 244 | Flammingle | $30 e $62 |
+| 2.395 | Penguin | $30 e $62 |
+
+A correção elimina 4.197 diferenças de posição e 62 de velocidade no grupo de
+inimigos. Os tiros de X também passam a encontrar o chefe em outra posição.
+O total de divergências nos campos dos objetos deste percurso cai de 9.437
+para 4.734. Ainda falta identificar a reserva da Ride Armor em 589.
+
+Com a posição correta do chefe, ficou evidente o atraso de um quadro entre
+o contato da neve e o controle do bloco de gelo. A [rotina
+original](../native-code/x1/x1-pool-f793-1a.md) testa a neve depois de mover
+o projétil. O bloco passa a controlar X na mesma atualização, preservando
+a pose de saída do dash. A contagem em $1948 começa em 299 na amostra 4.030,
+chega a 288 na seguinte e a 20 em 4.149, quando a escultura causa dano.
+O bloco quebra em 4.150. O teste lê cada valor da contagem até a quebra.
