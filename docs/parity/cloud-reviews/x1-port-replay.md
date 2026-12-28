@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 143.344 / 901 | 15.673 / 20.016 | 108.011 / 17 |
 | Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.282 / 804 | 23.180 / 36.217 | 182.898 / 4.734 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.439 / 210 | 23.180 / 36.217 | 182.898 / 4.734 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -193,3 +193,27 @@ jogos, cuja duração ainda precisa de confirmação independente.
 Os 11.262 registros ocupados no grupo de inimigos têm identificação
 única, com 106.210 campos iguais. O resultado se limita a esse grupo.
 Ainda há diferenças em efeitos, eventos e projéteis.
+
+## Vitória e escurecimento
+
+O [controlador de vitória](../native-code/x1/x1-boss-victory.md#84a9e5)
+ativa o bit 6 da arma da fase antes de testar se X sobreviveu. Na amostra
+4.850, o registro de Shotgun Ice muda de $0000 para $4000. O teste confere
+a propriedade da arma em todas as 5.413 amostras e a energia nas 563 em
+que X já a possui. A rotina preserva a energia anterior nas revisitas e
+mantém a seleção que estava em uso. Os [controles de
+vitória](../../../XSharp.Tests/X1BossVictoryTests.cs) também verificam a
+morte simultânea, os limites das oito fases e uma arma de outro jogo.
+
+O [contador de saída](../native-code/x1/x1-boss-victory.md#809bc3) mantém
+o brilho em 15 até a amostra 5.381. A amostra 5.382 traz o primeiro valor
+14. A partir daí, $80:8995 diminui o brilho a cada duas atualizações até
+zero e $80:89B6 escreve $80 na última amostra, 5.412. O renderizador e o
+relatório usam a mesma intensidade. A transição mantém a duração anterior
+e deixa de aplicar um segundo escurecimento linear. O teste compara a
+intensidade lógica, sem certificar os pixels exibidos pelo Windows.
+
+As 210 diferenças globais restantes nesse percurso correspondem às
+amostras de 663 a 872. Durante a pilotagem, o controlador ativo é o da
+Ride Armor e o estado próprio de X fica em espera. O relatório preserva
+as duas leituras. A demonstração da arma ocorre em outra cena.

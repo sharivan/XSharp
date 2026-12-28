@@ -33,7 +33,9 @@ NEXT = {
         "e confere 65.336 campos dos objetos. Após a saída, o teste segue o mesmo endereço até a vitória. "
         "A reserva da Ride Armor completa os 11.262 registros ocupados do grupo de inimigos. "
         "O temporizador de invencibilidade coincide nas 3.689 amostras comparáveis, inclusive ao desembarcar. "
-        "Conferir a vitória, os eventos, os projéteis e os efeitos."
+        "A propriedade de Shotgun Ice e o brilho coincidem até a última amostra da vitória. "
+        "As 210 diferenças globais restantes nesse percurso são do estado próprio de X na armadura. "
+        "Conferir os eventos, os projéteis e os efeitos."
     ),
     "X2": "Comparar a primeira mudança de imagem de Burner com Neon. Inspecionar as outras entradas de Moth e a primeira chamada de Stag com os mesmos controles de pausa, fila e câmera.",
     "X3": (
