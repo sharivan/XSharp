@@ -284,12 +284,42 @@ presentation queues between visits. Its scheduler runs the requested
 defeat task through its own waits. This is a controller-level check,
 with no claim about PPU output or emulator frame pacing.
 
+## Full armor from READY to departure
+
+The second complete route changes the initial equipment to the four X2
+parts ($1FD0 = $0F). It keeps the same 16 HP, checkpoint, weapon, seed
+and starting waits. It adds [three button intervals](x2-gator-full-armor-input.csv)
+to the [original route](x2-gator-input.csv). The first additional press
+comes at 8130. The equipped route lasts longer, so X must finish
+escaping the sixth grab and keep firing. Neither run injects damage, waves,
+camera moves or actor timers after the start.
+
+[The source test](../../tools/parity/test_x2_gator_playthrough.py)
+executes the original X2 USA routines. [The packaged test](../../XSharp.Tests/X2GatorPlaythroughTests.cs)
+uses the same controller inputs with original slots enabled and disabled.
+The first 7,799 records (539–8337 inclusive) compare both positions,
+velocities and health totals, Gator's displayed image and grip, X's Buster
+counter and phase, the logic counter, PRNG and BG2 scroll. The last 1,031
+records cover the defeat task and exit. X retains four HP. The numbers
+below count gameplay visits in this fixture.
+
+| Visit | Source observation and regression |
+| --- | --- |
+| 1270, 1275, 1276 | Separate branches hold fire from 1129 until the indicated release. $08:BCD8 consumes the first stock. +$8F remains one even on the release from the jaws. No shot spawns. |
+| 1305–1332 | Another branch omits the escape inputs. The short recoil finishes inside the jaws. X enters fall at 1327, moves four times and returns to the grip pose. Neutral, left and right inputs leave different horizontal fractions. |
+| 1744–1788 | The player loses one HP. $08:BC79 advances charge from 57 to 58 before $08:C664 takes the hurt action. The count reaches 88 on release, and the shot costs Gator two HP. |
+| 6071–6100 | $08:9A70 integrates recoil before the integer pin at $03:C0A9. Flipping the sprite does not reverse that impulse. At release X retains fractions 72 and 255 and speeds +138 and +512 in screen coordinates, all in units of 1/256 pixel. The first free fall step initializes new speeds. |
+| 6548–6552 | X posts two images. The Buster in $10D8 posts the next two transfers. The repeat shot rebinds the first firing cell. Only then can the wheel at $1318 load. $03:BCF1 waits for $1F55 through 6680 and the drill rises at 6681. |
+| 6746–6768, 7359–7381 | Short recoil images 77, 78 and 79 change the transfer cursor before the drill. Only a change of image consumes the upload. In particular, 6750 and 6752 belong to X and 6751 belongs to Gator. |
+| 7080–7082 | Reversing during walking startup turns X without replacing the signed entry speed. An independent control in both directions checks the four moving visits, the stationary transition and the first full walking step ($08:97BA), with and without armor. |
+| 8337–9368 | Defeat preserves the inactive charge count of 80. The first hold leaves BG2 at 1686. Clearing the room at 8981 stops the PRNG at 25586. The stage advances to $0A at 9368. |
+
 ## Limits
 
 The managed checkpoint test continues through the death effect, campaign
 reload and second entry without resetting the host. It checks the spare
 count, weapon selection, replacement boss, absence of live shots and
-the second handoff on visit 539. The starting-Buster run verifies
-the uninterrupted victory separately. Windows LevelSmoke, final pixels
+the second handoff on visit 539. Both Buster runs verify uninterrupted
+victories. Windows LevelSmoke, audio output, final pixels
 on each renderer, and whole-scene comparison including every other
 actor remain unverified.

@@ -7,6 +7,37 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X2PreWalkTurnsTheSpriteButKeepsItsEntrySpeedUntilWalking(bool right)
+    {
+        using var sheet = X2LadderSheet();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2, Keys.NONE);
+        player.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var start = right ? Keys.RIGHT : Keys.LEFT;
+        var turn = right ? Keys.LEFT : Keys.RIGHT;
+        int sign = right ? 1 : -1;
+        var entry = player.Origin.X;
+        player.Tick(start, true);
+        Assert.True(player.PreWalking);
+        for (int age = 1; age <= 4; age++)
+        {
+            player.Tick(turn, true);
+            Assert.Equal(right ? Direction.LEFT : Direction.RIGHT, player.Direction);
+            Assert.True(player.PreWalking);
+            Assert.Equal(entry + sign * age, player.Origin.X);
+            Assert.Equal(sign * 256, player.ControllerVelocity.X.RawValue >> 8);
+            Assert.Equal((byte)(8 - age), player.X2PreWalkTicks);
+        }
+        player.Tick(turn, true);
+        Assert.True(player.WalkingOnly);
+        Assert.Equal(entry + sign * 4, player.Origin.X);
+        Assert.Equal(sign * 256, player.ControllerVelocity.X.RawValue >> 8);
+        player.Tick(turn, true);
+        Assert.Equal(-sign * 376, player.ControllerVelocity.X.RawValue >> 8);
+    }
+
+    [Theory]
     [InlineData(141, 0, 2)]
     [InlineData(8, 0, 71)]
     [InlineData(79, 1, 4)]

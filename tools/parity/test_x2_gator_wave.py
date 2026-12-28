@@ -51,7 +51,7 @@ class CameraTask(Probe):
         self.run(0x8100, stop={0x80F8})
 
 
-def checkpoint(image):
+def checkpoint(image, *, armor=0):
     """Stage 08 CP3 from the same HP and seed as the previous stage probes."""
     p = WaveRam(image, db=6)
     p._ram = foreground(image, 8)._ram
@@ -64,6 +64,8 @@ def checkpoint(image):
     p.run(0xCE41, limit=1400)
     p.put(0x7F5E, 0)
     p.put(0x6620, 0)
+    if armor:
+        p.put(0x1FD0, armor)
     p.put(0x1FD1, 16)
     p.put(0x09D6, 0x634B, 2)
     p.put(0x1FAD, 8)
@@ -79,9 +81,9 @@ def checkpoint(image):
     return p
 
 
-def prefix(image, observe, count=680):
+def prefix(image, observe, count=680, *, armor=0):
     """t0 is the first $D2=4 pass. The task loads and camera are native CPU paths."""
-    p = checkpoint(image)
+    p = checkpoint(image, armor=armor)
     display = CameraTask(p)
     t = 0
     jobs = []

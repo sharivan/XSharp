@@ -1,7 +1,7 @@
 {
   "game": "X1",
   "hashes": {
-    "XSharp/Engine/Entities/Player.cs": "c3b3f0f40a2371a06aeeda2dac45500c89d451b35965f6e39b876a32e2411568",
+    "XSharp/Engine/Entities/Player.cs": "ee3f702189c002358228525a2ab33c636111a07319f60822bb0d48509551f164",
     "XSharp/Engine/Entities/PlayerX3HyperCharge.cs": "20290551db95a755925e1fff44e22f9fb5e56b98e4d48b673d7b5b60b6d684b2",
     "XSharp/Engine/Entities/Sprite.cs": "712f4602e05fbf989658e9f6402efabb7e2990b96195461f9e4e559c6818a36f",
     "XSharp/Engine/Entities/Effects/X1HurtPulse.cs": "3b60520ec0de4e2fa8914874f5b7e3a9653fc508f9c0814aa9ab6d2f3d19c2f8",

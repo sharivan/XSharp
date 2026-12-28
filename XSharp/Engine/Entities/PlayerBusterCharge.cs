@@ -90,9 +90,11 @@ public partial class Player
     // X2 dispatches $08:BC1F..BCA8 before consuming the hurt or held
     // action. The raw charge keeps ticking, including on the first $0E
     // visit. The capture still owns the pose, its +$50 timer and motion.
-    private bool AdvancesX2RecoilCharge => TakingDamage && UsesX23RecoilClock && UsesX2BaseCharge;
+    private bool AdvancesX2RecoilCharge => TakingDamage && UsesX23RecoilClock && UsesX2CampaignBuster;
 
-    private bool AdvancesX2CaptureCharge => IsCaptured && captiveAction != CaptiveAction.None && UsesX2BaseCharge;
+    private bool AdvancesX2CaptureCharge => IsCaptured && captiveAction != CaptiveAction.None && UsesX2CampaignBuster;
+
+    private bool UsesX2CampaignBuster => UsesX2BaseCharge || UsesX2ArmInterruptions;
 
     private void UpdateNativeBusterInput()
     {
@@ -122,7 +124,9 @@ public partial class Player
             canFire, HasNativeArmUpgrade, NativeArmFiring.Active || previousArmGate.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
         AdmitX2ChargeParticle(previousPhase);
-        if ((restoring || recoil) && stored && result.StopSound)
+        // X2 $08:BCD8..BDC6 drops the first stock on a held release.
+        // The second marker at +$8F survives even with no projectile.
+        if ((restoring || recoil || held) && stored && result.StopSound)
             NativeCharge.ConsumeStored(second: false);
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
@@ -172,7 +176,7 @@ public partial class Player
         }
         // The X2 body controller still owns the firing row and its +$50
         // holds across landing, walking and jump requests.
-        if (UsesX2BaseCharge)
+        if (UsesX2CampaignBuster && !NativeArmFiringState.Active)
             AdvanceWeaponFiringPoseClock();
         else if (Shooting && !HoldX3FiringTimer() && ++shotFrameCounter > Consts.SHOT_DURATION)
         {

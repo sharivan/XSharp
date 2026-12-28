@@ -2673,7 +2673,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         // continuation. Neither runs walking's facing update.
                         if (!OnLadder && !activeGroundDash)
                         {
-                            if (PressingLeft && !idleTurnBlockedByPreviousFacing)
+                            // $08:975A initializes the signed speed once. During
+                            // $02/02 a reversal changes facing, but $08:97BA
+                            // only reselects velocity on the first walking step.
+                            if (PreWalking && Landed && UsesOriginalWalkClock &&
+                                Physics is MegaManX2PhysicsProfile { UseOriginalWalkingStartTiming: true } &&
+                                (PressingLeft || PressingRight))
+                                Direction = PressingLeft ? Direction.LEFT : Direction.RIGHT;
+                            else if (PressingLeft && !idleTurnBlockedByPreviousFacing)
                             {
                                 Direction = Direction.LEFT;
 
@@ -5382,6 +5389,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         captureSolids = CheckCollisionWithSolidSprites;
         captureTouching = CheckTouchingEntities;
         captureVelocity = Velocity;
+        captureControllerSpeed = null;
         captureState = state;
         captureDirection = stateDirection;
         captureAnimationFrame = CurrentAnimation?.CurrentFrame ?? 0;
@@ -5408,7 +5416,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Origin = origin;
         Velocity = Vector.NULL_VECTOR;
         captureControllerSpeed = controllerVelocity ??
-            (captiveAction == CaptiveAction.Held ? captureVelocity : null);
+            (captiveAction != CaptiveAction.None ? captureControllerSpeed ?? captureVelocity : null);
         captureHidden = hidden;
         captureAllowWeapons = allowWeapons;
         Visible = captureVisible && !hidden;
@@ -5440,9 +5448,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (owner == null || CaptureOwner != owner)
             return false;
+        var outgoing = captiveAction != CaptiveAction.None ? captureControllerSpeed : null;
         ReleaseCaptureCore(false);
         if (!Dying && !teleporting && !spawning)
         {
+            // The actor posts $08 after the player pass. The next player
+            // dispatch initializes the fall from rest.
+            captureControllerSpeed = outgoing;
             Velocity = Vector.NULL_VECTOR;
             SetState(PlayerState.FALL, 0);
         }
@@ -5479,7 +5491,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool UpdateCapturedControl()
     {
         if (captureOwner is null)
+        {
+            captureControllerSpeed = null;
             return false;
+        }
         if (CaptureOwner is not { Alive: true, MarkedToRemove: false } || NoClip || GodMode || Dying)
         {
             ReleaseCaptureCore(!Dying);

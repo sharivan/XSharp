@@ -11,11 +11,12 @@ public partial class Player
         Engine.PlayerProfile.UsesLegacyVisualProjection &&
         Engine.PlayerBuster is Players.MegaManX2BusterProfile &&
         !IsCaptured && !EncounterHeld && !ScriptedWalking && CurrentAnimationName == "Shooting" &&
-        // After Strike Chain retracts, $08:96C6 also selects $2F:A540
-        // while +$6F is zero, even with the X2 arm upgrade equipped.
-        (Engine.SelectedSpecialWeapon == null ? !HasNativeArmUpgrade :
-            Engine.SelectedSpecialWeapon.Id == BaseEngine.StrikeChainWeaponId &&
-            !NativeArmFiringState.Active && !Engine.HasPlayerFiringPoseSource(this));
+        // Ordinary shots below the double-charge threshold still use
+        // this row with the X2 arm parts. The double shot has its own script.
+        !NativeArmFiringState.Active &&
+        (Engine.SelectedSpecialWeapon == null ? !HasNativeArmUpgrade || UsesX2ArmInterruptions :
+            // Strike Chain also returns to $2F:A540 after retraction.
+            Engine.SelectedSpecialWeapon.Id == BaseEngine.StrikeChainWeaponId && !Engine.HasPlayerFiringPoseSource(this));
 
     private void BeginX2StandingPresentation()
     {

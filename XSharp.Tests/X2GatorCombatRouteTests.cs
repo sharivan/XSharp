@@ -1,8 +1,11 @@
 using System.Security.Cryptography;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using Xunit;
 
@@ -79,11 +82,14 @@ public sealed class X2GatorCombatRouteTests
             Convert.ToHexStringLower(SHA256.HashData(speeds.ToArray())));
     }
 
-    internal static (Player Player, WheelGator Boss, BackgroundScroll Scroll) Enter(PackagedStage stage)
+    internal static (Player Player, WheelGator Boss, BackgroundScroll Scroll) Enter(
+        PackagedStage stage, ArmorParts equipment = ArmorParts.None)
     {
         stage.LoadX2(8, 3);
         var game = stage.Game;
         game.RNG.UpdateSeed(0x634B);
+        if (equipment != ArmorParts.None)
+            game.EquipArmor(ArmorLoadout.FromParts(equipment, OriginalGame.X2));
         var boss = Assert.Single(game.Entities.OfType<WheelGator>());
         var scroll = Assert.Single(game.Entities.OfType<BackgroundScroll>());
         for (int f = 0; f < 500; f++)

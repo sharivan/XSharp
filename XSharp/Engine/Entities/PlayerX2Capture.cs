@@ -1,3 +1,4 @@
+using XSharp.Math.Fixed;
 using XSharp.Serialization;
 
 namespace XSharp.Engine.Entities;
@@ -6,7 +7,7 @@ public partial class Player
 {
     // The actor posts +$A3 after the player pass. Keep the outgoing image
     // until the next player update, even on a bite or a second grip.
-    private enum CaptiveAction : byte { None, Hurt = 0x0E, Held = 0x16 }
+    private enum CaptiveAction : byte { None, Fall = 0x08, Hurt = 0x0E, Held = 0x16 }
     [NamedSnapshotOnly] private CaptiveAction pendingCaptiveAction;
     [NamedSnapshotOnly] private CaptiveAction captiveAction;
     [NamedSnapshotOnly] private byte captiveAge;
@@ -24,6 +25,8 @@ public partial class Player
         CaptiveAction.Held => new X1AirPose((byte)(captiveAge <= 8 ? 0x33 : 0x34),
             (byte)(8 - ((captiveAge - 1) & 7)), "TakingDamage", captiveAge <= 8 ? 0 : 4),
         CaptiveAction.Hurt => RecoilCell(captiveAge),
+        CaptiveAction.Fall when captiveAge <= 4 => new X1AirPose(0x19, (byte)(5 - captiveAge), "GoingUp", 0),
+        CaptiveAction.Fall => new X1AirPose(0x1A, (byte)(9 - captiveAge), "Falling", 0),
         _ => null
     };
 
@@ -40,16 +43,50 @@ public partial class Player
 
         if (captiveAction == CaptiveAction.Held && captiveAge == 16)
             captiveAge = 8;
-        if (captiveAction != CaptiveAction.Hurt || captiveAge < RecoilTerminalAge)
+        if (captiveAction == CaptiveAction.Hurt && captiveAge == RecoilTerminalAge)
+        {
+            // The short body-armor row finishes before the next $16.
+            captiveAction = CaptiveAction.Fall;
+            captiveAge = 0;
+        }
+        if (captiveAction != CaptiveAction.Fall || captiveAge < 8)
             captiveAge++;
 
-        // Keep the actor in charge of position. Do not apply a second
-        // health change, knockback integration or a free movement update.
-        if (X2CapturePresentation is { } pose && GetAnimation(PlayerState.TAKING_DAMAGE, false) is { } row)
+        if (captiveAction is CaptiveAction.Hurt or CaptiveAction.Fall)
+            AdvanceCaptiveRecoil();
+
+        var state = captiveAction != CaptiveAction.Fall ? PlayerState.TAKING_DAMAGE
+            : captiveAge <= 4 ? PlayerState.GOING_UP : PlayerState.FALL;
+        if (X2CapturePresentation is { } pose && GetAnimation(state, false) is { } row)
         {
             CurrentAnimation = row;
             CurrentAnimation?.Start(pose.Index);
             Animating = false;
         }
+    }
+
+    private void AdvanceCaptiveRecoil()
+    {
+        // $08:9A70 still runs inside the jaws. The owner's later $03:C0A9
+        // writes only integer X/Y. Keep both fractional bytes and the
+        // controller speed through subsequent flips and the $16 request.
+        if (captiveAge == 1)
+        {
+            if (captiveAction == CaptiveAction.Hurt)
+                captureControllerSpeed = (Direction == Direction.RIGHT ? Physics.RecoilSpeedX : -Physics.RecoilSpeedX,
+                    UsesBodyRecoil ? Physics.RecoilSpeedY / 2 : Physics.RecoilSpeedY);
+            return;
+        }
+
+        var speed = captureControllerSpeed ?? captureVelocity;
+        var horizontal = speed.X;
+        if (captiveAction == CaptiveAction.Fall)
+        {
+            horizontal = PressingLeft ? -Physics.WalkingSpeed : PressingRight ? Physics.WalkingSpeed : 0;
+            if (horizontal != 0)
+                Direction = horizontal > 0 ? Direction.RIGHT : Direction.LEFT;
+        }
+        captureControllerSpeed = (horizontal, FixedSingle.Min(speed.Y + Physics.Gravity, Physics.MaximumFallSpeed));
+        Origin += captureControllerSpeed.Value;
     }
 }

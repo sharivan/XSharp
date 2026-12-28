@@ -79,6 +79,8 @@ public partial class Player
     {
         // Match the player's existing presentation precedence without
         // advancing its clocks or looking up graphics on a render device.
+        if ((X2CapturePresentation ?? NativeRecoilPresentation) is { } reaction)
+            return (reaction.Image, reaction.Ticks);
         if (TryGetNativeArmorPose(out var armor) && armor.Game == OriginalGame.X2)
             return (armor.Image, nativeArmFiring?.Snapshot.Remaining);
         if (HorizontalDashPresentation is { } dash) return (dash.Image, dash.Ticks);
