@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Gameplay.X2;
 
 /// <summary>Read-only native player-weapon comparisons. Unwritten stale initialization fields are excluded.</summary>
@@ -11,7 +12,7 @@ internal sealed class X2WeaponParityAudit
     public List<object> FirstDifferences { get; } = [];
     public string Scope => "Native buster slot identity, lifetime, positions, active velocity, routine, phase, gun pose and active animation. Stale full-charge animation/velocity before initialization are excluded.";
 
-    internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine)
+    internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine, MovieLayerAudit layers)
     {
         var active = engine.Entities.OfType<NativeBuster>().Where(weapon => weapon.Alive && !weapon.MarkedToRemove || weapon.Spawning)
             .ToDictionary(weapon => (int)weapon.NativeSlotAddress);
@@ -28,6 +29,7 @@ internal sealed class X2WeaponParityAudit
             {
                 var state = weapon.OriginalState;
                 Check("id",slot[10],state.Id);
+                if (slot[10] == state.Id) layers.ObserveMatched(address, slot, weapon);
                 Check("x",U24(slot[4..]),(weapon.Origin.X.RawValue >> 8) & 0xFFFFFF);
                 Check("y",U24(slot[7..]),(weapon.Origin.Y.RawValue >> 8) & 0xFFFFFF);
                 Check("routine",slot[1],state.Routine); Check("state",slot[2],state.State); Check("substate",slot[3],state.Substate);

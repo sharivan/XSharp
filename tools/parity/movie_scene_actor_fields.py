@@ -1,6 +1,33 @@
 """Shared, exact projections for reviewed native actor fields."""
 
 
+from verified_movies import require
+
+
+def validate_draw(actor):
+    """Absent on old traces, dormant objects and logic. Keep invalid values out of scores."""
+    draw = actor.get('draw')
+    if draw is not None:
+        require(isinstance(draw, dict) and isinstance(draw.get('group'), str) and draw['group'].strip()
+                and type(draw.get('layer')) is int and draw['layer'] in (0, 1)
+                and type(draw.get('order')) is int and draw['order'] >= 0, 'Invalid managed draw queue')
+
+
+def obj_priority(actor, slot, *, player=False):
+    """Live OBJ priority, not the actor's palette, direction, scene default or OAM index."""
+    state = actor['state']
+    draw = actor.get('draw')
+    # X has a separate dispatcher. Ordinary actors can still draw during
+    # phases 4, 6, 8 etc. (e.g. X1 Tombot). +$0E.7 requests submission.
+    initialized = slot[1] == 2 if player else slot[1] != 0 and slot[14] & 0x80
+    if (not initialized or not state['alive'] or state.get('spawning') or state.get('removing') or
+            actor.get('visible') is not True or not draw or draw['group'] != 'actors'):
+        return None, None
+    # Mode 1 world actors before/after the high foreground tiles. Never
+    # reinterpret an unsupported priority (0 or 1) as the low world plane.
+    return (slot[0x11] >> 4) & 3, 2 + draw['layer']
+
+
 def position(actor, slot):
     """Signed 16.8 WRAM to signed 16.16 engine coordinates. Preserve every managed bit."""
     return ([int.from_bytes(slot[k:k+3], 'little', signed=True) << 8 for k in (4, 7)],

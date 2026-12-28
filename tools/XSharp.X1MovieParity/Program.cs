@@ -274,6 +274,7 @@ internal static partial class Program
                     Console.WriteLine("Production recording and snapshot restore passed for live sprite states, player and game context.");
                 }
             }
+            var layers = new MovieLayerAudit();
             int exactPosition=0,exactVelocity=0,exactMotion=0,exactCamera=0,exactRenderCamera=0,exactRng=0,heldUpdates=0;
             int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRenderCamera=null,firstRng=null;
             long maxXError=0,maxYError=0;
@@ -301,6 +302,7 @@ internal static partial class Program
                     else{engine.Input=movie[frame-1];BaseEngine.RunSingleFrame();}
                 }
                 RequireMutedOutput(engine);
+                layers.ObserveFrame(frame, OriginalGame.X1, scene.AsSpan(frame * 8192, 8192), engine);
                 if(traceActors)TraceActors(engine,frame,output);
                 // The demo can replace the player on a level reload.
                 player = engine.Player ?? player;
@@ -351,7 +353,7 @@ internal static partial class Program
                 levelSourceSha1,movieRomSha1=movie.Headers.GetValueOrDefault("SHA1"),comparedInputFrames=comparedInputs,excludedAlignedFrameZero=startFrame==0,excludedAlignedInitialState=true,exactPosition,exactVelocity,exactMotion,exactCamera,exactRenderCamera,firstRenderCamera,exactRng,firstPosition,firstVelocity,firstCamera,firstRng,
                 positionPercent=100.0*exactPosition/comparedInputs,velocityPercent=100.0*exactVelocity/comparedInputs,motionPercent=100.0*exactMotion/comparedInputs,
                 maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,diagnostics=new{traceFirstDifference,traceActors},
-                automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
+                playerLayers=layers.Player, automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
                 initialCameraBounds,playFromState,initialShotHeld,initialCharge,restoredIdleCapsules,restoredReleasedCapsules,
                 initialization=playFromState ? "Console playdemo partial with the movie's own inputs and saved start." :
                     "One-time X1 strict profile/boots, facing, logic clock, walking restart counter, paused-ladder or idle script, held Shot and active charge, player motion/health, camera and RNG alignment. The optional initial camera scan also imports supported resource selectors, vacant slot residues, known small effects, matching event controllers and idle capsules. Consumed enemy placements require the original movie table. Checkpoint warmup remains. Active actors, pending events and SNES state are only partially covered."};

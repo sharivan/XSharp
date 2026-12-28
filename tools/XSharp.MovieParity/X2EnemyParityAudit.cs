@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 
@@ -11,7 +12,7 @@ internal sealed class X2EnemyParityAudit
     public int ExactActors { get; private set; }
     public List<object> FirstDifferences { get; } = [];
 
-    internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine)
+    internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine, MovieLayerAudit layers)
     {
         var active = engine.Entities.OfType<Sprite>().Where(actor => (actor.Alive && !actor.MarkedToRemove) || actor.Spawning)
             .Select(actor => (Actor: actor, Address: Address(actor))).Where(actor => actor.Address != 0)
@@ -31,6 +32,7 @@ internal sealed class X2EnemyParityAudit
             {
                 int id = actor switch { Scriver => 9, Aclanda => 0x5B, AclandaProjectile => 0x29, _ => -1 };
                 Check("dispatch", slot[10], id);
+                if (slot[10] == id) layers.ObserveMatched(address, slot, actor);
                 if (slot[1] == 0)
                 {
                     if (!actor.Spawning) errors.Add("allocation-initialization-phase");

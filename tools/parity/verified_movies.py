@@ -14,7 +14,7 @@ from movie_identity import inspect_movie
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = 'docs/parity/verified-movies.json'
 FLAGS = ('fullSceneParityPassed', 'wholeSceneParity', 'automaticWholeSceneParity')
-DOMAINS = ('player', 'entities', 'camera', 'other')
+DOMAINS = ('player', 'entities', 'camera', 'other', 'layers')
 FRAME_META = ('frame', 'complete', 'assisted', 'unmapped')
 FRAME_FIELDS = frozenset(DOMAINS + FRAME_META)
 REVIEW_FIELDS = {'movie', 'movieSha256', 'game', 'inputs', 'core', 'romSha1', 'originalSha256',
@@ -141,7 +141,7 @@ def check_actor(actor, context, absent=()):
 
 
 def load_inventory(reference, root):
-    # A shared omission in the state exporters survives all four domain digests.
+    # A shared omission in the state exporters survives the domain digests.
     # Pin the independent native census separately. Never send it to the adapter.
     movie = reference['movieSha256']
     path = root / 'docs/parity/entity-inventories' / (movie + '.json')
@@ -174,6 +174,36 @@ def identities(values, context):
     return set(values)
 
 
+def check_layers(layers, inventory, row, context):
+    """Inspect the composition, including overlap order even when coordinates match."""
+    context += ': layers'
+    require(isinstance(layers, dict), context + ' missing')
+    stack = identities(layers.get('stack'), context)
+    require(stack == identities(inventory.get('planes'), context) and
+            all(re.fullmatch(r'OBJ[0-3]|BG[1-4]\.(?:low|high)', plane) for plane in stack),
+            context + ' plane inventory mismatch')
+    backgrounds = layers.get('backgrounds')
+    require(isinstance(backgrounds, dict) and
+            backgrounds.keys() == {p[:3] for p in stack if p.startswith('BG')} and
+            all(isinstance(value, str) and re.fullmatch('[a-f0-9]{64}', value)
+                for value in backgrounds.values()), context + ' invalid background priority masks')
+
+    def pieces(actor, records, name):
+        require(isinstance(records, list) and (records or not actor['visible']),
+                context + ' missing pieces for ' + name)
+        for piece in records:
+            require(isinstance(piece, dict) and isinstance(piece.get('plane'), str) and
+                    piece['plane'] in stack and type(piece.get('order')) is int and piece['order'] >= 0,
+                    context + ' invalid plane or order for ' + name)
+
+    pieces(row['player'], layers.get('player'), 'player')
+    entities = layers.get('entities')
+    require(isinstance(entities, dict) and entities.keys() == row['entities'].keys(),
+            context + ' entity inventory mismatch')
+    for identity, entity in row['entities'].items():
+        pieces(entity, entities[identity], identity)
+
+
 def check_scene(row, inventory, context):
     check_actor(row.get('player'), context + ': player')
     expected = identities(inventory.get('entities'), context)
@@ -199,6 +229,7 @@ def check_scene(row, inventory, context):
             and has_state(other.get('timing'), numeric=True) and has_state(other.get('level'))
             and (type(other.get('triggers')) is int or isinstance(other.get('triggers'), (list, dict))),
             context + ': incomplete other state')
+    check_layers(row.get('layers'), inventory, row, context)
     for key in DOMAINS:
         check_exact(row[key], context + ': ' + key)
 

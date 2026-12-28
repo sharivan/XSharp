@@ -97,6 +97,17 @@ class TimelineTests(unittest.TestCase):
                     return gate.check_case(case, root, root, report, [identity], [])
 
             self.assertEqual(replay(receipt)['fields'], case['fields'])
+            self.assertNotIn('layers', replay(receipt))
+            diagnostic = dict(receipt, metrics={**receipt['metrics'], 'playerObjPriority': ok},
+                              actorComparison=dict(receipt['actorComparison'], pools={
+                                  'enemies': {'metrics': {'objPriority': ok}},
+                                  'events': {'metrics': {}}}))
+            self.assertEqual(replay(diagnostic)['layers'], {'player': ok, 'enemies': ok})
+            pinned = {**case, 'fields': ['playerObjPriority']}
+            gate.check_fields(pinned, diagnostic)
+            with self.assertRaisesRegex(ValueError, 'playerObjPriority'):
+                gate.check_fields(pinned, dict(diagnostic, metrics={
+                    'playerObjPriority': {**ok, 'unavailable': 1, 'firstUnavailable': 17}}))
             for changed in (dict(sceneSha256='0'*64), dict(traceSha256='1'*64),
                             dict(status='managed-only'), dict(observedStates=case['states'] - 1),
                             dict(metrics={**receipt['metrics'], case['fields'][0]: {**ok, 'different': 1}})):

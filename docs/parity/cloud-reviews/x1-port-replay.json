@@ -27,6 +27,7 @@
       "states": 419,
       "sceneSha256": "875310e5544f4bc8bd4856375918cb7233ce9c19f60780625a5877ccc6377ed2",
       "unmapped": [
+        "PPU tile priorities and per-piece OAM order",
         "actor-specific memory",
         "native actor identity and inactive slots",
         "partial savestate import",
@@ -297,6 +298,39 @@
             0,
             0,
             419
+          ]
+        },
+        "firstDifference": {}
+      },
+      "layers": {
+        "equal": 678,
+        "different": 0,
+        "unavailable": 848,
+        "byField": {
+          "child": [
+            0,
+            0,
+            20
+          ],
+          "effect": [
+            166,
+            0,
+            51
+          ],
+          "enemy": [
+            26,
+            0,
+            684
+          ],
+          "item": [
+            67,
+            0,
+            93
+          ],
+          "player": [
+            419,
+            0,
+            0
           ]
         },
         "firstDifference": {}
@@ -578,6 +612,7 @@
       "states": 1150,
       "sceneSha256": "1cf145d23c7b29941b51a8006c872d9ea16756266bce2484242700009e9288e9",
       "unmapped": [
+        "PPU tile priorities and per-piece OAM order",
         "actor-specific memory",
         "native actor identity and inactive slots",
         "partial savestate import",
@@ -852,6 +887,29 @@
         },
         "firstDifference": {}
       },
+      "layers": {
+        "equal": 1326,
+        "different": 0,
+        "unavailable": 1160,
+        "byField": {
+          "effect": [
+            176,
+            0,
+            10
+          ],
+          "enemy": [
+            0,
+            0,
+            1150
+          ],
+          "player": [
+            1150,
+            0,
+            0
+          ]
+        },
+        "firstDifference": {}
+      },
       "pools": {
         "enemy": {
           "occupied": 1150,
@@ -1078,6 +1136,7 @@
       "states": 3830,
       "sceneSha256": "f41ea687809da2b6b59903daa8471f2367c313cd01b162736de9a1212c50b862",
       "unmapped": [
+        "PPU tile priorities and per-piece OAM order",
         "actor-specific memory",
         "native actor identity and inactive slots",
         "partial savestate import",
@@ -1353,6 +1412,44 @@
         "firstDifference": {
           "rawStateFamily": 2839
         }
+      },
+      "layers": {
+        "equal": 11508,
+        "different": 0,
+        "unavailable": 3452,
+        "byField": {
+          "child": [
+            1158,
+            0,
+            848
+          ],
+          "effect": [
+            425,
+            0,
+            764
+          ],
+          "enemy": [
+            4738,
+            0,
+            1636
+          ],
+          "item": [
+            501,
+            0,
+            59
+          ],
+          "player": [
+            3702,
+            0,
+            128
+          ],
+          "shot": [
+            984,
+            0,
+            17
+          ]
+        },
+        "firstDifference": {}
       },
       "pools": {
         "enemy": {
@@ -1977,6 +2074,7 @@
       "states": 1610,
       "sceneSha256": "922a38a4a6aab176c67eaf6aa66474ce4f3ab340331f226cf48c64724f6b7e3b",
       "unmapped": [
+        "PPU tile priorities and per-piece OAM order",
         "actor-specific memory",
         "native actor identity and inactive slots",
         "partial savestate import",
@@ -2252,6 +2350,34 @@
         "firstDifference": {
           "rawStateFamily": 98
         }
+      },
+      "layers": {
+        "equal": 6884,
+        "different": 0,
+        "unavailable": 1323,
+        "byField": {
+          "effect": [
+            2944,
+            0,
+            663
+          ],
+          "enemy": [
+            2238,
+            0,
+            658
+          ],
+          "player": [
+            1610,
+            0,
+            0
+          ],
+          "shot": [
+            92,
+            0,
+            2
+          ]
+        },
+        "firstDifference": {}
       },
       "pools": {
         "enemy": {
@@ -2682,6 +2808,7 @@
       "states": 5413,
       "sceneSha256": "453c6f9c39da8e224a1e2aa8ad5eef4ffa08f5a94cec877c4916d86cc6f302c6",
       "unmapped": [
+        "PPU tile priorities and per-piece OAM order",
         "actor-specific memory",
         "native actor identity and inactive slots",
         "partial savestate import",
@@ -2957,6 +3084,44 @@
         "firstDifference": {
           "rawStateFamily": 663
         }
+      },
+      "layers": {
+        "equal": 17115,
+        "different": 0,
+        "unavailable": 8479,
+        "byField": {
+          "child": [
+            24,
+            0,
+            1
+          ],
+          "effect": [
+            6844,
+            0,
+            697
+          ],
+          "enemy": [
+            3834,
+            0,
+            7428
+          ],
+          "item": [
+            212,
+            0,
+            35
+          ],
+          "player": [
+            5111,
+            0,
+            302
+          ],
+          "shot": [
+            1090,
+            0,
+            16
+          ]
+        },
+        "firstDifference": {}
       },
       "pools": {
         "enemy": {

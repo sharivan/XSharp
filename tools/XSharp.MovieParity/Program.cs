@@ -192,6 +192,7 @@ internal static class Program
             int rngFrame = 0, rngCalls = 0, totalRngCalls = 0;
             int? firstCameraVelocityDifference = null, firstCameraAccelerationDifference = null;
             var originalDispatches = new Dictionary<string, int>();
+            var layers = new MovieLayerAudit();
             var nativeEnemyAudit = new X2EnemyParityAudit();
             var nativeWeaponAudit = new X2WeaponParityAudit();
             var nativeSmallObjectAudit = new X2SmallObjectParityAudit();
@@ -242,11 +243,12 @@ internal static class Program
                 var player = engine.Player;
                 string actors = ObserveEntities(engine);
                 engineActors.WriteLine($"{{\"frame\":{frame},\"entities\":{actors}}}");
-                X2SceneObservation? originalScene = sceneMemory == null ? null :
-                    X2SceneMemory.Decode(sceneMemory.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame));
+                var frameMemory = sceneMemory == null ? ReadOnlySpan<byte>.Empty :
+                    sceneMemory.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame);
+                layers.ObserveFrame(frame, OriginalGame.X2, frameMemory, engine);
+                X2SceneObservation? originalScene = frameMemory.IsEmpty ? null : X2SceneMemory.Decode(frameMemory);
                 if (originalScene != null)
                 {
-                    var frameMemory = sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame);
                     if (frame > startFrame)
                         inputStepAudit!.Observe(frame, expected.Lag, before, engine.FrameCounter,
                             sceneMemory!.AsSpan((frame - 1) * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), frameMemory);
@@ -261,9 +263,9 @@ internal static class Program
                     int nativeLoadSet=sceneMemory![frame*X2SceneMemory.BytesPerFrame+0x1F18];
                     if(nativeLoadSet!=engine.ObjectTile) firstGraphicsLoadSetDifference??=frame;
                     graphicsCsv.WriteLine(FormattableString.Invariant($"{frame},{nativeLoadSet},{engine.ObjectTile},{sceneMemory[frame*X2SceneMemory.BytesPerFrame+0x98]},{sceneMemory[frame*X2SceneMemory.BytesPerFrame+0xF5]}"));
-                    nativeEnemyAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
-                    nativeWeaponAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
-                    nativeSmallObjectAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
+                    nativeEnemyAudit.Observe(frame, frameMemory, engine, layers);
+                    nativeWeaponAudit.Observe(frame, frameMemory, engine, layers);
+                    nativeSmallObjectAudit.Observe(frame, frameMemory, engine, layers);
                     nativePlayerAnimationAudit.Observe(frame,sceneMemory!.AsSpan(frame*X2SceneMemory.BytesPerFrame,X2SceneMemory.BytesPerFrame),engine);
                     var sourcePlayer = originalScene.Objects.Single(actor => actor.Address == X2SceneMemory.PlayerAddress);
                     Require(sourcePlayer.X == expected.X && sourcePlayer.Y == expected.Y &&
@@ -369,7 +371,8 @@ internal static class Program
             }
             var report = new
             {
-                status = firstDifference == null && firstCameraDifference == null && firstCameraBoundsDifference == null && firstCameraRequestDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null && firstRngCallCountDifference == null ? "incomplete-scene-parity" : "diverged",
+                status = firstDifference == null && firstCameraDifference == null && firstCameraBoundsDifference == null && firstCameraRequestDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null && firstRngCallCountDifference == null &&
+                    layers.Player.Different == 0 && layers.MatchedObjects.Different == 0 ? "incomplete-scene-parity" : "diverged",
                 timingAssistance = new { enabled = referenceCadence, source = referenceCadence ? "independent native logic counter; diagnostic only" : "one engine tick per movie input", skippedDisplayFrames = referenceCadence ? Enumerable.Range(startFrame + 1, framesToRun - startFrame).Where(frame => !sourceTick[frame]).ToArray() : [] },
                 movie = Path.GetFileName(moviePath), movieSha256 = Hash(moviePath), romSha1 = RomSha1,
                 referenceSha256 = Hash(reference), engineBuild = typeof(BaseEngine).Assembly.ManifestModule.ModuleVersionId,
@@ -386,7 +389,7 @@ internal static class Program
                     originalRngCalls = sourceRngCalls?.Skip(startFrame + 1).Take(framesToRun - startFrame).Sum(),
                     originalMemoryCaptured = sceneMemory != null,
                     originalSkippedLogicFrames, inputStepAudit,
-                    nativeEnemyAudit, nativeWeaponAudit, nativeSmallObjectAudit,nativePlayerAnimationAudit,
+                    nativeEnemyAudit, nativeWeaponAudit, nativeSmallObjectAudit,nativePlayerAnimationAudit, layers,
                     unmappedObjectAudit,
                     graphicsLoadSetDiagnostic = new {firstDifference=firstGraphicsLoadSetDifference,scope="Native 1F18 versus engine ObjectTile; task timing and rendered graphics are separate audits."},
                     entityComparison = "partial: Scriver, Aclanda, Aclanda projectiles, native buster weapons, enemy fragments and wall dust have class-specific audits; other actors and effects remain unmapped",
@@ -475,6 +478,8 @@ internal static class Program
         entity.CurrentStateID, state = entity.GetType().GetProperty("State")?.GetValue(entity)?.ToString(),
         nativeSlotAddress = entity.GetType().GetProperty("NativeSlotAddress")?.GetValue(entity),
         visible = entity is Sprite drawn ? (bool?)drawn.Visible : null,
+        layer = entity is Sprite spriteLayer ? (int?)spriteLayer.Layer : null,
+        order = entity is Sprite spriteOrder ? (int?)spriteOrder.Priority : null,
         originalState = entity.GetType().GetProperty("OriginalState")?.GetValue(entity)
     }));
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));

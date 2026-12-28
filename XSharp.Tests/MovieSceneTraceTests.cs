@@ -109,6 +109,84 @@ public sealed class MovieSceneTraceTests : IDisposable
         .Select(s => JsonSerializer.Deserialize<JsonElement>(s)).ToArray();
 
     [Theory]
+    [InlineData(OriginalGame.X1, 0xBA8)]
+    [InlineData(OriginalGame.X2, 0x9D8)]
+    [InlineData(OriginalGame.X3, 0x9D8)]
+    public void DesktopComparisonSeparatesPriorityFromOrderAndChecksTheInitialSample(OriginalGame game, int x)
+    {
+        Hidden sprite = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+        sprite.Alive = sprite.Visible = player.Visible = true;
+        SetField("sprites", new List<Sprite>[] { [sprite, player], [] });
+        sprite.priority = 0;
+        player.priority = 1;
+        var memory = new byte[8192];
+        memory[x + 1] = 2;
+        memory[x + 17] = 0x76;
+        int address = game == OriginalGame.X1 ? 0xE68 : 0xD18;
+        var slot = memory.AsSpan(address, 64);
+        slot[0] = 1;
+        slot[1] = 6;
+        slot[14] = 0x81;
+        slot[17] = 0x29;
+
+        var audit = new MovieLayerAudit();
+        audit.ObserveFrame(0, game, memory, Engine);
+        audit.ObserveMatched(address, slot, sprite);
+        player.Layer = 1;
+        slot[17] = 0x39;
+        audit.ObserveFrame(1, game, memory, Engine);
+        audit.ObserveMatched(address, slot, sprite);
+        slot[14] = 0;
+        audit.ObserveFrame(2, game, [], Engine);
+        audit.ObserveMatched(address, slot, sprite);
+
+        Assert.Equal(new MovieLayerAudit.Difference(0, x, 3, 2), audit.Player.FirstDifference);
+        Assert.Equal(new MovieLayerAudit.Difference(1, address, 3, 2), audit.MatchedObjects.FirstDifference);
+        foreach (var counts in new[] { audit.Player, audit.MatchedObjects })
+            Assert.Equal((1, 1, 1, 2), (counts.Equal, counts.Different, counts.Unavailable, counts.FirstUnavailable!.Value));
+        Assert.Throws<ArgumentOutOfRangeException>(() => audit.ObserveFrame(4, game, memory, Engine));
+        Assert.Throws<ArgumentException>(() => audit.ObserveFrame(3, game, new byte[8191], Engine));
+    }
+
+    [Fact]
+    public void RenderQueueIsObservedAtImportAndEveryInputIndependentlyOfAnimationLayers()
+    {
+        Hidden hidden = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+        hidden.Alive = true;
+        hidden.Visible = false;
+        Hidden dormant = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+        Logic logic = Engine.Entities.Create<Logic>(new { CheckTouchingEntities = false });
+        SetField("sprites", new List<Sprite>[] { [hidden, player], [] });
+        player.priority = 1;
+        hidden.priority = 0;
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            if (Engine.Demo.Position == 1) player.Layer = 1;
+            if (Engine.Demo.Position == 2) hidden.Layer = 1;
+            if (Engine.Demo.Position == 3) hidden.Priority = 0;
+            return result;
+        });
+        Assert.Equal(4, Write());
+        var rows = Rows();
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var row = rows[i];
+            var x = row.GetProperty("player").GetProperty("draw");
+            Assert.Equal("actors", x.GetProperty("group").GetString());
+            Assert.Equal(i == 0 ? 0 : 1, x.GetProperty("layer").GetInt32());
+            Assert.Equal(i is 0 or 3 ? 1 : 0, x.GetProperty("order").GetInt32());
+            var actors = row.GetProperty("entities");
+            var draw = actors.GetProperty($"entity:{hidden.Index}:1").GetProperty("draw");
+            Assert.Equal(i < 2 ? 0 : 1, draw.GetProperty("layer").GetInt32());
+            Assert.Equal(i == 2 ? 1 : 0, draw.GetProperty("order").GetInt32());
+            Assert.Equal(JsonValueKind.Null, actors.GetProperty($"entity:{logic.Index}:1").GetProperty("draw").ValueKind);
+            Assert.Equal(JsonValueKind.Null, actors.GetProperty($"entity:{dormant.Index}:1").GetProperty("draw").ValueKind);
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void ExportIncludesInitialStateAndEachConsumedInputEvenOnRepeatedGameplayTicks(bool transfers)

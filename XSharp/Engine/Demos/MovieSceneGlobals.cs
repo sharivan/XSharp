@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -13,6 +14,34 @@ namespace XSharp.Engine;
 // and menu construction can read the initial BK2 state or mutate the inventory.
 public abstract partial class BaseEngine
 {
+    internal readonly record struct MovieDraw(string Group, int Layer, int Order);
+
+    // Read the lists used by DrawWorldActors and the HUD pass. A dormant sprite
+    // can have a valid Layer and Priority without belonging to either queue.
+    internal void ObserveMovieDrawQueues(Dictionary<Sprite, MovieDraw> result)
+    {
+        result.Clear();
+        Read(sprites, "actors");
+        Read(huds, "hud");
+
+        void Read<T>(List<T>[] queues, string fallback) where T : Sprite
+        {
+            if (queues == null) return;
+            for (int layer = 0; layer < queues.Length; layer++)
+            {
+                var queue = queues[layer];
+                if (queue == null) continue;
+                for (int order = 0; order < queue.Count; order++)
+                {
+                    var sprite = queue[order];
+                    string group = IsInterfaceEntity(sprite) ? "interface" :
+                        sprite.IsWorldGeometry ? "geometry" : liveStage?.EntityLayer(sprite) ?? fallback;
+                    result.Add(sprite, new(group, layer, order));
+                }
+            }
+        }
+    }
+
     internal object ObserveMovieSceneGlobals()
     {
         var game = CurrentGame;

@@ -31,7 +31,7 @@ def cases():
                 type(row['states']) is int and row['states'] > 1 and
                 type(row['checkpoint']) is int and row['checkpoint'] >= 0 and
                 all(re.fullmatch('[0-9a-f]{64}', row[k]) for k in ('movieSha256', 'sceneSha256')) and
-                fields and fields == [k for k in FIELDS if k in fields], f'Invalid timeline case for {name}')
+                fields and fields == [k for k in (*FIELDS, 'playerObjPriority') if k in fields], f'Invalid timeline case for {name}')
     movie_timeline_actors.attach(rows)
     return rows
 
@@ -71,6 +71,13 @@ def check_case(case, movies, run, report, inventory, captures):
     check_launch(case, launch, actual, game=game)
     require(actual['traceSha256'] == receipt['traceSha256'], f'Changed managed trace for {name}')
     check_fields(case, actual)
+    # Older receipts pinned controller fields before drawing was observable.
+    # Keep layer coverage separate until a complete series can be pinned.
+    if 'playerObjPriority' in actual['metrics']:
+        summary['layers'] = {'player': actual['metrics']['playerObjPriority']}
+        for pool, data in actual.get('actorComparison', {}).get('pools', {}).items():
+            if 'objPriority' in data['metrics']:
+                summary['layers'][pool] = data['metrics']['objPriority']
     return summary
 
 

@@ -32,6 +32,19 @@ the player later crosses a layer boundary. Other actor-specific examples
 include the Blecker floor, X2 lava children and the searchlight. Preserve
 their own changes and relative ordering in Automatic mode.
 
+## X1 live priority changes
+
+The first [route comparison](x1-port-replay.md) identified 2,406 different
+actor priorities. At $83:E45C Tombot selects high unless bit 1 of the
+subtype is set. This is independent of immediate takeoff. Igloo's $12
+child starts low. The parent switches high at $83:E5E6 before attempting
+fragment allocation, even if both requests fail. At $81:EE8D small
+explosions take X's current priority during initialization. An imported
+explosion retains its own saved bits. Replaying the same inputs after
+these changes produced 37,511 equal and zero different live priorities.
+See the [movie trace](../movie-scene-trace.md#graphics-layers) for the
+eligibility rules and the limits of low-memory evidence.
+
 ## Checks and scope
 
 The engine tests exercise render-list membership, the priority of neighbors,

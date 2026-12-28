@@ -6,7 +6,7 @@ zero certified movies. Keep partial or assisted comparisons out of the list.
 
 ## Independent entity inventory
 
-Before deriving the four state digests, enumerate the original game's
+Before deriving the five state digests, enumerate the original game's
 entities from the captured pools and logical controllers at frame zero and
 after each input. Use stable, unique identifiers, including invisible,
 offscreen, pending and logical actors. Review the enumeration against the
@@ -25,10 +25,12 @@ after input one.
   "movieSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "inputs": 1,
   "frames": [
-    {"frame": 0, "entities": ["slot42", "door-controller"],
+    {"frame": 0, "planes": ["BG1.low", "OBJ2", "BG1.high", "OBJ3"],
+     "entities": ["slot42", "door-controller"],
      "nonSpatial": ["door-controller"], "nonAnimated": ["door-controller"],
      "noHealth": ["door-controller"]},
-    {"frame": 1, "entities": ["slot42"]}
+    {"frame": 1, "planes": ["BG1.low", "OBJ2", "BG1.high", "OBJ3"],
+     "entities": ["slot42"]}
   ]
 }
 ```
@@ -54,7 +56,7 @@ above still needs its state and timers.
 
 Use one UTF-8 JSON object per line, starting at the imported state before
 any input. Frame `n` follows exactly `n` input lines. Include only `frame`,
-`complete`, `assisted`, `unmapped` and the four domains below. Put every
+`complete`, `assisted`, `unmapped` and the five domains below. Put every
 additional observation inside its appropriate domain so it enters the
 digest. Use signed 16.16 integers for positions, bounds, stored velocities
 and health. Y increases downwards as in `DemoFrame`. Scale 8-fractional-bit
@@ -73,6 +75,8 @@ upwards. Keep all engine low bits.
   apply to `animation`, `health` and `timers` respectively.
 - `camera` includes `position`, `state`, `bounds` and `requestedBounds`
   in `[left,top,right,bottom]` order, follow `target` and `transition`.
+- `layers` maps every plane, visible piece and background priority mask.
+  Include the player and every entity, even on frames when nothing is drawn.
 - `other` covers the integer `rng` state, `timing` including clock values,
   `level`, `triggers` and all remaining globals, events and pending changes.
 
@@ -80,6 +84,38 @@ Keep all state, including values of zero, on held and lagged frames.
 Nulls, floats, blank strings, missing observations, extra rows and skipped
 inputs fail verification. The field checks establish a minimum. Review
 the semantic mapping and the source of the observations separately.
+
+## Drawing order
+
+Independently enumerate the enabled planes in each inventory frame. Derive
+them from the original display registers and submitted graphics, including
+planes with no visible pixels. The order in the inventory is immaterial.
+On each side record the actual `stack` from back to front. Its order enters
+the digest. The following synthetic `layers` object corresponds to frame zero.
+
+```json
+{
+  "stack": ["BG1.low", "OBJ2", "BG1.high", "OBJ3"],
+  "backgrounds": {"BG1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+  "player": [{"plane": "OBJ2", "order": 5}],
+  "entities": {"slot42": [], "door-controller": []}
+}
+```
+
+Use planes `OBJ0` through `OBJ3` and `BG1` through `BG4` with suffix
+`.low` or `.high` for tile priorities. Record pieces in stable order,
+using the effective OAM overlap rank for `order` (nearest first, starting
+at zero). Include every submitted piece of a composite actor. Empty lists
+require an invisible owner. A high-priority sprite can still lose an
+overlap with another sprite. Record the rank independently of the plane.
+
+For each background hash the normalized priority mask with SHA-256.
+Use one byte per pixel, 256 by 224 in row order from the top left,
+0 for absent, 1 for low and 2 for high. Apply scrolling, transparency
+and window clipping before overlap with other planes. Record additional
+display states such as scanline changes inside the domain whenever the
+simple stack would lose information. A WRAM flag or a single final image
+cannot establish these observations. Leave incomplete movies unregistered.
 
 ## Preparing or migrating a report
 
@@ -98,8 +134,8 @@ the semantic mapping and the source of the observations separately.
    Retain the same declarations at report level. Generate new observations
    if an old capture lacks this information. Never fill missing declarations
    with assumed success.
-3. Preserve all four original digests and the corresponding engine objects
-   for `player`, `entities`, `camera` and `other`. The production adapter
+3. Preserve all five original digests and the corresponding engine objects
+   for `player`, `entities`, `camera`, `layers` and `other`. The production adapter
    receives only the BK2 and an output path. It must run autonomously without
    reading the inventory, reference states or timing information.
 4. Review the inventory source and coverage of all states before registering
@@ -133,7 +169,7 @@ with (work / "report.json").open("x", encoding="utf-8") as output:
 '@ | python -B -
 ```
 
-The helper validates every original observation, hashes the four domains,
+The helper validates every original observation, hashes the five domains,
 runs the same fresh muted production replay as the registry and returns a
 positive report only after exact agreement. It leaves registration to the
 reviewer. Add the reviewed report under `docs/parity` and its repository

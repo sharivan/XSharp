@@ -197,6 +197,46 @@ class SceneComparisonTests(unittest.TestCase):
                              'motionCameraHealthRng', 'controllerFamily', 'image', 'imageTimer'):
                     self.assertEqual(result['metrics'][name]['equal'], 3, name)
 
+    def test_live_obj_bits_are_independent_of_animation_facing_and_same_plane_order(self):
+        for game, x in (('x1', 0xBA8), ('x2', 0x9D8), ('x3', 0x9D8)):
+            with self.subTest(game=game):
+                self.fixture(game)
+                for i, row in enumerate(self.rows):
+                    # The last byte here is intentionally different from the scene mask.
+                    self.samples[i * scene.SIZE + x + 0x11] = [0x62, 0xF6, 0x32][i]
+                    self.samples[i * scene.SIZE + x + 0xA2] = 0x20
+                    row['player'].update(visible=True, layers=[dict(frame=99)],
+                                         draw=dict(group='actors', layer=int(i == 2), order=12 - i))
+                self.write()
+                metrics = self.compare()['metrics']
+                self.assertEqual(metrics['motionCameraHealthRng']['equal'], 3)
+                self.assertEqual(metrics['playerObjPriority'], dict(equal=2, different=1, unavailable=0,
+                                 firstDifference=dict(frame=1, native=3, managed=2)))
+
+    def test_missing_draw_queues_stale_slots_and_other_passes_cannot_claim_obj_parity(self):
+        self.fixture('x2')
+        for i, row in enumerate(self.rows):
+            self.samples[i * scene.SIZE + 0x9E9] = 0x22
+            row['player']['visible'] = True
+        self.rows[1]['player']['draw'] = dict(group='hud', layer=0, order=0)
+        self.rows[2]['player']['draw'] = dict(group='actors', layer=0, order=0)
+        self.samples[2 * scene.SIZE + 0x9D9] = 0
+        self.write()
+        self.assertEqual(self.compare()['metrics']['playerObjPriority'],
+                         dict(equal=0, different=0, unavailable=3, firstUnavailable=0))
+
+    def test_invalid_graphics_metadata_fails_even_on_managed_only_inspection(self):
+        for field, value in (('layer', True), ('order', -1), ('group', ''), ('layer', 2)):
+            for target in ('player', 'entity'):
+                with self.subTest(field=field, value=value, target=target):
+                    self.fixture('x1')
+                    actor = self.rows[0]['player'] if target == 'player' else self.rows[0]['entities']['entity:2:1']
+                    actor['draw'] = dict(group='actors', layer=0, order=4)
+                    actor['draw'][field] = value
+                    self.write()
+                    with self.assertRaisesRegex(ValueError, 'draw'):
+                        self.compare()
+
     def test_entity_census_includes_hidden_and_dormant_actors_but_only_links_live_or_pending(self):
         for game, slot in (('x1', 0xE68), ('x2', 0xD18), ('x3', 0xD58)):
             with self.subTest(game=game):

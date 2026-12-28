@@ -36,6 +36,39 @@ class ActorComparisonTests(unittest.TestCase):
     def pool(self, name):
         return self.audit.report()['pools'][name]
 
+    def test_obj_priority_follows_only_a_visible_initialized_unique_owner(self):
+        slot = self.native(0xD18, 9)
+        sprite = managed(ENEMY + 'Scriver', 0xD18, visible=True, draw=dict(group='actors', layer=0, order=2))
+        slot[14] = 0x80
+        slot[0x11] = 0xE6
+        self.run_frame(0, sprite)
+        slot[0x11] = 0x36
+        self.run_frame(1, sprite)
+        self.run_frame(2, dict(sprite, visible=False))
+        self.run_frame(3, dict(sprite, draw=None))
+        self.run_frame(4, sprite, sprite)
+        self.run_frame(5, dict(sprite, state=dict(spawning=True, alive=False)))
+        slot[1] = 0
+        self.run_frame(6, sprite)
+        slot[1] = 2
+        slot[10] = 10
+        self.run_frame(7, sprite)
+        slot[10] = 9
+        slot[14] = 0
+        self.run_frame(8, sprite)
+        slot[14] = 0x80
+        slot[1] = 4
+        self.run_frame(9, sprite)
+        metric = self.pool('enemy')['metrics']['objPriority']
+        self.assertEqual([metric[k] for k in ('equal', 'different', 'unavailable')], [1, 2, 5])
+        first = metric['firstDifference']
+        self.assertEqual((first['frame'], first['address'], first['native'], first['managed']), (1, 0xD18, 3, 2))
+        self.assertEqual(self.records[1]['fields']['objPriority']['status'], 'different')
+        self.assertEqual(self.records[4]['fields'], {})
+        self.assertEqual(self.records[7]['fields'], {})
+        self.assertEqual(self.records[8]['fields']['objPriority']['status'], 'unavailable')
+        self.assertEqual(self.records[9]['fields']['objPriority']['status'], 'different')
+
     def test_unknown_mismatched_and_reused_slots_never_count_as_position_matches(self):
         slot = self.native(0x1818, 0x33)
         self.run_frame(0, self.target)

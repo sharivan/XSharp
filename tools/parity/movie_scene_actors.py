@@ -7,6 +7,7 @@ only. Neither subtype identity nor complete actor state is implied.
 from collections import Counter, defaultdict
 from importlib import import_module
 
+from movie_scene_actor_fields import obj_priority
 from verified_movies import require
 
 
@@ -124,6 +125,12 @@ class ActorComparison:
                     pool['matchedLogical'] += int(actor['visible'] is None)
                     pool['matchedPending'] += int(actor['state']['spawning'])
                     fields = self.layout.measurements(name, actor, slot)
+                    # Only ordinary object slots carry the common +$11 attributes.
+                    # Exclude event records and the specialized early X2/X3 pools.
+                    # Preserve older actor reports without drawing metadata.
+                    if 'draw' in actor and actor['visible'] is not None and name in (
+                            'enemy', 'shot', 'child', 'item', 'weapon', 'projectile', 'stage', 'effect'):
+                        fields['objPriority'] = obj_priority(actor, slot)
                     # Some controllers retain a reference to another pool. Resolve it only
                     # after the current row's active claims and selector have been checked.
                     if self.related is not None:

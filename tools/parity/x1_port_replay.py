@@ -99,14 +99,19 @@ def compare(route, trace):
     # low-memory digest here and never publishes it as a movie digest.
     identity = dict(movieSha256=pin, game='x1', core='unspecified', inputs=len(pad) - 1)
     report = scene.compare_records(trace, identity, pad, lambda: io.BytesIO(raw), pin)
+    # Keep previously reviewed field counts independent from the additional
+    # graphics comparisons, including pending and hidden owner visits.
+    layers = {'player': report['metrics'].pop('playerObjPriority')}
     pools = {}
     for name, pool in report['actorComparison']['pools'].items():
         require(pool['occupied'] == sum(pool[k] for k in OUTCOMES), f'Incomplete {name} accounting')
+        if 'objPriority' in pool['metrics']:
+            layers[name] = pool['metrics'].pop('objPriority')
         first = {k: pool['first'][k]['frame'] for k in (*OUTCOMES[1:], 'emptyLinked') if pool[k]}
         pools[name] = dict(occupied=pool['occupied'], **{k: pool[k] for k in OUTCOMES},
                            emptyLinked=pool['emptyLinked'], firstMismatch=first, fields=fields(pool['metrics']))
     return dict(clips=list(ROUTES[route]), states=report['comparedStates'], sceneSha256=report['sceneSha256'],
-                unmapped=report['unmapped'], globals=fields(report['metrics']), pools=pools)
+                unmapped=report['unmapped'], globals=fields(report['metrics']), layers=fields(layers), pools=pools)
 
 
 def main():

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Enemies.X2;
 using XSharp.Gameplay.X2;
@@ -14,7 +15,7 @@ internal sealed class X2SmallObjectParityAudit
     public Dictionary<string, object> FirstDifferenceByDispatch { get; } = [];
     public string Scope => "Fragments: identity, lifetime, position, velocity, counter, facing, animation and native draw request. Wall dust, dash smoke/sparks, death explosions and buster contact flashes: identity, lifetime, position, facing, animation and native draw request; active smoke velocity and contact producer weapon slots are also compared. Unrelated retained velocity/counter bytes are excluded. Dispatch 10 outside wall-effect sheet 17 is an unresolved mismatch. Other small objects remain unmapped.";
 
-    internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine)
+    internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine, MovieLayerAudit layers)
     {
         var active = engine.Entities.OfType<Sprite>()
             .Where(actor => (actor.Alive && !actor.MarkedToRemove) || actor.Spawning)
@@ -42,6 +43,7 @@ internal sealed class X2SmallObjectParityAudit
             if (known && actor != null)
             {
                 Check("dispatch", slot[10], Dispatch(actor));
+                if (slot[10] == Dispatch(actor) && errors.Count == 0) layers.ObserveMatched(address, slot, actor);
                 Check("x", U24(slot[4..]), (actor.Origin.X.RawValue >> 8) & 0xFFFFFF);
                 Check("y", U24(slot[7..]), (actor.Origin.Y.RawValue >> 8) & 0xFFFFFF);
                 Check("facing", slot[17] & 64, actor.Direction == Direction.RIGHT ? 64 : 0);

@@ -21,6 +21,30 @@ identificados. O JSON separa ausências de leitura, endereços vazios com
 proprietário, identificações ambíguas e divergências. A posição de um ator
 pode coincidir sem que exista uma leitura da sua próxima animação.
 
+## Prioridades gráficas
+
+Das 37.511 comparações com dados disponíveis, 11.992 são de X e 25.519
+dos outros sprites. Todas coincidiram. O campo `layers` separa essas
+medições dos demais resultados e registra as 15.262 visitas sem comparação
+possível. Entre elas há 128 amostras de preparação e 302 com X oculto.
+A visita de um objeto corresponde a uma observação em um quadro.
+
+| Percurso | Iguais | Diferentes | Indisponíveis |
+| --- | ---: | ---: | ---: |
+| Iceless | 678 | 0 | 848 |
+| Paredes | 1.326 | 0 | 1.160 |
+| Início | 11.508 | 0 | 3.452 |
+| Cápsula | 6.884 | 0 | 1.323 |
+| Ride Armor | 17.115 | 0 | 8.479 |
+
+Antes das correções, 116 visitas de Tombot no percurso da Ride Armor
+usavam OBJ2 em vez de OBJ3, a partir do quadro 830. As pequenas explosões
+apareciam em OBJ3 em 308 visitas no início e 1.982 na Ride Armor, a partir
+dos quadros 216 e 187. [As rotinas de X1](sprite-priority.md) confirmam
+a seleção pelo subtipo e a herança da prioridade no nascimento da explosão.
+Os registros de memória ainda deixam em aberto a prioridade por pixel dos
+cenários e a ordem de sobreposição das peças de cada sprite.
+
 ## Reprodução
 
 A partir da raiz do XSharp, com as dependências de teste instaladas e o

@@ -81,7 +81,8 @@ def actors(row, fields):
                 links.append(f'{key} {count}' + first(pool.get('first', {}).get(key), states))
         fields[label, 'slot links'] = ', '.join(links)
         for key, metric in pool['metrics'].items():
-            fields[label, field(key)] = score(metric, states, matched)
+            column = ('Graphics layers', name + ' OBJ priority') if key == 'objPriority' else (label, field(key))
+            fields[column] = score(metric, states, matched)
 
 
 def metrics(row):
@@ -97,6 +98,8 @@ def metrics(row):
         for key, metric in row['metrics'].items():
             if key in MAIN:
                 domain = 'Overview'
+            elif key == 'playerObjPriority':
+                domain = 'Graphics layers'
             elif key in ('bounds', 'requestedBounds'):
                 domain = 'Camera'
             elif key in ('image', 'imageTimer', 'controllerFamily'):
@@ -109,7 +112,11 @@ def metrics(row):
         for domain in ('Camera', 'Globals', 'Player animation'):
             if not any(kind == domain for kind, _ in fields):
                 fields[domain, 'other fields'] = 'not reported'
+        fields.setdefault(('Graphics layers', 'playerObjPriority'), 'not reported')
+        fields['Graphics layers', 'tile masks and OAM order'] = 'unavailable in low WRAM'
         actors(row, fields)
+        if not any(kind == 'Graphics layers' and name.endswith(' OBJ priority') for kind, name in fields):
+            fields['Graphics layers', 'actor OBJ priority'] = 'not reported'
     else:
         require(not row.get('metrics') and not row.get('actorComparison'), 'Unpaired trace with paired scores')
         fields['Native', 'scene checks'] = 'no paired WRAM'

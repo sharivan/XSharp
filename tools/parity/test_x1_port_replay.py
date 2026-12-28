@@ -35,6 +35,25 @@ class PortReplayTests(unittest.TestCase):
                     self.assertNotEqual(pad[947], 0)
                     self.assertEqual(pad[948:1609], [0] * 661)
 
+    def test_layers_cover_each_submitted_owner_and_keep_unavailable_visits_separate(self):
+        for key, player, actors, unavailable in (
+            ('iceless', 419, 259, 848), ('walls', 1150, 176, 1160),
+            ('opening', 3702, 7806, 3324), ('capsule', 1610, 5274, 1323),
+            ('ride', 5111, 12004, 8177),
+        ):
+            route = self.report['routes'][key]
+            with self.subTest(route=key):
+                layers = route['layers']
+                self.assertEqual(layers['byField']['player'], [player, 0, route['states'] - player])
+                self.assertEqual(layers['equal'], player + actors)
+                self.assertEqual(layers['unavailable'], unavailable + route['states'] - player)
+                self.assertEqual((layers['different'], layers['firstDifference']), (0, {}))
+                for i, field in enumerate(port.COUNTS):
+                    self.assertEqual(layers[field], sum(v[i] for v in layers['byField'].values()))
+        ride = self.report['routes']['ride']['layers']['byField']
+        self.assertEqual(ride['enemy'], [3834, 0, 7428])
+        self.assertEqual(ride['effect'], [6844, 0, 697])
+
     def test_each_hardware_button_has_its_own_host_bit(self):
         for i, button in enumerate('B Y Select Start Up Down Left Right A X L R'.split()):
             with self.subTest(button=button):

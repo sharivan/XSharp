@@ -46,6 +46,16 @@ def pools():
 
 
 class SceneSummaryTests(unittest.TestCase):
+    def test_layer_differences_are_separate_from_motion_and_missing_graphics_evidence(self):
+        row = dict(case(), actorComparison=pools())
+        row['metrics']['playerObjPriority'] = metric(2, 1, 0, 0)
+        row['actorComparison']['pools']['enemy']['metrics']['objPriority'] = metric(1, 1, 1, 2)
+        fields = summary.metrics(row)
+        self.assertEqual(fields['Graphics layers', 'playerObjPriority'], '2/3 @0')
+        self.assertEqual(fields['Graphics layers', 'enemy OBJ priority'], '1/2 @2 U1')
+        self.assertEqual(fields['Graphics layers', 'tile masks and OAM order'], 'unavailable in low WRAM')
+        self.assertEqual(summary.metrics(case())['Graphics layers', 'playerObjPriority'], 'not reported')
+
     def test_frame_zero_denominators_and_public_names(self):
         item = case()
         text = summary.render([], [batch(item)], INVENTORY)

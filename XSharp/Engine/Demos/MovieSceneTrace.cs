@@ -23,7 +23,8 @@ public sealed class MovieSceneTrace
     private static readonly string[] Unmapped =
     [
         "partial savestate import", "native actor identity and inactive slots",
-        "actor-specific memory", "presentation overrides", "remaining global state"
+        "actor-specific memory", "presentation overrides", "remaining global state",
+        "PPU tile priorities and per-piece OAM order"
     ];
 
     private readonly BaseEngine engine;
@@ -31,6 +32,7 @@ public sealed class MovieSceneTrace
     private readonly string movieSha256;
     private readonly Stream output;
     private readonly Dictionary<int, (Entity Owner, int Generation, string Key)> identities = [];
+    private readonly Dictionary<Sprite, BaseEngine.MovieDraw> drawQueues = new(ReferenceEqualityComparer.Instance);
     private int frame;
 
     private MovieSceneTrace(BaseEngine engine, DemoMovie movie, string movieSha256, Stream output)
@@ -334,6 +336,7 @@ public sealed class MovieSceneTrace
             ownedSlots = actors?.OwnedSlots(actor), nativeActor = actors?.State(actor),
             position = Raw(actor.Origin), velocity = sprite == null ? null : Raw(sprite.Velocity),
             visible = sprite?.Visible, health = sprite?.Health.RawValue,
+            draw = sprite != null && drawQueues.TryGetValue(sprite, out var draw) ? draw : (BaseEngine.MovieDraw?)null,
             state = new
             {
                 id = actor.CurrentStateID, sub = state?.CurrentSubStateID,
@@ -416,6 +419,7 @@ public sealed class MovieSceneTrace
         var entities = new Dictionary<string, object>(engine.Entities.Count, StringComparer.Ordinal);
         var triggers = new Dictionary<string, object>(StringComparer.Ordinal);
         var actors = new MovieSceneActors.Frame(engine);
+        engine.ObserveMovieDrawQueues(drawQueues);
         // Include dormant placements, pending spawns, hidden sprites and logical
         // controllers. The live set and the draw lists are both narrower.
         foreach (var actor in engine.Entities)

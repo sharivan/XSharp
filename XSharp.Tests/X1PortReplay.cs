@@ -77,6 +77,11 @@ internal static class X1PortReplay
     internal static void MotionRecord(int t, ReadOnlySpan<byte> row, BaseEngine engine)
     {
         var p = engine.Player;
+        if (row[0xBA9] == 2)
+        {
+            Assert.Equal((t, row[0xBB9] >> 4 & 3), (t, p.Layer + 2));
+            Assert.Same(p, engine.GetSprites(p.Layer)[p.Priority]);
+        }
         Assert.Equal((t, (byte?)row[0xB9B], row[0xB9C]), (t, engine.Demo.X1TaskCounter, p.X1LogicCounter));
         Assert.Equal((t, Coordinate(row, 0xBAC), Coordinate(row, 0xBAF)),
             (t, p.Origin.X.RawValue >> 8, p.Origin.Y.RawValue >> 8));

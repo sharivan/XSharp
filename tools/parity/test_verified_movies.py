@@ -24,6 +24,10 @@ class VerifiedMoviesTests(unittest.TestCase):
                           entities={'slot42': dict(position=[22, 8], velocity=[0, 0], state={'timer': 4},
                                                    visible=False, timers={'life': 4}, health=0,
                                                    animation=dict(sequence=0, frame=0, timer=0))},
+                          layers=dict(stack=['BG1.low', 'OBJ2', 'BG1.high', 'OBJ3'],
+                                      backgrounds={'BG1': 'a' * 64},
+                                      player=[dict(plane='OBJ2', order=5), dict(plane='OBJ2', order=7)],
+                                      entities={'slot42': []}),
                           camera=dict(position=[0, 0], state=2, bounds=[0, 1, 2, 3], requestedBounds=[0, 20, 30, 40],
                                       target='player', transition=2),
                           other=dict(rng=99, timing={'clock': i}, level=0, triggers=[])) for i in range(3)]
@@ -35,7 +39,8 @@ class VerifiedMoviesTests(unittest.TestCase):
                             for i, row in enumerate(self.rows)])
         # Independent of the compared entity objects, including when their digests are refreshed.
         self.inventory = dict(game='x1', movieSha256=self.ref['movieSha256'], inputs=2,
-                              frames=[dict(frame=i, entities=['slot42']) for i in range(3)])
+                              frames=[dict(frame=i, entities=['slot42'], planes=row['layers']['stack'][:])
+                                      for i, row in enumerate(self.rows)])
         self.pin_inventory()
 
     def pin_inventory(self):
@@ -158,6 +163,38 @@ class VerifiedMoviesTests(unittest.TestCase):
                         self.verify()
                     del self.rows[index][field]['changed']
 
+    def test_layer_only_changes_fail_at_frame_zero_and_each_input(self):
+        self.assertIn('layers', movies.DOMAINS)
+        for i, row in enumerate(self.rows):
+            layers = row['layers']
+            for obj, key, value in ((layers['player'][0], 'plane', 'OBJ3'),
+                                    (layers['player'][1], 'order', 25),
+                                    (layers['backgrounds'], 'BG1', 'e' * 64),
+                                    (layers, 'stack', layers['stack'][::-1])):
+                with self.subTest(frame=i, key=key), patch.dict(obj, {key: value}):
+                    with self.assertRaisesRegex(ValueError, f'Frame {i}.*layers mismatch'):
+                        self.verify()
+
+    def test_layer_census_and_piece_validation_survive_shared_exporter_omissions(self):
+        layers = self.rows[1]['layers']
+        for obj, key, invalid in ((layers, 'stack', ['OBJ2']), (layers, 'stack', ['OBJ2', 'OBJ2']),
+                                  (layers, 'backgrounds', {}), (layers['backgrounds'], 'BG1', '0'),
+                                  (layers, 'player', []), (layers['player'][0], 'order', True),
+                                  (layers['player'][0], 'plane', 'OBJ1'), (layers, 'entities', {}),
+                                  (layers['entities'], 'slot42', 'none')):
+            with self.subTest(key=key, invalid=invalid):
+                self.check_invalid_observation('layers', obj, key, invalid, 'layers')
+        self.inventory['frames'][1]['planes'].append('BG2.low')
+        self.pin_inventory()
+        with self.assertRaisesRegex(ValueError, 'Frame 1.*layers'):
+            self.verify()
+
+    def test_legacy_scene_without_layers_cannot_be_certified(self):
+        self.rows[0].pop('layers')
+        self.ref['frames'][0].pop('layers', None)
+        with self.assertRaisesRegex(ValueError, 'Frame 0.*layers'):
+            self.verify()
+
     def test_hidden_timer_and_pending_camera_change(self):
         self.rows[1]['entities']['slot42']['state']['timer'] -= 1
         with self.assertRaisesRegex(ValueError, 'entities mismatch'):
@@ -193,6 +230,8 @@ class VerifiedMoviesTests(unittest.TestCase):
             self.rows[i]['entities'] = {}
             self.ref['frames'][i]['entities'] = movies.digest({})
             self.inventory['frames'][i]['entities'] = []
+            self.rows[i]['layers']['entities'] = {}
+            self.ref['frames'][i]['layers'] = movies.digest(self.rows[i]['layers'])
         self.pin_inventory()
         self.verify()
         self.rows[2]['entities'] = self.rows[1]['entities']

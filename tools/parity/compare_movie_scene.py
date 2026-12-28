@@ -14,6 +14,7 @@ import zlib
 
 from movie_identity import inspect_movie
 from movie_scene_actors import claims
+from movie_scene_actor_fields import obj_priority, validate_draw
 import movie_scene_controller_x3
 import movie_scene_globals
 from movie_scene_x1_password import PasswordComparison
@@ -45,7 +46,8 @@ X2 = {**X23, 0x0A: ('LAND',), 0x24: ('PRE_LADDER_CLIMB',),
 # X3 $04:85B8 handles landing and $04:861C enters recoil.
 X3 = {**X23, 0x0A: ('LAND',), 0x0E: ('TAKING_DAMAGE',)}
 FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoint', 'controllerFamily',
-          'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng') + movie_scene_globals.FIELDS
+          'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng',
+          'playerObjPriority') + movie_scene_globals.FIELDS
 ERRORS = (OSError, EOFError, ValueError, TypeError, KeyError, IndexError, AttributeError, zlib.error, zipfile.BadZipFile)
 
 
@@ -546,6 +548,7 @@ def measurements(game, data, row):
                               other['level'].get('checkpoint'))
     if data[slot+1] == 2 and player and player['state']['alive']:
         x = player['state']['player']
+        observed['playerObjPriority'] = obj_priority(player, data[slot:slot+0x80], player=True)
         observed['position'] = (raw_position(data, slot), player['position'])
         observed['velocity'] = ([word(slot+26, True) << 8, -word(slot+28, True) << 8],
                                 x.get('controllerVelocity'))
@@ -637,6 +640,7 @@ def inventory(actors, data, game, observations):
                 (actor['visible'] is None or type(actor['visible']) is bool) and
                 type(actor.get('state', {}).get('spawning')) is bool and type(actor['state'].get('alive')) is bool,
                 'Invalid managed actor')
+        validate_draw(actor)
         if actor['visible'] is None:
             logical += 1
         elif actor['visible'] is False:
@@ -703,6 +707,7 @@ def check_domains(row, frame):
                 and type(player.get('health')) is int and type(player.get('state', {}).get('alive')) is bool and
                 isinstance(player['state'].get('player'), dict) and 'animation' in player,
                 f'Invalid managed player at frame {frame}')
+        validate_draw(player)
         speed = player['state']['player'].get('controllerVelocity')
         require(speed is None or vector(speed), f'Invalid controller speed at frame {frame}')
     movie_scene_globals.validate(other, player, frame)

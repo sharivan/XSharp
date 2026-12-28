@@ -182,6 +182,36 @@ reviewed pose selectors. Atlas ticks and native countdowns can differ.
 position, health and RNG only. The reader also checks the recorded controller
 keys independently against the BK2 log.
 
+## Graphics layers
+
+The player and each sprite now carry `draw` when present in a live render
+queue. The observer reads the queue once per state, records the group,
+layer and zero-based order, and leaves a missing submission null.
+The older `layers` list describes simultaneous animations on a single actor.
+
+The player metric `playerObjPriority` and the mapped actor metric
+`objPriority` compare bits 4 and 5 of the live attribute at slot +$11.
+For X this is $0BB9 in X1 or $09E9 in X2 and X3. The world queues 0 and
+1 correspond to OBJ2 and OBJ3. The original scene preference at +$A2
+can differ during a transition. Sibling sort keys describe a separate
+ordering within each queue. See [source evidence](cloud-reviews/sprite-priority.md).
+
+Measure X when active and dispatched. For ordinary sprites require a
+unique active match, an initialized phase and the native draw request
+(+$0E bit 7). Pending, invisible, retired and unsubmitted sprites cannot
+contribute an equality. Diagnostics distinguish unavailable visits from
+differences and preserve their first frames. Historical clips retain
+their original six-field scope. A reviewed timeline can additionally
+pin `playerObjPriority` once all states have complete evidence.
+
+The desktop X1 clip report exposes `playerLayers`. X2 reports
+`scene.layers` for X and matched objects. The
+[five X1 routes](cloud-reviews/x1-port-replay.md) have separate priority
+counts for each pool. This diagnostic leaves the original tile masks and
+per-piece OAM order unmapped. [Full verification](verified-movies.md)
+requires an independent plane inventory and a separate digest for the
+complete composition at frame zero and every input.
+
 ## Additional global comparisons
 
 The host samples `other.globals` from the live engine and session. It does
