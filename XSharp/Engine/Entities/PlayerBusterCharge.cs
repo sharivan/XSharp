@@ -87,6 +87,13 @@ public partial class Player
         UsesX3RecoilClock && UsesNativeCharge && NativeChargeGame == OriginalGame.X3 &&
         (Engine.SelectedSpecialWeapon == null || UsesNativeX3SpecialCharge);
 
+    // X2 dispatches $08:BC1F..BCA8 before consuming the hurt or held
+    // action. The raw charge keeps ticking, including on the first $0E
+    // visit. The capture still owns the pose, its +$50 timer and motion.
+    private bool AdvancesX2RecoilCharge => TakingDamage && UsesX23RecoilClock && UsesX2BaseCharge;
+
+    private bool AdvancesX2CaptureCharge => IsCaptured && captiveAction != CaptiveAction.None && UsesX2BaseCharge;
+
     private void UpdateNativeBusterInput()
     {
         // X3 US $04:AB4A returns for the entire $22 teleport, including
@@ -102,9 +109,10 @@ public partial class Player
         // action. $18 cannot start a shot. A released arm still consumes
         // its first stock ($04:ACF3/$04:AD60), preserving the second.
         bool restoring = Engine.ResumingX3Pickup && NativeChargeGame == OriginalGame.X3;
-        bool recoil = AdvancesX3RecoilCharge;
+        bool recoil = AdvancesX3RecoilCharge || AdvancesX2RecoilCharge;
+        bool held = AdvancesX2CaptureCharge;
         bool stored = NativeBusterChargeState.Phase is 8 or 10;
-        bool canFire = !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
+        bool canFire = !held && !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         byte previousPhase = NativeCharge.Snapshot.Phase;
@@ -124,6 +132,7 @@ public partial class Player
             Engine.StopNativeChargeSound(NativeChargeGame);
         if (result.StoredSound)
             Engine.PlayNativeSound(NativeChargeGame, 7, "Stored arm charge", "Player", channelIndex: 2);
+        if (held) return;
         if(result.SaberRequest){BeginSaber();return;}
         if (result.ArmRequest != 0)
             BeginNativeArmShot(result.ArmRequest == 2);

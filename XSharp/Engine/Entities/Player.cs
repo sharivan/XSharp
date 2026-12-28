@@ -4988,12 +4988,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (damage == 0)
                 return false;
         }
-        // $04:CD74 sets +30 during the actor pass. The next player update
+        // X2 $08:D969 and X3 $04:CD74 set +30 during the actor pass. The next player update
         // consumes it. HP and protection apply now, with the old pose and speed.
         if (damage > 0 && Health > damage && hyperCue == null && Engine.UpdatePlayerPhysicsBeforeActors &&
-            attacker is INativeProjectileContact { DefersPlayerRecoil: true } shot &&
-            (Physics is MegaManX3PhysicsProfile && shot.ProjectileGame == Content.OriginalGame.X3 ||
-             Physics is MegaManX2PhysicsProfile && shot.ProjectileGame == Content.OriginalGame.X2) &&
+            attacker is INativeRecoilContact { DefersPlayerRecoil: true } source &&
+            (Physics is MegaManX3PhysicsProfile && source.RecoilGame == Content.OriginalGame.X3 ||
+             Physics is MegaManX2PhysicsProfile && source.RecoilGame == Content.OriginalGame.X2) &&
             attacker.KnockPlayerOnHurt && MountedVehicle == null && !IsCaptured && ForcedState == PlayerState.NONE)
         {
             pendingX3ProjectileRecoil = direction;
@@ -5080,12 +5080,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void CancelBusterCharge() => CancelBusterCharge(preserveIdleX1: false);
 
-    private void CancelBusterCharge(bool preserveIdleX1)
+    private void CancelBusterCharge(bool preserveIdleX1, bool preserveX2Clock = false)
     {
         CancelHyperCharge();
         if (!preserveIdleX1 || nativeX1Charge is { Charging: true })
             nativeX1Charge?.Cancel();
-        nativeChargeControl?.Cancel();
+        if (!preserveX2Clock)
+            nativeChargeControl?.Cancel();
         nativeArmFiring?.Cancel();
         RestorePendingX2ArmRequest(0);
         RestorePendingX3ArmRequest(0);
@@ -5497,6 +5498,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 if (!CaptureBlocksWeaponInput)
                     UpdateCapturedActions();
                 UpdateWeaponInput();
+                UpdateBusterChargeEffects();
+            }
+            else if (AdvancesX2CaptureCharge)
+            {
+                UpdateNativeBusterInput();
                 UpdateBusterChargeEffects();
             }
             if (PressedStart && !CaptureBlocksPause)

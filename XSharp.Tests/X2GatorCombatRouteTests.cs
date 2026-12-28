@@ -19,20 +19,7 @@ public sealed class X2GatorCombatRouteTests
     public void StartingEquipmentSurvivesTwoHitsAndEscapesTheBite(bool originalSlots, bool fire)
     {
         using var stage = new PackagedStage(originalSlots);
-        stage.LoadX2(8, 3);
-        var game = stage.Game;
-        game.RNG.UpdateSeed(0x634B);
-        var boss = Assert.Single(game.Entities.OfType<WheelGator>());
-        var scroll = Assert.Single(game.Entities.OfType<BackgroundScroll>());
-        for (int f = 0; f < 500; f++)
-        {
-            stage.Tick();
-            if (game.Player is { Alive: true, PlayerSpawning: true } p && p.Origin.Y.Floor() == 1288)
-                break;
-        }
-        var player = game.Player;
-        Assert.True(player.PlayerSpawning);
-        Assert.Equal(1288, player.Origin.Y.Floor());
+        var (player, boss, scroll) = Enter(stage);
         using var approach = new MemoryStream();
         using var entry = new BinaryWriter(approach);
         using var motion = new MemoryStream();
@@ -78,19 +65,7 @@ public sealed class X2GatorCombatRouteTests
                 Assert.Equal(62, (player.Origin.X.RawValue >> 8) & 255);
                 Assert.Equal(192, (player.Origin.Y.RawValue >> 8) & 255);
             }
-            output.Write((ushort)(byte)ILogicClockSource.GetTick(scroll));
-            output.Write(game.RNG.Value);
-            output.Write((uint)(player.Origin.X.RawValue >> 8));
-            output.Write((uint)(player.Origin.Y.RawValue >> 8));
-            output.Write((ushort)player.Health.Floor());
-            output.Write((uint)c.X256);
-            output.Write((uint)c.Y256);
-            output.Write((ushort)c.Health);
-            output.Write((ushort)boss.CurrentAnimation.CurrentFrame);
-            output.Write((ushort)(c.Captured ? 1 : 0));
-            output.Write((ushort)scroll.BackgroundCameraPosition.X.Floor());
-            output.Write((ushort)c.Horizontal);
-            output.Write((ushort)c.Upward);
+            WriteMotion(output, stage.Game, boss, scroll);
             velocity.Write((ushort)(player.ControllerVelocity.X.RawValue >> 8));
             velocity.Write((ushort)(-player.ControllerVelocity.Y.RawValue >> 8));
         }
@@ -102,5 +77,43 @@ public sealed class X2GatorCombatRouteTests
         Assert.Equal(fire ? "627bab658a0f0c4355edf1f2d11a157ec740846750bc42433bddd833f3163506"
                           : "ce0ebc9d88c27c8647c00886b3f49eb2f210a664dadab1dcee5adbc79d97043c",
             Convert.ToHexStringLower(SHA256.HashData(speeds.ToArray())));
+    }
+
+    internal static (Player Player, WheelGator Boss, BackgroundScroll Scroll) Enter(PackagedStage stage)
+    {
+        stage.LoadX2(8, 3);
+        var game = stage.Game;
+        game.RNG.UpdateSeed(0x634B);
+        var boss = Assert.Single(game.Entities.OfType<WheelGator>());
+        var scroll = Assert.Single(game.Entities.OfType<BackgroundScroll>());
+        for (int f = 0; f < 500; f++)
+        {
+            stage.Tick();
+            if (game.Player is { Alive: true, PlayerSpawning: true } p && p.Origin.Y.Floor() == 1288)
+                break;
+        }
+        var player = game.Player;
+        Assert.True(player.PlayerSpawning);
+        Assert.Equal(1288, player.Origin.Y.Floor());
+        return (player, boss, scroll);
+    }
+
+    internal static void WriteMotion(BinaryWriter output, BaseEngine game, WheelGator boss, BackgroundScroll scroll)
+    {
+        var player = game.Player;
+        var c = boss.Control;
+        output.Write((ushort)(byte)ILogicClockSource.GetTick(scroll));
+        output.Write(game.RNG.Value);
+        output.Write((uint)(player.Origin.X.RawValue >> 8));
+        output.Write((uint)(player.Origin.Y.RawValue >> 8));
+        output.Write((ushort)player.Health.Floor());
+        output.Write((uint)c.X256);
+        output.Write((uint)c.Y256);
+        output.Write((ushort)c.Health);
+        output.Write((ushort)boss.CurrentAnimation.CurrentFrame);
+        output.Write((ushort)(c.Captured ? 1 : 0));
+        output.Write((ushort)scroll.BackgroundCameraPosition.X.Floor());
+        output.Write((ushort)c.Horizontal);
+        output.Write((ushort)c.Upward);
     }
 }

@@ -18,6 +18,12 @@ public abstract partial class Boss
     protected bool X2Dying => x2Opening != 0 || Exploding;
     protected bool X2MotionReleased => x2Opening == 1 || Exploding;
 
+    // Project the two +$34 waits from the shared defeat dispatcher.
+    // No second timer runs in the stage-specific body.
+    protected int X2DefeatCountdown => x2Opening > 0 ? x2Opening - 1 :
+        Exploding && ExplodingFrameCounter > X2CompletionWrite - X2HoldTicks
+            ? System.Math.Max(0, X2CompletionPoll - ExplodingFrameCounter) : 0;
+
     // Slot $20 runs after the body. After an update this is the newly
     // published $0058. Before the next increment it is the value polled
     // by $2A:C02C. A body returning from base.OnThink reads X2DefeatStatus.

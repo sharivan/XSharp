@@ -13,6 +13,13 @@ public partial class Player
 
     internal X2ArmorFollowers X2Followers => x2ArmorFollowers;
 
+    // $00:CEAB runs the player weapon slots after player motion and
+    // before the boss and projectile pools. Reusing a slot or removing
+    // its last shot must not erase an earlier upload in the same pass.
+    [XSharp.Serialization.NotSerializable] private long? x2BusterTransferFrame;
+    internal void RecordX2BusterTransfer() => x2BusterTransferFrame = Engine.FrameCounter;
+    public bool X2BusterTransferBusy => x2BusterTransferFrame == Engine.FrameCounter;
+
     // The base body issues pose uploads even when no armor followers are
     // equipped. Reading the current cell must not advance a presentation clock.
     public byte? X2TransferImage => Physics is MegaManX2PhysicsProfile &&

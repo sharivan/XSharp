@@ -82,7 +82,7 @@ public sealed class WheelGatorControl
     public int Upward { get; private set; }
     public int Health { get; private set; }
     public int ContactDamage { get; private set; }
-    public int Timer { get; private set; }
+    public int Timer { get; internal set; }
     public int Flash { get; private set; }
     public int Selector { get; private set; }
     public int AnimationAge { get; private set; }

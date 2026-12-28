@@ -16,7 +16,7 @@ public partial class Player
     [XSharp.Serialization.NamedSnapshotOnly] private X2CapsulePlayerAnimation x2VictoryPose;
     [field: XSharp.Serialization.NamedSnapshotOnly] internal bool X2VictoryBypass { get; set; }
     [XSharp.Serialization.NotSerializable] private bool x2VictoryFallStep;
-    private bool X2VictoryActive => x2VictoryPhase != X2VictoryPhase.None;
+    internal bool X2VictoryActive => x2VictoryPhase != X2VictoryPhase.None;
     private bool X2VictoryPoseAllowed => !X2VictoryBypass &&
         Engine.GameManager?.Context is not CampaignContext { NativeStageVariant: 5 };
 

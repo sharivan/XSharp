@@ -17,12 +17,20 @@ public interface IEnemyProjectile
     void OnShieldIntercepted() { }
 }
 
-/// <summary>Incoming contact from an original projectile pool. Body event IDs
-/// and player weapon IDs are different namespaces and must not be used here.</summary>
-public interface INativeProjectileContact : IEnemyProjectile
+/// <summary>Both a body and its shots can post a hurt request after X has moved.</summary>
+public interface INativeRecoilContact
 {
+    OriginalGame RecoilGame { get; }
+
     /// <summary>Accept damage in the actor pass and enter recoil on the next player update.</summary>
     bool DefersPlayerRecoil => false;
+}
+
+/// <summary>Incoming contact from an original projectile pool. Body event IDs
+/// and player weapon IDs are different namespaces and must not be used here.</summary>
+public interface INativeProjectileContact : IEnemyProjectile, INativeRecoilContact
+{
+    OriginalGame INativeRecoilContact.RecoilGame => ProjectileGame;
 
     OriginalGame ProjectileGame
     {

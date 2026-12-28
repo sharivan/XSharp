@@ -27,7 +27,7 @@ public partial class Player
 
         // $04:8207 runs before the recovery request. Keep shot admission
         // disabled until the next visit, even when the charge is released.
-        if (AdvancesX3RecoilCharge)
+        if (AdvancesX3RecoilCharge || AdvancesX2RecoilCharge)
         {
             UpdateWeaponInput();
             UpdateBusterChargeEffects();

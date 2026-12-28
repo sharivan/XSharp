@@ -236,11 +236,60 @@ counter, RNG, both positions in 1/256 pixels, both health values, body
 image, capture flag, background X and both actors' stored speed words.
 The tests separately check the requested player actions at contact.
 
+## Starting Buster from READY to departure
+
+[The input table](x2-gator-input.csv) drives the [original routines](../../tools/parity/test_x2_gator_playthrough.py)
+and [packaged X2 campaign](../../XSharp.Tests/X2GatorPlaythroughTests.cs)
+with the initial equipment and 16 HP. The seed is $634B before READY.
+Each row holds one button between the inclusive endpoints, starting at
+the first visit and again every `period` visits for `hold` visits at a
+time. Overlapping rows combine buttons. Neither test adjusts position,
+health, speed, RNG or in-game clocks after checkpoint setup.
+
+| Visit | Observation |
+| --- | --- |
+| 831, 3002, 6686 | Each hit takes two HP. X finishes with ten. |
+| 1135, 2546, 3636, 4890, 5983, 6998 | Six captures. Alternating direction edges let X escape each grip. |
+| 4906 | Once the previous charged shot retires, $08:BC1F/BC23 starts a new charge in action $16. The pose retains its firing timer. |
+| 4995, 4997 | Releasing the button consumes the charge at $08:BCA8 without a shot. Pressing again starts the next charge. |
+| 5031, 5106, 5128 | The release from the bite leaves 34 charge ticks. Releasing fire at 108 ticks produces a full shot, taking Gator from ten HP to eight. |
+| 5257–5259 | The drill starts on sheet $62. Both the player and the shot post transfers on 5258. The shot posts again on 5259. $03:BDF0 leaves the first image on screen. |
+| 6348–6350 | The impact sends a repeated image from slot $10D8, then X changes image. $03:BD77 sees work on two visits. $03:BD7E starts the charge on the third. |
+| 7235 | The last shot hits. $08:DCF5 locks control without erasing the idle Buster counter of 108. |
+| 7236–7296 | $2A:BFF5 sets the first sixty-tick wait after the last scenery visit. While $2A:BFFC counts down, BG2 stays at 584. The gameplay clock and random draw continue. |
+| 7297–7817 | The scheduler dispatches the palette task from slot $20 after gameplay. It publishes status $FF on 7817. |
+| 7818–7879 | $2A:C05C starts the second sixty-tick wait. $2A:C065 counts down. The next check sees completion and $03:BFD1 publishes the room signal. |
+| 7880–8266 | $00:99E8 dispatches the departure without the gameplay RNG call. The seed stays at 46610. BG2 continues and the timeout reaches 93 when the stage switches to $0A. |
+
+The alternate control keeps the shot button and omits the jump over
+the first drill. At 5276 and 5368, $08:D969 posts the body hit after
+the player visit. The player loses three HP immediately. On the next
+visit the charge count advances before $08:C664 accepts the hurt
+action. The recovery at 5307 starts sixty protected visits. $08:95F7
+clears the flag at 5367. The same continuous contact cannot hit on
+that visit.
+
+The two Buster levels use separate transfer lists. An animation entry
+can repeat the same image or point to resident tiles. The source
+checks in `test_x2_bank01_buster.py` compare the per-visit increments
+of $1F38 across launch, impact and reflection. $01:8BA1 posts the
+previous full-impact entry before the next animation step.
+
+The combat digests cover 6,697 consecutive visits, 539 through 7235.
+They compare the same fields as the short routes plus the raw Buster
+counter and phase. The next 1,031 visits compare X's position, HP,
+stored velocities, the stage clock, RNG and horizontal scenery scroll.
+The source runner interprets game code against shared WRAM. It drains
+presentation queues between visits. Its scheduler runs the requested
+defeat task through its own waits. This is a controller-level check,
+with no claim about PPU output or emulator frame pacing.
+
 ## Limits
 
 The managed checkpoint test continues through the death effect, campaign
 reload and second entry without resetting the host. It checks the spare
 count, weapon selection, replacement boss, absence of live shots and
-the second handoff on visit 539. Windows LevelSmoke, final pixels on
-each renderer and an uninterrupted player victory remain separate
-checks. The terminal-hit and low-HP controls cannot certify a movie.
+the second handoff on visit 539. The starting-Buster run verifies
+the uninterrupted victory separately. Windows LevelSmoke, final pixels
+on each renderer, and whole-scene comparison including every other
+actor remain unverified.

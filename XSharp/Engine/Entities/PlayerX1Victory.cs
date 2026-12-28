@@ -59,9 +59,11 @@ public partial class Player
     public Vector ControllerVelocity => defeatControllerSpeed ?? captureControllerSpeed
         ?? (EncounterHeld ? encounterControllerSpeed : null) ?? Velocity;
 
-    internal void BeginBossDefeatHold(bool nativeExit)
+    internal void BeginBossDefeatHold(bool nativeExit, bool x2Defeat = false)
     {
-        CancelBusterCharge();
+        // $08:DCF5 locks the X2 controller through +$6E without
+        // clearing the charge registers at +$57/58.
+        CancelBusterCharge(preserveIdleX1: false, preserveX2Clock: x2Defeat && UsesX2BaseCharge);
         ResetExternalVelocity();
         bool supported = HasFloorContact;
         // The native wait retains the landing impulse for the exit controller.

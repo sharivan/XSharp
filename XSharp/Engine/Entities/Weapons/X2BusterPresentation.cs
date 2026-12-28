@@ -73,6 +73,8 @@ public static class X2BusterPresentation
 
     public static void Apply(Weapon shot, X2BusterControl control)
     {
+        if (control.TransferUnits != 0 && shot.Shooter is Player player)
+            player.RecordX2BusterTransfer();
         var state = control.OriginalState;
         string name = state.Id == 1 ? Semi : Full;
         if (shot.CurrentAnimation?.Name != name)

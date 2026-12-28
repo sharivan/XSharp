@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Math.Fixed.Geometry;
 
@@ -51,14 +52,20 @@ public abstract partial class BaseEngine
     // actor while the door owns the player, but $00:E104 still runs.
     internal bool HoldX2Scenery(Entity actor) =>
         CurrentGame == OriginalGame.X2 && CurrentStage == 8 && !Editing &&
-        !DyingEffectActive && !respawning && Player is not { Alive: true, CrossingBossDoor: false } &&
+        !DyingEffectActive && !respawning &&
+        (Player is not { Alive: true, CrossingBossDoor: false } || HoldingX2DefeatScenery) &&
         (actor is BackgroundScroll scroll && IsX2Scroll(scroll) ||
          actor is ScreenShake shake && IsX2ScrollShake(shake));
 
-    // During READY and the $D2=6 retry wait, the gameplay RNG call is
-    // absent. Individual stage actors retain their own draw requests.
+    // $2A:BFF5 arms the restricted pass after this visit's $03:EA92.
+    // Only the following sixty visits omit the type $16 actor.
+    private bool HoldingX2DefeatScenery => FreezingSprites && FreezingSpritesFrameCounter > 0 &&
+        freezingSpriteExceptions.Any(s => s is Boss { UsesX2Defeat: true });
+
+    // READY, $D2=6 retry and $D2=8 victory omit the gameplay RNG call.
+    // $00:99E8 still runs $00:CE8C and the individual actor dispatchers.
     private bool HoldX2GameplayDraw => CurrentGame == OriginalGame.X2 && !Editing &&
-        Player is { Dying: true } or { Alive: false, Spawning: false };
+        Player is { Dying: true } or { Alive: false, Spawning: false } or { X2VictoryActive: true };
 
     private void AdvanceX2DeathClock()
     {

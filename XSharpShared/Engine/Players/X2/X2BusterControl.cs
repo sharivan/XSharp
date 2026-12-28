@@ -17,6 +17,11 @@ public sealed class X2BusterControl
     private int x, y;
     private short vx;
     [XSharp.Serialization.NamedSnapshotOnly] private short retainedVy;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte pendingTransfer;
+
+    /// <summary>Work added to $1F38 on this weapon visit, before body dispatch.</summary>
+    [field: XSharp.Serialization.NotSerializable]
+    public byte TransferUnits { get; private set; }
 
     public bool Alive
     {
@@ -51,6 +56,7 @@ public sealed class X2BusterControl
         routine = 2;
         state = substate = 0;
         Alive = true;
+        pendingTransfer = TransferUnits = 0;
         // $01:86A8 and $01:8AFD return before the first draw submission.
         DrawRequested = id is 0 or 6;
         canDamage = id != 3;
@@ -67,8 +73,8 @@ public sealed class X2BusterControl
             retainedVy = 0;
         }
         initializedAnimation = id != 3;
-        if (initializedAnimation)
-            animation.Set(id == 1 ? (byte) 14 : (byte) 8, id == 1 ? (byte) 0 : (byte) 4);
+        if (id == 1) SetChargeAnimation(0);
+        else if (initializedAnimation) animation.Set(8, 4);
     }
     public static Vector GunOrigin(Vector player, byte poseIndex, bool facingRight)
     {
@@ -177,6 +183,8 @@ public sealed class X2BusterControl
 
     public void Step(Vector player, int cameraX, int cameraY, int? muzzleOffsetX)
     {
+        TransferUnits = pendingTransfer;
+        pendingTransfer = 0;
         if (!Alive)
             return;
         DrawRequested = true;
@@ -220,8 +228,7 @@ public sealed class X2BusterControl
                 y = (ImpactPoint.Y.Floor() << 8) | (y & 255);
                 state = 2;
                 canDamage = false;
-                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 3);
-                initializedAnimation = true;
+                SetChargeAnimation(3);
             }
             else if (animation.Marker)
             {
@@ -229,7 +236,7 @@ public sealed class X2BusterControl
                 state = 4;
             }
             else
-                animation.Advance();
+                AdvanceChargeAnimation();
             return;
         }
         if (routine == 8)
@@ -240,14 +247,15 @@ public sealed class X2BusterControl
                 y = (ImpactPoint.Y.Floor() << 8) | (y & 255);
                 state = 2;
                 canDamage = false;
-                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 2);
-                initializedAnimation = true;
+                SetChargeAnimation(2);
             }
             else if (state == 2)
             {
                 if (animation.Marker)
                     state = 4;
-                animation.Advance();
+                // $01:8BA1 services the previous pose before animation.
+                // A newly selected full-impact cell stays dirty until the next visit.
+                AdvanceChargeAnimation(defer: id == 3);
             }
             else
                 DrawRequested = Alive = false;
@@ -259,15 +267,14 @@ public sealed class X2BusterControl
             {
                 substate = 1;
                 canDamage = true;
-                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 0);
-                initializedAnimation = true;
+                SetChargeAnimation(0);
             }
             if (animation.Marker)
             {
                 state = 2;
                 substate = 0;
             }
-            animation.Advance();
+            AdvanceChargeAnimation();
             int gunX = muzzleOffsetX is int dx ? player.X.Floor() + dx : GunOrigin(player, pose, right).X.Floor();
             x = (gunX << 8) | (x & 255);
             // $01:86E3 calls $88ED for ID 01. ID 03 instead jumps from
@@ -281,14 +288,14 @@ public sealed class X2BusterControl
                 substate = 1;
                 canDamage = true;
                 vx = (short) ((right ? 1 : -1) * (id == 1 ? 1536 : 2048));
-                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 1);
+                SetChargeAnimation(1);
             }
             // $01:8B09 skips motion on the first full-charge flight visit.
             // The common camera check below still runs on that visit.
             if (!enteringFlight || id != 3)
             {
                 Move(vx);
-                animation.Advance();
+                AdvanceChargeAnimation();
             }
         }
         if (!InBounds(cameraX, cameraY))
@@ -299,6 +306,35 @@ public sealed class X2BusterControl
             canDamage = false;
         }
     }
+
+    // $08:C9B8..CA01 consumes a pending script entry even when it
+    // repeats the image. Some poses use resident tiles and add no work.
+    private byte TransferCost() => (id, animation.Frame) switch
+    {
+        (1, 0 or 7) => 16,
+        (1, 4 or 5) => 14,
+        (1, 6) or (3, 0 or 5) => 9,
+        (3, 1) => 3,
+        (3, 2) => 11,
+        (3, 3 or 4 or 7) => 12,
+        (3, 10) => 8,
+        _ => 0
+    };
+
+    private void SetChargeAnimation(byte sequence)
+    {
+        animation.Set(id == 1 ? (byte)14 : (byte)158, sequence);
+        initializedAnimation = true;
+        TransferUnits = TransferCost();
+    }
+
+    private void AdvanceChargeAnimation(bool defer = false)
+    {
+        if (!animation.Advance()) return;
+        if (defer) pendingTransfer = TransferCost();
+        else TransferUnits = TransferCost();
+    }
+
     private void Move(short speed)
     {
         x = Wrap(x + speed);

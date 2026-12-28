@@ -18,8 +18,11 @@ using Contact = XSharp.Bosses.X2.WheelGatorContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
+public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors, INativeRecoilContact
 {
+    OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;
+    bool INativeRecoilContact.DefersPlayerRecoil => true;
+
     private const string Overlay = "Overlay-5C";
     private EntityReference<WheelGatorArena>? arena;
     private Body.Hit? pendingHit;
@@ -99,6 +102,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         base.OnThink();
         if (dying)
         {
+            Control.Timer = X2DefeatCountdown;
             // $03:BFB7 checks completion before $03:C1C7 advances script 10.
             Control.Advance(new(0, 0, 0, 0, DefeatComplete: !X2Dying), Draw);
             if (X2Dying)

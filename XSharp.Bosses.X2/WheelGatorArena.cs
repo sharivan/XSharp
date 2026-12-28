@@ -15,7 +15,12 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
     private bool pendingWave, supporting, waitingForCamera;
     private int switchDelay;
     [XSharp.Serialization.NotSerializable] private byte? precedingImage;
-    [XSharp.Serialization.NotSerializable] internal bool TransferBusy;
+    [XSharp.Serialization.NotSerializable] private bool transferBusy;
+    internal bool TransferBusy
+    {
+        get => transferBusy || Engine.Player?.X2BusterTransferBusy == true;
+        set => transferBusy = value;
+    }
 
     public Body.Arena Control { get; private set; } = new();
     public bool WaveActive => Control.WaveActive;

@@ -640,7 +640,7 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             Velocity = Vector.NULL_VECTOR;
         Engine.StopBossBattleOST();
         if (LockPlayerOnDefeat && Engine.Player is { Alive: true } player)
-            player.BeginBossDefeatHold(UseX1DefeatSequence);
+            player.BeginBossDefeatHold(UseX1DefeatSequence, UsesX2Defeat);
         if (UsesX2Defeat)
             PrepareX2Defeat();
         else if (!UsesX3Defeat)

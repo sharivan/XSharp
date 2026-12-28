@@ -158,6 +158,30 @@ class X2Bank01Buster(unittest.TestCase):
                 self.assertEqual((p.word(0x1822), p.word(0x181D), p.word(0x1820), p.word(0x1832)),
                                  (0x109, 107, 80, SHOT))
 
+    def test_pose_transfer_costs_including_the_late_full_impact_upload(self):
+        # Empty the per-visit cursor, preserving the shot and pending pose.
+        for weapon, launch, hit, reflect in (
+            (1, [16, 16, 0, 0, 0, 0, 0, 0, 0, 0, 14, 14, 9, 0, 14, 14, 0],
+             [16, 0, 0, 0, 0, 0, 16, 0, 16, 0, 0],
+             [16, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+            (3, [0, 9, 3, 0, 3, 0, 12, 0, 12, 0, 11, 0, 12, 0, 12, 0, 11],
+             [9, 0, 0, 0, 0, 9, 0, 9, 0],
+             [12, 0, 0, 0, 12, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0]),
+        ):
+            for routine, expected in ((2, launch), (8, hit), (4, reflect)):
+                p = buster(self.image, weapon)
+                if routine != 2:
+                    for _ in range(3):
+                        visit(p)
+                    p.put(SHOT + 1, routine, 3)
+                    p.put(SHOT + 0x33, 112, 2)
+                    p.put(SHOT + 0x35, 93, 2)
+                actual = []
+                for _ in expected:
+                    visit(p)
+                    actual.append(p.byte(0x1F38))
+                self.assertEqual(expected, actual, (weapon, routine))
+
     def test_865d_semi_cull_returns_through_the_upload_service_on_release(self):
         for weapon in (1, 3):
             p = buster(self.image, weapon)

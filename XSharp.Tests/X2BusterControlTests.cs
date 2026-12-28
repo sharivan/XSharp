@@ -9,6 +9,34 @@ namespace XSharp.Tests;
 public sealed class X2BusterControlTests
 {
     [Theory]
+    [InlineData(1, 2, new int[] { 16, 16, 0, 0, 0, 0, 0, 0, 0, 0, 14, 14, 9, 0, 14, 14, 0 })]
+    [InlineData(1, 8, new int[] { 16, 0, 0, 0, 0, 0, 16, 0, 16, 0, 0 })]
+    [InlineData(1, 4, new int[] { 16, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 })]
+    [InlineData(3, 2, new int[] { 0, 9, 3, 0, 3, 0, 12, 0, 12, 0, 11, 0, 12, 0, 12, 0, 11 })]
+    [InlineData(3, 8, new int[] { 9, 0, 0, 0, 0, 9, 0, 9, 0 })]
+    [InlineData(3, 4, new int[] { 12, 0, 0, 0, 12, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0 })]
+    public void PoseTransfersAdvanceTheQueueBeforeBossDispatch(byte id, int routine, int[] expected)
+    {
+        var shot = new X2BusterControl();
+        shot.Initialize(id, 2, true, (125.5, 94.25));
+        Vector player = (100, 100);
+        if (routine != 2)
+        {
+            shot.Step(player, 0, 0);
+            shot.Step(player, 0, 0);
+            if (routine == 4) Assert.True(shot.Reflect((112, 93)));
+            else shot.Hit(false, (112, 93));
+        }
+        var actual = new List<int>();
+        for (int i = 0; i < expected.Length; i++)
+        {
+            if (routine != 2 || i != 0) shot.Step(player, 0, 0);
+            actual.Add(shot.TransferUnits);
+        }
+        Assert.Equal(expected, actual);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void SemiContactKeepsThePreparationBoxOnTheTransitionVisit(bool right)
