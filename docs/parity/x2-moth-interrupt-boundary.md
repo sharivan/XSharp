@@ -144,14 +144,57 @@ It does not use the recorded advance bit to pace the simulation.
 `tools/parity/test_x2_airborne_buster_work.py` also covers release of
 jump, horizontal direction, falling, the slot scan and exhaustion.
 
+## The second shot between the two player calls
+
+At the eighth admitted player call (483 in the observation), the request
+has raised +$35 to one. +$7D is still zero. [The actor pass](native-code/x2/x2-pool-f90d-1d.md)
+initializes the core and satellites 2 and 1 in that order. With both
+pools free, +$35 and +$7D then read three. On the next visit $08:BBD9
+returns early on +$7D, keeping charge at eight. An isolated player call
+without the prior actor pass continues charging. Changing +$35 alone
+does not reproduce this difference.
+
+The [local CPU test](../../tools/parity/test_x2_arm_flight_work.py)
+runs $00:CEAB up to $00:CECA with the weapon and small-effect pools,
+retaining each slot's own X and Y fractions. The table uses rightward
+motion, a fixed camera at (576,705), empty pools at entry, a resource
+base of zero and dry terrain. All counts refer to admitted calls.
+
+| Call, starting at one | Player clocks | $CEAB to $CECA | Additional $1F38 units | Queues $EA, $EB, $EC |
+| ---: | ---: | ---: | ---: | --- |
+| 8 | 21,204 | 79,940 | 16 | 1, 1, 1 |
+| 9 | 16,548 | 26,476 | 0 | 1, 1, 1 |
+| 10 | 12,936 | 30,960 | 8 | 2, 1, 2 |
+| 11 | 12,936 | 32,056 | 8 | 3, 1, 3 |
+| 12 | 12,936 | 29,764 | 0 | 4, 1, 4 |
+| 13 | 12,936 | 33,152 | 8 | 4, 1, 4 |
+| 14 | 12,936 | 33,260 | 8 | 4, 1, 4 |
+
+The empty dispatch loop costs 4,962 clocks. The shot adds 74,978
+clocks on the marker visit. Each satellite requests small effect $05
+three times, in order 2, 1, 0. The readers keep their own fractions
+and read the earlier integer coordinates and draw selector from the
+satellite's ring at $7F:B800 or $7F:B900. The first two visits still
+consume work while the entire trail is hidden. A full table stops the
+search and preserves earlier reservations. After a reflection or a
+nonlethal impact, each reader retires when the terminal X reaches it.
+
+`X2AirborneBusterTaskTests` checks [180 observations](../../XSharp.Tests/Fixtures/Armor/x2-airborne-volley.csv)
+across the two directions, including queue order, hidden readers, bank
+occupancy and a save and restore during flight. `X2PurpleTrailTests`
+uses the engine's weapon factory and small slots. The scene comparison
+checks the core, satellite and reader links against unique active slots.
+The compiled transfer lists cover family $54 images 0 through 4.
+
 ## Limits and reproduction
 
 The times above are **phase controls**, not measured entry clocks for
 the movie. The available samples do not give the pre-copy CPU phase,
 the full live queues, item owner and cache state together. A real
-bank-$29 check validates the directory independently. The supported
-arm branch ends before the next charge threshold. Live weapon dispatch,
-the rest of the actor pass and its starting phase are still needed.
+bank-$29 check validates the directory independently. The timing model
+covers uninterrupted flight before the speed cap. Impacts, detachment,
+other live actors and the starting phase still need a combined timing
+check against the recording.
 This change cannot certify autonomous selection of 484 or
 491. It adds no movie-dependent delay to the engine.
 
@@ -168,5 +211,5 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBusterWork'
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2PurpleTrail'
 ```

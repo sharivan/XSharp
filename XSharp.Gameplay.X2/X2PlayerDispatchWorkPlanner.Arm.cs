@@ -4,7 +4,10 @@ namespace XSharp.Gameplay.X2;
 
 [Serializable]
 public readonly record struct X2ArmDispatchState(byte Active7E, byte Stock8F, byte TriggerA5, byte Direction69,
-    byte Weapon33 = 0, byte PaletteTimer5B = 0);
+    byte Weapon33 = 0, byte PaletteTimer5B = 0)
+{
+    [field: XSharp.Serialization.NamedSnapshotOnly] public byte Charged7D { get; init; }
+}
 
 /// <summary>Writes made by $08:B078 before the $10D8 pool starts. The
 /// projectile handler owns its position, motion and subsequent clock.</summary>
@@ -53,16 +56,18 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool right = (player.Flags11 & 0x40) != 0;
         var timers = player.Timers;
         // $CEA4..$946D. $BECC returns first for a live weapon, otherwise
-        // it sees the active arm bit. $BBD1 only advances +57 here.
+        // it sees the active arm bit. Independently, $BBD7..BBD9 sees
+        // the charged parts and returns before incrementing +57.
         int clocks = 4340 + Facing(motion.VelocityX, player.Slope2E, right);
-        clocks += (shot.Active35 != 0 ? 286 : 346) + 718;
+        clocks += (shot.Active35 != 0 ? 286 : 346) + (arm.Charged7D != 0 ? 252 : 718);
         clocks += 46 + DirectionTimers(ref timers, direction, right, 0) + 1080 + 156 + 46 + 204 + 304;
         if (player.Wall.DashWindow56 != 0)
         {
             player = player with { Wall = player.Wall with { DashWindow56 = (byte)(player.Wall.DashWindow56 - 1) } };
             clocks += 38;
         }
-        shot = shot with { Charge57 = (byte)(shot.Charge57 + 1) };
+        if (arm.Charged7D == 0)
+            shot = shot with { Charge57 = (byte)(shot.Charge57 + 1) };
 
         // $962F..AFDE. Releasing jump clips positive upward velocity.
         short vx = direction == Right ? motion.AirSpeed : direction == Left ? (short)-motion.AirSpeed : (short)0;

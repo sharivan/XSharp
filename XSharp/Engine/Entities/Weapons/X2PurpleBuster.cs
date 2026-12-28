@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
@@ -13,6 +14,7 @@ namespace XSharp.Engine.Entities.Weapons;
 public sealed class X2PurpleBuster : BusterWeapon
 {
     private X2ArmBusterControl control = new();
+    [XSharp.Serialization.NamedSnapshotOnly] private X2ArmTrailHistory history;
     private long initializedFrame;
     private EntityReference<X2PurpleBuster> core;
     public Player PlayerOwner
@@ -29,6 +31,9 @@ public sealed class X2PurpleBuster : BusterWeapon
         get; set;
     }
     public X2ArmBusterState OriginalState => control.OriginalState;
+    internal bool HasArmState => control.Alive;
+    internal X2ArmTrailPoint ReadTrail(byte ordinal) =>
+        history?.Read(OriginalState.TrailIndex, ordinal) ?? X2ArmTrailPoint.Empty;
     public override BusterProfile Profile => BusterProfile.X2;
     public override byte NativeWeaponIndex => 29;
     public override WeaponAttackIdentity AttackIdentity=>new("buster","super_charged");
@@ -71,6 +76,11 @@ public sealed class X2PurpleBuster : BusterWeapon
                 Origin = Core.Origin.RoundToFloor() + fractions;
             }
             control.InitializeSatellite(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            if (Core != null && Engine.CurrentGame == OriginalGame.X2)
+            {
+                history = new();
+                X2ArmTrailEffect.Emit(this);
+            }
         }
         Sync();
     }
@@ -85,7 +95,7 @@ public sealed class X2PurpleBuster : BusterWeapon
         // Late initialization can leave the ordinary entity age at zero into
         // the next update. Only the actual initialization frame is skipped.
         if (Engine.FrameCounter != initializedFrame)
-            control.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), Core?.control);
+            control.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), Core?.control, history);
         Sync();
         if (!control.Alive)
             Kill();
@@ -96,6 +106,8 @@ public sealed class X2PurpleBuster : BusterWeapon
         Velocity = control.Velocity;
         Damage = control.CanDamage ? BaseDamage : 0;
         Visible = control.Visible && OriginalState.Routine != 10;
+        if (Variant != 0 && Visible)
+            Engine.OrderX2ArmImage(this);
         string name = Variant != 0 ? "ArmSatellite" : OriginalState.Routine == 4 ? "ArmImpact" : "ArmCore";
         if (CurrentAnimation?.Name != Sequence(name))
             SetCurrentAnimationByName(Sequence(name));
@@ -103,6 +115,7 @@ public sealed class X2PurpleBuster : BusterWeapon
         CurrentAnimation.CurrentFrame = System.Math.Max(0, image);
         Animating = false;
     }
+
     protected override Box GetHitbox()
     {
         return control.Hitbox;

@@ -118,7 +118,10 @@ public sealed class X2ArmBusterControl
         damageFlags = 1;
     }
 
-    public void Step(int cameraX, int cameraY, X2ArmBusterControl parent = null)
+    public void Step(int cameraX, int cameraY, X2ArmBusterControl parent = null) =>
+        Step(cameraX, cameraY, parent, null);
+
+    public void Step(int cameraX, int cameraY, X2ArmBusterControl parent, X2ArmTrailHistory history)
     {
         if (!Alive)
             return;
@@ -126,7 +129,7 @@ public sealed class X2ArmBusterControl
         if (variant == 0)
             StepCore(cameraX, cameraY);
         else
-            StepSatellite(cameraX, cameraY, parent);
+            StepSatellite(cameraX, cameraY, parent, history);
     }
 
     private void StepCore(int cameraX, int cameraY)
@@ -172,7 +175,7 @@ public sealed class X2ArmBusterControl
         visible = InBounds(cameraX, cameraY);
     }
 
-    private void StepSatellite(int cameraX, int cameraY, X2ArmBusterControl parent)
+    private void StepSatellite(int cameraX, int cameraY, X2ArmBusterControl parent, X2ArmTrailHistory history)
     {
         if (routine == 10)
         {
@@ -180,6 +183,9 @@ public sealed class X2ArmBusterControl
             {
                 state = 1;
                 patternTimer = 30;
+                // $2A:C417 marks the *next* cell. The cursor advances
+                // on later visits, even though the satellite no longer moves.
+                history?.End(trailIndex);
             }
             else
             {
@@ -209,7 +215,7 @@ public sealed class X2ArmBusterControl
                 state = 0;
             }
             animation.Advance();
-            trailIndex = unchecked((byte) (trailIndex + 8));
+            PublishHistory(history);
             visible = InBounds(cameraX, cameraY);
             return;
         }
@@ -236,8 +242,15 @@ public sealed class X2ArmBusterControl
         }
         else
             x = Wrap(x + vx); // C3DE calls D9E3: horizontal only; VY is retained, not integrated.
-        trailIndex = unchecked((byte) (trailIndex + 8));
+        PublishHistory(history);
         visible = InBounds(cameraX, cameraY);
+    }
+
+    // $2A:C489 stores integer coordinates and the draw selector together.
+    private void PublishHistory(X2ArmTrailHistory history)
+    {
+        history?.Store(trailIndex, new((ushort)(x >> 8), (ushort)(y >> 8), renderClass));
+        trailIndex = unchecked((byte)(trailIndex + 8));
     }
 
     private void AdvancePattern()

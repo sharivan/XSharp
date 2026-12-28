@@ -40,6 +40,23 @@ public sealed class X2SpriteGraphicsControlTests
         }
     }
 
+    [SourceRomFact]
+    public void BothArmPagesAndEveryAirborneImageUseTheNativeTransfers()
+    {
+        var original = X2PlayerAnimationClockTests.ReadRom().AsSpan(5 * 0x8000, 0x8000);
+        foreach (byte page in new byte[] { 8, 12 })
+        {
+            for (byte frame = 0; frame <= 4; frame++)
+            {
+                byte flags = (byte)(frame | 128);
+                var expected = new X2SpriteGraphicsControl().Step(flags, true, page, 0x9C58, 0x1234, original);
+                var actual = new X2SpriteGraphicsControl().Step(flags, true, page, 0x9C58, 0x1234, X2PlayerGraphicsData.Bank05);
+                Assert.Equal(expected.FrameFlags, actual.FrameFlags);
+                Assert.Equal(expected.Transfers, actual.Transfers);
+            }
+        }
+    }
+
     private static void VerifyCapturedTransfers(ReadOnlySpan<byte> bank)
     {
         string directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2");

@@ -155,6 +155,7 @@ public abstract partial class BaseEngine
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X3CrossShotWeapon>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X2StoredBuster>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X2PurpleBuster>();
+        PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X2ArmTrailEffect>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3BodyBarrierEffect>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3HelmetRecoveryFlashEffect>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1TerrainDebrisEffect>();

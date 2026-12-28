@@ -1,7 +1,7 @@
 """X2 USA. Reviewed projections from X2SceneMemory and the three XSharp.MovieParity audits."""
 from movie_scene_actor_fields import palette, position, velocity
 import movie_scene_capsule_x2 as capsule
-from movie_scene_strike_chain_x2 import (HOOK, LINK, hook_selector, strike_chain,
+from movie_scene_strike_chain_x2 import (HOOK, LINK, WEAPONS, hook_selector, linked_slot, strike_chain,
                                          related_measurements as strike_chain_measurements)
 from movie_scene_event_links_x2 import life_marker, lock_marker
 import movie_scene_armor_x2 as armor
@@ -62,6 +62,8 @@ SEA_PART = X2 + 'SeaCanthllerPart'
 BUSTER = GAMEPLAY + 'NativeBuster'
 LEMON = ENTITIES + 'Weapons.BusterLemon'
 CHARGE = ENTITIES + 'Weapons.X2StoredBuster'
+PURPLE = ENTITIES + 'Weapons.X2PurpleBuster'
+ARM_TRAIL = ENTITIES + 'Effects.X2ArmTrailEffect'
 CHARGE_PARTICLE = ENTITIES + 'Effects.ChargingEffect'
 SPARK = ENTITIES + 'Effects.X2LemonImpact'
 WATER_BAND = 'XSharp.Engine.X2WaterBand'
@@ -91,6 +93,10 @@ def dispatch(pool, actor):
     if kind in STATIC.get(pool, {}):
         return STATIC[pool][kind]
     details = actor.get('nativeActor') or {}
+    if kind in (PURPLE, ARM_TRAIL):
+        expected = ('weapon', 0x1D) if kind == PURPLE else ('pool0B48', 5)
+        selector = details.get('dispatch')
+        return selector if type(selector) is int and (pool, selector) == expected else None
     if pool == 'stage' and kind == LIFE_UP:
         # A dropped extra life has a different creator. Only the placement
         # adapter can establish that this is the family-zero $04 path.
@@ -134,6 +140,28 @@ def animation(slot, control):
 
 
 def related_measurements(pool, actor, address, memory, links):
+    if actor['type'] in (PURPLE, ARM_TRAIL) and memory[address+1]:
+        satellite = actor['type'] == ARM_TRAIL
+        # Body +$0C is only a live core reference while the satellite
+        # is attached. A reader references a satellite, never the core.
+        if not satellite and (memory[address+11] == 0 or memory[address+2] != 0):
+            return {}
+        details = actor['nativeActor']
+        index = details.get('producer' if satellite else 'coreIndex')
+        managed = linked_slot(links, index, WEAPONS, (PURPLE,))
+        if managed is not None:
+            owner = links[managed][0][1]
+            variant = ((owner.get('nativeActor') or {}).get('controller') or {}).get('variant')
+            if (dispatch('weapon', owner) != 0x1D or type(variant) is not int or
+                    variant not in ((1, 2) if satellite else (0,))):
+                managed = None
+        native = word(memory, address + 12)
+        fields = {'satellite' if satellite else 'core': (native, managed)}
+        if satellite:
+            valid = (native in WEAPONS and memory[native] and memory[native + 10] == 0x1D
+                     and memory[native + 11] in (1, 2))
+            fields['cursor'] = (memory[native + 61] if valid else None, details.get('cursor'))
+        return fields
     if pool == 'stage' and actor['type'] == LIFE_UP:
         return dict(marker=(life_marker(memory, address), actor['nativeActor'].get('marker')))
     if pool == 'event' and actor['type'] == LOCK and memory[address+1] == 2:
@@ -256,6 +284,32 @@ def measurements(pool, actor, slot):
     kind = actor['type']
     details = actor.get('nativeActor') or {}
     control = details.get('controller') or {}
+    if kind in (PURPLE, ARM_TRAIL):
+        state = actor['state']
+        fields = dict(initialized=(bool(slot[1]), state['alive'] and not state['spawning']))
+        if not slot[1]:
+            return fields
+        fields.update(position=position(actor, slot),
+                      facingRight=(bool(slot[17] & 64), details.get('facingRight')),
+                      drawRequested=(bool(slot[14] & 128), actor['visible']))
+        if kind == ARM_TRAIL:
+            # $01:855B reads a delayed point. +$1A is a history pointer, not VX.
+            drawn = actor.get('animation') or {}
+            frame = drawn.get('frame') if drawn.get('sequence') == 'X2/ArmTrail' else None
+            fields.update(ordinal=(slot[11], details.get('ordinal')), image=(slot[23] & 127, frame),
+                          selector=(slot[18], details.get('selector')))
+            return fields
+        fields.update(animation(slot, control))
+        fields.update(velocity=velocity(actor, slot), routine=(slot[1], control.get('routine')),
+                      state=(slot[2], control.get('state')), variant=(slot[11], control.get('variant')),
+                      selector=(slot[18], control.get('renderClass')), damageFlags=(slot[48], control.get('damageFlags')))
+        if slot[11] == 0:
+            fields['pose'] = (slot[60], details.get('poseIndex'))
+        else:
+            fields.update(patternIndex=(slot[55], control.get('patternIndex')),
+                          patternTimer=(slot[56], control.get('patternTimer')),
+                          trailIndex=(slot[61], control.get('trailIndex')))
+        return fields
     if pool == 'pool0AE8' and kind == armor.FOLLOWER:
         return armor.measurements(actor, slot)
     if pool == 'event':

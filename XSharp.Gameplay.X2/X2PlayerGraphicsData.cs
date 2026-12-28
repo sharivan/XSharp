@@ -1,5 +1,5 @@
 // Generated metadata only from X2 USA; no tiles or complete ROM bank are embedded.
-// Player frame-transfer table $05:9609 and its bounded descriptor lists.
+// Player frame-transfer table $05:9609 and the airborne arm lists at $05:9C58.
 namespace XSharp.Gameplay.X2;
 
 internal static class X2PlayerGraphicsData
@@ -94,6 +94,13 @@ internal static class X2PlayerGraphicsData
         Convert.FromHexString("1E80AB2C00601060AD2C00E1").CopyTo(bank, 0x1B22);
         Convert.FromHexString("1460AE2C006010A0AF2C00E1").CopyTo(bank, 0x1B2E);
         Convert.FromHexString("10E0FD2E006010E0FE2E00E1").CopyTo(bank, 0x1B3A);
+        // $2A:C218 and $2A:C381 use images 1..4 in flight. Images 0
+        // and 1 share a list. Each list uploads two rows to separate pages.
+        Convert.FromHexString("1A001A00260032003E00").CopyTo(bank, 0x1C58);
+        Convert.FromHexString("08C08A2F806208408B2F80E3").CopyTo(bank, 0x1C72);
+        Convert.FromHexString("08C08B2F806208408C2F80E3").CopyTo(bank, 0x1C7E);
+        Convert.FromHexString("08C08C2F806208408D2F80E3").CopyTo(bank, 0x1C8A);
+        Convert.FromHexString("08C08D2F806208408E2F80E3").CopyTo(bank, 0x1C96);
         return bank;
     }
 }

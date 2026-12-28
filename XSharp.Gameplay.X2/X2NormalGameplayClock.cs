@@ -104,7 +104,7 @@ public sealed class X2NormalGameplayClock
             player = player with
             {
                 Shot = new(p[0x50], p[0x57], p[0x58], p[0x35]),
-                Arm = new(p[0x7E], p[0x8F], p[0xA5], p[0x69], p[0x33], p[0x5B])
+                Arm = new(p[0x7E], p[0x8F], p[0xA5], p[0x69], p[0x33], p[0x5B]) { Charged7D = p[0x7D] }
             };
         var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
@@ -171,6 +171,24 @@ public sealed class X2NormalGameplayClock
         Player = work.Player;
         Phase = X2NormalGameplayPhase.Terrain;
         return work;
+    }
+
+    /// <summary>
+    /// Dispatch the airborne arm action and its two weapon pools. Supply
+    /// the returned handler spans to ResolvePlayer and merge its sprite
+    /// queues with the other actors in slot order before CompleteDisplay.
+    /// </summary>
+    public X2ArmFlightWork DispatchAirborneBuster(X2AirborneBusterTask task, ulong smallSlots,
+        Func<ushort, ushort, byte> readTile, ReadOnlySpan<byte> bank05 = default, ushort resourceBase = 0)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        var dispatch = DispatchPlayer(smallSlots, readTile, weaponSlots: task.WeaponMask);
+        Phase = X2NormalGameplayPhase.Faulted;
+        var flight = task.Visit(dispatch, CameraX, CameraY, Loader.Queue,
+            bank05.IsEmpty ? X2PlayerGraphicsData.Bank05 : bank05, resourceBase);
+        Player = flight.Player;
+        Phase = X2NormalGameplayPhase.Terrain;
+        return flight;
     }
 
     /// <summary>

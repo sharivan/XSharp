@@ -11,7 +11,7 @@ public sealed class X2AirborneBusterWorkTests
     private const int P = X2SceneMemory.PlayerAddress;
     private const ushort Buttons = 0xC100;
 
-    private static byte[] Initial()
+    internal static byte[] Initial()
     {
         byte[] ram = new byte[X2SceneMemory.BytesPerFrame];
         void Word(int offset, int value) =>
@@ -51,7 +51,7 @@ public sealed class X2AirborneBusterWorkTests
         return ram;
     }
 
-    private static X2NormalGameplayClock Load(byte[] memory)
+    internal static X2NormalGameplayClock Load(byte[] memory)
     {
         var loader = new X2ObjectGraphicsLoader();
         loader.PostDisplaySignal();
@@ -59,6 +59,34 @@ public sealed class X2AirborneBusterWorkTests
             new(), memory, [0x40, 0x80, 0x20, 8, 4, 1]);
         Array.Clear(memory);
         return clock;
+    }
+
+    [Theory]
+    [InlineData(0, 1, 17014, 9)]
+    [InlineData(0, 3, 17014, 9)]
+    [InlineData(1, 1, 16548, 8)]
+    [InlineData(2, 2, 16548, 8)]
+    [InlineData(3, 3, 16548, 8)]
+    public void TheChargedCounterAloneGuardsTheNextPlayerVisit(byte charged, byte active, int cost, int charge)
+    {
+        var memory = Initial();
+        memory[P + 0x14] = 0xD4;
+        memory[P + 0x0F] = 4;
+        memory[P + 0x13] = 1;
+        memory[P + 0x17] = 0xE1;
+        memory[P + 0xA4] = 0x61;
+        memory[P + 0x57] = 8;
+        memory[P + 0x35] = active;
+        memory[P + 0x7D] = charged;
+        memory[P + 0x8F] = 0;
+        memory[P + 0xA5] = 8;
+        var p = Load(memory).Player;
+        var work = X2PlayerDispatchWorkPlanner.MeasureNormal(p,
+            new(Buttons, 0, 90, 0, WeaponSlots: 7), static (_, _) => 0);
+        Assert.Equal(cost, work.IntrinsicMasterCycles);
+        Assert.Equal(charge, work.Player.Shot.Charge57);
+        Assert.Equal(0xA3D7, work.Player.Animation.ScriptAddress);
+        Assert.Null(work.ArmRequest);
     }
 
     [Fact]

@@ -1,0 +1,163 @@
+using System.Buffers.Binary;
+using System.Globalization;
+using XSharp.Engine.Parity;
+using XSharp.Gameplay.X2;
+using XSharp.Serialization;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X2AirborneBusterTaskTests
+{
+    private const int P = X2SceneMemory.PlayerAddress;
+    private static byte Dry(ushort x, ushort y) => 0;
+
+    private static byte[] Memory(ushort weapons = 0, ushort effects = 0, bool left = false)
+    {
+        var ram = X2AirborneBusterWorkTests.Initial();
+        foreach (var (start, count, stride, mask) in new[] { (0x10D8, 9, 64, weapons), (0xB48, 12, 32, effects) })
+        {
+            for (int i = 0; i < count; i++)
+            {
+                int slot = start + stride * i;
+                if ((mask & (1 << i)) != 0) ram[slot + 1] = 2;
+                ram[slot + 4] = (byte)(128 + 2 * i);
+                ram[slot + 7] = (byte)(64 + i);
+            }
+        }
+        if (left)
+        {
+            ram[P + 17] = 2;
+            ram[P + 0x69] = 0;
+            BinaryPrimitives.WriteInt16LittleEndian(ram.AsSpan(P + 26), -885);
+        }
+        BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(0x1E5D), 576);
+        BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(0x1E60), 705);
+        return ram;
+    }
+
+    private static X2AirborneBusterTask Restore(X2AirborneBusterTask task)
+    {
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(task);
+        stream.Position = 0;
+        return (X2AirborneBusterTask)serializer.ReadObject();
+    }
+
+    [Fact]
+    public void BothDirectionsKeepEverySlotAndPriorityAcrossSaveAndRestore()
+    {
+        var rows = new List<string>();
+        var bank = X2PlayerGraphicsData.Bank05;
+        foreach (int side in new[] { 1, -1 })
+        {
+            var ram = Memory(left: side < 0);
+            var task = new X2AirborneBusterTask(ram);
+            var p = X2AirborneBusterWorkTests.Load(ram).Player;
+            for (int visit = 0; visit < 17; visit++)
+            {
+                var dispatch = X2PlayerDispatchWorkPlanner.MeasureNormal(p,
+                    new((ushort)(side < 0 ? 0xC200 : 0xC100), 0, (byte)(82 + visit), 0, WeaponSlots: task.WeaponMask), Dry);
+                var uploads = new X2GraphicsTransferQueue();
+                var step = task.Visit(dispatch, 576, 705, uploads, bank);
+                p = step.Player;
+                Assert.Equal(visit < 7 ? 0 : 3, p.Shot.Active35);
+                Assert.Equal(p.Shot.Active35, p.Arm.Charged7D);
+                Assert.Equal(System.Math.Min(visit + 1, 8), p.Shot.Charge57);
+                Assert.Equal(visit < 7 ? 0 : 7, task.WeaponMask);
+                Assert.Equal(visit < 7 ? 0 : visit == 7 ? 16 : (visit - 7) % 3 == 1 ? 0 : 8, uploads.UsedUnits);
+                if (side == 1 && visit is >= 7 and <= 13)
+                {
+                    int[] playerCosts = [21204, 16548, 12936, 12936, 12936, 12936, 12936];
+                    int[] pools = [79940, 26476, 30960, 32056, 29764, 33152, 33260];
+                    Assert.Equal(playerCosts[visit - 7], dispatch.IntrinsicMasterCycles);
+                    int extra = X2MainActorWorkPlanner.BetweenPlayerCalls(step.WeaponHandlers, step.EffectHandlers) -
+                        X2MainActorWorkPlanner.BetweenPlayerCalls();
+                    Assert.Equal(pools[visit - 7], 4962 + extra);
+                }
+                var next = new int[6];
+                foreach (var actor in step.Actors)
+                {
+                    int q = actor.Priority;
+                    int index = q == -1 ? -1 : next[q]++;
+                    if (q != -1)
+                    {
+                        var draw = q == 2 ? step.BeforePlayer[index] :
+                            step.AfterPlayer[(q == 3 ? 0 : step.PriorityCounts[3]) + index];
+                        Assert.Equal(actor.Sprite, draw);
+                    }
+                    rows.Add(string.Join(",", new int[] { side, visit, actor.Address, actor.HandlerMasterCycles,
+                        actor.XRaw, actor.YRaw, unchecked((ushort)actor.VelocityX), unchecked((ushort)actor.VelocityY),
+                        actor.Variant, actor.Link, actor.Selector, actor.Remaining, actor.Image, actor.Flags, q, index }
+                        .Select(n => n.ToString(CultureInfo.InvariantCulture))));
+                }
+                if (visit is 6 or 7 or 12) task = Restore(task);
+            }
+        }
+        string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x2-airborne-volley.csv");
+        var expected = File.ReadAllLines(path).Skip(1).ToArray();
+        Assert.Equal(180, rows.Count);
+        Assert.Equal(expected.Length, rows.Count);
+        for (int i = 0; i < rows.Count; i++)
+            Assert.Equal(expected[i], rows[i]);
+    }
+
+    [Theory]
+    [InlineData(2, 0, 6, 9626, 21200, 25804)]
+    [InlineData(0x1FC, 0, 3, 9848, 21200)]
+    [InlineData(0x1FE, 0, 0, 8814)]
+    [InlineData(0, 3, 6, 9278, 22244, 26848)]
+    [InlineData(0, 0xFFC, 2, 9278, 22376, 23688)]
+    [InlineData(0, 0xFFF, 0, 9278, 20650, 23688)]
+    [InlineData(0, 0xAAA, 6, 9278, 21722, 27892)]
+    public void EachBankHasItsOwnWordSearch(ushort weapons, ushort effects, int readers, params int[] costs)
+    {
+        var ram = Memory(weapons, effects);
+        var task = new X2AirborneBusterTask(ram);
+        var p = X2AirborneBusterWorkTests.Load(ram).Player;
+        var bank = X2PlayerGraphicsData.Bank05;
+        var queue = new X2GraphicsTransferQueue();
+        for (int i = 0; i <= 7; i++)
+        {
+            var dispatch = X2PlayerDispatchWorkPlanner.MeasureNormal(p,
+                new(0xC100, 0, (byte)(82 + i), 0, WeaponSlots: task.WeaponMask), Dry);
+            var step = task.Visit(dispatch, 576, 705, queue, bank);
+            p = step.Player;
+            if (i < 7) continue;
+            Assert.Equal(costs.Length, p.Shot.Active35);
+            Assert.Equal(costs.Length, p.Arm.Charged7D);
+            Assert.Equal(costs, step.WeaponHandlers.ToArray());
+            Assert.Equal(Enumerable.Repeat(2690, readers), step.EffectHandlers.ToArray());
+            Assert.Equal(costs.Length == 3 ? 16 : 8, queue.UsedUnits);
+        }
+    }
+
+    [Fact]
+    public void LiveClockReservesBeforeTerrainAndPostsTheTwoTransferListsOnce()
+    {
+        var ram = Memory();
+        ram[P + 0x13] = 1;
+        ram[P + 0x14] = 0xD1;
+        ram[P + 0x17] = ram[P + 0xA4] = 0x61;
+        ram[P + 0x0F] = 0x43;
+        ram[P + 0x57] = 7;
+        ram[P + 0x80] = 10;
+        var task = new X2AirborneBusterTask(ram);
+        var game = X2AirborneBusterWorkTests.Load(ram);
+        Assert.NotNull(game.BeginDisplay(0xC100));
+        var work = game.DispatchAirborneBuster(task, 0, Dry, resourceBase: 0x1000);
+        Assert.Equal(X2NormalGameplayPhase.Terrain, game.Phase);
+        Assert.Equal(3, game.Player.Arm.Charged7D);
+        Assert.Equal(3, game.Player.Shot.Active35);
+        Assert.Equal(16, game.Loader.Queue.UsedUnits);
+        Assert.Equal(new byte[] { 0, 0, 1, 1, 1, 0 }, work.PriorityCounts.ToArray());
+        Assert.Equal(new X2SpriteTileTransfer[]
+        {
+            new(128, 0x6300, 0x2F9BC0, 128), new(128, 0x6400, 0x2F9C40, 128),
+            new(128, 0x6340, 0x2F9AC0, 128), new(128, 0x6440, 0x2F9B40, 128)
+        }, game.Loader.Queue.Transfers.ToArray());
+        game.ResolvePlayer(0, 0, Dry, work.WeaponHandlers, work.EffectHandlers);
+        Assert.Equal(X2NormalGameplayPhase.Camera, game.Phase);
+    }
+}

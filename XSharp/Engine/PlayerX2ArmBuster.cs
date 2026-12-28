@@ -1,6 +1,7 @@
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
@@ -9,6 +10,46 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    // CX4 emits in ascending selector order, then weapon slots, then
+    // small slots. A lower OAM index wins. DrawWorldActors paints back
+    // to front, so a later submission must be earlier in this layer.
+    internal void OrderX2ArmImage(Sprite image)
+    {
+        if (image.Priority < 0)
+            return;
+
+        static (X2PurpleBuster Root, int Rank) Submission(Sprite sprite)
+        {
+            if (sprite is X2PurpleBuster body)
+            {
+                int entry = body.Variant == 0 ? 0 : 3 - body.Variant;
+                return (body.Core ?? body, 9 * body.OriginalState.RenderClass + entry);
+            }
+            if (sprite is X2ArmTrailEffect { Producer: { } parent } trail)
+            {
+                int entry = 3 + (2 - parent.Variant) * 3 + (2 - trail.Ordinal);
+                return (parent.Core ?? parent, 9 * trail.Selector + entry);
+            }
+            return default;
+        }
+
+        var (root, rank) = Submission(image);
+        int target = image.Priority;
+        foreach (var other in sprites[image.Layer])
+        {
+            if (other == image || !other.Visible || other.MarkedToRemove ||
+                other is not (X2PurpleBuster or X2ArmTrailEffect))
+                continue;
+            var (otherRoot, otherRank) = Submission(other);
+            if (otherRoot != root)
+                continue;
+            if (otherRank < rank && other.Priority < target || otherRank > rank && other.Priority > target)
+                target = other.Priority;
+        }
+        if (target != image.Priority)
+            image.Priority = target;
+    }
+
     private EntityReference<Weapon> ShootX2BasicCharge(Player owner, Vector origin, byte id)
     {
         if (!HasX2ShotCapacity)

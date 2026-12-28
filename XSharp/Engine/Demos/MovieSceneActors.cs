@@ -152,6 +152,11 @@ internal static partial class MovieSceneActors
         {
             dispatch = charge.OriginalState.Id, facingRight = charge.Direction == Direction.RIGHT, controller = charge.OriginalState
         },
+        X2PurpleBuster { HasArmState: true } arm => new
+        {
+            dispatch = arm.NativeWeaponIndex, facingRight = arm.Direction == Direction.RIGHT,
+            coreIndex = arm.Core?.Index, arm.PoseIndex, controller = arm.OriginalState
+        },
         X2WaterBand when BaseEngine.Engine?.Player is { X2WaterActive: true } water =>
             new { dispatch = 0x20, water.WaterReference },
         X3WaterSplash { Selector: 3 } bubble =>

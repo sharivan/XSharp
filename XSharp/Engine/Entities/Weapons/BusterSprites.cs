@@ -141,7 +141,11 @@ internal static class BusterSprites
         var x2Core = sheet.AddFrameSquence("X2/ArmCore", 0);
         foreach (var box in new[] { new Box(200, 500, 186, 486, 28, 28), new Box(232, 500, 218, 484, 28, 32), new Box(266, 500, 252, 486, 28, 28) })
             x2Core.AddFrame(box, Box.EMPTY_BOX);
-        sheet.AddFrameSquence("X2/ArmSatellite", 0).AddFrame(new Box(151, 500, 143, 492, 16, 16), Box.EMPTY_BOX);
+        var satellite = new Box(151, 500, 143, 492, 16, 16);
+        sheet.AddFrameSquence("X2/ArmSatellite", 0).AddFrame(satellite, Box.EMPTY_BOX);
+        var trail = sheet.AddFrameSquence("X2/ArmTrail", 0);
+        trail.AddFrame(new Box(170, 500, 162, 492, 16, 16), Box.EMPTY_BOX);
+        trail.AddFrame(satellite, Box.EMPTY_BOX);
         var x2Impact = sheet.AddFrameSquence("X2/ArmImpact", 0);
         foreach (var box in new[] { new Box(390, 500, 376, 486, 28, 28), new Box(416, 500, 404, 488, 24, 24), new Box(441, 500, 429, 488, 24, 24), new Box(467, 500, 455, 488, 24, 24), new Box(495, 500, 481, 486, 28, 28) })
             x2Impact.AddFrame(box, Box.EMPTY_BOX);
