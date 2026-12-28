@@ -76,11 +76,9 @@ public sealed class X2BusterControl
         if (id == 1) SetChargeAnimation(0);
         else if (initializedAnimation) animation.Set(8, 4);
     }
-    public static Vector GunOrigin(Vector player, byte poseIndex, bool facingRight)
-    {
-        int dx = BusterAnimationData.GunOffsets[poseIndex], dy = BusterAnimationData.GunOffsets[poseIndex + 1];
-        return new(player.X.Floor() + (facingRight ? dx : -dx), player.Y.Floor() + dy);
-    }
+    // The common and upgraded weapons both call $01:892B with the same $06:B5F6 table.
+    public static Vector GunOrigin(Vector player, byte poseIndex, bool facingRight) =>
+        X2ArmBusterControl.GunOrigin(player, poseIndex, facingRight);
     // The firing script still owns the image and the contact box on the
     // marker visit. The next dispatch installs the flight script.
     public bool Preparing => id is 1 or 3 && (routine == 2 || routine == 6 && CanDamage) &&

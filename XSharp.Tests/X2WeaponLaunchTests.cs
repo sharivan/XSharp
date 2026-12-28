@@ -368,6 +368,34 @@ public sealed partial class LadderGapPhysicsTests
         return player;
     }
 
+    private Probe PrepareX2MovingLaunch(string id)
+    {
+        if (id == BaseEngine.CrystalHunterWeaponId) return PrepareX2Departure(id);
+        if (id != BaseEngine.BubbleSplashWeaponId) return PrepareX2Launch(id);
+        var player = PrepareX2Launch(BaseEngine.SpinWheelWeaponId);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
+        using var stream = typeof(BubbleSplashTests).Assembly.GetManifestResourceStream(BaseEngine.BubbleResource)!;
+        BaseEngine.ReadWeaponPoses(stream, 32);
+        stream.Position += 32;
+        typeof(BaseEngine).GetProperty("BubbleProgram", flags)!.SetValue(engine, new X2BubbleProgram(stream));
+        var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
+        var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
+        var sheet = new Sheet();
+        var sequence = sheet.AddFrameSquence("Original");
+        for (int i = 0; i < 32; i++) sequence.AddFrame(new Box(0, 0, 32, 32), Box.EMPTY_BOX, 1, i == 0);
+        names[BaseEngine.BubbleSheet] = sheets.Count;
+        sheets.Add(sheet);
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        actions[typeof(X2BubbleSplashWeapon).AssemblyQualifiedName!] = new(typeof(X2BubbleSplashWeapon)) { Called = true };
+        var fire = typeof(BaseEngine).GetMethod("FireBubble", flags)!.CreateDelegate<Func<Player, bool, bool>>(engine);
+        engine.RegisterSpecialWeapon(new(id, "Bubble Splash", 7168, 256) { SourceGame = OriginalGame.X2 },
+            new(p => fire(p, false)));
+        Assert.True(engine.TryUnlockWeapon(id));
+        Assert.True(engine.TrySelectWeapon(id));
+        return player;
+    }
+
     private static void CompleteX2LaunchMotion(Player player, Weapon shot)
     {
         // Player collision already resolved at (100,100). The weapon pass reads
@@ -385,9 +413,11 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(BaseEngine.StrikeChainWeaponId, false)]
     [InlineData(BaseEngine.StrikeChainWeaponId, true)]
     [InlineData(BaseEngine.SpeedBurnerWeaponId, false)]
+    [InlineData(BaseEngine.CrystalHunterWeaponId, false)]
+    [InlineData(BaseEngine.BubbleSplashWeaponId, false)]
     public void X2WeaponLaunchRetainsFallPhaseUntilTheWeaponPass(string id, bool charged)
     {
-        var player = PrepareX2Launch(id);
+        var player = PrepareX2MovingLaunch(id);
         int energy = engine.GetWeaponEnergy(id);
         var slots = engine.X2WeaponPool().Pool;
         Assert.True(slots.TryAllocate(1000, out _));
@@ -403,6 +433,34 @@ public sealed partial class LadderGapPhysicsTests
             CompleteX2LaunchMotion(player, shot);
             Assert.Equal(new Vector(112.25 + (direction == Direction.RIGHT ? 25 : -25), 103.75 - 8 + age / 4), shot.Origin);
             shot.Kill();
+        }
+    }
+
+    [Theory]
+    [InlineData(PlayerState.FALL, false)]
+    [InlineData(PlayerState.FALL, true)]
+    [InlineData(PlayerState.JUMP, false)]
+    [InlineData(PlayerState.JUMP, true)]
+    public void X2ReservationsUseTheControllerEvenWhenTheAtlasIsOnAnotherCell(PlayerState state, bool right)
+    {
+        var player = PrepareX2Launch(BaseEngine.StrikeChainWeaponId);
+        var direction = right ? Direction.RIGHT : Direction.LEFT;
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+        for (int age = 0; age < 12; age++)
+        {
+            player.SetFiringPose(state, direction, 0);
+            if (state == PlayerState.FALL)
+                typeof(Player).GetField("x1FallGunAge", fields)!.SetValue(player, (byte)age);
+            else
+            {
+                typeof(Player).GetField("jumping", fields)!.SetValue(player, true);
+                typeof(Player).GetField("immediateWalkingJump", fields)!.SetValue(player, false);
+                typeof(Player).GetField("jumpingFrames", fields)!.SetValue(player, age + 1);
+            }
+            var expected = player.Origin.RoundToFloor() + new Vector(right ? 25 : -25,
+                state == PlayerState.FALL ? -8 + age / 4 : age < 4 ? -6 : -8);
+            Assert.Equal(expected, player.SpecialWeaponGunOrigin);
+            Assert.Equal(expected, player.FiringGunOrigin);
         }
     }
 

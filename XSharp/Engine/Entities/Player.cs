@@ -174,11 +174,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.AddFrame(8, 2, 230, 333, 30, 33, 10);
         sequence.AddFrame(8, 3, 198, 332, 30, 34, 10);
 
+        // The motion and firing cells below use the original OBJ pivots.
+        // AddFrame offsets are relative to the current hitbox top left.
         sequence = spriteSheet.AddFrameSquence("Shooting");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(8, 3, 365, 29, 30, 34, 4);
-        sequence.AddFrame(8, 3, 402, 29, 29, 34, 12, true);
+        sequence.AddFrame(10, 3, 365, 29, 30, 34, 4);
+        sequence.AddFrame(10, 3, 402, 29, 29, 34, 12, true);
 
         sequence = spriteSheet.AddFrameSquence("PreWalking");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
@@ -188,66 +190,66 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence = spriteSheet.AddFrameSquence("Walking");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, 3, 50, 67, 20, 34, 1, true);
-        sequence.AddFrame(3, 4, 75, 67, 23, 35, 2);
-        sequence.AddFrame(7, 3, 105, 68, 32, 34, 3);
-        sequence.AddFrame(10, 2, 145, 68, 34, 33, 3);
-        sequence.AddFrame(5, 2, 190, 68, 26, 33, 3);
-        sequence.AddFrame(3, 3, 222, 67, 22, 34, 2);
-        sequence.AddFrame(5, 4, 248, 67, 25, 35, 2);
-        sequence.AddFrame(5, 3, 280, 67, 30, 34, 3);
-        sequence.AddFrame(8, 2, 318, 68, 34, 33, 3);
-        sequence.AddFrame(7, 2, 359, 68, 29, 33, 3);
-        sequence.AddFrame(1, 3, 50, 67, 20, 34);
+        sequence.AddFrame(-1, 3, 50, 67, 20, 34, 1, true);
+        sequence.AddFrame(2, 4, 75, 67, 23, 35, 2);
+        sequence.AddFrame(6, 3, 105, 68, 32, 34, 3);
+        sequence.AddFrame(8, 2, 145, 68, 34, 33, 3);
+        sequence.AddFrame(4, 2, 190, 68, 26, 33, 3);
+        sequence.AddFrame(1, 3, 222, 67, 22, 34, 2);
+        sequence.AddFrame(3, 4, 248, 67, 25, 35, 2);
+        sequence.AddFrame(4, 3, 280, 67, 30, 34, 3);
+        sequence.AddFrame(7, 2, 318, 68, 34, 33, 3);
+        sequence.AddFrame(5, 2, 359, 68, 29, 33, 3);
+        sequence.AddFrame(-1, 3, 50, 67, 20, 34);
 
         sequence = spriteSheet.AddFrameSquence("ShootWalking");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, 3, 41, 107, 29, 34, 1, true);
-        sequence.AddFrame(3, 4, 76, 107, 32, 35, 2);
-        sequence.AddFrame(7, 3, 115, 108, 35, 34, 3);
-        sequence.AddFrame(10, 2, 159, 108, 38, 33, 3);
-        sequence.AddFrame(5, 2, 204, 108, 34, 33, 3);
-        sequence.AddFrame(3, 3, 246, 107, 31, 34, 2);
-        sequence.AddFrame(5, 4, 284, 107, 33, 35, 2);
-        sequence.AddFrame(5, 3, 326, 107, 35, 34, 3);
-        sequence.AddFrame(8, 2, 369, 108, 37, 33, 3);
-        sequence.AddFrame(7, 2, 413, 108, 35, 33, 3);
-        sequence.AddFrame(1, 3, 41, 107, 29, 34);
+        sequence.AddFrame(-1, 3, 41, 107, 29, 34, 1, true);
+        sequence.AddFrame(2, 4, 76, 107, 32, 35, 2);
+        sequence.AddFrame(5, 3, 115, 108, 35, 34, 3);
+        sequence.AddFrame(8, 2, 159, 108, 38, 33, 3);
+        sequence.AddFrame(4, 2, 204, 108, 34, 33, 3);
+        sequence.AddFrame(1, 3, 246, 107, 31, 34, 2);
+        sequence.AddFrame(3, 4, 284, 107, 33, 35, 2);
+        sequence.AddFrame(5, 2, 326, 107, 35, 34, 3);
+        sequence.AddFrame(7, 2, 369, 108, 37, 33, 3);
+        sequence.AddFrame(5, 2, 413, 108, 35, 33, 3);
+        sequence.AddFrame(-1, 3, 41, 107, 29, 34);
 
         sequence = spriteSheet.AddFrameSquence("Jumping");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, 0, 6, 148, 25, 37, 3);
-        sequence.AddFrame(-5, 1, 37, 148, 15, 41);
+        sequence.AddFrame(-1, 4, 6, 148, 25, 37, 3);
+        sequence.AddFrame(-5, 5, 37, 148, 15, 41);
 
         sequence = spriteSheet.AddFrameSquence("ShootJumping");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, 0, 201, 148, 29, 37, 3);
-        sequence.AddFrame(-5, 1, 240, 148, 24, 41);
+        sequence.AddFrame(-1, 4, 201, 148, 29, 37, 3);
+        sequence.AddFrame(-5, 5, 240, 148, 24, 41);
 
         sequence = spriteSheet.AddFrameSquence("GoingUp");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(-1, 5, 56, 146, 19, 46, 1, true);
+        sequence.AddFrame(-1, 8, 56, 146, 19, 46, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("ShootGoingUp");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(-1, 5, 271, 146, 27, 46, 1, true);
+        sequence.AddFrame(-1, 8, 271, 146, 27, 46, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("Falling");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, 5, 80, 150, 23, 41, 4);
-        sequence.AddFrame(5, 6, 108, 150, 27, 42, 1, true);
+        sequence.AddFrame(2, 4, 80, 150, 23, 41, 4);
+        sequence.AddFrame(5, 3, 108, 150, 27, 42, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("ShootFalling");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, 5, 304, 150, 31, 41, 4);
-        sequence.AddFrame(5 - 3, 6, 341, 150, 31, 42, 1, true);
+        sequence.AddFrame(2, 4, 304, 150, 31, 41, 4);
+        sequence.AddFrame(2, 3, 341, 150, 31, 42, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("Landing");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
@@ -274,36 +276,36 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence = spriteSheet.AddFrameSquence("Dashing");
         sequence.OriginOffset = -DASHING_HITBOX.Origin - DASHING_HITBOX.Mins;
         sequence.Hitbox = DASHING_HITBOX;
-        sequence.AddFrame(14, 7, 34, 341, 38, 26, 1, true);
+        sequence.AddFrame(9, 6, 34, 341, 38, 26, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("ShootDashing");
         sequence.OriginOffset = -DASHING_HITBOX.Origin - DASHING_HITBOX.Mins;
         sequence.Hitbox = DASHING_HITBOX;
-        sequence.AddFrame(14, 7, 115, 341, 48, 26, 1, true);
+        sequence.AddFrame(9, 6, 115, 341, 48, 26, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("PostDashing");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 0, 4, 335, 28, 31, 8);
+        sequence.AddFrame(4, 0, 4, 335, 28, 31, 8);
 
         sequence = spriteSheet.AddFrameSquence("ShootPostDashing");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 0, 76, 335, 37, 31, 8);
+        sequence.AddFrame(4, 0, 76, 335, 37, 31, 8);
 
         sequence = spriteSheet.AddFrameSquence("WallSliding");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 5, 5, 197, 25, 42, 5);
-        sequence.AddFrame(9, 7, 33, 196, 27, 43, 6);
-        sequence.AddFrame(9, 8, 64, 196, 28, 42, 1, true);
+        sequence.AddFrame(4, 5, 5, 197, 25, 42, 5);
+        sequence.AddFrame(8, 7, 33, 196, 27, 43, 6);
+        sequence.AddFrame(8, 6, 64, 196, 28, 42, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("ShootWallSliding");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 2 - 3, 158, 200, 31, 39, 5);
-        sequence.AddFrame(9 + 5, 7, 201, 196, 32, 43, 6);
-        sequence.AddFrame(9 + 4, 8, 240, 196, 32, 42, 1, true);
+        sequence.AddFrame(4, 2, 158, 200, 31, 39, 5);
+        sequence.AddFrame(13, 7, 201, 196, 32, 43, 6);
+        sequence.AddFrame(12, 6, 240, 196, 32, 42, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("WallJumping");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
@@ -335,7 +337,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence = spriteSheet.AddFrameSquence("ShootLadder");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 14, 137, 261, 26, 48, 16, true);
+        sequence.AddFrame(6, 10, 137, 261, 26, 48, 16, true);
 
         sequence = spriteSheet.AddFrameSquence("TopLadderClimbing");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;

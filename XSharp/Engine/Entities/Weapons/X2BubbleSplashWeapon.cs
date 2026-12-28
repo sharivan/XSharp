@@ -90,6 +90,11 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
         Sync();
     }
 
+    // $01:901E calls $01:892B after X has moved. Reapplying the spawn
+    // argument here would discard both that position and the slot fractions.
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        (name != nameof(Origin) || Charged) && base.RestorePropertyOnSpawn(name);
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();

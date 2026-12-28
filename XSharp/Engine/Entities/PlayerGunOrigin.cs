@@ -214,10 +214,10 @@ public partial class Player
     {
         get
         {
-            if (X2ContactShot is { } contact)
-                return X2BusterControl.GunOrigin(Origin, contact.Pose, contact.Facing == Direction.RIGHT);
-            if ((X2DashGunPose ?? X2GroundGunPose) is byte pose)
-                return X2BusterControl.GunOrigin(Origin, pose, Direction == Direction.RIGHT);
+            // $08:B781 publishes the controller flag before changing animation.
+            // Reserve the same socket used on dispatch and by $01:9A7E on the chain.
+            if (CaptureX2GunPose() is byte pose)
+                return X2BusterControl.GunOrigin(Origin, pose, X2ShotDirection == Direction.RIGHT);
             var direction = X3ContactShot?.Facing ?? (WallSliding ? Direction.Oposite() : Direction);
             if (TryGetMotionGunOrigin(direction, out var gun)) return gun;
             var offset=GetShotOrigin()+new Vector(Consts.LEMON_HITBOX.Width*.5,Consts.LEMON_HITBOX.Height*.5);
