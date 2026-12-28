@@ -13,6 +13,16 @@ public sealed class MorphMothLink : Sprite
     private int index;
     public override int ControllerPriority => index == MorphMothThread.HeadIndex ? 1 : 2;
 
+    // The thread updates after the body, but its overlapping links belong
+    // behind the Cx4 cocoon, including when the chain is rebuilt.
+    protected override int GetSpawnPriority(IReadOnlyList<Sprite> sprites)
+    {
+        if (owner?.Target is { } body)
+            for (int i = 0; i < sprites.Count; i++)
+                if (sprites[i] == body) return i;
+        return base.GetSpawnPriority(sprites);
+    }
+
     [Precache]
     internal static void Precache() { } // The encounter owns the shared atlas.
 

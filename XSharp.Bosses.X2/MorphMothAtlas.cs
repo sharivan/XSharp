@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 
 using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Graphics;
 
 namespace XSharp.Bosses.X2;
@@ -9,6 +10,7 @@ namespace XSharp.Bosses.X2;
 public static class MorphMothAtlas
 {
     public const string Sheet = "X2.MorphMoth";
+    internal const string HitPalette = Sheet + ".Hit";
     public readonly record struct Cut(int X, int Y, int Width, int Height, int HotspotX, int HotspotY);
 
     public static string Sequence(int group) => group switch
@@ -97,6 +99,11 @@ public static class MorphMothAtlas
         for (int i = 0; i < rgb.Length; ++i)
             colors[i + 1] = Color.FromBgra(0xFF000000u | (uint)rgb[i]);
 
+        // The atlas combines two 4bpp rows. OBJ flashing uses the original
+        // color number within each row, even for indices above 15 here.
+        var flash = Enemy.FLASHING_PALETTE;
+        engine.PrecachePalette(HitPalette, [.. flash, flash[1], flash[2], flash[3],
+            flash[4], flash[5], flash[6], flash[15], flash[10]]);
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, colors);
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(typeof(MorphMothAtlas).Assembly, "MorphMoth.png");

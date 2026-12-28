@@ -36,7 +36,8 @@ public static class MorphMothTerrain
 
     /// <summary>Apply one of eight $03:B16C updates. The callback takes world
     /// pixel X, Y and a foreground map ID. Writes must be local to this room.</summary>
-    public static void OpenRoofPair(bool rematch, int step, Action<int, int, int> setMap)
+    public static void OpenRoofPair(bool rematch, int step, Action<int, int, int> setMap,
+        Action<int, int>? explode = null)
     {
         if ((uint)step >= 8)
             throw new ArgumentOutOfRangeException(nameof(step));
@@ -55,7 +56,9 @@ public static class MorphMothTerrain
         };
         setMap(center - distance, y, leftTop);
         setMap(center - distance, y + 16, leftBottom);
+        explode?.Invoke(center - distance, y + 16);
         setMap(center + distance, y, rightTop);
         setMap(center + distance, y + 16, rightBottom);
+        explode?.Invoke(center + distance, y + 16);
     }
 }

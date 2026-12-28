@@ -34,6 +34,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
     public Body Control { get; private set; } = new();
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    protected override bool UsesSingleHitFlash => false;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
     // Older named saves counted elapsed visits on this actor. Keep the
@@ -163,7 +164,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
 
         Visible = !outside && Control.State is not (Phase.LoadCocoon or Phase.RequestMoth or Phase.LoadMoth);
         PaletteName = Control.State < Phase.StartDeath && Control.Recovery > 0 && !Control.Burning && (frame & 2) != 0
-            ? "flashingPalette" : MorphMothAtlas.Palette(Group);
+            ? MorphMothAtlas.HitPalette : MorphMothAtlas.Palette(Group);
         var cocoon = Animations[0];
         var wings = Animations[1];
         var body = Animations[2];
@@ -176,7 +177,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
         if (!Control.Adult)
         {
             cocoon.CurrentFrame = Timeline.Pose(Group, Control.Script, AnimationAge);
-            cocoon.Rotation = (FixedSingle)((128 - (Control.Angle >> 8)) * System.Math.PI / 256);
+            cocoon.Rotation = (FixedSingle)(((Control.Angle >> 8) - 128) * System.Math.PI / 256);
             cocoon.Scale = Control.Scale == 0 ? 1 : (FixedSingle)4096 / Control.Scale;
         }
         else if (Control.State >= Phase.StartFlight)
@@ -225,7 +226,8 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
             case Event.RoofPair:
                 var layout = Engine.World.ForegroundLayout;
                 MorphMothTerrain.OpenRoofPair(Control.Rematch, signal.Value,
-                    (x, y, id) => layout.SetMapLocal(new Vector(x, y), layout.GetMapByID(id)));
+                    (x, y, id) => layout.SetMapLocal(new Vector(x, y), layout.GetMapByID(id)),
+                    (x, y) => Engine.SpawnSilentX2Explosion(new Vector(x, y)));
                 break;
             case Event.AttachWings:
                 Engine.SetCameraConstraints(Origin, Array.Empty<Vector>(),

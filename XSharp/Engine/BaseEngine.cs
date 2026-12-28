@@ -7765,6 +7765,28 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Player?.CurrentStateID, RNG.Value));
     }
 
+    // $08:E0BE allocates the X2 small effect independently for each map
+    // change. The calling event supplies its own sound once for the pair.
+    public void SpawnSilentX2Explosion(Vector origin)
+    {
+        if (Content.SilentX2Explosion is { } spawn)
+        {
+            spawn(this, origin);
+            return;
+        }
+
+        var pool = SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40);
+        if (!pool.Pool.HasFree || !Entities.TryCreate<ExplosionEffect>(out var reference))
+            return;
+        var effect = reference.Target;
+        if (!pool.TryReserveUntilDeath(effect, out var slot))
+            throw new InvalidOperationException("Expected a free X2 explosion slot.");
+        effect.Origin = slot.Address == 0 ? origin : slot.ApplyFractions(origin);
+        effect.EffectSound = ExplosionEffectSound.NONE;
+        effect.NativeSoundGame = XSharp.Engine.Content.OriginalGame.X2;
+        effect.Spawn();
+    }
+
     /// <summary>Spawns the shared explosion without exposing the internal effect implementation to optional content.</summary>
     public void SpawnExplosion(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1)
     {
