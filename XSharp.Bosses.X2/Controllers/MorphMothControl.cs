@@ -25,7 +25,7 @@ public sealed class MorphMothControl
         AddLink, RemoveLink, ClearLinks, ReleaseThread, RequestThread, ReadRandom,
         Shed, SpinShot, ShakeX, ShakeY, RoofPair, SplitShell, ReplaceWithMoth,
         AttachWings, WingPose, Scatter, StartRay, HitPlayer, StopRay,
-        BeginDeath, RemoveWings, StageClear, RematchClear
+        BeginDeath, RemoveWings, StageClear, RematchClear, RefreshRay
     }
 
     [XSharp.Serialization.Serializable]
@@ -714,6 +714,9 @@ public sealed class MorphMothControl
                 }
                 break;
             case Phase.Beam:
+                // $29:8C4E reprograms the window before checking expiry.
+                // A normal hit can have cleared it on the previous visit.
+                emit?.Invoke(new(Event.RefreshRay));
                 if (--Timer == 0)
                 {
                     emit?.Invoke(new(Event.StopRay));

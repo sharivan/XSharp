@@ -179,7 +179,7 @@ public abstract partial class BaseEngine
     {
         var window = Player?.GigaWindow;
         PrepareSearchlight(window?.Active == true);
-        if (!Editing && snesPass != null && window?.Active != true && RenderCentipedeAlarm()) return true;
+        if (!Editing && snesPass != null && window?.Active != true && RenderX2WorldColor()) return true;
         if (Editing || snesPass == null || window?.Active != true)
             return false;
         window.CopyWindowRows(snesWindowOne, snesWindowTwo);

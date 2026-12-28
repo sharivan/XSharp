@@ -44,7 +44,7 @@ public partial class CommonEnemyIntegrationTests
         engine.PrecachePalette("flashingPalette", Enemy.FLASHING_PALETTE);
         typeof(MorphMothAtlas).GetMethod("Precache", BindingFlags.Static | BindingFlags.NonPublic)!
             .Invoke(null, [engine]);
-        var body = engine.Entities.Create<MorphMoth>(new { Origin = new Vector(128, 96) }).Target;
+        var body = engine.CreateBoss<MorphMoth>(new Vector(128, 96)).Target;
         body.Spawn();
         engine.CompleteGameplaySpawns();
         body.Control.Advance(new());

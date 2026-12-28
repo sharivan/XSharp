@@ -86,6 +86,9 @@ use nearby sheet examples. Adult poses 5, 7, 8, 13, 14 and the composite
 previews still have differences from the reconstructed assemblies.
 In particular the $4B resource ends before the bottom row addressed by
 some parts of poses 13 and 14. Additional tile residency needs verification.
-No full-fight rendering parity is claimed. Native scanline updates, motion
-between slices, palette timing, the separate beam effect and live overlap
-priority need independent checks.
+The merged atlas now has an equally sized hit palette. The extra fire
+colors map back to their 4bpp indices before the hit row is selected.
+The thread retains its own palette and is inserted behind the pivot.
+The [beam checks](README.md#presentation-and-beam-checks) cover the Cx4
+window and fixed-color writes. Exact motion between slices and full
+hardware overlap priority still require an independent live capture.

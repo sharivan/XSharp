@@ -32,12 +32,12 @@ public abstract partial class BaseEngine
         return true;
     }
 
-    private bool RenderCentipedeAlarm()
+    private bool RenderX2WorldColor()
     {
-        if (!ConfigureCentipedeAlarm()) return false;
+        if (!ConfigureX2WorldColor()) return false;
 
-        // The stage backdrop has already been cleared. $2131 = $13
-        // preserves that color and applies the same sum to both map planes.
+        // Both effects preserve the backdrop and add the same fixed color
+        // to BG1 and BG2. The beam restricts that sum to the color window.
         BeginHighwayLighting();
         bool background = drawBackground && GameplayLayerVisible("background");
         bool lower = drawDownLayer && GameplayLayerVisible("foreground");

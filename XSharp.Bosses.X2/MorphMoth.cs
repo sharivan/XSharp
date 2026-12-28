@@ -11,7 +11,6 @@ using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Parity;
-using XSharp.Graphics;
 using Event = XSharp.Bosses.X2.MorphMothControl.Event;
 using Body = XSharp.Bosses.X2.MorphMothControl;
 using Phase = XSharp.Bosses.X2.MorphMothControl.Phase;
@@ -20,10 +19,11 @@ using Contact = XSharp.Bosses.X2.MorphMothContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.ISerializableListener
+public sealed class MorphMoth : Boss, ICameraShakeSource, IX2BeamSource, XSharp.Serialization.ISerializableListener
 {
     private const string Overlay = "Overlay-5A";
     private bool outside, ray, hideWings;
+    private byte beamColor, nextBeamColor;
     private int wingAge, wingScript;
     private SteppedShakeControl shakeX = new(), shakeY = new();
     public Vector CameraShakeOffset => new(shakeX.Offset, shakeY.Offset);
@@ -85,6 +85,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
         shakeY = new();
         AnimationAge = wingAge = wingScript = 0;
         ray = hideWings = false;
+        beamColor = nextBeamColor = 0;
         pendingHit = null;
         outside = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
@@ -238,7 +239,14 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
                 wingAge = 0;
                 hideWings = false;
                 break;
-            case Event.StartRay: ray = true; break;
+            case Event.StartRay:
+            case Event.RefreshRay:
+                // $29:8F74 indexes the seven RGB triples at $06:D64F.
+                // $29:8C41 resets the cursor *after* the first register write.
+                ray = true;
+                beamColor = nextBeamColor;
+                nextBeamColor = signal.Kind == Event.StartRay ? (byte)0 : (byte)((beamColor + 1) % 7);
+                break;
             case Event.StopRay: ray = false; break;
             case Event.HitPlayer: Hurt(Engine.Player, signal.Value); break;
             case Event.BeginDeath: Die(); break;
@@ -275,19 +283,10 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, XSharp.Serialization.I
         return hit;
     }
 
-    public override void Render(IRenderTarget target)
-    {
-        base.Render(target);
-        if (!ray || !Visible) return;
-        var start = Origin + new Vector(Control.Right ? 6 : -20, 6);
-        var delta = X2Cx4Geometry.Velocity(-Control.Angle, 384 * 256);
-        ReadOnlySpan<int> colors = [0x0000FF, 0x00FF00, 0x00FFFF, 0xFF0000, 0xFF00FF, 0xFFFF00, 0xFFFFFF];
-        for (int i = 0; i < 15; i++)
-        {
-            var point = start + new Vector(i, 0);
-            Engine.DrawLine(point, point + delta, 1, Color.FromBgra(unchecked((int)0xFF000000) | colors[(i + Control.Timer) % 7]));
-        }
-    }
+    public X2Beam? ActiveBeam => ray && Alive && !MarkedToRemove && Visible
+        ? new X2Beam(Origin.X.Floor() + (Control.Right ? 6 : -20), Origin.Y.Floor() + 6,
+            Control.Angle, beamColor + 1)
+        : null;
 
     internal static byte Column(Sprite attacker) =>
         attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true,

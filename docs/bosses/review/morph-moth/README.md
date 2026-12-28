@@ -35,14 +35,41 @@ Selector $26 at the door advances the near edge to $1400.
   animation, contact, projectile, terrain and thread tests are complementary
   checks.
 
+## Presentation and beam checks
+
+The controller and renderer use the same latched Cx4 heading. At $29:8BB1
+the original measures player minus body and clamps the result to 32–128
+facing right or 128–224 facing left. $29:8E9C submits two copies of
+`(128 - heading) & 511` and an 8.8 bias of $0F00. The origin is six pixels
+below the body and either six pixels right or twenty left. The window
+extends down the screen. The hit test uses the angular interval in the
+[controller review](../X2-MorphMoth.md), independently of the raster edges.
+
+$29:8F74 adds a single color from $06:D64F inside window one on BG1–3
+and the upper four OBJ palettes. The color cursor resets after the latch
+write. The expiry update writes once more before disabling the window.
+A normal hit clears this update's window. The next beam visit rewrites it.
+A stun leaves that state. [The CPU probe](../../../../tools/parity/test_x2_moth_beam.py)
+runs the two original host routines and Cx4 commands with mathematical
+table entries. It checks both HDMA pages, facing limits, damage, color
+writes, expiry and a second latch. Animation selection and the sound
+and player-damage calls end at their service boundaries.
+
+The managed regressions exercise the embedded sheet, all twelve
+overlapping thread segments, the pivot in both directions, the merged
+flash palette and both ceiling edits per side. The room emits one cue
+and attempts two independent small effects per pair. A separate test
+checks X2 small-pool availability at zero, one and two free slots.
+The compositor tests sample the first active row, a lower row, the
+disabled prefix and the final row on both map and object layers.
+
 ## Remaining work
 
-Stage 12 still needs teleporter admission and hub return. Check hardware
-slot exhaustion, the exact CX4 distortion and scanline color window,
-burn particles, audio cadence and the native defeat service against a live
-capture. The renderer uses a scaled and rotated cocoon and a colored line
-fan for the ray. The package regression exercises the host with injected
-combat hits. It cannot establish frame-by-frame original gameplay parity.
+Stage 12 still needs teleporter admission and hub return. Check the exact
+Cx4 distortion, burn particles, audio cadence, live compositor output and
+the native defeat service against a complete capture. The renderer uses
+a scaled and rotated cocoon. The package regression uses injected combat
+hits and cannot establish frame-by-frame original gameplay parity.
 
 ## Package regression
 
