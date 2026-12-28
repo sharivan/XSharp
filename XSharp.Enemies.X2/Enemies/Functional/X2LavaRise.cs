@@ -33,6 +33,9 @@ internal sealed class X2LavaRise : Sprite, ICameraEnemyMarker, IBackgroundScroll
     public PlayerSolidContact GetPlayerSolidContact(Player player) => new(contact);
     public bool ControlsBackground => Alive && !MarkedToRemove && phase != Phase.Setup;
     public bool BackgroundVisible => phase is not (Phase.Countdown or Phase.Hide);
+    // The moving BG2 page uses priority tiles. The shaft is opaque on
+    // low BG1, while X and high BG1 rock faces still cover the lava.
+    public bool UpperBackgroundOverTerrain => BackgroundVisible;
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition => Engine.Camera.LeftTop.RoundToFloor() + (1920, 1280) - Origin.RoundToFloor();
     internal bool Exiting => phase is Phase.Exit or Phase.Hide;

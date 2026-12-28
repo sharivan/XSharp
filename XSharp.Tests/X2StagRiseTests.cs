@@ -53,6 +53,39 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X2StagLavaBodyCoversTheOpaqueShaftButStaysBehindXAndTheRockFaces()
+    {
+        using var graphics = new StageGraphics(engine);
+        var (_, actor) = SpawnStagRise(800, 2288, geometry: true);
+        var root = PalettePackage("X2", 4);
+        LoadStageGraphics(root, root.DefaultResources);
+        TickStagRise(actor, 34);
+        var scroll = Assert.IsAssignableFrom<IBackgroundScrollSource>(actor);
+        Assert.Same(scroll, BackgroundLayout.FindScroll());
+        Assert.True(scroll.BackgroundVisible);
+
+        // Near stage items 31 and 33, BG1's lower layer is an opaque brown field.
+        // Translate the BG2 page by the live surface position and sample below its crest.
+        actor.Origin = (896, 2312);
+        Vector shaft = new Vector(860, 2353) + Consts.WORLD_OFFSET;
+        Vector bg = shaft + scroll.BackgroundCameraPosition - engine.Camera.LeftTop.RoundToFloor();
+        var low = engine.World.ForegroundLayout.GetMapFrom(shaft);
+        var high = engine.World.BackgroundLayout.GetMapFrom(bg);
+        var cliff = engine.World.ForegroundLayout.GetMapFrom(shaft + (40, 0));
+        Assert.False(low[0, 1].UpLayer);
+        Assert.True(cliff[0, 0].UpLayer);
+        Assert.True(high[1, 1].UpLayer);
+        Assert.NotEqual(0, StagMaps(engine.ForegroundTilemap, [low.ID])[28] & 15);
+        for (int page = 0; page < 3; page++)
+        {
+            engine.UpdateX2VolcanoTiles(page, rising: true);
+            Assert.All(StagMaps(engine.BackgroundTilemap, [high.ID]), pixel => Assert.InRange(pixel, (byte)65, (byte)71));
+        }
+        Assert.True(scroll.UpperBackgroundOverTerrain);
+        Assert.False(scroll.UpperBackgroundOverActors);
+    }
+
+    [Fact]
     public void X2StagRiseHidesBg2ForTheCountdownThenPublishesTheMovingAnchor()
     {
         var (player, actor) = SpawnStagRise(656, 2500);
@@ -61,6 +94,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(896, 2704), actor.Origin);
         Assert.True(source.ControlsBackground);
         Assert.False(source.BackgroundVisible);
+        Assert.False(source.UpperBackgroundOverTerrain);
         TickStagRise(actor, 32);
         Assert.False(source.BackgroundVisible);
         TickStagRise(actor);
