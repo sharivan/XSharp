@@ -1,3 +1,5 @@
+using Moq;
+using Moq.Protected;
 using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Enemies.X2;
@@ -6,6 +8,8 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
+using XSharp.Engine.Sound;
+using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -13,6 +17,89 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X2GreenhousePlatformPublishesTheMovingLayerAndRequestsTheVisibleMotor(bool audio)
+    {
+        var (parent, follow, scan) = PrepareGreenhousePlatform();
+        scan(2144);
+        engine.CompleteGameplaySpawns();
+        follow.Change(default, BackgroundFollowMode.Hold);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        void Step(int tick)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)tick);
+            StepScenery(parent);
+            StepScenery(follow);
+        }
+        Step(31);
+        Assert.Empty(cues);
+        Step(32);
+        if (audio)
+        {
+            Assert.Contains(cues, cue => cue is { Command: 0x71, Context: "Song-14" });
+            cues.Clear();
+            Step(33);
+            follow.Hide();
+            Step(64);
+            Assert.Empty(cues);
+            follow.Show();
+            Step(96);
+            Assert.Equal(0x71, Assert.Single(cues).Command);
+            return;
+        }
+
+        var scroll = BackgroundLayout.FindScroll();
+        Assert.True(scroll.BackgroundVisible);
+        Assert.True(scroll.UpperBackgroundOverTerrain);
+        Assert.False(scroll.UpperBackgroundOverActors);
+        Assert.Equal(5, scroll.RepeatingSceneRow);
+        follow.Change(default, BackgroundFollowMode.Half);
+        Assert.False(BackgroundLayout.FindScroll().UpperBackgroundOverTerrain);
+        Assert.Null(scroll.RepeatingSceneRow);
+    }
+
+    [Fact]
+    public void X2GreenhousePlatformRendersTheSameLoadedRowAtAllFiveContacts()
+    {
+        using var graphics = new StageGraphics(engine);
+        var (parent, follow, scan) = PrepareGreenhousePlatform();
+        scan(2144);
+        engine.CompleteGameplaySpawns();
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>())
+            .Returns<int>(id => new Mock<Scene>(id).Object);
+        var root = PalettePackage("X2", 2);
+        var loader = LoadStageGraphics(root, root.DefaultResources);
+        loader.ApplyGeometry(engine);
+        Set("checkpoints", new List<EntityReference<Checkpoint>>());
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(Checkpoint).AssemblyQualifiedName!] =
+            new(typeof(Checkpoint)) { Called = true };
+        loader.ApplyCheckpoints(engine);
+        engine.RecordRespawnCheckpoint(engine.Checkpoints[0]);
+        follow.Change(default, BackgroundFollowMode.Hold);
+        var layout = engine.World.BackgroundLayout;
+        var scene = Mock.Get(layout[5, 0]);
+        foreach (var child in engine.Entities.OfType<GreenhousePlatform>().Where(p => p.PlatformNumber != 0))
+        {
+            // A rider can be anywhere in a 256 px screen, including a
+            // viewport crossing the resident page's vertical boundary.
+            foreach (int top in new[] { 24, 176 })
+            {
+                engine.Camera.LeftTop = child.Origin - (128, top);
+                follow.ApplyPlatformAnchor(new Vector(128, 1392) - parent.Origin, 5);
+                scene.Invocations.Clear();
+                BackgroundLayout.RenderGrid(layout, 1, follow);
+                var draws = scene.Invocations.Where(i => i.Method.Name == "RenderLayer")
+                    .Select(i => (Box)i.Arguments[^1]).ToList();
+                // Resident source Y=1392 is 112 pixels below the page origin.
+                Assert.Contains(draws, b => b.Left + 128 == child.Origin.X &&
+                    b.Top + 112 == child.Origin.Y + Consts.WORLD_OFFSET.Y);
+            }
+        }
+    }
+
     private (GreenhousePlatform Parent, BackgroundFollow Follow, Action<int> Scan) PrepareGreenhousePlatform(bool bounded = true)
     {
         PrepareEventSpawning();

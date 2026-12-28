@@ -25,6 +25,8 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     internal bool Rising => riseRemaining != 0;
     public bool BackgroundVisible => !hidden;
     public bool ControlsBackground => Enabled;
+    [field: NamedSnapshotOnly] public int? RepeatingSceneRow { get; private set; }
+    public bool UpperBackgroundOverTerrain => RepeatingSceneRow.HasValue;
     public Vector BackgroundCameraPosition { get; private set; }
     public BackgroundFollowMode Mode { get; private set; }
     public Vector Offset { get; private set; }
@@ -150,8 +152,18 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
 
     private void ClearHeldAnchor()
     {
+        RepeatingSceneRow = null;
         heldAnchor = null;
         pendingPivot = null;
+    }
+
+    // $00:D228 writes full scroll words. The PPU keeps sampling the same
+    // loaded pair of screens as the platform crosses a page edge.
+    public void ApplyPlatformAnchor(Vector offset, int row)
+    {
+        ApplyCameraAnchor(offset);
+        if (Enabled && Mode == BackgroundFollowMode.Hold && !Rising && !interruptedRise)
+            RepeatingSceneRow = row;
     }
 
     // $80:DF1E. X1 modes $02, $04, $0C and $0E are the checkpoint and

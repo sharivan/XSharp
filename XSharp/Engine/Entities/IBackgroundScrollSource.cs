@@ -13,4 +13,6 @@ public interface IBackgroundScrollSource
     (int Red, int Green, int Blue) BackgroundAddition => default;
     Vector BackgroundCameraPosition { get; }
     bool RepeatHorizontally { get; }
+    /// <summary>Resident 256-pixel source row when vertical scroll wraps in a loaded tilemap.</summary>
+    int? RepeatingSceneRow => null;
 }

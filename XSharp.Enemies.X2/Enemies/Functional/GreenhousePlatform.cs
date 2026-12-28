@@ -1,6 +1,8 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 
@@ -17,6 +19,9 @@ internal sealed class GreenhousePlatform : Sprite, IPlayerSolidContactSource
     internal int PlatformNumber { get; private set; }
     internal int ReturnTicks { get; private set; }
     internal ushort SlotAddress => slot.Address;
+
+    [Precache]
+    internal static void Precache() => Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-14");
 
     // The parent submits its position to the newly updated camera ($00:D228).
     // The receiver and the type-2 transition run next, in that order.
@@ -103,7 +108,11 @@ internal sealed class GreenhousePlatform : Sprite, IPlayerSolidContactSource
             // $02:B924 compares the previous integer X at $09FA, including equality on the west side.
             if (previousPlayerX <= 2672 && x > 2672) follow.Hide();
             else if (previousPlayerX > 2672 && x <= 2672) follow.Show();
-            follow.ApplyCameraAnchor(new Vector(128, 1392) - Origin.RoundToFloor());
+            // $02:B85A checks the BG2 mask after $02:B924 and before the
+            // later camera transition. Only the parent owns the motor cue.
+            if ((ILogicClockSource.GetTick(this) & 31) == 0 && follow.BackgroundVisible)
+                Engine.PlayNativeSound(OriginalGame.X2, 0x71, "Greenhouse elevator", nameof(GreenhousePlatform), "Song-14");
+            follow.ApplyPlatformAnchor(new Vector(128, 1392) - Origin.RoundToFloor(), 1280 / Consts.SCENE_SIZE);
             return;
         }
 

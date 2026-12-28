@@ -74,8 +74,17 @@ public class BackgroundLayout : Layout
         Vector screenDelta = (checkpoint.Scroll & 0x2) != 0 ? Vector.NULL_VECTOR : (screenLT + checkpoint.CameraPos).Scale(0.5f) - backgroundPos;
 
         if (scroll != null) screenDelta = screenLT - scroll.BackgroundCameraPosition;
-        bool repeat = scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0;
+        int? residentRow = scroll?.RepeatingSceneRow;
+        bool repeat = residentRow.HasValue || (scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0);
         screenDelta += Engine.BackgroundShakeCorrection;
+        if (residentRow is int sourceRow)
+        {
+            if ((uint)sourceRow >= (uint)grid.SceneRowCount) return;
+            // Keep destination coordinates continuous through either edge.
+            // Only the source row repeats. The camera can span two copies.
+            var top = screenLT.Y - Consts.WORLD_OFFSET.Y;
+            screenDelta = new Vector(screenDelta.X, top - new BackgroundRepeat(1).Wrap(top - screenDelta.Y));
+        }
         if (repeat)
         {
             if (grid.SceneColCount == 0) return;
@@ -99,10 +108,11 @@ public class BackgroundLayout : Layout
 
             for (int row = start.Row; row <= end.Row + 1; row++)
             {
-                if (row < 0 || row >= grid.SceneRowCount)
+                int bkgRow = residentRow ?? row;
+                if (bkgRow < 0 || bkgRow >= grid.SceneRowCount)
                     continue;
 
-                Scene scene = grid[row, bkgCol];
+                Scene scene = grid[bkgRow, bkgCol];
                 if (scene != null)
                 {
                     Vector sceneLT = GetSceneLeftTop(row, col);
