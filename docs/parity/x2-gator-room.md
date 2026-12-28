@@ -10,6 +10,35 @@ The checkpoint trace reaches the boss on pass 349 with X at (3867,1469). The rin
 
 [The original comparison](native-gator-wave/README.md) records what was broken. Preserve its older managed rows. The new `X2GatorOilTests` and `test_x2_gator_oil.py` independently calculate matched digests for 1,018 updates across eight cases. Each visit includes the profile, height, velocity, projected support, wave flag and all 128 ring samples. These fixtures isolate a fixed sensor. The complete original pad route is in `test_x2_gator_wave.py` and `test_x2_gator_capture.py`.
 
+## Placed door and graphics request
+
+`X2WheelGatorDoorTests` loads the two packaged doors and events $45 and $3C.
+The test supplies the panel animation boundaries. The horizontal crossing
+begins after the last opening pass and covers 118 positions at 116 subpixels
+per update. The camera enters the event column before X reaches the oil.
+At room admission $03:B691 posts graphics list 1. The actor waits for the
+transfer owner. A host with preloaded art counts the two registrations
+and the eight and one upload groups in the scripts for $62 and $63.
+On this route Gator rises at 361, falls at 393, lands at 415 and gives
+control back at 539. Removing an owner during the load releases the
+introduction lock without consuming the outstanding transfer.
+
+## Defeat while standing on oil
+
+The terminal-hit control replaces ordinary combat at the first vulnerable
+visit. The original CPU case installs one initialized pellet and sets
+boss HP to one. The managed case reserves a lethal weapon for the same
+receiver scan. Both reach defeat at 540. The restricted dispatch omits
+the arena from 542 through 601. The CPU probe supplies the reviewed
+palette completion status. The managed test advances the screen clock.
+
+At 1184 the room timer starts at 480. The body retires, while event $45
+continues to scroll the oil and support X. Both tests check the fractions
+and stored velocities and hash the integer X, integer Y and victory timer
+as three little-endian words at each of 366 consecutive visits through
+1549. The room owns the surface until unload. Aborted encounters still
+release it immediately.
+
 ## Visible surface
 
 Graphics lists 30 and 32 load the BG3 character and map resources 80 and 81. The two outer columns on each side are below the foreground. Rows 22 through 26 are updated by Cx4 command 0C and the following transfer. Row 27 keeps the original solid tile. The section in front of the player therefore measures 224 by 48 pixels. The profile comes from the local build input at $2F:9FE0. The main screen uses the live first palette row. Entries 1 through 3 are $000B, $0429 and $042A in the observed room.
@@ -30,4 +59,6 @@ The managed observer uses the early player motion pass. Hosts without that phase
 
 ## Limits
 
-The focused tests do not establish a movie match. Windows LevelSmoke and final pixels on each rendering backend remain independent checks. Complete slot reuse, scene timing, enemy decisions and the defeat and retry sequence must be evaluated separately.
+Windows LevelSmoke, final pixels on each renderer, a full player fight,
+the departure after the supported interval and a retry after death
+remain separate checks. The terminal-hit control cannot certify a movie.

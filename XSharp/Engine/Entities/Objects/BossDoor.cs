@@ -67,6 +67,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     internal bool RoomPanel => Style == BossDoorStyle.Room && IsVerticalDoor && Engine.CurrentGame == OriginalGame.X3;
     internal bool FloorPanel => !IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0;
     internal bool SinglePanel => RoomPanel || FloorPanel;
+    private bool X2VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2;
     private Vector EffectOrigin => SinglePanel ? Origin : Origin - (0, 1);
     private NinetyRotation EffectRotation => IsVerticalDoor || FloorPanel ? NinetyRotation.ANGLE_0 : NinetyRotation.ANGLE_90;
 
@@ -565,9 +566,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         pendingX1Scroll = UsesX1DoorScroll(camera);
         if (!pendingX1Scroll)
             LockDestination(camera);
-        // X2 $01:DD65 / X3 $01:E191 install speed on the last opening
-        // update. The room controller first integrates it on the next update.
-        if (SinglePanel)
+        // X2 $01:DD65, $01:E0BD and X3 $01:E191 install speed on the
+        // last opening update. Standard vertical doors leave the first
+        // integration to player physics on the next pass.
+        if (SinglePanel || X2VerticalPass)
             SetCrossingSpeed();
         if (StartBossBattle && Engine.Boss is IBossRoomPreparation room)
             Engine.PrepareDoorRoom(room);
@@ -638,7 +640,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         // limits on opening completion. The first crossing visit already
         // consumes the new two-pixel bound. Equality is still tested above.
         bool forwardRoom = RoomPanel && CrossDirection == BossDoorDirection.FORWARD;
-        if (frameCounter > 0 || forwardRoom)
+        if (frameCounter > 0 || forwardRoom || X2VerticalPass)
         {
             // The leading edge also follows whole pixels of forward motion until
             // the player reaches the center. The trailing edge advances by two.

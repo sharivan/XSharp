@@ -24,6 +24,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
     private EntityReference<WheelGatorArena>? arena;
     private Body.Hit? pendingHit;
     private Keys previous;
+    [XSharp.Serialization.NamedSnapshotOnly] private int pendingIntroTransfers;
     [XSharp.Serialization.NotSerializable] private bool intercepting;
 
     public Body Control { get; private set; } = new();
@@ -66,6 +67,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         PrepareRoom();
         pendingHit = null;
         previous = Keys.NONE;
+        pendingIntroTransfers = 0;
         KillOnOffscreen = false;
         CanGoOutOfMapBounds = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
@@ -121,6 +123,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         previous = player.PhysicalKeys;
         var input = new Body.Input(camera.X.Floor(), camera.Y.Floor(), player.Origin.X.Floor(), player.Origin.Y.Floor(),
             RoomReady: true, PreviouslyCleared: cleared, PlayerOnWall: player.BlockedLeft || player.BlockedRight,
+            Loading: before == Phase.Load && (Engine.X2ObjectGraphicsBusy || pendingIntroTransfers > 0),
             PlayerAlive: player.Alive && !player.Dying, Buttons: EscapeButtons(pressed),
             // $03:B88E reads the outgoing weapon count and +$2F. Wall slides
             // and the first unsupported walking step still have zero there.
@@ -140,9 +143,22 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         }
         if (Has(Signal.StartRoom))
         {
+            // $03:B691..B6BB posts list one and returns before polling slot
+            // one. Hosts with preloaded sheets have no decoder task. Count
+            // registration plus the upload groups separated by $FF in
+            // $2A:BB8E's two scripts ($62 and $63) in that case.
+            Engine.NotifyX2ObjectGraphicsRequest(1);
+            if (Engine.X2ObjectGraphicsTask == null)
+                pendingIntroTransfers = (1 + 8) + (1 + 1);
             player.InputLocked = player.Invincible = true;
             player.StopMoving();
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x27);
+            return;
+        }
+
+        if (Control.Current == Phase.Load)
+        {
+            if (pendingIntroTransfers > 0) pendingIntroTransfers--;
             return;
         }
 
@@ -327,8 +343,14 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
     protected override void OnDeath()
     {
         ClearChildren();
-        Surface?.Clear();
+        // $45 keeps ticking after $3C retires. It belongs to the room
+        // for the remainder of the victory sequence, until level unload.
+        if (Control.Current == Phase.Retired && Engine.Player is { VictoryTimer: > 0 })
+            Surface?.ReleaseOwner();
+        else
+            Surface?.Clear();
         arena = null;
+        X2BossRoom.CancelEntry(this);
         base.OnDeath();
     }
 }

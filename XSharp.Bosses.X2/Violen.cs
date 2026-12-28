@@ -242,7 +242,7 @@ public sealed class Violen : Boss, ICameraShakeSource
 
     protected override void OnDeath()
     {
-        if (Control.State < Phase.Fight) X2FortressRoom.CancelEntry(this);
+        if (Control.State < Phase.Fight) X2BossRoom.CancelEntry(this);
         WeaponPart?.Retire();
         dialogue?.Target?.Kill();
         foreach (var shot in Engine.Entities.OfType<ViolenVolley>().Where(s => s.Owner == this).ToArray())

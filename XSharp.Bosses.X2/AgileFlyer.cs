@@ -90,7 +90,7 @@ public sealed class AgileFlyer : Boss, IBackgroundScrollSource, ICameraShakeSour
     private void PinCamera()
     {
         room = new Box(3072, Control.Top, Engine.Camera.Width, Engine.Camera.Height);
-        X2FortressRoom.SetRoom(room);
+        X2BossRoom.SetRoom(room);
     }
 
     private bool LinkArm(ref EntityReference<AgileFlyerArm>? link, bool mirrored)
@@ -179,7 +179,7 @@ public sealed class AgileFlyer : Boss, IBackgroundScrollSource, ICameraShakeSour
             var fraction = slot.ApplyFractions(Vector.NULL_VECTOR);
             Control.InitializeFraction(fraction.X.RawValue >> 8);
             yFraction = fraction.Y;
-            previous = X2FortressRoom.Requested;
+            previous = X2BossRoom.Requested;
             PinCamera();
             player.InputLocked = player.Invincible = true;
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x26);
@@ -302,9 +302,9 @@ public sealed class AgileFlyer : Boss, IBackgroundScrollSource, ICameraShakeSour
             shot.Kill();
         dialogue?.Target?.Kill();
         if (room != Box.EMPTY_BOX && previous != Box.EMPTY_BOX &&
-            X2FortressRoom.Requested == room)
-            X2FortressRoom.SetRoom(previous);
-        if (Control.Phase < Phase.Active) X2FortressRoom.CancelEntry(this);
+            X2BossRoom.Requested == room)
+            X2BossRoom.SetRoom(previous);
+        if (Control.Phase < Phase.Active) X2BossRoom.CancelEntry(this);
         reserved = false;
         base.OnDeath();
     }

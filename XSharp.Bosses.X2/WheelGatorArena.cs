@@ -113,7 +113,8 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         base.OnThink();
         supporting = false;
         var player = Engine.Player;
-        if (owner?.Target is not { MarkedToRemove: false } boss)
+        var boss = owner?.Target;
+        if (owner is not null && boss is not { MarkedToRemove: false })
             return;
         if (waitingForCamera)
         {
@@ -133,7 +134,7 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         pendingWave = false;
 
         if (player is not { Alive: true } || player.NoClip || player.Dying || player.IsCaptured ||
-            player.PlayerSpawning || boss.Control.Captured) return;
+            player.PlayerSpawning || boss?.Control.Captured == true) return;
         if (LandingY(player.Origin) is not int floor) return;
         supporting = true;
         player.Origin += new Vector(0, floor - player.Origin.Y.Floor());
@@ -156,6 +157,8 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
         supporting && !player.IsCaptured && !player.NoClip ? new(Direction.DOWN) : default;
+
+    internal void ReleaseOwner() => owner = null;
 
     internal void Clear()
     {

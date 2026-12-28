@@ -5,9 +5,9 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X2;
 
-/// <summary>A fortress room can take over before the next ordinary camera
+/// <summary>A boss room can take over before the next ordinary camera
 /// pass. Preserve a queued destination when restoring the previous owner.</summary>
-public static class X2FortressRoom
+public static class X2BossRoom
 {
     private static NativeCameraBoundsController? Control =>
         BaseEngine.Engine.Entities.OfType<NativeCameraBoundsController>().FirstOrDefault(c =>

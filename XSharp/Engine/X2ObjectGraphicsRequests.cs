@@ -6,12 +6,13 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     /// <summary>
-    /// Optional X2 $01:FDC2..FDC9 streamed graphics requests, in dispatch order.
+    /// X2 streamed graphics requests, including $01:FDC2 and the
+    /// $00:AD18 boss entry calls, in dispatch order.
     /// Observers own their timing state. Importing ObjectTile does not issue a request.
     /// </summary>
     public event Action<int, int> X2ObjectGraphicsRequested;
 
-    internal void NotifyX2ObjectGraphicsRequest(int selector)
+    public void NotifyX2ObjectGraphicsRequest(int selector)
     {
         if (X2ObjectGraphicsRequested != null && CurrentGame == OriginalGame.X2 &&
             PlayerPhysics is MegaManX2PhysicsProfile && UpdatePlayerPhysicsBeforeActors)

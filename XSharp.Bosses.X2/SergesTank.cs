@@ -121,10 +121,10 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
     private void SetBounds(bool pinned)
     {
         const int stop = SergesTankControl.CameraStop;
-        if (!pinned) previous = X2FortressRoom.Requested;
+        if (!pinned) previous = X2BossRoom.Requested;
         int left = pinned ? stop : 2560;
         room = new Box(left, previous.Top, stop - left + Engine.Camera.Width, previous.Height);
-        X2FortressRoom.SetRoom(room);
+        X2BossRoom.SetRoom(room);
         fixedCamera = pinned;
     }
 
@@ -300,9 +300,9 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
         foreach (var piece in Engine.Entities.OfType<SergesTankFragment>().Where(s => s.Owner == this).ToArray())
             piece.Kill();
         if (dialogue?.Target is { InitialMessageId: 0x3A } hud) hud.Kill();
-        if (room != Box.EMPTY_BOX && previous != Box.EMPTY_BOX && X2FortressRoom.Requested == room)
-            X2FortressRoom.SetRoom(previous);
-        if (Control.Phase < Phase.Cannons) X2FortressRoom.CancelEntry(this);
+        if (room != Box.EMPTY_BOX && previous != Box.EMPTY_BOX && X2BossRoom.Requested == room)
+            X2BossRoom.SetRoom(previous);
+        if (Control.Phase < Phase.Cannons) X2BossRoom.CancelEntry(this);
         base.OnDeath();
     }
 }
