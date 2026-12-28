@@ -12,7 +12,7 @@
     "test_x3_final_intervention.py": "44ec82c57abe16e8df3550cdb64f811a17eff234b061bd686bc2ac07b5d9aa5a",
     "test_x3_foreground_band.py": "ea5e27a30050ae3eb8c187bce0a9e6888b4861fc7ecbfb2eacf248133fcfb89f",
     "test_x3_foreground_climb.py": "30402558e908f714f5f0e1eeb6e391d8490a086545ada8881f488e7acc637934",
-    "test_x3_frost_scan.py": "932595dff292a414d2d035a31da00fa46749b9534d429d109cd562307128e524",
+    "test_x3_frost_scan.py": "77b7cd922def10bbc2e5a10bbd712362a73c7c3a1a189ed323e7d2430e6d8c7f",
     "test_x3_gravity_reactions.py": "5e97123dee8ea03b879fd41dc3b15bae60769130348d9f034715601a0cf6b252",
     "test_x3_gunner_flight.py": "e28467b8a1d9702772b63a498850aa5d36def4df78d8bf164ce067ee4e0453a8",
     "test_x3_intro_flight.py": "235fa2473855dc7712d421c015d8b65e13ff35699a4b5a5832d1ab59f6720f09",
