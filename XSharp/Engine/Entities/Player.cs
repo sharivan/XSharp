@@ -1442,6 +1442,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void StopMoving()
     {
+        // A room can take input on the first floor contact ($08:E722,
+        // $08:DCDD). The beam still needs its animation-end callback to
+        // restore input processing and gravity after the scripted lock.
+        if (spawning)
+            return;
         // X2 $1E/04 has already parked X. Starting the encounter on
         // the same pass as $01:E150 must not erase its speed registers.
         if (Physics is MegaManX2PhysicsProfile && resumeDoorIdle && HoldDoorLanding)
