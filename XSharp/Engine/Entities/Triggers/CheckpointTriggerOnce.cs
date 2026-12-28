@@ -80,6 +80,16 @@ public class CheckpointTriggerOnce : Trigger
     protected override void OnThink()
     {
         base.OnThink();
+        // X1 $80:D2A0 selects the restricted event scan while the door owns
+        // $1F18. An ordinary $0B marker has a positive active byte, so it
+        // keeps its slot and tests the player's side on the release visit.
+        if (Engine.CurrentGame == Content.OriginalGame.X1 && GameplayPlayer is { CrossingBossDoor: true })
+            return;
+        CheckAxis();
+    }
+
+    internal void CheckAxis()
+    {
         var mode = Activation;
         if (mode == CheckpointActivation.Touch || Triggered || Engine.IsInterfaceEntity(this)) return;
         if (Checkpoint == null || Engine.CurrentCheckpoint?.Point >= Checkpoint.Point)

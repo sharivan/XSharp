@@ -234,9 +234,33 @@ The cave and capsule start records do not join. At fight sample 3239
 the stage record clears. The last 15 source samples belong to the
 transition to the weapon demonstration. They are outside these checks.
 The historical [fight report](penguin-fight/README.md) ends earlier,
-at the viewport crossing. The new comparisons leave several additional
-fields open, including the checkpoint write near the door and retained
-weapon timers after mounting, damage and defeat.
+at the viewport crossing. Retained weapon timers after mounting,
+damage and defeat still need separate comparisons.
+
+## Door checkpoint
+
+X reaches the marker at 7424 on ending sample 664 and passes it on
+665. The first run wrote checkpoint 2 at 665. In the capture $1F81
+stays at 1 through sample 809. While $1F18 owns the door, $80:D2A0
+selects $80:D3D2 instead of $80:D3B1. The branch at $80:D3DC skips
+the positive active byte in $1D28. The slot keeps the ordinary
+type 2/$0B marker until the full scan resumes on 810. The comparison
+at $81:FF35 and the write at $81:FF4E then run on that same update.
+
+The [CPU test](../../tools/parity/test_x1_snow_scheduler.py) checks
+the dispatch on both sides of entry and release and around the crossing.
+Setting the priority bit in the occupied slot makes it run even in
+the restricted scan. The engine's ordinary axis markers wait during
+the crossing. Because the panel animation finishes after the normal
+trigger pass, the door rechecks them on release, before the battle
+starts. Waiting for the next trigger pass delayed the write until 811.
+
+The [stage checks](../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+compare the checkpoint throughout each run. An independent death after
+playback consumes one life and spawns X at checkpoint 2, at X = 7552
+and Y = 264 after the first eight-pixel step from 256. The
+[axis tests](../../XSharp.Tests/StreamedCheckpointTests.cs) cover all
+four directions.
 
 ## The occupied capsule
 

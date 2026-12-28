@@ -12,6 +12,29 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(0x01, 101, 100)]
+    [InlineData(0x81, 100, 100)]
+    [InlineData(0x41, 100, 101)]
+    [InlineData(0xC1, 100, 100)]
+    public void X1DoorHoldsEachMarkerUntilThePlayerIsReleased(int parameter, int x, int y)
+    {
+        var marker = PrepareCheckpointTrigger(parameter, 0);
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        FinishSpawn(marker);
+        var player = engine.Player;
+        player.StartBossDoorCrossing();
+        player.Origin = (x, y);
+        StepScenery(marker);
+        Assert.Equal(0, engine.CurrentCheckpoint.Point);
+        Assert.True(marker.Alive && !marker.MarkedToRemove && !marker.Triggered);
+        player.StopBossDoorCrossing();
+        marker.CheckAxis();
+        Assert.Equal(1, engine.CurrentCheckpoint.Point);
+        Assert.True(marker.Triggered);
+        Assert.Equal(1u, marker.Triggers);
+    }
+
+    [Theory]
     [InlineData(4)]
     [InlineData(16)]
     public void X1IntroCheckpointCompetesForTheFirstFreeControllerUntilCrossing(int occupied)

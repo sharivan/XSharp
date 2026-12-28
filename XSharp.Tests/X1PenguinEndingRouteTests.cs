@@ -88,6 +88,7 @@ public sealed class X1PenguinEndingRouteTests
             (t, p.Origin.X.RawValue >> 8, p.Origin.Y.RawValue >> 8));
         Assert.Equal((t, (int)(short)Word(row, 0xBC2), (int)(short)Word(row, 0xBC4)),
             (t, p.ControllerVelocity.X.RawValue >> 8, -p.ControllerVelocity.Y.RawValue >> 8));
+        Assert.Equal((t, (int)row[0x1F81]), (t, (int)engine.CurrentCheckpoint.Point));
         var camera = engine.ObserveForegroundScroll();
         Assert.Equal((t, Word(row, 0x1E4D), Word(row, 0x1E50)),
             (t, camera.X.Floor(), camera.Y.Floor()));
@@ -353,5 +354,23 @@ public sealed class X1PenguinEndingRouteTests
         }
         Assert.Equal(new[] { 72, 286, 290, 292, 316, 371, 382, 527 }, holds);
         Assert.Equal(4326, actors);
+
+        // Exercise a real retry independently of the captured inputs.
+        engine.Demo.StopPlayback();
+        var defeated = engine.Player;
+        defeated.Lives = 1;
+        defeated.Die();
+        for (int i = 0; i < 640; i++)
+        {
+            stage.Tick();
+            if (engine.Player is { Alive: true, PlayerSpawning: true }) break;
+        }
+        Assert.True(engine.Player.Alive && engine.Player.PlayerSpawning);
+        Assert.Equal(2, engine.CurrentCheckpoint.Point);
+        Assert.Equal(7552, engine.Player.Origin.X.Floor());
+        Assert.Equal(256, engine.CurrentCheckpoint.CharacterPos.Y.Floor());
+        Assert.Equal(264, engine.Player.Origin.Y.Floor()); // First eight-pixel teleport step.
+        Assert.Equal(0, engine.Player.Lives);
+        Assert.Equal(16, engine.Player.Health);
     }
 }

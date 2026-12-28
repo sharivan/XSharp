@@ -184,6 +184,23 @@ class SnowScheduler(unittest.TestCase):
         self.assertEqual(before[0xB9B:0xB9D], after[0xB9B:0xB9D])
         self.assertEqual(before[0xBA5:], after[0xBA5:])
 
+    def test_event_owner_must_wait_for_the_door_to_release_the_bank(self):
+        for t in (555, 556, 557, 664, 666, 809, 810):
+            with self.subTest(t=t):
+                cpu = self.dispatch(t)
+                restricted = 556 <= t < 810
+                self.assertEqual(self.rows[t][0xBA5:], bytes(cpu.byte(i) for i in range(0xBA5, 8192)))
+                self.assertEqual((restricted, not restricted), (0x80D3DA in cpu.trace, 0x80D3B9 in cpu.trace))
+                self.assertEqual(not restricted, 0x81FF35 in cpu.trace)
+                self.assertEqual(t == 810, 0x81FF4E in cpu.trace)
+        # $80:D3DC skips non-negative owners only. Setting the priority
+        # bit on the same marker makes it write and retire during closing.
+        prior = bytearray(self.rows[808])
+        prior[0x1D28] |= 128
+        high = self.dispatch(809, previous=prior)
+        self.assertIn(0x81FF4E, high.trace)
+        self.assertEqual((2, 0), (high.byte(0x1F81), high.byte(0x1D28)))
+
     def test_departure_dispatch_and_the_suspended_cue(self):
         path = asm.ROOT / "docs/parity/penguin-fight/native/scene.bin.gz"
         with gzip.open(path, "rb") as source:

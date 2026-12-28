@@ -733,6 +733,13 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         Engine.UnfreezeSprites();
         Engine.Camera.NoConstraints = false;
         Engine.Camera.FocusOn = Engine.Player;
+        // X1 clears $1F18 before the $80:D3B1 event pass. Our final panel
+        // animation runs after the trigger pass, so release the waiting
+        // respawn markers here, before a battle can lock the player.
+        if (Engine.CurrentGame == OriginalGame.X1)
+            foreach (var marker in Engine.Entities.OfType<CheckpointTriggerOnce>())
+                if (marker.Alive && !marker.MarkedToRemove)
+                    marker.CheckAxis();
         if (StartBossBattle)
         {
             Engine.StartBossBattle();
