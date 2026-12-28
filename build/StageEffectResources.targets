@@ -934,22 +934,29 @@
             else
             {
                 // GFX $3A (X2), $3F and $62 (X3) use compressed 4bpp tiles.
+                bool shaft = Game == "ShaftLift";
                 bool fortress = Game == "VileLift";
                 bool press = Game == "PressDisposer";
                 bool transporter = Game == "VileTransporter";
-                bool lift = Game == "X3" || fortress || press || transporter;
-                int palette = transporter ? 0x1D4 : press ? 0x152 : fortress ? 0x11A : 0x9C;
-                int gfx = transporter ? 0xD6 : press ? 0xAD : fortress ? 0x62 : 0x3F;
+                bool lift = Game == "X3" || shaft || fortress || press || transporter;
+                int palette = shaft ? 4 : transporter ? 0x1D4 : press ? 0x152 : fortress ? 0x11A : 0x9C;
+                int gfx = shaft ? 0 : transporter ? 0xD6 : press ? 0xAD : fortress ? 0x62 : 0x3F;
                 int program = 0x060000 | word(lift ? 0x068180 + palette : 0x06817A + 0x9A);
                 int colors = (lift ? 0x0C0000 : 0x050000) | word(program + 1);
                 data.Write(rom, offset(colors), press ? 64 : 32);
+                if (shaft)
+                {
+                    // Set 6 loads the same GFX $00 with palette program $01C8.
+                    int alternate = 0x060000 | word(0x068180 + 0x1C8);
+                    data.Write(rom, offset(0x0C0000 | word(alternate + 1)), 32);
+                }
 
                 int cursor = offset(pointer((lift ? 0x06F730 + 5 * gfx : 0x06FB21) + 2));
-                var tiles = new byte[transporter ? 704 : press ? 149 * 32 : fortress ? 1024 : lift ? 928 : 256];
+                var tiles = new byte[shaft ? 960 : transporter ? 704 : press ? 149 * 32 : fortress ? 1024 : lift ? 928 : 256];
                 decompress(cursor, tiles);
                 data.Write(tiles, 0, tiles.Length);
-                int table = pointer(0x0D8000 + 3 * (transporter ? 0xB7 : press ? 0x85 : fortress ? 0x72 : lift ? 0x41 : 0x3B));
-                for (int i = 0; i < (transporter ? 1 : press ? 54 : fortress ? 4 : lift ? 9 : 3); i++)
+                int table = pointer(0x0D8000 + 3 * (shaft ? 2 : transporter ? 0xB7 : press ? 0x85 : fortress ? 0x72 : lift ? 0x41 : 0x3B));
+                for (int i = 0; i < (shaft ? 3 : transporter ? 1 : press ? 54 : fortress ? 4 : lift ? 9 : 3); i++)
                 {
                     int at = offset(pointer(table + 3 * i));
                     data.Write(rom, at, 1 + rom[at] * 4);
@@ -1015,6 +1022,7 @@
                 : Game == "VileCountdown" ? "61B914BC826BC6B78575B5F9CDA80E2042F649947958B78ABC8D07925E5352FA"
                 : Game == "VileTransporter" ? "12FE448CE27237B51BBD0335BB8DFFB75E622CCF607F4143A616653C38057456"
                 : Game == "GravityWellPlatform" ? "0BFA2D90A49F3E27A9A7CAD8B20CA502DE788082C3AAF6918EBF6190F3E81C3E"
+                : Game == "ShaftLift" ? "95DCC09DB9FA201558A2CA5522DF019DFE1563AC643AA2D5663BFED384235FC3"
                 : Game == "VileLift" ? "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91"
                 : Game == "X3"
                 ? "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C"
@@ -1035,7 +1043,7 @@
     <StageEffectGame Update="Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
-    <StageEffectGame Update="GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
+    <StageEffectGame Update="GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="StagScenery" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagPillar" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
@@ -1060,7 +1068,7 @@
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
-    <StageEffectGame Update="X3;GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
+    <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>
   <Target Name="IncludeStageEffects" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadStageEffects">
     <ItemGroup>

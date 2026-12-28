@@ -560,6 +560,15 @@ before playback. It checks live sprite state and game context immediately,
 then uses the original full input/actor audit to detect later divergences.
 This covers the active snapshot schema along this one initial world state.
 
+### X3 shaft elevators
+
+Run `dotnet test XSharp.Tests --filter 'FullyQualifiedName~X3ShaftLift|FullyQualifiedName~X3VerticalLift|FullyQualifiedName~StageEffectArt'`
+for the event anchors, mounted and unmounted contact, both rides, the
+end shake, out-of-view recovery, slot release and the six rendered poses.
+With `XSHARP_TEST_ROM_X3` set, run `python3 -B -m unittest test_x3_shaft_lift`
+in `tools/parity` to exercise the USA routines. The [shaft reference](../parity/cloud-reviews/x3-shaft-lifts.md)
+records the original input and graphics checks separately.
+
 ### X3 stage 06
 
 Run `dotnet test XSharp.Tests --filter 'FullyQualifiedName~Crawfish|FullyQualifiedName~HammaHamma|FullyQualifiedName~StageEffectArt'`

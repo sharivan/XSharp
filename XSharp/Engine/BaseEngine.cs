@@ -5009,6 +5009,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return platform;
     }
 
+    private ShaftLift AddShaftLift(Vector origin, bool beetle)
+    {
+        ShaftLift lift = Entities.Create<ShaftLift>(new { Origin = origin, Beetle = beetle });
+        lift.Place();
+        return lift;
+    }
+
     private VerticalLift AddVerticalLift(Vector origin, ushort placement)
     {
         int route = placement & 0x7F;
@@ -5036,6 +5043,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 0x03 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddThunderSlimer(subid, origin),
                 0x04 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddFlammingle(subid, origin),
                 0x05 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBoomerKuwanger(origin),
+                0x05 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && subid == 0 => AddShaftLift(origin, beetle: false),
+                0x19 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && subid == 0x11 => AddShaftLift(origin, beetle: true),
                 0x06 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddPlanty(subid, origin),
                 0x07 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddLaunchOctupus(subid, origin),
                 0x09 when CurrentGame == XSharp.Engine.Content.OriginalGame.X2 => null, // Scriver belongs to the optional X2 enemies module.

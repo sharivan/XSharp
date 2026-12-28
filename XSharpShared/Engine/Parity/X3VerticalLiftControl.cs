@@ -38,6 +38,11 @@ public static class X3VerticalLiftControl
     public static (Direction Side, int X, int Y) Contact(int dx, int dy, int halfWidth, bool dash)
         => Resolve(dx, dy, halfWidth, 6, dash ? 8 : 14);
 
+    // $06:BCC3 is the first, narrower box used by $04:BFAE. $04:CA30
+    // also sets lateral contact flags but cannot start a trip by itself.
+    public static (Direction Side, int X, int Y) ShaftContact(int dx, int dy, bool dash)
+        => Resolve(dx, dy - 14, 48, 6, dash ? 8 : 14, 16, pushTieLeft: true);
+
     // $04:BF72 temporarily selects the second box (+5) of $06:B50D
     // when empty or $06:B503 when piloted. Both feet end at origin +32.
     public static (Direction Side, int X, int Y) VehicleContact(int dx, int dy, int halfWidth, bool piloted)
@@ -60,7 +65,7 @@ public static class X3VerticalLiftControl
         return lower.Side != Direction.NONE ? lower : Resolve(dx, dy + 39, 17, 6, height, 15);
     }
 
-    private static (Direction Side, int X, int Y) Resolve(int dx, int dy, int halfWidth, int width, int height, int halfHeight = 8)
+    private static (Direction Side, int X, int Y) Resolve(int dx, int dy, int halfWidth, int width, int height, int halfHeight = 8, bool pushTieLeft = false)
     {
         int gapX = halfWidth + width - System.Math.Abs(dx);
         int gapY = halfHeight + height - System.Math.Abs(dy);
@@ -68,7 +73,9 @@ public static class X3VerticalLiftControl
         if (gapY >= 7)
         {
             int push = System.Math.Min(gapX, 6);
-            return dx < 0 ? (Direction.RIGHT, -push, 0) : (Direction.LEFT, push, 0);
+            // $04:CCEC leaves $10 clear for equal centers. $04:CD02 then
+            // negates the overlap and $04:BFFA takes the leftward push.
+            return dx < 0 || dx == 0 && pushTieLeft ? (Direction.RIGHT, -push, 0) : (Direction.LEFT, push, 0);
         }
         return dy < 0 ? (Direction.DOWN, 0, -System.Math.Min(gapY, 2))
                       : (Direction.UP, 0, System.Math.Min(gapY + 1, 3));

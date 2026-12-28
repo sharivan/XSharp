@@ -15,6 +15,7 @@ public sealed class StageEffectArtTests
     [InlineData("Objects/X1/ThunderSlimer.bin", "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838")]
     [InlineData("Objects/X1/ElectricDischarge.bin", "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E")]
     [InlineData("Objects/X2/MagneticScrap.bin", "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF")]
+    [InlineData("Objects/X3/ShaftLift.bin", "95DCC09DB9FA201558A2CA5522DF019DFE1563AC643AA2D5663BFED384235FC3")]
     [InlineData("Objects/X3/VerticalLift.bin", "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C")]
     [InlineData("Objects/X3/VileFloor.bin", "F55A4A4DB8D259993701704A23A3FEFC6700189E7D16A249BE691CBF267A5282")]
     [InlineData("Objects/X3/VileCountdown.bin", "61B914BC826BC6B78575B5F9CDA80E2042F649947958B78ABC8D07925E5352FA")]
@@ -198,6 +199,22 @@ public sealed class StageEffectArtTests
         }
         Assert.Equal("090891F08407EE4785CFD60635A98E7ABE96823F53266BA154AE210CFA5F4D88",
             Convert.ToHexString(SHA256.HashData(indices)));
+    }
+
+    // Captured OAM poses on three consecutive BSNES frames. The graphics
+    // used here were resident in VRAM before the platform started moving.
+    [Theory]
+    [InlineData(0, "6E1DB44E5B60EDEEB1F2711C8F3F9B6869BFD48D3C716A90BCF3BFE4A2423773", "B82B17724B0DEA8CBD9EC0644369B13B841A549B6B7FEC14EBAA257181466F95")]
+    [InlineData(1, "750BA5F68BFA5BC0A88A69DBE711BF13A59AD3F334B3767E8E6D1618AE4559B0", "0805E3870D49EE3E32C7C42DF1D1E0DC3FD640F28D9851D08C30BC42A2FAEFE7")]
+    [InlineData(2, "F0917E4C3B364CB13681A5504B3287BDF1462DA301BF96774811F6849D37EA57", "0D5A246A7D53BE311A356A2391BB2F95AD90E1F15CDE11A50ABB34017201B0DE")]
+    public void X3ShaftLiftMatchesTheAssembledCabinWithBothEndPosts(int pose, string hornet, string beetle)
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream("Objects/X3/ShaftLift.bin");
+        Assert.NotNull(stream);
+        var cabin = BaseEngine.ReadShaftLift(stream);
+        Assert.Equal(stream.Length, stream.Position);
+        CheckFrame(cabin.Hornet.Frames[pose], hornet);
+        CheckFrame(cabin.Beetle.Frames[pose], beetle);
     }
 
     private static void CheckFrame(NativeObjectArt.Frame frame, string expected)

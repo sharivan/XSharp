@@ -151,6 +151,28 @@ public abstract partial class BaseEngine
         UploadObjectGroup(CreateSpriteSheet(nameof(X3GravityWellPlatform), true, true), deck);
     }
 
+    internal static (NativeObjectArt.Group Hornet, NativeObjectArt.Group Beetle) ReadShaftLift(Stream stream)
+    {
+        using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
+        var hornet = NativeObjectArt.ReadColors(reader);
+        var beetle = NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(960);
+        long assembly = stream.Position;
+        var first = NativeObjectArt.ReadGroup(reader, "Hornet", 3, tiles, hornet, maxHeight: 48);
+        stream.Position = assembly;
+        return (first, NativeObjectArt.ReadGroup(reader, "Beetle", 3, tiles, beetle, maxHeight: 48));
+    }
+
+    internal void PrecacheShaftLift()
+    {
+        if (GetSpriteSheetByName(nameof(ShaftLift)) != null) return;
+        using var stream = OpenAssetForPrecache("Objects/X3/ShaftLift.bin");
+        var (hornet, beetle) = ReadShaftLift(stream);
+        var sheet = CreateSpriteSheet(nameof(ShaftLift), true, true);
+        UploadObjectGroup(sheet, hornet);
+        UploadObjectGroup(sheet, beetle);
+    }
+
     internal void PrecacheVileLift()
     {
         if (GetSpriteSheetByName(nameof(VileLift)) != null) return;
