@@ -12,6 +12,7 @@ using XSharp.Engine.Entities.Enemies.SnowShooter;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -41,22 +42,36 @@ public sealed class X1PenguinEndingRouteTests
         return result;
     }
 
-    private static DemoMovie Inputs(byte[] capture)
+    private static DemoMovie Inputs(byte[] capture, bool capsule)
     {
         // The raw NMI port, including held video samples, is independent
         // of mapping and task dispatch. Import only the initial state.
         var pad = new Keys[capture.Length / Size - 1];
-        int previous = Word(capture, 0xA7);
+        int previous = Word(capture, 0xA7), scripted = 0;
+        bool locked = false;
         for (int i = 0; i < pad.Length; i++)
         {
             var row = capture.AsSpan((i + 1) * Size, Size);
             int raw = Word(row, 0xA7);
-            Assert.Equal(0, row[0x1F48]);
-            Assert.Equal(previous, Word(row, 0xA9));
-            Assert.Equal(raw & ~previous, Word(row, 0xAB));
-            pad[i] = Buttons(raw);
+            bool script = row[0x1F48] != 0;
+            Assert.Equal(script && !locked ? 0 : previous, Word(row, 0xA9));
+            Assert.Equal(raw & ~Word(row, 0xA9), Word(row, 0xAB));
+            if (script)
+            {
+                // The capsule clears the port after X has already moved.
+                // Exercise one possible last input, then leave the host
+                // neutral for the entire forced walk. No recorded script
+                // direction is supplied to the player.
+                Assert.True(capsule);
+                pad[i] = locked ? Keys.NONE : Buttons(previous);
+                scripted++;
+            }
+            else
+                pad[i] = Buttons(raw);
             previous = raw;
+            locked = script;
         }
+        Assert.Equal(capsule ? 662 : 0, scripted);
         return new DemoMovie(pad)
         {
             Source = DemoSource.BizHawk,
@@ -202,9 +217,9 @@ public sealed class X1PenguinEndingRouteTests
         Assert.Equal((t, k, row[k + 23] & 127, row[k + 19], Word(row, k + 20)),
             (t, k, (int)animation.Frame, animation.Remaining, (int)animation.ScriptAddress));
 
-    private static BaseEngine Begin(PackagedStage stage, byte[] capture)
+    private static BaseEngine Begin(PackagedStage stage, byte[] capture, bool capsule = false)
     {
-        var demo = Inputs(capture);
+        var demo = Inputs(capture, capsule);
         var engine = stage.Game;
         stage.LoadX1(demo.BizHawk!.Stage, capture[0x1F81]);
         int warmup = 0;
@@ -239,6 +254,42 @@ public sealed class X1PenguinEndingRouteTests
             offset += inputs * Size;
         }
         return capture;
+    }
+
+    [Fact]
+    public void OccupiedCapsuleKeepsItsSlotAndAnimationThroughTheScriptedWalkout()
+    {
+        byte[] capture = Join(("penguin-stage-capsule", 1609));
+        using var stage = new PackagedStage(originalSlots: true);
+        var engine = Begin(stage, capture, capsule: true);
+        var body = Assert.Single(engine.Entities.OfType<ArmorCapsule>(), c => c.Game == OriginalGame.X1);
+        for (int t = 0; t < capture.Length / Size; t++)
+        {
+            if (t != 0) stage.Tick();
+            var row = capture.AsSpan(t * Size, Size);
+            MotionRecord(t, row, engine);
+            const int k = 0xE68;
+            Assert.True(body.Alive && !body.Spawning && !body.MarkedToRemove);
+            Assert.Equal(k, body.CameraEventSlotAddress);
+            Assert.Equal((t, Coordinate(row, k + 4), Coordinate(row, k + 7)),
+                (t, body.Origin.X.RawValue >> 8, body.Origin.Y.RawValue >> 8));
+            var state = body.X1ControlState!.Value;
+            int code = state.Phase switch
+            {
+                X1ArmorCapsuleWorldControl.Phase.Idle => 2,
+                X1ArmorCapsuleWorldControl.Phase.WaitForCamera or
+                    X1ArmorCapsuleWorldControl.Phase.OpeningStart or X1ArmorCapsuleWorldControl.Phase.Opening => 4,
+                X1ArmorCapsuleWorldControl.Phase.Open => 6,
+                X1ArmorCapsuleWorldControl.Phase.Acquiring or X1ArmorCapsuleWorldControl.Phase.WaitForDespawn => 8,
+                _ => throw new InvalidDataException($"Unexpected capsule state at {t}")
+            };
+            int script = state.Animation switch { 0 => 0xB6E5, 1 => 0xB6F3, 2 => 0xB70A,
+                _ => throw new InvalidDataException($"Unexpected capsule script at {t}") };
+            Assert.Equal((t, (int)row[k + 2], Word(row, k + 20), (int)row[k + 19]),
+                (t, code, script + 3 * state.Entry, (int)state.AnimationRemaining));
+            Assert.Equal((t, (row[k + 14] & 128) != 0, row[k + 23] & 127),
+                (t, body.Visible, body.CurrentAnimation!.CurrentFrame));
+        }
     }
 
     [Fact]

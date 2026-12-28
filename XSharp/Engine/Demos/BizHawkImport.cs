@@ -183,6 +183,49 @@ namespace XSharp.Engine
             CompleteEntitySpawn(actor);
         }
 
+        // Reserve the original actor record before the camera scanner can
+        // allocate a new one. A rising body needs a separate terrain import.
+        internal bool RestoreX1IdleCapsule(SnesObjectPoolController slots, ReadOnlySpan<byte> ram)
+        {
+            if (slots == null || !slots.Pool.UsesNativeSlots || slots.StartAddress != 0xE68 ||
+                slots.SlotSize != 64 || slots.Capacity != 15 || ram.Length < 0x1228 ||
+                CurrentGame != OriginalGame.X1 || CurrentLevel >= X1CapsuleWorldData.Stages.Length ||
+                X1CapsuleWorldData.Stages[CurrentLevel] is not { Rises: false, X: > 0 } stage)
+                return false;
+
+            ushort address = 0;
+            int entry = 0;
+            for (int i = 0; i < slots.Capacity; i++)
+            {
+                ushort at = (ushort)(slots.StartAddress + slots.SlotSize * i);
+                var record = ram.Slice(at, slots.SlotSize);
+                if (record[0] == 0 || record[10] != 0x4D) continue;
+                if (address != 0 || !slots.Pool.IsVacant(i) || !X1ArmorCapsuleWorldControl.TryReadIdle(record, out entry) ||
+                    BinaryPrimitives.ReadUInt16LittleEndian(record[5..]) != stage.X ||
+                    BinaryPrimitives.ReadUInt16LittleEndian(record[8..]) != stage.Y)
+                    return false;
+                address = at;
+            }
+            if (address == 0) return false;
+            var home = new Vector(stage.X, stage.Y);
+            var matches = Entities.OfType<ArmorCapsule>().Where(body =>
+                body.Game == OriginalGame.X1 && body.Part == stage.Part && body.UseX1CameraEventSlot &&
+                body.ProximitySpawnOrigin.RoundToFloor() == home).ToArray();
+            if (matches.Length != 1) return false;
+            var capsule = matches[0];
+            if (capsule.Alive || capsule.Spawning || capsule.MarkedToRemove || capsule.CameraEventSlotAddress != 0 ||
+                !capsule.CanSpawnFromProximity() || capsule.CheckOwnership && capsule.GrantUpgrade &&
+                InspectArmorCapsule(OriginalGame.X1, stage.Part) == ArmorCapsuleAdmission.AlreadyAcquired)
+                return false;
+            var actor = ram.Slice(address, slots.SlotSize);
+            if (!slots.TryRestoreUntilDeath(capsule, address, actor))
+                throw new InvalidDataException("The imported capsule slot already has an owner.");
+            capsule.Origin = home + new Vector(FixedSingle.FromSubpixels(actor[4]), FixedSingle.FromSubpixels(actor[7]));
+            SpawnImportedActor(capsule);
+            capsule.RestoreX1Idle(entry, actor[19]);
+            return true;
+        }
+
         private void RestoreX1SmallEffects(ReadOnlySpan<byte> ram)
         {
             var slots = X1SmallEffects;
@@ -378,6 +421,8 @@ namespace XSharp.Engine
             var restored = new System.Collections.Generic.HashSet<Type>();
             if (enemies != null && start.PlayerInitialized)
             {
+                if (RestoreX1IdleCapsule(enemies, ram))
+                    restored.Add(typeof(ArmorCapsule));
                 if (X1FlammingleImport.Restore(this, enemies, ram, SpawnImportedActor))
                     restored.Add(typeof(Flammingle));
                 if (X1IglooImport.Restore(this, enemies, ram, SpawnImportedActor))

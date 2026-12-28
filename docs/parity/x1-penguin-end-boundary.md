@@ -238,6 +238,37 @@ at the viewport crossing. The new comparisons leave several additional
 fields open, including the checkpoint write near the door and retained
 weapon timers after mounting, damage and defeat.
 
+## The occupied capsule
+
+The [capsule start](penguin-stage-capsule/native/metadata.json) is a
+separate recording. Its first enemy slot already holds an initialized
+type $4D at (2528 + 130/256, 624 + 122/256), eight ticks from the next
+idle row. A new camera admission instead produced a pending body with
+both fractions zero. The diagnostic adapter used to correct that body
+by reflection. The engine's [startup path](../../XSharp/Engine/Demos/BizHawkImport.cs)
+now claims the occupied slot before the camera scan. It checks a unique
+stationary placement, original ownership, position and the complete
+idle animation row. Rising capsules need a different terrain state.
+
+The [decoder](../../XSharp/Engine/Players/X1ArmorCapsuleWorldControl.cs)
+uses the three-byte rows starting at $AF:B6E5. Image zero occurs twice,
+with distinct pointers and flags. [Negative tests](../../XSharp.Tests/X1CapsuleWorldTests.cs)
+alter the record length, owner, phase, visibility, pointer, flags,
+duration, group and image. The continuous test checks all 1,610 samples
+for slot, position, visibility, main phase, image, script pointer and
+ticks in addition to the motion and clock fields above.
+
+At input 947 the capsule clears $A7, $A9 and $AB after X's last free
+step. The original button stream is unavailable for 662 inputs with
+$1F48 set. The test repeats the previous held buttons for the contact
+step, then supplies neutral input until release. With the previous X
+fraction $88, a step of $0178 makes the new fraction zero. The centering
+write at $87:CCD4 changes only the pixel word. Supplying the cleared port
+on the contact step instead leaves fraction $88 and causes the later
+ledge discrepancy. The automatic walk uses the engine's own commands.
+This route is a controlled reconstruction. It cannot authenticate the
+missing inputs or substitute for playback of the original BK2.
+
 ## Verification and remaining work
 
 Run the checks from the repository root with the test audio muted.

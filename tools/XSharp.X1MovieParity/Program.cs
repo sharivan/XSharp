@@ -233,13 +233,18 @@ internal static partial class Program
                     // Joined captures can have no embedded state. Use only the
                     // selected initial scene for this explicit alignment, and
                     // keep the placement table restricted to the movie start.
-                    engine.RestoreX1SceneSlots(initialRam);
+                    var enemySlots = engine.RestoreX1SceneSlots(initialRam);
                     engine.RestoreX1CameraLocks(initialRam);
                     if (startFrame == 0 && movie.BizHawk != null)
                         engine.RestoreX1EnemyPlacements(movie.BizHawk);
-                    engine.RestartImportedCameraEvents([]);
+                    var restored = new HashSet<Type>();
+                    if (engine.RestoreX1IdleCapsule(enemySlots, initialRam))
+                    {
+                        restored.Add(typeof(ArmorCapsule));
+                        restoredIdleCapsules = 1;
+                    }
+                    engine.RestartImportedCameraEvents(restored);
                     engine.RestoreX1DynamicLines(initialRam);
-                    restoredIdleCapsules=RestoreIdleCapsules(engine,initialRam);
                 }
             }
             Require(SP(player.Origin.X)==initial["x"]&&SP(player.Origin.Y)==initial["y"]&&SP(player.Velocity.X)==initial["vx"]&&-SP(player.Velocity.Y)==initial["vy"],"Initial motion alignment failed");
@@ -373,47 +378,6 @@ internal static partial class Program
     }
     // A fresh viewport scan queues placements for the next update. At a save
     // boundary only complete placements already active in the captured pool.
-    private static int RestoreIdleCapsules(ReplayEngine engine, ReadOnlySpan<byte> initial)
-    {
-        int restored = 0;
-        for (int slot = 0xE68; slot < 0x1228; slot += 64)
-        {
-            var actor = initial.Slice(slot, 64);
-            if (actor[0] == 0 || actor[1] == 0 || actor[10] != 0x4D || actor[2] != 2 || actor[3] != 1)
-                continue;
-
-            // Idle animation 0, three bytes per entry (x1-capsule-world-source.json).
-            int offset = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(actor[20..]) - 0xB6E5;
-            if (offset < 0 || offset > 9 || offset % 3 != 0)
-                continue;
-            int x = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(actor[5..]);
-            int y = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(actor[8..]);
-            var capsule = engine.Entities.OfType<ArmorCapsule>().SingleOrDefault(c =>
-                c.Game == OriginalGame.X1 && c.Spawning && !c.MarkedToRemove &&
-                c.Origin.X.Floor() == x && c.Origin.Y.Floor() == y);
-            if (capsule == null)
-                continue;
-
-            var pending = (EntitySet<Entity>)typeof(BaseEngine).GetField("spawnedEntities", Private)!.GetValue(engine)!;
-            Require(pending.Contains(capsule), "Initial capsule is missing from the spawn queue");
-            // Reused X1 enemy slots retain both fractional bytes. Seed the
-            // already-matched idle capsule once, before normal spawn and release.
-            capsule.Origin = Position((x << 8) | actor[4], (y << 8) | actor[7]);
-            pending.Remove(capsule);
-            typeof(BaseEngine).GetMethod("CompleteEntitySpawn", Private)!.Invoke(engine, [capsule]);
-            Require(capsule.Alive && !capsule.MarkedToRemove &&
-                capsule.X1ControlState?.Phase == X1ArmorCapsuleWorldControl.Phase.Idle,
-                "Initial capsule did not enter idle");
-            var control = (X1ArmorCapsuleWorldControl)typeof(ArmorCapsule).GetField("x1Control", Private)!.GetValue(capsule)!;
-            control.Restore(control.Snapshot with { Animation = 0, Entry = offset / 3, AnimationRemaining = actor[19] });
-            capsule.SetCurrentAnimationByName("Original", actor[23]);
-            capsule.Animating = false;
-            capsule.Visible = true;
-            restored++;
-        }
-        return restored;
-    }
-
     private static void RequireMutedOutput(BaseEngine engine)
     {
         for(int channel=0;channel<8;channel++)

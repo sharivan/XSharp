@@ -43,6 +43,17 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     { ArmorParts.Body => 2, ArmorParts.Arms => 4, ArmorParts.Helmet => 5, ArmorParts.Legs => 8,
         _ => throw new InvalidOperationException("The X1 capsule profile requires one ordinary part.") };
     public X1ArmorCapsuleWorldControl.State? X1ControlState => x1Control?.Snapshot;
+
+    internal void RestoreX1Idle(int entry, byte remaining)
+    {
+        if (!Alive || MarkedToRemove || x1Control?.Snapshot.Phase != X1ArmorCapsuleWorldControl.Phase.Idle)
+            throw new InvalidOperationException("The imported capsule did not enter idle.");
+        x1Control.Restore(x1Control.Snapshot with { Animation = 0, Entry = entry, AnimationRemaining = remaining });
+        SetCurrentAnimationByName("Original", X1CapsuleWorldData.Animations[0][entry].Image);
+        Animating = false;
+        Visible = true;
+    }
+
     public X1CapsulePlayerScene PlayerScene => x1PlayerScene;
     public X1CapsuleDialogueHUD X1Dialogue => x1Dialogue;
     private void SpawnX1()

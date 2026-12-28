@@ -9,6 +9,32 @@ namespace XSharp.Tests;
 public sealed class X1CapsuleWorldTests
 {
     [Theory]
+    [InlineData("0102020182E0097A70024D0098FA810025280208E5B62601", 0)]
+    [InlineData("0102020182E0097A70024D0098FA81002528020AE8B62600", 1)]
+    [InlineData("0102020182E0097A70024D0098FA81002528020AEBB62602", 2)]
+    [InlineData("0102020182E0097A70024D0098FA81802528020AEEB62600", 3)]
+    public void IdleImportChecksTheWholeScriptRow(string prefix, int expected)
+    {
+        // First occurrence of each idle cell, Penguin capsule $0E68.
+        var actor = new byte[64];
+        Convert.FromHexString(prefix).CopyTo(actor, 0);
+        Assert.True(Control.TryReadIdle(actor, out int entry));
+        Assert.Equal(expected, entry);
+        Assert.False(Control.TryReadIdle(actor.AsSpan(0, 63), out _));
+        foreach (int field in new[] { 0, 1, 2, 3, 10, 14, 15, 19, 20, 21, 22, 23 })
+        {
+            actor[field] ^= 128;
+            Assert.False(Control.TryReadIdle(actor, out _));
+            actor[field] ^= 128;
+        }
+        actor[20]++;
+        Assert.False(Control.TryReadIdle(actor, out _));
+        actor[20]--;
+        actor[19] = 0;
+        Assert.False(Control.TryReadIdle(actor, out _));
+    }
+
+    [Theory]
     [InlineData(2, 1752, 496, 0, 0, 525)]
     [InlineData(4, 2363, 659, 2304, 512, 821)]
     [InlineData(5, 4040, 721, 3840, 496, 645)]

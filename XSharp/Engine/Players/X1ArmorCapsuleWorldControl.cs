@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using XSharp.Engine.Games;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
@@ -42,6 +43,25 @@ public sealed class X1ArmorCapsuleWorldControl
     public bool Active => state.Phase != Phase.Removed;
     private X1CapsuleWorldData.Stage Binding => X1CapsuleWorldData.Stages[state.Stage];
     private X1CapsuleWorldData.Entry Frame => X1CapsuleWorldData.Animations[state.Animation][state.Entry];
+
+    // $87:CA7B, body $4D. An active idle record has already selected
+    // animation zero. Match the pointer as two different rows use image 0.
+    internal static bool TryReadIdle(ReadOnlySpan<byte> record, out int entry)
+    {
+        entry = 0;
+        if (record.Length != 64 || record[0] != 1 || record[1] != 2 || record[2] != 2 || record[3] != 1 ||
+            record[10] != 0x4D || (record[14] & 0x80) == 0 || record[22] != 0x26)
+            return false;
+        int offset = BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) - 0xB6E5;
+        var rows = X1CapsuleWorldData.Animations[0];
+        if (offset < 0 || offset >= rows.Length * 3 || offset % 3 != 0)
+            return false;
+        var row = rows[offset / 3];
+        if (record[15] != row.Flags || record[19] == 0 || record[19] > row.Duration || record[23] != row.Image)
+            return false;
+        entry = offset / 3;
+        return true;
+    }
 
     public X1ArmorCapsuleWorldControl(int stage, bool alreadyAcquired = false)
     {
