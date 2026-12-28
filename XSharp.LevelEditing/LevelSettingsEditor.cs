@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using XSharp.Engine.IO;
 
 namespace XSharp.LevelEditing;
 
@@ -74,9 +75,20 @@ public static class LevelSettingsEditor
     }
     public static void Validate(LevelProject project)
     {
+        static void CheckLayer(JsonNode? node, string key)
+        {
+            if (node is not JsonObject obj || !obj.TryGetPropertyValue(key, out var field)) return;
+            if (field is not JsonValue value || !value.TryGetValue<string>(out var name))
+                throw new InvalidDataException($"Expected a sprite layer name for '{key}'.");
+            SpriteLayers.Parse(name);
+        }
+
+        CheckLayer(project.Metadata, "playerLayer");
+        CheckLayer(project.Metadata, "actorLayer");
         for (int i = 0; i < project.Checkpoints.Count; i++)
         {
             var checkpoint = project.Checkpoints[i]!;
+            CheckLayer(checkpoint, "playerLayer");
             if (Number(checkpoint["id"], -1) != i)
                 throw new InvalidDataException("Checkpoint IDs must be ordered consecutively from zero.");
             _ = Box(Bounds(checkpoint["boundingBox"]));

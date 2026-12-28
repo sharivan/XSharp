@@ -385,6 +385,18 @@ public partial class LevelEditorForm
         var document = form.document!;
         form.OpenSettings(false);
         var metadata = (LevelSettingsInspector) form.inspector.SelectedObject!;
+        void CheckLayer(LevelSettingsInspector view, string key)
+        {
+            var layer = view.GetProperties()[key]!;
+            Need(layer.PropertyType == typeof(SpriteLayerMode) && layer.Converter.GetStandardValuesExclusive(),
+                "Missing sprite layer dropdown for " + key);
+            layer.SetValue(view, SpriteLayerMode.AboveHighTiles);
+            Need(layer.GetValue(view) is SpriteLayerMode.AboveHighTiles, "The layer was not saved for " + key);
+            layer.SetValue(view, SpriteLayerMode.Automatic);
+            Need(layer.GetValue(view) is SpriteLayerMode.Automatic, "The layer was not reset for " + key);
+        }
+        CheckLayer(metadata, "playerLayer");
+        CheckLayer(metadata, "actorLayer");
         metadata.GetProperties()["Project name"]!.SetValue(metadata, "Visual settings smoke");
         var music = (LevelSettingsInspector) metadata.GetProperties()["music"]!.GetValue(metadata)!;
         Need(music.GetProperties()["file"]!.GetEditor(typeof(System.Drawing.Design.UITypeEditor)) is MusicAssetEditor, "Music file property is missing its visual asset picker.");
@@ -421,6 +433,7 @@ public partial class LevelEditorForm
         form.settingsSelection = new("checkpoint", 1);
         form.RefreshDocument();
         var checkpoint = (LevelSettingsInspector) form.inspector.SelectedObject!;
+        CheckLayer(checkpoint, "playerLayer");
         var spawn = (LevelSettingsInspector) checkpoint.GetProperties()["spawn"]!.GetValue(checkpoint)!;
         spawn.GetProperties()["x"]!.SetValue(spawn, 96d);
         Need(LevelSettingsEditor.Number(document.Project.Checkpoints[1]!["spawn"]!["x"]) == 96, "Nested point editing failed.");

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.LevelEditing;
 
 namespace XSharp.Editor;
@@ -34,6 +35,14 @@ public partial class LevelEditorForm
         var doc = form.document!;
         var inspector = (EntityInspector) form.inspector.SelectedObject!;
         var fields = inspector.GetProperties();
+        var layer = fields["Layer"]!;
+        Need(layer.PropertyType == typeof(SpriteLayerMode) && layer.Converter.GetStandardValuesExclusive()
+            && !layer.CanResetValue(inspector), "missing sprite layer dropdown");
+        layer.SetValue(inspector, SpriteLayerMode.BehindHighTiles);
+        Need(layer.CanResetValue(inspector) && Current().Properties["Layer"]!.GetValue<int>() == 0,
+            "the explicit low plane was lost");
+        layer.ResetValue(inspector);
+        Need(!Current().Properties.ContainsKey("Layer"), "reset left an authored layer behind");
         var asset = fields["AnimationAsset"]!;
         var tag = fields["AnimationTag"]!;
         ProjectEntity Current() => doc.Project.Entities.Single();

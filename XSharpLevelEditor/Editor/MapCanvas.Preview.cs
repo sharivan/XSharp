@@ -190,6 +190,7 @@ internal sealed partial class MapCanvas
         // Match the runtime passes even when the author reorders a grid before its owner in the source list.
         if (owner?.Visible == true) DrawLayer(g, owner, top, bottom, false);
         foreach (var layer in extra.Where(l => !l.AboveActors)) DrawLayer(g, layer, top, bottom);
+        if (parent == "ForegroundLayout" && PreviewCamera && ShowEntities) DrawLowerSprites(g, top, bottom);
         if (owner?.Visible == true) DrawLayer(g, owner, top, bottom, true);
         foreach (var layer in extra.Where(l => l.AboveActors)) DrawLayer(g, layer, top, bottom);
     }

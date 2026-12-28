@@ -22,7 +22,7 @@ public partial class LevelEditorForm
         updating = true;
         settingsTree.BeginUpdate();
         settingsTree.Nodes.Clear();
-        settingsTree.Nodes.Add(new TreeNode("Level metadata / music") { Tag = new SettingsSelection("metadata") });
+        settingsTree.Nodes.Add(new TreeNode("Level metadata / music / sprite layers") { Tag = new SettingsSelection("metadata") });
         var checkpoints = settingsTree.Nodes.Add("Checkpoints");
         for (int i = 0; i < document.Project.Checkpoints.Count; i++)
             checkpoints.Nodes.Add(new TreeNode($"Checkpoint {i}") { Tag = new SettingsSelection("checkpoint", i) });

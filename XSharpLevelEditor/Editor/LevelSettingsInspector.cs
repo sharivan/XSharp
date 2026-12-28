@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using XSharp.Engine.Content;
+using XSharp.Engine.IO;
 using XSharp.LevelEditing;
 
 namespace XSharp.Editor;
@@ -76,6 +77,7 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                 Add(typeof(OriginalGame), "game");
                 Add(typeof(ushort), "stageId");
                 Add(typeof(bool), "nativeControllers");
+                Add(typeof(SpriteLayerMode), "playerLayer", "actorLayer");
                 Add(typeof(LevelSettingsInspector), "spawn", "camera", "music");
             }
             else if (selection.Kind == "checkpoint")
@@ -84,6 +86,7 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                 Add(typeof(LevelSettingsInspector), "spawn", "camera", "boundingBox", "background", "forceBackground");
                 Add(typeof(uint), "scroll");
                 Add(typeof(byte), "teleportCollisionDelay");
+                Add(typeof(SpriteLayerMode), "playerLayer");
             }
             if (selection.Kind == "trigger") Add(typeof(CameraLimitsInspector), "Camera limits");
             if (selection.Kind != "trigger")
@@ -105,7 +108,7 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                     : entry.Value is JsonValue value && value.TryGetValue<bool>(out _) ? typeof(bool)
                     : entry.Value is JsonValue numeric && numeric.TryGetValue<double>(out _) ? typeof(double) : typeof(string);
         return new(known.Select(k => (PropertyDescriptor) new Field(this, k.Key, k.Value,
-            path.Length != 0 ? last : k.Key is "objectTile" or "backgroundTile" or "palette" ? "Resource selectors" : "Settings")).ToArray());
+            k.Value == typeof(SpriteLayerMode) ? "Sprite layers" : path.Length != 0 ? last : k.Key is "objectTile" or "backgroundTile" or "palette" ? "Resource selectors" : "Settings")).ToArray());
     }
     internal sealed class Field(LevelSettingsInspector owner, string key, Type type, string category)
         : PropertyDescriptor(key, [new CategoryAttribute(category), new DescriptionAttribute(owner.selection.Kind == "trigger" && key is "boundingBox" or "boudingBox" ? "Trigger activation area. Camera world limits are configured separately under Camera limits." : Help(key)), new RefreshPropertiesAttribute(RefreshProperties.All)])
@@ -119,12 +122,20 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                 "stopTime" => "Playback end in seconds; -1 uses the full sound asset.",
                 "loopTime" => "Loop start in seconds; -1 uses the audio engine default.",
                 "boundingBox" => "Camera world limits = origin + mins/maxs. Use CameraBounds on the map to move/resize them.",
+                "playerLayer" => "Player plane relative to high-priority tiles. Automatic inherits the level, then the stage and scene. Checkpoints override the level.",
+                "actorLayer" => "World sprites other than the player and HUD. Automatic keeps each actor's own plane. Individual placements can override this setting.",
                 "nativeControllers" => "Enable original-game stage controllers. Disable for an independent custom level.",
                 "Project name" => "Name saved in the source project and runtime level.",
                 _ => "Reset removes this optional override. Unedited imported fields are preserved."
             };
         }
 
+        public override string DisplayName => key switch
+        {
+            "playerLayer" => "Player layer",
+            "actorLayer" => "Actor layer",
+            _ => base.DisplayName
+        };
         public override Type ComponentType => typeof(LevelSettingsInspector);
         public override object? GetEditor(Type editorBaseType)
         {
@@ -154,6 +165,8 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
             var node = owner.Node?[key];
             if (type == typeof(string))
                 return node?.ToString() ?? "";
+            if (type == typeof(SpriteLayerMode))
+                return node == null ? SpriteLayerMode.Automatic : SpriteLayers.Parse(node.ToString());
             if (type == typeof(OriginalGame))
                 return Enum.Parse<OriginalGame>(node?.ToString() ?? "X1", true);
             if (type == typeof(bool))
@@ -173,7 +186,12 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                     return;
                 }
                 var obj = owner.Object(project);
-                JsonNode? node = type == typeof(OriginalGame) ? JsonValue.Create(value?.ToString()) : System.Text.Json.JsonSerializer.SerializeToNode(value, type);
+                if (value is SpriteLayerMode.Automatic)
+                {
+                    obj.Remove(key);
+                    return;
+                }
+                JsonNode? node = type.IsEnum ? JsonValue.Create(value?.ToString()) : System.Text.Json.JsonSerializer.SerializeToNode(value, type);
                 if (node is JsonValue numeric && numeric.TryGetValue<double>(out double n) && !double.IsFinite(n))
                     throw new InvalidDataException("A finite number is required.");
                 obj[key] = node;

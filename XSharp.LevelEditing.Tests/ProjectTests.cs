@@ -8,6 +8,101 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Theory]
+    [InlineData(0, SpriteLayerMode.BehindHighTiles)]
+    [InlineData(1, SpriteLayerMode.AboveHighTiles)]
+    public void SpriteLayerPlacementOverridesOriginalClassEvenWhenItsKeyIsLowercase(int plane, SpriteLayerMode choice)
+    {
+        var doc = New();
+        var definition = new EntityClassDefinition
+        {
+            Name = "enemy_scriver", RuntimeClass = "original_object",
+            Defaults = new() { ["game"] = "X2", ["id"] = 9, ["subid"] = 0, ["layer"] = 1 - plane }
+        };
+        var placement = new ProjectEntity { ClassName = definition.Name, X = 96, Y = 96 };
+        doc.AddEntity(placement, definition);
+        Assert.Equal(SpriteLayerMode.Automatic, SpriteLayerEditor.Read(doc.Project.Entities.Single()));
+        SpriteLayerEditor.Set(doc, placement.Id, choice);
+        Assert.Equal(choice, SpriteLayerEditor.Read(doc.Project.Entities.Single()));
+        var path = PathFor("layer-placement.xlevel");
+        doc.Build(path);
+        using var input = File.OpenRead(path);
+        var props = LevelPackage.Read(input).Entries["entities/entities.json"][0].GetProperty("Properties");
+        Assert.Equal(plane, Assert.Single(props.EnumerateObject(),
+            entry => entry.Name.Equals("layer", StringComparison.OrdinalIgnoreCase)).Value.GetInt32());
+        var imported = ProjectStorage.Import(path, PathFor("layer-placement.xproject"));
+        Assert.Equal(choice, SpriteLayerEditor.Read(imported.Entities.Single()));
+        SpriteLayerEditor.Set(doc, placement.Id, SpriteLayerMode.Automatic);
+        Assert.Empty(doc.Project.Entities.Single().Properties);
+        Assert.Equal(1 - plane, doc.Project.EntityClasses.Single().Defaults["layer"]!.GetValue<int>());
+        doc.Undo();
+        Assert.Equal(choice, SpriteLayerEditor.Read(doc.Project.Entities.Single()));
+        doc.Redo();
+        Assert.Equal(SpriteLayerMode.Automatic, SpriteLayerEditor.Read(doc.Project.Entities.Single()));
+    }
+
+    [Theory]
+    [InlineData("Automatic", null, null, false)]
+    [InlineData("AboveHighTiles", null, null, true)]
+    [InlineData("BehindHighTiles", 1, null, true)]
+    [InlineData("AboveHighTiles", 0, null, false)]
+    [InlineData("AboveHighTiles", 1, 0, false)]
+    [InlineData("BehindHighTiles", 0, 1, true)]
+    public void SpriteLayerPreviewUsesPlacementThenClassThenMap(string map, int? preset, int? placed, bool high)
+    {
+        var project = New().Project;
+        project.Metadata["actorLayer"] = map;
+        var definition = new EntityClassDefinition { Name = "lamp", RuntimeClass = "prop_sprite" };
+        if (preset.HasValue) definition.Defaults["layer"] = preset.Value;
+        project.EntityClasses.Add(definition);
+        var entity = new ProjectEntity { ClassName = definition.Name };
+        if (placed.HasValue) entity.Properties["Layer"] = placed.Value;
+        Assert.True(SpriteLayerEditor.Supports(entity, definition, null));
+        Assert.False(SpriteLayerEditor.Supports(new ProjectEntity { ClassName = "trigger_once" }, null, null));
+        Assert.Equal(high, SpriteLayerEditor.PreviewAboveHighTiles(project, entity));
+    }
+
+    [Fact]
+    public void SpriteLayersRoundTripThroughUndoSourceArchiveAndImport()
+    {
+        var document = New();
+        int point = LevelSettingsEditor.AddCheckpoint(document);
+        LevelSettingsEditor.Edit(document, "Set sprite layers", project =>
+        {
+            project.Metadata["playerLayer"] = "AboveHighTiles";
+            project.Metadata["actorLayer"] = "BehindHighTiles";
+            project.Checkpoints[point]!["playerLayer"] = "BehindHighTiles";
+        });
+        document.Undo();
+        Assert.False(document.Project.Metadata.ContainsKey("actorLayer"));
+        Assert.Null(document.Project.Checkpoints[point]!["playerLayer"]);
+        document.Redo();
+        document.Save();
+        var archive = PathFor("layers.xlevel");
+        document.Build(archive);
+        var imported = ProjectStorage.Import(archive, PathFor("layers.xproject"));
+        foreach (var project in new[] { document.Project, ProjectStorage.Load(document.FilePath), imported })
+        {
+            Assert.Equal("AboveHighTiles", project.Metadata["playerLayer"]!.GetValue<string>());
+            Assert.Equal("BehindHighTiles", project.Metadata["actorLayer"]!.GetValue<string>());
+            Assert.Equal("BehindHighTiles", project.Checkpoints[point]!["playerLayer"]!.GetValue<string>());
+        }
+    }
+
+    [Theory]
+    [InlineData("playerLayer", false)]
+    [InlineData("actorLayer", false)]
+    [InlineData("playerLayer", true)]
+    public void SpriteLayerRejectsUnknownPlanesBeforeSavingHistory(string key, bool checkpoint)
+    {
+        var document = New();
+        int point = LevelSettingsEditor.AddCheckpoint(document);
+        Assert.Throws<InvalidDataException>(() => LevelSettingsEditor.Edit(document, "Invalid layer",
+            project => (checkpoint ? project.Checkpoints[point]! : project.Metadata)[key] = "not a plane"));
+        Assert.Null(document.Project.Metadata[key]);
+        Assert.Null(document.Project.Checkpoints[point]![key]);
+    }
+
+    [Theory]
     [InlineData("trigger_splitter", 256, 224)]
     [InlineData("trigger_checkpoint_splitter", 256, 224)]
     [InlineData("trigger_change_dynamic_property", 256, 224)]

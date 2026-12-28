@@ -136,6 +136,43 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         ReprojectPointer();
         Invalidate();
     }
+    private void DrawSpritePicture(ViewportGraphics g, ProjectEntity entity, ViewSprite sprite,
+        EntitySprites.Image image, float x, float y)
+    {
+        var state = g.Save();
+        g.TranslateTransform(x, y);
+        if (sprite.Clip is { Placement: var pose })
+        {
+            // ViewportGraphics prepends each matrix, so reflect before rotating.
+            if (pose.Rotation != NinetyRotation.ANGLE_0) g.RotateTransform(pose.Rotation.ToDegrees());
+            g.ScaleTransform(pose.Mirrored ? -1 : 1, pose.Flipped ? -1 : 1);
+        }
+        else
+            g.ScaleTransform(Mirrored(entity) ? -1 : 1, Flipped(entity) ? -1 : 1);
+        g.DrawImage(image.Bitmap, (float) -image.PivotX, (float) -image.PivotY, image.Bitmap.Width, image.Bitmap.Height);
+        g.Restore(state);
+    }
+
+    // In camera preview, insert the low sprite plane between the two tile
+    // passes. Selection markers and the full editing view remain unobscured.
+    private void DrawLowerSprites(ViewportGraphics g, Point top, Point bottom)
+    {
+        foreach (var entity in Document!.Project.Entities)
+        {
+            if (IsSplitter(entity) && TriggerBounds) continue;
+            var sprite = EntityVisual(entity);
+            if (!sprite.HasImage) continue;
+            var origin = EntityPosition(entity);
+            float x = origin.X, y = origin.Y;
+            var bounds = VisualBounds(entity, sprite, x, y, out _);
+            if (bounds.Right < top.X || bounds.Left > bottom.X || bounds.Bottom < top.Y || bounds.Top > bottom.Y ||
+                SpriteLayerEditor.PreviewAboveHighTiles(Document.Project, entity))
+                continue;
+            var image = sprite.Clip is { } clip ? Images!.SpriteProps.Frame(clip, SpriteTick, Surface) : sprite.Native;
+            if (image != null) DrawSpritePicture(g, entity, sprite, image, x, y);
+        }
+    }
+
     private protected override void DrawViewport(ViewportGraphics g)
     {
         if (Document == null || Images == null)
@@ -175,21 +212,8 @@ internal sealed partial class MapCanvas : AcceleratedViewport
                 continue;
             // Materialize a GDI crop only once the current pose intersects the viewport.
             var image = sprite.Clip is { } clip ? Images.SpriteProps.Frame(clip, SpriteTick, Surface) : sprite.Native;
-            if (image != null)
-            {
-                var state = g.Save();
-                g.TranslateTransform(x, y);
-                if (sprite.Clip is { Placement: var pose })
-                {
-                    // ViewportGraphics prepends each matrix, so reflect before rotating.
-                    if (pose.Rotation != NinetyRotation.ANGLE_0) g.RotateTransform(pose.Rotation.ToDegrees());
-                    g.ScaleTransform(pose.Mirrored ? -1 : 1, pose.Flipped ? -1 : 1);
-                }
-                else
-                    g.ScaleTransform(Mirrored(entity) ? -1 : 1, Flipped(entity) ? -1 : 1);
-                g.DrawImage(image.Bitmap, (float) -image.PivotX, (float) -image.PivotY, image.Bitmap.Width, image.Bitmap.Height);
-                g.Restore(state);
-            }
+            if (image != null && (!PreviewCamera || Layer == null || SpriteLayerEditor.PreviewAboveHighTiles(Document.Project, entity)))
+                DrawSpritePicture(g, entity, sprite, image, x, y);
             if (point)
             {
                 if (SelectedEntity == entity.Id) selectedPoint = (entity, bounds);

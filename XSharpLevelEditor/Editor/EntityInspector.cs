@@ -103,6 +103,11 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             fields.Add(asset);
             fields.Add(new SpriteAnimationField(document, id, tag: true));
         }
+        if (SpriteLayerEditor.Supports(Entity, definition, schema))
+        {
+            existing.Remove(nameof(Sprite.Layer));
+            fields.Add(new LayerField(this));
+        }
         foreach (string key in existing.OrderBy(k => k))
         {
             var property = schema?.Properties.FirstOrDefault(p => PropertyKey(p).Equals(key, StringComparison.OrdinalIgnoreCase));
@@ -113,6 +118,25 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         }
         return new(fields.ToArray());
     }
+    private sealed class LayerField(EntityInspector owner) : PropertyDescriptor(nameof(Sprite.Layer),
+        [new CategoryAttribute("Rendering"), new DisplayNameAttribute("Sprite layer"),
+         new DescriptionAttribute("Plane relative to high-priority tiles. Automatic inherits the class, map and sprite behavior."), RefreshPropertiesAttribute.All])
+    {
+        public override Type ComponentType => typeof(EntityInspector);
+        public override Type PropertyType => typeof(SpriteLayerMode);
+        public override bool IsReadOnly => false;
+        public override object GetValue(object? component) => SpriteLayerEditor.Read(owner.Entity);
+        public override bool CanResetValue(object component) => SpriteLayerEditor.Read(owner.Entity) != SpriteLayerMode.Automatic;
+        public override bool ShouldSerializeValue(object component) => CanResetValue(component);
+        public override void ResetValue(object component) => SetValue(component, SpriteLayerMode.Automatic);
+        public override void SetValue(object? component, object? value)
+        {
+            if (value is not SpriteLayerMode mode) return;
+            SpriteLayerEditor.Set(owner.document, owner.id, mode);
+            OnValueChanged(component, EventArgs.Empty);
+        }
+    }
+
     private sealed class NestedField(string name, Type type, Func<object> get) : PropertyDescriptor(name, [new CategoryAttribute("Geometry"), new TypeConverterAttribute(typeof(ExpandableObjectConverter))])
     {
         public override Type ComponentType => typeof(EntityInspector);

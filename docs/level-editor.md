@@ -214,7 +214,7 @@ or Lua source and validates a candidate resource change before applying it.
 ## Visual level settings
 
 Level > Metadata / music / spawn and Checkpoints / camera bounds open the
-Level settings tree. Select Level metadata / music to edit the project name,
+Level settings tree. Select Level metadata / music / sprite layers to edit the project name,
 game, stage, native-controller option, initial spawn/camera, resource selectors
 and music. Expand nested entries in Properties; game/boolean fields have typed
 choices, and coordinates/timing use numeric fields. Music file is relative to
@@ -277,6 +277,37 @@ Moving/resizing keeps entity position and the runtime bounds origin aligned.
 Every settings edit is validated with the production package reader before
 entering history. Invalid values leave both the document and history unchanged.
 Settings commands are part of the UI-independent LevelSettingsEditor API.
+
+### Sprite layers
+
+The **Sprite layers** section has two independent drop-downs. **Player layer**
+sets the player plane. **Actor layer** sets the initial plane for other world
+sprites, including effects and projectiles. The HUD and scene overlays have
+their own passes.
+
+| Choice | Result |
+| --- | --- |
+| Automatic | Inherit the next applicable setting or use native actor behavior. |
+| BehindHighTiles | Draw after low tiles and before high foreground tiles. |
+| AboveHighTiles | Draw after both foreground planes. |
+
+For the player, a checkpoint selection takes precedence over the map. With
+both set to Automatic, the active scene can change the native stage default.
+In an entity's **Rendering > Sprite layer**, an explicit choice overrides the
+map's actor setting. Reset returns to the inherited setting. A class default
+or imported property still applies when the placement has no local override.
+An actor's script can move it to another plane during play. `Priority` controls
+the position within a plane. It does not move a sprite through tiles.
+
+In **Camera preview**, static sprites respect the placement, class and map
+settings, with the ordinary low plane as the default. The preview doesn't run
+encounter scripts. Return to the editing view to see obscured sprites and
+select them. Press Play to check scripted layer changes.
+
+The package stores the choices as strings under `playerLayer` and `actorLayer`
+in `level.json` and under `playerLayer` on checkpoint records. Sprite placements
+keep the numeric `Layer` property (0 or 1). Omitting a setting selects Automatic.
+Existing maps can keep their original fields.
 
 ## Validation
 

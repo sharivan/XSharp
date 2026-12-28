@@ -81,6 +81,7 @@ public static class EntityClassKeyValues
         ResolveLink("targetname");
         ResolveLink("Parent", "parentname");
         NormalizeOrigin(result);
+        SpriteLayerEditor.MergeLayer(result, entity, definition);
         return result;
     }
     public static object Value(ProjectEntity entity, EntityClassDefinition definition, EntityKeyValueDefinition key)
