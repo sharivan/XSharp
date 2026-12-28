@@ -83,7 +83,7 @@ public class CameraLockTrigger : BaseTrigger
     // X2's next room also requests a different scroll from the hatch.
     private bool CanApplyLimits(Player player, bool requireContact) =>
         CanContinueTrigger(player, requireContact) && CanAffectGameplay(player) &&
-        !(player.CrossingBossDoor && player.DoorHoldsCameraTriggers);
+        !(player.CrossingBossDoor && player.DoorHoldsCameraTriggers) && !Engine.HoldsX1DoorEvent(this);
 
     private void ApplyLimits(Player player, bool requireContact)
     {

@@ -3496,19 +3496,15 @@
         },
         "event": {
           "occupied": 6569,
-          "matched": 2999,
-          "unlinked": 3485,
+          "matched": 6569,
+          "unlinked": 0,
           "ambiguous": 0,
-          "selectorMismatch": 85,
+          "selectorMismatch": 0,
           "unmappedSelector": 0,
-          "emptyLinked": 3267,
-          "firstMismatch": {
-            "unlinked": 2029,
-            "selectorMismatch": 2061,
-            "emptyLinked": 2146
-          },
+          "emptyLinked": 0,
+          "firstMismatch": {},
           "fields": {
-            "equal": 11441,
+            "equal": 32122,
             "different": 0,
             "unavailable": 0,
             "byField": {
@@ -3518,37 +3514,37 @@
                 0
               ],
               "backward": [
-                595,
+                3947,
                 0,
                 0
               ],
               "forward": [
-                595,
+                3947,
                 0,
                 0
               ],
               "lifecycle": [
-                2999,
+                6569,
                 0,
                 0
               ],
               "phase": [
-                2999,
+                6569,
                 0,
                 0
               ],
               "position": [
-                931,
+                4283,
                 0,
                 0
               ],
               "region": [
-                2078,
+                2296,
                 0,
                 0
               ],
               "side": [
-                592,
+                3859,
                 0,
                 0
               ],

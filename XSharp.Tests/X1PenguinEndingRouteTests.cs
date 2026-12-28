@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.Snowball;
 using XSharp.Engine.Entities.Enemies.SnowShooter;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine.Players;
@@ -293,6 +294,32 @@ public sealed class X1PenguinEndingRouteTests
             // player dispatch replaces the outgoing dash cell with idle.
             const int fightStart = 732 + 604 + 838;
             int fight = count - fightStart;
+            // Type 2 records retain their reservation while $1F18 is
+            // set. Scan the two locks, checkpoint and tile change together.
+            if (count is >= 1843 and <= 2513)
+            {
+                for (int index = 0; index < 4; ++index)
+                {
+                    int address = 0x1D08 + 16 * index;
+                    var owner = engine.Entities.SingleOrDefault(e => e.CameraEventSlotAddress == address);
+                    Assert.Equal((count, address, row[address] != 0), (count, address, owner != null));
+                    if (owner == null)
+                        continue;
+                    Assert.Equal((count, address, row[address + 1] == 0), (count, address, owner.Spawning));
+                    if (index < 2)
+                    {
+                        var region = Assert.IsType<CameraLockTrigger>(owner);
+                        Assert.Equal(row[address + 11], region.X1RegionIndex);
+                    }
+                    else if (index == 2)
+                        Assert.IsType<CheckpointTriggerOnce>(owner);
+                    else
+                    {
+                        var line = Assert.IsType<ChangeDynamicPropertyTrigger>(owner);
+                        Assert.Equal((count, row[address + 1] != 0), (count, line.LastObservedSide(engine.Player).HasValue));
+                    }
+                }
+            }
             // $84:AA15 records a clear before the departure request. It
             // preserves energy and the weapon X had selected at the time.
             var inventory = engine.GameManager.Context;

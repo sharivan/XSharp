@@ -737,9 +737,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         // animation runs after the trigger pass, so release the waiting
         // respawn markers here, before a battle can lock the player.
         if (Engine.CurrentGame == OriginalGame.X1)
-            foreach (var marker in Engine.Entities.OfType<CheckpointTriggerOnce>())
-                if (marker.Alive && !marker.MarkedToRemove)
-                    marker.CheckAxis();
+            Engine.ReleaseX1DoorEvents();
         if (StartBossBattle)
         {
             Engine.StartBossBattle();

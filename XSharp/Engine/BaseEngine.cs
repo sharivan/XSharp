@@ -2042,6 +2042,36 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
     }
 
+    // $80:D2A0..D2AA selects $D3D2 while a door holds $1F18.
+    // The ordinary locks and splitters have positive status, including
+    // fresh column reservations. Only negative records are dispatched.
+    private static bool IsX1StreamedTrigger(Entity actor) =>
+        actor.CameraEventSlotAddress is >= 0x1D08 and < 0x1E08 &&
+        actor is CameraLockTrigger or ChangeDynamicPropertyTrigger or CheckpointTriggerOnce;
+
+    internal bool HoldsX1DoorEvent(Entity actor) =>
+        UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 &&
+        Player is { CrossingBossDoor: true } && IsX1StreamedTrigger(actor);
+
+    internal void ReleaseX1DoorEvents()
+    {
+        // $81:E817 clears the hold before the ordinary $80:D3B1 pass.
+        // A new splitter must sample the release side before X moves again.
+        if (UseOriginalObjectSlots)
+            foreach (var added in spawnedEntities)
+            {
+                if (!IsX1StreamedTrigger(added) || IsInterfaceEntity(added))
+                    continue;
+                CompleteEntitySpawn(added);
+                spawnedEntities.Remove(added);
+                if (added is ChangeDynamicPropertyTrigger { Alive: true, MarkedToRemove: false } line)
+                    line.ObserveX1DoorRelease(objectTilesOnly: false);
+            }
+        foreach (var marker in Entities.OfType<CheckpointTriggerOnce>())
+            if (marker.Alive && !marker.MarkedToRemove)
+                marker.CheckAxis();
+    }
+
     internal void CompleteGameplaySpawns()
     {
         // OnSpawn may queue a child in a recycled slot below the current
@@ -2055,7 +2085,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 if (added is ChillPenguin { WaitingForDoor: true, MarkedToRemove: false })
                     continue;
-                if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
+                if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank ||
+                    HoldsX1DoorEvent(added))
                     continue;
                 // X2 $00:98B7 updates the small object pool during READY. The
                 // enemy and projectile passes start at $00:98FF with X. Keep the
@@ -2161,7 +2192,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // but before $80:9119 scans newly exposed columns. Only drain these
         // removals here. Other queued deaths keep their usual lifetime.
         foreach (var entity in participants)
-            if ((entity is ChangeDynamicPropertyTrigger splitter && splitter.TryRetireForCamera() ||
+            if (!HoldsX1DoorEvent(entity) &&
+                (entity is ChangeDynamicPropertyTrigger splitter && splitter.TryRetireForCamera() ||
                  entity is CameraLockTrigger region && region.TryRetireForCamera()) && removedEntities.Remove(entity))
                 RemoveEntity(entity);
     }

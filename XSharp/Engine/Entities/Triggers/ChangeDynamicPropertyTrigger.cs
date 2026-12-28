@@ -44,7 +44,7 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Streamed || Engine.IsInterfaceEntity(this))
+        if (!Streamed || Engine.IsInterfaceEntity(this) || Engine.HoldsX1DoorEvent(this))
             return;
 
         if (Enabled && GameplayPlayer is { } player &&
@@ -57,9 +57,9 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
             TryRetireForCamera();
     }
 
-    internal void ObserveX1DoorRelease()
+    internal void ObserveX1DoorRelease(bool objectTilesOnly = true)
     {
-        if (Streamed && Enabled && Property == DynamicProperty.OBJECT_TILE &&
+        if (Streamed && Enabled && (!objectTilesOnly || Property == DynamicProperty.OBJECT_TILE) &&
             !Engine.IsInterfaceEntity(this) && GameplayPlayer is { } player)
             ObserveSide(player);
     }

@@ -95,10 +95,6 @@ class PortReplayTests(unittest.TestCase):
             self.assertEqual(metrics['bounds'], metrics['requestedBounds'])
             self.assertEqual(metrics['camera'], [active + not_initialized, 0, 0])
 
-
-if __name__ == '__main__':
-    unittest.main()
-
     def test_capsule_matches_each_occupied_slot_and_every_published_actor_field(self):
         route = self.report['routes']['capsule']
         pools = route['pools']
@@ -128,6 +124,17 @@ if __name__ == '__main__':
                                 imageTimer=5912, health=10905, phase=8782).items():
             self.assertEqual(pool['fields']['byField'][name], [count, 0, 0], name)
 
+    def test_both_doors_preserve_live_locks_and_pending_graphics_until_the_event_pass(self):
+        pool = self.report['routes']['ride']['pools']['event']
+        self.assertEqual(pool['occupied'], 6569)
+        self.assertEqual(pool['matched'], pool['occupied'])
+        self.assertEqual(pool['emptyLinked'], 0)
+        self.assertEqual(pool['firstMismatch'], {})
+        self.assertEqual([pool['fields'][key] for key in port.COUNTS], [32122, 0, 0])
+        for name, count in dict(lifecycle=6569, phase=6569, region=2296, position=4283,
+                                forward=3947, backward=3947, side=3859, activation=326, target=326).items():
+            self.assertEqual(pool['fields']['byField'][name], [count, 0, 0], name)
+
     def test_ride_release_supplies_no_extra_player_protection(self):
         values = self.report['routes']['ride']['globals']
         self.assertEqual(values['byField']['invincibilityTimer'], [3689, 0, 1724])
@@ -142,3 +149,7 @@ if __name__ == '__main__':
         # state remains visible to the independent raw-state comparison.
         self.assertEqual(values['firstDifference'], {'rawStateFamily': 663})
         self.assertEqual(values['byField']['rawStateFamily'], [3465, 210, 1738])
+
+
+if __name__ == '__main__':
+    unittest.main()
