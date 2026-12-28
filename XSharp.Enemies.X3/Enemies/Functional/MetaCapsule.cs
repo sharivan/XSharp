@@ -255,6 +255,9 @@ public sealed class MetaCapsule : ContentEnemy
 public sealed class MetaCapsuleMount : SpriteEffect
 {
     private EntityReference<MetaCapsule> owner;
+    // $02:F70A clears bits 4 and 5 on the mount, preserving the body's
+    // palette and flip. Its opaque lower half belongs behind the ground.
+    public override byte? OriginalObjectPriority => 0;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 

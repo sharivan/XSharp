@@ -225,6 +225,10 @@ public partial class CommonEnemyIntegrationTests
         var mount = Assert.Single(engine.Entities.OfType<SpriteEffect>(), e => e.SpriteSheetName == body.SpriteSheetName);
         Assert.Equal(new Vector(100, y), mount.Origin);
         Assert.Equal(variant != 0, mount.UpsideDown);
+        // $02:F70A clears the priority bits only on this small effect.
+        Assert.Equal((byte)0, mount.OriginalObjectPriority);
+        Assert.Equal(-2, mount.ObjectPlane);
+        Assert.Equal(0, body.ObjectPlane);
         // $06:C079 has center Y +2, negated once on ceiling mounts.
         Assert.Equal(variant == 0 ? 93 : 89, body.Hitbox.Top.Floor());
         Assert.Equal(variant == 0 ? 111 : 107, body.Hitbox.Bottom.Floor());
