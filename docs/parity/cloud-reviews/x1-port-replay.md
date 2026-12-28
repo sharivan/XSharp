@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 143.344 / 901 | 15.673 / 20.016 | 108.011 / 17 |
 | Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.439 / 210 | 23.180 / 36.217 | 182.898 / 4.734 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.439 / 210 | 26.750 / 36.217 | 203.579 / 4.734 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -77,9 +77,9 @@ ordem, controles e extensão dos registros.
   caverna também preserva essa distinção em 901 amostras.
 - No último percurso, o teste termina antes das 15 amostras da próxima
   cena. Posição, velocidade, câmera, vida e gerador aleatório coincidem em
-  5.413 amostras. O contador de invulnerabilidade diverge pela primeira vez
-  em 873, a posse da arma em 4.850 e o brilho em 5.382. Há lacunas em itens,
-  efeitos e eventos, inclusive objetos sem correspondência no corredor
+  5.413 amostras. O desembarque em 873, a posse da arma em 4.850 e o
+  brilho em 5.382 já coincidem. Há lacunas em itens, efeitos e projéteis,
+  inclusive objetos sem correspondência no corredor
   da porta e na sala da luta. A análise do último trecho deve preservar
   as [transições já cobertas](../x1-penguin-end-boundary.md).
 
@@ -192,7 +192,29 @@ jogos, cuja duração ainda precisa de confirmação independente.
 
 Os 11.262 registros ocupados no grupo de inimigos têm identificação
 única, com 106.210 campos iguais. O resultado se limita a esse grupo.
-Ainda há diferenças em efeitos, eventos e projéteis.
+Ainda há diferenças em efeitos e projéteis, além de objetos sem identificação.
+
+## Eventos das portas
+
+A [rotina de eventos](../native-code/x1/x1-event-00.md#80d29d) consulta
+$1F18 antes de percorrer os registros de tipo 2. Quando uma porta está
+em uso, só os registros com o bit alto ligado recebem a atualização.
+A câmera continua reservando endereços para novas colunas. Uma região
+positiva pode sair da tela e ainda assim manter seu endereço até a
+[liberação da porta](../native-code/x1/x1-boss-door.md#81e801).
+
+O [teste da travessia](../../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+acompanha $1D08, $1D18, $1D28 e $1D38 entre as amostras 1.843 e 2.513.
+Antes da correção, a primeira região saía em 2.029 e a segunda em 2.045.
+As duas permanecem junto com o ponto de retorno até 2.145. Assim, a troca
+de gráficos que chega em 2.061 ocupa $1D38 e aguarda sem escolher um lado.
+A leitura inicial ocorre em 2.146, quando a primeira porta devolve o
+controle. O evento continua presente durante a segunda travessia.
+
+Na rota de 5.413 amostras, os 6.569 registros de eventos ocupados têm
+correspondência única e os 32.122 campos comparáveis coincidem. A contagem
+inclui 3.859 leituras do lado da linha, sem atribuir um lado à reserva
+antes da primeira atualização. Os objetos das portas usam outro grupo.
 
 ## Vitória e escurecimento
 
