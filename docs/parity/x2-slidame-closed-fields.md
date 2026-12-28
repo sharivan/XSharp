@@ -70,13 +70,72 @@ moved. The terrain rule has no stage, event or recorded input tests.
 `X2SlidameTerrainOrderTests` and `test_x2_slidame_ceiling.py` also
 exercise three drops 24 pixels above the Intro, lower and upper markers.
 The fields can still push sideways or vertically during the fall request.
-These are isolated inputs after parking. Additional diagnostic injections
-inside the tile stack at offsets (−8,−147) from events 56 and 40 still
-disagree in the first Y correction. At (0,+24) from event 55, the
-controller lands when the original accepts an ordinary jump. None of
-these points is evidence of a reachable approach from ordinary play.
-They require separate review of initial floor overlap and the single
-cell penetration rule before extending the supported claim.
+These are isolated inputs after parking.
+
+## Legal starts and the landing edge
+
+`X2SlidameReachabilityTests` and `test_x2_slidame_reachability.py`
+separate a position in the open channel from coordinates deep in a
+rewritten cell. The CPU control checks every 16-pixel cell intersected
+by the standing probes from X−6 through X+6 and Y−18 through Y+16.
+
+* At offset (−8,−147) from events 56 and 40 the markers begin over
+  empty terrain. The final foreground covers the whole player in $3B
+  after visits 307 and 345 respectively, counting the admission visit
+  as zero. At that height the Intro has no clear start within the
+  inner 129 columns. Event 40 has four, X = 918 through 921. All four
+  advance to (918,2777) and then (918,2773) with fresh Jump. Holding
+  it continues up through integer Y 2767 and 2762. The two injected
+  positions deep in $3B still give different Y corrections. There
+  is no evidence for changing overlap handling from these injections.
+* At (0,+24) from event 55, the feet are already nine pixels into the
+  floor. Start the fall at offsets 0, 7, 11, 13, 14 and 15 instead.
+  All are clear. [Loss of support](native-code/x2/x2-player-states.md)
+  sets +$2F to 8. That disables the six-pixel lookahead in the
+  [floor pass](native-code/x2/x2-terrain-slopes.md) until the contact
+  at $08:D261. The six falls take 11, 8, 6, 5, 4 and 3 visits to
+  reach integer Y 3759. A control that leaves +$2F at zero reaches
+  the floor immediately from offset 10 but still misses from 9.
+
+With $04 in the terrain contact and $8B from the fields,
+[$08:98DC](native-code/x2/x2-shared-0898cd.md) enters Land. The
+[fresh edge](native-code/x2/x2-service-08b9c8.md) at $08:99B3
+requests Jump directly. Holding Jump or remaining neutral without
+that edge stays in Land. Each of the six starts previously missed
+the edge. The player now accepts it while landing on the world
+beneath a stopped field. The next rise reads the head contact and
+requests fall, retaining upward speed 1363/256 through both requests.
+The upward request does not renew the previous floor bit. Retaining it
+across these two stationary visits made the next update stand still.
+Releasing it when the field requests fall lets gravity apply 64/256
+on entry while retaining the previous fraction.
+
+Repeat with the button delayed after first floor contact. Delays of
+one or two still reach the landing branch. Three reaches the transition
+to idle and the held button on the following update cannot supply a
+new edge. From delay four onward, idle calls $08:D5B5. It checks three
+map samples above the head, independently of the field contact. Before
+the correction, the engine lost the idle edge at delays 4, 5 and 7.
+The active field can reject upward travel on the next update. The world
+ceiling and ordinary sprite ceiling continue to block admission.
+
+The continuous neutral control enables player collision from the
+initial open floor through the incoming panels. It supplies the
+camera and clock and runs the player and objects on each update.
+X stays at his original integer Y on all three approaches. Health 16
+lasts through the update before both contacts arrive. On the paired
+contact the CPU sets the lethal marker and the engine reduces health
+to zero. All three approaches end before the parked probes.
+
+| Event | Starting offset | Final paired contact |
+| --- | --- | ---: |
+| Intro #56 | (0,+63) | 290 |
+| Counter Hunter #55 | (−40,+15) | 339 |
+| Counter Hunter #40 | (−40,+31) | 360 |
+
+These tests confirm local movement rules and the neutral route. A
+clear starting cell alone does not prove that X can enter that cell
+in a full playthrough.
 
 ## Contact and arm lifecycle
 

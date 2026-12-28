@@ -1243,7 +1243,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             SetState(PlayerState.FALL, 0);
             if (heldImage.HasValue && Falling)
                 x1RequestImage = heldImage;
-            if (field) initializeFallAfterTransition = true;
+            if (field)
+            {
+                initializeFallAfterTransition = true;
+                // $08:BA25 leaves +$2F nonzero. A stationary request with
+                // upward speed has not renewed the old world floor bit.
+                if (UsesDeferredWorldFloorContact)
+                    WasLanded = false;
+            }
             skipCeilingContactMotion = true;
             return true;
         }
@@ -2946,7 +2953,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             else if (Physics.AllowHeldDashGroundJumps && PressingDash)
                                 baseHSpeed = Physics.DashSpeed;
 
-                            if (!BlockedUp)
+                            if (!BlockedUp || X2FieldGroundJump)
                             {
                                 jumping = true;
                                 jumpingFrames = 0;
@@ -3819,7 +3826,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         // An object controller supplies its reviewed clearance policy. X3's
         // $04:8529..8534 accepts this contact before probing the map ceiling.
-        if (SolidWallJumpSide != Direction.NONE) return true;
+        return SolidWallJumpSide != Direction.NONE || HasJumpHeadroom();
+    }
+
+    private bool HasJumpHeadroom()
+    {
         if (CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp)
             return false;
         if (!CheckCollisionWithWorld)

@@ -28,11 +28,20 @@ public partial class Player
             (x2TerrainFields ??= []).Add(field);
     }
 
+    private bool X2FieldBlocksRise => x2TerrainFields is { Count: > 0 } &&
+        HasSolidContact(Direction.UP) && x2TerrainFields.Exists(static terrain => terrain.BlocksRise);
+
+    // $08:98DC dispatches Land on the floor bit. Its fresh Jump branch
+    // ($08:99B3..99B9) reaches $B9C8 before the rise reads the head bit.
+    // Once idle, $08:96F2 calls $D5B5 to sample the map directly.
+    // The field's previous contact does not replace that geometry probe.
+    private bool X2FieldGroundJump => X2FieldBlocksRise && WasLanded && UsesDeferredWorldFloorContact &&
+        !WorldCollider.BlockedUp && (Landing && !SpriteCollider.BlockedUp || Standing && HasJumpHeadroom());
+
     // $08:9856 and $08:9B26 use the merged +$5E bit. The stationary
     // preparation portion of a kick has no such gate.
-    private bool X2FieldCeilingRequest => x2TerrainFields is { Count: > 0 } &&
-        HasSolidContact(Direction.UP) && (WallJumping ? WallJumpAge >= 6 : NormalJumping || GoingUp) &&
-        x2TerrainFields.Exists(static terrain => terrain.BlocksRise);
+    private bool X2FieldCeilingRequest => X2FieldBlocksRise &&
+        (WallJumping ? WallJumpAge >= 6 : NormalJumping || GoingUp);
 
     private bool ApplyX2TerrainFields(Vector previous)
     {
