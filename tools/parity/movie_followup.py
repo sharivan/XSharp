@@ -27,8 +27,9 @@ NEXT = {
         "contadores e a paleta nas 10.853 amostras desses três percursos, inclusive na entrada da "
         "Ride Armor, no gelo e durante a proteção após o dano. Ainda faltam registros de atores, "
         "efeitos e a comparação visual. Os números da tabela continuam sendo os da medição de 27 de dezembro.\n\n"
-        "Conferir a câmera e os limites em Kuwanger. Separar os quadros de carga e as mudanças de "
-        "ação dos intervalos sem leitura."
+        "O [teste de Kuwanger](x1-port-replay.md) confirma a câmera e os limites em Iceless e no "
+        "percurso das paredes com três inimigos já derrotados. Conferir as bordas da câmera na "
+        "cápsula e a ocupação dos espaços de itens, efeitos e eventos na luta contra Penguin."
     ),
     "X2": "Comparar a primeira mudança de imagem de Burner com Neon. Inspecionar as outras entradas de Moth e a primeira chamada de Stag com os mesmos controles de pausa, fila e câmera.",
     "X3": (
