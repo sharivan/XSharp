@@ -25,16 +25,21 @@ internal ref partial struct X3TaskReturnClock
     {
         var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, Entry.SpriteLists, 0x135);
         var transfers = path.PlanNormal(tilePayloads, admitted, portReady);
-        var calls = new List<X3SpriteCall>(path.ValidateLists(waits));
+        return path.SubmitSprites(path.ValidateLists(waits), waits, transfers, admitted);
+    }
+
+    private X3SpriteTaskResume SubmitSprites(int records, X3Cx4BusyReads waits, NormalWork transfers, X3PadSample admitted)
+    {
+        var calls = new List<X3SpriteCall>(records);
         int? interrupted = null;
-        path.SpriteHeader();
-        path.ListGroup(0, 0x038EB3, 0x038DDA, calls, ref interrupted);
-        path.FixedSlots(calls, ref interrupted);
-        path.ListGroup(3, 0x038EF9, 0x038DE3, calls, ref interrupted);
-        path.CommandStart(waits);
-        int prefix = path.cpu;
-        path.CommandTail();
-        return new(prefix, calls.AsReadOnly(), interrupted, path.Resume(transfers, admitted));
+        SpriteHeader();
+        ListGroup(0, 0x038EB3, 0x038DDA, calls, ref interrupted);
+        FixedSlots(calls, ref interrupted);
+        ListGroup(3, 0x038EF9, 0x038DE3, calls, ref interrupted);
+        CommandStart(waits);
+        int prefix = cpu;
+        CommandTail();
+        return new(prefix, calls.AsReadOnly(), interrupted, Resume(transfers, admitted));
     }
 
     private int ValidateLists(X3Cx4BusyReads waits)
