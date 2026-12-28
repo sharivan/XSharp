@@ -202,6 +202,40 @@ explosion. The room receives one victory signal 644 visits after the
 hit. The original surface stays active until X leaves the screen 387
 visits later. The routine checks sound request IDs without playing them.
 
+## From the first dive to the second hit
+
+`test_x2_gator_route.py` and `X2GatorCombatRouteTests` start with 16 HP
+and the initial equipment at checkpoint 3. The packaged test sets the
+checkpoint RNG seed once before READY. It uses both slot policies. No
+actor position, HP, clock or input timing is corrected during either run.
+Hold right on visits 20–97. Alternate right and left on 1226–1261, starting
+with right. In the second run only, walk right on 1288–1290 and hold
+the Buster on 1290–1432. The charged shot takes Gator from 32 to 30 HP
+on 1445. The player loses two HP on 831 and two more on 1744 in both runs.
+
+* On 24, $08:B9BA requests idle with the teleport speed still stored.
+  The first idle pass clears it. On 291–293 the door fall moves by $05C0
+  before $08:A78A limits stored descent to $0580. On 349, $01:E150
+  restores the incoming horizontal speed. X waits in place with both
+  registers through 539.
+* The shot removes HP in the actor pass. $08:99FD prepares the recoil on
+  the next visit. The first moving visit clears vertical speed at $08:9A69
+  before $00:D928 applies gravity. At the wall, $00:D9B6 still subtracts
+  138 subpixels on 843. $08:CF94 corrects only integer X. The result is
+  3862 + 242/256. Both wall directions have separate contact tests.
+* The bite holds X on 1135–1275. $03:C0A9/C0B2 and $03:BBC7 retain
+  fractions (62, 192) through release. The fall onto the oil retains
+  192/256 downward speed on 1280–1283 but does not apply it as motion.
+  The next walk consumes the previous actor floor bit at $08:943A.
+  Visits 1289 and 1290 each advance one pixel with action $02/02.
+
+The approach digest covers both player speed words on 3–539. Each
+combat digest covers 1,312 consecutive visits on 539–1850. The inputs
+are transparent in both fixtures. The compared fields are the stage
+counter, RNG, both positions in 1/256 pixels, both health values, body
+image, capture flag, background X and both actors' stored speed words.
+The tests separately check the requested player actions at contact.
+
 ## Limits
 
 The managed checkpoint test continues through the death effect, campaign

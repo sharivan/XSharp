@@ -126,6 +126,36 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void X2RecoilKeepsItsHorizontalSpeedOnSuccessiveWallCorrections(bool left, bool body)
+    {
+        var player = RecoilAgainstWall(OriginalGame.X2, body);
+        player.Tick(Keys.NONE, true);
+        for (int y = 208; y <= 272; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 240 : 256, y), CollisionData.SOLID);
+        int flush = left ? 262 : 249;
+        int speed = left ? -138 : 138;
+        int fraction = left ? 6 : 249;
+        player.Origin = (FixedSingle.FromSubpixels((flush + (left ? 1 : -1)) * 256 + fraction), 250);
+        player.Velocity = (FixedSingle.FromSubpixels(speed), 0);
+        player.ClearFloorContact();
+
+        // The first subpixel sweep reaches the wall. On subsequent
+        // sweeps only the integer coordinate is corrected ($08:CF94).
+        for (int i = 0; i < 5; i++)
+        {
+            player.Tick(Keys.NONE, true);
+            fraction = (fraction + speed) & 255;
+            Assert.True(player.TakingDamage);
+            Assert.Equal(FixedSingle.FromSubpixels(speed), player.Velocity.X);
+            Assert.Equal(FixedSingle.FromSubpixels(flush * 256 + fraction), player.Origin.X);
+        }
+    }
+
+    [Theory]
     [InlineData(OriginalGame.X2, false)]
     [InlineData(OriginalGame.X2, true)]
     [InlineData(OriginalGame.X3, false)]

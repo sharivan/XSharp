@@ -30,7 +30,7 @@ internal sealed class PackagedStage : IDisposable
 
     public BaseEngine Game { get; }
 
-    public PackagedStage(bool originalSlots)
+    public PackagedStage(bool originalSlots, bool keepFrames = false)
     {
         var mock = new Mock<BaseEngine> { CallBase = true };
         Game = mock.Object;
@@ -42,17 +42,19 @@ internal sealed class PackagedStage : IDisposable
             mock.Protected().Setup("LoadInitialLevel");
             mock.Protected().Setup<Keys>("ReadFrameInput", ItExpr.Ref<bool>.IsAny).Returns(new ReadPad(Read));
             mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
-                .Returns((bool dispose, bool precache) => new Sheet(dispose, precache));
+                .Returns((bool dispose, bool precache) => new Sheet(dispose, precache) { KeepFrames = keepFrames });
             mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<ITexture>(), ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
-                .Returns((ITexture texture, bool dispose, bool precache) => new Sheet(texture, dispose, precache));
+                .Returns((ITexture texture, bool dispose, bool precache) => new Sheet(texture, dispose, precache) { KeepFrames = keepFrames });
             mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<string>(), ItExpr.IsAny<bool>())
-                .Returns((string path, bool precache) => new Sheet(path, precache));
+                .Returns((string path, bool precache) => new Sheet(path, precache) { KeepFrames = keepFrames });
             mock.Setup(g => g.CreateImageTextureFromStream(It.IsAny<Stream>(), It.IsAny<bool>()))
                 .Returns((Stream source, bool _) => ReadImage(source));
             mock.Protected().Setup<SoundChannel>("CreateSoundChannel", ItExpr.IsAny<float>()).Returns(() => new MutedChannel());
             var decoder = new Mock<WaveStreamFactory>();
             decoder.Setup(w => w.FromStream(It.IsAny<Stream>())).Returns(SilentStream);
             decoder.Setup(w => w.FromFile(It.IsAny<string>())).Returns(SilentStream);
+            decoder.Setup(w => w.TimeToBytePosition(It.IsAny<IWaveStream>(), It.IsAny<double>()))
+                .Returns((IWaveStream stream, double time) => (long)(stream.SampleRate * time) * stream.BlockAlign);
             mock.Protected().Setup<WaveStreamFactory>("CreateWaveStreamUtil").Returns(decoder.Object);
 
             typeof(BaseEngine).GetMethod("Initialize", Instance)!.Invoke(Game, [null]);
@@ -124,20 +126,54 @@ internal sealed class PackagedStage : IDisposable
 
     private sealed class Sheet : SpriteSheet
     {
+        internal bool KeepFrames { get; init; }
         internal Sheet(bool dispose, bool precache) : base(dispose, precache) { }
         internal Sheet(ITexture texture, bool dispose, bool precache) : base(texture, dispose, precache) { }
         internal Sheet(string path, bool precache) : base(path, precache) { }
 
         public override Frame AddFrame(Box box, Box hitbox)
         {
-            var frame = CreateFrame(frames.Count, box, hitbox, null!, true);
+            var texture = KeepFrames ? Crop(box) : null;
+            var frame = CreateFrame(frames.Count, KeepFrames ? box - box.Origin : box, hitbox, texture!, true);
             frames.Add(frame);
             return frame;
         }
+
+        private ITexture Crop(Box box)
+        {
+            // Mirror the indexed frame crop, including padded rows. Some
+            // sheets release their atlas as soon as the last frame is built.
+            var source = (LevelReaderTests.MemoryTexture)CurrentTexture;
+            int width = (int)box.Width, height = (int)box.Height;
+            int left = (int)box.Left, top = (int)box.Top;
+            var format = CurrentPalette == null ? source.Format : Format.L8;
+            var texture = (LevelReaderTests.MemoryTexture)BaseEngine.Engine.CreateEmptyTexture(width, height, format);
+            int stride = source.Format == Format.L8 ? 1 : 4;
+            Dictionary<int, byte>? colors = null;
+            if (stride == 4 && CurrentPalette != null)
+            {
+                colors = [];
+                for (int i = 0; i < CurrentPalette.Count; i++)
+                    colors.TryAdd(CurrentPalette.GetColor(i).ToBgra(), (byte)i);
+            }
+            for (int y = 0; y < height; y++)
+            {
+                int offset = (top + y) * source.Pitch + left * stride;
+                if (colors == null)
+                    Buffer.BlockCopy(source.Bytes, offset, texture.Bytes, y * texture.Pitch, width * stride);
+                else
+                    for (int x = 0; x < width; x++)
+                        texture.Bytes[y * texture.Pitch + x] =
+                            colors.GetValueOrDefault(BitConverter.ToInt32(source.Bytes, offset + x * stride));
+            }
+            return texture;
+        }
     }
 
+    // The fallback charge cue loops at 1.585 s and stops at 3.350 s.
+    // Give the silent channel enough aligned frames to validate both points.
     private static IWaveStream SilentStream() =>
-        Mock.Of<IWaveStream>(w => w.SampleRate == 32000 && w.BlockAlign == 4 && w.Length == 128000);
+        Mock.Of<IWaveStream>(w => w.SampleRate == 32000 && w.BlockAlign == 4 && w.Length == 4 * 32000 * 4);
 
     private sealed class MutedChannel : SoundChannel
     {

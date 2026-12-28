@@ -56,6 +56,47 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(64)]
+    [InlineData(192)]
+    [InlineData(1408)]
+    public void X2ObjectLandingKeepsTheIncomingFallRegisterWithoutDrift(int speed)
+    {
+        SolidSource(new(Direction.DOWN));
+        var player = SolidPlayer("x2");
+        var initial = player.Origin;
+        var fall = XSharp.Math.Fixed.FixedSingle.FromSubpixels(speed);
+        player.Velocity = (0, fall);
+        for (int i = 0; i < 5; i++)
+        {
+            player.Tick(Keys.NONE);
+            Assert.Equal(initial, player.Origin);
+            Assert.Equal(i < 4 ? fall : 0, player.Velocity.Y);
+            Assert.Equal(i < 3, player.Landing);
+        }
+    }
+
+    [Theory]
+    [InlineData(Keys.LEFT, -1)]
+    [InlineData(Keys.RIGHT, 1)]
+    public void X2WalkingOnActorSupportDoesNotRequestAnotherLanding(Keys direction, int step)
+    {
+        SolidSource(new(Direction.DOWN));
+        var player = SolidPlayer("x2");
+        var initial = player.Origin;
+        for (int i = 0; i < 8; i++) player.Tick(Keys.NONE);
+        Assert.True(player.Standing);
+        for (int i = 0; i < 3; i++)
+        {
+            player.Tick(direction);
+            Assert.Equal(PlayerState.PRE_WALK, player.State);
+            Assert.Equal(initial + new Vector(step * i, 0), player.Origin);
+        }
+        player.Tick(Keys.NONE);
+        Assert.True(player.Standing);
+        Assert.Equal(initial + new Vector(step * 2, 0), player.Origin);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void X2LateObjectContactWaitsForJumpReleaseDuringAscent(bool held)

@@ -1177,7 +1177,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!Engine.Paused && Physics is MegaManX2PhysicsProfile && HasSolidContact(Direction.DOWN) &&
             (Falling || (NormalJumping || GoingUp) && (!PressingJump || Velocity.Y > 0)))
         {
-            Velocity = Velocity.XVector;
+            // $08:98DC enters landing without a mover call. The idle
+            // initializer clears a fall speed only after the last cell.
+            // Jump release still has to cancel upward motion.
+            if (Velocity.Y < 0) Velocity = Velocity.XVector;
             WasLanded = true;
             OnLanded();
             return;
@@ -1422,11 +1425,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // exit. Its first walking step must not dispatch a second landing.
         if (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact || Physics.UseOriginalWalkingStartTiming)
         {
-            // X1 $81:8140 and X3 $04:82F8 retain actor support from
-            // +$2C in +$5E. Do not dispatch another landing on the first
-            // walking step after a stationary idle on that support.
+            // X1 $81:8140, X2 $08:943A and X3 $04:82F8 retain actor
+            // support from +$2C in +$5E. Do not dispatch another landing
+            // on the first step after standing on that support.
             WasLanded = base.Landed || WasLanded &&
-                (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX3PhysicsProfile &&
+                (Physics is StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile || Physics is MegaManX3PhysicsProfile &&
                     Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3) &&
                 Velocity.Y >= 0 && HasSolidContact(Direction.DOWN);
         }
@@ -1439,6 +1442,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void StopMoving()
     {
+        // X2 $1E/04 has already parked X. Starting the encounter on
+        // the same pass as $01:E150 must not erase its speed registers.
+        if (Physics is MegaManX2PhysicsProfile && resumeDoorIdle && HoldDoorLanding)
+            return;
         WallJumping = false;
         jumping = false;
         Velocity = Vector.NULL_VECTOR;
@@ -1632,9 +1639,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 else if (state != PlayerState.STAND)
                     SetState(PlayerState.LAND, 0);
             }
-            else if (Physics is not StrictMegaManXPhysicsProfile || !HasSolidContact(Direction.DOWN))
+            else if (!HasSolidContact(Direction.DOWN) ||
+                !(Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && UsesX23RecoilClock))
             {
-                // X1 recoil retains the gravity step on a controller-owned floor.
+                // X1 and X2 keep the gravity step on an actor-owned floor.
+                // X2 $08:9A69 clears the old speed before $00:D928.
                 Velocity = Velocity.XVector;
             }
         }
@@ -4028,7 +4037,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (ContainsAnimation(PlayerState.SPAWN_END, animation))
         {
             spawning = false;
-            importedLandingTick = Engine.Demo.ImportingReady || Physics is StrictMegaManXPhysicsProfile;
+            // $08:B9BA requests idle, retaining the teleport velocity
+            // until the next dispatch initializes that state.
+            importedLandingTick = Engine.Demo.ImportingReady || Physics is StrictMegaManXPhysicsProfile ||
+                Physics is MegaManX2PhysicsProfile && LatchTeleportContact;
             Engine.Demo.EndReady();
             SetStandState(0, !importedLandingTick);
         }
@@ -4531,6 +4543,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // Wind can push an idle request against a wall without consuming
         // the velocity retained by its outgoing controller.
         !(Physics is StrictMegaManXPhysicsProfile && (TakingDamage || Standing && skipIdleTransitionMotion)) &&
+        // $00:D9B6 integrates the stored X2 recoil on every visit.
+        // $08:CF94 corrects integer X without consuming that speed.
+        !(TakingDamage && Physics is MegaManX2PhysicsProfile && UsesX23RecoilClock) &&
         !(Physics.UseOriginalWalkingStopTiming && Walking) &&
         !(Physics.UseOriginalDashStopTiming && (Dashing || PostDashing)) &&
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
@@ -4947,6 +4962,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // keeps the incoming speed even outside a forced pose (TAScar 637).
     private Vector? pendingFrozenRecoil;
 
+    // Keep the existing field name for named snapshots. X2 and X3
+    // projectiles can both postpone the action change until the next visit.
     [XSharp.Serialization.NamedSnapshotOnly]
     private Direction? pendingX3ProjectileRecoil;
 
@@ -4974,7 +4991,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // $04:CD74 sets +30 during the actor pass. The next player update
         // consumes it. HP and protection apply now, with the old pose and speed.
         if (damage > 0 && Health > damage && hyperCue == null && Engine.UpdatePlayerPhysicsBeforeActors &&
-            Physics is MegaManX3PhysicsProfile && attacker is INativeProjectileContact { DefersPlayerRecoil: true } &&
+            attacker is INativeProjectileContact { DefersPlayerRecoil: true } shot &&
+            (Physics is MegaManX3PhysicsProfile && shot.ProjectileGame == Content.OriginalGame.X3 ||
+             Physics is MegaManX2PhysicsProfile && shot.ProjectileGame == Content.OriginalGame.X2) &&
             attacker.KnockPlayerOnHurt && MountedVehicle == null && !IsCaptured && ForcedState == PlayerState.NONE)
         {
             pendingX3ProjectileRecoil = direction;
@@ -5098,9 +5117,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void RestoreDoorControllerSpeed(Vector entry)
     {
-        // $81:E811 restores the speed registers for the handoff only. The
-        // stationary controller must never apply them as displacement.
-        if (Physics is not StrictMegaManXPhysicsProfile || !doorFloorReached) return;
+        // X1 $81:E811 and X2 $01:E150 restore the incoming X speed
+        // for the handoff. The stationary controller keeps the last
+        // fall speed without applying either value as displacement.
+        if (Physics is not (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) || !doorFloorReached) return;
         Velocity = (entry.X, DoorLandingVelocity);
         resumeDoorIdle = true;
     }
@@ -5151,8 +5171,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
 
         var speed = FixedSingle.Min(Velocity.Y + Physics.Gravity, Physics.MaximumFallSpeed);
-        Velocity = (0, speed);
-        DoorLandingVelocity = speed;
+        // X2 $08:A78A caps the register after $00:D9CC integrates
+        // gravity. The final step can move by $05C0 and store $0580.
+        DoorLandingVelocity = Physics is MegaManX2PhysicsProfile
+            ? FixedSingle.Min(speed, Physics.MaximumFallSpeed - Physics.Gravity) : speed;
+        Velocity = (0, DoorLandingVelocity);
         var target = Origin + (0, speed);
         var before = collider.Box.Origin.Y;
         if (collider.TryMoveContactFloor(speed + Physics.MaximumFallSpeed))

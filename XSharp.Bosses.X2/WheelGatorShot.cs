@@ -17,6 +17,8 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
     public WheelGatorProjectile Projectile { get; private set; } = null!;
     public override OriginalGame SoundGame => OriginalGame.X2;
     public OriginalGame ProjectileGame => OriginalGame.X2;
+    // Contact sets +$30 in the shot pass. $08:99FD runs on the next visit.
+    public bool DefersPlayerRecoil => true;
     public byte NativeProjectileId => 0x1F;
     public byte? ShieldResponse => 0;
     public bool ExcludeFromShieldScan => Projectile?.Damage != 2;

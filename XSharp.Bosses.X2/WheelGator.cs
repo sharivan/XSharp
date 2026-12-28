@@ -224,7 +224,13 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
         }
         if ((result.Signals & Signal.Flinch) != 0) player.RequestX2CapturePose(this);
         if (result.PlayerY is int y)
-            player.SetCapturedPose(this, new Vector(result.PlayerX ?? player.Origin.X.Floor(), y), false, false);
+        {
+            // $03:C0A9/C0B2 pin the integer coordinates. $03:BBC7
+            // releases only Y. Neither path writes the subpixel bytes.
+            var at = player.Origin;
+            var pin = new Vector(result.PlayerX ?? at.X.Floor(), y);
+            player.SetCapturedPose(this, pin + (at - at.RoundToFloor()), false, false);
+        }
         if ((result.Signals & Signal.ReleasePlayer) != 0)
             player.ReleaseCaptureIntoFall(this);
     }
