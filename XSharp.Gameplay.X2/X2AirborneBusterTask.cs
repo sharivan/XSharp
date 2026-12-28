@@ -18,6 +18,7 @@ public sealed class X2ArmFlightWork
 {
     public X2PlayerDispatchState Player { get; }
     public ReadOnlySpan<X2ArmFlightActor> Actors => actors;
+    public ReadOnlySpan<X2ArmFlightActor> Weapons => actors.AsSpan(0, weapons);
     public ReadOnlySpan<int> WeaponHandlers => costs.AsSpan(0, weapons);
     public ReadOnlySpan<int> EffectHandlers => costs.AsSpan(weapons);
     public ReadOnlySpan<byte> PriorityCounts => counts;

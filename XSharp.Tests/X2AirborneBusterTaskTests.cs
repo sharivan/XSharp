@@ -12,7 +12,7 @@ public sealed class X2AirborneBusterTaskTests
     private const int P = X2SceneMemory.PlayerAddress;
     private static byte Dry(ushort x, ushort y) => 0;
 
-    private static byte[] Memory(ushort weapons = 0, ushort effects = 0, bool left = false)
+    internal static byte[] Memory(ushort weapons = 0, ushort effects = 0, bool left = false)
     {
         var ram = X2AirborneBusterWorkTests.Initial();
         foreach (var (start, count, stride, mask) in new[] { (0x10D8, 9, 64, weapons), (0xB48, 12, 32, effects) })

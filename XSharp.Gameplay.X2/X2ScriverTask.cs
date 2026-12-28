@@ -212,19 +212,13 @@ public sealed class X2ScriverTask
     {
         // $08:D865. For left-facing $C14D and $C16B the X offsets
         // are -24 and +2. Both ordinary player boxes have radius 6.
-        int distance = unchecked((short) (X - playerX + (attack ? -24 : 2)));
-        int clocks = 2232 + (attack ? 18 : 0) - ((flags & 0x40) == 0 ? 32 : 0);
-        if (distance > (attack ? 30 : 22)) return clocks;
-        if (distance < 0 || !playerY.HasValue)
+        var source = attack
+            ? new X2ContactBox(X, Y, -24, -6, 24, 18, false)
+            : new X2ContactBox(X, Y, 2, 0, 16, 12, false);
+        if (unchecked((short)(X + source.OffsetX - playerX)) < 0)
             throw new NotSupportedException("Scriver requires the forward pre-terrain player position.");
-
-        // $D911 falls through on equality. $D913..D958 sign-extends
-        // each offset. The negative-distance path takes 54 more clocks.
-        bool standing = playerBox == 0xA153;
-        int dy = unchecked((short) (Y - (attack ? 6 : 0) - playerY.Value - (standing ? -1 : 5)));
-        if (System.Math.Abs(dy) <= (attack ? 18 : 12) + (standing ? 14 : 8))
-            throw new NotSupportedException("Scriver requires a close attack or direct player contact.");
-        return clocks + 724 + (standing ? 18 : 0) + (attack ? 18 : 0) + (dy < 0 ? 54 : 0);
+        var player = X2ContactBox.Player(playerX, playerY.GetValueOrDefault(), playerBox, flags);
+        return source.Miss(player, horizontalOnly: !playerY.HasValue);
     }
 
     private int Drop(Func<ushort, ushort, byte> readTile)

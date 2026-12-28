@@ -232,6 +232,41 @@ player and seed intact. The next admitted call advances the shot once.
 Starting on line 14 at clock 0 avoids the interruption. This bounds
 the effect of entry phase without choosing a phase from the movie.
 
+## Disk Boy and the hidden shield
+
+The [earlier observation](../enemies/native/disk-boy-validation.md) places
+the hop decision at 457. A separate control starts the body at (720,896)
+with the player inside 128 pixels, $1F1E clear, player +$2F = 8 and
+the seed $EE5C. The decision draws $CB27. After the initial action
+and 18 moves the body has Y = 848 + 66/256, upward speed 135/256,
+script $F309 and pose 4. The owner suppresses the shield, which still
+checks its link on every visit. The two tests use the [existing motion
+controllers](../../XSharp.Tests/X2DiskBoyHopTests.cs) and [original
+dispatchers](../../tools/parity/test_x2_disk_boy_ascent.py) independently.
+The camera, lock, item and weapon controls are the same as above.
+
+| Call | Body | Shield | Combined main work | What changed |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | 7,926 | 798 | 148,704 | Rising |
+| 3 | 8,006 | 798 | 81,164 | First negative vertical speed |
+| 4 | 20,722 | 798 | 161,500 | Three floor probes without integer Y movement |
+| 7 | 21,388 | 798 | 156,130 | Player contact reaches the Y test |
+| 8 | 30,162 | 798 | 258,828 | Core and two satellites |
+| 9 | 30,886 | 798 | 132,176 | Both satellites reach the Y test |
+| 14 | 28,714 | 798 | 211,032 | All three weapon checks reject on X |
+
+The [two 14-call runs](../../XSharp.Tests/Fixtures/Armor/x2-disk-boy-ascent.csv)
+vary the incoming fractions of the vacant weapon and reader slots. With
+zero fractions, calls 10 and 13 each take 724 clocks longer. An integer
+center moves one pixel across the horizontal overlap threshold, so
+$08:D911 falls through to the vertical comparison. Only the three
+weapon slots participate. The six trail readers belong to another pool.
+The body posts last in $EA. The shield posts nothing.
+
+Both runs starting on line 1 finish without a discarded update. These
+controls do not identify the movie's vacant slot bytes or cover the
+other enemy and fragment slots, the earlier shot, a hit or a landing.
+
 ## Limits and reproduction
 
 The times above are **phase controls**, not measured entry clocks for
@@ -257,6 +292,6 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail'
-(cd tools/parity && python -B -m unittest test_x2_airborne_search)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver'
+(cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent)
 ```

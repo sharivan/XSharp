@@ -18,9 +18,11 @@ public sealed class X2AirborneSearchTests
         }
     }
 
-    private static byte[] Initial()
+    private static byte[] Initial(bool clearFractions = false)
     {
-        var ram = X2AirborneBusterWorkTests.Initial();
+        // Match the retained weapon and reader fractions in the CPU control.
+        // A one-pixel change here can select another contact axis.
+        var ram = clearFractions ? X2AirborneBusterWorkTests.Initial() : X2AirborneBusterTaskTests.Memory();
         void Word(int address, int value) =>
             BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(address), (ushort)value);
         Word(0x1E5D, 565);
@@ -281,9 +283,17 @@ public sealed class X2AirborneSearchTests
         RunAscent(image, movingLimit: true);
     }
 
-    private static void RunAscent(byte[] image, bool movingLimit)
+    [CartridgeFact]
+    public void HoppingOwnerAndHiddenShieldRunAfterTheAirborneShotAndLife()
     {
-        var ram = Initial();
+        var image = BootstrapGraphicsSource.ReadImage();
+        RunAscent(image, movingLimit: false, includeHop: true);
+        RunAscent(image, movingLimit: false, includeHop: true, clearFractions: true);
+    }
+
+    private static void RunAscent(byte[] image, bool movingLimit, bool includeHop = false, bool clearFractions = false)
+    {
+        var ram = Initial(clearFractions);
         var task = new X2AirborneBusterTask(ram);
         var loader = new X2ObjectGraphicsLoader();
         loader.PostDisplaySignal();
@@ -296,8 +306,9 @@ public sealed class X2AirborneSearchTests
         string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x2-airborne-search.csv");
         var rows = File.ReadAllLines(path).Skip(1).ToArray();
         Assert.Equal(14, rows.Length);
+        var encounter = includeHop ? new X2DiskBoyAscent(rows.Length, clearFractions) : null;
 
-        foreach (string line in rows)
+        for (int index = 0; index < rows.Length; index++)
         {
             // The cartridge reference is only an assertion. Drive each
             // caller from the previous visit and the held input alone.
@@ -319,7 +330,8 @@ public sealed class X2AirborneSearchTests
                     before = [sprite, .. before];
                 }
             }
-            game.ResolvePlayer(0, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers);
+            var enemies = encounter?.Visit(index, work, game.CameraX, game.CameraY, Tile, ref before, counts);
+            game.ResolvePlayer(0, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers, pool0D18: enemies);
             game.TrackCamera(bounds);
             var placements = new X2TriggerPlacementBuffer((ushort)locks.Length);
             var result = game.CompleteDisplay(image, 1, [], locks, 16, 16, true, before, work.AfterPlayer,
@@ -343,14 +355,16 @@ public sealed class X2AirborneSearchTests
             else
                 Assert.Empty(placements.Added);
 
-            var row = line.Split(',');
+            var row = rows[index].Split(',');
             int Number(int i) => int.Parse(row[i], CultureInfo.InvariantCulture);
             Assert.Equal(81 + Number(0), game.LogicCounter);
             Assert.Equal((Number(1), Number(2)), (game.Player.Motion.XRaw, game.Player.Motion.YRaw));
             Assert.Equal((Number(3), Number(4)), ((int)game.CameraX, (int)game.CameraY));
             Assert.Equal((Number(5), Number(6)), ((int)game.BackgroundX, (int)game.BackgroundY));
             Assert.Equal(Number(8), handlers.SingleOrDefault());
-            Assert.Equal(Enumerable.Range(10, 6).Select(i => (byte)Number(i)), counts);
+            var expectedCounts = Enumerable.Range(10, 6).Select(i => (byte)Number(i)).ToArray();
+            if (includeHop) expectedCounts[2]++;
+            Assert.Equal(expectedCounts, counts);
             Assert.Equal(Number(16), BinaryPrimitives.ReadUInt16LittleEndian(items.AsSpan(8)) * 256 + items[7]);
             Assert.Equal(Number(17), BinaryPrimitives.ReadInt16LittleEndian(items.AsSpan(28)));
             Assert.Equal(Number(18), BinaryPrimitives.ReadUInt16LittleEndian(items.AsSpan(20)));
@@ -360,7 +374,7 @@ public sealed class X2AirborneSearchTests
             Assert.Equal(movingLimit ? game.CameraY - 2 : 2000, bounds.Effective.MaxY);
             // $CE75..CF49. $E166 can move the limit without moving the
             // camera any differently. The CPU control checks both costs.
-            timeline.AdvanceCpuWork(Number(7) + (movingLimit ? 236 : 0));
+            timeline.AdvanceCpuWork((encounter?.Main(index) ?? Number(7)) + (movingLimit ? 236 : 0));
             Assert.Equal(timeline.MasterCycles, result.ArmorEntry);
             timeline.AdvanceCpuWork(796 + 2 * 740 + 42 + 46); // Two fixed slots, $CF4E, $9902.
             Assert.Equal(timeline.MasterCycles, result.EventScanEntry);
