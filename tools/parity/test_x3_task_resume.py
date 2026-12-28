@@ -70,13 +70,13 @@ def cost(item, taken):
         return 8 * (1 + width)
     if mode in ('i', 'a'):
         return 14
-    if mode not in ('d', 'w', 'dx', 'dy', 'wx', 'wy', 'l', 'lx', 's', 'di', 'ily'):
+    if mode not in ('d', 'w', 'dx', 'dy', 'wx', 'wy', 'l', 'lx', 's', 'di', 'iy', 'ily'):
         raise ValueError((mode, op))
     modify = op in ('ASL', 'LSR', 'DEC', 'INC', 'TRB', 'TSB', 'ROR', 'ROL')
-    indexed = mode in ('dx', 'dy', 's') or mode in ('wx', 'wy') and (x == 2 or op.startswith('ST') or modify)
+    indexed = mode in ('dx', 'dy', 's') or mode in ('wx', 'wy', 'iy') and (x == 2 or op.startswith('ST') or modify)
     operand = int.from_bytes(item.raw[1:], 'little')
     data = 6 if 0x2000 <= operand < 0x6000 else 8
-    pointer = 16 if mode == 'di' else 24 if mode == 'ily' else 0
+    pointer = 16 if mode in ('di', 'iy') else 24 if mode == 'ily' else 0
     return len(item.raw) * 8 + pointer + 6 * indexed + data * width + (6 + data * width if modify else 0)
 
 

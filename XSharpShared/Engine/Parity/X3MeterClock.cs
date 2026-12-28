@@ -22,19 +22,26 @@ internal ref partial struct X3TaskReturnClock
         var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, Entry.Meters, 0x139);
         var transfers = path.PlanNormal(tilePayloads, admitted, portReady);
         int records = path.ValidateLists(waits);
+        path.ValidateMeters();
         var meters = path.Meters();
         return new(meters, path.SubmitSprites(records, waits, transfers, admitted));
     }
 
-    private X3MeterWork Meters()
+    private void ValidateMeters()
     {
-        byte hp = memory[0x9FF], vehicleHealth = memory[0xCEF], capacity = memory[0x1FD2];
+        byte hp = memory[0x9FF], capacity = memory[0x1FD2];
         byte lifeMode = memory[0x1F22], armMode = memory[0x1F23], selected = memory[0xA0B];
         if (Word(0x1F1F) != 0 || (hp & 127) == 0 || lifeMode > 12 || armMode > 6 ||
             selected > 18 || ((lifeMode | armMode | selected) & 1) != 0 ||
             (lifeMode is 0 or 2 && capacity is < 1 or > 32))
             throw new NotSupportedException("Expected live X3 player meters with ordinary selection and no boss bar.");
+    }
 
+    private X3MeterWork Meters()
+    {
+        int start = cpu;
+        byte hp = memory[0x9FF], vehicleHealth = memory[0xCEF], capacity = memory[0x1FD2];
+        byte lifeMode = memory[0x1F22], armMode = memory[0x1F23], selected = memory[0xA0B];
         Step(0x038DA0, 62, stackDelta: -3); // JSL
         Step(0x038DA1, 22, stackDelta: -1); // PHP
         Step(0x038DA3, 22, 6);
@@ -75,7 +82,7 @@ internal ref partial struct X3TaskReturnClock
         Step(0x0392C2, 40);
         Step(0x0392BE, 22, 6); // No boss owner, return through the preceding RTS.
         Step(0x038DAE, 42, 6, stackDelta: 2);
-        return new(cpu, hp, vehicleHealth, energy, lifeMode, armMode,
+        return new(cpu - start, hp, vehicleHealth, energy, lifeMode, armMode,
             lifeMode == 8 ? Word(0xE4) : (ushort)16, lifeMode == 8 ? memory[0xE6] : (byte)4);
     }
 

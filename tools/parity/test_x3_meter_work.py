@@ -68,6 +68,24 @@ def controls():
         yield 0x81 + i, 32, 0, 14, 0x80 + i, 2, 2
 
 
+def append_polls(polls, p, case, seen, total):
+    instructions = {pc: item for (pc, _), item in p.executed.items()}
+    elapsed = 0
+    for pc, after, stack in zip(p.trace, p.trace[1:] + [p.pc], p.trace.stack[1:] + [p.s], strict=True):
+        item = instructions[pc]
+        taken = after != pc + len(item.raw)
+        clocks = cost(item, taken)
+        implied = clocks == 14
+        idle = implied or item.mnemonic in ("RTS", "REP", "SEP", "XBA") or item.mnemonic.startswith("B") and taken
+        last = 6 if idle else 8
+        elapsed += clocks
+        if (pc, after) in seen:
+            continue
+        seen.add((pc, after))
+        polls.append(",".join(map(str, (case, elapsed - last, pc, after, stack, last, int(implied)))))
+    assert elapsed == total
+
+
 def tables(image):
     states = ["hp,capacity,vehicle,weapon,energy,lifeMode,weaponMode,clocks,life,vehicleHealth,ammo,hpMode,armMode,e4,e5,e6"]
     polls = ["case,poll,fromPc,resumePc,stack,last,implied"]
@@ -78,21 +96,7 @@ def tables(image):
         assert not dma
         state = [p.byte(a) for a in (0x9FF, 0xCEF, 0x1FBA + inputs[3], 0x1F22, 0x1F23, 0xE4, 0xE5, 0xE6)]
         states.append(",".join(map(str, (*inputs, total, *state))))
-        instructions = {pc: item for (pc, _), item in p.executed.items()}
-        elapsed = 0
-        for pc, after, stack in zip(p.trace, p.trace[1:] + [p.pc], p.trace.stack[1:] + [p.s], strict=True):
-            item = instructions[pc]
-            taken = after != pc + len(item.raw)
-            clocks = cost(item, taken)
-            implied = clocks == 14
-            idle = implied or item.mnemonic in ("RTS", "REP", "SEP", "XBA") or item.mnemonic.startswith("B") and taken
-            last = 6 if idle else 8
-            elapsed += clocks
-            if (pc, after) in seen:
-                continue
-            seen.add((pc, after))
-            polls.append(",".join(map(str, (case, elapsed - last, pc, after, stack, last, int(implied)))))
-        assert elapsed == total
+        append_polls(polls, p, case, seen, total)
     return states, polls
 
 

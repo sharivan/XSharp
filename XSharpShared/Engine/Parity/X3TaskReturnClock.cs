@@ -26,7 +26,7 @@ internal readonly record struct X3TaskReturn(int CpuMasterCycles, int NextPc, in
 /// </summary>
 internal ref partial struct X3TaskReturnClock
 {
-    private enum Entry { Meters, SpriteLists, CommandPoll, Yield }
+    private enum Entry { CameraEvents, Meters, SpriteLists, CommandPoll, Yield }
     private readonly SnesNtscCpuClock clock;
     private readonly ReadOnlySpan<byte> memory;
     private readonly ushort joy1, joy2;
@@ -52,7 +52,8 @@ internal ref partial struct X3TaskReturnClock
             throw new NotSupportedException("Expected running task zero with a pending ordinary display post and no HDMA.");
         if (entry != Entry.Yield && (memory[0x9FF] == 0 || memory[0x1F36] != 0 ||
             memory[0x1F69] != 0 || memory[0x1F6A] != 0 || memory[0x1F6C] != 0 ||
-            !memory[0x13A..0x13E].SequenceEqual<byte>([0x5C, 0x9C, 0x8B, 0x99])))
+            !memory[0x13C..0x13E].SequenceEqual<byte>([0x8B, 0x99]) ||
+            entry != Entry.CameraEvents && !memory[0x13A..0x13C].SequenceEqual<byte>([0x5C, 0x9C])))
             throw new NotSupportedException("Expected the ordinary command-zero return without extra consumer, copy or reload work.");
         if (entry is Entry.SpriteLists or Entry.CommandPoll && ((memory[0x136] & 0x34) != 0x34 ||
             !memory[0x137..0x13A].SequenceEqual<byte>([0x5C, 0xDD, 0])))

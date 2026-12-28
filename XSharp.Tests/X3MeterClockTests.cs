@@ -10,7 +10,7 @@ public sealed class X3MeterClockTests
         File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", $"x3-meter-{name}.csv"))
             .Skip(1).Select(line => line.Split(',').Select(n => int.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray();
 
-    private static byte[] Setup(int[] row)
+    internal static byte[] Setup(int[] row)
     {
         var m = new byte[8192];
         m[0x30] = 3;
