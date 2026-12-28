@@ -166,6 +166,10 @@ def second_checks(forks):
 class MandrillLeapAndIce(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        # The comparison report can run first in discovery. Its cached room
+        # must not hide the opening leap ($88:9D51) from this suite's trace.
+        _start.cache_clear()
+        cls.addClassCleanup(_start.cache_clear)
         cls.image = asm.load_game("X1")
 
     def test_leap_then_hit_on_the_choice_and_second_ice_boundaries(self):
