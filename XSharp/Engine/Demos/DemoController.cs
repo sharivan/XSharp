@@ -38,7 +38,8 @@ public sealed partial class DemoController
 
     internal void AdvanceX1TaskClock()
     {
-        if (X1TaskCounter is byte counter && Opening is not { ContinuesTask: true })
+        if (X1TaskCounter is byte counter && Opening is not { ContinuesTask: true } &&
+            host is not BaseEngine { Player.WaitingForX1VictoryCue: true })
             X1TaskCounter = unchecked((byte)(counter + 1));
     }
 

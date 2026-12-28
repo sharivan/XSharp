@@ -65,7 +65,7 @@ public sealed class X1PenguinEndingRouteTests
         };
     }
 
-    private static void PlayerRecord(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    private static void MotionRecord(int t, ReadOnlySpan<byte> row, BaseEngine engine)
     {
         var p = engine.Player;
         Assert.Equal((t, (byte?)row[0xB9B], row[0xB9C]), (t, engine.Demo.X1TaskCounter, p.X1LogicCounter));
@@ -73,9 +73,16 @@ public sealed class X1PenguinEndingRouteTests
             (t, p.Origin.X.RawValue >> 8, p.Origin.Y.RawValue >> 8));
         Assert.Equal((t, (int)(short)Word(row, 0xBC2), (int)(short)Word(row, 0xBC4)),
             (t, p.ControllerVelocity.X.RawValue >> 8, -p.ControllerVelocity.Y.RawValue >> 8));
+        var camera = engine.ObserveForegroundScroll();
         Assert.Equal((t, Word(row, 0x1E4D), Word(row, 0x1E50)),
-            (t, engine.Camera.Left.Floor(), engine.Camera.Top.Floor()));
+            (t, camera.X.Floor(), camera.Y.Floor()));
         Assert.Equal((t, Word(row, 0xBA6), (int)row[0xBCF]), (t, (int)engine.RNG.Value, p.Health.Floor()));
+    }
+
+    private static void PlayerRecord(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        MotionRecord(t, row, engine);
+        var p = engine.Player;
         var charge = p.X1BusterChargeState;
         Assert.Equal((t, row[0xC00], row[0xBFF], row[0xBF8]),
             (t, charge.Phase, charge.Countdown, (byte)(p.X1BusterPoseTimer ?? 0xFF)));
@@ -195,16 +202,9 @@ public sealed class X1PenguinEndingRouteTests
         Assert.Equal((t, k, row[k + 23] & 127, row[k + 19], Word(row, k + 20)),
             (t, k, (int)animation.Frame, animation.Remaining, (int)animation.ScriptAddress));
 
-    [Fact]
-    public void EndingRunsFromTheInitialStateAndRawPadAlone()
+    private static BaseEngine Begin(PackagedStage stage, byte[] capture)
     {
-        using var stream = new GZipStream(File.OpenRead(Path.Combine(AppContext.BaseDirectory,
-            "Fixtures/X1/penguin-ending.bin.gz")), CompressionMode.Decompress);
-        var capture = new byte[839 * Size];
-        stream.ReadExactly(capture);
-        Assert.Equal(-1, stream.ReadByte());
         var demo = Inputs(capture);
-        using var stage = new PackagedStage(originalSlots: true);
         var engine = stage.Game;
         stage.LoadX1(demo.BizHawk!.Stage, capture[0x1F81]);
         int warmup = 0;
@@ -215,6 +215,75 @@ public sealed class X1PenguinEndingRouteTests
         }
         engine.Demo.StartPartialPlayback(demo);
         engine.UseX1TransferTiming = true;
+        return engine;
+    }
+
+    private static byte[] Join(params (string Folder, int Inputs)[] clips)
+    {
+        // Captures from the same run share one complete 8 KiB sample.
+        // Require byte identity at every splice, including unowned slots.
+        var capture = new byte[(1 + clips.Sum(c => c.Inputs)) * Size];
+        var initial = new byte[Size];
+        int offset = 0;
+        foreach (var (name, inputs) in clips)
+        {
+            var path = Path.Combine(NativeLevelAnimationTests.Root, "docs", "parity", name, "native", "scene.bin.gz");
+            using var source = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
+            source.ReadExactly(initial);
+            if (offset == 0)
+                initial.CopyTo(capture, 0);
+            else
+                Assert.True(initial.AsSpan().SequenceEqual(capture.AsSpan(offset, Size)), name);
+            source.ReadExactly(capture.AsSpan(offset + Size, inputs * Size));
+            Assert.Equal(-1, source.ReadByte());
+            offset += inputs * Size;
+        }
+        return capture;
+    }
+
+    [Fact]
+    public void OpeningAndCaveKeepBothClocksFromReady()
+    {
+        byte[] capture = Join(("penguin-stage-begin", 991), ("penguin-stage-cave", 2838));
+        using var stage = new PackagedStage(originalSlots: true);
+        var engine = Begin(stage, capture);
+        for (int t = 0; t < capture.Length / Size; t++)
+        {
+            if (t != 0) stage.Tick();
+            MotionRecord(t, capture.AsSpan(t * Size, Size), engine);
+        }
+    }
+
+    [Fact]
+    public void RideArmorThroughTheLastFrameOfTheVictoryFade()
+    {
+        byte[] capture = Join(("penguin-stage-post-capsule", 732), ("penguin-stage-ride-armor", 604),
+            ("penguin-stage-ending", 838), ("penguin-fight", 3253));
+        using var stage = new PackagedStage(originalSlots: true);
+        var engine = Begin(stage, capture);
+        // The first cleared stage record precedes the weapon demonstration.
+        // The 15 samples starting with that reset belong to the next scene.
+        int count = 0;
+        while (capture[count * Size + 0x1F26] != 0)
+        {
+            if (count != 0) stage.Tick();
+            var row = capture.AsSpan(count * Size, Size);
+            MotionRecord(count, row, engine);
+            count++;
+        }
+        Assert.Equal(5413, count);
+    }
+
+    [Fact]
+    public void EndingRunsFromTheInitialStateAndRawPadAlone()
+    {
+        using var stream = new GZipStream(File.OpenRead(Path.Combine(AppContext.BaseDirectory,
+            "Fixtures/X1/penguin-ending.bin.gz")), CompressionMode.Decompress);
+        var capture = new byte[839 * Size];
+        stream.ReadExactly(capture);
+        Assert.Equal(-1, stream.ReadByte());
+        using var stage = new PackagedStage(originalSlots: true);
+        var engine = Begin(stage, capture);
         var holds = new List<int>();
         int actors = 0;
         for (int t = 0; t < capture.Length / Size; t++)

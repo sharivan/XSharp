@@ -78,8 +78,7 @@ class SnowScheduler(unittest.TestCase):
         for i, mask in enumerate(asm.read(image, 0x86EE20, 6)):
             cls.base.put(0x7EFFC0 + i, mask)
 
-    def dispatch(self, sample, *, omit=(), reserved=False, firing=None, shift_ammo=0, previous=None):
-        r = self.rows[sample - 1] if previous is None else previous
+    def task(self, r, following):
         cpu = Stage(self.image, db=0x86, s=0x13B)
         cpu._ram = self.base._ram.copy()
         cpu._ram.update(enumerate(r, 0x7E0000))
@@ -91,13 +90,19 @@ class SnowScheduler(unittest.TestCase):
                     cpu.put(0x7E0000 + link, 1)
         cpu.put(0x7F8302, r[0xE79] & 0x3F)  # $81:C06C, previous Flammingle attributes
         _clear_lists(cpu)
-        pad = word(self.rows[sample], 0xA7)
+        pad = word(following, 0xA7)
         cpu.put(0xA7, pad, 2)
         cpu.put(0xA9, word(r, 0xA7), 2)
         cpu.put(0xAB, pad & ~word(r, 0xA7), 2)
         cpu.put(0xB9B, r[0xB9B] + 1)
         cpu.put(0xB9D, 255)
         cpu.put(0xB9E, r[0xB9E] + 1)
+        cpu.trace = Costs(cpu)
+        return cpu
+
+    def dispatch(self, sample, *, omit=(), reserved=False, firing=None, shift_ammo=0, previous=None):
+        r = self.rows[sample - 1] if previous is None else previous
+        cpu = self.task(r, self.rows[sample])
         for address in omit:
             self.assertNotEqual(0, r[address])
             cpu.put(address, 0)
@@ -107,7 +112,6 @@ class SnowScheduler(unittest.TestCase):
             cpu.put(0xBF8, firing)
         if shift_ammo:
             cpu.put(0x165D, word(r, 0x165D) + shift_ammo, 2)
-        cpu.trace = Costs(cpu)
         cpu.run(0x809A6A, limit=20000)
         self.assertEqual(0x809B04, cpu.pc)
         return cpu
@@ -179,3 +183,30 @@ class SnowScheduler(unittest.TestCase):
         self.assertEqual((2, 0, before[0xB9E] + 1), (after[0x30], after[0xB9D], after[0xB9E]))
         self.assertEqual(before[0xB9B:0xB9D], after[0xB9B:0xB9D])
         self.assertEqual(before[0xBA5:], after[0xBA5:])
+
+    def test_departure_dispatch_and_the_suspended_cue(self):
+        path = asm.ROOT / "docs/parity/penguin-fight/native/scene.bin.gz"
+        with gzip.open(path, "rb") as source:
+            data = source.read()
+        rows = [data[i:i + 8192] for i in range(0, len(data), 8192)]
+        self.assertEqual(0x809B86, 0x800000 | word(asm.read(self.image, 0x80997B, 10), 8))
+        # Stop before the audio call or the video standard read. Neither
+        # device is simulated. The actor records are complete at both stops.
+        for t in (2677, 2678, 2681, 2682, 2699, 2700, 3058, 3066, 3067, 3116, 3124, 3146, 3147):
+            with self.subTest(t=t):
+                prior, expected = rows[t - 1:t + 1]
+                self.assertEqual(8, prior[0xD3])
+                cpu = self.task(prior, expected)
+                cpu.run(0x809B86, stop=(0x8087A2, 0x809B91), limit=20000)
+                self.assertEqual({2682: 0x8087A2, 3147: 0x809B91}.get(t, 0x809BA2), cpu.pc)
+                self.assertEqual((expected[0xB9B], 139), (cpu.byte(0xB9B), cpu.byte(0xB9C)))
+                self.assertEqual(expected[0xBA5:], bytes(cpu.byte(j) for j in range(0xBA5, 8192)))
+                if t == 2682:
+                    self.assertEqual(0x21, cpu.a & 255)
+                    self.assertIn(0x818CA5, cpu.trace)
+        for t in range(2682, 2700):
+            row = rows[t]
+            suspended = t < 2698
+            self.assertEqual((3 if suspended else 2, 53 if t < 2699 else 54, 139, 255 if suspended else 0),
+                             (row[0x30], *row[0xB9B:0xB9E]), t)
+            self.assertEqual(360 if t < 2699 else 359, word(row, 0xBA8 + 0x8B), t)

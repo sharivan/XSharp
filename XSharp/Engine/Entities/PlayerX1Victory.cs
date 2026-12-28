@@ -52,6 +52,10 @@ public partial class Player
 
     internal bool IsExitingX1Intro => introExitCenter.HasValue && victoryPhase == X1VictoryPhase.Fade;
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
+    // $81:8CA5 blocks inside the current task. The legacy pre-cue save
+    // (one more tick) still has to dispatch the call that starts the hold.
+    internal bool WaitingForX1VictoryCue => !introExitCenter.HasValue && victoryPhase == X1VictoryPhase.Wait &&
+        victoryTimer is > X1BossWait and <= X1BossWait + X1CueHold;
 
     private Vector? defeatControllerSpeed;
 
@@ -112,7 +116,9 @@ public partial class Player
         // $81:8258 also skips the request when action $1A is already active.
         if (Health <= 0 || X1VictoryActive) return;
         introExitCenter = null;
-        x1IntroExitClock = null;
+        // The last active dispatch has already advanced $0B9C. Stage
+        // phase $08 ($80:9B86) visits actors and OBJ without ticking it.
+        x1IntroExitClock = X1LogicCounter;
         InputLocked = Invincible = true;
         Shooting = false;
         victoryPhase = X1VictoryPhase.Request;

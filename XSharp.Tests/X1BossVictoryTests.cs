@@ -158,6 +158,7 @@ public sealed partial class LadderGapPhysicsTests
                 _ => throw new InvalidDataException($"Unexpected Penguin action at {row[0]}")
             };
             Assert.Equal(phase, player.VictoryPhase);
+            Assert.Equal(row[0] is >= 2682 and < 2698, player.WaitingForX1VictoryCue);
             Assert.Equal(start.X + FixedSingle.FromSubpixels(row[4] - first[4]), player.Origin.X);
             Assert.Equal(start.Y + FixedSingle.FromSubpixels(row[5] - first[5]), player.Origin.Y);
             Assert.Equal(FixedSingle.FromSubpixels(row[6]), player.ControllerVelocity.X);
@@ -185,6 +186,7 @@ public sealed partial class LadderGapPhysicsTests
         {
             Assert.Equal(Player.X1VictoryPhase.Wait, player.VictoryPhase);
             Assert.Equal(System.Math.Min(i, 360), player.VictoryTimer);
+            Assert.Equal(i is >= 361 and <= 376, player.WaitingForX1VictoryCue);
             player.Tick(Keys.NONE);
         }
         Assert.Equal(Player.X1VictoryPhase.Pose, player.VictoryPhase);

@@ -197,6 +197,47 @@ outside this continuous comparison. In particular, the CPU trials cover
 the complete drop record at selected inputs. They do not establish
 continuous parity for the engine's drop bank or the PPU.
 
+## Joined clips and departure
+
+The same [regression](../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+checks two longer runs on the packaged stage. A join requires the last
+8,192 bytes of one capture to equal the first 8,192 of the next. Each
+run imports one initial record, with no readjustment at the joins.
+
+| Starting capture | Joined captures | Checked samples |
+| --- | --- | ---: |
+| Beginning, READY | Cave | 3,830 |
+| Post-capsule | Ride Armor, ending, fight through the victory fade | 5,413 |
+
+These runs compare both counters, subpixel position, stored speeds, HP,
+RNG and foreground camera. The engine samples the live shake without a
+draw call. In the Ride Armor section, two landings each produce four
+pulses. Reading the unshaken camera loses all eight. Using the last
+rendered view shifts them by one sample in a headless replay.
+
+At fight sample 2676, $D3 changes from $04 to $08. The next dispatch
+uses $80:9B86. It calls $80:D203 and $80:D585 without incrementing
+$0B9C. That clock stays at 139 through the last fade sample. At 2682
+$81:8CA5 calls $80:87A2 with command $21. The task stays suspended
+through 2697 and returns at 2698. Its scan counter $0B9B stays at 53,
+and the wait word at $0C33 stays at 360. At 2699 the next scan sets
+them to 54 and 359. Older snapshots with a remaining count of 377
+still need the cue call. Counts 376 down to 361 represent its hold.
+
+Thirteen independent [departure trials](../../tools/parity/test_x1_snow_scheduler.py)
+check $0BA5–1FFF on the player and OBJ paths through the last upward
+step. The probe stops before the audio command at 2682 and the video
+standard read at 3147. The capture supplies the observed duration of
+the audio transfer. The probe does not emulate that device.
+
+The cave and capsule start records do not join. At fight sample 3239
+the stage record clears. The last 15 source samples belong to the
+transition to the weapon demonstration. They are outside these checks.
+The historical [fight report](penguin-fight/README.md) ends earlier,
+at the viewport crossing. The new comparisons leave several additional
+fields open, including the checkpoint write near the door and retained
+weapon timers after mounting, damage and defeat.
+
 ## Verification and remaining work
 
 Run the checks from the repository root with the test audio muted.
