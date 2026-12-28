@@ -26,7 +26,57 @@ public partial class CommonEnemyIntegrationTests
         public byte NativeWeaponIndex => column;
     }
 
-    private Violen StartViolen(bool limited, bool dialogue = false, int occupied = 0)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ViolenDelayedSpawnUsesThePackagedBodyAndWeaponWithoutFixtureSheets(bool mount)
+    {
+        using var graphics = new StageGraphics(engine);
+        PrepareFortressArt(mount);
+        var boss = StartViolen(false, usePackagedArt: true);
+        Assert.Equal(27, boss.SpriteSheet.GetFrameSequence("Original").Count);
+        Assert.Equal(27, engine.GetSpriteSheetByName("X2.Violen.Flail").GetFrameSequence("Original").Count);
+        Assert.Equal(8, engine.GetSpriteSheetByName("X2.Violen.Shot").GetFrameSequence("Original").Count);
+    }
+
+    private void PrepareFortressArt(bool mount)
+    {
+        Mock.Get(engine).Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
+            .Returns(() => new MemorySheet());
+        Mock.Get(engine).Setup(e => e.CreateAtlasSource(It.IsAny<int>(), It.IsAny<int>())).CallBase();
+        if (mount) engine.RegisterAssetAssembly(GetType().Assembly);
+        // The three roots prepare the actual body, child and projectile atlases.
+        // Skip only the dependencies' own effects, sound and dialogue assets.
+        Type[] unrelated =
+        [
+            typeof(Boss), typeof(X2CapsuleDialogueHUD),
+            typeof(ViolenWeapon), typeof(ViolenVolley), typeof(ViolenEffect),
+            typeof(SergesTankPart), typeof(SergesTankShot), typeof(SergesTankFragment),
+            typeof(AgileFlyerArm), typeof(AgileFlyerShot), typeof(AgileFlyerSatellite), typeof(AgileFlyerBurst)
+        ];
+        Get<HashSet<Type>>("preparedEntityAssets").UnionWith(unrelated);
+        foreach (var type in unrelated)
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new PrecacheAction(type) { Called = true };
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OtherFortressBossesAlsoLoadPackagedSheets(bool mount)
+    {
+        using var graphics = new StageGraphics(engine);
+        PrepareFortressArt(mount);
+        engine.CallPrecacheAction<SergesTank>();
+        engine.CallPrecacheAction<AgileFlyer>();
+        foreach (string name in new[] { SergesTankArt.Equipment, SergesTankArt.Pilot, SergesTankArt.Shots })
+            Assert.Equal(46, engine.GetSpriteSheetByName(name).GetFrameSequence(SergesTankArt.Sequence).Count);
+        foreach (string name in new[] { AgileFlyerArt.Arms, AgileFlyerArt.Split, AgileFlyerArt.Volley })
+            Assert.Equal(22, engine.GetSpriteSheetByName(name).GetFrameSequence("Original").Count);
+        Assert.Equal(12, engine.GetSpriteSheetByName(AgileFlyerArt.Satellite).GetFrameSequence("Original").Count);
+    }
+
+    private Violen StartViolen(bool limited, bool dialogue = false, int occupied = 0, bool usePackagedArt = false)
     {
         PrepareX2EncounterPlayer();
         PrepareEventSpawning();
@@ -36,11 +86,16 @@ public partial class CommonEnemyIntegrationTests
         PrepareFacingSprite<BossHealthHUD>("HP", "Boss", 1);
         PrepareFacingSprite<BossDefeatSmoke>("Smoke", "Smoke", 24);
         PrepareFacingSprite<BossDefeatExplosion>("Explosion", "Explosion", 22);
-        PrepareFacingSprite<Violen>("X2.Violen", "Original", 27);
-        PrepareFacingSprite<ViolenWeapon>("X2.Violen.Flail", "Original", 27);
-        PrepareFacingSprite<ViolenVolley>("X2.Violen.Shot", "Original", 8);
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(ViolenEffect).AssemblyQualifiedName!] =
-            new PrecacheAction(typeof(ViolenEffect)) { Called = true };
+        if (usePackagedArt)
+            engine.CallPrecacheAction<Violen>();
+        else
+        {
+            PrepareFacingSprite<Violen>("X2.Violen", "Original", 27);
+            PrepareFacingSprite<ViolenWeapon>("X2.Violen.Flail", "Original", 27);
+            PrepareFacingSprite<ViolenVolley>("X2.Violen.Shot", "Original", 8);
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(ViolenEffect).AssemblyQualifiedName!] =
+                new PrecacheAction(typeof(ViolenEffect)) { Called = true };
+        }
         if (dialogue) PrepareFortressText();
 
         var room = new Box(2560, 0, 256, 224);

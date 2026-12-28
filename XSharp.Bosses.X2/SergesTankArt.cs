@@ -14,8 +14,7 @@ public static class SergesTankArt
     public static void Precache(BaseEngine engine)
     {
         const string resource = "Objects/X2/SergesTank.bin";
-        if (engine.AssetExistsForPrecache(resource))
-            engine.PrecacheObjectBank(resource, [Equipment, Pilot, Shots], 121, 46, 0, 0, 64, 3);
+        engine.PrecacheObjectBank(resource, [Equipment, Pilot, Shots], 121, 46, 0, 0, 64, 3, 96, typeof(SergesTank).Assembly);
     }
 
     // $2F:F3CB. Non-looping animations hold their last pose at the signed link.

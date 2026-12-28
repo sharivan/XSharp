@@ -18,10 +18,9 @@ public static class AgileFlyerArt
     internal static void Precache(BaseEngine engine)
     {
         const string resource = "Objects/X2/AgileFlyer.bin";
-        if (!engine.AssetExistsForPrecache(resource)) return;
         var source = engine.PrecacheObjectBank(resource, [Volley, Split, Arms], 98, 22, SatelliteBytes,
-            dynamicTileCount: 0, maxHeight: 64, indexedSheetCount: 0, maxWidth: 128);
-        if (engine.GetSpriteSheetByName(Satellite) != null) return;
+            dynamicTileCount: 0, maxHeight: 64, indexedSheetCount: 0, maxWidth: 128, fallback: typeof(AgileFlyer).Assembly);
+        if (source.Length == 0 || engine.GetSpriteSheetByName(Satellite) != null) return;
         var sheet = engine.CreateSpriteSheet(Satellite, true, true);
         var texture = engine.CreateAtlasSource(4 * 96, 3 * 96);
         sheet.CurrentTexture = texture;

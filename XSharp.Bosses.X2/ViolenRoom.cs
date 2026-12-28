@@ -13,10 +13,9 @@ public static class ViolenRoom
     public static void Precache(BaseEngine engine)
     {
         const string body = "Objects/X2/Violen.bin", volley = "Objects/X2/ViolenVolley.bin";
-        if (engine.AssetExistsForPrecache(body))
-            engine.PrecacheObjectBank(body, [Body, Flail], 226, 27, 0, 0, 80, 2);
-        if (engine.AssetExistsForPrecache(volley))
-            engine.PrecacheObjectBank(volley, [Shot, "X2.Violen.Shot.Alternate"], 5, 8, 0, 0, 16, 2);
+        var fallback = typeof(Violen).Assembly;
+        engine.PrecacheObjectBank(body, [Body, Flail], 226, 27, 0, 0, 80, 2, 96, fallback);
+        engine.PrecacheObjectBank(volley, [Shot, "X2.Violen.Shot.Alternate"], 5, 8, 0, 0, 16, 2, 96, fallback);
     }
 
     // $2A:A800 selects the stage 09 commands at $04:E90C..E9C8.

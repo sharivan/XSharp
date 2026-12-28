@@ -31,4 +31,9 @@
                       Link="Assets/WireSponge.png"
                       LogicalName="XSharp.Bosses.X2.Assets.WireSponge.png" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- LevelSandbox can load the gameplay module independently of the optional audio/profile package. -->
+    <StageEffectGame Include="Violen;ViolenVolley;SergesTank;AgileFlyer" />
+  </ItemGroup>
+  <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>
