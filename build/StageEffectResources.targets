@@ -112,6 +112,25 @@
                     data.Write(rom, offset(pointer(row + 1)), size);
                 }
             }
+            else if (Game == "ToxicPropellers")
+            {
+                // $07:84EB drives shared BG1 characters, including one vertically
+                // flipped tile. Preserve the original map words before deduplication.
+                int maps = pointer(0x068B0C);
+                for (int id = 17; id <= 20; id++)
+                {
+                    data.Write(BitConverter.GetBytes(id), 0, 2);
+                    data.Write(rom, offset(maps + 8 * id), 8);
+                }
+                int program = 0x05880A;
+                for (int page = 0; page < 6; page++)
+                {
+                    int row = program + word(program + 2 * page);
+                    if (rom[offset(row)] != 30 || word(row + 4) != 0x9100)
+                        throw new InvalidDataException("Unexpected propeller transfer.");
+                    data.Write(rom, offset(pointer(row + 1)), 480);
+                }
+            }
             else if (Game == "OstrichRamp")
             {
                 // Group $76, key $77. The same three poses use two
@@ -915,6 +934,7 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "X2DefeatEffects" ? "BDE11C2EF9748829D2046989E4DF91DC83D28DDDF5F488FF84BA5E636A3ED842"
+                : Game == "ToxicPropellers" ? "8FB10E2BA20BD64D976FED28AA6C67CBDF22304BF8DFEFBD71A592D4F9619178"
                 : Game == "X3DefeatEffects" ? "C2FB1DE8F8BFCECEFF7E272E13CF3E2B2BE48760B7570F0B06FA892B124586B0"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
                 : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
@@ -1011,7 +1031,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="X3DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

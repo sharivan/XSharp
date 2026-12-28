@@ -128,9 +128,11 @@ slot contention, initial smoke motion, disappearance and delayed item.
 
 ## Remaining checks
 
-The controller does not own the $0040 load gate, helper $1E, temporary
-object-set swap, player lock, palette writes or restoration of global
-room state. Tests do not replay the doors or the full fight.
-Task scheduling relative to the CPU, wall and floor corners, competing
-slots and rendered effects still need live verification. No full-scene
-parity claim follows from these controller tests.
+The [Toxic Seahorse capture](../../../parity/cloud-reviews/x3-toxic-seahorse.md)
+covers the ordinary wait, room admission and release, both projectile
+palettes and the staged graphics delay. Stage 04 uses the measured
+worker and scatter duration. The port uses precached art if the package
+omits the temporary object set. There is no global worker scheduler.
+Queue contention, wall and floor corners, competing slots and a full
+fight still need end-to-end comparison. No full-scene parity claim
+follows from these controller tests.

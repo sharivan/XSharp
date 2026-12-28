@@ -6,7 +6,10 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
+using XSharp.Graphics;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -14,7 +17,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 $3D:F884..FCE9. Room events enter from below the camera.</summary>
-public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicEffect, IX3RoomDefeatSource
+public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicEffect, IX3RoomDefeatSource, IX3RoomDoorLock
 {
     // $3D:F90F
     public override bool IgnoresTriadThunderField => true;
@@ -27,16 +30,40 @@ public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicE
     protected override bool AutomaticallyRetireOffscreen => entry != Entry.Rising && defeatTick == 0;
     private enum Entry { WaitingForRoom, SetUp, Rising, Ready }
     private Entry entry;
+    // $3D:F8D6 waits on $0040. The stage 04/$0C loader yields eight
+    // times for resource $15 and three for its $400/$400/$140 scatter.
+    private const int RoomLoadVisits = 8 + 3;
+    [XSharp.Serialization.NamedSnapshotOnly] private int loadVisits;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool ownsRoom;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<Player> entryPlayer;
+    [XSharp.Serialization.NamedSnapshotOnly] private X3PlayerWaitControl entryWait;
+    bool IX3RoomDoorLock.BlocksRoomDoor => ownsRoom;
+    public override byte? OriginalObjectPriority => 3;
+    public override byte? OriginalObjectPalette => 4;
+    protected override byte? OriginalObjectQueue => 6;
     private int defeatTick, nextBurst;
     [XSharp.Serialization.NamedSnapshotOnly] private X3RoomDefeat roomDefeat = new();
     int? IX3RoomDefeatSource.DefeatPaletteTick => X3RoomDefeat.PaletteTick(defeatTick);
     float IStageMusicEffect.StageMusicGain => roomDefeat.MusicGain;
     void IStageMusicEffect.AdvanceAudioFrame() => roomDefeat.AdvanceAudioFrame();
-    public bool ControlsPlayer(Player player) => roomDefeat.ControlsPlayer(player);
-    public PlayerControlFrame AdvancePlayerControl(Player player) => roomDefeat.AdvancePlayerControl(player);
+    public bool ControlsPlayer(Player player) => roomDefeat.ControlsPlayer(player) ||
+        entryWait?.Active == true && entryPlayer?.Target == player &&
+        player is { Alive: true, Dying: false, IsCaptured: false, CrossingBossDoor: false };
+
+    public PlayerControlFrame AdvancePlayerControl(Player player) => roomDefeat.ControlsPlayer(player)
+        ? roomDefeat.AdvancePlayerControl(player) : entryWait.AdvancePlayer(player);
+
+    private void EndEntry(bool cancel)
+    {
+        entryPlayer?.Target?.ReleaseSceneInput(this);
+        if (cancel) entryWait?.Cancel();
+        else entryWait?.RequestRelease();
+    }
 
     protected override void OnDeath()
     {
+        ownsRoom = false;
+        EndEntry(cancel: true);
         roomDefeat.Release(this);
         base.OnDeath();
     }
@@ -61,6 +88,18 @@ public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicE
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        // $3D:FC9C keeps the assembly but adds two to $39 for both modes.
+        // OBJ 5 follows the body row ($0C:E5C8) at $0C:E5E8.
+        ReadOnlySpan<ushort> words = [
+            0x4A0D, 0x7BBD, 0x6B39, 0x5AB5, 0x4A31, 0x39AD, 0x2929, 0x1CC5,
+            0x22FE, 0x1A39, 0x1174, 0x0CAF, 0x7F45, 0x69E2, 0x4103, 0x18A6 ];
+        var shots = new Color[16];
+        for (int i = 1; i < words.Length; i++)
+        {
+            int word = words[i];
+            shots[i] = new Color((word & 31) << 3, (word >> 5 & 31) << 3, (word >> 10 & 31) << 3, 255);
+        }
+        Engine.PrecachePalette(HotareecaProjectile.ShotPalette, shots);
         Engine.CallPrecacheAction<HotareecaProjectile>();
     }
 
@@ -68,6 +107,7 @@ public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicE
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
+        Layer = 1;
         SetAnimationNames("Idle", "Move", "Attack", "Original");
     }
 
@@ -96,6 +136,10 @@ public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicE
             level.Entries["level.json"].TryGetProperty("sourceSha1", out var source) &&
             string.Equals(source.GetString(), Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase);
         entry = room ? Entry.WaitingForRoom : Entry.Ready;
+        loadVisits = 0;
+        ownsRoom = false;
+        entryPlayer = null;
+        entryWait = null;
         Visible = !room;
         CheckTouchingEntities = false;
         HitResponse = HitResponse.IGNORE;
@@ -118,9 +162,28 @@ public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicE
         switch (entry)
         {
             case Entry.WaitingForRoom:
-                if (Engine.ObjectTile == 8) entry = Entry.SetUp;
+                // $3D:F8A2 sets the room bit independently of wait admission.
+                if (Engine.ObjectTile != 8 || Engine.Player is { CrossingBossDoor: true }) return;
+                ownsRoom = true;
+                if (Engine.Player is { } player && player.TryLockSceneInput(this))
+                {
+                    entryPlayer = Engine.Entities.GetReferenceTo(player);
+                    entryWait = new();
+                }
+                var set = Engine.CurrentResourceState with { ObjectTile = 12 };
+                if (Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(set) == true)
+                    Engine.ObjectTile = 12;
+                // The pinned package precaches the actor sheet separately. Its
+                // map catalogue may omit this actor-only selector.
+                loadVisits = RoomLoadVisits;
+                entry = Entry.SetUp;
                 break;
             case Entry.SetUp:
+                if (loadVisits > 0)
+                {
+                    loadVisits--;
+                    return;
+                }
                 Origin = Engine.Camera.LeftTop.RoundToFloor() + (128, 256);
                 Velocity = (0, -2);
                 entry = Entry.Rising;
@@ -131,7 +194,10 @@ public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicE
                 // Custom maps may not be aligned to an even camera scanline.
                 if (Origin.Y > depthOrigin) return;
                 Origin = new Vector(Origin.X, depthOrigin);
-                Velocity = Vector.NULL_VECTOR;
+                // $3D:F939 prepares the velocity and requests release. The
+                // countdown still delays the first integration by 31 visits.
+                StoreVelocity();
+                EndEntry(cancel: false);
                 entry = Entry.Ready;
                 break;
         }
@@ -412,6 +478,7 @@ public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicE
         if (defeatTick < 0)
         {
             // $3D:FBC1 indexes the stage track table at $06:890B.
+            ownsRoom = false;
             roomDefeat.Release(this, 0x16);
             Break();
             return;

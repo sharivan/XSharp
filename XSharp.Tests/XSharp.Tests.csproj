@@ -263,7 +263,7 @@
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
   <ItemGroup>
-    <StageEffectGame Include="X2DefeatEffects;X3DefeatEffects" />
+    <StageEffectGame Include="X2DefeatEffects;X3DefeatEffects;ToxicPropellers" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/TriadCastResources.targets" />

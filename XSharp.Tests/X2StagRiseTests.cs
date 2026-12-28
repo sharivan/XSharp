@@ -75,11 +75,11 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(low[0, 1].UpLayer);
         Assert.True(cliff[0, 0].UpLayer);
         Assert.True(high[1, 1].UpLayer);
-        Assert.NotEqual(0, StagMaps(engine.ForegroundTilemap, [low.ID])[28] & 15);
+        Assert.NotEqual(0, StageMapPixels(engine.ForegroundTilemap, [low.ID])[28] & 15);
         for (int page = 0; page < 3; page++)
         {
             engine.UpdateX2VolcanoTiles(page, rising: true);
-            Assert.All(StagMaps(engine.BackgroundTilemap, [high.ID]), pixel => Assert.InRange(pixel, (byte)65, (byte)71));
+            Assert.All(StageMapPixels(engine.BackgroundTilemap, [high.ID]), pixel => Assert.InRange(pixel, (byte)65, (byte)71));
         }
         Assert.True(scroll.UpperBackgroundOverTerrain);
         Assert.False(scroll.UpperBackgroundOverActors);

@@ -6,23 +6,25 @@ namespace XSharp.Engine.IO;
 
 internal sealed partial class JsonLevelLoader
 {
-    private VolcanoPage surfaceTiles, risingTiles;
-    private byte[] volcanoBuffer;
+    private AtlasTransfer surfaceTiles, risingTiles, propellerTiles;
+    private byte[] transferBuffer;
 
-    // X2 loads the map before the dynamic characters in VRAM $4000
-    // and $4100. The exported atlas coalesces initially identical tiles.
-    // Recover the destination cells from their original map words once.
-    private sealed class VolcanoPage
+    // The exporter coalesces initially identical tiles. Recover the cells from
+    // their original map words, including flips and palette, before replacing
+    // their character data. Leave the map, priority and collision intact.
+    private sealed class AtlasTransfer
     {
         private readonly int[] maps;
         private readonly byte[][] pixels;
         private readonly string tilemap;
-        internal int Selected = -1;
+        internal bool Background { get; }
+        internal int Selected { get; private set; } = -1;
 
-        private VolcanoPage(BinaryReader input, bool rising)
+        private AtlasTransfer(BinaryReader input, int count, int first, int size, int frames, bool background)
         {
-            tilemap = rising ? "BackgroundTilemap" : "ForegroundTilemap";
-            maps = new int[rising ? 27 : 6];
+            Background = background;
+            tilemap = background ? "BackgroundTilemap" : "ForegroundTilemap";
+            maps = new int[count];
             var words = new ushort[4 * maps.Length];
             for (int i = 0; i < maps.Length; i++)
             {
@@ -30,9 +32,7 @@ internal sealed partial class JsonLevelLoader
                 for (int j = 0; j < 4; j++) words[i * 4 + j] = input.ReadUInt16();
             }
 
-            int first = rising ? 0x310 : 0x300;
-            int size = rising ? 1024 : 480;
-            pixels = new byte[3][];
+            pixels = new byte[frames][];
             for (int page = 0; page < pixels.Length; page++)
             {
                 byte[] tiles = input.ReadBytes(size);
@@ -44,7 +44,7 @@ internal sealed partial class JsonLevelLoader
                     if (word == 0) continue;
                     int tile = (word & 1023) - first;
                     if ((uint)tile >= size / 32)
-                        throw new InvalidDataException("Unexpected Flame Stag tile in a volcano transfer.");
+                        throw new InvalidDataException("Unexpected tile in a stage transfer.");
                     int start = cell / 4 * 256 + (cell & 2) * 64 + (cell & 1) * 8;
                     int bank = word >> 6 & 0x70;
                     for (int y = 0; y < 8; y++)
@@ -61,16 +61,23 @@ internal sealed partial class JsonLevelLoader
                 }
             }
             if (input.BaseStream.ReadByte() != -1)
-                throw new InvalidDataException("Unexpected volcano transfer size.");
+                throw new InvalidDataException("Unexpected stage transfer size.");
         }
 
-        internal static VolcanoPage Read(BaseEngine engine, bool rising)
+        internal bool Select(int page)
         {
-            string path = rising ? "Objects/X2/StagLavaRise.bin" : "Objects/X2/StagLavaSurface.bin";
+            if ((uint)page >= pixels.Length || page == Selected) return false;
+            Selected = page;
+            return true;
+        }
+
+        internal static AtlasTransfer Read(BaseEngine engine, string path, int count, int first, int size,
+            int frames, bool background = false)
+        {
             if (!engine.AssetExistsForPrecache(path)) return null;
             using var stream = engine.OpenAssetForPrecache(path);
             using var input = new BinaryReader(stream);
-            return new VolcanoPage(input, rising);
+            return new AtlasTransfer(input, count, first, size, frames, background);
         }
 
         internal void Draw(ITexture texture, LevelAtlas atlas, byte[] target)
@@ -91,28 +98,39 @@ internal sealed partial class JsonLevelLoader
 
     private void PrepareVolcanoTransfers(BaseEngine engine)
     {
-        surfaceTiles ??= VolcanoPage.Read(engine, false);
-        risingTiles ??= VolcanoPage.Read(engine, true);
+        surfaceTiles ??= AtlasTransfer.Read(engine, "Objects/X2/StagLavaSurface.bin", 6, 0x300, 480, 3);
+        risingTiles ??= AtlasTransfer.Read(engine, "Objects/X2/StagLavaRise.bin", 27, 0x310, 1024, 3, background: true);
     }
 
-    internal void UpdateVolcanoTiles(BaseEngine engine, int page, bool rising)
+    private void PreparePropellerTransfers(BaseEngine engine)
     {
-        var transfer = rising ? risingTiles : surfaceTiles;
-        if (transfer == null || (uint)page >= 3) return;
-        transfer.Selected = page;
-        UploadVolcanoTiles(engine, rising);
+        if (Game == Content.OriginalGame.X3 && Stage == 4 && package.NativeControllersEnabled &&
+            package.Entries["level.json"].TryGetProperty("sourceSha1", out var sha) &&
+            sha.ValueKind == System.Text.Json.JsonValueKind.String && StagePaletteWriteMasks.IsSupported(Game, sha.GetString()))
+            propellerTiles ??= AtlasTransfer.Read(engine, "Objects/X3/ToxicPropellers.bin", 4, 0x10, 480, 6);
     }
 
-    private void UploadVolcanoTiles(BaseEngine engine, bool rising)
+    internal void UpdateVolcanoTiles(BaseEngine engine, int page, bool rising) =>
+        SelectTransfer(engine, rising ? risingTiles : surfaceTiles, page);
+
+    internal void UpdatePropellerTiles(BaseEngine engine, int page) =>
+        SelectTransfer(engine, propellerTiles, page);
+
+    private void SelectTransfer(BaseEngine engine, AtlasTransfer transfer, int page)
     {
-        var transfer = rising ? risingTiles : surfaceTiles;
+        if (transfer == null || !transfer.Select(page)) return;
+        UploadTransfer(engine, transfer);
+    }
+
+    private void UploadTransfer(BaseEngine engine, AtlasTransfer transfer)
+    {
         if (transfer is not { Selected: >= 0 } || activeGraphics == null) return;
-        string name = rising ? "BackgroundLayout" : "ForegroundLayout";
+        string name = transfer.Background ? "BackgroundLayout" : "ForegroundLayout";
         foreach (var layer in activeGraphics)
             if (layer.Name == name)
             {
-                transfer.Draw(rising ? engine.BackgroundTilemap : engine.ForegroundTilemap,
-                    layer.Atlas, volcanoBuffer ??= new byte[LevelAtlas.Width * LevelAtlas.Height]);
+                transfer.Draw(transfer.Background ? engine.BackgroundTilemap : engine.ForegroundTilemap,
+                    layer.Atlas, transferBuffer ??= new byte[LevelAtlas.Width * LevelAtlas.Height]);
                 return;
             }
     }

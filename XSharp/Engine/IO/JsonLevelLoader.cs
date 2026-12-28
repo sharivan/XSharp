@@ -736,6 +736,7 @@ internal sealed partial class JsonLevelLoader
             engine.PrepareStagScenery();
             PrepareVolcanoTransfers(engine);
         }
+        PreparePropellerTransfers(engine);
         if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
             engine.PrepareOstrichSand();
         if (Game == Content.OriginalGame.X2 && Stage is 8 or 12 && NativeBackdrop.HasValue)
@@ -902,8 +903,9 @@ internal sealed partial class JsonLevelLoader
         activeGraphics = layers;
         // A resource selection can replace an atlas while a timed page
         // is live. Reapply just the two independent character ranges.
-        UploadVolcanoTiles(engine, rising: false);
-        UploadVolcanoTiles(engine, rising: true);
+        UploadTransfer(engine, surfaceTiles);
+        UploadTransfer(engine, risingTiles);
+        UploadTransfer(engine, propellerTiles);
     }
 
     private static void Upload(ITexture texture, byte[] pixels)

@@ -158,7 +158,15 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(body.CheckTouchingEntities);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentResourceState))!
             .SetValue(engine, new LevelResourceState(8, 0, 0));
-        RunHotareeca(body, 2);
+        RunHotareeca(body, 1);
+        for (int load = 0; load < 11; load++)
+        {
+            RunHotareeca(body, 1);
+            Assert.Equal(anchor, body.Origin);
+            Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
+            Assert.False(body.Visible);
+        }
+        RunHotareeca(body, 1);
         var start = engine.WorldCameraLeftTop.RoundToFloor() + (128, 256);
         Assert.Equal(start, body.Origin);
         Assert.False(body.Visible);

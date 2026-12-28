@@ -9,7 +9,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private static byte[] StagMaps(ITexture texture, IEnumerable<int> maps)
+    private static byte[] StageMapPixels(ITexture texture, IEnumerable<int> maps)
     {
         var memory = Assert.IsType<LevelReaderTests.MemoryTexture>(texture);
         using var bytes = new MemoryStream();
@@ -32,9 +32,9 @@ public partial class CommonEnemyIntegrationTests
         var loader = LoadStageGraphics(root, root.DefaultResources);
         var terrain = engine.ForegroundTilemap;
         var background = engine.BackgroundTilemap;
-        byte[] untouched = StagMaps(terrain, [0x14A, 0x151]);
-        byte[] bg2 = StagMaps(background, [0x13, 0x14, 0x15, 0x2BB]);
-        string Hash() => Convert.ToHexString(SHA256.HashData(StagMaps(terrain, Enumerable.Range(0x14B, 6))));
+        byte[] untouched = StageMapPixels(terrain, [0x14A, 0x151]);
+        byte[] bg2 = StageMapPixels(background, [0x13, 0x14, 0x15, 0x2BB]);
+        string Hash() => Convert.ToHexString(SHA256.HashData(StageMapPixels(terrain, Enumerable.Range(0x14B, 6))));
         string initial = Hash();
         var timer = SpawnTestController<X2VolcanoTransfer>();
         engine.Camera.NoConstraints = true;
@@ -51,8 +51,8 @@ public partial class CommonEnemyIntegrationTests
         {
             TickRecoveryActor(timer);
             Assert.Equal(hashes[visit / 8 % 3], Hash());
-            Assert.Equal(untouched, StagMaps(terrain, [0x14A, 0x151]));
-            Assert.Equal(bg2, StagMaps(background, [0x13, 0x14, 0x15, 0x2BB]));
+            Assert.Equal(untouched, StageMapPixels(terrain, [0x14A, 0x151]));
+            Assert.Equal(bg2, StageMapPixels(background, [0x13, 0x14, 0x15, 0x2BB]));
         }
         var next = root.AvailableResourceStates.Single(s => s.ObjectTile == 2 && s.Palette == 2);
         loader.SelectGraphics(engine, next, DynamicProperty.OBJECT_TILE);
@@ -70,7 +70,7 @@ public partial class CommonEnemyIntegrationTests
         var root = PalettePackage("X2", 4);
         LoadStageGraphics(root, root.DefaultResources);
         var maps = Enumerable.Range(7, 15).Concat(Enumerable.Range(0x2BB, 12)).ToArray();
-        var terrain = StagMaps(engine.ForegroundTilemap, Enumerable.Range(0x14B, 6));
+        var terrain = StageMapPixels(engine.ForegroundTilemap, Enumerable.Range(0x14B, 6));
         string[] hashes =
         [
             "D04F51677EF6D65A74AB3994F7C6BCFAC8C276E97D00E65E0C3C6381736927AA",
@@ -80,8 +80,8 @@ public partial class CommonEnemyIntegrationTests
         for (int page = 0; page < 3; page++)
         {
             engine.UpdateX2VolcanoTiles(page, rising: true);
-            Assert.Equal(hashes[page], Convert.ToHexString(SHA256.HashData(StagMaps(engine.BackgroundTilemap, maps))));
-            Assert.Equal(terrain, StagMaps(engine.ForegroundTilemap, Enumerable.Range(0x14B, 6)));
+            Assert.Equal(hashes[page], Convert.ToHexString(SHA256.HashData(StageMapPixels(engine.BackgroundTilemap, maps))));
+            Assert.Equal(terrain, StageMapPixels(engine.ForegroundTilemap, Enumerable.Range(0x14B, 6)));
         }
     }
 }

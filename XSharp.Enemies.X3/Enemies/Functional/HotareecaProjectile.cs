@@ -16,7 +16,11 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
     // $3D:FD5E and $3D:FDA7
     public override bool IgnoresTriadThunderField => true;
 
+    internal static string ShotPalette => Hotareeca.Data.Key + ".Shot";
     public override EnemyDefinition Definition => Hotareeca.Data;
+    public override byte? OriginalObjectPriority => 3;
+    public override byte? OriginalObjectPalette => 5;
+    protected override byte? OriginalObjectQueue => 0;
     public override bool UsesGenericController => false;
     public override bool OwnsPlayerCollisionPass => true;
     public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
@@ -42,6 +46,8 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
+        Layer = 1;
+        PaletteName = ShotPalette;
         SetAnimationNames("Idle", "Move", "Attack", "Original");
     }
 

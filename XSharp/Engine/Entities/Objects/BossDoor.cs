@@ -12,6 +12,12 @@ using static XSharp.Engine.Functions;
 
 namespace XSharp.Engine.Entities.Objects;
 
+/// <summary>Active owners of the X3 encounter bit tested by the room panel at $01:E0AE.</summary>
+public interface IX3RoomDoorLock
+{
+    bool BlocksRoomDoor { get; }
+}
+
 public enum BossDoorState
 {
     READY = 0,
@@ -430,6 +436,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     protected override void OnStartTrigger(Entity entity)
     {
         if (State != BossDoorState.READY || crossing || entity is Player { StageExitActive: true })
+            return;
+        // $1F5F bit zero suppresses this contact before any door output. A
+        // stationary player can try again on the next contact after cleanup.
+        if (RoomPanel && entity is Player && Engine.Entities.Any(e =>
+            e is { Alive: true, MarkedToRemove: false } and IX3RoomDoorLock { BlocksRoomDoor: true }))
             return;
         if (SinglePanel && entity is Player x && (x.CrossingBossDoor || x.Dying || x.PlayerSpawning ||
             x.IsCaptured || (x.TakingDamage && !x.Blinking) ||
