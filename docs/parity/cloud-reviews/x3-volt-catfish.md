@@ -41,3 +41,31 @@ the original map. The shaft leads to the lower route to (2944,1912).
 original CPU data. `X3CatfishRideArmorFloorTests` checks all eight cells
 of the packaged level on every dispatch, vehicle separation including
 fractional coordinates, the normal effect positions and exhausted slots.
+
+## Platform below the body capsule
+
+[Actor $37](../native-code/x3/x3-actor-37.md), stage 05 event 10 at
+(1080,896), retains the original camera slot when offscreen. Its two
+scripts at $3F:A047 drive seven images from OBJ group $73. Object set
+04 loads $70 and palette $011E. The $08:DBE6 transfer places nine tiles
+at the start of a row and eight at the start of the next. The owning
+X3 package and the tests use the same build-time reader.
+
+Only charged Gravity Well binds reaction 5 on row $11. The first
+dispatch changes the animation and sets the speed. Subsequent visits
+resolve X before the ascent and use the integer height difference
+from the initial spawn. The upward speed is 192/256 pixel. For this
+placement the cap is first seen at Y 704.75. A release still runs that
+update's body handler. A hold of 60 updates follows. The return moves
+224/256 pixel per visit and transfers the whole-pixel difference to X
+before terrain correction. The original routine clears the descending
+substate on landing, retaining its speed word and reference height.
+
+`test_x3_catfish_platform.py` and
+`CatfishGravityWellPlatformMatchesTheEntireOriginalTripAndRearms` compare
+the same 538 updates of Y, fraction, signed speed and image. Additional
+tests cover early release, rider movement and support, optional slot
+accounting, the idle loop, all seven frame digests and a second use.
+The BizHawk importer still restricts partial snapshots to recognized
+stationary records. A mid-flight import needs the matching field,
+script pointer and owner state.

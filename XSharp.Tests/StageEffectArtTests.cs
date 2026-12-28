@@ -15,6 +15,7 @@ public sealed class StageEffectArtTests
     [InlineData("Objects/X3/VileFloor.bin", "F55A4A4DB8D259993701704A23A3FEFC6700189E7D16A249BE691CBF267A5282")]
     [InlineData("Objects/X3/VileCountdown.bin", "61B914BC826BC6B78575B5F9CDA80E2042F649947958B78ABC8D07925E5352FA")]
     [InlineData("Objects/X3/VileTransporter.bin", "12FE448CE27237B51BBD0335BB8DFFB75E622CCF607F4143A616653C38057456")]
+    [InlineData("Objects/X3/GravityWellPlatform.bin", "0BFA2D90A49F3E27A9A7CAD8B20CA502DE788082C3AAF6918EBF6190F3E81C3E")]
     [InlineData("Objects/X3/VileLift.bin", "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91")]
     public void PackageContainsOriginalEffectData(string path, string expected)
     {
@@ -140,6 +141,24 @@ public sealed class StageEffectArtTests
         Assert.Equal(original, colors[128]);
         data.Tint(colors, 31);
         Assert.Equal(new XSharp.Graphics.Color(232, 80, 32, 255), colors[17]);
+    }
+
+    [Theory]
+    [InlineData(0, "B155F17CE809F4C73AFA592AFE94EAD0F160E0AE0CD7C2D2A1114A8259E53A44")]
+    [InlineData(1, "94C79FE80F03EFA9B545B97BF0EA6785EC0FC90663481FC9368B6A7C0C3DEE55")]
+    [InlineData(2, "AA955A152117256803AAB72100F0D47A5D109DCFE07EDFA203DF67A59128D746")]
+    [InlineData(3, "653219041F32FB2CC9089F4386AD3A3604E9F21FB26363E738CE3976BD1FF299")]
+    [InlineData(4, "382EF0FB8EEF7F2953C90CE2B6C19A82E9ED18B05D805C72007D76BA40DC86D9")]
+    [InlineData(5, "406C94688D73A83AD5B0BA804DB3C4EFB8387F0E750EB8106F69D86ACF7BFC95")]
+    [InlineData(6, "7E798E099CA5A74EF898195605D815E131F6827D1F6BDED96ED62797F91C5522")]
+    public void GravityPlatformIncludesBothScatteredRowsAndKeepsTheLightInFront(int pose, string expected)
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream("Objects/X3/GravityWellPlatform.bin");
+        Assert.NotNull(stream);
+        var (deck, script) = BaseEngine.ReadGravityPlatform(stream);
+        CheckFrame(deck.Frames[pose], expected);
+        Assert.Equal(107, script.Length);
+        Assert.Equal(stream.Length, stream.Position);
     }
 
     private static void CheckFrame(NativeObjectArt.Frame frame, string expected)

@@ -1,23 +1,37 @@
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Engine.Entities.Objects;
 
-/// <summary>Catfish's $37 platform keeps its enemy record outside the camera.
-/// Its stationary top face supports the player. Charged motion and artwork
-/// require separate controllers.</summary>
+/// <summary>Catfish's $37 platform. The actor survives offscreen and shares
+/// the weapon's capture scan with enemies, but has its own reaction 5.</summary>
 public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
 {
-    [XSharp.Serialization.NamedSnapshotOnly] private Vector restingOrigin;
-    [XSharp.Serialization.NamedSnapshotOnly] private bool initialized;
-    [XSharp.Serialization.NamedSnapshotOnly] private bool suspended;
-    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<Player> rider;
+    private enum Motion { Rest, Rising, Hold, Returning }
+    [NamedSnapshotOnly] private Vector restingOrigin;
+    [NamedSnapshotOnly] private int homeY;
+    [NamedSnapshotOnly] private Vector restingVelocity;
+    [NamedSnapshotOnly] private bool initialized;
+    [NamedSnapshotOnly] private bool suspended;
+    [NamedSnapshotOnly] private EntityReference<Player> rider;
+    [NamedSnapshotOnly] private EntityReference<X3GravityWellWeapon> field;
+    [NamedSnapshotOnly] private Motion motion;
+    [NamedSnapshotOnly] private int hold;
+    [NamedSnapshotOnly] private NativeSpriteAnimation script = new();
 
     // An imported owner that we cannot restore still prevents a later
     // camera crossing from starting a second, stationary instance.
-    [field: XSharp.Serialization.NamedSnapshotOnly]
+    [field: NamedSnapshotOnly]
     internal bool UnresolvedImportedOwner { get; set; }
+
+    [Precache]
+    internal static void Precache() => Engine.PrecacheGravityPlatform();
 
     public override bool CanSpawnFromProximity() =>
         !UnresolvedImportedOwner && base.CanSpawnFromProximity();
@@ -25,46 +39,149 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
     protected override bool ContactsEnabledByDefault => false;
     protected override bool AutomaticallyRetireOffscreen => false;
 
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = nameof(X3GravityWellPlatform);
+        MirrorAnimationFromDirection = false;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
         Static = Invincible = true;
-        Visible = Animating = false;
-        KillOnOffscreen = false;
+        Visible = true;
+        Animating = KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         restingOrigin = Origin;
+        homeY = restingOrigin.Y.Floor();
+        restingVelocity = Vector.NULL_VECTOR;
         initialized = suspended = false;
         rider = null;
+        field = null;
+        hold = 0;
+        motion = Motion.Rest;
+        SelectLight(0);
     }
+
+    private void SelectLight(int selector) =>
+        script.Set(BaseEngine.GravityPlatformAnimations, selector, Engine.ReadGravityPlatformAnimation);
 
     internal void ResumeStationary()
     {
         // The imported 02/00 record already completed $01:CBBB..CBE6.
         restingOrigin = Origin;
+        homeY = restingOrigin.Y.Floor();
         initialized = true;
     }
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
         new(player != null && rider?.Target == player ? Direction.DOWN : Direction.NONE);
 
+    internal void BindGravityWell(X3GravityWellWeapon source)
+    {
+        // Only charged column $15 on row $11 yields response 5. The
+        // ordinary mode also includes the descending substate ($01:A5D6).
+        if (!Alive || MarkedToRemove || !initialized || suspended || !source.Charged ||
+            motion is Motion.Rising or Motion.Hold ||
+            !ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(source))) return;
+        field = Engine.Entities.GetReferenceTo(source);
+        motion = Motion.Rising;
+    }
+
+    internal bool HoldsGravityWell(X3GravityWellWeapon source) =>
+        Alive && !MarkedToRemove && motion == Motion.Rising && field?.Target == source &&
+        homeY - Origin.Y.Floor() < 192;
+
     protected override void OnThink()
     {
         base.OnThink();
         if (Engine.Paused) return;
         rider = null;
-        if (suspended || !UseX3CameraEventSlot || CameraEventSlotAddress == 0) return;
-        // A charged field requests a separate rise, hold and return. A zero
-        // speed after that request does not prove that the deck is back home.
-        if (Origin != restingOrigin || Velocity != Vector.NULL_VECTOR || ChargedFieldActive())
+        if (suspended || UseX3CameraEventSlot && CameraEventSlotAddress == 0) return;
+        if (motion == Motion.Rest && (Origin != restingOrigin || Velocity != restingVelocity))
         {
             suspended = true;
             return;
         }
         if (!initialized)
-        {
             initialized = true;
-            return;
+        else
+        {
+            script.Advance(0x3F0000, Engine.ReadGravityPlatformAnimation);
+            MovePlatform();
         }
+        SetCurrentAnimationByName("Original", script.Frame);
+        Animating = false;
+    }
+
+    private void MovePlatform()
+    {
+        switch (motion)
+        {
+            case Motion.Rest:
+                ResolveRider();
+                break;
+            case Motion.Rising:
+                // $02:DD54 changes next dispatch, then returns to $01:CBF3.
+                if (field?.Target is not { Alive: true, MarkedToRemove: false, FieldActive: true })
+                {
+                    field = null;
+                    motion = Motion.Hold;
+                }
+                if (hold == 0)
+                {
+                    SelectLight(1);
+                    Velocity = (0, FixedSingle.FromSubpixels(-192));
+                    hold = 60;
+                    break;
+                }
+                // $01:CC0D calls the rider helper before integrating. The
+                // contact correction on the next visit catches the rider up.
+                ResolveRider();
+                if (homeY - Origin.Y.Floor() < 192)
+                    Origin += Velocity;
+                break;
+            case Motion.Hold:
+                ResolveRider();
+                if (--hold == 0)
+                {
+                    SelectLight(0);
+                    Velocity = (0, FixedSingle.FromSubpixels(224));
+                    motion = Motion.Returning;
+                }
+                break;
+            case Motion.Returning:
+                // $01:CC81 carries the integer Y delta, then resolves terrain.
+                ResolveRider();
+                int y = Origin.Y.Floor();
+                Origin += Velocity;
+                if (rider?.Target is { } player) player.Origin += (0, Origin.Y.Floor() - y);
+                LandOnTerrain();
+                break;
+        }
+    }
+
+    private void LandOnTerrain()
+    {
+        int x = Origin.X.Floor(), y = Origin.Y.Floor() + 20;
+        bool Solid(int column) => Engine.World.ForegroundLayout.GetMapFrom(
+            new Vector(column, y) + Consts.WORLD_OFFSET)?.CollisionData.IsSolidBlock() == true;
+        // $04:C17B uses the second $C5D4 rectangle. Check center first and
+        // retain the subpixel when snapping to the solid terrain below it.
+        if (!Solid(x) && !Solid(x - 32) && !Solid(x + 32)) return;
+        Origin += (0, 3 - (y & 15));
+        // $01:CC9C only clears the substate. Preserve $1C and the original
+        // height cap at +$36 for another charged field.
+        restingVelocity = Velocity;
+        motion = Motion.Rest;
+        restingOrigin = Origin;
+    }
+
+    private void ResolveRider()
+    {
         if (Engine.Player is not { Alive: true, MarkedToRemove: false, Dying: false, NoClip: false,
                 PlayerSpawning: false, IsCaptured: false, MountedVehicle: null, CheckCollisionWithSolidSprites: true } player ||
             player.Health <= 0 || !ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(player)))
@@ -84,14 +201,5 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
         if (!step.Rider) return;
         if (step.DeltaY != 0) player.Origin += (0, step.DeltaY);
         rider = Engine.Entities.GetReferenceTo(player);
-    }
-
-    private bool ChargedFieldActive()
-    {
-        foreach (var entity in Engine.Entities)
-            if (entity is X3GravityWellWeapon { Alive: true, MarkedToRemove: false, Charged: true, FieldActive: true } &&
-                ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(entity)))
-                return true;
-        return false;
     }
 }

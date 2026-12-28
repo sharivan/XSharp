@@ -1,6 +1,9 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -11,8 +14,64 @@ public partial class CommonEnemyIntegrationTests
     private Sprite PrepareGravityPlatform()
     {
         PrepareTerrainGroup(true, 0);
+        PrepareFacingSprite<X3GravityWellPlatform>(nameof(X3GravityWellPlatform), "Original", 7);
+        using var stream = GetType().Assembly.GetManifestResourceStream("Objects/X3/GravityWellPlatform.bin");
+        Assert.NotNull(stream);
+        Set("gravityPlatformScript", BaseEngine.ReadGravityPlatform(stream).Script);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort)5);
         return Assert.IsAssignableFrom<Sprite>(engine.AddObjectEvent(0x37, 0, (1080, 896)));
+    }
+
+    [Fact]
+    public void CatfishGravityWellPlatformMatchesTheEntireOriginalTripAndRearms()
+    {
+        var platform = Assert.IsType<X3GravityWellPlatform>(PrepareGravityPlatform());
+        EncounterTerrain(PalettePackage("X3", 5), new Box(1024, 656, 128, 304));
+        engine.Camera.SetOrigin(1080, 800, false);
+        Assert.True(CameraEventSpawner.TryReserveX3Enemy(platform));
+        platform.Spawn();
+        platform.NotifySpawn();
+        platform.PostSpawn();
+        StepGansekiCarrier(platform);
+
+        PrepareFacingSprite<X3GravityWellWeapon>(BaseEngine.GravityWellSheet, "Original", 31);
+        var field = engine.Entities.Create<X3GravityWellWeapon>().Target;
+        field.Alive = true;
+        platform.BindGravityWell(field);
+        StepGansekiCarrier(platform, 180);
+        Assert.Equal(new Vector(1080, 896), platform.Origin);
+        field.Charged = true;
+        var control = (X3GravityWellControl)typeof(X3GravityWellWeapon).GetField("control",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(field)!;
+        var input = new X3GravityWellControl.Input((1080, 864), 0, 952, 720, ReleaseMarker: true);
+        control.Begin(input.Player, false, true, input);
+        for (int i = 0; i < 100 && !field.FieldActive; i++) control.Step(input);
+        Assert.True(field.FieldActive);
+        platform.BindGravityWell(field);
+
+        // test_x3_catfish_platform.py executes these same dispatches in the
+        // USA image. Keep the native subtractive velocity sign in the receipt.
+        using var buffer = new MemoryStream();
+        using var writer = new BinaryWriter(buffer);
+        for (int t = 0; t < 538; t++)
+        {
+            if (t == 263) field.Alive = false;
+            StepGansekiCarrier(platform);
+            if (t == 255) Assert.Equal(new Vector(1080, 704.75), platform.Origin);
+            writer.Write((byte)(platform.Origin.Y.RawValue >> 8));
+            writer.Write((ushort)platform.Origin.Y.Floor());
+            writer.Write((short)(-platform.Velocity.Y.RawValue >> 8));
+            writer.Write((byte)platform.CurrentAnimation.CurrentFrame);
+        }
+        Assert.Equal(new Vector(1080, 895), platform.Origin);
+        Assert.Equal(new Vector(0, 0.875), platform.Velocity);
+        Assert.Equal("27ED5B0A841F61A9553DA19F38FDD5CA0A266C70B3FD969185201D873B4B5601",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(buffer.ToArray())));
+        StepGansekiCarrier(platform);
+        field.Alive = true;
+        platform.BindGravityWell(field);
+        StepGansekiCarrier(platform, 270);
+        Assert.Equal(704, platform.Origin.Y.Floor());
     }
 
     private static byte[] StationaryGravityPlatform()

@@ -281,6 +281,32 @@
                 data.Write(rom, offset(0x06C76E), 224); // Target CGRAM colors
                 data.Write(rom, offset(0x06C84E), 100); // Digit pointers and BG transfers
             }
+            else if (Game == "GravityWellPlatform")
+            {
+                // X3 Catfish object set 04. $37 loads assembly $73 and bank $70.
+                int directory = 0x088623;
+                int level = directory + word(directory + 2 * 5);
+                int resource = directory + word(level + 2 * 4);
+                while (rom[offset(resource)] != 0x70)
+                {
+                    if (rom[offset(resource)] == 0xFF)
+                        throw new InvalidDataException("Missing Catfish platform transfer.");
+                    resource += 6;
+                }
+                int palette = 0x060000 | word(0x068180 + word(resource + 3));
+                data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
+                int descriptor = 0x06F732 + 5 * 0x70;
+                var tiles = new byte[word(descriptor + 3)];
+                decompress(offset(pointer(descriptor)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0x73);
+                for (int i = 0; i < 7; i++)
+                {
+                    int at = offset(pointer(table + 3 * i));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+                data.Write(rom, offset(0x3FA047), 0x6B);
+            }
             else if (Game == "VileKangaroo" || Game == "VileRider")
             {
                 // Stage 09 program 2 loads the common vehicle bank first.
@@ -915,6 +941,7 @@
                 : Game == "VileFloor" ? "F55A4A4DB8D259993701704A23A3FEFC6700189E7D16A249BE691CBF267A5282"
                 : Game == "VileCountdown" ? "61B914BC826BC6B78575B5F9CDA80E2042F649947958B78ABC8D07925E5352FA"
                 : Game == "VileTransporter" ? "12FE448CE27237B51BBD0335BB8DFFB75E622CCF607F4143A616653C38057456"
+                : Game == "GravityWellPlatform" ? "0BFA2D90A49F3E27A9A7CAD8B20CA502DE788082C3AAF6918EBF6190F3E81C3E"
                 : Game == "VileLift" ? "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91"
                 : Game == "X3"
                 ? "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C"
@@ -935,7 +962,7 @@
     <StageEffectGame Update="Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
-    <StageEffectGame Update="VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
+    <StageEffectGame Update="GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="StagScenery" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagPillar" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
@@ -958,7 +985,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2" Package="X2" />
-    <StageEffectGame Update="X3;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
+    <StageEffectGame Update="X3;GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>
   <Target Name="IncludeStageEffects" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadStageEffects">
     <ItemGroup>

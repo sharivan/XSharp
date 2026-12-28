@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -27,7 +28,17 @@ public sealed partial class LadderGapPhysicsTests
         names[BaseEngine.GravityWellSheet] = sheets.Count;
         sheets.Add(sheet);
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
-        foreach (var type in new[] { typeof(X3GravityWellWeapon), typeof(GravityTargetProbe), typeof(X3GravityParticle), typeof(SnesObjectPoolController) })
+        using var stream = GetType().Assembly.GetManifestResourceStream("Objects/X3/GravityWellPlatform.bin");
+        Assert.NotNull(stream);
+        var (deck, script) = BaseEngine.ReadGravityPlatform(stream);
+        Set("gravityPlatformScript", script);
+        var platform = new Sheet();
+        var poses = platform.AddFrameSquence(deck.Name);
+        foreach (var f in deck.Frames)
+            poses.AddFrame(f.X, f.Y, 0, 0, f.Width, f.Height);
+        names[nameof(X3GravityWellPlatform)] = sheets.Count;
+        sheets.Add(platform);
+        foreach (var type in new[] { typeof(X3GravityWellPlatform), typeof(X3GravityWellWeapon), typeof(GravityTargetProbe), typeof(X3GravityParticle), typeof(SnesObjectPoolController) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG());
         return player;

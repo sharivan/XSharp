@@ -1,5 +1,6 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
@@ -67,7 +68,8 @@ public sealed class X3GravityWellWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         bool pending = false;
         if (Charged && Phase == 4 && Timer == 1)
             foreach (var entity in Engine.Entities)
-                if (entity is Enemy enemy && enemy.HoldsGravityWell(this))
+                if (entity is Enemy enemy && enemy.HoldsGravityWell(this) ||
+                    entity is X3GravityWellPlatform platform && platform.HoldsGravityWell(this))
                 {
                     pending = true;
                     break;
@@ -93,6 +95,8 @@ public sealed class X3GravityWellWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         foreach (var entity in Engine.Entities)
             if (entity is Enemy enemy)
                 enemy.BindGravityWell(this, Charged, control.CaptureDelay);
+            else if (entity is X3GravityWellPlatform platform)
+                platform.BindGravityWell(this);
     }
 
     private void Sync()

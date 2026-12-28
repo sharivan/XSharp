@@ -35,6 +35,22 @@ public sealed partial class LadderGapPhysicsTests
         return (rider, platform);
     }
 
+    [Fact]
+    public void X3GravityWellPlatformShowsTheIdleLightWithoutTheOptionalPool()
+    {
+        var (_, platform) = PrepareStationaryGravitySupport();
+        engine.UseOriginalObjectSlots = false;
+        for (int i = 0; i <= 242; i++)
+        {
+            StepGravityPlatform(platform);
+            Assert.True(platform.Visible);
+            int tick = i % 180;
+            int expected = tick < 60 ? 0 : tick < 116 ? 1 + (tick - 60) / 4 % 2 : 3 + (tick - 116) / 4 % 2;
+            Assert.Equal(expected, platform.CurrentAnimation.CurrentFrame);
+            Assert.Equal(new Vector(120, 128), platform.Origin);
+        }
+    }
+
     private static void StepGravityPlatform(X3GravityWellPlatform platform)
     {
         platform.PreThink();
@@ -131,7 +147,7 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
-    public void X3GravityWellPlatformSupportStopsWhenTheChargedFieldActivates()
+    public void X3GravityWellPlatformSupportTracksBothSidesOfTheChargeRelease()
     {
         var (player, platform) = PrepareStationaryGravitySupport();
         player.Origin = (120, 99);
@@ -159,11 +175,39 @@ public sealed partial class LadderGapPhysicsTests
             field.PostThink();
         }
         Assert.True(field.FieldActive);
-        StepGravityPlatform(platform);
-        Assert.Equal(Direction.NONE, GravityPlatformContact(player));
-        field.Kill();
+        // The scan at $01:B9DF starts one visit after the projectile leaves the screen.
+        clock.SetValue(engine, engine.FrameCounter + 1);
+        field.PreThink();
+        field.DoFrame();
+        field.PostThink();
         StepGravityPlatform(platform);
         Assert.Equal(Direction.NONE, GravityPlatformContact(player));
         Assert.Equal(new Vector(120, 128), platform.Origin);
+        for (int i = 1; i <= 12; i++)
+        {
+            StepGravityPlatform(platform);
+            Assert.Equal(new Vector(120, 128 - i * 0.75), platform.Origin);
+            Assert.Equal(5 + (i / 2) % 2, platform.CurrentAnimation.CurrentFrame);
+            Assert.Equal(Direction.DOWN, GravityPlatformContact(player));
+            // Contact is evaluated before motion on the way up.
+            Assert.Equal(99 + (int)System.Math.Floor(-(i - 1) * 0.75), player.Origin.Y.Floor());
+        }
+        field.Kill();
+        StepGravityPlatform(platform); // $02:DD54 changes mode, but returns to $01:CBF3.
+        Assert.Equal(new Vector(120, 118.25), platform.Origin);
+        for (int i = 1; i <= 60; i++)
+        {
+            StepGravityPlatform(platform);
+            Assert.Equal(new Vector(120, 118.25), platform.Origin);
+            Assert.Equal(89, player.Origin.Y.Floor());
+            Assert.Equal(i == 60 ? 0 : 5 + ((13 + i) / 2) % 2, platform.CurrentAnimation.CurrentFrame);
+        }
+        for (int i = 1; i <= 8; i++)
+        {
+            StepGravityPlatform(platform);
+            Assert.Equal(new Vector(120, 118.25 + i * 0.875), platform.Origin);
+            Assert.Equal(platform.Origin.Y.Floor() - 29, player.Origin.Y.Floor());
+            Assert.Equal(Direction.DOWN, GravityPlatformContact(player));
+        }
     }
 }

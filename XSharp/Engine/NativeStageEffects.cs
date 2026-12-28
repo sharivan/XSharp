@@ -107,6 +107,39 @@ public abstract partial class BaseEngine
         }
     }
 
+    private byte[] gravityPlatformScript;
+    internal const int GravityPlatformAnimations = 0x3FA047;
+
+    internal static (NativeObjectArt.Group Deck, byte[] Script) ReadGravityPlatform(Stream stream)
+    {
+        using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
+        var colors = NativeObjectArt.ReadColors(reader);
+        // Scatter list $08:DBE6 transfers nine tiles, then eight at the start
+        // of the next OBJ row. The two rows are not consecutive in VRAM.
+        var tiles = new byte[24 * 32];
+        stream.ReadExactly(tiles, 0, 9 * 32);
+        stream.ReadExactly(tiles, 16 * 32, 8 * 32);
+        var deck = NativeObjectArt.ReadGroup(reader, "Original", 7, tiles, colors);
+        var script = new byte[0x6B];
+        stream.ReadExactly(script);
+        return (deck, script);
+    }
+
+    internal int ReadGravityPlatformAnimation(int address, bool single)
+    {
+        var data = gravityPlatformScript.AsSpan(address - GravityPlatformAnimations);
+        return single ? data[0] : System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(data);
+    }
+
+    internal void PrecacheGravityPlatform()
+    {
+        if (GetSpriteSheetByName(nameof(X3GravityWellPlatform)) != null) return;
+        using var stream = OpenAssetForPrecache("Objects/X3/GravityWellPlatform.bin");
+        var (deck, script) = ReadGravityPlatform(stream);
+        gravityPlatformScript = script;
+        UploadObjectGroup(CreateSpriteSheet(nameof(X3GravityWellPlatform), true, true), deck);
+    }
+
     internal void PrecacheVileLift()
     {
         if (GetSpriteSheetByName(nameof(VileLift)) != null) return;
