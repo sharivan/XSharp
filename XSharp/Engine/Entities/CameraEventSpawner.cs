@@ -290,7 +290,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 if (!drain.TryReserve(position)) continue;
             }
             else if (entity is Items.Item pickup && Engine.UseOriginalObjectSlots &&
-                (pickup.X2PlacedHealth || pickup.X2PlacedHeart || pickup.X2PlacedLife))
+                (pickup.X2PlacedHealth || pickup.X2PlacedTank || pickup.X2PlacedLife))
             {
                 if (!pickup.TryReserveX2Health(position)) continue;
             }

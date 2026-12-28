@@ -7,6 +7,7 @@ namespace XSharp.Engine.Entities.Items;
 public class SubTankItem : PlacedTankItem
 {
     [NamedSnapshotOnly] private bool floorContact;
+    [NamedSnapshotOnly] private bool ceilingContact;
     [NamedSnapshotOnly] private bool supported;
     [NamedSnapshotOnly] private bool claimPending;
     [NamedSnapshotOnly] private bool retiring;
@@ -33,14 +34,25 @@ public class SubTankItem : PlacedTankItem
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        floorContact = supported = claimPending = retiring = false;
+        floorContact = ceilingContact = supported = claimPending = retiring = false;
+        if (!NativeTiming || CameraEventSlotAddress == 0) return;
+        if (X2PlacedTank)
+        {
+            floorContact = X2HealthFloorContact;
+            ceilingContact = X2HealthCeilingContact;
+            return;
+        }
+        var pool = X3PlacedTank ? SnesObjectPoolController.X3StageObjects(Engine)?.Pool : OwnedX1PickupPool();
+        byte prior = pool?.ReadRetainedByte(Index, 0x2B) ?? 0;
+        floorContact = (prior & 4) != 0;
+        ceilingContact = (prior & 8) != 0;
     }
 
     protected override void OnStartTouch(Entity entity)
     {
         if (NativeTiming && !HasCollectionCarrier && entity is Player player)
         {
-            // $81:E5C2 / $81:E61A advance the last submitted pose on contact.
+            // X1 $81:E61A, X2 $01:DBD7 and X3 $01:DC11 latch contact for the next visit.
             if (player.Health > 0) claimPending = true;
             return;
         }
@@ -53,7 +65,7 @@ public class SubTankItem : PlacedTankItem
         if (!NativeTiming || HasCollectionCarrier) return;
         if (FrameCounter == 0)
         {
-            Visible = InX1Viewport();
+            Visible = InTankViewport();
             return;
         }
         if (retiring)
@@ -69,13 +81,13 @@ public class SubTankItem : PlacedTankItem
         }
         if (Collected)
         {
-            // $81:E68E selects removal on the dispatcher restoration pass.
+            // $81:E68E, $01:DC54 and $01:DC88 select removal on the restore visit.
             retiring = true;
             return;
         }
         if (claimPending)
         {
-            // $81:E633 scans four reserve slots after the camera gate. There
+            // Each game scans four reserve slots after the camera gate. There
             // is no second overlap test and a failed claim spends no ID.
             claimPending = false;
             Visible = false;
@@ -86,14 +98,23 @@ public class SubTankItem : PlacedTankItem
                 retiring = true;
             return;
         }
+        // The first fall reads only the old ceiling bit, even if the slot
+        // still carries a floor contact from its previous owner.
+        if (FrameCounter == 2 && ceilingContact) return;
         AdvanceTankMotion(ref floorContact, ref supported);
     }
 
     protected override void OnCollecting(Player player)
     {
-        if (NativeTiming && !HasCollectionCarrier)
+        if (!NativeTiming || HasCollectionCarrier)
+            Engine.StartSubTankAcquiring();
+        else if (Engine.CurrentGame == Content.OriginalGame.X1)
             Engine.StartNativeX1SubTankAcquiring();
         else
-            Engine.StartSubTankAcquiring();
+        {
+            // X2 $01:DC40 / X3 $01:DC74 load 80. Restore follows the final decrement.
+            Engine.PlayCollectionSound(Players.CollectionAudioAction.SubTank);
+            Engine.FreezeForUpdates(81, Engine.HoldPlayerForCurrentUpdate);
+        }
     }
 }

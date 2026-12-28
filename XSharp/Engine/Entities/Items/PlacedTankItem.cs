@@ -2,18 +2,18 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Items;
 
-/// <summary>Permanent X1 items and the X2 and X3 Heart Tanks share centered stage-item motion.</summary>
+/// <summary>Permanent tanks share centered stage-item motion.</summary>
 public abstract class PlacedTankItem : Item, IX1StageObject
 {
     protected abstract bool UseOriginalTiming { get; }
-    internal bool NativeTiming => X2PlacedHeart || X3PlacedHeart || (SpawnOnCameraColumn && DurationFrames == 0 &&
-        Engine.CurrentGame == Content.OriginalGame.X1 && Engine.UseOriginalObjectSlots && UseOriginalTiming);
+    internal bool NativeTiming => X2PlacedTank || X3PlacedTank || (SpawnOnCameraColumn && DurationFrames == 0 &&
+        Engine.CurrentGame == Content.OriginalGame.X1 && (this is SubTankItem || Engine.UseOriginalObjectSlots) && UseOriginalTiming);
 
-    protected bool InTankViewport() => X2PlacedHeart || X3PlacedHeart ? InRecoveryWindow(32) : InX1Viewport();
+    protected bool InTankViewport() => X2PlacedTank || X3PlacedTank ? InRecoveryWindow(32) : InX1Viewport();
 
     protected override bool AutomaticallyRetireOffscreen => !NativeTiming && base.AutomaticallyRetireOffscreen;
 
-    // X1 $86:D8BD/$86:DAA3, X2 $06:E66D and X3 $06:D831 have identical centered geometry.
+    // X1 $86:D8BD/$86:DAA3, X2 $06:E357/$06:E66D and X3 $06:D50B/$06:D831 have identical centered geometry.
     protected override Box GetHitbox() => NativeTiming && !HasCollectionCarrier
         ? new(Vector.NULL_VECTOR, (-6, -8), (6, 8)) : base.GetHitbox();
 
@@ -35,8 +35,8 @@ public abstract class PlacedTankItem : Item, IX1StageObject
         if (!NativeTiming) return;
         CurrentAnimation.Offset = (0, 8);
         Animating = Visible = false;
-        if (!X3PlacedHeart && CameraEventSlotAddress != 0)
-            Velocity = SnesObjectPoolController.GetOrCreate(Engine, X2PlacedHeart ? 0x1518 : 0x1628, 48, 16).RetainedVelocity(this);
+        if (!X3PlacedTank && CameraEventSlotAddress != 0)
+            Velocity = SnesObjectPoolController.GetOrCreate(Engine, X2PlacedTank ? 0x1518 : 0x1628, 48, 16).RetainedVelocity(this);
     }
 
     // Keep the two latches on their concrete owner to preserve named heart tank snapshots.
@@ -55,11 +55,10 @@ public abstract class PlacedTankItem : Item, IX1StageObject
         bool wasSupported = supported;
         if (!supported)
         {
-            // X1 $81:E570/$81:EA3D and X3 $01:E8EE consume the prior floor bit. This visit
-            // integrates the fall, and only then limits the stored speed.
-            // X2 $01:E3C4 checks only the ceiling. The saved floor bit is
-            // first consumed by $E3F6 on the following state-two visit.
-            supported = floorContact && (age != 2 || !X2PlacedHeart);
+            // X2 $01:DB1C/$01:E3C4 and the X1/X3 sub-tanks consume the
+            // previous floor bit only after launch. Preserve the X1/X3
+            // Heart Tank start. The falling visit still integrates speed.
+            supported = floorContact && (age != 2 || this is HeartTank && !X2PlacedHeart);
             Velocity += new Vector(0, 0x37 / 256.0);
             Origin += Velocity;
             // $81:E5A6 / $81:EA58 submit the falling center before terrain resolution.
@@ -75,7 +74,7 @@ public abstract class PlacedTankItem : Item, IX1StageObject
 
         byte contact = ProbeRecoveryTerrain(previous, supported || lookAhead, 6, 8, 0).Contact;
         floorContact = (contact & 4) != 0;
-        if (X2PlacedHeart)
+        if (X2PlacedTank)
             ReadX2HealthContact(contact);
         if (wasSupported && !floorContact)
         {

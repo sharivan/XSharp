@@ -162,7 +162,8 @@ public sealed partial class SnesObjectPoolController : Entity
                 int contact = (health.X2HealthFloorContact ? 4 : 0) | (health.X2HealthCeilingContact ? 8 : 0);
                 Pool.WriteRetainedByte(actor.Index, 0x2B, (byte)((flags & ~12) | contact));
             }
-            if (addressSpace == OriginalGame.X3 && actor is Items.Item { X3LaunchedRecovery: true } drop)
+            if (addressSpace == OriginalGame.X3 && actor is Items.Item drop &&
+                (drop.X3LaunchedRecovery || drop is Items.SubTankItem { X3PlacedTank: true }))
                 Pool.WriteRetainedByte(actor.Index, 0x2B, drop.X3RecoveryContact);
             if (actor is IX1GravityPoolEffect effect)
                 Pool.WriteRetainedByte(actor.Index, 0x1E, effect.StoredGravity);

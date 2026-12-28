@@ -21,8 +21,10 @@ public abstract partial class Item
     internal bool X2PlacedHealth => this is (SmallHealthRecover or BigHealthRecover) &&
         SpawnOnNear && DurationFrames == 0 && !UseX1RecoveryMotion && Engine.CurrentGame == OriginalGame.X2;
 
-    internal bool X2PlacedHeart => this is HeartTank && SpawnOnNear && SpawnOnCameraColumn &&
-        DurationFrames == 0 && Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2 &&
+    internal bool X2PlacedHeart => this is HeartTank && X2PlacedTank;
+
+    internal bool X2PlacedTank => this is PlacedTankItem && (this is SubTankItem || Engine.UseOriginalObjectSlots) &&
+        SpawnOnNear && SpawnOnCameraColumn && DurationFrames == 0 && Engine.CurrentGame == OriginalGame.X2 &&
         Engine.PlayerProfile.SourceGame == OriginalGame.X2;
 
     // All 19 exported extra lives are $04/$80. The separate $08:E060
@@ -32,7 +34,7 @@ public abstract partial class Item
         Engine.CurrentGame == OriginalGame.X2 && Engine.PlayerProfile.SourceGame == OriginalGame.X2 &&
         Engine.CurrentLevelPackage?.NativeControllersEnabled != false;
 
-    internal bool X2StagePickup => X2HealthRecovery || X2PlacedHeart || X2PlacedLife;
+    internal bool X2StagePickup => X2HealthRecovery || X2PlacedTank || X2PlacedLife;
 
     internal bool X2HealthRecovery => x2LaunchedHealth || X2PlacedHealth;
 

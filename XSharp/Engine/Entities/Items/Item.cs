@@ -44,10 +44,11 @@ public abstract partial class Item : Sprite
 
     internal bool X3PlacedHealth => SpawnOnNear && DurationFrames == 0 && this is (SmallHealthRecover or BigHealthRecover) &&
         Engine.CurrentGame == Content.OriginalGame.X3;
-    internal bool X3PlacedHeart => this is HeartTank && SpawnOnNear && SpawnOnCameraColumn &&
+    internal bool X3PlacedHeart => this is HeartTank && X3PlacedTank;
+    internal bool X3PlacedTank => this is PlacedTankItem && SpawnOnNear && SpawnOnCameraColumn &&
         DurationFrames == 0 && Engine.CurrentGame == Content.OriginalGame.X3 &&
         Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
-    internal bool X3PlacedPickup => X3PlacedHealth || X3PlacedHeart;
+    internal bool X3PlacedPickup => X3PlacedHealth || X3PlacedTank;
     private bool CenteredRecovery => UseX1RecoveryMotion || X2HealthRecovery || X3PlacedHealth || X3LaunchedRecovery;
 
     protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
@@ -226,7 +227,7 @@ public abstract partial class Item : Sprite
     protected X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported, X1TerrainCollider box)
     {
         var pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
-            (UseX1RecoveryMotion || this is HeartTank { NativeTiming: true }) ? OwnedX1PickupPool() : null;
+            (UseX1RecoveryMotion || this is PlacedTankItem { NativeTiming: true }) ? OwnedX1PickupPool() : null;
         var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
             (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(supported ? 0 : 0x24), false,
             box,
@@ -242,6 +243,8 @@ public abstract partial class Item : Sprite
             pool.WriteRetainedByte(Index, 0x2E, terrain.Below);
             pool.WriteRetainedByte(Index, 0x2F, terrain.Airborne);
         }
+        if (X3PlacedTank && this is SubTankItem)
+            x3HealthContact = terrain.Contact;
         Origin = terrain.Origin;
         return terrain;
 
@@ -251,7 +254,7 @@ public abstract partial class Item : Sprite
             // X3 $04:C553 sends $33 directly to flat support. $C8D8/$C8E4
             // also take $C904 when $1F2E is clear. Only the player receives
             // the two-pixel spike allowance used by the X1 resolver.
-            if (probe.Phase == 3 && X3PlacedHeart && (tile & 63) is 0x33 or 0x3E or 0x3F)
+            if (probe.Phase == 3 && X3PlacedTank && (tile & 63) is 0x33 or 0x3E or 0x3F)
                 return (byte)Collision.CollisionData.SOLID;
             return tile;
         }
