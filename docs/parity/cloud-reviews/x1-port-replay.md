@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 143.344 / 901 | 15.673 / 20.016 | 108.011 / 17 |
 | Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.214 / 872 | 23.179 / 36.217 | 182.896 / 4.734 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.282 / 804 | 23.180 / 36.217 | 182.898 / 4.734 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -157,7 +157,7 @@ segue o mesmo endereço nas 5.413 amostras, incluindo quando fica livre.
 A correção elimina 4.197 diferenças de posição e 62 de velocidade no grupo de
 inimigos. Os tiros de X também passam a encontrar o chefe em outra posição.
 O total de divergências nos campos dos objetos deste percurso cai de 9.437
-para 4.734. Ainda falta identificar a reserva da Ride Armor em 589.
+para 4.734.
 
 Com a posição correta do chefe, ficou evidente o atraso de um quadro entre
 o contato da neve e o controle do bloco de gelo. A [rotina
@@ -166,3 +166,30 @@ o projétil. O bloco passa a controlar X na mesma atualização, preservando
 a pose de saída do dash. A contagem em $1948 começa em 299 na amostra 4.030,
 chega a 288 na seguinte e a 20 em 4.149, quando a escultura causa dano.
 O bloco quebra em 4.150. O teste lê cada valor da contagem até a quebra.
+
+## Entrada e saída da Ride Armor
+
+Na amostra 589, o evento $2F/01 ocupa $0F28 por uma única atualização.
+Na seguinte, o controlador libera esse endereço e instala a armadura no
+endereço fixo $0E18. O teste confere a reserva entre 588 e 592 e compara
+os 64 bytes deixados em $0F28 após a liberação. As frações $E4 e $36
+permanecem ali. A armadura recebe as coordenadas inteiras.
+
+A [rotina de criação](../native-code/x1/x1-actor-armor-soldier.md#83c5c7)
+compara as posições inteiras em $83:C610. Quando X está à esquerda do
+marcador, a armadura aparece 32 pixels à direita dele. Se X está alinhado
+com o marcador ou à direita, o bit de transporte continua ativo na soma
+em $83:C61D. O deslocamento é de 31 pixels para a esquerda. O [teste
+da rotina](../../../tools/parity/test_x1_ride_boarding.py) verifica as três
+posições de X a partir da mesma reserva no checkpoint 1.
+
+Na [saída do veículo](../native-code/x1/x1-ride-armor.md), X recupera o
+controle sem ganhar invencibilidade. O teste verifica $0C13 entre as
+amostras 873 e 955. Das 5.413 amostras da rota, 3.689 permitem comparar
+o temporizador e todas coincidem. As outras 1.724 continuam sem leitura
+comparável. O teste separado de X2 e X3 preserva a proteção anterior nesses
+jogos, cuja duração ainda precisa de confirmação independente.
+
+Os 11.262 registros ocupados no grupo de inimigos têm identificação
+única, com 106.210 campos iguais. O resultado se limita a esse grupo.
+Ainda há diferenças em efeitos, eventos e projéteis.

@@ -31,7 +31,9 @@ NEXT = {
         "percurso das paredes com três inimigos já derrotados. As duas entradas da cápsula também "
         "preservam os quatro limites em 5.312 amostras. A rota isolada da cápsula identifica todas as 9.916 ocupações "
         "e confere 65.336 campos dos objetos. Após a saída, o teste segue o mesmo endereço até a vitória. "
-        "Conferir a reserva da Ride Armor, o desembarque e os efeitos."
+        "A reserva da Ride Armor completa os 11.262 registros ocupados do grupo de inimigos. "
+        "O temporizador de invencibilidade coincide nas 3.689 amostras comparáveis, inclusive ao desembarcar. "
+        "Conferir a vitória, os eventos, os projéteis e os efeitos."
     ),
     "X2": "Comparar a primeira mudança de imagem de Burner com Neon. Inspecionar as outras entradas de Moth e a primeira chamada de Stag com os mesmos controles de pausa, fila e câmera.",
     "X3": (
