@@ -39,6 +39,7 @@ X1 can instead use the native Stage Select route, for example:
 ```powershell
 python tools/parity/capture_weapon_meter.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --bizhawk "C:\Program Files\BizHawk\EmuHawk.exe" --output C:\Temp\x1-meter --x1-stage 1 --wait-frames 0
 python tools/parity/retain_weapon_meter_icons.py --game X1 --capture C:\Temp\x1-meter
+python -m pip install -r tools/requirements-test.txt
 python tools/Export-WeaponHudIcons.py
 python -m unittest tools.tests.test_weapon_hud_icons
 ```
@@ -49,3 +50,15 @@ The capture wrapper preserves the original config, ROM and state and uses the
 repository's background desktop launcher. The export command alone requires
 neither ROMs nor an emulator. Assets remain in separate per-game assemblies;
 selecting a glyph does not initialize or mount a native pause menu.
+
+For reproducible exports use Python package `zlib-ng==1.0.0` (encoder
+2.2.5). It reproduces all three published atlases byte for byte. With
+standard zlib 1.3.2, the final 144 bytes of the X1 scanlines use a
+distance of 48 instead of 4,330. Both decode to the original RGBA
+pixels, but the compressed stream is one byte shorter. The built-in
+zlib fallback is for standalone use on systems without the wheel.
+
+The three published `sourcePacketSha256` values cover CRLF packets.
+The exporter restores those line endings for the digest on LF checkouts
+as well. All other bytes, including whitespace and the final newline,
+participate in the comparison. The source files remain untouched.

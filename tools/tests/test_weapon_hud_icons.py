@@ -4,6 +4,7 @@ import base64
 import hashlib
 import runpy
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -43,6 +44,25 @@ class WeaponHudIconTests(unittest.TestCase):
                     self.assertGreater(sum(rgba[i]!=0 for i in range(3,len(rgba),4)),8)
                     images.append(rgba)
                 self.assertGreaterEqual(len(set(images)),8)
+
+    def test_packet_identity_survives_checkout_line_endings(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            packets = Path("EnemyExtractor/Data/WeaponHud")
+            (root / packets).mkdir(parents=True)
+            for game in icons.WEAPONS:
+                (root / ("XSharp.Assets." + game)).mkdir()
+            for newline in ("\n", "\r\n"):
+                for game in icons.WEAPONS:
+                    source = packets / (game + ".json")
+                    text = (ROOT / source).read_text(encoding="utf-8")
+                    (root / source).write_bytes(text.replace("\n", newline).encode())
+                icons.export(root)
+                for game in icons.WEAPONS:
+                    with self.subTest(game=game, newline=newline):
+                        manifest = Path("XSharp.Assets." + game) / "HUD/WeaponIcons.json"
+                        self.assertEqual((ROOT / manifest).read_text(encoding="utf-8"),
+                                         (root / manifest).read_text(encoding="utf-8"))
 
     def test_different_game_cannot_be_used_as_the_source(self):
         with self.assertRaisesRegex(ValueError,"game mismatch"):

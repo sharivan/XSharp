@@ -47,6 +47,9 @@ It discovers every project declaring `IsTestProject=true`, rather than assuming
 that `XSharp.Tests` is the entire test suite. It also runs Python tests for
 extraction/distribution, parity tooling, level processing and BizHawk tools.
 Lua tool checks require `lupa` but do not launch an emulator.
+The weapon HUD check compares the complete PNG byte streams. Install the
+pinned `zlib-ng` wheel in the same Python environment as the test runner.
+Different encoders can preserve every pixel and still change the IDAT chunk.
 
 Supported ROMs in the ignored `XSharp/Assets/ROMs` directory are selected for
 source-backed tests when explicit `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` or

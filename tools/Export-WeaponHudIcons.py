@@ -9,7 +9,14 @@ import hashlib
 import json
 from pathlib import Path
 import struct
-import zlib
+
+# The atlas check includes the DEFLATE stream. Classic zlib and newer
+# zlib-ng versions choose a different final match for the same X1 pixels.
+# Keep the standalone exporter usable on hosts with bundled zlib-ng.
+try:
+    from zlib_ng import zlib_ng as zlib
+except ModuleNotFoundError:
+    import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 WEAPONS = {
@@ -55,7 +62,10 @@ def export(root=ROOT):
     for game in WEAPONS:
         source = root / "EnemyExtractor/Data/WeaponHud" / (game+".json")
         width, pixels, metadata = decode(game, source)
-        metadata["sourcePacketSha256"] = hashlib.sha256(source.read_bytes()).hexdigest().upper()
+        # The original packet digests cover the CRLF exports. Git stores
+        # LF in the index and may convert on checkout. Keep every other byte.
+        packet = source.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        metadata["sourcePacketSha256"] = hashlib.sha256(packet).hexdigest().upper()
         destination = root / ("XSharp.Assets."+game) / "HUD"
         destination.mkdir(exist_ok=True)
         (destination / "WeaponIcons.png").write_bytes(png(width,pixels))
