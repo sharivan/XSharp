@@ -1,0 +1,82 @@
+"""Wheel Gator, one spare life, the submerged shot and a second door entry."""
+
+from copy import deepcopy
+import hashlib
+import os
+from pathlib import Path
+import struct
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from annotated_routines import load_game
+from test_x2_crab_rematch import drain, play, run, start, world
+from test_x2_gator_wave import ARENA, BODY, PLAYER, CameraTask, prefix
+
+
+@unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 USA image")
+class GatorRetry(unittest.TestCase):
+    def test_submerged_shot_death_and_retry_from_one_spare(self):
+        p, _ = prefix(load_game("X2"), lambda *_: None, 540)
+        self.assertEqual((3867, 1473, 3840, 1280), world(p))
+        self.assertEqual(3, p.byte(0x1FB4))
+        # Vary just the spare count and current HP. No attack, contact,
+        # timing, death signal or checkpoint is injected.
+        p.put(0x1FB3, 1)
+        p.put(0x09FF, 1)
+        motion = hashlib.sha256()
+        dying = hashlib.sha256()
+        for t in range(540, 1023):
+            drain(p)
+            p.put(0xA8, 0, 2)
+            run(p, stop={0x999B})
+            self.assertEqual(1 if t < 831 else 0, p.byte(0x09FF), t)
+            self.assertEqual(4 if t < 831 else 6, p.byte(0xD2), t)
+            self.assertEqual(3, p.byte(0x1FB4), t)
+            self.assertEqual(1, p.byte(0x1FB3), t)
+            self.assertEqual(0, p.byte(0x1F36), t)
+            self.assertEqual(t == 1022, p.pc == 0x999B, t)
+            xy = (p.word(PLAYER + 5), p.byte(PLAYER + 4), p.word(PLAYER + 8), p.byte(PLAYER + 7))
+            if t <= 831:
+                motion.update(struct.pack("<6H", *xy, p.word(BODY + 8), p.byte(0x09FF)))
+            else:
+                dying.update(struct.pack("<4H", *xy))
+                self.assertEqual(12, p.byte(PLAYER + 2))
+                self.assertEqual(2 if t < 862 else 4 if t < 1022 else 6, p.byte(PLAYER + 3))
+                self.assertEqual(862 - t if t < 862 else 1022 - t, p.byte(PLAYER + 0x8B))
+                self.assertEqual(t < 862, bool(p.byte(PLAYER + 0x0E) & 1))
+                self.assertEqual(t == 1022, bool(p.byte(0x1F1C)))
+                self.assertEqual(0x33, p.byte(PLAYER + 0x17) & 127)
+            if t >= 831:
+                self.assertEqual(240 - (t - 831), p.byte(0xD6))
+            if t in (787, 830, 831, 861, 862):
+                pos = {787: (4024, 1479), 830: (3884, 1460), 862: (3877, 1463)}.get(t, (3881, 1461))
+                self.assertEqual((31, 12, *pos), (p.byte(0x1322), p.byte(0x1323),
+                                                   p.word(0x131D), p.word(0x1320)), t)
+        self.assertEqual("2c08b14edb0114945ca7e75b507a975c9eed515dcb2752b0e9e30db28ca5911a", motion.hexdigest())
+        self.assertEqual("19e1d42116f861ce24edb0a8099fa20e6a1509af9a6d55994450299e486c576e", dying.hexdigest())
+        # The stopped section presents the transition through the scheduler.
+        # Resume at the spare count read, preserving all gameplay records.
+        none = deepcopy(p)
+        none.put(0x1FB3, 0)
+        run(none, 0x99AA)
+        self.assertEqual((10, 0, 0), (none.byte(0xD1), none.byte(0xD2), none.byte(0x1FB3)))
+        run(p, 0x99AA, stop={0x86CD}, limit=60000)
+        self.assertEqual((4, 0, 0, 3), (p.byte(0xD1), p.byte(0xD2), p.byte(0x1FB3), p.byte(0x1FB4)))
+        start(p)
+        self.assertEqual((3712, 1280, 3584, 1280), world(p))
+        self.assertEqual((16, 0, 0, 0, 0, 0), (p.byte(0x09FF), p.byte(0x1F1C), p.byte(0x1F36),
+                                                p.word(ARENA), p.word(BODY), p.byte(0x1F62)))
+        display = CameraTask(p)
+        for t in range(350):
+            play(p, 0x100 if 20 <= t <= 97 else 0)
+            if p.byte(0x80):
+                display.advance()
+            self.assertEqual(t == 97, 0x01E01D in p.trace, t)
+            self.assertEqual(t == 349, 0x03B691 in p.trace, t)
+        self.assertEqual((3867, 1469, 3840, 1280), world(p))
+        self.assertEqual((3, 16, 0, 128), (p.byte(0x1FB4), p.byte(0x09FF), p.byte(0x1F36), p.byte(0x1F62)))
+
+
+if __name__ == "__main__":
+    unittest.main()

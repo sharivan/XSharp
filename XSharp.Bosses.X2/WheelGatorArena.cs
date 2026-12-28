@@ -133,7 +133,9 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         Control.Advance(pendingWave, suppress);
         pendingWave = false;
 
-        if (player is not { Alive: true } || player.NoClip || player.Dying || player.IsCaptured ||
+        // A lethal shot in the earlier pool does not cancel this visit.
+        // The death sequence suspends the pool on the next player update.
+        if (player is not { Alive: true } || player.NoClip || player.IsCaptured ||
             player.PlayerSpawning || boss?.Control.Captured == true) return;
         // $05:87C3 keeps sampling the low Y byte while X beams out.
         // It can still correct the preceding page before the player exits.

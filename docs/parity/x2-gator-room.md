@@ -102,8 +102,35 @@ The two checkpoint 3 branches differ by one input near the left wall. With left 
 
 The managed observer uses the early player motion pass. Hosts without that phase can still arbitrate between shots. The room models ordinary player cell changes and complete shot uploads. Other producers and partial queue loads need an independent comparison.
 
+## First submerged shot and checkpoint retry
+
+`test_x2_gator_retry.py` uses the stage 08 checkpoint 3 prefix through
+visit 539. Set only HP and spare lives to one at that boundary and give
+no further input through death. The $1F/$0C shot reaches (3881,1461)
+on 831. The projectile pool sets HP to zero before the room finishes
+adjusting X from Y 1465.5 to 1466.5. Skipping the oil on that visit
+leaves X one pixel high. On 832–861 the shot stays still while X holds
+pose $33. The first hidden visit, 862, lets it advance to (3877,1463).
+
+`X2WheelGatorDoorTests` checks the same 292 consecutive samples from
+540–831, including both player fractions, body Y and player HP. The
+placed door fixture also checks the shot, the hold and absence of a
+victory request. It supplies the death animation duration and uses
+muted cues. Its separate unload test removes the player and checks the
+campaign remainder for one, two and five spares. The next selection is
+the Buster. The previous code restored two after entity removal.
+
+The original trace reaches $1F1C on 1022 with 49 visits left on the
+fallback timer. It resumes at $00:99AA after the scheduler transition.
+Zero spares there selects mode $0A. One spare selects mode 4 and
+decrements to zero. Restarting that same instance preserves checkpoint
+3, clears both actors, returns X to (3712,1280) with 16 HP and admits
+the door and boss again on 97 and 349. The trace does not measure
+display time through the scheduler transition.
+
 ## Limits
 
 Windows LevelSmoke, final pixels on each renderer, a full player fight
-and a retry after death remain separate checks. The terminal-hit
-control cannot certify a movie.
+and uninterrupted managed playback through the death effect and second
+entry remain separate checks. The terminal-hit and low-HP controls
+cannot certify a movie.

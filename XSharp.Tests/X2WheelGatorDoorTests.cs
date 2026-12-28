@@ -2,8 +2,11 @@ using System.Reflection;
 using System.Security.Cryptography;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Games;
+using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
 using Phase = XSharp.Bosses.X2.WheelGatorControl.Phase;
 using Xunit;
@@ -68,6 +71,12 @@ public partial class CommonEnemyIntegrationTests
 
     [Fact]
     public void WheelGatorDoorWalkReachesTheOilAndWaitsForItsObjectTransfer()
+    {
+        var (boss, player, screen) = EnterGatorRoom();
+        VerifyGatorDefeat(boss, player, screen);
+    }
+
+    private (WheelGator Boss, LadderGapPhysicsTests.Probe Player, Action Screen) EnterGatorRoom()
     {
         var (player, enemy, doors, scan) = LoadX2BossDoors(8, 3840, 1280, typeof(WheelGator), 0x45, 0x3C);
         var boss = Assert.IsType<WheelGator>(enemy);
@@ -169,7 +178,84 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1473, player.Origin.Y.Floor());
         Assert.Single(requests);
         Assert.False(engine.BossIntroducing || player.Invincible);
-        VerifyGatorDefeat(boss, player, screen);
+        return (boss, player, screen);
+    }
+
+    [Fact]
+    public void WheelGatorFirstSubmergedShotHitsAfterTheDiveAndLeavesTheRoomUncleared()
+    {
+        var (boss, player, _) = EnterGatorRoom();
+        player.EnableDamage();
+        player.Health = 1;
+        using var motion = new MemoryStream();
+        using var trace = new BinaryWriter(motion);
+        for (int t = 540; t <= 831; ++t)
+        {
+            player.Tick(Keys.NONE);
+            foreach (var shot in engine.Entities.OfType<WheelGatorShot>().Where(s => s.Alive && !s.MarkedToRemove).ToArray())
+                TickRecoveryActor(shot);
+            TickRecoveryActor(boss.Surface!);
+            TickRecoveryActor(boss);
+            engine.CompleteGameplaySpawns();
+            trace.Write((ushort)player.Origin.X.Floor());
+            trace.Write((ushort)((player.Origin.X.RawValue >> 8) & 255));
+            trace.Write((ushort)player.Origin.Y.Floor());
+            trace.Write((ushort)((player.Origin.Y.RawValue >> 8) & 255));
+            trace.Write((ushort)boss.Origin.Y.Floor());
+            trace.Write((ushort)player.Health.Floor());
+            Assert.True(player.Health == (t == 831 ? 0 : 1), $"Visit {t}, HP {player.Health}, phase {boss.Control.Current}");
+            if (t is 787 or 830 or 831)
+            {
+                var shot = Assert.Single(engine.Entities.OfType<WheelGatorShot>().Where(s => s.Alive &&
+                    !s.MarkedToRemove && s.Projectile.Role == WheelGatorControl.ChildKind.Submerged));
+                Assert.Equal(t switch { 787 => 4024, 830 => 3884, _ => 3881 }, shot.Origin.X.Floor());
+                Assert.Equal(t switch { 787 => 1479, 830 => 1460, _ => 1461 }, shot.Origin.Y.Floor());
+            }
+        }
+        Assert.True(player.Dying);
+        Assert.False(player.StageExitActive);
+        Assert.Equal(32, boss.Health);
+        Assert.Equal(1466, player.Origin.Y.Floor());
+        var atHit = player.Origin;
+        for (int i = 0; i < 30; ++i)
+        {
+            Assert.True(player.Freezed && player.Dying);
+            Assert.False(engine.DyingEffectActive);
+            player.Tick(Keys.NONE, animate: true);
+            Assert.Equal(atHit, player.Origin);
+        }
+        Assert.False(player.Freezed);
+        Assert.True(engine.DyingEffectActive);
+        Assert.Equal("2c08b14edb0114945ca7e75b507a975c9eed515dcb2752b0e9e30db28ca5911a",
+            Convert.ToHexStringLower(SHA256.HashData(motion.ToArray())));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void WheelGatorRetryKeepsTheRemainingSpareCountWhenThePlayerIsRemoved(int lives)
+    {
+        var (player, _, _, _) = LoadX2BossDoors(8, 3840, 1280, typeof(WheelGator), 0x45, 0x3C);
+        var manager = new CampaignGameManager("retry", [new LevelDefinition("08", () => Stream.Null)], "08")
+            { SourceGame = OriginalGame.X2 };
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, new FadingControl());
+        Set("checkpoints", new List<EntityReference<Checkpoint>>());
+        player.Lives = lives;
+        player.EnableDamage();
+        player.Die();
+        player.Kill();
+        FinishRemoval(player);
+        Assert.Equal(lives - 1, manager.Context.Lives);
+        manager.Context.SelectedWeaponId = "SpeedBurner";
+        engine.ReloadLevelTransition();
+        Assert.Null(manager.Context.SelectedWeaponId);
+        typeof(BaseEngine).GetMethod("UnloadLevel", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(engine, null);
+        Assert.Null(engine.Player);
+        Assert.False(engine.BossBattle || engine.BossIntroducing);
+        Assert.Equal(lives - 1, Get<int>("lastLives"));
     }
 
     private void VerifyGatorDefeat(WheelGator boss, LadderGapPhysicsTests.Probe player, Action screen)

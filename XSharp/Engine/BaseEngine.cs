@@ -3142,9 +3142,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         Freezing = false;
         FreezingFrames = FreezingFrameCounter = FreezeFrameCounter = 0;
         OnFreezeComplete = null;
-        // The password owns the stage after X leaves. The session can still
-        // change before the next spawn, including through a snapshot restore.
-        int livesWithoutPlayer = IntroPasswordScreen != null ? GameManager?.Context.Lives ?? lastLives : X_INITIAL_LIVES;
+        // On retries X has already been removed. Both retries and passwords
+        // keep the session's spare count, including zero after the last spare.
+        int livesWithoutPlayer = respawning || IntroPasswordScreen != null
+            ? GameManager?.Context.Lives ?? Player?.Lives ?? lastLives
+            : X_INITIAL_LIVES;
         ClearEntities();
         Scripts.ClearLevelAssets();
         ResetLevelAssetPrecache();

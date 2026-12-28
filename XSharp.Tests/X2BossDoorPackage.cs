@@ -25,7 +25,7 @@ public partial class CommonEnemyIntegrationTests
         engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2;
         PrepareEventSpawning();
         PrepareEnemyExplosion();
-        foreach (string cue in new[] { "Door Opening", "Door Closing", "Boss Defeated" })
+        foreach (string cue in new[] { "Door Opening", "Door Closing", "Boss Defeated", "X Hurt", "X Die" })
         {
             var sounds = Get<List<PrecachedSound>>("precachedSounds");
             Get<Dictionary<string, int>>("precachedSoundsByName")[cue] = sounds.Count;
@@ -46,6 +46,11 @@ public partial class CommonEnemyIntegrationTests
 
         if (target == typeof(WheelGator))
         {
+            // The encounter probe normally loops its poses after four
+            // ticks. Use the actual death hold for the submerged shot.
+            var dying = engine.GetSpriteSheetByName("X").GetFrameSequence("Dying");
+            dying.LoopFromFrame = -1;
+            dying.AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX, 30 - dying.Count);
             PrepareFacingSprite<WheelGator>(WheelGatorAtlas.Sheet, "Body", 128);
             PrepareFacingSprite<BossDefeatSmoke>("Smoke", "Smoke", 24);
             PrepareFacingSprite<BossDefeatExplosion>("Explosion", "Explosion", 22);
