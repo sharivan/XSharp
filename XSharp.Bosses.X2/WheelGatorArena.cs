@@ -135,7 +135,9 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
 
         if (player is not { Alive: true } || player.NoClip || player.Dying || player.IsCaptured ||
             player.PlayerSpawning || boss?.Control.Captured == true) return;
-        if (LandingY(player.Origin) is not int floor) return;
+        // $05:87C3 keeps sampling the low Y byte while X beams out.
+        // It can still correct the preceding page before the player exits.
+        if (LandingY(player.Origin, player.Teleporting && player.VictoryTimer > 0) is not int floor) return;
         supporting = true;
         player.Origin += new Vector(0, floor - player.Origin.Y.Floor());
     }
@@ -147,10 +149,12 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         return y;
     }
 
-    internal int? LandingY(Vector position)
+    internal int? LandingY(Vector position) => LandingY(position, false);
+
+    private int? LandingY(Vector position, bool departing)
     {
         int x = position.X.Floor(), y = position.Y.Floor();
-        if ((uint)(x - Left) >= 256 || (uint)(y - Top) >= 256 || !Terrain.Supports(Sample(x), y))
+        if ((uint)(x - Left) >= 256 || !departing && (uint)(y - Top) >= 256 || !Terrain.Supports(Sample(x), y))
             return null;
         return Control.AdjustPlayerY(x, y, false);
     }

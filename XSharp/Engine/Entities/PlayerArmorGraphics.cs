@@ -245,6 +245,9 @@ public partial class Player
         {
             if (X1VictoryPresentation is { } victory && RenderX1Cell(animation, target, victory.Sequence, victory.Index))
                 return;
+            if (X2VictoryPresentation is { } exit && Engine.PlayerProfile.UsesLegacyVisualProjection &&
+                RenderX1Cell(animation, target, exit.Sequence, exit.Index))
+                return;
             if (HorizontalDashPresentation is { } horizontal && animation.SpriteSheet.GetFrameSequence(horizontal.Sequence) is { Count: > 0 } row)
             {
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);

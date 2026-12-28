@@ -119,6 +119,24 @@ public abstract partial class BaseEngine
         _ => true
     };
 
+    private bool SkipX2VictoryPose()
+    {
+        // The native stage sets $1F39 during normal admission. Fortress
+        // victories ignore the stage-weapon flag. A sandbox load may grant
+        // every weapon without recording a single campaign clear.
+        if (Demo.ImportedStart is { Game: OriginalGame.X2 } start)
+        {
+            var ram = start.LowRam.Span;
+            return ram[0x1F39] == 0 || ram[0x1FAE] == 5 || CurrentStage <= 8 && ram[0x1FD4] != 0;
+        }
+        if (CurrentStage > 8 || GameManager?.Context is not CampaignContext campaign)
+            return false;
+        if (campaign.DefeatedMavericks.TryGetValue(OriginalGame.X2, out var cleared) && cleared.Contains(CurrentStage))
+            return true;
+        int slot = Menus.NativeStageExitRules.RequiredWeaponSlot("X2", CurrentStage);
+        return slot > 0 && campaign.WeaponEnergy.ContainsKey(X2MenuWeaponIds[slot - 1]);
+    }
+
     private bool CampaignClearedX3(int stage) => Demo.ImportedStart == null &&
         GameManager?.Context is CampaignContext campaign &&
         campaign.DefeatedMavericks.TryGetValue(OriginalGame.X3, out var cleared) && cleared.Contains(stage);

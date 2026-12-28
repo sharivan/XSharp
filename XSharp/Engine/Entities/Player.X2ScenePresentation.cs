@@ -19,6 +19,7 @@ public partial class Player
                         scene.PresentationFor(this) is { } pose)
                         selected = pose;
             if (selected != null) return selected;
+            if (X2VictoryPresentation is { } victory) return victory.Pose;
             return GigaCrushInvulnerable ? new X2SceneImage(gigaCrush.Image, gigaCrush.Remaining) : null;
         }
     }

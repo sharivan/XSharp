@@ -5036,12 +5036,27 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             };
     }
 
+    private bool IsX2VictoryRoom(Player killer) =>
+        CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage is >= 1 and <= 11 &&
+        Boss is { UsesX2Defeat: true } && killer?.Physics is MegaManX2PhysicsProfile;
+
     private bool IsX3VictoryRoom(Player killer) =>
         CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage is >= 1 and <= 8 &&
         Boss is { UsesX3Defeat: true } && killer?.Physics is MegaManX3PhysicsProfile;
 
     private void OnBossDefeated(Boss boss, Player killer)
     {
+        if (IsX2VictoryRoom(killer))
+        {
+            // $00:990E checks player health before $1F36. Do not let the
+            // campaign award this clear before the player rejects victory.
+            if (!killer.Alive || killer.Dying || killer.Health <= 0 || killer.StageExitActive)
+                return;
+            // $00:9700..9724 latches previous acquisition at room entry.
+            // The campaign callback below can grant it on this visit.
+            killer.X2VictoryBypass = SkipX2VictoryPose();
+        }
+
         // $00:9A4B latches the previous ownership flag at entry. Sample
         // before the campaign records this defeat, even on the first clear.
         if (IsX3VictoryRoom(killer) && !killer.StageExitActive)
@@ -5068,21 +5083,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // The X2 room signals after this update's player pass. The three
         // fortress fights also post the 480-tick request. The teleporter
         // rematches use OnRematchDefeated and never request it.
-        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage is >= 1 and <= 11 &&
-            Boss is { UsesX2Defeat: true } && killer.Physics is MegaManX2PhysicsProfile)
+        if (IsX2VictoryRoom(killer))
+        {
             killer.BeginX2Victory();
-        else if (IsX3VictoryRoom(killer))
+            return;
+        }
+        if (IsX3VictoryRoom(killer))
         {
             killer.BeginX3Victory();
             return;
         }
-        else
-        {
-            killer.StopMoving();
-            killer.Invincible = true;
-            killer.InputLocked = true;
-            killer.FaceToScreenCenter();
-        }
+        killer.StopMoving();
+        killer.Invincible = true;
+        killer.InputLocked = true;
+        killer.FaceToScreenCenter();
 
         // Retain the existing host music and departure policy. The room
         // timeout is independent of the player pose and departure clocks.

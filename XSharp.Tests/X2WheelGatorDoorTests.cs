@@ -225,7 +225,9 @@ public partial class CommonEnemyIntegrationTests
         int[] visits = [1, 2, 3, 16, 76, 136, 196, 256, 316];
         using var positions = new MemoryStream();
         using var writer = new BinaryWriter(positions);
-        for (int i = 0, next = 0; i <= 365; i++)
+        using var departure = new MemoryStream();
+        using var trace = new BinaryWriter(departure);
+        for (int i = 0, next = 0; i <= 387; i++)
         {
             if (i > 0)
             {
@@ -235,6 +237,21 @@ public partial class CommonEnemyIntegrationTests
             }
             Assert.Equal(480 - i, player.VictoryTimer);
             Assert.Equal(224, (player.Origin.X.RawValue >> 8) & 255);
+            trace.Write((ushort)player.Origin.X.Floor());
+            trace.Write((ushort)((player.Origin.X.RawValue >> 8) & 255));
+            trace.Write((ushort)player.Origin.Y.Floor());
+            trace.Write((ushort)((player.Origin.Y.RawValue >> 8) & 255));
+            trace.Write((ushort)(player.ControllerVelocity.X.RawValue >> 8));
+            trace.Write((ushort)(-player.ControllerVelocity.Y.RawValue >> 8));
+            trace.Write((ushort)player.VictoryTimer);
+            if (i >= 366)
+            {
+                Assert.Equal(i < 387, player.Visible);
+                Assert.Equal(0, player.ControllerVelocity.X.RawValue);
+                Assert.Equal(-2726, player.ControllerVelocity.Y.RawValue >> 8);
+                if (i == 386) Assert.Equal(1213, player.Origin.Y.Floor());
+                continue;
+            }
             Assert.Equal(128, (player.Origin.Y.RawValue >> 8) & 255);
             Assert.Equal(i >= 2 ? 376 : 0, player.ControllerVelocity.X.RawValue >> 8);
             Assert.Equal(0, player.ControllerVelocity.Y.RawValue);
@@ -246,6 +263,8 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.Equal("881B269E4D3EAF650E8BCDCB7B9E9F337CC4B26E83854722A8A9111D41E1BE7B",
             Convert.ToHexString(SHA256.HashData(positions.ToArray())));
+        Assert.Equal("96dec8404f01b741e95509122af35f05891f1b8be322f9d38b16b445eb5287a2",
+            Convert.ToHexStringLower(SHA256.HashData(departure.ToArray())));
         Assert.Equal(1, defeats);
     }
 }

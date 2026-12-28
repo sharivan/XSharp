@@ -1,11 +1,12 @@
+using System;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Effects;
 
-/// <summary>X2 small-pool10 forehead glint, allocated by action38's old
-/// flag01 marker. Geometry and graphics come from its raw request16, not compressed gfx9B.</summary>
+/// <summary>X2 forehead glint for capsule and victory poses. Geometry
+/// and graphics come from raw request $16.</summary>
 public sealed class X2CapsuleCrystalEffect : SpriteEffect
 {
     [Precache]
@@ -15,6 +16,29 @@ public sealed class X2CapsuleCrystalEffect : SpriteEffect
     private Direction sampledDirection;
     public X2CapsulePlayerAnimation.State? ControlState => control?.Snapshot;
     public override bool InitializeInCurrentUpdate => true;
+
+    internal static bool TrySpawn(Player player, out EntityReference<X2CapsuleCrystalEffect> crystal)
+    {
+        crystal = null;
+        // $08:BFD0 scans the small records after requesting the graphics.
+        // Only the integer position is copied. Both fractions survive reuse.
+        if (!SnesObjectPoolController.TryGetEffectPool(Engine, 0x1818, 32, 40, out var pool) ||
+            !Engine.Entities.TryCreate(out crystal, new { player.Direction, player.Layer }))
+            return false;
+        var child = crystal.Target;
+        child.Origin = player.Origin.RoundToFloor();
+        if (pool != null)
+        {
+            var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+            if (!slots.TryReserveUntilDeath(child, out var slot))
+                throw new InvalidOperationException("The checked X2 crystal slot became unavailable.");
+            child.CameraEventSlotAddress = slot.Address;
+            child.Origin = slot.ApplyFractions(child.Origin);
+        }
+        child.Spawn();
+        return true;
+    }
+
     protected override void OnCreate()
     {
         base.OnCreate(); SetAnimationNames("Original"); InitialAnimationName = "Original";

@@ -185,8 +185,8 @@ class GatorWave(unittest.TestCase):
         p.put(BODY + 0x27, 1)
         heights = {1184: 1466, 1185: 1466, 1186: 1467, 1187: 1467, 1200: 1472,
                    1260: 1469, 1320: 1470, 1380: 1473, 1440: 1472, 1500: 1469}
-        support = hashlib.sha256()
-        for t in range(540, 1550):
+        support, departure = hashlib.sha256(), hashlib.sha256()
+        for t in range(540, 1572):
             # The independently reviewed palette task runs after slot
             # zero. Only its completion status is needed by the body.
             if p.byte(0x50):
@@ -202,16 +202,26 @@ class GatorWave(unittest.TestCase):
             self.assertEqual(p.word(ARENA + 10), 0x45, t)
             self.assertEqual(0x058639 in p.trace, not 542 <= t < 602, t)
             self.assertEqual(bool(p.byte(BODY)), t < 1184, t)
-            self.assertEqual(p.byte(0xD2), 4 if t < 1184 else 8, t)
+            self.assertEqual(p.byte(0xD2), 4 if t < 1184 else 8 if t < 1571 else 10, t)
             if t >= 1184:
                 self.assertEqual(p.word(0xD6), 480 - (t - 1184), t)
+                departure.update(struct.pack("<7H", p.word(PLAYER + 5), p.byte(PLAYER + 4),
+                                             p.word(PLAYER + 8), p.byte(PLAYER + 7),
+                                             p.word(PLAYER + 0x1A), p.word(PLAYER + 0x1C), p.word(0xD6)))
+            if 1184 <= t < 1550:
                 self.assertEqual((p.byte(PLAYER + 4), p.byte(PLAYER + 7)), (224, 128), t)
                 self.assertEqual((p.word(PLAYER + 0x1A), p.word(PLAYER + 0x1C)),
                                  (376 if t >= 1186 else 0, 0), t)
                 support.update(struct.pack("<HHH", *world(p)[:2], p.word(0xD6)))
+            if t >= 1550:
+                self.assertEqual((p.word(PLAYER + 0x1A), p.word(PLAYER + 0x1C)), (0, 2726), t)
+                self.assertEqual(0x08B234 in p.trace, t > 1550, t)
+                self.assertEqual(0x0587C3 in p.trace, t in (1550, 1570), t)
+                self.assertEqual(p.byte(0x1F36), 255 if t == 1571 else 1, t)
             if t in heights:
                 self.assertEqual(world(p), (3867, heights[t], 3840, 1280), t)
         self.assertEqual(support.hexdigest(), "881b269e4d3eaf650e8bcdcb7b9e9f337cc4b26e83854722a8a9111d41e1be7b")
+        self.assertEqual(departure.hexdigest(), "96dec8404f01b741e95509122af35f05891f1b8be322f9d38b16b445eb5287a2")
 
     def test_checkpoint_three_final_door_to_first_pulse_and_shoulder_edges(self):
         reduced = samples(self.image)

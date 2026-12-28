@@ -213,9 +213,7 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (pose.CrystalAndSound)
         {
             Engine.PlayNativeSound(OriginalGame.X2, 0x1D, "Armor capsule celebration", GetType().FullName);
-            if (Engine.Entities.TryCreate<X2CapsuleCrystalEffect>(out var child, new
-            { Origin = player.Origin.RoundToFloor(), Direction = player.Direction, Layer = player.Layer }))
-            { crystal = child; child.Target.Spawn(); }
+            X2CapsuleCrystalEffect.TrySpawn(player, out crystal);
         }
         return new(player.Velocity, Vector.NULL_VECTOR, PlayerState.STAND);
     }

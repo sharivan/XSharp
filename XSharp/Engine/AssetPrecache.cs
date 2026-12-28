@@ -130,6 +130,14 @@ public abstract partial class BaseEngine
                 AssetExistsForPrecache("Capsules/X1/ArmorCapsuleCrystalX1.png"))
                 PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1CapsuleCrystalEffect>();
         }
+        else if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2)
+        {
+            // $08:B20A also calls the capsule glint in stages without a capsule.
+            if (CurrentLevel is >= 1 and <= 11 &&
+                AssetExistsForPrecache("Capsules/X2/ArmorCapsuleCrystalX2.json") &&
+                AssetExistsForPrecache("Capsules/X2/ArmorCapsuleCrystalX2.png"))
+                PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X2CapsuleCrystalEffect>();
+        }
         else if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
         {
             PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3SmallExplosionEffect>();

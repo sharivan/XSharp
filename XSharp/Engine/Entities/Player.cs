@@ -1611,7 +1611,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     }
                 }
 
-                if (sceneControlPrepared || X3VictoryActive)
+                if (sceneControlPrepared || X2VictoryActive || X3VictoryActive)
                     return;
                 if (state == PlayerState.FALL && !ContainsAnimation(PlayerState.LAND, CurrentAnimation, true))
                     PlaySound("X Land");
@@ -1671,7 +1671,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnOutOfLiveArea()
     {
-        if (teleporting && !X1VictoryActive && !X3VictoryActive)
+        if (teleporting && !X1VictoryActive && !X2VictoryActive && !X3VictoryActive)
             Engine.OnPlayerTeleported();
     }
 
@@ -4195,7 +4195,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         SetState(PlayerState.VICTORY, 0);
     }
 
-    public void StartTeleporting(bool withVictoryPose)
+    public void StartTeleporting(bool withVictoryPose) => StartTeleporting(withVictoryPose, true);
+
+    private void StartTeleporting(bool withVictoryPose, bool playDepartureSound)
     {
         if (MountedVehicle != null)
             DismountVehicle(Vector.NULL_VECTOR);
@@ -4211,7 +4213,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             Invincible = true;
             InputLocked = true;
             SetState(PlayerState.PRE_TELEPORTING, 0);
-            PlaySound("X Fade Out");
+            if (playDepartureSound) PlaySound("X Fade Out");
         }
     }
 

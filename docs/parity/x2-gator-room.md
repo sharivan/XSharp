@@ -39,6 +39,51 @@ as three little-endian words at each of 366 consecutive visits through
 1549. The room owns the surface until unload. Aborted encounters still
 release it immediately.
 
+## Departure from the oil
+
+The follow-up keeps that first digest and extends the comparison to all
+388 updates from 1184 through 1571. Both the [CPU test](../../tools/parity/test_x2_gator_wave.py)
+and the [placed-room test](../../XSharp.Tests/X2WheelGatorDoorTests.cs)
+hash seven little-endian words per visit. They record integer X, X fraction,
+integer Y, Y fraction, stored horizontal speed, stored upward speed and the
+remaining timeout. The two fractions use units of 1/256 pixel.
+
+| Visit relative to the room signal | First clear | Repeat with the weapon |
+| --- | --- | --- |
+| 0 | Set the timeout to 480 | Same |
+| 1, 2 | Request action $1A, then check ground and face the center | Same |
+| 3 | Select idle and set the wait to 296 | Wait 32 |
+| 4 | Request command $24 without consuming a wait tick | No command |
+| 36 | Waiting | Begin departure |
+| 44 | Waiting | Set upward speed to 2726 without moving |
+| 300 | Enter selector $76 | Already off screen |
+| 309 | Request $1D and try to allocate the forehead glint | Already off screen |
+| 358 | Enter selector $71 | Already off screen |
+| 366 | Request $11 and set upward speed to 2726 without moving | Already off screen |
+
+These offsets assume uninterrupted visits with floor contact at setup.
+The stage decrements its own deadline during a fall. Ground setup,
+command and expiration sample the variant independently. Variant five
+skips the pose. Stages 9–11 ignore the stage weapon, and the rematch
+room follows its separate exit. Zero player HP wins over the room signal
+before the campaign records a clear.
+
+The first rise step is at 1551. At 1570 the oil handler reads the low
+byte of Y on the preceding page and corrects the position to 1213 + 136/256.
+At 1571 the player leaves the expanded camera rectangle and the room
+observes $FF with 93 ticks left. The host starts the fade on the next
+player visit. The test stops short of comparing the fade and stage awards.
+
+[The isolated CPU controls](../../tools/parity/test_x2_victory_departure.py)
+and [managed regressions](../../XSharp.Tests/X2VictoryTimingTests.cs)
+also check the image, clock, cue requests, viewport edges and slot
+exhaustion. The capsule and victory handlers both use $08:BFD0. The cue
+precedes the scan of forty small records. When full, the sound request
+still occurs. On success only the integer position is replaced. The
+comparison covers the request order in the original and the indexed
+animation in XSharp. It does not measure the raw $16 DMA on the host,
+the final display pixels or the audible mix.
+
 ## Visible surface
 
 Graphics lists 30 and 32 load the BG3 character and map resources 80 and 81. The two outer columns on each side are below the foreground. Rows 22 through 26 are updated by Cx4 command 0C and the following transfer. Row 27 keeps the original solid tile. The section in front of the player therefore measures 224 by 48 pixels. The profile comes from the local build input at $2F:9FE0. The main screen uses the live first palette row. Entries 1 through 3 are $000B, $0429 and $042A in the observed room.
@@ -59,6 +104,6 @@ The managed observer uses the early player motion pass. Hosts without that phase
 
 ## Limits
 
-Windows LevelSmoke, final pixels on each renderer, a full player fight,
-the departure after the supported interval and a retry after death
-remain separate checks. The terminal-hit control cannot certify a movie.
+Windows LevelSmoke, final pixels on each renderer, a full player fight
+and a retry after death remain separate checks. The terminal-hit
+control cannot certify a movie.
