@@ -290,7 +290,41 @@ class RegenerationTests(unittest.TestCase):
                         digest = hashlib.sha256((bank / track["file"]).read_bytes()).hexdigest()
                         self.assertEqual(digest, track["sha256"].lower())
 
+    def test_stage_catalog_and_regenerated_music_from_command_tables(self):
+        # A fresh checkout contains the packages and dispatch metadata.
+        # Rebuild the selection without decoding or installing audio.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for game, (_, commands) in MUSIC_TABLES.items():
+                bank = root / "XSharp/Assets/Sounds/Native" / game / "Music"
+                bank.mkdir(parents=True)
+                entries = [{"id": cmd, "file": f"{game.lower()}-music-{cmd:02X}.flac", "loop": True}
+                           for cmd in sorted(set(commands))]
+                (bank / "manifest.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+            self.check_stage_catalog_and_music(root)
+
     def test_installed_stage_catalog_and_regenerated_music(self):
+        native = tool.ROOT / "XSharp/Assets/Sounds/Native"
+        if not any((native / game / "Music/manifest.json").exists() for game in MUSIC_TABLES):
+            self.skipTest("Install the native music manifests to check the local banks")
+        self.check_stage_catalog_and_music(tool.ROOT)
+
+    def test_stage_selection_rejects_absent_or_unlooped_music(self):
+        offset, commands = MUSIC_TABLES["X2"]
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(tool, "ROOT", Path(directory)):
+            bank = tool.ROOT / "XSharp/Assets/Sounds/Native/X2/Music"
+            bank.mkdir(parents=True)
+            for entry in ({"id": 0, "file": "other.flac", "loop": True},
+                          {"id": commands[8], "file": "", "loop": True},
+                          {"id": commands[8], "file": "track.flac", "loop": None}):
+                with self.subTest(entry=entry):
+                    (bank / "manifest.json").write_text(json.dumps({"entries": [entry]}), encoding="utf-8")
+                    entries = {"level.json": b"{}"}
+                    with self.assertRaisesRegex(ValueError, "Missing stage music for X2/08 command 18"):
+                        tool.apply_stage_music(entries, "X2", 8, bytes(offset) + commands)
+                    self.assertEqual(entries, {"level.json": b"{}"})
+
+    def check_stage_catalog_and_music(self, audio_root):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
         catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
         names = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["stageNames"]
@@ -322,7 +356,8 @@ class RegenerationTests(unittest.TestCase):
                     self.assertEqual(music["nativeCommand"], commands[stage])
                     self.assertEqual(music["file"], f"Native/{game}/Music/{game.lower()}-music-{commands[stage]:02X}.flac")
                     entries = {"level.json": b"{}"}
-                tool.apply_stage_music(entries, game, stage, bytes(offset) + commands)
+                with mock.patch.object(tool, "ROOT", audio_root):
+                    tool.apply_stage_music(entries, game, stage, bytes(offset) + commands)
                 self.assertEqual(json.loads(entries["level.json"])["music"], music)
 
     def test_stage_without_principal_boss_clears_stale_catalog_boss(self):
