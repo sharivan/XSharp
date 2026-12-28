@@ -63,10 +63,11 @@ internal static partial class MovieSceneActors
         }
 
         internal object State(Entity actor) =>
-            actor.Alive || actor.Spawning ? Describe(game, actor, sources) : null;
+            actor.Alive || actor.Spawning ? Describe(game, actor, sources, pools) : null;
     }
 
-    internal static object Describe(OriginalGame game, Entity actor, IMovieActorSource[] sources = null)
+    internal static object Describe(OriginalGame game, Entity actor, IMovieActorSource[] sources = null,
+        ContentObjectSlotPool[] pools = null)
     {
         object result = (actor as IMovieActorState)?.DescribeMovieActor();
         if (sources != null)
@@ -79,7 +80,7 @@ internal static partial class MovieSceneActors
                 }
         return result ?? (game switch
         {
-            OriginalGame.X1 => X1(actor),
+            OriginalGame.X1 => X1(actor, pools),
             OriginalGame.X2 => X2(actor),
             OriginalGame.X3 => X3(actor),
             _ => null

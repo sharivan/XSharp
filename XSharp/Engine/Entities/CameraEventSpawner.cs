@@ -267,8 +267,11 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                     continue;
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
-                if (entity is Items.Item { X1PlacedAmmo: true } ammo)
-                    ammo.Velocity = pool.RetainedVelocity(ammo);
+                // The speed pair survives reservation. The X1 heart and
+                // sub-tank handlers clear it after setup ($81:E9E8/E51A).
+                if (entity is Items.Item placed &&
+                    (placed.X1PlacedAmmo || placed is Items.PlacedTankItem { NativeTiming: true }))
+                    placed.Velocity = pool.RetainedVelocity(placed);
             }
             else if (entity is X2SinkingPlatform sinking)
             {

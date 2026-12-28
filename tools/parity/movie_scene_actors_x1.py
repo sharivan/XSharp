@@ -24,6 +24,8 @@ TRIGGER = CORE + 'Triggers.'
 WEAPON = CORE + 'Weapons.'
 LIGHT = CORE + 'Logical.HighwayLight'
 EDIT = CORE + 'Logical.X1ForegroundEdit'
+MARKER = CORE + 'Logical.X1StageSlotMarker'
+DOOR = CORE + 'Objects.X1VerticalDoor'
 FLASH = EFFECT + 'X1MovementFlash'
 ARMOR_TRAIL = X1 + 'IntroArmorTrail'
 ARMOR_DUST = OBJECT + 'RideArmorDust'
@@ -76,6 +78,7 @@ SELECTORS = {
         ENEMY + 'SnowShooter.SnowShooterShot': 0x23, ENEMY + 'MegaTortoise.X1MegaTortoiseBomb': 0x25
     },
     'item': {
+        MARKER: 0, DOOR: 7,
         ITEM + 'BigAmmoRecover': 1, ITEM + 'SmallAmmoRecover': 1,
         ITEM + 'BigHealthRecover': 2, ITEM + 'SmallHealthRecover': 2,
         BOSS + 'BeeBladerDeck': 8, X1 + 'HighwayCollapse': 9, ITEM + 'HeartTank': 0x0B
@@ -685,6 +688,20 @@ def measurements(pool, actor, slot):
         return {}
     if pool == 'event':
         return event_fields(actor, slot, details)
+    if pool == 'item' and name in (MARKER, DOOR):
+        # $80:F364 returns without setting a phase on selector 00.
+        # $80:D329 skips the two position stores on frozen door visits.
+        fields = {'position': position(actor, slot),
+                  'status': (slot[0], details.get('status')),
+                  'phase': (slot[1], details.get('phase')),
+                  'parameter': (slot[11], details.get('parameter')),
+                  'eventLink': (word(slot, 12), details.get('eventLink')),
+                  'previous': ([word(slot, 0x22), word(slot, 0x24)], details.get('previous'))}
+        if name == DOOR:
+            fields['lifecycle'] = lifecycle(actor, slot)
+            fields['anchor'] = word(slot, 0x1A), details.get('anchor')
+            fields['entrySpeed'] = word(slot, 0x1C), details.get('entrySpeed')
+        return fields
     if name == LIGHT:
         # Temporary effect $19 occupies a marker, not the light's own position.
         return {}

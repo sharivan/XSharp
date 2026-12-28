@@ -3326,22 +3326,25 @@
         },
         "item": {
           "occupied": 4613,
-          "matched": 247,
-          "unlinked": 301,
+          "matched": 2825,
+          "unlinked": 1788,
           "ambiguous": 0,
           "selectorMismatch": 0,
-          "unmappedSelector": 4065,
-          "emptyLinked": 1266,
+          "unmappedSelector": 0,
+          "emptyLinked": 0,
           "firstMismatch": {
-            "unlinked": 1845,
-            "unmappedSelector": 82,
-            "emptyLinked": 1892
+            "unlinked": 2651
           },
           "fields": {
-            "equal": 1546,
-            "different": 1,
+            "equal": 19319,
+            "different": 0,
             "unavailable": 0,
             "byField": {
+              "anchor": [
+                768,
+                0,
+                0
+              ],
               "animationFrame": [
                 213,
                 0,
@@ -3357,13 +3360,38 @@
                 0,
                 0
               ],
+              "entrySpeed": [
+                768,
+                0,
+                0
+              ],
+              "eventLink": [
+                2578,
+                0,
+                0
+              ],
               "lifecycle": [
-                247,
+                1015,
+                0,
+                0
+              ],
+              "parameter": [
+                2578,
+                0,
+                0
+              ],
+              "phase": [
+                2578,
                 0,
                 0
               ],
               "position": [
-                247,
+                2825,
+                0,
+                0
+              ],
+              "previous": [
+                2578,
                 0,
                 0
               ],
@@ -3372,9 +3400,14 @@
                 0,
                 0
               ],
+              "status": [
+                2578,
+                0,
+                0
+              ],
               "velocity": [
-                246,
-                1,
+                247,
+                0,
                 0
               ],
               "visible": [
@@ -3383,9 +3416,7 @@
                 0
               ]
             },
-            "firstDifference": {
-              "velocity": 955
-            }
+            "firstDifference": {}
           }
         },
         "effect": {

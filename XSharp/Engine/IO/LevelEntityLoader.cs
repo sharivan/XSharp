@@ -174,6 +174,7 @@ internal static class LevelEntityLoader
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
         var x1Regions = new Dictionary<Vector, Queue<byte>>();
+        var x1Doors = new Dictionary<(Vector Position, bool Second), (byte Parameter, ushort Link)>();
         var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
         var x2CapsuleMarkers = new List<Vector>();
         var volcanoTransfers = new HashSet<Vector>();
@@ -238,6 +239,16 @@ internal static class LevelEntityLoader
                     record.GetProperty("id").GetInt32() == 0x4D && record.GetProperty("subtype").GetByte() == 0)
                 {
                     x2CapsuleMarkers.Add(new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
+                    continue;
+                }
+                if (type == 0 && package.Game == Content.OriginalGame.X1 && record.GetProperty("id").GetInt32() == 7)
+                {
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    byte subtype = record.GetProperty("subtype").GetByte();
+                    // $80:DBA7 builds five bytes for each native event in source order.
+                    if (record.TryGetProperty("index", out var source) && source.TryGetInt32(out int index) &&
+                        index is >= 0 and <= (0xFFFF - 0xFA06) / 5)
+                        x1Doors.TryAdd((position, (subtype & 0x80) != 0), (subtype, (ushort)(0xFA02 + 5 * index)));
                     continue;
                 }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && record.GetProperty("id").GetInt32() == 7)
@@ -528,11 +539,13 @@ internal static class LevelEntityLoader
             {
                 bool second = properties.GetProperty("secondDoor").GetBoolean();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
+                bool x1Door = x1Doors.Remove((position, second), out var placement);
                 bool nativeDoor = x2Doors.Remove((position, second), out bool keepsSlotOffscreen);
                 result.Add(engine =>
                 {
                     var door = engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position).Target;
                     ApplyMetadata(door, properties, editorTarget, outputIdentity, mapClass);
+                    if (x1Door) door.BindX1StageDoor(placement.Parameter, placement.Link);
                     if (nativeDoor) door.BindX2StageDoor(keepsSlotOffscreen);
                 });
             }

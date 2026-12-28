@@ -1,10 +1,6 @@
-using System;
-using System.Buffers.Binary;
-using System.Linq;
 using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.IO;
-using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Logical;
@@ -87,43 +83,5 @@ internal sealed class X1StageSlotMarker : Entity, IX1StageObject
         pool.WriteRetainedWord(Index, 0x22, pool.ReadRetainedWord(Index, 5));
         pool.WriteRetainedWord(Index, 0x24, pool.ReadRetainedWord(Index, 8));
         pool.WriteRetainedByte(Index, 14, (byte)(pool.ReadRetainedByte(Index, 14) & 127));
-    }
-
-    internal static void Restore(BaseEngine engine, SnesObjectPoolController slots,
-        ReadOnlySpan<byte> ram, Action<Entity> spawn)
-    {
-        foreach (var marker in engine.Entities.OfType<X1StageSlotMarker>().ToArray())
-        {
-            if (!marker.UseX1CameraEventSlot || marker.Alive || marker.Spawning || marker.MarkedToRemove)
-                continue;
-
-            ushort address = 0;
-            for (int i = 0; i < slots.Capacity; i++)
-            {
-                ushort candidate = (ushort)(slots.StartAddress + i * slots.SlotSize);
-                var record = ram.Slice(candidate, slots.SlotSize);
-                if (BinaryPrimitives.ReadUInt32LittleEndian(record) != 1 ||
-                    BinaryPrimitives.ReadUInt16LittleEndian(record[10..]) != 0 ||
-                    BinaryPrimitives.ReadUInt16LittleEndian(record[12..]) != marker.EventLink ||
-                    BinaryPrimitives.ReadUInt16LittleEndian(record[5..]) != marker.ProximitySpawnOrigin.X.Floor() ||
-                    BinaryPrimitives.ReadUInt16LittleEndian(record[8..]) != marker.ProximitySpawnOrigin.Y.Floor())
-                    continue;
-                if (address != 0)
-                {
-                    address = 0; // Two claims on one event cannot both be genuine.
-                    break;
-                }
-                address = candidate;
-            }
-            if (address == 0)
-                continue;
-            var saved = ram.Slice(address, slots.SlotSize);
-            if (!slots.TryRestoreUntilDeath(marker, address, saved))
-                continue;
-            var home = marker.ProximitySpawnOrigin;
-            marker.Origin = (FixedSingle.FromPixelsAndSubPixels(home.X.Floor(), saved[4]),
-                FixedSingle.FromPixelsAndSubPixels(home.Y.Floor(), saved[7]));
-            spawn(marker);
-        }
     }
 }

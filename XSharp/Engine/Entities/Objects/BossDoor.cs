@@ -90,6 +90,21 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     private BossDoorSprite Effect => effect;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<X1VerticalDoor> x1StageDoor;
+
+    internal void BindX1StageDoor(byte parameter, ushort eventLink)
+    {
+        if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X1 ||
+            !IsVerticalDoor || Style != BossDoorStyle.Standard)
+            return;
+        x1StageDoor = Engine.Entities.Create<X1VerticalDoor>(new { Origin, SpawnOnCameraColumn = true });
+        var controller = x1StageDoor.Target;
+        controller.Parameter = parameter;
+        controller.EventLink = eventLink;
+        controller.Place(respawnable: false);
+    }
+
+
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<X2VerticalDoor> x2StageDoor;
 
     internal void BindX2StageDoor(bool keepsSlotOffscreen)
@@ -107,6 +122,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     // The level keeps its foreground geometry when the native record is
     // outside the camera window or the shared object bank is exhausted.
     protected override bool CheckTouching(Entity entity) =>
+        (x1StageDoor is null || x1StageDoor.Target is { AdmitsContact: true }) &&
         (x2StageDoor is null || x2StageDoor.Target is { AdmitsContact: true }) && base.CheckTouching(entity);
 
     [Property]
@@ -357,6 +373,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     protected override void OnDeath()
     {
+        if (x1StageDoor?.Target is { } x1Door)
+        {
+            x1Door.Unplace();
+            x1Door.Kill();
+        }
         if (x2StageDoor?.Target is { } stageDoor)
         {
             stageDoor.Unplace();
@@ -477,6 +498,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartClosed(bool completedClosing)
     {
+        if (completedClosing) x1StageDoor?.Target?.EnterPanelState(BossDoorState.READY);
         if (completedClosing) x2StageDoor?.Target?.EnterPanelState(BossDoorState.READY);
         if (!passageOpen) CoverPanels(completedClosing);
         if (Effect != null && (ClosingMaps != null || !AwaysVisible))
@@ -494,6 +516,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartOpening()
     {
+        x1StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING, entryVelocity.X.RawValue >> 8);
         x2StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING);
         if (!passageOpen) RevealPanels();
         if (Effect != null)
@@ -586,6 +609,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         // The helper advances the gameplay seed once, even without a random effect.
         if (frameCounter == 0 && Engine.CurrentGame == OriginalGame.X1)
         {
+            // $81:E795 selects $06 on the same visit as the speed write.
+            x1StageDoor?.Target?.EnterPanelState(BossDoorState.OPEN);
             Engine.Player.EndX1DoorHold();
             Engine.RNG.NextValue();
             if (pendingX1Scroll)
@@ -670,6 +695,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartClosing()
     {
+        x1StageDoor?.Target?.EnterPanelState(BossDoorState.CLOSING);
         x2StageDoor?.Target?.EnterPanelState(BossDoorState.CLOSING);
         if (SinglePanel)
             Effect.Origin = Origin + (IsVerticalDoor ? new Vector(16, 0) : new Vector(0, 16));

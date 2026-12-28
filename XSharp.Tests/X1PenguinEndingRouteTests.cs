@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.Snowball;
 using XSharp.Engine.Entities.Enemies.SnowShooter;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
@@ -294,6 +295,49 @@ public sealed class X1PenguinEndingRouteTests
             // player dispatch replaces the outgoing dash cell with idle.
             const int fightStart = 732 + 604 + 838;
             int fight = count - fightStart;
+            // The reserved Heart Tank exposes the last drop's speed
+            // before setup. $81:E9E8 clears it on the following visit.
+            if (count is >= 955 and <= 957)
+            {
+                const int slot = 0x1658;
+                var tank = Assert.Single(engine.Entities.OfType<XSharp.Engine.Entities.Items.HeartTank>(),
+                    item => item.CameraEventSlotAddress == slot);
+                Assert.Equal((count, (int)(short)Word(row, slot + 26), -(short)Word(row, slot + 28)),
+                    (count, tank.Velocity.X.RawValue >> 8, tank.Velocity.Y.RawValue >> 8));
+                Assert.Equal(row[slot + 1] == 0, tank.Spawning);
+            }
+            // $80:DD73 allocates type 0 placements in the same bank as
+            // the drops. $84:A26F clears that bank on contact, then
+            // $81:E757 revives just the current door at its old address.
+            if (count is >= 81 and <= 2512)
+            {
+                for (int slot = 0x1628; slot <= 0x1688; slot += 0x60)
+                {
+                    var owner = engine.Entities.SingleOrDefault(e => e.CameraEventSlotAddress == slot);
+                    Assert.Equal((count, slot, row[slot] != 0), (count, slot, owner != null));
+                    if (owner == null)
+                        continue;
+                    Assert.Equal((count, Coordinate(row, slot + 4), Coordinate(row, slot + 7)),
+                        (count, owner.Origin.X.RawValue >> 8, owner.Origin.Y.RawValue >> 8));
+                    if (row[slot + 10] == 0)
+                    {
+                        var marker = Assert.IsType<X1StageSlotMarker>(owner);
+                        Assert.Equal(Word(row, slot + 12), marker.EventLink);
+                    }
+                    else
+                    {
+                        var door = Assert.IsType<X1VerticalDoor>(owner);
+                        Assert.Equal((count, row[slot + 1], row[slot + 11], Word(row, slot + 12)),
+                            (count, (byte)door.Phase, door.Parameter, (int)door.EventLink));
+                        Assert.Equal((count, row[slot + 1] == 0), (count, door.Spawning));
+                    }
+                    var bank = Assert.Single(engine.Entities.OfType<SnesObjectPoolController>(),
+                        c => c.StartAddress == 0x1628).Pool;
+                    foreach (int offset in new[] { 0x1A, 0x1C, 0x22, 0x24 })
+                        Assert.Equal((count, slot, offset, Word(row, slot + offset)),
+                            (count, slot, offset, (int)bank.ReadRetainedWord(owner.Index, offset)));
+                }
+            }
             // Type 2 records retain their reservation while $1F18 is
             // set. Scan the two locks, checkpoint and tile change together.
             if (count is >= 1843 and <= 2513)

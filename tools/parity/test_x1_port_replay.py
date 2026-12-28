@@ -135,6 +135,17 @@ class PortReplayTests(unittest.TestCase):
                                 forward=3947, backward=3947, side=3859, activation=326, target=326).items():
             self.assertEqual(pool['fields']['byField'][name], [count, 0, 0], name)
 
+    def test_shared_item_slots_follow_the_marker_pickups_and_both_vertical_doors(self):
+        pool = self.report['routes']['ride']['pools']['item']
+        self.assertEqual(pool['occupied'], 4613)
+        self.assertGreaterEqual(pool['matched'], 2825)
+        self.assertEqual(pool['emptyLinked'], 0)
+        self.assertEqual(pool['fields']['different'], 0)
+        self.assertEqual(pool['fields']['unavailable'], 0)
+        for name, count in dict(eventLink=2578, anchor=768, entrySpeed=768, velocity=247,
+                                animationFrame=213, collected=242).items():
+            self.assertEqual(pool['fields']['byField'][name], [count, 0, 0], name)
+
     def test_ride_release_supplies_no_extra_player_protection(self):
         values = self.report['routes']['ride']['globals']
         self.assertEqual(values['byField']['invincibilityTimer'], [3689, 0, 1724])

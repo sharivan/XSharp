@@ -2085,6 +2085,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 if (added is ChillPenguin { WaitingForDoor: true, MarkedToRemove: false })
                     continue;
+                // $80:D329 does not dispatch a positive item while the first
+                // panel owns the camera. The next door keeps its reservation.
+                if (added is X1VerticalDoor { MarkedToRemove: false } && Player is { CrossingBossDoor: true })
+                    continue;
                 if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank ||
                     HoldsX1DoorEvent(added))
                     continue;

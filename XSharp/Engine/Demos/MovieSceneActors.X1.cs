@@ -16,6 +16,7 @@ using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Parity;
 
 namespace XSharp.Engine.Demos;
 
@@ -54,8 +55,35 @@ internal static partial class MovieSceneActors
         };
     }
 
-    private static object X1(Entity actor) => actor switch
+    // $80:D344 copies the position before dispatch. Pending records and
+    // frozen door visits retain the last pair, even after the panel shifts.
+    private static object X1StageRecord(Entity actor, ContentObjectSlotPool[] pools, ushort eventLink,
+        byte parameter = 0, X1VerticalDoor.DoorPhase phase = X1VerticalDoor.DoorPhase.Pending)
     {
+        if (pools == null || actor.CameraEventSlotAddress == 0)
+            return null;
+        foreach (var pool in pools)
+        {
+            if (!pool.TryGetOwnedSlot(actor.Index, out var slot) || slot.Address != actor.CameraEventSlotAddress)
+                continue;
+            return new
+            {
+                eventLink,
+                parameter,
+                phase = (byte)phase,
+                status = phase >= X1VerticalDoor.DoorPhase.Opening ? 0xFF : 1,
+                previous = new[] { pool.ReadRetainedWord(actor.Index, 0x22), pool.ReadRetainedWord(actor.Index, 0x24) },
+                anchor = pool.ReadRetainedWord(actor.Index, 0x1A),
+                entrySpeed = pool.ReadRetainedWord(actor.Index, 0x1C)
+            };
+        }
+        return null;
+    }
+
+    private static object X1(Entity actor, ContentObjectSlotPool[] pools) => actor switch
+    {
+        X1StageSlotMarker marker => X1StageRecord(marker, pools, marker.EventLink),
+        X1VerticalDoor door => X1StageRecord(door, pools, door.EventLink, door.Parameter, door.Phase),
         // The portrait and the world hologram share the $5C dispatcher but
         // have different position and blink fields. Keep the control record.
         X1ArmorCapsuleHologramEffect hologram => hologram.ControlState,
