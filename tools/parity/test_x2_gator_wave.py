@@ -251,10 +251,24 @@ class GatorWave(unittest.TestCase):
                          (2, 4), (3, 4), (0, 4), (1, 4), (2, 4), (3, 4), (4, 2), (5, 4)))
         self.assertEqual((52, 82), (len(opening), len(closing)))
         entry = hashlib.sha256()
+        scenery = hashlib.sha256()
         panels = bytearray()
 
         def observe(t, p, display):
             pcs = set(p.trace)
+            if t <= 539:
+                # The door excludes the $16 actor. The camera still consumes
+                # an already requested pulse on the same sequence of visits.
+                self.assertEqual(0x03EA61 in pcs, t == 0, t)
+                self.assertEqual(0x03EA7B in pcs, 1 <= t < 97 or t >= 349, t)
+                self.assertEqual(0x08DF90 in pcs, t == 63, t)
+                self.assertEqual(0x00E104 in pcs, 63 <= t <= 113, t)
+                if t == 2:
+                    self.assertEqual(p.word(0x09D6), 30310)
+                if t >= 2:
+                    scenery.update(struct.pack("<7H", p.byte(0x09CC), p.word(0x09D6),
+                                               p.word(0x1E5D), p.word(0x1E60), p.word(0x1E9D),
+                                               p.word(0x1EA0), p.byte(0x1E88) & 1))
             if 3 <= t <= 539:
                 x, y, left, top = world(p)
                 entry.update(struct.pack("<4H", x, p.byte(PLAYER + 4), y, p.byte(PLAYER + 7)))
@@ -357,6 +371,7 @@ class GatorWave(unittest.TestCase):
                 self.assertEqual((p.byte(ARENA + 1), p.byte(ARENA + 57)), (12, 0))
 
         branch, jobs = prefix(self.image, observe)
+        self.assertEqual("2263aa0c9b41ab5423318f7c2790c720ad9350f0607bf27eb845ddfb2fba6d7e", scenery.hexdigest())
         self.assertEqual("07a63f07342e75d31d4bbed2ee868426d220641f98d66e49647f43f52f6db7c1", entry.hexdigest())
         self.assertEqual("488b1f9158996ec63b3de73fd2f8e96329d3c34f57a6063d32e1f7d10ac56cda", hashlib.sha256(panels).hexdigest())
         self.assertEqual(hits, expected)

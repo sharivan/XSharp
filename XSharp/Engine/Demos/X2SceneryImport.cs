@@ -30,19 +30,56 @@ public abstract partial class BaseEngine
     // Leave independent map effects and menu layouts on their own clocks.
     private (BackgroundScroll Scroll, ScreenShake Shake) X2ScrollControllers()
     {
-        var scroll = Entities.OfType<BackgroundScroll>().FirstOrDefault(s =>
-            s.Alive && !s.MarkedToRemove && s.Enabled && !IsInterfaceEntity(s) &&
-            s.CheckpointHorizontalOrigin && s.SampleBeforeCameraUpdate &&
-            s.CameraScale == new Vector(0, 0.5f) && s.Speed == new Vector(1, 0) &&
-            s.WrapSize == new Vector(8192, 0));
+        var scroll = Entities.OfType<BackgroundScroll>().FirstOrDefault(IsX2Scroll);
         return (scroll, Entities.OfType<ScreenShake>().FirstOrDefault(IsX2ScrollShake));
     }
+
+    private bool IsX2Scroll(BackgroundScroll s) =>
+        s.Alive && !s.MarkedToRemove && s.Enabled && !IsInterfaceEntity(s) &&
+        s.CheckpointHorizontalOrigin && s.SampleBeforeCameraUpdate &&
+        s.CameraScale == new Vector(0, 0.5f) && s.Speed == new Vector(1, 0) &&
+        s.WrapSize == new Vector(8192, 0);
 
     private bool IsX2ScrollShake(ScreenShake s) =>
         s.Alive && !s.MarkedToRemove && s.Enabled && !IsInterfaceEntity(s) &&
         s.UseSourceLogicClock && !s.AffectBackground && s.ClockOffset == 0 &&
         s.RepeatInterval == 64 && s.MaximumPlayerX == 0xF00 && s.Duration == 32 &&
         s.DurationVariationMask == 31 && s.Period == 1 && s.Amplitude == new Vector(2, 0);
+
+    // $03:EA61 initializes BG2 on the first teleport pass. Only subsequent
+    // scenery visits advance it or request a shake. $1F25 excludes this
+    // actor while the door owns the player, but $00:E104 still runs.
+    internal bool HoldX2Scenery(Entity actor) =>
+        CurrentGame == OriginalGame.X2 && CurrentStage == 8 && !Editing &&
+        !DyingEffectActive && !respawning && Player is not { Alive: true, CrossingBossDoor: false } &&
+        (actor is BackgroundScroll scroll && IsX2Scroll(scroll) ||
+         actor is ScreenShake shake && IsX2ScrollShake(shake));
+
+    // During READY and the $D2=6 retry wait, the gameplay RNG call is
+    // absent. Individual stage actors retain their own draw requests.
+    private bool HoldX2GameplayDraw => CurrentGame == OriginalGame.X2 && !Editing &&
+        Player is { Dying: true } or { Alive: false, Spawning: false };
+
+    private void AdvanceX2DeathClock()
+    {
+        // $00:998A increments $09CC in addition to $00:CE8C. The normal
+        // frame step already accounted for one. The player can retire
+        // before the last wait, so keep the phase on the room camera.
+        if (Camera == null) return;
+        Camera.X2RetryClock = unchecked((byte)(ILogicClockSource.GetTick(Camera) + 1));
+        AlignX2LogicClock(Camera.X2RetryClock);
+    }
+
+    internal void FinishX2Ready()
+    {
+        // A queued spawn first moves on teleport visit three. The first
+        // two draws are stationary. Only visit two advances the scenery.
+        // An imported opening executes those visits individually.
+        RNG.NextValue();
+        RNG.NextValue();
+        AlignX2LogicClock(unchecked((byte)(Camera.X2RetryClock + 2)));
+        AdvanceX2OpeningScenery();
+    }
 
     // Only the stage's $16 controller writes the foreground register used
     // for event streaming. Other map shakes remain presentation effects.
@@ -127,7 +164,7 @@ public abstract partial class BaseEngine
         // The second calls $03:EA7B before the regular controller loop starts.
         var (scroll, shake) = X2ScrollControllers();
         scroll?.AdvanceScroll();
-        shake?.AdvanceCycle();
+        shake?.AdvanceCycle(teleport: true);
         if (shake != null) RefreshEntityCameraShake();
     }
 }

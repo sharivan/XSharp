@@ -113,6 +113,8 @@ public class ReadyHUD : HUD
     protected override void OnAnimationEnd(Animation animation)
     {
         Engine.SpawnPlayer();
+        if (Engine.CurrentGame == Content.OriginalGame.X2)
+            Engine.FinishX2Ready();
         KillOnNextFrame();
     }
 }

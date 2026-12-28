@@ -24,12 +24,18 @@ class GatorRetry(unittest.TestCase):
         # timing, death signal or checkpoint is injected.
         p.put(0x1FB3, 1)
         p.put(0x09FF, 1)
+        clocks = hashlib.sha256()
         motion = hashlib.sha256()
         dying = hashlib.sha256()
         for t in range(540, 1023):
             drain(p)
             p.put(0xA8, 0, 2)
             run(p, stop={0x999B})
+            clocks.update(struct.pack("<4H", p.byte(0x09CC), p.word(0x09D6), p.word(0x1E9D), p.word(0x1EA0)))
+            self.assertEqual(t > 831, 0x998A in p.trace, t)
+            self.assertIn(0xCE8C, p.trace)
+            self.assertEqual(t <= 831, 0x08CB42 in p.trace, t)
+            self.assertEqual(t <= 831 or t >= 862, 0x03EA7B in p.trace, t)
             self.assertEqual(1 if t < 831 else 0, p.byte(0x09FF), t)
             self.assertEqual(4 if t < 831 else 6, p.byte(0xD2), t)
             self.assertEqual(3, p.byte(0x1FB4), t)
@@ -55,6 +61,7 @@ class GatorRetry(unittest.TestCase):
                                                    p.word(0x131D), p.word(0x1320)), t)
         self.assertEqual("2c08b14edb0114945ca7e75b507a975c9eed515dcb2752b0e9e30db28ca5911a", motion.hexdigest())
         self.assertEqual("19e1d42116f861ce24edb0a8099fa20e6a1509af9a6d55994450299e486c576e", dying.hexdigest())
+        self.assertEqual("03cf40cd39f7d3fe9024a2b48228c7b512e55a0c222d32fd988a6a2a53341e31", clocks.hexdigest())
         # The stopped section presents the transition through the scheduler.
         # Resume at the spare count read, preserving all gameplay records.
         none = deepcopy(p)
@@ -64,16 +71,23 @@ class GatorRetry(unittest.TestCase):
         run(p, 0x99AA, stop={0x86CD}, limit=60000)
         self.assertEqual((4, 0, 0, 3), (p.byte(0xD1), p.byte(0xD2), p.byte(0x1FB3), p.byte(0x1FB4)))
         start(p)
+        self.assertEqual((190, 60410), (p.byte(0x09CC), p.word(0x09D6)))
         self.assertEqual((3712, 1280, 3584, 1280), world(p))
         self.assertEqual((16, 0, 0, 0, 0, 0), (p.byte(0x09FF), p.byte(0x1F1C), p.byte(0x1F36),
                                                 p.word(ARENA), p.word(BODY), p.byte(0x1F62)))
         display = CameraTask(p)
+        retry = hashlib.sha256()
         for t in range(350):
             play(p, 0x100 if 20 <= t <= 97 else 0)
             if p.byte(0x80):
                 display.advance()
+            self.assertEqual(t in (1, 65), 0x08DF90 in p.trace, t)
+            if t >= 2:
+                retry.update(struct.pack("<7H", p.byte(0x09CC), p.word(0x09D6), p.word(0x1E5D),
+                                         p.word(0x1E60), p.word(0x1E9D), p.word(0x1EA0), p.byte(0x1E88) & 1))
             self.assertEqual(t == 97, 0x01E01D in p.trace, t)
             self.assertEqual(t == 349, 0x03B691 in p.trace, t)
+        self.assertEqual("4c5f1d2b19330e97efbf5aecc1081fa01d8a202db634036eed72f3d2c8a22267", retry.hexdigest())
         self.assertEqual((3867, 1469, 3840, 1280), world(p))
         self.assertEqual((3, 16, 0, 128), (p.byte(0x1FB4), p.byte(0x09FF), p.byte(0x1F36), p.byte(0x1F62)))
 

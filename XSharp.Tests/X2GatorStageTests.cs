@@ -2,6 +2,8 @@ using System.Reflection;
 using System.Security.Cryptography;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using Phase = XSharp.Bosses.X2.WheelGatorControl.Phase;
 using Xunit;
@@ -11,6 +13,79 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2GatorStageTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SceneryWaitsForTeleportAndOnlyTheActivePulseRunsDuringTheDoor(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots);
+        stage.LoadX2(8, 3);
+        var game = stage.Game;
+        // Use the checkpoint initialization seed once, before READY. The
+        // retry must carry both clocks through the actual campaign reload.
+        game.RNG.UpdateSeed(0x634B);
+        string approach = Approach(false);
+        Assert.Equal("2263aa0c9b41ab5423318f7c2790c720ad9350f0607bf27eb845ddfb2fba6d7e", approach);
+
+        game.Player.Lives = 1;
+        game.Player.Health = 1;
+        using var bytes = new MemoryStream();
+        using var trace = new BinaryWriter(bytes);
+        var scroll = Assert.Single(game.Entities.OfType<BackgroundScroll>());
+        for (int t = 540; t <= 1022; t++)
+        {
+            stage.Tick();
+            var counter = unchecked((byte)ILogicClockSource.GetTick(scroll));
+            var bg = scroll.BackgroundCameraPosition;
+            Assert.Equal((t + 1 + System.Math.Max(0, t - 831)) & 255, counter);
+            if (t >= 831)
+            {
+                Assert.Equal(60410, game.RNG.Value);
+                Assert.Equal(2371 + System.Math.Max(0, t - 861), bg.X.Floor());
+            }
+            trace.Write((ushort)counter);
+            trace.Write(game.RNG.Value);
+            trace.Write((ushort)bg.X.Floor());
+            trace.Write((ushort)bg.Y.Floor());
+        }
+        Assert.Equal("03cf40cd39f7d3fe9024a2b48228c7b512e55a0c222d32fd988a6a2a53341e31",
+            Convert.ToHexStringLower(SHA256.HashData(bytes.ToArray())));
+        Assert.Equal("4c5f1d2b19330e97efbf5aecc1081fa01d8a202db634036eed72f3d2c8a22267", Approach(true));
+
+        string Approach(bool retry)
+        {
+            for (int i = 0; i < 640 && game.Player is not { Alive: true, PlayerSpawning: true }; i++)
+                stage.Tick();
+            Assert.Equal(1288, game.Player.Origin.Y.Floor());
+            Assert.Equal(retry ? 42382 : 30310, game.RNG.Value);
+            var background = Assert.Single(game.Entities.OfType<BackgroundScroll>());
+            var shake = Assert.Single(game.Entities.OfType<ScreenShake>(), s => s.UseSourceLogicClock);
+            using var samples = new MemoryStream();
+            using var output = new BinaryWriter(samples);
+            for (int t = 2; t <= (retry ? 349 : 539); t++)
+            {
+                if (t > 2) stage.Tick(t is >= 20 and <= 97 ? Keys.RIGHT : Keys.NONE);
+                var bg = background.BackgroundCameraPosition;
+                var fg = game.Camera.EventScroll;
+                var counter = unchecked((byte)ILogicClockSource.GetTick(shake));
+                int x = 1792 + (t < 97 ? t : 96 + System.Math.Max(0, t - 348));
+                Assert.True(x == bg.X.Floor(), $"Visit {t}, expected background X={x}, found {bg.X}");
+                Assert.Equal(((retry ? 190 : 0) + t + 1) & 255, counter);
+                bool pulse = retry ? t is <= 40 or >= 65 and <= 114 : t is >= 63 and <= 112;
+                Assert.Equal(pulse, shake.CameraShakeActive);
+                Assert.Equal(pulse && t % 2 == 0 ? 2 : 0, (fg.X - game.Camera.Left).Floor());
+                output.Write((ushort)counter);
+                output.Write(game.RNG.Value);
+                output.Write((ushort)fg.X.Floor());
+                output.Write((ushort)fg.Y.Floor());
+                output.Write((ushort)bg.X.Floor());
+                output.Write((ushort)bg.Y.Floor());
+                output.Write((ushort)(shake.CameraShakeActive ? 1 : 0));
+            }
+            return Convert.ToHexStringLower(SHA256.HashData(samples.ToArray()));
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

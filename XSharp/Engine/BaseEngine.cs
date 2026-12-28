@@ -2472,7 +2472,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // Intentional charged Crystal Hunter timing precedes the native gameplay
         // RNG and dispatch. Video/input/menu clocks keep running on skipped updates.
         if (!Freezing && !FreezingSprites && Player?.Freezed != true && !AdmitCrystalHunterGameplay()) return false;
-        if (Player?.X1VictoryActive != true)
+        if (Player?.X1VictoryActive != true && !HoldX2GameplayDraw)
             RNG.NextValue();
 
         if (Player != null)
@@ -2528,6 +2528,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         HandleScreenEffects();
         if (IntroPasswordScreen != null)
             return false;
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && Player is { Dying: true })
+            AdvanceX2DeathClock();
 
         if (!loadingLevel)
         {
@@ -2978,6 +2980,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadLevel()
     {
+        byte retryClock = respawning && !gameOver && CurrentGame == XSharp.Engine.Content.OriginalGame.X2
+            ? Camera?.X2RetryClock ?? 0 : (byte)0;
         // X3 keeps the stage's destruction bits on death (00:9D1C, 00:9B2E).
         // The checkpoint rebuilds placements, not the old actors or their slot timers.
         int destroyed = 0;
@@ -2987,6 +2991,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     destroyed |= block.DestructionMask;
 
         LoadLevel(CurrentStage, (ushort) (CurrentCheckpoint != null ? CurrentCheckpoint.Point : 0));
+        if (retryClock != 0 && Camera != null) Camera.X2RetryClock = retryClock;
 
         if (destroyed != 0)
             foreach (var block in Entities.OfType<Breakable>())

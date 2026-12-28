@@ -485,6 +485,9 @@ public class Camera : Entity
 
     [XSharp.Serialization.NamedSnapshotOnly]
     private Vector x2EventPulse;
+    // The camera survives the player during the X2 death wait. Carry the
+    // final $09CC sample across the checkpoint reload and through READY.
+    [XSharp.Serialization.NamedSnapshotOnly] internal byte X2RetryClock;
 
     /// <summary>Published origin used by native event columns. Ordinary
     /// presentation effects stay separate from this register.</summary>

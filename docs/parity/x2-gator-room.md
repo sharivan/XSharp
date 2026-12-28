@@ -47,9 +47,36 @@ The panel trace compares all 252 selectors from contact through the
 last closing cell. On 349, $01:E133 closes the maps and $01:E187
 admits the room before $03:B691. The first dive starts on 539.
 An independent comparison records both coordinates and fractions of
-X from 3 through 539, plus the camera from 149. Before scrolling, the
-CPU X camera word alternates by two pixels on some visits. That
-earlier difference needs a separate camera and display check.
+X from 3 through 539, plus the tracking camera from 149. The separate
+scenery comparison also covers the earlier visible camera pulses.
+
+## Two checkpoint entries on one clock
+
+The original and managed scenery probes start from seed $634B, set
+once before READY. They compare 538 consecutive visits from the first
+visible teleport step through the first dive. Each record contains seven
+little-endian words. They hold the low byte of $09CC, the RNG word,
+the two foreground coordinates including the horizontal pulse, the two
+background coordinates and the active bit of the horizontal pulse.
+
+| Visit | Source behavior |
+| --- | --- |
+| READY | The gameplay counter and ordinary RNG draw wait. Independent palette and tile effects keep their own schedules. |
+| 0, 1, 2 | $03:EA61 seeds the background at 1792. The second dispatch steps it to 1793. X first moves at 1794. |
+| 63 | $03:EA7B requests a pulse through $08:DF90. The camera starts consuming it immediately. |
+| 97–348 | The door excludes the scenery actor. BG2 stays at 1888. The existing pulse still runs through $00:E104 on 113. |
+| 349 | The actor resumes. BG2 reaches 1889. |
+| 831 | The one-HP X takes the lethal hit. $09CC is 64, the RNG is 60410 and BG2 is 2371. |
+| 832–861 | Both $00:998A and $00:CE8C advance the counter. No ordinary RNG draw occurs and the scroll waits. |
+| 862–1022 | Both counter increments continue. The background advances again, reaching 2532. |
+| Retry | READY keeps counter 190 and seed 60410. The next requests occur on 1 and 65. |
+
+The [retry probe](../../tools/parity/test_x2_gator_retry.py) and the
+package test also compare all 483 counter, RNG and BG2 samples from
+540 through 1022. They then check 348 seven-word samples on the next
+entry, including the first visible pulse. The comparison keeps the
+foreground collision coordinate separate from the shaken event
+coordinate. It does not compare rendered pixels.
 
 ## Defeat while standing on oil
 

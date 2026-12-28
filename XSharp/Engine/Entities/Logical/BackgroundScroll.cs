@@ -35,7 +35,7 @@ public sealed class BackgroundScroll : LogicalEntity, IBackgroundScrollSource
     protected override void OnThink()
     {
         base.OnThink();
-        AdvanceScroll();
+        if (!Engine.HoldX2Scenery(this)) AdvanceScroll();
     }
 
     internal void RestoreScroll(Vector independent, Vector parallax)

@@ -82,13 +82,15 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource, IX2LogicClo
     protected override void OnThink()
     {
         base.OnThink();
-        AdvanceCycle();
+        if (Engine.HoldX2Scenery(this)) AdvancePulse();
+        else AdvanceCycle();
     }
 
-    internal void AdvanceCycle()
+    internal void AdvanceCycle(bool teleport = false)
     {
         if (!Enabled) return;
-        if (RepeatInterval > 0 && Engine.Player is { Alive: true, MarkedToRemove: false } player &&
+        if (RepeatInterval > 0 && Engine.Player is { MarkedToRemove: false } player &&
+            (player.Alive || teleport && player.Spawning) &&
             player.Origin.X < MaximumPlayerX && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(player)))
         {
             int phase = ImportedLogicPhase;
