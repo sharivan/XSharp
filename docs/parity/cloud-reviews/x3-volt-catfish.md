@@ -15,7 +15,8 @@ bits for role 4, leaving $0F (OBJ 0). The engine applies this to the
 flash throughout its lifetime, including both mirrored orientations.
 A muted BSNES Mercury 094 accuracy capture near (608,2648) found role
 4 at (568,2744) with +$11 = $0F in slot $1878. Only the actor record
-and OAM were used for this check.
+and OAM were used for this check. The forced stage retained intro
+graphics. Exclude its background from visual comparisons.
 
 `test_x3_trapper_layers.py` runs the original initialization with the
 same placement and checks the roles, offsets, images and flags.

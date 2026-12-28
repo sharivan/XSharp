@@ -377,6 +377,68 @@ public partial class CommonEnemyIntegrationTests
         });
     }
 
+    [Theory]
+    [InlineData(false, 0, false)]
+    [InlineData(false, 1, true)]
+    [InlineData(false, 71, true)]
+    [InlineData(false, 489, true)]
+    [InlineData(true, 122, false)]
+    [InlineData(true, 123, true)]
+    [InlineData(true, 193, true)]
+    [InlineData(true, 611, true)]
+    public void BossDefeatSmokeAndFlamesShareBlueObj2IndependentOfTheSceneFlash(bool third, int visit, bool blue)
+    {
+        Boss boss = third ? PrepareX3DefeatProbe() : PrepareX2DefeatProbe();
+        Set("boss", engine.Entities.GetReferenceTo<Boss>(boss.Index));
+        typeof(Boss).GetProperty(nameof(Boss.Exploding))!.SetValue(boss, true);
+        typeof(Boss).GetProperty(nameof(Boss.ExplodingFrameCounter))!.SetValue(boss, visit);
+        using var source = new AnimationPalette("flames");
+        Smoke.PALETTE.CopyTo(source.Pixels, 0);
+        WithX3DefeatLighting(() =>
+        {
+            var burst = engine.WorldSpritePalette(new BossDefeatExplosion { Palette = source });
+            Assert.Same(burst, engine.WorldSpritePalette(new BossDefeatSmoke { Palette = source }));
+            Assert.Equal(Color.Transparent, burst.GetColor(0));
+            ushort[] words = [0x7FFF, 0x7FB3, 0x7B49, 0x7A8D, 0x7A27, 0x7C62,
+                0x5294, 0x7F45, 0x61E5, 0x5903, 0x031F, 0x051A, 0x6318, 0x4631, 0x0C63];
+            for (int i = 1; i <= 15; i++)
+            {
+                int w = words[i - 1];
+                var color = new Color((w & 31) << 3, (w >> 5 & 31) << 3, (w >> 10 & 31) << 3, 255);
+                Assert.Equal(blue ? color : Smoke.PALETTE[i], burst.GetColor(i));
+                Assert.Equal(Smoke.PALETTE[i], source.GetColor(i));
+            }
+            Assert.Same(source, engine.WorldSpritePalette(new PaletteBank(1) { Palette = source }));
+        });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void BossDefeatSmokeAndBurstSamplePlayerPriorityOnceAndUseSeparateQueues(int layer)
+    {
+        PrepareEventSpawning();
+        PrepareX2DefeatProbe();
+        var player = Target();
+        player.Layer = layer;
+        var smoke = engine.Entities.Create<BossDefeatSmoke>().Target;
+        var burst = engine.Entities.Create<BossDefeatExplosion>().Target;
+        foreach (Sprite sprite in new Sprite[] { smoke, burst })
+        {
+            sprite.Spawn();
+            engine.spawnedEntities.Remove(sprite);
+            FinishSpawn(sprite);
+        }
+        player.Layer = 1 - layer;
+        Assert.Equal(layer, smoke.Layer);
+        Assert.Equal(layer, burst.Layer);
+        Assert.Equal<byte?>(2, burst.OriginalObjectPalette);
+        var body = new XSharp.Enemies.X3.HellCrusher();
+        var expected = new Sprite[] { body, player, burst, smoke };
+        Assert.Equal(expected, ObjectsBackToFront(smoke, player, body, burst));
+        Assert.Equal(expected, ObjectsBackToFront(body, burst, player, smoke));
+    }
+
     private void WithX3DefeatLighting(Action verify)
     {
         Mock.Get(engine).Protected().Setup<Palette>("CreatePalette", ItExpr.IsAny<ITexture>(), -1,

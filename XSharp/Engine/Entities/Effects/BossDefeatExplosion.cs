@@ -11,8 +11,24 @@ internal class BossDefeatExplosion : ExplosionEffect
     private bool submitted;
 
     public BossDefeatExplosion() => EffectSound = ExplosionEffectSound.NONE;
+    public override byte? OriginalObjectPalette => 2;
+    protected override byte? OriginalObjectQueue => 0;
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        if (Engine.DefeatEffectSheet is { } name && Engine.GetSpriteSheetByName(name) != null)
+            SpriteSheetName = PaletteName = name;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        // $01:E695 / $01:F32D take the live player priority when +1 is zero.
+        Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
+    }
 
     protected override void OnPostSpawn()
     {
@@ -23,8 +39,10 @@ internal class BossDefeatExplosion : ExplosionEffect
         Present();
     }
 
-    internal void RestoreMotion(int elapsed, byte flags)
+    internal void RestoreMotion(int elapsed, byte flags, byte attributes)
     {
+        if (elapsed >= 0)
+            Layer = (attributes >> 4) & 1;
         age = elapsed;
         RestoreImportedAge(elapsed + 1);
         submitted = elapsed >= 0 && (flags & 127) != 0;
@@ -63,6 +81,8 @@ internal class BossDefeatExplosion : ExplosionEffect
             Kill();
             return;
         }
+        if (age < 0)
+            Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
         age++;
         Present();
     }

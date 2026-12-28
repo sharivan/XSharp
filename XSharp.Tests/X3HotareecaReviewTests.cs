@@ -276,7 +276,14 @@ public partial class CommonEnemyIntegrationTests
             }
         }
 
+        var music = new List<(OriginalGame, byte)>();
+        engine.NativeMusicRequested += (game, command) => music.Add((game, command));
+        AdvanceTo(31);
+        Assert.False(player.InputLocked);
+        AdvanceTo(32);
+        Assert.True(player.InputLocked);
         AdvanceTo(93);
+        Assert.True(body.ControlsPlayer(player));
         Assert.Empty(cues);
         AdvanceTo(94);
         Assert.Contains((int)Assert.Single(cues).Command, new[] { 0x23, 0x26 });
@@ -295,12 +302,16 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0x29, cues.Last().Command);
         // $02:E0F6 advances the selector at t674. $3D:FBC1 runs at t675.
         AdvanceTo(674);
+        Assert.True(player.InputLocked);
+        Assert.Empty(music);
         Assert.Equal(43, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
         Assert.Equal(44, cues.Count);
         Assert.Empty(engine.Entities.OfType<Item>());
         Assert.False(body.MarkedToRemove);
         engine.RNG.UpdateSeed(0);
         AdvanceTo(675);
+        Assert.False(player.InputLocked);
+        Assert.Equal((OriginalGame.X3, (byte)0x16), Assert.Single(music));
         Assert.True(body.MarkedToRemove);
         Assert.IsType<SmallHealthRecover>(Assert.Single(engine.Entities.OfType<Item>()));
     }
@@ -411,6 +422,7 @@ public partial class CommonEnemyIntegrationTests
 
     private Hotareeca SpawnHotareeca()
     {
+        Set("freezingSpriteExceptions", new EntitySet<Sprite>());
         Prepare(typeof(Hotareeca));
         var type = typeof(HotareecaProjectile);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };

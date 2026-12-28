@@ -178,6 +178,14 @@ public partial class CommonEnemyIntegrationTests
             for (byte bank = 0; bank < 8; bank++)
             {
                 var palette = engine.WorldSpritePalette(new PaletteBank(bank) { Palette = actor });
+                if (bank == 2)
+                {
+                    // The worker installs $C8 in OBJ2 even when the channel
+                    // ramp is neutral. Its final color is $0C63.
+                    Assert.NotSame(actor, palette);
+                    Assert.Equal(new Color(24, 24, 24, 255), palette.GetColor(15));
+                    continue;
+                }
                 Assert.Equal(bank < 4 ? start : Rgb(objR, objG, objB), palette.GetColor(15));
                 if (bank < 4 || count == 520) Assert.Same(actor, palette);
             }

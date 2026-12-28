@@ -38,7 +38,31 @@
                     }
                 }
             };
-            if (Game == "StagScenery")
+            if (Game == "X2DefeatEffects" || Game == "X3DefeatEffects")
+            {
+                // The two small-effect pools use the common OBJ page at
+                // $D000, a game-specific OBJ2 row and identical pose selectors.
+                bool third = Game == "X3DefeatEffects";
+                int entry = third ? 0x06F762 : 0x06FA31;
+                data.Write(rom, offset(third ? 0x0CB0E0 : 0x05B220), 32);
+                if (word(entry + 5) != 4096) throw new InvalidDataException("Unexpected common OBJ page.");
+                var page = new byte[4096];
+                decompress(offset(pointer(entry + 2)), page);
+                data.Write(page, 0, page.Length);
+                Action<int,int,int> emit = (sheet, script, count) =>
+                {
+                    int table = pointer(0x0D8000 + 3 * sheet);
+                    for (int i = 0; i < count; i++)
+                    {
+                        int image = rom[offset(script + 3 * i + 2)];
+                        int at = offset(pointer(table + 3 * image));
+                        data.Write(rom, at, 1 + rom[at] * 4);
+                    }
+                };
+                emit(8, third ? 0x3F8598 : 0x2FA982, 9);
+                emit(0x17, third ? 0x3FA98E : 0x2FC69B, 6);
+            }
+            else if (Game == "StagScenery")
             {
                 // $00:9E04/$00:9E0C use the direct service. Both map DMA
                 // descriptors read the same page at $7F:0000.
@@ -890,6 +914,8 @@
             }
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
+                : Game == "X2DefeatEffects" ? "BDE11C2EF9748829D2046989E4DF91DC83D28DDDF5F488FF84BA5E636A3ED842"
+                : Game == "X3DefeatEffects" ? "C2FB1DE8F8BFCECEFF7E272E13CF3E2B2BE48760B7570F0B06FA892B124586B0"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
                 : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
                 : Game == "OstrichSand" ? "91F429A2C2603AF6CC70462DDEA18A7531B21E5134C9D9EC6726FA296CE8B56B"
@@ -984,6 +1010,8 @@
     <StageEffectGame Update="FortressDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
+    <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="X3DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

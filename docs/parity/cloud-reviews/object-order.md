@@ -58,25 +58,30 @@ every matched address, including the invisible initial visit.
 
 ## X3 stage 07
 
-The checks use the USA image already supplied to the project. Independent
-muted, normal-speed BSNES Mercury accuracy captures use sequential output
-with no frames skipped. They are controlled observations outside the BK2
-suite. Here are the retained OAM observations needed to distinguish the
-controllers. Indices are zero based.
+The first controlled BSNES Mercury 094 probes wrote the stage after
+the initial graphics bank had loaded. They left intro tiles in VRAM
+and displaced the Hell Crusher camera by 47 pixels. Exclude those
+images from background and visual timing evidence. The checks below
+use the USA image, normal door entry and two independent 256 × 224
+BizHawk 2.11 BSNESv115+ reruns for each interval. Indices are zero based.
 
-* Drill Waying, checkpoint 1, walking to the right. At sample 305 with
-  camera (2819,1536), the fixed base uses 20–21, the moving hub 22–23,
-  the tip 45–47 and the shaft begins at 48. Each uses OBJ2, palette 6.
-  The selectors are 4, 6, 8 and 8. The projectile sweep submits the tip
-  before the shaft. The CPU fixture also reuses an earlier slot, delaying
-  the first submission by one visit.
-* Hell Crusher, controlled entry after crossing the door, sample 655.
-  The arm begins at 16, OBJ3, palette 4. The torso uses OBJ2, palette 4.
-  The camera was 47 pixels below the normal entrance in this probe.
-  The object attributes also agree at nominal camera (4096,1280) in
-  [the actor sweep](../../../tools/parity/test_x3_hell_crusher.py).
-  The treads use the room map and +$12 = $0C. The engine keeps their
-  existing proxy underneath the chassis.
+* Drill Waying, camera (2819,1536). On the route that pauses near
+  the shaft, at frame 23100 the fixed base is 26–27, moving hub
+  28–29, tip 30–32 and shaft 33–38. All use OBJ2, palette 6.
+  The selectors are 4, 6, 8 and 8. The projectile sweep submits
+  the tip before the shaft. At rows 64–159 the first differing
+  opaque overlap matches the output in 107 of 107 cases and in
+  139 of 139 at frame 23280. This check excludes the lower base.
+  The CPU fixture also reuses an earlier slot, delaying the first
+  submission by one visit.
+* Hell Crusher, camera (4096,1280), frame 26234. Arm OAM 18–29
+  uses OBJ3, palette 4. Torso OAM 38–60 uses OBJ2, palette 4.
+  The visible arm accounts for 1387 pixels including 385 differing
+  overlap pixels, all consistent with the arm in front at the
+  core's color precision. The treads use the room map and +$12 =
+  $0C. The engine keeps their existing proxy underneath the chassis.
+  See [the actor sweep](../../../tools/parity/test_x3_hell_crusher.py)
+  and [destruction checks](room-defeat.md).
 * In the horizontal attack the head uses OBJ3 queue 0, the arm and
   chain OBJ3 queue 2. In the overhead attack the head uses OBJ2 queue
   6, the body and chain OBJ2 queue 8. The enemy sweep precedes small

@@ -262,6 +262,9 @@
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
+  <ItemGroup>
+    <StageEffectGame Include="X2DefeatEffects;X3DefeatEffects" />
+  </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/TriadCastResources.targets" />
   <Import Project="../build/X2BubbleSplash.targets" />

@@ -5,6 +5,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -13,7 +14,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 $3D:F884..FCE9. Room events enter from below the camera.</summary>
-public sealed class Hotareeca : ContentEnemy
+public sealed class Hotareeca : ContentEnemy, IPlayerControlSource, IStageMusicEffect, IX3RoomDefeatSource
 {
     // $3D:F90F
     public override bool IgnoresTriadThunderField => true;
@@ -27,6 +28,18 @@ public sealed class Hotareeca : ContentEnemy
     private enum Entry { WaitingForRoom, SetUp, Rising, Ready }
     private Entry entry;
     private int defeatTick, nextBurst;
+    [XSharp.Serialization.NamedSnapshotOnly] private X3RoomDefeat roomDefeat = new();
+    int? IX3RoomDefeatSource.DefeatPaletteTick => X3RoomDefeat.PaletteTick(defeatTick);
+    float IStageMusicEffect.StageMusicGain => roomDefeat.MusicGain;
+    void IStageMusicEffect.AdvanceAudioFrame() => roomDefeat.AdvanceAudioFrame();
+    public bool ControlsPlayer(Player player) => roomDefeat.ControlsPlayer(player);
+    public PlayerControlFrame AdvancePlayerControl(Player player) => roomDefeat.AdvancePlayerControl(player);
+
+    protected override void OnDeath()
+    {
+        roomDefeat.Release(this);
+        base.OnDeath();
+    }
 
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
@@ -398,12 +411,15 @@ public sealed class Hotareeca : ContentEnemy
         // dispatch enters $3D:FBC1 to roll the drop and retire the body.
         if (defeatTick < 0)
         {
+            // $3D:FBC1 indexes the stage track table at $06:890B.
+            roomDefeat.Release(this, 0x16);
             Break();
             return;
         }
 
         // $3D:F911 installs $39 in both attribute bytes. The directional
         // hurt scripts change the image but leave the $40 flip bit clear.
+        roomDefeat.Update(this, defeatTick);
         EmitX3RoomDefeatSmoke(X3RoomDefeat.Schedule, defeatTick, driftRight: true);
         var state = X3RoomDefeat.Advance(ref defeatTick, ref nextBurst, out int radius);
         if (radius > 0) EmitX3RoomDestructionBurst(1 - radius, 2 * radius - 1);

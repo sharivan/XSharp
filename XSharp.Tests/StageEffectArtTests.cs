@@ -8,6 +8,8 @@ namespace XSharp.Tests;
 public sealed class StageEffectArtTests
 {
     [Theory]
+    [InlineData("Objects/X2/X2DefeatEffects.bin", "BDE11C2EF9748829D2046989E4DF91DC83D28DDDF5F488FF84BA5E636A3ED842")]
+    [InlineData("Objects/X3/X3DefeatEffects.bin", "C2FB1DE8F8BFCECEFF7E272E13CF3E2B2BE48760B7570F0B06FA892B124586B0")]
     [InlineData("Objects/X1/ThunderSlimer.bin", "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838")]
     [InlineData("Objects/X1/ElectricDischarge.bin", "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E")]
     [InlineData("Objects/X2/MagneticScrap.bin", "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF")]
@@ -159,6 +161,41 @@ public sealed class StageEffectArtTests
         CheckFrame(deck.Frames[pose], expected);
         Assert.Equal(107, script.Length);
         Assert.Equal(stream.Length, stream.Position);
+    }
+
+    [Theory]
+    [InlineData("X2", 0x3B9F)]
+    [InlineData("X3", 0x5FBF)]
+    public void SmallPoolPosesKeepEveryPaletteIndexAtItsOriginalAnchor(string game, int second)
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream($"Objects/{game}/{game}DefeatEffects.bin");
+        var (burst, smoke, colors) = BaseEngine.ReadDefeatEffects(stream!);
+        Assert.Equal(stream!.Length, stream.Position);
+        Assert.Equal(9, burst.Frames.Length);
+        Assert.Equal(6, smoke.Frames.Length);
+        Assert.Equal(XSharp.Graphics.Color.Transparent, colors[0]);
+        Assert.Equal(new XSharp.Graphics.Color((second & 31) << 3, (second >> 5 & 31) << 3,
+            (second >> 10 & 31) << 3, 255), colors[2]);
+
+        // Independently decoded fixture. Transparent margins and the repeated
+        // third image count too. The two normal palettes differ.
+        var indices = new byte[15 * 64 * 64];
+        int pose = 0;
+        foreach (var frame in burst.Frames.Concat(smoke.Frames))
+        {
+            for (int y = 0; y < frame.Height; y++)
+            for (int x = 0; x < frame.Width; x++)
+            {
+                int pixel = frame.Pixels[y * frame.Width + x];
+                if (pixel == 0) continue;
+                int index = Array.FindIndex(colors, color => color.ToBgra() == pixel);
+                Assert.InRange(index, 1, 15);
+                indices[pose * 4096 + (32 + y - frame.Y) * 64 + 32 + x - frame.X] = (byte)index;
+            }
+            pose++;
+        }
+        Assert.Equal("090891F08407EE4785CFD60635A98E7ABE96823F53266BA154AE210CFA5F4D88",
+            Convert.ToHexString(SHA256.HashData(indices)));
     }
 
     private static void CheckFrame(NativeObjectArt.Frame frame, string expected)

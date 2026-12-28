@@ -11,12 +11,22 @@ internal sealed class BossDefeatSmoke : Smoke
     internal OriginalGame Game { get; set; }
     private int age;
     public override byte? OriginalObjectPalette => 2;
+    protected override byte? OriginalObjectQueue => 0xFF;
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        if (Engine.DefeatEffectSheet is { } name && Engine.GetSpriteSheetByName(name) != null)
+            SpriteSheetName = PaletteName = name;
+    }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        // $01:EA37 / $01:F4E6 sample the player's OBJ plane once.
+        Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
         Animating = KillOnOffscreen = MirrorAnimationFromDirection = false;
         age = 0;
         Velocity = (FixedSingle.FromSubpixels(DriftRight ? 192 : -192), -2);

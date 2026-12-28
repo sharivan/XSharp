@@ -7155,6 +7155,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             UnfreezeSprites();
     }
 
+    // A timed scene may be removed while ordinary sprites are still on
+    // hold. Do not consume another scene's countdown or its callback.
+    public void CancelTimedSpriteFreezeFor(Sprite owner, int frames)
+    {
+        if (FreezingSprites && frames > 0 && FreezingSpritesFrames == frames && OnFreezeSpritesComplete == null &&
+            owner != null && freezingSpriteExceptions.Count == 1 && freezingSpriteExceptions.Contains(owner))
+            UnfreezeSprites();
+    }
+
     public void UnfreezeSprites()
     {
         FreezingSprites = false;

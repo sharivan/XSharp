@@ -57,6 +57,22 @@ internal readonly record struct X2DefeatPalette(int Red, int Green, int Blue, in
         return (tiles, actors);
     }
 
+    // X2 $2A:C0C7 -> $06:8539, X3 $3F:E2D3 -> $06:8541.
+    // OBJ index zero is transparent even though CGRAM contains a color.
+    internal static void LoadEffectColors(Palette palette)
+    {
+        ReadOnlySpan<ushort> words = [0x7FFF, 0x7FB3, 0x7B49, 0x7A8D, 0x7A27, 0x7C62,
+            0x5294, 0x7F45, 0x61E5, 0x5903, 0x031F, 0x051A, 0x6318, 0x4631, 0x0C63];
+        Span<Color> colors = stackalloc Color[16];
+        colors[0] = Color.Transparent;
+        for (int i = 0; i < words.Length; i++)
+        {
+            int w = words[i];
+            colors[i + 1] = new Color((w & 31) << 3, (w >> 5 & 31) << 3, (w >> 10 & 31) << 3, 255);
+        }
+        palette.SetColors(0, colors);
+    }
+
     private const int RedRampEnd = 246;
 
     internal void Apply(Span<Color> colors)

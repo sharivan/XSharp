@@ -22,7 +22,10 @@ public abstract partial class BaseEngine
     private HighwayPalette[] flashPalettes;
     private int flashSteps;
     private HighwayPalette[] x2DefeatPalettes;
-    private Boss x2DefeatOwner;
+    private Palette defeatEffects;
+    private bool usingDefeatEffects;
+    private Sprite x2DefeatOwner;
+    private Sprite[] roomDefeatSources = [];
     private int x2DefeatCount;
     private X2DefeatPalette? x2ActorTint;
     private HighwayLight highwayLight;
@@ -43,8 +46,14 @@ public abstract partial class BaseEngine
             displayedFront = CreatePalette(CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "Displayed foreground", 256);
             displayedBack = CreatePalette(CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "Displayed background", 256);
         }
-        if (Entities.OfType<Boss>().Any(boss => boss.UsesX2Defeat || boss.UsesX3Defeat))
+        roomDefeatSources = Entities.OfType<Sprite>().Where(sprite => sprite is IX3RoomDefeatSource).ToArray();
+        if (roomDefeatSources.Length != 0 || Entities.OfType<Boss>().Any(boss => boss.UsesX2Defeat || boss.UsesX3Defeat))
         {
+            // Both workers load selector $C8 into OBJ2. This fixed bank
+            // remains independent of the animated tile and OBJ4-7 ramps.
+            defeatEffects = CreatePalette(CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "Defeat effects", 256);
+            X2DefeatPalette.LoadEffectColors(defeatEffects);
+
             // Tile planes, four OBJ banks and the boss's combined atlas.
             x2DefeatPalettes = new HighwayPalette[7];
             for (int i = 0; i < x2DefeatPalettes.Length; i++)
@@ -98,6 +107,10 @@ public abstract partial class BaseEngine
         if (x2DefeatPalettes != null)
             foreach (var entry in x2DefeatPalettes) entry?.Target.Dispose();
         x2DefeatPalettes = null;
+        defeatEffects?.Dispose();
+        defeatEffects = null;
+        usingDefeatEffects = false;
+        roomDefeatSources = [];
         x2DefeatOwner = null;
         x2ActorTint = default;
         if (flashPalettes != null)
@@ -201,9 +214,31 @@ public abstract partial class BaseEngine
             boss.ExplodingFrameCounter == boss.X3Defeat.ExitVisit;
     }
 
+    // $00:96F6 can be requested by a room enemy even when the
+    // stage boss exists but is outside the active camera section.
+    private Sprite ActiveDefeatPalette(out int tick)
+    {
+        if (Boss is { } boss && HasDefeatPalette(boss))
+        {
+            tick = boss.DefeatPaletteTick;
+            return boss;
+        }
+        foreach (var sprite in roomDefeatSources)
+        {
+            if (sprite.Alive && !sprite.MarkedToRemove &&
+                sprite is IX3RoomDefeatSource { DefeatPaletteTick: int count })
+            {
+                tick = count;
+                return sprite;
+            }
+        }
+        tick = -1;
+        return null;
+    }
+
     internal int[] CaptureX2DefeatTiles()
     {
-        if (x2DefeatOwner != Boss || !HasDefeatPalette(x2DefeatOwner))
+        if (x2DefeatOwner == null || x2DefeatOwner != ActiveDefeatPalette(out _))
             return null;
         var saved = new int[256];
         x2DefeatPalettes[0].SaveColors(saved.AsSpan(0, 128));
@@ -214,10 +249,10 @@ public abstract partial class BaseEngine
     internal void RestoreX2DefeatTiles(LevelPaletteSnapshot snapshot)
     {
         if (snapshot?.X2DefeatTiles is not { } saved || x2DefeatPalettes == null ||
-            Boss is not { } boss || !HasDefeatPalette(boss))
+            ActiveDefeatPalette(out var count) is not { } boss)
             return;
         x2DefeatOwner = boss;
-        x2DefeatCount = boss.DefeatPaletteTick;
+        x2DefeatCount = count;
         if (ForegroundPalette != null) x2DefeatPalettes[0].RestoreColors(ForegroundPalette, saved.AsSpan(0, 128));
         if (BackgroundPalette != null) x2DefeatPalettes[1].RestoreColors(BackgroundPalette, saved.AsSpan(128));
     }
@@ -227,14 +262,14 @@ public abstract partial class BaseEngine
         x2ActorTint = default;
         // X3 $00:96F6 uses the same CGRAM ranges and channel operations
         // as X2 $00:93A8. Snapshot only when the palette task actually starts.
-        if (Boss is not { } boss || !HasDefeatPalette(boss) ||
-            boss.DefeatPaletteTick is < 0 or > 520)
+        var boss = ActiveDefeatPalette(out var count);
+        usingDefeatEffects = boss != null && count >= 0;
+        if (!usingDefeatEffects || count > 520)
         {
             x2DefeatOwner = null;
             return;
         }
 
-        int count = boss.DefeatPaletteTick;
         if (boss != x2DefeatOwner || count < x2DefeatCount)
             foreach (var entry in x2DefeatPalettes) entry.ResetSnapshot();
         x2DefeatOwner = boss;
@@ -250,13 +285,15 @@ public abstract partial class BaseEngine
     internal Palette WorldSpritePalette(Sprite sprite)
     {
         var source = sprite.Palette;
+        if (usingDefeatEffects && sprite.OriginalObjectPalette == 2 && source != null)
+            return defeatEffects;
         if (x2ActorTint is { } tint && source != null)
         {
             if (sprite == x2DefeatOwner)
             {
                 // Kurageil moves a BG2 page as a sprite. It keeps the tile
                 // colors while upper OBJ banks fade to black.
-                if (x2DefeatOwner.UsesX3BackgroundPage)
+                if (x2DefeatOwner is Boss { UsesX3BackgroundPage: true })
                     tint = X2DefeatPalette.At(x2DefeatCount).Tiles;
                 return x2DefeatPalettes[6].ApplyDefeat(source, tint, 256);
             }

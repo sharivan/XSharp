@@ -3,6 +3,12 @@ using XSharp.Engine.Graphics;
 
 namespace XSharp.Engine.Entities.Enemies.Bosses;
 
+/// <summary>A room controller running the X3 palette task independently of the stage boss.</summary>
+public interface IX3RoomDefeatSource
+{
+    int? DefeatPaletteTick { get; }
+}
+
 /// <summary>
 /// X3 $3F:E1C9. Visits are relative to the caller entering defeat.
 /// A caller that already counted down and invokes the worker now uses visit zero.

@@ -46,6 +46,16 @@ public abstract partial class BaseEngine
         }
     }
 
+    // The room worker fades the current track. A custom stage may
+    // have configured its own source and loop for the return cue.
+    public void ResumeStageMusic(OriginalGame game, byte command)
+    {
+        if (customLevel?.Game == game)
+            customLevel.PlayMusic(this);
+        else
+            PlayNativeMusic(game, command);
+    }
+
     public bool PlayNativeMusic(OriginalGame game, byte command)
     {
         NativeMusicRequested?.Invoke(game, command);

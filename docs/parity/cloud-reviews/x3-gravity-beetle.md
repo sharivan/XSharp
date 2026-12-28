@@ -40,7 +40,9 @@ A left edge beyond the right edge means an empty window on that line.
   managed side, native and enlarged viewports, and both real packaged
   art sources while changing the body's colors.
 - An additional muted BSNES Mercury 094 accuracy run used the stage 03
-  boss state, with low health forced for the field sample. In that
+  boss state, with low health forced for the field sample. The stage
+  change retained intro graphics. Exclude those backgrounds from
+  visual comparisons and use only the isolated records. In that
   experiment the small slot initialized at relative update 223. At
   275 the center row at (171,44) spanned 123 through 219. The first
   fully open display followed update 303. OBJ 5 agreed with the

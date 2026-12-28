@@ -183,6 +183,19 @@ class X2BossVictory(unittest.TestCase):
     def probe(self, d=0, **registers):
         return Probe(self.image, db=6, d=d, **registers)
 
+    def test_worker_restores_object_pool_and_loads_the_blue_effect_bank(self):
+        p = self.probe(d=BODY)
+        p.put(BODY, 128)
+        for addr in range(0x1F25, 0x1F2D):
+            p.put(addr, 127)
+        p.run(0x2AC0AE)
+        self.assertIn(0x018011, p.trace)
+        self.assertEqual([p.byte(a) for a in range(0x1F25, 0x1F2D)], [0]*7 + [127])
+        self.assertEqual(p.byte(BODY), 1)
+        self.assertEqual([p.word(0x0440 + 2*i) for i in range(16)],
+                         [0x3DF2, 0x7FFF, 0x7FB3, 0x7B49, 0x7A8D, 0x7A27, 0x7C62, 0x5294,
+                          0x7F45, 0x61E5, 0x5903, 0x031F, 0x051A, 0x6318, 0x4631, 0x0C63])
+
     def test_one_hp_enters_defeat_while_a_survivor_and_a_miss_do_not(self):
         for stage in BODIES:
             with self.subTest(stage=stage):

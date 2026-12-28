@@ -26,6 +26,9 @@
     <StageEffectGame Include="X3;GravityWellPlatform;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
+  <ItemGroup>
+    <StageEffectGame Include="X3DefeatEffects" />
+  </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/TriadCastResources.targets" />
   <Import Project="../build/X3WeaponPoseResources.targets" />

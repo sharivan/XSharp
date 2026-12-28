@@ -834,9 +834,26 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public bool EncounterHeld => encounterHoldOwner?.Target is { Alive: true, MarkedToRemove: false };
     public bool IsEncounterHeldBy(Entity owner) => EncounterHeld && ReferenceEquals(encounterHoldOwner.Target, owner);
 
+    // This lock leaves integration to IPlayerControlSource, including the
+    // airborne part of action $1E. It never releases a door's own lock.
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference sceneInputOwner;
+    public bool TryLockSceneInput(Entity owner)
+    {
+        if (owner is not { Alive: true, MarkedToRemove: false } || InputLocked ||
+            !Alive || Dying || NoClip || IsCaptured || CrossingBossDoor)
+            return false;
+        sceneInputOwner = Engine.Entities.GetReferenceTo(owner);
+        return true;
+    }
+
+    public void ReleaseSceneInput(Entity owner)
+    {
+        if (sceneInputOwner?.Target == owner) sceneInputOwner = null;
+    }
+
     public bool InputLocked
     {
-        get => field || EncounterHeld;
+        get => field || EncounterHeld || sceneInputOwner?.Target is { Alive: true, MarkedToRemove: false };
         set;
     }
 
@@ -1710,7 +1727,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         X3WaterOffset = 0;
         WaterDescent = null;
         sprayTicks = breathTicks = 0;
-        encounterHoldOwner = null;
+        encounterHoldOwner = sceneInputOwner = null;
         updraftSource = null;
         triadCast = null;
         victoryPhase = X1VictoryPhase.None;

@@ -14,7 +14,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private static List<Sprite> X1BackToFront(params Sprite[] source)
+    private static List<Sprite> ObjectsBackToFront(params Sprite[] source)
     {
         List<Sprite> result = [];
         foreach (var actor in source)
@@ -83,9 +83,9 @@ public partial class CommonEnemyIntegrationTests
         image.CameraEventSlotAddress = 0xEA8;
         platform.CameraEventSlotAddress = 0xEE8;
         Sprite[] expected = [igloo, platform, image, boss, player, capsule, burst, smoke];
-        Assert.Equal(expected, X1BackToFront(smoke, player, boss, capsule, image, igloo, platform, burst));
-        Assert.Equal(expected, X1BackToFront(expected.Reverse().ToArray()));
-        Assert.Equal(new Sprite[] { igloo, dust, smoke }, X1BackToFront(smoke, dust, igloo));
+        Assert.Equal(expected, ObjectsBackToFront(smoke, player, boss, capsule, image, igloo, platform, burst));
+        Assert.Equal(expected, ObjectsBackToFront(expected.Reverse().ToArray()));
+        Assert.Equal(new Sprite[] { igloo, dust, smoke }, ObjectsBackToFront(smoke, dust, igloo));
     }
 
     [Fact]
@@ -97,8 +97,8 @@ public partial class CommonEnemyIntegrationTests
         var late = new X1DashDust { NativeSlot = 1 };
         var ball = new Snowball { CameraEventSlotAddress = 0x1068 };
         Sprite[] expected = [late, early, ball, full];
-        Assert.Equal(expected, X1BackToFront(full, early, late, ball));
-        Assert.Equal(expected, X1BackToFront(ball, late, early, full));
+        Assert.Equal(expected, ObjectsBackToFront(full, early, late, ball));
+        Assert.Equal(expected, ObjectsBackToFront(ball, late, early, full));
     }
 
     [Theory]
@@ -126,8 +126,8 @@ public partial class CommonEnemyIntegrationTests
         foreach (Sprite actor in new Sprite[] { spark, snow })
         {
             var ordered = selector is 4 or 6 ? new Sprite[] { actor, player } : [player, actor];
-            Assert.Equal(ordered, X1BackToFront(player, actor));
-            Assert.Equal(ordered, X1BackToFront(actor, player));
+            Assert.Equal(ordered, ObjectsBackToFront(player, actor));
+            Assert.Equal(ordered, ObjectsBackToFront(actor, player));
         }
     }
 }

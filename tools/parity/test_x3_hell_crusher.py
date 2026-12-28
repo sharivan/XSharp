@@ -164,6 +164,29 @@ class X3HellCrusherTests(unittest.TestCase):
                                  (0x13D6 if vertical else 0, 0x58 if vertical else 0x18 if horizontal else 0xF6,
                                   0xA7, C | V | (N if vertical else Z), 8, 8, 0x0D18, 6))
 
+    def test_player_hold_fade_and_blue_effect_bank_precede_the_palette_task(self):
+        p = self.probe(d=0x0D18)
+        for a, value in ((0x0D18, 1), (0x0D19, 4), (0x1FAE, 7), (0x09FF, 16),
+                         (0x1F72, 1), (0x0A08, 17)):
+            p.put(a, value)
+        commands = []
+        for visit in range(1, 94):
+            p.put(0x09CC, (visit + 143) & 255)
+            p.run(0x3CA5BD, hooks={0x00856D: lambda c: commands.append((visit, c.a & 255, c.y))}, limit=6400)
+            self.assertEqual(p.byte(0x1F25), 127 if 32 <= visit < 92 else 0)
+            self.assertEqual(p.byte(0x1F2C), 127 if visit >= 32 else 0)
+            self.assertEqual(p.byte(0x0D18), 128 if 32 <= visit < 92 else 1)
+            self.assertEqual(p.byte(0x0A7B), 0 if visit < 32 else 0x98 if visit < 92 else 0x9E)
+            self.assertEqual(p.byte(0x0A08), int(visit < 92))
+            for addr, at in ((0x04D0E8, 32), (0x01805B, 92), (0x04D130, 92),
+                             (0x04D1CA, 92), (0x0081AF, 93)):
+                self.assertEqual(addr in p.trace, visit == at)
+            self.assertEqual(p.word(0x0444), 0x7FB3 if visit >= 92 else 0)
+        self.assertEqual(commands, [(32, 0xF6, 3)])
+        self.assertEqual([p.word(0x0440 + 2*i) for i in range(16)],
+                         [0x3DF2, 0x7FFF, 0x7FB3, 0x7B49, 0x7A8D, 0x7A27, 0x7C62, 0x5294,
+                          0x7F45, 0x61E5, 0x5903, 0x031F, 0x051A, 0x6318, 0x4631, 0x0C63])
+
     def test_hide_fills_include_the_low_horizontal_pointer_before_restore(self):
         for pointer, alias in ((0, 0x0012), (0x1318, 0x1312)):
             p = self.probe(d=0x0D18)

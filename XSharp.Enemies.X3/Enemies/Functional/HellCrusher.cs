@@ -3,6 +3,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -12,7 +13,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>Event $30 in X3/07. The room's object-set splitter starts the encounter.</summary>
-public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControlSource
+public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControlSource, IStageMusicEffect, IX3RoomDefeatSource
 {
     // $3C:A0A1 submits the main assembly to the last OBJ list.
     protected override byte? OriginalObjectQueue => 8;
@@ -43,6 +44,10 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
     private EntityReference<X3CameraBoundsController> cameraControl;
     private EntityReference<HellCrusherDrill> side, top;
     private X3PlayerWaitControl impactWait;
+    [XSharp.Serialization.NamedSnapshotOnly] private X3RoomDefeat roomDefeat = new();
+    int? IX3RoomDefeatSource.DefeatPaletteTick => X3RoomDefeat.PaletteTick(defeatTick);
+    float IStageMusicEffect.StageMusicGain => roomDefeat.MusicGain;
+    void IStageMusicEffect.AdvanceAudioFrame() => roomDefeat.AdvanceAudioFrame();
     private EntityReference<Player> waitingPlayer;
 
     public override OriginalGame SoundGame => OriginalGame.X3;
@@ -109,6 +114,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
 
     protected override void OnDeath()
     {
+        roomDefeat.Release(this);
         ReleaseInput();
         if (ownsCamera)
         {
@@ -268,10 +274,11 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         impactWait = new();
     }
 
-    public bool ControlsPlayer(Player player) => impactWait?.Active == true &&
+    public bool ControlsPlayer(Player player) => roomDefeat.ControlsPlayer(player) || impactWait?.Active == true &&
         waitingPlayer?.Target == player && CanWait(player);
 
-    public PlayerControlFrame AdvancePlayerControl(Player player) => impactWait.AdvancePlayer(player);
+    public PlayerControlFrame AdvancePlayerControl(Player player) => roomDefeat.ControlsPlayer(player)
+        ? roomDefeat.AdvancePlayerControl(player) : impactWait.AdvancePlayer(player);
 
     // $3C:A780. The X comparison is signed. The two ranges are half-open.
     private void ChooseAttack()
@@ -529,6 +536,8 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
 
     private void AdvanceDefeat()
     {
+        roomDefeat.Update(this, defeatTick);
+        EmitX3RoomDefeatSmoke(X3RoomDefeat.Schedule, defeatTick, driftRight: true);
         var state = X3RoomDefeat.Advance(ref defeatTick, ref nextBurst, out int radius);
         if (radius > 0) EmitX3RoomDestructionBurst(1 - radius, 2 * radius - 1);
         if (state == X3RoomDefeat.Step.Hide)
@@ -539,6 +548,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
             top?.Target?.Kill();
         }
         if (state != X3RoomDefeat.Step.Done) return;
+        roomDefeat.Release(this, 0x1F);
         Unplace();
         Break();
     }

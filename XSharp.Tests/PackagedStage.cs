@@ -39,6 +39,7 @@ internal sealed class PackagedStage : IDisposable
         {
             LevelReaderTests.PrepareMemoryGraphics(mock, textures);
             mock.Protected().Setup("ResetDevice");
+            mock.Protected().Setup<IFont>("CreateFont", ItExpr.IsAny<FontDescription>()).Returns(() => Mock.Of<IFont>());
             mock.Protected().Setup("LoadInitialLevel");
             mock.Protected().Setup<Keys>("ReadFrameInput", ItExpr.Ref<bool>.IsAny).Returns(new ReadPad(Read));
             mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
@@ -75,6 +76,8 @@ internal sealed class PackagedStage : IDisposable
     public void LoadX1(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X1, stage, checkpoint, levelTest);
     public void LoadX2(int stage, ushort checkpoint) => Load(OriginalGame.X2, stage, checkpoint);
 
+    public void LoadX3(int stage, ushort checkpoint) => Load(OriginalGame.X3, stage, checkpoint);
+
     private void Load(OriginalGame game, int stage, ushort checkpoint, bool levelTest = false)
     {
         // Use the data files under the same logical names as the optional
@@ -95,9 +98,21 @@ internal sealed class PackagedStage : IDisposable
             names.Add(name);
             data.Setup(a => a.GetManifestResourceStream(name)).Returns(() => File.OpenRead(path));
         }
+        // The asset projects also mount the generated stage banks at build time.
+        foreach (string resource in GetType().Assembly.GetManifestResourceNames())
+        {
+            if (!resource.StartsWith($"Objects/{game}/", StringComparison.Ordinal) || names.Contains(resource)) continue;
+            names.Add(resource);
+            data.Setup(a => a.GetManifestResourceStream(resource)).Returns(() => GetType().Assembly.GetManifestResourceStream(resource)!);
+        }
         data.Setup(a => a.GetManifestResourceNames()).Returns(names.ToArray());
         Game.RegisterAssetAssembly(data.Object);
-        Game.PlayerProfile = game == OriginalGame.X1 ? Engine.Players.PlayerProfile.X1Strict : Engine.Players.PlayerProfile.X2;
+        Game.PlayerProfile = game switch
+        {
+            OriginalGame.X1 => Engine.Players.PlayerProfile.X1Strict,
+            OriginalGame.X3 => Engine.Players.PlayerProfile.X3,
+            _ => Engine.Players.PlayerProfile.X2
+        };
 
         var file = NativeStageFiles.Resolve(Path.Combine(root, "XSharp.LevelSandbox", "Assets", "Levels", game.ToString(), $"{stage:00}.xlevel"));
         var level = LevelDefinition.FromFile(file);

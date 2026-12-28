@@ -65,6 +65,23 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(burst.MarkedToRemove);
     }
 
+    [Theory]
+    [InlineData(0x24, 0)]
+    [InlineData(0x34, 1)]
+    public void X3MovieBurstKeepsTheSubmittedPriority(byte attributes, int layer)
+    {
+        PrepareCurrentImport(false);
+        PrepareFacingSprite<X3SmallExplosionEffect>("Explosion", "Explosion", 22);
+        var ram = new byte[8192];
+        WriteBurst(ram, 0, 0, 1);
+        ram[0x1818 + 17] = attributes;
+        engine.RestoreX3SmallEffects(ram);
+        var burst = Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+        Assert.Equal(layer, burst.Layer);
+        burst.AdvanceBurst();
+        Assert.Equal(layer, burst.Layer);
+    }
+
     private static void WriteBurst(byte[] memory, int index, int step, byte remaining, byte visible = 0x81)
     {
         ReadOnlySpan<byte> images = [5, 6, 5, 7, 8, 9, 10, 11, 13];
