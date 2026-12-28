@@ -62,7 +62,7 @@ public sealed partial class PaletteAnimation : ISceneOverlayEntity
         bool active = x >= ActivationBounds.Left && x < ActivationBounds.Right;
         SandPhase = active ? OstrichSandPhase.Visible : OstrichSandPhase.Hidden;
         if (active && (ILogicClockSource.GetTick(this) & 127) == 0)
-            Engine.PlayNativeSound(OriginalGame.X2, 0x74, "Sandstorm", nameof(PaletteAnimation));
+            Engine.PlayNativeSound(OriginalGame.X2, 0x74, "Sandstorm", nameof(PaletteAnimation), "Song-17");
         bool changed = active && !Engine.Entities.OfType<X2CapsuleDialogueHUD>().Any(hud =>
             hud.Alive && !hud.MarkedToRemove && hud.DialogueSignals.Printing) && clock.Advance(data, true);
         if (changed) ImportedColors = null;

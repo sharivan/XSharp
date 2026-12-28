@@ -6,6 +6,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Enemies.X2;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -14,12 +15,15 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private void PrepareRaiderKiller(bool bounded = true)
+    private void PrepareRaiderKiller(bool bounded = true, bool useBanks = false)
     {
         PrepareX2CameraPool(bounded);
-        PrepareFacingSprite<RaiderKiller>(RaiderKiller.SheetName, "Original", 44);
-        PrepareFacingSprite<RaiderProjectile>(RaiderKiller.ShotSheet, "Original", 44);
-        PrepareFacingSprite<TargetingScanner>(TargetingScanner.SheetName, "Original", 20);
+        if (!useBanks)
+        {
+            PrepareFacingSprite<RaiderKiller>(RaiderKiller.SheetName, "Original", 44);
+            PrepareFacingSprite<RaiderProjectile>(RaiderKiller.ShotSheet, "Original", 44);
+            PrepareFacingSprite<TargetingScanner>(TargetingScanner.SheetName, "Original", 20);
+        }
         var piece = typeof(ScannerPiece);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[piece.AssemblyQualifiedName!] =
             new PrecacheAction(piece) { Called = true };
@@ -75,9 +79,10 @@ public partial class CommonEnemyIntegrationTests
     private static readonly Box RaiderRoom = new(5632, 1296, 256, 224);
     private static readonly Box RaiderApproach = new(4096, 1024, 3072, 1024);
 
-    private T EnterCentipedeEvent<T>(ushort id, Vector pos, Vector camera, Vector player, byte scans) where T : Sprite
+    private T EnterCentipedeEvent<T>(ushort id, Vector pos, Vector camera, Vector player, byte scans,
+        bool useBanks = false) where T : Sprite
     {
-        PrepareRaiderKiller();
+        PrepareRaiderKiller(useBanks: useBanks);
         X2EncounterTerrain("05", id == 0x33 ? RaiderRoom : new Box(4160, 1504, 176, 192));
         Set("cameraConstraints", new List<Vector>());
         engine.CameraConstraintsBox = RaiderApproach;
@@ -115,9 +120,9 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    private RaiderKiller RaiderAtGate(byte scans)
+    private RaiderKiller RaiderAtGate(byte scans, bool useBanks = false)
     {
-        var actor = EnterCentipedeEvent<RaiderKiller>(0x33, (5824, 1460), (5759, 1424), (5698, 1471), scans);
+        var actor = EnterCentipedeEvent<RaiderKiller>(0x33, (5824, 1460), (5759, 1424), (5698, 1471), scans, useBanks);
         Assert.False(actor.Visible);
         VisitCentipedeEvent(actor);
         Assert.Equal(RaiderRoom, engine.CameraConstraintsBox);
@@ -180,6 +185,8 @@ public partial class CommonEnemyIntegrationTests
     public void RaiderKillerWaitsOnlyForAdmittedScannersAndRestoresOnAbandonment(bool full)
     {
         var actor = RaiderAtGate(1);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
         var pool = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
         if (full)
             for (int i = 0; i < 14; i++) Assert.True(pool.AllocateLinkedEnemy(new Scriver { Index = 600 + i }, out _));
@@ -201,6 +208,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(RaiderPhase.Brighten, actor.Phase);
         for (int i = 0; i < 132 && actor.Phase != RaiderPhase.Release; i++) VisitCentipedeEvent(actor);
         Assert.Equal(1, actor.CompletedPasses);
+        Assert.Contains(cues, c => c is { Command: 0x79, Context: "Song-13" });
         Assert.True(engine.Player.InputLocked);
         actor.Kill();
         Assert.False(engine.Player.InputLocked);
@@ -316,6 +324,8 @@ public partial class CommonEnemyIntegrationTests
     public void RaiderKillerHoverPausesBothAxesAndRequestsAllThreeSplitChildren()
     {
         var actor = RaiderAtGate(0);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
         engine.RNG.UpdateSeed(1);
         VisitCentipedeEvent(actor, 3);
         Assert.Equal(RaiderAction.JumpShot, actor.Action);
@@ -328,6 +338,7 @@ public partial class CommonEnemyIntegrationTests
         VisitCentipedeEvent(actor, 7);
         var emitter = Assert.Single(engine.Entities.OfType<RaiderProjectile>());
         Assert.Equal(2, emitter.Pattern);
+        Assert.Contains(cues, c => c is { Command: 0x76, Context: "Song-13" });
         Assert.Equal(apex, actor.Origin);
         VisitCentipedeEvent(emitter, 12);
         Assert.Equal(new[] { 2, 3, 4, 5 }, engine.Entities.OfType<RaiderProjectile>().Select(p => p.Pattern).ToArray());

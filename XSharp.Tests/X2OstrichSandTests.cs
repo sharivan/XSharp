@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
@@ -17,11 +18,14 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    [Fact]
-    public void X2OstrichSandReadsTheTwoResidentBanksAndTheRepeatedPage()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2OstrichSandReadsTheTwoResidentBanksAndTheRepeatedPage(bool mounted)
     {
         using var graphics = new StageGraphics(engine);
-        engine.RegisterAssetAssembly(GetType().Assembly);
+        engine.Content.RegisterModule(new X2EnemiesModule());
+        if (mounted) engine.RegisterAssetAssembly(GetType().Assembly);
         var root = PalettePackage("X2", 7);
         LoadStageGraphics(root, root.DefaultResources);
         var planes = Get<Dictionary<(string, bool), BaseEngine.ScenerySource>>("scenerySources");
@@ -95,6 +99,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(OstrichSandPhase.Visible, actor.SandPhase);
         Assert.Equal(4, actor.Remaining);
         Assert.Equal(0x74, Assert.Single(cues).Command);
+        Assert.Equal("Song-17", cues[0].Context);
         Assert.IsAssignableFrom<ISceneOverlayEntity>(actor);
         Assert.True(actor.UpdateAfterCamera);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, 127L);

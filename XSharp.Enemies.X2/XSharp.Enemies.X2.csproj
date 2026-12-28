@@ -21,6 +21,10 @@
     <StageEffectGame Include="WheelGatorBarrier" />
     <StageEffectGame Include="SlidamePalette;SlidameIntro;SlidameFortress" />
     <StageEffectGame Include="StagScenery;StagPillar;StagLavaSurface;StagLavaRise;StagVent" />
+    <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
+    <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock" />
+    <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
+    <StageEffectGame Include="OstrichRamp;OstrichPilot;OstrichSand;CrashRoaderPalette;GatorOil" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>

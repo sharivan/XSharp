@@ -58,6 +58,7 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-17");
         RideChaserVisuals.Precache(Engine);
         Engine.PrecacheEntityAssets<RideChaserAttack>();
     }
@@ -367,7 +368,8 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
         if (age++ > 30) Kill();
     }
 
-    internal void Cue(byte id) => Engine.PlayNativeSound(OriginalGame.X2, id, "Ride Chaser", GetType().FullName);
+    internal void Cue(byte id) => Engine.PlayNativeSound(OriginalGame.X2, id, "Ride Chaser",
+        GetType().FullName, id >= 0x70 ? "Song-17" : "Common");
 
     private void StartPitch(bool ascending)
     {

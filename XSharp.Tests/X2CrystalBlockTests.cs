@@ -12,18 +12,18 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private void PrepareCrystalBlock()
+    private void PrepareCrystalBlock(bool useBanks = false)
     {
-        PrepareFacingSprite<CrystalBlock>(CrystalBlock.SheetName, "Original", 5);
+        if (!useBanks) PrepareFacingSprite<CrystalBlock>(CrystalBlock.SheetName, "Original", 5);
         foreach (var type in new[] { typeof(CrystalImpact), typeof(X2EnemyDebris) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
                 new PrecacheAction(type) { Called = true };
     }
 
-    private CrystalBlock EnterCrystalBlock(ushort route, int gate)
+    private CrystalBlock EnterCrystalBlock(ushort route, int gate, bool useBanks = false)
     {
         PrepareX2CameraPool(true);
-        PrepareCrystalBlock();
+        PrepareCrystalBlock(useBanks);
         var area = route switch
         {
             0 => new Box(1536, 1152, 320, 384),

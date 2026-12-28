@@ -71,7 +71,7 @@ internal sealed partial class RaiderKiller
                 }
                 return;
             case RaiderPhase.Window:
-                PlayNativeSound(0x79, "Raider Killer materialization");
+                PlayNativeSound(0x79, "Raider Killer materialization", SoundContext);
                 timer = 40;
                 Phase = RaiderPhase.Expand;
                 return;
@@ -99,7 +99,7 @@ internal sealed partial class RaiderKiller
                 if (scanner?.Target is { Acknowledged: false, MarkedToRemove: false }) break;
                 scanner = null;
                 timer = 32;
-                PlayNativeSound(0x79, "Raider Killer scanner transfer");
+                PlayNativeSound(0x79, "Raider Killer scanner transfer", SoundContext);
                 Phase = RaiderPhase.Brighten;
                 break;
             case RaiderPhase.Brighten:

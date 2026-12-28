@@ -12,11 +12,16 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private (RiderEnemy, Player) StartRoadRider(bool full = false)
+    private (RiderEnemy, Player) StartRoadRider(bool full = false, bool useBanks = false)
     {
         Prepare(typeof(RiderEnemy));
         PrepareEventSpawning();
-        PrepareFacingSprite<RiderEnemy>("X2 Road Rider Pilot", "Original", 15);
+        if (useBanks)
+        {
+            engine.Content.RegisterModule(new X2EnemiesModule());
+            RoadRiderPilot.Precache();
+        }
+        else PrepareFacingSprite<RiderEnemy>(RoadRiderPilot.Sheet, "Original", 15);
         Floor();
         var player = Target();
         player.Origin = (84, 100);
@@ -26,6 +31,28 @@ public partial class CommonEnemyIntegrationTests
             Assert.True(pool.TryAllocate(2000 + i, out _));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, 63L);
         return ((RiderEnemy)Spawn(typeof(RiderEnemy)), player);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2RoadRiderDrawsThePilotAboveBothSlopePoses(bool mounted)
+    {
+        using var graphics = PrepareRoomGraphics(mounted);
+        var (machine, _) = StartRoadRider(useBanks: true);
+        engine.spawnedEntities.Remove(machine); // StartRoadRider already ran the machine's spawn hooks.
+        engine.CompleteGameplaySpawns();
+        var pilot = Assert.Single(engine.Entities.OfType<RoadRiderPilot>());
+        foreach (var direction in new[] { Direction.LEFT, Direction.RIGHT })
+        foreach (int frame in new[] { 1, 2 })
+        {
+            machine.Direction = direction;
+            machine.SetCurrentAnimationByName("Original", frame);
+            AdvanceRider(pilot);
+            Assert.Equal(direction, pilot.Direction);
+            Assert.Equal(machine.Origin + (0, -12), pilot.Origin);
+            AssertRoomDraw(pilot, RoadRiderPilot.Sheet, indexed: false);
+        }
     }
 
     private static void AdvanceRider(Entity actor)

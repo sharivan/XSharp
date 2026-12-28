@@ -37,7 +37,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(digest, Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(frame.Pixels.AsSpan()))));
     }
 
-    private (Enemy Ramp, SandAttackProbe Shot, Player Player) StartOstrichRamp(int index, bool terrain)
+    private (Enemy Ramp, SandAttackProbe Shot, Player Player) StartOstrichRamp(int index, bool terrain, bool useBanks = false)
     {
         var package = PalettePackage("X2", 7);
         var loader = new JsonLevelLoader(package);
@@ -48,7 +48,7 @@ public partial class CommonEnemyIntegrationTests
         int x = row.GetProperty("x").GetInt32(), y = row.GetProperty("y").GetInt32();
         var subtype = row.GetProperty("subtype").GetUInt16();
         PrepareEventSpawning();
-        PrepareFacingSprite<OstrichRamp>("X2 Ostrich Ramp", "Original", 3);
+        if (!useBanks) PrepareFacingSprite<OstrichRamp>("X2 Ostrich Ramp", "Original", 3);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(SandAttackProbe).AssemblyQualifiedName!] =
             new(typeof(SandAttackProbe)) { Called = true };
         if (terrain)
@@ -85,6 +85,30 @@ public partial class CommonEnemyIntegrationTests
         shot.Origin = wall.Origin + (0, -32);
         shot.Damage = 127;
         return (wall, shot, player);
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    [InlineData(false, 81)]
+    [InlineData(false, 85)]
+    public void X2OstrichPillarDrawsTheStandingTippingAndRampFrames(bool mounted, int marker)
+    {
+        using var graphics = PrepareRoomGraphics(mounted);
+        engine.PrecachePalette("flashingPalette", Enemy.FLASHING_PALETTE);
+        var (wall, shot, player) = StartOstrichRamp(marker, true, useBanks: true);
+        shot.Origin = player.Origin;
+        TickSandActor(wall);
+        AssertRoomDraw(wall, OstrichRamp.SheetName);
+        Assert.Equal(0, wall.CurrentAnimation.CurrentFrame);
+        shot.Origin = wall.Origin + (0, -32);
+        shot.NativeWeaponIndex = 10;
+        TickSandActor(wall);
+        AssertRoomDraw(wall, OstrichRamp.SheetName, paletteName: "flashingPalette");
+        Assert.Equal(1, wall.CurrentAnimation.CurrentFrame);
+        for (int i = 0; i < 5; i++) TickSandActor(wall);
+        AssertRoomDraw(wall, OstrichRamp.SheetName);
+        Assert.Equal(2, wall.CurrentAnimation.CurrentFrame);
     }
 
     [Theory]

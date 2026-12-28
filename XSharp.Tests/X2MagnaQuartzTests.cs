@@ -18,11 +18,14 @@ public partial class CommonEnemyIntegrationTests
     private static readonly Box QuartzApproach = new(2560, 768, 1024, 224);
     private static readonly Box QuartzRoom = new(2816, 768, 256, 224);
 
-    private MagnaQuartz EnterQuartz(int x = 2864, int cameraX = 2816)
+    private MagnaQuartz EnterQuartz(int x = 2864, int cameraX = 2816, bool useBanks = false)
     {
         PrepareX2CameraPool(true);
-        PrepareFacingSprite<MagnaQuartz>(MagnaQuartz.SheetName, "Original", 25);
-        PrepareFacingSprite<X2EnemyDebris>(MagnaQuartz.Chips, "Original", 25);
+        if (!useBanks)
+        {
+            PrepareFacingSprite<MagnaQuartz>(MagnaQuartz.SheetName, "Original", 25);
+            PrepareFacingSprite<X2EnemyDebris>(MagnaQuartz.Chips, "Original", 25);
+        }
         foreach (var type in new[] { typeof(QuartzSatellite), typeof(QuartzShot), typeof(QuartzTrail), typeof(QuartzProbe) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
                 new PrecacheAction(type) { Called = true };

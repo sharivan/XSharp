@@ -58,7 +58,7 @@ internal sealed partial class RaiderKiller
                 if (pose.EndMarker) Action = RaiderAction.Delay;
                 else if (pose.Flags != 0)
                 {
-                    PlayNativeSound(0x77, "Raider Killer cannon");
+                    PlayNativeSound(0x77, "Raider Killer cannon", SoundContext);
                     RaiderProjectile.Fire(this, high ? 0 : 1);
                 }
                 break;
@@ -100,7 +100,7 @@ internal sealed partial class RaiderKiller
                 }
                 else if (pose.Flags != 0)
                 {
-                    PlayNativeSound(0x76, "Raider Killer split shot");
+                    PlayNativeSound(0x76, "Raider Killer split shot", SoundContext);
                     RaiderProjectile.Fire(this, 2);
                 }
                 break;

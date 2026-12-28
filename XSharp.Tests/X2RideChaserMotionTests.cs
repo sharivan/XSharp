@@ -10,6 +10,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X2;
@@ -179,10 +180,14 @@ public sealed partial class LadderGapPhysicsTests
     [Fact]
     public void X2RideChaserMotionFireInheritsTheHullThroughTheAnimationTransition()
     {
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
         var (player, vehicle) = ChaserArena();
         for (int tick = 0; tick < 22; tick++) VisitChaser(vehicle, player, tick);
         var previous = vehicle.PixelOrigin;
         VisitChaser(vehicle, player, 22, Keys.SHOT, Keys.SHOT);
+        Assert.Contains(cues, c => c is { Command: 0x75, Context: "Song-17" });
+        Assert.Single(cues, c => c is { Command: 0x7A, Context: "Song-17" });
         var shot = Assert.Single(engine.Entities.OfType<Weapon>());
         Assert.Equal(0x24, Assert.IsAssignableFrom<INativeWeaponAttack>(shot).NativeWeaponIndex);
         Assert.Same(player, shot.Shooter);
@@ -204,6 +209,24 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(position, shot.Origin);
             Assert.Single(engine.Entities.OfType<Weapon>());
         }
+    }
+
+    [Theory]
+    [InlineData(Keys.NONE, 0x76)]
+    [InlineData(Keys.DASH, 0x77)]
+    public void X2RideChaserMotorUsesTheStageBankOnEachGroundPulse(Keys held, byte command)
+    {
+        var (player, vehicle) = ChaserArena();
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        for (int tick = 0; tick <= 32; tick++)
+            VisitChaser(vehicle, player, tick, held);
+        Assert.Contains(cues, c => c.Command == command && c.Context == "Song-17");
+        Assert.All(cues.Where(c => c.Command is 0x76 or 0x77), c =>
+        {
+            Assert.Equal(0, c.Frame & 15);
+            Assert.False(c.Loop);
+        });
     }
 
     [Fact]

@@ -21,6 +21,7 @@ internal sealed partial class RaiderKiller : X2RoomEnemy
 {
     internal const string SheetName = "X2.RaiderKiller";
     internal const string ShotSheet = "X2.RaiderKiller.Projectile";
+    private const string SoundContext = "Song-13";
     private static readonly string[] Palettes = [SheetName, ShotSheet, SheetName + ".1", SheetName + ".2", SheetName + ".3"];
     protected override string Sheet => SheetName;
     private RaiderAnimation pose = new();
@@ -33,6 +34,7 @@ internal sealed partial class RaiderKiller : X2RoomEnemy
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
         const string path = "Objects/X2/RaiderKiller.bin";
         if (Engine.AssetExistsForPrecache(path))
             Engine.PrecacheObjectBank(path, Palettes, 192, 44, 0, 0, 96, Palettes.Length);

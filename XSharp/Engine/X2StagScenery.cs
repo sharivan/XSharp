@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using XSharp.Engine.Content;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
@@ -18,7 +19,11 @@ public abstract partial class BaseEngine
     // horizontally and vertically. The 2bpp pixels index the live map palette.
     internal void PrepareStagScenery() => PrepareX2SceneryPage(StagPlane, 56, background: true);
 
-    internal void PrepareOstrichSand() => PrepareX2SceneryPage(OstrichPlane, 65, background: false);
+    internal void PrepareOstrichSand()
+    {
+        PrecacheNativeSoundContext(OriginalGame.X2, "Song-17");
+        PrepareX2SceneryPage(OstrichPlane, 65, background: false);
+    }
 
     private void PrepareX2SceneryPage(string path, int tileCount, bool background)
     {
