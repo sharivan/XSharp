@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 143.344 / 901 | 15.673 / 20.016 | 108.011 / 17 |
 | Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.439 / 210 | 26.750 / 36.217 | 203.579 / 4.734 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.439 / 210 | 29.328 / 36.217 | 221.352 / 4.733 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -79,8 +79,7 @@ ordem, controles e extensão dos registros.
   cena. Posição, velocidade, câmera, vida e gerador aleatório coincidem em
   5.413 amostras. O desembarque em 873, a posse da arma em 4.850 e o
   brilho em 5.382 já coincidem. Há lacunas em itens, efeitos e projéteis,
-  inclusive objetos sem correspondência no corredor
-  da porta e na sala da luta. A análise do último trecho deve preservar
+  inclusive objetos sem correspondência na sala da luta. A análise do último trecho deve preservar
   as [transições já cobertas](../x1-penguin-end-boundary.md).
 
 ## Limites da câmera na cápsula
@@ -215,6 +214,33 @@ Na rota de 5.413 amostras, os 6.569 registros de eventos ocupados têm
 correspondência única e os 32.122 campos comparáveis coincidem. A contagem
 inclui 3.859 leituras do lado da linha, sem atribuir um lado à reserva
 antes da primeira atualização. Os objetos das portas usam outro grupo.
+
+## Portas no grupo de itens
+
+As [portas verticais](../native-code/x1/x1-boss-door.md#81e6b5) e os
+itens usam os mesmos 16 endereços. Além da posição no mapa, o leitor
+confere o vínculo com o evento, a posição anterior, a fase e a velocidade
+que X tinha ao entrar. A [comparação](../../../XSharp.Tests/X1VerticalDoorTests.cs)
+também cobre a entrada de uma nova coluna após falta de espaço e a leitura
+de uma porta fechada ou aguardando a primeira atualização. Uma porta já
+em movimento também requer o estado da câmera e de X. O importador
+recusa restaurá-la isoladamente.
+
+* O marcador $00 ocupa $1628 de 82 a 1.891. Em 955, o Heart Tank aparece
+  em $1658 com a velocidade vertical de −702/256 do item anterior. O
+  [controlador de queda](../native-code/x1/x1-shared-81e998.md#81e9e8)
+  zera essa velocidade na amostra 957.
+* A primeira porta ocupa $1688 em 1.845. Em 1.892, a [limpeza do grupo](../native-code/x1/x1-shared-84a2a7.md#84a26f)
+  libera o marcador e conserva a porta na posição que ela já ocupava.
+  O controlador muda para a travessia junto com a escrita da velocidade
+  em 1.944 e desloca a porta em 16 pixels no fechamento.
+* A segunda porta recebe $1628 em 2.045 e preserva a fração vertical de
+  71/256. A primeira sai em 2.146. A segunda começa a funcionar em 2.147,
+  muda para a travessia em 2.310 e sai em 2.512.
+
+Os 2.825 registros identificados no grupo de itens têm 19.319 campos
+iguais. Faltam as 1.788 ocupações do controlador da alavanca de Penguin
+a partir de 2.651.
 
 ## Vitória e escurecimento
 

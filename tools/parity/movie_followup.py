@@ -37,7 +37,8 @@ NEXT = {
         "As 210 diferenças globais restantes nesse percurso são do estado próprio de X na armadura. "
         "As [duas portas](x1-port-replay.md#eventos-das-portas) preservam os controles de câmera e as reservas de gráficos. "
         "Os 6.569 registros de eventos e os 32.122 campos comparáveis coincidem. "
-        "Conferir o grupo de itens, os projéteis e os efeitos."
+        "As [portas e os itens](x1-port-replay.md#portas-no-grupo-de-itens) têm 2.825 ocupações identificadas, com 19.319 campos iguais. "
+        "Conferir a alavanca de Penguin, os projéteis e os efeitos."
     ),
     "X2": "Comparar a primeira mudança de imagem de Burner com Neon. Inspecionar as outras entradas de Moth e a primeira chamada de Stag com os mesmos controles de pausa, fila e câmera.",
     "X3": (
