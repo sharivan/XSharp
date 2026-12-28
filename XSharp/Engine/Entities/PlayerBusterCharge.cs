@@ -238,14 +238,13 @@ public partial class Player
         }
         var state = NativeBusterChargeState;
         if (state.PaletteLevel == 0)
-        {
             PaletteName = Engine.NormalPlayerPalette;
-            ChargingEffect?.KillOnNextFrame();
-            chargingEffect = null;
-            return;
-        }
-        ApplyNativeChargePalette();
-        if (state.Phase < 4 || state.Phase == 12)
+        else
+            ApplyNativeChargePalette();
+        // X2 $08:BF56 can reset the blink on every weapon selection.
+        // The particle at $2A:C185 still follows the held phase, not +$5B.
+        if (state.Phase < 4 || state.Phase == 12 ||
+            (state.PaletteLevel == 0 && NativeChargeGame != OriginalGame.X2))
         {
             ChargingEffect?.KillOnNextFrame();
             chargingEffect = null;

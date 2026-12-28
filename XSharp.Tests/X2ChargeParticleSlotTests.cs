@@ -142,6 +142,38 @@ public sealed partial class LadderGapPhysicsTests
         Assert.DoesNotContain(engine.Entities.OfType<SnesObjectPoolController>(), p => p.StartAddress == 0x0B48);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2ChargeParticleSurvivesRepeatedSelectionsWhileThePaletteResets(bool bounded)
+    {
+        var shots = new List<bool>();
+        var player = ChargeSwitchPlayer(OriginalGame.X2, shots.Add);
+        engine.UseOriginalObjectSlots = bounded;
+        player.Health = 16;
+        ObserveWeaponRequestsWithoutAllocatingEntities();
+        for (int i = 0; i < 21; i++) TickX2ParticleInput(player, Keys.SHOT);
+        var effect = Assert.IsType<ChargingEffect>(player.ChargingEffect);
+        engine.spawnedEntities.Remove(effect);
+        effect.NotifySpawn();
+        effect.PostSpawn();
+        for (int i = 0; i < 8; i++)
+        {
+            Assert.True(engine.TrySelectWeapon(i % 2 == 0 ? "charge-a" : "charge-b"));
+            Assert.Equal(0, player.NativeBusterChargeState.PaletteLevel);
+            TickX2ParticleInput(player, Keys.SHOT);
+            VisitX2Particle(effect);
+            Assert.Same(effect, player.ChargingEffect);
+            Assert.True(effect.Visible && !effect.MarkedToRemove);
+            Assert.Equal(i + 2, effect.NativeParticleImage);
+            Assert.Equal(21 + i, player.NativeBusterChargeState.Counter);
+        }
+        Assert.Empty(shots);
+        TickX2ParticleInput(player, Keys.NONE);
+        Assert.Single(shots);
+        Assert.Null(player.ChargingEffect);
+    }
+
     [Fact]
     public void X2ChargeParticleDoesNotClaimTheBankForAnX3BusterOnAnX2Map()
     {
