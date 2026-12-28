@@ -60,7 +60,7 @@ def cost(item, taken):
         return 14 + 8 * pushes[op]
     if op in pulls:
         return 20 + 8 * pulls[op]
-    fixed = {'RTS': 42, 'RTL': 44, 'JSR': 46, 'JSL': 62, 'JMP': 46 if mode == 'J' else 24,
+    fixed = {'RTS': 42, 'RTL': 44, 'JSR': 46, 'JSL': 62, 'BRL': 30, 'JMP': 46 if mode == 'J' else 24,
              'REP': 22, 'SEP': 22, 'XBA': 20}
     if op in fixed:
         return fixed[op]

@@ -78,6 +78,56 @@ phases are synthetic. No capture provides the absolute command completion
 time. The clock assumes IRQ masked and no HDMA. It models the blocked
 NMI including both pad histories and RTI.
 
+## From the sprite lists to the command
+
+The [submission clock](../../XSharpShared/Engine/Parity/X3SpriteListClock.cs)
+can now start at $03:8DAE, after the three setup calls in the
+[sprite builder](native-code/x3/x3-actor-hanging-rock.md). Its inputs are
+the beam phase, live low WRAM, transfer sizes and the CX4 status waits.
+It follows the camera and reservation writes, six lists, four fixed
+layers and the command through the acknowledgement and the next task.
+The supplied clock advances in place. The code never reads a movie name,
+sample number or a recorded hold.
+
+The [CPU controls](../../tools/parity/test_x3_sprite_list_work.py) retain
+writes to the CX4 aperture and check the emitted coordinates, attributes,
+stack words and the source pointer. The queues at $0700..087F contain
+word pointers. Even a removed slot or a duplicate pointer is submitted
+once per reservation. Between the two groups of three queues, the body,
+boots and arms check both ownership and a nonzero draw byte. X only
+checks the draw byte. The 23 recorded caller and emitter pairs all occur
+with the indicated slots when exercised separately.
+
+| Work before the successful completion poll | Intrinsic master clocks |
+| --- | ---: |
+| Empty lists, unowned armor, hidden player, ports ready | 2,550 |
+| Each reserved pointer | +1,996 |
+| Each owned but hidden armor part | +48 |
+| Each visible armor part with an owner | +1,828 |
+| Visible player | +1,756 |
+| Six pointers and all four visible layers, ports ready | 21,766 |
+| Each busy read in any of the three polling loops | +78 |
+
+A delay at $7E:26B6 can lead to an interrupt inside the
+wrapper. The two later loops execute with NMI disabled. They can lead
+to the same elapsed time but a different saved PC. The model requires
+ordinary task zero, no HDMA, at most 32 pointers per queue and no output
+overlapping the header at $6620. The bounded path accepts up to 512 busy
+reads before masking and 512 more across the two masked loops.
+
+The [managed controls](../../XSharp.Tests/X3SpriteListClockTests.cs)
+exercise interrupts at the record entry, the two nested saves, the
+return and the command. In one synthetic layout the lift is entry 1
+of 3 at $0802 and record 10 of 12, counting from zero. Five earlier
+dust entries and the four fixed layers are followed by a pointer
+before the lift. With four, five or six dust entries the CPU needs
+19,744, 21,740 or 23,736 clocks to reach $03:8FA5 inside the lift.
+After the interrupt the remaining path costs 4,018 clocks to the poll
+in each case. The different starting phases in this test illustrate why
+the recorded return words alone cannot supply the phase at Frost 733.
+The earlier setup work and real CX4 busy intervals still need independent
+timing evidence.
+
 ## From the acknowledgement to the next task
 
 [The continuation](../../XSharpShared/Engine/Parity/X3TaskResumeClock.cs)

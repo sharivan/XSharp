@@ -26,7 +26,7 @@ internal ref partial struct X3TaskReturnClock
     public static X3TaskResume ResumeFromFinalCommandPoll(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, X3PadSample discarded = default, bool? portReady = null)
     {
-        var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, command: true, stackPointer: 0x131);
+        var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, Entry.CommandPoll, stackPointer: 0x131);
         var transfers = path.PlanNormal(tilePayloads, admitted, portReady);
         path.CommandTail();
         return path.Resume(transfers, admitted);
@@ -35,7 +35,7 @@ internal ref partial struct X3TaskReturnClock
     public static X3TaskResume ResumeFromYield(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory, int stackPointer,
         ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, X3PadSample discarded = default, bool? portReady = null)
     {
-        var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, command: false, stackPointer);
+        var path = new X3TaskReturnClock(clock, memory, discarded.First, discarded.Second, Entry.Yield, stackPointer);
         // Five bytes saved at yield and up to 22 more through $244E's PHA.
         if (stackPointer < 0x11A)
             throw new ArgumentOutOfRangeException(nameof(stackPointer));

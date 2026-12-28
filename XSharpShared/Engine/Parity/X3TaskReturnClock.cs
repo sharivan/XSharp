@@ -26,6 +26,7 @@ internal readonly record struct X3TaskReturn(int CpuMasterCycles, int NextPc, in
 /// </summary>
 internal ref partial struct X3TaskReturnClock
 {
+    private enum Entry { SpriteLists, CommandPoll, Yield }
     private readonly SnesNtscCpuClock clock;
     private readonly ReadOnlySpan<byte> memory;
     private readonly ushort joy1, joy2;
@@ -33,7 +34,7 @@ internal ref partial struct X3TaskReturnClock
     private X3TaskInterrupt? interrupt;
     private bool waitForNextField;
 
-    private X3TaskReturnClock(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory, ushort joy1, ushort joy2, bool command, int stackPointer)
+    private X3TaskReturnClock(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory, ushort joy1, ushort joy2, Entry entry, int stackPointer)
     {
         ArgumentNullException.ThrowIfNull(clock);
         long origin = clock.MasterCycles - clock.HorizontalMasterCycles - clock.Scanline * 1364;
@@ -41,7 +42,7 @@ internal ref partial struct X3TaskReturnClock
         // this edge yet. Later direct yields need prior bus-cycle evidence.
         // The command wrapper still has NMI disabled at its final poll.
         if (origin < 0 || (origin & 3) != 0 || (clock.MasterCycles & 1) != 0 || clock.Scanline > 225 ||
-            !command && clock.Scanline == 225 && clock.HorizontalMasterCycles > 6)
+            entry != Entry.CommandPoll && clock.Scanline == 225 && clock.HorizontalMasterCycles > 6)
             throw new ArgumentException("Expected an absolute NTSC clock before an outstanding NMI.", nameof(clock));
         if (memory.Length != 8192)
             throw new ArgumentException("Expected X3 low WRAM.", nameof(memory));
@@ -49,12 +50,14 @@ internal ref partial struct X3TaskReturnClock
             memory[0x9CE] != 0xFF || memory[0x9D0] != 0 || memory[0x9D1] is not (0 or 2) || memory[0x9D5] != 0 ||
             memory[0xC3] != 0xB1 || memory[0xC4] != 0)
             throw new NotSupportedException("Expected running task zero with a pending ordinary display post and no HDMA.");
-        if (command && (memory[0x9FF] == 0 || memory[0x1F36] != 0 ||
+        if (entry != Entry.Yield && (memory[0x9FF] == 0 || memory[0x1F36] != 0 ||
             memory[0x1F69] != 0 || memory[0x1F6A] != 0 || memory[0x1F6C] != 0 ||
-            !memory[0x132..0x135].SequenceEqual<byte>([0xEF, 0x8D, 3]) ||
-            (memory[0x135] & 0x34) != 0x24 || (memory[0x136] & 0x34) != 0x34 ||
+            (memory[0x136] & 0x34) != 0x34 ||
             !memory[0x137..0x13E].SequenceEqual<byte>([0x5C, 0xDD, 0, 0x5C, 0x9C, 0x8B, 0x99])))
             throw new NotSupportedException("Expected the ordinary command-zero return without extra consumer, copy or reload work.");
+        if (entry == Entry.CommandPoll && (!memory[0x132..0x135].SequenceEqual<byte>([0xEF, 0x8D, 3]) ||
+            (memory[0x135] & 0x34) != 0x24))
+            throw new NotSupportedException("Expected the active command-zero call and saved widths.");
         this.clock = clock;
         this.memory = memory;
         this.joy1 = joy1;
@@ -73,7 +76,7 @@ internal ref partial struct X3TaskReturnClock
     public static X3TaskReturn FromFinalCommandPoll(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ushort joy1 = 0, ushort joy2 = 0)
     {
-        var path = new X3TaskReturnClock(clock, memory, joy1, joy2, command: true, stackPointer: 0x131);
+        var path = new X3TaskReturnClock(clock, memory, joy1, joy2, Entry.CommandPoll, stackPointer: 0x131);
         path.CommandTail();
         return path.Yield();
     }
@@ -84,14 +87,15 @@ internal ref partial struct X3TaskReturnClock
     /// </summary>
     public static X3TaskReturn FromYield(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory, int stackPointer,
         ushort joy1 = 0, ushort joy2 = 0) =>
-        new X3TaskReturnClock(clock, memory, joy1, joy2, command: false, stackPointer).Yield();
+        new X3TaskReturnClock(clock, memory, joy1, joy2, Entry.Yield, stackPointer).Yield();
 
     private void CommandTail()
     {
         // LDA $007F5E, AND, untaken BNE, LDA $0000C3, STA $4200.
         // A pending VBlank is visible only after the final enable write.
-        cpu = 40 + 16 + 16 + 40 + 30;
-        clock.AdvanceCpuWork(cpu);
+        const int poll = 40 + 16 + 16 + 40 + 30;
+        cpu += poll;
+        clock.AdvanceCpuWork(poll);
         Step(0x038DF0, 44, stackDelta: 3); // RTL
         Step(0x04DA7E, 62, stackDelta: -3); // JSL
         Step(0x04DA81, 32); // $1F69
