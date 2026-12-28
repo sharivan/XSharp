@@ -12,7 +12,7 @@ A última coluna identifica o grupo com mais registros ocupados sem correspondê
 
 A [verificação posterior de Penguin](../x1-penguin-end-boundary.md#continuous-ending) cobre as 839 amostras do final da fase, inclusive a pausa em 286 e a troca de checkpoint em 810. Dois percursos contínuos conferem movimento, câmera, vida, checkpoint, contadores e RNG em 3.830 e 5.413 amostras. A cápsula tem um teste separado com 662 entradas reconstruídas. Os [testes da arma](../x1-penguin-end-boundary.md#buster-and-blink-clocks) conferem os contadores e a paleta nas 10.853 amostras desses três percursos, inclusive na entrada da Ride Armor, no gelo e durante a proteção após o dano. Ainda faltam registros de atores, efeitos e a comparação visual. Os números da tabela continuam sendo os da medição de 27 de dezembro.
 
-O [teste de Kuwanger](x1-port-replay.md) confirma a câmera e os limites em Iceless e no percurso das paredes com três inimigos já derrotados. Conferir as bordas da câmera na cápsula e a ocupação dos espaços de itens, efeitos e eventos na luta contra Penguin.
+O [teste de Kuwanger](x1-port-replay.md) confirma a câmera e os limites em Iceless e no percurso das paredes com três inimigos já derrotados. As duas entradas da cápsula também preservam os quatro limites em 5.312 amostras. Conferir os itens, efeitos e eventos de Penguin.
 
 Os seis campos coincidem em 14 de 22 gravações.
 

@@ -10,8 +10,8 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | --- | ---: | ---: | ---: | ---: |
 | Iceless, Heart Tank de Kuwanger | 419 | 17.011 / 0 | 1.404 / 1.404 | 8.089 / 0 |
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
-| Início de Penguin e caverna | 3.830 | 142.384 / 960 | 13.506 / 20.016 | 83.182 / 17 |
-| Cápsula de Penguin, início independente | 1.610 | 56.605 / 1.366 | 5.188 / 9.916 | 16.166 / 0 |
+| Início de Penguin e caverna | 3.830 | 143.344 / 901 | 13.506 / 20.016 | 83.182 / 17 |
+| Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 5.188 / 9.916 | 16.166 / 0 |
 | Saída da cápsula, Ride Armor, portas e luta | 5.413 | 201.214 / 872 | 23.135 / 36.217 | 177.807 / 9.428 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
@@ -73,9 +73,8 @@ ordem, controles e extensão dos registros.
   sobrescreve o controle. Há 662 entradas controladas. A primeira conserva
   a direção anterior e as outras 661 são neutras. O jogo executa a caminhada.
   As ações efetivas coincidem nas 1.610 amostras. O estado de locomoção
-  isolado diverge em 1.320 porque a cena assume o controle. Os limites
-  efetivos da câmera diferem em 46 amostras e faltam em 798. A entrada pela
-  caverna também exige revisão a partir da amostra 2.839.
+  isolado diverge em 1.320 porque a cena assume o controle. A entrada pela
+  caverna também preserva essa distinção em 901 amostras.
 - No último percurso, o teste termina antes das 15 amostras da próxima
   cena. Posição, velocidade, câmera, vida e gerador aleatório coincidem em
   5.413 amostras. O contador de invulnerabilidade diverge pela primeira vez
@@ -83,3 +82,28 @@ ordem, controles e extensão dos registros.
   efeitos e eventos, inclusive objetos sem correspondência no corredor
   da porta e na sala da luta. A análise do último trecho deve preservar
   as [transições já cobertas](../x1-penguin-end-boundary.md).
+
+## Limites da câmera na cápsula
+
+Em `fed77236`, a posição visível já coincidia. Na amostra 98 da cápsula, o
+intervalo horizontal aplicado ao próximo movimento deveria ir de 2.362 a
+2.480. A engine aplicava imediatamente o destino aos dois lados e conservava o
+limite inferior antigo. Na rota da caverna, a primeira diferença aparecia em
+2.839. Enquanto a cápsula controlava a câmera, a engine apagava os limites
+intermediários ao deixar de seguir X.
+
+A [rotina de câmera](../native-code/x1/x1-camera-scroll.md) mantém cada
+borda que já chegou ao destino. As outras avançam a partir da posição
+publicada. Ao devolver o controle, a borda considera o deslocamento inteiro
+de X e o intervalo de −2 a 0 em torno do foco. O [teste da rotina
+original](../../../tools/parity/test_x1_capsule_limits.py) usa a ROM local
+para executar $80:E1CB em 1.828 atualizações, conservando as quatro saídas de
+cada chamada para a seguinte. A posição de X e a rolagem são entradas desse
+teste. O [teste da fase](../../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+calcula ambas a partir das teclas.
+
+Os limites solicitados e efetivos coincidem em 1.610 amostras da cápsula e
+3.702 do percurso iniciado em READY. Isso elimina 105 divergências e torna
+observáveis outras 1.699 leituras. A câmera visível coincide nas 5.440
+amostras, incluindo as 128 iniciais em que os limites ainda não estavam
+ativos.
