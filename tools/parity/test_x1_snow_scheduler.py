@@ -1,0 +1,181 @@
+"""X1 snow stage scheduler return. USA routines on retained Rev 1 inputs.
+
+This measures relative CPU work. The trace does not simulate an interrupt,
+the video device or the clock phase at the start of each dispatch.
+"""
+import gzip
+import os
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import annotated_routines as asm
+import native_camera_preload as preload
+import native_layouts as layouts
+import native_placements as placements
+from native_probe import Probe, M, X
+from test_x1_bank81_effects import foreground
+from test_x1_penguin_main_work import instruction_cost
+from test_x1_stage_admission import _clear_lists
+
+
+def word(row, offset):
+    return row[offset] | row[offset + 1] << 8
+
+
+class Costs(list):
+    """Use the actual widths, branch and direct-page alignment on each visit."""
+
+    def __init__(self, cpu):
+        super().__init__()
+        self.cpu = cpu
+        self.paths = []
+
+    def append(self, pc):
+        super().append(pc)
+        cpu = self.cpu
+        self.paths.append((cpu.executed[pc, cpu.p & (M | X)], bool(cpu.d & 255)))
+
+    def clocks(self):
+        return sum(instruction_cost(item, following != pc + len(item.raw), unaligned)
+                   for pc, following, (item, unaligned) in zip(self, self[1:] + [self.cpu.pc], self.paths))
+
+
+class Stage(Probe):
+    # No SRAM on this cartridge. The two player bookkeeping reads see
+    # the last address byte on the bus. Keep the rest of Probe strict.
+    def byte(self, address):
+        if address in (0x700800, 0x700804):
+            return self.trace.paths[-1][0].raw[-1]
+        return super().byte(address)
+
+    def _write(self, address, value, bits):
+        if address not in (0x700800, 0x700804):
+            super()._write(address, value, bits)
+
+
+@unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Requires the approved X1 USA image")
+class SnowScheduler(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = asm.ROOT / "docs/parity/penguin-stage-ending/native/scene.bin.gz"
+        with gzip.open(path, "rb") as source:
+            data = source.read()
+        cls.rows = [data[i:i + 8192] for i in range(0, len(data), 8192)]
+        image = cls.image = asm.load_game("X1")
+        cls.base = foreground(image, 8)
+        spec = layouts.GAMES["X1"]
+        row = layouts.pointer_rows(image, spec)[8]
+        bg = layouts.read_layer(layouts.Footprint(image), spec, row, True, descriptors=False)
+        for i, value in enumerate(bg.layout.grid):
+            y, x = divmod(i, bg.layout.width)
+            cls.base.put(0x7EEC00 + 32 * y + x, value)
+        for i, value in enumerate(bg.expanded()):
+            cls.base.put(0x7EA600 + i, value)
+        events = placements.decode_directory(image, placements.DIRECTORIES["X1"])[8][2]
+        cls.base._ram.update(preload.build(image, 8, events)._ram)
+        for i, mask in enumerate(asm.read(image, 0x86EE20, 6)):
+            cls.base.put(0x7EFFC0 + i, mask)
+
+    def dispatch(self, sample, *, omit=(), reserved=False, firing=None, shift_ammo=0, previous=None):
+        r = self.rows[sample - 1] if previous is None else previous
+        cpu = Stage(self.image, db=0x86, s=0x13B)
+        cpu._ram = self.base._ram.copy()
+        cpu._ram.update(enumerate(r, 0x7E0000))
+        # Recover occupancy from the owners' retained placement links.
+        for start, end, offset, stride in ((0xE68, 0x1228, 45, 64), (0x1D08, 0x1E48, 12, 16)):
+            for k in range(start, end, stride):
+                link = word(r, k + offset)
+                if r[k] and 0xFA00 <= link < 0xFFC0:
+                    cpu.put(0x7E0000 + link, 1)
+        cpu.put(0x7F8302, r[0xE79] & 0x3F)  # $81:C06C, previous Flammingle attributes
+        _clear_lists(cpu)
+        pad = word(self.rows[sample], 0xA7)
+        cpu.put(0xA7, pad, 2)
+        cpu.put(0xA9, word(r, 0xA7), 2)
+        cpu.put(0xAB, pad & ~word(r, 0xA7), 2)
+        cpu.put(0xB9B, r[0xB9B] + 1)
+        cpu.put(0xB9D, 255)
+        cpu.put(0xB9E, r[0xB9E] + 1)
+        for address in omit:
+            self.assertNotEqual(0, r[address])
+            cpu.put(address, 0)
+        if reserved:
+            cpu.put(0x7EFBBA, 1)  # occupied placement, not a slot pre-populated by the test
+        if firing is not None:
+            cpu.put(0xBF8, firing)
+        if shift_ammo:
+            cpu.put(0x165D, word(r, 0x165D) + shift_ammo, 2)
+        cpu.trace = Costs(cpu)
+        cpu.run(0x809A6A, limit=20000)
+        self.assertEqual(0x809B04, cpu.pc)
+        return cpu
+
+    def test_finished_stage_records_across_the_obj_returns(self):
+        # The Rev 1 worker stops partway through OBJ. Compare its completed
+        # output on the following sample. That second row is never an input.
+        for sample, completed, clocks in (
+                (284, 284, 322494), (285, 286, 330550), (289, 290, 339090),
+                (291, 292, 350390), (315, 316, 337368), (370, 371, 340556),
+                (381, 382, 346452), (404, 404, 183056), (405, 405, 182782),
+                (406, 406, 173216), (525, 525, 212942), (526, 526, 327264),
+                (528, 528, 203628)):
+            with self.subTest(sample=sample):
+                p = self.dispatch(sample)
+                goal = self.rows[completed]
+                self.assertEqual(goal[0xBA5:], bytes(p.byte(j) for j in range(0xBA5, 8192)))
+                self.assertEqual(goal[0xE3], p.byte(0xE3))
+                self.assertEqual(clocks, p.trace.clocks())
+
+    def test_landing_keeps_the_last_shooting_tick_for_the_idle_dispatch(self):
+        for ticks in range(3):
+            request = self.dispatch(404, firing=ticks)
+            self.assertEqual((0, ticks, 3, 38), tuple(request.byte(i) for i in (0xBAA, 0xBF8, 0xBBB, 0xBBF)))
+            self.assertIn(0x8195CC, request.trace)
+            idle = self.dispatch(405, firing=ticks)
+            self.assertIn(0x81957F, idle.trace)
+            self.assertEqual(((ticks - 1) & 255, 2 if ticks else 80, 49 if ticks else 0),
+                             tuple(idle.byte(i) for i in (0xBF8, 0xBBB, 0xBBF)))
+            prior = bytearray(self.rows[405])
+            prior[0xBA5:] = bytes(idle.byte(i) for i in range(0xBA5, 8192))
+            following = self.dispatch(406, previous=prior)
+            self.assertEqual(((255, 79, 0), (255, 80, 0), (0, 1, 49))[ticks],
+                             tuple(following.byte(i) for i in (0xBF8, 0xBBB, 0xBBF)))
+
+    def test_live_item_door_locks_and_checkpoint_are_separate_costs(self):
+        # No changes to the pad, X's initial record or either camera axis.
+        baseline = self.dispatch(526)
+        self.assertEqual((4, 6, 0x100, 0xFBBA), (baseline.byte(0x1659), baseline.byte(0x165A),
+                         baseline.word(0x1E6E), baseline.word(0x1D34)))
+        total = baseline.trace.clocks()
+        costs = 0
+        for omit, reserved, increment in (
+                ((0x1658,), False, 21568), ((0x1688,), False, 3096),
+                ((0x1D08,), False, 1262), ((0x1D18,), False, 1928), ((), True, 1844)):
+            changed = self.dispatch(526, omit=omit, reserved=reserved)
+            self.assertEqual(increment, total - changed.trace.clocks())
+            costs += increment
+        quiet = self.dispatch(526, omit=(0x1658, 0x1688, 0x1D08, 0x1D18), reserved=True)
+        self.assertEqual(costs, total - quiet.trace.clocks())
+        self.assertEqual(29698, costs)
+        self.assertEqual(19648, self.dispatch(525).trace.clocks() -
+                         self.dispatch(525, omit=(0x1658,)).trace.clocks())
+
+    def test_one_pixel_separates_the_collection_and_falling_branches(self):
+        empty = self.dispatch(526, omit=(0x1658,)).trace.clocks()
+        for delta, phase, state, clocks in ((1, 4, 6, 21568), (2, 2, 2, 20014)):
+            with self.subTest(delta=delta):
+                changed = self.dispatch(526, shift_ammo=delta)
+                self.assertEqual((phase, state, clocks), (changed.byte(0x1659), changed.byte(0x165A),
+                                 changed.trace.clocks() - empty))
+
+    def test_resume_from_yield_precedes_the_next_dispatch(self):
+        before, after = self.rows[526:528]
+        self.assertEqual((2, 255, 0), (before[0x30], before[0xB9D], before[0xE4]))
+        self.assertEqual(0x138, word(before, 0x34))
+        self.assertEqual((0x138, 0x30, 0x80B9, 0x80),
+                         (word(after, 0x133), after[0x135], word(after, 0x136), after[0x138]))
+        self.assertEqual((2, 0, before[0xB9E] + 1), (after[0x30], after[0xB9D], after[0xB9E]))
+        self.assertEqual(before[0xB9B:0xB9D], after[0xB9B:0xB9D])
+        self.assertEqual(before[0xBA5:], after[0xBA5:])

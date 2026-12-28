@@ -6,6 +6,8 @@ using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.Snowball;
 using XSharp.Engine.Entities.Enemies.SnowShooter;
 using XSharp.Engine.Entities.Enemies.Tombot;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Timing;
@@ -107,6 +109,17 @@ public abstract partial class BaseEngine
                 case SnowballDebrisEffect debris when debris.OriginalControl.Alive:
                     snow.Debris(debris.OriginalControl.Image, x, debris.Visible);
                     break;
+                case SmallAmmoRecover { UseX1RecoveryMotion: true, DurationFrameCounter: 0 } ammo
+                    when ammo.Velocity.Y > 0:
+                    snow.FallingAmmo(ammo.Collected);
+                    break;
+                case CameraLockTrigger { X1RegionIndex: not null } region:
+                    snow.CameraRegion(region.IsTouching(Player));
+                    break;
+                case BossDoor { Orientation: BossDoorOrientation.VERTICAL, State: BossDoorState.READY } door
+                    when x is >= 0 and < 256 && door.Origin.Y.Floor() - top is >= 0 and < 224:
+                    snow.ClosedDoor();
+                    break;
                 case ChargingEffect charge when charge.NativeParticleStage > 0 && charge.Visible:
                     snow.Charge(charge.NativeParticleImage, x);
                     break;
@@ -162,6 +175,9 @@ public abstract partial class BaseEngine
         {
             snow.Player(parts, tiles, Player.Falling, Player.GoingUp || Player.Jumping);
             snow.Camera(oldLeft, oldTop, left, top);
+            foreach (var entity in spawnedEntities)
+                if (entity is CheckpointTriggerOnce { Activation: not CheckpointActivation.Touch, MarkedToRemove: false })
+                    snow.AdmitCheckpoint();
         }
         if ((vehicle.HasVacantArmor || snow.HasBody) && PlayerArmorEquipment.Legs?.Game == OriginalGame.X1 &&
             Player.X1AirPresentation is { } air)
@@ -170,8 +186,13 @@ public abstract partial class BaseEngine
         PendingX1MainTask = main.Overruns(load.Columns, parts, priorHighwayTiles) ||
             vehicle.Overruns(main, load.Columns, parts, priorHighwayTiles) ||
             snow.Overruns(main, vehicle, priorHighwayTiles);
+        // $80:80B9 has resumed the scheduler after the main task yielded.
+        // One pending event is cleared before it can start another visit.
+        bool missed = !PendingX1MainTask && snow.MissesDispatch(main, vehicle, priorHighwayTiles);
         priorHighwayTiles = tiles;
         if (!PendingX1MainTask && highwayGraphics.Active)
             AdvanceHighwayDecoder(load);
+        if (missed && !PendingX1MainTask)
+            missedDispatches = 1;
     }
 }

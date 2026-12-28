@@ -3,7 +3,10 @@
 The [December handoff](handoff-2026-12-27/movies.md) reports the first
 unassisted position, velocity and camera difference at sample 286. The
 [existing assisted run](penguin-stage-ending/README.md) supplies the original
-cadence. The scheduling tests below cover only the main dispatch.
+cadence. The [packaged-level regression](../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+now reaches the boss door with the eight original holds from initial
+state and pad alone. The earlier paths and controls below explain the
+six holds during OBJ. The last hold occurs after the task has yielded.
 
 ## Which work was still running?
 
@@ -37,7 +40,8 @@ also follows in the list. At 316 the final piece is already processed and
 the task still has to return. Testing only the output count would miss
 this case. The decoder hold at 72 and the post-yield hold at 527 belong
 to other paths. At 526 the main task already has $30 = 2, $E4 = 0 and
-$013A = $9C21. The snow estimate leaves that return to the scheduler.
+$013A = $9C21. The saved task pointer distinguishes that return from an
+interruption in the OBJ list.
 
 ## Estimating dispatch cost
 
@@ -117,15 +121,93 @@ animation reload, changing collision path, dropped command or access
 penalty. A different phase or several coincident changes can exceed
 these margins. Do not infer cycle accuracy from the six agreements.
 
+## Post-yield dispatch
+
+At 526 the scheduler has saved the main stack pointer $0138 in $34.
+The event latch $0B9D is still $FF. At 527 the return through $80:80B9
+leaves this record on the stack.
+
+| Bytes | Meaning |
+| --- | --- |
+| $0133–34 | $0138, the previous stack pointer |
+| $0135 | Status $30 |
+| $0136–38 | Return address $80:80B9 |
+
+The word $9C21 at $013A belongs to saved registers. The latch clears
+at $80:80CC before the next task scan. The video clock advances, both
+task and gameplay counters hold, and $0BA5–1FFF are unchanged.
+The engine consumes a missed dispatch without scheduling another OBJ pass.
+
+The [CPU comparison](../../tools/parity/test_x1_snow_scheduler.py) runs
+the USA 1.0 stage routine from $80:9A6A through $80:9B04. Each of 13
+independent trials starts with the preceding Rev 1 record, current pad,
+stage data, placement ownership and previous attributes. It checks the
+completed OBJ count and all bytes at $0BA5–1FFF. At the six interruptions
+the completed reference is the following sample. These short trials test
+the individual paths. The continuous run below tests reachability.
+
+For the trial at 526 the full nominal path costs 327,264 clocks.
+Suppressing the following five services together reduces this to 297,566.
+The same reduction follows from five separate trials.
+
+| Service | Marginal clocks | Test |
+| --- | ---: | --- |
+| Falling ammo, collected | 21,568 | Drop at $1658 including the last OBJ submission |
+| Closed door | 3,096 | Contact check at $1688 |
+| Inactive camera region | 1,262 | Remove the owner at $1D08 |
+| Active camera region | 1,928 | Remove the owner at $1D18 |
+| New checkpoint | 1,844 | Reserve the placement at $7E:FBBA before the event scan |
+
+Moving the ammo one pixel right keeps the collection branch. Two pixels
+right leaves it falling and costs 20,014. The preceding falling visit at
+525 costs 19,648. The estimate uses the two alternatives at the same
+dispatch, with the same admission and camera conditions. Adding 29,698
+to the earlier estimate of 238,196 gives 267,894, just 394 over budget.
+Missing the collection gives 266,340. Omitting any one service also
+allows the next dispatch. The nominal instruction totals and the
+engine's dispatch estimate have different baselines. Only the marginal
+costs enter that estimate. The absolute interrupt phase remains unknown.
+
+## Continuous ending
+
+The regression loads stage 8 with original slot ownership, imports the
+first 8 KiB once, enables live transfer timing and feeds 838 video inputs
+from $A7. It checks the previous and newly pressed bits at $A9 and $AB,
+and excludes software overrides at $1F48. There is no wait list in the
+input. Its assertions include the following.
+
+* All 839 samples check X's subpixel position, stored speeds, HP, action,
+  image and ticks, shot timer, charge phase and countdown, both clocks,
+  RNG and camera. The door shares action control with X until closing.
+* The decoder holds at 72. Six late OBJ passes hold at 286, 290, 292,
+  316, 371 and 382. The post-yield return holds at 527.
+* All 31 slots at $0E68–1627 are checked for occupancy, including empty
+  and newly reserved records. The 4,326 occupied records check owner type,
+  reservation and position. Initialized sprites also check visibility.
+  The bird, shooter and shot check animation pointers and ticks. The igloo
+  checks its spawn clock and the snowball checks phase, image and speeds.
+* On the landing request at 404, $81:95CC retains the last firing tick.
+  The first idle dispatch at $81:957F consumes it at 405. With timer
+  inputs 0, 1 and 2 the first idle image lasts 80, 2 and 2 ticks
+  respectively. The [transition tests](../../XSharp.Tests/X1BusterTransitionTests.cs)
+  also check the following idle visit.
+
+The low-RAM checks leave other fields, small effects and event records
+outside this continuous comparison. In particular, the CPU trials cover
+the complete drop record at selected inputs. They do not establish
+continuous parity for the engine's drop bank or the PPU.
+
 ## Verification and remaining work
 
 Run the checks from the repository root with the test audio muted.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1
+export XSHARP_TEST_AUDIO_DEVICE=0
+# Set XSHARP_TEST_ROM_X1 to the approved local USA image for the CPU cases.
 python -B -m unittest discover -s tools/parity -p 'test_x1_snow*.py' -v
 python -B -m unittest discover -s tools/parity -p test_x1_penguin_ending.py -v
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X1Snow|FullyQualifiedName~X1SemiChargeImpact'
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X1Snow|FullyQualifiedName~X1SemiChargeImpact|FullyQualifiedName~X1BusterTransition|FullyQualifiedName~X1PenguinEndingRoute'
 ```
 
 The scroll audit reconstructs $A5 for every admitted snow update.
@@ -143,9 +225,6 @@ reaches those inputs. All six observations come from one route.
 A second independent route with snow actors is still needed.
 
 On Windows, replay the original chain without `--native-cadence`, with
-audio muted. Check the admission and impact before 286, the two nearby
-interruptions at 290 and 292, the pending projectile at 302, its return
-at 316, the slot replacement at 365 and the two Snowball tails. Investigate
-the scheduler return at 527 separately. Then check the boss door, player
-action and image timers, RNG and every actor slot including hidden ones.
-Keep the historical six-field totals separate from these timing checks.
+audio muted. Check the rendered frames, including the partial OBJ lists
+and door. Expand the remaining actor and event comparisons and keep the
+historical six-field totals separate from these timing checks.

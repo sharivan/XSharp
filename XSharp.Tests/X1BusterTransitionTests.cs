@@ -17,6 +17,35 @@ public sealed partial class LadderGapPhysicsTests
         return player;
     }
 
+    [Theory]
+    [InlineData(0, 80)]
+    [InlineData(1, 2)]
+    [InlineData(2, 2)]
+    public void X1LandingRequestPreservesExpiryAtTheFirstIdleVisit(int remaining, int ticks)
+    {
+        using var sheet = X2LadderSheet();
+        var player = X1TransitionPlayer();
+        player.Tick(Keys.SHOT, true);
+        player.SetFiringPose(PlayerState.LAND, Direction.RIGHT, 0);
+        typeof(Player).GetField("landingFramesRemaining", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, 1);
+        typeof(Player).GetField("shotFrameCounter", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(player, Consts.SHOT_DURATION - remaining);
+        player.Tick(Keys.NONE, true);
+        Assert.True(player.Standing);
+        Assert.Null(player.X1StandPresentation);
+        Assert.Equal(remaining, player.X1BusterPoseTimer);
+        player.Tick(Keys.NONE, true);
+        var stand = player.X1StandPresentation!.Value;
+        Assert.Equal(remaining > 0 ? 0x31 : 0, stand.Image);
+        Assert.Equal(ticks, stand.Ticks);
+        Assert.Equal(remaining > 0 ? remaining - 1 : (int?)null, player.X1BusterPoseTimer);
+        player.Tick(Keys.NONE, true);
+        stand = player.X1StandPresentation!.Value;
+        Assert.Equal(remaining == 2 ? 0x31 : 0, stand.Image);
+        Assert.Equal(remaining switch { 0 => 79, 1 => 80, _ => 1 }, stand.Ticks);
+        Assert.Equal(remaining == 2 ? 0 : (int?)null, player.X1BusterPoseTimer);
+    }
+
     [Fact]
     public void X1BusterPoseTimerReadsTheFiringCounterOnlyWhileOwned()
     {

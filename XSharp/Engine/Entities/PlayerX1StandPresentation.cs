@@ -149,7 +149,11 @@ public partial class Player
         {
             x1StandScript = StandScript.None;
             x1StandHeld = x1StandDuringDoorClose = false;
-            x1StandResumeTimer = null;
+            // $81:95CC retains +$50 on the request out of landing. Zero
+            // expires at $81:957F on the *next* idle visit, after the
+            // animation tick, so the new neutral cell keeps all 80 ticks.
+            x1StandResumeTimer = Standing && skipIdleTransitionMotion && x1RequestImage == 0x26 &&
+                X1BusterPoseTimer == 0 ? (byte)0 : null;
             return;
         }
         // $81:8B79 starts the normal idle script, even with low health.

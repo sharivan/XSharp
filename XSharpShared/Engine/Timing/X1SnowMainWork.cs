@@ -8,6 +8,7 @@ public struct X1SnowMainWork
 {
     private X1HighwayMainWork sprites;
     private int clocks, receivers, weaponChecks, bodies, censuses;
+    private int stageServices;
 
     public bool HasBody { readonly get; private set; }
 
@@ -17,6 +18,30 @@ public struct X1SnowMainWork
 
     public readonly bool Overruns(in X1JammingerMainWork stage, in X1VehicleMainWork vehicle, int priorTiles) =>
         HasBody && Clocks(stage, vehicle, priorTiles) > X1HighwayWork.DispatchBudget;
+
+    // The normal estimate above covers an interrupted OBJ pass. In the
+    // smaller post-yield window the task has already saved its cursor.
+    // The scheduler has not yet cleared $0B9D. Charge the remaining stage
+    // services against that deadline without suspending the OBJ worker.
+    public readonly int DispatchClocks(in X1JammingerMainWork stage, in X1VehicleMainWork vehicle, int priorTiles) =>
+        Clocks(stage, vehicle, priorTiles) + stageServices;
+
+    public readonly bool MissesDispatch(in X1JammingerMainWork stage, in X1VehicleMainWork vehicle, int priorTiles) =>
+        HasBody && stageServices != 0 && DispatchClocks(stage, vehicle, priorTiles) > X1HighwayWork.DispatchBudget;
+
+    // Marginal costs over a vacant slot. See test_x1_snow_scheduler.py.
+    // $81:DF70..E04A includes three floor probes and the collection branch.
+    // $80:D585 still submits the final image on collection.
+    public void FallingAmmo(bool collected) => stageServices += collected ? 21568 : 20014;
+
+    // $81:E6FD performs the door's ordinary pre-contact test.
+    public void ClosedDoor() => stageServices += 3096;
+
+    // $81:F69B visits both in-range and inactive camera controllers.
+    public void CameraRegion(bool applies) => stageServices += applies ? 1928 : 1262;
+
+    // $80:DCF1 commits a new link and finds a free event record.
+    public void AdmitCheckpoint() => stageServices += 1844;
 
     // $80:B636/B656 enqueue one pair for each changed 8-pixel band.
     // The 16-cell column and 18-cell row take different layout branches.

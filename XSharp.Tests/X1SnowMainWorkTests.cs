@@ -104,7 +104,11 @@ public sealed class X1SnowMainWorkTests
             pending = default;
             if (!held)
             {
-                pending = Measure(previous, current, ages);
+                var (snow, stage, vehicle, priorTiles) = Measure(previous, current, ages);
+                if (sample == 526)
+                    CheckStageServices(snow, stage, vehicle, priorTiles);
+                if (snow.HasBody)
+                    pending = (snow.Clocks(stage, vehicle, priorTiles), snow.Overruns(stage, vehicle, priorTiles));
                 if (pending.Clocks != 0)
                     scans++;
             }
@@ -118,7 +122,8 @@ public sealed class X1SnowMainWorkTests
 
     private static int Word(byte[] row, int at) => BinaryPrimitives.ReadUInt16LittleEndian(row.AsSpan(at));
 
-    private static (int Clocks, bool Overrun) Measure(byte[] previous, byte[] row, int[] ages)
+    private static (X1SnowMainWork, X1JammingerMainWork, X1VehicleMainWork, int)
+        Measure(byte[] previous, byte[] row, int[] ages)
     {
         var snow = new X1SnowMainWork();
         var stage = new X1JammingerMainWork();
@@ -200,7 +205,28 @@ public sealed class X1SnowMainWorkTests
         ];
         snow.Player(counts[row[0xBBF] & 127], row[0x1F25], row[0xBAA] == 8, row[0xBAA] == 6);
         snow.Camera(oldLeft, oldTop, left, top);
-        int priorTiles = previous[0x1F25];
-        return (snow.Clocks(stage, vehicle, priorTiles), snow.Overruns(stage, vehicle, priorTiles));
+        return (snow, stage, vehicle, previous[0x1F25]);
+    }
+
+    private static void CheckStageServices(X1SnowMainWork snow, X1JammingerMainWork stage,
+        X1VehicleMainWork vehicle, int priorTiles)
+    {
+        Assert.True(snow.HasBody);
+        Assert.Equal(238196, snow.Clocks(stage, vehicle, priorTiles));
+        // Vary one service at a time while retaining the same admitted
+        // actor and scroll work. None of these visits interrupts OBJ.
+        for (int omit = 0; omit <= 6; omit++)
+        {
+            var work = snow;
+            if (omit != 1) work.FallingAmmo(collected: omit != 6);
+            if (omit != 2) work.ClosedDoor();
+            if (omit != 3) work.CameraRegion(false);
+            if (omit != 4) work.CameraRegion(true);
+            if (omit != 5) work.AdmitCheckpoint();
+            Assert.False(work.Overruns(stage, vehicle, priorTiles));
+            Assert.Equal(omit == 0, work.MissesDispatch(stage, vehicle, priorTiles));
+            if (omit is 0 or 6)
+                Assert.Equal(omit == 0 ? 267894 : 266340, work.DispatchClocks(stage, vehicle, priorTiles));
+        }
     }
 }

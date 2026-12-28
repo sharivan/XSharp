@@ -72,7 +72,10 @@ internal sealed class PackagedStage : IDisposable
         }
     }
 
-    public void LoadX2(int stage, ushort checkpoint)
+    public void LoadX1(int stage, ushort checkpoint) => Load(OriginalGame.X1, stage, checkpoint);
+    public void LoadX2(int stage, ushort checkpoint) => Load(OriginalGame.X2, stage, checkpoint);
+
+    private void Load(OriginalGame game, int stage, ushort checkpoint)
     {
         // Use the data files under the same logical names as the optional
         // package. A silent stream satisfies the legacy shot sound lookup.
@@ -82,20 +85,23 @@ internal sealed class PackagedStage : IDisposable
         var names = new List<string> { shot };
         data.Setup(a => a.GetManifestResourceStream(shot)).Returns(() => Stream.Null);
         string root = NativeLevelAnimationTests.Root;
-        foreach (var folder in new[] { "Capsules", "HUD", "Menus", "Objects", "Profiles", "Techniques", "Weapons" })
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "XSharp.Assets.X2", folder)))
+        string[] folders = game == OriginalGame.X1
+            ? ["Capsules", "HUD", "Menus", "Profiles", "Techniques", "Weapons"]
+            : ["Capsules", "HUD", "Menus", "Objects", "Profiles", "Techniques", "Weapons"];
+        foreach (var folder in folders)
+        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, $"XSharp.Assets.{game}", folder)))
         {
-            string name = $"{folder}/X2/{Path.GetFileName(path)}";
+            string name = $"{folder}/{game}/{Path.GetFileName(path)}";
             names.Add(name);
             data.Setup(a => a.GetManifestResourceStream(name)).Returns(() => File.OpenRead(path));
         }
         data.Setup(a => a.GetManifestResourceNames()).Returns(names.ToArray());
         Game.RegisterAssetAssembly(data.Object);
-        Game.PlayerProfile = Engine.Players.PlayerProfile.X2;
+        Game.PlayerProfile = game == OriginalGame.X1 ? Engine.Players.PlayerProfile.X1Strict : Engine.Players.PlayerProfile.X2;
 
-        var file = NativeStageFiles.Resolve(Path.Combine(root, "XSharp.LevelSandbox", "Assets", "Levels", "X2", $"{stage:00}.xlevel"));
+        var file = NativeStageFiles.Resolve(Path.Combine(root, "XSharp.LevelSandbox", "Assets", "Levels", game.ToString(), $"{stage:00}.xlevel"));
         var level = LevelDefinition.FromFile(file);
-        var manager = new CampaignGameManager("X2", [level], level.Id) { SourceGame = OriginalGame.X2 };
+        var manager = new CampaignGameManager(game.ToString(), [level], level.Id) { SourceGame = game };
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Game, manager);
         Game.LoadLevel(level, checkpoint);
     }
@@ -172,8 +178,9 @@ internal sealed class PackagedStage : IDisposable
 
     // The fallback charge cue loops at 1.585 s and stops at 3.350 s.
     // Give the silent channel enough aligned frames to validate both points.
+    // The X1 loader validates loop points even with output and decoding disabled.
     private static IWaveStream SilentStream() =>
-        Mock.Of<IWaveStream>(w => w.SampleRate == 32000 && w.BlockAlign == 4 && w.Length == 4 * 32000 * 4);
+        Mock.Of<IWaveStream>(w => w.SampleRate == 32000 && w.BlockAlign == 4 && w.Length == 180 * 32000 * 4);
 
     private sealed class MutedChannel : SoundChannel
     {
