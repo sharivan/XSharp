@@ -169,8 +169,16 @@ internal static class SandboxSelectionSmoke
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 2 && engine.CurrentCheckpoint?.Point == 0,
             "The selected checkpoint did not reload its stage.");
         CheckTheme(OriginalGame.X2, 0x14);
-        Require(engine.SelectedSpecialWeapon?.Id == burner && engine.GetWeaponEnergy(burner) == 1,
-            "Selecting a checkpoint reset the loadout.");
+        Require(engine.SelectedSpecialWeapon == null && engine.GetWeaponEnergy(burner) == 1,
+            "Selecting a checkpoint must select the buster and preserve ammo.");
+        Require(engine.TrySelectWeapon(burner), "Could not select the depleted weapon after a retry.");
+        engine.GameManager.CompleteStage(engine.CurrentLevelDefinition.Id);
+        engine.GameManager.OnPlayerTeleportCompleted(engine);
+        Require(engine.CurrentCheckpoint?.Point == 0 && engine.SelectedSpecialWeapon == null &&
+            arsenal.All(weapon => engine.GetWeaponEnergy(weapon.Id) == weapon.EnergyCapacity),
+            "The victory return must select the buster and refill every owned weapon.");
+        Require(engine.TrySetWeaponEnergy(burner, 1) && engine.TrySelectWeapon(burner),
+            "Could not prepare a depleted weapon for stage selection.");
         SelectStage(owner, OriginalGame.X3, 0, 0);
         Require(engine.CurrentGame == OriginalGame.X3 && engine.CurrentStage == 0 && engine.CurrentCheckpoint?.Point == 0,
             "The X3 stage did not load.");

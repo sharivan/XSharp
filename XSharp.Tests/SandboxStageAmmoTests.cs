@@ -65,11 +65,43 @@ public sealed class SandboxStageAmmoTests
         Assert.True(engine.TrySelectWeapon("custom"));
     }
 
+    [Fact]
+    public void SandboxClearRestartsOnBusterWithEveryUnlockedWeaponFullExactlyOnce()
+    {
+        var first = new LevelDefinition("X2/09", () => Stream.Null);
+        var engine = Host("sandbox", first);
+        var manager = engine.GameManager;
+        var before = manager.CaptureState();
+        manager.CompleteStage(first.Id);
+        AssertSavedAmmo(engine);
+        var victory = manager.CaptureState();
+
+        // Loading a pre-victory save discards the pending reward.
+        manager.RestoreState(before);
+        manager.OnLevelLoaded(engine, first);
+        Assert.Equal(1, engine.GetWeaponEnergy("fractional"));
+        Assert.Null(engine.SelectedSpecialWeapon);
+
+        manager.RestoreState(victory);
+        manager.OnLevelLoaded(engine, first);
+        Assert.Equal(7168, engine.GetWeaponEnergy("fractional"));
+        Assert.Equal(13, engine.GetWeaponEnergy("custom"));
+        Assert.Null(engine.SelectedSpecialWeapon);
+        Assert.Null(manager.Context.SelectedWeaponId);
+        Assert.DoesNotContain("locked", manager.Context.WeaponEnergy.Keys);
+
+        Assert.True(engine.TrySetWeaponEnergy("fractional", 23));
+        Assert.True(engine.TrySelectWeapon("custom"));
+        manager.OnLevelLoaded(engine, first);
+        Assert.Equal(23, engine.GetWeaponEnergy("fractional"));
+        Assert.Null(engine.SelectedSpecialWeapon);
+    }
+
     [Theory]
     [InlineData("sandbox", true)]
     [InlineData("demo", false)]
     [InlineData("campaign", false)]
-    public void SandboxStageAmmoRefillsOwnedWeaponsOnlyWhenSwitchingStages(string mode, bool refill)
+    public void SandboxRetriesSelectBusterAndStageChangesAlsoRefillOwnedWeapons(string mode, bool refill)
     {
         var first = new LevelDefinition("X1/02", () => Stream.Null);
         var engine = Host(mode, first);
@@ -78,7 +110,14 @@ public sealed class SandboxStageAmmoTests
         AssertSavedAmmo(engine);
         string saved = manager.CaptureState();
         manager.OnLevelLoaded(engine, new(first.Id, () => Stream.Null));
-        AssertSavedAmmo(engine);
+        if (refill)
+        {
+            Assert.Null(engine.SelectedSpecialWeapon);
+            Assert.Equal(1, engine.GetWeaponEnergy("fractional"));
+            Assert.Equal(0, engine.GetWeaponEnergy("custom"));
+            Assert.True(engine.TrySelectWeapon("custom"));
+        }
+        else AssertSavedAmmo(engine);
         manager.OnLevelLoaded(engine, new("X2/02", () => Stream.Null));
         Assert.Same(inventory, manager.Context);
         if (refill)

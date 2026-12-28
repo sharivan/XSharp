@@ -496,25 +496,42 @@ public class DemoGameManager : GameManager
 
 public sealed class LevelTestGameManager : GameManager
 {
-    private SessionContext context = new();
+    private sealed class SandboxContext : SessionContext
+    {
+        // A save between the defeat signal and the exit teleport must carry
+        // the restart reward, even when the destination is the same level.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool RefillAfterVictory { get; set; }
+    }
+
+    private SandboxContext context = new();
     private string stageId;
     public override SessionContext Context => context;
     public LevelTestGameManager(LevelDefinition level) : base("XSharp.LevelSandbox", new[] { level }, level.Id) { }
+
+    public override void CompleteStage(string levelId)
+    {
+        if (levelId == stageId)
+            context.RefillAfterVictory = true;
+    }
 
     public override void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
     {
         base.OnLevelLoaded(engine, level);
         // A transporter borrows a different map and returns to the same
-        // stage. Checkpoint reloads and variant changes also keep the loadout.
+        // stage without starting a new life.
         if (Context.VileOrigin != null) return;
-        if (stageId != null && stageId != level.Id)
-        {
-            // The old player has been unloaded. Set up the new inventory
-            // before the HUD, palette and player are created.
+
+        // A checkpoint retry selects the buster before the new HUD and
+        // player are created, but retains all ammunition already spent.
+        if (stageId != null || context.RefillAfterVictory)
             Context.SelectedWeaponId = null;
+        if (context.RefillAfterVictory || stageId != null && stageId != level.Id)
+        {
             foreach (var weapon in engine.UnlockedSpecialWeapons)
                 if (weapon.ArmorAbility == null)
                     Context.WeaponEnergy[weapon.Id] = weapon.EnergyCapacity;
+            context.RefillAfterVictory = false;
         }
         stageId = level.Id;
     }
@@ -530,7 +547,7 @@ public sealed class LevelTestGameManager : GameManager
     }
     protected override void RestoreContext(SessionContext restored)
     {
-        context = restored;
+        context = (SandboxContext)restored;
     }
 }
 
