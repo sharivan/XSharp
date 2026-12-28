@@ -125,8 +125,64 @@ before the lift. With four, five or six dust entries the CPU needs
 After the interrupt the remaining path costs 4,018 clocks to the poll
 in each case. The different starting phases in this test illustrate why
 the recorded return words alone cannot supply the phase at Frost 733.
-The earlier setup work and real CX4 busy intervals still need independent
-timing evidence.
+The meter calls below cover setup with no boss bar. The live CX4 busy
+intervals still need independent timing evidence.
+
+## Incoming columns and the meter calls
+
+The [camera event clock](../../XSharpShared/Engine/Parity/X3EventClock.cs)
+can begin at $00:9C54 after the actor and camera passes. It uses the
+ordered stage directory, live link flags and the low WRAM slot headers.
+It checks the entering horizontal band when a 32-pixel boundary is crossed,
+then ten bands on any vertical movement. A successful search marks the
+placement before a possible second visit on a diagonal. A failed search
+leaves the marker available. The allocator tests **both** status bytes.
+A slot with a zero first byte can therefore be unavailable. On reuse,
+the sprite pass reads the new actor even through an old reservation.
+
+[The original CPU test](../../tools/parity/test_x3_event_work.py)
+builds the Catfish directory at $00:DD75. The [managed test](../../XSharp.Tests/X3EventClockTests.cs)
+uses the 151 entries in the shipped level. The tests cover 34 starting
+states, 15 successful placements across four pools and 280 distinct
+interrupt edges through $00:DD59. They include map wrap, an exhausted
+pool, retained markers, the pause gates and the stacked return address.
+Opening a menu or admitting a second display edge is outside this path.
+
+The [shot table](x23-movies/projectiles.csv) stores the camera used by
+the weapon pass. The next row provides the position after camera follow.
+The first four controls use those coordinates with two occupied records
+in each pool. The available slots and link flags are controlled inputs.
+
+| Sample | Horizontal camera | Event column | Work from $9C54 to $DD59 |
+| --- | --- | --- | ---: |
+| 711 | 1726 to 1728 | $3E, marker 63, Earth Commander at (2000, 1104) | 4,692 |
+| 722 | 1742 to 1744 | No column | 1,140 |
+| 733 | 1759 to 1760 | $3F, empty | 2,282 |
+| 756 | 1791 to 1794 | $40, empty | 2,282 |
+
+A second control holds the two map strips, 13 queue pointers, fixed player,
+meter inputs, status reads and scheduler descriptors equal. The successful
+command poll is 32,644 clocks after entry for 722 and 33,786 for 733.
+A post can be lost with just this difference. However, at the earliest
+even edge that allows 722 to advance, 733 has already entered the
+scheduler. The first such edge is 2,638 clocks after the earlier poll.
+The last eligible sample on the command RTL is 178 clocks after its poll.
+Even with the extra 1,142 clocks the later update needs at least
+**1,318 more clocks** to reach the inferred command interruption under
+these conditions. The adjacent two-clock tests bracket both limits.
+Sixteen additional busy reads fall short and seventeen suffice in that
+control. This does not measure a device wait in the movie.
+
+The [meter clock](../../XSharpShared/Engine/Parity/X3MeterClock.cs)
+can also start at $00:DD59. It follows the player, Ride Armor and weapon
+meter states through $03:8DAE with no active boss bar. It checks setup,
+refresh, hidden bars, clamping, reservation bytes and the returned dirty
+bits. The [72 original states](../../tools/parity/test_x3_meter_work.py)
+and [385 interrupt edges](../../XSharp.Tests/X3MeterClockTests.cs)
+include Frost Shield selector $0E, health 21 of 22 and energy 23 of 28.
+With the same amounts a clean pair costs 1,250 clocks and two refresh
+requests cost 5,138. At line 218 H0 only the latter loses the next post
+in the isolated one-player control. The test supplies both dirty bits.
 
 ## From the acknowledgement to the next task
 
@@ -218,8 +274,8 @@ release, pose, motion and profile isolation.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~X3TaskResumeClock|FullyQualifiedName~X3CameraStrip|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
-(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~X3TaskResumeClock|FullyQualifiedName~X3CameraStrip|FullyQualifiedName~X3EventClock|FullyQualifiedName~X3MeterClock|FullyQualifiedName~X3SpriteListClock|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
+(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary test_x3_sprite_list_work test_x3_meter_work test_x3_event_work)
 ```
 
 The cloud checks use published tables and synthetic inputs. With the
