@@ -61,10 +61,14 @@ public sealed class ContentObjectSlotPool
     public bool TryTransferOwner(int owner, int successor) =>
         native != null && native.TryTransferOwner(owner, successor);
 
-    public void Release(int owner, Vector origin)
+    public void Release(int owner, Vector origin) => Release(owner, origin, 0);
+
+    /// <summary>Some handlers run the display check after clearing their
+    /// slot. Complete both writes while the owner can still be identified.</summary>
+    public void Release(int owner, Vector origin, byte displayAfterClear)
     {
         if (native != null)
-            native.Release(owner, origin);
+            native.Release(owner, origin, displayAfterClear);
         else
             owners.Remove(owner);
     }

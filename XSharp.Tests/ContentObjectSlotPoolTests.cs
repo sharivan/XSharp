@@ -29,6 +29,27 @@ public sealed class ContentObjectSlotPoolTests
     }
 
     [Fact]
+    public void PostClearDisplayWriteBelongsToReleasedSlotAndSurvivesOnlyUntilNormalClear()
+    {
+        var pool = new ContentObjectSlotPool(0x0D18, 64, 2, true);
+        Assert.True(pool.TryAllocate(0, out _));
+        Assert.True(pool.TryAllocate(1, out _));
+        pool.WriteRetainedWord(0, 0x0E, 0xFEFF);
+        pool.WriteRetainedWord(1, 0x0E, 0x5580);
+        pool.Release(0, (99.25, 32.5), 0x81);
+        pool.Release(0, (0, 0));
+        pool.Release(-1, (0, 0), 0x40);
+        Assert.Equal(1, pool.FreeCount);
+        Assert.True(pool.TryAllocate(2, out var reused));
+        Assert.Equal(new SnesObjectSlot(0x0D18, 64, 128), reused);
+        Assert.Equal(0x0081, pool.ReadRetainedWord(2, 0x0E));
+        Assert.Equal(0x5580, pool.ReadRetainedWord(1, 0x0E));
+        pool.Release(2, (0, 0));
+        Assert.True(pool.TryAllocate(3, out _));
+        Assert.Equal(0, pool.ReadRetainedWord(3, 0x0E));
+    }
+
+    [Fact]
     public void LiveTransferPreservesRecordAndRejectsDuplicateOrUnownedSuccessors()
     {
         var pool = new ContentObjectSlotPool(0x0D18, 64, 15, true);

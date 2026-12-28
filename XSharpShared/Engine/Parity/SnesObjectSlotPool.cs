@@ -151,9 +151,11 @@ public sealed class SnesObjectSlotPool
         return true;
     }
 
-    public void Release(int owner, Vector origin)
+    public void Release(int owner, Vector origin) => Release(owner, origin, 0);
+
+    internal void Release(int owner, Vector origin, byte displayAfterClear)
     {
-        int index = Array.IndexOf(owners, owner);
+        int index = owner >= 0 ? Array.IndexOf(owners, owner) : -1;
         if (index < 0)
             return;
         int offset = index * stride;
@@ -162,6 +164,7 @@ public sealed class SnesObjectSlotPool
         BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(offset + 5), unchecked((ushort) origin.X.Floor()));
         BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(offset + 8), unchecked((ushort) origin.Y.Floor()));
         Vacate(index);
+        memory[offset + 14] = displayAfterClear;
     }
 
     // Type-2 camera records replace the position with controller words.

@@ -32,7 +32,9 @@ public sealed class WheelGatorProjectile
     public bool Active => State != Phase.Removed;
     public bool HoldsDrill => Active && State != Phase.Requested && Group == 0x62;
     public bool Visible { get; private set; }
-    public int Damage => Visible && Role is not (null or Kind.Splash) ? 2 : 0;
+    internal int ContactPower => Role is null or Kind.Splash ||
+        State is Phase.Requested or Phase.Load or Phase.Removed ? 0 : 2;
+    public int Damage => Visible ? ContactPower : 0;
     public byte Cue { get; private set; }
     [XSharp.Serialization.NotSerializable] internal bool UploadedGraphics;
     public Box Hitbox => Role switch
@@ -86,14 +88,20 @@ public sealed class WheelGatorProjectile
         };
     }
 
-    internal void RetainFractions(Vector origin)
+    internal void RetainSlot(Vector origin, bool displayed)
     {
+        Visible = displayed;
         X256 |= (origin.X.RawValue >> 8) & 255;
         Y256 |= (origin.Y.RawValue >> 8) & 255;
     }
 
     private bool Outside(int left, int top) =>
         (ushort)(X - left + 64) >= 384 || (ushort)(Y - top + 64) >= 352;
+
+    // $00:D859 controls the display latch. $00:D813 above uses wider
+    // margins to decide when to retire a resident wheel.
+    internal bool InDisplayWindow(int left, int top) =>
+        (ushort)(X - left + 32) < 320 && (ushort)(Y - top + 16) < 256;
 
     private void Move(bool gravity = false, bool verticalOnly = false)
     {
@@ -197,7 +205,7 @@ public sealed class WheelGatorProjectile
                     return;
                 }
                 Move(gravity: true);
-                Visible = (++Age & 1) != parity;
+                Visible = (++Age & 1) != parity && InDisplayWindow(left, top);
                 return;
             case Phase.Splash:
                 if ((WheelGatorAnimation.Flags(Group, Script, Age) & 128) != 0)
@@ -300,7 +308,7 @@ public sealed class WheelGatorProjectile
 
         if (Group == 0x62 && State != Phase.Splash && Outside(left, top))
             State = Phase.Removed;
-        Visible = Active;
+        Visible = Active && InDisplayWindow(left, top);
         if (Active && State is not (Phase.Fall or Phase.Drop)) Age++;
     }
 }

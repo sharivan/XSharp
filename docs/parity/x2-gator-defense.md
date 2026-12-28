@@ -116,6 +116,27 @@ the two sides install $33 and $30 in stage 08, $106 and $104 in stage 12.
 The checks also cover Y 139 and 148, both adjacent cells, the last
 unmodified tick and the material seen by the next wall probe.
 
+## Projectile contact and slot reuse
+
+The two spit actors check contact at $08:D758 before $00:D859 writes
+the current display flag. On a fresh record, the first overlapping pass
+draws the shot. The next pass can damage X. The display window spans
+camera X offsets −32 through 287 and Y offsets −16 through 239. A wheel
+can still occupy its slot outside that window because $00:D813 uses
+wider margins.
+
+An impact takes a different path. $00:DB67 frees the slot and then
+$00:D859 can write $81 to +$0E inside the display window. A subsequent
+allocation in that record inherits the flag and can hit on its first
+pass. The slot pool applies the final write while the releasing owner
+is still known. A duplicate release cannot overwrite the next occupant.
+Ordinary cleanup clears both display bytes.
+
+`test_x2_gator_projectile_contact.py` exercises both subtypes on the
+original CPU, including both sides of each boundary. The managed
+`WheelGatorShot` and `ContentObjectSlotPool` tests cover contact,
+display, free counts, neighboring slots and reuse.
+
 ## Verification scope
 
 - `X2WheelGatorDefenseTests` covers the host decision, slot order, impeding
@@ -131,6 +152,6 @@ unmodified tick and the material seen by the next wall probe.
   checks cover neighboring paths.
 
 These fixtures do not compare a complete movie, every actor slot or
-Windows draw output. The full player route, exact special-weapon counter,
-forced zero-HP case and replay through room exit still need independent
-verification.
+Windows draw output. See the [room review](x2-gator-room.md) for a
+controlled lethal hit. The full player route, exact special-weapon
+counter and replay through room exit still need independent verification.

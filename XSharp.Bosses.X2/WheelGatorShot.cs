@@ -21,6 +21,7 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
     public byte? ShieldResponse => 0;
     public bool ExcludeFromShieldScan => Projectile?.Damage != 2;
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool OwnsPlayerCollisionPass => true;
     private int projectileIndex;
     public override int ControllerPriority => Projectile?.Role == null ? 2 : -100 + projectileIndex;
 
@@ -62,7 +63,9 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
     private void Launch(WheelGatorProjectile shot)
     {
         Projectile = shot;
-        shot.RetainFractions(Origin);
+        bool displayed = shot.Role != null && Engine.UseOriginalObjectSlots &&
+            (SnesObjectPoolController.GetOrCreate(Engine, 0x1318, 64, 8).Pool.ReadRetainedByte(Index, 0x0E) & 1) != 0;
+        shot.RetainSlot(Origin, displayed);
         Origin = WheelGator.FromQ8(shot.X256, shot.Y256);
         Spawn();
     }
@@ -112,6 +115,8 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
 
         var camera = Engine.Camera.LeftTop;
         var shot = Projectile;
+        // $08:D758 reads the preceding +$0E before the current $00:D859.
+        bool wasVisible = shot.Visible;
         var surface = boss.Surface;
         shot.Advance(camera.X.Floor(), camera.Y.Floor(), player.Origin.X.Floor(), boss.Sample, WheelGator.MaterialAt,
             loading: surface?.TransferBusy == true);
@@ -121,8 +126,15 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
         if (shot.Cue != 0) boss.PlayCue(shot.Cue);
         if (!shot.Active)
         {
-            if (shot.Cue == 0x23)
+            if (shot.Role is WheelGatorControl.ChildKind.SpitA or WheelGatorControl.ChildKind.SpitB)
+            {
+                // $00:DB67 clears the record before $00:D859 can write
+                // +$0E again. The ordinary death callback is then a no-op.
+                var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1318, 64, 8).Pool;
+                bool inside = shot.InDisplayWindow(camera.X.Floor(), camera.Y.Floor());
+                pool.Release(Index, Origin, inside ? (byte)0x81 : (byte)0);
                 Engine.SpawnExplosion(Origin.RoundToFloor(), ExplosionEffectSound.NONE, OriginalGame.X2);
+            }
             Kill();
             return;
         }
@@ -135,7 +147,7 @@ public sealed class WheelGatorShot : Enemy, INativeProjectileContact
             Animating = false;
         }
 
-        ContactDamage = shot.Damage;
+        ContactDamage = wasVisible ? shot.ContactPower : 0;
         if (ContactDamage > 0 && player.Alive && !player.Dying)
         {
             var victim = player.MountedVehicle ?? player;
