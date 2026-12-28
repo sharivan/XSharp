@@ -64,6 +64,9 @@ and displaced the Hell Crusher camera by 47 pixels. Exclude those
 images from background and visual timing evidence. The checks below
 use the USA image, normal door entry and two independent 256 × 224
 BizHawk 2.11 BSNESv115+ reruns for each interval. Indices are zero based.
+The [continuous route](tunnel-rhino/README.md) checks two more things
+separately, the graphics bank and the entire screen on seven inputs.
+It keeps moving past the shaft, so the exact OAM slots differ there.
 
 * Drill Waying, camera (2819,1536). On the route that pauses near
   the shaft, at frame 23100 the fixed base is 26–27, moving hub
