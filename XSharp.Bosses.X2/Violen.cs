@@ -95,6 +95,9 @@ public sealed class Violen : Boss, ICameraShakeSource
             ? ViolenRoom.Response(Control.Receiver, weapon.NativeWeaponIndex)
             : Control.Invulnerable ? (byte)0 : null;
 
+    // X2 receiver $1F, columns $00 and $06 both remove one HP.
+    protected override bool DashPelletBonus => false;
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (IgnoreShots || Exploding || !Control.Scanning) return false;

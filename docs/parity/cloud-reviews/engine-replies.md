@@ -2252,7 +2252,8 @@ the CPU comes first.
   changes no carry decision. The movie test isolates a different axis.
 - [Sigma damage](../native-x3-sigma-policy/README.md) compares the
   exposed receiver with an explicitly constructed inherited policy.
-  Seven of eight contacts differ. The measured build has no registered
+  The original sample differed on seven of eight contacts. The [pellet retest](boss-pellets.md)
+  agrees on all eight. The measured build has no registered
   receiver for either boss. Keep the [shield](../native-code/x3/x3-shared-04e5c6.md)
   allocated by `$05:94A4` in the stage 13 opening. With ready stock, a
   shot on combat t41 reflects on t64. On t42 it reaches Cap on t66 and

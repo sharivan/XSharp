@@ -8,7 +8,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>Engine adapter for X2's native buster controller. Visual projection is kept separate from motion.</summary>
-public sealed class NativeBuster : Weapon, INativeWeaponAttack
+public sealed class NativeBuster : Weapon, IBusterAttack
 {
     private X2BusterControl control = new();
     private SnesObjectSlot slot;

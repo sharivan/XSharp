@@ -274,17 +274,41 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             MakeBlinking(InvincibilityFrames);
     }
 
+    // The firing profile supplies outgoing common-enemy damage. Once a shot
+    // reaches a boss, its receiver owns columns 00 and 06. Flash, armour and
+    // weapon-specific phases in the concrete controllers still run first.
+    protected virtual bool DashPelletBonus => SoundGame != XSharp.Engine.Content.OriginalGame.X3;
+
+    protected virtual byte? BusterResponse(byte column) => column switch
+    {
+        0 => 1,
+        6 => DashPelletBonus ? (byte)2 : (byte)1,
+        _ => null
+    };
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (Exploding)
             return false;
 
+        if (attacker is IBusterAttack buster)
+        {
+            if (damage <= 0)
+                return false;
+            if (BusterResponse(buster.NativeWeaponIndex) == 0x80)
+            {
+                if (attacker is Weapon shot)
+                {
+                    shot.ReflectionSoundGame = SoundGame;
+                    shot.Reflect();
+                }
+                damage = 0;
+                return false;
+            }
+        }
+
         switch (attacker)
         {
-            case BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Lemon } buster:
-                damage = buster.IsDashBuster ? 2 : 1;
-                break;
-
             case BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.SemiCharged }:
                 damage = 2;
                 break;
@@ -299,6 +323,9 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
+        if (damage > 0 && attacker is IBusterAttack shot && BusterResponse(shot.NativeWeaponIndex) is byte response)
+            return response == 0x80 ? 0 : response;
+
         // The weapon's outgoing row describes common enemies. Use the reviewed
         // X3 Maverick receiver policy for a saber hitting a boss, including a
         // cross-game host such as Penguin. Individual boss overrides remain free

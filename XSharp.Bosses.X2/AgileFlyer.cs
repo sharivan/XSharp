@@ -263,6 +263,9 @@ public sealed class AgileFlyer : Boss, IBackgroundScrollSource, ICameraShakeSour
             NativeWeaponIndex: < 38 } weapon ? Response(Control.Receiver, weapon.NativeWeaponIndex) :
         Control.Receiver == 5 ? (byte)0 : Control.Receiver == 0 ? (byte)0x80 : null;
 
+    // X2 receiver $1E, columns $00 and $06 both remove one HP.
+    protected override bool DashPelletBonus => false;
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (IgnoreShots || Exploding || Control.Phase != Phase.Active) return false;

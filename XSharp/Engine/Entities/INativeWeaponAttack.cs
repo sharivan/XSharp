@@ -16,3 +16,7 @@ public interface INativeWeaponAttack
     /// <summary>Custom weapon profiles may retain their configured damage instead of native table entries.</summary>
     bool UsesOriginalWeaponDamage => true;
 }
+
+/// <summary>Marks buster shots across both native adapters. Other attacks can
+/// reuse column numbers without being treated as buster pellets.</summary>
+public interface IBusterAttack : INativeWeaponAttack { }

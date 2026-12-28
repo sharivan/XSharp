@@ -27,6 +27,13 @@ public enum JediSigmaState
 
 public class JediSigma : Boss, IFSMEntity<JediSigmaState>
 {
+    // X1 receiver $12. $80 requests a reflection before HP subtraction.
+    protected override byte? BusterResponse(byte column) => column switch
+    {
+        0 or 1 or 3 or 6 => 1,
+        _ => base.BusterResponse(column)
+    };
+
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

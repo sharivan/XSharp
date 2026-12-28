@@ -22,7 +22,7 @@ public interface IX2BusterTarget
 
 /// <summary>Shared projectile behavior for all buster profiles. Profile selection is load-time,
 /// so changing stage content never changes an in-flight shot's source art or audio.</summary>
-public abstract class BusterWeapon : Weapon, INativeWeaponAttack
+public abstract class BusterWeapon : Weapon, IBusterAttack
 {
     public virtual BusterProfile Profile => Engine.PlayerBuster;
 

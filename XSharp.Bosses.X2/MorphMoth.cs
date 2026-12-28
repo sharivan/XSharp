@@ -295,6 +295,9 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, IX2BeamSource, XSharp.
     private byte? Response(Sprite attacker) => Contact.ResolveHit(Control.WeaponDamageRow, Column(attacker)) is { } hit
         ? hit.Reflected ? Contact.Reflect : hit.Damage : Control.WeaponDamageRow switch { 0 => Contact.Reflect, 5 => (byte)0, _ => null };
 
+    // X2 receiver $16, columns $00 and $06 both remove one HP.
+    protected override bool DashPelletBonus => false;
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (IgnoreShots || Exploding || pendingHit != null || Control.State is < Phase.StartSwing or >= Phase.StartDeath)
