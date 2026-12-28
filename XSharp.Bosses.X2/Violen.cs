@@ -19,6 +19,9 @@ namespace XSharp.Bosses.X2;
 /// its own weapon. No roaming Hunter selector is involved in this room.</summary>
 public sealed class Violen : Boss, ICameraShakeSource
 {
+    // $29:A301 loads bank $60. $5A is the actor selector, not its sound bank.
+    private const string Overlay = "Overlay-60";
+
     private EntityReference<ViolenWeapon>? weapon;
     private EntityReference<X2CapsuleDialogueHUD>? dialogue;
     private SteppedShakeControl shake = new();
@@ -44,6 +47,8 @@ public sealed class Violen : Boss, ICameraShakeSource
         Engine.PrecacheEntityAssets<ViolenVolley>();
         X2FortressDialogue.Precache(Engine);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
+        Engine.PrecacheNativeMusic(OriginalGame.X2, 0x26, 0x1B);
     }
 
     protected override void OnCreate()
@@ -74,7 +79,10 @@ public sealed class Violen : Boss, ICameraShakeSource
     }
 
     protected override void DoPhysics() { }
-    protected override void OnPlayBossBattleOST() { }
+    protected override void OnPlayBossBattleOST()
+    {
+        if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1B);
+    }
     protected override Box GetHitbox() => new(-15, -16, 30, 42);
     protected override Box GetCollisionBox() => GetHitbox();
     protected override bool OnBreak() => false;
@@ -109,7 +117,7 @@ public sealed class Violen : Boss, ICameraShakeSource
         damage > 0 && Response(attacker) is byte code ? code : base.GetWeaponDamage(attacker, damage);
 
     private void PlayCue(byte command) => Engine.PlayNativeSound(SoundGame, command, "Violen",
-        GetType().FullName, command >= 0x70 ? "Overlay-5A" : "Common", channelIndex: command == 0x15 ? 0 : null);
+        GetType().FullName, command >= 0x70 ? Overlay : "Common", channelIndex: command == 0x15 ? 0 : null);
 
     private void Enter(Player player)
     {
@@ -129,6 +137,7 @@ public sealed class Violen : Boss, ICameraShakeSource
         player.StopMoving();
         player.InputLocked = player.Invincible = true;
         Control.Enter(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor());
+        if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x26);
         Publish();
     }
 

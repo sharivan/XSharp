@@ -39,6 +39,37 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(8, engine.GetSpriteSheetByName("X2.Violen.Shot").GetFrameSequence("Original").Count);
     }
 
+    [Fact]
+    public void ViolenUsesPreparedBanksAndReplacesTheStageMusicAtEntryAndFullHealth()
+    {
+        using var graphics = new StageGraphics(engine);
+        PrepareFortressArt(false);
+        // Exercise the real eight-channel dispatch after sealing level assets.
+        // Optional packs are absent here. Even a silent bank must have been declared.
+        engine.SoundAssetsDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.WaveStreamUtil))!.SetValue(engine, new Mock<WaveStreamFactory>().Object);
+        Set("soundChannels", new List<SoundChannel>(new SoundChannel[8]));
+        Set("precachedSoundsByName", new Dictionary<string, int>());
+        List<(OriginalGame Game, byte Command, long Frame)> music = [];
+        List<NativeSoundRequest> effects = [];
+        engine.NativeMusicRequested += (game, command) => music.Add((game, command, engine.FrameCounter));
+        engine.NativeSoundRequested += effects.Add;
+
+        var boss = StartViolen(true, usePackagedArt: true);
+        long entry = engine.FrameCounter;
+        engine.RNG.UpdateSeed(0x634B);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
+        VisitViolen(boss, 121);
+        Assert.True(engine.Player.InputLocked);
+        VisitViolen(boss);
+        Assert.False(engine.Player.InputLocked);
+        VisitViolen(boss, 51);
+
+        Assert.Contains(effects, e => e.Command == 0x15 && e.Context == "Common" && e.ChannelIndex == 0);
+        Assert.Contains(effects, e => e.Command == 0x70 && e.Context == "Overlay-60" && e.Frame == entry + 143);
+        Assert.Equal([(OriginalGame.X2, (byte)0x26, entry), (OriginalGame.X2, (byte)0x1B, entry + 122)], music);
+    }
+
     private void PrepareFortressArt(bool mount)
     {
         Mock.Get(engine).Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
@@ -194,15 +225,19 @@ public partial class CommonEnemyIntegrationTests
     [Fact]
     public void ViolenWaitsForTheWeaponSlotAndReleasesInputIfRemovedDuringEntry()
     {
+        List<byte> music = [];
+        engine.NativeMusicRequested += (_, command) => music.Add(command);
         var boss = StartViolen(true, occupied: 14);
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0xD18, 64, 15).Pool;
         VisitViolen(boss, 4);
         Assert.Equal(0, pool.FreeCount);
+        Assert.Empty(music);
         Assert.Equal(Phase.Entry, boss.Control.State);
         Assert.Empty(engine.Entities.OfType<ViolenEffect>());
         Assert.Single(engine.Entities.OfType<ViolenWeapon>());
         pool.Release(9000, Vector.NULL_VECTOR);
         VisitViolen(boss);
+        Assert.Equal((byte)0x26, Assert.Single(music));
         Assert.Equal(Phase.Falling, boss.Control.State);
         Assert.Equal(0xD18, boss.WeaponPart!.NativeSlot);
         Assert.Equal(7, engine.Entities.OfType<ViolenEffect>().Count());

@@ -50,11 +50,15 @@ def room(image, stage, seen=True):
     return p, p.d, p.word(p.d + 12)
 
 
-def tick(p, t, *, small=True):
+def tick(p, t, *, small=True, music=None):
     """Run regular/restricted pool selection. The target stays still between commands."""
     clear_queues(p)
     p.put(0x09CB, t & 255)
-    p.run(0xCE8C, stop={0xCF10}, hooks={0x089428: lambda c: None, 0x8457: lambda c: None}, limit=24000)
+    def request(c):
+        if music is not None:
+            music.append((t, c.a & 255))
+
+    p.run(0xCE8C, stop={0xCF10}, hooks={0x089428: lambda c: None, 0x8457: request}, limit=24000)
     trace = list(p.trace)
     if small:
         p.run(0xCF2F, stop={0xCF3C}, limit=26000)
@@ -100,6 +104,18 @@ class X2Bank29Violen(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = load_game("X2")
+
+    def test_overlay_and_music_at_entry_and_after_gauge_fill(self):
+        for stage, entry in ((1, 0x1B), (9, 0x26)):
+            p, _, _ = room(self.image, stage)
+            banks, music = [], []
+            p.run(0x29A301, stop={0x8457}, hooks={0x849D: lambda c: banks.append(c.a & 255)})
+            self.assertEqual((banks, p.pc, p.a & 255), ([0x60], 0x8457, entry))
+            if stage == 9:
+                blocks = [t for t in range(1, 174) if 0x29A6B4 in tick(p, t, music=music)]
+                self.assertEqual(blocks, [143])
+                self.assertEqual(p.byte(0x29A6B3), 0x70)
+                self.assertEqual(music, [(122, 0x1B)])
 
     def test_stage_nine_first_vulnerable_hit_and_grounded_handoff(self):
         p, d, w = room(self.image, 9)

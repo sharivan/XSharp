@@ -29,6 +29,27 @@ The two supplied object transfers use independent body, flail and projectile
 draws. Tests check pivot, bounds and colors for all 27 group $72 assemblies
 and eight group $7A assemblies. No binary extracts are added.
 
+## Release audio and entry
+
+The stage 09 value $5A selects the actor. The bank comes from the load at
+$29:A301, where $60 is sent to $00:849D. Stage 09 selects music $26 at
+$29:A310 and sends $1B at $29:A3AA, on visit 122. The roaming entry takes
+the other branch directly to $1B. For the stage 09 seed above, $29:A6B2
+requests effect $70 on visit 143, before the first visible map edit on
+visit 173. The shot code at $29:ACB6 requests $71 in the same bank.
+
+The initial report came from a Release build with active sound channels.
+A missing WaveStreamFactory or fewer than eight channels skips the
+playback path altogether. The regression runs the packaged body and
+weapon with a mock factory, eight channel slots and sealed asset loading.
+Before the fix the first block cue raised an InvalidOperationException
+in RequireAssetPrecache for Overlay-5A. The actor now declares Common,
+Overlay-60 and both music commands before spawning. The entry request
+waits for a free flail slot, and the full gauge releases control and
+changes music in the same visit. Missing optional banks remain silent.
+The tests cover command dispatch and resource ownership. They do not
+measure the sound device or decoded audio.
+
 ## Repeatable scope
 
 Run the .NET filters `Violen`, `X2Fortress` and `BossVictory` with output muted.
