@@ -21,6 +21,9 @@ public interface IX1CameraEffectPlacement
 /// <summary>Optional X2 type-one content sharing the small effects pass.</summary>
 public interface IX2CameraEffectPlacement { }
 
+/// <summary>Optional stage logic sharing the 16 X2 camera event records.</summary>
+public interface IX2CameraControllerPlacement { }
+
 /// <summary>A non-hostile placement whose camera record can occupy a transient enemy slot.</summary>
 public interface ICameraEnemyMarker
 {
@@ -314,6 +317,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame is Content.OriginalGame.X2 or Content.OriginalGame.X3 &&
                     (entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger
                         or Triggers.CheckpointTriggerOnce or Triggers.PlayerCrossingTrigger or Logical.BackgroundTransition ||
+                        Engine.CurrentGame == Content.OriginalGame.X2 && entity is IX2CameraControllerPlacement ||
                         Engine.CurrentGame == Content.OriginalGame.X3 && entity is
                             (Logical.ScrollingOverlay { Snowfall: true, SpawnOnCameraColumn: true } or
                              Logical.ForegroundBlend { UsesPlayerBand: true })))

@@ -32,6 +32,7 @@ public sealed class X2EnemiesModule : IGameContentModule
         registry.Register(OriginalGame.X2, 0x55, BleckerSpotlight.Create, typeof(BleckerSpotlight));
         registry.RegisterCameraEnemyAdmission(OriginalGame.X2, X2ActorDispatcher.AdmitCameraEnemy,
             X2ActorDispatcher.AdmitCameraMarker);
+        registry.RegisterEntityFactory("logic_x2_assembly_marker", X2AssemblyMarker.PlaceNative);
         registry.RegisterEntityFactory("logic_x2_volcano_transfer", X2VolcanoTransfer.PlaceNative);
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.Scriver));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.ScriverState));

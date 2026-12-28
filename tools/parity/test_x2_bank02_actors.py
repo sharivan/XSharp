@@ -1,7 +1,10 @@
 """X2 USA opening actor $13, Mecha Arm fallback and Rightod flight probes."""
 
 from copy import deepcopy
+from hashlib import sha256
+from struct import pack
 
+import json
 import os
 from pathlib import Path
 import sys
@@ -134,6 +137,50 @@ class X2Bank02Actors(unittest.TestCase):
     def probe(self, d=0, **registers):
         return Probe(self.image, db=6, d=d, **registers)
 
+    def test_mecha_arm_all_resident_color_banks_and_parts(self):
+        from native_object_programs import probe_set
+        source = Path(__file__).resolve().parents[2] / "docs/parity/native-object-programs/x2.json"
+        data = json.loads(source.read_text(encoding="utf-8"))
+        for stage, index in ((0, 5), (0, 6), (9, 5), (9, 6), (9, 7)):
+            with self.subTest(stage=stage, index=index):
+                cpu, _ = probe_set("X2", self.image, data, stage, index)
+                attribute = 0x29 if stage == 9 else 0x2F
+                self.assertEqual((cpu.byte(0x7F8201), cpu.byte(0x7F8301)), (0 if stage == 9 else 96, attribute))
+                start = 0x400 + (attribute & 14) * 16
+                self.assertEqual(bytes(cpu.byte(start + i) for i in range(32)), read(self.image, 0x05B1C0, 32))
+                for selector in (5, 7):
+                    actor = self.probe(BODY)
+                    actor.put(BODY + 10, selector)
+                    actor.put(0x7F8301, attribute)
+                    actor.run(0x00DA22)
+                    self.assertEqual((actor.byte(BODY + 22), actor.byte(BODY + 17)), (3, attribute))
+
+    def test_opening_factory_uninterrupted_belt_and_cover(self):
+        """Paired with X2AssemblyMotion. The small-object pass follows the actor sample."""
+        p, _, _ = intro_setup(self.image)
+        digest = sha256()
+        for tick in range(665):
+            intro_visit(p, tick, None, None)
+            for piece in range(5):
+                a = 0x1518 + 48 * piece
+                digest.update(pack("<12i", p.byte(a + 1), p.byte(a + 2),
+                                   p.word(a + 5) * 256 + p.byte(a + 4), p.word(a + 8) * 256 + p.byte(a + 7),
+                                   p.word(a + 26), (p.word(a + 28) + 32768) % 65536 - 32768,
+                                   p.byte(a + 38), p.byte(a + 39), p.byte(a + 40), p.byte(a + 42),
+                                   p.byte(a + 43), p.byte(a + 23) & 127))
+            if 8 <= tick <= 476:
+                digest.update(pack("<2i", p.byte(0x1819), p.byte(0x182F) & 127))
+            if tick in (7, 8, 123, 309, 632, 633, 634, 635, 636, 637):
+                ident, state, action, step, hp = (p.byte(BODY + k) for k in (10, 1, 2, 3, 39))
+                self.assertEqual((ident, state, action, step, hp, p.byte(GROUP)), {
+                    7: (19, 2, 0, 0, 0, 2), 8: (19, 2, 0, 0, 0, 2),
+                    123: (19, 2, 0, 0, 4, 2), 309: (19, 2, 0, 0, 4, 2),
+                    632: (19, 2, 2, 0, 4, 2), 633: (10, 0, 0, 0, 4, 8),
+                    634: (10, 2, 0, 0, 1, 8), 635: (10, 2, 2, 0, 1, 8),
+                    636: (10, 2, 2, 2, 1, 8), 637: (10, 2, 2, 4, 1, 8)
+                }[tick])
+        self.assertEqual(digest.hexdigest().upper(), "263D2A482FEC669BCA926E07492F225AF0BD8619011ACDB694D23920821D26BB")
+
     def test_opening_middle_item_hands_a_wounded_body_to_mecha_arm(self):
         p, marker, anchor = intro_setup(self.image)
         self.assertEqual((marker.kind, marker.selector, marker.address, marker.x, marker.y),
@@ -154,6 +201,7 @@ class X2Bank02Actors(unittest.TestCase):
             776: ((6401, 915), (6402, 906), 0, 0, 0, 6, 0),
             777: ((6401, 915), (6402, 905), 0, 0, 0, 8, 0),
         }
+        carry = sha256()
         for tick in range(816):
             if tick == 551:
                 self.check_shot_controls(deepcopy(p), anchor)
@@ -188,6 +236,12 @@ class X2Bank02Actors(unittest.TestCase):
                 fields = ("body", "claw", "target", "grip", "clawAction", "action", "hold")
                 self.assertEqual(tuple(row[k] for k in fields), expected[tick])
                 self.assertEqual((row["player"], row["count"], row["bodyID"]), ((6190, 951), 1, 0x13))
+            if 664 <= tick <= 777:
+                sample = [*point(p, BODY), *point(p, CLAW), p.byte(0x7FCD69), p.byte(CLAW + 23) & 127]
+                for a in range(0x1818, 0x1D18, 32):
+                    if p.byte(a) and p.byte(a + 10) == 4:
+                        sample.extend([*point(p, a), p.byte(a + 23) & 127])
+                carry.update(pack("<21i", *sample))
             if tick == 677:
                 self.assertLess(p.trace.index(0x02B68F), p.trace.index(0x078F70))
             if tick == 678:
@@ -209,6 +263,7 @@ class X2Bank02Actors(unittest.TestCase):
                 self.assertLess(p.trace.index(0x08E0F0), p.trace.index(0x02B7C1))
         self.assertEqual((p.word(BODY), p.byte(0x1F61)), (0, 0))
         self.assertIn(0x02B809, p.trace)
+        self.assertEqual(carry.hexdigest().upper(), "2818EABBF1C74A605EB5D12C316225AEB9E2F4A0B02D05575C4BFF328F922090")
 
     def check_shot_controls(self, p, anchor):
         lethal = deepcopy(p)

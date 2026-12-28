@@ -188,6 +188,13 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 0 && type == 2 &&
+                    record.GetProperty("id").GetInt32() == 7 && record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("logic_x2_assembly_marker", engine, marker, out _));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 7 && type == 1 &&
                     record.GetProperty("id").GetInt32() == 0x35 && record.GetProperty("subtype").GetByte() == 0x40)
                 {

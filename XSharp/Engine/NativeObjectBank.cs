@@ -139,6 +139,32 @@ public abstract partial class BaseEngine
         return poses.ReadBytes(scriptLength);
     }
 
+    /// <summary>SNES OBJ selection precedes comparison to the background.
+    /// A low-priority cutout that wins the OAM test still hides the object
+    /// under it, even where an opaque BG pixel wins the final comparison.
+    /// Bake each relative mask once. The independent cutout keeps its own pass.</summary>
+    public void PrecacheObjectMasks(string path, string coverName, int coverTiles, int poseCount,
+        string bodyName, string sequence, int bodyTiles)
+    {
+        using var reader = new BinaryReader(OpenAssetForPrecache(path));
+        var colors = NativeObjectArt.ReadColors(reader);
+        var masks = NativeObjectArt.ReadGroup(reader, "Original", poseCount,
+            reader.ReadBytes(coverTiles * 32), colors);
+        var body = NativeObjectArt.ReadFrame(reader, reader.ReadBytes(bodyTiles * 32), colors);
+        if (GetSpriteSheetByName(coverName) == null)
+        {
+            var cover = CreateSpriteSheet(coverName, true, true);
+            cover.CurrentPalette = PrecacheObjectPalette(coverName, colors);
+            UploadObjectGroup(cover, masks);
+        }
+        var sheet = GetSpriteSheetByName(bodyName);
+        if (sheet == null || sheet.ContainsFrameSequence(sequence)) return;
+        var frames = new NativeObjectArt.Frame[poseCount];
+        for (int i = 0; i < poseCount; i++)
+            frames[i] = NativeObjectArt.ExcludeMask(body, masks.Frames[i]);
+        UploadObjectGroup(sheet, new(sequence, frames));
+    }
+
     // Each pose has a private list of direct VRAM transfers followed by the
     // normal OBJ assembly. Reject references to uninitialized tiles.
     private static NativeObjectArt.Group ReadDynamicGroup(BinaryReader reader, int count, int dynamicTiles,

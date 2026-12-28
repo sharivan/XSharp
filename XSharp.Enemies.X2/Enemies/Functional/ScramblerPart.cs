@@ -143,7 +143,8 @@ internal sealed class ScramblerFragment : ScramblerPart
     {
     }
 
-    internal static int FrameFor(int piece) => 17 + (piece >> 1);
+    // $02:B7DA makes ten pieces in descending order rather than five.
+    internal static int FrameFor(int piece) => 17 + (piece >= 0x80 ? (piece & 15) >> 2 : piece >> 1);
     internal static Vector Launch(Func<ushort> draw) => new(
         FixedSingle.FromSubpixels(Horizontal[(draw() & 14) >> 1]),
         FixedSingle.FromSubpixels(-Upward[(draw() & 14) >> 1]));
@@ -165,7 +166,7 @@ internal sealed class ScramblerFragment : ScramblerPart
     private void Sync()
     {
         Velocity = launch;
-        Direction = Piece is 1 or 5 ? Direction.RIGHT : Direction.LEFT;
+        Direction = (Piece >= 0x80 ? (Piece & 1) != 0 : Piece is 1 or 5) ? Direction.RIGHT : Direction.LEFT;
         ShowFrame(FrameFor(Piece), false);
     }
 

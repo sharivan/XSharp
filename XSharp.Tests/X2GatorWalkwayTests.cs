@@ -1,4 +1,3 @@
-using System.Reflection;
 using Moq;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
@@ -41,8 +40,7 @@ public sealed class X2GatorWalkwayTests
         Assert.NotNull(palette);
         var mock = Mock.Get(game);
         mock.Invocations.Clear();
-        var draw = typeof(BaseEngine).GetMethod("DrawWorldActors", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        draw.Invoke(game, [barrier.Layer]);
+        game.DrawWorldActors(barrier.Layer);
         var call = Assert.Single(mock.Invocations.Where(i =>
             i.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(i.Arguments[1], palette)));
         Assert.Equal(new Box(480, 1664, 64, 64), Assert.IsType<Box>(call.Arguments[3]));

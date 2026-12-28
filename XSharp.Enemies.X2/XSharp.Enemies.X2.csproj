@@ -16,6 +16,7 @@
                       Link="Assets/Sprites/Enemies/X2/pararoid-debris.png" />
   </ItemGroup>
   <ItemGroup>
+    <StageEffectGame Include="AssemblyBelt;AssemblyCover;MechaArm" />
     <StageEffectGame Include="ChopRegisterGeometry" />
     <StageEffectGame Include="SeaCanthllerLight" />
     <StageEffectGame Include="WheelGatorBarrier" />

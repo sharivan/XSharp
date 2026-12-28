@@ -28,6 +28,7 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     [XSharp.Serialization.NotSerializable] private bool poolsPreparedBeforeSpawn;
     // $1F59 survives the stage 05 scanner's exit and resets with the stage pool.
     [XSharp.Serialization.NamedSnapshotOnly] internal byte CompletedScans;
+    [XSharp.Serialization.NamedSnapshotOnly] internal byte ScramblerCount;
     private byte initialLogicCounter;
     private long initialLogicFrame;
     private List<FragmentRequest> pendingFragments = [];
@@ -49,6 +50,7 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
             InitializeRabbitPool();
             TubamailCount = 0;
             CompletedScans = 0;
+            ScramblerCount = 0;
             ice = null;
             enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
             projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);

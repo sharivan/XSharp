@@ -442,6 +442,72 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "MechaArm")
+            {
+                // Type 05, its object 07 claw and all five $04 links use
+                // group 03 with the same CHR key and row in both stages.
+                int entry = 0x06FA01 + 5;
+                foreach (int row in new[] { 0x2AB4B7, 0x2AB4D0, 0x2ABCD3, 0x2ABCEC, 0x2ABD05 })
+                {
+                    bool opening = row < 0x2AB500;
+                    if (rom[offset(row)] != 1 || word(row + 1) != (opening ? 0x1600 : 0x1000)
+                        || word(row + 3) != 0x15A || rom[offset(row + 5)] != (opening ? 0x70 : 0x40))
+                        throw new InvalidDataException("Unexpected X2 Mecha Arm object program.");
+                }
+                int colors = 0x060000 | word(0x06817A + 0x15A);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                var tiles = new byte[word(entry + 3)];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 3);
+                for (int i = 0; i < 21; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+            }
+            else if (Game == "AssemblyBelt" || Game == "AssemblyCover")
+            {
+                // X2/00 set 3. The moving belt and the cover over the
+                // unfinished Scrambler are separate fixed OBJ transfers.
+                bool belt = Game == "AssemblyBelt";
+                int row = belt ? 0x2AB485 : 0x2AB491;
+                int key = rom[offset(row)];
+                int entry = 0x06FA01 + 5 * key;
+                int selector = word(row + 3);
+                if (key != (belt ? 0x1E : 0x20) || word(row + 1) != (belt ? 0x1520 : 0x1E00)
+                    || selector != (belt ? 0x58 : 0x1E) || word(entry + 3) != (belt ? 288 : 896))
+                    throw new InvalidDataException("Unexpected X2 opening factory transfer.");
+                int colors = 0x060000 | word(0x06817A + selector);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                var tiles = new byte[word(entry + 3)];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * (belt ? 0x20 : 0x21));
+                for (int i = 0; i < (belt ? 9 : 17); i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+                if (belt)
+                {
+                    // Restore words on departure and $33 programs 2 and 4.
+                    data.Write(rom, offset(0x05D378), 6);
+                    data.Write(rom, offset(0x05D35E), 2);
+                    data.Write(rom, offset(0x05E3DE), 18);
+                    data.Write(rom, offset(0x05E410), 16);
+                }
+                else
+                {
+                    // The priority-zero object masks pose 21 of group 6.
+                    int bodyEntry = 0x06FA01 + 5 * rom[offset(0x2AB48B)];
+                    var bodyTiles = new byte[word(bodyEntry + 3)];
+                    decompress(offset(pointer(bodyEntry)), bodyTiles);
+                    data.Write(bodyTiles, 0, bodyTiles.Length);
+                    int bodyPose = offset(pointer(pointer(0x0D8000 + 3 * 6) + 3 * 21));
+                    data.Write(rom, bodyPose, 1 + 4 * rom[bodyPose]);
+                }
+            }
             else if (Game == "Mechaniloid" || Game == "MechaniloidHead")
             {
                 // X2/00 object list 2. Group 09 and the detached parts in 2A
@@ -829,6 +895,9 @@
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
+                : Game == "MechaArm" ? "4D686BC6075137F07BBCC9C35A3B07723302CD53896E66BBF24A0170B3BEEC39"
+                : Game == "AssemblyBelt" ? "BC00CFC19CD65CF4C99CED6D8E12F94EEA9D223A799F14BB83374584623FE9CE"
+                : Game == "AssemblyCover" ? "E83F8D0345ED02FE6D977E7726C2FDEF81CD6B8D7FE0F7634546375BBD65CAB0"
                 : Game == "Mechaniloid" ? "BE0FF16D34385B9624494E3BC5DE2058551625F8514AB50575837B447BD4EA21"
                 : Game == "MechaniloidHead" ? "4A7B652A05E34BF1797DC0875AFAFFEE65E92F0708598C1D2FE8F79AC1C39690"
                 : Game == "AgileFlyer" ? "4ED9F235EA93E2E82CAAC900ACE9BA1D58ADA9FCD65BCCE1ED6C702DCEC60F1F"
@@ -881,7 +950,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead;AssemblyBelt;AssemblyCover;MechaArm" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

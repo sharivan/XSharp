@@ -46,6 +46,18 @@ class ActorComparisonTests(unittest.TestCase):
         self.run_frame(0, actor)
         self.assertEqual(self.pool('enemy')['metrics']['objPriority']['equal'], 1)
 
+    def test_lowest_object_is_distinct_from_priority_one_even_without_bg3(self):
+        slot = self.native(0xD18, 9)
+        slot[14] = 0x80
+        slot[17] = 0x09
+        actor = managed(ENEMY + 'Scriver', 0xD18, visible=True, draw=dict(group='actors', layer=-2, order=3))
+        from movie_scene_actor_fields import validate_draw
+        validate_draw(actor)
+        self.run_frame(0, actor)
+        slot[17] = 0x19
+        self.run_frame(1, actor)
+        self.assertEqual(self.pool('enemy')['metrics']['objPriority']['equal'], 1)
+
     def test_obj_priority_follows_only_a_visible_initialized_unique_owner(self):
         slot = self.native(0xD18, 9)
         sprite = managed(ENEMY + 'Scriver', 0xD18, visible=True, draw=dict(group='actors', layer=0, order=2))

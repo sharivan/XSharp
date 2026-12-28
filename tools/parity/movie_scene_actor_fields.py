@@ -10,7 +10,7 @@ def validate_draw(actor):
     if draw is not None:
         require(isinstance(draw, dict) and isinstance(draw.get('group'), str) and draw['group'].strip()
                 and type(draw.get('layer')) is int and (draw['layer'] in (0, 1) or
-                    draw['layer'] == -1 and draw['group'] == 'actors')
+                    draw['layer'] in (-2, -1) and draw['group'] == 'actors')
                 and type(draw.get('order')) is int and draw['order'] >= 0, 'Invalid managed draw queue')
 
 
@@ -24,7 +24,7 @@ def obj_priority(actor, slot, *, player=False):
     if (not initialized or not state['alive'] or state.get('spawning') or state.get('removing') or
             actor.get('visible') is not True or not draw or draw['group'] != 'actors'):
         return None, None
-    # The rear pass (-1) precedes low BG tiles. World passes 0 and 1
+    # Both rear priorities (-2 and -1) precede low BG1 and BG2. World passes 0 and 1
     # surround the high foreground. A missing draw never implies priority.
     return (slot[0x11] >> 4) & 3, 2 + draw['layer']
 

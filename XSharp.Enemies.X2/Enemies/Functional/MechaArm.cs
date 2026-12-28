@@ -18,9 +18,13 @@ public sealed class MechaArm : ContentEnemy
     private readonly int[] angles = new int[LinkCount];
     private readonly int[] timers = new int[LinkCount];
     private int clawAngle, clawTimer, selector, selectorAge, age;
+    private int linkBend;
     private Vector clawOffset;
     private bool armed;
     private Phase phase;
+    private EntityReference<Scrambler>? carried;
+
+    public override int ControllerPriority => Engine.CurrentStage == 0 ? 120 : base.ControllerPriority;
 
     // The six signed commands in $07:8C17 only reach angles 14..50.
     // $06:E755 and $06:C069 differ in their radii and the left horizontal sample.
@@ -45,6 +49,7 @@ public sealed class MechaArm : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override bool ReflectCrystalHunter => true;
+    public override byte? OriginalObjectPalette => Engine.CurrentStage == 9 ? (byte)4 : (byte)7;
     public override int ControllerAge => age;
     public bool CarriesLeft { get; set; }
     internal int HoldRemaining { get; private set; }
@@ -54,7 +59,13 @@ public sealed class MechaArm : ContentEnemy
     [Precache]
     internal static void Precache()
     {
-        EnemyDefinition.Precache(Data);
+        // Keep the palette and all 21 assemblies together. The host may
+        // mount an override or use the module's own indexed bank.
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        Engine.PrecacheObjectBank("Objects/X2/MechaArm.bin", [Data.Key], 34, 21, 0, 0, 64, 1, 96,
+            typeof(MechaArm).Assembly);
+        if (Engine.GetSpriteSheetByName(Data.Key) == null)
+            EnemyDefinition.Precache(Data);
         // $07:8D8D requests $73. Only the stage overlays supply this
         // entry, and the Intro and Counter Hunter I upload different banks.
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-19");
@@ -79,12 +90,15 @@ public sealed class MechaArm : ContentEnemy
         phase = Phase.Waiting;
         age = HoldRemaining = selector = selectorAge = 0;
         clawAngle = Vertical;
+        linkBend = 0;
         clawTimer = 3;
         armed = false;
         for (int i = 0; i < LinkCount; i++)
         {
             angles[i] = Vertical;
-            timers[i] = 4 + i; // $01:E73F adds link ordinals 1..5 to the initial delay.
+            // $07:8B44 allocates on the anchor's first update. The small
+            // dispatcher initializes the delay (4..8) on the next pass.
+            timers[i] = 6 + i;
         }
         ApplyPose();
     }
@@ -99,7 +113,8 @@ public sealed class MechaArm : ContentEnemy
             ReleasePlayer();
             ownsPlayer = false;
         }
-        if ((phase is Phase.Carrying or Phase.Releasing) && !ownsPlayer)
+        if (carried?.Target is not { Alive: true, MarkedToRemove: false, OnConveyor: true }) ReleaseBody();
+        if ((phase is Phase.Carrying or Phase.Releasing) && !ownsPlayer && carried is null)
             ResetGrip();
 
         // $07:8B08 returns even when the last hold tick reaches zero. Steering
@@ -109,20 +124,26 @@ public sealed class MechaArm : ContentEnemy
             HoldRemaining--;
         int target = phase switch
         {
+            Phase.Tracking when carried?.Target is { } candidate => candidate.PixelOrigin.X.Floor(),
             Phase.Tracking when player != null => player.PixelOrigin.X.Floor(),
             Phase.Carrying or Phase.Releasing => DestinationX,
             _ => PixelOrigin.X.Floor()
         };
         int bend = System.Math.Clamp((target - PixelOrigin.X.Floor()) * 8, -768, 768);
+        // $01:E753 consumes the last anchor command in the small-object
+        // pass. The claw then reads those positions before the next pass.
         if (!paused)
-            AdvanceLinks(bend);
+        {
+            AdvanceLinks(linkBend);
+            linkBend = bend;
+        }
 
         switch (phase)
         {
             case Phase.Waiting:
                 if (selectorAge == 8)
                     Select(0);
-                if (armed && clawAngle == Vertical && InRange(player))
+                if (armed && clawAngle == Vertical && AcquireTarget(player))
                 {
                     phase = Phase.Tracking;
                     Select(1);
@@ -138,7 +159,7 @@ public sealed class MechaArm : ContentEnemy
                 break;
 
             case Phase.Tracking:
-                if (!InRange(player))
+                if (!ownsPlayer && !AcquireTarget(player))
                 {
                     ReleasePlayer();
                     ResetGrip();
@@ -157,17 +178,20 @@ public sealed class MechaArm : ContentEnemy
 
             case Phase.Carrying:
                 if (HoldRemaining == 0 && System.Math.Abs(ClawOrigin.X.Floor() - DestinationX) < 24)
+                {
                     phase = Phase.Releasing;
+                    if (carried?.Target is { } body) body.Gripped = false;
+                }
                 else
                 {
-                    PlacePlayer(player);
+                    PlaceTarget(player);
                     if (HoldRemaining == 0 && !paused)
                         TurnClaw(bend);
                 }
                 break;
 
             case Phase.Releasing:
-                PlacePlayer(player);
+                PlaceTarget(player);
                 TurnClaw(bend);
                 ReleasePlayer();
                 ResetGrip();
@@ -178,10 +202,49 @@ public sealed class MechaArm : ContentEnemy
         selectorAge = System.Math.Min(8, selectorAge + 1);
         ApplyPose();
         UpdatePartition();
+
         // $07:8F38 also runs after the new position is committed. Contact on
         // the acquisition update can latch the player before the grip cue.
         if (phase == Phase.Tracking && player?.CaptureOwner != this)
             TryGrip(player);
+    }
+
+    // $07:8E7D always probes X first, then the last matching $13 slot first.
+    private bool AcquireTarget(Player? player)
+    {
+        if (carried?.Target is { Gripped: true, Alive: true, MarkedToRemove: false }) return true;
+        if (InRange(player))
+        {
+            ReleaseBody();
+            return true;
+        }
+        Scrambler? next = null;
+        if (Engine.CurrentStage == 0)
+        {
+            foreach (var candidate in Engine.Entities.OfType<Scrambler>())
+            {
+                if (candidate is not { Alive: true, ReadyForClaw: true, MarkedToRemove: false }) continue;
+                var delta = candidate.PixelOrigin - ClawOrigin;
+                if (delta.X.Abs < 48 && delta.Y.Abs < 48 &&
+                    (next == null || candidate.ControllerPriority >= next.ControllerPriority)) next = candidate;
+            }
+        }
+        if (next != carried?.Target)
+        {
+            ReleaseBody();
+            if (next != null)
+            {
+                carried = Engine.Entities.GetReferenceTo(next);
+                next.Targeted = true;
+            }
+        }
+        return next != null;
+    }
+
+    private void ReleaseBody()
+    {
+        if (carried?.Target is { } body) body.Gripped = body.Targeted = false;
+        carried = null;
     }
 
     private bool InRange(Player? player)
@@ -194,6 +257,16 @@ public sealed class MechaArm : ContentEnemy
 
     private bool TryGrip(Player? player)
     {
+        if (carried?.Target is { } body)
+        {
+            if (body.Gripped) return true;
+            var area = body.Hitbox.RoundOriginToFloor();
+            var point = ClawOrigin;
+            if (!armed || point.X + 2 < area.Left || point.X - 2 > area.Right ||
+                point.Y + 1 < area.Top || point.Y - 9 > area.Bottom) return false;
+            body.Gripped = true;
+            return true;
+        }
         if (!armed || player == null || player.Invincible || player.TakingDamage || !player.CanBeCapturedBy(this))
             return false;
         // $08:D865 accepts touching edges as well as penetration.
@@ -206,13 +279,19 @@ public sealed class MechaArm : ContentEnemy
         return true;
     }
 
-    private void PlacePlayer(Player player)
+    private void PlaceTarget(Player? player)
     {
-        player.SetCapturedPose(this, ClawOrigin + (0, 8), false, false);
+        if (carried?.Target is { } body)
+        {
+            body.Origin += ClawOrigin + (0, 8) - body.PixelOrigin;
+            body.Velocity = Vector.NULL_VECTOR;
+        }
+        else player?.SetCapturedPose(this, ClawOrigin + (0, 8), false, false);
     }
 
     private void ReleasePlayer()
     {
+        ReleaseBody();
         // $07:8DFE zeros both speed words before $08:DC3C requests falling.
         Engine.Player?.ReleaseCaptureIntoFall(this);
     }

@@ -8,6 +8,23 @@ internal static class NativeObjectArt
     internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels);
     internal sealed record Group(string Name, Frame[] Frames);
 
+    internal static Frame ExcludeMask(Frame body, Frame mask)
+    {
+        var pixels = (int[])body.Pixels.Clone();
+        for (int y = 0; y < mask.Height; y++)
+        {
+            int dy = y + body.Y - mask.Y;
+            if ((uint)dy >= body.Height) continue;
+            for (int x = 0; x < mask.Width; x++)
+            {
+                int dx = x + body.X - mask.X;
+                if ((uint)dx < body.Width && mask.Pixels[y * mask.Width + x] != 0)
+                    pixels[dy * body.Width + dx] = 0;
+            }
+        }
+        return body with { Pixels = pixels };
+    }
+
     internal static Frame ReadBackgroundPage(ReadOnlySpan<ushort> page, int[] colors, byte[] tiles,
         int firstTile, int anchorX, int anchorY)
     {

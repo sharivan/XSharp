@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>X2 event 0A attacks by diving with its blades extended. Object 08 is a rotor.</summary>
-public sealed class Scrambler : ContentEnemy
+public sealed partial class Scrambler : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Scrambler),
         new(EnemyMotion.Dive, EnemyAttack.None, Health: 1, Damage: 1), nativeAnimation: true)
@@ -23,7 +23,7 @@ public sealed class Scrambler : ContentEnemy
     public bool BypassPopulationLimit { get; set; }
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
-    public override bool CanBeCrystallized => true; // $02:B1C4 selects row 1.
+    public override bool CanBeCrystallized => !OnConveyor; // $02:B1C4 selects row 1.
     public override int ControllerAge => motion?.Age ?? 0;
 
     [Precache]
@@ -38,7 +38,8 @@ public sealed class Scrambler : ContentEnemy
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
-        SetAnimationNames("Original");
+        if (SpriteSheet?.ContainsFrameSequence("Assembly") == true) SetAnimationNames("Original", "Assembly");
+        else SetAnimationNames("Original");
         InitialAnimationName = "Original";
     }
 
@@ -48,12 +49,21 @@ public sealed class Scrambler : ContentEnemy
         KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Direction = Direction.LEFT;
+        if (!CountScrambler())
+        {
+            Kill();
+            return;
+        }
+        if (OnConveyor)
+        {
+            InitializeHealth(0);
+            HitResponse = XSharp.Engine.Entities.Enemies.HitResponse.IGNORE;
+            ContactDamage = 0;
+            ShowAssembly();
+            return;
+        }
         motion = new(Origin);
         Sync();
-        if (!BypassPopulationLimit && !AcceptPopulation(Engine.Entities.OfType<Scrambler>()
-            .Count(other => other != this && !other.MarkedToRemove && !other.BypassPopulationLimit &&
-                (other.Alive || other.Spawning && other.motion != null))))
-            Kill();
     }
 
     internal static bool AcceptPopulation(int active) => active < 3;
@@ -61,11 +71,17 @@ public sealed class Scrambler : ContentEnemy
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        Sync();
+        if (OnConveyor) ShowAssembly();
+        else if (motion != null) Sync();
     }
 
     protected override void UpdateController()
     {
+        if (OnConveyor)
+        {
+            AdvanceAssembly();
+            return;
+        }
         motion ??= new(Origin);
         bool allocated = motion.State == 0 && SpawnPart<ScramblerRotor>(0);
         motion.Advance(Engine.Player?.PixelOrigin ?? Origin, insideDrawWindow, allocated, Engine.RNG.NextValue,
@@ -104,7 +120,7 @@ public sealed class Scrambler : ContentEnemy
 
     protected override void OnExplode()
     {
-        for (int piece = 5; piece > 0; piece--)
+        for (int piece = OnConveyor ? 0 : 5; piece > 0; piece--)
             if (!SpawnPart<ScramblerFragment>(piece))
                 break;
         base.OnExplode();
@@ -112,6 +128,7 @@ public sealed class Scrambler : ContentEnemy
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
+        if (OnConveyor && !insideDrawWindow) return false;
         if (attacker is Weapon && motion != null && !motion.Overlaps(attacker.Hitbox))
             return false;
         return base.OnTakeDamage(attacker, ref damage);
@@ -119,6 +136,11 @@ public sealed class Scrambler : ContentEnemy
 
     protected override void OnContactDamage(Player player)
     {
+        if (OnConveyor)
+        {
+            if (insideDrawWindow && shape == 2) base.OnContactDamage(player);
+            return;
+        }
         if (!insideDrawWindow || motion == null || !motion.Overlaps(player.Hitbox))
             return;
         var before = player.Health;
@@ -127,7 +149,7 @@ public sealed class Scrambler : ContentEnemy
             motion.RegisterContact();
     }
 
-    protected override Box GetHitbox() => motion?.Bounds ?? new Box(-8, -20, 16, 32);
+    protected override Box GetHitbox() => OnConveyor ? AssemblyBox : motion?.Bounds ?? new Box(-8, -20, 16, 32);
     protected override Box GetCollisionBox() => new(-8, -28, 16, 24);
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics()

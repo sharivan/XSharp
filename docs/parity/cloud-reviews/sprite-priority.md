@@ -7,6 +7,8 @@ to priority 3 and follows high foreground tiles. `Sprite.Priority` orders
 siblings on one plane. A live OBJ1 request, such as the far side of
 [CF-0](x2-mechaniloid.md), uses a separate rear pass of the low queue.
 It precedes both low maps, including during fixed-color composition.
+The [X2 factory cover](x2-factory.md) uses OBJ0. The trace records -2 for
+OBJ0 and -1 for OBJ1. Both share the rear pass where no high BG3 separates them.
 HUDs, interface objects and explicit background
 programs use separate passes.
 

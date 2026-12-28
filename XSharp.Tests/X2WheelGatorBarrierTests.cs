@@ -58,9 +58,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Assert.Single(group.Frames).Pixels, sheet.Pixels);
         Assert.Contains(barrier, engine.GetSprites(barrier.Layer));
         Assert.Equal("actors", engine.Stage.EntityLayer(barrier));
-        var draw = typeof(BaseEngine).GetMethod("DrawWorldActors", BindingFlags.Instance | BindingFlags.NonPublic)!;
         mock.Invocations.Clear();
-        draw.Invoke(engine, [barrier.Layer]);
+        engine.DrawWorldActors(barrier.Layer);
         var call = Assert.Single(mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)));
         var palette = engine.GetPaletteByName(WheelGatorBarrier.SheetName);
         Assert.NotNull(palette);

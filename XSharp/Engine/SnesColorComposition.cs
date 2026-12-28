@@ -103,7 +103,7 @@ public abstract partial class BaseEngine
 
     private bool HasRearSprites() => sprites[0].Exists(static sprite => sprite.UsesRearPlane);
 
-    private void DrawWorldActors(int layer, bool rear = false)
+    internal void DrawWorldActors(int layer, bool rear = false)
     {
         BeginSearchlightLayer(layer);
         foreach (var sprite in sprites[layer])
