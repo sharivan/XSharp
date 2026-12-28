@@ -25,6 +25,52 @@ public sealed class X2PostedSpriteTaskTests
         return (memory, image);
     }
 
+    // Slot zero, one skipped header and a full bank. Each entry here
+    // aligns the sample just before the instruction's last bus cycle.
+    [Theory]
+    [InlineData(0, 212, 1238, 307008, 0xDD3D)]
+    [InlineData(0, 212, 860, 307008, 0xDA70)]
+    [InlineData(0, 212, 654, 307006, 0xDB01)]
+    [InlineData(0, 212, 430, 307008, 0xDD60)]
+    [InlineData(0, 212, 390, 307008, 0xDD62)]
+    [InlineData(0, 211, 1060, 307008, 0xDD8E)]
+    [InlineData(1, 212, 530, 307006, 0xDA82)]
+    [InlineData(1, 211, 832, 307008, 0xDD92)]
+    [InlineData(1, 211, 786, 307008, 0xDD95)]
+    [InlineData(16, 210, 616, 307008, 0xDA92)]
+    [InlineData(16, 210, 494, 307008, 0xDD55)]
+    [InlineData(16, 210, 470, 307006, 0xDD95)]
+    public void InterruptingTheLastColumnDoesNotReplayTheReservation(
+        int slot, int line, int h, long entry, ushort resume)
+    {
+        var (memory, image) = Posted();
+        var bank = memory.AsSpan(0x1518, 0x300);
+        bank.Clear();
+        for (int i = 0; i < slot; i++)
+            bank[48 * i + i % 2] = 2;
+        if (slot < 16)
+            for (int i = 2; i < 48; i++)
+                bank[48 * slot + i] = (byte)(0x40 + i);
+        byte[] before = (byte[])memory.Clone();
+        var placements = new X2TriggerPlacementBuffer(0);
+        var clock = new SnesNtscCpuClock(line * 1364 + h, h, line);
+        var task = X2SpriteCommandClock.FinishPostedTask(clock, memory, image, true, true, placements);
+        Assert.Equal(entry, task.BlockedNmi!.Value.Entry);
+        Assert.Equal(0x1A, task.BlockedNmi.Value.CameraColumn);
+        Assert.Equal(resume, task.BlockedNmi.Value.Continuation);
+        Assert.Equal(before, memory);
+        Assert.Equal(1, placements.AllocationCount);
+        Assert.Equal(3, task.Work.Examined); // No draw in the reservation pass.
+        if (slot < 16)
+        {
+            var actor = bank[(48 * slot)..];
+            actor[0] = 1;
+            BinaryPrimitives.WriteUInt16LittleEndian(actor[5..], 848);
+            new byte[] { 0xB0, 2, 4, 0x80, 0x34, 0xFA }.CopyTo(actor[8..]);
+        }
+        Assert.Equal(bank.ToArray(), placements.ItemSlots.ToArray());
+    }
+
     // From $CF49, 796 + 2*740 and two refreshes reach $CF4E on
     // line 216 H928..954. The next difference is one two-clock step.
     [Theory]

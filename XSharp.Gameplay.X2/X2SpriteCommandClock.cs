@@ -167,7 +167,7 @@ public static partial class X2SpriteCommandClock
 
     private static X2SpritePostMainResult Prepare(X2GraphicsInterruptTiming timing, ReadOnlySpan<byte> memory,
         ReadOnlySpan<byte> priorityCounts, ReadOnlySpan<byte> bank29, X2SpriteHdma.Origin origin,
-        out X2SpritePreparationClock preparation, X2SmallPoolPlan? pool = null)
+        out X2SpritePreparationClock preparation, X2SmallPoolPlan? pool = null, X2TriggerPlacementBuffer? placements = null)
     {
         var hdma = X2SpriteHdma.FromPublished(timing.Clock, memory, origin);
         bool afterSmall = origin == X2SpriteHdma.Origin.PostSmall || pool.HasValue;
@@ -187,7 +187,7 @@ public static partial class X2SpriteCommandClock
         var (postMain, events, hud, lists) = preparation.BeforeLists(
             Word(memory, 0x1E7A), Word(memory, 0x1E7C), Word(memory, 0x1E5D), Word(memory, 0x1E60),
             memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD], afterSmall: afterSmall, pool: pool,
-            afterTriggers: afterTriggers, pause: pause, itemSlots: memory[0x1518..0x1818]);
+            afterTriggers: afterTriggers, pause: pause, itemSlots: memory[0x1518..0x1818], placements: placements);
         preparation.Run(before, playerVisible, after, priorityCounts);
         return new(events, hud, lists, Report(timing, hdma, armor))
         {

@@ -15,6 +15,7 @@ public sealed class X2CameraColumnInterruptTests
         int item = 0x53F1 + 7 + 10 * 7;
         bank[item + 3] = 4;
         bank[item + 4] = 0x80;
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(item + 5), 848);
         var memory = X2SpriteHudTests.State(576, 577, 705, 702, enabled: false);
         memory[0x1FAD] = 0; // Synthetic directory.
         memory[0x9CE] = 0xFF;
@@ -143,8 +144,56 @@ public sealed class X2CameraColumnInterruptTests
         Assert.Equal(0, timing.Count);
     }
 
+    [Theory]
+    [InlineData(0, 16020)]
+    [InlineData(1, 16194)]
+    [InlineData(6, 17064)]
+    [InlineData(15, 18630)]
+    [InlineData(16, 17792)]
+    public void ANewLifeChargesTheWordSearchEvenWhenItFails(int occupied, int expected)
+    {
+        var (memory, bank) = RisingBand();
+        var slots = memory.AsSpan(0x1518, 0x300);
+        slots.Clear();
+        for (int i = 0; i < occupied; i++)
+            slots[48 * i + i % 2] = 2;
+        var placements = new X2TriggerPlacementBuffer(0);
+        var timing = new X2GraphicsInterruptTiming(new SnesNtscCpuClock());
+        new X2SpritePreparationClock(timing).BeforeLists(576, 705, 577, 702, 16, 16, bank, 0,
+            placements: placements, itemSlots: slots);
+        Assert.Equal(24476L - 14344 + expected, timing.Intrinsic);
+    }
+
     [Fact]
-    public void AnAllocatorStillNeedsItsOwnInstructionPathDuringAnInterrupt()
+    public void ADoubleStripUsesTheNewLinkAndAnExhaustedBankCanRetry()
+    {
+        var slots = new byte[0x300];
+        for (int i = 0; i < 16; i++)
+            slots[48 * i] = 1;
+        var bank = Bank((9, [33, 34]));
+        for (int i = 0; i < 2; i++)
+        {
+            bank[0x53F5 + i * 7] = 4;
+            bank[0x53F6 + i * 7] = 0x80;
+        }
+        var full = new X2TriggerPlacementBuffer(0);
+        // A move up and right revisits the same two rows on the vertical edge.
+        int first = X2CameraEventScan.Measure(31, 66, 32, 65, bank, placements: full, itemSlots: slots);
+        Assert.Equal(4, full.AllocationCount);
+        Assert.True(slots.AsSpan().SequenceEqual(full.ItemSlots));
+        slots[0] = slots[2 * 48] = 0;
+        var free = new X2TriggerPlacementBuffer(0);
+        var timing = new X2GraphicsInterruptTiming(new SnesNtscCpuClock());
+        new X2SpritePreparationClock(timing).BeforeLists(31, 66, 32, 65, 16, 16, bank, 0,
+            placements: free, itemSlots: slots);
+        Assert.Equal(2, free.AllocationCount);
+        Assert.Equal(0xFA02, BinaryPrimitives.ReadUInt16LittleEndian(free.ItemSlots[12..]));
+        Assert.Equal(0xFA07, BinaryPrimitives.ReadUInt16LittleEndian(free.ItemSlots[(2 * 48 + 12)..]));
+        Assert.Equal(24476L - 14344 + first - 4 * 3542 + 1770 + 2118 + 2 * 94, timing.Intrinsic);
+    }
+
+    [Fact]
+    public void ATriggerClaimSurvivesAnInterruptInTheSameScan()
     {
         var bank = Bank((9, [33]));
         bank[0x53F2] = 2;
@@ -152,9 +201,9 @@ public sealed class X2CameraColumnInterruptTests
         var clock = new SnesNtscCpuClock(224 * 1364, 0, 224);
         var timing = new X2GraphicsInterruptTiming(clock);
         var placements = new X2TriggerPlacementBuffer(0);
-        Assert.Throws<NotSupportedException>(() => new X2SpritePreparationClock(timing).BeforeLists(
-            31, 65, 32, 65, 16, 16, bank, 0, placements: placements));
+        new X2SpritePreparationClock(timing).BeforeLists(
+            31, 65, 32, 65, 16, 16, bank, 0, placements: placements);
         Assert.Single(placements.Added);
-        Assert.Equal(0, timing.Count);
+        Assert.Equal(1, timing.Count);
     }
 }

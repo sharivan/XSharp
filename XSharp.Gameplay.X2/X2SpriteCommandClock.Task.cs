@@ -19,12 +19,15 @@ public static partial class X2SpriteCommandClock
     /// From $CF49 on a posted task zero to the $810A test of slot one.
     /// Supply live WRAM before the copy, a headerless image for metadata,
     /// and the two command cache states. The CPU clock advances, inputs
-    /// remain read-only. Requires the ordinary HUD and no active HDMA.
+    /// remain read-only. Supply a placement buffer to reserve new actors
+    /// during the camera scan. The updated item bank only affects the next
+    /// actor pass. Requires the ordinary HUD and no active HDMA.
     /// A blocked NMI here consumes a display before the scheduler can
     /// acknowledge $09CE. The remaining task scan is outside this interval.
     /// </summary>
     public static X2PostedSpriteTaskResult FinishPostedTask(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
-        ReadOnlySpan<byte> image, bool previousResident, bool commandResident)
+        ReadOnlySpan<byte> image, bool previousResident, bool commandResident,
+        X2TriggerPlacementBuffer? placements = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ValidateTriggerReturn(memory);
@@ -49,7 +52,8 @@ public static partial class X2SpriteCommandClock
 
         var timing = new X2GraphicsInterruptTiming(clock);
         var bank = image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default;
-        var prepared = Prepare(timing, memory, counts, bank, X2SpriteHdma.Origin.PostTriggers, out var preparation);
+        var prepared = Prepare(timing, memory, counts, bank, X2SpriteHdma.Origin.PostTriggers, out var preparation,
+            placements: placements);
         var command = RunPrepared(timing, work, previousResident, commandResident);
         long returned = clock.MasterCycles;
         preparation.ReturnToSlotOne(knownCleanup: true);

@@ -291,7 +291,11 @@ the instructions for height misses, occupied markers and the exit at the
 first subsequent miss. Each initial miss adds 326 clocks. The first
 occupied record adds 386 clocks through the end of a column, with 440 for
 each subsequent occupied record. A final height miss adds 172 clocks.
-Scans that call the allocator still require an uninterrupted interval.
+The [allocation clock](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Placement.cs)
+also follows the free-marker path, including occupied header words, the
+full pool return and publication. This covers the reviewed trigger,
+Scriver and [placed life](x2-moth-interrupt-boundary.md#when-the-last-marker-is-free)
+paths. Each new claim is visible on a subsequent strip.
 The weather HDMA path still requires empty columns. Without HDMA, the
 earlier entries can follow a populated column with a live item link.
 

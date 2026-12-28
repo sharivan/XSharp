@@ -56,7 +56,39 @@ work. Seven initial misses and one occupied hit followed by a miss
 give 11,504 + 7 × 326 + 558 = 14,344 clocks for the scan. A retained
 link in an empty slot cannot justify this path. The test requires a
 unique active $1518-bank owner with the correct selector and subtype,
-even when invisible. The allocator path is still unsupported.
+even when invisible.
+
+### When the last marker is free
+
+[The original column builder and scanner](../../tools/parity/test_x2_life_allocation.py)
+give these alternatives for the same strip. The counts start at $DC50,
+include its RTS and exclude the caller, refresh and interrupt service.
+
+| Status before column $1A | Scan clocks | Result |
+| --- | ---: | --- |
+| Already marked | 14,344 | No call to $DA70 |
+| First header vacant | 16,020 | $1518 takes the marker |
+| One occupied word | 16,194 | $1548 takes the marker |
+| Fifteen occupied words | 18,630 | $17E8 takes the marker |
+| Sixteen occupied words | 17,792 | No marker written. Retry on a later search. |
+
+$DA82 checks the full header word. Even a zero occupancy byte with a
+nonzero routine skips one vacancy for 174 clocks. The new owner keeps
+its previous fractions, speed, contact flags and all bytes outside
+the nine writes at +0, +5..6 and +8..13. The priority queues for this
+pass were already constructed. No sprite is added on reservation.
+Setup, launch and apex precede the first possible draw.
+
+Supply a per-search `X2TriggerPlacementBuffer` to `FinishPostedTask`.
+Its `ItemSlots` holds the changed bank after a claim or the unchanged
+bank on exhaustion. An empty span means the item allocator did not run.
+Both strips see any successful claim immediately. The instruction clock
+uses the decision recorded during the search, so an NMI at $DD60,
+$DD92 or either return from $DA70 never reserves another slot.
+[Posted task tests](../../XSharp.Tests/X2PostedSpriteTaskTests.cs)
+vary the initial line and horizontal phase across twelve such boundaries.
+These controls keep the observed ninth column separate from the later
+allocation. They do not identify the actual occupancy in the recording.
 
 ## From the interrupt back to the scheduler
 

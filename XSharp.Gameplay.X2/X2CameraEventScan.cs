@@ -7,22 +7,24 @@ namespace XSharp.Gameplay.X2;
 /// placements already occupied by live actors. Supply their current
 /// $7E:FA02 table addresses. Supply an optional free-slot mask
 /// for camera locks, object and palette splitters and supported enemies.
+/// Placed extra lives require the live $1518 bank including stale bytes.
 /// </summary>
 public static class X2CameraEventScan
 {
     public static int Measure(ushort previousX, ushort previousY, ushort x, ushort y,
         ReadOnlySpan<byte> bank29 = default, int stage = 0, ReadOnlySpan<ushort> linkedPlacements = default,
-        X2TriggerPlacementBuffer? placements = null) =>
-        Measure(previousX, previousY, x, y, out _, bank29, stage, linkedPlacements, placements);
+        X2TriggerPlacementBuffer? placements = null, ReadOnlySpan<byte> itemSlots = default) =>
+        Measure(previousX, previousY, x, y, out _, bank29, stage, linkedPlacements, placements, itemSlots: itemSlots);
 
     // One horizontal visit and ten vertical visits at most. Preserve the
     // decision path during the single pass that may allocate live actors.
     internal struct ColumnTiming
     {
         public int Misses;
-        public int Occupied;
+        public int Hits;
         public bool TrailingMiss;
-        public bool AllocatorCalled;
+        public int FirstAllocation;
+        public int AllocationCount;
     }
 
     // A populated column can execute record and allocation code even when
@@ -34,6 +36,8 @@ public static class X2CameraEventScan
         ReadOnlySpan<byte> itemSlots = default)
     {
         columns.Clear();
+        if (!itemSlots.IsEmpty && itemSlots.Length != 0x300)
+            throw new ArgumentException("Expected the complete X2 item bank.", nameof(itemSlots));
         visitedRecords = false;
         bool right = unchecked((short) (previousX - x)) < 0;
         bool horizontal = previousX >> 5 != x >> 5;
@@ -75,6 +79,7 @@ public static class X2CameraEventScan
         ReadOnlySpan<byte> itemSlots, ref bool visitedRecords, out ColumnTiming visit)
     {
         visit = default;
+        visit.FirstAllocation = placements?.AllocationCount ?? 0;
         // $DCF7 tests the high three bits before indexing the pointer pair.
         int column = unchecked((ushort) x) >> 5;
         if (column >= 256)
@@ -109,19 +114,22 @@ public static class X2CameraEventScan
                 }
                 clocks += matched ? 346 : 54 + 154 - 72;
                 matched = true;
+                // The vertical strip can revisit a horizontal claim before
+                // the new actor has ever run. Always use the latest headers.
+                var slots = placements != null && !placements.ItemSlots.IsEmpty ? placements.ItemSlots : itemSlots;
                 if (linkedPlacements.Contains((ushort) address) || placements?.Owns((ushort) address) == true ||
-                    HasPlacedItem(itemSlots, (ushort) address, bank[pos..]))
+                    HasPlacedItem(slots, (ushort) address, bank[pos..]))
                 {
-                    visit.Occupied++;
                     clocks += 94; // $DD34..DD39 skips the occupied placement.
                 }
                 else if (placements != null)
                 {
-                    visit.AllocatorCalled = true;
-                    clocks += placements.Allocate(bank, pos, (ushort) address);
+                    clocks += placements.Allocate(bank, pos, (ushort) address, visit.Hits, slots);
+                    visit.AllocationCount++;
                 }
                 else
                     throw new NotSupportedException("An X2 event in the search band needs live allocation state.");
+                visit.Hits++;
             }
             address += 5;
             position = BinaryPrimitives.ReadUInt16LittleEndian(bank[(pos + 5)..]);
