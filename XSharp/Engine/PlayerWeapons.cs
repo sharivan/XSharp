@@ -36,7 +36,7 @@ public abstract partial class BaseEngine
         X2WeaponPool() is not { Pool.HasFree: false } && Entities.Count < Consts.MAX_ENTITIES;
 
     // $02:D8C6 scans nine 64-byte records. X1 uses part of this range for enemies.
-    internal SnesObjectPoolController X3WeaponPool() => UseOriginalObjectSlots
+    public SnesObjectPoolController X3WeaponPool() => UseOriginalObjectSlots
         ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X3) : null;
 
     private bool IsEquipmentActionAvailable(SpecialWeaponDefinition definition)
