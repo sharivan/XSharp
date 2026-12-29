@@ -424,6 +424,15 @@ mais de uma vez por quadro.
 
 ### Mega Man X
 
+- **Contato e movimento.** No [apoio segmentado](../native-code/x1/x1-shared-82c648.md),
+  dois segmentos podem carregar X no mesmo percurso da lista. No ensaio
+  horizontal da visita 116, deslocar a entrada em um pixel elimina o
+  primeiro contato. No [salto de Chill Penguin](../native-code/x1/x1-shared-81b942.md),
+  a CPU aplica a velocidade ao deslocamento antes de limitá-la. No
+  controle isolado de gravidade seca com normalização do resto, as
+  velocidades voltam a coincidir na visita 94 e a distância acumulada
+  ainda difere em 56/256 de pixel. Conferir o chamador da física na
+  luta com terreno, inclusive no primeiro contato após o ápice.
 - **Entrada na fase e movimento.** Foram traçadas a admissão pela câmera,
   as condições dos checkpoints, a queda, o embarque no veículo na fase 08,
   a passagem de portas e as poses de resgate. Nos [oito checkpoints](../native-spawn-delay/README.md)
@@ -457,6 +466,17 @@ mais de uma vez por quadro.
 
 ### Mega Man X2
 
+- **Introdução.** No [percurso de moto](../native-intro-effects/README.md)
+  o inimigo lê zero na passagem 556. A moto publica quatro em `$1F53`
+  com X em 4072 e anda mais doze pixels. Cannon Driver lê o sinal na
+  passagem 557. Preservar essa ordem ao integrar os dois seguidores.
+  A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
+  duas execuções nativas. Ainda falta a comparação contínua da engine.
+- **Moth.** As [interrupções de controle](p01-moth-interrupt.md)
+  suspendem a coluna da barra e o retorno da tarefa. A mesma entrada
+  no agendador pode levar a listas de DMA diferentes nas duas rotas.
+  Usar as [medições de entrada](engine-replies.md#december-29--eng-20261229-02--first-x2-moth-admission)
+  para investigar a fase anterior à primeira chamada do jogador.
 - **Fases e cenário.** Foram levantados os despachos de eventos, os
   limites de câmera, o fluxo de portas, a [água de Bubble Crab](engine-replies.md#x2-stage-03-water-in-the-recorded-scene)
   e os [dois percursos de revanche](linux-x2-rematch.md). Na revanche,
@@ -495,11 +515,21 @@ mais de uma vez por quadro.
   colunas 5856 e 5888. Os dois trabalhos de carregamento antecedem Mac e
   [Hangerter](../native-code/x3/x3-actor-hangerter.md) na visita 327.
   A chamada `08:B9AF` → `04:D130` em 372 precede `$09DA=$0200` em 373.
-  Retomar `test_x3_intro_return.py` a partir daí. Faltam combate, resgate
-  e troca posterior, com os limites em `08:BC25` e `03:AD9C`. Há também
+  O [combate com Mac](../native-code/x3/x3-shared-08bc25.md) tem
+  duas durações após o golpe letal. A decisão de ataque pode pular a
+  inicialização em 180. O primeiro decréscimo parte de zero e o intervalo
+  passa a 256 visitas. O [resgate](../native-code/x3/x3-shared-03ad9c.md)
+  controlado chega à troca de coordenadas em 1409, à restauração da vida
+  em 1788 e ao consumo do pedido em 1789. Falta encadear esses controles
+  desde a entrada natural e verificar o primeiro movimento de X. Há também
   controles do REX-2000, dos efeitos dos transportadores e das poses da
   sequência final. Os [blocos semelhantes a X2](../native-code/x3/x3-shared-01ed81.md)
   foram chamados diretamente. O uso regular desses blocos por X3 segue em aberto.
+- **Catfish.** No [início e na subida](p04-catfish-interrupts.md), três
+  palavras de retorno já estavam fora da pilha ativa. Em [Frost Shield](p02-frost-list-interrupts.md),
+  a rotina pode manter o endereço da entidade na pilha enquanto X indexa
+  uma tabela. Os testes distinguem os 21 retornos com a postagem ainda
+  ocupada e o controle em que a limpeza antecede a interrupção.
 - **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
   [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),
   [primeiro plano](linux-x3-foreground.md), correnteza e efeitos secundários.

@@ -46,6 +46,14 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `06:F3E3` | `05 F5` | `06` | `06:F505` | `00:B47E` | Selector table base $06:F3C3 plus Y=$20, read as a word into DP+$10. The later indirect read uses DBR=$06. |
 | `00:B71E` | `30 B7` | `00` | `00:B730` | `00:8148` | Immediate from $00:B71D written to low WRAM $0092 by $00:81A6 for X=$60. The scheduler uses that word on the status-one path. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `08:8000` | `040000` | `00:802B` | 786 | 2 | 2 | 1572 | DBR=$08 after PLB. X descends by two from $0622 to zero. The first store seeds $7E:2622 with $2400. Includes the port pair bypassed by the queue jump at $7E:22CC. The copy establishes the extent, not the reachability of every instruction. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -581,6 +589,7 @@ Worker entry and the two selector-index calculations.
 
 - `docs/parity/x23-movies/README.md`
 - `EnemyExtractor/Cpu65816.cs`
+- `tools/parity/test_native_matrix_pair.py`
 
 ## Open questions
 

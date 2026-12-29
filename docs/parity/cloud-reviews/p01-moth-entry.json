@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "rom": "637079014421563283cded6aeaa0604597b2e33c",
+  "cases": {
+    "MN": {
+      "proof": {
+        "samples": 496,
+        "images": 21,
+        "callbacks": 10944,
+        "domains": [
+          "WRAM",
+          "VRAM",
+          "CGRAM",
+          "OAM",
+          "APURAM"
+        ],
+        "warnings": [
+          {
+            "waterboxHashMismatch": 1,
+            "x11BadMatch": 2
+          },
+          {
+            "waterboxHashMismatch": 1,
+            "x11BadMatch": 2
+          },
+          {
+            "waterboxHashMismatch": 1,
+            "x11BadMatch": 2
+          }
+        ],
+        "emulator": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+        "module": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016"
+      },
+      "ports": 13253,
+      "ready": {
+        "checked": 6105,
+        "setup": 1,
+        "updates": 164,
+        "draw": 130,
+        "release": 188
+      },
+      "starts": 470,
+      "players": 305,
+      "holds": 25,
+      "acknowledgements": 471,
+      "lastTwelve": 10,
+      "dma": {
+        "oam": [
+          470,
+          255680
+        ],
+        "full": [
+          24,
+          12288
+        ],
+        "partial": [
+          124,
+          11904
+        ],
+        "general": [
+          171,
+          61152
+        ],
+        "tiles": [
+          522,
+          24464
+        ]
+      },
+      "firstSizes": [
+        544,
+        224,
+        64
+      ],
+      "producers": 396
+    },
+    "MB": {
+      "proof": {
+        "samples": 496,
+        "images": 21,
+        "callbacks": 11231,
+        "domains": [
+          "WRAM",
+          "VRAM",
+          "CGRAM",
+          "OAM",
+          "APURAM"
+        ],
+        "warnings": [
+          {
+            "waterboxHashMismatch": 1,
+            "x11BadMatch": 2
+          },
+          {
+            "waterboxHashMismatch": 1,
+            "x11BadMatch": 2
+          },
+          {
+            "waterboxHashMismatch": 1,
+            "x11BadMatch": 2
+          }
+        ],
+        "emulator": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+        "module": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016"
+      },
+      "ports": 13558,
+      "ready": {
+        "checked": 6105,
+        "setup": 1,
+        "updates": 164,
+        "draw": 130,
+        "release": 188
+      },
+      "starts": 472,
+      "players": 307,
+      "holds": 23,
+      "acknowledgements": 473,
+      "lastTwelve": 12,
+      "dma": {
+        "oam": [
+          472,
+          256768
+        ],
+        "full": [
+          38,
+          19456
+        ],
+        "partial": [
+          88,
+          8448
+        ],
+        "general": [
+          195,
+          73856
+        ],
+        "tiles": [
+          576,
+          28224
+        ]
+      },
+      "firstSizes": [
+        544,
+        96,
+        384,
+        64,
+        224,
+        64
+      ],
+      "producers": 393
+    }
+  },
+  "firstClockChanges": {
+    "7E2000": [
+      190,
+      -14
+    ],
+    "7E2042": [
+      190,
+      6320
+    ],
+    "008105": [
+      190,
+      6360
+    ],
+    "0098D6": [
+      190,
+      6360
+    ],
+    "00CEA4": [
+      190,
+      6360
+    ],
+    "00CEA8": [
+      189,
+      20642
+    ],
+    "00812B": [
+      189,
+      25910
+    ]
+  }
+}

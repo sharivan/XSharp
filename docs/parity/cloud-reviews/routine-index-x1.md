@@ -1,6 +1,6 @@
 # X1 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 491 fichas · 1.869 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 497 fichas · 1.887 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -69,7 +69,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:801B`](../native-code/x1/x1-pool-f793-2d.md) | `00001B` | First-form Sigma firing sequence and parent-linked projectile | 0 | 370/681 | 29/74 | [2](../native-code/x1/x1-pool-f793-2d.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-pool-f793-2e.md) | `00001B` | Fortress actor $69, its falling $2E shots and the two-way split | 0 | 600/953 | 47/96 | [4](../native-code/x1/x1-pool-f793-2e.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-service-828011.md) | `00001B` | Palette program loader, destination displacement and status restoration | 1 | 89/109 | 4/5 | [3](../native-code/x1/x1-service-828011.md#open-questions) |
-| [`80:801B`](../native-code/x1/x1-shared-8087a2.md) | `00001B` | Long command requests, synchronous transfer control and the queued alternative | 0 | 233/671 | 7/60 | [4](../native-code/x1/x1-shared-8087a2.md#open-questions) |
+| [`80:801B`](../native-code/x1/x1-shared-8087a2.md) | `00001B` | Long command requests, synchronous transfer control and the queued alternative | 0 | 233/671 | 8/60 | [4](../native-code/x1/x1-shared-8087a2.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-shared-80b301.md) | `00001B` | Stage transfer lists, worker completion and VRAM queue publication | 7 | 388/460 | 20/32 | [3](../native-code/x1/x1-shared-80b301.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-shared-819ffa.md) | `00001B` | Player shot command selection between weapon admission and slot activation | 0 | 454/560 | 38/91 | [3](../native-code/x1/x1-shared-819ffa.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-shared-84a097.md) | `00001B` | Thirty-two directions from explicit points or the player position | 0 | 532/766 | 39/78 | [3](../native-code/x1/x1-shared-84a097.md#open-questions) |
@@ -78,6 +78,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:81A1`](../native-code/x1/x1-shared-80ee49.md) | `0001A1` | Options repeat delay, opposing directions and paired row redraws | 1 | 152/159 | 16/20 | [4](../native-code/x1/x1-shared-80ee49.md#open-questions) |
 | [`80:81BB`](../native-code/x1/x1-service-80e596.md) | `0001BB` | Six button masks, remapping conflicts and weapon-switch edges | 0 | 178/283 | 18/44 | [4](../native-code/x1/x1-service-80e596.md#open-questions) |
 | [`80:82C8`](../native-code/x1/x1-service-8082c8.md) | `0002C8` | NMI display gates, VRAM clears and three DMA queues | 4 | 142/158 | 10/15 | [3](../native-code/x1/x1-service-8082c8.md#open-questions) |
+| [`80:83C5`](../native-code/x1/x1-shared-8083c8.md) | `0003C5` | Four Mode 7 port writes after the inline queue jump | 4 | 8/8 | n/a | [3](../native-code/x1/x1-shared-8083c8.md#open-questions) |
 | [`80:852C`](../native-code/x1/x1-shared-808556.md) | `00052C` | Startup status gates, retained settings and the skip branch with a saved index | 5 | 171/171 | 16/16 | [3](../native-code/x1/x1-shared-808556.md#open-questions) |
 | [`80:88A2`](../native-code/x1/x1-shared-8088a2.md) | `0008A2` | X1 positional requests, signed offsets and the interrupt queue | 1 | 464/1.223 | 32/106 | [5](../native-code/x1/x1-shared-8088a2.md#open-questions) |
 | [`80:891B`](../native-code/x1/x1-shared-80891b.md) | `00091B` | Transition display reset, direct-page aliases and deferred register writes | 4 | 500/669 | 22/34 | [3](../native-code/x1/x1-shared-80891b.md#open-questions) |
@@ -158,7 +159,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D25A`](../native-code/x1/x1-event-1b.md) | `00525A` | Bee Blader's two-pass foreground edits | 3 | 371/393 | 26/32 | [4](../native-code/x1/x1-event-1b.md#open-questions) |
 | [`80:D267`](../native-code/x1/x1-actor-creeper.md) | `005267` | Creeper held-state checks and retirement | 0 | 198/409 | 23/40 | [3](../native-code/x1/x1-actor-creeper.md#open-questions) |
 | [`80:D267`](../native-code/x1/x1-actor-sky-claw.md) | `005267` | Sky Claw blast scheduling and the previous visibility flag | 0 | 164/357 | 19/43 | [4](../native-code/x1/x1-actor-sky-claw.md#open-questions) |
-| [`80:D267`](../native-code/x1/x1-chill-penguin.md) | `005267` | Chill Penguin attack selection, recovery and hit overrides | 0 | 154/381 | 9/39 | [3](../native-code/x1/x1-chill-penguin.md#open-questions) |
+| [`80:D267`](../native-code/x1/x1-chill-penguin.md) | `005267` | Chill Penguin attack selection, recovery and hit overrides | 0 | 257/381 | 20/39 | [3](../native-code/x1/x1-chill-penguin.md#open-questions) |
 | [`80:D267`](../native-code/x1/x1-event-07.md) | `005267` | Unplaced proximity trigger for actor $02 | 0 | 184/252 | 20/31 | [3](../native-code/x1/x1-event-07.md#open-questions) |
 | [`80:D267`](../native-code/x1/x1-event-14.md) | `005267` | Two-stage activation of the segmented enemy and its camera bounds | 20 | 725/779 | 47/61 | [4](../native-code/x1/x1-event-14.md#open-questions) |
 | [`80:D267`](../native-code/x1/x1-pool-f3cf-1f.md) | `005267` | Bee Blader rotor allocation, following and upward launch | 13 | 398/455 | 35/42 | [8](../native-code/x1/x1-pool-f3cf-1f.md#open-questions) |
@@ -189,7 +190,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D2F4`](../native-code/x1/x1-pool-f336-0a.md) | `0052F4` | Paired actor with parent-controlled contact and detached motion | 8 | 456/497 | 34/48 | [4](../native-code/x1/x1-pool-f336-0a.md#open-questions) |
 | [`80:D2F4`](../native-code/x1/x1-pool-f336-0c.md) | `0052F4` | Stage $01 horizontal region controller and linked actor | 0 | 132/351 | 10/26 | [6](../native-code/x1/x1-pool-f336-0c.md#open-questions) |
 | [`80:D2F4`](../native-code/x1/x1-pool-f336-10.md) | `0052F4` | Stage 05 delayed falling supports | 1 | 257/262 | 29/33 | [3](../native-code/x1/x1-pool-f336-10.md#open-questions) |
-| [`80:D2F4`](../native-code/x1/x1-pool-f336-12.md) | `0052F4` | Chill Penguin blizzard controller, delayed request and player push | 0 | 173/416 | 14/37 | [4](../native-code/x1/x1-pool-f336-12.md#open-questions) |
+| [`80:D2F4`](../native-code/x1/x1-pool-f336-12.md) | `0052F4` | Chill Penguin blizzard controller, delayed request and player push | 0 | 220/416 | 21/37 | [4](../native-code/x1/x1-pool-f336-12.md#open-questions) |
 | [`80:D2F4`](../native-code/x1/x1-pool-f336-15.md) | `0052F4` | Stage 09 auxiliary door and its separate opening signal | 0 | 263/311 | 10/17 | [3](../native-code/x1/x1-pool-f336-15.md#open-questions) |
 | [`80:D2F4`](../native-code/x1/x1-pool-f336-16.md) | `0052F4` | Stage $05 type 0 ID $16 moves the player left through a three-row gate | 0 | 195/388 | 9/24 | [2](../native-code/x1/x1-pool-f336-16.md#open-questions) |
 | [`80:D2F6`](../native-code/x1/x1-pool-f336-03.md) | `0052F6` | Hoganmer's breakable shield in the type 0 pool | 0 | 94/334 | 9/27 | [4](../native-code/x1/x1-pool-f336-03.md#open-questions) |
@@ -254,7 +255,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D44D`](../native-code/x1/x1-shared-83a232.md) | `00544D` | Charged Boomerang Cutter, setup and optional trail allocation | 3 | 63/63 | 1/1 | [3](../native-code/x1/x1-shared-83a232.md#open-questions) |
 | [`80:D44D`](../native-code/x1/x1-shared-83a3c4.md) | `00544D` | Shotgun Ice sled, signed gun offsets and cap rearming | 2 | 41/41 | 2/2 | [4](../native-code/x1/x1-shared-83a3c4.md#open-questions) |
 | [`80:D4A0`](../native-code/x1/x1-shared-8782cc.md) | `0054A0` | Charged cutter trail, owner history and marker timing | 2 | 40/40 | 2/2 | [3](../native-code/x1/x1-shared-8782cc.md#open-questions) |
-| [`80:D4A3`](../native-code/x1/x1-pool-f793-06.md) | `0054A3` | Chill Penguin ice volley, projectile $06 and fragment allocation | 0 | 413/704 | 37/71 | [3](../native-code/x1/x1-pool-f793-06.md#open-questions) |
+| [`80:D4A3`](../native-code/x1/x1-pool-f793-06.md) | `0054A3` | Chill Penguin ice volley, projectile $06 and fragment allocation | 0 | 464/704 | 42/71 | [3](../native-code/x1/x1-pool-f793-06.md#open-questions) |
 | [`80:D4A3`](../native-code/x1/x1-pool-f793-0d.md) | `0054A3` | Bee Blader burst rounds and turning missiles | 26 | 557/644 | 42/67 | [6](../native-code/x1/x1-pool-f793-0d.md#open-questions) |
 | [`80:D4A3`](../native-code/x1/x1-pool-f793-12.md) | `0054A3` | Hostile selector $12 links to its parent and gates updates by timer parity | 0 | 314/394 | 28/43 | [6](../native-code/x1/x1-pool-f793-12.md#open-questions) |
 | [`80:D4A3`](../native-code/x1/x1-pool-f793-1b.md) | `0054A3` | Boomer Kuwanger horn launch, steering and catch | 0 | 339/534 | 29/52 | [2](../native-code/x1/x1-pool-f793-1b.md#open-questions) |
@@ -397,6 +398,10 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`81:B50C`](../native-code/x1/x1-shared-81bb4d.md) | `00B50C` | Chill Penguin defeat return, pose clock and rematch exit | 1 | 18/18 | 3/3 | [4](../native-code/x1/x1-shared-81bb4d.md#open-questions) |
 | [`81:B536`](../native-code/x1/x1-shared-81b536.md) | `00B536` | Chill Penguin admission, first descent and floor timing | 2 | 38/38 | 1/1 | [3](../native-code/x1/x1-shared-81b536.md#open-questions) |
 | [`81:B61F`](../native-code/x1/x1-pool-f793-1a.md) | `00B61F` | Chill Penguin breath, sculptures, freeze requests and fragments | 0 | 474/930 | 48/104 | [3](../native-code/x1/x1-pool-f793-1a.md#open-questions) |
+| [`81:B61F`](../native-code/x1/x1-shared-81b646.md) | `00B61F` | Chill Penguin five action rows, body contact map and four rectangles | 6 | 50/50 | n/a | [3](../native-code/x1/x1-shared-81b646.md#open-questions) |
+| [`81:B78C`](../native-code/x1/x1-shared-81b79d.md) | `00B78C` | Chill Penguin lever aim at center, request and release | 11 | 109/109 | 10/10 | [3](../native-code/x1/x1-shared-81b79d.md#open-questions) |
+| [`81:B884`](../native-code/x1/x1-shared-81b891.md) | `00B884` | Chill Penguin slide setup, collision switch and rebounds | 9 | 75/75 | 6/6 | [3](../native-code/x1/x1-shared-81b891.md#open-questions) |
+| [`81:B931`](../native-code/x1/x1-shared-81b942.md) | `00B931` | Chill Penguin jump aim, apex and post-motion speed limit | 8 | 78/78 | 6/6 | [3](../native-code/x1/x1-shared-81b942.md#open-questions) |
 | [`81:BF52`](../native-code/x1/x1-shared-81bf52.md) | `00BF52` | Chill Penguin paired sculpture requests and projectile slot contention | 0 | 155/420 | 11/40 | [4](../native-code/x1/x1-shared-81bf52.md#open-questions) |
 | [`81:C395`](../native-code/x1/x1-actor-iworm.md) | `00C395` | Iworm emergence, terrain probes and life requests | 0 | 294/555 | 33/58 | [5](../native-code/x1/x1-actor-iworm.md#open-questions) |
 | [`81:C429`](../native-code/x1/x1-shared-81c9c4.md) | `00C429` | Launch Octopus defeat return, pose clock and rematch exit | 1 | 21/21 | 4/4 | [4](../native-code/x1/x1-shared-81c9c4.md#open-questions) |
@@ -424,6 +429,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`82:BE13`](../native-code/x1/x1-shared-82c125.md) | `013E13` | Linked head, four eight-tick turning arcs and a signed half-step | 2 | 110/110 | 15/16 | [3](../native-code/x1/x1-shared-82c125.md#open-questions) |
 | [`82:C38C`](../native-code/x1/x1-shared-82c4e5.md) | `01438C` | Terminal segment defeat, two retirement routes and six moving drop attempts | 1 | 151/196 | 6/18 | [3](../native-code/x1/x1-shared-82c4e5.md#open-questions) |
 | [`82:C3B7`](../native-code/x1/x1-shared-82c533.md) | `0143B7` | Segment contact before delayed motion, curved support and player displacement | 1 | 226/226 | 26/28 | [3](../native-code/x1/x1-shared-82c533.md#open-questions) |
+| [`82:C3E0`](../native-code/x1/x1-shared-82c648.md) | `0143E0` | Stage 01 successive segment carries and an unlinked flat support test | 9 | 42/42 | 5/5 | [3](../native-code/x1/x1-shared-82c648.md#open-questions) |
 | [`82:C78C`](../native-code/x1/x1-shared-82c7ce.md) | `01478C` | Segmented enemy hit precedence and the delayed terminal defeat | 44 | 65/65 | 3/3 | [5](../native-code/x1/x1-shared-82c7ce.md#open-questions) |
 | [`82:DB76`](../native-code/x1/x1-shared-82de86.md) | `015B76` | Bosspider preparation, script clock and unsnapped return | 2 | 202/207 | 17/19 | [4](../native-code/x1/x1-shared-82de86.md#open-questions) |
 | [`82:DB76`](../native-code/x1/x1-shared-82dfc0.md) | `015B76` | Bosspider defeat submission, scattered effects and fixed-color transfer | 9 | 244/246 | 19/20 | [9](../native-code/x1/x1-shared-82dfc0.md#open-questions) |

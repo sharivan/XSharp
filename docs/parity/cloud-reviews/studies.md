@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 167 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 168 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -74,6 +74,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-hologram-window` | [X2 · Hologram pose transfer and dialogue opening](../native-hologram-window/README.md) |
 | `native-hurt-window` | [X2 damage and the first update out of recoil](../native-hurt-window/README.md) |
 | `native-ice-handoff` | [X3 stage 02 ice on both sides of the slope](../native-ice-handoff/README.md) |
+| `native-intro-effects` | [X2 opening trail and the bike handoff](../native-intro-effects/README.md) |
 | `native-kangaroo-inputs` | [Kangaroo landing and dash jump in X3](../native-kangaroo-inputs/README.md) |
 | `native-kangaroo-release` | [Damage during the X3 Kangaroo drill release](../native-kangaroo-release/README.md) |
 | `native-kangaroo-turns` | [X3 Kangaroo turns from idle](../native-kangaroo-turns/README.md) |

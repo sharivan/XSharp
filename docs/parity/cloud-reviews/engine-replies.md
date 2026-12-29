@@ -3147,3 +3147,32 @@ Both include one initial register observation. From 484 to 495 the
 burner case admits 12 player tasks and the neons case 10. Replacing
 the live phase with a fixed delay common to both routes would lose
 that distinction.
+
+### December 29 · ENG-20261229-02 · X2 READY and the first DMA lists
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+The [entry check](p01-moth-entry.md) now covers both Moth recordings
+from the active transfer to the first player task and through display 495.
+
+- Begin at the pending branch operand `$00:83FA`. The first vector
+  stacks `$00:83DF`. It takes 23 held posts and the six-descriptor
+  scheduler scan to reach the first admission at 24. Retain the CPU
+  counter and field parity separately from low WRAM.
+- Count one READY setup and 164 repeated tasks. Check `$1CF8` after
+  the effects, cameras and display work. At 188 the gate opens for
+  the next task. All 6,105 control bytes per entrance agree. Both
+  reach `$00:CEA4` at the same clock on 189 with only the OAM transfer
+  charged on entry.
+- Neons publishes two general descriptors at `$08:CA56`. Burner
+  publishes two at `$00:8773` before that pair. At the first player
+  return burner is 20,642 master clocks later. Its scheduler clears
+  25,910 later. At 190 it consumes six transfers against three, with
+  a 96-byte palette transfer in addition to the extra descriptors.
+  Charge payloads on consumption. The 160-byte tile cursor first
+  consumed at 212 includes 16 bytes of headers.
+
+The CPU gate was executed separately. The absolute beam phase is
+still observed. The remaining integration check is to carry that
+phase from startup through the join at 475 without reseeding it.
+The [study index](studies.md) includes both Frost studies and now
+lists 168 notebooks.

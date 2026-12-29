@@ -1,0 +1,76 @@
+{
+  "id": "x1-shared-8083c8",
+  "game": "X1",
+  "title": "Four Mode 7 port writes after the inline queue jump",
+  "summary": "X1 USA file $0003C8, source $80:83C8, execution at $80:83C8. The CPU can fetch these 17 bytes in place. With M8 and DBR=$86, direct entry writes zero then one to each of $211B and $211C, in that order. The preceding queue jump goes to $80:BA09, skipping the entire sequence. The next instruction after the RTS begins a separate display selector at $80:83D9.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "tools/parity/test_native_matrix_pair.py",
+    "docs/parity/native-select-packets/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "8083C5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Independent control at the end of the short inline queue.",
+      "notes": {
+        "8083C5": "Unconditional tail jump. The following opcode is not a return site."
+      }
+    },
+    {
+      "at": "8083C8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Direct entry with byte accumulator. No index operand depends on X width.",
+      "notes": {
+        "8083C8": "Write zero to M7A. STZ does not set Z.",
+        "8083CB": "Load the low accumulator with one. Clear N and Z and preserve the hidden high byte.",
+        "8083CD": "Complete the two writes to M7A. With the usual Mode 7 latch the pair encodes $0100.",
+        "8083D0": "Restart the write pair with zero at M7B.",
+        "8083D3": "Reload one even though the preceding store did not change A.",
+        "8083D5": "Complete the two M7B writes. No product register is read in the fragment.",
+        "8083D8": "Short return. The direct-entry probe stops here with A low = 1. There is no internal stack or direct-page traffic."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "PPU ports",
+      "offset": "$211B",
+      "size": 1,
+      "meaning": "Two successive byte writes to M7A. The latch is internal to the PPU. The test observes the CPU bus only.",
+      "refs": [
+        "8083C8",
+        "8083CD"
+      ]
+    },
+    {
+      "base": "PPU ports",
+      "offset": "$211C",
+      "size": 1,
+      "meaning": "Two successive byte writes to M7B. The latch is internal to the PPU. The test observes the CPU bus only.",
+      "refs": [
+        "8083D0",
+        "8083D5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8083C6",
+      "width": 2,
+      "bank": "80",
+      "target": "80BA09",
+      "use": "8083C5",
+      "meaning": "Tail transfer to the $7E:F000 inline packet consumer."
+    }
+  ],
+  "gaps": [
+    "The three sources are identical. The known queue path bypasses them. No ordinary caller is established. Check indirect jumps or return-address manipulation before treating the writes as live.",
+    "The observed contract is M8, X8 or X16, D and indices preserved, C, V, decimal and interrupt flags unchanged. A different accumulator width would change the immediate length. The DBR must expose PPU ports.",
+    "A simultaneous write from another context can change the shared latch. Timing, multiplication, display effects and XSharp parity are untested."
+  ]
+}

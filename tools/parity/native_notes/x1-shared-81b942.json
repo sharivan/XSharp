@@ -1,0 +1,396 @@
+{
+  "id": "x1-shared-81b942",
+  "game": "X1",
+  "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+  "summary": "X1 USA v1.0, $81:B942 at headerless file offset $00B942. The boss saves integer aim on visit one. The first movement waits until 33, one visit later than the lever jump. The first negative upward speed is −2 on 66. At 94 gravity gives −1794, the boss moves down by 1794 subpixels, then the clamp stores −1792 and removes acceleration. The tests separate that order from a second difference in XSharp’s treatment of small downward speeds.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-shared-81b536.md",
+    "docs/parity/native-code/x1/x1-terrain-motion.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_bank81_actors.py",
+    "docs/parity/penguin-fight/README.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharp.Physics/VerticalPhysics.cs",
+    "XSharpShared/Math/Fixed/FixedSingle.cs",
+    "XSharpShared/Math/Fixed/FixedDouble.cs",
+    "XSharpShared/Math/Fixed/RoundMode.cs",
+    "XSharpShared/Math/Fixed/FixedStringFormat.cs",
+    "tools/parity/native_stream_comparison.py",
+    "tools/parity/test_x1_penguin_actions.py"
+  ],
+  "blocks": [
+    {
+      "at": "81B931",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $06 from $81:B62E. M8/X8, D on the boss, DBR $86 and binary arithmetic.",
+      "notes": {
+        "81B931": "Use an even byte offset.",
+        "81B933": "Dispatch through six words in the program bank."
+      }
+    },
+    {
+      "at": "81B942",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Set both velocities before windup. A later player move cannot change this stored aim.",
+      "notes": {
+        "81B942": "Face the player once.",
+        "81B948": "Select marker wait.",
+        "81B94C": "Enable ordinary recoil.",
+        "81B950": "Enable gravity 64.",
+        "81B954": "Mark airborne.",
+        "81B95C": "Subtract boss integer X from player integer X.",
+        "81B960": "Store four times the difference as signed 8.8 speed. The divisor in pixels per visit is 64.",
+        "81B965": "Store +2174 subpixels upward.",
+        "81B96B": "Select the same script as lever windup."
+      }
+    },
+    {
+      "at": "81B970",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Script wait with no movement.",
+      "notes": {
+        "81B978": "Check only the low seven bits.",
+        "81B97C": "Visit 32 sets the ascent offset. Movement waits until the next dispatch."
+      }
+    },
+    {
+      "at": "81B97F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent and first descent step.",
+      "notes": {
+        "81B97F": "Apply gravity and move. First upward displacement 2110/256 pixel.",
+        "81B983": "Resolve contact.",
+        "81B987": "Step the script before the sign check.",
+        "81B991": "N is from the full 16-bit velocity load. Zero would stay in ascent.",
+        "81B995": "The change from +62 to −2 on 66 selects falling.",
+        "81B999": "Replace the script on this same visit."
+      }
+    },
+    {
+      "at": "81B99E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Continue descent. The cap applies to the stored result after movement.",
+      "notes": {
+        "81B99E": "Visit 94 subtracts 64 from −1730 and applies −1794 to position.",
+        "81B9A2": "Resolve terrain before capping the stored speed.",
+        "81B9AA": "Widen the velocity comparison.",
+        "81B9B1": "Test N from the word difference against −1792. Equality bypasses both writes. Treat as a signed limit only in the observed speed range.",
+        "81B9B6": "Store −1792.",
+        "81B9BA": "Disable further gravity only after exceeding the limit.",
+        "81B9C2": "No floor contact yet returns without changing state.",
+        "81B9C6": "Enter landing after floor contact.",
+        "81B9CA": "Load script eight. Both measured rooms retain their last speed words."
+      }
+    },
+    {
+      "at": "81B9CF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Landing animation.",
+      "notes": {
+        "81B9D5": "The high marker rises twelve visits after the floor write.",
+        "81B9D9": "Select final recovery.",
+        "81B9DD": "Switch to idle.",
+        "81B9E3": "Initialize 30 on visit 112."
+      }
+    },
+    {
+      "at": "81B9E6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Short recovery.",
+      "notes": {
+        "81B9EC": "Skip while the decremented byte is nonzero.",
+        "81B9EE": "At 142 draw from the jump row."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Penguin direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Jump substate offset.",
+      "refs": [
+        "81B931",
+        "81B948",
+        "81B97C",
+        "81B995",
+        "81B9C6",
+        "81B9D9"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Boss integer X at aim time.",
+      "refs": [
+        "81B95C"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low marker at launch and sign bit on landing.",
+      "refs": [
+        "81B974",
+        "81B9D3"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Stored signed horizontal speed.",
+      "refs": [
+        "81B960"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Stored vertical speed, positive upward.",
+      "refs": [
+        "81B965",
+        "81B98D",
+        "81B9AC",
+        "81B9B6"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity in 1/256 units.",
+      "refs": [
+        "81B950",
+        "81B9BA"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor contact mask four.",
+      "refs": [
+        "81B9BE"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne byte.",
+      "refs": [
+        "81B954"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Idle recovery timer.",
+      "refs": [
+        "81B9E3",
+        "81B9EA"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Ordinary recoil enable.",
+      "refs": [
+        "81B94C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X sampled before windup.",
+      "refs": [
+        "81B958"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81B936",
+      "width": 2,
+      "bank": "81",
+      "target": "81B942",
+      "use": "81B933",
+      "meaning": "Offset $00. Aim."
+    },
+    {
+      "at": "81B938",
+      "width": 2,
+      "bank": "81",
+      "target": "81B970",
+      "use": "81B933",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "81B93A",
+      "width": 2,
+      "bank": "81",
+      "target": "81B97F",
+      "use": "81B933",
+      "meaning": "Offset $04. Ascend."
+    },
+    {
+      "at": "81B93C",
+      "width": 2,
+      "bank": "81",
+      "target": "81B99E",
+      "use": "81B933",
+      "meaning": "Offset $06. Descend."
+    },
+    {
+      "at": "81B93E",
+      "width": 2,
+      "bank": "81",
+      "target": "81B9CF",
+      "use": "81B933",
+      "meaning": "Offset $08. Land."
+    },
+    {
+      "at": "81B940",
+      "width": 2,
+      "bank": "81",
+      "target": "81B9E6",
+      "use": "81B933",
+      "meaning": "Offset $0A. Recover."
+    },
+    {
+      "at": "81B943",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "81B942",
+      "meaning": "Face player."
+    },
+    {
+      "at": "81B96C",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B96B",
+      "meaning": "Select windup."
+    },
+    {
+      "at": "81B971",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B970",
+      "meaning": "Step the marker wait."
+    },
+    {
+      "at": "81B980",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81B97F",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "81B984",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81B983",
+      "meaning": "Resolve motion."
+    },
+    {
+      "at": "81B988",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B987",
+      "meaning": "Step ascent."
+    },
+    {
+      "at": "81B99A",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B999",
+      "meaning": "Select fall."
+    },
+    {
+      "at": "81B99F",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81B99E",
+      "meaning": "Integrate before testing the speed limit."
+    },
+    {
+      "at": "81B9A3",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81B9A2",
+      "meaning": "Resolve motion."
+    },
+    {
+      "at": "81B9A7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B9A6",
+      "meaning": "Step fall."
+    },
+    {
+      "at": "81B9CB",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B9CA",
+      "meaning": "Select landing."
+    },
+    {
+      "at": "81B9D0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B9CF",
+      "meaning": "Step landing."
+    },
+    {
+      "at": "81B9DE",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B9DD",
+      "meaning": "Select idle."
+    },
+    {
+      "at": "81B9E7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B9E6",
+      "meaning": "Step idle."
+    },
+    {
+      "at": "81B9EF",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B9EE",
+      "meaning": "Next draw."
+    }
+  ],
+  "gaps": [
+    "The two jump trials move the player after visit one. VX remains −704 in stage 08 and +140 in the centered stage 0A control, even during the measured recovery. With downward positive, the isolated boundary cases move by 1792 and 1793. Both finish at speed 1792 but only the latter clears gravity.",
+    "Run python -B tools/parity/test_x1_penguin_actions.py --compare-managed with .NET 9 to repeat the arithmetic comparison against XSharp. At b92b4c05, Sprite defaults NormalizeDownwardRemainder to true. VerticalPhysics.Step, given dry gravity 64, speed limit 1792 and no prior contacts, returns downward speed 64 on visit 67. The CPU retains 66. By visit 93 cumulative travel differs by 54 subpixels. On 94 the two stored speeds agree while the vertical positions differ by 56/256 pixel. Without normalization, travel agrees through 93 and differs by 2/256 pixel from 94 to 99 because the CPU applies the limit after moving. The test checks the real C# helper. It supplies the initial velocity, gravity and limit, bypasses the managed actor and geometry, and ends before the CPU floor correction on 100.",
+    "The controlled boss scans use the original foreground for stages 08 and 0A, supplied camera limits, initial fractions, resource keys and player coordinates. Only the first boss slot advances. Four successful ice requests at visits 245, 300, 355 and 410 precede the draw at 535. The test supplies the generator state for that draw. Action visit one is the next boss dispatch. The other actors, device work, live inputs and console timing remain outside this comparison."
+  ]
+}

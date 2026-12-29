@@ -5,21 +5,20 @@
       "sha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 194089,
-        "otherDocumented": 1293133,
+        "instructions": 194493,
+        "otherDocumented": 1293238,
         "localOnly": 1238,
-        "unaccounted": 84404
+        "unaccounted": 83895
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 29129,
+          "instructions": 29146,
           "otherDocumented": 1277,
           "localOnly": 0,
-          "unaccounted": 2362,
+          "unaccounted": 2345,
           "unaccountedFileRanges": [
-            "0003C8..0003D8",
             "000CCF..000CDE",
             "000EEF..000FE7",
             "001003..001003",
@@ -49,23 +48,16 @@
         {
           "bank": "81",
           "fileOffset": "008000",
-          "instructions": 30868,
-          "otherDocumented": 1096,
+          "instructions": 31194,
+          "otherDocumented": 1088,
           "localOnly": 168,
-          "unaccounted": 636,
+          "unaccounted": 318,
           "unaccountedFileRanges": [
             "008526..008541",
             "009990..0099C7",
             "009D59..009D5C",
             "00A133..00A162",
             "00B100..00B111",
-            "00B79D..00B7E0",
-            "00B842..00B860",
-            "00B889..00B88E",
-            "00B891..00B8C1",
-            "00B8DA..00B8E6",
-            "00B936..00B93F",
-            "00B942..00B9CE",
             "00F2EE..00F2F1",
             "00FF60..00FFFF"
           ]
@@ -73,12 +65,11 @@
         {
           "bank": "82",
           "fileOffset": "010000",
-          "instructions": 31679,
+          "instructions": 31740,
           "otherDocumented": 796,
           "localOnly": 0,
-          "unaccounted": 293,
+          "unaccounted": 232,
           "unaccountedFileRanges": [
-            "014648..014684",
             "014893..014893",
             "0149A5..0149A5",
             "0161FF..016211",
@@ -149,9 +140,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 24811,
+          "otherDocumented": 24924,
           "localOnly": 293,
-          "unaccounted": 7590,
+          "unaccounted": 7477,
           "unaccountedFileRanges": [
             "03007B..030132",
             "03087C..0308AF",
@@ -240,7 +231,8 @@
             "0343DB..0343DB",
             "0343E1..034431",
             "034436..034436",
-            "03443B..0344CF",
+            "034447..03445A",
+            "0344C0..0344CF",
             "0344DC..0344F6",
             "034537..034550",
             "03458D..03461A",
@@ -1398,7 +1390,7 @@
       "possibleSuccessors": [],
       "gapSurvey": {
         "uniformBytes": 70473,
-        "remainingBytes": 13931,
+        "remainingBytes": 13422,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1902,12 +1894,6 @@
             "targets": []
           },
           {
-            "fileOffset": "03443B",
-            "highMirror": "86:C43B",
-            "size": 149,
-            "targets": []
-          },
-          {
             "fileOffset": "00604C",
             "highMirror": "80:E04C",
             "size": 148,
@@ -1923,12 +1909,6 @@
             "fileOffset": "03458D",
             "highMirror": "86:C58D",
             "size": 142,
-            "targets": []
-          },
-          {
-            "fileOffset": "00B942",
-            "highMirror": "81:B942",
-            "size": 141,
             "targets": []
           },
           {
@@ -2046,12 +2026,6 @@
             "targets": []
           },
           {
-            "fileOffset": "00B79D",
-            "highMirror": "81:B79D",
-            "size": 68,
-            "targets": []
-          },
-          {
             "fileOffset": "035537",
             "highMirror": "86:D537",
             "size": 66,
@@ -2091,12 +2065,6 @@
             "fileOffset": "0C4E38",
             "highMirror": "98:CE38",
             "size": 64,
-            "targets": []
-          },
-          {
-            "fileOffset": "014648",
-            "highMirror": "82:C648",
-            "size": 61,
             "targets": []
           },
           {
@@ -2180,12 +2148,6 @@
           {
             "fileOffset": "003140",
             "highMirror": "80:B140",
-            "size": 49,
-            "targets": []
-          },
-          {
-            "fileOffset": "00B891",
-            "highMirror": "81:B891",
             "size": 49,
             "targets": []
           },
@@ -2442,12 +2404,6 @@
             "targets": []
           },
           {
-            "fileOffset": "00B842",
-            "highMirror": "81:B842",
-            "size": 31,
-            "targets": []
-          },
-          {
             "fileOffset": "02264F",
             "highMirror": "84:A64F",
             "size": 30,
@@ -2682,6 +2638,12 @@
             "targets": []
           },
           {
+            "fileOffset": "034447",
+            "highMirror": "86:C447",
+            "size": 20,
+            "targets": []
+          },
+          {
             "fileOffset": "034F1D",
             "highMirror": "86:CF1D",
             "size": 20,
@@ -2730,12 +2692,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0003C8",
-            "highMirror": "80:83C8",
-            "size": 17,
-            "targets": []
-          },
-          {
             "fileOffset": "035A39",
             "highMirror": "86:DA39",
             "size": 17,
@@ -2756,6 +2712,12 @@
           {
             "fileOffset": "007FB0",
             "highMirror": "80:FFB0",
+            "size": 16,
+            "targets": []
+          },
+          {
+            "fileOffset": "0344C0",
+            "highMirror": "86:C4C0",
             "size": 16,
             "targets": []
           },
@@ -3084,12 +3046,6 @@
             "targets": []
           },
           {
-            "fileOffset": "00B8DA",
-            "highMirror": "81:B8DA",
-            "size": 13,
-            "targets": []
-          },
-          {
             "fileOffset": "017D8B",
             "highMirror": "82:FD8B",
             "size": 13,
@@ -3183,12 +3139,6 @@
             "fileOffset": "0AE1D5",
             "highMirror": "95:E1D5",
             "size": 11,
-            "targets": []
-          },
-          {
-            "fileOffset": "00B936",
-            "highMirror": "81:B936",
-            "size": 10,
             "targets": []
           },
           {
@@ -4293,12 +4243,6 @@
             "fileOffset": "0AFA3E",
             "highMirror": "95:FA3E",
             "size": 7,
-            "targets": []
-          },
-          {
-            "fileOffset": "00B889",
-            "highMirror": "81:B889",
-            "size": 6,
             "targets": []
           },
           {
@@ -6919,10 +6863,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 231940,
-        "otherDocumented": 1249940,
+        "instructions": 232021,
+        "otherDocumented": 1249953,
         "localOnly": 4025,
-        "unaccounted": 86959
+        "unaccounted": 86865
       },
       "banks": [
         {
@@ -7016,12 +6960,12 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 29361,
+          "instructions": 29425,
           "otherDocumented": 1098,
           "localOnly": 91,
-          "unaccounted": 2218,
+          "unaccounted": 2154,
           "unaccountedFileRanges": [
-            "01EB4C..01EB97",
+            "01EB4C..01EB57",
             "01EBD7..01EBF6",
             "01F7C2..01FFFF"
           ]
@@ -7086,9 +7030,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 19965,
+          "otherDocumented": 19977,
           "localOnly": 1025,
-          "unaccounted": 11766,
+          "unaccounted": 11754,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -7292,7 +7236,8 @@
             "0366AE..0366C3",
             "0366EE..036734",
             "036745..03674F",
-            "036755..03682A",
+            "036755..036806",
+            "036813..03682A",
             "036833..03683E",
             "036843..036876",
             "03687B..03688A",
@@ -7351,13 +7296,11 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 27189,
-          "otherDocumented": 4652,
+          "instructions": 27206,
+          "otherDocumented": 4653,
           "localOnly": 31,
-          "unaccounted": 896,
+          "unaccounted": 878,
           "unaccountedFileRanges": [
-            "0402CF..0402DF",
-            "0405DC..0405DC",
             "043142..04315A",
             "043192..043197",
             "043612..043612",
@@ -8162,7 +8105,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 21422,
+        "remainingBytes": 21328,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -8939,12 +8882,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036755",
-            "highMirror": "86:E755",
-            "size": 214,
-            "targets": []
-          },
-          {
             "fileOffset": "0347F9",
             "highMirror": "86:C7F9",
             "size": 210,
@@ -8996,6 +8933,12 @@
             "fileOffset": "036165",
             "highMirror": "86:E165",
             "size": 179,
+            "targets": []
+          },
+          {
+            "fileOffset": "036755",
+            "highMirror": "86:E755",
+            "size": 178,
             "targets": []
           },
           {
@@ -9211,12 +9154,6 @@
             "targets": [
               "00:EE9A"
             ]
-          },
-          {
-            "fileOffset": "01EB4C",
-            "highMirror": "83:EB4C",
-            "size": 76,
-            "targets": []
           },
           {
             "fileOffset": "035C13",
@@ -9789,6 +9726,12 @@
             "targets": []
           },
           {
+            "fileOffset": "036813",
+            "highMirror": "86:E813",
+            "size": 24,
+            "targets": []
+          },
+          {
             "fileOffset": "0C11C0",
             "highMirror": "98:91C0",
             "size": 24,
@@ -9983,12 +9926,6 @@
           {
             "fileOffset": "035C97",
             "highMirror": "86:DC97",
-            "size": 17,
-            "targets": []
-          },
-          {
-            "fileOffset": "0402CF",
-            "highMirror": "88:82CF",
             "size": 17,
             "targets": []
           },
@@ -10266,6 +10203,12 @@
             "fileOffset": "0B72FB",
             "highMirror": "96:F2FB",
             "size": 13,
+            "targets": []
+          },
+          {
+            "fileOffset": "01EB4C",
+            "highMirror": "83:EB4C",
+            "size": 12,
             "targets": []
           },
           {
@@ -12297,12 +12240,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0405DC",
-            "highMirror": "88:85DC",
-            "size": 1,
-            "targets": []
-          },
-          {
             "fileOffset": "043612",
             "highMirror": "88:B612",
             "size": 1,
@@ -12898,10 +12835,10 @@
       "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "romBytes": 2097152,
       "totals": {
-        "instructions": 231816,
-        "otherDocumented": 1708141,
+        "instructions": 232202,
+        "otherDocumented": 1708537,
         "localOnly": 1395,
-        "unaccounted": 155800
+        "unaccounted": 155018
       },
       "banks": [
         {
@@ -13016,10 +12953,10 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 23861,
-          "otherDocumented": 6887,
+          "instructions": 24166,
+          "otherDocumented": 6897,
           "localOnly": 39,
-          "unaccounted": 1981,
+          "unaccounted": 1666,
           "unaccountedFileRanges": [
             "018078..01807C",
             "0180DA..0180F0",
@@ -13030,9 +12967,7 @@
             "01A632..01A63C",
             "01A6B4..01A6D8",
             "01A852..01A859",
-            "01AD1A..01AD23",
-            "01AD9C..01AEB5",
-            "01AEE1..01AEF8",
+            "01AEE1..01AEE1",
             "01B453..01B454",
             "01BD89..01BD8C",
             "01C0F2..01C0F5",
@@ -13140,9 +13075,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 20320,
+          "otherDocumented": 20407,
           "localOnly": 424,
-          "unaccounted": 12012,
+          "unaccounted": 11925,
           "unaccountedFileRanges": [
             "030087..03017F",
             "030807..03083A",
@@ -13151,18 +13086,8 @@
             "0309A9..0309AA",
             "031B2A..031B69",
             "031B71..031BCA",
-            "031BF3..031C0B",
-            "031C11..031C14",
-            "031C16..031C1D",
-            "031C1F..031C26",
-            "031C28..031C2F",
-            "031C31..031C38",
-            "031C3E..031C41",
-            "031C47..031C4A",
-            "031C4C..031C53",
-            "031C55..031C5C",
-            "031C5E..031C6D",
-            "031C77..031C7D",
+            "031BF3..031C03",
+            "031C1A..031C1D",
             "031C96..031CB1",
             "031F59..031F64",
             "0321D8..0321D9",
@@ -13402,13 +13327,11 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 17374,
-          "otherDocumented": 12398,
+          "instructions": 17455,
+          "otherDocumented": 12441,
           "localOnly": 382,
-          "unaccounted": 2614,
+          "unaccounted": 2490,
           "unaccountedFileRanges": [
-            "0402CF..0402DF",
-            "040622..040622",
             "0420E2..042111",
             "04211F..042120",
             "0423D1..0423D6",
@@ -13421,12 +13344,8 @@
             "042CED..042D4B",
             "043685..043685",
             "0437B0..0437B0",
-            "0437BA..0437C1",
             "043825..04382C",
             "043919..043959",
-            "043A01..043A10",
-            "043B3A..043B45",
-            "043C25..043C6A",
             "043CE7..043CFC",
             "043F16..043F16",
             "044322..04433C",
@@ -13486,9 +13405,9 @@
           "bank": "8C",
           "fileOffset": "060000",
           "instructions": 0,
-          "otherDocumented": 27700,
+          "otherDocumented": 27956,
           "localOnly": 0,
-          "unaccounted": 5068,
+          "unaccounted": 4812,
           "unaccountedFileRanges": [
             "060406..060406",
             "060755..060755",
@@ -13506,7 +13425,6 @@
             "062820..062B3F",
             "062CC0..062CFF",
             "0630A0..0630DF",
-            "0631C0..0632BF",
             "063700..06371F",
             "06421E..06423D",
             "064406..064407",
@@ -14635,7 +14553,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122987,
-        "remainingBytes": 32813,
+        "remainingBytes": 32031,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -15694,12 +15612,6 @@
             ]
           },
           {
-            "fileOffset": "01AD9C",
-            "highMirror": "83:AD9C",
-            "size": 282,
-            "targets": []
-          },
-          {
             "fileOffset": "033CF7",
             "highMirror": "86:BCF7",
             "size": 274,
@@ -15727,12 +15639,6 @@
             "fileOffset": "02FAEB",
             "highMirror": "85:FAEB",
             "size": 259,
-            "targets": []
-          },
-          {
-            "fileOffset": "0631C0",
-            "highMirror": "8C:B1C0",
-            "size": 256,
             "targets": []
           },
           {
@@ -16134,12 +16040,6 @@
           {
             "fileOffset": "0334C7",
             "highMirror": "86:B4C7",
-            "size": 70,
-            "targets": []
-          },
-          {
-            "fileOffset": "043C25",
-            "highMirror": "88:BC25",
             "size": 70,
             "targets": []
           },
@@ -16898,12 +16798,6 @@
             "targets": []
           },
           {
-            "fileOffset": "031BF3",
-            "highMirror": "86:9BF3",
-            "size": 25,
-            "targets": []
-          },
-          {
             "fileOffset": "032639",
             "highMirror": "86:A639",
             "size": 25,
@@ -16919,12 +16813,6 @@
             "fileOffset": "0A51C3",
             "highMirror": "94:D1C3",
             "size": 25,
-            "targets": []
-          },
-          {
-            "fileOffset": "01AEE1",
-            "highMirror": "83:AEE1",
-            "size": 24,
             "targets": []
           },
           {
@@ -17248,8 +17136,8 @@
             "targets": []
           },
           {
-            "fileOffset": "0402CF",
-            "highMirror": "88:82CF",
+            "fileOffset": "031BF3",
+            "highMirror": "86:9BF3",
             "size": 17,
             "targets": []
           },
@@ -17274,12 +17162,6 @@
           {
             "fileOffset": "030962",
             "highMirror": "86:8962",
-            "size": 16,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C5E",
-            "highMirror": "86:9C5E",
             "size": 16,
             "targets": []
           },
@@ -17322,12 +17204,6 @@
           {
             "fileOffset": "03603F",
             "highMirror": "86:E03F",
-            "size": 16,
-            "targets": []
-          },
-          {
-            "fileOffset": "043A01",
-            "highMirror": "88:BA01",
             "size": 16,
             "targets": []
           },
@@ -17742,12 +17618,6 @@
             "targets": []
           },
           {
-            "fileOffset": "043B3A",
-            "highMirror": "88:BB3A",
-            "size": 12,
-            "targets": []
-          },
-          {
             "fileOffset": "0A574D",
             "highMirror": "94:D74D",
             "size": 12,
@@ -17866,12 +17736,6 @@
           {
             "fileOffset": "0161AC",
             "highMirror": "82:E1AC",
-            "size": 10,
-            "targets": []
-          },
-          {
-            "fileOffset": "01AD1A",
-            "highMirror": "83:AD1A",
             "size": 10,
             "targets": []
           },
@@ -18038,42 +17902,6 @@
             "targets": []
           },
           {
-            "fileOffset": "031C16",
-            "highMirror": "86:9C16",
-            "size": 8,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C1F",
-            "highMirror": "86:9C1F",
-            "size": 8,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C28",
-            "highMirror": "86:9C28",
-            "size": 8,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C31",
-            "highMirror": "86:9C31",
-            "size": 8,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C4C",
-            "highMirror": "86:9C4C",
-            "size": 8,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C55",
-            "highMirror": "86:9C55",
-            "size": 8,
-            "targets": []
-          },
-          {
             "fileOffset": "032797",
             "highMirror": "86:A797",
             "size": 8,
@@ -18094,12 +17922,6 @@
           {
             "fileOffset": "03BA1F",
             "highMirror": "87:BA1F",
-            "size": 8,
-            "targets": []
-          },
-          {
-            "fileOffset": "0437BA",
-            "highMirror": "88:B7BA",
             "size": 8,
             "targets": []
           },
@@ -18836,12 +18658,6 @@
             "targets": []
           },
           {
-            "fileOffset": "031C77",
-            "highMirror": "86:9C77",
-            "size": 7,
-            "targets": []
-          },
-          {
             "fileOffset": "03283B",
             "highMirror": "86:A83B",
             "size": 7,
@@ -19454,20 +19270,8 @@
             "targets": []
           },
           {
-            "fileOffset": "031C11",
-            "highMirror": "86:9C11",
-            "size": 4,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C3E",
-            "highMirror": "86:9C3E",
-            "size": 4,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C47",
-            "highMirror": "86:9C47",
+            "fileOffset": "031C1A",
+            "highMirror": "86:9C1A",
             "size": 4,
             "targets": []
           },
@@ -20402,6 +20206,12 @@
             "targets": []
           },
           {
+            "fileOffset": "01AEE1",
+            "highMirror": "83:AEE1",
+            "size": 1,
+            "targets": []
+          },
+          {
             "fileOffset": "01C3BE",
             "highMirror": "83:C3BE",
             "size": 1,
@@ -20554,12 +20364,6 @@
           {
             "fileOffset": "03839D",
             "highMirror": "87:839D",
-            "size": 1,
-            "targets": []
-          },
-          {
-            "fileOffset": "040622",
-            "highMirror": "88:8622",
             "size": 1,
             "targets": []
           },
@@ -21360,7 +21164,7 @@
       }
     }
   },
-  "probeTests": 2879,
+  "probeTests": 2906,
   "followUps": [
     {
       "game": "X2",
@@ -173948,6 +173752,3188 @@
         "RTS 80:BA68"
       ],
       "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:83C5",
+      "source": "80:83C5",
+      "fileOffset": "0003C5",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8083c8",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_preceding_queue_jump_does_not_enter_the_port_sequence"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JMP 80:BA09"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:83C8",
+      "source": "80:83C8",
+      "fileOffset": "0003C8",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8083c8",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 80:83D8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:83D0",
+      "source": "80:83D0",
+      "fileOffset": "0003D0",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8083c8",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 80:83D8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:83D8",
+      "source": "80:83D8",
+      "fileOffset": "0003D8",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8083c8",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 80:83D8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "7E:22CC",
+      "source": "08:82CC",
+      "fileOffset": "0402CC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_preceding_queue_jump_does_not_enter_the_port_sequence"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JMP 7E:2408"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "7E:22CF",
+      "source": "08:82CF",
+      "fileOffset": "0402CF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 7E:22DF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "7E:22D7",
+      "source": "08:82D7",
+      "fileOffset": "0402D7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 7E:22DF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "7E:22DF",
+      "source": "08:82DF",
+      "fileOffset": "0402DF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 7E:22DF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:802B",
+      "source": "00:802B",
+      "fileOffset": "00002B",
+      "m": 16,
+      "x": 16,
+      "review": "x2-boot-scheduler",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Reset, interrupt relocation and task startup",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices",
+        "test_native_matrix_pair.MatrixPair.test_preceding_queue_jump_does_not_enter_the_port_sequence",
+        "test_native_matrix_pair.MatrixPair.test_reset_copies_even_the_unselected_port_pair_and_the_final_fill_word"
+      ],
+      "localInstructions": 73,
+      "missing": [],
+      "exits": [
+        "JMP 00:80F8"
+      ],
+      "calls": [
+        "JSR 00:81A0",
+        "JSR 00:8568"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:8034",
+      "source": "00:8034",
+      "fileOffset": "000034",
+      "m": 16,
+      "x": 16,
+      "review": "x2-boot-scheduler",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Reset, interrupt relocation and task startup",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices",
+        "test_native_matrix_pair.MatrixPair.test_preceding_queue_jump_does_not_enter_the_port_sequence",
+        "test_native_matrix_pair.MatrixPair.test_reset_copies_even_the_unselected_port_pair_and_the_final_fill_word"
+      ],
+      "localInstructions": 73,
+      "missing": [],
+      "exits": [
+        "JMP 00:80F8"
+      ],
+      "calls": [
+        "JSR 00:81A0",
+        "JSR 00:8568"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "7E:22CC",
+      "source": "08:82CC",
+      "fileOffset": "0402CC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_preceding_queue_jump_does_not_enter_the_port_sequence"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JMP 7E:244E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "7E:22CF",
+      "source": "08:82CF",
+      "fileOffset": "0402CF",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 7E:22DF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "7E:22D7",
+      "source": "08:82D7",
+      "fileOffset": "0402D7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 7E:22DF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "7E:22DF",
+      "source": "08:82DF",
+      "fileOffset": "0402DF",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0882cf",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Four Mode 7 port writes after the inline queue jump",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 7E:22DF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:802B",
+      "source": "00:802B",
+      "fileOffset": "00002B",
+      "m": 16,
+      "x": 16,
+      "review": "x3-boot-scheduler",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Reset, hardware setup stream and the first task switch",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices",
+        "test_native_matrix_pair.MatrixPair.test_preceding_queue_jump_does_not_enter_the_port_sequence",
+        "test_native_matrix_pair.MatrixPair.test_reset_copies_even_the_unselected_port_pair_and_the_final_fill_word"
+      ],
+      "localInstructions": 74,
+      "missing": [],
+      "exits": [
+        "JMP 00:80FB"
+      ],
+      "calls": [
+        "JSR 00:81A3",
+        "JSR 00:8590"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:8034",
+      "source": "00:8034",
+      "fileOffset": "000034",
+      "m": 16,
+      "x": 16,
+      "review": "x3-boot-scheduler",
+      "group": "The queue jump and the separate Mode 7 writes on all three revisions",
+      "title": "Reset, hardware setup stream and the first task switch",
+      "tests": [
+        "test_native_matrix_pair.MatrixPair.test_direct_entry_programs_both_ports_in_order_without_touching_indices",
+        "test_native_matrix_pair.MatrixPair.test_preceding_queue_jump_does_not_enter_the_port_sequence",
+        "test_native_matrix_pair.MatrixPair.test_reset_copies_even_the_unselected_port_pair_and_the_final_fill_word"
+      ],
+      "localInstructions": 74,
+      "missing": [],
+      "exits": [
+        "JMP 00:80FB"
+      ],
+      "calls": [
+        "JSR 00:81A3",
+        "JSR 00:8590"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:80F1",
+      "source": "03:80F1",
+      "fileOffset": "0180F1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 03:810A"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:80FB",
+      "source": "03:80FB",
+      "fileOffset": "0180FB",
+      "m": 16,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 03:810A"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8139",
+      "source": "03:8139",
+      "fileOffset": "018139",
+      "m": 8,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 03:8159"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:813C",
+      "source": "03:813C",
+      "fileOffset": "01813C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 03:8159"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8141",
+      "source": "03:8141",
+      "fileOffset": "018141",
+      "m": 8,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 03:8159"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8145",
+      "source": "03:8145",
+      "fileOffset": "018145",
+      "m": 16,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 03:8159"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:814A",
+      "source": "03:814A",
+      "fileOffset": "01814A",
+      "m": 16,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 03:8159"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:8159",
+      "source": "03:8159",
+      "fileOffset": "018159",
+      "m": 8,
+      "x": 8,
+      "review": "x3-stage-route",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage completion, Stage Select confirmation and the next stage",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_main_and_secondary_cursors_disagree_on_the_two_centre_rows"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 03:8159"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:C323",
+      "source": "00:C323",
+      "fileOffset": "004323",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03807d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select transfer requests from weapon ownership flags",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_selector_order_inverts_pause_offsets_but_the_variant_gate_remains_independent"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 00:C342"
+      ],
+      "calls": [
+        "JSL 03:807D",
+        "JSR 00:8162"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:CF0B",
+      "source": "00:CF0B",
+      "fileOffset": "004F0B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03807d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select transfer requests from weapon ownership flags",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_selector_order_inverts_pause_offsets_but_the_variant_gate_remains_independent"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 00:CF13",
+        "RTS 00:CF1C"
+      ],
+      "calls": [
+        "JSL 01:802B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:CF0C",
+      "source": "00:CF0C",
+      "fileOffset": "004F0C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03807d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select transfer requests from weapon ownership flags",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_selector_order_inverts_pause_offsets_but_the_variant_gate_remains_independent"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 00:CF13",
+        "RTS 00:CF1C"
+      ],
+      "calls": [
+        "JSL 01:802B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:CF11",
+      "source": "00:CF11",
+      "fileOffset": "004F11",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03807d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select transfer requests from weapon ownership flags",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_selector_order_inverts_pause_offsets_but_the_variant_gate_remains_independent"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 00:CF13",
+        "RTS 00:CF1C"
+      ],
+      "calls": [
+        "JSL 01:802B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:CF13",
+      "source": "00:CF13",
+      "fileOffset": "004F13",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03807d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select transfer requests from weapon ownership flags",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_selector_order_inverts_pause_offsets_but_the_variant_gate_remains_independent"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 00:CF13"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:82A1",
+      "source": "03:82A1",
+      "fileOffset": "0182A1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_palette_rows_are_written_as_descending_words_before_the_request"
+      ],
+      "localInstructions": 96,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:82C3",
+      "source": "03:82C3",
+      "fileOffset": "0182C3",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-03822d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_palette_rows_are_written_as_descending_words_before_the_request"
+      ],
+      "localInstructions": 80,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:82C7",
+      "source": "03:82C7",
+      "fileOffset": "0182C7",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-03822d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_palette_rows_are_written_as_descending_words_before_the_request"
+      ],
+      "localInstructions": 80,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:82CE",
+      "source": "03:82CE",
+      "fileOffset": "0182CE",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-03822d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_palette_rows_are_written_as_descending_words_before_the_request"
+      ],
+      "localInstructions": 80,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:82D2",
+      "source": "03:82D2",
+      "fileOffset": "0182D2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_palette_rows_are_written_as_descending_words_before_the_request"
+      ],
+      "localInstructions": 72,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:82DE",
+      "source": "03:82DE",
+      "fileOffset": "0182DE",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_palette_rows_are_written_as_descending_words_before_the_request"
+      ],
+      "localInstructions": 67,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:82E4",
+      "source": "03:82E4",
+      "fileOffset": "0182E4",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-03822d",
+      "group": "X3 menu operands, reversed word copies and the two centre rows",
+      "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+      "tests": [
+        "test_x3_cursor_sources.CursorSources.test_palette_rows_are_written_as_descending_words_before_the_request"
+      ],
+      "localInstructions": 65,
+      "missing": [],
+      "exits": [
+        "RTS 03:837D"
+      ],
+      "calls": [
+        "JSL 7E:26A3"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:C3E4",
+      "source": "82:C3E4",
+      "fileOffset": "0143E4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_ordered_transports_and_the_next_horizontal_pixel"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 82:C70E",
+        "JSL 84:9B43",
+        "JSR 82:C533",
+        "JSR 82:C6B9"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:C3E7",
+      "source": "82:C3E7",
+      "fileOffset": "0143E7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_ordered_transports_and_the_next_horizontal_pixel"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 82:C70E",
+        "JSL 84:9B43",
+        "JSR 82:C6B9"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:C3EE",
+      "source": "82:C3EE",
+      "fileOffset": "0143EE",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_ordered_transports_and_the_next_horizontal_pixel"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 82:C70E",
+        "JSL 84:9B43"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:C633",
+      "source": "82:C633",
+      "fileOffset": "014633",
+      "m": 16,
+      "x": 16,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_ordered_transports_and_the_next_horizontal_pixel"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 82:C647"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:C643",
+      "source": "82:C643",
+      "fileOffset": "014643",
+      "m": 16,
+      "x": 16,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_ordered_transports_and_the_next_horizontal_pixel"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 82:C647"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:C648",
+      "source": "82:C648",
+      "fileOffset": "014648",
+      "m": 16,
+      "x": 16,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_direct_word_wrap_and_short_pointer_control",
+        "test_x1_segment_support.SegmentSupport.test_flat_bounds_first_rejection_and_previous_contact"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTS 82:C647"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:C657",
+      "source": "82:C657",
+      "fileOffset": "014657",
+      "m": 16,
+      "x": 16,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_direct_word_wrap_and_short_pointer_control",
+        "test_x1_segment_support.SegmentSupport.test_flat_bounds_first_rejection_and_previous_contact"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 82:C647"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:C670",
+      "source": "82:C670",
+      "fileOffset": "014670",
+      "m": 16,
+      "x": 16,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_direct_word_wrap_and_short_pointer_control",
+        "test_x1_segment_support.SegmentSupport.test_flat_bounds_first_rejection_and_previous_contact"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 82:C647"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "82:C677",
+      "source": "82:C677",
+      "fileOffset": "014677",
+      "m": 16,
+      "x": 16,
+      "review": "x1-shared-82c648",
+      "group": "X1 successive segment carries and isolated flat support",
+      "title": "Stage 01 successive segment carries and an unlinked flat support test",
+      "tests": [
+        "test_x1_segment_support.SegmentSupport.test_direct_word_wrap_and_short_pointer_control",
+        "test_x1_segment_support.SegmentSupport.test_flat_bounds_first_rejection_and_previous_contact"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 82:C647"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B78C",
+      "source": "81:B78C",
+      "fileOffset": "00B78C",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_same_integer_origin_and_anchor_reread"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($B791,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B79D",
+      "source": "81:B79D",
+      "fileOffset": "00B79D",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_same_integer_origin_and_anchor_reread"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "RTS 81:B7E0"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B7C5",
+      "source": "81:B7C5",
+      "fileOffset": "00B7C5",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_same_integer_origin_and_anchor_reread"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 81:B7E0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B7E1",
+      "source": "81:B7E1",
+      "fileOffset": "00B7E1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_same_integer_origin_and_anchor_reread"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTS 81:B81B"
+      ],
+      "calls": [
+        "JSL 82:81E8",
+        "JSL 84:8EEA",
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B811",
+      "source": "81:B811",
+      "fileOffset": "00B811",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_same_integer_origin_and_anchor_reread"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 81:B81B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B81C",
+      "source": "81:B81C",
+      "fileOffset": "00B81C",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 81:B82E",
+        "RTS 81:B841"
+      ],
+      "calls": [
+        "JSL 84:8EEA",
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B82F",
+      "source": "81:B82F",
+      "fileOffset": "00B82F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 81:B841"
+      ],
+      "calls": [
+        "JSL 84:8EEA"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B83F",
+      "source": "81:B83F",
+      "fileOffset": "00B83F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 81:B841"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B842",
+      "source": "81:B842",
+      "fileOffset": "00B842",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 81:B860"
+      ],
+      "calls": [
+        "JSL 82:81E8",
+        "JSL 84:8EEA",
+        "JSL 84:8F07",
+        "JSL 84:91BE"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B861",
+      "source": "81:B861",
+      "fileOffset": "00B861",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 81:B877"
+      ],
+      "calls": [
+        "JSL 84:8EEA",
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B878",
+      "source": "81:B878",
+      "fileOffset": "00B878",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b79d",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin lever aim at center, request and release",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 81:B883"
+      ],
+      "calls": [
+        "JSL 84:8EEA",
+        "JSR 81:C00F"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B884",
+      "source": "81:B884",
+      "fileOffset": "00B884",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_slide_recovery_one_skips_then_wraps"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($B889,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B891",
+      "source": "81:B891",
+      "fileOffset": "00B891",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "RTS 81:B8C1"
+      ],
+      "calls": [
+        "JSL 84:8F07",
+        "JSL 84:AC9B"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B8C2",
+      "source": "81:B8C2",
+      "fileOffset": "00B8C2",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 81:B8D6"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:8EEA"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B8D7",
+      "source": "81:B8D7",
+      "fileOffset": "00B8D7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "RTS 81:B90F",
+        "RTS 81:B924"
+      ],
+      "calls": [
+        "JSL 82:8174",
+        "JSL 82:8195",
+        "JSL 84:8EEA",
+        "JSL 84:8F07",
+        "JSL 84:91BE"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B8E1",
+      "source": "81:B8E1",
+      "fileOffset": "00B8E1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "RTS 81:B90F",
+        "RTS 81:B924"
+      ],
+      "calls": [
+        "JSL 82:8195",
+        "JSL 84:8F07",
+        "JSL 84:91BE"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B8E7",
+      "source": "81:B8E7",
+      "fileOffset": "00B8E7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 81:B90F",
+        "RTS 81:B924"
+      ],
+      "calls": [
+        "JSL 82:8174",
+        "JSL 84:8F07",
+        "JSL 84:91BE"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B905",
+      "source": "81:B905",
+      "fileOffset": "00B905",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 81:B90F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B910",
+      "source": "81:B910",
+      "fileOffset": "00B910",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 81:B924"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B925",
+      "source": "81:B925",
+      "fileOffset": "00B925",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b891",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin slide setup, collision switch and rebounds",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_slide_recovery_one_skips_then_wraps"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 81:B930"
+      ],
+      "calls": [
+        "JSL 84:8EEA",
+        "JSR 81:C00F"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B931",
+      "source": "81:B931",
+      "fileOffset": "00B931",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_jump_equal_to_limit_and_one_subpixel_faster"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($B936,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:B942",
+      "source": "81:B942",
+      "fileOffset": "00B942",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTS 81:B96F"
+      ],
+      "calls": [
+        "JSL 84:8F07",
+        "JSL 84:AC9B"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B970",
+      "source": "81:B970",
+      "fileOffset": "00B970",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 81:B97E"
+      ],
+      "calls": [
+        "JSL 84:8EEA"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B97F",
+      "source": "81:B97F",
+      "fileOffset": "00B97F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 81:B99D"
+      ],
+      "calls": [
+        "JSL 82:81E8",
+        "JSL 84:8EEA",
+        "JSL 84:8F07",
+        "JSL 84:91BE"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B99E",
+      "source": "81:B99E",
+      "fileOffset": "00B99E",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_jump_equal_to_limit_and_one_subpixel_faster"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 81:B9CE"
+      ],
+      "calls": [
+        "JSL 82:81E8",
+        "JSL 84:8EEA",
+        "JSL 84:8F07",
+        "JSL 84:91BE"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B9B6",
+      "source": "81:B9B6",
+      "fileOffset": "00B9B6",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_jump_equal_to_limit_and_one_subpixel_faster"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 81:B9CE"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B9CF",
+      "source": "81:B9CF",
+      "fileOffset": "00B9CF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 81:B9E5"
+      ],
+      "calls": [
+        "JSL 84:8EEA",
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B9E6",
+      "source": "81:B9E6",
+      "fileOffset": "00B9E6",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b942",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin jump aim, apex and post-motion speed limit",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 81:B9F1"
+      ],
+      "calls": [
+        "JSL 84:8EEA",
+        "JSR 81:C00F"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B61F",
+      "source": "81:B61F",
+      "fileOffset": "00B61F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b646",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin five action rows, body contact map and four rectangles",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices"
+      ],
+      "localInstructions": 92,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:8F07",
+        "JSL 84:9B03",
+        "JSL 84:9B43",
+        "JSR ($B6E9,X)"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B641",
+      "source": "81:B641",
+      "fileOffset": "00B641",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b646",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin five action rows, body contact map and four rectangles",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_script_selected_body_indexes_and_four_effective_contact_records"
+      ],
+      "localInstructions": 76,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:8F07",
+        "JSL 84:9B03",
+        "JSL 84:9B43"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B646",
+      "source": "81:B646",
+      "fileOffset": "00B646",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b646",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin five action rows, body contact map and four rectangles",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_script_selected_body_indexes_and_four_effective_contact_records"
+      ],
+      "localInstructions": 73,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:8F07",
+        "JSL 84:9B03",
+        "JSL 84:9B43"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:B654",
+      "source": "81:B654",
+      "fileOffset": "00B654",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-81b646",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin five action rows, body contact map and four rectangles",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_script_selected_body_indexes_and_four_effective_contact_records"
+      ],
+      "localInstructions": 66,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:8F07",
+        "JSL 84:9B03",
+        "JSL 84:9B43"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:C00F",
+      "source": "81:C00F",
+      "fileOffset": "00C00F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b646",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin five action rows, body contact map and four rectangles",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_every_action_row_and_column_with_a_real_generator_step",
+        "test_x1_penguin_actions.PenguinActions.test_slide_recovery_one_skips_then_wraps"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 81:C029"
+      ],
+      "calls": [
+        "JSL 84:9086"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:C022",
+      "source": "81:C022",
+      "fileOffset": "00C022",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-81b646",
+      "group": "X1 Penguin lever, slide, jump, selector and contact records",
+      "title": "Chill Penguin five action rows, body contact map and four rectangles",
+      "tests": [
+        "test_x1_penguin_actions.PenguinActions.test_both_rooms_from_entry_through_the_next_three_choices",
+        "test_x1_penguin_actions.PenguinActions.test_every_action_row_and_column_with_a_real_generator_step",
+        "test_x1_penguin_actions.PenguinActions.test_slide_recovery_one_skips_then_wraps"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 81:C029"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:A89D",
+      "source": "08:A89D",
+      "fileOffset": "04289D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_intermittent_request_can_take_the_last_slot_before_landing",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP ($A8A5,X)"
+      ],
+      "calls": [
+        "JSR 08:A9F0"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A8E6",
+      "source": "08:A8E6",
+      "fileOffset": "0428E6",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 08:AA1E"
+      ],
+      "calls": [
+        "JSR 08:A9D9"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A908",
+      "source": "08:A908",
+      "fileOffset": "042908",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JMP 08:A9D9",
+        "RTS 08:A92F"
+      ],
+      "calls": [
+        "JSR 08:AA1E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A938",
+      "source": "08:A938",
+      "fileOffset": "042938",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JMP 08:A9D9",
+        "JMP 08:C65A"
+      ],
+      "calls": [
+        "JSR 08:AA1E",
+        "JSR 08:C65F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A971",
+      "source": "08:A971",
+      "fileOffset": "042971",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JMP 08:C61A"
+      ],
+      "calls": [
+        "JSR 08:C65F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A986",
+      "source": "08:A986",
+      "fileOffset": "042986",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_intermittent_request_can_take_the_last_slot_before_landing",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "JMP 08:C65A",
+        "RTS 08:A9BE"
+      ],
+      "calls": [
+        "JSL 00:DA97",
+        "JSR 08:C61A",
+        "JSR 08:C65F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:A9BF",
+      "source": "08:A9BF",
+      "fileOffset": "0429BF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_intermittent_request_can_take_the_last_slot_before_landing",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 08:B9B4",
+        "RTS 08:A9BE"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:A9F0",
+      "source": "08:A9F0",
+      "fileOffset": "0429F0",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_intermittent_request_can_take_the_last_slot_before_landing",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 08:AA1D"
+      ],
+      "calls": [
+        "JSL 00:DA97",
+        "JSL 08:CB42"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:EABF",
+      "source": "01:EABF",
+      "fileOffset": "00EABF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "JML 00:D859",
+        "JML 00:DB5C",
+        "JML 08:C690",
+        "RTL 01:EAFC"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:EAF6",
+      "source": "01:EAF6",
+      "fileOffset": "00EAF6",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JML 00:D859",
+        "JML 00:DB5C",
+        "RTL 01:EAFC"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:EAFD",
+      "source": "01:EAFD",
+      "fileOffset": "00EAFD",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-0a",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Stage 00 player landing and delayed stage-effect release",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JML 00:D859",
+        "JML 00:DB5C"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:AA1E",
+      "source": "08:AA1E",
+      "fileOffset": "042A1E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03eb84",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Opening trail, linked bike effects and release to Cannon Driver",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body",
+        "test_x2_intro_effects.X2IntroEffects.test_periodic_gate_and_allocator_preserve_untouched_fields",
+        "test_x2_intro_effects.X2IntroEffects.test_restricted_pass_resubmits_the_last_marker_without_moving"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 08:AA62"
+      ],
+      "calls": [
+        "JSL 00:DA97"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:EB84",
+      "source": "03:EB84",
+      "fileOffset": "01EB84",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03eb84",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Opening trail, linked bike effects and release to Cannon Driver",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body",
+        "test_x2_intro_effects.X2IntroEffects.test_restricted_pass_resubmits_the_last_marker_without_moving"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JML 00:D859",
+        "JML 00:DB5C"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:EB8C",
+      "source": "03:EB8C",
+      "fileOffset": "01EB8C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03eb84",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Opening trail, linked bike effects and release to Cannon Driver",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body",
+        "test_x2_intro_effects.X2IntroEffects.test_restricted_pass_resubmits_the_last_marker_without_moving"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:EB58",
+      "source": "03:EB58",
+      "fileOffset": "01EB58",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03eb84",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Opening trail, linked bike effects and release to Cannon Driver",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_follower_checks_full_header_and_only_the_low_id",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JML 00:DB5C",
+        "JML 08:C673"
+      ],
+      "calls": [
+        "JSL 00:D859"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:EB61",
+      "source": "03:EB61",
+      "fileOffset": "01EB61",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-03eb84",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Opening trail, linked bike effects and release to Cannon Driver",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_follower_checks_full_header_and_only_the_low_id",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 00:DB5C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:EB65",
+      "source": "03:EB65",
+      "fileOffset": "01EB65",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-03eb84",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Opening trail, linked bike effects and release to Cannon Driver",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_follower_checks_full_header_and_only_the_low_id",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JML 00:DB5C",
+        "JML 08:C673"
+      ],
+      "calls": [
+        "JSL 00:D859"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:F5C1",
+      "source": "2A:F5C1",
+      "fileOffset": "1575C1",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-14",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Six-way type 1 controller with paired crossing and delayed bursts",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "JMP ($F5C8,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:F626",
+      "source": "2A:F626",
+      "fileOffset": "157626",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-14",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Six-way type 1 controller with paired crossing and delayed bursts",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_first_bike_crossing_keeps_a_partial_pair_and_never_retries",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSR ($F62F,X)"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:F637",
+      "source": "2A:F637",
+      "fileOffset": "157637",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-14",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Six-way type 1 controller with paired crossing and delayed bursts",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_first_bike_crossing_keeps_a_partial_pair_and_never_retries",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "RTS 2A:F687"
+      ],
+      "calls": [
+        "JSL 00:DA97",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:F688",
+      "source": "2A:F688",
+      "fileOffset": "157688",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-14",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Six-way type 1 controller with paired crossing and delayed bursts",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_first_bike_crossing_keeps_a_partial_pair_and_never_retries",
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 2A:F6A8"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:F6A9",
+      "source": "2A:F6A9",
+      "fileOffset": "1576A9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-14",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Six-way type 1 controller with paired crossing and delayed bursts",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "RTS 2A:F71A"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 00:D9E3",
+        "JSL 00:DA97",
+        "JSL 08:CB42",
+        "JSR 2A:FA12"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:F716",
+      "source": "2A:F716",
+      "fileOffset": "157716",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f653-14",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Six-way type 1 controller with paired crossing and delayed bursts",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 2A:F71A"
+      ],
+      "calls": [
+        "JSL 00:D9E3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8CF7",
+      "source": "03:8CF7",
+      "fileOffset": "018CF7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($8CFC,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:8D02",
+      "source": "03:8D02",
+      "fileOffset": "018D02",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTL 03:8D49"
+      ],
+      "calls": [
+        "JSL 00:DA22",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8D9C",
+      "source": "03:8D9C",
+      "fileOffset": "018D9C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 03:8DA5"
+      ],
+      "calls": [
+        "JSR ($8DA6,X)"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8DC5",
+      "source": "03:8DC5",
+      "fileOffset": "018DC5",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 03:8DCA",
+        "RTS 03:8DD5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:8DD6",
+      "source": "03:8DD6",
+      "fileOffset": "018DD6",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 43,
+      "missing": [],
+      "exits": [
+        "RTS 03:8E35"
+      ],
+      "calls": [
+        "JSL 00:DA97",
+        "JSL 08:C690"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8E36",
+      "source": "03:8E36",
+      "fileOffset": "018E36",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 03:8E4A",
+        "RTS 03:8E63"
+      ],
+      "calls": [
+        "JSL 00:D98D",
+        "JSL 08:CD5E",
+        "JSL 08:DFA9",
+        "JSR 03:9047",
+        "JSR 03:909E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8E64",
+      "source": "03:8E64",
+      "fileOffset": "018E64",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 03:8E6B",
+        "RTS 03:8E74"
+      ],
+      "calls": [
+        "JSR 03:909E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8E75",
+      "source": "03:8E75",
+      "fileOffset": "018E75",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-cannon-driver",
+      "group": "X2 opening trail, bike links and Cannon Driver handoff",
+      "title": "Cannon Driver firing order and projectile slot reuse",
+      "tests": [
+        "test_x2_intro_effects.X2IntroEffects.test_opening_trail_links_and_release_through_last_captured_body"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "RTS 03:8E93",
+        "RTS 03:8EC5"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 08:C690",
+        "JSR 03:9068",
+        "JSR 03:909E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:B9B7",
+      "source": "08:B9B7",
+      "fileOffset": "0439B7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_outer_aliases_and_all_sixteen_attack_draws",
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 02:E13F",
+        "JSL 04:BE35",
+        "JSR 08:BB68"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:B9C2",
+      "source": "08:B9C2",
+      "fileOffset": "0439C2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_outer_aliases_and_all_sixteen_attack_draws",
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:BE35"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:B9D7",
+      "source": "08:B9D7",
+      "fileOffset": "0439D7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_jump_distance_thresholds_and_first_motion",
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JML 02:D636",
+        "JMP ($B9E9,X)"
+      ],
+      "calls": [
+        "JSL 02:E13F",
+        "JSR 08:BB68"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:B9DC",
+      "source": "08:B9DC",
+      "fileOffset": "0439DC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "08:BAE9",
+      "source": "08:BAE9",
+      "fileOffset": "043AE9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_jump_distance_thresholds_and_first_motion"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B967",
+        "JSL 04:C0F7",
+        "JSR 08:BB99"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:BB09",
+      "source": "08:BB09",
+      "fileOffset": "043B09",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_jump_distance_thresholds_and_first_motion"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B967",
+        "JSL 04:C0F7",
+        "JSR 08:BB99"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:BC25",
+      "source": "08:BC25",
+      "fileOffset": "043C25",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($BC2A,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "08:BC30",
+      "source": "08:BC30",
+      "fileOffset": "043C30",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 04:D6FB"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:BC3E",
+      "source": "08:BC3E",
+      "fileOffset": "043C3E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:D6FB"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "08:BC67",
+      "source": "08:BC67",
+      "fileOffset": "043C67",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-08bc25",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Mac attack choices and the last shot that extends his defeat",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 02:D928"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C67B",
+      "source": "05:C67B",
+      "fileOffset": "02C67B",
+      "m": 8,
+      "x": 16,
+      "review": "x3-actor-hangerter",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Hangerter, the Intro scene owner and the suspended Chimera",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JML 04:B94A",
+        "RTL 05:C699"
+      ],
+      "calls": [
+        "JSL 00:856D",
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "05:C682",
+      "source": "05:C682",
+      "fileOffset": "02C682",
+      "m": 8,
+      "x": 16,
+      "review": "x3-actor-hangerter",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Hangerter, the Intro scene owner and the suspended Chimera",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JML 04:B94A"
+      ],
+      "calls": [
+        "JSL 02:D636"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:BCD6",
+      "source": "03:BCD6",
+      "fileOffset": "01BCD6",
+      "m": 8,
+      "x": 16,
+      "review": "x3-actor-hangerter",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Hangerter, the Intro scene owner and the suspended Chimera",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 03:BCE2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:AD70",
+      "source": "03:AD70",
+      "fileOffset": "01AD70",
+      "m": 8,
+      "x": 8,
+      "review": "x3-actor-hangerter",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Hangerter, the Intro scene owner and the suspended Chimera",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:8E81",
+        "JSL 04:B6D0",
+        "JSL 04:B967",
+        "JSL 04:BC95",
+        "JSL 04:D24B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:BCE3",
+      "source": "03:BCE3",
+      "fileOffset": "01BCE3",
+      "m": 8,
+      "x": 8,
+      "review": "x3-actor-hangerter",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Hangerter, the Intro scene owner and the suspended Chimera",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTL 03:BD06"
+      ],
+      "calls": [
+        "JSL 00:B1DC",
+        "JSL 04:D169"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:BD7C",
+      "source": "03:BD7C",
+      "fileOffset": "01BD7C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-actor-hangerter",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Hangerter, the Intro scene owner and the suspended Chimera",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 02:D928"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:AD9C",
+      "source": "03:AD9C",
+      "fileOffset": "01AD9C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B967",
+        "JSL 04:BC95",
+        "JSL 04:C0F7",
+        "JSR 03:AEE2",
+        "JSR 03:BAF6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:ADB4",
+      "source": "03:ADB4",
+      "fileOffset": "01ADB4",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 04:BC95"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:ADC6",
+      "source": "03:ADC6",
+      "fileOffset": "01ADC6",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSR 03:AEE2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AEE2",
+      "source": "03:AEE2",
+      "fileOffset": "01AEE2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_ready_requires_both_ground_and_exact_player_step",
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 03:AEF1",
+        "RTS 03:AEF8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:AEF2",
+      "source": "03:AEF2",
+      "fileOffset": "01AEF2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_ready_requires_both_ground_and_exact_player_step",
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 03:AEF8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:ADD3",
+      "source": "03:ADD3",
+      "fileOffset": "01ADD3",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 01:804A",
+        "JSL 01:805B",
+        "JSL 02:FCB1",
+        "JSL 04:B967",
+        "JSL 04:BC95",
+        "JSL 04:BCA2",
+        "JSR 03:BB37",
+        "JSR 03:BB66"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AE0D",
+      "source": "03:AE0D",
+      "fileOffset": "01AE0D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 01:804A",
+        "JSL 02:FCB1",
+        "JSL 04:B967",
+        "JSL 04:BC95",
+        "JSL 04:BCA2",
+        "JSR 03:BB37"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AE56",
+      "source": "03:AE56",
+      "fileOffset": "01AE56",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x",
+        "test_x3_intro_rescue.IntroRescue.test_text_gate_and_marker_clock"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSL 04:BC95"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AE73",
+      "source": "03:AE73",
+      "fileOffset": "01AE73",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 04:BC95"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AE85",
+      "source": "03:AE85",
+      "fileOffset": "01AE85",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSL 04:BC95"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AE95",
+      "source": "03:AE95",
+      "fileOffset": "01AE95",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03ad9c",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Intro rescue, the two ground checks and the return from Zero to X",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 04:B967",
+        "JSL 04:BC95"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AEB6",
+      "source": "03:AEB6",
+      "fileOffset": "01AEB6",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-048e49",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Scene character palette versus pause cursor preview",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JML 00:84BC",
+        "JML 02:D636"
+      ],
+      "calls": [
+        "JSL 00:872F",
+        "JSL 02:D812",
+        "JSL 04:8E49",
+        "JSL 04:DBA6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:AEC2",
+      "source": "03:AEC2",
+      "fileOffset": "01AEC2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-048e49",
+      "group": "Mac defeat on the decision visit, linked release and the return from Zero to X",
+      "title": "Scene character palette versus pause cursor preview",
+      "tests": [
+        "test_x3_intro_rescue.IntroRescue.test_shots_wall_kick_and_return_to_x"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JML 00:84BC"
+      ],
+      "calls": [
+        "JSL 00:872F",
+        "JSL 04:8E49",
+        "JSL 04:DBA6"
+      ]
     }
   ]
 }

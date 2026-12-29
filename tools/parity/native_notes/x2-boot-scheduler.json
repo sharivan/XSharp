@@ -8,7 +8,8 @@
     "EnemyExtractor/Cpu65816.cs",
     "docs/parity/native-code/x2/x2-service-7e23c0.md",
     "docs/parity/native-cartridge/README.md",
-    "tools/parity/test_native_cartridge.py"
+    "tools/parity/test_native_cartridge.py",
+    "tools/parity/test_native_matrix_pair.py"
   ],
   "blocks": [
     {
@@ -926,5 +927,14 @@
     "The NMI and IRQ destinations describe the bytes copied during reset. Later writes may change the stubs or the relocated code. The interrupt handlers themselves are outside this note.",
     "The first startup suspension saves M16/X8. A different caller can restore other widths via PLP. Only the command submission, wait, slot-six entry and terminator branch are covered. The command payload, completion writer and total number of passes remain outside this note.",
     "The CPU fetches the reset vector before executing code. The vector is documented as a field because no instruction in the note performs that hardware fetch."
+  ],
+  "dataReads": [
+    {
+      "at": "088000",
+      "use": "00802B",
+      "count": 751,
+      "stride": 2,
+      "meaning": "DBR=$08 after PLB. X descends by two from $05DC to zero. The first store seeds $7E:25DC with $DF00. Includes the port pair bypassed by the queue jump at $7E:22CC. The copy establishes the extent, not the reachability of every instruction."
+    }
   ]
 }

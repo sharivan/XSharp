@@ -12,15 +12,15 @@ mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no 
 Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)
 para acompanhar pedidos, confirmações de leitura e respostas.
 
-A base de 961 análises chegou a **1.766 fichas**
-(805 a mais). Foram verificadas as faixas históricas
+A base de 961 análises chegou a **1.777 fichas**
+(816 a mais). Foram verificadas as faixas históricas
 e as 41 decisões da fila original. Das nove entradas que já tinham uma ficha,
 oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **6.356 entradas**
-com 2.879 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **6.495 entradas**
+com 2.906 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -28,9 +28,9 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
-| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 491 | 12/12 | 2.015 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 688 | 13/13 | 1.921 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 587 | 16/16 | 2.420 |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 497 | 12/12 | 2.062 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 690 | 13/13 | 1.958 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 590 | 16/16 | 2.475 |
 
 ### Bytes
 
@@ -42,10 +42,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.487.222/1.572.864 | 94,555% | 1.238 | 84.404 | 70.473 | 13.931 |
-| X2 | 1.481.880/1.572.864 | 94,215% | 4.025 | 86.959 | 65.537 | 21.422 |
-| X3 | 1.939.957/2.097.152 | 92,504% | 1.395 | 155.800 | 122.987 | 32.813 |
-| Total | 4.909.059/5.242.880 | 93,633% | 6.658 | 327.163 | 258.997 | 68.166 |
+| X1 | 1.487.731/1.572.864 | 94,587% | 1.238 | 83.895 | 70.473 | 13.422 |
+| X2 | 1.481.974/1.572.864 | 94,221% | 4.025 | 86.865 | 65.537 | 21.328 |
+| X3 | 1.940.739/2.097.152 | 92,542% | 1.395 | 155.018 | 122.987 | 32.031 |
+| Total | 4.910.444/5.242.880 | 93,659% | 6.658 | 325.778 | 258.997 | 66.781 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -62,9 +62,9 @@ Os números abaixo medem trechos anotados que os testes executaram.
 
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 47.386/85.819 | 47.340 | 3.378/8.140 | 1.072 | 3.690 |
-| X2 | 62.409/102.059 | 62.326 | 4.518/8.965 | 1.087 | 3.360 |
-| X3 | 56.498/102.901 | 56.348 | 3.897/9.452 | 1.329 | 4.226 |
+| X1 | 47.747/85.999 | 47.701 | 3.410/8.152 | 1.072 | 3.670 |
+| X2 | 63.481/102.088 | 63.365 | 4.572/8.968 | 1.106 | 3.290 |
+| X3 | 57.136/103.052 | 56.986 | 3.950/9.462 | 1.331 | 4.181 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
 Uma execução com entrada fornecida pode alcançar código ausente no fluxo
@@ -73,9 +73,9 @@ de todos os campos. Cada índice por jogo aponta para os limites de cada ficha.
 
 | Jogo | Destinos ligados / distintos no despacho | Registros de fase | Ponteiros descritos | Campos descritos | Cenas integrais certificadas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 301/301 | 1.147 | 11.214 | 11.050 | 0 |
-| X2 | 301/301 | 1.427 | 13.578 | 12.277 | 0 |
-| X3 | 281/281 | 1.637 | 13.855 | 11.432 | 0 |
+| X1 | 301/301 | 1.147 | 11.263 | 11.105 | 0 |
+| X2 | 301/301 | 1.427 | 13.588 | 12.289 | 0 |
+| X3 | 281/281 | 1.637 | 13.905 | 11.463 | 0 |
 
 O [despacho](../native-dispatch/README.md) une os seletores indexados
 a instruções válidas. Os [eventos das fases](../native-placements/README.md)
@@ -95,9 +95,9 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 38.433 | 46 | 2 | 0 | 0 | 1 |
-| X2 | 39.650 | 83 | 1 | 1 | 1 | 2 |
-| X3 | 46.403 | 150 | 0 | 6 | 0 | 3 |
+| X1 | 38.252 | 46 | 2 | 0 | 0 | 1 |
+| X2 | 38.607 | 116 | 1 | 1 | 1 | 2 |
+| X3 | 45.916 | 150 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
    [X3](routine-index-x3.md). O link de cada limite abre `Open questions`
@@ -125,6 +125,15 @@ mais de uma vez por quadro.
 
 ### Mega Man X
 
+- **Contato e movimento.** No [apoio segmentado](../native-code/x1/x1-shared-82c648.md),
+  dois segmentos podem carregar X no mesmo percurso da lista. No ensaio
+  horizontal da visita 116, deslocar a entrada em um pixel elimina o
+  primeiro contato. No [salto de Chill Penguin](../native-code/x1/x1-shared-81b942.md),
+  a CPU aplica a velocidade ao deslocamento antes de limitá-la. No
+  controle isolado de gravidade seca com normalização do resto, as
+  velocidades voltam a coincidir na visita 94 e a distância acumulada
+  ainda difere em 56/256 de pixel. Conferir o chamador da física na
+  luta com terreno, inclusive no primeiro contato após o ápice.
 - **Entrada na fase e movimento.** Foram traçadas a admissão pela câmera,
   as condições dos checkpoints, a queda, o embarque no veículo na fase 08,
   a passagem de portas e as poses de resgate. Nos [oito checkpoints](../native-spawn-delay/README.md)
@@ -158,6 +167,17 @@ mais de uma vez por quadro.
 
 ### Mega Man X2
 
+- **Introdução.** No [percurso de moto](../native-intro-effects/README.md)
+  o inimigo lê zero na passagem 556. A moto publica quatro em `$1F53`
+  com X em 4072 e anda mais doze pixels. Cannon Driver lê o sinal na
+  passagem 557. Preservar essa ordem ao integrar os dois seguidores.
+  A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
+  duas execuções nativas. Ainda falta a comparação contínua da engine.
+- **Moth.** As [interrupções de controle](p01-moth-interrupt.md)
+  suspendem a coluna da barra e o retorno da tarefa. A mesma entrada
+  no agendador pode levar a listas de DMA diferentes nas duas rotas.
+  Usar as [medições de entrada](engine-replies.md#december-29--eng-20261229-02--first-x2-moth-admission)
+  para investigar a fase anterior à primeira chamada do jogador.
 - **Fases e cenário.** Foram levantados os despachos de eventos, os
   limites de câmera, o fluxo de portas, a [água de Bubble Crab](engine-replies.md#x2-stage-03-water-in-the-recorded-scene)
   e os [dois percursos de revanche](linux-x2-rematch.md). Na revanche,
@@ -196,11 +216,21 @@ mais de uma vez por quadro.
   colunas 5856 e 5888. Os dois trabalhos de carregamento antecedem Mac e
   [Hangerter](../native-code/x3/x3-actor-hangerter.md) na visita 327.
   A chamada `08:B9AF` → `04:D130` em 372 precede `$09DA=$0200` em 373.
-  Retomar `test_x3_intro_return.py` a partir daí. Faltam combate, resgate
-  e troca posterior, com os limites em `08:BC25` e `03:AD9C`. Há também
+  O [combate com Mac](../native-code/x3/x3-shared-08bc25.md) tem
+  duas durações após o golpe letal. A decisão de ataque pode pular a
+  inicialização em 180. O primeiro decréscimo parte de zero e o intervalo
+  passa a 256 visitas. O [resgate](../native-code/x3/x3-shared-03ad9c.md)
+  controlado chega à troca de coordenadas em 1409, à restauração da vida
+  em 1788 e ao consumo do pedido em 1789. Falta encadear esses controles
+  desde a entrada natural e verificar o primeiro movimento de X. Há também
   controles do REX-2000, dos efeitos dos transportadores e das poses da
   sequência final. Os [blocos semelhantes a X2](../native-code/x3/x3-shared-01ed81.md)
   foram chamados diretamente. O uso regular desses blocos por X3 segue em aberto.
+- **Catfish.** No [início e na subida](p04-catfish-interrupts.md), três
+  palavras de retorno já estavam fora da pilha ativa. Em [Frost Shield](p02-frost-list-interrupts.md),
+  a rotina pode manter o endereço da entidade na pilha enquanto X indexa
+  uma tabela. Os testes distinguem os 21 retornos com a postagem ainda
+  ocupada e o controle em que a limpeza antecede a interrupção.
 - **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
   [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),
   [primeiro plano](linux-x3-foreground.md), correnteza e efeitos secundários.

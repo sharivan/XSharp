@@ -16,6 +16,25 @@ Compare the [managed replays on two engine revisions](../native-managed-replay/R
 before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
+
+For the December 27 field reports, retain the case IDs across checkouts.
+The notes below distinguish native playback, bounded CPU experiments and
+comparisons with the managed implementation.
+
+- **P01, X2.** Start with [the READY gate and first lists](p01-moth-entry.md).
+  The [Moth observations](p01-moth-interrupt.md) distinguish
+  two lost updates from the control.
+- **P02, X3.** Follow the [task costs](p02-frost-interrupt.md), [clock
+  predictions](p02-frost-clock.md) and [complete list of held posts](p02-frost-list-interrupts.md)
+  in that order. The [pickup controls](../native-x3-frost-items/README.md)
+  cover health requests and the hold on the player.
+- **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
+  without a starting state. For X3, check [the active stack in Catfish](p04-catfish-interrupts.md)
+  before selecting an interrupted slot. The return word can survive a
+  completed call.
+- **X2 introduction.** The [bike and its followers](../native-intro-effects/README.md)
+  signal Cannon Driver after its turn. It reads the signal on the following pass.
+
 See the [Linux playback receipts](linux-movies.json) and [paired movie checks](engine-replies.md#linux-reproduction-check-december-26) before comparing an initial display.
 See the [full recording checks](engine-replies.md#full-length-linux-recordings-december-26) and [WRAM and trace hashes](linux-wram.json) for the sixteen compatible recordings.
 See the [X2 water comparison](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) and its [layer controls](linux-x2-water.json) for the HUD and world-sprite colors.
