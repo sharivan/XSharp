@@ -249,15 +249,51 @@ def defeat(folder):
                 explosionVisits=counts[2], smokeVisits=counts[9], obj2Changes=colors)
 
 
+def object_bounds(oam, slot):
+    left, top = oam[4*slot:4*slot+2]
+    high = oam[512+slot//4] >> (2*(slot % 4)) & 3
+    return left - 256*(high & 1), top, 16 if high & 2 else 8
+
+
+def object_cutoffs(oam):
+    """First excluded screen column for (slot, line), in normal 8/16 OBJ mode."""
+    lines = [[] for _ in range(224)]
+    cutoffs = {}
+    for slot in range(128):
+        left, top, side = object_bounds(oam, slot)
+        # The PPU counts raw X=$100 specially, even though it draws no pixels.
+        tiles = tuple(x for x in range(left, left+side, 8) if left == -256 or -8 < x < 256)
+        if not tiles:
+            continue
+        for dy in range(side):
+            y = (top + dy) & 255
+            if y >= 224:
+                continue
+            if len(lines[y]) < 32:
+                lines[y].append((slot, tiles))
+            else:
+                cutoffs[slot, y] = 0
+
+    # Evaluation admits the first 32 sprites, then fetch scans that list
+    # backwards. Fetch is left to right within a sprite, before transparency.
+    for y, line in enumerate(lines):
+        if len(line) <= 17:
+            continue
+        remaining = 34
+        for slot, tiles in reversed(line):
+            if len(tiles) > remaining:
+                cutoffs[slot, y] = tiles[remaining]
+            remaining = max(0, remaining - len(tiles))
+    return cutoffs
+
+
 def object_colors(vram, oam, cgram, slots, priority, palette):
     """Visible nonzero colors. SNES keeps the first OBJ at an occupied pixel."""
     colors = {}
     for slot in slots:
-        left, top, number, attr = oam[4*slot:4*slot+4]
-        high = oam[512+slot//4] >> (2*(slot % 4)) & 3
+        left, top, side = object_bounds(oam, slot)
+        number, attr = oam[4*slot+2:4*slot+4]
         require((attr >> 4 & 3, attr >> 1 & 7) == (priority, palette), f"Wrong attributes at OBJ {slot}")
-        left -= 256 * (high & 1)
-        side = 16 if high & 2 else 8
         for y in range(side):
             py = side-1-y if attr & 128 else y
             for x in range(side):
@@ -305,12 +341,14 @@ def visible_source(bg1, bg2, obj):
 def visible_objects(vram, oam, cgram):
     """In normal OAM order a lower slot masks later slots even across priorities."""
     result = {}
+    cutoffs = object_cutoffs(oam)
     for slot in range(128):
         attr = oam[slot*4+3]
         priority, palette = attr >> 4 & 3, attr >> 1 & 7
         opaque = object_colors(vram, oam, cgram, (slot,), priority, palette)
         for point, color in opaque.items():
-            result.setdefault(point, (priority, color, slot))
+            if point[0] < cutoffs.get((slot, point[1]), 256):
+                result.setdefault(point, (priority, color, slot))
     return result
 
 

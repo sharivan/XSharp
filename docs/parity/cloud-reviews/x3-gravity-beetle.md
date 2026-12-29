@@ -98,13 +98,53 @@ hash the two edges for rows 0–88 over the initial publication and all
 The core and particles stay in front. Both backgrounds, including the
 moving tower, disappear inside the window. The player and meters remain.
 
-The display check covers seven complete frames. Five use the preceding
-published edge table throughout. On 32625 and 32645 exactly 16 pixels
-per image below the center already show the next published edges.
-The test counts those separately and requires each to be black on an
-advancing boundary. The engine submits a complete table per update.
-It does not yet time writes within a scanline. The earlier prepared
-backgrounds remain excluded. No complete movie is certified here.
+### When a write overtakes scanout
+
+The full export repeats both 300-frame field and defeat recordings,
+this time saving VRAM on every frame. The input, five-domain and RGBA
+digests above are unchanged in clocked and paused runs. The earlier
+seven-frame test still checks the individual background counts. On
+32625 and 32645 it finds 16 advancing pixels each.
+
+The original writes rows in increasing order. $01:D205 and $01:D212
+write the left and then the right edge during expansion. $01:D23E
+and $01:D249 do the same while closing. On each scanline HDMA can see
+the old pair, the new left edge with the old right edge, or both new
+edges. Once both stores have overtaken the display they stay ahead
+for the rest of that frame. A second split or a right-first change
+fails the check. An OBJ above the window or a background pixel that
+already has the backdrop color cannot distinguish the possibilities.
+
+| Inclusive frames | Images | Images showing newer edges | Pixels differing from a whole old table | Images proving a split line |
+| --- | ---: | ---: | ---: | ---: |
+| 32598–32682 | 85 | 39 | 766 | 2 |
+| 34770–34910 | 141 | 76 | 4,304 | 6 |
+
+At 32617 and 32630 the left edge advances one line earlier than the
+right on rows 56 and 52 respectively. The closing route shows this at
+34773, 34790, 34807, 34819, 34820 and 34839. On 34907 the backdrop is
+already RGB555 $0400. The final column at X 143 still uses that color
+on 34908 and the duplicate 34909. The next update shows the scenery.
+The data and the first visible display of a change have different clocks.
+
+At frame 34773, row 175 intersects only 26 objects but demands 37
+eight-pixel tiles. The first 32 intersecting objects can participate
+on a row. The fetch pass visits them in reverse slot order with a
+budget of 34 tiles. It fetches from the left within an object before
+color decoding. Here slots 16 and 17 and the right half of 20 lose
+the row. Ignoring this changes 20 pixels of the charged shot.
+The surviving pixels still resolve in ascending object order before
+the winning priority competes with the maps.
+
+`XSHARP_TEST_BEETLE_RASTER` points to the private parent of `gbw1`
+(opening) and `gbw3` (defeat). They use the existing field format with
+a complete `frame-VRAM.bin` for every image. The
+[scanline test](../../../tools/parity/test_x3_beetle_projectile_layers.py)
+compares all 12,959,744 RGB555 samples, including OBJ and HUD, and
+hashes the permissible publication states for every row. This measures
+hardware timing from the recorded pixels. XSharp computes complete
+edge tables per visit. It does not simulate the CPU cycle at which a
+store overtakes HDMA or truncate the displayed shot on a busy line.
 
 ### Defeat and the last six steps
 

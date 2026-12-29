@@ -2,6 +2,7 @@
 native actor position to the OBJ list before unrelated objects can mask it.
 """
 
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from x3_beetle_window import ALL, BOTH, LEFT, OLD, check_frame, next_phases, row_phases
 
 
 class X3BeetleProjectileLayers(unittest.TestCase):
@@ -81,7 +83,6 @@ class X3BeetleProjectileLayers(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_BEETLE_FIELD"), "Requires the private field capture")
     def test_rise_opening_and_hold(self):
-        from hashlib import sha256
         folder = Path(os.environ["XSHARP_TEST_BEETLE_FIELD"])
         images = []
         for start, end, expected in ((32405, 32536, 52210), (32555, 32700, 56210)):
@@ -106,8 +107,6 @@ class X3BeetleProjectileLayers(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_BEETLE_FIELD"), "Requires the private field capture")
     def test_window_masks_both_backgrounds_and_spares_objects(self):
-        from linux_x3_tunnel import pixels, stage_cell, u16, visible_objects, visible_source
-
         folder = Path(os.environ["XSHARP_TEST_BEETLE_FIELD"])
         # Counts are visible BG2, masked background and pixels that already
         # read the next width on later scanlines while the window was growing.
@@ -115,37 +114,10 @@ class X3BeetleProjectileLayers(unittest.TestCase):
                           (32645, (13124, 2397, 16)), (32660, (11781, 3875, 0)),
                           (32675, (11629, 5324, 0)), (32680, (11702, 6231, 0)),
                           (32690, (11812, 5891, 0))):
-            vram, cgram, oam = (self.read(folder, i, key) for key in ("VRAM", "CGRAM", "OAM"))
-            objects = visible_objects(vram, oam, cgram)
-            previous = self.read(folder, i-1, "WRAM")
-            edges = self.read(folder, i-1, "edge-WRAM")
-            next_edges = self.read(folder, i, "edge-WRAM")
-            x1, y1, x2, y2 = (u16(previous, p) for p in range(0xB5, 0xBD, 2))
-            video = pixels(folder / f"{i}.png")
-            sky = masked = later = 0
-            for y in range(224):
-                for x in range(256):
-                    source, expected = visible_source(
-                        stage_cell(vram, 1, x+x1, y+y1+1),
-                        stage_cell(vram, 2, x+x2, y+y2+1), objects.get((x, y)))
-                    off = 4*(256*y+x)
-                    actual = sum((video[off+c] >> 3) << (c*5) for c in range(3))
-                    if not source.startswith("OBJ"):
-                        inside = previous[0x8ED] and y <= 88 and edges[y] <= x <= edges[256+y]
-                        sky += not inside and source == "BG2L"
-                        masked += int(inside)
-                        expected = u16(cgram, 0 if inside else 2*expected) & 0x7FFF
-                        if (actual != expected and not inside and previous[0x8ED] and 44 < y <= 88
-                                and x in (next_edges[y], next_edges[256+y]) and next_edges[y] <= next_edges[256+y]):
-                            later += 1
-                            expected = 0
-                    if expected != actual:
-                        self.fail(f"{i} {source} at {x},{y}: {expected} vs {actual}")
-            self.assertEqual(counts, (sky, masked, later))
+            self.assertEqual(counts, check_frame(folder, i)[1])
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_BEETLE_CLOSE"), "Requires the private closing capture")
     def test_closing_stops_during_the_restricted_sweep(self):
-        from hashlib import sha256
         folder = Path(os.environ["XSHARP_TEST_BEETLE_CLOSE"])
         stream = sha256()
         previous = None
@@ -171,6 +143,54 @@ class X3BeetleProjectileLayers(unittest.TestCase):
             previous = edges
         self.assertEqual("38ae80458889ace344a1419e598ee6c521738761d8eb8fb1ba34a380dc6728aa",
                          stream.hexdigest())
+
+
+class WindowScanlineTests(unittest.TestCase):
+    def test_split_requires_the_left_store_first(self):
+        def permissions(a, b):
+            return row_phases((8, 9), (7, 10), [(7, "BG1L", 5, a), (10, "BG2L", 2, b)])
+
+        self.assertEqual((OLD, 0), permissions(5, 2))
+        self.assertEqual((LEFT, 1), permissions(0, 2))
+        self.assertEqual((BOTH, 2), permissions(0, 0))
+        with self.assertRaisesRegex(ValueError, "Unreachable"):
+            permissions(5, 0)
+        self.assertEqual((LEFT, 1), row_phases((7, 10), (8, 9),
+                         [(7, "BG1L", 5, 5), (10, "BG2L", 2, 1024)], backdrop=1024))
+
+    def test_no_jump_back_or_second_split(self):
+        self.assertEqual(LEFT, next_phases(OLD, LEFT))
+        self.assertEqual(BOTH, next_phases(LEFT, ALL))
+        self.assertEqual(0, next_phases(LEFT, OLD | LEFT))
+        self.assertEqual(0, next_phases(BOTH, OLD | LEFT))
+        self.assertEqual(ALL, next_phases(ALL, ALL))
+
+    def test_opaque_objects_and_identical_colors_do_not_imply_a_crossing(self):
+        self.assertEqual((ALL, 0), row_phases((8, 9), (7, 10),
+                         [(7, "OBJ2", 5, 5), (10, "BG2L", 0, 0)]))
+        with self.assertRaisesRegex(ValueError, "Different OBJ"):
+            row_phases((8, 9), (7, 10), [(7, "OBJ2", 5, 0)])
+        with self.assertRaisesRegex(ValueError, "Unreachable"):
+            row_phases((8, 9), (7, 10), [(6, "BG1L", 5, 0)])
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_BEETLE_RASTER"), "Requires both full-VRAM exports")
+    def test_opening_defeat_hold_and_release(self):
+        root = Path(os.environ["XSHARP_TEST_BEETLE_RASTER"])
+        for name, first, last, expected, digest in (
+                ("gbw1", 32598, 32682, (39, 766, 2),
+                 "c8bedc685ac70f2fe880a1c02fa4bc063046ce67344f98b2025b8f72a6563897"),
+                ("gbw3", 34770, 34910, (76, 4304, 6),
+                 "73a531ba3d181d090df0b7d4781ad46f1916141e5f50dd48332e2303030f39da")):
+            samples = sha256()
+            partial = changed = split = 0
+            for frame in range(first, last + 1):
+                phases, (_, _, count) = check_frame(root / name, frame)
+                partial += count > 0
+                changed += count
+                split += LEFT in phases
+                samples.update(phases)
+            self.assertEqual((partial, changed, split), expected)
+            self.assertEqual(samples.hexdigest(), digest)
 
 
 if __name__ == "__main__":

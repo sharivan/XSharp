@@ -652,3 +652,12 @@ For [two full discharges](../parity/cloud-reviews/x3-volt-catfish.md#controller-
 set `XSHARP_TEST_VOLT_TRAPPERS` to the 450-frame private export.
 `test_x3_trapper_recording.py` reads the six map cells and verifies each
 visible pixel in both 48-frame effects, including sprite ties and BG1.
+
+### X3 Gravity Beetle window and OBJ limits
+
+`test_linux_x3_tunnel.py` checks the two per-line limits on 8/16 pixel
+objects. `test_x3_beetle_projectile_layers.py` checks left-before-right
+updates and rejects invalid row transitions. `XSHARP_TEST_BEETLE_RASTER`
+adds [opening, defeat and release](../parity/cloud-reviews/x3-gravity-beetle.md#when-a-write-overtakes-scanout)
+with full VRAM and unscaled video. The original hardware check is
+separate from the managed edge-table regression.

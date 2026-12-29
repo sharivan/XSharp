@@ -91,6 +91,44 @@ class TunnelReference(unittest.TestCase):
         self.assertEqual((2, 1, 0), first)
         self.assertEqual(("BG1H", 3), live.visible_source(high, clear, first))
 
+    def test_thirty_third_object_drops_only_on_full_lines(self):
+        oam, vram, cgram = bytearray(544), bytearray(65536), bytearray(512)
+        oam[1:512:4] = bytes([240]) * 128
+        for slot in range(32):
+            oam[4*slot:4*slot+4] = bytes((100, 1, 0, 0x20))
+        # A transparent row still takes up space in the 32-entry list.
+        oam[128:132] = bytes((10, 8, 1, 0x30))
+        vram[0xC020] = vram[0xC022] = 128
+        cgram[258] = 9
+        found = live.visible_objects(vram, oam, cgram)
+        self.assertNotIn((10, 8), found)
+        self.assertEqual((3, 9, 32), found[10, 9])
+        oam[1] = 240
+        self.assertEqual((3, 9, 32), live.visible_objects(vram, oam, cgram)[10, 8])
+
+    def test_scanline_fetches_thirty_four_tiles_starting_at_the_last_object(self):
+        oam, vram, cgram = bytearray(544), bytearray(65536), bytearray(512)
+        oam[1:512:4] = bytes([240]) * 128
+        for slot in range(17):
+            oam[4*slot:4*slot+4] = bytes((100, 20, 3, 0x20))
+            oam[512+slot//4] |= 2 << (2*(slot % 4))
+        oam[:4] = bytes((40, 20, 0, 0x20))
+        vram[0xC000] = vram[0xC020] = 128
+        cgram[258] = 9
+        self.assertEqual({(40, 20), (48, 20)}, set(live.visible_objects(vram, oam, cgram)))
+        # Tile 35 costs the first object's right half, regardless of flip.
+        oam[68:72] = bytes((180, 20, 3, 0x30))
+        self.assertEqual({(40, 20)}, set(live.visible_objects(vram, oam, cgram)))
+        oam[3] |= 0x40
+        self.assertEqual({(47, 20)}, set(live.visible_objects(vram, oam, cgram)))
+        # A completely clipped half does not normally occupy a fetch.
+        oam[4] = 248
+        oam[512] |= 4
+        self.assertEqual({(47, 20), (55, 20)}, set(live.visible_objects(vram, oam, cgram)))
+        # Raw X = 256 is counted even though none of its pixels are on screen.
+        oam[4] = 0
+        self.assertEqual({(47, 20)}, set(live.visible_objects(vram, oam, cgram)))
+
     def test_maps_have_separate_pages_and_honor_tile_flips(self):
         ram = bytearray(65536)
         ram[0xA800:0xA802] = bytes((1, 0xEC))
