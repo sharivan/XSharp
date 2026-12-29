@@ -7,6 +7,29 @@ uses the existing **partial** savestate importer. Every row declares
 export shows that the controller consumed all inputs in order. It cannot
 register a [verified movie](verified-movies.md).
 
+## Original X2 and X3 memory on Linux
+
+On 29 December the 16 savestate recordings produced 44,178 samples including
+the initial states. Each sample has 8,192 bytes of low WRAM. BizHawk 2.11
+with BSNES v115+ reported no lag after the inputs. Each run logged a Waterbox
+hash warning and two X11 BadMatch warnings. Rechecking the core, inputs and
+recording-specific evidence gave the following results.
+
+| Scope | Samples | Historic comparison |
+| --- | ---: | --- |
+| Fourteen X2 and X3 recordings | 31,248 | The complete low WRAM stream for each recording has the expected digest. |
+| Basic Movements | 6,843 | The published player trace agrees from input one. The initial state and full WRAM stream have no earlier digest. |
+| Sea Canthller | 6,087 | The 6,087 scene rows, 4,418 calls and 15 snapshot records agree with the original references. The new low WRAM stream has no earlier digest. |
+
+Use `tools/parity/linux_wram_reference.py --capture --sea-memory` with a fresh
+private `--output`, the local `--movies`, `--emulator`, `--cx4`, `--x2` and
+`--x3` paths. Omit `--capture` to check a completed directory offline. The
+Sea Canthller observer checks the exit sequence and the player and body
+records against the additional memory samples. Keep its files private.
+The two [reset runs](x2-opening-entry.md#power-on-reference-on-linux-29-december)
+are separate. These checks establish the original observations. Engine state,
+rendering, hidden actors and display order still need independent comparisons.
+
 ## Running on Windows
 
 Build the Release hosts in a checkout with the standard sandbox assets. The

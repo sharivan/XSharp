@@ -97,12 +97,28 @@ def memory_fields(game, data):
             data[0x9F6], data[0x9DA], data[0x9DB], data[0x9FF], u16(0x1E5D), u16(0x1E60)]
 
 
-def check_samples(folder, ref):
+def check_sea_row(index, trace, row, data):
+    """Join one WRAM sample to independently attested scene.csv columns."""
+    require(len(row) == 25, "Unexpected Sea Canthller scene layout")
+    expect = trace[:5] + [str(data[0x9CC])] + trace[5:7] + trace[12:15]
+    require(row[:11] == expect, f"Sea Canthller player/clock mismatch at {index}")
+    slot = int(row[12])
+    require(slot == 0 or slot in range(0xD18, 0x1099, 0x40), f"Unexpected body slot at {index}")
+    fields = ((4, 3), (7, 3), (26, 2), (28, 2), (1, 1), (2, 1), (3, 1),
+              (0x35, 2), (0x33, 1), (0x3F, 1), (0x3B, 1), (0x3C, 1))
+    values = [int.from_bytes(data[slot+a:slot+a+k], "little") if slot else 0 for a, k in fields]
+    require(row[13:] == list(map(str, values)), f"Sea Canthller body mismatch at {index}")
+
+
+def check_samples(folder, ref, *, sea_rows=None):
     n = ref["inputs"] + 1
     game = ref["game"].upper()
     path = folder / "frames.csv"
     fields, rows = audit.read_trace(path, game, n)
     require(fields == FIELDS and all(row[1] in ("0", "1") for row in rows), "Unexpected trace")
+    if sea_rows is not None:
+        require(game == "X2" and ref["movie_sha256"] == sea_reference()["movieSha256"]
+                and len(sea_rows) == n == 6087, "Unexpected Sea Canthller reference")
     scene = folder / "scene-memory.bin"
     require(scene.stat().st_size == SIZE * n, "Incomplete WRAM")
     h = sha256()
@@ -111,6 +127,8 @@ def check_samples(folder, ref):
             data = stream.read(SIZE)
             h.update(data)
             require(row[2:] == list(map(str, memory_fields(game, data))), f"Trace differs from WRAM at {i}")
+            if sea_rows is not None:
+                check_sea_row(i, row, sea_rows[i], data)
     actual = h.hexdigest().upper()
     lag = sum(int(row[1]) for row in rows[1:])
     if "lag_flags" in ref:
@@ -126,7 +144,7 @@ def check_samples(folder, ref):
             value = sha256(raw).hexdigest().upper()
             require(value == ref[key], f"Windows trace mismatch from {start}")
             windows_hashes[str(start)] = value
-    require("scene_sha256" in ref or windows_hashes, "Missing comparison")
+    require("scene_sha256" in ref or windows_hashes or sea_rows is not None, "Missing comparison")
     return dict(game=game, movieSha256=ref["movie_sha256"], inputs=n-1, samples=n,
                 lagAfterInput=lag, lowWramSha256=actual, lowWramReference="scene_sha256" in ref,
                 traceLfSha256=digest(path), matchedTraceCrlfByFirstFrame=windows_hashes)
@@ -197,7 +215,7 @@ def sea_reference():
     return ref
 
 
-def sea_script(folder, ref, count):
+def sea_script(folder, ref, count, *, scene_memory=False):
     relative = "tools/bizhawk/MMX2_SeaCanthller_MovieAudit.lua"
     require(ref["captureScript"] == relative and "]]" not in folder.as_posix(), "Unexpected script path")
     source = (ROOT / relative).read_text(encoding="utf-8")
@@ -210,6 +228,28 @@ def sea_script(folder, ref, count):
   assert(movie.getreadonly() and movie.startsfromsavestate() and movie.getheader()["Core"]=="BSNESv115+")
   assert(emu.framecount()==0)""")
     source = source.replace("client.exit()", "return ok,err")
+    if scene_memory:
+        # Reuse the ordinary X2 sampler without introducing a second clock.
+        # Its local "scene" is the binary sink, distinct from the CSV in
+        # the original observer. Keep both names scoped to their writers.
+        regular = script(folder, "X2", count)
+        setup = regular[regular.index("  local out = assert(io.open(ROOT"):regular.index("\n  sample()")]
+        setup = setup.replace("local scene =", "local low =", 1).replace("scene:write(", "low:write(")
+        marker = "  while true do\n    local frame, stage"
+        require(source.count(marker) == 1 and setup.count("sample_scene()") == 2,
+                "Unexpected Sea Canthller loop or WRAM writer")
+        source = source.replace(marker, '''  local ROOT = output .. "/"
+  local first = emu.framecount()
+  assert(memory.usememorydomain("WRAM"))
+''' + setup + '''
+  while true do
+    assert(not client.isturbo() and not client.isseeking() and not client.GetSoundOn())
+    assert(client.bufferwidth()==256 and client.bufferheight()==224)
+    assert(cfg.SpeedPercent==100 and cfg.ClockThrottle and cfg.FrameSkip==0 and not cfg.Unthrottled)
+    assert(movie.getreadonly() and (movie.mode()=="PLAY" or emu.framecount()==inputFrames))
+    sample()
+    local frame, stage''')
+        source = source.replace("  for _, id in ipairs(hooks)", "  out:close() low:close()\n  for _, id in ipairs(hooks)")
     return prefix + source + f"""
 end
 local dir = [[{folder.as_posix()}]]
@@ -230,26 +270,29 @@ def capture_sea(folder, opt):
     sources = (movie, opt.x2, opt.cx4, opt.emulator)
     before = list(map(digest, sources))
     try:
+        expanded = getattr(opt, "sea_memory", False)
         audit.capture(folder, opt.emulator, movie, opt.x2, opt.cx4, game, "normal", opt.timeout,
-                      script_text=sea_script(folder, ref, count))
+                      script_text=sea_script(folder, ref, count, scene_memory=expanded), x11_shm=not expanded)
     finally:
         require(before == list(map(digest, sources)), "Sea Canthller source changed")
 
 
 
-def verify_sea(folder, builds):
+def verify_sea(folder, builds, *, adapter=False):
     ref = sea_reference()
     movie = folder / "recording.bk2"
     portable = folder / "emulator"
     game, count = audit.inspect(movie, folder / "source.sfc", portable / "Firmware/SNES_cx4.rom")
     require(game == "X2" and count == 6086 and digest(movie) == ref["movieSha256"],
             "Unexpected Sea Canthller input")
-    require((folder / "read.lua").read_text(encoding="utf-8") == sea_script(folder, ref, count),
+    observer = (folder / "read.lua").read_text(encoding="utf-8")
+    expanded = observer == sea_script(folder, ref, count, scene_memory=True)
+    require(expanded or observer == sea_script(folder, ref, count),
             "Unexpected Sea Canthller capture script")
     warnings = audit.playback_checks(folder, "normal", game)
     require((digest(portable / "EmuHawk.exe"), digest(portable / "dll/bsnes.wbx.zst")) in builds,
             "Unexpected Sea Canthller build")
-    audit.read_trace(folder / "scene.csv", game, count+1)
+    _, sea_rows = audit.read_trace(folder / "scene.csv", game, count+1)
     matches = {}
     for name in ("scene.csv", "calls.csv", "snapshots.csv"):
         data = (folder / name).read_bytes()
@@ -264,9 +307,17 @@ def verify_sea(folder, builds):
         n = package_exit(folder, fixture)
         require(n == 242 and digest(fixture) == ref["fixtureSha256Lf"] == digest(ROOT / ref["fixture"]),
                 "Unexpected Sea Canthller exit fixture")
-    return dict(game=game, movieSha256=ref["movieSha256"], inputs=count, samples=count+1,
-                captureScriptSha256Lf=ref["captureScriptSha256Lf"], matches=matches, exitVisits=n,
-                exitSha256Lf=ref["fixtureSha256Lf"], warnings=warnings)
+    report = dict(game=game, movieSha256=ref["movieSha256"], inputs=count, samples=count+1,
+                  captureScriptSha256Lf=ref["captureScriptSha256Lf"], matches=matches, exitVisits=n,
+                  exitSha256Lf=ref["fixtureSha256Lf"], warnings=warnings)
+    if expanded:
+        # Only the selected scene columns and CPU callbacks have an older
+        # reference. Do not count this as a historical low-WRAM digest.
+        source = dict(movie=ref["movie"], inputs=count, game="x2", movie_sha256=ref["movieSha256"])
+        report["sceneMemory"] = check_samples(folder, source, sea_rows=sea_rows)
+        if adapter:
+            write_adapter(folder, source, report["sceneMemory"], digest(portable / "EmuHawk.exe"))
+    return report
 
 
 def fixture_digest(path):
@@ -313,7 +364,7 @@ def run(opt):
     require(not folder.is_symlink() and not (folder / ".git").exists(), "Expected private folder")
     if opt.capture:
         capture_sea(folder, opt)
-    sea = verify_sea(folder, builds)
+    sea = verify_sea(folder, builds, adapter=opt.adapter)
     executable, core = builds.pop()
     return dict(scope="SNES low WRAM or selected traces. No engine or screenshot comparison.",
                 core=CORES["X2"], romSha1={g: REVISIONS[g] for g in ("X2", "X3")}, cx4Sha1=audit.CX4,
@@ -327,6 +378,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path, required=True, help="Private capture directory")
     cli.add_argument("--capture", action="store_true", help="Create captures before checking")
+    cli.add_argument("--sea-memory", action="store_true", help="Also read WRAM during the Sea Canthller observer")
     cli.add_argument("--adapter", action="store_true", help="Add private metadata and source copies for tests")
     cli.add_argument("--timeout", type=int, default=1200)
     for name in ("movies", "emulator", "cx4", "x2", "x3"):

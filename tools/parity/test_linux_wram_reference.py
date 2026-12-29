@@ -133,6 +133,33 @@ class LowWramTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Changed audit"):
             check.sea_script(self.folder, dict(check.sea_reference(), captureScriptSha256Lf="1"*64), 6086)
 
+    def test_expanded_sea_audit_uses_one_clock_and_separate_outputs(self):
+        ref = check.sea_reference()
+        original = check.sea_script(self.folder, ref, 6086)
+        lua = check.sea_script(self.folder, ref, 6086, scene_memory=True)
+        self.assertEqual(original.count("emu.frameadvance()"), lua.count("emu.frameadvance()"))
+        self.assertEqual(lua.count("emu.frameadvance()"), 1)
+        for term in ('client.bufferwidth()==256 and client.bufferheight()==224',
+                     'local low = assert(', 'low:write(', 'out:close() low:close()',
+                     'local function sample_scene()', 'local function sample()', 'csv(scene, frame,'):
+            self.assertIn(term, lua)
+        self.assertNotIn("scene-memory.bin", original)
+
+    def test_expanded_sea_observer_checks_signed_storage_and_unoccupied_body(self):
+        data = bytearray(8192)
+        fields = self.lines[1].split(",")
+        row = fields[:5] + ["0"] + fields[5:7] + fields[12:15] + ["cgram", "0"] + ["0"]*12
+        check.check_sea_row(0, fields, row, data)
+        row[12] = str(0xD18)
+        data[0xD18 + 0x1A:0xD18 + 0x1C] = b"\xff\xff"
+        with self.assertRaisesRegex(ValueError, "body mismatch"):
+            check.check_sea_row(0, fields, row, data)
+        row[15] = "65535"
+        check.check_sea_row(0, fields, row, data)
+        data[0x9CC] = 1
+        with self.assertRaisesRegex(ValueError, "clock mismatch"):
+            check.check_sea_row(0, fields, row, data)
+
     def test_only_json_line_endings_are_normalized_in_fixture_set(self):
         data = b'{}\r\n'
         for name in ("movies.json", "capture.csv", "scene.bin"):
