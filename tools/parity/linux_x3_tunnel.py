@@ -19,7 +19,7 @@ from linux_x3_kurageil import pixels
 ROOT = audit.ROOT / "docs/parity/cloud-reviews/tunnel-rhino"
 LENGTH = 30839
 MODES = ("normal", "paused")
-LUA = r"""
+CONTROLLER_LUA = r"""
 local paused = @PAUSED@
 local out = [[@OUT@/]]
 local pad = [[@PAD@]]
@@ -56,8 +56,7 @@ local function run()
   for n=j,count+j-1,256 do stream:write(string.char(table.unpack(raw,n,math.min(n+255,count+j-1)))) end
   stream:close()
  end
- local f=assert(io.open(out..'trace.csv','w'))
- f:write('frame,lag,stage,checkpoint,x,y,action,step,hp,left,top,tile,active,id,mode,phase,sub,bx,by,bhp,clear,returnState,arm,tracks,hurt,wait,music,mask25\n')
+@TRACE_OPEN@
  local n=0
  local names={S='Start',L='Left',R='Right',U='Up',D='Down',A='A',B='B',Y='Y',T='Select',X='X',['1']='L',['2']='R'}
  check()
@@ -76,17 +75,7 @@ local function run()
    hashes:write(n)
    for j,name in ipairs(domains) do hashes:write(',',memory.hash_region(0,sizes[j],name)) end
    hashes:write('\n')
-   local k=0xd18
-   f:write(table.concat({n,emu.islagged() and 1 or 0,b(0x1fae),b(0x1fb5),w(0x9dd),w(0x9e0),b(0x9da),b(0x9db),b(0x9ff),
-    w(0x1e5d),w(0x1e60),b(0x1f18),b(k),b(k+10),b(k+1),b(k+2),b(k+3),w(k+5),w(k+8),b(k+39),b(k+52),b(k+59),
-    b(k+64),b(k+128),b(0xa08),b(0x1f2c),b(0xfffd),b(0x1f25)},','),'\n')
-   if n%100==0 then hashes:flush();f:flush() end
-   if n==14400 or n==22800 or n>=23025 and n<=23295 or n>=25950 and n<=26340 or n>=29880 then
-    dump(n,'WRAM',8192)
-    dump(n,'OAM',544)
-    dump(n,'CGRAM',512)
-    if n%60==0 or n==26234 then dump(n,'VRAM',65536) end
-   end
+@TRACE_FRAME@
   end
  end
  assert(n==@LENGTH@)
@@ -102,6 +91,15 @@ client.exit()
 """
 
 
+def controller_script(folder, mode, game, length, pad, trace_open, trace_frame):
+    """Both controller runs use the same throttle, screenshot and memory checks."""
+    path = private(folder).as_posix()
+    require(mode in MODES and not any(c in path for c in ("]]", "\r", "\n")), "Unexpected output or mode")
+    return (CONTROLLER_LUA.replace("@OUT@", path).replace("@PAUSED@", str(mode == "paused").lower())
+            .replace("@LENGTH@", str(length)).replace("@ROM@", audit.REVISIONS[game].upper())
+            .replace("@PAD@", pad).replace("@TRACE_OPEN@", trace_open).replace("@TRACE_FRAME@", trace_frame))
+
+
 def read_pad():
     raw = (ROOT / "controller.txt").read_text(encoding="ascii")
     count = 0
@@ -115,11 +113,20 @@ def read_pad():
 
 
 def script(folder, mode):
-    path = private(folder).as_posix()
-    require(mode in MODES and not any(c in path for c in ("]]", "\r", "\n")), "Unexpected output or mode")
-    return (LUA.replace("@OUT@", path).replace("@PAUSED@", str(mode == "paused").lower())
-            .replace("@LENGTH@", str(LENGTH)).replace("@ROM@", audit.REVISIONS["X3"].upper())
-            .replace("@PAD@", read_pad()))
+    trace_open = r""" local f=assert(io.open(out..'trace.csv','w'))
+ f:write('frame,lag,stage,checkpoint,x,y,action,step,hp,left,top,tile,active,id,mode,phase,sub,bx,by,bhp,clear,returnState,arm,tracks,hurt,wait,music,mask25\n')"""
+    trace_frame = r"""   local k=0xd18
+   f:write(table.concat({n,emu.islagged() and 1 or 0,b(0x1fae),b(0x1fb5),w(0x9dd),w(0x9e0),b(0x9da),b(0x9db),b(0x9ff),
+    w(0x1e5d),w(0x1e60),b(0x1f18),b(k),b(k+10),b(k+1),b(k+2),b(k+3),w(k+5),w(k+8),b(k+39),b(k+52),b(k+59),
+    b(k+64),b(k+128),b(0xa08),b(0x1f2c),b(0xfffd),b(0x1f25)},','),'\n')
+   if n%100==0 then hashes:flush();f:flush() end
+   if n==14400 or n==22800 or n>=23025 and n<=23295 or n>=25950 and n<=26340 or n>=29880 then
+    dump(n,'WRAM',8192)
+    dump(n,'OAM',544)
+    dump(n,'CGRAM',512)
+    if n%60==0 or n==26234 then dump(n,'VRAM',65536) end
+   end"""
+    return controller_script(folder, mode, "X3", LENGTH, read_pad(), trace_open, trace_frame)
 
 
 def capture(folder, emulator, rom, firmware, mode, timeout=10800):
@@ -166,6 +173,33 @@ def stream(root, n):
     yield from zip(hashes, trace, strict=True)
 
 
+def check_frame(normal, paused, frame, da, db, domains, images):
+    """Match the complete domains and the decoded image, independent of PNG compression."""
+    for name, left, right in zip(DOMAINS, da, db, strict=True):
+        require(left == right, f"{name} mismatch at {frame}")
+        domains[name].update(left)
+    left, right = (pixels(folder/f"{frame}.png") for folder in (normal, paused))
+    require(left == right, f"RGBA mismatch at {frame}")
+    images.update(left)
+    return left
+
+
+def check_samples(normal, paused, frame, da, *, vram):
+    """Verify the local extracts against both runs. Only the low WRAM window is retained."""
+    for key, digest in zip(DOMAINS, da, strict=True):
+        domain, size = key.split(":")
+        if domain == "APURAM" or domain == "VRAM" and not vram:
+            continue
+        path = f"{frame}-{domain}.bin"
+        data = (normal/path).read_bytes()
+        require(data == (paused/path).read_bytes(), f"Sample mismatch in {path}")
+        if domain == "WRAM":
+            require(len(data) == 8192, f"Short WRAM sample in {path}")
+        else:
+            require(len(data) == int(size) and sha256(data).digest() == digest,
+                    f"Domain dump does not match its frame in {path}")
+
+
 def compare_frames(normal, paused, n):
     """Compare the decoded buffers and every domain, with independent sequence checks."""
     require(normal != paused and n > 0, "Need two different runs")
@@ -179,29 +213,13 @@ def compare_frames(normal, paused, n):
         require(ta == tb, f"State mismatch at {frame}")
         lagged += ta[0]
         states.update((",".join(map(str, (frame, *ta))) + "\n").encode("ascii"))
-        for name, left, right in zip(DOMAINS, da, db, strict=True):
-            require(left == right, f"{name} mismatch at {frame}")
-            domains[name].update(left)
-        left, right = (pixels(folder/f"{frame}.png") for folder in (normal, paused))
-        require(left == right, f"RGBA mismatch at {frame}")
-        images.update(left)
+        left = check_frame(normal, paused, frame, da, db, domains, images)
         if frame in KEYS:
             samples[str(frame)] = sha256(left).hexdigest()
         if frame in KEYS or 29888 <= frame <= 30744:
             rows[frame] = dict(zip(FIELDS, (frame, *ta), strict=True))
         if frame in (14400, 22800) or 23025 <= frame <= 23295 or 25950 <= frame <= 26340 or frame >= 29880:
-            for key, digest in zip(DOMAINS, da, strict=True):
-                domain, size = key.split(":")
-                if domain == "APURAM" or domain == "VRAM" and frame % 60 and frame != 26234:
-                    continue
-                path = f"{frame}-{domain}.bin"
-                data = (normal/path).read_bytes()
-                require(data == (paused/path).read_bytes(), f"Sample mismatch in {path}")
-                if domain == "WRAM":
-                    require(len(data) == 8192, f"Short WRAM sample in {path}")
-                else:
-                    require(len(data) == int(size) and sha256(data).digest() == digest,
-                            f"Domain dump does not match its frame in {path}")
+            check_samples(normal, paused, frame, da, vram=frame % 60 == 0 or frame == 26234)
     for folder in (normal, paused):
         require(sum(1 for _ in folder.glob("*.png")) == n, "Unexpected image count")
     return dict(frames=n, lagged=lagged, rgba=images.hexdigest(), states=states.hexdigest(),
@@ -319,18 +337,27 @@ def stage_cell(vram, plane, x, y):
     return bool(word & 0x2000), ((word >> 10 & 7)*16 + index if index else 0)
 
 
-def visible_source(bg1, bg2, obj):
-    """Mode 1 with unused BG3. A winning OAM index has already been chosen."""
+def visible_source(bg1, bg2, obj, *, mode=1):
+    """Dry rooms with BG3 unused. Resolve all OBJ ties before the two maps."""
+    if mode not in (1, 2):
+        raise ValueError("Unsupported two-plane display mode")
     if obj and obj[0] == 3:
         return "OBJ3", obj[1]
     if bg1[0] and bg1[1]:
         return "BG1H", bg1[1]
+    # Mode 2 interleaves the four OBJ levels with the four BG planes.
+    if mode == 2 and obj and obj[0] == 2:
+        return "OBJ2", obj[1]
     if bg2[0] and bg2[1]:
         return "BG2H", bg2[1]
     if obj and obj[0] == 2:
         return "OBJ2", obj[1]
+    if mode == 2 and obj and obj[0] == 1:
+        return "OBJ1", obj[1]
     if bg1[1]:
         return "BG1L", bg1[1]
+    if mode == 2 and obj:
+        return "OBJ0", obj[1]
     if bg2[1]:
         return "BG2L", bg2[1]
     if obj:
@@ -352,12 +379,18 @@ def visible_objects(vram, oam, cgram):
     return result
 
 
-def verify_stage_frame(folder, frame):
+def verify_stage_frame(folder, frame, *, mode=1, vram_sample=None):
     """Compare each visible RGB555 value to the dry room layers without changing the PPU."""
     def data(n, region):
         return (folder/f"{n}-{region}.bin").read_bytes()
 
-    vram, oam, colors = [data(frame, key) for key in ("VRAM", "OAM", "CGRAM")]
+    if vram_sample is None:
+        vram = data(frame, "VRAM")
+    else:
+        sample, expected = vram_sample
+        vram = data(sample, "VRAM")
+        require(sha256(vram).digest() == expected, f"Different VRAM at {frame}")
+    oam, colors = data(frame, "OAM"), data(frame, "CGRAM")
     clock = data(frame, "WRAM")[0x09CC]
     previous = frame - 1
     scroll = data(previous, "WRAM")
@@ -367,6 +400,11 @@ def verify_stage_frame(folder, frame):
     require((scroll[0x09CC] + 1) % 256 == clock, f"Missing scroll visit at {frame}")
     require(not any(vram[0x1000:0x2000]), f"Unexpected BG3 map at {frame}")
     x1, y1, x2, y2 = (u16(scroll, addr) for addr in range(0xB5, 0xBD, 2))
+    # X2 $07:99F5 clears BG2 when both ends of the window reach the
+    # screen edges. $08:8336 copies the main-screen mask to TM.
+    if mode == 2:
+        require(scroll[0xC1] in (0x11, 0x13) and scroll[0xC2] == 0, "Unexpected main or sub-screen mask")
+    bg2_visible = mode != 2 or bool(scroll[0xC1] & 2)
     objects = visible_objects(vram, oam, colors)
     rgba = pixels(folder/f"{frame}.png")
     counts = {}
@@ -374,9 +412,9 @@ def verify_stage_frame(folder, frame):
     for y in range(224):
         for x in range(256):
             bg1 = stage_cell(vram, 1, x+x1, y+1+y1)
-            bg2 = stage_cell(vram, 2, x+x2, y+1+y2)
+            bg2 = stage_cell(vram, 2, x+x2, y+1+y2) if bg2_visible else (False, 0)
             obj = objects.get((x, y))
-            source, value = visible_source(bg1, bg2, obj)
+            source, value = visible_source(bg1, bg2, obj, mode=mode)
             if not source.startswith("OBJ"):
                 value = u16(colors, value*2) & 0x7FFF
                 if obj and obj[0] == 2 and obj[1] != value:
@@ -456,8 +494,8 @@ def compare(normal, paused):
                 milestones={str(i): states[i] for i in KEYS}, arm=arm_order(roots[0]), defeat=defeat(roots[0]))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def controller_main(description, capture, compare, root):
+    parser = argparse.ArgumentParser(description=description)
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("capture", help="record one complete pass from power-on")
     run.add_argument("mode", choices=MODES)
@@ -475,11 +513,16 @@ def main():
     else:
         receipt = compare(args.normal, args.paused)
         if args.verify:
-            reference = json.loads((ROOT/"paired.json").read_text(encoding="utf-8"))
+            reference = json.loads((root/"paired.json").read_text(encoding="utf-8"))
+            require(receipt.keys() == reference.keys(), "Unexpected fields in receipt")
             for key, value in receipt.items():
                 if key != "warnings":
                     require(reference[key] == value, f"Different {key} from reviewed receipt")
     print(json.dumps(receipt, indent=2, ensure_ascii=True))
+
+
+def main():
+    controller_main(__doc__, capture, compare, ROOT)
 
 
 if __name__ == "__main__":

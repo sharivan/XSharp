@@ -16,12 +16,17 @@ public sealed class MechaniloidPart : Enemy
 {
     private EntityReference<Mechaniloid>? owner;
     private int push, delta, horizontal, upward, gravity, terminal;
-    private bool bounced;
+    private bool bounced, inWindow;
     public int Ordinal { get; private set; }
-    public override byte? OriginalObjectPriority => Ordinal < 20 && Owner is { Control.Assembled: true } boss
-        ? (byte)((boss.Control.Pieces[Ordinal].Attribute >> 4) & 3) : null;
-    public override byte? OriginalObjectPalette => Ordinal < 20 && Owner is { Control.Assembled: true } boss
-        ? (byte)((boss.Control.Pieces[Ordinal].Attribute >> 1) & 7) : (byte)4;
+    private byte? queue;
+    private byte attributes;
+    protected override byte? OriginalObjectQueue => queue;
+    // The open pool deliberately issues address zero. Its order still
+    // follows the actor scan followed by the small-object scan.
+    protected override int? ObjectSubmissionIndex =>
+        NativeSlot != 0 ? NativeSlot : Mechaniloid.SubmissionOrder.IndexOf(Ordinal) + 1;
+    public override byte? OriginalObjectPriority => Ordinal <= 20 ? (byte)((attributes >> 4) & 3) : null;
+    public override byte? OriginalObjectPalette => (byte)((attributes >> 1) & 7);
     public ushort NativeSlot { get; private set; }
     public Mechaniloid? Owner => owner?.Target;
     public override OriginalGame SoundGame => OriginalGame.X2;
@@ -39,6 +44,8 @@ public sealed class MechaniloidPart : Enemy
     {
         owner = Engine.Entities.GetReferenceTo(boss);
         Ordinal = index;
+        queue = index == 20 ? (byte)4 : null;
+        attributes = 0x28;
         if (index == 20) SpriteSheetName = PaletteName = MechaniloidArt.Head;
         Origin = boss.Origin;
     }
@@ -103,6 +110,14 @@ public sealed class MechaniloidPart : Enemy
         }
 
         var piece = control.Pieces[Ordinal];
+        attributes = (byte)piece.Attribute;
+        // The layout and the motion program select +$12 independently of
+        // the OBJ plane in +$11. Publish one change at a time to the list.
+        if (queue != piece.Priority)
+        {
+            queue = (byte)piece.Priority;
+            RefreshObjectOrder();
+        }
         PlaceWithoutCollision((FixedSingle.FromSubpixels(piece.X256), FixedSingle.FromSubpixels(piece.Y256)));
         Direction = (piece.Attribute & 64) == 0 ? Direction.LEFT : Direction.RIGHT;
         string palette = MechaniloidArt.PartPalette(piece.Attribute);
@@ -146,15 +161,23 @@ public sealed class MechaniloidPart : Enemy
         {
             // $01:B9AC, $01:BAFE, $01:E5AD. Only admitted links consume RNG.
             int x = (byte)Engine.RNG.NextValue() + Engine.Camera.Left.Floor();
-            PlaceWithoutCollision((x, Engine.Camera.Top.Floor() - (Foot || Hand ? 48 : 32)));
+            // The setup stores only the integer coordinates at +5 and +8.
+            int y = Engine.Camera.Top.Floor() - (Foot || Hand ? 48 : 32);
+            PlaceWithoutCollision(new Vector(x, y) + (Origin - Origin.RoundToFloor()));
+            bounced = inWindow = false;
             int selector;
             if (Foot || Hand)
             {
+                // $01:BA02 and $01:BB54 preserve +$12 but force OBJ3.
+                attributes |= Hand ? (byte)0xB0 : (byte)0x30;
+                Layer = 1;
+                UpsideDown = Hand;
+                RefreshObjectOrder();
                 selector = Foot ? 1 : 2;
                 horizontal = Foot ? 128 : 64;
                 upward = ((Engine.RNG.NextValue() & (Foot ? 15 : 7)) + (Foot ? 4 : 2)) << 8;
-                gravity = 80;
-                terminal = 6;
+                gravity = Foot ? 128 : 80;
+                terminal = Foot ? 8 : 6;
             }
             else
             {
@@ -166,30 +189,53 @@ public sealed class MechaniloidPart : Enemy
                 };
                 selector = selectors[index];
                 int flags = Engine.RNG.NextValue();
+                attributes = (byte)((selector == 4 ? 0x2B : 0x29) | (flags & 0xC0));
                 Direction = (flags & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
                 UpsideDown = (flags & 128) != 0;
                 upward = ((Engine.RNG.NextValue() & 15) + 8) << 8;
                 gravity = 64;
                 terminal = 8;
             }
-            Display(14 + selector, selector == 4 ? MechaniloidArt.Joint : MechaniloidArt.Metal);
+            Display(14 + selector, MechaniloidArt.PartPalette(attributes));
             Visible = false;
             return;
         }
-        Visible = (ILogicClockSource.GetTick(this) & 1) != 0;
-        if (control.Brightness != 0) return;
-        upward -= gravity;
-        PlaceWithoutCollision(Origin + new Vector(FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward)));
-        if (bounced)
+        // The last flight checks the old visibility marker before moving.
+        // Output runs on odd visits only, retaining the previous marker on even visits.
+        if (bounced && !inWindow)
         {
-            if (PixelOrigin.Y > 1504) Kill();
+            Kill();
             return;
         }
-        if (upward < -terminal * 256) upward = -terminal * 256 + (upward & 255);
-        if (PixelOrigin.Y <= 1456) return;
-        bounced = true;
-        PlaceWithoutCollision((Origin.X, 1456));
-        upward = (Hand ? 6 : Foot ? 8 : 4 + (Engine.RNG.NextValue() & 3)) << 8;
-        if (Foot || Hand) boss.PlayCue(0x34);
+        if (bounced || control.Brightness == 0)
+        {
+            upward -= gravity;
+            PlaceWithoutCollision(Origin + new Vector(FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward)));
+            if (!bounced)
+            {
+                if (upward < -terminal * 256) upward = -terminal * 256 + (upward & 255);
+                // The CMP at $01:E649 is unsigned. A fast link can cross Y=0.
+                if (unchecked((ushort)Origin.Y.Floor()) > 1456)
+                {
+                    bounced = true;
+                    PlaceWithoutCollision((Origin.X, 1456 + (Origin.Y - Origin.Y.Floor())));
+                    upward = (Hand ? 6 : Foot ? 8 : 5) << 8;
+                    if (!Foot && !Hand)
+                    {
+                        horizontal = ((Engine.RNG.NextValue() & 3) - 2) << 8;
+                        boss.ShakeOnImpact();
+                    }
+                    boss.PlayCue(0x34);
+                }
+            }
+        }
+        Visible = (ILogicClockSource.GetTick(boss) & 1) != 0;
+        if (!Visible) return;
+        // Feet use $00:D834, hands and joints use $00:D859.
+        int dx = Origin.X.Floor() - Engine.Camera.Left.Floor();
+        int dy = Origin.Y.Floor() - Engine.Camera.Top.Floor();
+        inWindow = Foot ? dx is >= -96 and < 352 && dy is >= -80 and < 304
+            : dx is >= -32 and < 288 && dy is >= -16 and < 240;
+        Visible = inWindow;
     }
 }

@@ -1,0 +1,156 @@
+"""X2 opening stage. Keep hardware order separate from the X3 cave room."""
+
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import linux_x2_mechaniloid as live
+import linux_x3_tunnel as ppu
+
+
+class InterleavedPlanes(unittest.TestCase):
+    def test_mode_two_orders_each_object_priority_between_the_two_maps(self):
+        clear, low, high = (False, 0), (False, 1), (True, 2)
+
+        def source(first, second, priority):
+            return ppu.visible_source(first, second, (priority, 3), mode=2)[0]
+
+        self.assertEqual("OBJ3", source(high, high, 3))
+        self.assertEqual("BG1H", source(high, high, 2))
+        self.assertEqual("OBJ2", source(low, high, 2))
+        self.assertEqual("BG2H", source(low, high, 1))
+        self.assertEqual("OBJ1", source(low, low, 1))
+        self.assertEqual("BG1L", source(low, low, 0))
+        self.assertEqual("OBJ0", source(clear, low, 0))
+        self.assertEqual(("BG2L", 1), ppu.visible_source(clear, low, None, mode=2))
+        with self.assertRaises(ValueError):
+            ppu.visible_source(clear, clear, None, mode=7)
+
+
+class ControllerReference(unittest.TestCase):
+    def test_paired_observer_is_input_only_and_starts_at_power_on(self):
+        with TemporaryDirectory() as directory:
+            normal, paused = (live.script(Path(directory), m) for m in ppu.MODES)
+        self.assertIn("local paused = false", normal)
+        self.assertEqual(normal.replace("local paused = false", "local paused = true"), paused)
+        for token in ("memory.write", "savestate.", "movie.load", "memory.usememorydomain"):
+            self.assertNotIn(token, normal)
+        for token in ("not movie.isloaded() and emu.framecount()==0", "emu.framecount()==n",
+                      "client.ispaused()==paused", "client.speedmode(100)", "not client.GetSoundOn()",
+                      "joypad.set(keys,1)", "client.screenshot(", "emu.frameadvance()", live.read_pad()):
+            self.assertIn(token, normal)
+        self.assertEqual(10350, sum(1 for _ in live.pad_lines(live.read_pad())))
+        self.assertEqual(live.CONTROLLER, sha256(live.read_pad().encode("ascii")).hexdigest())
+
+    def test_missing_or_mismatched_inputs_domains_and_pixels_fail(self):
+        with TemporaryDirectory() as directory, patch.object(ppu, "pixels", Path.read_bytes):
+            roots = [Path(directory)/mode for mode in ppu.MODES]
+            runs = "1- 1RY"
+            pad = "1\t\n2\tRY\n"
+            domains = "frame," + ",".join(ppu.DOMAINS) + "\n"
+            for n in (1, 2):
+                domains += str(n) + ("," + "AB"*32)*len(ppu.DOMAINS) + "\n"
+            for folder in roots:
+                folder.mkdir()
+                (folder/"1.png").write_bytes(b"first")
+                (folder/"2.png").write_bytes(b"last")
+                (folder/"domains.csv").write_text(domains)
+                (folder/"pad.tsv").write_text(pad)
+            summary = live.compare_frames(*roots, 2, runs)
+            self.assertEqual(summary["rgba"], sha256(b"firstlast").hexdigest())
+            self.assertEqual(summary["pad"], sha256(pad.encode()).hexdigest())
+            with self.assertRaisesRegex(ValueError, "Controller mismatch at 2"):
+                live.compare_frames(*roots, 2, "1- 1R")
+            for file, modified, reason in (
+                ("2.png", b"changed", "RGBA mismatch at 2"),
+                ("pad.tsv", pad.replace("RY", "Y").encode(), "Controller mismatch at 2"),
+                ("domains.csv", domains.replace("AB", "19", 1).encode(), "WRAM:131072 mismatch at 1"),
+                ("domains.csv", domains.replace("\n2,", "\n3,").encode(), "Missing or extra frame"),
+            ):
+                target = roots[1]/file
+                target.write_bytes(modified)
+                with self.assertRaisesRegex(ValueError, reason):
+                    live.compare_frames(*roots, 2, runs)
+                target.write_bytes((roots[0]/file).read_bytes())
+            (roots[1]/"extra.png").touch()
+            with self.assertRaisesRegex(ValueError, "Unexpected image count"):
+                live.compare_frames(*roots, 2, runs)
+
+    def test_reference_confirms_touchdown_and_embedded_order_in_both_entrances(self):
+        data = json.loads((live.ROOT/"paired.json").read_text(encoding="utf-8"))
+        self.assertEqual((live.CONTROLLER, live.LENGTH, "BSNESv115+", [256, 224], 100),
+                         (data["controller"], data["paired"]["frames"], data["core"], data["size"], data["speed"]))
+        self.assertEqual(set(ppu.DOMAINS), data["paired"]["domains"].keys())
+        self.assertEqual("53f6df09eb873126f322f00b3281627717b091f3a377a47d77c41fd4ac6fd004", data["paired"]["rgba"])
+        self.assertEqual(sha256("".join(live.pad_lines(live.read_pad())).encode()).hexdigest(), data["paired"]["pad"])
+        self.assertEqual(set(map(str, live.COMPOSITES)), data["planes"].keys())
+        self.assertEqual(data["planes"].keys(), data["paired"]["samples"].keys())
+        for frame, entry in data["planes"].items():
+            self.assertEqual(256*224, sum(entry["pixels"].values()))
+            self.assertLess(entry["scrollFrom"], int(frame))
+        for path, sequence in (("first", (5419, 5464, 5465, 5496, 5500, 5741, 5806, 5851, 5852)),
+                               ("retry", (6865, 6911, 6912, 6941, 6947, 7188, 7253, 7298, 7299))):
+            gate = data[path]
+            self.assertEqual(sequence, tuple(gate[k] for k in ("fall", "ready", "wait", "land", "assembled",
+                                                               "headFront", "meter", "walk", "input")))
+            before = data["submission"][str(gate["walk"])]
+            after = data["submission"][str(gate["input"])]
+            self.assertEqual(21, len(after))
+            self.assertEqual([0xED8, 0, 0x2B], before[1])
+            self.assertEqual([0xED8, 4, 0x1B], after[1])
+            self.assertEqual([0xF18, 0, 0x2B], after[2])
+            self.assertTrue(all(row[1:] == [4, 0x1B] for row in after[8:10]))
+        first = data["submission"]["5501"]
+        self.assertEqual(22, len(first))
+        self.assertEqual([0xD98, 6, 0x28], first[0])
+        self.assertEqual([0x1858, 4, 0x28], first[7])
+        self.assertEqual([0xD98, 4, 0x28], data["submission"]["5741"][0])
+        self.assertEqual(21, len(data["submission"]["5741"]))
+        self.assertNotIn("OBJ2", data["planes"]["5528"]["pixels"])
+        self.assertEqual(166, data["planes"]["5529"]["pixels"]["OBJ2"])
+        self.assertNotIn("OBJ1", data["planes"]["5852"]["pixels"])
+        self.assertEqual(3672, data["planes"]["5853"]["pixels"]["OBJ1"])
+        self.assertEqual(dict(handWrist=703, pinShoulder=60, wristJoint=36),
+                         {key: value["visible"] for key, value in data["order"].items()})
+
+    def test_defeat_changes_the_planes_and_the_exit_starts_before_the_last_fragment_retires(self):
+        data = json.loads((live.ROOT/"paired.json").read_text(encoding="utf-8"))
+        self.assertEqual([32, 29, 26, 23, 20, 17, 14, 11, 8, 5, 2, 0], [hp for _, hp in data["defeat"]["hp"]])
+        self.assertEqual([[9332, 0], [9333, 2], [9393, 6], [9622, 16], [9682, 8], [9697, 10],
+                          [9817, 12], [9847, 14]], data["defeat"]["phases"])
+        before, after = (data["submission"][str(n)] for n in (9696, 9697))
+        self.assertEqual([v[:2] for v in before], [v[:2] for v in after])
+        self.assertEqual([0xA8, 0xBB, 0xBB, 0x39, 0x79], [v[2] for v in after[:5]])
+        self.assertEqual([3, 7, 4, 3, 4, 7, 4, 6, 4, 7, 7, 3, 5, 4, 4, 4],
+                         [v["pose"] for v in data["fragments"][4:]])
+        self.assertEqual([80, 80, 128, 128] + [64]*16, [v["gravity"] for v in data["fragments"]])
+        self.assertEqual([[64, 1792], [64, 2304], [128, 2048], [128, 4608]],
+                         [v["speed"] for v in data["fragments"][:4]])
+        self.assertEqual([[10102, 30, 4], [10103, 26, 0], [10104, 26, 4], [10105, 26, 6], [10106, 26, 8],
+                          [10138, 26, 12], [10146, 26, 14], [10162, 24, 0]], data["defeat"]["exit"])
+        self.assertEqual([[10084, 4], [10112, 1], [10127, 0]], data["defeat"]["remaining"][-3:])
+        for frame, count in ((10104, 111), (10108, 80), (10110, 0)):
+            plane = data["planes"][str(frame)]["pixels"]
+            self.assertFalse({"BG2L", "BG2H"} & plane.keys())
+            self.assertEqual(count, plane.get("OBJ2", 0))
+
+    def test_private_replay_when_available(self):
+        directory = os.environ.get("XSHARP_TEST_X2_CF0")
+        if not directory:
+            self.skipTest("Requires both private X2 CF-0 BizHawk runs")
+        actual = live.compare(*((Path(directory)/mode).resolve(strict=True) for mode in ppu.MODES))
+        reviewed = json.loads((live.ROOT/"paired.json").read_text(encoding="utf-8"))
+        self.assertEqual(reviewed.keys(), actual.keys())
+        for key in actual.keys() - {"warnings"}:
+            self.assertEqual(reviewed[key], actual[key])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -27,8 +27,17 @@ public abstract partial class Sprite
         _ => (4, CameraEventSlotAddress)
     };
 
+    // Controllers that share a hardware dispatch order can identify their
+    // position within a queue. Leave unreviewed pairs on the usual fallback.
+    protected virtual int? ObjectSubmissionIndex => null;
+
+    protected void RefreshObjectOrder() => Engine.RefreshObjectOrder(this);
+
     private bool SubmittedAfter(Sprite other)
     {
+        if (ObjectSubmissionIndex is int slot && other.ObjectSubmissionIndex is int previous)
+            return slot >= previous;
+
         // The X3 enemy dispatch walks $0D18..$1098 in address order.
         // Reusing a low slot can insert a new actor ahead of a surviving one.
         if (Engine?.CurrentGame == Content.OriginalGame.X3 &&

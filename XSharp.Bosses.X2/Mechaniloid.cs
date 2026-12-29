@@ -27,6 +27,11 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
     public override bool OwnsPlayerCollisionPass => true;
     public override bool OwnsWeaponCollisionPass => true;
     public override byte? OriginalObjectPalette => 4;
+    public override byte? OriginalObjectPriority => 2;
+    // The head target is submitted before the four hands/feet and all
+    // small slots. $02:E37B moves it forward as the eye overlay retires.
+    protected override int? ObjectSubmissionIndex => 0;
+    protected override byte? OriginalObjectQueue => Control.EyePose == 0 ? (byte)4 : (byte)6;
     public X2FlashWindow? ActiveFlash => Control.Brightness > 0
         ? new((byte)System.Math.Max(0, Control.WindowCenter - Control.DisplayRadius),
             (byte)System.Math.Min(255, Control.WindowCenter + Control.DisplayRadius), (byte)Control.Brightness)
@@ -89,6 +94,8 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
     }
     internal void PlayCue(byte command) => Engine.PlayNativeSound(SoundGame, command, "CF-0",
         GetType().FullName, command >= 0x70 ? Overlay : "Common", channelIndex: command == 0x15 ? 0 : null);
+
+    internal void ShakeOnImpact() => shake.Begin(16, 3, 1);
 
     private byte? Response(Sprite attacker) =>
         attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true } weapon
@@ -167,10 +174,14 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         return true;
     }
 
+    internal static ReadOnlySpan<int> SubmissionOrder =>
+        [21,22,23,24,25,26, 13,8,4,0, 18,19,20, 14,15,16,17, 9,10,11,12, 5,6,7, 1,2,3];
+
     private void Publish(Player player)
     {
         PlaceWithoutCollision((Control.HeadX, Control.HeadY));
         Direction = Control.FacingRight ? Direction.RIGHT : Direction.LEFT;
+        UpsideDown = Control.State >= Phase.Scatter; // $07:A15A
         Visible = Control.Assembled || Control.DrawDebris;
         if (Visible)
         {
@@ -188,8 +199,7 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         }
         // The linked actor scan comes before the small effects. This also
         // determines which fragment gets each draw from the shared RNG.
-        ReadOnlySpan<int> order = [21,22,23,24,25,26, 13,8,4,0, 18,19,20, 14,15,16,17, 9,10,11,12, 5,6,7, 1,2,3];
-        foreach (int index in order)
+        foreach (int index in SubmissionOrder)
             if (links[index]?.Target is { Alive: true, MarkedToRemove: false } part) part.Publish(this, player);
     }
 
@@ -201,10 +211,12 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         var state = Control.State;
         if (state == Phase.Entry) { Admit(player); return; }
         if (state == Phase.Assemble && Control.Step != 0 && !Assemble()) return;
+        bool eyeActive = Control.EyePose != 0;
         int gauge = Control.Gauge;
         bool inReach = player.IntersectsHitbox(new Box(Control.X + 79, Control.Y - 128, 96, 96));
         Control.Advance(player.PixelOrigin.X.Floor(), inReach, Engine.Camera.Left.Floor(),
             (ILogicClockSource.GetTick(this) & 1) != 0, static () => (byte)Engine.RNG.NextValue(), Engine.Camera.Top.Floor());
+        if (eyeActive && Control.EyePose == 0) RefreshObjectOrder();
         if (Control.Cue != 0) PlayCue((byte)Control.Cue);
         if (Control.Shake > 0) shake.Begin((byte)Control.Shake, 3, 1);
         if (Control.State == Phase.Fill)
@@ -216,9 +228,17 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         if (Control.Freeze) FreezeX2Defeat();
         if (Control.Release) Engine.UnfreezeSprites();
         if (Control.State >= Phase.Intro) Publish(player);
-        if (Control.State == Phase.Victory && state != Phase.Victory)
+        if (Control.State == Phase.Victory)
         {
-            NotifyDefeated();
+            // The delay raises the room latch independently of remaining
+            // fragments. They still run and draw while X begins the exit.
+            if (state != Phase.Victory)
+            {
+                HealthHUD.Visible = false;
+                NotifyDefeated();
+            }
+            for (int i = 0; i < 20; i++)
+                if (links[i]?.Target is { Alive: true, MarkedToRemove: false }) return;
             KillOnNextFrame();
         }
     }

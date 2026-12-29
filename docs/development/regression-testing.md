@@ -122,6 +122,10 @@ consume each available recording. The Catfish opening requires
 `XSHARP_TEST_X3_OPENING` in addition to any BK2-only checks. Its three
 profiles and the four X3 palette checks each run once per suite.
 
+Set `XSHARP_TEST_X2_CF0` to the parent of the `normal` and `paused`
+[CF-0 controller runs](../parity/cloud-reviews/x2-mechaniloid.md#repeat-the-check).
+The offline checks cover the two hatch entrances, the arm order, debris
+and departure. The private test checks every image and domain hash.
 Set `XSHARP_TEST_X3_TUNNEL` to the directory with the paired `normal`
 and `paused` private [Tunnel Rhino runs](../parity/cloud-reviews/tunnel-rhino/README.md)
 to compare the captured video and memory domains. The input, reference

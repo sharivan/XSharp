@@ -7411,7 +7411,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     // priority on an unrelated actor must not trigger a layer-wide sort.
     internal void RefreshObjectOrder(Sprite sprite)
     {
-        if (!sprite.Alive || sprite.Priority < 0 || CurrentGame != XSharp.Engine.Content.OriginalGame.X1) return;
+        if (!sprite.Alive || sprite.Priority < 0 || sprite.ReleasedQueue == null) return;
         var layer = sprites[sprite.Layer];
         int current = sprite.Priority;
         if (current >= layer.Count || layer[current] != sprite) return;

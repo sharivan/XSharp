@@ -241,6 +241,122 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(5, parts[13..18].Count(p => p.ObjectPlane == -1));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2MechaniloidOrdersTheHandPinsAndLinksByLiveQueueAndSlot(bool limited)
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(limited);
+        VisitMechaniloid(boss, 46 + 37);
+        var parts = engine.Entities.OfType<MechaniloidPart>().Where(p => p.Ordinal <= 20)
+            .OrderBy(p => p.Ordinal).ToArray();
+        Assert.Equal(21, parts.Length);
+
+        // Reverse the renderer list to read the frontmost sprite first. The first OAM submission wins
+        // a tie. The managed boss is the head target, represented here by -1.
+        int[] FrontToBack(int layer) => engine.GetSprites(layer).Reverse()
+            .Where(s => s == boss || s is MechaniloidPart { Ordinal: <= 20, Alive: true, MarkedToRemove: false })
+            .Select(s => s is MechaniloidPart p ? p.Ordinal : -1).ToArray();
+
+        Assert.Equal<byte?>(6, boss.ReleasedQueue);
+        Assert.Equal<byte?>(4, parts[20].ReleasedQueue);
+        Assert.Equal<byte?>(2, parts[20].OriginalObjectPriority);
+        Assert.Equal(new[] { 13, 8, 0, 14, 15, 16, 17, 9, 10, 11, 12, 1, 2, 3,
+            4, 18, 19, 20, 5, 6, 7, -1 }, FrontToBack(0));
+
+        for (int t = 0; t < 350 && boss.Control.EyePose != 0; t++) VisitMechaniloid(boss);
+        Assert.Equal(0, boss.Control.EyePose);
+        Assert.Equal<byte?>(4, boss.ReleasedQueue);
+        Assert.Equal<byte?>(0, parts[13].ReleasedQueue);
+        Assert.Equal(new[] { 13, 8, 0, 14, 15, 16, 17, 9, 10, 11, 12, 1, 2, 3,
+            -1, 4, 18, 19, 5, 6, 7 }, FrontToBack(0));
+
+        for (int t = 0; t < 120 && boss.Control.State != Phase.Battle; t++) VisitMechaniloid(boss);
+        Assert.Equal(Phase.Battle, boss.Control.State);
+        Assert.Equal<byte?>(0, parts[13].ReleasedQueue);
+        VisitMechaniloid(boss);
+        Assert.All(parts[13..18], p => Assert.Equal<byte?>(4, p.ReleasedQueue));
+        Assert.Equal(new[] { 8, 0, 9, 10, 11, 12, 1, 2, 3, -1, 13, 4, 18, 19,
+            14, 15, 16, 17, 5, 6, 7 }, FrontToBack(0));
+        VisitMechaniloid(boss, 36);
+        Assert.Equal(new[] { 13, 19, 14, 15, 16, 17 }, FrontToBack(0)
+            .Where(i => (i is >= 13 and <= 17 or 19) && parts[i].ObjectPlane == -1));
+
+        new MechaniloidProbe(4) { Alive = true }.Hurt(boss, 9);
+        for (int t = 0; t < 500 && !boss.Control.Detached; t++) VisitMechaniloid(boss);
+        Assert.True(boss.Control.Detached);
+        Assert.Equal(new[] { 8, 0, 13, 4 }, FrontToBack(1));
+        Assert.Equal<byte?>(2, boss.OriginalObjectPriority);
+        Assert.True(boss.UpsideDown);
+        foreach (int i in new[] { 0, 4, 8, 13 })
+        {
+            Assert.Equal(i is 8 or 13, parts[i].UpsideDown);
+            Assert.Equal<byte?>((byte)((boss.Control.Pieces[i].Attribute >> 1) & 7), parts[i].OriginalObjectPalette);
+        }
+        foreach (var p in parts[..20])
+            Assert.Equal<byte?>(p.Ordinal is 0 or 4 or 8 or 13 ? (byte)3 : (byte)2, p.OriginalObjectPriority);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2MechaniloidDebrisUsesEachFlightAndKeepsMovingAfterTheClearSignal(bool limited)
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(limited);
+        VisitMechaniloid(boss, 46 + 344);
+        Assert.Equal(Phase.Battle, boss.Control.State);
+        var links = engine.Entities.OfType<MechaniloidPart>().Where(p => p.Ordinal < 20 && p.Alive)
+            .OrderBy(p => p.Ordinal).ToArray();
+        Assert.Equal(20, links.Length);
+
+        new MechaniloidProbe(4) { Alive = true }.Hurt(boss, 9);
+        for (int i = 0; i < 500 && boss.Control.State != Phase.Window; i++) VisitMechaniloid(boss);
+        Assert.Equal(Phase.Window, boss.Control.State);
+        // The controller-only replay enters the linked scan with $39BB, after the stage draw.
+        engine.Camera.LeftTop = (7140, 1055);
+        engine.RNG.UpdateSeed(0x39BB);
+        var previous = links.Select(p => p.Origin).ToArray();
+        for (int i = 0; i < 60 && !boss.Control.Detached; i++) VisitMechaniloid(boss);
+        Assert.True(boss.Control.Detached);
+        Assert.Equal(0x2881, engine.RNG.Value);
+        int[] ordinals = [13, 8, 4, 0, 18, 19, 14, 10, 1];
+        int[] offsets = [137, 187, 140, 238, 110, 33, 43, 169, 223];
+        for (int j = 0; j < ordinals.Length; j++)
+        {
+            int k = ordinals[j];
+            var expected = new Vector(7140 + offsets[j], j < 4 ? 1007 : 1023);
+            Assert.Equal(expected + (previous[k] - previous[k].RoundToFloor()), links[k].Origin);
+        }
+        Vector hand = links[13].Origin, foot = links[4].Origin, pin = links[18].Origin;
+        VisitMechaniloid(boss, 120 + boss.Control.Brightness - 1);
+        Assert.Equal(foot, links[4].Origin);
+        Assert.Equal(1, boss.Control.Brightness);
+        VisitMechaniloid(boss);
+        Assert.Equal(Phase.Delay, boss.Control.State);
+        Assert.Equal(foot + new Vector(FixedSingle.FromSubpixels(128), FixedSingle.FromSubpixels(-1920)), links[4].Origin);
+        Assert.Equal(hand + new Vector(FixedSingle.FromSubpixels(64), FixedSingle.FromSubpixels(-1712)), links[13].Origin);
+        Assert.Equal(pin + new Vector(0, FixedSingle.FromSubpixels(-2752)), links[18].Origin);
+
+        engine.Camera.LeftTop = (7140, 1087);
+        VisitMechaniloid(boss, 85);
+        Assert.Equal(1456, links[4].Origin.Y.Floor());
+        Assert.False(links[4].MarkedToRemove);
+        VisitMechaniloid(boss);
+        Assert.True(links[4].MarkedToRemove || !links[4].Alive);
+        VisitMechaniloid(boss, 255 - 86);
+        Assert.Equal(Phase.Victory, boss.Control.State);
+        Assert.True(engine.Player.X2VictoryActive);
+        Assert.True(links[10].Alive && !links[10].MarkedToRemove);
+        int y = links[10].Origin.Y.Floor();
+        VisitMechaniloid(boss, 6);
+        Assert.True(links[10].Alive && !links[10].MarkedToRemove);
+        Assert.True(links[10].Origin.Y.Floor() > y);
+        for (int i = 0; i < 80 && boss.Alive && !boss.MarkedToRemove; i++) VisitMechaniloid(boss);
+        Assert.DoesNotContain(links, p => p.Alive && !p.MarkedToRemove);
+    }
+
     private void VisitMechaniloid(Mechaniloid boss, int count = 1)
     {
         for (int i = 0; i < count; i++)
