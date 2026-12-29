@@ -6,6 +6,22 @@ public abstract partial class BaseEngine
 {
     // $2A:BB24 loads $82, $83, $83. The two maps match the single
     // repeated page used by the direct stage-four graphics service.
+    private bool warnedOstrichSky;
+
+    internal void PrepareOstrichSky()
+    {
+        warnedOstrichSky = false;
+        PrepareStagScenery();
+        CheckOstrichSky();
+    }
+
+    private void CheckOstrichSky()
+    {
+        if (warnedOstrichSky || scenerySources.ContainsKey((StagPlane, true))) return;
+        warnedOstrichSky = true;
+        LogWarning($"Missing {StagPlane}. Continuing without the sky layer.", "Ostrich");
+    }
+
     internal void SelectOstrichSky(int objectSet)
     {
         if (objectSet is 8 or 9)
@@ -13,7 +29,9 @@ public abstract partial class BaseEngine
             if (Player != null) Player.X2OstrichSkyScroll = null;
             return;
         }
-        if (objectSet == 11 || Player?.X2OstrichSkyScroll != null) PrepareStagScenery();
+        // A graphics transfer can occur long after the stage has closed its asset cache.
+        if (LevelAssetsPrecached && (objectSet == 11 || Player?.X2OstrichSkyScroll != null))
+            CheckOstrichSky();
     }
 
     public void AdvanceOstrichSky(bool boarding, int deltaY)

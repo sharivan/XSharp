@@ -12,24 +12,30 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
-    [InlineData(8, false)]
-    [InlineData(9, false)]
-    [InlineData(10, false)]
-    [InlineData(11, true)]
-    [InlineData(12, false)]
-    public void X2OstrichSkyBindsTheResidentPageOnlyForTheMatchingObjectLoad(int selector, bool present)
+    [InlineData(8)]
+    [InlineData(9)]
+    [InlineData(10)]
+    [InlineData(11)]
+    [InlineData(12)]
+    public void X2OstrichSkyPreparesTheSharedPageBeforeAnyObjectTransfer(int selector)
     {
         using var graphics = new StageGraphics(engine);
         engine.Content.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule());
         var root = OstrichArrival.Value;
-        LoadStageGraphics(root, new LevelResourceState(selector, 0, 6));
+        var loader = LoadStageGraphics(root, new LevelResourceState(selector, 0, 6));
         var planes = Get<Dictionary<(string, bool), BaseEngine.ScenerySource>>("scenerySources");
         Assert.True(planes.ContainsKey(("Objects/X2/OstrichSand.bin", false)));
-        Assert.Equal(present, planes.TryGetValue(("Objects/X2/StagScenery.bin", true), out var sky));
-        if (!present) return;
+        Assert.True(planes.TryGetValue(("Objects/X2/StagScenery.bin", true), out var sky));
         Assert.Equal((256, 256), (sky.Width, sky.Height));
         Assert.Equal("7BEF92D2C9551BF86418913C260DF6A0E183C6B16F03EF33C74105398D72A09E",
             Convert.ToHexString(SHA256.HashData(sky.Indices)));
+
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
+        foreach (int destination in new[] { 11, 10, 11, 8, 9 })
+        {
+            loader.SelectGraphics(engine, new LevelResourceState(destination, 0, 6));
+            Assert.Same(sky.Indices, planes[("Objects/X2/StagScenery.bin", true)].Indices);
+        }
     }
 
     [Fact]
