@@ -341,7 +341,10 @@ public sealed partial class X2NormalGameplayClock
     }
 
     /// <summary>$CF26..CF2F. Advance the supplied bounds and post each layer's tile work once.</summary>
-    public X2ForegroundCameraWork TrackCamera(X2CameraBoundsControl bounds)
+    public X2ForegroundCameraWork TrackCamera(X2CameraBoundsControl bounds) => TrackCamera(bounds, null);
+
+    /// <summary>Supply an anchor only while the direct background routine is active.</summary>
+    public X2ForegroundCameraWork TrackCamera(X2CameraBoundsControl bounds, X2BackgroundAnchor? anchor)
     {
         Start(X2NormalGameplayPhase.Camera);
         previousCameraX = CameraX;
@@ -351,9 +354,11 @@ public sealed partial class X2NormalGameplayClock
         if (foreground.PlayerX != X)
             throw new NotSupportedException("The X2 camera moved the player against a boundary.");
         Charge(foreground.IntrinsicMasterCycles);
-        Charge(X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles);
-        var background = Tiles.AppendHalfSpeedBackground(BackgroundX, BackgroundY,
-            foreground.X, foreground.Y, backgroundOffsetX, backgroundOffsetY);
+        Charge(anchor?.AdjustmentMasterCycles ?? X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles);
+        var background = anchor is { } direct
+            ? Tiles.AppendDirectBackground(BackgroundX, BackgroundY, foreground.X, foreground.Y, direct)
+            : Tiles.AppendHalfSpeedBackground(BackgroundX, BackgroundY,
+                foreground.X, foreground.Y, backgroundOffsetX, backgroundOffsetY);
         Charge(background.IntrinsicMasterCycles);
         CameraX = foreground.X;
         CameraY = foreground.Y;

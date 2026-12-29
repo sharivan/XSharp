@@ -5,6 +5,39 @@ namespace XSharp.Gameplay.X2;
 public readonly record struct X2BackgroundCameraWork(ushort X, ushort Y, int IntrinsicMasterCycles);
 
 /// <summary>
+/// Input for one visit of the direct background routine. Without a
+/// registered owner the older comparison coordinates remain in +$22/24.
+/// </summary>
+public readonly record struct X2BackgroundAnchor
+{
+    private readonly bool attached;
+    private readonly ushort x, y, offsetX, offsetY;
+
+    private X2BackgroundAnchor(bool attached, ushort x, ushort y, ushort offsetX, ushort offsetY) =>
+        (this.attached, this.x, this.y, this.offsetX, this.offsetY) = (attached, x, y, offsetX, offsetY);
+
+    public static X2BackgroundAnchor Retain(ushort previousX, ushort previousY) =>
+        new(false, previousX, previousY, 0, 0);
+
+    public static X2BackgroundAnchor Follow(ushort ownerX, ushort ownerY, ushort offsetX, ushort offsetY) =>
+        new(true, ownerX, ownerY, offsetX, offsetY);
+
+    /// <summary>$CF29 JSR through $D24F RTS, before the background pass.</summary>
+    public int AdjustmentMasterCycles => attached ? 614 : X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles;
+
+    internal (ushort PreviousX, ushort PreviousY, ushort TargetX, ushort TargetY) Resolve(
+        ushort currentX, ushort currentY, ushort foregroundX, ushort foregroundY)
+    {
+        // $E26D takes a snapshot. $D228 uses the new foreground and
+        // the owner's words at +$12/14, then consumes the owner link.
+        if (!attached)
+            return (x, y, currentX, currentY);
+        return (currentX, currentY, unchecked((ushort) (foregroundX + offsetX - x)),
+            unchecked((ushort) (foregroundY + offsetY - y)));
+    }
+}
+
+/// <summary>
 /// Optional X2 USA camera upload work for the normal NMI's separate $A6
 /// queue. Each record has a four-byte header followed by its tile bytes.
 /// Only lengths and CPU work are produced. The caller owns refresh and DMA.
@@ -111,15 +144,29 @@ public sealed class X2CameraTileQueue
         ushort foregroundX, ushort foregroundY, short offsetX = 0, short offsetY = 0)
     {
         int clocks = 1258 + 354; // $DEDC..DF08, $DF24..DFB4 and $E07B..E08E.
-        ushort x = Follow(previousX, foregroundX, offsetX, ref clocks);
-        ushort y = Follow(previousY, foregroundY, offsetY, ref clocks);
+        return AppendBackground(previousX, previousY, unchecked((ushort) ((foregroundX >> 1) + offsetX)),
+            unchecked((ushort) ((foregroundY >> 1) + offsetY)), clocks);
+    }
+
+    /// <summary>Active routine $0A. $E078 bypasses half-speed target generation.</summary>
+    public X2BackgroundCameraWork AppendDirectBackground(ushort currentX, ushort currentY,
+        ushort foregroundX, ushort foregroundY, X2BackgroundAnchor anchor)
+    {
+        var (oldX, oldY, targetX, targetY) = anchor.Resolve(currentX, currentY, foregroundX, foregroundY);
+        return AppendBackground(oldX, oldY, targetX, targetY, 1026);
+    }
+
+    private X2BackgroundCameraWork AppendBackground(ushort previousX, ushort previousY,
+        ushort targetX, ushort targetY, int clocks)
+    {
+        ushort x = Follow(previousX, targetX, ref clocks);
+        ushort y = Follow(previousY, targetY, ref clocks);
         clocks += AppendLayer(previousX, previousY, x, y, background: true);
         return new(x, y, clocks);
     }
 
-    private static ushort Follow(ushort previous, ushort foreground, short offset, ref int clocks)
+    private static ushort Follow(ushort previous, ushort target, ref int clocks)
     {
-        ushort target = unchecked((ushort) ((foreground >> 1) + offset));
         int delta = unchecked((short) (target - previous));
         if (delta < 0)
             clocks += 44;
