@@ -308,10 +308,18 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         Render(target, null);
     }
 
+    /// <summary>Draw part of a prepared frame, retaining the full frame's pivot and transform.</summary>
+    public void RenderRegion(IRenderTarget target, MMXBox region) =>
+        RenderCore(target, null, null, null, null, region);
+
     /// <summary>Draws a precached presentation layer with the same pose, pivot,
     /// mirroring, fading and scale as this animation. Its clock and hitbox are unchanged.</summary>
     internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin = null,
-        Direction? presentationDirection = null, Palette? presentationPalette = null)
+        Direction? presentationDirection = null, Palette? presentationPalette = null) =>
+        RenderCore(target, presentationFrame, presentationOrigin, presentationDirection, presentationPalette, null);
+
+    private void RenderCore(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin,
+        Direction? presentationDirection, Palette? presentationPalette, MMXBox? region)
     {
         // Se não estiver visível ou não ouver frames então não precisa desenhar nada
         if (!BaseEngine.Engine.Editing && !Visible || Sequence.Count == 0 || RepeatX <= 0 || RepeatY <= 0)
@@ -348,6 +356,11 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
 
         var engine = BaseEngine.Engine;
         var palette = presentationPalette ?? engine.WorldSpritePalette(Sprite);
+        if (region is MMXBox partOfFrame && RepeatX == 1 && RepeatY == 1 &&
+            engine.TryRenderRegion(texture, palette, Sprite.FadingControl, partOfFrame,
+                drawBox.LeftTop + partOfFrame.LeftTop, transform))
+            return;
+
         if (frame.X1Pieces is { } assembly && !engine.Editing && rotation == 0 &&
             Scale == FixedSingle.ONE && !VerticalScale.HasValue && RepeatX == 1 && RepeatY == 1)
         {

@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
@@ -16,7 +17,7 @@ public sealed class TrapperLight : Sprite
     // $01:FBF4 clears both priority bits on role 4. Its dark endpoint
     // belongs below the floor. The scanner and beam retain the sensor row.
     public override byte? OriginalObjectPriority => Part == Kind.Flash ? (byte)0 : (byte)2;
-    public override byte? OriginalObjectPalette => 7;
+    public override byte? OriginalObjectPalette => Trapper.SensorPalette;
     // $01:FCCE parks the closed scanner on list $0C until $01:FD2C.
     protected override byte? OriginalObjectQueue => Part switch
     {
@@ -36,6 +37,7 @@ public sealed class TrapperLight : Sprite
     public override bool UpdateAfterCamera => true;
 
     private EntityReference<Trapper> owner;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<TrapperLight> endpoint;
     private int rangeIndex, previousAction;
     private long initializedFrame;
     private NativeSpriteAnimation script = new();
@@ -64,6 +66,10 @@ public sealed class TrapperLight : Sprite
         // $06:DB10..DBA6. Each row adds 16 vertical pixels and between
         // -8 and +8 horizontal pixels. The flash uses the final row's X.
         int row = kind == Kind.Segment ? source.AlarmSteps : source.AlarmDuration - 1;
+        if (kind == Kind.Flash)
+            source.Endpoint = Engine.Entities.GetReferenceTo(light);
+        else if (kind == Kind.Segment && row == source.AlarmDuration - 1)
+            light.endpoint = source.Endpoint;
         int dx = kind == Kind.Scanner ? 0 : row * (16 - source.ScanAngle) * 4;
         int dy = kind switch { Kind.Scanner => 55, Kind.Segment => 8 + row * 16, _ => source.DetectionRange };
         light.Origin = slot.ApplyFractions(source.Origin + (dx, source.UpsideDown ? -dy : dy));
@@ -164,6 +170,24 @@ public sealed class TrapperLight : Sprite
             SetScript(13 + rangeIndex);
         else
             SetScript(4 + 3 * rangeIndex + (action / 2 - 1) % 3);
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // OBJ selection precedes BG priority. The opaque queue-2 flash
+        // wins over queue 4 on half of the final 16x16 segment, even
+        // where low BG1 subsequently hides that flash. No flash means
+        // no mask. Flipped sensors use the same region before the flip.
+        if (Part == Kind.Segment &&
+            endpoint?.Target is { Part: Kind.Flash, Alive: true, MarkedToRemove: false,
+                Visible: true, InvisibleOnNextFrame: false } flash &&
+            flash.PixelOrigin == PixelOrigin + (0, UpsideDown ? -8 : 8))
+        {
+            animation.RenderRegion(target, new Box(0, 0, 16, 8));
+            return;
+        }
+
+        base.RenderAnimation(target, animation);
     }
 
     protected override void DoPhysics() { }

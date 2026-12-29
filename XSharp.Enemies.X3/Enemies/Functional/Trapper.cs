@@ -46,7 +46,10 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3Weap
     };
     // $05:BDD7 selects list six for the sensor body.
     public override byte? OriginalObjectPriority => 2;
-    public override byte? OriginalObjectPalette => 7;
+    // $7F:83C6 selects $2B in Doppler III and $2F in the power plant.
+    internal static byte SensorPalette => Engine.CurrentStage == 12 ? (byte)5 : (byte)7;
+    public override byte? OriginalObjectPalette => SensorPalette;
+    [NamedSnapshotOnly] internal EntityReference<TrapperLight> Endpoint;
     protected override byte? OriginalObjectQueue => 6;
 
     public override EnemyDefinition Definition => Data;
@@ -110,6 +113,7 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3Weap
 
     private void BeginScan()
     {
+        Endpoint = null;
         ScanAngle = 16;
         ActionCode = AlarmSteps = 0;
         ScanTicks = 30;
