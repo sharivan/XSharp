@@ -16,6 +16,11 @@ namespace XSharp.Enemies.X3;
 /// one-pixel descent, quarter-pixel ascent and shell-loss platform behavior.</summary>
 public sealed class Escanail : OriginalAnimatedEnemy, IX3WeaponTarget, IPlayerSolidContactSource
 {
+    // $05:B7C4 keeps the head and the exposed platform behind
+    // the fixed player group, including the ride and dismount.
+    protected override byte? OriginalObjectQueue => 6;
+    public override byte? OriginalObjectPriority => 2;
+
     // $05:B7C8
     public override bool IgnoresTriadThunderField => true;
 
