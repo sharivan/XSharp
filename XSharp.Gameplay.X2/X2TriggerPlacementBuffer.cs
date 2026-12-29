@@ -141,7 +141,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             byte id = bank[pos + 3];
             if (type == 2 && id is not (0 or 0x15 or 0x17 or 0x18 or 0x1A))
                 throw new NotSupportedException("This X2 trigger needs another startup routine.");
-            if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !(queuePendingEnemies && id is 0x11 or 0x49)))
+            if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !(queuePendingEnemies && id is 0x11 or 0x20 or 0x49)))
                 throw new NotSupportedException("This X2 enemy needs another startup routine.");
             // $DD57..DD98 links the placement and writes packed coordinates.
             // $02:EB1C initializes the lock or $01:FD39 establishes a
