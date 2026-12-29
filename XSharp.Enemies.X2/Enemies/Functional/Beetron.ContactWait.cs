@@ -36,8 +36,12 @@ public sealed partial class Beetron
         Velocity = Vector.NULL_VECTOR;
     }
 
-    protected override Box GetHitbox() => WaitingForContact ? Box.EMPTY_BOX : base.GetHitbox();
-    protected override Box GetCollisionBox() => WaitingForContact ? Box.EMPTY_BOX : base.GetCollisionBox();
+    // $06:C928 and C93C. The engine mirrors the left-facing offsets.
+    // The small body uses a narrower sweep than its damage bounds.
+    protected override Box GetHitbox() => WaitingForContact ? Box.EMPTY_BOX : ActiveBounds();
+    protected override Box GetCollisionBox() => WaitingForContact ? Box.EMPTY_BOX :
+        pose.Id == 7 || flightPhase == FlightPhase.Falling ? new(-26, -17, 52, 30) : new(-52, -11, 78, 22);
+    protected override XSharp.Math.Fixed.FixedSingle GetCollisionBoxLegsHeight() => 8;
 
     private void AdvanceContactWait()
     {

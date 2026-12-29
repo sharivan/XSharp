@@ -11,26 +11,47 @@ public sealed partial class Beetron
 {
     [NamedSnapshotOnly] private Vector struckMap;
 
-    private bool TryHitWall()
+    // $08:CD5E uses the integer center after integration and preserves
+    // both fractions on correction. The first solid side probe supplies
+    // $2D even if another row of the same strip has a different material.
+    private byte Sweep(out CollisionData sideMaterial)
     {
-        if (Engine.CurrentGame != OriginalGame.X2) return false;
-        Box probe = WorldCollider.RightCollider + Consts.STEP_RIGHT_VECTOR;
-        foreach (var placement in Engine.World.GetCollisionPlacements(probe, CollisionFlags.TOP_LADDER, true, false, this))
+        sideMaterial = CollisionData.NONE;
+        if (Velocity == Vector.NULL_VECTOR) return 0;
+        Vector requested = Origin + Velocity;
+        if (flightPhase == FlightPhase.Rebound)
         {
-            // $07:D3B8..D425. Other solid walls still reverse the full sweep.
-            if (placement.CollisionData != CollisionData.LAVA) continue;
-            struckMap = placement.ObstableBox.LeftTop;
-            ReleaseLinks();
-            Velocity = Vector.NULL_VECTOR;
-            ContactDamage = 0;
-            flightPhase = FlightPhase.WallImpact;
-            return true;
+            // $D42A integrates without running the terrain routine.
+            Origin = requested;
+            return 0;
         }
-        return false;
+        var terrain = flightPhase == FlightPhase.Falling ?
+            new X2TerrainSweep(0, -2, 26, 15, 8) : new X2TerrainSweep(13, 0, 39, 11, 8);
+        CollisionData first = CollisionData.NONE;
+        Vector cell = Vector.NULL_VECTOR;
+        CollisionData Read(int x, int y)
+        {
+            var material = Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)
+                ?.CollisionData ?? CollisionData.NONE;
+            if (first == CollisionData.NONE && ((int)material & 63) >= 0x33)
+            {
+                first = material;
+                cell = new Vector(x & ~15, y & ~15) + Consts.WORLD_OFFSET;
+            }
+            return material;
+        }
+        Origin = terrain.Resolve(Origin, requested, Velocity.Y.RawValue >> 8, Read, out byte contacts, airborne: true);
+        if ((contacts & 1) != 0)
+        {
+            sideMaterial = first;
+            struckMap = cell;
+        }
+        return contacts;
     }
 
     private void OpenWall()
     {
+        BodyPieces();
         // $07:D47B calls $2A:A800 before requesting the explosion. The
         // three scripts replace a vertical strip of six foreground maps.
         // Anchor the edit at the actual struck column so translated rooms
@@ -50,6 +71,11 @@ public sealed partial class Beetron
                 for (int i = 0; i < maps.Length; i++)
                     layout.SetMapLocal(first + (i - 1) * step, maps[i]);
         }
+        // $07:D4CB. Only successful searches advance Y or consume a
+        // random X. The initial Y is 24 pixels below the upper cap.
+        Vector next = first - Consts.WORLD_OFFSET + (0, 8);
+        for (int i = 0; i < 16; i++)
+            if (EmitPiece(0xCC, next, scatter: true)) next += (0, 4);
         X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
     }
 

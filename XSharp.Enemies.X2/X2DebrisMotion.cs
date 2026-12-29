@@ -34,13 +34,18 @@ internal sealed class X2DebrisMotion
     {
         if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28) and not (>= 39 and <= 42)
             and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x99)
-            and not (>= 0xA0 and <= 0xA4) and not (>= 0xF7 and <= 0xF9))
+            and not (>= 0xA0 and <= 0xA4) and not (>= 0xC4 and <= 0xCC) and not (>= 0xF7 and <= 0xF9))
             throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin;
         Counter = 0;
         VelocityX = Horizontal[(draw() & 14) >> 1];
         VelocityY = Vertical[(draw() & 14) >> 1];
-        if (subtype is >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9)
+        if (subtype is >= 0xC4 and <= 0xCC)
+        {
+            Animation = new BeetronDebrisAnimation();
+            Animation.Set((byte) (0x11 + subtype - 0xC4));
+        }
+        else if (subtype is >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9)
         {
             Animation = new ChevalDebrisAnimation();
             Animation.Set((byte) (subtype >= 0xF7 ? 2 + subtype - 0xF7 : 5 + subtype - 0xA0));
@@ -84,6 +89,15 @@ internal sealed class X2DebrisMotion
             Animation = subtype >= 22 ? new AclandaAnimation() : new ScriverAnimation();
             Animation.Set((byte) (subtype >= 22 ? subtype - 5 : subtype - 1));
         }
+    }
+
+    // $06:EC48..EC68. Group $32 programs $11..$19 use the body
+    // sheet. Programs $15 and $16 share an image but retain distinct PCs.
+    [Serializable]
+    private sealed class BeetronDebrisAnimation : X2AnimationCursor
+    {
+        protected override X2AnimationScript Script(byte id) =>
+            new((ushort)(0xE905 + 5 * (id - 17)), [new(16, 128, (byte)(id + (id >= 22 ? 12 : 13)))], 0);
     }
 
     // $06:EBB8 and $06:ED14. Group $78 selectors 2..4 use the

@@ -19,7 +19,7 @@ public partial class CommonEnemyIntegrationTests
         Prepare(typeof(Beetron));
         Floor();
         var player = Target();
-        player.Origin = (155, 100);
+        player.Origin = (123, 100);
         if (wallX is { } x)
         {
             for (int y = 64; y <= 128; y += 16)
@@ -27,6 +27,7 @@ public partial class CommonEnemyIntegrationTests
         }
 
         var beetron = (Beetron) Spawn(typeof(Beetron));
+        beetron.Origin = (68, 100);
         beetron.KillOnOffscreen = false;
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
@@ -43,7 +44,7 @@ public partial class CommonEnemyIntegrationTests
             beetron.PreThink();
             beetron.DoFrame();
             beetron.PostThink();
-            if (frame < 12)
+            if (frame <= 23)
                 Assert.Equal(start, beetron.Origin);
             movedRight |= beetron.Origin.X > previous.X;
             rebounded |= beetron.Origin.X < previous.X;

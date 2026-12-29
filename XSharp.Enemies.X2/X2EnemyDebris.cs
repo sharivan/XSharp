@@ -56,6 +56,7 @@ public sealed class X2EnemyDebris : Sprite
                 >= 0x85 and <= 0x88 => (CrystalBlock.SheetName, CrystalBlock.SheetName),
                 >= 0x94 and <= 0x99 => (HangedReploid.Data.Key, HangedReploid.Data.Key),
                 >= 0xA0 and <= 0xA4 => (RoadRider.Data.Key, RoadRider.Data.Key),
+                >= 0xC4 and <= 0xCC => (Beetron.Data.Key, Beetron.Data.Key),
                 >= 0xF7 and <= 0xF9 => (RoadRiderPilot.Sheet, null),
                 >= 0xEF and <= 0xF1 => (IceBlock.SheetName, IceBlock.SheetName),
                 >= 22 => ("Aclanda", "aclandaPalette"),
@@ -111,7 +112,7 @@ public sealed class X2EnemyDebris : Sprite
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
         DefaultDirection = Direction.LEFT;
-        if (FragmentSubtype is >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9)
+        if (FragmentSubtype is >= 0xA0 and <= 0xA4 or >= 0xC4 and <= 0xCC or >= 0xF7 and <= 0xF9)
             InitializeNative(FragmentSubtype);
         if (FragmentSubtype is >= 0x60 and <= 0x63)
             motion.InitializeLava(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);

@@ -89,6 +89,26 @@ public sealed partial class X2BeetronCompanion
     protected override void DoPhysics() { }
 }
 
+// Group $32, $2F:E762. The two eleven-visit cells in programs three
+// and four gate the forward and reverse transitions independently.
+[XSharp.Serialization.Serializable]
+internal sealed class BeetronBodyAnimation : X2AnimationCursor
+{
+    private static readonly X2AnimationScript[] Scripts =
+    [
+        new(0xE796, [new(16, 128, 0)], 0),
+        new(0xE79B, [new(5, 0, 5), new(5, 0, 1), new(6, 0, 2), new(4, 0, 3), new(3, 0, 2), new(14, 128, 3)], 0),
+        new(0xE7AF, [new(5, 0, 3), new(5, 0, 2), new(5, 0, 1), new(22, 128, 5)], 0),
+        new(0xE7BD, [new(11, 0, 0), new(11, 0, 4), new(27, 128, 5)], 0),
+        new(0xE7C8, [new(11, 0, 5), new(11, 0, 4), new(16, 128, 0)], 0),
+        new(0xE7D3, [new(5, 0, 3), new(4, 0, 6), new(16, 128, 3)], 0),
+        new(0xE7DE, [new(6, 0, 3), new(4, 0, 7), new(16, 128, 3)], 0),
+        new(0xE7E9, [new(16, 0, 8), new(5, 0, 9), new(5, 0, 10), new(5, 128, 11)], 1)
+    ];
+
+    protected override X2AnimationScript Script(byte id) => Scripts[id];
+}
+
 // Group $32, $2F:E762, selectors $08..$10. The ramp scripts repeat only
 // their trailing poses. Entries use the checked-in native animation graph.
 [XSharp.Serialization.Serializable]

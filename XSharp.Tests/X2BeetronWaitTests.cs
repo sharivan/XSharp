@@ -17,6 +17,7 @@ public partial class CommonEnemyIntegrationTests
     private (Beetron Body, X2ActorDispatcher Dispatcher, byte[] Ram) PrepareWaitingBeetron()
     {
         PrepareX2CameraPool(true);
+        PrepareBeetronEffects();
         Prepare(typeof(Beetron));
         Floor();
         Target();

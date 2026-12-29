@@ -159,14 +159,18 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(Beetron));
         Floor();
-        Target().Origin = (155, 100);
+        Target().Origin = (123, 100);
         var beetron = (Beetron) Spawn(typeof(Beetron));
         beetron.KillOnOffscreen = false;
+        // Keep the extended right edge clear of the near wall at 128.
+        beetron.Origin = (68, 100);
         Vector start = beetron.Origin;
-        for (int tick = 0; tick <= 12; tick++)
+        for (int tick = 0; tick <= 23; tick++)
         {
             AdvanceBeetron(beetron);
-            Assert.Equal("Attack", beetron.CurrentAnimationName);
+            Assert.Equal(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X2 ? "Original" : "Attack",
+                beetron.CurrentAnimationName);
+            Assert.Equal(tick == 0 ? 0 : tick <= 22 ? 3 : 5, beetron.BodyProgram);
             Assert.Equal(Vector.NULL_VECTOR, beetron.Velocity);
             Assert.Equal(start, beetron.Origin);
         }

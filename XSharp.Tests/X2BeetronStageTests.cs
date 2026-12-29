@@ -49,19 +49,27 @@ public sealed partial class LadderGapPhysicsTests
 
 public partial class CommonEnemyIntegrationTests
 {
-    [Fact]
-    public void BeetronActivatesAndOpensTheEntranceInThePackagedVolcano()
+    [Theory]
+    [InlineData(280, 2656, 2640, 384, 2704, 150, 154, 6)]
+    [InlineData(1688, 1536, 1200, 1776, 1264, 143, 149, 22)]
+    [InlineData(1688, 1536, 1456, 1776, 1520, 143, 149, 6)]
+    public void BeetronActivatesAndOpensTheEntranceInThePackagedVolcano(int x, int y, int cameraTop,
+        int wallX, int wallY, int damage, int impact, int foot)
     {
         PrepareX2CameraPool(false);
         Prepare(typeof(Beetron));
-        PrepareFacingSprite<X2EnemyExplosion>("X2 Enemy Explosion", "Original", 9);
-        var package = X2EncounterTerrain("04", new Box(240, 2528, 208, 288));
+        PrepareBeetronEffects();
+        var package = X2EncounterTerrain("04", new Box(wallX - 144, cameraTop - 112, 208, 288));
         var start = package.Entries["events/native.json"].EnumerateArray().First(row =>
-            row.GetProperty("type").GetInt32() == 3 && row.GetProperty("id").GetInt32() == 0x22);
+            row.GetProperty("type").GetInt32() == 3 && row.GetProperty("id").GetInt32() == 0x22 &&
+            row.GetProperty("x").GetInt32() == x && row.GetProperty("y").GetInt32() == y);
         Vector origin = (start.GetProperty("x").GetInt32(), start.GetProperty("y").GetInt32());
         var player = Target();
-        player.Origin = (376, 2752);
-        engine.Camera.SetOrigin(320, 2752, false);
+        player.Origin = (wallX - 7, cameraTop + 112);
+        // The native scroll is the screen's upper left. Camera.Origin
+        // uses half the screen width on both axes.
+        engine.Camera.SetOrigin(wallX - 64, cameraTop + 128, false);
+        Assert.Equal(new Vector(wallX - 192, cameraTop), engine.Camera.EventScroll);
         Assert.True(engine.Content.TryCreate(OriginalGame.X2, 0x22, engine, 0, origin, out var sprite));
         var body = Assert.IsType<Beetron>(sprite);
         body.CreateResources();
@@ -75,20 +83,37 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.True(body.WaitingForContact);
         Assert.Equal(2, engine.Entities.OfType<X2BeetronCompanion>().Count());
-        var collider = new SpriteCollider(player, new Box(368, 2744, 16, 16), true);
+        var collider = new SpriteCollider(player, new Box(wallX - 16, cameraTop + 104, 16, 16), true);
         const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         typeof(Sprite).GetField("worldCollider", flags)!.SetValue(player, collider);
         typeof(Player).GetField("originalWallContact", flags)!.SetValue(player, Direction.RIGHT);
         AdvanceBeetron(body);
         Assert.False(body.WaitingForContact);
         Assert.Equal(engine.Camera.EventScroll.Y.Floor() - 32, body.Origin.Y.Floor());
-        for (int i = 0; i < 220 && !body.MarkedToRemove; i++) AdvanceBeetron(body);
+        for (int i = 4; i <= impact; i++)
+        {
+            AdvanceBeetron(body);
+            Assert.False(body.MarkedToRemove);
+            Assert.True((player.Health < 32) == (i >= damage), $"Unexpected damage at {i}, actor {body.Origin}");
+            Assert.Empty(engine.Entities.OfType<X2EnemyDebris>());
+        }
+        Assert.Equal(new Vector(wallX - 53, cameraTop + 107), body.PixelOrigin);
+        Assert.Null(body.FirstLink);
+        Assert.Null(body.SecondLink);
+        Assert.Equal(CollisionData.LAVA, engine.World.ForegroundLayout.GetMapFrom((wallX, wallY + 16)).CollisionData);
+        AdvanceBeetron(body);
+        Assert.False(body.MarkedToRemove);
+        var fragments = engine.Entities.OfType<X2EnemyDebris>().OrderBy(p => p.NativeSlotAddress).ToArray();
+        Assert.Equal(23, fragments.Length);
+        Assert.Equal(wallY + 24, fragments[7].Origin.Y.Floor());
+        Assert.Equal(wallY + 84, fragments[22].Origin.Y.Floor());
+        AdvanceBeetron(body);
         Assert.True(body.MarkedToRemove);
         Assert.All(engine.Entities.OfType<X2BeetronCompanion>(), e => Assert.True(e.MarkedToRemove));
         Assert.Single(engine.Entities.OfType<X2EnemyExplosion>());
         for (int i = 0; i < 6; i++)
-            Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", i + 1),
-                engine.World.ForegroundLayout.GetMapFrom((384, 2704 + 16 * i)));
+            Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", i == 5 ? foot : i + 1),
+                engine.World.ForegroundLayout.GetMapFrom((wallX, wallY + 16 * i)));
     }
 
     [Fact]
@@ -161,7 +186,7 @@ public partial class CommonEnemyIntegrationTests
     {
         PrepareX2CameraPool(false);
         Prepare(typeof(Beetron));
-        PrepareFacingSprite<X2EnemyExplosion>("X2 Enemy Explosion", "Original", 9);
+        PrepareBeetronEffects();
         // Keep a nonempty map zero, so the loaded atlas reserves a leading
         // transparent cell. Map changes must resolve the source IDs first.
         var fixture = LevelPackageTests.Fixture();
@@ -219,7 +244,11 @@ public partial class CommonEnemyIntegrationTests
     public void BeetronRetiresAfterAnUninterruptedChargeAndTimedFall()
     {
         PrepareX2CameraPool(false);
+        PrepareBeetronEffects();
         var body = BeginBeetronCharge();
+        // Isolate the pickup roll. Separate controls cover the periodic
+        // command and effect draws on global ticks divisible by 8 or 16.
+        X2EnemyFactories.EnsureDispatcher(engine).AlignLogicClock(1);
         for (int i = 0; i < 119; i++) AdvanceBeetron(body);
         var position = body.Origin;
         AdvanceBeetron(body);

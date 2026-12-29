@@ -95,7 +95,8 @@ public partial class CommonEnemyIntegrationTests
         var (body, drill, jet) = group;
         engine.Player.Origin = body.Origin + (64, 0);
         VisitBeetronLinks(group);
-        Assert.Equal("Attack", body.CurrentAnimationName);
+        Assert.Equal(0, body.BodyProgram);
+        Assert.Equal("Original", body.CurrentAnimationName);
         for (int visit = 0; visit < 42; visit++)
         {
             VisitBeetronLinks(group);
@@ -103,9 +104,10 @@ public partial class CommonEnemyIntegrationTests
             if (visit == 5) Assert.Equal(13, drill.CurrentAnimation.CurrentFrame);
             if (visit == 8) Assert.Equal(24, jet.CurrentAnimation.CurrentFrame);
             if (visit == 10) Assert.Equal(25, jet.CurrentAnimation.CurrentFrame);
-            if (visit == 11) Assert.Equal(26, jet.CurrentAnimation.CurrentFrame);
-            if (visit == 15) Assert.Equal(28, jet.CurrentAnimation.CurrentFrame);
-            if (visit == 17) Assert.Equal(29, jet.CurrentAnimation.CurrentFrame);
+            Assert.Equal(visit < 22 ? 3 : 5, body.BodyProgram);
+            if (visit is >= 8 and < 20) Assert.Equal(24 + visit / 2 % 2, jet.CurrentAnimation.CurrentFrame);
+            if (visit is 20 or 21) Assert.Equal(26, jet.CurrentAnimation.CurrentFrame);
+            if (visit is >= 22 and < 30) Assert.Equal(26 + (visit - 22) / 2, jet.CurrentAnimation.CurrentFrame);
             if (visit >= 33) Assert.Equal(16 + (visit - 33) / 2 % 4, drill.CurrentAnimation.CurrentFrame);
         }
     }
@@ -137,7 +139,7 @@ public partial class CommonEnemyIntegrationTests
         var group = WakeBeetronWithLinks();
         var (body, drill, jet) = group;
         engine.Player.Origin = body.Origin + (64, 0);
-        for (int i = 0; i < 133; i++)
+        for (int i = 0; i < 144; i++)
         {
             engine.Camera.SetOrigin(body.PixelOrigin, false);
             VisitBeetronLinks(group);
