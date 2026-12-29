@@ -1356,12 +1356,13 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Factory effect and charge",
-      "basis": "Report",
+      "basis": "Compiled",
       "evidence": [
+        "b161-factory-cues.md",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "R08, R09 and R12 place the loud effect under the cables in the opening stage. The image alone cannot identify its command.",
-      "next": "With output muted, compare trigger counts, voice levels, repeated requests, overlap and playback gain against a charge loop. Preserve the user's volume."
+      "finding": "The factory belt can request $72 every eight ticks. Its second byte carries displacement. The charge starts once in the held control. With pending device-free outputs the host rotates belt requests through channels 4, 6 and 7.",
+      "next": "Identify the actual command at R08 with output disabled. Compare voice levels, pending tails, extraction gain and mixer behavior separately from charge."
     },
     {
       "id": "B162",
@@ -1447,13 +1448,17 @@
       "topic": "Weapon recontact",
       "basis": "Compiled",
       "evidence": [
+        "b167-spin-assembly.md",
         "b167-spin-wheel.md",
         "b167-speed-burner.md",
         "b51-jelly-chain.md",
-        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b167-x3-fang.md",
+        "b167-x3-scanner.md",
+        "b167-x3-hamma.md"
       ],
-      "finding": "The charged hook takes four accepted visits against Jelly Seeker. A separate ground flame can finish a surviving Sole Solar. A lethal charged wheel notification can suppress the burst in the managed control.",
-      "next": "Log ID, slot, HP, resistance, scan continuation and retirement for each contact. Test overlap, separation, re-entry, a blocked target and two enemies in order."
+      "finding": "On the second Pararoid, the native wheel can hit the same armor at 2512 and 2523. The ordinary and charged-fragment amounts are 25 and 50. Both managed controls return 2. A changed launch can select a reflecting guard.",
+      "next": "Log the selected part, gate, amount and scan order before the next weapon sync. Test live re-entry and two targets. The separate X3 controls distinguish reflection, zero and blocked calls."
     },
     {
       "id": "B168",
@@ -1465,10 +1470,11 @@
       "evidence": [
         "b168-quartz-contact.md",
         "../native-code/x2/x2-actor-53.md",
-        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b168-quartz-alignment.md"
       ],
-      "finding": "At X=2982 a bullet just touches the inset. Native HP falls to 19. The ca446c28 control stays at 20. All four exact edges differ. An inhibited shot can skip a drone.",
-      "next": "Compare opaque crystal pixels to each selected rectangle. Replay ordinary, charged and piercing contacts with the satellite before and after the core."
+      "finding": "The ca446c28 receiver rejects exact tangency on all four sides. Every eligible ordinary bullet centered on a red-dominant sample in four packaged poses still reaches the inset, even when mirrored.",
+      "next": "On the first reported miss, identify the shot, center, pose, prior inhibition, active satellite, damage timer and first responding slot. Keep the confirmed edge rule separate."
     },
     {
       "id": "B169",

@@ -4907,3 +4907,41 @@ index reaches 6 and there is no exception. Calling the flame's own
 precache action during setup admits all three release cases with the
 guard still active. Check the stage's real checkpoint 1 load. The
 existing test setup explicitly marks the child action as already called.
+
+### December 29 · Wheel versus armor, red-core bounds and factory requests
+
+Reread the Windows feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+
+**ENG-08, B167.** The [second S-38 controls](b167-spin-assembly.md)
+give two cases with matching boxes. A normal wheel launched at 2421 on
+the B95 clock holds (4010,1975). The moving center takes 25 on 2512
+and dies on 2523 when the same slot becomes eligible again. Charged
+fragment 3 from the 2487 launch takes the 50 column on 2520. The
+`ca446c28` controlled receiver resolves both to 2. Varying the launch
+to 2461 hits a reflecting guard. Preserve the component and weapon
+subtype in the trace. Right after a surviving hit, check whether
+`CanHit` still sees the old cached amount before synchronization.
+
+In X3 the [Fang walk](b167-x3-fang.md) separates a lethal pass from a
+surviving blocker. In the [scanner](b167-x3-scanner.md) A=0 can mean
+numerical zero, reflection or no test. Read V, HP and the weapon gate.
+For [Hamma Hamma](b167-x3-hamma.md), check the upper-region restart
+and the linked projectile before changing a global cooldown.
+
+**ENG-09, B168.** The [alignment control](b168-quartz-alignment.md)
+checks four packaged poses and their mirrors. A red-dominant point can
+be three pixels beyond an inset edge. An ordinary shot adds four pixels
+per axis. Every eligible ordinary shot centered on a sampled red point
+still passes both geometric tests. Tangent shots still differ. Log the
+first selection and inhibition even when the core appears covered.
+All ten Magna Quartz fixtures passed with the actor banks present.
+
+**B161.** The [factory controls](b161-factory-cues.md) identify `$72`
+as a candidate in the opening stage. Its horizontal parameter changes
+with the source and player positions. Under forced pending outputs,
+eight-tick requests can go to channels 4, 6, 7 and then 4 again. The
+charge pair starts once and stops on release. The managed effect path
+uses gain 2.75 before clamping and cue gain. Confirm the reported command
+and pending tails with output muted before adjusting levels. No output
+device or supplied sound was used in the control.
