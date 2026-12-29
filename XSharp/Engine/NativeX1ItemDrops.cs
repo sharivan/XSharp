@@ -16,17 +16,17 @@ public abstract partial class BaseEngine
         if (kind == X1ItemDropKind.None || Entities.Count >= Consts.MAX_ENTITIES - 1)
             return;
 
-        if (kind == X1ItemDropKind.Life)
-        {
-            DropLifeUp(origin, Consts.ITEM_DURATION_FRAMES);
-            return;
-        }
-        var slots = UseOriginalObjectSlots && UpdatePlayerPhysicsBeforeActors
+        // $84:A3F7 asks the same item bank for a life. It retains
+        // the slot fractions without switching to the recovery controller.
+        bool life = kind == X1ItemDropKind.Life;
+        var slots = UseOriginalObjectSlots && UpdatePlayerPhysicsBeforeActors &&
+            (!life || CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
             ? SnesObjectPoolController.GetOrCreate(this, 0x1628, 48, 16) : null;
         if (slots is { Pool.HasFree: false })
             return;
         Item drop = kind switch
         {
+            X1ItemDropKind.Life => DropLifeUp(origin, Consts.ITEM_DURATION_FRAMES),
             X1ItemDropKind.SmallHealth => SpawnUnreservedHealth<SmallHealthRecover>(origin, Consts.ITEM_DURATION_FRAMES),
             X1ItemDropKind.BigHealth => SpawnUnreservedHealth<BigHealthRecover>(origin, Consts.ITEM_DURATION_FRAMES),
             X1ItemDropKind.SmallAmmo => DropSmallAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES),
@@ -35,11 +35,11 @@ public abstract partial class BaseEngine
         };
         if (drop == null || !UpdatePlayerPhysicsBeforeActors)
             return;
-        drop.UseX1RecoveryMotion = true;
+        if (!life) drop.UseX1RecoveryMotion = true;
         if (slots != null && slots.TryReserveUntilDeath(drop, out var slot))
         {
             drop.ApplyLevelProperty(nameof(Item.Origin), slot.ApplyFractions(origin));
-            if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && slots.Pool.UsesNativeSlots)
+            if (!life && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && slots.Pool.UsesNativeSlots)
                 drop.ApplyLevelProperty(nameof(Item.Velocity), slots.RetainedVelocity(drop));
         }
     }

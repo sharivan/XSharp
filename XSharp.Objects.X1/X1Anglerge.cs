@@ -321,6 +321,14 @@ public sealed partial class X1Anglerge : Enemy, IForegroundScanlineSource, IMovi
         {
             ReleaseCamera();
             BodyMap(save: false, clear: true);
+            // $82:B800 updates the actor's integer words cumulatively.
+            // Each request consumes its roll even when no slot remains.
+            Origin += (14, -40);
+            Engine.DropOriginalX1Item(Origin, 3);
+            Origin += (32, -18);
+            Engine.DropOriginalX1Item(Origin, 5);
+            Origin += (20, 0);
+            Engine.DropOriginalX1Item(Origin, 1);
             Kill();
             return;
         }

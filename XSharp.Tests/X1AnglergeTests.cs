@@ -312,7 +312,8 @@ public partial class CommonEnemyIntegrationTests
         var body = ChooseAnglergeAttack(19, -88, 0);
         var layout = engine.World.ForegroundLayout;
         var other = layout.GetMapFrom((4382, 633));
-        var original = layout.GetMapFrom(body.Origin);
+        var anchor = body.Origin;
+        var original = layout.GetMapFrom(anchor);
         var empty = engine.ResolveLevelMap("ForegroundTilemap", 1);
         Assert.NotSame(original, empty);
         body.Break();
@@ -326,10 +327,12 @@ public partial class CommonEnemyIntegrationTests
         for (int t = 107; t < 223; t++)
             VisitAnglerge(body, t);
         Assert.NotEqual(layout.BoundingBox, engine.CameraConstraintsBox);
+        PrepareDropSheet(typeof(XSharp.Engine.Entities.Items.SmallHealthRecover));
+        engine.RNG.UpdateSeed(0x34B0);
         VisitAnglerge(body, 223);
         Assert.True(body.MarkedToRemove);
         Assert.Equal(layout.BoundingBox, engine.CameraConstraintsBox);
-        Assert.Same(empty, layout.GetMapFrom(body.Origin));
+        Assert.Same(empty, layout.GetMapFrom(anchor));
         Assert.Same(other, layout.GetMapFrom((4382, 633)));
     }
 }
