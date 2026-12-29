@@ -411,3 +411,67 @@ Check the rear and front attachments against the held payload,
 including the first held image, both directions and the release.
 Compare the hardware sprite order within the layer separately from
 the priority against the background.
+
+## R32. X2 and X3 green buster shot on bosses, B180
+
+Received at 15:52 UTC.
+
+> O tiro verde não deveria causar o dobro de dano nos bosses do X2 e X3.
+
+Compare the first charge tier with a regular pellet on the same
+vulnerable boss state in each game. Record damage and the number of
+accepted hits separately. Include a full charge and ordinary enemies
+as controls, and preserve X1. No particular boss or frame was specified.
+
+## R33. X3 Neon Tiger stage selection, B181
+
+Received at 15:52 UTC. The selector shows X3 level 08, Safari Park
+Stage, checkpoint 0, and the same generic invocation error as R25.
+
+> Mesmo problema de erro desconhecido, desta vez na fase do Tiger.
+
+Check a direct load and a transition into the stage. Keep this entry
+separate from the other failures until their inner exceptions are known.
+
+## R34. X3 Vile Stage selection, B182
+
+Received at 15:52 UTC. The selector shows X3 level 09 (Vile Mk-II),
+checkpoint 0. The screenshot shows the invocation wrapper.
+
+> Vile stage.
+
+Exercise both direct load and a switch from a running X3 stage. This
+report is independent of the X1 battle in R23.
+
+## R35. X3 Doppler Stage 1 selection, B183
+
+Received at 15:53 UTC. The selector shows X3 level 10, checkpoint
+0. The error displays the invocation wrapper again.
+
+> Doppler I
+
+Check the first fortress load on its own and after loading another
+stage. Preserve the cause and the attempted level in the diagnostics.
+
+## R36. X3 Mosquitus encounter, B184
+
+Received at 15:54 UTC. The screenshot shows X alone in the chamber
+with round supports and a window over a mountain range.
+
+> Mosquitus ainda não foi implementado.
+
+Review the Doppler II event, entry requirements, X and Zero branches,
+attack cycle, collision, destruction and the outcome for the saber.
+Test the conditions where the encounter should be absent as well.
+
+## R37. X3 player behind the climbing snail, B185
+
+Received at 15:54 UTC. The provided image shows X standing on a
+wall-mounted platform beside spikes. The upper part of the snail
+overlaps his head and chest.
+
+> X sendo renderizado atrás da cabeça desse caracol, sendo que deveria estar à frente.
+
+Check X against the head and platform independently on both walls,
+including approach, boarding and departure. Compare object order
+within a layer as well as the priority against the background.
