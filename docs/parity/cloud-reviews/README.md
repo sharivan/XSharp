@@ -109,6 +109,8 @@ comparisons with the managed implementation.
   [Parasitic Bomb](b167-x3-bomb.md), inspect both parts of Earth
   Commander on the visit immediately after capture. Compare the
   [linked part and its peer](b167-x3-bomb-managed.md) before cleanup.
+  On a charged shot compare [target reservations and damage](b167-x3-bees.md)
+  with [positions before and after PostSpawn](b167-x3-bees-managed.md).
 - **B190–B193, X3.** Check [the pad-room return](b190-doppler-return.md)
   before checking [the dispenser's one-time read](b190-doppler-gate.md)
   and [the two panels](b190-doppler-panels.md). At the alarms,
@@ -166,6 +168,8 @@ comparisons with the managed implementation.
   At 249 check [the interrupt return and HDMA cost](p04-sea-clock.md)
   before advancing either actor. Then count [the firing parts](p04-sea-parts.md)
   by admitted turn. The launcher reaches age 85 on 660.
+  In [the continuation through 805](p04-sea-bubble.md) distinguish
+  the flag on 701, the retained turn on 702 and allocation on 703.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
   without a starting state. On the [way to Moth's capsule](p04-moth-reaching.md),
   distinguish the repeated count at 105 from the interrupted actor

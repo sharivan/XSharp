@@ -5708,3 +5708,30 @@ Reread through ENG-20261229-15 at
   immediately before the receiver passes gives a 15-point event
   but also breaks the captive too soon. Check the link lifetime
   before changing the damage gate. The same build exclusion applies.
+
+### December 29 · P04 Sea Canthller through 805 and B167 charged Bomb
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+
+* **[X2 · Sea Canthller](p04-sea-bubble.md)**. The launcher reaches
+  its marker after checking the attack on display 701. There is no
+  actor turn on 702. At 703 the launcher consumes the flag and claims
+  $1318 for ID $12, retaining fractions 223 and 179. At 711 the beam
+  clears the parent order while the launcher stays armed. At 800 the
+  launcher disarms itself. Check the two turret slots on 802 and the
+  next command 4 on 804. The 145 displays contain 78 player turns.
+  Four interrupted word writes need the first byte only at H0.
+* **[X3 · Charged Bomb](b167-x3-bees.md)**. Two separate reservations
+  can still send both five-point debits to the first Crablaster.
+  With starting HP (6,12), compare (1,12) on t53 and (0,7) on t59.
+  The second child can hit both in sequence if it kills the first.
+  Check the incoming coordinate at $01:AED6, before movement.
+* **[X3 · Host timing](b167-x3-bees-managed.md)**. In `b278f85d`
+  compare `NotifySpawn` and `PostSpawn` on the same turn. Child offsets
+  change from (−14,−4) to (−17,−2). With held input, hits land on
+  t49 and t52. Restoring only the child origins shifts them to t50
+  and t53. Releasing Shot on the first eligible visit cancels both
+  hits here. The CPU still delivers both. The .NET 9 probe checks
+  496 visits and 48 spawns, excluding `X3GravityWellLightTests.cs`
+  due to the missing `StepGravityPlatform` call.
