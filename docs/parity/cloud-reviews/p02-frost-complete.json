@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "case": "P02",
+  "game": "X3 USA",
+  "last": 5515,
+  "origin": 6686982128,
+  "lowBytes": 45187072,
+  "checkpoints": 51,
+  "callbacks": 93396,
+  "sites": {
+    "008108": 5494,
+    "00812E": 5494,
+    "008131": 5494,
+    "00817F": 5492,
+    "009987": 5483,
+    "00998C": 5484,
+    "009C54": 5482,
+    "00C5DB": 1,
+    "00CB2B": 1,
+    "00CCDF": 1,
+    "00DD59": 5485,
+    "038DAE": 5485,
+    "038DEC": 5485,
+    "038DF0": 5485,
+    "7E2000": 5515,
+    "7E2027": 5515,
+    "7E2034": 5515,
+    "7E2042": 5515,
+    "7E26C8": 5485,
+    "7E26F4": 5485
+  },
+  "transfers": 12812,
+  "strobeSites": {
+    "7E2076": 5494,
+    "7E2096": 1375,
+    "7E20B9": 601,
+    "7E2270": 2820,
+    "7E249A": 2522
+  },
+  "payload": 5059104,
+  "edges": [
+    {
+      "display": 734,
+      "sample": [
+        "7E26E5",
+        -32,
+        8
+      ],
+      "interrupt": [
+        "7E26F4",
+        1436,
+        1472,
+        1480
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 20,
+      "entry": 1614,
+      "returnTime": 5434,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 757,
+      "sample": [
+        "038FB5",
+        -4,
+        28
+      ],
+      "interrupt": [
+        "038FB5",
+        -4,
+        20,
+        28
+      ],
+      "saved": "038FB7",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 42,
+      "entry": 122,
+      "returnTime": 5434,
+      "status": 132,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 762,
+      "sample": [
+        "038FD4",
+        -32,
+        4
+      ],
+      "interrupt": [
+        "038FD5",
+        4,
+        28,
+        36
+      ],
+      "saved": "038FD7",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 43,
+      "entry": 130,
+      "returnTime": 5508,
+      "status": 132,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 778,
+      "sample": [
+        "038F17",
+        -6,
+        18
+      ],
+      "interrupt": [
+        "038F17",
+        -6,
+        10,
+        18
+      ],
+      "saved": "038F19",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 45,
+      "entry": 112,
+      "returnTime": 5622,
+      "status": 164,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 781,
+      "sample": [
+        "7E26EB",
+        -20,
+        2
+      ],
+      "interrupt": [
+        "7E26F4",
+        5448,
+        5484,
+        5492
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 0,
+      "entry": 5746,
+      "returnTime": 8206,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 784,
+      "sample": [
+        "038FA4",
+        -18,
+        12
+      ],
+      "interrupt": [
+        "038FA5",
+        12,
+        42,
+        50
+      ],
+      "saved": "038FA7",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 42,
+      "entry": 144,
+      "returnTime": 5456,
+      "status": 132,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 788,
+      "sample": [
+        "038FDA",
+        -20,
+        12
+      ],
+      "interrupt": [
+        "038FDC",
+        12,
+        50,
+        58
+      ],
+      "saved": "038FDF",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 42,
+      "entry": 152,
+      "returnTime": 5464,
+      "status": 4,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 790,
+      "sample": [
+        "7E26DC",
+        -6,
+        10
+      ],
+      "interrupt": [
+        "7E26F4",
+        12078,
+        12114,
+        12122
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 0,
+      "entry": 12576,
+      "returnTime": 15036,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 792,
+      "sample": [
+        "038FA5",
+        -38,
+        0
+      ],
+      "interrupt": [
+        "038FA7",
+        0,
+        16,
+        24
+      ],
+      "saved": "038FAA",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 44,
+      "entry": 118,
+      "returnTime": 5562,
+      "status": 4,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 794,
+      "sample": [
+        "7E26EB",
+        -4,
+        18
+      ],
+      "interrupt": [
+        "7E26F4",
+        10768,
+        10804,
+        10812
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 0,
+      "entry": 11226,
+      "returnTime": 13686,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 796,
+      "sample": [
+        "038F90",
+        -14,
+        24
+      ],
+      "interrupt": [
+        "038F90",
+        -14,
+        16,
+        24
+      ],
+      "saved": "038F93",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 44,
+      "entry": 118,
+      "returnTime": 5562,
+      "status": 36,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 801,
+      "sample": [
+        "7E26E9",
+        -8,
+        8
+      ],
+      "interrupt": [
+        "7E26F4",
+        4150,
+        4186,
+        4194
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 0,
+      "entry": 4408,
+      "returnTime": 6868,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 805,
+      "sample": [
+        "038F82",
+        -10,
+        4
+      ],
+      "interrupt": [
+        "038F83",
+        4,
+        20,
+        26
+      ],
+      "saved": "038F85",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 45,
+      "entry": 120,
+      "returnTime": 5630,
+      "status": 36,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 817,
+      "sample": [
+        "038F76",
+        -34,
+        12
+      ],
+      "interrupt": [
+        "038F79",
+        12,
+        28,
+        34
+      ],
+      "saved": "038F7B",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 43,
+      "entry": 128,
+      "returnTime": 5506,
+      "status": 4,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 828,
+      "sample": [
+        "00812E",
+        -16,
+        16
+      ],
+      "interrupt": [
+        "00812E",
+        -16,
+        8,
+        16
+      ],
+      "saved": "008131",
+      "atH0": 255,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 110,
+      "returnTime": 31648,
+      "status": 55,
+      "transferBytes": 2144,
+      "player": 1
+    },
+    {
+      "display": 2905,
+      "sample": [
+        "7E26EB",
+        -8,
+        14
+      ],
+      "interrupt": [
+        "7E26F4",
+        1482,
+        1518,
+        1526
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 23,
+      "entry": 1660,
+      "returnTime": 5678,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 2911,
+      "sample": [
+        "00817D",
+        -8,
+        30
+      ],
+      "interrupt": [
+        "00817D",
+        -8,
+        22,
+        30
+      ],
+      "saved": "00817F",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 43,
+      "entry": 124,
+      "returnTime": 5502,
+      "status": 20,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 2917,
+      "sample": [
+        "7E26E9",
+        -10,
+        6
+      ],
+      "interrupt": [
+        "7E26F4",
+        5474,
+        5510,
+        5518
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 0,
+      "entry": 5772,
+      "returnTime": 8232,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 3985,
+      "sample": [
+        "038FA1",
+        -38,
+        8
+      ],
+      "interrupt": [
+        "038FA4",
+        8,
+        30,
+        38
+      ],
+      "saved": "038FA5",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 42,
+      "entry": 132,
+      "returnTime": 5444,
+      "status": 4,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 4012,
+      "sample": [
+        "00817C",
+        -6,
+        8
+      ],
+      "interrupt": [
+        "00817D",
+        8,
+        38,
+        46
+      ],
+      "saved": "00817F",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 42,
+      "entry": 140,
+      "returnTime": 5452,
+      "status": 20,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 4337,
+      "sample": [
+        "038FB7",
+        -42,
+        6
+      ],
+      "interrupt": [
+        "038FBB",
+        6,
+        30,
+        38
+      ],
+      "saved": "038FBD",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 45,
+      "entry": 132,
+      "returnTime": 5642,
+      "status": 132,
+      "transferBytes": 0,
+      "player": 0
+    },
+    {
+      "display": 4355,
+      "sample": [
+        "7E26E5",
+        -20,
+        20
+      ],
+      "interrupt": [
+        "7E26F4",
+        2774,
+        2810,
+        2818
+      ],
+      "saved": "038DF0",
+      "atH0": 255,
+      "atVector": 255,
+      "waits": 2,
+      "entry": 2992,
+      "returnTime": 5584,
+      "status": 181,
+      "transferBytes": 0,
+      "player": 0
+    }
+  ],
+  "writes": 49424,
+  "terminal": {
+    "vector": "008103",
+    "times": {
+      "7E2000": 120,
+      "7E2042": 12256,
+      "008108": 12356,
+      "009C54": 93378,
+      "008131": 125474
+    },
+    "dma": 544
+  },
+  "idle": {
+    "008103": 2485,
+    "008106": 3008
+  },
+  "held": [
+    734,
+    757,
+    762,
+    778,
+    781,
+    784,
+    788,
+    790,
+    792,
+    794,
+    796,
+    801,
+    805,
+    817,
+    2905,
+    2911,
+    2917,
+    3985,
+    4012,
+    4337,
+    4355
+  ],
+  "visits": 5482,
+  "hpVisits": 37,
+  "items": [
+    {
+      "contact": 349,
+      "free": 359,
+      "hp": [
+        19,
+        21
+      ],
+      "awards": [
+        353,
+        357
+      ],
+      "restore": 148,
+      "blink": [],
+      "late": 0
+    },
+    {
+      "contact": 763,
+      "free": 769,
+      "hp": [
+        21,
+        22
+      ],
+      "awards": [
+        767
+      ],
+      "restore": 148,
+      "blink": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "late": 0
+    },
+    {
+      "contact": 3962,
+      "free": 3972,
+      "hp": [
+        17,
+        19
+      ],
+      "awards": [
+        3966,
+        3970
+      ],
+      "restore": 148,
+      "blink": [],
+      "late": 1
+    },
+    {
+      "contact": 4035,
+      "free": 4045,
+      "hp": [
+        19,
+        21
+      ],
+      "awards": [
+        4039,
+        4043
+      ],
+      "restore": 134,
+      "blink": [],
+      "late": 1
+    },
+    {
+      "contact": 4363,
+      "free": 4369,
+      "hp": [
+        21,
+        22
+      ],
+      "awards": [
+        4367
+      ],
+      "restore": 132,
+      "blink": [
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "late": 0
+    }
+  ],
+  "retries": 607,
+  "dmaClocks": 40800436,
+  "hdmaStops": 678,
+  "commands": 5485,
+  "doubleCommands": [
+    3
+  ]
+}

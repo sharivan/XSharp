@@ -3841,3 +3841,39 @@ the shield retires, so full memory agreement needs a separate test.
 Keep the measured holds in both cases. This experiment changed only
 the CPU copy. The continuous native validation is
 still running.
+
+### December 29 · P02 terminal input and field-report checks
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`
+again. P01 remains in the continuous worker test. The new observation
+at $01:E52E concerns the attributes of the seven reserved HUD slots.
+For the CPU control, initialize from the original archive and preserve
+the reserved attributes across CX4 sprite commands. Check the first
+object index at $6626 and its byte offset at $6627 separately.
+
+**P02.** The [continuous Frost Shield control](p02-frost-complete.md)
+now reaches the last input, 5515, from the saved fetch without supplied
+interrupts. Two new original runs agree. All 5,516 low-WRAM samples,
+93,396 execution callbacks and 12,812 DMA starts per run match the
+prediction. Compare the vector's pending byte and stacked PC before
+interpreting $09CC. All 21 suppressed player visits are predicted.
+The seven after 835 are 2905, 2911, 2917, 3985, 4012, 4337 and 4355.
+At 2911 and 4012 expect P=$14 on the stack and return to $00:817F.
+On 5515 the vector is at +120, RTI at +12,256, $00:9C54 at +93,378
+and $00:8131 at +125,474, including refresh. The test requires the
+end of the callback stream there.
+
+The five ordinary HP pickups give 37 more player visits in action
+$18. Inspect the seven gates from the previous sample. Inspecting
+them after item update yields the same count but swaps ten endpoints.
+At the first reported HP difference on 765 expect 21 of 22 HP,
+two visits left before the award, eight available. The charge word
+stays fixed through 768 and the blink countdown at 764–768 is
+2, 1, 2, 1, 2. The monitored images belong to the original. A
+continuous engine comparison remains open.
+
+**P04.** In the six recorded Catfish starts, the native time budget
+for the other five still needs its own check. Frost's initial HDMA,
+CPU debt and pending branch are specific to its saved instruction.
+Preserve the controls at 828 in Frost and 833 in Begin. Both admit a
+new update despite a pending byte in the previous memory sample.

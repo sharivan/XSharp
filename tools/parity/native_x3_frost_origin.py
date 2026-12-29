@@ -343,7 +343,8 @@ def prefix(path, end):
     raise ValueError("Unterminated prefix")
 
 
-def compare(displays, rows):
+def compare_callbacks(displays, rows):
+    """Consume the predicted callbacks. The caller must verify the end of the stream."""
     for display in displays:
         i = display.phase.display
         for expected in display.rows:
@@ -353,6 +354,10 @@ def compare(displays, rows):
                     f"Different registers or time at {i} ${expected[0]:06X}")
             saved = (display.vector, display.status) if expected[0] == fp.POST else (-1, -1)
             require((sample["stacked"], sample["status"]) == saved, f"Changed return at {i}")
+
+
+def compare(displays, rows):
+    compare_callbacks(displays, rows)
     after = next(rows, None)
     last = displays[-1]
     phase = last.phase.at(last.phase.display+1)

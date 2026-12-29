@@ -49,6 +49,9 @@ comparisons with the managed implementation.
   for channel 7, the first three vectors and the first six player calls.
   [The continuous run through 835](p02-frost-carry.md) predicts
   the 14 missed updates and the distinct acknowledgement on 828.
+  [The full run through 5515](p02-frost-complete.md) covers the
+  remaining seven holds and all five HP transactions. Check the
+  previous sample's item gates when counting recovery visits.
   Follow the [task costs](p02-frost-interrupt.md), [clock
   predictions](p02-frost-clock.md) and [complete list of held posts](p02-frost-list-interrupts.md)
   in that order. The [managed clock control](p02-frost-engine.md)
