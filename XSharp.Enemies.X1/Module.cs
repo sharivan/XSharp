@@ -9,6 +9,7 @@ public sealed class X1EnemiesModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         X1EnemyRoster.Register(registry);
+        registry.Register(OriginalGame.X1, 0x66, FortressAmbush.Create, typeof(FortressAmbush));
         registry.Register(OriginalGame.X1, 0x33, FortressZero.Create, typeof(FortressZero));
         registry.RegisterX1ActorImporter<RoadAttackerCarrier>(RoadAttackerCarrier.TryImportCarrier,
             RoadAttackerCarrier.SupportsEncounterHold);

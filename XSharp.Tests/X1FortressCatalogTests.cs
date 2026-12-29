@@ -12,6 +12,7 @@ public sealed class X1FortressCatalogTests
 {
     [Theory]
     [InlineData(9, 0x64, 2)]
+    [InlineData(9, 0x66, 1)]
     public void PackagedFortressEventsSelectAnX1ActorWithoutClaimingOtherGames(int stage, byte selector, int count)
     {
         var package = LevelPackage.Read(Path.Combine(NativeLevelAnimationTests.Root,

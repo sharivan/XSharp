@@ -82,6 +82,9 @@ public class Camera : Entity
     private (FixedSingle Previous, FixedSingle Requested)? x1RegionBottom;
     [XSharp.Serialization.NotSerializable] private (Box Previous, Box Requested)? x1RegionWindow;
 
+    /// <summary>Current X1 edge, which can lag behind an actor's new request.</summary>
+    public int EffectiveX1Left => followLeft ?? Engine.CameraConstraintsBox.Left.Floor();
+
     // Preserve both limits while X1 moves the effective edge toward a request.
     internal (FixedSingle? RequestedTop, FixedSingle? RequestedBottom, FixedSingle? Top, FixedSingle? Bottom,
         int? Left, int? Right, Vector Distance, FixedSingle Pulse) FollowSnapshot =>

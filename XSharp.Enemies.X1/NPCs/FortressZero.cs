@@ -117,7 +117,7 @@ public sealed class FortressZero : NPC, IMovieActorState
         if (request.PlacePlayer && player is { Alive: true })
             player.Origin = (FixedSingle.FromPixelsAndSubPixels(96, (byte)(player.Origin.X.RawValue >> 8)), player.Origin.Y);
         if (request.Hold) player.BeginEncounterHold(this);
-        if (request.Portrait) ReservePortrait();
+        if (request.Portrait) ReservePortrait(IntroSpeaker.FortressAlly, out portrait);
         if (request.Message is byte id)
         {
             // $88:A443 commits the step before $83:F74A. A full bank
@@ -139,8 +139,9 @@ public sealed class FortressZero : NPC, IMovieActorState
         Animating = false;
     }
 
-    private void ReservePortrait()
+    internal static void ReservePortrait(IntroSpeaker speaker, out EntityReference<IntroDialoguePortrait> portrait)
     {
+        portrait = null;
         var bank = Engine.UseOriginalObjectSlots
             ? SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15) : null;
         if (bank?.Pool.HasFree == false || !Engine.Entities.TryCreate(out portrait))
@@ -148,7 +149,7 @@ public sealed class FortressZero : NPC, IMovieActorState
         SnesObjectSlot slot = default;
         if (bank != null && !bank.TryReserveUntilDeath(portrait.Target, out slot))
             throw new InvalidOperationException("Fortress portrait allocation changed.");
-        portrait.Target.Begin(IntroSpeaker.FortressAlly, slot);
+        portrait.Target.Begin(speaker, slot);
     }
 
     protected override void OnDeath()
