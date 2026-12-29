@@ -52,10 +52,11 @@
       "id": "P04",
       "line": 52,
       "status": "Partial",
-      "next": "Verify owner admission in Basic at 3706–3794, and the player returns in Gap 2184–2186, Stag 216 and Basic 2005–2006. Preserve the 18 cave-route order differences.",
+      "next": "Check the five deferred CX4 commands separately from the two Basic returns after command submission. Verify the heart pause and the Gap 2185 decoder boundary. Preserve the 18 cave-route order differences.",
       "game": "All",
-      "finding": "Stag matches 3,488 low-WRAM samples with 3,478 player calls. In Gap Jumps the scheduler clears the fresh post after the final decoder group at 2185. The player returns on 2186.",
+      "finding": "The full Wire replays match 4,186 and 6,842 low-WRAM blocks. Gap loses one player visit across 52 interruptions. All seven Basic interruptions block a new player visit, five also delay the CX4 command.",
       "evidence": [
+        "p04-wire-full.md",
         "p04-stag-climb.md",
         "p04-power-on.md",
         "p04-stag-actors.md",
@@ -502,10 +503,11 @@
       "id": "B52",
       "line": 156,
       "status": "Partial",
-      "next": "Compare row replacement, task start and retained burst priority at the cyan and white phases of each boss, including Sigma.",
+      "next": "Check the priority of freshly created Kaiser bursts separately from pending slot restoration. Compare each X2 boss from the real release through the task start.",
       "game": "X2+X3",
-      "finding": "Burst pose 5 changes all 208 points between ordinary and defeat rows. Smoke and burst poses 11 and 13 change none. The X2 S-38 retains ordinary OBJ 2 for 293 samples. X3 alone can force new bursts to priority 3.",
+      "finding": "Cap and Kaiser switch OBJ2 on 94 and 153. In each cyan and white window 10,834 of 23,958 submitted burst pixels change. Both host forms switch on 123, with no orange discrepancy reproduced inside those windows.",
       "evidence": [
+        "x3-b52-sigma-flashes.md",
         "b52-effect-indices.md",
         "../native-x3-defeat-priority/README.md",
         "@docs/parity/cloud-reviews/room-defeat.md",
@@ -1518,10 +1520,11 @@
         "x2-solar-weapons.md",
         "b167-x3-earth.md",
         "b167-x3-tail.md",
-        "b167-x1-storm.md"
+        "b167-x1-storm.md",
+        "b167-x1-fire-wave.md"
       ],
       "finding": "The second S-38 keeps 25 HP after five charged chain hits and three reflections. In b278f85d the body passes the hook through and armor breaks at 2508. The first ordinary edge at 2518 also differs by two pixels.",
-      "next": "Check X2 facing, body interception and damage 5/1 separately. On X1 distinguish HP recovery from weapon eligibility at age 17. Keep the X3 arc and landing tests independent."
+      "next": "Check X2 facing, interception and damage 5/1 separately. In X1 test Storm Tornado recovery at 17 and the Fire Wave drill and body contacts at 25 and 53. Keep X3 arc and landing tests independent."
     },
     {
       "id": "B168",

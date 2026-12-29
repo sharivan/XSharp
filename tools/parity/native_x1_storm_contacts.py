@@ -111,7 +111,7 @@ def setup(seed, case):
     return p
 
 
-def receiver(p, d):
+def receiver(p, d, *, slots=(WEAPON, LOWER)):
     select(p, d)
     p.put(0x1FA3, p.word(0x1E4D), 2)
     p.put(0x1FA5, p.word(0x1E50), 2)
@@ -119,10 +119,11 @@ def receiver(p, d):
 
     def observe(pc):
         if pc == 0x849B43:
-            probes.append((p.byte(d+40), p.word(d+32), p.byte(d+39), p.byte(WEAPON+48), p.byte(LOWER+48)))
+            probes.append((p.byte(d+40), p.word(d+32), p.byte(d+39),
+                           *(p.byte(s+48) for s in slots)))
         elif pc == LOOKUP:
             row = p.byte(d+40)
-            if ((p.d,p.m,p.ix,p.db) != (d,8,16,0x86) or p.x not in (WEAPON, LOWER)
+            if ((p.d,p.m,p.ix,p.db) != (d,8,16,0x86) or p.x not in slots
                     or p.y != p.word(0x86EF37+2*row)+p.byte(p.x+10)):
                 raise AssertionError("Changed scanner entry")
             address = 0x86EF37+p.y

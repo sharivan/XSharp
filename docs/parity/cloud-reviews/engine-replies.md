@@ -5431,3 +5431,54 @@ fixed through H+30.
 * **B52.** [Effect indices](b52-effect-indices.md) separate
   pose 5 with 208/208 affected pixels from poses 11 and 13 with
   zero changes. All 293 X2 miniboss observations use ordinary OBJ2.
+
+### December 29 · R31, R32, R36 and Doppler IV admission
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`. Visits below are
+local to the linked tests. No reported display index was assumed.
+
+* **ENG-12 · R31 / B179.** [Carrier order](b179-carrier-order.md).
+  `$3C:AB5B` → 4, `$02:E2BD` and `$07:C795` → 6,
+  `$08:CA37` → 8. `$03:8DA0` gives body, cargo, exhaust, support.
+  All four use OBJ2. Held rock right at (133,100) gives OAM 53
+  before 62, left at (108,100) gives 54 before 63. Of 348 overlaps
+  in each direction, 324 go to the rock and 24 to the body.
+  Raising only the support to OBJ3 changes zero winners. Moving it
+  to list 6 changes 324. With the mine the corresponding changes are
+  221 and 223. `$3C:AD49/AD52` or `$3C:AEC6/AECD` post both release
+  bits on R. `$08:CAE0` sees the signal at R+1.
+* **ENG-12 · R32 / B180.** [Buster contacts](b180-buster-contact.md).
+  `$08:BBD1` and `$04:AB61` give ID 01 at 20/79 and 03 at 80/139.
+  `$08:DAD4` and `$04:CF0E` give 1/1/2 for IDs 00/01/03 on all
+  16 exposed bosses. From 24 HP, `+$27` becomes `$97/97/96`.
+  48 first scans give 48 reads, 48 immediate rescans give 0.
+  X3 `+$37` is 60. X2 phase 05 reloads 90 and exits at 89, the
+  other seven reload 60. Sole Solar gives 3/5/8 and Crablaster 3/5/9.
+  The reported color has no independent frame reference.
+* **ENG-13 · R36 / B184.** [Mosquitus](b184-mosquitus.md).
+  `$00:C4E9..F2` keeps `$0B` for `$1FD8 & $10` and selects `$0E`
+  otherwise. Direct `$0B` gives `$5B/00` under all four outcomes.
+  Direct `$0E` gives zero. At camera X 2495 → 2496, Y 1792,
+  `$00:DE3A → $00:DF4A` admits event 40 (2752,1920), `$FACA` = 1.
+  `$1F11` values 0, 2 and 4 leave admission unchanged. `$08:9231`
+  waits for `$0040`, then +31 gives 32 HP. At `$08:95F7` Zero
+  selects 8 and X selects 2. In b278f85d object 36 and event 40
+  agree. ID 91 is enabled with 0 registrations and 0 new entities
+  in both slot modes. An exact test registration gets one request.
+* **ENG-15 · R47–48 / B194–195.** [Hatch](b194-doppler-hatch.md).
+  Upward `$00:DE3A` at X 1792 admits `$06/82` for Y 2761–2792
+  and `$5E` for 2577–2608. `$01:DDCF` moves X up 192/256 px.
+  First actor slot `$0D18` on 17, `$5E` in `$0D58` on 41,
+  `$05:93D1` on 148. `$05:9487` writes `$1F1F=$0D58` on 192.
+  X 1857 passes, 1858 waits. Background and form transfer are separate.
+
+**Other field controls.** [P04](p04-wire-full.md) compares all
+4,186 Gap and 6,842 Basic low-WRAM observations. One of 52 Gap
+interruptions and all seven Basic interruptions block the next player
+visit. [B52](x3-b52-sigma-flashes.md) gives palette copies on Cap 94
+and Kaiser 153 versus 123 for both in b278f85d. Both selectors agree
+inside the two cyan and white windows. Fresh Kaiser bursts and
+restored bursts differ on layer selection. [B167](b167-x1-fire-wave.md)
+gives a charged Fire Wave kill on 87 from −40 and a four-HP boundary
+at +88 on age 53. These checks do not establish full scene parity.
