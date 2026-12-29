@@ -1,4 +1,5 @@
-﻿using XSharp.Engine.Graphics;
+﻿using XSharp.Engine.Demos;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -108,12 +109,69 @@ public class ReadyHUD : HUD
 
         CurrentAnimationIndex = 0;
         CurrentAnimation.StartFromBegin();
+        BeginArrival();
+    }
+
+    /// <summary>Opening $0A and the second banner after X2's dismount
+    /// share the same schedule. Only the opening owns player admission.</summary>
+    public static int StageSequenceLength => StageReadySequence.Allocated;
+    public static bool StageSequenceVisible(int remaining) =>
+        remaining is > 0 and <= StageReadySequence.FirstVisible;
+
+    public static void RenderStageSequence(BaseEngine engine, int remaining)
+    {
+        if (StageSequenceVisible(remaining)) RenderOpening(engine, StageReadySequence.At(remaining, 0).Image);
+    }
+
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference arrival;
+    [XSharp.Serialization.NamedSnapshotOnly] private int remaining;
+    internal Entity Arrival => arrival?.Target is { Alive: true, MarkedToRemove: false } owner ? owner : null;
+
+    private void BeginArrival()
+    {
+        arrival = null;
+        if (Engine.Editing) return;
+        foreach (var entity in Engine.Entities)
+        {
+            if (!entity.Alive || entity.MarkedToRemove || entity is not IStageArrival scene ||
+                !scene.TryBeginReady()) continue;
+            arrival = Engine.Entities.GetReferenceTo(entity);
+            remaining = StageReadySequence.Allocated;
+            Animating = false;
+            return;
+        }
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (arrival is null) return;
+        if (Arrival is not IStageArrival scene)
+        {
+            // A removed owner must leave a usable default banner.
+            arrival = null;
+            Animating = true;
+            CurrentAnimation.StartFromBegin();
+            return;
+        }
+        if (remaining == 0) return;
+        bool release = --remaining == 0;
+        if (release) OnAnimationEnd(CurrentAnimation);
+        // SpawnPlayer resets the camera to the checkpoint. Apply the
+        // last native READY update after that reset.
+        scene.AdvanceReady(release);
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (arrival is null) base.RenderAnimation(target, animation);
+        else RenderStageSequence(Engine, remaining);
     }
 
     protected override void OnAnimationEnd(Animation animation)
     {
         Engine.SpawnPlayer();
-        if (Engine.CurrentGame == Content.OriginalGame.X2)
+        if (arrival is null && Engine.CurrentGame == Content.OriginalGame.X2)
             Engine.FinishX2Ready();
         KillOnNextFrame();
     }

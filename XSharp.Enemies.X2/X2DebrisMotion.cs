@@ -154,6 +154,31 @@ internal sealed class X2DebrisMotion
         protected override X2AnimationScript Script(byte id) => parts[id - 3];
     }
 
+    // $2A:FA12 biases only the horizontal draw. The selector ranges in
+    // $06:E908 and $2A:F6D2 use different graphics from ordinary deaths.
+    internal void InitializeIntro(Vector origin, byte subtype, Func<ushort> draw)
+    {
+        if (subtype is < 0x1A or > 0x24) throw new ArgumentOutOfRangeException(nameof(subtype));
+        Origin = origin;
+        Counter = 0;
+        VelocityX = (short)(0x500 + Horizontal[(draw() & 14) >> 1]);
+        VelocityY = Vertical[(draw() & 14) >> 1];
+        Animation = new BikeDebrisAnimation();
+        Animation.Set(subtype);
+    }
+
+    [Serializable]
+    private sealed class BikeDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript[] Green =
+            Enumerable.Range(0, 6).Select(i => new X2AnimationScript((ushort)(0xB5CA + 5 * i),
+                [new(1, 0x80, (byte)(2 + i))], 0)).ToArray();
+        private static readonly X2AnimationScript[] Blue =
+            Enumerable.Range(0, 5).Select(i => new X2AnimationScript((ushort)(0xB48F + 5 * i),
+                [new(16, 0x80, (byte)(9 + i))], 0)).ToArray();
+        protected override X2AnimationScript Script(byte id) => id < 0x20 ? Green[id - 0x1A] : Blue[id - 0x20];
+    }
+
     internal void InitializeRabbit(Vector origin, byte subtype, short horizontal, short upward)
     {
         if (subtype is < 0x38 or > 0x40)

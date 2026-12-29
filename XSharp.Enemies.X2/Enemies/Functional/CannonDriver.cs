@@ -88,6 +88,7 @@ public sealed class CannonDriver : ContentEnemy, IX2LegacyPlacement
         Engine.PrecacheEntityAssets<SmallHealthRecover>();
         Engine.PrecacheEntityAssets<BigHealthRecover>();
         Engine.PrecacheEntityAssets<CannonDriverAmbient>();
+        Engine.PrecacheEntityAssets<X2IntroBike>();
     }
     protected override void OnCreate()
     {

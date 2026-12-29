@@ -1811,7 +1811,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         ResetKeys();
 
-        SetState(PlayerState.SPAWN, 0);
+        if (!TryStartStageArrival())
+            SetState(PlayerState.SPAWN, 0);
     }
 
     private void ResetKeys()

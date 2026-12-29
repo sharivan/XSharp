@@ -10,6 +10,8 @@ internal sealed class X2IntroBikeSignal
     private Phase phase;
     internal Vector Origin { get; private set; }
     internal bool Released => phase == Phase.Broken;
+    internal bool Braking => phase == Phase.Following;
+    internal bool Detached => phase == Phase.Detached;
 
     // Runs in the small-object pass, after enemies consume the previous $1F53.
     internal bool Advance(Vector player)

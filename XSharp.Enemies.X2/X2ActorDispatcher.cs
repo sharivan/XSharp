@@ -554,7 +554,8 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
     protected override void OnThink()
     {
         base.OnThink();
-        if (introBike != null && Engine.Player is { Alive: true } player && introBike.Advance(player.Origin))
+        if (ride == null && introBike != null && Engine.CurrentCheckpoint is not { Point: > 0 } &&
+            Engine.Player is { Alive: true } player && introBike.Advance(player.Origin))
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x29, "Vehicle Breakup", GetType().FullName);
         foreach (var request in pendingFragments)
             foreach (byte subtype in request.Subtypes)

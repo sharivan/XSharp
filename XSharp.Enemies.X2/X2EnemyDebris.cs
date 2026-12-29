@@ -69,6 +69,13 @@ public sealed class X2EnemyDebris : Sprite
         motion.Initialize(nativeSlot.ApplyFractions(Origin), subtype, Engine.RNG.NextValue);
     }
 
+    internal void ConfigureIntro(Vector origin, byte subtype)
+    {
+        fragmentSubtype = subtype;
+        SpriteSheetName = PaletteName = subtype < 0x20 ? X2IntroBike.PartnerSheet : X2IntroBike.BikeSheet;
+        motion.InitializeIntro(nativeSlot.ApplyFractions(origin.RoundToFloor()), subtype, Engine.RNG.NextValue);
+    }
+
     internal void InitializeRabbit(short horizontal, short upward)
     {
         motion.InitializeRabbit(nativeSlot.ApplyFractions(Origin), FragmentSubtype, horizontal, upward);

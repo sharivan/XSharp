@@ -579,6 +579,72 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "IntroXRide" || Game == "IntroXBike" || Game == "IntroGreenBike" || Game == "IntroFlyby")
+            {
+                // $08:A89D uses X's dynamic pose table. The three small
+                // actors are separate pages in stage zero's first OBJ set.
+                bool rider = Game == "IntroXRide", bike = Game == "IntroXBike", partner = Game == "IntroGreenBike";
+                int group = rider ? 0 : bike ? 0x22 : partner ? 0x27 : 0x24;
+                int table = pointer(0x0D8000 + 3 * group);
+                if (rider)
+                    data.Write(rom, offset(0x05B100), 32);
+                else
+                {
+                    int row = partner ? 0x2AB446 : bike ? 0x2AB44C : 0x2AB452;
+                    int key = rom[offset(row)];
+                    if (key != (partner ? 0x26 : bike ? 0x23 : 0x21))
+                        throw new InvalidDataException("Unexpected X2 opening OBJ resource.");
+                    int palette = 0x060000 | word(0x06817A + word(row + 3));
+                    data.Write(rom, offset(0x050000 | word(palette + 1)), 32);
+                    int entry = 0x06FA01 + key * 5;
+                    var tiles = new byte[word(entry + 3)];
+                    decompress(offset(pointer(entry)), tiles);
+                    // $AD75 uses each destination page. In particular, the
+                    // green bike leaves a five-tile hole before its last row.
+                    int transfer = 0x2AFB02 + word(0x2AFB02 + 2 * key), cursor = 0;
+                    while (true)
+                    {
+                        if (rom[offset(transfer)] == 255) transfer++;
+                        int length = 16 * rom[offset(transfer++)];
+                        int page = rom[offset(transfer++)];
+                        int gap = 32 + ((page & 127) - 0x60) * 512 - (int)data.Position;
+                        // The last $23 request spans a full page, but its
+                        // decoded stream ends four tiles earlier. None of
+                        // the fourteen poses addresses those trailing tiles.
+                        if ((page & 128) != 0) length = Math.Min(length, tiles.Length - cursor);
+                        if (length == 0 || gap < 0 || cursor + length > tiles.Length)
+                            throw new InvalidDataException("Unexpected X2 opening OBJ transfer.");
+                        if (gap != 0) data.Write(new byte[gap], 0, gap);
+                        data.Write(tiles, cursor, length);
+                        cursor += length;
+                        if ((page & 128) != 0) break;
+                    }
+                    if (cursor != tiles.Length)
+                        throw new InvalidDataException("Incomplete X2 opening OBJ transfer.");
+                }
+                int[] poses = rider ? new[] { 104, 106, 105, 23, 24, 25, 0 } : null;
+                int count = rider ? poses.Length : bike || partner ? 14 : 10;
+                for (int i = 0; i < count; i++)
+                {
+                    int pose = rider ? poses[i] : i;
+                    if (rider)
+                    {
+                        int transfer = 0x059609 + word(0x059609 + 2 * pose);
+                        while (rom[offset(transfer)] != 0)
+                        {
+                            int length = 16 * rom[offset(transfer)], dest = word(transfer + 4);
+                            data.WriteByte(checked((byte)(length / 32)));
+                            data.WriteByte(checked((byte)(((dest & 32767) - 0x6000) / 16)));
+                            data.Write(rom, offset(pointer(transfer + 1)), length);
+                            transfer += 6;
+                            if ((dest & 0x8000) != 0) break;
+                        }
+                        data.WriteByte(0);
+                    }
+                    int at = offset(pointer(table + 3 * pose));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+            }
             else if (Game == "AssemblyBelt" || Game == "AssemblyCover")
             {
                 // X2/00 set 3. The moving belt and the cover over the
@@ -1286,6 +1352,10 @@
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
                 : Game == "MechaArm" ? "4D686BC6075137F07BBCC9C35A3B07723302CD53896E66BBF24A0170B3BEEC39"
+                : Game == "IntroXRide" ? "AAF7823EBE056074F56D9D14AC7FFDC9F2E9047992A320B1A43B7EE50FBBCAB2"
+                : Game == "IntroXBike" ? "BA4312CDBA74B032A2B7863DD551A95579697460D3C2C115E8DE0EC94EF46187"
+                : Game == "IntroGreenBike" ? "5E41151DFE6425562C21845FE223EA329B0B9BE8A102BE99EFA84F4FD87FC9E5"
+                : Game == "IntroFlyby" ? "5CE1A24BD69F488F18FEBE41B0D8B3A3930A58888FEBC251D4421DA5BB4B2339"
                 : Game == "AssemblyBelt" ? "BC00CFC19CD65CF4C99CED6D8E12F94EEA9D223A799F14BB83374584623FE9CE"
                 : Game == "AssemblyCover" ? "E83F8D0345ED02FE6D977E7726C2FDEF81CD6B8D7FE0F7634546375BBD65CAB0"
                 : Game == "Mechaniloid" ? "BE0FF16D34385B9624494E3BC5DE2058551625F8514AB50575837B447BD4EA21"
@@ -1354,6 +1424,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="IntroXRide;IntroXBike;IntroGreenBike;IntroFlyby" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead;AssemblyBelt;AssemblyCover;MechaArm" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
