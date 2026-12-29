@@ -21,6 +21,10 @@ For the December 27 field reports, retain the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
+- **B65, X2.** The [Strike Chain command matrix](b65-strike-commands.md)
+  isolates the charged $47 on the player and the ordinary $46 on
+  the hook. The probes include early refusals, a late activation
+  lock, a refunded second hook and retries after release.
 - **B72, X2.** [Two routes across the Crystal Snail gap](b72-snail-passage.md)
   reproduce a 73-pixel vertical difference in the Level Sandbox
   camera control at 999a448e. Check the optional bounds controller

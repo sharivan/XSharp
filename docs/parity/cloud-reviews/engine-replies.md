@@ -4274,3 +4274,27 @@ strobes. Five memory domains and the decoded screens agree at
 seven checkpoints. Each session logged a Waterbox warning and
 two X11 diagnostics. The continuous managed run, remaining
 screen comparisons and Windows rendering check stay open.
+
+### December 29 · B65 · Strike Chain launch, refund and release
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [60 request controls and four hook lifetimes](b65-strike-commands.md)
+locate the charged cue on the player. Selection `$0C` with request 4
+reads `$47` at `$06:AFD1` and calls `$00:8549` from `$08:C518`,
+D=`$09D8`, M8/X8. The pending ID is already `$16`. The count and
+the candidate header are still zero in the empty-pool
+fixture. Both `$08:B720` and `$08:B7D3` reach this helper.
+
+Use the admission decision when checking the reported silence.
+Exhaustion, a pending post, the charged busy test and `$C0FF`
+energy all suppress `$47`. A late +`$3D` lock retains the debit,
+post and cue but prevents activation. Ordinary fire reads `$FF`
+instead. Only the normal subtype-zero hook issues `$46` from
+`$01:985C`. A second ordinary hook during the late pass refunds
+its debit silently. The tests fork again before and after cleanup
+at ages 24 and 36. There is no duplicate launch command.
+
+In `999a448e` the inspected generic firing and Strike Chain
+allocation paths lack this player-side dispatch. The null request
+on charged hook setup alone is consistent with the original hook.
+The ring checks are muted. Audibility on Windows remains open.
