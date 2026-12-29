@@ -395,3 +395,17 @@ and parallax at the stage start and vertical transition. First
 affected fields are the background tile rows, door admission and the
 first boss spawn. No numbered frames were reported. Routine and
 field references only, please.
+
+## ENG-20261229-16
+
+2026-12-29 17:56 UTC · X3 USA · engine `f9501e5486956035e1b6a2fd342c56425144e060`
+
+**R48 / B195, follow-up.** The original $5E to $5F handoff and
+the first combat visit at 827 are now covered in the controller.
+The remaining comparison starts when the replacement body becomes
+visible. Please check how Kaiser selects and positions the BG2 map,
+palette, scroll and priority relative to the live $5F and $44 slots.
+Are upper and lower parts in the same plane? What changes on entering
+combat and after defeat? First unresolved fields are the tilemap bank
+and scroll at the first visible Kaiser body. Register observations,
+timing and routine addresses only, please.
