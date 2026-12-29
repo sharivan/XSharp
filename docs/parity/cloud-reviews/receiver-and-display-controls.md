@@ -75,6 +75,14 @@ none below that row. The placement still requests the full segment.
 At 4,336 deeper pixels the endpoint flash wins sprite selection first.
 The lower-priority floor then covers the flash.
 
+A separate run from the engine workspace repeated the
+[normal and paused measurements](https://github.com/sharivan/XSharp/blob/7f2931e7/tools/parity/linux_x3_trapper_floor.py).
+Both matched the original reference for all 118 images at 256 × 224,
+the five sampled memory domains, the low WRAM blocks and the callback
+history. The final 93 frames also matched the separate OAM, VRAM and
+CGRAM observations. Five reference checks passed. Each run logged two
+X11 BadMatch messages. Neither logged a Waterbox hash mismatch.
+
 `31618ef9` links the last segment to that alarm's flash. The flash
 covers eight rows of the 16-pixel segment. The renderer submits the
 remaining region about the original pivot, including on inverted
