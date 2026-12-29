@@ -514,6 +514,61 @@
                 }
                 data.Write(rom, offset(pointer(0x3F8000 + group * 3)), rider ? 0x11B : 0xBB);
             }
+            else if (Game == "DopplerSigma" || Game == "DopplerKaiser")
+            {
+                // Both programs use the same placement. Its first form
+                // and shield need two palettes. The second uses one.
+                bool cap = Game == "DopplerSigma";
+                int directory = 0x088623;
+                int level = directory + word(directory + 2 * 13);
+                int resource = directory + word(level + (cap ? 4 : 6));
+                int row = 0x06F732 + 5 * rom[offset(resource)];
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                int group = cap ? 0xB1 : 0xB3;
+                int poses = pointer(0x0D8000 + 3 * group);
+                int scripts = pointer(0x3F8000 + 3 * group);
+                int poseCount = (pointer(0x0D8000 + 3 * (group + 1)) - poses) / 3;
+                int colors = rom[offset(program)];
+                if (colors != (cap ? 32 : 16) || poseCount != (cap ? 45 : 44) ||
+                    word(row + 3) != 32 * (cap ? 225 : 240) || scripts != (cap ? 0x3FC88D : 0x3FC9EE))
+                    throw new InvalidDataException("Unexpected Sigma object program.");
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 2 * colors);
+                var tiles = new byte[word(row + 3)];
+                decompress(offset(pointer(row)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                for (int i = 0; i < poseCount; i++)
+                {
+                    int at = offset(pointer(poses + 3 * i));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(scripts), cap ? 0x161 : 0x176);
+                data.Write(rom, offset(cap ? 0x06E939 : 0x06E95F), 38);
+                data.Write(rom, offset(0x390000 | word(0x39C1BC + 2 * (cap ? 0x32 : 0x33))), cap ? 249 : 142);
+                if (!cap) data.Write(rom, offset(0x390000 | word(0x39C1BC + 2 * 0x1F)), 177);
+                if (cap)
+                {
+                    // $04:E3F7..EA84. Rectangles, muzzle positions, aim
+                    // selectors, shield links and both closed paths.
+                    data.Write(rom, offset(0x06F0DF), 0x20B);
+                }
+                else
+                {
+                    // $05:995F sets $DA. The BG2 page replaces the old
+                    // tilemap at $5800 while the stage 13 tiles stay put.
+                    int room = 0x060000 | word(0x06F3C3 + 4 + 2 * 13);
+                    var graphics = new byte[word(room + 1)];
+                    decompress(offset(pointer(0x06F732 + 5 * rom[offset(room)])), graphics);
+                    int firstTile = ((word(room + 3) & 0x7FFF) - 0x1000) / 16;
+                    int map = 0x060000 | word(0x06F3C3 + 0xDA);
+                    if (word(map + 1) != 2048 || word(map + 3) != 0xD800)
+                        throw new InvalidDataException("Unexpected Kaiser BG2 transfer.");
+                    var page = new byte[2048];
+                    decompress(offset(pointer(0x06F732 + 5 * rom[offset(map)])), page);
+                    data.Write(rom, offset(0x0CE40E), 32);
+                    data.Write(graphics, (0x12B - firstTile) * 32, 120 * 32);
+                    data.Write(page, 0, page.Length);
+                }
+            }
             else if (Game == "DopplerHatch")
             {
                 // X3 stage $0D, object set 1. The floor panel uses the
@@ -1776,6 +1831,8 @@
                 : Game == "Byte" ? "8C878DD02C9F5765D1638966114D5D146149C091A79248D30A03CAC0C64FAFB4"
                 : Game == "Bit" ? "E1F70FAB666DFAD0818A3198BF37C52297290FCD35F35D2326A838249A7516DB"
                 : Game == "DoctorDoppler" ? "2CAE4073E4AB431752B6E12AF6F6559DF1A3D6553431E3962154345E84CD6955"
+                : Game == "DopplerSigma" ? "779DA69DEF0F105B70ACD7F0F934B12B6A8AEB0A570BB5B89B6CAC72B5A201A6"
+                : Game == "DopplerKaiser" ? "1738F1960D5FC75C33773722F7C1CE59A76080E3C3DA50F726505DA5A9D1EC1A"
                 : Game == "DopplerHatch" ? "4D9FF0E7460013CCF2C8348D505E562A53C2547F65F879DF95EA284CC79BEC6F"
                 : Game == "DopplerEscape" ? "6A246AADFBBF34D79A1477B7BDD677100FCADB37F6172859762027F715805B46"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
@@ -1853,7 +1910,7 @@
     <StageEffectGame Update="ThunderSlimer;ThunderSlimerPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="LaunchWhirlpool" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />

@@ -1,0 +1,91 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Bosses.X3;
+
+public sealed partial class DopplerSigma
+{
+    private enum End { None, Blackout, Change, Delay, Message, Allocate }
+    private End finish;
+    private int exitTimer;
+    internal bool PartsVisible => Exploding && ExplodingFrameCounter < X3Defeat.HideVisit;
+    internal bool Closing => Exploding || finish != End.None;
+
+    protected override bool OnBreak()
+    {
+        if (Exploding || !Opening.Combat || finish != End.None) return false;
+        if (Engine.Player is { Alive: true, Dying: false } player)
+        {
+            savedProtection = player.Invincible;
+            player.Invincible = true;
+            if (player.TryLockSceneInput(this)) wait = new();
+        }
+        flash = 0;
+        HitResponse = HitResponse.IGNORE;
+        Velocity = Vector.NULL_VECTOR;
+        HealthHUD.Visible = false;
+        if (!Kaiser) SetCurrentAnimationByName("Original", 0);
+        return base.OnBreak();
+    }
+
+    protected override void NotifyDefeated()
+    {
+        // Neither actor emits the ordinary stage victory. The shared
+        // explosion worker has already hidden the outgoing record.
+        Visible = false;
+        if (Kaiser)
+        {
+            finish = End.Delay;
+            exitTimer = 30;
+        }
+        else
+        {
+            finish = End.Blackout;
+            grants = 0;
+            stageColors = System.Math.Max(StagePaletteFlash.FromBlackDistance(Engine.ForegroundPalette, 0, 128),
+                StagePaletteFlash.FromBlackDistance(Engine.BackgroundPalette, 0, 128));
+        }
+    }
+
+    private void AdvanceExit(Player player)
+    {
+        switch (finish)
+        {
+            case End.Blackout:
+                Flash = new(System.Math.Min(++grants, 31), StagePaletteDirection.ToBlack);
+                if (grants > stageColors) finish = End.Change;
+                break;
+            case End.Change:
+                Opening = new(true);
+                Battle = new();
+                finish = End.None;
+                SpriteSheetName = PaletteName = KaiserSheet;
+                if (Animations["Kaiser"] == null)
+                    Animations.Create("Original", Vector.NULL_VECTOR, 1, 1).Name = "Kaiser";
+                break;
+            case End.Delay:
+                if (--exitTimer > 0) return;
+                Speak(0x1F);
+                finish = End.Message;
+                break;
+            case End.Message:
+                if (Window) return;
+                wait?.Cancel();
+                player.ReleaseSceneInput(this);
+                player.Invincible = savedProtection;
+                finish = End.Allocate;
+                break;
+            case End.Allocate:
+                // $05:9E5F keeps this actor and all three links alive
+                // when no other enemy record is available.
+                if (!DopplerSigmaVirus.TryEnter()) return;
+                Engine.FinishBossEncounter(this);
+                player.Invincible = savedProtection;
+                Kill();
+                break;
+        }
+    }
+}

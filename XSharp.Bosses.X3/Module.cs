@@ -16,6 +16,15 @@ public sealed class X3BossesModule : IGameContentModule
             panel.Place(respawnable: false);
             return panel;
         });
+        // The final room admits one body while the hatch is moving.
+        // $05:97F1 changes its selector in place after the first defeat.
+        registry.Register(OriginalGame.X3, 0x5E, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage != 13) return null;
+            var actor = engine.Entities.Create<DopplerSigma>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            actor.Place(respawnable: false);
+            return actor;
+        }, typeof(DopplerSigma));
         registry.Register(OriginalGame.X3, 0x46, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage is < 1 or > 8) return null;

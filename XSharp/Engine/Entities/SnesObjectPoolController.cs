@@ -249,6 +249,9 @@ public sealed partial class SnesObjectPoolController : Entity
     public static SnesObjectPoolController X2StageControllers(BaseEngine engine)
         => GetOrCreate(engine, 0x1D18, 16, 16, OriginalGame.X2);
 
+    public static SnesObjectPoolController X3StageControllers(BaseEngine engine)
+        => GetOrCreate(engine, 0x1D18, 16, 16, OriginalGame.X3);
+
     public static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize, int capacity)
         => GetOrCreate(engine, startAddress, slotSize, capacity, null);
 
