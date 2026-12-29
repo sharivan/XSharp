@@ -280,8 +280,9 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
     /// <summary>Geometry and eligibility for an actor's explicit weapon-collision pass.</summary>
     public virtual bool CanHit(Enemy enemy)
     {
-        return Damage > 0 &&
-        enemy.IntersectsHitboxes(this);
+        return Damage > 0 && (enemy.UsesInclusiveWeaponContact
+            ? enemy.IntersectsInclusiveHitboxes(this)
+            : enemy.IntersectsHitboxes(this));
     }
 
     public void Hit(Enemy enemy)

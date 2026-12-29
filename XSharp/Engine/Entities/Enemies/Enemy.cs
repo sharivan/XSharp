@@ -9,6 +9,7 @@ using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Enemies;
@@ -526,6 +527,24 @@ public abstract partial class Enemy : Sprite
     /// <summary>Suppress automatic projectile-touch delivery when this controller owns its collision phase.
     /// Explicit Weapon.Hit/Hurt calls retain their normal damage semantics.</summary>
     public virtual bool OwnsWeaponCollisionPass => false;
+
+    /// <summary>Use both endpoints for explicit weapon tests against this receiver.</summary>
+    public virtual bool UsesInclusiveWeaponContact => false;
+
+    // $84:9C0E compares integer centers and counts exact edge contact.
+    // Keep the individual parts, including disjoint parts of a weapon.
+    protected internal bool IntersectsInclusiveHitboxes(Entity other)
+    {
+        const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
+        for (int i = 0; i < HitboxPartCount; i++)
+        {
+            var body = GetHitboxPart(i).RoundOriginToFloor();
+            for (int j = 0; j < other.HitboxPartCount; j++)
+                if (body.IsOverlaping(other.GetHitboxPart(j).RoundOriginToFloor(), closed, closed))
+                    return true;
+        }
+        return false;
+    }
 
     /// <summary>X3 $04:CB98 skips the charged Triad Thunder field for marked
     /// receivers. Its ground bolts and the following weapon slots still qualify.</summary>
