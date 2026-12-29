@@ -857,10 +857,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (sceneInputOwner?.Target == owner) sceneInputOwner = null;
     }
 
+    // Preserve both the field position for positional saves and its
+    // original identifier for named snapshots.
+    [XSharp.Serialization.SnapshotMember("XSharp.Engine.Entities.Player, XSharp/<InputLocked>k__BackingField")]
+    private bool inputLocked;
+    private bool IndependentInputLock => inputLocked || sceneInputOwner?.Target is { Alive: true, MarkedToRemove: false };
     public bool InputLocked
     {
-        get => field || EncounterHeld || sceneInputOwner?.Target is { Alive: true, MarkedToRemove: false };
-        set;
+        get => IndependentInputLock || EncounterHeld;
+        set => inputLocked = value;
     }
 
     // Keep cinematic control separate from locks owned by other systems.

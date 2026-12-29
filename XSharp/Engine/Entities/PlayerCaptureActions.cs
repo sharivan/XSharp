@@ -6,6 +6,14 @@ public interface ICaptureActionPolicy
     bool AllowsPlayerActions { get; }
 }
 
+// $83:A94F accepts the collision before the room releases X's controls.
+// Only a projectile belonging to that room can share the hold.
+internal interface IX1EncounterCapture
+{
+    Entity SealingRoom { get; }
+    bool ForcesFall { get; }
+}
+
 public partial class Player
 {
     // Hidden captures (including Gulpfer) keep their existing internal shot
@@ -22,7 +30,13 @@ public partial class Player
         if (InputLocked) return;
         bool left = Keys.HasLeft(), right = Keys.HasRight();
         if (left != right) Direction = left ? Direction.LEFT : Direction.RIGHT;
-        var pose = PressingJump ? PlayerState.JUMP :
+        // Attachment runs after X. A fresh jump reaches the normal
+        // request pose. The preceding attachment bit forces the next
+        // dispatch to fall while leaving steering and firing available.
+        bool falling = CaptureOwner is IX1EncounterCapture { ForcesFall: true } &&
+            state is PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL;
+        var pose = falling ? PlayerState.FALL :
+            PressingJump ? PlayerState.JUMP :
             PressingDash ? PlayerState.DASH :
             left != right ? PlayerState.WALK :
             captureState is PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL or PlayerState.WALL_JUMP

@@ -10,7 +10,7 @@ namespace XSharp.Engine.Entities.Enemies.Minibosses.ThunderSlimer;
 
 // X1 $81:B49C (lightning) and $83:A8BD (slime). The bolt extends its
 // contact box through animation flags. The slime has independent motion.
-internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy
+internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy, IX1EncounterCapture
 {
     private enum State { Bolt, Rising, Falling, Bounce, Settle, Pool, Grabbing, Holding, Burst, Turn }
     private State state;
@@ -18,6 +18,8 @@ internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy
     internal ThunderSlimer Shooter => owner?.Target;
     internal bool Goo => state != State.Bolt;
     bool ICaptureActionPolicy.AllowsPlayerActions => Goo;
+    Entity IX1EncounterCapture.SealingRoom => Goo && Shooter?.Control.Phase == SlimerPhase.SealRoom ? Shooter : null;
+    bool IX1EncounterCapture.ForcesFall => state is State.Grabbing or State.Holding;
     [NamedSnapshotOnly] private bool entering;
     [NamedSnapshotOnly] private bool flat;
     [NamedSnapshotOnly] private byte airborne;

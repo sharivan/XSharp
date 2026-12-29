@@ -1,0 +1,39 @@
+# Thunder Slimer during the room seal
+
+A04 has two independent controls. The door owns player input. An airborne
+bubble can still attach to X while its own parent is sealing the room.
+`Player.CanBeCapturedBy` previously rejected the overlap as soon as it saw
+`InputLocked`, so the parent release never left an attached child.
+
+The exception is specific to a live Thunder Slimer bubble whose shooter
+owns this seal. External input locks, another encounter and a scene lock
+still block it. The serialized input bit keeps its original field position
+and named snapshot identifier. Releasing the encounter restores player
+control. The bubble continues to hold X until its own release.
+
+## Controlled contact on USA X1 1.0
+
+`test_x1_slimer_seal.py` uses the room setup from
+`test_x1_slimer_anchor.py`, injects a pending airborne bubble into a free
+hostile slot, and takes the initial Buster quota from $86:BAB8. These
+visit numbers are local to this test.
+
+| Visit | Bubble and player |
+| --- | --- |
+| 150 | The bubble enters $0E while X remains in $1E/$04. |
+| 155–156 | A retained Y fraction of 0 or 255 enters $0C on 155. Fraction 127 waits one more visit. |
+| 157 | Shot input spends six bubble ticks. The timer becomes 113 or 114. No Buster is reserved. |
+| 164 | The body releases X after the bubble visit. |
+| 165–166 | Jump and a right-facing shot reserve $1228. The next player visit enters fall. |
+| 174–175 | The left-facing request uses $1268. Both records remain and the same bubble still owns X. |
+
+`X1SlimerDoorCaptureTests.cs` exercises the overlap, the two subsequent
+requests, adjacent locks and both values of the input bit on restore.
+The managed fixture advances the seal transition directly after each
+bubble update.
+
+The CPU check separates the contact test ending at $84:9D07 from the
+decision at $84:9D23. The player action and weapon suffix also run as
+separate windows. No cartridge response was substituted. The initial
+randomized launch, interrupts, background colors, rendering order and
+a complete input route remain outside this result.
