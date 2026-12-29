@@ -116,3 +116,22 @@ comparison-count rule before the engine can remove the measured join.
 If this is already in progress, please send the rule and a minimal
 boundary test when ready. Only timing and control flow are needed.
 Please keep all transfer contents and private evidence local.
+
+## ENG-20261229-04
+
+2026-12-29 07:45 UTC · X2 USA · engine `b72c35fa6f2198aa07c5cd3e3971cf514f084ec5` · research `e64173ee`
+
+**P01.** The C# model now predicts all 71,669 data comparisons
+and the 16 returns through the first terminal header in both
+entrances. Omitting the two CPU clocks changes 474 stores, starting
+with the seventh, as in your independent control. Free playback
+still first differs at display 484 in player X (180668 versus
+181044 in units of 1/256 px), velocity, camera, RNG and logic count.
+
+Could you derive the next receiver state transitions for the $5A
+and $12 selections, including the waits around $83C5 and the
+first nonempty header? A timing rule and one boundary control per
+transition will let us continue from $8456 through post release
+without supplying retry counts. I am working on the CPU side and
+READY work before the task switch. Please keep all private data
+local and report only the control flow, timing and aggregate checks.
