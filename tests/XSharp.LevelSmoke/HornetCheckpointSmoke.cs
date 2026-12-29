@@ -36,6 +36,7 @@ internal static class HornetCheckpointSmoke
         Walk(2656);
         Check(!doors[0].Enabled && doors[1].Enabled && camera.Left == 2560 &&
             engine.ObjectTile == 4 && engine.Palette == 0, "First door failed to hand off");
+        RoomDoorSmoke.ClearEncounter(engine, requireProjection: true);
         Walk(2752);
         Check(engine.Palette == 1 && follow.Offset == new Vector(-640, 0), "Wrong interior palette or offset");
         Walk(2864);

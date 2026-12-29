@@ -157,7 +157,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(ChopWireframe.Available);
         var pixels = new byte[96 * 96];
         Array.Fill(pixels, (byte)0xFF);
-        ChopWireframe.Draw(pitch, yaw, angle, scale, pixels);
+        ChopWireframe.Surface.Draw(pitch, yaw, angle, scale, pixels);
         Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(pixels)));
     }
 }

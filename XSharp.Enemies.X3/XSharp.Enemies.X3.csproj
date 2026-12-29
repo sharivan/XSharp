@@ -15,4 +15,8 @@
                       Link="Assets/Sprites/Enemies/X3/hell-crusher.png"
                       LogicalName="XSharp.Enemies.X3.Assets.Sprites.Enemies.X3.hell-crusher.png" />
   </ItemGroup>
+  <ItemGroup>
+    <StageEffectGame Include="Genjibo;ShurikeinGeometry" />
+  </ItemGroup>
+  <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/ZeroIsJegue.mmx')" />
 </Project>

@@ -560,6 +560,14 @@ before playback. It checks live sprite state and game context immediately,
 then uses the original full input/actor audit to detect later divergences.
 This covers the active snapshot schema along this one initial world state.
 
+### Blast Hornet projection room
+
+Run `dotnet test XSharp.Tests -c Release --filter 'FullyQualifiedName~Genjibo|FullyQualifiedName~Shurikein|FullyQualifiedName~ChopRegister'`.
+The [room reference](../parity/cloud-reviews/x3-genjibo.md) lists the two
+private BSNES capture directories and the optional exact-pixel check.
+The Windows room-door smoke follows the player hold and supplies a lethal
+hit to test the exit timing before walking to checkpoint one.
+
 ### X3 Gravity Beetle background
 
 Use `dotnet test XSharp.Tests --filter 'FullyQualifiedName~X3Beetle|FullyQualifiedName~StageEffectArt'`

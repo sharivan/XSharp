@@ -216,7 +216,7 @@ and play through the reported routes before closing the corresponding manual che
 | B125 | The ceiling blocks released by Magnet Centipede's alarm respawn after destruction. Check destruction and respawn policy in all three games. | Open. Compare a camera return, a fresh alarm, death and checkpoint reload with exits that do not kill the actor. |
 | B126 | The elevator at the start of Blast Hornet in X3 is absent. | Covered. [Shaft lift](x3-shaft-lifts.md) from the stage 01 event at (1104,1198), including support, travel, shake, recovery and OBJ poses. |
 | B127 | X3 conveyors seem to leave grounded enemies in place. Check which other types are carried in the original. | Open. Compare the cannon enemy in Blast Hornet, the player and actors with other floor routines. |
-| B128 | The Blast Hornet miniboss room in X3 is empty. | Open. Check the intermediate room with two doors, the native encounter and its clearance. |
+| B128 | The Blast Hornet miniboss room in X3 is empty. | [Genjibo and Shurikein](x3-genjibo.md) now share the entry wait and exit bit. Tests cover the OBJ beam, CX4 BG3 projection, movement, hit reaction and last explosion. Full stage replay remains open. |
 | B129 | The ship over the outdoor platform in Blast Hornet is invisible midway through the stage. | Open. Compare the outdoor hangar before and during the encounter, with and without armor. |
 | B130 | The blocks in the same Blast Hornet section also remain invisible. | Open. Check each block and the ships separately in the outdoor area. |
 | B131 | Blast Hornet cargo blocks should be destructible while the carrier is still holding them. | Open. Check damage during transport, drop, impact and removal of the carrier. |

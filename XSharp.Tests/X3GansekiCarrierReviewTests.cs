@@ -46,6 +46,7 @@ public partial class CommonEnemyIntegrationTests
         var pool = effects ? SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool
             : CameraEventSpawner.X3EnemySlots.Pool;
         int count = pool.FreeCount;
+        Assert.NotEqual(int.MaxValue, count); // Test helpers must select the native pool before filling it.
         for (int i = 0; i < count; i++) Assert.True(pool.TryAllocate(3000 + i, out _));
         for (int i = count - free; i < count; i++) pool.Release(3000 + i, (0.25, 0.75));
         return pool;

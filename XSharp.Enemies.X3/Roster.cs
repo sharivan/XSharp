@@ -65,6 +65,12 @@ public static class X3EnemyRoster
             unit.Place();
             return unit;
         }, typeof(CrawfishControlUnit));
+        registry.Register(OriginalGame.X3, 0x2C, (engine, _, origin) =>
+        {
+            var projector = engine.Entities.Create<Genjibo>(new { Origin = origin }).Target;
+            projector.Place();
+            return projector;
+        }, typeof(Genjibo));
         registry.Register(OriginalGame.X3, 0x30, (engine, _, origin) =>
         {
             var boss = engine.Entities.Create<HellCrusher>(new { Origin = origin }).Target;

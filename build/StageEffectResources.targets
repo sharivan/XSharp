@@ -833,6 +833,60 @@
                     data.WriteByte((byte)(color >> 8));
                 }
             }
+            else if (Game == "Genjibo")
+            {
+                // Stage 01 set 04 scatters resource $5E into two nine-tile
+                // rows on a sixteen-tile OBJ page. Include the beam poses.
+                int entry = 0x06F730 + 5 * 0x5E;
+                var tiles = new byte[word(entry + 5)];
+                if (tiles.Length != 18 * 32) throw new InvalidDataException("Unexpected projector resource.");
+                decompress(offset(pointer(entry + 2)), tiles);
+                data.WriteByte(11);
+                data.WriteByte(0);
+                data.WriteByte(0x20);
+                data.WriteByte(3);
+                data.Write(tiles, 0, 9 * 32);
+                data.Write(new byte[7 * 32], 0, 7 * 32);
+                data.Write(tiles, 9 * 32, 9 * 32);
+                data.Write(rom, offset(0x0CEB28), 32);
+                for (int pose = 0; pose < 11; pose++)
+                {
+                    int start = offset(pointer(0x0DA493 + 3 * pose));
+                    data.Write(rom, start, 1 + 4 * rom[start]);
+                }
+            }
+            else if (Game == "ShurikeinGeometry")
+            {
+                // Command 08, list 0. Endpoints are big-endian addresses
+                // in bank $08. Compact just the referenced, sparse vertices.
+                int list = offset(0x080000 | word(0x08E008));
+                int count = rom[offset(0x08E00A)];
+                if (count != 48) throw new InvalidDataException("Unexpected Shurikein line count.");
+                var nodes = new System.Collections.Generic.List<int>();
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        int record = list + i * 5;
+                        for (int j = record; j < record + 4; j += 2)
+                        {
+                            int address = (rom[j] << 8) | rom[j + 1];
+                            if (pass == 0)
+                            {
+                                if (address != 0xFFFF && !nodes.Contains(address)) nodes.Add(address);
+                                continue;
+                            }
+                            int relative = address == 0xFFFF ? address : nodes.IndexOf(address) * 6;
+                            data.WriteByte((byte)(relative >> 8));
+                            data.WriteByte((byte)relative);
+                        }
+                        if (pass == 1) data.WriteByte(rom[record + 4]);
+                    }
+                    if (pass == 0) nodes.Sort();
+                }
+                foreach (int address in nodes)
+                    data.Write(rom, offset(0x080000 | address), 6);
+            }
             else if (Game == "ChopRegisterGeometry")
             {
                 // Cx4 command 08, directory entry zero. Match the normalized
@@ -1034,6 +1088,8 @@
                 : Game == "MagnaQuartz" ? "6D83EB3AD534EAD08CC26A75978CF9BA9DD138EAEFA0F493240ECABDFC6327D0"
                 : Game == "FortressDialogue" ? "0F5B2E20814B66DC1D62C3B599B4CD6F212953464EF2A55D06069A5AFA584427"
                 : Game == "SeaCanthllerLight" ? "67398021FE38C61BF0E79322AA9A69A10D6963F633768A06E8AE0BD6B67CD00D"
+                : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
+                : Game == "ShurikeinGeometry" ? "5D4FD380814F85F53C30265066FBB1C87B8B828986CB1A64D106A29011BCA637"
                 : Game == "ChopRegisterGeometry" ? "EDC0A443493D3DFE49B9269ECE5B2112A85668231D6FDFE3BE445504BB3157E2"
                 : Game == "PressFlood" ? "F12FC372AC05DCD071F8034992679770940ABD651796086A2F1D28CBF0D3BB93"
                 : Game == "PressDisposer" ? "6F3422B2E700A24C0F8FC458499EC8C77E113DE68DA52194A27B8F3D70AC19B3"
@@ -1085,7 +1141,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

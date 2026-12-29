@@ -1,5 +1,7 @@
 using System.Text.Json;
 using XSharp.Engine;
+using XSharp.Enemies.X3;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Math.Fixed;
@@ -8,6 +10,35 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class RoomDoorSmoke
 {
+    // Let the real hand-off, controller and exit latch run. The door
+    // traversal fixture supplies a lethal hit after the entry restraint.
+    internal static void ClearEncounter(BaseEngine engine, bool requireProjection = false)
+    {
+        var player = engine.Player;
+        bool Locked() => engine.Entities.Any(e => e.Alive && !e.MarkedToRemove &&
+            e is IX3RoomDoorLock { BlocksRoomDoor: true });
+        if (!Locked() && !requireProjection) return;
+        int visits = 0;
+        while (Locked() && player.InputLocked && visits++ < 640)
+            BaseEngine.RunSingleFrame();
+        var body = engine.Entities.OfType<Enemy>().SingleOrDefault(e => e.Alive && !e.MarkedToRemove &&
+            e is IX3RoomDoorLock { BlocksRoomDoor: true });
+        if (body == null || player.InputLocked || !body.CheckTouchingEntities ||
+            requireProjection && body is not Shurikein)
+            throw new InvalidOperationException("The room did not release X to a live encounter.");
+        player.Hurt(body, 64);
+        if (body.Health > 0 || !Locked())
+            throw new InvalidOperationException("The room did not enter the terminal sequence.");
+        int terminal = 0;
+        while (Locked() && terminal < 640)
+        {
+            BaseEngine.RunSingleFrame();
+            terminal++;
+        }
+        if (Locked() || body is Shurikein && terminal != 240)
+            throw new InvalidOperationException($"The exit cleared at the wrong time ({terminal}).");
+    }
+
     internal static void CheckStandardClosing(BaseEngine engine)
     {
         var sheet = engine.GetSpriteSheetByName("BoosDoor");
@@ -141,13 +172,16 @@ internal static class RoomDoorSmoke
             Console.WriteLine(JsonSerializer.Serialize(new { origin = origin.ToString(), activation, opening = opened - activation,
                 travel = closing - opened, close = closed - closing, hold = frame - closed, sounds }));
             Require(opened - activation == (floor ? 52 : 92) && closed - closing == (floor ? 82 : 93), "Incorrect animation length");
-            Require(frame - closed == door.PostCloseHoldFrames && !player.InputLocked && !engine.BossBattle, "Unexpected handoff");
+            Require(frame - closed == door.PostCloseHoldFrames && !engine.BossBattle &&
+                (!player.InputLocked || engine.Entities.Any(e => e.Alive && !e.MarkedToRemove &&
+                    e is IX3RoomDoorLock { BlocksRoomDoor: true })), "Unexpected handoff");
             Require(floor ? sounds.Contains(0x37) : sounds.Count(c => c == 0x36) == 2, "Missing closing cue");
             Require(!door.Enabled && !camera.NoConstraints && camera.FocusOn == player, "Door or camera still active");
 
             // Some doors release focus after the last player update of the frame.
             // Keep observing through the next limit publication as well.
             for (int i = 0; i < 12; i++) Tick();
+            if (!floor) ClearEncounter(engine);
             if (door == doors[^1])
             {
                 Require(replay != null, "Missing mid-scroll snapshot");
