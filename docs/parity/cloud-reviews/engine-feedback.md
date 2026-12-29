@@ -357,3 +357,41 @@ normal and skipped fight conditions for stage $0B, in particular
 what the prior Vile outcome and Zero availability change on a direct
 stage start. No number is available for the first missing frame.
 Please return only routine references and numerical observations.
+
+## ENG-20261229-14
+
+2026-12-29 16:07 UTC · X3 USA · engine `b278f85d130287be3f85d863e2b8356148211937`
+
+**R38–R40 / B186–B188.** Doppler II, Volt Kurageil. First wrong
+fields are X's pose on the first unsupported pass after the second
+door, the intro music request, the orange volley origin and the
+weapon response during the first detached claw pass. No numbered
+frames were supplied. Please check both upper port directions in
+$3C:BCF4, which pose submits over each port, and the lower projectile
+$1A subtype 4 receiving a normal shot on release and return. Check the
+actual cue when the health gauge starts to fill.
+
+**R42–R46 / B190–B193.** Doppler III. The refight music persists on
+return to the pad room. The exit opens before all eight wins and the
+Doctor Doppler room is empty. Please check the return music command,
+how $1F5F is owned and tested with an incomplete $1FDA and how an
+early crossing affects both $48 events. The first wrong fields are
+the track at checkpoint 1, door admission and the boss admission.
+The last Trapper segment ($3D) also overlaps the floor. Please check
+whether the original stops before the floor or uses OBJ vs BG masking
+with a low segment. First wrong field is the visible area at the
+floor, no numbered frame. Routine references and numerical controls
+only, please.
+
+## ENG-20261229-15
+
+2026-12-29 16:07 UTC · X3 USA · engine `b278f85d130287be3f85d863e2b8356148211937`
+
+**R47–48 / B194–B195.** In stage $0D a wide black band interrupts
+the background, the horizontal $06/$82 door is absent, and the final
+arena is empty. Please prioritize the $5E entry and its second form,
+the door motion and the required scene state. Check map wrapping
+and parallax at the stage start and vertical transition. First
+affected fields are the background tile rows, door admission and the
+first boss spawn. No numbered frames were reported. Routine and
+field references only, please.
