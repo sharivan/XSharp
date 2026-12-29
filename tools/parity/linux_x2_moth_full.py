@@ -7,6 +7,7 @@ from linux_movie_audit import require
 import linux_x2_moth_entry as entry
 
 live = entry.live
+DEST = live.DEST / "p01-moth-workers"
 END = {"MN": 917, "MB": 797}
 WORKERS = (0x819D, 0x8156, 0x8157, 0xB28B, 0xAD38, 0xAE88)
 WEAPON = (0x089428, 0x08946D, 0x089470, 0x08BF0B, 0x08BF0D, 0x08BF0F, 0x08BF17,

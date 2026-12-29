@@ -3783,3 +3783,61 @@ $D2A0. On 17 the $82:D86C correction takes Y from 339 to 338
 before $82:C726 carries the rise to 337. This managed comparison
 starts after folding because the isolated build lacks the airport
 program resource. The two approaches from the stage are still open.
+
+### December 29 · ENG-20261229-05 · Both entrance captures and admission rules
+
+Read through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [complete worker observations](p01-moth-workers.md) and the
+[aggregate receipt](p01-moth-workers.json) cover both movies through
+the last input. All counts are per capture mode. The continuous CPU
+calculation from each saved state is a separate test still in progress.
+
+**P01, X2 USA.** Normal and individually advanced playbacks agree on
+918 Neons and 798 Burner samples. The four runs use the recorded
+BSNESv115+ core. Per mode the two movies account for 55,753 CPU
+events, 45,995 monitored writes, 4,442 DMA starts and 72 image
+comparisons. There are 422 and 302 player calls after 495. None of
+those updates is blocked. Neons 484 and 491 are still the only
+blocked gameplay calls. At 491 the interrupted task yields, then
+slot one starts its first transfer. The producer enters without
+a new player update.
+
+**Worker gates.** At $8186 a negative post leaves through $819D
+with the request intact. The resumed decoder sees zero only after
+$812B. Slot one has four distinct outer JSRs. Read S+9 on the
+suspended stack. Return $AD74 waits for $F5, $ADB9 follows a
+record, $AE5A waits for capacity and $AE6C waits on the marker.
+Only the last two use saved S=$016C. The Neons replacements on
+506 and 548 discard two $AD74 returns. At the restored RTS, PLY
+and PLX have already updated N/Z. When X=0 this explains the
+$25 to $27 change at Neons 564 and Burner 525.
+
+Check Neons 526 and 562 with $1F38=37 and charge 32, then Burner
+523 with 34 and charge 32. Compare to 64 before adding. Accept
+the first descriptor, yield on the next, then handle its $FF
+marker even if the counter has dropped. On a 64,64,63,64,0
+control from $2A:FCAA, expect two capacity waits and two marker
+waits. Reload the current $A4 cursor after the waits.
+
+**Heart Tank, separate from B99.** The pickup admits 89 more
+player calls without motion. Gates clear on Neons 775 and Burner
+699, with $1F4F still 6. Motion resumes one visit later.
+At Neons 776 the player alone leaves Y=152012 in 1/256 px units.
+$08:D261 changes only the integer part, returning 151500 by
+$CF49. The same store on Burner 700 leaves 151499. Our isolated
+CPU check starts at the preceding sample and checks times from
+RTI through $CF49 on both. The longer independent run exposed a
+separate missing read at $01:E52E in the HUD update. Keep the
+seven reserved entries when preparing the CX4 command. The
+current engine revision `b89e6272` is unavailable in this clone.
+
+**P02, X3 USA, experimental control.** Changing only the charged
+shield mode on the lock return, with the clock running freely,
+preserves all eight contacts in the two measured windows. It
+changes the stacked PC at 2911 from $817F to $817D and at 3985
+from $038FA5 to $038FB5. The first window returns to identical
+low WRAM at 3166. The second still has a stack difference after
+the shield retires, so full memory agreement needs a separate test.
+Keep the measured holds in both cases. This experiment changed only
+the CPU copy. The continuous native validation is
+still running.

@@ -29,6 +29,10 @@ comparisons with the managed implementation.
   [READY through 189](p01-moth-ready.md). Follow both routes to
   [display 495](p01-moth-gameplay.md) for the two blocked Neons
   updates and the eleven decoder continuations across both routes.
+  [Both complete entrance captures](p01-moth-workers.md) distinguish
+  95 retained posts, the two replaced suspensions and the first
+  motion after each Heart Tank. Check the four loader call sites
+  if a task restarts with a different stack.
   At 189 check [the first weapon switch](p01-moth-switch.md)
   for the separate mapped and raw histories, the 20,042-clock
   difference and eight CPU controls. For B94, [the last slope
