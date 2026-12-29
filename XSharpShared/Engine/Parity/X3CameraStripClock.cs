@@ -19,13 +19,18 @@ internal static class X3CameraStripClock
             throw new ArgumentException("Expected X3 low WRAM.", nameof(memory));
         if (memory[0x1F2B] != 0)
             return new(0, 0, []); // $DA08 can leave an older coordinate pair in place.
-        if (memory[0x1E99] == 8)
+        return FromPlanes(memory.Slice(0x1E58, 64), memory.Slice(0x1E98, 64));
+    }
+
+    internal static X3CameraStripWork FromPlanes(ReadOnlySpan<byte> foreground, ReadOnlySpan<byte> background)
+    {
+        if (background[1] == 8)
             throw new NotSupportedException("Secondary mode eight can issue forced rows independently of scroll.");
 
         Span<byte> payloads = stackalloc byte[16];
         int count = 0;
-        int cpu = Layer(memory[0x1E58..], payloads, ref count, 916);
-        cpu += Layer(memory[0x1E98..], payloads, ref count, 894);
+        int cpu = Layer(foreground, payloads, ref count, 916);
+        cpu += Layer(background, payloads, ref count, 894);
         int cursor = count * 4;
         foreach (byte length in payloads[..count])
             cursor += length;
