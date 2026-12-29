@@ -331,3 +331,49 @@ reached `ContentObjectSlotPool.TryAllocate` with an owner that already
 held an allocation. Inspect the plane retirement and reuse of entity
 indices between the two requests. Preserve the duplicate-owner check.
 An exhausted pool is a separate outcome.
+
+## R25. X3 Blast Hornet stage selection, B173
+
+Received at 15:36 UTC. The selector shows game X3, level 01 (Weapons
+Factory Stage), checkpoint zero. The status line only shows the generic
+reflection wrapper. The image does not identify the underlying exception.
+
+> Tentei carregar o stage do Hornet no sandbox e ocorreu uma exceção, porém os detalhes da exceção não foram exibidos em nenhum lugar (nem mesmo no console) e nem registrados nos logs.
+
+Check startup and switching separately. Retain the actual cause, load
+context and exception chain if a previous level must also be restored.
+The console and local log must work while the selector is still open.
+Keep the selector usable when a package is rejected.
+
+## R26. X3 Blizzard Buffalo Snow Rider variants, B174
+
+Received at 15:39 UTC. The report shows the ledge by the broken
+overpass, with the player to the left of the mounted enemy.
+
+> Este inimigo na fase do Buffalo deveria aparecer aqui sem o veículo que ele dirige. Não são todos que aparecem dirigindo esse veículo, apenas alguns deles. Acredito que no jogo original, algum bit da subid desse inimigo deve controlar esse comportamento.
+
+Compare the original event IDs, subtype and placement path for the
+mounted and unmounted actors, including the separate rider after the
+vehicle breaks. The proposed bit is a hypothesis.
+
+## R27. X3 Blizzard Buffalo ice during a jump, B175
+
+Received at 15:40 UTC. The screenshot shows X off the floor over the
+Snow Rider on a bridge, with ice around his feet.
+
+> X não deveria ser congelado no ar por esse inimigo.
+
+Trace projectile contact and the player's subsequent motion separately.
+Compare a rising jump, the apex, falling, the landing visit and standing
+on the same floor. Preserve legitimate ground capture and release.
+
+## R28. X3 Gravity Beetle stage selection, B176
+
+Received at 15:43 UTC. The selector shows game X3, level 03 (Airborne
+Aircraft Carrier Stage), checkpoint 1. Like R25 it shows a generic
+invocation error. The underlying failure may be different.
+
+> Também ocorre exceção desconhecida ao tentar carregar o stage de Gravity Beatle.
+
+Compare both initial load and a switch to this checkpoint, with
+checkpoint zero as a control. Keep rollback errors distinct.
