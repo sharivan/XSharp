@@ -586,13 +586,14 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Centipede alarm slowdown",
-      "basis": "CPU",
+      "basis": "Compiled",
       "evidence": [
+        "b62-alarm-passes.md",
         "b62-centipede-alarm.md",
         "@docs/levels/x2-centipede-alarm.md"
       ],
-      "finding": "After 17 the original red falls to 14. The desktop ramp to 31 differs on 56 of 128 visits. Both pass selections are nonzero on the same 124 visits.",
-      "next": "Keep the gate and correct the four peaks. Profile CPU simulation, palette work, allocations, readbacks and presentation on matched frames."
+      "finding": "Three 4× passes move 21 MiB. The measured color loop allocates zero after setup. Both pinned actors disagree on 56 red values while selecting the same 124 passes.",
+      "next": "Measure the live pass count and GPU stalls beside palette work, simulation and present in the Windows corridor. Retain the corrected four peaks."
     },
     {
       "id": "B63",
@@ -600,14 +601,15 @@
       "status": "Testing",
       "game": "All",
       "topic": "Native shader passes",
-      "basis": "CPU",
+      "basis": "Compiled",
       "evidence": [
+        "b62-alarm-passes.md",
         "b62-centipede-alarm.md",
         "@docs/development/shader-portability.md",
         "@docs/levels/x2-centipede-alarm.md"
       ],
-      "finding": "For the X2 alarm, $2131 selects BG1, BG2 and upper OBJ palettes. Process three $2132 writes in order and preserve the player and backdrop.",
-      "next": "Audit desktop readbacks and host pixel loops, then verify a shader against the actual four peaks and the source masks."
+      "finding": "DX9 and SDL read each completed pass. A separate GLSL test on llvmpipe matches 11,927,552 synthetic pixel results, including both OBJ palette ranges.",
+      "next": "Measure device composition in both desktop paths. Check live sprite ordering, the player and overlapping effects before generalizing to other games."
     },
     {
       "id": "B64",

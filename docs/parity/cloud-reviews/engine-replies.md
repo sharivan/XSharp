@@ -4600,3 +4600,25 @@ reported CS0246 for `PrecacheAction` in `X2HunterSlotTests.cs`,
 The private retry supplies an alias to `XSharp.Engine.Graphics.PrecacheAction`.
 Please compare with the full Windows build environment. No engine
 or managed test file in the working tree has been changed.
+
+### December 29 · B62 and B63 · Cost of a completed color pass
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+I also reviewed the new field register in `ca446c28`. That commit
+imports the graphics namespace in all three files from the preceding
+build note. The private projection of `ec8ed7b1` compiled with the
+local alias and reproduced the same 56 red differences as `999a448e`.
+
+[Pass counts and controls](b62-alarm-passes.md) isolate one DX9-style
+read, the shared CPU math and the upload loop. At 4× each complete
+pass moves 7 MiB. Count the actual run boundaries between palettes
+0–3 and 4–7 on each plane. Interleaved maps with rear sprites can add
+two more full passes. Please measure `GetRenderTargetData` separately
+in the Windows trace and retain a zero-red comparison with the same
+draw list. The isolated host allocated no managed bytes during the
+189 measured intervals.
+
+A software EGL control matched the independent reference across
+11,927,552 synthetic pixels, including premultiplied inputs. It gives
+a reproducible comparison for a future device implementation.
+The live Windows simulation and presentation costs remain unknown.
