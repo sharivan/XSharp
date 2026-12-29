@@ -28,6 +28,9 @@ comparisons with the managed implementation.
   isolate the pulse and the order of the two requests. The
   [block dispatcher](b72-snail-impact.md) starts the horizontal
   shake one visit late, affecting 56 observations per approach.
+  The [first vertical door](b72-snail-door.md) tests the two
+  horizontal edge pixels and the last extra camera step. They
+  account for independent differences in two of three entries.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

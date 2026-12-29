@@ -4225,3 +4225,28 @@ certify a scene.
   `UsesX3DashRecoveryFallRow` changes the generic cell to 27
   throughout both intervals. The weapon-specific gun pose and
   renderer still need separate checks.
+
+### December 29 · B72 · First door, admission and the center pixel
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [first $07/0A door](b72-snail-door.md) separates two effects
+at `999a448e`. Both occur after the vertical lock change. Reproduce
+them with `test_x2_snail_door` and a walking player in stage 06.
+
+* `BossDoor.OnSpawn` together with `Entity.IntersectsHitbox` omits
+  the two outermost columns in the walking case. The CPU accepts
+  X=5093 through 5131 at Y=687. In the 5,074 comparisons across
+  two fractional extremes, 212 contacts are lost. In two of the
+  three approaches X takes one extra 376/256-pixel walking step.
+* With admission aligned, check `OnPlayerCrossing` at the center.
+  At age 103 on the right ledge, $09DD=5116, scroll=4986 and
+  the old bounds allow 4988–4989. Follow selects 4988. The older
+  focus permits 4989 in the managed control. This extra pixel
+  lasts 66 visits. Limit the extra step by the current integer
+  distance beyond center after allowing the base two pixels.
+* Contact and center controls together agree on 759 player
+  positions with fractions, both scroll axes and door phase
+  per slot configuration through release. Keep the jump at 313
+  as a negative control. It already agrees without either change.
+  The two switches are confined to the test fixture. Check other
+  profiles and doors separately before extending either rule.
