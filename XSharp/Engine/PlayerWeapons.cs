@@ -138,6 +138,7 @@ public abstract partial class BaseEngine
 
     private bool TrySelectWeaponCore(string id, bool equipmentRemoved)
     {
+        if (id != null && Player?.PlayingX3Zero == true) return false;
         if (GameManager?.Context is not { } session)
             return false;
         if (id != null && (!specialWeapons.TryGetValue(id, out var selected) || !session.WeaponEnergy.ContainsKey(id) ||

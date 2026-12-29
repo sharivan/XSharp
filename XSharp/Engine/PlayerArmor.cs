@@ -90,6 +90,8 @@ public abstract partial class BaseEngine
     {
         get
         {
+            if (Player?.PlayingX3Zero == true && precachedPalettesByName?.ContainsKey(XSharp.Engine.Entities.Player.X3ZeroBodySheet) == true)
+                return XSharp.Engine.Entities.Player.X3ZeroBodySheet;
             if (SelectedSpecialWeapon?.PlayerPaletteName is { } weaponPalette)
                 return weaponPalette;
             // $04:B70A..B719 overrides ordinary and Hyper Charge palettes.

@@ -12,6 +12,7 @@ public abstract class X3IntroMarker : LogicalEntity
     }
 
     protected override bool AutomaticallyRetireOffscreen => false;
+    protected virtual bool UsesStageObjectSlot => false;
 
     public override void Spawn()
     {
@@ -22,7 +23,7 @@ public abstract class X3IntroMarker : LogicalEntity
         // The two records enter independently, even when their columns are scanned together.
         if (Engine.UseOriginalObjectSlots)
         {
-            var slots = this is X3IntroSignal
+            var slots = UsesStageObjectSlot
                 ? SnesObjectPoolController.X3StageObjects(Engine)
                 : SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, OriginalGame.X3);
             if (!slots.TryReserveUntilDeath(this, out var slot)) return;
@@ -36,6 +37,8 @@ public abstract class X3IntroMarker : LogicalEntity
 [Entity("logic_x3_intro_signal")]
 public sealed class X3IntroSignal : X3IntroMarker
 {
+    protected override bool UsesStageObjectSlot => true;
+
     protected override void OnThink()
     {
         base.OnThink();

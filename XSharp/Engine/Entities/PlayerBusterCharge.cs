@@ -18,16 +18,16 @@ public partial class Player
     private SnesBusterChargeControl nativeChargeControl;
     private SnesBusterChargeControl NativeCharge => nativeChargeControl?.Game == NativeChargeGame ? nativeChargeControl :
         nativeChargeControl = NativeChargeGame == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
-    internal bool HasX2ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X2;
+    internal bool HasX2ArmUpgrade => !PlayingX3Zero && Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X2;
     internal bool HasX3ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3;
-    internal bool HasNativeArmUpgrade => HasX2ArmUpgrade || HasX3ArmUpgrade;
+    internal bool HasNativeArmUpgrade => PlayingX3Zero || HasX2ArmUpgrade || HasX3ArmUpgrade;
     // $08:9602 dispatches $08:BBD1 before shot admission, including
     // without the arms. Explicit timing overrides keep the elapsed clock.
     private bool UsesX2BaseCharge => Engine.SelectedSpecialWeapon == null &&
         Engine.PlayerArmorEquipment.Arms == null && Engine.PlayerBuster is MegaManX2BusterProfile
         { SourceGame: OriginalGame.X2, MinimumChargeFrames: 20, FullChargeFrames: 80 };
 
-    internal OriginalGame NativeChargeGame => Engine.SelectedSpecialWeapon?.ChargeGame ??
+    internal OriginalGame NativeChargeGame => PlayingX3Zero ? OriginalGame.X3 : Engine.SelectedSpecialWeapon?.ChargeGame ??
         (HasX2ArmUpgrade || UsesX2BaseCharge ? OriginalGame.X2 : OriginalGame.X3);
     internal bool UsesNativeCharge => !UsesX1Charge && (Engine.SelectedSpecialWeapon?.ChargeGame != null ||
         Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade || UsesX2BaseCharge);
@@ -119,10 +119,14 @@ public partial class Player
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         byte previousPhase = NativeCharge.Snapshot.Phase;
         var previousArmGate = x2ArmGateBeforeDispatch ?? x3ArmGateBeforeDispatch;
-        var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
-            (previousArmGate ?? shootingCharged) || Engine.SaberWeaponsActive || (TakingDamage && !recoil) || InputLocked,
-            canFire, HasNativeArmUpgrade, NativeArmFiring.Active || previousArmGate.HasValue,
-            unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
+        bool blocked = (previousArmGate ?? shootingCharged) || Engine.SaberWeaponsActive ||
+            (TakingDamage && !recoil) || InputLocked;
+        bool firing = NativeArmFiring.Active || previousArmGate.HasValue;
+        byte clock = unchecked((byte) Engine.FrameCounter);
+        var result = PlayingX3Zero
+            ? NativeCharge.StepZero(PressingShot || PressedShot, PressedShot, blocked, canFire, firing, clock)
+            : NativeCharge.Step(PressingShot || PressedShot, PressedShot, blocked, canFire, HasNativeArmUpgrade,
+                firing, clock, Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null);
         AdmitNativeChargeParticle(previousPhase);
         // X2 $08:BCD8..BDC6 drops the first stock on a held release.
         // The second marker at +$8F survives even with no projectile.

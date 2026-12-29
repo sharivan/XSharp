@@ -1552,6 +1552,85 @@
                     data.Write(rom, offset(line), length);
                 }
             }
+            else if (Game == "Mac")
+            {
+                // X3 stage 00, object set 2. The projectile inherits the
+                // owner's pose table but uses the next OBJ palette.
+                int directory = 0x088623;
+                int level = directory + word(directory);
+                int resource = directory + word(level + 4);
+                int index = rom[offset(resource)];
+                int row = 0x06F732 + 5 * index;
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                int poses = pointer(0x0D8000 + 3 * 0x8C);
+                if (index != 114 || word(row + 3) != 127 * 32 ||
+                    pointer(0x0D8000 + 3 * 0x8D) != poses + 22 * 3)
+                    throw new InvalidDataException("Unexpected intro captor bank.");
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 64);
+                var tiles = new byte[127 * 32];
+                decompress(offset(pointer(row)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                for (int image = 0; image < 22; image++)
+                {
+                    int at = offset(pointer(poses + 3 * image));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + 3 * 0x8C)), 185);
+                foreach (int id in new[] { 0x34, 0x31, 0x32, 0x33, 0x3B })
+                {
+                    int line = 0x390000 | word(0x39C1BC + id * 2);
+                    int length = id == 0x34 ? 54 : id == 0x31 ? 211 : id == 0x32 ? 249 : id == 0x33 ? 142 : 162;
+                    if (rom[offset(line) + length - 1] != 0x82)
+                        throw new InvalidDataException("Missing intro message terminator.");
+                    data.Write(rom, offset(line), length);
+                }
+            }
+            else if (Game == "CapturedX" || Game == "ZeroBody" || Game == "ZeroBlade")
+            {
+                bool captured = Game == "CapturedX", blade = Game == "ZeroBlade";
+                int[] images = { 0, 1, 2, 51, 52, 0, 1, 3, 4, 5, 42, 43, 27 };
+                data.Write(rom, offset(captured ? 0x0CA400 : blade ? 0x0CA460 : 0x0CB580), 32);
+                // $03:AA02 switches the fixed actor from group 0 to $33.
+                // $04:A63C and $04:A68A select Zero's $4A and $4B pages.
+                int count = captured ? images.Length : blade ? 14 : 112 + 14;
+                for (int i = 0; i < count; i++)
+                {
+                    bool hero = i < 5 || i == 12;
+                    int group = captured ? (hero ? 0 : 0x33) : blade ? 0x50 : i < 112 ? 0x4A : 0x4B;
+                    int table = captured ? (hero ? 0x05CE45 : 0x05D334) :
+                        blade ? 0x05E6E0 : i < 112 ? 0x05D6A8 : 0x05DB47;
+                    int poses = pointer(0x0D8000 + group * 3);
+                    int image = captured ? images[i] : i < 112 ? i : i - 112;
+                    // Rebind inherited pages for independent frame access.
+                    int source = image;
+                    if (blade)
+                    {
+                        int cell = image % 7;
+                        if (cell == 1) source--;
+                        if (cell >= 5) source -= cell - 4;
+                    }
+                    else if (i == 2 || i == 76) source--;
+                    // $04:BCA2 adds a signed table offset within bank 05.
+                    int row = 0x050000 | ((table + word(table + source * 2)) & 0xFFFF);
+                    while (rom[offset(row)] != 0)
+                    {
+                        int size = 16 * rom[offset(row)], vram = word(row + 4);
+                        int first = ((vram & 0x7FFF) - 0x6000) / 16;
+                        if ((size & 31) != 0 || (vram & 15) != 0 || first < 0 || first + size / 32 > (blade ? 96 : 64))
+                            throw new InvalidDataException("Invalid intro character pose page.");
+                        data.WriteByte((byte)(size / 32));
+                        data.WriteByte((byte)first);
+                        data.Write(rom, offset(pointer(row + 1)), size);
+                        if ((vram & 32768) != 0) break;
+                        row += 6;
+                    }
+                    data.WriteByte(0);
+                    int at = offset(pointer(poses + 3 * image));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                if (captured) data.Write(rom, offset(0x3FCB64), 0x3FD1E9 - 0x3FCB64);
+                else if (!blade) data.Write(rom, offset(0x3FCC74), 0x3FD0E8 - 0x3FCC74);
+            }
             else if (Game == "WormSeeker")
             {
                 // Set 03 leaves the head, shots and links 2..5 resident from
@@ -1911,6 +1990,10 @@
                 : Game == "Rex" ? "D8118A931D5CBF1EB7FDF01B2B3541EF3421DB82EBD1D88AE0E9327AFE0F4BAA"
                 : Game == "RexGate" ? "13313BF68A032E14C959656F573D074B0B8CEB9E3BE82541F3992C794A15C62A"
                 : Game == "RexPartner" ? "17F734D026ABEF8589498CE117D3ACB833A39710EC571486F59F08BFFF301ADC"
+                : Game == "Mac" ? "55AEB673CBF6935554D162DE9A7B902713E1F5668641A880D5AFA12782403B87"
+                : Game == "CapturedX" ? "9EFE89B43AB03E4505EDD93A3E354629D4C4497CA269E46E389C98F0996AECDF"
+                : Game == "ZeroBody" ? "D740F39D2DCB9313DD5C4073E2B75CB28BE2D5D3518B4414EA145D8384D7C537"
+                : Game == "ZeroBlade" ? "166F39915C81602786309309485F449DC8D2F070FEF1FA3C93384B1256E07C9B"
                 : Game == "WormSeeker" ? "C02D7BA82F053593A1866C34BA736BF09C16D3B9A299C16AE308665D8329469A"
                 : Game == "WormSeekerMotion" ? "C419DEAC4ABC6857BC98F33BB76B9530AD89EBFDD3DFB2E24561D311D5E8CE64"
                 : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
@@ -1972,7 +2055,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPartner;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />

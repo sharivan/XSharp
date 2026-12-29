@@ -30,12 +30,15 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
     protected override FixedSingle GetBaseDamage() => Wave ? beam?.Attached == true ? X3SaberData.AttachedDamage : X3SaberData.BeamDamage : X3SaberData.MeleeDamage;
     protected override void OnCreate()
     {
-        base.OnCreate(); SpriteSheetName = BaseEngine.SaberWeaponSheet; SetAnimationNames("Original"); InitialAnimationName = "Original";
+        base.OnCreate();
+        SpriteSheetName = Engine.Player?.PlayingX3Zero == true ? Player.X3ZeroBladeSheet : BaseEngine.SaberWeaponSheet;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
     }
     protected override void OnSpawn()
     {
         var origin = Origin; base.OnSpawn();
-        Direction = InitialDirection ?? PlayerOwner.Direction; DefaultDirection = Direction.RIGHT; PaletteName = BaseEngine.SaberWeaponSheet;
+        Direction = InitialDirection ?? PlayerOwner.Direction; DefaultDirection = Direction.RIGHT; PaletteName = SpriteSheetName;
         ReflectionSoundGame = OriginalGame.X3;
         initializedFrame = Engine.FrameCounter; CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
         retiring = false;
@@ -44,7 +47,7 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
         if (Wave) { beam = new(); beam.Initialize(origin, Direction == Direction.RIGHT, NativeSlot); }
         else
         {
-            melee = new(); melee.Initialize(PlayerOwner.Origin, Direction == Direction.RIGHT, PlayerOwner.SaberPresentationAir, NativeSlot);
+            melee = new(); melee.Initialize(PlayerOwner.Origin, Direction == Direction.RIGHT, PlayerOwner.SaberPresentationAir, NativeSlot, PlayerOwner.PlayingX3Zero);
             Engine.PlayNativeSound(OriginalGame.X3, 0x46, "Z-Saber slash", GetType().FullName, channelIndex: 1);
         }
         Sync();

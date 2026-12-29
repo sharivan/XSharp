@@ -148,6 +148,24 @@ internal static class LevelEntityLoader
         };
     }
 
+    // Older stage 00 exports predate the Room style field. Type 0
+    // event $07 uses the single-panel path at $01:E0AE..E0F1.
+    internal static bool UsesLegacyX3IntroPanel(Content.OriginalGame game, int stage, bool native,
+        JsonElement events, Vector origin, JsonElement properties)
+    {
+        if (game != Content.OriginalGame.X3 || stage != 0 || !native || events.ValueKind != JsonValueKind.Array ||
+            properties.EnumerateObject().Any(p => p.Name.Equals("Style", StringComparison.OrdinalIgnoreCase)))
+            return false;
+        foreach (var entry in events.EnumerateArray())
+        {
+            if (entry.GetProperty("type").GetInt32() == 0 && entry.GetProperty("id").GetInt32() == 7 &&
+                entry.GetProperty("subtype").GetInt32() is 0 or 1 &&
+                entry.GetProperty("x").GetInt32() == origin.X && entry.GetProperty("y").GetInt32() == origin.Y)
+                return true;
+        }
+        return false;
+    }
+
     internal static IReadOnlyList<Action<BaseEngine>> Prepare(LevelPackage package)
     {
         var result = new List<Action<BaseEngine>>();
@@ -238,6 +256,13 @@ internal static class LevelEntityLoader
                 {
                     var panel = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
                     result.Add(engine => engine.Content.TryCreateEntity("logic_x3_hatch", engine, panel, out _));
+                    continue;
+                }
+                if (package.Game == Content.OriginalGame.X3 && package.Stage == 0 && type == 0 &&
+                    record.GetProperty("id").GetInt32() == 0x16 && record.GetProperty("subtype").GetInt32() == 0)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("logic_x3_rescue", engine, marker, out _));
                     continue;
                 }
                 if (package.Game == Content.OriginalGame.X3 && package.Stage == 12 && type == 1 &&
@@ -621,10 +646,13 @@ internal static class LevelEntityLoader
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
                 bool x1Door = x1Doors.Remove((position, second), out var placement);
                 bool nativeDoor = x2Doors.Remove((position, second), out bool keepsSlotOffscreen);
+                bool introPanel = !second && package.Entries.TryGetValue("events/native.json", out var panelRows) &&
+                    UsesLegacyX3IntroPanel(package.Game, package.Stage, package.NativeControllersEnabled, panelRows, position, properties);
                 result.Add(engine =>
                 {
                     var door = engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position).Target;
                     ApplyMetadata(door, properties, editorTarget, outputIdentity, mapClass);
+                    if (introPanel) door.Style = Entities.Objects.BossDoorStyle.Room;
                     if (x1Door) door.BindX1StageDoor(placement.Parameter, placement.Link);
                     if (nativeDoor) door.BindX2StageDoor(keepsSlotOffscreen);
                 });

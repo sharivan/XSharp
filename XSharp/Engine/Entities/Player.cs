@@ -1325,6 +1325,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Box GetCollisionBox()
     {
+        if (PlayingX3Zero) return X3ZeroWorldBox;
         return Dashing || PostDashing && dashFrameCounter == 0 ? Physics.GroundDashCollisionBox : Physics.CollisionBox;
     }
 
@@ -1332,6 +1333,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (MountedVehicle is IPlayerVehicle { RiderHitbox: { } riderBox })
             return riderBox;
+        if (PlayingX3Zero) return Dashing ? X3ZeroDashBox : X3ZeroStandingBox;
         return Dashing || ArmorAirDashUsesDashPose ? DASHING_HITBOX : HITBOX;
     }
 
@@ -1729,6 +1731,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        EndX3Intro(refill: false, retiring: true);
         SetSceneLayer(XSharp.Engine.IO.SpriteLayerMode.Automatic);
         RestoreX1Action();
         bubbleRepeat = 0;
@@ -1838,6 +1841,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        EndX3Intro(refill: false, retiring: true);
         x2ArmorFollowers?.Clear();
         CancelGigaCrush();
         ResetArmorTerrain();

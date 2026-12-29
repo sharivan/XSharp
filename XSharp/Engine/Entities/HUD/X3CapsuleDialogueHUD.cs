@@ -35,6 +35,10 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     public bool ContinuationPending { get; set; }
     public Keys? InputOverride { get; set; }
     public bool TextTaskRunsFirst { get; set; }
+    /// <summary>Set by a scene that queued object tiles before the window
+    /// pass. $02:F9F5 and $02:FA0D wait until the transfer list is clear.</summary>
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool ResourceBusy { get; set; }
     public X3CapsuleDialogueWindowControl.State? WindowState => window?.Snapshot;
     public X3CapsuleDialogueTextControl.State? TextState => text?.Snapshot;
     public bool CanOpenMessage => window == null || !window.Active;
@@ -108,7 +112,8 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
         if (TextTaskRunsFirst) AdvanceText(input);
         if (window is { Active: true })
         {
-            var step = window.Advance(new(ReuseOpenWindow: reuse, ContinuationPending: ContinuationPending, TextRunning: text?.Active == true));
+            var step = window.Advance(new(ResourceBusy: ResourceBusy, ReuseOpenWindow: reuse,
+                ContinuationPending: ContinuationPending, TextRunning: text?.Active == true));
             if (step.Mask is { } geometry) mask = geometry;
             if (step.BeginText)
             {

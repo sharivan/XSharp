@@ -44,7 +44,7 @@ public partial class Player
             Velocity = Vector.NULL_VECTOR;
             SetState(PlayerState.STAND, Direction, -1);
         }
-        saberAction = new(); saberAction.Begin(!groundRequest,upwardNeon);
+        saberAction = new(); saberAction.Begin(!groundRequest, upwardNeon, PlayingX3Zero);
         if (fromSupport) SetState(PlayerState.STAND, Direction, -1);
         AdvanceSaber();
     }

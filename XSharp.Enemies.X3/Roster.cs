@@ -181,6 +181,13 @@ public static class X3EnemyRoster
             body.Place(respawnable: false);
             return body;
         }, typeof(Rex));
+        registry.Register(OriginalGame.X3, 0x62, (engine, subtype, origin) =>
+        {
+            if (engine.CurrentStage != 0 || subtype != 0) return null;
+            var actor = engine.Entities.Create<Mac>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            actor.Place(respawnable: false);
+            return actor;
+        }, typeof(Mac));
         registry.Register(OriginalGame.X3, 0x65, (engine, subtype, origin) =>
         {
             if (subtype != 0 || engine.CurrentStage != 12) return null;
