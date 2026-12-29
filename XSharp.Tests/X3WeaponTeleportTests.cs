@@ -22,11 +22,8 @@ public sealed partial class LadderGapPhysicsTests
         return PrepareSpecialSlots(free);
     }
 
-    private (Probe Player, X3RaySplasherWeapon Emitter) StartRayForTeleport(bool charged)
+    private void RegisterRaySplasherForTest()
     {
-        // Leave room for the first ray if the ordinary emitter fails to stop.
-        var player = PrepareX3Teleport(charged ? 1 : 2);
-        Assert.False(player.Landed);
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
         var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
@@ -48,6 +45,14 @@ public sealed partial class LadderGapPhysicsTests
             new(p => fire(p, false)) { ChargedFire = p => fire(p, true) });
         Assert.True(engine.TryUnlockWeapon(id));
         Assert.True(engine.TrySelectWeapon(id));
+    }
+
+    private (Probe Player, X3RaySplasherWeapon Emitter) StartRayForTeleport(bool charged)
+    {
+        // Leave room for the first ray if the ordinary emitter fails to stop.
+        var player = PrepareX3Teleport(charged ? 1 : 2);
+        Assert.False(player.Landed);
+        RegisterRaySplasherForTest();
         Assert.True(engine.TryFireSelectedWeapon(player, charged));
         var emitter = Assert.Single(engine.Entities.OfType<X3RaySplasherWeapon>());
         emitter.CreateResources();

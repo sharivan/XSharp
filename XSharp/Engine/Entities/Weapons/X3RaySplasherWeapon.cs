@@ -16,7 +16,7 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
 {
     [Precache] internal new static void Precache() => Engine.PrecacheRaySplasherArt();
 
-    private enum Phase { Arm, Throw, Rise, Hover, Travel, Impact, Drain }
+    private enum Phase { Arm, Throw, Rise, Hover, Travel, Impact, Drain, Contact, StartDrain, Release }
     private Phase phase;
     private NativeSpriteAnimation animation = new();
     private long initialized;
@@ -34,6 +34,9 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public byte NativeWeaponIndex => IsRay ? (byte)0x1C : Charged ? (byte)0x14 : (byte)0x0B;
     public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.RaySplasherWeaponId, Charged ? "charged" : "normal");
     public override bool InitializeInCurrentUpdate => true;
+
+    // Only the ordinary emitter holds the late-pass counter ($01:A1AC / A209).
+    internal override bool DelaysWeaponPassUntilAfterItems => !Charged && !IsRay;
 
     private bool CanEmit(Player player) => CanUseArm(player, BaseEngine.RaySplasherWeaponId);
 
@@ -57,7 +60,7 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
 
     private void Sync()
     {
-        Visible = phase is not (Phase.Throw or Phase.Drain) && X3WeaponArea.Contains(Origin, Engine.Camera);
+        Visible = phase is not (Phase.Throw or Phase.Drain or Phase.Release) && X3WeaponArea.Contains(Origin, Engine.Camera);
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
     }
@@ -100,11 +103,17 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
             Casting = true;
             groundCast = PlayerOwner.Landed;
             CastImage = Engine.RayProgram.Cast(groundCast, 0).Image;
-            Damage = 0;
+            // $01:B7E3 places the orb once, before the first receiver
+            // scan. The hidden throw pose already carries an attack.
+            PlaceOrb();
             PublishWeaponRecord(0xBAC6, null);
             Select(0);
         }
     }
+
+    // Preserve the hand position chosen by the initial weapon pass.
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        (name != nameof(Origin) || !Charged || IsRay) && base.RestorePropertyOnSpawn(name);
 
     protected override void OnPostSpawn()
     {
@@ -150,12 +159,16 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         CastImage = pose.Image;
         if ((pose.Flags & 128) != 0) Casting = false;
         if ((pose.Flags & 64) == 0 || phase != Phase.Throw) return;
+        PlaceOrb();
+        Velocity = (0, -3);
+        phase = Phase.Rise;
+    }
+
+    private void PlaceOrb()
+    {
         var offset = new Vector(Direction == Direction.RIGHT ? -2 : 2,
             Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3 ? -44 : -36);
-        Origin = player.Origin.RoundToFloor() + offset + (Origin - Origin.RoundToFloor());
-        Velocity = (0, -3);
-        Damage = BaseDamage;
-        phase = Phase.Rise;
+        Origin = PlayerOwner.Origin.RoundToFloor() + offset + (Origin - Origin.RoundToFloor());
     }
 
     private void Orb()
@@ -183,12 +196,14 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
 
     private void Burst()
     {
-        // $01:B890 creates four small particles and two mirrored caps.
-        Damage = 0;
+        // $01:B890 leaves the record at the second cap until the next
+        // visit. A lethal contact can still reach another body here.
+        Casting = false;
+        phase = Phase.Release;
         Engine.EmitWeaponFragments<X3RayFragment>(Origin, Direction, Layer, 8, 4);
         Engine.EmitWeaponFragments<X3RayFragment>(Origin - (8, 0), Direction.LEFT, Layer, 7, 1);
-        Engine.EmitWeaponFragments<X3RayFragment>(Origin + (8, 0), Direction.RIGHT, Layer, 7, 1);
-        Kill();
+        Origin += (8, 0);
+        Engine.EmitWeaponFragments<X3RayFragment>(Origin, Direction.RIGHT, Layer, 7, 1);
     }
 
     // $7F:B800 stores a ring per live ray. Only the two preceding samples
@@ -205,37 +220,54 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         far = near;
         near = last;
         samples++;
-        if (phase == Phase.Travel && X3WeaponArea.Contains(Origin, Engine.Camera))
+        if (phase == Phase.Travel)
         {
-            Origin += Velocity;
+            if (X3WeaponArea.Contains(Origin, Engine.Camera)) Origin += Velocity;
+            else phase = Phase.StartDrain;
             last = Origin.RoundToFloor();
             return;
         }
         missing++;
-        if (phase == Phase.Impact)
+        switch (phase)
         {
-            Advance();
-            if ((animation.Flags & 128) == 0) return;
+            case Phase.Contact:
+                // $01:A2E0 submits the first impact frame without advancing.
+                Select(6);
+                phase = Phase.Impact;
+                break;
+            case Phase.Impact:
+                Advance();
+                if ((animation.Flags & 128) != 0) phase = Phase.StartDrain;
+                break;
+            case Phase.StartDrain:
+                // $01:A316 closes the gate one visit after the last frame.
+                Damage = 0;
+                phase = Phase.Drain;
+                timer = 8;
+                break;
+            case Phase.Drain:
+                if (--timer == 0) phase = Phase.Release;
+                break;
         }
-        if (phase != Phase.Drain)
-        {
-            Damage = 0;
-            phase = Phase.Drain;
-            timer = 8;
-        }
-        else if (--timer == 0) Kill();
     }
 
     protected override void OnThink()
     {
         base.OnThink();
-        if (MarkedToRemove || initialized == Engine.FrameCounter) return;
-        if (PlayerOwner is not { Alive: true, Dying: false }) { Kill(); return; }
+        if (MarkedToRemove) return;
+        // $00:D9D8 reads the counter again after the first arm visit,
+        // so the emitter advances twice during that controller frame.
+        if (initialized == Engine.FrameCounter && phase != Phase.Arm) return;
+        if (phase == Phase.Release || PlayerOwner is not { Alive: true, Dying: false }) { Kill(); return; }
         var previous = phase;
-        if (Casting) UpdateCast();
-        if (phase == Phase.Arm) Arm();
-        else if (previous is Phase.Hover or Phase.Rise) Orb();
-        else if (IsRay) StepRay();
+        if (IsRay) StepRay();
+        else if (phase == Phase.Arm) Arm();
+        else if (phase == Phase.Contact) Burst();
+        else
+        {
+            if (Casting) UpdateCast();
+            if (previous is Phase.Hover or Phase.Rise) Orb();
+        }
         if (!MarkedToRemove) Sync();
     }
 
@@ -250,21 +282,20 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        Impact();
+        // The receiver publishes this callback before committing its HP.
+        Impact(!enemy.Invincible && damage > 0 && damage >= enemy.Health);
     }
     public override void Reflect()
     {
         if (Damage == 0) return;
         PlayReflectionSound();
-        Impact();
+        Impact(false);
     }
-    private void Impact()
+    private void Impact(bool lethal)
     {
-        if (Damage == 0) return;
-        if (!IsRay) { Burst(); return; }
-        Damage = 0;
-        phase = Phase.Impact;
-        Select(6);
-        Sync();
+        // $04:CF3D changes the response even on a kill. Only a surviving
+        // or reflected contact spends the hit before the next receiver.
+        if (!lethal) Damage = 0;
+        if (phase != Phase.Impact) phase = Phase.Contact;
     }
 }

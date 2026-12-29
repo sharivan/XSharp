@@ -19,7 +19,8 @@ public sealed partial class LadderGapPhysicsTests
         for (int i = 0; i < (released ? 25 : 24); i++) AdvanceSpecialSlot(orb);
         Assert.True(orb.Casting);
         Assert.NotNull(player.RayCastImage);
-        Assert.Equal(released, orb.Visible && orb.Damage > 0);
+        Assert.Equal(released, orb.Visible);
+        Assert.True(orb.Damage > 0);
         Assert.True(pool.TryGetOwnedSlot(orb.Index, out _));
         Assert.Equal(7168 - 640, engine.GetWeaponEnergy(BaseEngine.RaySplasherWeaponId));
         var origin = orb.Origin;
