@@ -1,6 +1,6 @@
 # X1 — Road Attacker slot relocation, shell ownership and damage phases
 
-X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $11 controls the chassis. The three stage 00 placements all select subtype zero. A separate type 2 trigger starts the carrier that can issue subtype $80. Slot order matters. At $81:D66E a free record below the chassis receives only the first 32 bytes of the chassis and a reset phase. The source slot is retired, so an ascending ordinary sweep needs another pass for initialization. Only a higher free record becomes shell $12 immediately. The moving and stopped driverless phases share the same weapon box but use different physical decks. The turn case delays HP-driven phase changes. Final carrier credit depends on the previous weapon result retained across destruction. The 68 lowering samples, 34 launch offsets, 16 firing delays and four reachable stun offsets agree with the C# motion tables and formulas. It does not assert that every boundary occurred in a recording. The stage $00 linked-delivery probe now covers three requests by one carrier before the first projectile contact boundary. The $86:CB06 turn table and flight comparison belong to x1-actor-1a.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $11 controls the chassis. The three stage 00 placements all select subtype zero. A separate type 2 trigger starts the carrier that can issue subtype $80. Slot order matters. At $81:D66E a free record below the chassis receives only the first 32 bytes of the chassis and a reset phase. The source slot is retired, so an ascending ordinary sweep needs another pass for initialization. Only a higher free record becomes shell $12 immediately. The moving and stopped driverless phases share the same weapon box but use different physical decks. The turn case delays HP-driven phase changes. Final carrier credit depends on the previous weapon result retained across destruction. The 68 lowering samples, 34 launch offsets, 16 firing delays and four reachable stun offsets agree with the C# motion tables and formulas. It does not assert that every boundary occurred in a recording. The stage $00 linked-delivery probe now covers three requests by one carrier before the first projectile contact boundary. The $86:CB06 turn table and flight comparison belong to x1-actor-1a. In the isolated linked chassis test, a nonlethal pellet on either delivery phase pauses the table for four visits. The saved phase is the one after the motion update.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -189,6 +189,19 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:D739` | `3A DB` | `81` | `81:DB3A` | `81:D738` | Check HP after falling. |
 | `81:D78A` | `3A DB` | `81` | `81:DB3A` | `81:D789` | Check HP after driving. |
 | `81:D7C7` | `3A DB` | `81` | `81:DB3A` | `81:D7C6` | Check HP after waiting. |
+| `81:DA8D` | `F6 81 85` | encoded | `85:81F6` | `81:DA8C` | Lowering displacement before subtracting 20 and adding integer carrier Y. |
+| `81:DABF` | `7E 82 85` | encoded | `85:827E` | `81:DABE` | Launch displacement added to integer carrier X. |
+| `81:DC50` | `13 C9` | `86` | `86:C913` | `81:DC4F` | Signed horizontal shake steps. Decrement the timer before the byte read. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `85:81F6` | `0281F6` | `81:DA8C` | 68 | 2 | 2 | 136 | Every signed Y word through $85:827D. The byte tick doubles before REP #$30. A second pass with a moving anchor checks both coordinate fractions independently of the carrier. |
+| `85:827E` | `02827E` | `81:DABE` | 34 | 2 | 2 | 68 | All 34 signed X words through $85:82C1. REP #$31 clears carry before the addition. The last sample places the car at carrier X minus 32 and Y plus 20 before selecting pursuit. |
+| `86:C913` | `034913` | `81:DC4F` | 4 | 1 | 1 | 4 | X8 descends from three to zero. N from the byte read survives REP #$20 and determines sign extension. Four visits freeze the delivery index while the cumulative integer X offset becomes −2, 0, −2 and −1. |
 
 ## Annotated 65C816 instructions
 
@@ -339,7 +352,7 @@ Run the primary chassis state.
 81:D543   8   8   TSB $11           ; Merge the palette mask into current attributes.
 81:D545   8   8   LDX $01
 81:D547   8   8   JSR ($D5C1,X)     ; The even state is already a byte offset. Eight words occupy $D5C1..$D5D0.
-81:D54A   8   8   LDA $00
+81:D54A   8   8   LDA $00           ; The listing shows M8/X8 for lowering. Launch returns M8/X16 here, including its last sample. The accumulator operations through $81:D559 have the same lengths on both paths.
 81:D54C   8   8   BNE $81:D54F      ; Continue only if the selected state left this address active.
 81:D54E   8   8   RTL               ; Both migration and explicit cancellation can return here.
 ```
@@ -369,7 +382,7 @@ Test weapons against the current damage box.
 81:D571   8   8   CMP $01
 81:D573   8   8   BEQ $81:D589      ; Do not overwrite the saved state while already stunned.
 81:D575   8   8   LDA $01
-81:D577   8   8   STA $3C
+81:D577   8   8   STA $3C           ; Save the phase after the selected state returns. A pellet on lowering sample 67 saves $0E, one on launch sample 33 saves $02.
 81:D579   8   8   LDA #$0A
 81:D57B   8   8   STA $01           ; Select state $0A.
 81:D57D   8   8   BRA $81:D589
@@ -2708,6 +2721,8 @@ Create a delivered car or reload the cooldown.
 - `XSharp.Tests/RoadAttackerSpawnTests.cs`
 - `docs/levels/type2-runtime-coverage.md`
 - `tools/parity/test_x1_road_readers.py`
+- `tools/parity/test_x1_delivery_offsets.py`
+- `tools/parity/test_x1_bank83_weapons.py`
 
 ## Open questions
 
@@ -2718,7 +2733,9 @@ Create a delivered car or reload the cooldown.
 - During drive the ROM still performs the obstacle test before overriding the chosen state on loss of support. RoadAttackerMotion.Pursue skips Obstacle if Drive already changed Step to zero. A qualifying near obstacle can therefore leave a different +$3A value on a ledge.
 - The final braking tick can leave the speed opposite the facing. The ROM driverless cap tests magnitude and chooses sign from the actual speed. The C# moving branches compare Horizontal times a facing sign. A paired reproduction of that combination remains open.
 - RoadAttacker.OnDeath calls VehicleRetired for a carrier-owned car after fifteen destruction updates. The native $81:DA7A gate additionally requires a nonzero cause copied from +$31 before the transition. In particular, a stopped timeout with +$31 zero can finish all bursts without increasing +$0E. No trace here establishes how often this occurs.
-- RoadAttackerMotion.Hit returns early when HP is zero or when the phase is a delivery state. The native common pass can end stun immediately on a lethal hit and has no explicit delivery-state guard. Whether a weapon can reach those cases depends on collision eligibility and scheduling.
+- The new weapon trials run $81:D541 on a supplied carrier link, including actual shell and clamp allocation. At the first lowering step the ordinary pellet at $1228 overlaps through center distances 28 by 16, including the negative corner. One pixel beyond either limit misses. This places the player to launch directly at the measured receiver. It does not establish a route from the road surface, full input timing, companion updates or interference from other weapon targets.
+- With five HP the first pellet writes $84 at +$27 and sets +$31 to one. The timer becomes four, phase $0A saves the post-motion phase, and the pellet enters state eight. At the lowering and launch handovers the saved phase and tick pairs are ($0E,0) and ($02,34). After recovery a remaining delivery uses the next sample against a newly supplied carrier position. Replacing the previous impact with a fresh pellet in the next visit is a separate control. With three initial HP this refreshes the timer and keeps the saved phase. With two it immediately restores that phase and clears the timer.
+- RoadAttacker.UpdateCar calls CheckChassisWeapons during delivery. RoadAttackerMotion.Hit itself rejects stun in phases 12 and 14. An isolated .NET 9 call at b92b4c05 with remaining HP four leaves each of those phases in place with hurt zero. Phase two instead saves two and selects ten with hurt four, matching the last launch sample. With phase ten, previousPhase twelve and hurt three, Hit(0) leaves ten and three. The probe used RuntimeHelpers.GetUninitializedObject, set the specified fields, invoked Hit by reflection and verified source checksums against the matching portable symbols. It bypassed construction and managed collision admission. The CPU tests run independently of that build.
 - The shell call at $81:DD06 includes the two delivery phases. RoadAttacker.HasSolidDeck explicitly covers only rolling, stopped and early destruction, and UpdateCar returns early during delivery. This difference in control flow does not prove a player can physically reach the lowered shell branch in normal play.
 - The row above assumes the common initializer and standard DBR $86. The review stops at the collision and state response, without modeling all weapon creation, immunity, slot contention, alternate revisions or controller replays.
 - A timing comparison must distinguish carrier action-six updates from rendered frames. Steering expiry leaves the delivery countdown untouched. Shell contact follows the copied new state, while its animation and box selection use the previous shell state.

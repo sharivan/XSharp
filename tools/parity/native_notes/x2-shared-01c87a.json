@@ -1,0 +1,457 @@
+{
+  "id": "x2-shared-01c87a",
+  "game": "X2",
+  "title": "Pararoid S-38 central tube change before the first flight",
+  "summary": "X2 USA, $01:C87A at headerless file offset $00C87A. The first opening reaches two marker pulses before the $80 marker calls the foreground worker. It changes eight index words once. The new words survive flight, a free player Jump and attachment. The adjacent sampled columns and material bytes stay unchanged. The second placement skips this opening.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c8b7.md",
+    "docs/parity/native-code/x2/x2-shared-01ca3a.md",
+    "docs/parity/native-code/x2/x2-event-1b.md",
+    "MegaEDXCore/MegaEDX/Mmx2MapRecipes.cs",
+    "MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs",
+    "tools/parity/test_x2_bank04_pararoid.py",
+    "tools/parity/test_x2_bank02_actors.py",
+    "tools/parity/test_x2_slidame_kick.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Opening.cs",
+    "tools/parity/test_x2_pararoid_tube.py"
+  ],
+  "blocks": [
+    {
+      "at": "01C86A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First placement, D=$0D18 and DBR=$06.",
+      "notes": {
+        "01C86A": "On 2270 and 2343 marker bit six sets V.",
+        "01C870": "The indexed frames change to $BA then $BB. The map still contains the original eight words.",
+        "01C874": "Only the later visit with bit seven set can fall through the next branch.",
+        "01C878": "Select entry four on visit 2416.",
+        "01C87A": "The call returns before any of the seven following allocation attempts.",
+        "01C87E": "Zero the shared request adjustment."
+      }
+    },
+    {
+      "at": "01C881",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small actor after the foreground rewrite.",
+      "notes": {
+        "01C883": "Y is $34 at entry."
+      }
+    },
+    {
+      "at": "01C887",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small actor after the foreground rewrite.",
+      "notes": {
+        "01C889": "Y is $35 at entry."
+      }
+    },
+    {
+      "at": "01C88D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small actor after the foreground rewrite.",
+      "notes": {
+        "01C88F": "Y is $35 at entry."
+      }
+    },
+    {
+      "at": "01C893",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small actor after the foreground rewrite.",
+      "notes": {
+        "01C895": "Y is $35 at entry."
+      }
+    },
+    {
+      "at": "01C899",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small actor after the foreground rewrite.",
+      "notes": {
+        "01C89B": "Y is $36 at entry."
+      }
+    },
+    {
+      "at": "01C89F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small actor after the foreground rewrite.",
+      "notes": {
+        "01C8A1": "Y is $36 at entry."
+      }
+    },
+    {
+      "at": "01C8A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small actor after the foreground rewrite.",
+      "notes": {
+        "01C8A7": "Y is $36 at entry."
+      }
+    },
+    {
+      "at": "01C8AB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the request sequence.",
+      "notes": {
+        "01C8AD": "Precedes the cleanup and staging calls."
+      }
+    },
+    {
+      "at": "01C8B7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Return from staging. Begin the rising sequence.",
+      "notes": {
+        "01C8C1": "Select the script that yields index $AD by the end of this pass.",
+        "01C8C5": "Moving visits start after this switch.",
+        "01C8C9": "A local advance precedes the normal outer advance."
+      }
+    },
+    {
+      "at": "2AA800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Effect prologue.",
+      "notes": {
+        "2AA803": "The body supplies no recipe displacement. Both words are cleared here.",
+        "2AA80F": "Keep A=4 for the common path."
+      }
+    },
+    {
+      "at": "2AA814",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve this call to its stage 01 command.",
+      "notes": {
+        "2AA818": "Double in byte mode, after clearing the high byte.",
+        "2AA81F": "Set DBR to $04.",
+        "2AA823": "Use D=0 while processing the command.",
+        "2AA824": "Clear carry and select M16/X16.",
+        "2AA82C": "The stage word masked to one byte is 1.",
+        "2AA82F": "X=2. Add the $0032 directory word at $04:DE26 to A=8.",
+        "2AA833": "X=$003A. The pointer at $04:DE5E yields $E190.",
+        "2AA836": "Keep $E190 as the command base.",
+        "2AA83B": "Set the layer base to $5000.",
+        "2AA841": "Copy $9D20 from $09C5. This layout uses bank $18.",
+        "2AA847": "Read the combined header and first control through D=0, DBR=$04.",
+        "2AA849": "The selected command has a nonzero header word."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Layer bit.",
+      "notes": {
+        "2AA84F": "Carry is set after the shift. Preserve the foreground defaults and X=0."
+      }
+    },
+    {
+      "at": "2AA860",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Strip prologue and termination.",
+      "notes": {
+        "2AA860": "Foreground displacement zero.",
+        "2AA867": "Reset the queue run for this strip.",
+        "2AA873": "The first two strip controls are nonzero. The third ends the command.",
+        "2AA87A": "Shifting gives four cells, carry clear for horizontal traversal."
+      }
+    },
+    {
+      "at": "2AA886",
+      "count": 29,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize one strip then find the layout displacement for each cell.",
+      "notes": {
+        "2AA886": "Keep a $20 step between the two queued rows.",
+        "2AA888": "Four cells.",
+        "2AA88F": "Queue control $80 for this horizontal pair.",
+        "2AA898": "Start each strip at X=2912.",
+        "2AA8A1": "Y=336 then 352.",
+        "2AA8AA": "Initial sources $E1A0 and $E1A8.",
+        "2AA8B3": "Resolve the foreground address each time."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Eight individually watched stores before queue clipping.",
+      "notes": {
+        "2AA8C2": "Indirect data at $04:E1A0 through $04:E1AF. Each read is a map index word.",
+        "2AA8C4": "For Y=336 use X=$0AAC,$0AAE,$0AB0,$0AB2. The second row adds $20. Store sequential values 23 through 30.",
+        "2AA8C8": "Now test the scroll and prepare the queue.",
+        "2AA8D9": "Add 16 to the horizontal coordinate.",
+        "2AA8E3": "No accepted cells skips the queue call. Both strips still update the map.",
+        "2AA8E5": "At aligned scroll, queue four accepted cells from each strip."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the original bank, direct page and status.",
+      "notes": {
+        "2AA8ED": "Restore byte widths from the caller."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in caller widths.",
+      "notes": {
+        "2AA8EE": "DBR=$06 and D=$0D18 on this body path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body at D=$0D18",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags immediately before the CPU gate.",
+      "refs": [
+        "01C86A",
+        "01C874"
+      ]
+    },
+    {
+      "base": "Scratch at D=0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Command start in DBR=$04.",
+      "refs": [
+        "2AA836",
+        "2AA847",
+        "2AA873",
+        "2AA8A8"
+      ]
+    },
+    {
+      "base": "Scratch at D=0",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Current cell source in DBR=$04.",
+      "refs": [
+        "2AA8AA",
+        "2AA8C2",
+        "2AA8CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDE",
+      "size": 2,
+      "meaning": "Foreground layer base.",
+      "refs": [
+        "2AA83B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEA",
+      "size": 2,
+      "meaning": "Foreground definition base word.",
+      "refs": [
+        "2AA841"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$32AC",
+      "size": 8,
+      "meaning": "Map words at X=2912 through 2960, Y=336.",
+      "refs": [
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$32CC",
+      "size": 8,
+      "meaning": "Same four columns at Y=352.",
+      "refs": [
+        "2AA8C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C884",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C883",
+      "meaning": "One of seven sequential requests."
+    },
+    {
+      "at": "01C88A",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C889",
+      "meaning": "One of seven sequential requests."
+    },
+    {
+      "at": "01C890",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C88F",
+      "meaning": "One of seven sequential requests."
+    },
+    {
+      "at": "01C896",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C895",
+      "meaning": "One of seven sequential requests."
+    },
+    {
+      "at": "01C89C",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C89B",
+      "meaning": "One of seven sequential requests."
+    },
+    {
+      "at": "01C8A2",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C8A1",
+      "meaning": "One of seven sequential requests."
+    },
+    {
+      "at": "01C8A8",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C8A7",
+      "meaning": "One of seven sequential requests."
+    },
+    {
+      "at": "01C871",
+      "width": 3,
+      "target": "00851E",
+      "use": "01C870",
+      "meaning": "Pulse request."
+    },
+    {
+      "at": "01C87B",
+      "width": 3,
+      "target": "2AA800",
+      "use": "01C87A",
+      "meaning": "Unshifted foreground command."
+    },
+    {
+      "at": "01C8AE",
+      "width": 3,
+      "target": "00851E",
+      "use": "01C8AD",
+      "meaning": "Transformation request."
+    },
+    {
+      "at": "01C8C2",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C8C1",
+      "meaning": "Select script $0D."
+    },
+    {
+      "at": "01C8CA",
+      "width": 3,
+      "target": "08C673",
+      "use": "01C8C9",
+      "meaning": "Advance once locally."
+    },
+    {
+      "at": "2AA8B4",
+      "width": 3,
+      "target": "08CC28",
+      "use": "2AA8B3",
+      "meaning": "Find foreground cell."
+    },
+    {
+      "at": "2AA8C9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA8EF",
+      "use": "2AA8C8",
+      "meaning": "Try to include this cell in the queued run."
+    },
+    {
+      "at": "2AA8E6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA95A",
+      "use": "2AA8E5",
+      "meaning": "Finish an accepted strip."
+    },
+    {
+      "at": "2AA8E9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA867",
+      "use": "2AA8E8",
+      "meaning": "Read another strip or restore."
+    },
+    {
+      "at": "04DE5E",
+      "width": 2,
+      "bank": "04",
+      "target": "04E190",
+      "use": "2AA833",
+      "meaning": "Stage 01 selector four."
+    }
+  ],
+  "gaps": [
+    "X2 USA stage 01, placed type 3 selector $12. Initialize only the chosen encounter and the actual foreground. Supply aligned scroll (2816,256) for #62 or (3840,1792) for #118, focus thresholds (0,256) and (0,224), a right-facing player in fall with 16 HP, default button assignments, a clock and empty queues. At each visit map raw input with $00:E52E, run $00:CE73 through its own return and check the scroll. The 2197 start and clock (visit − 2198 + 100) modulo 256 follow the earlier CPU opening fixture. They are local labels. No checkpoint traversal, intervening placements, asynchronous queue consumer, rendering or measured frame time is claimed.",
+    "Enter at player (2890,431) for #62. The first script selects index $B9 on visit 2198. Marker $40 before the actor visit corresponds to $BA after 2270 and $BB after 2343. Those are candidate crack stages. At 2416 the pre-visit marker is $80, and the first post-change index is $AD. This measures script indices and map changes. Identifying each visual detail of the tube would require display evidence.",
+    "At world Y=336 the previous index words are 243,19,20,246. At Y=352 they are 243,21,22,246. Both rows become consecutive indices 23–30. The actual stage material table at $16:E3A4 gives zero for all old and new words. Two additional cells on either side in both rows remain unchanged. This covers the sampled neighborhood and cannot identify either smaller tube.",
+    "Pulse raw Jump on 2213 while $0A08=1. There is no impulse and the player remains in $1E/04. On 2535 the lock clears. Hold Jump on 2536–2540. The action changes to $06, Y goes from 431 to 425 then reaches 412 on 2540. The player has returned to 431 on 2552. The new cell words are still present on every checked pass up to 2553, including the attachment at (3022,444) on 2548.",
+    "In a fresh stage 01 copy at #118 the player starts at (3914,1967), the lock clears on 2198 and the body attaches at (4032,2032) on 2211. This second entry never takes $01:C834 or $2A:A800 before attachment. A fresh fixture cannot establish persistence between rooms or after a reload.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B94. Source comparison only. PararoidS38Opening.Advance at lines 60–70 selects the rising phase, the new script and a cue on flag $80. PararoidS38.cs at lines 229–244 consumes those outputs. Neither reviewed section shows a call equivalent to stage 01 foreground entry four. Mmx2MapRecipes.ReadForeground accepts stage 1 and selector 4. Mmx2SlidameExitMaps.DecodeGroup lines 37–56 use the same table, coordinates and zero caller displacement when invoked by that reader. Check this transition first for the intact central tube. No managed runtime or display comparison is implied."
+  ],
+  "dataReads": [
+    {
+      "at": "04DE24",
+      "use": "2AA82F",
+      "firstIndex": 2,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 01 byte displacement."
+    },
+    {
+      "at": "04DE24",
+      "use": "2AA833",
+      "firstIndex": 58,
+      "count": 1,
+      "stride": 2,
+      "meaning": "The selected bank-local command pointer."
+    }
+  ]
+}

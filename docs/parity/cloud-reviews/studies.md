@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 168 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 184 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -20,6 +20,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-batton-opening` | [X1 Batton wake, script advance and first pursuit](../native-batton-opening/README.md) |
 | `native-bee-admission` | [X1 highway Bee Blader admission](../native-bee-admission/README.md) |
 | `native-bee-capacity` | [X1 highway wreck under pool pressure](../native-bee-capacity/README.md) |
+| `native-beetron` | [B57 · X2 Beetron and the three Flame Stag walls](../native-beetron/README.md) |
 | `native-blade-reuse` | [X2 · Overdrive Ostrich blade lifetime and reuse](../native-blade-reuse/README.md) |
 | `native-bomb-salvo` | [X1 Bomb Been projectile reuse](../native-bomb-salvo/README.md) |
 | `native-bomb-seek` | [X3 Parasitic Bomb steering and target retention](../native-bomb-seek/README.md) |
@@ -74,6 +75,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-hologram-window` | [X2 · Hologram pose transfer and dialogue opening](../native-hologram-window/README.md) |
 | `native-hurt-window` | [X2 damage and the first update out of recoil](../native-hurt-window/README.md) |
 | `native-ice-handoff` | [X3 stage 02 ice on both sides of the slope](../native-ice-handoff/README.md) |
+| `native-intro-arrival` | [B107 · X2 Intro Stage arrival](../native-intro-arrival/README.md) |
 | `native-intro-effects` | [X2 opening trail and the bike handoff](../native-intro-effects/README.md) |
 | `native-kangaroo-inputs` | [Kangaroo landing and dash jump in X3](../native-kangaroo-inputs/README.md) |
 | `native-kangaroo-release` | [Damage during the X3 Kangaroo drill release](../native-kangaroo-release/README.md) |
@@ -91,6 +93,8 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-mandrill-ice` | [X1 Spark Mandrill leap and Shotgun Ice](../native-mandrill-ice/README.md) |
 | `native-map-programs` | [Map changes from stage selectors to DMA requests](../native-map-programs/README.md) |
 | `native-materials` | [Material byte and floor handler selection](../native-materials/README.md) |
+| `native-mechaniloid` | [B109 · CF-0 assembly when the pools fill](../native-mechaniloid/README.md) |
+| `native-morgun` | [B61 · X2 Morgun in Flame Stag](../native-morgun/README.md) |
 | `native-object-programs` | [Object load sets, scatter transfers and palette programs](../native-object-programs/README.md) |
 | `native-officer-retreat` | [X3 Bit and Byte retreat timing](../native-officer-retreat/README.md) |
 | `native-ostrich-battle` | [X2 Overdrive Ostrich battle entry](../native-ostrich-battle/README.md) |
@@ -124,6 +128,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-solar-light` | [X2 Sole Solar and the stage 02 weather switch](../native-solar-light/README.md) |
 | `native-solar-rider` | [X2 Sole Solar rider transport](../native-solar-rider/README.md) |
 | `native-solar-slots` | [X2 Sole Solar sharing two object pools](../native-solar-slots/README.md) |
+| `native-sole-solar` | [B91. Sole Solar's stem in Wire Sponge](../native-sole-solar/README.md) |
 | `native-spawn-delay` | [X1 checkpoint collision timing](../native-spawn-delay/README.md) |
 | `native-spike-damage` | [X3 player damage on nonlethal spikes](../native-spike-damage/README.md) |
 | `native-spike-profiles` | [Nonlethal spike contacts by game and direction](../native-spike-profiles/README.md) |
@@ -143,6 +148,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-wall-dash` | [Strict X1 wall-kick reservation](../native-wall-dash/README.md) |
 | `native-wall-water` | [X2 static water and wall-slide dust](../native-wall-water/README.md) |
 | `native-weapon-timing` | [X1 cutter and sled timing](../native-weapon-timing/README.md) |
+| `native-weather` | [B90 · Weather orbs in the Wire Sponge stage](../native-weather/README.md) |
 | `native-wire-handoff` | [X2 Wire Sponge landing and guard links](../native-wire-handoff/README.md) |
 | `native-x1-armor-choice` | [X1 Intro Vile, jump direction and stun priority](../native-x1-armor-choice/README.md) |
 | `native-x1-cave` | [X1 stage 02 cave and weapon scan](../native-x1-cave/README.md) |
@@ -162,19 +168,29 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x3-barrier-order` | [X3 body barrier on a charged Frost Shield release](../native-x3-barrier-order/README.md) |
 | `native-x3-buffalo-grab` | [X3 Blizzard Buffalo, release and contact damage](../native-x3-buffalo-grab/README.md) |
 | `native-x3-capsule-contact` | [X3 body chip capsule and first contact](../native-x3-capsule-contact/README.md) |
+| `native-x3-catfish-followers` | [P02 and P04 • Who owns the two unbound Catfish banks](../native-x3-catfish-followers/README.md) |
+| `native-x3-catfish-opening` | [P04 • Catfish Begin at startup](../native-x3-catfish-opening/README.md) |
+| `native-x3-catfish-posts` | [P04 • Catfish tasks across the first two lost posts](../native-x3-catfish-posts/README.md) |
+| `native-x3-catfish-workers` | [P04 • Catfish's staging worker across 32 NMIs](../native-x3-catfish-workers/README.md) |
 | `native-x3-contact-mirror` | [X3 contact offsets and Earth Commander arcs](../native-x3-contact-mirror/README.md) |
 | `native-x3-current-motors` | [X3 stage 04 current motor contacts](../native-x3-current-motors/README.md) |
+| `native-x3-defeat-priority` | [B52 • X3 defeat effects and the final-stage priority override](../native-x3-defeat-priority/README.md) |
 | `native-x3-drill-release` | [X3 Drill Waying after a lethal hit](../native-x3-drill-release/README.md) |
+| `native-x3-frog-room` | [B141 • X3 Frog and Hotareeca's entrance](../native-x3-frog-room/README.md) |
 | `native-x3-frost-items` | [P02 • Frost Shield HP items and the player hold](../native-x3-frost-items/README.md) |
 | `native-x3-frost-post` | [P02 • X3 Frost Shield CPU work across a held post](../native-x3-frost-post/README.md) |
+| `native-x3-frost-schedule` | [P02 • Frost Shield from the pause return through every interrupted task](../native-x3-frost-schedule/README.md) |
 | `native-x3-gauntlet` | [X3 boss admission at the eight Doppler III pads](../native-x3-gauntlet/README.md) |
+| `native-x3-gravity-deck` | [P04 • Catfish's retained Gravity Well platform](../native-x3-gravity-deck/README.md) |
 | `native-x3-heart-timing` | [X3 Heart Tank acquisition](../native-x3-heart-timing/README.md) |
 | `native-x3-hornet-cleanup` | [X3 Blast Hornet projectile retirement](../native-x3-hornet-cleanup/README.md) |
 | `native-x3-pause-clock` | [X3 equipment input at the opening boundary](../native-x3-pause-clock/README.md) |
 | `native-x3-pause-staging` | [X3 pause loading and return at stage 05](../native-x3-pause-staging/README.md) |
 | `native-x3-select-tasks` | [X3 Stage Select saves its loop on the screen's direct page](../native-x3-select-tasks/README.md) |
 | `native-x3-sigma-policy` | [X3 Sigma buster response](../native-x3-sigma-policy/README.md) |
+| `native-x3-tornado-route` | [P04 • Tornado Fang from the first observation](../native-x3-tornado-route/README.md) |
 | `native-x3-wall-hyper` | [X3 Hyper Charge during wall slide](../native-x3-wall-hyper/README.md) |
+| `native-x3-wall-posts` | [P04 • Wall kicks in the Catfish recordings](../native-x3-wall-posts/README.md) |
 | `native-zero-admission` | [X1 stage 09 Zero admission](../native-zero-admission/README.md) |
 
 ## Observações do emulador

@@ -1,0 +1,310 @@
+{
+  "id": "x2-shared-08e0c9",
+  "game": "X2",
+  "title": "Pararoid S-38 last body blast and independent effect lifetime",
+  "summary": "X2 USA, $08:E0C9 at headerless file offset $0460C9. The final effect gate can coincide with the last body submission or precede it by several updates. In both measured encounters the separately allocated type-one ID $02 record is submitted on its creation visit and for 21 more visits, surviving the actor clear.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-shared-0489e9.md",
+    "docs/parity/native-code/x2/x2-shared-048994.md",
+    "docs/parity/native-code/x2/x2-shared-01c666.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-shared-01c9b1.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_pararoid_receivers.py",
+    "tools/parity/test_x2_pararoid_release.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38CenterVisual.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "XSharp.Enemies.X2/X2EnemyExplosion.cs",
+    "XSharp.Enemies.X2/X2ExplosionControl.cs",
+    "tools/parity/test_x2_pararoid_teardown.py"
+  ],
+  "blocks": [
+    {
+      "at": "08E10B",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Effect clock, position draws and type-one parameters. D=$0D18.",
+      "notes": {
+        "08E111": "A low nibble of zero admits the preceding draw.",
+        "08E126": "Test the caller mask $0F against the same logic clock.",
+        "08E129": "Other visits skip the position and allocation path.",
+        "08E131": "Here both masks are $0010.",
+        "08E13A": "Add the supplied -4 offset.",
+        "08E141": "In this fixture the masked displacement is zero.",
+        "08E158": "The vertical offset and masked displacement are also zero.",
+        "08E15E": "Supply $08 for local +$16 and five for the subtype.",
+        "08E161": "Request a new effect."
+      }
+    },
+    {
+      "at": "08E166",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the countdown.",
+      "notes": {
+        "08E166": "Status has been restored."
+      }
+    },
+    {
+      "at": "08E0BE",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Reserve and populate an independent 32-byte effect slot.",
+      "notes": {
+        "08E0C3": "The final successful allocations return $1838 and $1818 respectively.",
+        "08E0C9": "Mark the free slot active with M8 and X16.",
+        "08E0CE": "ID two.",
+        "08E0D4": "Local parameter eight.",
+        "08E0DA": "Subtype five.",
+        "08E0E5": "Store computed X.",
+        "08E0EB": "Store computed Y."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the masked caller.",
+      "notes": {
+        "08E0EF": "M16 and X8 restored."
+      }
+    },
+    {
+      "at": "00D00E",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Effect pool runs after the enemy pass.",
+      "notes": {
+        "00D016": "Clear the high display bit before the effect handler.",
+        "00D01C": "ID two takes the entry at $F657.",
+        "00D022": "The next slot is 32 bytes later."
+      }
+    },
+    {
+      "at": "00F6E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Near bridge.",
+      "notes": {
+        "00F6E5": "Pass the new direct page to bank one."
+      }
+    },
+    {
+      "at": "01E68F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "New effect. Initialize and submit without advancing.",
+      "notes": {
+        "01E691": "The next visit branches to the continuing path.",
+        "01E69E": "Use group zero.",
+        "01E6A0": "Select subtype five.",
+        "01E6A6": "Submit in the creation visit."
+      }
+    },
+    {
+      "at": "01E6AA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Continuing effect.",
+      "notes": {
+        "01E6AC": "Both observed final effects stay in the display window.",
+        "01E6AE": "Advance independently of the old body header.",
+        "01E6B4": "The end marker skips the next display request.",
+        "01E6B6": "Another ordinary submission."
+      }
+    },
+    {
+      "at": "01E6BA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Clear and return.",
+      "notes": {
+        "01E6BA": "First visit without the final effect pointer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $02 and subtype $05.",
+      "refs": [
+        "08E0CE",
+        "08E0DA",
+        "01E6A0"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parameter $08.",
+      "refs": [
+        "08E0D4"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Display flag and end marker.",
+      "refs": [
+        "00D016",
+        "01E6AA",
+        "01E6B2"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Activation phase. One until clear.",
+      "refs": [
+        "01E68F",
+        "01E693"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Frame byte. Separate masks for preceding draw and effect.",
+      "refs": [
+        "08E10E",
+        "08E123"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Caller offsets become absolute effect coordinates.",
+      "refs": [
+        "08E13A",
+        "08E141",
+        "08E151",
+        "08E158",
+        "08E0E2",
+        "08E0E8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Position masks. After the draws $0004 becomes the parameter pair.",
+      "refs": [
+        "08E131",
+        "08E148",
+        "08E15E",
+        "08E0D1",
+        "08E0D7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E12E",
+      "width": 3,
+      "target": "08CB42",
+      "use": "08E12D",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "08E145",
+      "width": 3,
+      "target": "08CB42",
+      "use": "08E144",
+      "meaning": "Vertical draw."
+    },
+    {
+      "at": "08E162",
+      "width": 3,
+      "target": "08E0BE",
+      "use": "08E161",
+      "meaning": "Allocate the blast."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Find a free slot."
+    },
+    {
+      "at": "00F6E6",
+      "width": 3,
+      "target": "01E68F",
+      "use": "00F6E5",
+      "meaning": "ID two."
+    },
+    {
+      "at": "01E6A3",
+      "width": 3,
+      "target": "08C690",
+      "use": "01E6A2",
+      "meaning": "Initialize selector."
+    },
+    {
+      "at": "01E6A7",
+      "width": 3,
+      "target": "00D859",
+      "use": "01E6A6",
+      "meaning": "First submission."
+    },
+    {
+      "at": "01E6AF",
+      "width": 3,
+      "target": "08C673",
+      "use": "01E6AE",
+      "meaning": "Advance."
+    },
+    {
+      "at": "01E6B7",
+      "width": 3,
+      "target": "00D859",
+      "use": "01E6B6",
+      "meaning": "Later submission."
+    },
+    {
+      "at": "01E6BB",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01E6BA",
+      "meaning": "Release."
+    },
+    {
+      "at": "00F657",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6E5",
+      "use": "00D01C",
+      "meaning": "Type one ID two bridge."
+    }
+  ],
+  "gaps": [
+    "Stage 01 markers 62 and 118 independently, using the aligned single-encounter test_x2_pararoid_tube fixture. Start at visit 2197. Use the test_x2_pararoid_receivers approaches. Keep the pad mapper, $00:CE73 scheduler and camera motion through cleanup. The main runs change only center HP 30 to 3 before launching on 2726 or 2492 and saved body HP 36 to 1 before launching on 3037 or 2806. Both attacks are one-visit held $4000 inputs. Clock and queue setup are supplied every visit. These controls isolate the last hit of each phase. They omit the preceding damage history, other room actors and display hardware.",
+    "T is the center hit on 2743 or 2507. The chassis still has to signal acceptance at G, observed on 2923 or 2690. Body action $0E is requested at G+130. The first free body visit F is G+131, on 3054 or 2821. The second shot is timed to hit on F.",
+    "B98. The first room admits 12 body effects at F+3, +19 and every 16 through +179. The last is at visit 3233, (2995,426), slot $1838. Age 179 is also the final body submission. The body clears at 3234. The last effect remains submitted through 3254, then clears at 3255.",
+    "The second room admits 11 effects from F+12 through +172 by sixteens. The last is at visit 2993, (4007,1962), slot $1818. The body still submits through F+178 and clears at 3001. The effect remains submitted through 3014, then clears at 3015. These slot choices, draw outcomes and item types depend on the initial zero state, other records and timing.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison only. PararoidS38Arena.AdvanceDefeat calls DefeatEffect before decrementing and spawns a separate effect. X2EnemyExplosion.OnThink and X2ExplosionControl.Step use previous visibility and the script end marker. Check body visibility independently from the longer-lived final effect. Neither this test nor the source comparison measures managed draw order or final pixels."
+  ]
+}

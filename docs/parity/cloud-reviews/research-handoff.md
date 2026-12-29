@@ -12,15 +12,15 @@ mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no 
 Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)
 para acompanhar pedidos, confirmações de leitura e respostas.
 
-A base de 961 análises chegou a **1.777 fichas**
-(816 a mais). Foram verificadas as faixas históricas
+A base de 961 análises chegou a **1.812 fichas**
+(851 a mais). Foram verificadas as faixas históricas
 e as 41 decisões da fila original. Das nove entradas que já tinham uma ficha,
 oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **6.495 entradas**
-com 2.906 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **7.518 entradas**
+com 3.060 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -28,9 +28,9 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
-| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 497 | 12/12 | 2.062 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 690 | 13/13 | 1.958 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 590 | 16/16 | 2.475 |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 497 | 12/12 | 2.085 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 723 | 13/13 | 2.829 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 592 | 16/16 | 2.604 |
 
 ### Bytes
 
@@ -42,10 +42,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.487.731/1.572.864 | 94,587% | 1.238 | 83.895 | 70.473 | 13.422 |
-| X2 | 1.481.974/1.572.864 | 94,221% | 4.025 | 86.865 | 65.537 | 21.328 |
-| X3 | 1.940.739/2.097.152 | 92,542% | 1.395 | 155.018 | 122.987 | 32.031 |
-| Total | 4.910.444/5.242.880 | 93,659% | 6.658 | 325.778 | 258.997 | 66.781 |
+| X1 | 1.487.943/1.572.864 | 94,601% | 1.238 | 83.683 | 70.473 | 13.210 |
+| X2 | 1.482.907/1.572.864 | 94,281% | 4.025 | 85.932 | 65.537 | 20.395 |
+| X3 | 1.941.510/2.097.152 | 92,578% | 993 | 154.649 | 122.987 | 31.662 |
+| Total | 4.912.360/5.242.880 | 93,696% | 6.256 | 324.264 | 258.997 | 65.267 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -62,9 +62,9 @@ Os números abaixo medem trechos anotados que os testes executaram.
 
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 47.747/85.999 | 47.701 | 3.410/8.152 | 1.072 | 3.670 |
-| X2 | 63.481/102.088 | 63.365 | 4.572/8.968 | 1.106 | 3.290 |
-| X3 | 57.136/103.052 | 56.986 | 3.950/9.462 | 1.331 | 4.181 |
+| X1 | 47.786/85.999 | 47.740 | 3.417/8.152 | 1.070 | 3.665 |
+| X2 | 66.945/102.184 | 66.830 | 4.858/8.977 | 1.132 | 2.987 |
+| X3 | 57.618/103.365 | 57.468 | 4.002/9.487 | 1.318 | 4.167 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
 Uma execução com entrada fornecida pode alcançar código ausente no fluxo
@@ -73,9 +73,9 @@ de todos os campos. Cada índice por jogo aponta para os limites de cada ficha.
 
 | Jogo | Destinos ligados / distintos no despacho | Registros de fase | Ponteiros descritos | Campos descritos | Cenas integrais certificadas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 301/301 | 1.147 | 11.263 | 11.105 | 0 |
-| X2 | 301/301 | 1.427 | 13.588 | 12.289 | 0 |
-| X3 | 281/281 | 1.637 | 13.905 | 11.463 | 0 |
+| X1 | 301/301 | 1.147 | 11.266 | 11.105 | 0 |
+| X2 | 301/301 | 1.427 | 13.684 | 12.540 | 0 |
+| X3 | 281/281 | 1.637 | 13.965 | 11.498 | 0 |
 
 O [despacho](../native-dispatch/README.md) une os seletores indexados
 a instruções válidas. Os [eventos das fases](../native-placements/README.md)
@@ -95,9 +95,9 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 38.252 | 46 | 2 | 0 | 0 | 1 |
-| X2 | 38.607 | 116 | 1 | 1 | 1 | 2 |
-| X3 | 45.916 | 150 | 0 | 6 | 0 | 3 |
+| X1 | 38.213 | 46 | 2 | 0 | 0 | 1 |
+| X2 | 35.239 | 115 | 1 | 2 | 1 | 2 |
+| X3 | 45.747 | 150 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
    [X3](routine-index-x3.md). O link de cada limite abre `Open questions`

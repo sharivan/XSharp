@@ -1,0 +1,226 @@
+{
+  "id": "x2-shared-08b7a1",
+  "game": "X2",
+  "title": "Pararoid S-38 center from thirty HP through Buster slot reuse",
+  "summary": "X2 USA, $08:B7A1 at headerless file offset $0437A1. An every-other-visit fire input from close range yields four triples. Slots fill in ascending order and their owners survive impact, so several requests fail the quota comparison. The tenth ordinary shot takes the last three center HP before either deployment finishes its emergence.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-shared-01c9b1.md",
+    "docs/parity/native-code/x2/x2-shared-018b09.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "tools/parity/test_x2_pararoid_teardown.py",
+    "tools/parity/test_x2_pararoid_receivers.py",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_bank01_buster.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "tools/parity/test_x2_pararoid_full_hp.py"
+  ],
+  "blocks": [
+    {
+      "at": "08B79A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "D=$09D8. Ground request with DBR=$06.",
+      "notes": {
+        "08B79A": "Preserve the incoming offset index in scratch.",
+        "08B79F": "Compare the current weapon count to the observed cap of three.",
+        "08B7A1": "Both edges execute. The fourth pulse finds all three slots occupied.",
+        "08B7AA": "The current equipment byte is zero."
+      }
+    },
+    {
+      "at": "08B795",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Quota rejection. X is already eight bits on this branch.",
+      "notes": {
+        "08B795": "Also shared by the other firing path with X sixteen.",
+        "08B797": "Drop the request, with no new slot."
+      }
+    },
+    {
+      "at": "08B7C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search on each accepted pulse.",
+      "notes": {
+        "08B7C4": "The service returns Z set and a sixteen-bit slot index."
+      }
+    },
+    {
+      "at": "00DB02",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Search words at a stride of $40.",
+      "notes": {
+        "00DB04": "Candidate zero is $10D8.",
+        "00DB07": "Test both header bytes, including phase.",
+        "00DB0A": "First clear word wins.",
+        "00DB0E": "Advance through $1118 and $1158 in these triples.",
+        "00DB12": "Exclusive pool end. These attacks never exhaust it."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation result.",
+      "notes": {
+        "00DAFF": "Select byte A and set Z. X keeps the full address."
+      }
+    },
+    {
+      "at": "08B7C8",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Caller resumes with X sixteen.",
+      "notes": {
+        "08B7C8": "The failed allocation path is outside the sample.",
+        "08B7CA": "Classify the request and publish ID zero.",
+        "08B7CD": "This succeeds even for weapon zero.",
+        "08B7D0": "Store one plus the selected ID.",
+        "08B7D8": "Bit six of the direct-page status is clear."
+      }
+    },
+    {
+      "at": "08B7E4",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve the slot for a regular shot.",
+      "notes": {
+        "08B7E8": "Advance the same count used in the earlier cap test.",
+        "08B7EA": "Set the low header byte to one.",
+        "08B7F2": "No auxiliary request byte on this route."
+      }
+    },
+    {
+      "at": "08B7F9",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Branch target with the default equipment.",
+      "notes": {
+        "08B7F9": "Default the next slot byte to zero."
+      }
+    },
+    {
+      "at": "08B80D",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the firing index before returning.",
+      "notes": {
+        "08B817": "Index one selects a nonzero gate.",
+        "08B81E": "Set the player timer to sixteen.",
+        "08B826": "Double the supplied index for the launch offsets.",
+        "08B832": "Restore short indexes and consume the request."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Weapons in use, including active impact phases.",
+      "refs": [
+        "08B79D",
+        "08B7E8"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Cap three in both rooms.",
+      "refs": [
+        "08B79F"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending request.",
+      "refs": [
+        "08B797",
+        "08B7F0",
+        "08B834"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Launch index.",
+      "refs": [
+        "08B826"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Selected ID plus one.",
+      "refs": [
+        "08B7A3",
+        "08B7D0",
+        "08B811"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08B7C5",
+      "width": 3,
+      "target": "00DB02",
+      "use": "08B7C4",
+      "meaning": "Search the weapon pool."
+    },
+    {
+      "at": "08B7CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B7CA",
+      "meaning": "Resolve the selected shot."
+    },
+    {
+      "at": "08B830",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B82F",
+      "meaning": "Player firing pose service."
+    }
+  ],
+  "gaps": [
+    "Stage 01, independent marker 62 and 118 tests. Start at visit 2197 in the aligned room fixture from test_x2_pararoid_tube. Supply only pad, clock and queue reset thereafter. The scheduler, camera, floor, projectile motion, contacts, ownership and cleanup run continuously. Both deployments start the fight with X at 16, center at 30 and parasite at 36. These tests exclude other room events, the approach through the whole stage and display hardware.",
+    "For markers 62 and 118 respectively, T is the tenth center hit on 2775 and 2541. F is the first free body visit on 3054 and 2821. D is the lethal body hit at F+19.",
+    "Hold right on 2694–2719 and 2463–2486. Pulse $4000 every other visit starting on 2721 and 2488 through T. Relative launches are 0, 2 and 4 plus 14 times the group number 0–3. The first hit follows by 12 or 11 visits. Hits follow the same cadence through the first shot of the last triple. Each reads three at $06:F4C8. The lethal round enters phase six and the chassis receives one.",
+    "Omitting only the initial extra walk yields nine center contacts, three remaining HP and no chassis signal at T+14. This control bounds the measured effect of distance on these pulses. It does not establish a minimum firing interval for other positions.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B94–B98. Source comparison only. The center signal is generated by actual overlaps here. The timing from the last hit depends on the running chassis action, which matters when comparing the fixed disassembly interval in PararoidS38Armor."
+  ],
+  "dataReads": [
+    {
+      "at": "06AFDB",
+      "use": "08B817",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 1,
+      "meaning": "Ordinary firing gate."
+    }
+  ]
+}

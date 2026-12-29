@@ -1,0 +1,497 @@
+{
+  "id": "x2-shared-048f7b",
+  "game": "X2",
+  "title": "Pararoid S-38 falling pieces and the last center submissions",
+  "summary": "X2 USA, $04:8F7B at headerless file offset $020F7B. Five falling children alternate eligibility while the center and lower part continue to use the moving chassis. The queue receives both of those parts even as their headers are cleared, 128 updates after the body is free. Reading +$0E alone would overcount later submissions.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-shared-0489e9.md",
+    "docs/parity/native-code/x2/x2-shared-048994.md",
+    "docs/parity/native-code/x2/x2-shared-01c666.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-shared-01c9b1.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_pararoid_receivers.py",
+    "tools/parity/test_x2_pararoid_release.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38CenterVisual.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "tools/parity/test_x2_pararoid_teardown.py"
+  ],
+  "blocks": [
+    {
+      "at": "048B5F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 subtype $00.",
+      "notes": {
+        "048B61": "Lifecycle four selects the falling handler."
+      }
+    },
+    {
+      "at": "048CC8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 subtype $02.",
+      "notes": {
+        "048CCA": "Lifecycle four selects the falling handler."
+      }
+    },
+    {
+      "at": "048D5D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 subtype $04.",
+      "notes": {
+        "048D5F": "Lifecycle four selects the falling handler."
+      }
+    },
+    {
+      "at": "048DF2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 subtype $06.",
+      "notes": {
+        "048DF4": "Lifecycle four selects the falling handler."
+      }
+    },
+    {
+      "at": "048EB2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 subtype $08.",
+      "notes": {
+        "048EB4": "Lifecycle four selects the falling handler."
+      }
+    },
+    {
+      "at": "048F72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common fall dispatch.",
+      "notes": {
+        "048F74": "Start at zero on the release visit."
+      }
+    },
+    {
+      "at": "048F7B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize velocity once. Fall before testing the large retirement rectangle.",
+      "notes": {
+        "048F7B": "Set the local display parity gate.",
+        "048F7F": "Clear horizontal velocity.",
+        "048F81": "Clear vertical velocity.",
+        "048F87": "Low acceleration byte $40. In these runs vertical displacement grows by 64/256 each step.",
+        "048F8D": "Integrate on the request visit.",
+        "048F95": "Use the wider test after movement.",
+        "048F99": "Keep the header while carry is clear.",
+        "048F9B": "Clear on the 37th update counting the release itself."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement test. Carry survives the width restore.",
+      "notes": {
+        "00D81F": "Relative X lies in -64 through +319 in both runs.",
+        "00D82E": "Carry set at relative Y +288 or more. The measured path crosses from +286 to +295."
+      }
+    },
+    {
+      "at": "04914E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The separate display gate for ID $15.",
+      "notes": {
+        "049150": "Zero bypasses the parity test.",
+        "049157": "Released pieces skip odd clock values.",
+        "049159": "The smaller display window rejects relative Y +240 and above."
+      }
+    },
+    {
+      "at": "0489D8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Final chassis update at G+258.",
+      "notes": {
+        "0489DC": "Clear the chassis header.",
+        "0489E0": "The last half-pixel movement still runs."
+      }
+    },
+    {
+      "at": "0489E9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Center wrapper runs the range service after lifecycle logic.",
+      "notes": {
+        "0489EB": "The clear action returns here.",
+        "0489F2": "Still request the center after clearing its header."
+      }
+    },
+    {
+      "at": "048A37",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Center tests the full owner word.",
+      "notes": {
+        "048A3E": "The zero word appears on G+258.",
+        "048A43": "Select lifecycle four and clear local action.",
+        "048A4D": "Copy the final integer Y."
+      }
+    },
+    {
+      "at": "048AD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the center.",
+      "notes": {
+        "048AD2": "At G+259, before the wrapper runs its display service."
+      }
+    },
+    {
+      "at": "048FA0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Lower component wrapper.",
+      "notes": {
+        "048FA2": "Select lifecycle two or four.",
+        "048FA5": "Apply the range check even after lifecycle four."
+      }
+    },
+    {
+      "at": "048FD3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Lower component switches action at G+90.",
+      "notes": {
+        "048FDA": "Look for owner lifecycle four, action six.",
+        "048FE2": "Word $0C02 requests local action twelve while keeping lifecycle two.",
+        "048FEC": "Use current owner Y during the sink.",
+        "048FFC": "Owner signal suppresses contact and weapon calls."
+      }
+    },
+    {
+      "at": "049006",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Action table in the lower part.",
+      "notes": {
+        "049008": "Action twelve takes the debris path."
+      }
+    },
+    {
+      "at": "049072",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Lower part follows the sinking chassis.",
+      "notes": {
+        "04907E": "While the word matches, stay active.",
+        "049082": "At G+258 the owner is cleared. Select lifecycle four.",
+        "04908B": "Even clock values can still request a separate effect."
+      }
+    },
+    {
+      "at": "049091",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the lower part.",
+      "notes": {
+        "049091": "At G+259, before the wrapper returns to the display gate."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Actual group-four submissions. D is the selected child.",
+      "notes": {
+        "00D8DF": "Room remains in these runs.",
+        "00D8E5": "Move D into A16.",
+        "00D8E6": "DBR=$06. Store the slot address at $07C0 plus twice the count.",
+        "00D8EB": "The new count includes this word."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Per-part flag enabling the alternate-visit display check.",
+      "refs": [
+        "048F7B",
+        "04914E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Falling part velocity, initially zero.",
+      "refs": [
+        "048F81"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Low acceleration byte.",
+      "refs": [
+        "048F87"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Lower lifecycle and local action.",
+      "refs": [
+        "048FA0",
+        "048FE2",
+        "049082"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Chassis link from center or lower component.",
+      "refs": [
+        "048A39",
+        "048FD5",
+        "049074"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock parity tested separately for display and effects.",
+      "refs": [
+        "049152",
+        "049086"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Group-four queue count.",
+      "refs": [
+        "00D8DA",
+        "00D8EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Up to 32 slot addresses. The tests read the written words after each pass.",
+      "refs": [
+        "00D8E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048B6D",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048B61",
+      "meaning": "Release this part."
+    },
+    {
+      "at": "048CD6",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048CCA",
+      "meaning": "Release this part."
+    },
+    {
+      "at": "048D6B",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048D5F",
+      "meaning": "Release this part."
+    },
+    {
+      "at": "048E0F",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048DF4",
+      "meaning": "Release this part."
+    },
+    {
+      "at": "048ECF",
+      "width": 2,
+      "bank": "04",
+      "target": "048F72",
+      "use": "048EB4",
+      "meaning": "Release this part."
+    },
+    {
+      "at": "048F8E",
+      "width": 3,
+      "target": "00D98D",
+      "use": "048F8D",
+      "meaning": "Advance."
+    },
+    {
+      "at": "048F96",
+      "width": 3,
+      "target": "00D813",
+      "use": "048F95",
+      "meaning": "Retirement test."
+    },
+    {
+      "at": "048F9C",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "048F9B",
+      "meaning": "Clear."
+    },
+    {
+      "at": "04915A",
+      "width": 3,
+      "target": "00D859",
+      "use": "049159",
+      "meaning": "Display range test."
+    },
+    {
+      "at": "0489DD",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "0489DC",
+      "meaning": "Clear chassis."
+    },
+    {
+      "at": "0489E1",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "0489E0",
+      "meaning": "Final movement."
+    },
+    {
+      "at": "0489F3",
+      "width": 3,
+      "target": "00D859",
+      "use": "0489F2",
+      "meaning": "Center submission."
+    },
+    {
+      "at": "048AD3",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "048AD2",
+      "meaning": "Clear center."
+    },
+    {
+      "at": "048FA6",
+      "width": 3,
+      "target": "04914E",
+      "use": "048FA5",
+      "meaning": "Lower display gate."
+    },
+    {
+      "at": "04908E",
+      "width": 2,
+      "bank": "04",
+      "target": "049096",
+      "use": "04908D",
+      "meaning": "Effect request."
+    },
+    {
+      "at": "049092",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "049091",
+      "meaning": "Clear lower."
+    },
+    {
+      "at": "048F77",
+      "width": 2,
+      "bank": "04",
+      "target": "048F7B",
+      "use": "048F74",
+      "meaning": "Start falling."
+    },
+    {
+      "at": "048F79",
+      "width": 2,
+      "bank": "04",
+      "target": "048F8D",
+      "use": "048F74",
+      "meaning": "Continue falling."
+    },
+    {
+      "at": "0489FB",
+      "width": 2,
+      "bank": "04",
+      "target": "048AD2",
+      "use": "0489EB",
+      "meaning": "Clear center."
+    },
+    {
+      "at": "048FAC",
+      "width": 2,
+      "bank": "04",
+      "target": "048FD3",
+      "use": "048FA2",
+      "meaning": "Lower active."
+    },
+    {
+      "at": "048FAE",
+      "width": 2,
+      "bank": "04",
+      "target": "049091",
+      "use": "048FA2",
+      "meaning": "Lower clear."
+    },
+    {
+      "at": "04901C",
+      "width": 2,
+      "bank": "04",
+      "target": "049072",
+      "use": "049008",
+      "meaning": "Follow the sink."
+    }
+  ],
+  "gaps": [
+    "Stage 01 markers 62 and 118 independently, using the aligned single-encounter test_x2_pararoid_tube fixture. Start at visit 2197. Use the test_x2_pararoid_receivers approaches. Keep the pad mapper, $00:CE73 scheduler and camera motion through cleanup. The main runs change only center HP 30 to 3 before launching on 2726 or 2492 and saved body HP 36 to 1 before launching on 3037 or 2806. Both attacks are one-visit held $4000 inputs. Clock and queue setup are supplied every visit. These controls isolate the last hit of each phase. They omit the preceding damage history, other room actors and display hardware.",
+    "T is the center hit on 2743 or 2507. The chassis still has to signal acceptance at G, observed on 2923 or 2690. Body action $0E is requested at G+130. The first free body visit F is G+131, on 3054 or 2821. The second shot is timed to hit on F.",
+    "B96. At G+1 both delayed limbs enter the fall, at G+60 both intermediate parts, at G+90 the upper. Count k=1 on each request. Relative Y equals 120 + floor(k(k+1)/8) through k=37. The display rectangle admits k=1 through 30. Exactly 15 of those visits write the part to $07C0,X. At #62 the three sets of accepted steps relative to G are 2..30, 60..88 and 90..118 by twos. At #118 they are 1..29, 61..89 and 91..119 by twos. The headers clear at G+37, G+96 and G+126. This is the measured fall with vertical camera origins 286 or 1822.",
+    "In both rooms the zero-HP center and subtype $0A stay together. Both continue to be submitted on every visit through G+259. At F their pose indices are $00 and $8F. The chassis clears at G+258. The two child headers become zero one visit later at (2999,490) or (4011,2026), relative Y +204. That clear visit still stores both queue words. From G+260 the stale $81 values persist without either new submission. Queue acceptance is distinct from final pixel visibility.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison only. PararoidS38Components.Advance bases active on armor health when a receiver exists. PararoidS38CenterVisual.Advance assigns Visible from active. PararoidS38.DetachArmor retires the assembly on the body transition. The native center remains in the queue through 128 subsequent updates in this setup. Check the separate lower part as well as the center. This timing cannot identify the torso pixels by itself."
+  ]
+}

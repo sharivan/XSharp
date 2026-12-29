@@ -1,0 +1,182 @@
+{
+  "id": "x2-shared-01d784",
+  "game": "X2",
+  "title": "Slidame prior field range changes the lethal ladder visit",
+  "summary": "X2 USA, $01:D784 at headerless file offset $00D784. At Counter Hunter I marker 40, a single variable in camera follow changes the timing of the left field. A previous range request allows one-side damage in ladder action $2A on visit 323. When vertical follow removes the field from range, contact waits until visit 327 in the $26 transition.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-slidame.md",
+    "docs/parity/native-code/x2/x2-pool-f59a-03.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "tools/parity/test_x2_slidame_exit.py",
+    "tools/parity/test_x2_slidame_kick.py",
+    "tools/parity/test_x2_slidame_pressure.py",
+    "tools/parity/test_x2_slidame_contact.py",
+    "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameSideDevice.cs",
+    "tools/parity/test_x2_slidame_approach.py"
+  ],
+  "blocks": [
+    {
+      "at": "00CFFD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Regular field scan with D=$15D8 for the fifth left field.",
+      "notes": {
+        "00CFFF": "Clear bit seven. Previous $81 and $01 both leave one. Previous $80 and zero both leave zero.",
+        "00D001": "Select the handler for the occupied class."
+      }
+    },
+    {
+      "at": "01D780",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "At this field the parent checks have already passed. Enter in M8/X16.",
+      "notes": {
+        "01D782": "Load the remaining range byte before the current position update.",
+        "01D784": "Zero skips both calls. A later positive range comparison does not repeat this test in the current field visit.",
+        "01D786": "Resolve penetration and direction. On visit 323 the enabled field pushes player X from 872 to 876.",
+        "01D78A": "Apply the secondary contact pass."
+      }
+    },
+    {
+      "at": "00D834",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the range byte after moving this field.",
+      "notes": {
+        "00D839": "Subtract the old camera X. The field has already reached 861 on visit 323.",
+        "00D840": "Keep relative X from −96 through +351.",
+        "00D848": "Subtract the old camera Y from the field anchor 2911.",
+        "00D84F": "Unsigned compare after adding 80. Relative Y from −80 through +303 qualifies. The tested moving values are $FFFC, $FFFE, $FFFF, $0001 and $0001.",
+        "00D852": "Visit 326 is the first success in this five-visit window for the vertical follow control.",
+        "00D856": "Out of range, clear both request bits."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted range, M16/X8.",
+      "notes": {
+        "00D882": "Record $81. Contact will see the low bit on the next scan."
+      }
+    },
+    {
+      "at": "00DE41",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Camera follow with D=$1E58. It runs after the field and the body.",
+      "notes": {
+        "00DE43": "Preserve the camera X used by the range test.",
+        "00DE47": "Preserve the camera Y used by the range test.",
+        "00DE51": "Apply vertical focus. Only the lower target changes in the main paired ascent.",
+        "00DE5A": "Cap each vertical move to eight pixels in this fixture.",
+        "00DE5D": "Apply the remaining limits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fifth left field at D=$15D8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous range after the high-bit clear, then the next request.",
+      "refs": [
+        "00CFFF",
+        "01D782",
+        "00D856",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer scroll Y before camera follow.",
+      "refs": [
+        "00D848",
+        "00DE45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer scroll X before camera follow.",
+      "refs": [
+        "00D839",
+        "00DE41"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01D787",
+      "width": 3,
+      "target": "01D822",
+      "use": "01D786",
+      "meaning": "Primary contact gate."
+    },
+    {
+      "at": "01D78B",
+      "width": 3,
+      "target": "08D651",
+      "use": "01D78A",
+      "meaning": "Secondary pass."
+    },
+    {
+      "at": "00DE52",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEBD",
+      "use": "00DE51",
+      "meaning": "Vertical focus."
+    },
+    {
+      "at": "00DE55",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE9E",
+      "use": "00DE54",
+      "meaning": "Horizontal focus."
+    },
+    {
+      "at": "00DE58",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE7F",
+      "use": "00DE57",
+      "meaning": "Limit X."
+    },
+    {
+      "at": "00DE5B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE60",
+      "use": "00DE5A",
+      "meaning": "Limit Y."
+    },
+    {
+      "at": "00DE5E",
+      "width": 2,
+      "bank": "00",
+      "target": "00E08F",
+      "use": "00DE5D",
+      "meaning": "Clamp the result."
+    }
+  ],
+  "gaps": [
+    "The fixture supplies the actual foreground and type 3 marker, body slot, initial scroll at marker minus (128,112), player fall with +$2F=8 and 16 HP, default button mapping, clock and empty queues. Each pass from zero maps a raw pad at $00:E52E and runs $00:CE73 through its own return. The main routes have no later edits to player, actors, map, HP, contact or mode. Each independent control below specifies its intervention. Starts relative to markers 56, 55 and 40 are (0,+63), (−40,+15) and (−40,+31). The initial standing rectangle samples empty materials. The CPU still runs camera follow. The fixture supplies 0 to 256 focus bands on both axes ($1E82 and $1E86 each $0100) and verifies the original scroll after each main visit. A separate initial fork with both limits zero runs the same $00:DE41 on visit one, moves the camera by (+8,+8) and yields the same player state for these first two visits. No claim about camera admission, checkpoint bounds, adjacent events, visibility at these positions, asynchronous work, save restoration, rendering or frame time.",
+    "Use marker 40 with neutral controls through visit 240, Right on 241–252, Down on 253–296 and neutral on 297. Fork after 297, setting only the second copy's lower vertical focus target $1E82 to zero. Hold Up from 298 in both. At the end of 322 both players are at (872 + 208/256, 2995 + 64/256) with 16 HP, upward speed 376/256 and action $2A. Both fields are at (860,2911), but scroll Y is 2816 or 2995 and the flags at $15E6 are $81 or zero respectively.",
+    "On 323, the stable view permits contact and the body queues $8C with horizontal bits 2. The moving view skips both calls. Against the old scroll positions 2995, 2993 and 2992 on 323–325, the field stays beyond the upper margin. The updated camera reaches 2990 at the end of 325. At 326 the same field qualifies again after its contact check, while the player requests $26. On 327 player Y reaches 2967, X moves to 876 and contact $CA suffices for $8C. In both routes the initial 16 HP become $80, the direct lethal result. Neither reproduces a living lockup.",
+    "Independently replace just the flags at $15E6 before visit 323 by zero, one, $80 or $81 in both camera states. Only one and $81 cause damage. The refreshed range byte at the end of that visit always agrees with camera position, including when the overwritten value has reversed the damage outcome.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12. See docs/parity/cloud-reviews/field-reports-2026-12-27.md B37–B38 and docs/parity/x2-slidame-closed-fields.md at that revision. The comparison is source-only. SlidameSideDevice.cs lines 560–589 already checks contactVisible before contact and assigns it from −96 ≤ X < 352 and −80 ≤ Y < 304 relative to camera. SlidameFieldContact.Crushes allows one side on a ladder. These controls isolate a one-visit dependency in that model. The actual managed camera sample order, admission from a checkpoint and the visibility of the ladder in a normal run are separate questions."
+  ]
+}

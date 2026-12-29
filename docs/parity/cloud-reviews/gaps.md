@@ -6,9 +6,9 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 
 | Game | Unknown bytes | Uniform runs | Bytes in runs | Runs with targets | Other intervals | Other bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 83,895 | 50 | 70,473 | 0 | 843 | 13,422 |
-| X2 | 86,865 | 80 | 65,537 | 0 | 679 | 21,328 |
-| X3 | 155,018 | 118 | 122,987 | 0 | 941 | 32,031 |
+| X1 | 83,683 | 50 | 70,473 | 0 | 843 | 13,210 |
+| X2 | 85,932 | 80 | 65,537 | 0 | 722 | 20,395 |
+| X3 | 154,649 | 118 | 122,987 | 0 | 940 | 31,662 |
 
 ## X1
 
@@ -21,7 +21,6 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `99:9710` | `0C9710` | 360 |  |
 | `80:8EEF` | `000EEF` | 249 |  |
 | `86:BBBF` | `033BBF` | 216 |  |
-| `85:81F6` | `0281F6` | 204 |  |
 | `86:C2DA` | `0342DA` | 200 |  |
 | `86:D57D` | `03557D` | 198 |  |
 | `86:807B` | `03007B` | 184 |  |
@@ -36,6 +35,7 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `AF:AEE3` | `17AEE3` | 145 |  |
 | `86:C58D` | `03458D` | 142 |  |
 | `86:DFA0` | `035FA0` | 133 |  |
+| `98:CD40` | `0C4D40` | 128 |  |
 
 ### Repeated bytes by value
 
@@ -51,8 +51,6 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | High mirror | File | Bytes | Targets |
 | --- | --- | ---: | --- |
 | `A8:B000` | `143000` | 1,480 |  |
-| `87:DC95` | `03DC95` | 417 |  |
-| `86:A157` | `032157` | 393 |  |
 | `86:D390` | `035390` | 353 |  |
 | `86:C9EA` | `0349EA` | 332 |  |
 | `86:B85D` | `03385D` | 320 |  |
@@ -70,6 +68,8 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `86:8751` | `030751` | 233 |  |
 | `86:F74D` | `03774D` | 228 |  |
 | `86:F4EE` | `0374EE` | 227 |  |
+| `86:F0C3` | `0370C3` | 221 |  |
+| `80:E29A` | `00629A` | 214 |  |
 
 ### Repeated bytes by value
 
@@ -100,10 +100,10 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `86:EADF` | `036ADF` | 390 |  |
 | `86:A4A6` | `0324A6` | 371 |  |
 | `94:CC00` | `0A4C00` | 352 |  |
-| `81:E47A` | `00E47A` | 325 |  |
 | `80:F206` | `007206` | 284 | `00:F206` |
 | `86:BCF7` | `033CF7` | 274 |  |
 | `86:D305` | `035305` | 274 |  |
+| `86:BE51` | `033E51` | 272 |  |
 
 ### Repeated bytes by value
 

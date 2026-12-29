@@ -317,40 +317,72 @@ Order the independent left and right requests. An unsuccessful first call still 
 07:DE40   8   8   BIT $0B           ; Byte BIT copies source bits 7 and 6 to N and V.
 07:DE42   8   8   BPL $07:DE6C      ; Bit 7 clear bypasses the left mount.
 07:DE44   8   8   JSL $00DAE5       ; Find a free enemy slot.
-07:DE48   8   8   BNE $07:DE6A      ; A nonzero result skips the left writes.
-07:DE4A   8   8   INC $0000,X       ; Activate the new slot.
-07:DE4D   8   8   LDA #$2D
-07:DE4F   8   8   STA $000A,X       ; Set enemy ID $2D.
-07:DE52   8   8   LDA #$80
-07:DE54   8   8   STA $000B,X       ; Child source $80 sets mounted mode only.
-07:DE57   8   8   REP #$21          ; Use 16-bit A with carry clear.
-07:DE59  16   8   LDA $05
-07:DE5B  16   8   ADC #$FFF2        ; Add signed minus fourteen to parent X.
-07:DE5E  16   8   STA $0005,X       ; Store child integer X.
-07:DE61  16   8   LDA $08
-07:DE63  16   8   STA $0008,X       ; Seed integer Y.
-07:DE66  16   8   TDC               ; Capture the parent direct page.
-07:DE67  16   8   STA $000C,X       ; Store the back link in the child.
-07:DE6A  16   8   SEP #$30
+```
+
+### 07:DE48
+
+The allocator returns M8/X16. Stage 09 marker 84 fills the left mount before narrowing at $DE6A.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+07:DE48   8  16   BNE $07:DE6A      ; A nonzero result skips the left writes.
+07:DE4A   8  16   INC $0000,X       ; Activate the new slot.
+07:DE4D   8  16   LDA #$2D
+07:DE4F   8  16   STA $000A,X       ; Set enemy ID $2D.
+07:DE52   8  16   LDA #$80
+07:DE54   8  16   STA $000B,X       ; Child source $80 sets mounted mode only.
+07:DE57   8  16   REP #$21          ; Use 16-bit A with carry clear.
+07:DE59  16  16   LDA $05
+07:DE5B  16  16   ADC #$FFF2        ; Add signed minus fourteen to parent X.
+07:DE5E  16  16   STA $0005,X       ; Store child integer X.
+07:DE61  16  16   LDA $08
+07:DE63  16  16   STA $0008,X       ; Seed integer Y.
+07:DE66  16  16   TDC               ; Capture the parent direct page.
+07:DE67  16  16   STA $000C,X       ; Store the back link in the child. With all three carriers present D=$0D98 and X=$0E58, with M16/X16.
+07:DE6A  16  16   SEP #$30
+```
+
+### 07:DE6C
+
+Re-test bit six in byte mode after the optional left allocation.
+
+```asm
+; Source    M   X   Instruction       Interpretation
 07:DE6C   8   8   BIT $0B           ; Re-read both bits after the first request.
 07:DE6E   8   8   BVC $07:DE98      ; Bit 6 clear finishes.
 07:DE70   8   8   JSL $00DAE5       ; Independently request another enemy record.
-07:DE74   8   8   BNE $07:DE96      ; A full pool skips the right writes.
-07:DE76   8   8   INC $0000,X       ; Activate the second child.
-07:DE79   8   8   LDA #$2D
-07:DE7B   8   8   STA $000A,X       ; Set the same ID.
-07:DE7E   8   8   LDA #$C0
-07:DE80   8   8   STA $000B,X       ; Child source $C0 sets mount and facing.
-07:DE83   8   8   REP #$21
-07:DE85  16   8   LDA $05
-07:DE87  16   8   ADC #$000E        ; Add fourteen.
-07:DE8A  16   8   STA $0005,X       ; Store integer X.
-07:DE8D  16   8   LDA $08
-07:DE8F  16   8   STA $0008,X       ; Seed integer Y.
-07:DE92  16   8   TDC               ; Capture the same parent slot.
-07:DE93  16   8   STA $000C,X       ; Store its address. No write to child +$33 occurs.
-07:DE96  16   8   SEP #$30          ; Restore both byte widths.
-07:DE98   8   8   RTS
+```
+
+### 07:DE74
+
+The right allocation also returns M8/X16. Marker 74 writes the parent address as a word through a word index.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+07:DE74   8  16   BNE $07:DE96      ; A full pool skips the right writes.
+07:DE76   8  16   INC $0000,X       ; Activate the second child.
+07:DE79   8  16   LDA #$2D
+07:DE7B   8  16   STA $000A,X       ; Set the same ID.
+07:DE7E   8  16   LDA #$C0
+07:DE80   8  16   STA $000B,X       ; Child source $C0 sets mount and facing.
+07:DE83   8  16   REP #$21
+07:DE85  16  16   LDA $05
+07:DE87  16  16   ADC #$000E        ; Add fourteen.
+07:DE8A  16  16   STA $0005,X       ; Store integer X.
+07:DE8D  16  16   LDA $08
+07:DE8F  16  16   STA $0008,X       ; Seed integer Y.
+07:DE92  16  16   TDC               ; Capture the same parent slot.
+07:DE93  16  16   STA $000C,X       ; With all three carriers present D=$0D58 and X=$0E18. No write to child +$33 occurs.
+07:DE96  16  16   SEP #$30          ; Restore both byte widths.
+```
+
+### 07:DE98
+
+Both paths return to the carrier with byte registers.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+07:DE98   8   8   RTS               ; Return to $07:DC85.
 ```
 
 ### 00:DAE5
@@ -1293,6 +1325,7 @@ Establish which update first sees a script flag.
 - `XSharp.Tests/X2BariteLaserReviewTests.cs`
 - `XSharp.Tests/X2SemanticPlacementReviewTests.cs`
 - `XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel`
+- `tools/parity/test_x2_strike_receivers.py`
 
 ## Open questions
 
@@ -1305,3 +1338,4 @@ Establish which update first sees a script flag.
 - The script timing below counts local visits, not display frames. Native movement, terrain contact, weapon hits, drops, sprite submission and restricted-pass scheduling have additional external conditions. Full combat parity and frame-visible output remain unverified.
 - The selector timing is counted from the first visit that checks flags. Sequence 3 has 29 ordinary decrements before the one-visit release, then 15 before its terminal check. Sequence 8 has the same lead-in and ten later decrements. With uninterrupted calls an established mount attempts releases 161 visits apart. A fixed-height wall cycle takes 166 between releases because 60 visits of recovery precede another 60 of waiting. Variable-height alignment adds between one and 24 probes, at most 23 steps. These results count eligible visits only.
 - The XSharp beam regression disables automatic offscreen removal. The native camera test can clear +$0E during output, causing retirement before the next flight decrement. Flicker skips that output call on even counts below 20, leaving the earlier movement and contact call intact. No visible frame or hit outcome follows from the camera predicate alone.
+- B51. The original allocator returns with X16 at both mount constructors. See the new $07:DF4F review for the camera, marker order, damage and pull tests. Slot identities there assume one wall slot followed by three occupied carrier records.

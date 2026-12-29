@@ -1,0 +1,477 @@
+{
+  "id": "x2-shared-07d47b",
+  "game": "X2",
+  "title": "B57. Beetron charge, upper and lower wall changes and slot pressure",
+  "summary": "Entry $07:D47B at file $03D47B. Stage 04, DBR=$06, M8/X8, D=$0D18 in these runs. Two type 3 camera events reach three breakable columns. The impact visit posts request $22 and releases both links. Provided the spawn-distance gate still passes, the next actor visit consumes seven burst attempts, writes six maps from the top down, consumes sixteen column attempts and posts request $23 before the final explosion search. All 24 attempts occur even with no vacancies. A fresh player terrain sweep sees the new material immediately.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "docs/parity/native-code/x2/x2-shared-03cd05.md",
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-placements/x2.md",
+    "docs/enemies/native/review/X2-Beetron.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Beetron.cs",
+    "XSharp.Tests/X2BeetronReviewTests.cs",
+    "tools/parity/test_x2_beetron_walls.py"
+  ],
+  "blocks": [
+    {
+      "at": "07D112",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Search once each visit while waiting for either link.",
+      "notes": {
+        "07D116": "A failure on the second request leaves the first link reserved.",
+        "07D11A": "Only Z set enters the setup that advances +$34."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two ID $10 parameters during the small-slot scan.",
+      "notes": {
+        "03EACB": "Save no pending selector. The initial byte has already reached A.",
+        "03EACF": "$11 and $12 become byte displacements $44 and $48 in Y8.",
+        "03EAD0": "Bank $06, first fields at $E833 and $E837.",
+        "03EAF2": "Byte three supplies the queue class.",
+        "03EAF7": "Byte one supplies the group.",
+        "03EAFC": "Byte two supplies the initial program."
+      }
+    },
+    {
+      "at": "07D170",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use the resolved player terrain result.",
+      "notes": {
+        "07D175": "No horizontal contact one pixel short.",
+        "07D17C": "The middle cells pass. Solid caps stop the player but fail this comparison."
+      }
+    },
+    {
+      "at": "07D321",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "On 99 post three requests and wait.",
+      "notes": {
+        "07D327": "Selector three starts the body program.",
+        "07D32D": "Enable the extra interaction descriptor.",
+        "07D333": "Drill request $09 is consumed later on this visit.",
+        "07D33A": "Jet request $0F starts independently."
+      }
+    },
+    {
+      "at": "07D344",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the animation result from the preceding visit.",
+      "notes": {
+        "07D346": "Not taken 100 through 120. Taken on 121."
+      }
+    },
+    {
+      "at": "07D349",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Charge setup has no displacement.",
+      "notes": {
+        "07D34F": "Select body program five.",
+        "07D359": "Jet switches to $0E.",
+        "07D360": "Zero both speed words. X8 restored, A still wide.",
+        "07D368": "Store 120 before the first decrement.",
+        "07D36E": "Acceleration in 1/256 pixels. Movement starts on 122."
+      }
+    },
+    {
+      "at": "07D375",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement before motion.",
+      "notes": {
+        "07D375": "The final swept timers are 92 for event 45 and 87 for event 2."
+      }
+    },
+    {
+      "at": "07D382",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, sweep, then cap only the clear path.",
+      "notes": {
+        "07D382": "At moving visit n, unobstructed displacement is 12 n (n+1) subpixels until saturation.",
+        "07D38A": "Use the current body shape and actual foreground.",
+        "07D392": "The two controlled contact speeds are 672 and 792 subpixels."
+      }
+    },
+    {
+      "at": "07D3A2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Impact arrives before the foreground edit.",
+      "notes": {
+        "07D3A4": "Post $22 on either wall type.",
+        "07D3AA": "Submit the $3C impact argument.",
+        "07D3B0": "Body selector six precedes the decision.",
+        "07D3B8": "Only a resolved $33 enters $D403."
+      }
+    },
+    {
+      "at": "07D403",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release both links and defer the strip.",
+      "notes": {
+        "07D407": "Clear four header bytes per record.",
+        "07D415": "Clear the pointer pair. The next small-slot scan finds both free.",
+        "07D421": "Store action six. The current call still returns through the active tail."
+      }
+    },
+    {
+      "at": "07D670",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Guard the next visit using both shared spawn words.",
+      "notes": {
+        "07D678": "Both signs tested at 767 and 768 pixels.",
+        "07D681": "X rejection skips all burst and edit work.",
+        "07D68F": "Y equality at 768 rejects with carry set."
+      }
+    },
+    {
+      "at": "07D47B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "On 150 or 155 begin the burst and distinguish the upper band.",
+      "notes": {
+        "07D47D": "Body selector seven.",
+        "07D483": "Enable the changed body descriptor.",
+        "07D487": "Disable the separate charge probe.",
+        "07D489": "Exactly seven searches before the map call.",
+        "07D493": "Y below 1408 selects the upper strip at (1776,1264)."
+      }
+    },
+    {
+      "at": "07D49A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Distinguish the two lower strips.",
+      "notes": {
+        "07D49D": "Y 1408 through 1663 selects (1776,1520). Higher values select (384,2704)."
+      }
+    },
+    {
+      "at": "07D4A4",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Use one selector for the strip and a second position table.",
+      "notes": {
+        "07D4A9": "Save 0, 1 or 2.",
+        "07D4AB": "$2A:A800 clears both displacements. No struck cell coordinates are supplied.",
+        "07D4B5": "Discard the adjacent byte after scaling by four.",
+        "07D4B9": "DBR restored to $06. First column X is eight pixels inside the selected wall.",
+        "07D4BF": "First column Y starts 24 pixels below the top.",
+        "07D4C9": "Sixteen further attempts."
+      }
+    },
+    {
+      "at": "07D717",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the first available slots in packed row order.",
+      "notes": {
+        "07D71E": "Start at six. BPL below includes the zero iteration.",
+        "07D723": "First search can reuse the former drill record.",
+        "07D727": "A failure skips the writes but advances Y.",
+        "07D738": "$C4, $C5, $C6, $C7, $C8, $CB, $CA in order.",
+        "07D743": "Add signed X offset to the integer body position.",
+        "07D74C": "Add signed Y offset."
+      }
+    },
+    {
+      "at": "07D755",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Join A16 success or A8 failure with word Y.",
+      "notes": {
+        "07D755": "Return to M8.",
+        "07D75B": "Fifth increment completes one record.",
+        "07D75E": "Enter the next attempt even after failure."
+      }
+    },
+    {
+      "at": "2AA8C2",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Commit the vertical strip in WRAM before queuing it.",
+      "notes": {
+        "2AA8C2": "DBR=$04 and D=0. Read one source map.",
+        "2AA8C4": "Before store i, exactly the first i destinations already hold their final words.",
+        "2AA8C8": "Check visibility for each cell after its write.",
+        "2AA8D9": "Advance the Y coordinate by one map.",
+        "2AA8DE": "Six stores even outside the update window.",
+        "2AA8E5": "Only a nonempty accepted range needs a submission."
+      }
+    },
+    {
+      "at": "2AA95A",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Split a vertical submission across the row boundary.",
+      "notes": {
+        "2AA95E": "All three cases have vertical step.",
+        "2AA960": "Two strips start at low Y $F0. One starts at $90."
+      }
+    },
+    {
+      "at": "07D4CB",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Column successes advance the placement cursor.",
+      "notes": {
+        "07D4CF": "A failed search skips the random and position writes.",
+        "07D4E2": "All sixteen successful parameters are $CC.",
+        "07D4E7": "One random advance per success, even if later steps exhaust the pool.",
+        "07D4F9": "Low nibble minus eight keeps X in the selected map.",
+        "07D506": "Advance Y four pixels."
+      }
+    },
+    {
+      "at": "07D514",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Finish without retrying lost effects.",
+      "notes": {
+        "07D516": "Consume all attempts.",
+        "07D51A": "Request $23 even with zero vacancies.",
+        "07D520": "Enter the primary retirement state.",
+        "07D522": "Direct retirement on the next visit in these runs."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the final column cursor with the actor position.",
+      "notes": {
+        "08E0F3": "Request $23, before testing for a 24th slot.",
+        "08E0FB": "Restore parent X.",
+        "08E100": "Restore parent Y.",
+        "08E106": "Parameter five and selector eight."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "The 24th search is independent of the preceding attempts.",
+      "notes": {
+        "08E0C3": "Call the same small-slot search again.",
+        "08E0C7": "At 23 vacancies the explosion is lost.",
+        "08E0CE": "With a free slot, write ID two.",
+        "08E0DA": "The high byte of the packed pair supplies parameter five."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $22",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Windup two before charge four. Cleared by the special impact.",
+      "refs": [
+        "07D341",
+        "07D372",
+        "07D423"
+      ]
+    },
+    {
+      "base": "Type 3 ID $22",
+      "offset": "+$36",
+      "size": 4,
+      "meaning": "Drill then jet slot pointers. Their header words clear before the next enemy visit.",
+      "refs": [
+        "07D32F",
+        "07D336",
+        "07D415",
+        "07D417"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F5E",
+      "size": 4,
+      "meaning": "Saved spawn X and Y used for action six.",
+      "refs": [
+        "07D672",
+        "07D683"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:2800",
+      "size": 2,
+      "meaning": "Word selected by X16. The two event 45 strips have a discontinuity after the first store.",
+      "refs": [
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Column X/Y after the map call. Replaced with body coordinates before the final effect search.",
+      "refs": [
+        "07D4BC",
+        "07D4C2",
+        "07D506",
+        "08E0FB",
+        "08E100"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D117",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07D116",
+      "meaning": "Admission search."
+    },
+    {
+      "at": "07D383",
+      "width": 3,
+      "target": "00D974",
+      "use": "07D382",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "07D38B",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07D38A",
+      "meaning": "Terrain response."
+    },
+    {
+      "at": "07D3AB",
+      "width": 3,
+      "target": "08DF87",
+      "use": "07D3AA",
+      "meaning": "Impact feedback."
+    },
+    {
+      "at": "07D48A",
+      "width": 2,
+      "target": "07D717",
+      "use": "07D489",
+      "meaning": "Burst loop.",
+      "bank": "07"
+    },
+    {
+      "at": "07D4AC",
+      "width": 3,
+      "target": "2AA800",
+      "use": "07D4AB",
+      "meaning": "Change maps."
+    },
+    {
+      "at": "2AA8C9",
+      "width": 2,
+      "target": "2AA8EF",
+      "use": "2AA8C8",
+      "meaning": "Collect the visible part.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AA8E6",
+      "width": 2,
+      "target": "2AA95A",
+      "use": "2AA8E5",
+      "meaning": "Select the display segments.",
+      "bank": "2A"
+    },
+    {
+      "at": "07D4E8",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07D4E7",
+      "meaning": "Column jitter."
+    },
+    {
+      "at": "07D51B",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "07D51A",
+      "meaning": "Last effect."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Search after request $23."
+    }
+  ],
+  "gaps": [
+    "Stage 04 event 45 has two controls, with camera origins (1584,1200) and (1584,1456). Event 2 uses (192,2640). After entry at visit zero and the two links, $00:CF10 resolves one rightward player step on visit 3. It reports $33 and leaves X seven pixels short of the wall. The same step against a solid cap returns $3B and the body waits. The probe holds camera and player after that sample, isolates the enemy and small-slot passes, and supplies empty presentation queues. These controls establish actor timing without measuring continuous user input or rendering.",
+    "The integer alignment gate opens on 98. The three selectors on 99 go to the body, drill and jet. The first 21 $D344 calls still see bit seven clear. The 22nd sees it set on 121. X motion begins on 122. With the same initial alignment at 98, the twelve-update counter in XSharp 999a448e Beetron.cs would already request horizontal thrust at 110 and move on 111.",
+    "B59 control. In the upper and middle approaches X takes damage on 143, before collision at 149. The entrance pair is 150 and 154. In each case $09FF receives 12 then $8C from an initial 16. At impact $07:D403 clears both links. After the bounds check the next pass changes maps and submits an update, even with no free effect slots. The following visit clears the body. The ordinary rebound and a weapon defeat follow separate paths.",
+    "B60 control. $07:D717 emits at most seven records, then $2A:A800 replaces the maps. Each later successful $CC placement consumes one random word and adds four to scratch Y. Request $23 still occurs at zero capacity. Only the 24th vacant slot can become the explosion here. XSharp 999a448e Beetron.Wall.cs uses the actual struck cell and a topology check. In the supplied geometry the same source IDs apply. Its OpenWall path requests one explosion with no two fragment loops. An isolated wrong-band test uses a controlled Y after $D403 and demonstrates the native fixed-coordinate rule. It does not establish a misplaced collision in normal play."
+  ],
+  "dataReads": [
+    {
+      "at": "06E7EF",
+      "count": 2,
+      "stride": 4,
+      "meaning": "ID $10 parameters $11 and $12 at $06:E833 and $06:E837.",
+      "uses": [
+        "03EAD0",
+        "03EAF7",
+        "03EAFC",
+        "03EAF2"
+      ],
+      "firstIndex": 68
+    },
+    {
+      "at": "06C95A",
+      "count": 7,
+      "stride": 5,
+      "meaning": "Seven ID $2B parameters with signed X and Y displacement words.",
+      "uses": [
+        "07D738",
+        "07D743",
+        "07D74C"
+      ]
+    },
+    {
+      "at": "06C97D",
+      "count": 3,
+      "stride": 4,
+      "meaning": "Column origin pairs for the three strips.",
+      "uses": [
+        "07D4B9",
+        "07D4BF"
+      ]
+    }
+  ]
+}

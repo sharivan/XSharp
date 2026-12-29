@@ -1,0 +1,591 @@
+{
+  "id": "x2-shared-07d6b6",
+  "game": "X2",
+  "title": "B59. Beetron deck, weapon priorities, player hurt and recoil",
+  "summary": "Entry $07:D6B6 at file $03D6B6. Stage 04, D=$0D18, DBR=$06, M8/X8. The active visit resolves the deck before movement, carries a rider after movement, checks weapon slots and finally tests the player with the surviving descriptor. The horn can reflect a shot without extending the player damage box. A normal shot onto the upper rear target can change the player test on the same visit. The two stage markers and all three B57 approaches use parameter zero.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "tools/parity/native_notes/x2-shared-07d47b.json",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-service-08ba64.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-beetron/README.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Beetron.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Tests/X2BeetronReviewTests.cs",
+    "tools/parity/test_x2_beetron_walls.py",
+    "tools/parity/test_x2_beetron_contacts.py"
+  ],
+  "blocks": [
+    {
+      "at": "07D1C8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Order matters when a weapon and the player both overlap.",
+      "notes": {
+        "07D1CC": "Resolve the temporary platform before dispatching the current action.",
+        "07D1D4": "Only a rider takes the displacement.",
+        "07D1D7": "Process the current weapon set after movement.",
+        "07D1DA": "A zero result continues directly to the player test.",
+        "07D1DC": "A negative result instead selects timed departure. See B60.",
+        "07D1E2": "Use the descriptor left by the final eligible weapon probe."
+      }
+    },
+    {
+      "at": "07D5FA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the deck, leaving only the high marker in +$2C.",
+      "notes": {
+        "07D5FD": "$06:C932, reflected center (+20,-11) with radii 15 and 7.",
+        "07D606": "Store $80 before resolving contact.",
+        "07D608": "Player shape is $A153 or $B045 in the boundary controls.",
+        "07D60C": "Return the body to $C928 or $C93C."
+      }
+    },
+    {
+      "at": "08CCAC",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Overlapping deck with at least seven pixels of vertical overlap.",
+      "notes": {
+        "08CCAF": "The overlap service added one. Values below eight enter the vertical branch.",
+        "08CCBF": "Limit displacement to six after DEC.",
+        "08CCC6": "At equal horizontal centers use the leftward correction.",
+        "08CCD3": "Only change integer player X.",
+        "08CCD7": "Set the player side flag. Leave the actor carry bit clear."
+      }
+    },
+    {
+      "at": "08CCDC",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "The top branch alone informs the actor that a rider is present.",
+      "notes": {
+        "08CCE2": "A player below the deck takes $CCFE instead.",
+        "08CCE7": "Set actor bit zero even when the top correction is zero.",
+        "08CCE9": "Contact bit four for the player.",
+        "08CCF7": "Zero at Y -31, one at -30, two at -29 through -25."
+      }
+    },
+    {
+      "at": "08CCFE",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the underside or finish the top correction.",
+      "notes": {
+        "08CD02": "The negative marker at +$2C skips the local crush path.",
+        "08CD1E": "Limit downward correction to three pixels.",
+        "08CD25": "Leave the fractional Y byte untouched.",
+        "08CD29": "Bit eight below, four above."
+      }
+    },
+    {
+      "at": "07D21E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Select lift from tracking.",
+      "notes": {
+        "07D222": "Ignore the high marker and test only rider flags.",
+        "07D224": "Side and underside continue to target selection.",
+        "07D226": "Cancel incoming vertical speed on the top contact.",
+        "07D230": "Enter lift without moving."
+      }
+    },
+    {
+      "at": "07D288",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "While carrying, compare the direction selector and recheck support.",
+      "notes": {
+        "07D28E": "The first substate climbs. The second adjusts around the stored height.",
+        "07D295": "Resolve terrain before carrying the player.",
+        "07D2B0": "Switch the jet on direction change.",
+        "07D2B9": "The first visit without a rider clears the action after integration."
+      }
+    },
+    {
+      "at": "07D2BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to alignment on dismount.",
+      "notes": {
+        "07D2BE": "Clear action and substate."
+      }
+    },
+    {
+      "at": "07D2C7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Test the original Y minus 320 before integrating.",
+      "notes": {
+        "07D2CF": "Target Y 2336 at the entrance.",
+        "07D2D3": "Equality still climbs.",
+        "07D2D7": "At 2335 + 240/256 preserve upward speed 88 for one visit."
+      }
+    },
+    {
+      "at": "07D2F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the opposite acceleration above the target.",
+      "notes": {
+        "07D2FC": "Smaller unsigned world Y keeps the selector at zero.",
+        "07D304": "The next upward speed in the crossing control is 80."
+      }
+    },
+    {
+      "at": "07D611",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the integer displacement after the action.",
+      "notes": {
+        "07D618": "A side contact cannot enter the carry helper.",
+        "07D61A": "Move the rider by the corrected displacement.",
+        "07D625": "Only a rider reaches this additional branch when player bit eight is set."
+      }
+    },
+    {
+      "at": "07D6B6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Run the weapon scans in priority order.",
+      "notes": {
+        "07D6BA": "Without bit two, retain the prior row and begin at $C946.",
+        "07D6BC": "Temporary row zero. A buster can bounce.",
+        "07D6C0": "Horn center (+54,0), radii 5 and 11.",
+        "07D6CD": "Set row three even on an empty weapon scan.",
+        "07D6D1": "Upper rear center (-12,-20), radii 13 and 9.",
+        "07D6DC": "On a damaging nonfatal upper hit the same player pass still uses $C946.",
+        "07D6E0": "Otherwise select the active body and probe again."
+      }
+    },
+    {
+      "at": "07D6E8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select the ordinary body.",
+      "notes": {
+        "07D6F0": "Use the post-edit descriptor if bit four is set.",
+        "07D6F2": "Center (+13,0), radii 39 and 11."
+      }
+    },
+    {
+      "at": "07D6F7",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Install the selected shape.",
+      "notes": {
+        "07D6F7": "Center (0,-2), radii 30 and 15 for contact after editing.",
+        "07D6FA": "The next $08:D865 comparison reads this offset."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Accumulate descriptor radii with word indexes and byte loads.",
+      "notes": {
+        "08D8A5": "X holds one of the five actor descriptor offsets.",
+        "08D8A9": "Y holds the player or shot descriptor.",
+        "08D8B0": "Vertical radius at offset three."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Mirror only the signed X offset here.",
+      "notes": {
+        "08D8D7": "Read two bytes then mask to one. The high byte is also the signed Y field.",
+        "08D8E7": "Beetron faces right, so the horn displacement -54 becomes +54."
+      }
+    },
+    {
+      "at": "08D925",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Read Y only after horizontal overlap.",
+      "notes": {
+        "08D925": "Offset one, with the adjacent radius discarded.",
+        "08D930": "Sign-extend a negative displacement."
+      }
+    },
+    {
+      "at": "08DAB9",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Separate the response table from ordinary subtraction.",
+      "notes": {
+        "08DAB9": "Word at twice the row index.",
+        "08DAC0": "Row origin plus weapon selector becomes Y16.",
+        "08DAD4": "Read a byte. The normal buster reaches $B2, $FE or $124 relative to $F3A4.",
+        "08DADF": "The horn entry $80 selects response index zero."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate player hurt after the weapon result.",
+      "notes": {
+        "08D75A": "The first activation pass can lack visibility until the presentation tail.",
+        "08D764": "An already pending player request skips the ordinary comparison.",
+        "08D76E": "$C950 is no longer selected here.",
+        "08D774": "Pass the inclusive overlap to the player response."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary unmounted player contact.",
+      "notes": {
+        "08D963": "The Beetron damage byte is four.",
+        "08D96C": "Prevent another immediate player hit.",
+        "08D971": "Write the $8E request.",
+        "08D986": "Without armor bit $04 take all four points.",
+        "08D98E": "At D=$0D18 reduce the request through the ordinary actor path."
+      }
+    },
+    {
+      "at": "07D426",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the sign before each rebound update.",
+      "notes": {
+        "07D428": "At relative 90 speed is already zero.",
+        "07D42A": "Visits 57 through 89 accelerate by 24 and integrate."
+      }
+    },
+    {
+      "at": "07D42F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First recoil gate.",
+      "notes": {
+        "07D431": "First two stationary checks fail. Visit 92 passes."
+      }
+    },
+    {
+      "at": "07D434",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the partner programs, keeping the horn enabled.",
+      "notes": {
+        "07D436": "Clear bit one. The remaining mask is $02.",
+        "07D43A": "Request body program four.",
+        "07D444": "Jet selector $10.",
+        "07D44B": "Drill selector $0B."
+      }
+    },
+    {
+      "at": "07D455",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second recoil gate.",
+      "notes": {
+        "07D457": "First passes on relative 114."
+      }
+    },
+    {
+      "at": "07D45A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Finish recovery.",
+      "notes": {
+        "07D45C": "Clear the remaining mask $02.",
+        "07D460": "Request body program zero.",
+        "07D46C": "Clear both velocity words.",
+        "07D476": "Return to alignment. The next scan can select a fresh windup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Beetron",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Temporary deck marker $80 plus rider bit zero.",
+      "refs": [
+        "07D606",
+        "08CCE7",
+        "07D222",
+        "07D618"
+      ]
+    },
+    {
+      "base": "Beetron",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Mask $02 enables the horn. Mask $04 changes the body.",
+      "refs": [
+        "07D6BA",
+        "07D6F0",
+        "07D45C"
+      ]
+    },
+    {
+      "base": "Beetron",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current shape offset in bank $06.",
+      "refs": [
+        "07D600",
+        "07D6C0",
+        "07D6D1",
+        "07D6FA"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Resolved left, right, top or underside bit. Actor carry is a separate flag.",
+      "refs": [
+        "08CCD7",
+        "08CD29"
+      ]
+    },
+    {
+      "base": "Beetron",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Initially row two. Horn scans temporarily select row zero and end on row three.",
+      "refs": [
+        "07D6BC",
+        "07D6CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D1CD",
+      "width": 2,
+      "target": "07D5FA",
+      "use": "07D1CC",
+      "meaning": "Temporary support.",
+      "bank": "07"
+    },
+    {
+      "at": "07D1D5",
+      "width": 2,
+      "target": "07D611",
+      "use": "07D1D4",
+      "meaning": "Rider transport.",
+      "bank": "07"
+    },
+    {
+      "at": "07D1D8",
+      "width": 2,
+      "target": "07D6B6",
+      "use": "07D1D7",
+      "meaning": "Scan weapons.",
+      "bank": "07"
+    },
+    {
+      "at": "07D1E3",
+      "width": 3,
+      "target": "08D752",
+      "use": "07D1E2",
+      "meaning": "Test the player."
+    },
+    {
+      "at": "07D609",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "07D608",
+      "meaning": "Resolve the deck."
+    },
+    {
+      "at": "07D61B",
+      "width": 3,
+      "target": "08CD2E",
+      "use": "07D61A",
+      "meaning": "Carry by integer displacement."
+    },
+    {
+      "at": "07D6C8",
+      "width": 3,
+      "target": "08D79A",
+      "use": "07D6C7",
+      "meaning": "Horn."
+    },
+    {
+      "at": "07D6D9",
+      "width": 3,
+      "target": "08D79A",
+      "use": "07D6D8",
+      "meaning": "Upper rear."
+    },
+    {
+      "at": "07D6E4",
+      "width": 3,
+      "target": "08D79A",
+      "use": "07D6E3",
+      "meaning": "Body."
+    },
+    {
+      "at": "07D42B",
+      "width": 3,
+      "target": "00D93A",
+      "use": "07D42A",
+      "meaning": "Rebound motion."
+    },
+    {
+      "at": "07D43B",
+      "width": 3,
+      "target": "08C690",
+      "use": "07D43A",
+      "meaning": "Recovery program."
+    }
+  ],
+  "gaps": [
+    "Coordinates are integer player centers minus Beetron origin. For $A153, deck X is inclusive from -1 to 41. Only Y -31 through -25 sets the carry bit. At (+20,0) the player moves left six and takes four damage while the body enters windup. At (+20,+5) the player moves down three and the body keeps tracking. The conditional in XSharp 999a448e Beetron.cs:104 instead enters Lift on any nonempty side. The dash descriptor $B045 preserves the top interval and shifts the lower boundary.",
+    "The right-facing body $C928 has player contact from X -32 to 58 and Y -24 to 26 before deck correction. Player HP 16 becomes 12 with bit seven set, or 13 with armor mask $04. At (+59,0) X is safe even with the horn active. The profile in Beetron.cs selects contact damage three. Compare the unarmored case separately from the reduction.",
+    "Weapon row zero reflects a rightward normal shot at X 45 through 63 relative to the stationary body. The same shot reaches the vulnerable front at 44. The hit on a vulnerable row sends a normal, intermediate or full shot through damage three, five or eight. These probes publish real buster slots then position them at chosen offsets. They establish collision results without requiring a player firing cadence.",
+    "Count the first aligned visit as zero. The $3B cap control hits at 56. Rebound reaches zero speed on 89 but does not retire the attack flags there. The first animation gate passes on 92 and the second on 114. A fresh alignment occurs on 115. In XSharp 999a448e a nonnegative speed on 90 clears Rebound immediately. Camera, player coordinates and starting height are controlled here. No live rendering or input timing was measured."
+  ],
+  "dataReads": [
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Base body. Signed X and Y followed by radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51496
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Deck. Signed X and Y followed by radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51506
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Changed body. Signed X and Y followed by radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51516
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Upper rear. Signed X and Y followed by radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51526
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Horn. Signed X and Y followed by radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51536
+    },
+    {
+      "at": "06F3A4",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Directory words for row zero.",
+      "use": "08DAB9"
+    },
+    {
+      "at": "06F3A4",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Directory words for rows two and three.",
+      "use": "08DAB9",
+      "firstIndex": 4
+    },
+    {
+      "at": "06F3A4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Row two normal response.",
+      "use": "08DAD4",
+      "firstIndex": 254
+    },
+    {
+      "at": "06F3A4",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Normal and intermediate responses.",
+      "use": "08DAD4",
+      "firstIndex": 178
+    },
+    {
+      "at": "06F3A4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Full-charge response.",
+      "use": "08DAD4",
+      "firstIndex": 181
+    },
+    {
+      "at": "06F3A4",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Normal and intermediate responses.",
+      "use": "08DAD4",
+      "firstIndex": 292
+    },
+    {
+      "at": "06F3A4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Full-charge response.",
+      "use": "08DAD4",
+      "firstIndex": 295
+    }
+  ]
+}

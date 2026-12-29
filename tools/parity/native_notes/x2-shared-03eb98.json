@@ -1,0 +1,706 @@
+{
+  "id": "x2-shared-03eb98",
+  "game": "X2",
+  "title": "B91. Sole Solar stem and charge through one full height cycle",
+  "summary": "Entry $03:EB98 at file $01EB98, DBR $06, M8/X8 and D at the active effect. Small ID $10 at $03:EAC3 consumes subtype $09 for the stem and $0A for the charge. Both become mode one, selector offset $0C and a nonzero submit flag. The body keeps both addresses. A later command $1D on the active stem only selects another sequence.",
+  "sources": [
+    "docs/parity/native-sole-solar/README.md",
+    "docs/parity/native-placements/x2.md",
+    "docs/parity/native-code/x2/x2-actor-sole-solar.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolar.cs",
+    "tools/parity/test_x2_solar_stem.py",
+    "tools/parity/test_x2_solar_slots.py",
+    "tools/parity/test_x2_solar_descent.py"
+  ],
+  "blocks": [
+    {
+      "at": "00AD38",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Stage resource callback. Resolve stage 02 and the selected set with DBR $2A.",
+      "notes": {
+        "00AD41": "DBR $2A for the relative offsets and descriptor reads.",
+        "00AD59": "X = 4 selects the stage-02 directory.",
+        "00AD60": "X = $38, $3A or $42 selects set 0, 1 or 5.",
+        "00AD66": "Six bytes per key until $FF."
+      }
+    },
+    {
+      "at": "00AD6D",
+      "count": 43,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the per-key attribute after the task has progressed.",
+      "notes": {
+        "00AD72": "The isolated callback uses the established loader poll control.",
+        "00AD83": "Transfer setup publishes the low index.",
+        "00AD96": "Merge the field shifted right three places.",
+        "00ADAC": "Key $15 yields $2D in sets 0 and 1 and $29 in set 5. Key $3C yields $2B in all three.",
+        "00ADB6": "Advance six bytes."
+      }
+    },
+    {
+      "at": "00AEE4",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the low index for the key.",
+      "notes": {
+        "00AEF4": "Key $15 yields $60 in sets 0 and 1 or zero in set 5."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Read the actor pair with DBR $06.",
+      "notes": {
+        "00DA2F": "Entry $1A gives sheet $15.",
+        "00DA34": "Key $15 also supplies both small-object descriptors.",
+        "00DA42": "The actor gets the full attribute."
+      }
+    },
+    {
+      "at": "07AE30",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body on visit zero.",
+      "notes": {
+        "07AE36": "Body list selector two.",
+        "07AE3A": "Retain the starting flags before facing changes.",
+        "07AE5B": "No charge.",
+        "07AE5D": "No stem yet.",
+        "07AE61": "Save the whole-pixel base height."
+      }
+    },
+    {
+      "at": "07AE77",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the original mask and run the current phase before submission.",
+      "notes": {
+        "07AE79": "The odd charge step can clear the mask again.",
+        "07AE90": "The stem uses its own later submission."
+      }
+    },
+    {
+      "at": "07AEAF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small slot before the first dormant visit.",
+      "notes": {
+        "07AEB7": "All seven single-column controls find a slot."
+      }
+    },
+    {
+      "at": "07AEBC",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Give the stem the parent X, a Y bias of 32 and effect subtype nine.",
+      "notes": {
+        "07AEBE": "Save the returned 16-bit address.",
+        "07AEC8": "No fraction copied.",
+        "07AEDA": "The small-object setup consumes nine later on this visit.",
+        "07AEE2": "Dispatch via byte offset $0C.",
+        "07AEE5": "Enable the eventual display call.",
+        "07AEEA": "Clear bits one through three before the small slot reads its key.",
+        "07AEF1": "Commit the dormant phase only after reservation."
+      }
+    },
+    {
+      "at": "07AF44",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply each of the 64 rise deltas before updating the link.",
+      "notes": {
+        "07AF4B": "Visits 18 through 81."
+      }
+    },
+    {
+      "at": "07AF86",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Turn before reserving the charge at 142.",
+      "notes": {
+        "07AF8B": "This turn does not rewrite the earlier stem.",
+        "07AF94": "The available slot is $1838 at marker 11."
+      }
+    },
+    {
+      "at": "07AF99",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve a second small object at the body coordinates.",
+      "notes": {
+        "07AF99": "Second saved address.",
+        "07AFA5": "Subtype ten selects another descriptor.",
+        "07AFAA": "The facing bit now comes from the turned body.",
+        "07AFBA": "Nonzero submit flag after first clearing it.",
+        "07AFC6": "No vertical bias."
+      }
+    },
+    {
+      "at": "07AFD8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Consult the applied light for cancellation.",
+      "notes": {
+        "07AFE3": "Visit 151 selects retraction with both links still active."
+      }
+    },
+    {
+      "at": "07AFE8",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Clear only the parent palette mask on odd bright visits.",
+      "notes": {
+        "07AFF1": "Visits 143, 145, 147 and 149 in the cycle control."
+      }
+    },
+    {
+      "at": "07B1CD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Drop the second reservation on entry to retraction.",
+      "notes": {
+        "07B1D3": "Clear the charge active and mode bytes.",
+        "07B1D9": "The stem address remains intact."
+      }
+    },
+    {
+      "at": "07B1FD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance toward the base and copy the new height.",
+      "notes": {
+        "07B205": "A separate visit detects the restored height.",
+        "07B20B": "Visits 223 through 286."
+      }
+    },
+    {
+      "at": "07B225",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate route after lethal damage.",
+      "notes": {
+        "07B22D": "Command $1D goes to an already active stem.",
+        "07B239": "Clear both nested charge bytes."
+      }
+    },
+    {
+      "at": "07B357",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate integer coordinates to two different anchors.",
+      "notes": {
+        "07B358": "Widen both registers and clear carry. Rise and lowering enter with byte widths.",
+        "07B361": "Write stem Y + 32 relative to the body.",
+        "07B366": "Write the same integer X.",
+        "07B36B": "A zero second link skips the other pair.",
+        "07B374": "Charge follows at body height."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a fresh subtype and resolve the sheet, attributes, list and selector.",
+      "notes": {
+        "03EAC5": "Mode one skips descriptor initialization.",
+        "03EACB": "Clear the request byte before resolving it.",
+        "03EAD0": "DBR $06. Y = 36 or 40 selects key $15.",
+        "03EADA": "Independent late sample of the low index.",
+        "03EAE4": "The masked parent flags do not take this branch. A forced bit two does.",
+        "03EAE6": "Keep only bits four through six.",
+        "03EAEA": "Only the low nibble is merged here.",
+        "03EAF2": "Four for the stem and zero for the charge.",
+        "03EAFC": "Selector $1B or $1C on the same sheet.",
+        "03EAFF": "First visit selects the pose without list submission."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch after setup.",
+      "notes": {
+        "03EB05": "Both links now use offset $0C."
+      }
+    },
+    {
+      "at": "03EB98",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Change the established selection only when commanded.",
+      "notes": {
+        "03EB9E": "At 155 use $1D directly on sheet $15. No subtype lookup.",
+        "03EBA2": "Consume once."
+      }
+    },
+    {
+      "at": "03EBA6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance before testing the display byte.",
+      "notes": {
+        "03EBAC": "Forcing zero suppresses submission without changing the lower dispatch byte."
+      }
+    },
+    {
+      "at": "03EBAF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Test this object against its own display window.",
+      "notes": {
+        "03EBAF": "Same test as the parent."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the shared sheet pointer.",
+      "notes": {
+        "08C6A5": "Index 63 for sheet $15.",
+        "08C6AD": "Read the bank of $2F:B01C."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Reject individual anchors outside the inner display window.",
+      "notes": {
+        "00D868": "Accepted relative X from −32 through 287.",
+        "00D877": "Accepted relative Y from −16 through 239.",
+        "00D87B": "Clear only this object’s draw marker."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the slot before checking the requested list.",
+      "notes": {
+        "00D882": "Can still be $81 when the list is full.",
+        "00D88C": "Zero, two and four select the three counters."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the charge if there is space.",
+      "notes": {
+        "00D8B5": "Do not write a 33rd word.",
+        "00D8BC": "Store this slot address."
+      }
+    },
+    {
+      "at": "00D8C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the body if there is space.",
+      "notes": {
+        "00D8CA": "Do not write a 33rd word.",
+        "00D8D1": "Store this slot address."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the stem if there is space.",
+      "notes": {
+        "00D8DF": "Do not write a 33rd word.",
+        "00D8E6": "Store this slot address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage loader",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Resource set selector.",
+      "refs": [
+        "00AD48"
+      ]
+    },
+    {
+      "base": "Upper WRAM",
+      "offset": "$7F8215",
+      "size": 1,
+      "meaning": "Low index for key $15.",
+      "refs": [
+        "00AEF4",
+        "00DA38",
+        "03EADA"
+      ]
+    },
+    {
+      "base": "Upper WRAM",
+      "offset": "$7F8315",
+      "size": 1,
+      "meaning": "Attribute byte for the same key.",
+      "refs": [
+        "00ADAC",
+        "00DA3E",
+        "03EAEA"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two slot addresses. Stem first, charge second.",
+      "refs": [
+        "07AE5D",
+        "07AEBE",
+        "07AF99",
+        "07B1D9",
+        "07B35A",
+        "07B369"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Dispatch offset and independent submit flag.",
+      "refs": [
+        "07AEE2",
+        "07AEE5",
+        "03EB03",
+        "03EBAA"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "07AEC2",
+        "07B366",
+        "07B36F"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Only the first link receives the bias.",
+      "refs": [
+        "07AECB",
+        "07B361",
+        "07B374"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Fresh subtype or subsequent command.",
+      "refs": [
+        "07AEDA",
+        "07AFA5",
+        "07B22D",
+        "03EAC9",
+        "03EB98"
+      ]
+    },
+    {
+      "base": "Slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display eligibility before list capacity.",
+      "refs": [
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Slot",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Flags and submit-list selector.",
+      "refs": [
+        "07AE36",
+        "07AEEC",
+        "07AFAC",
+        "07AFF1",
+        "03EAF0",
+        "03EAF5",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 3,
+      "meaning": "List lengths for charge, body and stem.",
+      "refs": [
+        "00D8B0",
+        "00D8C5",
+        "00D8DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03EB14",
+      "width": 2,
+      "target": "03EB98",
+      "use": "03EB05",
+      "meaning": "Offset $0C on either small object.",
+      "bank": "03"
+    },
+    {
+      "at": "00D88F",
+      "width": 2,
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Charge list.",
+      "bank": "00"
+    },
+    {
+      "at": "00D891",
+      "width": 2,
+      "target": "00D8C5",
+      "use": "00D88C",
+      "meaning": "Body list.",
+      "bank": "00"
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Stem list.",
+      "bank": "00"
+    },
+    {
+      "at": "07AE31",
+      "width": 3,
+      "target": "00DA22",
+      "use": "07AE30",
+      "meaning": "Initialize the actor."
+    },
+    {
+      "at": "07AEB4",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07AEB3",
+      "meaning": "Request the stem."
+    },
+    {
+      "at": "07AF91",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07AF90",
+      "meaning": "Request the charge."
+    },
+    {
+      "at": "07AF4C",
+      "width": 2,
+      "target": "07B357",
+      "use": "07AF4B",
+      "meaning": "Propagate the rise.",
+      "bank": "07"
+    },
+    {
+      "at": "07B20C",
+      "width": 2,
+      "target": "07B357",
+      "use": "07B20B",
+      "meaning": "Propagate the descent.",
+      "bank": "07"
+    },
+    {
+      "at": "03EB00",
+      "width": 3,
+      "target": "08C690",
+      "use": "03EAFF",
+      "meaning": "First selection."
+    },
+    {
+      "at": "03EB9F",
+      "width": 3,
+      "target": "08C690",
+      "use": "03EB9E",
+      "meaning": "Replacement selection."
+    },
+    {
+      "at": "03EBB0",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EBAF",
+      "meaning": "Independent display check."
+    }
+  ],
+  "gaps": [
+    "Stage 02 callbacks for sets 0, 1 and 5 are independent from the actor runs. These tests sample resource keys and transfer metadata with no comparison of displayed graphics. Every real column uses the published key pair for its chosen set. The trip through the changing set selectors remains separate.",
+    "At event 86 the earlier ID $21 also takes a small slot on visit zero. This shifts the stem to $1838. At the six other crossings the first link points to $1818. Initialization is visit zero. The stem reserves on one and first submits on two.",
+    "At event 11 a stationary target above and right keeps the open body high. Switching light to two on visit 151 cancels charging. The charge still submits on 151 and is gone on 152. Returning light to zero on 250 permits another rise on 304 with the same stem. Each of the 64 rise and 64 lowering visits copies integer coordinates.",
+    "Visibility tests use a cleared list for each lane. With 32 earlier submissions the stem still sets +$0E while the pointer write is skipped. The list checks establish eligibility and slot identity only. No pixel output or final layer order is inferred.",
+    "A second branch starts with a charged buster at visit 143. At 155 the active stem changes its selector to $1D, bypassing the first-visit descriptor lookup. It still has sheet $15 and lane four when it follows the body down on 157."
+  ],
+  "dataReads": [
+    {
+      "at": "2AB2D4",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 02 directory.",
+      "use": "00AD59",
+      "firstIndex": 4
+    },
+    {
+      "at": "2AB2D4",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Sets zero and one.",
+      "use": "00AD60",
+      "firstIndex": 56
+    },
+    {
+      "at": "2AB2D4",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Set five.",
+      "use": "00AD60",
+      "firstIndex": 66
+    },
+    {
+      "at": "2AB2D4",
+      "count": 4,
+      "stride": 6,
+      "meaning": "Stage key descriptors through the final complete record.",
+      "uses": [
+        "00AD66",
+        "00AD79",
+        "00AD7E",
+        "00AD8A",
+        "00AD86",
+        "00AD8F"
+      ],
+      "firstIndex": 895
+    },
+    {
+      "at": "2AB2D4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Sentinel key only.",
+      "use": "00AD66",
+      "firstIndex": 919
+    },
+    {
+      "at": "2AB2D4",
+      "count": 4,
+      "stride": 6,
+      "meaning": "Stage key descriptors through the final complete record.",
+      "uses": [
+        "00AD66",
+        "00AD79",
+        "00AD7E",
+        "00AD8A",
+        "00AD86",
+        "00AD8F"
+      ],
+      "firstIndex": 920
+    },
+    {
+      "at": "2AB2D4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Sentinel key only.",
+      "use": "00AD66",
+      "firstIndex": 944
+    },
+    {
+      "at": "2AB2D4",
+      "count": 3,
+      "stride": 6,
+      "meaning": "Stage key descriptors through the final complete record.",
+      "uses": [
+        "00AD66",
+        "00AD79",
+        "00AD7E",
+        "00AD8A",
+        "00AD86",
+        "00AD8F"
+      ],
+      "firstIndex": 1020
+    },
+    {
+      "at": "2AB2D4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Sentinel key only.",
+      "use": "00AD66",
+      "firstIndex": 1038
+    },
+    {
+      "at": "06A34D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Actor ID $1A gives sheet and key $15.",
+      "uses": [
+        "00DA2F",
+        "00DA34"
+      ],
+      "firstIndex": 50
+    },
+    {
+      "at": "06E7EF",
+      "count": 2,
+      "stride": 4,
+      "meaning": "Fresh subtypes nine and ten. Key, sheet, selector, list.",
+      "uses": [
+        "03EAD0",
+        "03EAF7",
+        "03EAFC",
+        "03EAF2"
+      ],
+      "firstIndex": 36
+    },
+    {
+      "at": "2FA000",
+      "count": 1,
+      "stride": 3,
+      "meaning": "Shared sheet pointer.",
+      "uses": [
+        "08C6A5",
+        "08C6AD"
+      ],
+      "firstIndex": 63
+    }
+  ]
+}

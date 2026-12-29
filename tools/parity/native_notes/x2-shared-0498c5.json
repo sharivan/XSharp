@@ -1,0 +1,756 @@
+{
+  "id": "x2-shared-0498c5",
+  "game": "X2",
+  "title": "B90. Weather orb camera admission, weapon feedback and placement reuse",
+  "summary": "Entry $04:98C5 at file $0218C5, DBR $06, M8/X8 and D at the enemy. Stage 02 events 8, 22, 72 and 82 each admit ID $20 into an actor slot. The controller in the small pool is a separate placement. These controls keep a standing player 25 pixels left and six below each orb. On the third local visit the weapon pass initializes the shot, the orb takes damage and requests a weather change, then the small-slot owner processes the timer.",
+  "sources": [
+    "docs/parity/native-weather/README.md",
+    "docs/parity/native-placements/x2.md",
+    "docs/parity/native-code/x2/x2-actor-20.md",
+    "docs/parity/native-code/x2/x2-pool-f653-19.md",
+    "docs/parity/native-code/x2/x2-crystal-hunter.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Gameplay.X2/WeatherSelectionController.cs",
+    "tools/parity/test_x2_weather_orbs.py"
+  ],
+  "blocks": [
+    {
+      "at": "0498C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the even main byte.",
+      "notes": {
+        "0498C7": "The weapon writes byte offset six after a surviving Crystal Hunter hit."
+      }
+    },
+    {
+      "at": "0498D3",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and fall through into the live path.",
+      "notes": {
+        "0498D3": "ID $20 selects sheet $31 and key $3C.",
+        "0498E3": "Save mask $0E for reuse.",
+        "0498E5": "Zero contact damage.",
+        "0498E9": "Initial HP 64.",
+        "0498ED": "Queue offset four.",
+        "0498F8": "Descriptor $06:C8B9.",
+        "0498FE": "Use row one for incoming weapons.",
+        "04990A": "First transfer on visit zero."
+      }
+    },
+    {
+      "at": "04990D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether the default indication should be restored.",
+      "notes": {
+        "04990F": "Restore the saved bits at the start of another live visit.",
+        "049913": "The visit that begins with zero restores the default.",
+        "049915": "After Bubble Splash, decrement one to zero on 62."
+      }
+    },
+    {
+      "at": "049919",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the default transfer.",
+      "notes": {
+        "049919": "Second transfer on visit zero, then once per live visit with no indication."
+      }
+    },
+    {
+      "at": "04991C",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the player, test the weapon and submit a mapped request.",
+      "notes": {
+        "049920": "Solid correction precedes weapon contact.",
+        "049924": "Set player contact flags.",
+        "04992C": "Z clear for a hit. The first hit can be lethal.",
+        "049933": "Column 35 bypasses the mapping in the response control.",
+        "049935": "35 one-byte mapping entries.",
+        "04993D": "The queue refresh runs even for a duplicate.",
+        "049941": "Local indication is independent of queue acceptance.",
+        "049946": "Set 60 even when player HP suppressed the transfer."
+      }
+    },
+    {
+      "at": "049948",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select the surviving pose or enter depletion.",
+      "notes": {
+        "04994A": "Strip transient bit seven.",
+        "04994C": "Lethal requests arrive here after feedback.",
+        "049954": "Pose index zero for 1 through 31 HP, one for 32 through 63.",
+        "04995D": "Clear the saved attribute bits for the rest of this visit."
+      }
+    },
+    {
+      "at": "04995F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common live advance and outer-range check.",
+      "notes": {
+        "04995F": "Also reached on the lethal visit.",
+        "049967": "In range for relative X -64 through 319.",
+        "049969": "Clear the placement and release the slot."
+      }
+    },
+    {
+      "at": "04996D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after live release.",
+      "notes": {
+        "04996D": "The release helper returns with X16."
+      }
+    },
+    {
+      "at": "04996E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Submit in the inner range.",
+      "notes": {
+        "04996E": "Relative X -32 through 287."
+      }
+    },
+    {
+      "at": "049973",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the depleted path.",
+      "notes": {
+        "049975": "Mode four, step zero."
+      }
+    },
+    {
+      "at": "04997B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch depletion.",
+      "notes": {
+        "04997D": "Step two skips allocation."
+      }
+    },
+    {
+      "at": "049984",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "One set of ten attempts.",
+      "notes": {
+        "049986": "Advance the step before the first request.",
+        "049988": "First five use subtype $B6.",
+        "04999E": "Last five use subtype $B7.",
+        "0499B6": "Residual pose four.",
+        "0499C2": "Drop row nine runs even with zero vacancies."
+      }
+    },
+    {
+      "at": "0499C6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Residual draw and outer range.",
+      "notes": {
+        "0499CA": "A later outer miss skips rearming."
+      }
+    },
+    {
+      "at": "0499D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire without writing the placement.",
+      "notes": {
+        "0499D1": "At event 8 the flag at $7E:FA2A stays one."
+      }
+    },
+    {
+      "at": "0499D6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retained after the weapon sets mode six.",
+      "notes": {
+        "0499D8": "Restore attributes despite skipping the live path.",
+        "0499DA": "No range retirement, hit scan or indication decrement."
+      }
+    },
+    {
+      "at": "0499DF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Default source offset.",
+      "notes": {
+        "0499DF": "Y zero."
+      }
+    },
+    {
+      "at": "0499E3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a local indication.",
+      "notes": {
+        "0499EC": "Read the same mapping a second time.",
+        "0499F3": "The actual mapped command indices are 0, 1, 4 and 5."
+      }
+    },
+    {
+      "at": "0499F7",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Copy 16 words to the common indication buffer.",
+      "notes": {
+        "0499FC": "Zero HP bypasses all writes here.",
+        "049A03": "Low word of the source.",
+        "049A09": "Bank five completes the long pointer.",
+        "049A15": "M16/X8 with Y in bytes.",
+        "049A17": "Stage one word.",
+        "049A25": "Increment the request byte after the copy."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve type 3 ID and resource key.",
+      "notes": {
+        "00DA2D": "Twice 31 gives byte index 62.",
+        "00DA2F": "Sheet $31.",
+        "00DA34": "Graphics key $3C.",
+        "00DA38": "Read the first publication at this key.",
+        "00DA3E": "Read its companion attribute byte."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Select the script in bank $2F.",
+      "notes": {
+        "08C6A5": "Sheet $31 gives X=$0093.",
+        "08C6AD": "Fetch the bank byte at the next field.",
+        "08C6BD": "The selector displacement is relative to its base.",
+        "08C6C1": "The initial script cursor is $E73F."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the orb.",
+      "notes": {
+        "08C6DA": "Original widths restored."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Sum receiver and candidate radii.",
+      "notes": {
+        "08D8A5": "Receiver horizontal radius.",
+        "08D8B0": "Receiver vertical radius."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Apply signed and mirrored X adjustment.",
+      "notes": {
+        "08D8D7": "Word from receiver descriptor offset zero."
+      }
+    },
+    {
+      "at": "08D925",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Apply signed Y adjustment.",
+      "notes": {
+        "08D925": "Word from offset one, with the second byte masked."
+      }
+    },
+    {
+      "at": "018DD4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon dispatch and retained-object exit checks.",
+      "notes": {
+        "018DDD": "Wait until formation has left step two.",
+        "018DE1": "With the camera moved on 4, the marker is already zero when formation ends on 21."
+      }
+    },
+    {
+      "at": "018DE3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the retained body and rearm its placement.",
+      "notes": {
+        "018DE7": "Clear occupancy and mode together.",
+        "018DF0": "Read the placement link after clearing the body header.",
+        "018DFC": "Rearm the marker in WRAM bank $7E.",
+        "018E00": "Release the retained count."
+      }
+    },
+    {
+      "at": "018E1E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the receiver ID on the next weapon visit.",
+      "notes": {
+        "018E24": "Points to the orb at $0D18.",
+        "018E2D": "ID $20 takes the retained branch."
+      }
+    },
+    {
+      "at": "018E38",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Attach to the orb.",
+      "notes": {
+        "018E38": "Increment the retained count.",
+        "018E4C": "Write word six through X before the next actor walk.",
+        "018E5D": "No scene countdown in this control."
+      }
+    },
+    {
+      "at": "01B12B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Each effect candidate starts a new pool scan.",
+      "notes": {
+        "01B12E": "Word-zero vacancy test."
+      }
+    },
+    {
+      "at": "01B132",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the caller subtype only on success.",
+      "notes": {
+        "01B132": "Failure skips the entire record.",
+        "01B144": "Bit seven plus $36 or $37.",
+        "01B149": "No placement link."
+      }
+    },
+    {
+      "at": "01B157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller widths.",
+      "notes": {
+        "01B157": "M8/X8 for these ten requests."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Orb",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Mode and step. Crystal Hunter changes both in one write.",
+      "refs": [
+        "0498D9",
+        "049975",
+        "049986",
+        "018E4C"
+      ]
+    },
+    {
+      "base": "Orb",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low word of the placement pointer in bank $7E.",
+      "refs": [
+        "018DF0",
+        "018DFC"
+      ]
+    },
+    {
+      "base": "Orb",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. Mask $0E is saved at +$33.",
+      "refs": [
+        "0498DF",
+        "0498E3",
+        "04990F",
+        "04995D",
+        "0499D8"
+      ]
+    },
+    {
+      "base": "Orb",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-six descriptor for player and weapon contacts.",
+      "refs": [
+        "0498F8",
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ]
+    },
+    {
+      "base": "Orb",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact power, HP and damage row.",
+      "refs": [
+        "0498E5",
+        "0498E9",
+        "0498FE",
+        "049948"
+      ]
+    },
+    {
+      "base": "Orb",
+      "offset": "+$36",
+      "size": 3,
+      "meaning": "Long pointer to the indication source.",
+      "refs": [
+        "049A03",
+        "049A09",
+        "049A15"
+      ]
+    },
+    {
+      "base": "Orb",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remaining live updates before the default returns.",
+      "refs": [
+        "049902",
+        "049911",
+        "049915",
+        "049946"
+      ]
+    },
+    {
+      "base": "Crystal Hunter",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Pointer to the actor under the retained weapon.",
+      "refs": [
+        "018DE5",
+        "018E24",
+        "018E3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Effective weapon ID supplying the mapping column.",
+      "refs": [
+        "04992E",
+        "0499E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$04A0",
+      "size": 32,
+      "meaning": "Shared staging destination. Compare transfer offsets only.",
+      "refs": [
+        "049A17"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0498CB",
+      "width": 2,
+      "target": "0498D3",
+      "use": "0498C7",
+      "meaning": "Main mode 0.",
+      "bank": "04"
+    },
+    {
+      "at": "0498CD",
+      "width": 2,
+      "target": "04990D",
+      "use": "0498C7",
+      "meaning": "Main mode 2.",
+      "bank": "04"
+    },
+    {
+      "at": "0498CF",
+      "width": 2,
+      "target": "04997B",
+      "use": "0498C7",
+      "meaning": "Main mode 4.",
+      "bank": "04"
+    },
+    {
+      "at": "0498D1",
+      "width": 2,
+      "target": "0499D6",
+      "use": "0498C7",
+      "meaning": "Main mode 6.",
+      "bank": "04"
+    },
+    {
+      "at": "049980",
+      "width": 2,
+      "target": "049984",
+      "use": "04997D",
+      "meaning": "Depleted step 0.",
+      "bank": "04"
+    },
+    {
+      "at": "049982",
+      "width": 2,
+      "target": "0499C6",
+      "use": "04997D",
+      "meaning": "Depleted step 2.",
+      "bank": "04"
+    },
+    {
+      "at": "0498D4",
+      "width": 3,
+      "target": "00DA22",
+      "use": "0498D3",
+      "meaning": "ID and key."
+    },
+    {
+      "at": "049907",
+      "width": 3,
+      "target": "08C690",
+      "use": "049906",
+      "meaning": "Select pose."
+    },
+    {
+      "at": "04990B",
+      "width": 2,
+      "target": "0499DF",
+      "use": "04990A",
+      "meaning": "Default indication.",
+      "bank": "04"
+    },
+    {
+      "at": "049921",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "049920",
+      "meaning": "Player solid response."
+    },
+    {
+      "at": "049925",
+      "width": 3,
+      "target": "08D651",
+      "use": "049924",
+      "meaning": "Player flags."
+    },
+    {
+      "at": "049929",
+      "width": 3,
+      "target": "08D79A",
+      "use": "049928",
+      "meaning": "Weapon response."
+    },
+    {
+      "at": "04993E",
+      "width": 3,
+      "target": "07FD27",
+      "use": "04993D",
+      "meaning": "Queue request."
+    },
+    {
+      "at": "049942",
+      "width": 2,
+      "target": "0499E3",
+      "use": "049941",
+      "meaning": "Shot-dependent indication.",
+      "bank": "04"
+    },
+    {
+      "at": "04996A",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "049969",
+      "meaning": "Live retirement."
+    },
+    {
+      "at": "04998B",
+      "width": 3,
+      "target": "01B12B",
+      "use": "04998A",
+      "meaning": "First effect group."
+    },
+    {
+      "at": "0499A1",
+      "width": 3,
+      "target": "01B12B",
+      "use": "0499A0",
+      "meaning": "Second effect group."
+    },
+    {
+      "at": "0499D2",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "0499D1",
+      "meaning": "Depleted retirement."
+    },
+    {
+      "at": "0499DB",
+      "width": 3,
+      "target": "00D859",
+      "use": "0499DA",
+      "meaning": "Draw only."
+    }
+  ],
+  "gaps": [
+    "The two marker crossings in each case are controlled, without a continuous traversal between them. The owner is event 3 for the first two orbs or event 61 for the other two. Event 72 shares (3136,336) with type 1 ID $21 and type 3 ID $2B. Neither prevents the orb from receiving Crystal Hunter. Full actor pressure at event 8 leaves its flag clear. A later crossing can claim the row.",
+    "The $06:A38B pair selects sheet $31 and key $3C. Resource lookup is checked with synthetic distinct values in upper WRAM. Selection zero leaves the cursor at $2F:E73F and the first live advance leaves 15. The feedback pointer is $05:B820 plus Y. The controls compare addresses, widths and transfer counts only. No displayed colors or pixels are inferred.",
+    "A direct response control holds ordinary buster geometry fixed for IDs 0 through 35. The mapping is entered only below 35. Eight IDs produce four commands. Eighteen actual prepared firing requests at the same player position exercise seventeen contacts within visits 2 through 23. Charged Crystal Hunter selects ID $10 but never hits this orb in that window. The response-table control for $10 is separate.",
+    "On ordinary Crystal Hunter the surviving orb still has mode two after the hit. On the next weapon dispatch $01:8E4C stores word six at orb +$01. The draw-only handler stops the 60-count indication. At event 8 moving the camera 65 pixels past the orb on visit 4 clears its draw marker. The retained weapon releases both records and rearms the placement on visit 21. Bubble Splash instead reaches zero on 62 and restores the default indication on 63.",
+    "An isolated one-HP control with the same Crystal Hunter shot still edits the queue before changing to mode four on visit 2. On 3 it issues ten effect requests and a separate drop attempt. No failed reservation retries. An outer-range miss after that point leaves the placement consumed. The same miss while live clears the placement. Tests cover both horizontal edges of both windows."
+  ],
+  "dataReads": [
+    {
+      "at": "06A34D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Type 3 ID $20. Sheet and resource key.",
+      "uses": [
+        "00DA2F",
+        "00DA34"
+      ],
+      "firstIndex": 62
+    },
+    {
+      "at": "2FA000",
+      "count": 1,
+      "stride": 3,
+      "meaning": "Sheet $31. One long pointer.",
+      "uses": [
+        "08C6A5",
+        "08C6AD"
+      ],
+      "firstIndex": 147
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Orb offset pair and contact radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51385
+    },
+    {
+      "at": "06C8C3",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Surviving hit poses.",
+      "use": "049954"
+    },
+    {
+      "at": "06C8CB",
+      "count": 35,
+      "stride": 1,
+      "meaning": "All mapped and unmapped columns through ID $22 in the overlap control.",
+      "use": "049935"
+    },
+    {
+      "at": "06C8C5",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Local feedback source offsets for admitted commands.",
+      "use": "0499F3"
+    },
+    {
+      "at": "06C8C5",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Local feedback source offsets for admitted commands.",
+      "use": "0499F3",
+      "firstIndex": 4
+    },
+    {
+      "at": "06C8CB",
+      "count": 2,
+      "stride": 1,
+      "meaning": "The second lookup only runs for a mapped hit.",
+      "use": "0499EC",
+      "firstIndex": 7
+    },
+    {
+      "at": "06C8CB",
+      "count": 1,
+      "stride": 1,
+      "meaning": "The second lookup only runs for a mapped hit.",
+      "use": "0499EC",
+      "firstIndex": 12
+    },
+    {
+      "at": "06C8CB",
+      "count": 1,
+      "stride": 1,
+      "meaning": "The second lookup only runs for a mapped hit.",
+      "use": "0499EC",
+      "firstIndex": 14
+    },
+    {
+      "at": "06C8CB",
+      "count": 2,
+      "stride": 1,
+      "meaning": "The second lookup only runs for a mapped hit.",
+      "use": "0499EC",
+      "firstIndex": 16
+    },
+    {
+      "at": "06C8CB",
+      "count": 1,
+      "stride": 1,
+      "meaning": "The second lookup only runs for a mapped hit.",
+      "use": "0499EC",
+      "firstIndex": 21
+    },
+    {
+      "at": "06C8CB",
+      "count": 1,
+      "stride": 1,
+      "meaning": "The second lookup only runs for a mapped hit.",
+      "use": "0499EC",
+      "firstIndex": 23
+    }
+  ]
+}

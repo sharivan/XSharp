@@ -1,0 +1,486 @@
+{
+  "id": "x2-shared-07df4f",
+  "game": "X2",
+  "title": "Strike Chain on the Counter Hunter I wall and both carrier mounts",
+  "summary": "X2 USA, $07:DF4F at headerless file offset $03DF4F. The stage 09 type 3 marker 75 is a candidate for field report B51. Among 32 direct Barite Lasers in 13 streams it is the only right-facing one with two higher, mount-requesting $2C markers to its right inside the same 256 by 224 span. The hook can hit the wall laser before or during a pull. A regular hit takes its four HP in one pass. A charged shot needs four separate overlaps.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-barite-laser.md",
+    "docs/parity/native-code/x2/x2-actor-refleczer.md",
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "docs/parity/native-code/x2/x2-shared-01a874.md",
+    "docs/parity/native-code/x2/x2-service-019bcf.md",
+    "docs/parity/native-code/x2/x2-shared-0898cd.md",
+    "docs/parity/native-placements/x2.md",
+    "tools/parity/test_x2_solar_flight.py",
+    "tools/parity/test_x2_solar_chain.py",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/BariteLaser.cs",
+    "tools/parity/test_x2_strike_receivers.py"
+  ],
+  "blocks": [
+    {
+      "at": "0898CD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "D at the player. Supply a pending charged request or a fresh Shot edge.",
+      "notes": {
+        "0898CD": "Read the pending request.",
+        "0898CF": "A nonzero request can skip the edge check.",
+        "0898D3": "The ordinary shot needs bit six.",
+        "0898D7": "Use the falling pose base.",
+        "0898D9": "Set the pose scratch and let the weapon allocator install the ID."
+      }
+    },
+    {
+      "at": "08B781",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "After the pose helper. X still names the weapon.",
+      "notes": {
+        "08B781": "Read the low pose nibble after the call.",
+        "08B789": "In these trials the byte index becomes eight. The offsets are 25 horizontally and minus eight vertically.",
+        "08B78A": "Save the pose for initial placement.",
+        "08B78D": "Publish the pose used on return and pull."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common enemy setup with byte registers.",
+      "notes": {
+        "00DA24": "Select active processing.",
+        "00DA28": "Response row three survives wall and mounted setup."
+      }
+    },
+    {
+      "at": "07DEFD",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "After selecting signed wall-search speed. Receive a word shape pointer, then install body stats.",
+      "notes": {
+        "07DEFD": "The right-facing laser moves left toward the wall.",
+        "07DEFF": "Both mount sources and the wall use the same receiver shape.",
+        "07DF08": "Store four HP separately from the contact value two at +$26.",
+        "07DF10": "The direct marker with source $41 continues into wall search.",
+        "07DF18": "Sources $80 and $C0 enter carrier tracking.",
+        "07DF1C": "Use sequence two for the mounted child."
+      }
+    },
+    {
+      "at": "07DF20",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wall search. The first active receiver at marker 75 is at X=1831.",
+      "notes": {
+        "07DF20": "Advance toward the wall.",
+        "07DF24": "Refresh contacts at the new position.",
+        "07DF2C": "Wait for a horizontal bit.",
+        "07DF34": "Source bit zero selects fixed height."
+      }
+    },
+    {
+      "at": "07DF38",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement entry. Mounted defeat bypasses the placement pointer.",
+      "notes": {
+        "07DF3A": "The child uses parent validation in its phase.",
+        "07DF40": "The controlled wall remains inside the camera window.",
+        "07DF42": "A defeated direct marker also arrives here."
+      }
+    },
+    {
+      "at": "07DF46",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "After phase execution, with D on the laser and DBR $06.",
+      "notes": {
+        "07DF48": "Dispatch the phase selected by the even byte offset in X.",
+        "07DF4D": "Restore cached attributes before the weapon test.",
+        "07DF4F": "Scan weapons. Both mounts and the wall read row three.",
+        "07DF53": "Zero means no health response.",
+        "07DF55": "Positive feedback masks display attributes but permits another overlap next visit.",
+        "07DF57": "Negative schedules the defeat effects.",
+        "07DF5D": "The receiver requests drop class two independently of the charged hook request.",
+        "07DF63": "Wall source $41 clears the linked placement status.",
+        "07DF65": "Sources $80 and $C0 retain their parent slots when defeated."
+      }
+    },
+    {
+      "at": "07DF69",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Positive or zero return to the ordinary tail.",
+      "notes": {
+        "07DF6B": "Mask bits one through three. This does not set the +$30 damage gate.",
+        "07DF6D": "Maintain terrain contacts.",
+        "07DF71": "Check the player.",
+        "07DF75": "Attempt submission."
+      }
+    },
+    {
+      "at": "01992E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Regular extension. Compare the retained side material before spending another movement tick.",
+      "notes": {
+        "01992E": "Read the last terrain flags.",
+        "019932": "Only a side contact can latch.",
+        "019938": "Exclude $39.",
+        "01993C": "Exclude $3A.",
+        "019940": "Store phase six. The observed $3B wall is eligible.",
+        "019944": "Install the pull pose."
+      }
+    },
+    {
+      "at": "01A7A2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Charged extension. Compare the retained side material before spending another movement tick.",
+      "notes": {
+        "01A7A2": "Read the last terrain flags.",
+        "01A7A6": "Only a side contact can latch.",
+        "01A7AC": "Exclude $39.",
+        "01A7B0": "Exclude $3A.",
+        "01A7B4": "Store phase six. The observed $3B wall is eligible.",
+        "01A7B8": "Install the pull pose."
+      }
+    },
+    {
+      "at": "019990",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Regular pull. A crossing or a distance or player-side rejection requests cleanup.",
+      "notes": {
+        "019990": "Recompute the gun and compare it to the anchor.",
+        "019995": "Check distance and player contacts next.",
+        "019998": "Continue only on zero.",
+        "01999C": "Request cleanup.",
+        "01999E": "Clear both bytes of player vertical speed."
+      }
+    },
+    {
+      "at": "0199A5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Regular leftward displacement.",
+      "notes": {
+        "0199A5": "Widen A and clear carry.",
+        "0199A9": "A nonnegative high byte has a separate zero-extension path.",
+        "0199AB": "Fill the low byte before exchanging halves."
+      }
+    },
+    {
+      "at": "0199B3",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Regular pull with the fall offset retained throughout the scan slice.",
+      "notes": {
+        "0199B3": "Exchange bytes to sign-extend the whole-pixel step.",
+        "0199B7": "Write player X. The regular path subtracts four, the charged path six.",
+        "0199BC": "Pose index eight is retained.",
+        "0199C8": "The vertical offset is negative.",
+        "0199D5": "Align the player to hook Y plus eight."
+      }
+    },
+    {
+      "at": "01A7FD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Charged pull. A crossing or a distance or player-side rejection requests cleanup.",
+      "notes": {
+        "01A7FD": "Recompute the gun and compare it to the anchor.",
+        "01A802": "Check distance and player contacts next.",
+        "01A805": "Continue only on zero.",
+        "01A809": "Request cleanup.",
+        "01A80B": "Clear both bytes of player vertical speed."
+      }
+    },
+    {
+      "at": "01A812",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Charged leftward displacement.",
+      "notes": {
+        "01A812": "Widen A and clear carry.",
+        "01A816": "A nonnegative high byte has a separate zero-extension path.",
+        "01A818": "Fill the low byte before exchanging halves."
+      }
+    },
+    {
+      "at": "01A820",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Charged pull with the fall offset retained throughout the scan slice.",
+      "notes": {
+        "01A820": "Exchange bytes to sign-extend the whole-pixel step.",
+        "01A824": "Write player X. The regular path subtracts four, the charged path six.",
+        "01A829": "Pose index eight is retained.",
+        "01A835": "The vertical offset is negative.",
+        "01A842": "Align the player to hook Y plus eight."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Receiver direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit seven distinguishes the attached child. Bit six supplies facing.",
+      "refs": [
+        "07DF0E",
+        "07DF38",
+        "07DF61"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "The body and both mounts start with four HP.",
+      "refs": [
+        "07DF08"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "The common initializer selects response row three.",
+      "refs": [
+        "00DA28"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Terrain latch chooses phase six after weapon and actor contacts.",
+      "refs": [
+        "019940",
+        "01A7B4"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Horizontal contact flags from the last step.",
+      "refs": [
+        "01992E",
+        "01A7A2"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "The observed wall reports $3B.",
+      "refs": [
+        "019934",
+        "01A7A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X receives a four or six pixel signed displacement.",
+      "refs": [
+        "0199B7",
+        "01A824"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y receives hook Y minus the signed vertical gun offset.",
+      "refs": [
+        "0199D5",
+        "01A842"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F44",
+      "size": 1,
+      "meaning": "Gun pose index eight stays constant without another player update.",
+      "refs": [
+        "08B78D",
+        "0199BC",
+        "01A829"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0898DA",
+      "width": 2,
+      "bank": "08",
+      "target": "08B6E7",
+      "use": "0898D9",
+      "meaning": "Falling activation."
+    },
+    {
+      "at": "07DF1D",
+      "width": 3,
+      "target": "08C690",
+      "use": "07DF1C",
+      "meaning": "Mounted setup."
+    },
+    {
+      "at": "07DF21",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "07DF20",
+      "meaning": "Horizontal step."
+    },
+    {
+      "at": "07DF25",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07DF24",
+      "meaning": "Terrain probes."
+    },
+    {
+      "at": "07DF35",
+      "width": 2,
+      "bank": "07",
+      "target": "07E093",
+      "use": "07DF34",
+      "meaning": "Attachment sequence."
+    },
+    {
+      "at": "07DF43",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "07DF42",
+      "meaning": "Wall retirement."
+    },
+    {
+      "at": "07DF50",
+      "width": 3,
+      "target": "08D79A",
+      "use": "07DF4F",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "07DF58",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "07DF57",
+      "meaning": "Defeat effects."
+    },
+    {
+      "at": "07DF5E",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "07DF5D",
+      "meaning": "Receiver drop."
+    },
+    {
+      "at": "07DF66",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "07DF65",
+      "meaning": "Child retirement."
+    },
+    {
+      "at": "07DF6E",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07DF6D",
+      "meaning": "Terrain refresh."
+    },
+    {
+      "at": "07DF72",
+      "width": 3,
+      "target": "08D752",
+      "use": "07DF71",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "07DF76",
+      "width": 3,
+      "target": "00D859",
+      "use": "07DF75",
+      "meaning": "Submission."
+    },
+    {
+      "at": "019945",
+      "width": 3,
+      "target": "08C690",
+      "use": "019944",
+      "meaning": "Regular pull animation."
+    },
+    {
+      "at": "01A7B9",
+      "width": 3,
+      "target": "08C690",
+      "use": "01A7B8",
+      "meaning": "Charged pull animation."
+    },
+    {
+      "at": "019991",
+      "width": 2,
+      "bank": "01",
+      "target": "019B47",
+      "use": "019990",
+      "meaning": "Regular gun comparison."
+    },
+    {
+      "at": "019996",
+      "width": 2,
+      "bank": "01",
+      "target": "019B91",
+      "use": "019995",
+      "meaning": "Regular pull checks."
+    },
+    {
+      "at": "01A7FE",
+      "width": 2,
+      "bank": "01",
+      "target": "019B47",
+      "use": "01A7FD",
+      "meaning": "Charged gun comparison."
+    },
+    {
+      "at": "01A803",
+      "width": 2,
+      "bank": "01",
+      "target": "019B91",
+      "use": "01A802",
+      "meaning": "Charged pull checks."
+    }
+  ],
+  "gaps": [
+    "The fixture loads the stage foreground, places type 3 markers and runs four preparatory object passes in stages 06 and 09, five in 02 and sixteen in 08. Supply a falling player with Shot held and an edge for ordinary or request four for charged. The fall branch at $08:98CD writes pose base four before allocation. Age zero is the first $00:CEAB..CF10 pass after this request. The camera is fixed. The player can be displaced by the original object code. No intervening player physics, event admission, screen updates, scene services or late effect scans. The controls isolate collisions and leave a full playthrough unverified.",
+    "Stage 09. Camera (1792,1120), player (1888,1318), admission order 75, 74, 84 and 78. The wall record starts at (1832,1312). The elevated carrier records at (1848,1200) and (1960,1168) request inward-facing lasers. After four passes the two child positions are (1862,1199) and (1946,1167). The unarmed carrier is at (1912,1295). The mounts move with their carriers. The setup supplies plausible relative positions. The text report alone cannot verify the exact screenshot, colors, supporting platform or original camera.",
+    "Marker 75. The regular tip at X=1847 kills on age seven. Phase two resumes without moving until the next pass. Phase six starts on age 13 with tip X=1831. Ages 14–22 pull the player from X=1888 to 1852. The charged tip X values at ages 15–18 are 1845, 1839, 1836 and 1836. The first three hits leave 3, 2 and 1 HP. Phase six starts on 17. The last hit preserves that phase and the first pull runs on 18. Five pulls leave X=1858. Each shot requests cleanup on age 23 and clears on 24.",
+    "With only marker 75 and the player starting at X=1923, the ordinary tip kills at X=1846 on age 16. It reverses at X=1838 on 19 and crosses the gun at X=1902 on 35. Enemy contact alone does not guarantee a terrain latch.",
+    "Separate controls on 74 and 84 place the player 88 pixels from the carrier and six below, facing the mount. Normal kills on age 12. Charged hits four times at ages 17–20. Each parent stays active after the child retires. Stage 06 marker 14 is another wall candidate, Refleczer. It has five HP, dies on one ordinary overlap and takes five consecutive charged contacts, including two during pull.",
+    "Source comparison with XSharp master 999a448e642383ac27becbd99b747a622864db12 for docs/parity/cloud-reviews/field-reports-2026-12-27.md B51. X2StrikeChainControl distinguishes lethal selector six from ordinary damage selector eight. The receiver values matter for both damage and continuing motion. See the $08:DB02 comparison. No managed encounter has been run here."
+  ]
+}

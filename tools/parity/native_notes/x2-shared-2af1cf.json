@@ -1,0 +1,332 @@
+{
+  "id": "x2-shared-2af1cf",
+  "game": "X2",
+  "title": "Stage 03 checkpoint 4 from actor admission to the player completion signal",
+  "summary": "Entry $2A:F1CF at file $1571CF. M8/X8, DBR=$06, D at a 32-byte slot. Stage 03 event 72 at $29:E01D creates type 1 actor $41/00 at (1472,413). Its first pass sets lifetime two and submits before testing the player. Active passes wait for player action zero, request a window and follow its two status bytes. The window releases bit 7 at $1F3F after the actor has tested it. The actor then posts $B4 after the player has run. The player writes $FF to $1F36 on leaving the upper margin. The stage reads this sign later in the same pass.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-08c615.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-checkpoints/README.md",
+    "docs/parity/native-placements/x2.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel",
+    "tools/parity/test_x2_stage03_signal.py",
+    "tools/parity/test_x2_gator_wave.py",
+    "tools/parity/test_x2_crab_rematch.py"
+  ],
+  "blocks": [
+    {
+      "at": "2AF1C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route a slot with D=$1878 in the stage fixture.",
+      "notes": {
+        "2AF1C4": "Lifetime, in bytes. The actor reaches this call with X8.",
+        "2AF1C6": "Read a word in bank $2A. Zero takes the separate initialization path."
+      }
+    },
+    {
+      "at": "2AF1CF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the first record before submitting.",
+      "notes": {
+        "2AF1D1": "Set lifetime two. Action zero is left alone.",
+        "2AF1D3": "Discard this byte even if the allocator preserved a nonzero value.",
+        "2AF1D7": "Resource key $39.",
+        "2AF1DB": "Group $9F.",
+        "2AF1DF": "Load record zero. The initial duration is $80.",
+        "2AF1E3": "Tail transfer without decrementing or checking the player."
+      }
+    },
+    {
+      "at": "2AF1E7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch action before testing the shared clock gate.",
+      "notes": {
+        "2AF1E9": "Zero waits for arrival, two reads the sign, four follows $1F50 and six returns directly.",
+        "2AF1EF": "Any nonzero value skips the tick, including a positive one.",
+        "2AF1F1": "Advance even on the visit that changes the record if the gate permits.",
+        "2AF1F5": "Both branches reach the submission helper."
+      }
+    },
+    {
+      "at": "2AF241",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the sign in action two.",
+      "notes": {
+        "2AF244": "The slot runs before the window and still takes this branch on visit 287.",
+        "2AF248": "On 288 switch to the inert action first.",
+        "2AF24A": "Player +$A3 receives $B4 after its own update."
+      }
+    },
+    {
+      "at": "2AF273",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a slot forced to lifetime four.",
+      "notes": {
+        "2AF273": "The test confirms the cleared header and retained ID. This path is independent of action four."
+      }
+    },
+    {
+      "at": "02E668",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release the sign with D=$1898 in the window.",
+      "notes": {
+        "02E66A": "Prepare the final action. The small slot itself is cleared on the next pass.",
+        "02E66E": "Clear only bit seven of $1F3F."
+      }
+    },
+    {
+      "at": "08B601",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Advance $34/04 with D=$09D8.",
+      "notes": {
+        "08B601": "Subtract the positive speed magnitude from the fixed-point Y position.",
+        "08B608": "Carry clear stays within the camera guard.",
+        "08B60C": "The eighteenth move from Y 415 sets $1F36 to $FF before actor dispatch.",
+        "08B60F": "Return the player to $18/00."
+      }
+    },
+    {
+      "at": "009BC8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the signal with D=0 after the actor passes.",
+      "notes": {
+        "009BCB": "The sign changes the branch outcome on visit 315. The fixture stops before $9BCD."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime byte. Only zero initializes and four retires.",
+      "refs": [
+        "2AF1C4",
+        "2AF1D1"
+      ]
+    },
+    {
+      "base": "Small actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Action six retains lifetime two.",
+      "refs": [
+        "2AF1E7",
+        "2AF248"
+      ]
+    },
+    {
+      "base": "Small actor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Resource key.",
+      "refs": [
+        "2AF1D7"
+      ]
+    },
+    {
+      "base": "Small actor D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script duration. Starts at $80 and decrements only when $1F51 is zero.",
+      "refs": [
+        "2AF1DF",
+        "2AF1F1"
+      ]
+    },
+    {
+      "base": "Small actor D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script group.",
+      "refs": [
+        "2AF1DB"
+      ]
+    },
+    {
+      "base": "Small actor D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared before selection.",
+      "refs": [
+        "2AF1D3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Sign shared by the small actor and window. Exhaustion leaves the old sign intact.",
+      "refs": [
+        "2AF241",
+        "02E66E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Separate script clock gate.",
+      "refs": [
+        "2AF1EC"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Written by the player and read by the stage in that order.",
+      "refs": [
+        "08B60C",
+        "009BC8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AF1C9",
+      "width": 2,
+      "target": "2AF1CF",
+      "use": "2AF1C6",
+      "meaning": "Initialization.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF1CB",
+      "width": 2,
+      "target": "2AF1E7",
+      "use": "2AF1C6",
+      "meaning": "Active dispatch.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF1CD",
+      "width": 2,
+      "target": "2AF273",
+      "use": "2AF1C6",
+      "meaning": "Retirement.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF1F9",
+      "width": 2,
+      "target": "2AF201",
+      "use": "2AF1E9",
+      "meaning": "Wait for player action zero.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF1FB",
+      "width": 2,
+      "target": "2AF241",
+      "use": "2AF1E9",
+      "meaning": "Read window status.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF1FD",
+      "width": 2,
+      "target": "2AF261",
+      "use": "2AF1E9",
+      "meaning": "Follow the selector gate.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF1FF",
+      "width": 2,
+      "target": "2AF272",
+      "use": "2AF1E9",
+      "meaning": "Return directly.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF1E0",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AF1DF",
+      "meaning": "Select record zero."
+    },
+    {
+      "at": "2AF1E4",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AF1E3",
+      "meaning": "Initial submission."
+    },
+    {
+      "at": "2AF1F2",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AF1F1",
+      "meaning": "Conditional script tick."
+    },
+    {
+      "at": "2AF1F6",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AF1F5",
+      "meaning": "Active submission."
+    },
+    {
+      "at": "2AF24B",
+      "width": 3,
+      "target": "08DD38",
+      "use": "2AF24A",
+      "meaning": "Post $B4."
+    },
+    {
+      "at": "2AF274",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "2AF273",
+      "meaning": "Retire the small slot."
+    },
+    {
+      "at": "08B602",
+      "width": 2,
+      "target": "08C615",
+      "use": "08B601",
+      "meaning": "Upward step.",
+      "bank": "08"
+    },
+    {
+      "at": "08B605",
+      "width": 3,
+      "target": "00D813",
+      "use": "08B604",
+      "meaning": "Camera guard."
+    },
+    {
+      "at": "08B610",
+      "width": 2,
+      "target": "08BA86",
+      "use": "08B60F",
+      "meaning": "Finish departure.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "With seven clears, $1FD6..$1FD8 = $C0,$80,$80 and $1FAF initially zero, $00:9A71 reaches $9AF3. The loader chooses 03/4 and the return sets $1FAF to $40 and $D3 to $1E. Nine scans raise camera Y from 32 to 288, then clamp. Scan four admits three $33 actors at Y 400 and the $41 slot at $1878. Equality on scan eight still goes through the placement scanner. Scan nine copies player (1344,288) and posts the brightness task. With eight clears and no existing sign at $1FAF, two additional controls reach the same load via $9B13 and return $E0 and $18.",
+    "Actor visits start after the ninth scan. Visit 27 ends the player arrival at Y 415. The placement posts $9E and selector $18, replacing $40 with $20. The $2A window at $1898 runs immediately. Brightness releases $D3 on visit 29. From 30 the clock at $09CC increments twice per pass. With raw Start held from visit 159, worker $60 starts after that pass and writes two to $1F50 on 160. The actor selects record one on 161, then zero on 258 after worker retirement on 257. Status $1F51 suppresses the tick independently of both selectors.",
+    "On 287, window action six clears the sign after the earlier slot has checked it. The next visit posts $B4, switches to action six and never retries. The player starts $34/02 on 289 and reaches $34/04 on 297. Eighteen upward steps of $0AA6 begin on 298. The player reaches Y 223 plus 84/256 on 315. The earlier isolated starting coordinate Y 288 in x2-shared-08c615 requires only seven steps. Here the arrival and intervening wait change the starting point. The activation order and completion writer left open in x2-additional-checkpoints-03 are therefore established for these inputs.",
+    "Default 03.xlevel has the matching event and checkpoint IDs zero through three. The CPU test resolves record four through $06:A509 to $06:A78B. The campaign flags, completed loader jobs, drained queues, raw input and ordering of tasks relative to presentation are controlled. No live replay, full preceding victory, subsequent scene or managed scene execution is inferred."
+  ]
+}

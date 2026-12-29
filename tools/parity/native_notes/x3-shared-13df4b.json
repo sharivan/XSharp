@@ -1,0 +1,855 @@
+{
+  "id": "x3-shared-13df4b",
+  "game": "X3",
+  "title": "Neon Tiger traverse, wall choices and diving claw",
+  "summary": "$13:DF4B (headerless file offset $09DF4B). Stage 08 row 107 at $3C:EFC0 admits type $56 at (7632,1408). With the original foreground, a stationary player at X=7552 and a controlled first draw at t255, the four legs touch the left wall, ceiling, right wall and floor at t307, 327, 375 and 394. Starting the same choice with player X=7632 reverses facing and changes those contacts to t267, 307, 345 and 369. Action four takes just the first wall, waits for the turn and starts a 30-visit countdown. Its draw can start leg one immediately, queue a volley or select the dive. A dive lands even when all eight child slots are busy.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00fcb5.md",
+    "docs/parity/native-code/x3/x3-shared-13ded0.md",
+    "docs/parity/native-code/x3/x3-shared-13e3bf.md",
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-25.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-placements/x3.md",
+    "docs/parity/native-dispatch/x3.md",
+    "tools/parity/test_x3_neon_guard.py",
+    "tools/parity/test_x3_dispatch_boundaries.py",
+    "tools/parity/test_x3_neon_traverse.py",
+    "XSharp.Bosses.X3/Controllers/NeonTigerControl.cs",
+    "XSharp.Bosses.X3/Controllers/NeonTigerTerrain.cs",
+    "XSharp.Tests/X3NeonTigerControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13DE48",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select one combat action before the hit scan.",
+      "notes": {
+        "13DE48": "M8/X8, binary arithmetic, DBR=$06. D=$0D18 in the stage 08 probe. The even offset selects a bank $13 near address.",
+        "13DE4A": "The saved return is to $DE4D. An action can tail-jump through several layers and still return directly to the hit scan."
+      }
+    },
+    {
+      "at": "13DF4B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action two. Dispatch the outer step.",
+      "notes": {
+        "13DF4B": "Read +$03 directly as a byte offset. Leg number and leg step have separate storage."
+      }
+    },
+    {
+      "at": "13DF56",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Begin the first leg.",
+      "notes": {
+        "13DF56": "Clear leg and leg step together. The idle decision did not clear +$3A.",
+        "13DF5E": "Tail-enter the leg helper in this visit. There is no check of its returned carry here."
+      }
+    },
+    {
+      "at": "13DF61",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Call the leg helper on every active visit.",
+      "notes": {
+        "13DF61": "Preserve a near return to $DF64.",
+        "13DF64": "C=0 retains step two. A wall contact clears carry again before returning.",
+        "13DF68": "C=1 selects step four on an odd-leg contact or a completed even-leg turn."
+      }
+    },
+    {
+      "at": "13DF6B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Wait for bit 7 and advance the leg number.",
+      "notes": {
+        "13DF6D": "BPL tests the sign of the script byte. Bit 6 alone cannot advance the leg.",
+        "13DF6F": "Advance the zero-based leg. In the first route this executes at t320, 328, 388 and 404.",
+        "13DF75": "Compare with four using the sign flag. Values one to three start a new leg.",
+        "13DF7D": "Dispatch its setup immediately. There is no intervening idle visit."
+      }
+    },
+    {
+      "at": "13DF80",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Return to idle after the fourth leg.",
+      "notes": {
+        "13DF80": "Clear action, outer step, leg and leg step.",
+        "13DF8A": "Set script zero at t404 in the left-first control and t379 in the right-first one."
+      }
+    },
+    {
+      "at": "13DF8F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action four. Approach one wall.",
+      "notes": {
+        "13DF8F": "Use the same outer step arrangement with a different final state."
+      }
+    },
+    {
+      "at": "13DF9A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Start from the first leg.",
+      "notes": {
+        "13DF9A": "Clear both local fields even when a prior action left a stale step.",
+        "13DFA2": "The setup tail is shared with action two."
+      }
+    },
+    {
+      "at": "13DFA5",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Wait through movement, wall contact and turn.",
+      "notes": {
+        "13DFA8": "The t307 contact returns clear. The t319 turn returns set.",
+        "13DFAC": "Advance to four, leaving the leg helper at six."
+      }
+    },
+    {
+      "at": "13DFAF",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Set the wall flag and the countdown.",
+      "notes": {
+        "13DFB1": "Supplied $00, $40 and $7F keep waiting. $80 and $FF both pass.",
+        "13DFB5": "Select action six and clear the outer step.",
+        "13DFBB": "Set the selector consumed by the wall volley.",
+        "13DFBF": "At t320 write 30. The first decrement is at t321."
+      }
+    },
+    {
+      "at": "13DFC2",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Action six. Draw only on the byte timer expiry.",
+      "notes": {
+        "13DFC2": "The last nonzero value is one after t349. An injected zero decrements to 255.",
+        "13DFC8": "After 30 decrements consume one draw. Preserve the current facing.",
+        "13DFCF": "DBR=$06 supplies the four choices. Keys one and three alias the volley.",
+        "13DFD6": "Only action two starts a leg on this same visit.",
+        "13DFDA": "Skip leg zero. Leg one starts in the direction established by the wall turn.",
+        "13DFE2": "Launch setup at t350, flight latch at t351 and first movement on a later visit."
+      }
+    },
+    {
+      "at": "13DFE5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Leave the other choices pending.",
+      "notes": {
+        "13DFE7": "Set +$3B to one and leave +$3A unchanged. The dive does not need a fresh leg step.",
+        "13DFE9": "The unexpired timer returns here as well."
+      }
+    },
+    {
+      "at": "13DFEA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action eight. Dispatch the dive.",
+      "notes": {
+        "13DFEA": "Read +$03 after selection by the wall timer."
+      }
+    },
+    {
+      "at": "13DFF5",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Sample integer separation once and scale it into a signed movement word.",
+      "notes": {
+        "13DFF7": "Ignore both fractional bytes. In the wall fixture, 7552 minus 7454 gives 98.",
+        "13DFFD": "Three word shifts multiply by eight with wrap. The resulting step is separation divided by 32 in pixels.",
+        "13E000": "Store $0310 in the ordinary case. Controlled deltas of -4096 and +4096 both give $8000.",
+        "13E005": "Upward-positive $FE00 means two pixels down before acceleration.",
+        "13E00B": "Set the vertical decrement to 64/256. This block leaves +$1F intact.",
+        "13E013": "Start selector eleven. Movement begins on the next dispatch."
+      }
+    },
+    {
+      "at": "13E018",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Integrate before testing the corrected terrain result.",
+      "notes": {
+        "13E018": "With +$1F zero, n unobstructed steps add 784*n horizontal subpixels and 512*n + 32*n*(n+1) downward subpixels.",
+        "13E01C": "Resolve the map after movement. The 20th step at t371 lands at (7515,1447).",
+        "13E024": "Only bit 2 advances the state. An airborne miss returns without attempting a claw.",
+        "13E02C": "Set the child variant to zero before checking for a free record.",
+        "13E02E": "A free $1318 receives type $25, variant zero, step selector two and the parent address. The child has not run yet.",
+        "13E033": "Advance to four even on allocation failure. No retry occurs in this action.",
+        "13E037": "Start selector fifteen."
+      }
+    },
+    {
+      "at": "13E03C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release the dive on a terminal script marker.",
+      "notes": {
+        "13E03E": "Wait through t406 in the tested approach.",
+        "13E046": "Select idle at t407 with both action bytes cleared."
+      }
+    },
+    {
+      "at": "13E284",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch one leg step from the shared helper.",
+      "notes": {
+        "13E284": "Use even byte offset +$3A. The caller observes carry only on outer step two."
+      }
+    },
+    {
+      "at": "13E291",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Read one pair of velocities and an optional setup selector.",
+      "notes": {
+        "13E291": "Read the leg number 0..3. Double twice with byte A to index four-byte rows.",
+        "13E298": "DBR=$06 supplies a signed horizontal word for clear facing bit 6.",
+        "13E29D": "The second word is upward-positive vertical speed.",
+        "13E2A7": "A clear bit leaves X velocity negative. A set bit selects the word negation.",
+        "13E2B5": "Return to an undoubled byte index. Leg two has zero here.",
+        "13E2B8": "For leg two retain the prior script. Both t327 and t328 finish with +$14=$BD0D and +$0F=$80.",
+        "13E2C2": "C=0 after setup. No movement yet."
+      }
+    },
+    {
+      "at": "13E2C4",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Start flight only at a terminal marker.",
+      "notes": {
+        "13E2C6": "Read N from +$0F. A nonterminal visit returns C=0 without changing the step.",
+        "13E2CE": "Set flight before the first displacement. At t262 the position is still (7632,1447).",
+        "13E2D2": "The first two legs use five and the last two use six.",
+        "13E2D9": "Shared C=0 return for the wait and unresolved terrain paths."
+      }
+    },
+    {
+      "at": "13E2DB",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Move and use leg parity to choose the contact axis.",
+      "notes": {
+        "13E2DB": "Integrate both 24-bit coordinates with no acceleration step.",
+        "13E2DF": "Update contact bits and correct the coordinates on the loaded map.",
+        "13E2E5": "LSR puts the low leg bit into carry.",
+        "13E2EA": "Odd legs accept either floor or ceiling. A wall bit by itself cannot complete the leg.",
+        "13E2EE": "Tail-enter the common contact helper. Its SEC goes directly to the caller."
+      }
+    },
+    {
+      "at": "13E2F0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Even legs wait for a horizontal collision and then a turn.",
+      "notes": {
+        "13E2F2": "Mask both wall bits. Left yields two in the first route, right yields one.",
+        "13E2F6": "This near call consumes the same contact result locally.",
+        "13E2FB": "Select the turn wait.",
+        "13E2FD": "Branch back to CLC. Completion is deferred until the later turn."
+      }
+    },
+    {
+      "at": "13E2FF",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Clear flight and select the contact script.",
+      "notes": {
+        "13E2FF": "The same contact handler runs on both axes.",
+        "13E305": "Only the fourth leg issues the extra request before the table read.",
+        "13E30D": "Use the undoubled leg number. The two wall contacts both select seven.",
+        "13E314": "Return C=1. A near caller can replace this result."
+      }
+    },
+    {
+      "at": "13E316",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Keep waiting on the wall.",
+      "notes": {
+        "13E316": "Return C=0 without reversing facing."
+      }
+    },
+    {
+      "at": "13E318",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Turn exactly once at the terminal marker.",
+      "notes": {
+        "13E31A": "The sign of +$0F controls the wait.",
+        "13E320": "Toggle bit 6 alone. The first route changes $29 to $69 at t319 and back at t387.",
+        "13E324": "Request selector eight.",
+        "13E328": "C=1 lets the caller write outer step four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even combat action offset. Idle zero, traverse two, one-wall four, choice six, dive eight and volley ten.",
+      "refs": [
+        "13DE48",
+        "13DF80",
+        "13DFB5",
+        "13DFD2",
+        "13E040"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Outer step in units of bytes. Four waits for a terminal marker.",
+      "refs": [
+        "13DF4B",
+        "13DF68",
+        "13DF8F",
+        "13DFAC",
+        "13DFEA",
+        "13E033"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position. Dive setup reads only the integer word.",
+      "refs": [
+        "13DFFB",
+        "13E018",
+        "13E2DB"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position in subpixels. Positive screen direction is down.",
+      "refs": [
+        "13E018",
+        "13E2DB"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Sign bit signals a terminal marker.",
+      "refs": [
+        "13DF6B",
+        "13DFAF",
+        "13E03C",
+        "13E2C4",
+        "13E318"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 negates horizontal table motion. Each wall turn toggles the bit.",
+      "refs": [
+        "13E2A2",
+        "13E31C",
+        "13E320"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. A dive uses eight times the integer X difference in subpixels.",
+      "refs": [
+        "13E000",
+        "13E29B",
+        "13E2AF"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity.",
+      "refs": [
+        "13E005",
+        "13E2A0"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical velocity decrement $40 on a dive.",
+      "refs": [
+        "13E00B",
+        "13E018"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Low two bits indicate walls. The next two are floor and ceiling.",
+      "refs": [
+        "13E020",
+        "13E2E8",
+        "13E2F0"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Flight flag set at takeoff and cleared at contact.",
+      "refs": [
+        "13E2CE",
+        "13E2FF"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wall countdown. A byte decrement from zero wraps to 255.",
+      "refs": [
+        "13DFBF",
+        "13DFC2"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Leg step. Zero initializes, two waits for flight, four moves and six turns.",
+      "refs": [
+        "13DF58",
+        "13DF77",
+        "13DFDC",
+        "13E284",
+        "13E2C0",
+        "13E2CA",
+        "13E2FB"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Leg number zero through three. Also reused as claw subtype at dive landing.",
+      "refs": [
+        "13DF56",
+        "13DF6F",
+        "13DFDA",
+        "13DFE7",
+        "13E02C",
+        "13E291",
+        "13E2E3"
+      ]
+    },
+    {
+      "base": "Neon Tiger, D=$0D18 in stage 08",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Wall route flag retained for the volley.",
+      "refs": [
+        "13DFBB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer X sampled once at dive setup.",
+      "refs": [
+        "13DFF7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13DEC2",
+      "width": 2,
+      "bank": "13",
+      "target": "13DF4B",
+      "use": "13DE4A",
+      "meaning": "Action two. Traverse four legs."
+    },
+    {
+      "at": "13DEC4",
+      "width": 2,
+      "bank": "13",
+      "target": "13DF8F",
+      "use": "13DE4A",
+      "meaning": "Action four. Stop at the first wall."
+    },
+    {
+      "at": "13DEC6",
+      "width": 2,
+      "bank": "13",
+      "target": "13DFC2",
+      "use": "13DE4A",
+      "meaning": "Action six. Wait on the wall and choose again."
+    },
+    {
+      "at": "13DEC8",
+      "width": 2,
+      "bank": "13",
+      "target": "13DFEA",
+      "use": "13DE4A",
+      "meaning": "Action eight. Dive toward the sampled player X."
+    },
+    {
+      "at": "13DF50",
+      "width": 2,
+      "bank": "13",
+      "target": "13DF56",
+      "use": "13DF4D",
+      "meaning": "Initialize leg zero."
+    },
+    {
+      "at": "13DF52",
+      "width": 2,
+      "bank": "13",
+      "target": "13DF61",
+      "use": "13DF4D",
+      "meaning": "Run a leg and test completion carry."
+    },
+    {
+      "at": "13DF54",
+      "width": 2,
+      "bank": "13",
+      "target": "13DF6B",
+      "use": "13DF4D",
+      "meaning": "Wait for a terminal marker before advancing."
+    },
+    {
+      "at": "13DF94",
+      "width": 2,
+      "bank": "13",
+      "target": "13DF9A",
+      "use": "13DF91",
+      "meaning": "Initialize leg zero."
+    },
+    {
+      "at": "13DF96",
+      "width": 2,
+      "bank": "13",
+      "target": "13DFA5",
+      "use": "13DF91",
+      "meaning": "Update the shared leg helper."
+    },
+    {
+      "at": "13DF98",
+      "width": 2,
+      "bank": "13",
+      "target": "13DFAF",
+      "use": "13DF91",
+      "meaning": "Wait for a terminal marker and start the wall timer."
+    },
+    {
+      "at": "13DFEF",
+      "width": 2,
+      "bank": "13",
+      "target": "13DFF5",
+      "use": "13DFEC",
+      "meaning": "Sample the player and set initial motion."
+    },
+    {
+      "at": "13DFF1",
+      "width": 2,
+      "bank": "13",
+      "target": "13E018",
+      "use": "13DFEC",
+      "meaning": "Move and test the floor."
+    },
+    {
+      "at": "13DFF3",
+      "width": 2,
+      "bank": "13",
+      "target": "13E03C",
+      "use": "13DFEC",
+      "meaning": "Wait for the landing script."
+    },
+    {
+      "at": "13E289",
+      "width": 2,
+      "bank": "13",
+      "target": "13E291",
+      "use": "13E286",
+      "meaning": "Initialize velocity and optional script."
+    },
+    {
+      "at": "13E28B",
+      "width": 2,
+      "bank": "13",
+      "target": "13E2C4",
+      "use": "13E286",
+      "meaning": "Wait for bit 7, then set flight."
+    },
+    {
+      "at": "13E28D",
+      "width": 2,
+      "bank": "13",
+      "target": "13E2DB",
+      "use": "13E286",
+      "meaning": "Move and classify terrain."
+    },
+    {
+      "at": "13E28F",
+      "width": 2,
+      "bank": "13",
+      "target": "13E318",
+      "use": "13E286",
+      "meaning": "Wait for the wall turn."
+    },
+    {
+      "at": "13DF5F",
+      "width": 2,
+      "bank": "13",
+      "target": "13E284",
+      "use": "13DF5E",
+      "meaning": "Initial leg setup tail."
+    },
+    {
+      "at": "13DF62",
+      "width": 2,
+      "bank": "13",
+      "target": "13E284",
+      "use": "13DF61",
+      "meaning": "Return here to inspect the leg carry."
+    },
+    {
+      "at": "13DF7E",
+      "width": 2,
+      "bank": "13",
+      "target": "13E284",
+      "use": "13DF7D",
+      "meaning": "Next leg setup tail."
+    },
+    {
+      "at": "13DF8B",
+      "width": 3,
+      "target": "04B967",
+      "use": "13DF8A",
+      "meaning": "Return to script zero."
+    },
+    {
+      "at": "13DFA3",
+      "width": 2,
+      "bank": "13",
+      "target": "13E284",
+      "use": "13DFA2",
+      "meaning": "Initialize the one-wall route."
+    },
+    {
+      "at": "13DFA6",
+      "width": 2,
+      "bank": "13",
+      "target": "13E284",
+      "use": "13DFA5",
+      "meaning": "One-wall route checks carry."
+    },
+    {
+      "at": "13DFC9",
+      "width": 3,
+      "target": "04BE35",
+      "use": "13DFC8",
+      "meaning": "One draw on expiry."
+    },
+    {
+      "at": "13DFE3",
+      "width": 2,
+      "bank": "13",
+      "target": "13E284",
+      "use": "13DFE2",
+      "meaning": "Immediate leg-one setup."
+    },
+    {
+      "at": "13E014",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E013",
+      "meaning": "Dive setup selector."
+    },
+    {
+      "at": "13E019",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "13E018",
+      "meaning": "Accelerated movement."
+    },
+    {
+      "at": "13E01D",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "13E01C",
+      "meaning": "Terrain correction."
+    },
+    {
+      "at": "13E029",
+      "width": 3,
+      "target": "01802B",
+      "use": "13E028",
+      "meaning": "Landing request before child allocation."
+    },
+    {
+      "at": "13E02F",
+      "width": 2,
+      "bank": "13",
+      "target": "13E401",
+      "use": "13E02E",
+      "meaning": "Ground claw allocation."
+    },
+    {
+      "at": "13E038",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E037",
+      "meaning": "Landing selector."
+    },
+    {
+      "at": "13E047",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E046",
+      "meaning": "Reset to idle."
+    },
+    {
+      "at": "13E2BB",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E2BA",
+      "meaning": "Optional leg setup selector."
+    },
+    {
+      "at": "13E2D6",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E2D5",
+      "meaning": "Flight selector."
+    },
+    {
+      "at": "13E2DC",
+      "width": 3,
+      "target": "02D78E",
+      "use": "13E2DB",
+      "meaning": "Constant-speed movement."
+    },
+    {
+      "at": "13E2E0",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "13E2DF",
+      "meaning": "Terrain correction."
+    },
+    {
+      "at": "13E2F7",
+      "width": 2,
+      "bank": "13",
+      "target": "13E2FF",
+      "use": "13E2F6",
+      "meaning": "Wall-specific near call into common contact."
+    },
+    {
+      "at": "13E30A",
+      "width": 3,
+      "target": "01802B",
+      "use": "13E309",
+      "meaning": "Fourth-leg request."
+    },
+    {
+      "at": "13E311",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E310",
+      "meaning": "Contact selector."
+    },
+    {
+      "at": "13E325",
+      "width": 3,
+      "target": "04B967",
+      "use": "13E324",
+      "meaning": "Turn selector."
+    }
+  ],
+  "gaps": [
+    "The actor pass uses stage 08 foreground and marker coordinates supplied by admission(). The test sets $09D6 before each choice and keeps the player stationary. The projectile and player passes do not run. The guard test separately observes an ordinary shot against the first leg at t265.",
+    "NeonTigerControl.Traverse and StartLeg use the same contact axes, velocity signs in screen coordinates and delayed turn. There is a narrower state representation difference. Dive passes GroundClaw directly and does not clear its public Leg property on landing. Native +$3B changes from one to zero before allocation, including the full-pool case. No change in visible behavior follows from that field alone.",
+    "The dive probe starts with +$1F zero. The native integrator can also subtract a nonzero horizontal decrement. These visits do not show an ordinary source of a nonzero value at dive entry.",
+    "Timing counts actor updates, beginning with marker setup at zero. A different room, player location, hit, interruption or allocation order can change the route. No full-session parity claim follows from the two trajectories."
+  ],
+  "dataReads": [
+    {
+      "at": "06ECAB",
+      "uses": [
+        "13E298",
+        "13E29D"
+      ],
+      "count": 4,
+      "stride": 4,
+      "meaning": "Four signed pairs in units of 1/256 pixel. Before horizontal negation the pixel pairs are (-4,2), (-2,4), (-4,-2) and (-2,-4) with upward-positive Y."
+    },
+    {
+      "at": "06ECBB",
+      "use": "13E2B5",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Leg setup selectors 3, 9, 0, 9. Zero retains the old script."
+    },
+    {
+      "at": "06ECBF",
+      "use": "13E2D2",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Flight selectors 5, 5, 6, 6."
+    },
+    {
+      "at": "06ECC3",
+      "use": "13E30D",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Contact selectors 7, 10, 7, 12."
+    },
+    {
+      "at": "06ECD7",
+      "use": "13DFCF",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Wall choices indexed by A & 3. Byte offsets 2, 10, 8 and 10."
+    }
+  ]
+}

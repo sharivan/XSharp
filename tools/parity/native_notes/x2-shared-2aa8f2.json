@@ -1,0 +1,279 @@
+{
+  "id": "x2-shared-2aa8f2",
+  "game": "X2",
+  "title": "Pararoid S-38 tube queue and scroll limits",
+  "summary": "X2 USA, $2A:A8F2 at headerless file offset $1528F2. Map stores precede the independent queue test. At the first alignment two four-cell strips each produce two 16-byte rows. The right edge of the horizontal test has a special equality case. It can enter without a vertical comparison.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c8b7.md",
+    "docs/parity/native-code/x2/x2-event-1b.md",
+    "MegaEDXCore/MegaEDX/Mmx2MapRecipes.cs",
+    "MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs",
+    "tools/parity/test_x2_bank04_pararoid.py",
+    "tools/parity/test_x2_bank02_actors.py",
+    "tools/parity/test_x2_slidame_kick.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Opening.cs",
+    "tools/parity/test_x2_pararoid_tube.py"
+  ],
+  "blocks": [
+    {
+      "at": "2AA8EF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Queue one more cell or return immediately. D=0 and DBR=$04.",
+      "notes": {
+        "2AA8EF": "Use the scroll test below after $2A:A8C4 has written the map.",
+        "2AA8F2": "Z accepts either comparison at exact equality, before checking carry.",
+        "2AA8F4": "A strictly greater unsigned result rejects this cell.",
+        "2AA8F6": "Count one more admitted cell in the strip.",
+        "2AA8FC": "Only the first such cell sets the coordinates and source.",
+        "2AA903": "For scroll X=2945 the source starts one word later than at 2944.",
+        "2AA905": "Compute the first queue destination."
+      }
+    },
+    {
+      "at": "2AA909",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Select the two foreground scroll words.",
+      "notes": {
+        "2AA90C": "Use $1E5D for X.",
+        "2AA911": "Use $1E60 for Y.",
+        "2AA915": "Both tube strips have zero layer bias."
+      }
+    },
+    {
+      "at": "2AA921",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Unsigned clipping on aligned cell centers.",
+      "notes": {
+        "2AA92F": "Center at aligned X plus eight.",
+        "2AA939": "Compare (aligned X + 32 − scroll X) modulo 65536 with 304.",
+        "2AA93C": "X=2912 and scroll X=2640 give equality. Exit here with Z=1 without sampling Y. The caller accepts it even with scroll Y=530.",
+        "2AA93E": "Only a strictly smaller X result reaches the vertical comparison.",
+        "2AA956": "Compare (aligned Y + 16 − scroll Y) modulo 65536 with 240. Y=336 and scroll Y=112 are an accepted equality.",
+        "2AA959": "Return the comparison flags intact."
+      }
+    },
+    {
+      "at": "2AA95A",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Queue the current horizontal run.",
+      "notes": {
+        "2AA95D": "The $20 row stride has a clear low bit.",
+        "2AA960": "Check the rightmost word for a row split.",
+        "2AA963": "Neither strip crosses the boundary in the tested views."
+      }
+    },
+    {
+      "at": "2AA97F",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Single run per strip.",
+      "notes": {
+        "2AA97F": "At alignment the two runs are ($554C,$E1A0,4) and ($558C,$E1A8,4)."
+      }
+    },
+    {
+      "at": "2AA984",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Test horizontal crossing.",
+      "notes": {
+        "2AA98C": "Last requested word address.",
+        "2AA995": "A last address at most the current row limit returns carry set."
+      }
+    },
+    {
+      "at": "2AA9E8",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Unsplit.",
+      "notes": {
+        "2AA9E8": "Return without clearing carry."
+      }
+    },
+    {
+      "at": "2AAB19",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Queue address for the first admitted cell.",
+      "notes": {
+        "2AAB21": "Add the X page bit contribution to the $5000 foreground base.",
+        "2AAB2E": "Convert the within-page X coordinate to a word column.",
+        "2AAB3C": "Combine the row, column and page. At normal scroll the starts are $554C and $558C."
+      }
+    },
+    {
+      "at": "2AAA43",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Set up two queue entries per accepted run.",
+      "notes": {
+        "2AAA43": "Start at the old queue count. The two normal calls see zero then forty.",
+        "2AAA4D": "Use the bank $7E queue at $F000 plus the masked count.",
+        "2AAA59": "The next header is four bytes plus four bytes per admitted cell later.",
+        "2AAA6A": "Both headers use control $80.",
+        "2AAA73": "First destination.",
+        "2AAA78": "Second destination lies $20 words beyond it.",
+        "2AAA83": "Each data length is 4, 12 or 16 bytes in the tested controls.",
+        "2AAA8A": "Advance through the admitted index words.",
+        "2AAA90": "Add eight times the index to the layout definition base.",
+        "2AAA98": "Read bank $18 for this foreground.",
+        "2AAA9E": "The tube has zero layout displacement."
+      }
+    },
+    {
+      "at": "2AAAA3",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the horizontal writer in M8/X16, then restore M16.",
+      "notes": {
+        "2AAAA5": "Install the definition bank temporarily.",
+        "2AAAAB": "Both strips take the horizontal path."
+      }
+    },
+    {
+      "at": "2AAAB2",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Account for the written pair.",
+      "notes": {
+        "2AAAB2": "Fill both headers' data areas for this cell.",
+        "2AAAB5": "Restore the recipe bank.",
+        "2AAABD": "Continue with the next index in this run.",
+        "2AAAC7": "Write the new queue count. The aligned total is 80 bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Accepted cells in the current run.",
+      "refs": [
+        "2AA8F6",
+        "2AA984",
+        "2AAA4F",
+        "2AAABA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE2",
+      "size": 2,
+      "meaning": "Whether the run already has a first cell.",
+      "refs": [
+        "2AA8FC",
+        "2AA8FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Queue byte count.",
+      "refs": [
+        "2AAA43",
+        "2AAAC7"
+      ]
+    },
+    {
+      "base": "Scratch at D=0",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Destination of the first accepted cell.",
+      "refs": [
+        "2AAB3C",
+        "2AAA71"
+      ]
+    },
+    {
+      "base": "Scratch at D=0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "First accepted input, then the current word.",
+      "refs": [
+        "2AA903",
+        "2AAA8A",
+        "2AAAB6"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$F000",
+      "size": 4,
+      "meaning": "First record header with the supplied empty queue.",
+      "refs": [
+        "2AAA6A",
+        "2AAA73",
+        "2AAA83"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AA8F0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA909",
+      "use": "2AA8EF",
+      "meaning": "Test admission for this cell."
+    },
+    {
+      "at": "2AA906",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAB19",
+      "use": "2AA905",
+      "meaning": "Find the first destination."
+    },
+    {
+      "at": "2AA961",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA984",
+      "use": "2AA960",
+      "meaning": "Check for a split horizontal run."
+    },
+    {
+      "at": "2AA980",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAA43",
+      "use": "2AA97F",
+      "meaning": "Queue a pair of rows."
+    },
+    {
+      "at": "2AAAB3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAACB",
+      "use": "2AAAB2",
+      "meaning": "Append data for one cell."
+    }
+  ],
+  "gaps": [
+    "X2 USA stage 01, placed type 3 selector $12. Initialize only the chosen encounter and the actual foreground. Supply aligned scroll (2816,256) for #62 or (3840,1792) for #118, focus thresholds (0,256) and (0,224), a right-facing player in fall with 16 HP, default button assignments, a clock and empty queues. At each visit map raw input with $00:E52E, run $00:CE73 through its own return and check the scroll. The 2197 start and clock (visit − 2198 + 100) modulo 256 follow the earlier CPU opening fixture. They are local labels. No checkpoint traversal, intervening placements, asynchronous queue consumer, rendering or measured frame time is claimed.",
+    "Aligned scroll gives header destinations $554C, $556C, $558C and $55AC in that order, with length 16 each. Empty on entry, the queue now occupies 80 bytes. This is evidence of scheduled display work. No transfer completion or drawn result is asserted.",
+    "Fork the end of visit 2415, change only the scroll words and run the normal enemy scan from $00:D1C1 with the next clock and empty queues. With Y=256, X=2944 retains both full strips. At X=2945 each destination increases by two and length falls to 12, for a total of 64 bytes. At X=2639 neither strip queues anything. The foreground still receives all eight stores in every control.",
+    "At scroll (2640,530) only the X=2912 column qualifies, through equality. Neither strip samples Y. Four four-byte lengths produce a total of 32 bytes. At (2641,530) the vertical comparison is reached for that column and the queue stays empty.",
+    "At X=2816 compare scroll Y=111,112,352,353,368 and 369. The admitted rows respectively are none, first only, both, second only, second only and none. Each row means two records. These are deliberate off-center controls. They do not assert that the live arena allows every tested scroll.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B94. Source comparison only. A missing visual change can be investigated separately from the WRAM index change. The common queue worker depends on scroll even when all eight WRAM stores succeed. No corresponding managed transfer queue was tested."
+  ]
+}

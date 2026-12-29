@@ -1,6 +1,6 @@
 # X1 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 497 fichas · 1.887 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 497 fichas · 1.891 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -148,7 +148,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D24D`](../native-code/x1/x1-actor-53.md) | `00524D` | Snow Shooter aim limits and deferred projectile dispatch | 0 | 132/348 | 8/25 | [4](../native-code/x1/x1-actor-53.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-actor-amenhopper.md) | `00524D` | Amenhopper movement, first-update order and two child pools | 0 | 222/689 | 19/63 | [3](../native-code/x1/x1-actor-amenhopper.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-actor-armor-soldier.md) | `00524D` | Armor Soldier boarding, pursuit and pilot fire | 1 | 379/901 | 29/110 | [5](../native-code/x1/x1-actor-armor-soldier.md#open-questions) |
-| [`80:D24D`](../native-code/x1/x1-actor-death-rogumer-cannon.md) | `00524D` | Death Rogumer Cannon firing order, contact and debris | 0 | 334/678 | 32/67 | [4](../native-code/x1/x1-actor-death-rogumer-cannon.md#open-questions) |
+| [`80:D24D`](../native-code/x1/x1-actor-death-rogumer-cannon.md) | `00524D` | Death Rogumer Cannon firing order, contact and debris | 0 | 335/678 | 33/67 | [4](../native-code/x1/x1-actor-death-rogumer-cannon.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-actor-ray-trap.md) | `00524D` | Ray Trap arming, failed shots and laser retirement | 0 | 94/369 | 9/32 | [4](../native-code/x1/x1-actor-ray-trap.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-pool-f793-0e.md) | `00524D` | Gun Volt missiles, sparks and smoke requests | 0 | 333/605 | 25/59 | [3](../native-code/x1/x1-pool-f793-0e.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-pool-f793-1f.md) | `00524D` | Dripping Lava emitter and falling projectile | 0 | 369/549 | 26/56 | [4](../native-code/x1/x1-pool-f793-1f.md#open-questions) |
@@ -235,7 +235,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D3B7`](../native-code/x1/x1-event-12.md) | `0053B7` | Actor $23 creates a timed type 2 emitter | 12 | 265/267 | 22/24 | [4](../native-code/x1/x1-event-12.md#open-questions) |
 | [`80:D3B7`](../native-code/x1/x1-event-15.md) | `0053B7` | Dynamic resource line crossings and rearming | 0 | 194/215 | 11/14 | [4](../native-code/x1/x1-event-15.md#open-questions) |
 | [`80:D3B9`](../native-code/x1/x1-event-05.md) | `0053B9` | Sine Faller spawn countdown and camera lifetime | 0 | 32/196 | 5/26 | [3](../native-code/x1/x1-event-05.md#open-questions) |
-| [`80:D3BD`](../native-code/x1/x1-actor-11.md) | `0053BD` | Road Attacker slot relocation, shell ownership and damage phases | 51 | 941/1.425 | 77/158 | [16](../native-code/x1/x1-actor-11.md#open-questions) |
+| [`80:D3BD`](../native-code/x1/x1-actor-11.md) | `0053BD` | Road Attacker slot relocation, shell ownership and damage phases | 67 | 979/1.425 | 83/158 | [18](../native-code/x1/x1-actor-11.md#open-questions) |
 | [`80:D3BD`](../native-code/x1/x1-actor-1a.md) | `0053BD` | Intro carrier activation, vehicle drops and passenger return | 49 | 322/542 | 20/46 | [8](../native-code/x1/x1-actor-1a.md#open-questions) |
 | [`80:D3BD`](../native-code/x1/x1-event-02.md) | `0053BD` | Fortress gate opening and checkpoint reentry | 0 | 241/341 | 4/11 | [4](../native-code/x1/x1-event-02.md#open-questions) |
 | [`80:D3BD`](../native-code/x1/x1-event-1c.md) | `0053BD` | Factory spawner for regular actor $2A | 0 | 192/286 | 12/25 | [4](../native-code/x1/x1-event-1c.md#open-questions) |
@@ -303,7 +303,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D546`](../native-code/x1/x1-actor-0f.md) | `005546` | Crusher patrol direction, drill probes and head linkage | 0 | 42/785 | 4/80 | [4](../native-code/x1/x1-actor-0f.md#open-questions) |
 | [`80:D546`](../native-code/x1/x1-actor-62.md) | `005546` | D-Rex, the stage 0B controller and its linked enemy | 8 | 1.215/2.056 | 99/196 | [6](../native-code/x1/x1-actor-62.md#open-questions) |
 | [`80:D546`](../native-code/x1/x1-actor-compressor.md) | `005546` | Compressor pressure, plate carry and impact support | 1 | 175/471 | 14/51 | [5](../native-code/x1/x1-actor-compressor.md#open-questions) |
-| [`80:D546`](../native-code/x1/x1-actor-crag-man.md) | `005546` | Crag Man landing debris, rock handoff and fragment speeds | 0 | 132/655 | 11/58 | [3](../native-code/x1/x1-actor-crag-man.md#open-questions) |
+| [`80:D546`](../native-code/x1/x1-actor-crag-man.md) | `005546` | Crag Man landing debris, rock handoff and fragment speeds | 0 | 133/655 | 12/58 | [3](../native-code/x1/x1-actor-crag-man.md#open-questions) |
 | [`80:D546`](../native-code/x1/x1-actor-mole-borer.md) | `005546` | Mole Borer drill, terrain cache and vertical shake | 0 | 649/651 | 46/48 | [5](../native-code/x1/x1-actor-mole-borer.md#open-questions) |
 | [`80:D550`](../native-code/x1/x1-actor-03.md) | `005550` | Thunder Slimer admission, held background, motion and slime burst conditions | 45 | 341/904 | 14/92 | [7](../native-code/x1/x1-actor-03.md#open-questions) |
 | [`80:D550`](../native-code/x1/x1-actor-0d.md) | `005550` | Rush Roader terrain response, turns and damage zones | 0 | 7/513 | 0/63 | [5](../native-code/x1/x1-actor-0d.md#open-questions) |
@@ -312,7 +312,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D550`](../native-code/x1/x1-actor-41.md) | `005550` | Airport collapse controller and Gun Volt link | 0 | 52/363 | 3/37 | [4](../native-code/x1/x1-actor-41.md#open-questions) |
 | [`80:D550`](../native-code/x1/x1-actor-54.md) | `005550` | Snowball growth, terrain samples and delayed breakup | 0 | 158/378 | 16/38 | [4](../native-code/x1/x1-actor-54.md#open-questions) |
 | [`80:D550`](../native-code/x1/x1-actor-5d.md) | `005550` | Rangda Bangda room dispatch, component synchronization and defeat | 12 | 416/539 | 20/38 | [10](../native-code/x1/x1-actor-5d.md#open-questions) |
-| [`80:D550`](../native-code/x1/x1-actor-64.md) | `005550` | Stage 09 capsule trigger, fragment burst and map change | 167 | 401/408 | 25/30 | [7](../native-code/x1/x1-actor-64.md#open-questions) |
+| [`80:D550`](../native-code/x1/x1-actor-64.md) | `005550` | Stage 09 capsule trigger, fragment burst and map change | 174 | 402/408 | 26/30 | [9](../native-code/x1/x1-actor-64.md#open-questions) |
 | [`80:D550`](../native-code/x1/x1-actor-mad-pecker.md) | `005550` | Mad Pecker population scan, attack and retained child | 0 | 103/299 | 8/27 | [4](../native-code/x1/x1-actor-mad-pecker.md#open-questions) |
 | [`80:D556`](../native-code/x1/x1-actor-16.md) | `005556` | Hover Platform travel limits, rider contact and Turn Cannon linkage | 16 | 174/190 | 15/21 | [4](../native-code/x1/x1-actor-16.md#open-questions) |
 | [`80:D556`](../native-code/x1/x1-actor-17.md) | `005556` | Turn Cannon mounting, volleys and projectile lifetimes | 26 | 469/486 | 43/52 | [5](../native-code/x1/x1-actor-17.md#open-questions) |
@@ -326,7 +326,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D556`](../native-code/x1/x1-actor-hotarion.md) | `005556` | Hotarion admission, light buffers and trail lifetime | 16 | 575/717 | 37/69 | [7](../native-code/x1/x1-actor-hotarion.md#open-questions) |
 | [`80:D556`](../native-code/x1/x1-bosspider.md) | `005556` | Bosspider launch order and Petitpider state dispatch | 5 | 527/562 | 40/50 | [6](../native-code/x1/x1-bosspider.md#open-questions) |
 | [`80:D556`](../native-code/x1/x1-shared-83e813.md) | `005556` | Stage 09 Vile armor, camera equality and independent window reservations | 4 | 120/120 | 9/9 | [3](../native-code/x1/x1-shared-83e813.md#open-questions) |
-| [`80:D556`](../native-code/x1/x1-shared-84b791.md) | `005556` | Thunder Slimer defeat cadence, competing effect requests and one-shot bounce | 0 | 258/499 | 16/37 | [4](../native-code/x1/x1-shared-84b791.md#open-questions) |
+| [`80:D556`](../native-code/x1/x1-shared-84b791.md) | `005556` | Thunder Slimer defeat cadence, competing effect requests and one-shot bounce | 0 | 259/499 | 17/37 | [4](../native-code/x1/x1-shared-84b791.md#open-questions) |
 | [`80:D556`](../native-code/x1/x1-shared-88a708.md) | `005556` | Intro ally, impact acknowledgment, two distinct holds and exhaustion | 5 | 113/115 | 9/11 | [4](../native-code/x1/x1-shared-88a708.md#open-questions) |
 | [`80:DB90`](../native-code/x1/x1-actor-3d.md) | `005B90` | Boomer Kuwanger elevator contact and ascent | 0 | 150/316 | 7/25 | [5](../native-code/x1/x1-actor-3d.md#open-questions) |
 | [`80:DB90`](../native-code/x1/x1-event-13.md) | `005B90` | Airport camera hold after Storm Eagle is cleared | 0 | 174/204 | 14/21 | [3](../native-code/x1/x1-event-13.md#open-questions) |
@@ -457,13 +457,13 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`83:B2E8`](../native-code/x1/x1-shared-83b628.md) | `01B2E8` | Armored Armadillo, wait decisions, forced alternation and guard expiry | 2 | 64/64 | 10/10 | [3](../native-code/x1/x1-shared-83b628.md#open-questions) |
 | [`83:B2E8`](../native-code/x1/x1-shared-83b6d2.md) | `01B2E8` | Armored Armadillo, volley admission, muzzle effect and failed shot cost | 1 | 64/64 | 6/6 | [3](../native-code/x1/x1-shared-83b6d2.md#open-questions) |
 | [`83:B2E8`](../native-code/x1/x1-shared-83b7b0.md) | `01B2E8` | Armored Armadillo, counter requests, radial fan and recovery | 2 | 78/78 | 7/7 | [3](../native-code/x1/x1-shared-83b7b0.md#open-questions) |
-| [`83:B826`](../native-code/x1/x1-shared-83baca.md) | `01B826` | Armored Armadillo shock slide and five mirrored armor fragments | 1 | 200/201 | 17/19 | [3](../native-code/x1/x1-shared-83baca.md#open-questions) |
+| [`83:B826`](../native-code/x1/x1-shared-83baca.md) | `01B826` | Armored Armadillo shock slide and five mirrored armor fragments | 1 | 201/201 | 18/19 | [3](../native-code/x1/x1-shared-83baca.md#open-questions) |
 | [`83:B9C8`](../native-code/x1/x1-service-83b9c8.md) | `01B9C8` | Armored Armadillo animation requests and marker timing | 0 | 311/352 | 17/26 | [4](../native-code/x1/x1-service-83b9c8.md#open-questions) |
 | [`83:BF44`](../native-code/x1/x1-shared-83bfba.md) | `01BF44` | Mole Borer, walking cue and the idle drill-only lethal transition | 2 | 62/62 | 6/6 | [4](../native-code/x1/x1-shared-83bfba.md#open-questions) |
 | [`83:C667`](../native-code/x1/x1-shared-83cd41.md) | `01C667` | Stationary $10/$0B effect before landing dust or on a boarding marker | 1 | 188/212 | 18/21 | [3](../native-code/x1/x1-shared-83cd41.md#open-questions) |
 | [`83:C670`](../native-code/x1/x1-shared-83cbb2.md) | `01C670` | Armor recoil after the action, with temporary motion and shared dust | 1 | 156/166 | 12/20 | [3](../native-code/x1/x1-shared-83cbb2.md#open-questions) |
 | [`83:CAAB`](../native-code/x1/x1-shared-83cc52.md) | `01CAAB` | Mechanical breakup, ten fragments and the optional two halves | 1 | 109/109 | 5/7 | [3](../native-code/x1/x1-shared-83cc52.md#open-questions) |
-| [`83:CABD`](../native-code/x1/x1-shared-83ccbd.md) | `01CABD` | Eight armor chips, descending subtypes and the retained bounce word | 1 | 90/91 | 5/6 | [3](../native-code/x1/x1-shared-83ccbd.md#open-questions) |
+| [`83:CABD`](../native-code/x1/x1-shared-83ccbd.md) | `01CABD` | Eight armor chips, descending subtypes and the retained bounce word | 1 | 91/91 | 6/6 | [3](../native-code/x1/x1-shared-83ccbd.md#open-questions) |
 | [`83:CFB4`](../native-code/x1/x1-shared-83cfe1.md) | `01CFB4` | Intro rescue, first-hit latch and passenger handoff to the second shot | 1 | 101/101 | 5/6 | [3](../native-code/x1/x1-shared-83cfe1.md#open-questions) |
 | [`83:CFB4`](../native-code/x1/x1-shared-83d0da.md) | `01CFB4` | Vile’s two Ride Armors, distance gates, random decisions and capture priority | 3 | 161/161 | 21/21 | [5](../native-code/x1/x1-shared-83d0da.md#open-questions) |
 | [`83:CFB4`](../native-code/x1/x1-shared-83d159.md) | `01CFB4` | Vile’s two Ride Armors, pursuit, punch, jump reversal and fall | 8 | 218/218 | 28/28 | [4](../native-code/x1/x1-shared-83d159.md#open-questions) |
@@ -516,7 +516,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`87:C07A`](../native-code/x1/x1-shared-87c242.md) | `03C07A` | Stage five actor $48, player attributes, lift path and group-seven handoff | 1 | 299/303 | 20/22 | [3](../native-code/x1/x1-shared-87c242.md#open-questions) |
 | [`87:C0D6`](../native-code/x1/x1-shared-849ff2.md) | `03C0D6` | Stage 05 checkpoint actor and the distinct player wait action $46 | 1 | 89/91 | 6/7 | [3](../native-code/x1/x1-shared-849ff2.md#open-questions) |
 | [`87:C1F7`](../native-code/x1/x1-shared-87de3f.md) | `03C1F7` | Storm Eagle $52, fresh pose markers before the damage scan | 1 | 205/208 | 18/20 | [3](../native-code/x1/x1-shared-87de3f.md#open-questions) |
-| [`87:C387`](../native-code/x1/x1-shared-87c646.md) | `03C387` | Sky Claw destruction, fragment priority and per-slot admission | 1 | 139/141 | 14/16 | [3](../native-code/x1/x1-shared-87c646.md#open-questions) |
+| [`87:C387`](../native-code/x1/x1-shared-87c646.md) | `03C387` | Sky Claw destruction, fragment priority and per-slot admission | 1 | 140/141 | 15/16 | [3](../native-code/x1/x1-shared-87c646.md#open-questions) |
 | [`87:C6B1`](../native-code/x1/x1-shared-87c6b1.md) | `03C6B1` | Sky Claw player placement, facing and final release | 0 | 82/330 | 8/36 | [4](../native-code/x1/x1-shared-87c6b1.md#open-questions) |
 | [`87:CA7B`](../native-code/x1/x1-shared-87cf38.md) | `03CA7B` | Capsule emergence child, rising debris and the final material test | 1 | 198/232 | 16/23 | [3](../native-code/x1/x1-shared-87cf38.md#open-questions) |
 | [`87:CCB2`](../native-code/x1/x1-shared-84a01d.md) | `03CCB2` | Capsule exit request and the one-visit crystal marker | 1 | 89/89 | 8/9 | [3](../native-code/x1/x1-shared-84a01d.md#open-questions) |
@@ -534,7 +534,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`88:870E`](../native-code/x1/x1-shared-888e4f.md) | `04070E` | Sting Chameleon aerial tongue aim, 32-visit retest and attack markers | 11 | 173/232 | 15/23 | [3](../native-code/x1/x1-shared-888e4f.md#open-questions) |
 | [`88:870E`](../native-code/x1/x1-shared-888ea4.md) | `04070E` | Sting Chameleon ground tongue gate and landing timeout | 1 | 148/159 | 9/12 | [3](../native-code/x1/x1-shared-888ea4.md#open-questions) |
 | [`88:9558`](../native-code/x1/x1-actor-scrap.md) | `041558` | Scrap candidate resolves to a passenger and its attached flash | 0 | 190/252 | 15/23 | [3](../native-code/x1/x1-actor-scrap.md#open-questions) |
-| [`88:97BA`](../native-code/x1/x1-shared-889b12.md) | `0417BA` | Mine cart wreck, previous marker and descending fragment packet | 1 | 134/135 | 10/11 | [3](../native-code/x1/x1-shared-889b12.md#open-questions) |
+| [`88:97BA`](../native-code/x1/x1-shared-889b12.md) | `0417BA` | Mine cart wreck, previous marker and descending fragment packet | 1 | 135/135 | 11/11 | [3](../native-code/x1/x1-shared-889b12.md#open-questions) |
 | [`88:9801`](../native-code/x1/x1-shared-889aad.md) | `041801` | Mine cart $3C contact, three unconditional map clears and camera-limited refresh | 1 | 101/118 | 5/5 | [3](../native-code/x1/x1-shared-889aad.md#open-questions) |
 | [`88:9818`](../native-code/x1/x1-shared-889ae7.md) | `041818` | Mine cart floor response, landing effect and rebound threshold | 1 | 89/92 | 6/7 | [3](../native-code/x1/x1-shared-889ae7.md#open-questions) |
 | [`88:9A67`](../native-code/x1/x1-shared-889b70.md) | `041A67` | Mine cart $34 side collision and eight independent dust searches | 1 | 81/81 | 11/11 | [3](../native-code/x1/x1-shared-889b70.md#open-questions) |
