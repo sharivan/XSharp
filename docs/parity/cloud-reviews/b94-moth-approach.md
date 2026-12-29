@@ -131,7 +131,10 @@ in that source is at the transition from `Assembling` to
 `PararoidS38Opening.Advance`. Its caller in `PararoidS38.cs`
 updates the actor and issues a cue. Neither step requests
 the corresponding eight foreground changes. The compiled
-check covers the two predicates only.
+check covers the two predicates only. In the later
+[b278f85d map and palette comparison](b94-moth-glass.md)
+the host already edits all eight maps. Compare the retirement
+of palette program 1E on the same visit.
 
 The [receipt](b94-moth-approach.json) counts 425
 synthetic ordinary polls and one admitted player call per poll,

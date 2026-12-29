@@ -5241,3 +5241,61 @@ All six X2 processes completed despite the documented startup
 warnings. Within each route the states and domain digests agree
 across renderer settings. Only measurements and repeatable
 controls are included.
+
+### December 29 · ENG-20261229-10, R18 and related field checks
+
+Reread through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`. The engine object
+`eb7122e48a4f6be8a81b9d64335e7650db784166` remains unavailable
+here. The vehicle and glass comparisons use `b278f85d`.
+
+**R18 / B79.** At the [first mounted update](b79-x2-ride-chaser-gear.md)
+T2, `$08:C339` reads `$1FD0`. With all four upgrades, `$00:D42A`
+receives groups 5E, 5F, 5D and 18 before hull 22, in hex.
+`Player.MountVehicle` hides X. The vehicle submits cell 11
+for all six loadouts. Seven of eight mounted cells have the
+opacity of the unequipped rider plus the hull. The eighth has
+one extra opaque point. Check helmet and the three follower
+slots independently.
+
+* On the turn use rider 107 with hull 18 on T52–59. The rider
+  reverses at T46, the hull at T70. On release at T22 native
+  hull 2 remains after X leaves.
+* At T59 verify the $3F center rejection at `$08:D52A` and the
+  left retry. Speed disagrees on T60, X on T61. On the other
+  slope the two controllers reach the crest on different visits.
+  Compare equal operands separately. For (864 × 256) / 236 at
+  `$02:A381` command 05 returns 937. `CrestSpeed` gives 934.
+* The [Game Start rider](b160-x2-intro-first.md) uses a
+  different opening. Its natural inventory is zero.
+
+**R10 / B162.** [Reversing after +1110](b162-pararoid-shot.md)
+gives a real chassis shot. All 2,840,256 compared CPU values
+agree on +665–1240. The first hit is still a guard. At +542
+an ID 2B effect [covers 61 guard points](b162-pararoid-shot-display.md).
+The arm at +1108 and projectile at +1235 cost one HP each without
+sharing an opaque point with X. After +1235 the nearest pixel
+centers are three pixels apart. Without Jump the CPU shot misses.
+These controlled visits do not identify the user's room.
+
+**B94 / B164.** The [stage fixture](b94-moth-glass.md)
+already replaces all eight maps on the proper visit. Check
+`$01:CA3A` and the palette slot `$1858` independently. After
+the native +284 cleanup the program stays on frame 0. The
+isolated live host clock switches on +285. At fixed native
+geometry this would change 322 points of visible glass. All
+339 integer origins agree. The host actor remains visible on
+the 30 alternate native omissions. Verify the later stage passes.
+
+**B167 / P02.** [Sole Solar](x2-solar-weapons.md) agrees on
+1,666 motion samples at `ca446c28`. Four charged Slicer hits
+still meet a disabled damage predicate. The Silk fragment and
+charged member use 15 and 30 and the two Mine forms use 5
+on the native receiver. The corresponding host values are 1.
+In X3, [the early landing](b167-x3-earth.md) at 4384 explains
+why the body and two arcs are gone at 4466. Check the local
+support threshold before changing the 80-count timer.
+
+The 31 targeted tests and seven field-index checks passed. The
+private `b278f85d` builds retain the lighting fixture exclusion.
+Only logical observations and reproducible checks are published.

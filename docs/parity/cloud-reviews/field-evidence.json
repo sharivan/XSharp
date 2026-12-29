@@ -35,7 +35,8 @@
         "../native-x3-frost-freeze/README.md",
         "../native-x3-frost-spark/README.md",
         "../native-x3-frost-rotor/README.md",
-        "b167-x3-frost-managed.md"
+        "b167-x3-frost-managed.md",
+        "b167-x3-earth.md"
       ],
       "topic": "Frost Shield",
       "basis": "Playback"
@@ -64,7 +65,8 @@
         "p04-wire-gap.md",
         "p04-wire-basic.md",
         "../native-x3-frost-rotor/README.md",
-        "b167-x3-frost-managed.md"
+        "b167-x3-frost-managed.md",
+        "b167-x3-earth.md"
       ],
       "topic": "Remaining recordings",
       "basis": "Playback"
@@ -773,15 +775,16 @@
       "id": "B79",
       "line": 183,
       "status": "Testing",
-      "next": "Check stock, mixed and full equipment on every rider pose, both directions and dismount.",
+      "next": "Compare player and hull separately on the slope, turn and release. Test T52 pose 107 and T61 X position. Repeat on the Windows build before changing the crest calculation.",
       "game": "X2",
-      "finding": "Two type 1 markers request the vehicle. These controls cover admission separately from rider appearance.",
+      "finding": "At T2 the native hull follows separate equipment and X submissions. In b278f85d X is hidden. The host draws cell 11 for all six equipment masks. At T59 the center floor probe accepts material $3F too early.",
       "evidence": [
+        "b79-x2-ride-chaser-gear.md",
         "@docs/levels/x2-ride-chaser.md",
         "../native-code/x2/x2-pool-f653-35.md"
       ],
       "topic": "Ride Chaser armor",
-      "basis": "Source"
+      "basis": "Compiled"
     },
     {
       "id": "B80",
@@ -899,7 +902,8 @@
       "game": "X2",
       "finding": "Event 11 reserves the stem at $1818 on visit 1 and submits it on visit 2. The managed source skips the reservation.",
       "evidence": [
-        "../native-sole-solar/README.md"
+        "../native-sole-solar/README.md",
+        "x2-solar-weapons.md"
       ],
       "topic": "Sole Solar stem",
       "basis": "CPU"
@@ -912,7 +916,8 @@
       "game": "X2",
       "finding": "A phase-specific solid probe carries X and permits a side kick. The source profile has damage 2 and defaults to nonsolid.",
       "evidence": [
-        "../native-sole-solar/support.md"
+        "../native-sole-solar/support.md",
+        "x2-solar-weapons.md"
       ],
       "topic": "Riding Sole Solar",
       "basis": "CPU"
@@ -926,10 +931,11 @@
       "id": "B94",
       "line": 198,
       "status": "Partial",
-      "next": "Check the first rendered break and the second deployment after all eight cell replacements.",
+      "next": "Check cancellation before palette advancement in the stage. Confirm the glass appearance and the second deployment on Windows.",
       "game": "X2",
-      "finding": "Eight foreground words change on +284 and remain changed through release on +403.",
+      "finding": "At +284 the native transfer changes 24 BG1 words. The stage fixture at b278f85d replaces all eight maps. In isolation its palette 1E continues after the crack and would switch at +285.",
       "evidence": [
+        "b94-moth-glass.md",
         "b94-moth-approach.md",
         "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
       ],
@@ -1387,8 +1393,10 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Scrap corridor damage",
-      "basis": "Compiled",
+      "basis": "Playback",
       "evidence": [
+        "b162-pararoid-shot.md",
+        "b162-pararoid-shot-display.md",
         "b162-moth-scraps-managed.md",
         "b162-moth-scraps.md",
         "../native-code/x2/x2-actor-pararoid-s38.md",
@@ -1397,8 +1405,8 @@
         "b162-moth-scrap-door.md",
         "b162-pararoid-scraps.md"
       ],
-      "finding": "Garakuta effects $2B and returning pieces $04 share poses 9–12. Only the latter scan for contact. At visit 176 the left-facing subtype 1 center in b278f85d is 16 pixels left of the CPU center.",
-      "next": "Keep the corridor and door distinct from the first S-38 room. There the released body hits on +959. The four scrap choices in a separate shot control have three native boxes and one rebound rule."
+      "finding": "On a controlled continuation the guard at +542, rear arm at +1108 and projectile at +1235 cause separate debits. A visible ID $2B effect conceals 61 guard points. The shot can hit without sharing an opaque point with X.",
+      "next": "Identify the first writer in the reported room. Confirm the shot's rebound, the floor-dependent miss and the off-center returning scraps independently."
     },
     {
       "id": "B163",
@@ -1426,10 +1434,11 @@
         "b164-pararoid-display.md",
         "b164-pararoid-stacking.md",
         "b95-moth-parts.md",
-        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b94-moth-glass.md"
       ],
       "finding": "On the first continuation BG1 covers 18 parasite pixels on +343. The first of 30 missed draws follows on +344. On +404 the center and upper guard hide 48 of the 68 points of the small pose.",
-      "next": "Compare the last visible row at 190, the wait clock and the C7 tip on rows 146–149. Check the second room and recycled slots separately."
+      "next": "Check the final layer on Windows. The actor at b278f85d keeps Visible true on all 30 missed native draws despite matching all 339 integer origins. Compare room two and recycled slots independently."
     },
     {
       "id": "B165",
@@ -1490,10 +1499,12 @@
         "b167-x3-acid-managed.md",
         "b167-x3-triad.md",
         "b167-x3-triad-managed.md",
-        "b167-x3-frost-managed.md"
+        "b167-x3-frost-managed.md",
+        "x2-solar-weapons.md",
+        "b167-x3-earth.md"
       ],
       "finding": "On the second Pararoid, the native wheel can hit the same armor at 2512 and 2523. The ordinary and charged-fragment amounts are 25 and 50. Both managed controls return 2. A changed launch can select a reflecting guard.",
-      "next": "Check X2 live re-entry and the first changed receiver. In X3 distinguish the drill after a kill, the Hamma Hamma center, the pending ordinary blade and Acid Burst slot reuse before initialization."
+      "next": "Check X2 live re-entry, Sonic Slicer on four inhibited visits and damage against Sole Solar. In X3 isolate the first arc choice at 2973 from the landing at 4384 and detached weapon column at 5032."
     },
     {
       "id": "B168",
