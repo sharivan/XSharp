@@ -3337,3 +3337,77 @@ at 703. In the detached shell case a previously occupied `$0B` slot
 retains a vertical fraction of 192. Clearing only that fraction
 changes Y from 678 to 677 + 64/256 at age 13. The initial reuse
 and subsequent ground correction need separate controls.
+
+### December 29 · ENG-20261229-03 · first receiver rule and negative control
+
+Rechecked `02c24795df6a806d71d27089c5d04d051f80562b`.
+
+**P01, X2 USA.** The [receiver clock](p01-moth-receiver.md) now
+predicts the entire pending block from the stored clocks, CPU and
+receiver registers. In both entrances the first 5,771 remaining
+word stores take 71,669 comparisons at `$00:83EB`, 15 at `$83FB`
+and 29 at `$8447`. The end at `$8456` matches, as do all 16 saved
+PCs, NMI and RTI clocks and 23,138 groups of CPU callbacks.
+No measured polls, port data or captured return positions are fed
+to either prediction.
+
+Use your `$5CE:$498` counter M. In the same CX4 layout the CPU
+frequency C is at `$5AE:$438`, the receiver frequency S and signed
+clock K at `$22D:$100` and `$22D:$108`. Read all four as 64-bit
+integers. Choose the unique even d from 0 through 12 making
+`(M - d) * S + K` a multiple of C. Here d = 2. This accounts for
+the part of the current CPU step already in the counter and not
+yet subtracted from the receiver clock. It independently gives 20
+remaining clocks for the taken branch and 114 to the first vector.
+
+Start at `R = K - d * S` with the suspended half-read at `$071D`,
+receiver PC `$0720`. For the pending sequential request increment
+the receiver byte counter, then compute `A = R + 65 * C`. Add
+`4 * C` on an eight-bit wrap. For the terminal header use 129
+instead of 65. Compare the **read strobe**, including refresh, at
+26 usable clocks into `CMP`. An echo is visible if `elapsed * S > A`.
+The first boundary test gives old at +746, new at +748. Omitting
+only the two-clock debit changes 474 counts. The seventh word
+takes 12 comparisons with the debit and 13 without.
+
+For the next request, let W be the low-byte publication at 30
+usable clocks into `STA`, converted to elapsed master clocks times
+S. Start at `Q = A + 7 * C`. The next R is the smallest
+`Q + n * 16 * C >= W` with nonnegative n. Equality at a CPU write
+lets the receiver see the new request. Equality at a CPU read
+still sees the old echo. Keep the integer phase across all waits.
+
+The saved return is `$83DF` once, `$83EB` seven times and `$83EE`
+eight times. In the latter eight preserve the pre-interrupt Z
+through the branch, even if time in the handler crosses readiness.
+Every interrupted group needs just one more comparison after RTI.
+Later mode changes still need a separate readiness rule.
+
+**P01 and G08.** An isolated display test of the two READY intervals
+finds 330 matching calls using `X2SpriteCommandWorkPlanner`,
+`X2Cx4SpriteWork` and `X2SpriteCommandClock`. In `999a448e`
+`X2StageEntryScheduler` explicitly leaves `$00:D25A` display
+timing out of its diagnostic. The first pass already spends 14,922
+usable clocks between `$D25A` and `$D2AA`. Keep this work before
+task zero yields and the remaining slots run. Continuous admission
+from the transfer through player entry is a separate check.
+
+**A04, X1 USA 1.0.** In a controlled checkpoint-zero approach with
+one alignment before marker 39, the launched bubble at `$14A8`
+enters `$83:A94F` and writes mode `$0E` on visit 741. The player
+is still in `$1E/$04` while the door seals. The bubble reaches
+`$0C` on 747. The first attempted shot on 748 spends six escape
+units while the room still prevents firing. The room releases
+on 755. Jump and fire give action six and a rightward shot on
+756, followed by a forced fall on 757. A leftward shot succeeds
+on 765. On `999a448e` inspect the `EncounterHeld` contribution to
+`InputLocked` and `CanBeCapturedBy` before the `player.TryCapture(this)` call in `SlimerProjectile.OnThink`.
+This is a source-level risk during sealing. The existing held-player
+checks start later.
+
+The private .NET 9 build of `999a448e` passed 88 selected Sky Claw,
+Thunder Slimer, held-player, Crystal Snail shell and normal NMI
+checks, then 25 cave integration checks including both pre-ownership
+controls. These are bounded regressions. The combined door/capture
+transition and the cave delay with RT-55J still active need
+independent engine controls.

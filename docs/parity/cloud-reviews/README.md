@@ -21,7 +21,8 @@ For the December 27 field reports, retain the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
-- **P01, X2.** Start with [the interrupted transfer](p01-moth-transfer.md),
+- **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
+  and [the interrupted transfer](p01-moth-transfer.md),
   then check [the READY gate and first lists](p01-moth-entry.md).
   The [NMI comparison](p01-moth-nmi.md) traces all 2,680 DMA starts
   and isolates the cost of a partial palette upload in the published planner.

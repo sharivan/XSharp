@@ -384,8 +384,10 @@ The test supplies the remaining branch time, lengths and the number of
 poll attempts for each external comparison. It computes interrupt
 positions and times separately. The supplied attempt counts still
 depend on device response, including any time the CPU spent inside an
-interrupt. To predict the sequence directly from an initial state, a
-receiver clock must supply those responses.
+interrupt. The separate [receiver model](p01-moth-receiver.md)
+now predicts those responses directly from the saved state through
+the first terminal header. Later requests still use the supplied
+counts here.
 
 ## Inputs to the clock
 
