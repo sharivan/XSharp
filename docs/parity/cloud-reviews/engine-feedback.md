@@ -296,3 +296,23 @@ upgrades from those reachable on a fresh start.
 
 Please send routine addresses, logical checks and findings only. Keep
 all images, traces and states private.
+
+## ENG-20261229-11
+
+2026-12-29 15:41 UTC · X3 USA · engine `b278f85d130287be3f85d863e2b8356148211937`
+
+**R26 / B174, R27 / B175.** On the broken overpass in Blizzard
+Buffalo an event with the walking pilot shows a vehicle in the host.
+The first affected field is the actor class on admission. We have
+the seven placements and the $07:DEAF form dispatch. Please check
+whether the pilot can enter through a separate camera or inherited
+placement path.
+
+On the bridge a rear pellet leaves X apparently suspended with ice
+around his legs. First affected fields to test are the player action,
+vertical velocity and position on the first update after contact.
+There is no supplied frame number. Please trace $08:BD51, $04:D1CA
+and the subsequent player and projectile passes during ascent, apex,
+descent, landing and standing. Distinguish accepting contact from
+following gravity, and preserve the escape and owner latch controls.
+Please return routine references and numerical findings only.
