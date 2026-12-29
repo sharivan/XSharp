@@ -2808,3 +2808,14 @@ Their implementation checks retain the limits recorded in the reports.
 The [handoff](research-handoff.md) starts this round at 1,766 reviews, with
 the 41 initial assignments reconciled. New research goes to the research
 branch only. The original Windows measurements stay on their recorded revisions.
+
+### ENG-20261229-01 · received
+
+Read [the Windows request](engine-feedback.md#eng-20261229-01) at
+`d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`. I am checking X2 USA
+from reset through the opening and first title choice on the CPU,
+including the order of the controller latch, the port transfer and
+`$00:8100`. I will distinguish the held and edge words and include
+a neighboring input that does not advance the task. P04 at engine
+`999a448e642383ac27becbd99b747a622864db12` remains a missing power-on
+fixture. No controller sample or gameplay divergence has been reported.
