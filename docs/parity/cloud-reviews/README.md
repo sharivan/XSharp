@@ -21,6 +21,12 @@ For the December 27 field reports, retain the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
+- **B37 and B38, X2.** Follow the [ladder](../native-x2-slidame-ladder/README.md)
+  through [both closing banks](../native-x2-slidame-closure/README.md)
+  in the Intro and Counter Hunter I. The [four wall jumps](../native-x2-slidame-order/README.md)
+  isolate an early ceiling correction and a missing head flag.
+  [Below the shaft](../native-x2-slidame-landing/README.md), check the
+  vertical focus band before treating the death as a blocked jump.
 - **B51, X2.** Compare [the stage 09 laser and two hook forms](b51-strike-laser.md)
   at two launch distances. The same compiled receiver exposes
   three separate causes of the candidate mismatch. A diagnostic

@@ -4356,3 +4356,27 @@ The two modes agree on 30 screens and five memory domains at
 those checkpoints. One Waterbox warning and two X11 diagnostics
 appeared per run. The remaining images, continuous managed
 comparison and Windows renderer are open.
+
+### December 29 · B37 and B38 · Slidame walls and jumps in X2
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [two moving banks](../native-x2-slidame-closure/README.md) preserve
+different openings above and below the ledge in Counter Hunter I.
+Compare the stopping order and the map rows independently of the sprite.
+
+- At event 40, [four wall jumps](../native-x2-slidame-order/README.md)
+  lead to a crush at +77 after the first one-sided contact on the CPU,
+  +80 at `999a448e`. The first position difference is at +43.
+  Advancing the moving fields before the world ceiling check restores
+  the death time but leaves 34 differing visits. Forwarding the real
+  head contact to the next visit as well removes all of them. The
+  delayed single kick already agrees through +80.
+- In the [ladder route](../native-x2-slidame-ladder/README.md), check the
+  cell 22 pixels above the prior integer Y before accepting the next
+  step. The [lower landing](../native-x2-slidame-landing/README.md)
+  admits a second jump at +72 after parking. With the 96–128 band both
+  runs retain 16 HP, with a 16/256 pixel difference at landing.
+  The fixed broad focus control produces a different outcome.
+
+These are bounded CPU and managed controls. Check the continuous
+approach, actual camera scheduling, visible pieces and seams on Windows.
