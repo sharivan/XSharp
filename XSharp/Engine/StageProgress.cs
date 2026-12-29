@@ -56,6 +56,11 @@ public abstract partial class BaseEngine
         return false;
     }
 
+    // $00:9D0A..9D11 sets this on the nonzero-stage redirect.
+    // It shares neither the story byte nor the saber's bit 7.
+    public bool X3ZeroUnavailable => GameManager?.Context.X3ZeroUnavailable == true ||
+        Demo.ImportedStart is { Game: OriginalGame.X3 } start && (start.LowRam.Span[0x1FB2] & 0x40) != 0;
+
     private byte ImportedProgress => Demo.ImportedStart is { Game: OriginalGame.X3 } start
         ? start.LowRam.Span[0x1FD8] : (byte)0;
 

@@ -36,6 +36,8 @@ public sealed class X3PlayerApproachControl
         step = Step.Initial;
     }
 
+    public bool Stationary => step == Step.Stationary;
+
     public bool Controls(Player player) => step is not (Step.Inactive or Step.Mounted) &&
         pilot?.Target == player && player is { Alive: true, Dying: false, CrossingBossDoor: false, IsCaptured: false };
 

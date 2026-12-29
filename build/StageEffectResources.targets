@@ -1403,6 +1403,71 @@
                     data.Write(rom, offset(text), 119);
                 }
             }
+            else if (Game == "Rex" || Game == "RexGate")
+            {
+                // $51 and projectile $29 use set 3. The $3E controller
+                // beyond the initial right bound uses set 14.
+                bool gate = Game == "RexGate";
+                int directory = 0x088623;
+                int level = directory + word(directory + 2 * 10);
+                int resource = directory + word(level + 2 * (gate ? 14 : 3));
+                int group = gate ? 0xB9 : 0x86;
+                int tileCount = gate ? 64 : 215;
+                int poses = pointer(0x0D8000 + 3 * group);
+                int count = gate ? 7 : 33;
+                int row = 0x06F732 + 5 * rom[offset(resource)];
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                if (word(row + 3) != tileCount * 32 || word(program + 1) != (gate ? 0xF388 : 0xEE08))
+                    throw new InvalidDataException("Unexpected REX-2000 object bank.");
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 32);
+                var tiles = new byte[tileCount * 32];
+                decompress(offset(pointer(row)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                for (int i = 0; i < count; i++)
+                {
+                    int at = offset(pointer(poses + 3 * i));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + 3 * group)), gate ? 41 : 250);
+                if (!gate) data.Write(rom, offset(0x06F0A9), 32);
+            }
+            else if (Game == "RexPartner")
+            {
+                // $0CC8 uses the companion's landing and departure
+                // poses. Image 2 keeps the preceding tile upload.
+                data.Write(rom, offset(0x0CB580), 32);
+                const int table = 0x05D6A8;
+                int poses = pointer(0x0D8000 + 3 * 0x4A);
+                foreach (int image in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 60, 61, 62, 63, 64, 65, 66, 99 })
+                {
+                    int source = image == 2 ? 1 : image;
+                    int row = 0x050000 | ((table + word(table + source * 2)) & 0xFFFF);
+                    while (rom[offset(row)] != 0)
+                    {
+                        int size = 16 * rom[offset(row)], destination = word(row + 4);
+                        int first = ((destination & 0x7FFF) - 0x6000) / 16;
+                        if ((size & 31) != 0 || (destination & 15) != 0 || first < 0 || first + size / 32 > 64)
+                            throw new InvalidDataException("Invalid REX-2000 partner page.");
+                        data.WriteByte((byte)(size / 32));
+                        data.WriteByte((byte)first);
+                        data.Write(rom, offset(pointer(row + 1)), size);
+                        if ((destination & 0x8000) != 0) break;
+                        row += 6;
+                    }
+                    data.WriteByte(0);
+                    int at = offset(pointer(poses + image * 3));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + 3 * 0x4A)), 0x28F);
+                foreach (int message in new[] { 0x48, 0x49 })
+                {
+                    int line = 0x390000 | word(0x39C1BC + 2 * message);
+                    int length = message == 0x48 ? 125 : 292;
+                    if (rom[offset(line) + length - 1] != 0x82)
+                        throw new InvalidDataException("Missing REX-2000 message terminator.");
+                    data.Write(rom, offset(line), length);
+                }
+            }
             else if (Game == "WormSeeker")
             {
                 // Set 03 leaves the head, shots and links 2..5 resident from
@@ -1756,6 +1821,9 @@
                 : Game == "FlightX" ? "0A325DC6D01C206DCFF9454FE02202A1BC1147D34C59B9F329F6539F41655AB3"
                 : Game == "FlightZero" ? "E2D612E3D883321DAC1CA4A20266B8509EFC80177D6AF53DE261C67A876E9420"
                 : Game == "FlightSaber" ? "7B8A9D74A7D9893F6F92A245700501B93AB2E3A5430BD7003BFE4B76C41D37BB"
+                : Game == "Rex" ? "D8118A931D5CBF1EB7FDF01B2B3541EF3421DB82EBD1D88AE0E9327AFE0F4BAA"
+                : Game == "RexGate" ? "13313BF68A032E14C959656F573D074B0B8CEB9E3BE82541F3992C794A15C62A"
+                : Game == "RexPartner" ? "17F734D026ABEF8589498CE117D3ACB833A39710EC571486F59F08BFFF301ADC"
                 : Game == "WormSeeker" ? "C02D7BA82F053593A1866C34BA736BF09C16D3B9A299C16AE308665D8329469A"
                 : Game == "WormSeekerMotion" ? "C419DEAC4ABC6857BC98F33BB76B9530AD89EBFDD3DFB2E24561D311D5E8CE64"
                 : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
@@ -1817,7 +1885,7 @@
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
-    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPartner;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

@@ -83,6 +83,9 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     public bool Hadouken { get; set; }
     public bool Shoryuken { get; set; }
     public bool ZSaber { get; set; }
+    /// <summary>X3 $1FB2 bit 6. The saber bit alone does not set this flag.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool X3ZeroUnavailable { get; set; }
     /// <summary>X1 secret-capsule initialization attempts, including rejected visits, saturated
     /// independently of ownership. Retained across death/checkpoint reloads.</summary>
     public int HadoukenCapsuleVisits { get; set; }

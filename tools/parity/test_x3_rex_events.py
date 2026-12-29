@@ -6,6 +6,7 @@ sweep runs after admission. Projectile allocations accumulate until full.
 Commands are identified at the CPU ring, without audio or device output.
 """
 from copy import deepcopy
+from hashlib import sha256
 import os
 from pathlib import Path
 import sys
@@ -220,14 +221,92 @@ class RexEvents(unittest.TestCase):
             self.assertNotIn(0x02D8DE, p.trace)
             self.assertEqual(p.byte(0x1318), 0)
 
+    def test_gate_destruction_and_quiet_retirement(self):
+        initial = marker(self.image)
+        sweep(initial, 0)
+        for quiet in (False, True):
+            p = deepcopy(initial)
+            p.put(0x1E5D, 0x0B60, 2)
+            p.put(BODY, 0, 2)
+            p.put(COMPANION + 1, 4)
+            p.put(COMPANION + 2, 4 if quiet else 0)
+            p.run(0x00DCC0, limit=20000)
+            self.assertEqual(p.byte(COMPANION), 0)
+            count = 0 if quiet else 4
+            self.assertEqual(p.trace.count(0x02D96D), count)
+            self.assertEqual(p.trace.count(0x04D6AE), count)
+            self.assertEqual(commands(p), [0x23] * count)
+            # The body's older $29 occupies $1818 in both cases.
+            slots = range(0x1838, 0x1938, 32)
+            self.assertEqual([p.word(a + 10) for a in slots if p.byte(a)],
+                             [] if quiet else [0x12B, 0x22B, 0x32B, 0x42B] + [0x502] * 4)
+            p.run(0x00DB07, limit=20000)
+            if not quiet:
+                self.assertEqual([p.byte(a + 23) & 127 for a in slots],
+                                 [3, 4, 5, 6, 5, 5, 5, 5])
+                self.assertEqual([(p.word(a + 5), p.word(a + 8)) for a in slots[4:]],
+                                 [(3008, 664), (3040, 676), (3004, 688), (3048, 696)])
+
+    def test_projectile_flight_and_steering_budget(self):
+        shot = 0x1318
+        for guided in (False, True):
+            p = Probe(self.image, d=BODY, db=6)
+            for addr, value in ((BODY, 0x0201), (BODY + 5, 2848), (BODY + 8, 672),
+                                (0x1E5D, 2656), (0x1E60, 512), (0x09DD, 2576),
+                                (0x09E0, 671), (0x09F8, 0xB404)):
+                p.put(addr, value, 2)
+            for addr, value in ((BODY + 22, 0x86), (BODY + 56, 0x29), (0x1F54, 2),
+                                (0x09FF, 32), (0x1FD2, 32), (0x4210, 0x82)):
+                p.put(addr, value)
+            p.run(0x3CCE01 if guided else 0x3CCDE4)
+            self.assertEqual((p.word(shot), p.byte(shot + 58), p.word(shot + 54)),
+                             (1, 2 if guided else 0, BODY))
+            self.assertEqual(p.byte(0x1822), 0 if guided else 0x10)
+            fields = (1, 4, 5, 6, 7, 8, 9, 15, 19, 23, 26, 27, 28, 29, 56, 57, 59)
+            output = bytearray()
+            visits = 244 if guided else 27
+            for t in range(visits + 1):
+                p.d = shot
+                p.put(0x09CC, t & 255)
+                p.run(0x08B5F2, limit=6000)
+                self.assertEqual(0x02E1B6 in p.trace, guided and t > 0 and t % 8 == 0)
+                if guided and t == 8:
+                    self.assertEqual((p.word(0x181D), p.word(0x1820)), (2878, 633))
+                self.assertEqual(bool(p.byte(shot)), t < visits)
+                if t < visits:
+                    output.extend(p.byte(shot + i) for i in fields)
+            self.assertEqual(0x04D6E0 in p.trace, guided)
+            expected = ("297d82fa294c85cc847d8d75732b9fc85bd7e61580ec8f0a0675f90730cdea4c"
+                        if guided else "0a5add39c74b0efe9f102812547980288247630f796d438f41989c12f8c77c54")
+            self.assertEqual(sha256(output).hexdigest(), expected)
+
+    @staticmethod
+    def body_sample(p):
+        # RexControlTests reads the same body fields while it owns
+        # the slot. Include launch attempts even on allocation failure.
+        fields = (1, 2, 3, 4, 5, 6, 8, 9, 15, 19, 20, 21, 23, 26, 27, 54, 55, 57, 59, 60)
+        sample = bytearray(p.byte(BODY + i) for i in fields)
+        sample[12] &= 0x7F  # Image number only.
+        sample.append(int(0x02D8DE in p.trace))
+        for timer in TIMERS:
+            sample.extend(p.byte(timer + i) for i in (5, 6, 8, 9, 52, 53, 54))
+        sample.append(p.byte(0x1F58))
+        return sample
+
     if COMPLETE:
         def test_enemy_only_path_to_last_body_visit_and_attack_choices(self):
             p = marker(self.image)
             p.put(0x1E6E, 0x0900, 2)
             p.put(0x1E70, 0x0A60, 2)
             timer_updates, attempts, admitted = [], [], []
+            digest = sha256()
             for t in range(2223):
                 sweep(p, t)
+                if t < 2222:
+                    digest.update(self.body_sample(p))
+                if t == 1200:
+                    self.assertEqual(digest.hexdigest(),
+                                     "b962a6aae30fbb1ca202d95a0174d11850a64019849eef9fb70b2352e1ee11a7")
                 writes = written(p, 0x1F58)
                 if writes:
                     timer_updates.append((t, writes))
@@ -280,6 +359,8 @@ class RexEvents(unittest.TestCase):
                     self.assertEqual((p.word(BODY), p.byte(BODY + 39)), (0x0401, 32))
                 if 2102 <= t < 2222:
                     self.assertEqual((p.byte(BODY + 59), p.byte(BODY + 57)), (2, 2222 - t))
+            self.assertEqual(digest.hexdigest(),
+                             "e56a1a2cd02cddfa45fd4390d07ba1694f66c53879e25d7364c49ff97515ba0c")
             self.assertEqual(timer_updates, [(300 * i, [9 - i] * 3) for i in range(8)])
             self.assertEqual(attempts, [480, *range(516, 613, 16), 660])
             self.assertEqual(admitted, attempts[:-1])

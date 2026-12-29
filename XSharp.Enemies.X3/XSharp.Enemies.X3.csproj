@@ -17,7 +17,7 @@
   </ItemGroup>
   <ItemGroup>
     <StageEffectGame Include="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber" />
-    <StageEffectGame Include="Genjibo;ShurikeinGeometry;HellCrusher;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" />
+    <StageEffectGame Include="Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPartner;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/ZeroIsJegue.mmx')" />
 </Project>

@@ -174,6 +174,13 @@ public static class X3EnemyRoster
             crate.Place();
             return crate;
         }, typeof(HornetCrate));
+        registry.Register(OriginalGame.X3, 0x51, (engine, subtype, origin) =>
+        {
+            if (subtype != 0 || engine.CurrentStage != 10) return null;
+            var body = engine.Entities.Create<Rex>(new { Origin = origin }).Target;
+            body.Place(respawnable: false);
+            return body;
+        }, typeof(Rex));
         registry.Register(OriginalGame.X3, 0x65, (engine, subtype, origin) =>
         {
             if (subtype != 0 || engine.CurrentStage != 12) return null;

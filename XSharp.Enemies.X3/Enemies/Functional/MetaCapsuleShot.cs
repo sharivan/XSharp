@@ -163,30 +163,7 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         CheckTouchingEntities = false;
     }
 
-    // $04:D308 and $06:B42C select an angle. $06:E18E stores X and positive-up Y.
-    private static ReadOnlySpan<byte> Octants =>
-    [
-        0, 1, 2, 3, 4, 0, 0, 0, 8, 7, 6, 5, 4, 0, 0, 0,
-        16, 15, 14, 13, 12, 0, 0, 0, 8, 9, 10, 11, 12, 0, 0, 0,
-        0, 31, 30, 29, 28, 0, 0, 0, 24, 25, 26, 27, 28, 0, 0, 0,
-        16, 17, 18, 19, 20, 0, 0, 0, 24, 23, 22, 21, 20, 0, 0, 0
-    ];
-
-    private static int Component(int angle)
-    {
-        ReadOnlySpan<int> quarter = [0, 124, 228, 307, 361, 409, 457, 496, 512];
-        int step = angle & 15;
-        int value = quarter[step > 8 ? 16 - step : step];
-        return (angle & 16) == 0 ? value : -value;
-    }
-
-    private Vector Aim()
-    {
-        Vector target = Engine.Player?.Origin ?? Origin;
-        int angle = NativeAim32.Select((ushort) Origin.X.Floor(), (ushort) Origin.Y.Floor(),
-            (ushort) target.X.Floor(), (ushort) target.Y.Floor(), static index => Octants[index]);
-        return new Vector(FixedSingle.FromSubpixels(Component(angle)), FixedSingle.FromSubpixels(-Component(angle + 8)));
-    }
+    private Vector Aim() => X3Aim32.Velocity(X3Aim32.Select(Origin, Engine.Player?.Origin ?? Origin));
 
     private void Travel()
     {
