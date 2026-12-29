@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 165 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 167 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -164,6 +164,8 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x3-contact-mirror` | [X3 contact offsets and Earth Commander arcs](../native-x3-contact-mirror/README.md) |
 | `native-x3-current-motors` | [X3 stage 04 current motor contacts](../native-x3-current-motors/README.md) |
 | `native-x3-drill-release` | [X3 Drill Waying after a lethal hit](../native-x3-drill-release/README.md) |
+| `native-x3-frost-items` | [P02 • Frost Shield HP items and the player hold](../native-x3-frost-items/README.md) |
+| `native-x3-frost-post` | [P02 • X3 Frost Shield CPU work across a held post](../native-x3-frost-post/README.md) |
 | `native-x3-gauntlet` | [X3 boss admission at the eight Doppler III pads](../native-x3-gauntlet/README.md) |
 | `native-x3-heart-timing` | [X3 Heart Tank acquisition](../native-x3-heart-timing/README.md) |
 | `native-x3-hornet-cleanup` | [X3 Blast Hornet projectile retirement](../native-x3-hornet-cleanup/README.md) |

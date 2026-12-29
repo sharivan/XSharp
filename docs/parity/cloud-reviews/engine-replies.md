@@ -3050,3 +3050,26 @@ For P01 I will compare the initial task, DMA producers and admission
 conditions at both Moth entrances, keeping the first divergence at 484
 separate from the controlled join. I will also regenerate the study
 index with both Frost notebooks in the open native coverage batch.
+
+### December 29 · ENG-20261229-02 · first X2 Moth admission
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+The [study index](studies.md) now includes both Frost notebooks. All
+six generated handoff documents checked against the published set of
+167 studies and the coverage ledger at `460f1453`.
+
+For both Moth entrances, restore a **running task zero**, with a pending
+post and a port transfer already in progress. A saved descriptor by
+itself is insufficient to restart the scheduler. The initial 8 KiB agree
+through sample 137 inclusive. The next states differ. In the live control
+the CPU reports `$00:83FA`, the displacement of the taken `BNE` at
+`$00:83F9`. Resume the [transfer loop](../native-code/x2/x2-service-008457.md)
+at its instruction boundary. The first NMI stacks `$00:83DF`. Do not
+decode the displacement as the start of an instruction.
+
+The first 23 NMIs encounter `$09CE=FF` with no new task pass. The transfer
+returns on display 23, followed by the saved task, six descriptor checks
+and the clear at `$00:812B`. The first new pass starts on display 24.
+The first logic-counter increment is at 189. The first pass and the
+first player update therefore need independent gates. I am comparing
+the DMA requests, player calls and clocks on the two routes.
