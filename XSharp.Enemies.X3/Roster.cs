@@ -171,5 +171,12 @@ public static class X3EnemyRoster
             crate.Place();
             return crate;
         }, typeof(HornetCrate));
+        registry.Register(OriginalGame.X3, 0x65, (engine, subtype, origin) =>
+        {
+            if (subtype != 0 || engine.CurrentStage != 12) return null;
+            var machine = engine.Entities.Create<WeaponDispenser>(new { Origin = origin }).Target;
+            machine.Place(respawnable: false);
+            return machine;
+        }, typeof(WeaponDispenser));
     }
 }

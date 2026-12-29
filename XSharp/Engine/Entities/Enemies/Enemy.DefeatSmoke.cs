@@ -18,7 +18,7 @@ public abstract partial class Enemy
             EmitMovingDefeatSmoke(driftRight);
     }
 
-    private protected void EmitMovingDefeatSmoke(bool driftRight)
+    protected void EmitMovingDefeatSmoke(bool driftRight)
     {
         // X2 $2A:C0E3 and X3 $3F:E303 reserve $09/$80 before drawing either offset.
         // The allocator retains the previous owner's subpixel position.

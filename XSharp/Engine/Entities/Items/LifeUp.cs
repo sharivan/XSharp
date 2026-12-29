@@ -44,7 +44,7 @@ public partial class LifeUp : Item
             player.Lives++;
             Engine.PlayCollectionSound(Players.CollectionAudioAction.ExtraLife);
         }
-        else if (X2PlacedLife && player.Lives > MAX_LIVES)
-            player.Lives = MAX_LIVES; // $01:DA76 repairs a damaged counter without a cue.
+        else if ((X2PlacedLife || X3LaunchedLife) && player.Lives > MAX_LIVES)
+            player.Lives = MAX_LIVES; // X2 $01:DA76 and X3 $01:DAAA clamp without a cue.
     }
 }
