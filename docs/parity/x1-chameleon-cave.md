@@ -60,24 +60,79 @@ selectors and the signed fragment velocities. The group $4E build resource
 uses the local asset source. Its 14 poses are compared to the independent
 compositor. No level package, ROM, image or capture was changed.
 
-## Armor room and outstanding work
+## Armor room and RT-55J
 
-The [room review](native-code/x1/x1-event-1d.md) gates release on entry and
-the subsequent room sequence. The package exposes a physical Body capsule.
-The bridge checks ownership only after the room's unsigned X-minus-48 gate.
-It counts the 180 initial visits, five further 20-visit intervals and the
-255-visit tail before suppressing both producers for the current player life.
-The scanner remains available. Pre-owned armor alone does not silence the
-unvisited cave. Tests exercise capsule acquisition, pre-owned armor, return
-on the same life and a replacement player who still owns Body.
+An isolated entry on the earlier implementation failed five checks. The
+regular $09 actor and two sprite groups were absent, X had no wait request
+and a pre-owned Body upgrade immediately started the 535-visit release.
+The [room review](native-code/x1/x1-event-1d.md) places that check after
+the battle and the physical capsule admission.
 
-The complete RT-55J encounter, room lock, entrance pieces and six row effects
-remain separate work. The capsule bridge provides a release signal in the
-current package. It does not establish the original encounter duration.
-Full-stage Windows playback still needs to check all live and invisible slots,
-camera and shake timing, X, weapon contacts, room transitions and death reload.
+With the X1 boss module loaded, room $1D owns admission of the Body
+capsule in its own 256-pixel square. The camera lock and temporary wait
+belong to that room. The six entrance pieces fall through the original
+terrain and edit it on contact. They do not appear as a completed wall on
+entry. The last request releases X and creates the boss while the last
+piece is still falling.
 
-The isolated suite covers 26 cave cases. The independent Python controls
-`test_x1_cave` and `test_x1_rt55j` cover 18 cases. The terrain extractor's
-`--check` reproduces the JSON and generated C# tables. These are bounded
-controls, with full movie coverage still open.
+| Isolated visit | Observation |
+| --- | --- |
+| 2 | The seal has six requests left and 60 visits until the first. |
+| 61–62 | The first request commits at 62. A full item lane retries on the next visit. |
+| 115, 169, 223, 276, 326, 375 | Successive landings occur at Y 432, 400, 368, 336, 304 and 272. |
+| 361–362 | The sixth piece and the regular actor at (1744,224) are pending on 362. |
+| 408 | The body touches the ground at (1744,415). |
+| 544–545 | The claw request precedes its first visit and ten links. |
+
+The table uses the native item bank. Vacating $1628 leaves the two
+coordinate fractions intact. Clearing just those bytes on the vacant
+record in a second CPU run moves the second and third landings to 170
+and 224. The other four landings keep their visits. This control matches
+the unrestricted allocator, where each new object starts at an integer.
+
+A live or pending body keeps the room closed. Its removal starts a
+96-visit delay, then the capsule must obtain its own regular slot.
+The ownership check follows that request even if X already had Body on
+entry. Once acquired, the first opening takes 180 visits. Five more
+20-visit intervals and a 255-visit tail complete the release. Only the
+current player's life suppresses the generators. The scanner remains
+available. The optional object module without an encounter provider
+keeps its independent ownership and per-life controls.
+
+### Weapon contact at the seam
+
+Both passes test integer centers and include their outer endpoints.
+A weapon using the $86:C0BC rectangle previously missed the body at
+vertical offsets −39 and +39. At −16 and +34 it passed through the
+guard and reached the body. The guard now reflects that column at
+both limits. Offsets −17 and +35 still reach the body and ±40 still
+miss. Damage row five lasts 30 visits after the accepted body hit.
+Only receivers that select closed endpoints in the standard weapon
+test opt in. The test compares each part separately, so a gap between
+two rectangles is still a gap.
+
+### Exhaustion
+
+At $87:FBFE a failed body reservation leaves both counters at zero.
+The first decrement underflows. At $87:FC37 a failed capsule reservation
+prepares the opening but reaches an unmatched short return. The managed
+code preserves the measured counter states and limits recovery to valid
+map commands, ending the room hold safely. No CPU equivalence is claimed
+past the undefined continuation. Independent tests cover early removal
+and restoring the prior camera limits.
+
+### Repeatable checks
+
+`Rt55JControlTests` and `test_x1_rt55j_motion.py` compare body and claw
+coordinates, fractions, speeds, phases and pose clocks. The return, jump,
+throw and defeat branches contain 369, 240, 290 and 166 actor observations.
+These are controlled branches with a stationary player and explicit stimuli.
+`Rt55JEncounterTests`, `Rt55JContactTests`, `X1CaveTests` and
+`test_x1_rt55j_barrier.py` cover the room, hitbox boundaries, terrain,
+item capacity and effects separately. The local build reads sprite groups
+$14 and $16 from the approved source and checks their full digests.
+The independent compositor checks each pose.
+
+Full-stage playback still needs to verify X, live and invisible slots,
+interleaved weapon contacts, camera shake, layers, submission order and
+the transition across player death. No complete movie is certified here.

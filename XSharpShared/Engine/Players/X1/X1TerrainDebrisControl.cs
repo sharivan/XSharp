@@ -113,6 +113,20 @@ public sealed class X1TerrainDebrisControl
         InitializeCore(2, variant, slot, origin, velocityX, velocityY);
     }
 
+    // $87:FC92 chooses the subtype after each successful allocation.
+    // $83:F984 draws both velocities later, on the fragment's own turn.
+    public void InitializeBarrier(byte variant, int slot, Vector origin, Func<ushort> random)
+    {
+        if (variant is < 0xC4 or > 0xC7)
+            throw new ArgumentOutOfRangeException(nameof(variant));
+        if (slot < 0)
+            throw new ArgumentOutOfRangeException(nameof(slot));
+        ArgumentNullException.ThrowIfNull(random);
+        short vx = X1TerrainDebrisData.BarrierVx[(random() & 14) >> 1];
+        short vy = X1TerrainDebrisData.BarrierVy[(random() & 14) >> 1];
+        InitializeCore(2, variant, slot, origin, vx, vy);
+    }
+
     public void InitializeMineCart(byte variant, int slot, Vector origin, short velocityX, short velocityY)
     {
         if (variant > 3) throw new ArgumentOutOfRangeException(nameof(variant));

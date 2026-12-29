@@ -25,6 +25,24 @@ public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
         Emit(origin, -1);
     }
 
+    // $81:CF9B. Allocation precedes both draws. The second low
+    // nibble supplies the magnitude and the sign bit chooses the side.
+    public static void EmitFromDamage(Vector center)
+    {
+        if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot ||
+            !Engine.Entities.TryCreate<X1BossSmoke>(out var created))
+            return;
+        var smoke = created.Target;
+        smoke.NativeSlot = slot;
+        int dy = -6 - (Engine.RNG.NextValue() & 15);
+        int second = Engine.RNG.NextValue();
+        smoke.DriftRight = (second & 128) == 0;
+        int dx = (second & 15) * (smoke.DriftRight ? 1 : -1);
+        smoke.Origin = center.RoundToFloor() + (dx, dy);
+        Engine.RetainX1SmallEffectPosition(smoke, slot);
+        smoke.Spawn();
+    }
+
     public static void EmitExhaust(Vector vehicleOrigin, int vehicleSlot)
     {
         Emit(vehicleOrigin, vehicleSlot);

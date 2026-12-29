@@ -2,6 +2,26 @@
   "schema": 1,
   "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
   "caveDigest": "1e10ed63bd89d97ff7d3f5b58da7c49c8ef7b6397c9d46df62a0a8486e532f3c",
+  "barrierVx": [
+    -512,
+    -256,
+    128,
+    384,
+    -640,
+    -384,
+    256,
+    512
+  ],
+  "barrierVy": [
+    768,
+    1024,
+    1408,
+    640,
+    896,
+    1152,
+    1280,
+    512
+  ],
   "caveVx": [
     304,
     -320,
@@ -294,6 +314,34 @@
       "sheet": 139,
       "selector": 6,
       "layer": 0
+    },
+    {
+      "variant": 196,
+      "gfx": 18,
+      "sheet": 20,
+      "selector": 1,
+      "layer": 2
+    },
+    {
+      "variant": 197,
+      "gfx": 18,
+      "sheet": 20,
+      "selector": 2,
+      "layer": 0
+    },
+    {
+      "variant": 198,
+      "gfx": 18,
+      "sheet": 20,
+      "selector": 3,
+      "layer": 2
+    },
+    {
+      "variant": 199,
+      "gfx": 18,
+      "sheet": 20,
+      "selector": 4,
+      "layer": 0
     }
   ],
   "animations": [
@@ -448,6 +496,38 @@
       "duration": 4,
       "flags": 128,
       "image": 5
+    },
+    {
+      "sheet": 20,
+      "selector": 1,
+      "address": 11513139,
+      "duration": 4,
+      "flags": 128,
+      "image": 1
+    },
+    {
+      "sheet": 20,
+      "selector": 2,
+      "address": 11513144,
+      "duration": 4,
+      "flags": 128,
+      "image": 2
+    },
+    {
+      "sheet": 20,
+      "selector": 3,
+      "address": 11513149,
+      "duration": 4,
+      "flags": 128,
+      "image": 3
+    },
+    {
+      "sheet": 20,
+      "selector": 4,
+      "address": 11513154,
+      "duration": 4,
+      "flags": 128,
+      "image": 4
     }
   ],
   "vx": [

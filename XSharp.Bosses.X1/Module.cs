@@ -15,6 +15,7 @@ public sealed class X1BossesModule : IGameContentModule
             (origin, variant, flags) => HighwayImpactDebris.Emit(origin, 0x24, variant, flags));
         registry.RegisterX1EffectImporter<HighwayImpactDebris>(0x25, HighwayImpactDebris.Import,
             (origin, variant, flags) => HighwayImpactDebris.Emit(origin, 0x25, variant, flags));
+        registry.Register(OriginalGame.X1, 0x09, Rt55J.Request, typeof(Rt55J));
         registry.RegisterLegacyType("XSharp", typeof(Bosspider));
         registry.RegisterLegacyType("XSharp", typeof(BosspiderState));
         registry.RegisterLegacyType("XSharp", typeof(Petitpider));

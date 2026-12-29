@@ -1,0 +1,20 @@
+<Project>
+  <Import Project="X1ActorResources.targets" />
+  <PropertyGroup>
+    <X1EncounterSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1EncounterSource>
+  </PropertyGroup>
+  <!-- Stage 2, load set 1. Group $16 contains body, claw and chain. -->
+  <Target Name="ExtractX1CaveEncounter"
+          Inputs="$(X1EncounterSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Cave.16.bin">
+    <ReadX1ActorSprites Source="$(X1EncounterSource)" Group="22" Graphics="22" Palette="48" Count="22"
+                        Digest="1B886CAD8AEB489F404F1060AE5375034C42AF0B2EC8C2EAA79174B5866649EB"
+                        Destination="$(IntermediateOutputPath)X1Cave.16.bin" />
+  </Target>
+  <Target Name="IncludeX1CaveEncounter" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1CaveEncounter">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Cave.16.bin" LogicalName="X1Cave.16.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Cave.16.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

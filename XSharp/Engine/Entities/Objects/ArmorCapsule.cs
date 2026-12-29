@@ -13,6 +13,13 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Objects;
 
+/// <summary>A stage controller that admits the Body capsule through a
+/// dynamic enemy slot after the room has been cleared.</summary>
+public interface IX1BodyCapsuleGate
+{
+    bool Holds(ArmorCapsule capsule);
+}
+
 /// <summary>The eight ordinary X3 scene/reward programs. Packed ROM event bytes
 /// are translated by the importer; they are not properties of this entity.</summary>
 public enum X3CapsuleSequence
@@ -95,7 +102,9 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     public ArmorParts Part { get => configuredPart; set => ConfigureReward(value, configuredEnhanced, configuredHyper); }
     public bool Enhanced { get => configuredEnhanced; set => ConfigureReward(configuredPart, value, configuredHyper); }
     public bool HyperChip { get => configuredHyper; set => ConfigureReward(configuredPart, configuredEnhanced, value); }
-    public override bool CanSpawnFromProximity() => PlayerMeetsPresenceRequirement && (Game != OriginalGame.X3 || !HyperChip || !CheckOwnership || !GrantUpgrade ||
+    public override bool CanSpawnFromProximity() => PlayerMeetsPresenceRequirement &&
+        (Game != OriginalGame.X1 || Part != ArmorParts.Body || !Engine.Entities.OfType<IX1BodyCapsuleGate>().Any(gate => gate.Holds(this))) &&
+        (Game != OriginalGame.X3 || !HyperChip || !CheckOwnership || !GrantUpgrade ||
         X3ArmorCapsulePolicy.IsPresent(Engine.InspectX3HyperChipCapsule())) && base.CanSpawnFromProximity();
     public X3ArmorCapsuleWorldControl.State? ControlState => control?.Snapshot;
     public bool PlayerControlled => Game == OriginalGame.X1 ? PlayerScene?.Phase is not (null or X1CapsulePlayerScene.ScenePhase.Released) : Game == OriginalGame.X2 ? X2PlayerScene?.Phase is not (null or X2CapsulePlayerScene.ScenePhase.Released) : playerOwned;

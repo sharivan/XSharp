@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -105,10 +106,10 @@ public sealed class X1CaveGenerator : Entity, IX1StageObject, IMovieActorState
     }
 }
 
-/// <summary>The package already supplies a physical X1 Body capsule.
-/// Use the $1D room's own entry and ownership gates. Existing ownership
-/// by itself cannot retire producers in an unvisited room.</summary>
-public sealed class X1CaveRoom : Entity, IX1CameraEventController, IMovieActorState
+/// <summary>Type 2 event $1D. With the X1 boss module, the room controls
+/// admission of the physical Body capsule. A standalone object module
+/// keeps its previous ownership gate without requesting an absent boss.</summary>
+public sealed partial class X1CaveRoom : Entity, IX1CameraEventController, IX1BodyCapsuleGate, IMovieActorState
 {
     public bool Entered { get; private set; }
     public int ReleaseDelay { get; private set; }
@@ -117,13 +118,15 @@ public sealed class X1CaveRoom : Entity, IX1CameraEventController, IMovieActorSt
     protected override bool ContactsEnabledByDefault => false;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
-    object IMovieActorState.DescribeMovieActor() => new { Entered, ReleaseDelay };
+    object IMovieActorState.DescribeMovieActor() => encounter == null ? new { Entered, ReleaseDelay } :
+        new { Entered, ReleaseDelay, phase = (byte)encounter.Phase, encounter.Remaining, encounter.Rows };
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
         KillOnOffscreen = Entered = false;
         ReleaseDelay = 0;
+        encounter = HasEncounter ? new() : null;
     }
 
     protected override void OnThink()
@@ -142,7 +145,14 @@ public sealed class X1CaveRoom : Entity, IX1CameraEventController, IMovieActorSt
                 if (!AirportMargins.Contains(Engine, Origin)) RetireForProximity();
                 return;
             }
+            if (encounter != null && !EnterRoom(player)) return;
             Entered = true;
+            if (encounter != null) return;
+        }
+        if (encounter != null)
+        {
+            VisitRoom(player);
+            return;
         }
         if (ReleaseDelay == 0)
         {

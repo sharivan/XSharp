@@ -36,10 +36,10 @@ def extract(rom):
         return b
     def num(a,n):return int.from_bytes(rd(a,n),"little")
     params=[]; animations=[]
-    for variant in [*range(8),*range(0x2E,0x39),*range(0x48,0x4C)]:
-        gfx,sheet,selector,layer=rd(0x86E025+variant*4,4)
+    for variant in [*range(8),*range(0x2E,0x39),*range(0x48,0x4C),*range(0xC4,0xC8)]:
+        gfx,sheet,selector,layer=rd(0x86E025+(variant & 0x7F)*4,4)
         params.append(dict(variant=variant,gfx=gfx,sheet=sheet,selector=selector,layer=layer))
-    for sheet,selector in [*[(67,i) for i in range(4,8)],*[(78,i) for i in range(1,5)],*[(127,i) for i in range(4)],*[(139,i) for i in range(3,7)],*[(125,i) for i in range(1,4)]]:
+    for sheet,selector in [*[(67,i) for i in range(4,8)],*[(78,i) for i in range(1,5)],*[(127,i) for i in range(4)],*[(139,i) for i in range(3,7)],*[(125,i) for i in range(1,4)],*[(20,i) for i in range(1,5)]]:
         t=num(0xAFA000+sheet*3,3); a=(t&0xFF0000)|((t+num(t+selector*2,2))&65535)
         duration,flags,image=rd(a,3)
         if not flags&128 or int.from_bytes(rd(a+3,2),"little",signed=True)!=-3: raise ValueError("Expected a self-looping debris image")
@@ -51,6 +51,7 @@ def extract(rom):
     if list(rd(0x86CAEA,16)) != [4 + ((r+c)&3) for r in range(4) for c in range(4)]:
         raise ValueError("Unexpected X1 cave fragment order")
     return dict(schema=1,romSha1=SHA1,caveDigest=hashlib.sha256(rd(0x86CAAA,80)).hexdigest(),
+        barrierVx=speeds(0x86E1D5,8),barrierVy=speeds(0x86E1E5,8),
         caveVx=speeds(0x86CAAA,16),caveVy=speeds(0x86CACA,16),cartVariants=list(rd(0x86CE61,8)),cartVx=speeds(0x86CE69),cartVy=speeds(0x86CE71),
         pillarVariants=list(rd(0x86D287,5)),pillarVx=speeds(0x86D28C),pillarVy=speeds(0x86D294),variants=list(rd(0x86BADA,52)),parameters=params,animations=animations,
         vx=[int.from_bytes(rd(0x86CE69+i,2),"little",signed=True) for i in (0,4,8,12)],
@@ -69,7 +70,7 @@ def render(d):
         "    internal static Animation Script(byte sheet, byte selector) => (sheet, selector) switch","    {"]
     for a in d['animations']:lines.append(f"        ({a['sheet']}, {a['selector']}) => new(0x{a['address']&65535:04X}, {a['duration']}, {a['flags']}, {a['image']}),")
     lines += ["        _ => throw new System.ArgumentOutOfRangeException(nameof(sheet))","    };"]
-    for name,key,kind in [('CaveVx','caveVx','short'),('CaveVy','caveVy','short'),('CartVariants','cartVariants','byte'),('CartVx','cartVx','short'),('CartVy','cartVy','short'),('PillarVariants','pillarVariants','byte'),('PillarVx','pillarVx','short'),('PillarVy','pillarVy','short'),('Variants','variants','byte'),('Vx','vx','short'),('Vy','vy','short')]:
+    for name,key,kind in [('BarrierVx','barrierVx','short'),('BarrierVy','barrierVy','short'),('CaveVx','caveVx','short'),('CaveVy','caveVy','short'),('CartVariants','cartVariants','byte'),('CartVx','cartVx','short'),('CartVy','cartVy','short'),('PillarVariants','pillarVariants','byte'),('PillarVx','pillarVx','short'),('PillarVy','pillarVy','short'),('Variants','variants','byte'),('Vx','vx','short'),('Vy','vy','short')]:
         lines.append(f"    internal static readonly {kind}[] {name} = [{', '.join(map(str,d[key]))}];")
     return '\n'.join(lines+['}',''])
 

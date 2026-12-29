@@ -1,8 +1,7 @@
-"""Expose the reviewed Body capsule while the RT-55J room controller is pending.
+"""Supply the Body capsule properties for dynamic admission by room $1D.
 
-The native room event creates this actor after its miniboss sequence, rather
-than listing actor4D in the event stream. Keep this temporary availability hook
-regenerable; replace its admission with that room's output when implemented.
+Actor $4D has no placement in the event stream. Objects-only packages keep
+proximity admission when the X1 boss module is absent.
 """
 import json
 

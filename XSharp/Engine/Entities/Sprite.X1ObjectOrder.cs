@@ -21,8 +21,9 @@ public abstract partial class Sprite
     private (int Pool, int Address) X1Submission => this switch
     {
         BusterWeapon shot => (0, shot.X1ShotAddress),
-        AxeMaxTrunk or AxeMaxTrunkBase or SnowShooterShot or BombBeenBomb => (2, CameraEventSlotAddress),
+        AxeMaxTrunk or AxeMaxTrunkBase or SnowShooterShot or BombBeenBomb or IX1HostileProjectile => (2, CameraEventSlotAddress),
         Item or PenguinLever => (3, CameraEventSlotAddress),
+        IX1StageObject when CameraEventSlotAddress is >= 0x1628 and < 0x1928 => (3, CameraEventSlotAddress),
         IX1SmallPoolEffect effect => (5, effect.NativeSlot),
         _ => (4, CameraEventSlotAddress)
     };
