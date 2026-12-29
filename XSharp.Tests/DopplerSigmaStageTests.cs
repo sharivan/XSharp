@@ -10,7 +10,7 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class DopplerSigmaStageTests
 {
-    private sealed class FullStage : FactAttribute
+    private sealed class FullStage : TheoryAttribute
     {
         public FullStage()
         {
@@ -21,13 +21,16 @@ public sealed class DopplerSigmaStageTests
     }
 
     [FullStage]
-    public void TheHatchAdmitsOneBodyAndBothFormsUseTheSameRoomAndEnemyRecord()
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheHatchAdmitsOneBodyAndBothFormsUseTheSameRoomAndEnemyRecord(bool originalSlots)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
         stage.LoadX3(13, 0, levelTest: true);
         var engine = stage.Game;
-        Assert.Same(SnesObjectPoolController.GetOrCreate(engine, 0x1D18, 16, 16, OriginalGame.X3),
-            SnesObjectPoolController.X3StageControllers(engine));
+        if (originalSlots)
+            Assert.Same(SnesObjectPoolController.GetOrCreate(engine, 0x1D18, 16, 16, OriginalGame.X3),
+                SnesObjectPoolController.X3StageControllers(engine));
         var body = Assert.Single(engine.Entities.OfType<DopplerSigma>());
         Assert.False(body.Alive);
         Assert.Equal(new Vector(1984, 2576), body.Origin);
@@ -43,10 +46,39 @@ public sealed class DopplerSigmaStageTests
         Assert.False(body.Fighting);
         Assert.Equal(0x5E, body.Selector);
         int address = body.CameraEventSlotAddress;
-        Assert.InRange(address, 0x0D18, 0x1098);
-        bool OwnsSlot() => CameraEventSpawner.X3EnemySlots.Pool.TryGetOwnedSlot(body.Index, out var slot) &&
-            slot.Address == address;
-        Assert.True(OwnsSlot());
+        bool OwnsSlot() => originalSlots &&
+            CameraEventSpawner.X3EnemySlots.Pool.TryGetOwnedSlot(body.Index, out var slot) && slot.Address == address;
+        if (originalSlots)
+        {
+            Assert.InRange(address, 0x0D18, 0x1098);
+            Assert.True(OwnsSlot());
+            // Exhaust both optional pools only for a direct request, then
+            // allow the ordinary messages and the later event to run.
+            void WhileFull(SnesObjectPoolController slots, Action request)
+            {
+                var held = new List<int>();
+                while (slots.Pool.HasFree)
+                {
+                    int owner = int.MaxValue - held.Count;
+                    Assert.True(slots.Pool.TryAllocate(owner, out _));
+                    held.Add(owner);
+                }
+                Assert.NotEmpty(held);
+                int count = engine.Entities.Count;
+                request();
+                Assert.Equal(count, engine.Entities.Count);
+                Assert.False(slots.Pool.HasFree);
+                foreach (int owner in held) slots.Pool.ReleaseController(owner);
+            }
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic;
+            WhileFull(SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40), () =>
+                typeof(DopplerSigma).GetMethod("Speak", hidden | System.Reflection.BindingFlags.Instance)!
+                    .Invoke(body, [(byte)0x32]));
+            WhileFull(SnesObjectPoolController.X3StageControllers(engine), () =>
+                Assert.False(Assert.IsType<bool>(typeof(DopplerSigmaAscent)
+                    .GetMethod("TryEnter", hidden | System.Reflection.BindingFlags.Static)!.Invoke(null, null))));
+        }
+        else Assert.Equal(0, address);
 
         void WaitForCombat(bool kaiser)
         {
@@ -63,7 +95,8 @@ public sealed class DopplerSigmaStageTests
             byte[] expected = kaiser ? [128, 1, 2, 128] : [1, 1, 2, 1];
             var weapons = new byte[] { 0, 1, 3, 6 };
             Assert.Equal(expected, weapons.Select(id => Assert.IsType<byte>(lookup.Invoke(body, [id]))));
-            Assert.True(OwnsSlot());
+            Assert.Equal(originalSlots, OwnsSlot());
+            Assert.Equal(address, body.CameraEventSlotAddress);
             Assert.False(player.InputLocked);
         }
         WaitForCombat(false);
@@ -75,6 +108,15 @@ public sealed class DopplerSigmaStageTests
         Assert.Same(body, Assert.Single(engine.Entities.OfType<DopplerSigma>()));
         Assert.Equal(new byte[] { 0, 2, 4 }, engine.Entities.OfType<DopplerSigmaPart>()
             .Where(p => p.Alive).Select(p => p.Kind).Order());
+        var records = engine.Entities.OfType<DopplerSigmaPart>().Where(p => p.Alive)
+            .Select(p => p.CameraEventSlotAddress).ToArray();
+        if (originalSlots)
+        {
+            Assert.DoesNotContain(body.CameraEventSlotAddress, records);
+            Assert.Equal(3, records.Distinct().Count());
+            Assert.All(records, slot => Assert.InRange((int)slot, 0x0D18, 0x1098));
+        }
+        else Assert.All(records, slot => Assert.Equal(0, (int)slot));
         Assert.Single(engine.Entities.OfType<DopplerSigmaWindow>(), w => w.Alive);
         player.Hurt(body, 32);
         Assert.True(body.Exploding);

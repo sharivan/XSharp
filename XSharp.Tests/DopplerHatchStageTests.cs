@@ -52,7 +52,10 @@ public sealed class DopplerHatchStageTests
             $"Contact at {player.Origin}, {camera.LeftTop}, panel {panel.Control.Phase}, input {player.InputLocked}");
         Assert.True(engine.FreezingSprites);
         Assert.True(player.InputLocked);
-        Assert.InRange((int)panel.CameraEventSlotAddress, 0x1518, 0x17F8);
+        if (engine.UseOriginalObjectSlots)
+            Assert.InRange((int)panel.CameraEventSlotAddress, 0x1518, 0x17F8);
+        else
+            Assert.Equal(0, (int)panel.CameraEventSlotAddress);
     }
 
     [Fact]
