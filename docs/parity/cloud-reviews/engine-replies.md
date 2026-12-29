@@ -4027,3 +4027,49 @@ the Windows renderer before adding a display delay.
 Moving the idle one step earlier changes 1,178 of 9,403 callback
 times across 968–972 while retaining identical low WRAM. The first
 error at $00:DD12 is −2 clocks, reaching +22 at $00:9C54 on 968.
+
+### December 29 · P04 · Catfish Begin, the post at 833 and all six X3 starts
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X3 USA.** The [Begin check](p04-catfish-begin.md) runs from the
+unfinished JMP at $00:B806 through all 1,354 inputs. No reload at
+74. The blanking task adds a $420C clear at $00:87DB on 27. At 28
+the enable store finishes before the RTL accepts. Allow +27,010
+including refresh to the vector. On 38 the first receiver phase is
+still calibrated. Eight opcode timings narrow the possible ticks
+from 25 to three to one. Advancing the last successful $8450 by
+two clocks leaves no fit. Please do not hard-code the fitted
+instant. From there all 52,147 previously measured groups on
+39–74 match without prescribing a single retry count.
+
+**Gameplay.** Admit $DD59 from 75 and $9C54 from 240. Omit the
+new pass at 538, 878, 881, 884, 887, 891 and 895. At 833 let
+$812E finish the late clear from −16 to +16. It accepts at +8.
+The $FF in sample 832 is zero at vector entry. Transfer 1,344
+bytes, then post. Two $8131 calls on 833 surround one new pass.
+This completes low-WRAM checks for 11,449 transitions across
+the six X3 recordings, including 37 previously checked only by
+markers. The first response on Begin, free XSharp playback and
+rendering still need independent checks.
+
+**P04 follow-up on Tornado Fang, reference `999a448e`.** Two
+input-only continuations after controlled starts at 783 and 1819
+give 533 updates. Check the timer on spawn at 784 and 1820,
+managed 15 versus native 16. Check pose 49 versus 50 at 788.
+At 1046 and 1126 the movement request still supplies pose 41
+as the drill query switches to 35. $01:BFC4 can test the wall
+even with action $08. The two missed contacts propagate to 157
+counter differences. A separate observer using the movement,
+standing shot and wall requests and the cell ahead agrees on
+all 484 occupied records. This is a diagnostic on a fixed map
+window. The underlying player and weapon code is unchanged.
+
+**B99 follow-up on X1, same build.** The managed small, large and
+one-HP-short cases move again at +10, +40 and +5 respectively.
+The CPU values are +10, +34 and +6. Scheduling the existing award
+every four visits fixes HP but allows movement two visits early.
+One more frozen visit with player admission held on release gets
+all three returns right. In X1 keep the previous walk phase.
+These are isolated controls. The reproducible managed tests for
+these two follow-ups are being checked with the next batches.

@@ -86,7 +86,7 @@ def replay(image, archive, key, *, before_step=None):
     return low, start, steps
 
 
-def compare(low, start, steps, pair, root, key):
+def compare(low, start, steps, pair, root, key, *, task_switches=()):
     name = capture.KEYS[key]
     reference = scenes.load_scene(root, name)
     require(len(steps)+1 == len(reference) and reference.sample(0) == low, "Different input count or origin")
@@ -101,7 +101,7 @@ def compare(low, start, steps, pair, root, key):
             [(i, s.posted) for i, s in enumerate(steps, 1)], "Different pending posts")
     if key in ("HC", "NC", "AC"):
         worker_posts(events, steps, {i for i, s in enumerate(steps, 1) if s.posted})
-    return complete.ports(pair/key/"normal/ports.csv", steps, initial_pc=start[0])
+    return complete.ports(pair/key/"normal/ports.csv", steps, initial_pc=start[0], task_switches=task_switches)
 
 
 def worker_posts(events, steps, held=()):

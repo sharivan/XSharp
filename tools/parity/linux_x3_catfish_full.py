@@ -3,10 +3,12 @@ import argparse
 from pathlib import Path
 
 from linux_x3_frost_capture import live, entry, require, origin
-from native_x3_catfish_scenes import CLIMB, HEART, NEONS, TORNADO, SCENES
+from native_x3_catfish_scenes import BEGIN, CLIMB, HEART, NEONS, TORNADO, SCENES
 
-KEYS = {"HC": HEART, "NC": NEONS, "AC": CLIMB, "TF": TORNADO}
+KEYS = {"BC": BEGIN, "HC": HEART, "NC": NEONS, "AC": CLIMB, "TF": TORNADO}
 POINTS = {
+    "BC": (7, 13, 16, 27, 28, 37, 38, 39, 68, 69, 70, 74, 75, 107, 112, 129, 168, 189, 322, 537, 538, 539,
+           872, 878, 881, 884, 887, 891, 895, 905, 999, 1104, 1301),
     "HC": (81, 82, 83, 84, 177, 194, 195, 196, 208, 209, 210, 304, 305, 306, 307, 310,
            311, 317, 321, 322, 323, 324, 327, 348, 349),
     "NC": (189, 190, 191, 387, 388, 405, 406, 433, 434, 435, 436, 439, 442, 443, 448, 449,
@@ -17,9 +19,10 @@ POINTS = {
 }
 EXTRA = (0x8148, 0x8159, 0x8189, 0x81A0, 0xB1FC, 0xB730, 0xB816, 0x01EA26)
 SITES = origin.SITES + EXTRA
+BEGIN_SITES = SITES + (0x04DA70, 0x04DA73, 0x04DA79, 0x8415, 0x8431, 0x84B3, 0x84BB)
 for key, name in KEYS.items():
     live.MOVIES[key] = ("X3", name+".bk2", ((1, SCENES[name][0]-1),))
-    live.SITES[key] = SITES
+    live.SITES[key] = BEGIN_SITES if key == "BC" else SITES
 
 
 def screens(key):

@@ -19,7 +19,10 @@ IDLE = (fp.WAIT, fp.WAIT+3)
 
 def final_cycle(op, mode, cost):
     """Length of the cycle after lastCycle and whether its idle can turn into a read."""
-    if mode == "i" and cost == 14:
+    if (op, mode, cost) in (("CMP", "w", 30), ("CMP", "w", 36)):
+        # Byte and word reads from the fast control ports, final bus step six clocks.
+        return 6, False
+    if (mode == "i" or (op, mode) == ("INC", "a")) and cost == 14:
         return 6, True
     if op in ("SEP", "REP", "RTS", "XBA"):
         return 6, False
@@ -144,7 +147,7 @@ def split(rows, boundary):
     return rows[:index], rows[index:]
 
 
-def advance(p, phase, pc, offset, pad, carry, *, sites=None):
+def advance(p, phase, pc, offset, pad, carry, *, sites=None, driver=Drive):
     waiting = pc in IDLE
     if waiting and phase.display > 1:
         origin.idle(p, pc)
@@ -156,7 +159,7 @@ def advance(p, phase, pc, offset, pad, carry, *, sites=None):
         after += p.trace.elapsed
     entry = 0x8108 if waiting else pc
     scan = origin.Scan(p, phase, after, enabled)
-    p.trace = task = Drive(p, scan)
+    p.trace = task = driver(p, scan)
     if sites is not None:
         task.sites = sites
     stop = Until(task)

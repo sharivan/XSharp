@@ -81,6 +81,12 @@ comparisons with the managed implementation.
   player updates from six worker returns. Follow the two HDMA
   lists from the prior staging buffer through the NMI before
   comparing dialogue geometry.
+  [Begin](p04-catfish-begin.md) fills the 37 missing low-WRAM
+  comparisons with one calibrated response on input 38. On 833
+  the post changes between sampling and vector entry. Keep that
+  player call. The six X3 routes now have continuous CPU checks
+  across 11,449 inputs. The first response in Begin still needs
+  an independent timing rule.
 - **X2 introduction.** The [bike and its followers](../native-intro-effects/README.md)
   signal Cannon Driver after its turn. It reads the signal on the following pass.
 

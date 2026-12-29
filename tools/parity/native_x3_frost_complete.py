@@ -25,8 +25,8 @@ def compare_final(displays, rows):
     require(next(stream, None) is None, "Unexpected callback after final display")
 
 
-def ports(path, steps, *, initial_pc=fp.WAIT+4):
-    """Verify the two HDMA controls on each unheld visit, plus all DMA strobes."""
+def ports(path, steps, *, initial_pc=fp.WAIT+4, task_switches=()):
+    """Verify all DMA strobes, NMI channel masks and any additional task-side HDMA writes."""
     with path.open(encoding="ascii", newline="") as stream:
         reader = csv.DictReader(stream)
         require(reader.fieldnames == capture.entry.WRITTEN, "Unexpected transfer columns")
@@ -43,15 +43,19 @@ def ports(path, steps, *, initial_pc=fp.WAIT+4):
                     steps[i-1].display.phase.matches(event), "Invalid transfer position")
             last = event["cycles"]
             if event["bus"] == 0x06420C:
-                switches.append((i, event["pc"], event["value"]))
+                switches.append((i, event["pc"], event["value"], event["cycles"]))
     expected, index = [], 0
     for step in steps:
         d = step.display
         if not step.posted:
             require(bool(step.hdma_mask) == bool(d.stops), "Unserviced HDMA channel")
-            expected.extend([(d.phase.display, 0x7E20BE, 0), (d.phase.display, 0x7E2319, step.hdma_mask)])
+            expected.extend([(d.phase.display, 0x7E20BE, 0, None),
+                             (d.phase.display, 0x7E2319, step.hdma_mask, None)])
         index += len(step.transfers)
-    require(expected == switches, "Missing or unexpected HDMA control")
+    expected.extend(task_switches)
+    expected.sort(key=lambda row: row[0])
+    require(len(expected) == len(switches) and all(a[:3] == b[:3] and (a[3] is None or a[3] == b[3])
+            for a, b in zip(expected, switches)), "Missing or unexpected HDMA control")
     starts = ((s.display.phase.display, *t) for s in steps for t in s.transfers)
     for observed, predicted in zip(carry.actual_transfers(path, len(steps), initial_pc=initial_pc),
                                    starts, strict=True):

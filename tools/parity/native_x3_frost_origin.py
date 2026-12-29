@@ -243,6 +243,14 @@ class Scan:
         return clk.wait(self.at-fp.FIELD+4*self.phase.odd)
 
 
+def task_stamp(phase, usable):
+    """A masked task can cross the next V225 and its short line before accepting NMI."""
+    boundary = fp.FIELD - 4*phase.odd
+    if usable >= boundary:
+        return stamp(phase.at(phase.display+1), usable-boundary)
+    return stamp(phase, usable)
+
+
 class Task(Transfers):
     def __init__(self, p, scan):
         self.scan = scan
@@ -254,7 +262,7 @@ class Task(Transfers):
     def append(self, pc):
         p, scan = self.p, self.scan
         if pc in self.sites:
-            self.rows.append((pc, stamp(scan.phase, scan.at), *boot.state(p)))
+            self.rows.append((pc, task_stamp(scan.phase, scan.at), *boot.state(p)))
         old = self.elapsed
         super().append(pc)
         scan.advance(p.executed[pc, p.p & (M | X)], self.elapsed-old)
