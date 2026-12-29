@@ -203,11 +203,11 @@ internal static class LevelEntityLoader
                     continue;
                 }
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 12 && type == 1 &&
-                    record.GetProperty("id").GetInt32() == 0x40 && record.GetProperty("subtype").TryGetByte(out byte pad) &&
-                    Entities.Objects.X2RematchPad.IsSelector(pad))
+                    record.GetProperty("id").GetInt32() == 0x40 && record.GetProperty("subtype").TryGetByte(out byte x2Pad) &&
+                    Entities.Objects.X2RematchPad.IsSelector(x2Pad))
                 {
                     var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
-                    result.Add(engine => engine.PlaceX2RematchPad(pad, marker));
+                    result.Add(engine => engine.PlaceX2RematchPad(x2Pad, marker));
                     continue;
                 }
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 7 && type == 1 &&
