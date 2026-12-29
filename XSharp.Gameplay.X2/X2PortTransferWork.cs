@@ -26,6 +26,27 @@ public sealed partial class X2PortTransferWork
     public int BankCrossings => cursor >> 15;
     public int SourceAddress => 0x8000 | (cursor & 0x7FFF);
 
+    // $83F9 has decremented X but has not reached the next $83DF.
+    // Validate the source and protocol cursor against the descriptor,
+    // then admit exactly one prefetch into the existing comparison loop.
+    internal bool ResumeLastBlock(ushort count, ushort offset, byte echo, int debt)
+    {
+        if (Boundary != X2PortTransferPoll.Shadow || blockSizes.Length == 0 ||
+            count == 0 || count >= blockSizes[^1] || debt is < 0 or > 12) return false;
+        int sent = blockSizes[^1] - count;
+        int earlier = 0;
+        foreach (var length in blockSizes.AsSpan(0, blockSizes.Length - 1)) earlier += length;
+        int next = cursor + blockSizes.Length * 4 + earlier + sent;
+        if ((next & 0x7FFF) != offset || unchecked((byte)(sent - 2)) != echo) return false;
+        cursor = next;
+        block = blockSizes.Length - 1;
+        BytesSent = earlier + sent;
+        remaining = count;
+        Boundary = X2PortTransferPoll.Data;
+        IntrinsicMasterCycles = 22 - debt + 124 + AdvanceSource(1);
+        return true;
+    }
+
     /// <param name="selector">Only selector zero skips clearing and the shadow comparison.</param>
     /// <param name="firstHeader">Bank-local ROM address in $8000..FFFF.</param>
     /// <param name="blockSizes">Nonempty block lengths. The terminal header is implicit.</param>

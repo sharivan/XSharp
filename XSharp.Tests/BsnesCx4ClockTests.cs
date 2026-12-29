@@ -98,6 +98,42 @@ public sealed class BsnesCx4ClockTests
         }
     }
 
+    [Fact]
+    public void APartialPortContextDoesNotInvalidateTheIndependentCpuCounter()
+    {
+        const long master = 2228483912;
+        byte[] state = Fixture(2, master);
+        state.AsSpan(Dirty + 0x500, 2).Clear();
+        foreach (int index in new[] { 0x22D, 0x5AE })
+        {
+            state[Status + index] = 2;
+            state[Dirty + index] = 1;
+        }
+        var receiver = state.AsSpan(Data);
+        var cpu = state.AsSpan(Data + 4096);
+        BinaryPrimitives.WriteUInt16LittleEndian(cpu[0x3F8..], 0x83FA);
+        BinaryPrimitives.WriteUInt16LittleEndian(cpu[0x418..], 0x83F9);
+        BinaryPrimitives.WriteUInt16LittleEndian(cpu[0x404..], 0x135);
+        BinaryPrimitives.WriteUInt16LittleEndian(cpu[0x3FE..], 5771);
+        BinaryPrimitives.WriteUInt16LittleEndian(cpu[0x400..], 0x7435);
+        BinaryPrimitives.WriteUInt16LittleEndian(receiver[0xE8..], 0x0720);
+        BinaryPrimitives.WriteInt64LittleEndian(cpu[0x438..], X2PortState.CpuRate);
+        BinaryPrimitives.WriteInt64LittleEndian(receiver[0x100..], X2PortState.ReceiverRate);
+        BinaryPrimitives.WriteInt64LittleEndian(receiver[0x108..], 139112168);
+        receiver[0xEB] = receiver[0x164] = 123;
+        receiver[0x158] = 124;
+        Assert.Equal(new X2PortState(5771, 0x7435, 123, 139112168), BsnesCx4Waterbox.PendingPort(state, master));
+        foreach (int offset in new[] { Status + 0x22D, Status + 0x5AE, Data + 0xE8, Data + 0xEB,
+            Data + 0x160, Data + 0x164, Data + 0x158, Data + 0x100, Data + 0x108, Data + 0x13F8,
+            Data + 0x1418, Data + 0x1404, Data + 0x1438 })
+        {
+            state[offset] ^= 1;
+            Assert.Null(BsnesCx4Waterbox.PendingPort(state, master));
+            Assert.Equal(master, BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X2));
+            state[offset] ^= 1;
+        }
+    }
+
     [PrivateMovies]
     public void AllCx4SavestatesStartAtVblankWithoutReadingSuccessorFrames()
     {

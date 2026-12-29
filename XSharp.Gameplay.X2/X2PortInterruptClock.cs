@@ -9,9 +9,9 @@ namespace XSharp.Gameplay.X2;
 /// </summary>
 internal sealed class X2PortInterruptClock
 {
-    private enum Effect : byte { None, PortWrite, StoreMarker, CallNext }
+    private enum Effect : byte { None, PortWrite, StoreMarker, CallNext, Return }
     private readonly record struct Instruction(int Cycles, int Last, bool Implied = false,
-        Effect Event = Effect.None);
+        Effect Event = Effect.None, ushort NextPc = 0);
 
     private readonly X2GraphicsInterruptTiming timing;
     private readonly X2BootstrapControl? cold;
@@ -22,6 +22,10 @@ internal sealed class X2PortInterruptClock
 
     public bool AwaitingNmi { get; private set; }
     public int CallerWork { get; private set; }
+    internal ushort InterruptedAt { get; private set; }
+    internal long? FinalReturn { get; private set; }
+    internal long InterruptWork { get; private set; }
+    internal long? LastVector { get; private set; }
     public X2PortTransferPoll Boundary => transfer.Boundary;
     public X2PortComparison Comparison => AwaitingNmi
         ? throw new InvalidOperationException("Resume the interrupted transfer first.")
@@ -38,6 +42,27 @@ internal sealed class X2PortInterruptClock
         timing = new(clock);
         Entry();
         Execute();
+    }
+
+    private X2PortInterruptClock(SnesNtscCpuClock clock, X2PortTransferWork active, ushort cursor, int debt)
+    {
+        timing = new(clock);
+        transfer = active;
+        source = cursor | 0x8000;
+        Add(new(22 - debt, 6, NextPc: 0x83DF));
+        Internal(20);
+        ReadSource();
+        Internal(20);
+        Check(checked((int)active.IntrinsicMasterCycles));
+        Execute();
+    }
+
+    internal static X2PortInterruptClock? ResumeLastBlock(SnesNtscCpuClock clock,
+        X2PortTransferWork transfer, Engine.Demos.X2PortState state)
+    {
+        int debt = state.CpuDebt(clock.MasterCycles);
+        return debt == 2 && transfer.ResumeLastBlock(state.Remaining, state.Cursor, state.Echo, debt)
+            ? new X2PortInterruptClock(clock, transfer, state.Cursor, debt) : null;
     }
 
     private void Entry()
@@ -83,7 +108,10 @@ internal sealed class X2PortInterruptClock
         if (!AwaitingNmi)
             throw new InvalidOperationException("No blocked transfer interrupt is pending.");
         timing.Enter();
-        timing.Return(X2BlockedNmiWorkPlanner.Run(timing.Clock));
+        LastVector = timing.LastEntry;
+        var handler = X2BlockedNmiWorkPlanner.Run(timing.Clock);
+        timing.Return(handler);
+        InterruptWork += 94 + handler.CpuMasterCycles + X2NormalNmiWorkPlanner.ReturnFromInterruptMasterCycles;
         AwaitingNmi = false;
         Execute();
     }
@@ -94,14 +122,19 @@ internal sealed class X2PortInterruptClock
             throw new InvalidOperationException("No transfer comparison is pending.");
 
         var previous = Boundary;
+        bool dataLoop = previous == X2PortTransferPoll.Data && transfer.HasPrefetch;
         bool carryRetry = previous == X2PortTransferPoll.Data && !transfer.HasPrefetch &&
             acknowledged && Comparison.Token == 252;
         int work = transfer.Advance(acknowledged);
         // CMP always ends on a six-clock I/O read. $83C5 compares a word.
-        Add(new(previous == X2PortTransferPoll.Ready ? 36 : 30, 6));
+        Add(new(previous == X2PortTransferPoll.Ready ? 36 : 30, 6,
+            NextPc: dataLoop ? (ushort)0x83EE : (ushort)0));
         if (previous == X2PortTransferPoll.Ready)
             Internal(22); // SEP before BNE
-        Branch(!acknowledged);
+        if (dataLoop && !acknowledged)
+            Add(new(22, 6, NextPc: 0x83EB));
+        else
+            Branch(!acknowledged);
         if (!acknowledged)
         {
             if (previous == X2PortTransferPoll.Ready)
@@ -123,7 +156,7 @@ internal sealed class X2PortInterruptClock
                     Bus(16); // untaken BVS
                     Internal(22);
                     Bus(16, 40);
-                    Internal(42); // $8456 RTS
+                    Add(new(42, 6, Event: Effect.Return)); // $8456 RTS
                     break;
                 case X2PortTransferPoll.Header:
                     Internal(22); // BVS to $83D0
@@ -279,6 +312,8 @@ internal sealed class X2PortInterruptClock
         {
             if (instruction.Event == Effect.PortWrite)
                 transfer.RecordWrite(timing.Clock);
+            if (instruction.Event == Effect.Return)
+                FinalReturn = timing.Clock.MasterCycles;
             bool interrupt = timing.Instruction(instruction.Cycles, instruction.Last, instruction.Implied);
             if (instruction.Event == Effect.StoreMarker)
                 cold!.ColdMarker = 1;
@@ -291,6 +326,7 @@ internal sealed class X2PortInterruptClock
             }
             if (interrupt)
             {
+                InterruptedAt = instruction.NextPc;
                 AwaitingNmi = true;
                 return;
             }

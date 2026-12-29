@@ -459,6 +459,41 @@ The optional `BsnesCx4ClockTests` inputs are `XSHARP_TEST_MOVIES` and
 Synthetic cases cover both sides of the short line, counter rollover,
 refresh, page movement, stale mirrors and invalid headers.
 
+## Receiver clock at the saved comparison (29 December)
+
+The saved CPU is at the branch after $83F9. The other processor has
+completed the read at $071D. The active selector is $53 and the transfer
+from $0B:F3A2 is already in its last block. `X2PendingPortBlock.Resume`
+requires the blocked post, consistent bank and cursor, the suspended
+control path, and a matching display boundary. An unsupported start
+returns no model. The reader retains control registers and clocks only.
+
+Use integer units with C = 21,477,272 and S = 2,050,560. Subtract the
+two outstanding CPU clocks from the saved phase, giving R = K − 2 S.
+The pending reply occurs at A = R + 65 C for an ordinary match or
+R + 129 C for the terminal header. Add 4 C when the sequence wraps.
+A comparison at relative master clock t sees the new reply only when
+t S > A. The next read is the first point at or after the next CPU
+strobe on the grid A + 7 C + n (16 C), with n nonnegative. A write
+coincident with this read is visible. The comparison result survives
+an interrupt between the compare and its branch.
+
+For both saved starts K = 139,112,168. All 5,771 data stores together
+take 71,669 comparisons. The final drain and terminal header take
+another 15 and 29. Sixteen blocked handlers return once to $83DF,
+seven times to $83EB and eight times to $83EE. From the initial
+boundary up to $8456 before RTS, the model counts 5,247,820 CPU
+master clocks and 5,406,380 elapsed, including refresh. The return
+adds 42. Omitting the two outstanding clocks leaves the first six
+stores unchanged but changes the seventh from 12 to 13 comparisons
+and affects 474 stores overall. These counts check the result and
+do not pace the uploader.
+
+Run `X2PendingPortBlockTests` with the same movie directory as
+`BsnesCx4ClockTests`. The result stops at the end of this block.
+The two following mode changes, the $5A and $12 transfers, and the
+remaining path to the scheduler join still require continuous timing.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured
@@ -482,6 +517,6 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
 (cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_moth_interrupt_reference)
 ```
