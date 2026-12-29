@@ -227,3 +227,40 @@ the bright jet and several exhaust rings while the meter is visible.
 Check the initial floor, logical shell position, lowest visible tile and
 first visible jet separately. Compare the exhaust anchor and released
 rings as the shell changes position, including both facing directions.
+
+## R18. X2 Ride Chaser armor on the indoor ramp, B79
+
+Received at 13:53 UTC. The second report shows X facing right on a rising
+indoor ramp in Overdrive Ostrich. The rider is blue despite equipped
+parts. No inventory mask or first affected input frame was supplied.
+
+> X continua sem armadura quando pilota uma Ride Chaser, mesmo quando ele está com armadura.
+
+Keep B79 open. Check the actual mounted draw on level ground and on
+both ramps with each individual part, mixed armor, the full set and no
+parts. Verify the return to the ordinary sheet after dismount. See R07
+for the separate Game Start rider.
+
+## R19. X2 Ostrich crash on the Ride Chaser, B170
+
+Received at 13:55 UTC with a private log and dump. The sandbox on
+`ca446c28` stopped at checkpoint 2, frame 24306. An object graphics
+switch requested a shared background plane after level asset loading
+had closed. This is a different request from Morgun's flame in R06.
+
+> Mais um crash, desta vez na fase do Ostrich enquanto pilotava a Ride Chaser proximo do final da fase. Me parece que suas últimas modificações foram um tanto descuidadas.
+
+## R20. Recoverable sandbox failures, B171
+
+Received at 13:56 UTC. Review the failure boundary in R06, R14 and
+R19. Test whether the engine can proceed with valid state and make
+the unexpected condition observable.
+
+> Analise também se tais erros de fato deveriam causar um crash. Não seria possível o jogo simplesmente continuar correndo e apenas emitir avisos (warnings)? Tem certos tipos de erros que não precisam crashar o programa imediatamente.
+
+## R21. Warning destinations, B171
+
+Received at 13:57 UTC. Check the log, console and cases that warrant
+a notice during play. Avoid a repeated message on each update.
+
+> Os avisos obviamente seriam emitidos nos logs, no console e se necessário, na própria tela do jogo.
