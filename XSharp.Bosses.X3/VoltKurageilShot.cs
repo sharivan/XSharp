@@ -4,8 +4,10 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
@@ -87,9 +89,10 @@ public sealed class VoltKurageilShot : Enemy, INativeProjectileContact
             Kill();
             return;
         }
-        Control.Advance(player.Origin, player.X3LogicCounter,
-            static p => Engine.World.ForegroundLayout.GetMapFrom(p + Consts.WORLD_OFFSET)?.CollisionData.IsSolid() != false);
-        if (Control.Done || Control.Kind == KurageilShot.Homing &&
+        Control.AdvanceOnMap(player.Origin, player.X3LogicCounter,
+            static (x, y) => Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)
+                ?.CollisionData ?? CollisionData.SOLID);
+        if (Control.Done && Control.Kind != KurageilShot.Returning || Control.Kind == KurageilShot.Homing &&
             !X3ProjectileWindow.Contains(Control.Origin, Engine.WorldCameraLeftTop))
         {
             Kill();
@@ -106,9 +109,36 @@ public sealed class VoltKurageilShot : Enemy, INativeProjectileContact
             CurrentAnimation.CurrentFrame = 19 + returningAnimation.Frame;
         }
         else CurrentAnimation.CurrentFrame = Control.Pose;
-        if (Control.Kind != KurageilShot.Spiral && CheckFirstX3Weapon()) return;
+        if (Control.Kind == KurageilShot.Homing && CheckFirstX3Weapon()) return;
         var victim = player.MountedVehicle ?? player;
         if (X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, ContactDamage);
+        if (Control.Kind == KurageilShot.Returning)
+        {
+            // $08:CDEA and $08:CDEE still run after the final docking move.
+            CheckFirstX3Weapon();
+            if (Control.Done) Kill();
+        }
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (Control.Kind != KurageilShot.Returning)
+            return base.OnTakeDamage(attacker, ref damage);
+
+        // $08:CC8D assigns the detached claw receiver $0D. The five
+        // attachments and the homing shots use independent receivers.
+        if (attacker is Weapon weapon)
+        {
+            if (NeonTiger.Column(weapon) is byte column && NeonTigerContact.Response(0x0D, column) == 0)
+                NotifyBlockedWeapon(weapon);
+            else
+            {
+                weapon.ReflectionSoundGame = SoundGame;
+                weapon.Reflect();
+            }
+        }
+        damage = 0;
+        return false;
     }
 
     protected override void OnDeath()

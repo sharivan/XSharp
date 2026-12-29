@@ -1,3 +1,4 @@
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -59,14 +60,17 @@ public sealed class KurageilShotControl
         }
     }
 
-    public void Advance(Vector player, byte clock, Func<Vector, bool> solid)
+    public void Advance(Vector player, byte clock, Func<Vector, bool> solid) =>
+        AdvanceOnMap(player, clock, (x, y) => solid(new(x, y)) ? CollisionData.SOLID : CollisionData.NONE);
+
+    public void AdvanceOnMap(Vector player, byte clock, Func<int, int, CollisionData> materialAt)
     {
         if (Done) return;
         Origin += Velocity;
         switch (Kind)
         {
             case KurageilShot.Homing:
-                if (solid(Origin)) { Done = true; return; }
+                if (materialAt(Origin.X.Floor(), Origin.Y.Floor()).IsSolid()) { Done = true; return; }
                 if (Timer == 0) break;
                 if ((clock & 3) == 0)
                 {
@@ -112,11 +116,20 @@ public sealed class KurageilShotControl
                 if (!returning)
                 {
                     flight++;
-                    if (solid(Origin)) { returning = true; Velocity = -Velocity; }
+                    // $06:D42B has separate combat (10,10) and terrain
+                    // (8,8) radii. Keep the fractional position on contact.
+                    var hit = X3FlatTerrain.Probe(Origin, Velocity, 8, 8, 0, false, materialAt);
+                    if (hit.Flags != 0)
+                    {
+                        Origin = hit.Position;
+                        returning = true;
+                        Velocity = -Velocity;
+                    }
                 }
                 else if (--flight == 0)
                 {
-                    Velocity = new(FixedSingle.FromSubpixels(right ? -192 : 192), FixedSingle.FromSubpixels(-64));
+                    // Native $FFC0 is stored up-positive. Docking moves down.
+                    Velocity = new(FixedSingle.FromSubpixels(right ? -192 : 192), FixedSingle.FromSubpixels(64));
                     Timer = 40;
                 }
                 break;

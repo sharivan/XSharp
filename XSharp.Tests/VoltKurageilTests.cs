@@ -173,12 +173,14 @@ public sealed class VoltKurageilTests
     public void LowerShotReversesOnImpactAndSignalsAfterFortyMoreUpdates(bool right)
     {
         var shot = new KurageilShotControl();
-        shot.Start(KurageilShot.Returning, right, new(256, 308), 0, right ? 8 : 24);
+        shot.Start(KurageilShot.Returning, right, new(right ? 256 : 254, 308), 0, right ? 8 : 24);
         var start = shot.Origin;
-        for (int i = 1; i <= 15; i++) shot.Advance(default, 0, _ => i == 15);
-        Assert.Equal(start + (right ? 60 : -60, 0), shot.Origin);
-        for (int i = 0; i < 15; i++) shot.Advance(default, 0, _ => false);
-        Assert.Equal(start, shot.Origin);
+        static bool Wall(Vector p) => p.X < 128 || p.X >= 384;
+        for (int i = 1; i <= 15; i++) shot.Advance(default, 0, Wall);
+        var corrected = start + (right ? -3 : 2, 0);
+        Assert.Equal(corrected + (right ? 60 : -60, 0), shot.Origin);
+        for (int i = 0; i < 15; i++) shot.Advance(default, 0, Wall);
+        Assert.Equal(corrected, shot.Origin);
         Assert.Equal(40, shot.Timer);
         for (int i = 0; i < 40; i++)
         {
@@ -186,7 +188,7 @@ public sealed class VoltKurageilTests
             shot.Advance(default, 0, _ => false);
         }
         Assert.True(shot.Done);
-        Assert.Equal(start + (right ? -30 : 30, -10), shot.Origin);
+        Assert.Equal(corrected + (right ? -30 : 30, 10), shot.Origin);
     }
 
     // $3C:BD19 and $3C:BD2F use the same facing bit. The upper
