@@ -270,3 +270,29 @@ a displaced body from sprite-relative cell offsets or a delayed submission.
 
 Please report the first differing fields and control visits without any
 private material. Our independent tests use the packaged stage actors.
+
+## ENG-20261229-10
+
+2026-12-29 14:39 UTC · X2 USA · engine `eb7122e48a4f6be8a81b9d64335e7650db784166`
+
+**B79, R18.** With equipment installed X still looks blue on the
+Overdrive Ostrich Ride Chaser, including the uphill ramp. First affected
+field is the displayed player pose and its armor components on mounting.
+There is no user frame number. Please identify the native equipment read,
+pose selector, graphic transfers and ordering for the mounted player at
+rest, moving, on the two slopes, turning and leaving the vehicle. Check
+individual upgrades and all four together. Separate the vehicle's own
+parts from X.
+
+**B160, R07.** The Game Start rider faces left in the sandbox and READY
+appears before the dismount. X faces right and the opening is clear in
+the reference. First affected fields are the early banner visibility and
+the rider's horizontal flip on the first visible ride pose. No user frame
+number. Our paired BSNES capture is already in progress. Please trace the
+native suppression and re-entry of the banner relative to the leg break,
+the facing bit and whether the rider poses 104, 106 and 105 can load
+equipment components if the save flags are set. Distinguish synthetic
+upgrades from those reachable on a fresh start.
+
+Please send routine addresses, logical checks and findings only. Keep
+all images, traces and states private.
