@@ -26,29 +26,34 @@ internal readonly record struct X2SpawnDispatch(byte Weapon, int SwitchCycles, i
         // $08:C43E, C452 and C475 test the selected offset during the
         // entry update, before the charge counter can run. Bubble Splash's
         // repeat timer starts at zero and wraps if fire is held.
-        int fire = weapon switch
-        {
-            0x04 => (input.Held & 0x4000) != 0 ? 230 : 62,
-            0x06 or 0x0C => 46,
-            _ => 0
-        };
+        int fire = FireWork(weapon, input.Held);
         const int lead = 4744; // $CEA4..$08:946D
         const int tail = 11164; // $08:9470..$CEA8 including both image transfers
         return new(weapon, selector, lead + selector + tail + fire, animation.State, queue);
     }
 
-    private static (byte Weapon, int Clocks) Select(X2MainControllerWork input, ushort inventory,
-        ReadOnlySpan<byte> bank06, byte cooldown, byte stock, X2GraphicsTransferQueue queue)
+    internal static int FireWork(byte weapon, ushort held) => weapon switch
+    {
+        0x04 => (held & 0x4000) != 0 ? 230 : 62,
+        0x06 or 0x0C => 46,
+        _ => 0
+    };
+
+    internal static (byte Weapon, int Clocks) Select(X2MainControllerWork input, ushort inventory,
+        ReadOnlySpan<byte> bank06, byte cooldown, byte stock, X2GraphicsTransferQueue queue, byte current = 0)
     {
         // JSR through RTS at $08:BECC. A positive +$AB consumes this
         // visit even when the decrement reaches zero.
-        if (cooldown != 0) return (0, 178);
-        if ((input.Pressed & 0x30) == 0) return (0, 740);
+        if (cooldown != 0) return (current, 178);
+        if ((input.Pressed & 0x30) == 0) return (current, 740);
         const int enter = 46 + 478 + 42; // call, initial gates through $BF09, return
         int cycles = enter;
-        int index = 0;
+        int index = current >> 1;
         if ((input.Held & 0x30) == 0x30)
+        {
             cycles += 146; // $BF15 -> $BF38
+            index = 0;
+        }
         else if ((input.Pressed & 0x20) != 0)
         {
             cycles += 202; // $BF1D

@@ -680,6 +680,38 @@ admit a call. These comparisons constrain the remaining bridge from
 the first return to the live actor and worker passes. They do not
 pace ordinary playback.
 
+## Teleport through release, 29 December
+
+The next call to `$08:A5E7` installs speed `-$0800` and script
+`$6F` without integrating Y. The descent at `$A60A` consults last
+visit's contact bit before moving. A nonzero `+$64` costs 38 extra
+master clocks even on the decrement to zero. The later terrain
+pass can now see the floor. It preserves the subpixel, sets bit 2
+in `+$2B` and changes the next action visit to the `$A616` path.
+The latter selects script `$70`. Its incoming end marker, read at
+`$A628`, releases X. There is no admission count in the rule.
+
+Both private entrances contact the floor on player call 60, change
+step on 61 and leave action `$22` on 69. Burner also crosses a
+weapon selection during descent. Buster charge, direction timers
+and palette transfers continue while X cannot walk. Across calls
+2 through 69 the independent player intervals from `$CEA4` to
+`$CEA8` total 925,432 master clocks in Neons and 943,778 in Burner.
+The first pair, 12,614 and 12,700, previously had no supported
+continuation.
+
+`X2TeleportPlayerTests` checks the individual intervals and state
+transitions together by digest. The record includes action and step,
+requested Y, animation cursor, image, selector, charge and palette
+state, terrain delay, transfer count, work units, palette requests,
+corrected Y and contacts. Four synthetic descents vary the floor and
+delay. The CPU test in `tools/parity/test_x2_spawn_dispatch.py`
+isolates action and selection with controlled contact. These are
+separate early and late visits. Timing actors between them, the
+standing transition and uninterrupted display admission still need
+integration. A new shot, release of a visible charge or an unsupported
+selector must not inherit the cost of an ordinary descent.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured

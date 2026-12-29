@@ -20,6 +20,12 @@ public sealed class X2GraphicsTransferQueue
 
     public void RequestPalette() => PalettePending = true; // $01:8069 STA $A1.
 
+    internal void RequestChargePalette()
+    {
+        PalettePending = false;
+        PlayerPaletteRequests = 1;
+    }
+
     // $08:BF70 posts $00:8707 descriptors. The selector then adds a
     // flat $20 to $1F38 independently of their total size. The buster
     // path only requests the player palette at $08:BFA3.

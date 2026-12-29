@@ -400,7 +400,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         return clocks + 266 + (vx == 0 ? 6 : 0) + (level == 4 ? (positive ? 0 : 10) : (positive ? 46 : 6));
     }
 
-    private static int DirectionTimers(ref X2PlayerDispatchTimers state, int direction, bool right,
+    internal static int DirectionTimers(ref X2PlayerDispatchTimers state, int direction, bool right,
         ushort pressed)
     {
         // $C52E input sequence and $BAE7 horizontal tap window.
@@ -728,17 +728,23 @@ public static partial class X2PlayerDispatchWorkPlanner
                 (low == 255 ? 12 : low == 254 ? 6 : 0);
         }
 
+        return clocks + LoadFrame(animation, cachedFrame, out transfers);
+    }
+
+    internal static int LoadFrame(X2PlayerAnimationClock animation, byte cachedFrame,
+        out IReadOnlyList<X2SpriteTileTransfer> transfers)
+    {
         byte flags = animation.State.FrameFlags;
         var graphics = new X2SpriteGraphicsControl();
         graphics.Reset(cachedFrame);
         var update = graphics.Step(flags, false, 0, 0x9609, 0, X2PlayerGraphicsData.Bank05);
         animation.ApplyGraphicsUpdate(update.FrameFlags);
         transfers = update.Transfers;
-        if ((flags & 127) == cachedFrame) return clocks;
+        if ((flags & 127) == cachedFrame) return 0;
         // $08:C9B8 plus the untaken cache branch and JSL. The scan includes
         // metadata only. A later NMI is responsible for the physical DMA.
-        if ((flags & 128) == 0) return clocks + 224;
-        if (transfers.Count == 0) return clocks + 936;
-        return clocks + 56 + 774 + (transfers.Count - 1) * 1060 + 840 + 308;
+        if ((flags & 128) == 0) return 224;
+        if (transfers.Count == 0) return 936;
+        return 56 + 774 + (transfers.Count - 1) * 1060 + 840 + 308;
     }
 }
