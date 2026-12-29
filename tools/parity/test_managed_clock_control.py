@@ -55,6 +55,8 @@ class ManagedClockTests(unittest.TestCase):
 
     def test_missing_sources_and_bad_records_do_not_launch_sdk(self):
         with patch.object(driver.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, r"Missing XSharp\.Gameplay\.X2\.dll"):
+                driver.run_control(self.path, "test", [], x2_gameplay=True)
             for source, records in ((" ", []), (None, []), ("test", [1]), ("test", ["A\nB"]), ("test", ["\r"])):
                 with self.subTest(source=source, records=records), self.assertRaises(ValueError):
                     driver.run_control(self.path, source, records)
@@ -62,6 +64,18 @@ class ManagedClockTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Missing XSharp.dll"):
                 driver.run_control(self.path, "test", [])
             run.assert_not_called()
+
+    def test_explicit_x2_project_reference(self):
+        (self.path/"XSharp.Gameplay.X2.dll").touch()
+
+        def run(cmd, **opts):
+            project = ElementTree.parse(opts["cwd"]/"Control.csproj")
+            refs = project.findall("ItemGroup/Reference")
+            self.assertEqual([r.get("Include") for r in refs], ["XSharpShared", "XSharp", "XSharp.Gameplay.X2"])
+            return subprocess.CompletedProcess(cmd, 0, stdout="ok\n")
+
+        with patch.object(driver.subprocess, "run", run):
+            self.assertEqual(driver.run_control(self.path, "test", [], x2_gameplay=True), ["ok"])
 
     def test_invalid_sdk_project_is_discarded_after_failure(self):
         with patch.object(driver.subprocess, "run", side_effect=subprocess.CalledProcessError(1, ["dotnet"])) as run:

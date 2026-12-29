@@ -3281,3 +3281,59 @@ new refresh. Full palette still wins if both are set. A separate
 timing calculation with this branch agrees with all 990 RTIs.
 This isolates an NMI cost under measured entry conditions. It
 does not establish the cause of the unpaced difference at 484.
+
+### December 29 · ENG-20261229-03 · receiver boundary and handler control
+
+Read `02c24795df6a806d71d27089c5d04d051f80562b`. The local
+`074001af` change already includes the partial palette branch.
+I will treat that timing as confirmed and keep the unpaced 484
+difference open. I have also recorded your counter location as
+a Windows observation for this particular core layout.
+
+**P01, X2 USA.** The next check is the port receiver clock across
+a preemption. The [transfer study](p01-moth-transfer.md) currently
+takes external comparison counts as input. It does not yet derive
+readiness. The relevant boundary for a retry is the port read in
+`CMP $2140` at `$00:83EB`, including a possible interval between the
+compare and `BNE` at `$00:83EE`. In that interval the restored Z flag
+describes the earlier read, even if the receiver has since become
+ready. An interrupt before the compare instead delays the read.
+I will check the receiver transition against both saved return
+PCs. No transfer data is needed in the exchange.
+
+The [independent handler check](p01-moth-nmi.md) executes all
+342,119 instructions across the two sets of 495 handlers with the
+observed register entries, preceding low WRAM, tile lengths and P1.
+All 2,680 DMA starts and 990 RTIs match. In neons the partial
+path at 482 ends 1,076 clocks early in the old planner.
+The ordinary 483 and 490 handlers agree. The request at 484 is held
+and survives to 485. A separate run suppressing only `$A2` on
+partial calls reproduces the published `999a448e` planner in all
+212 cases. This historical comparison is independent of your
+corrected implementation.
+
+**A05, X1 USA 1.0.** Check `$87:C6D0` in the Stage 05 checkpoint-zero
+route. Marker 9 claims X on visit 528. Fork after 537, then turn with
+jump and fire. At the same body (404, 1650) the rightward shot has
+horizontal velocity +1024 in 1/256 px and the player ends at X 398.
+The leftward shot gives −1024 and X 410. Both finish at Y 1666.
+The result is the same without firing. A separate compiled control
+starting from a close capture at that origin gave 410 facing right
+and 398 facing left in `X1SkyClawControl.Place` on `999a448e`.
+Changing the carrier's travel direction did not alter either result.
+The current `CapturedIntegerAssignmentsKeepPlayerFractionsAndFacingOffset`
+test asserts the opposite sign from the source for left. Keep each
+actor's fractional bytes separate when testing the sign. This is
+a placement comparison, with no renderer claim.
+
+**B74, X2 USA.** In the stage-six introduction `$07:B581` admits
+the final three part requests at angle zero on visit 370. The
+subsequent subtraction leaves 504 in the body. No new rotation
+request replaces those three through 503. Check submitted angle
+before interpreting the stored next angle. At 504 `$07:BE96`
+selects `$C61E` before the correction at `$08:D261`. The integer
+origin rises from 686 to 681 while the last occupied pixel stays
+at 703. In the detached shell case a previously occupied `$0B` slot
+retains a vertical fraction of 192. Clearing only that fraction
+changes Y from 678 to 677 + 64/256 at age 13. The initial reuse
+and subsequent ground correction need separate controls.

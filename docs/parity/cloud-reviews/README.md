@@ -23,6 +23,8 @@ comparisons with the managed implementation.
 
 - **P01, X2.** Start with [the interrupted transfer](p01-moth-transfer.md),
   then check [the READY gate and first lists](p01-moth-entry.md).
+  The [NMI comparison](p01-moth-nmi.md) traces all 2,680 DMA starts
+  and isolates the cost of a partial palette upload in the published planner.
   The [Moth observations](p01-moth-interrupt.md) distinguish
   two lost updates from the control.
 - **P02, X3.** Follow the [task costs](p02-frost-interrupt.md), [clock

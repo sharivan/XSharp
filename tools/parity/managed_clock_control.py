@@ -6,11 +6,14 @@ from tempfile import TemporaryDirectory
 from xml.sax.saxutils import quoteattr
 
 
-def run_control(directory, program, records):
+def run_control(directory, program, records, *, x2_gameplay=False):
     """Compile a repository-provided control in a private temporary project. Exchange one line per record."""
     directory = Path(directory).expanduser().resolve(strict=True)
     references = []
-    for name in ("XSharpShared", "XSharp"):
+    names = ("XSharpShared", "XSharp")
+    if x2_gameplay:
+        names += ("XSharp.Gameplay.X2",)
+    for name in names:
         assembly = directory / (name + ".dll")
         if not assembly.is_file():
             raise ValueError(f"Missing {name}.dll in the supplied build")
