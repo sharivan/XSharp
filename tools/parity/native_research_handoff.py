@@ -423,7 +423,7 @@ condição inicial de cada teste. Uma visita a uma rotina pode ocorrer
 mais de uma vez por quadro.
 
 Os controles compilados conservam a revisão indicada em cada estudo.
-O [índice do relatório em `ec8ed7b1`](field-evidence.md)
+O [índice do relatório em `ca446c28`](field-evidence.md)
 registra alterações posteriores a `999a448e`. Uma divergência daquela
 versão precisa ser verificada na versão em uso antes de motivar uma
 nova correção.

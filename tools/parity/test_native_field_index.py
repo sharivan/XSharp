@@ -21,10 +21,19 @@ class FieldEvidence(unittest.TestCase):
         self.assertEqual(sum("next" in r for r in self.rows), 38)
         ordered = "".join(f"{r['line']} {r['id']} {r['status']}\n" for r in self.rows)
         self.assertEqual(sha256(ordered.encode()).hexdigest(),
-                         "432fbb4ba75e165a2bae86ced0938536250d560f1a967869ed40873a1bcf6dbf")
+                         "6f5e85ec7be6c85292ac470e791d68cf1c45b869ca29ef0ef69e4b28cb52204b")
         for row in self.rows:
             link = f"[{row['id']}]({index.BASE}{index.REPORT}#L{row['line']})"
             self.assertEqual(page.count(link), int(row["status"] != "Covered"), row["id"])
+
+    def test_follow_up_is_linked_without_inventing_rows(self):
+        page = index.render(self.data)
+        self.assertIn(index.BASE + index.REPORT + "#L52-L61", page)
+        self.assertEqual(len(index.FOLLOW_UP), 3)
+        for name, path, action in index.FOLLOW_UP:
+            self.assertIn(f"[{name}]({index.BASE}{path}). {action}", page)
+        self.assertEqual([r["status"] for r in self.rows if r["id"] in ("G03", "B41")],
+                         ["Covered", "Covered"])
 
     def test_parse_only_source_prefixes(self):
         self.assertEqual(index.parse(

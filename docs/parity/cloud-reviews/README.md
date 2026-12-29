@@ -19,7 +19,7 @@ the last revision read and answers in [engine replies](engine-replies.md).
 
 Use the [field report index](field-evidence.md) to find evidence and a
 specific next check for each of the 38 pending or unlabelled cases
-at `ec8ed7b1`. Keep the December 27 case IDs across checkouts.
+at `ca446c28`. Keep the December 27 case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 

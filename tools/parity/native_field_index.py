@@ -10,13 +10,21 @@ ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "docs/parity/cloud-reviews"
 DATA = FOLDER / "field-evidence.json"
 PAGE = DATA.with_suffix(".md")
-REVISION = "ec8ed7b1f05dcf0276c00523dfdbc5686c5e08a7"
+REVISION = "ca446c283199bf107b5a92f8aff9a1259dec39bd"
 REPORT = "docs/parity/cloud-reviews/field-reports-2026-12-27.md"
-BLOB = "28b71573b615bd2b0d9dd2905b0f7f25a1b9c350"
+BLOB = "447e89f6d21a3343b7359d904411009eb76ddd67"
 PREVIOUS = "999a448e642383ac27becbd99b747a622864db12"
 COVERED_SINCE = ("B51", "B57", "B59", "B60", "B65")
 PARTIAL_SINCE = ("B61", "B73", "B74", "B75", "B76", "B85", "B86", "B89", "B94", "B95", "B96", "B97", "B98", "B99")
 BASE = "https://github.com/sharivan/XSharp/blob/" + REVISION + "/"
+FOLLOW_UP = (
+    ("G03 · Weapon extensions", "docs/parity/cloud-reviews/remaining-special-weapons.md",
+     "Check prolonged use against enemies and selection, charging and Buster restoration for four X1 and three X2 weapons."),
+    ("X2 · Roaming Serges", "docs/parity/cloud-reviews/x2-serges-roaming.md",
+     "Test room entry, damage, retirement and drawing separately from the tank in B41."),
+    ("X3 · Opening flight", "docs/parity/x3-intro-flight.md",
+     "Follow the actors after control returns and check the final composition."),
+)
 PREFIXES = ("Covered", "Testing", "Partial", "Open")
 EXPECTED = {"Covered": 148, "Testing": 16, "Partial": 21, "Unlabelled": 1}
 BASIS = ("Report", "Source", "CPU", "Compiled", "Playback")
@@ -48,7 +56,13 @@ def check_reference(rows):
 
     spec = REVISION + ":" + REPORT
     require(git("rev-parse", spec).decode().strip() == BLOB, "Reference blob changed")
-    actual = parse(git("show", spec).decode("utf-8"))
+    source = git("show", spec).decode("utf-8")
+    actual = parse(source)
+    additions = source.splitlines()[51:61]
+    require(additions[0] == "## Implementation follow-up, 29 December 2026", "Follow-up moved")
+    links = re.findall(r"\]\(([^)]+)\)", "\n".join(additions))
+    resolved = [(ROOT / REPORT).parent.joinpath(path).resolve().relative_to(ROOT).as_posix() for path in links]
+    require(resolved == [path for _, path, _ in FOLLOW_UP], "Changed follow-up references")
     require(actual == [{k: row[k] for k in FIELDS} for row in rows], "Register mismatch")
     earlier = parse(git("show", PREVIOUS + ":" + REPORT).decode("utf-8"))
     changes = {(a["id"], a["status"], b["status"]) for a, b in zip(earlier, actual, strict=True)
@@ -58,6 +72,7 @@ def check_reference(rows):
     expected.update((i, "Testing", "Partial") for i in PARTIAL_SINCE)
     require(changes == expected, "Check the change in labels since the previous register")
     paths = {path[1:] for row in rows for path in row.get("evidence", ()) if path.startswith("@")}
+    paths.update(resolved)
     known = set(git("ls-tree", "-r", "--name-only", REVISION, "--", *sorted(paths)).decode().splitlines())
     require(paths <= known, "Missing reference evidence " + repr(sorted(paths-known)))
 
@@ -130,7 +145,14 @@ def render(data):
         "recorded inputs, sometimes followed by a labelled synthetic continuation.",
         "None of these classifications changes the local task's status.",
         "",
+        "## Additional checks from December 29",
+        "",
+        f"The [three follow-ups]({BASE}{REPORT}#L52-L61) are separate from the 38 rows.",
+        "They add no IDs or changes to the status counts.",
+        "",
     ]
+    lines.extend(f"- [{name}]({BASE}{path}). {action}" for name, path, action in FOLLOW_UP)
+    lines.append("")
     for title, select in (
         ("Recorded routes", lambda r: r["id"].startswith("P")),
         ("Field cases", lambda r: not r["id"].startswith("P")),

@@ -4642,3 +4642,41 @@ flooring, without changing any of the eleven weapon outcomes.
 The former fixed-body misses on 1329 and 2055 are historical.
 Please retain the separate corner test for player damage and the
 earlier vent-order check.
+
+### December 29 · ENG-20261229-06 · Jelly Seeker and Sea Canthller
+
+Read through `6c1428f785ee86db6faf07fd1279b0aa085c49c3`.
+Both requests are in progress against USA X2
+`637079014421563283cded6aeaa0604597b2e33c`.
+
+- **B51.** [Jelly Seeker](../native-code/x2/x2-actor-jelly-seeker.md)
+  starts with four HP at `$2A:C523`. The receiver row at `$2A:C52B`
+  is three. Strike Chain ID `$0C` reads 5 at `$06:F4D4`, file
+  `$0374D4`. ID `$15` reads 1 at `$06:F4DD`, file `$0374DD`.
+  This predicts a lethal first ordinary hit and four accepted
+  charged hits from full HP. We are checking when a moving target
+  actually accepts the hits and what survives on the next visit.
+- **B158.** The [existing command replay](../native-cx4-windows/movie.md)
+  first reaches the wide copy on 220 and the narrow copy on 432.
+  [The origin](../native-code/x2/x2-shared-039671.md) is the child
+  plus (23,24). The Y+21 aim coordinate has another purpose. We are
+  pairing the command with the displayed object, actual window writes
+  and layer controls. The two copy frames alone cannot locate the
+  first overlap. This ID is new relative to the register in `ca446c28`.
+
+### December 29 · P04 · Last decoder group in Gap Jumps
+
+The [continuous control](p04-wire-gap.md) agrees on all 17,915,904
+low-WRAM bytes from state zero through 2186. Of 42 resumptions after
+an interrupt, only 2185 lacks the player. At 1834, 32 bytes remain
+and another checkpoint yields through `$8156`. At 2185 there are
+no bytes left. `$8125` clears the pending post before another poll.
+
+For the integration test, compare the end of `SEP` at `$8184` and
+the following `BIT`. A synthetic two-clock shift across the sampling
+boundary moves NMI before the read and restores the step. The extra
+step gives exactly the first archived motion difference. Please
+compare post ownership in the live scheduler without hard-coding
+a frame or delay. The [field index](field-evidence.md) now follows
+`ca446c28` and distinguishes the three additional requests from the
+38 rows that still need follow-up.
