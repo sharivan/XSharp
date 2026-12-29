@@ -77,7 +77,13 @@ comparisons with the managed implementation.
 - **B158, X2.** Check the [emitter under the two beams](b158-emitter.md)
   on images 347–348 and 433–434. The first active line crosses
   the opaque mouth. Odd submissions retain the OBJ color and even
-  ones hide it. Both mask BG3 at that point.
+  ones hide it. Both mask BG3 at that point. [Two plane controls](b158-emitter.md#independent-obj-and-bg3-omissions)
+  cover 2,019 overlapping pixels, including 214 from delayed laser pictures.
+- **B164 and B165, X2.** The [two Pararoid openings](b164-pararoid-stacking.md)
+  distinguish the 30 missing requests at the floor from the late
+  attachment queue. Compare arm 15/06 before the center with 15/08
+  after it. Check the [shared OAM rules](../../../tools/parity/native_obj_order.py)
+  before comparing the displayed positions in either direction.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

@@ -84,6 +84,57 @@ class MouthWindow(unittest.TestCase):
         vram[0xC000+10] = 64
         self.assertEqual(emitter.point_owner(oam, vram, 1, 5)[0], 0)
 
+    def test_both_plane_omissions_on_the_first_four_crossings(self):
+        record = json.loads(emitter.PLANE_DEST.read_bytes())
+        self.assertEqual(record["views"], {"normal": None, "bg123": "11110000", "bg12obj": "11011111"})
+        self.assertEqual(record["pngListSha256"]["normal"], cases()["pngListSha256"])
+        self.assertEqual(len(set(record["pngListSha256"].values())), 3)
+        self.assertEqual(record["frames"], 661)
+        controls = record["controls"]
+        self.assertEqual([p["bg123"] for p in controls],
+                         [[0x1062, 0x0C85], [0x1062, 0x0864], [0x0C20, 0x6F7B], [0x0C20, 0x041E]])
+        for p, control in zip(cases()["points"], controls, strict=True):
+            for name in ("input", "display", "x", "y"):
+                self.assertEqual(control[name], p[name])
+            self.assertEqual(control["normal"], p["displayed"])
+            self.assertEqual(control["bg12obj"], [p["objectColors"][0], p["displayed"][1]])
+            vals = p["objectColors"][1], control["normal"][1], control["bg123"][1], control["bg12obj"][1]
+            emitter.check_pixel(p["tick"], *vals)
+            with self.assertRaisesRegex(ValueError, "submission"):
+                emitter.check_pixel(p["tick"] ^ 1, *vals)
+            with self.assertRaisesRegex(ValueError, "BG3"):
+                emitter.check_pixel(p["tick"], *vals[:-1], p["water"])
+
+    def test_publication_clock_and_held_field(self):
+        row = dict(frame=510, clock=223, pc="039324")
+        addresses = (0x7E210E, 0x7E2113, 0x7E2118, 0x7E2339, 0x7E233E, 0x7E2104, 0x7E2109, 0x7E2319)
+        values = (34, 2, 0, 23, 19, 130, 127, 12)
+        flags = {k: (v, 223, pc) for k, v, pc in zip(emitter.REGISTERS, values, addresses, strict=True)}
+        self.assertEqual(emitter.publication(row, {512: flags}), 512)
+        self.assertEqual(emitter.publication(row, {511: flags}), 511)
+        with self.assertRaisesRegex(ValueError, "clock"):
+            emitter.publication(dict(row, clock=224), {512: flags})
+        with self.assertRaisesRegex(ValueError, "publication"):
+            emitter.publication(row, {513: flags})
+        with self.assertRaisesRegex(ValueError, "beam settings"):
+            bad = {**flags, 0x2125: (34, 223, 0x7E2118)}
+            emitter.publication(row, {511: bad, 512: flags})
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_SEA_PLANES"), "Requires all three private video runs")
+    def test_plane_runs_match_without_timing_or_memory_changes(self):
+        self.assertEqual(emitter.plane_evidence(Path(os.environ["XSHARP_TEST_SEA_PLANES"])),
+                         json.loads(emitter.PLANE_DEST.read_bytes()))
+
+    def test_overlap_counts_include_delayed_laser_pictures(self):
+        record = json.loads(emitter.PLANE_DEST.read_bytes())
+        self.assertEqual(record["lastDisplay"], 604)
+        wide, narrow = (record["counts"][name] for name in ("wide", "narrow"))
+        self.assertEqual(wide, dict(commands=207, candidates=86, deferred=5, displaysOdd=38,
+                                    displaysEven=38, pixelsOdd=489, pixelsEven=492))
+        self.assertEqual(narrow, dict(commands=125, candidates=125, deferred=47, displaysOdd=52,
+                                      displaysEven=52, pixelsOdd=519, pixelsEven=519,
+                                      deferredDisplays=26, deferredPixels=214))
+
     @unittest.skipUnless(os.getenv("XSHARP_TEST_SEA_WINDOW"), "Requires private Sea Canthller observations")
     def test_captured_command_to_screen(self):
         self.assertEqual(emitter.evidence(Path(os.environ["XSHARP_TEST_SEA_WINDOW"])), cases())

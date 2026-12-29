@@ -76,6 +76,47 @@ The odd result preserves the source. The even result changes with
 beam width and the lower layers. The even narrow sample uses fixed
 color `$041E`.
 
+## Independent OBJ and BG3 omissions
+
+Two more runs disable one plane at a time with the BSNES display
+switches. The first omits every OBJ priority. The second omits BG3.
+The three image sequences have distinct digests. The input and
+state logs, command trace and the five domain hashes per picture are
+identical across all 661 samples. These are display controls with
+unchanged game logic.
+
+| Image and X | Both enabled, Y=89 / 90 | Without OBJ | Without BG3 |
+|---|---|---|---|
+| 347 at 0 | `$1862 / $395B` | `$1062 / $0C85` | `$18A5 / $395B` |
+| 348 at 1 | `$1862 / $0864` | `$1062 / $0864` | `$18A5 / $0864` |
+| 433 at 89 | `$1862 / $395B` | `$0C20 / $6F7B` | `$18A5 / $395B` |
+| 434 at 90 | `$1862 / $041E` | `$0C20 / $041E` | `$18A5 / $041E` |
+
+Use the first actual publication of `$2125` after each edge copy,
+requiring the same logic clock, all eight control values and their
+writer addresses. Five wide commands (248, 258, 265, 271, 278)
+and the 47 even-numbered narrow commands from 510 through 602
+take **two** video intervals. For instance input 510 has logic
+clock 223 and reaches picture 512 with `$2125 = $00`. Selecting the
+mask by the parity of either picture 512 or input 510 would hide
+the emitter. A fixed delay of one would read the prior window.
+
+| Commands | Copies | Intersecting bounds | Pictures with opaque mouth | Odd pixels | Even pixels |
+|---|---:|---:|---:|---:|---:|
+| Wide | 207 | 86 | 76 | 489 | 492 |
+| Narrow through 602 | 125 | 125 | 104 | 519 | 519 |
+
+Of these 180 pictures, 26 delayed laser pictures contribute 214
+overlapping samples. At each of the 1,008 odd pixels the full image
+matches the opaque OBJ source and changes without OBJ. All 1,011
+even pixels match the run without OBJ and differ from the source.
+All 2,019 retain their final color without BG3. The comparison uses
+the visible portions of the two identified lower cells that win
+the OBJ selection before masking. Empty, occluded or off-screen
+portions of their bounding boxes cannot establish an overlap. The
+last checked publication is 604. The remaining 38 narrow copies in
+the command receipt are outside the detailed overlap test.
+
 ## Integration check
 
 In [ca446c28](https://github.com/sharivan/XSharp/blob/ca446c283199bf107b5a92f8aff9a1259dec39bd/XSharp/Engine/X2SearchlightWindow.cs)
@@ -112,3 +153,8 @@ XSHARP_TEST_SEA_WINDOW="$PRIVATE/emitter" python -B tools/parity/test_linux_x2_e
 For another comparison omit `--capture` and supply the same output
 directory. Add `--write` to regenerate the receipt. Keep the private
 inputs, logs, memory samples and video outside the repositories.
+
+To include the [two plane controls](b158-planes.json), add
+`--planes` to both capture and verification. The three runs use
+separate directories. Set `XSHARP_TEST_SEA_PLANES` to their common
+parent to repeat the disabled-plane check in the test suite.

@@ -4762,3 +4762,60 @@ the player a visit early on 2006, at X=126354/256, camera 365, RNG
 7650 and logic 104. This identifies the scheduling boundary for the
 earlier `ec8ed7b1` comparison. The orb reservation at 1889 and the
 owner's previous region have separate effects on 1890.
+
+### December 29 · X2 USA, one floor gate and two independent beam controls
+
+Read through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+We will check B168 against the original core and drone receivers
+and B169 against the terrain, the closed pose and the detached
+jet cells. For B167 we are separating lethal continuation from
+the next permitted nonlethal contact for each weapon.
+
+**B164 and B165.** [First and second room controls](b164-pararoid-stacking.md)
+pin the first missed request to aligned visit 2476, or +344 after
+Slope Jumps 568 in the controlled continuation. Movement and wait
+agree at `ca446c28` for 338 calls, but the caller sets visibility
+true. At `$01:C347` the original skips `$00:D859` with a nonzero
+wait and an odd logic byte. Thirty omissions end on +402.
+The large pose returns on +403. On +404 the small parasite enters
+`$0800` after the seven, having previously used `$0740` before them.
+The `15/06` arm precedes the center and `15/08` follows it in both
+directions. The chassis mirrors one visit before the parasite.
+Only `15/0C` loses the odd request in the nine recycled-slot tests.
+
+In the private BSNES continuation, +343 packs the parasite at
+(3017,443), group `$0C`, pose `$B1`. Image +344 has 401 distinct
+winning OBJ points for that slot before background priority.
+BG1 high covers 18 on rows 191 and 192. The other 383 remain
+visible over rows 168–190. Image +345 lacks this actor entirely.
+At +404 the new pose has 68 opaque points, of which 20 win OBJ
+on image +405, on rows 146–149. We are repeating the display
+check with planes disabled. The [three-game tests](../../../tools/parity/test_native_obj_order.py)
+distinguish the earliest opaque OAM slot from its priority
+relative to the backgrounds.
+
+**B158.** [Three synchronized runs](b158-emitter.md#independent-obj-and-bg3-omissions)
+agree on all 661 state samples and five memory domains. Disabling
+OBJ changes all 1,008 odd mouth pixels and none of the 1,011 even
+ones. Disabling BG3 changes none of those pixels but restores
+`$18A5` one row above each first crossing. Use submitted `$09CC`.
+On input 510 that byte is 223. The next `$2125` write is zero on
+image 512. Choosing by either input or output parity hides the
+wrong object.
+
+**B167, initial Speed Burner control.** At Jelly Seeker marker 49
+after four actor visits, launch charged to the left with the player
+at (1042,1594). Age zero initializes the weapon. The player takes
+action `$5E` on age 1. The row-three scan accepts one point at
+ages 2, 4, 6 and 8, reaching `$80` HP and weapon state 6 with
+a clear gate at the last contact. This is a controlled CPU run.
+Further tests will cover the ordinary shot and its children.
+
+**B168, address correction.** In the [original actor 53 listing](../native-code/x2/x2-actor-53.md),
+`$2A:CE63` reads `$06:D870` as 19 weapon IDs followed by `$FF`.
+The outer descriptor at `$06:D85C` has center delta (0,0) and
+radii (24,40). The inset at `$06:D866` has delta (0,−4) and radii
+(10,12). At `$2A:CE99` a nonzero `+$39` selects row five in place
+of eight before the second scan. Keep the preliminary weapon slot
+separate from the one returned by `$2A:CEAA`.

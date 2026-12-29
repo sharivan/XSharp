@@ -7,13 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from managed_clock_control import run_control
 
-PROGRAM = r"""
-using System.Reflection;
-using System.Reflection.Emit;
-using XSharp.Math.Fixed.Geometry;
-
-var directory = Path.GetFullPath(Environment.GetEnvironmentVariable("XSHARP_TEST_CLOCK_BUILD")!);
-var assembly = Assembly.LoadFrom(Path.Combine(directory, "XSharp.Enemies.X2.dll"));
+PARAROID_IL = r"""var assembly = Assembly.LoadFrom(Path.Combine(directory, "XSharp.Enemies.X2.dll"));
 Type Actor(string suffix) => assembly.GetType("XSharp.Enemies.X2.PararoidS38"+suffix, true)!;
 var instructions = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
     .Where(f => f.FieldType == typeof(OpCode)).Select(f => (OpCode)f.GetValue(null)!)
@@ -71,7 +65,15 @@ foreach (var (suffix, name) in new[] {("", "OnBreak"), ("", "UpdateController"),
     }
 }
 
-// Execute the pure function with four possible offset pairs at every byte clock.
+"""
+
+PROGRAM = r"""
+using System.Reflection;
+using System.Reflection.Emit;
+using XSharp.Math.Fixed.Geometry;
+
+var directory = Path.GetFullPath(Environment.GetEnvironmentVariable("XSHARP_TEST_CLOCK_BUILD")!);
+""" + PARAROID_IL + r"""// Execute the pure function with four possible offset pairs at every byte clock.
 var effect = Actor("Arena").GetMethod("DefeatEffect", BindingFlags.Static | BindingFlags.NonPublic)!;
 int emitted = 0;
 for (int tick = 0; tick <= 255; ++tick)

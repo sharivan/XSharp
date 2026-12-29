@@ -72,10 +72,12 @@ def capture(root, view, emulator, movie, rom, cx4, timeout):
             "Check movie, ROM and CX4")
     folder = private(root)/view
     mode = "paused-a" if view == "paused-a" else "normal"
-    audit.capture(folder, emulator, movie, rom, cx4, "X2", mode, timeout, script_text=observer(folder, view))
+    audit.capture(folder, emulator, movie, rom, cx4, "X2", mode, timeout,
+                  script_text=observer(folder, view), x11_shm=False)
 
 
 DEST = audit.ROOT / "docs/parity/cloud-reviews/b158-emitter.json"
+PLANE_DEST = DEST.with_name("b158-planes.json")
 REFERENCE = audit.ROOT / "docs/parity/native-cx4-windows/movie.json"
 POINTS = (346, 347, 432, 433)
 REGISTERS = (0x2123, 0x2124, 0x2125, 0x212C, 0x212D, 0x2130, 0x2131, 0x420C)
@@ -205,6 +207,20 @@ def input_bytes(folder, i, name, size, run=None):
         require(sha256(raw).hexdigest().upper() == digest_cell, f"Wrong {name} on {i}")
     return raw
 
+
+def mouth_pixels(oam, vram, row, edges):
+    x0, x1, y0, y1 = mouth_bounds(row)
+    overlaps = []
+    for y in range(max(0, y0), min(223, y1)+1):
+        left, right = edges[y]
+        for x in range(max(0, left, x0), min(255, right, x1)+1):
+            hit = point_owner(oam, vram, x, y)
+            if hit and hit[3] in (0xDE, 0xDF) and hit[4] == 0x6D and hit[2] == y0 and hit[1] == (
+                    x0+8 if hit[3] == 0xDE else x0):
+                overlaps.append((x, y, hit))
+    return overlaps
+
+
 def sample(folder, run, row, edges, flags):
     from PIL import Image
     i = row["frame"]
@@ -230,15 +246,8 @@ def sample(folder, run, row, edges, flags):
     oam = input_bytes(folder, screen, "OAM", 544, run)
     vram = input_bytes(folder, screen, "VRAM", 65536, run)
     colors = input_bytes(folder, screen, "CGRAM", 512, run)
-    x0, x1, y0, y1 = mouth_bounds(row)
-    overlaps = []
-    for y in range(y0, y1+1):
-        left, right = edges[y]
-        for x in range(max(left, x0), min(right, x1)+1):
-            hit = point_owner(oam, vram, x, y)
-            if hit and hit[3] in (0xDE, 0xDF) and hit[4] == 0x6D and hit[2] == y0 and hit[1] == (
-                    x0+8 if hit[3] == 0xDE else x0):
-                overlaps.append((x, y, hit))
+    y0 = mouth_bounds(row)[2]
+    overlaps = mouth_pixels(oam, vram, row, edges)
     require(overlaps, "No winning opaque mouth sample")
     x, y, owner = overlaps[0]
     require(y == y0+1 and edges[y0] == (255, 0) and owner[3] == 0xDE,
@@ -289,10 +298,102 @@ def evidence(root):
                 pngListSha256=checksum, edgeCopies=count, points=points)
 
 
+def publication(row, ports):
+    """Match the next window write to the submitted logic clock, including a held post."""
+    for step in (1, 2):
+        screen = row["frame"]+step
+        if 0x2125 in ports.get(screen, {}):
+            setup(row, ports[screen])
+            return screen
+    raise ValueError(f"No window publication after {row['frame']}")
+
+
+def check_pixel(clock, source, normal, without_obj, without_bg3):
+    """Both disabled-plane runs must distinguish the two explanations."""
+    require(normal == without_bg3, "BG3 still changes the pixel inside the window")
+    if clock & 1:
+        require(normal == source and normal != without_obj, "Missing OBJ on odd submission")
+    else:
+        require(normal == without_obj and normal != source, "Visible OBJ on even submission")
+
+
+def plane_evidence(root):
+    """Check three complete video runs and the bounded interval with raw display domains."""
+    from collections import Counter
+    from PIL import Image
+    from native_obj_order import unpack, row_budget
+    views = ("normal", "bg123", "bg12obj")
+    folder = private(root/"normal")
+    checks = {}
+    for view in views:
+        run, checks[view] = checked_run(root, view)
+        if view == "normal":
+            base = run
+        else:
+            for key in ("fields", "states", "rows", "emulator", "movie", "rom", "core"):
+                require(base[key] == run[key], f"{view} changed {key}")
+    require(len(set(checks.values())) == len(views), "A disabled plane had no effect")
+    ports = publication_trace(folder)
+    counts = {beam: Counter() for beam in ("wide", "narrow")}
+    controls, delayed = [], []
+    last = -1
+    for row in window.entries(folder/"edges.csv"):
+        i = row["frame"]
+        if i > ACTIVE[1]-2 or row["pc"] not in ("039242", "039324"):
+            continue
+        bounds = predicted(row, input_bytes(folder, i, "edges", 1024))
+        screen = publication(row, ports)
+        require(screen > last, "Repeated or reversed display")
+        last = screen
+        tier = "wide" if row["pc"] == "039242" else "narrow"
+        parity = "Odd" if row["clock"] & 1 else "Even"
+        c = counts[tier]
+        c["commands"] += 1
+        if screen == i+2:
+            delayed.append(i)
+            c["deferred"] += 1
+        if not possible(row, bounds):
+            continue
+        c["candidates"] += 1
+        oam = input_bytes(folder, screen, "OAM", 544, base)
+        vram = input_bytes(folder, screen, "VRAM", 65536, base)
+        colors = input_bytes(folder, screen, "CGRAM", 512, base)
+        hits = mouth_pixels(oam, vram, row, bounds)
+        if not hits:
+            continue
+        entries = unpack(oam)
+        for y in {p[1] for p in hits}:
+            sprites, tiles = row_budget(entries, y)
+            require(sprites <= 32 and tiles <= 34, "Need overflow analysis")
+        c["displays"+parity] += 1
+        c["pixels"+parity] += len(hits)
+        if screen == i+2:
+            c["deferredDisplays"] += 1
+            c["deferredPixels"] += len(hits)
+        points = [(x, y) for x, y, _ in hits]
+        if i in POINTS:
+            points.append((hits[0][0], hits[0][1]-1))
+        values = []
+        for view in views:
+            with Image.open(root/view/f"native-{screen}.png") as image:
+                values.append([rgb5(image.getpixel(point)) for point in points])
+        for pos, (_, _, hit) in enumerate(hits):
+            check_pixel(row["clock"], u16(colors, hit[-1]*2), *(sample[pos] for sample in values))
+        if i in POINTS:
+            controls.append(dict(input=i, display=screen, x=points[0][0], y=points[0][1],
+                                 **{view: [v[-1], v[0]] for view, v in zip(views, values, strict=True)}))
+    require(delayed == [248, 258, 265, 271, 278, *range(510, 604, 2)], "Unexpected held window")
+    require([p["input"] for p in controls] == list(POINTS), "Missing first crossing")
+    return dict(views={k: PLANES[k] for k in views}, frames=window.LAST+1,
+                pngListSha256=checks, counts=counts, lastDisplay=last, controls=controls)
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--planes", action="store_true", help="Also check separate OBJ and BG3 omissions")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--timeout", type=int, default=2400)
     for name in ("emulator", "movie", "rom", "cx4"):
@@ -303,12 +404,17 @@ def main():
         if not (args.emulator and args.emulator.name == "EmuHawk.exe" and args.movie and args.rom and args.cx4):
             parser.error("Supply --emulator, --movie, --rom and --cx4")
         root.mkdir(parents=True, mode=0o700, exist_ok=False)
-        capture(root, "normal", args.emulator.resolve(), args.movie, args.rom, args.cx4, args.timeout)
+        for view in (("normal", "bg123", "bg12obj") if args.planes else ("normal",)):
+            capture(root, view, args.emulator.resolve(), args.movie, args.rom, args.cx4, args.timeout)
     data = evidence(root)
-    if args.write:
-        DEST.write_text(json.dumps(data, indent=2)+"\n", encoding="utf-8")
-    else:
-        require(data == json.loads(DEST.read_bytes()), "Recheck emitter receipt")
+    reports = {DEST: data}
+    if args.planes:
+        reports[PLANE_DEST] = plane_evidence(root)
+    for target, report in reports.items():
+        if args.write:
+            target.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
+        else:
+            require(report == json.loads(target.read_bytes()), "Recheck "+target.name)
     print("Verified", data["edgeCopies"], "edge copies and", len(data["points"]), "overlaps")
 
 
