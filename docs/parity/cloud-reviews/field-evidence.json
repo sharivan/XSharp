@@ -23,7 +23,7 @@
       "id": "P02",
       "line": 50,
       "status": "Partial",
-      "next": "Isolate actor work before the free X difference at 734. Compare damage, charge, pickup holds and later task returns.",
+      "next": "Separate the player offset at 734 from dust and ice reuse at 787. Repeat the 2972 rotor hit on the target build before changing damage or recovery.",
       "game": "X3",
       "finding": "The 5,515-input CPU run has 5,482 player updates. The last orbiter still blocks a fresh L edge on 1205.",
       "evidence": [
@@ -31,7 +31,10 @@
         "p02-frost-complete.md",
         "p02-frost-engine.md",
         "p02-frost-clock.md",
-        "../native-x3-catfish-arm-exit/README.md"
+        "../native-x3-catfish-arm-exit/README.md",
+        "../native-x3-frost-freeze/README.md",
+        "../native-x3-frost-spark/README.md",
+        "../native-x3-frost-rotor/README.md"
       ],
       "topic": "Frost Shield",
       "basis": "Playback"
@@ -58,7 +61,8 @@
         "../native-x3-catfish-drill-full/README.md",
         "p04-wire-weather.md",
         "p04-wire-gap.md",
-        "p04-wire-basic.md"
+        "p04-wire-basic.md",
+        "../native-x3-frost-rotor/README.md"
       ],
       "topic": "Remaining recordings",
       "basis": "Playback"
@@ -377,10 +381,12 @@
       "id": "B37",
       "line": 141,
       "status": "Testing",
-      "next": "Check admissions, joints and both sides through closure and defeat. Keep the later drop and fragment allocations separate.",
+      "next": "Compare the three timing controls with real pixels on all five shafts. Check both sides at closure and defeat separately.",
       "game": "X2",
-      "finding": "Event 21 reaches a 64/0 opening on +170. The upper two bands at 40 still read 32/0 on +202.",
+      "finding": "All 3,635 Slidame fronts agree on two host revisions. Attachments and joints differ on 142 upper visits per placement. None of the 1,040 submission changes reverses overlapping components.",
       "evidence": [
+        "../native-x2-slidame-draw/README.md",
+        "../native-field-dec29/README.md",
         "../native-x2-slidame-closure/README.md",
         "../native-x2-slidame-order/README.md",
         "../native-x2-slidame-pieces/README.md"
@@ -398,7 +404,8 @@
       "evidence": [
         "../native-x2-slidame-order/README.md",
         "../native-x2-slidame-landing/README.md",
-        "@docs/parity/x2-slidame-closed-fields.md"
+        "@docs/parity/x2-slidame-closed-fields.md",
+        "../native-x2-slidame-draw/README.md"
       ],
       "topic": "Trapped jump",
       "basis": "Compiled"
@@ -678,14 +685,17 @@
       "id": "B72",
       "line": 176,
       "status": "Testing",
-      "next": "Retest the door, crossing direction and command order after the scroll change. Extend the same camera checks to X1 and X3.",
+      "next": "Retest the door and crossing after the scroll change. In Kuwanger compare position after the camera. Both policies accept all 126 contacts. Only the indexed path retires all 14 regions beyond the limit.",
       "game": "All",
       "finding": "At 5093 the CPU accepts the right-hand door. The two 999a448e approaches are one visit late.",
       "evidence": [
         "b72-snail-passage.md",
         "b72-snail-cliff.md",
         "b72-snail-impact.md",
-        "b72-snail-door.md"
+        "b72-snail-door.md",
+        "../native-x1-kuwanger-policy/README.md",
+        "../native-x1-kuwanger-regions/README.md",
+        "../native-field-dec29/README.md"
       ],
       "topic": "Snail ledge and camera",
       "basis": "Compiled"

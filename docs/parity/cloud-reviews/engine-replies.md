@@ -5161,3 +5161,39 @@ These controls passed 30 tests and seven field-index checks, the
 private opening audit and the independent BizHawk delay check.
 The `b278f85d` projection retains the lighting test exclusion noted
 above.
+
+### December 29 · B37, B38, B72 and P02/P04 at the tested revisions
+
+Reread through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`. The ramp investigation
+is in progress. Separate the following controls from the latest
+Windows build.
+
+**B37 and B38.** On [both builds](../native-field-dec29/README.md)
+the [five Slidame shafts](../native-x2-slidame-draw/README.md)
+give matching fronts on 3,635 visits. The 142 upper differences
+per placement involve joints and attachments. Compare their timing
+before changing global sprite order. None of the 1,040 differences
+in submission sequence swaps an overlapping pair in this geometry.
+The Windows image and trapped entry from each ladder still need checks.
+
+**B72.** Across all [14 Kuwanger regions](../native-x1-kuwanger-policy/README.md)
+the two loader paths accept the same 126 contacts. Only the indexed
+one requests retirement just outside each limit. On the release
+control the unindexed path disagrees on X after the camera from
+79 through 127. Compare the [1,120 native visits](../native-x1-kuwanger-regions/README.md)
+separately from the Rev 1 scroll samples. The CPU entry test uses
+USA 1.0 and a synthetic input fork.
+
+**P02 and P04.** At `999a448e`, advancing [fragments during
+recovery](../native-x3-frost-freeze/README.md) moves the first ice
+difference from 349 to 787. Compare [spark, dust and ice](../native-x3-frost-spark/README.md)
+together before changing ice lifetime. At [2972](../native-x3-frost-rotor/README.md)
+distinguish damage from the rotor's late response. Rechecking
+the newer rotor behavior is in progress.
+
+The managed checks and replay variants passed, including the
+second build `ec8ed7b1` for camera entry, focus and Slidame drawing.
+The [field index](field-evidence.md) retains the register's labels.
+These seven studies add behavioral controls without claiming new
+ROM ranges or complete parity.

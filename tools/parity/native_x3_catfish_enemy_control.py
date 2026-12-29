@@ -109,9 +109,18 @@ string? line;
 while ((line = Console.ReadLine()) != null)
 {
     var parts = line.Split(' ', 2);
-    bool motionCamera = parts[0] == "fragment-motion";
+    bool endSpark = parts[0] is "spark-owner" or "spark-both";
+    bool visitSpark = parts[0] is "spark-visit" or "spark-both";
+    bool inspectDash = endSpark || visitSpark || parts[0] == "spark-control";
+    bool frozenEffects = inspectDash || parts[0] == "fragment-held";
+    bool motionCamera = frozenEffects || parts[0] == "fragment-motion";
     bool inspectFragments = motionCamera || parts[0] == "fragment-old";
-    if (inspectFragments) parts[0] = "charged";
+    bool mirrorAll = parts[0] == "rotor-mirror";
+    bool mirrorActive = parts[0] == "rotor-flight";
+    bool admitRotor = mirrorAll || mirrorActive || parts[0] is "rotor-hit" or "rotor-both";
+    bool positiveResponse = mirrorAll || mirrorActive || parts[0] is "rotor-response" or "rotor-both";
+    bool inspectRotor = admitRotor || positiveResponse || parts[0] == "rotor-control";
+    if (inspectFragments || inspectRotor) parts[0] = "charged";
     bool deferred = parts[0] is "charged-late" or "charged";
     bool samePass = parts[0] is "charged-child" or "charged";
     bool chargeRun = parts[0] == "charged-control" || deferred || samePass;
@@ -318,6 +327,114 @@ while ((line = Console.ReadLine()) != null)
     string previous = "";
     var retained = new Dictionary<int, (Vector origin, Vector velocity, bool right)>();
 
+    List<string>? contacts = inspectRotor ? new() : null;
+    EarthCommanderRotor? overlap = null;
+    void VisitReceiver(Enemy actor)
+    {
+        // Limit the experiment to a submitted, unstunned Earth Commander
+        // receiver in the existing weapon pass. The creation pass is unchanged.
+        if (contacts == null || actor is not EarthCommanderReceiver receiver ||
+            !receiver.Alive || !receiver.OwnsWeaponCollisionPass ||
+            !((IX3WeaponTarget)receiver).ActiveForTargeting)
+        {
+            Activate(actor);
+            return;
+        }
+        var ice = engine.Entities.OfType<X3FrostShieldWeapon>().SingleOrDefault(f =>
+            f.Alive && !f.MarkedToRemove && f.Shooter == player && f.Charged && !f.Detached &&
+            f.Damage > 0 && f.TraceController is { Phase: 4 });
+        if (ice == null)
+        {
+            Activate(actor);
+            return;
+        }
+        int hp = receiver.Health.Floor();
+        int damage = ice.Damage.Floor();
+        int number = actor.CameraEventSlotAddress;
+        int index = Address(ice);
+        bool inside = X3BusterControl.Intersects(ice.Hitbox, receiver.Hitbox);
+        bool canHit = ice.CanHit(receiver);
+        if (!X3EnemyDamage.TryReceiver03(ice, ice.Damage, out byte cell))
+            throw new InvalidOperationException("Missing row 3");
+        Activate(actor);
+        bool after = X3BusterControl.Intersects(ice.Hitbox, receiver.Hitbox);
+        if (!inside && !after) return;
+        int actualHP = receiver.Health.Floor();
+        bool add = false;
+        if (actor is EarthCommanderRotor rotor && inside && after && !canHit &&
+            receiver.Alive && !receiver.MarkedToRemove && !receiver.Retiring && ice.Damage > 0)
+        {
+            overlap = rotor;
+            if (admitRotor)
+            {
+                // One extra call after the rotor pass, still before its owner's
+                // turn. The damage calculation and all notifications stay live.
+                ice.Hit(rotor);
+                add = true;
+            }
+        }
+        contacts.Add($"{number} {index} {damage} {cell} {(inside ? 1 : 0)} {(canHit ? 1 : 0)} " +
+            $"{(after ? 1 : 0)} {hp} {actualHP} {(add ? 1 : 0)} {receiver.Health.Floor()} " +
+            $"{(receiver.Retiring ? 1 : 0)} {ice.TraceController?.Routine ?? 255}");
+    }
+
+    void VisitLateWeapon(X3SpecialWeapon weapon)
+    {
+        List<(EarthCommanderArc arc, Direction saved)>? restore = null;
+        if (contacts != null && weapon is X3FrostShieldWeapon
+            { Charged: true, Detached: false, TraceController: { Phase: 4 } } held)
+        {
+            var box = held.Hitbox;
+            foreach (var arc in engine.Entities.OfType<EarthCommanderArc>()
+                .Where(a => a.Alive && !a.MarkedToRemove && a.Rotating).OrderBy(a => a.ControllerPriority))
+            {
+                if (System.Math.Abs(arc.Origin.X.Floor() - held.Origin.X.Floor()) > 64 ||
+                    System.Math.Abs(arc.Origin.Y.Floor() - held.Origin.Y.Floor()) > 64) continue;
+                var saved = arc.Direction;
+                var retiring = ByteField(arc, "retiring");
+                if (mirrorAll || mirrorActive && retiring == 0)
+                {
+                    restore ??= new();
+                    restore.Add((arc, saved));
+                    arc.Direction = saved == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
+                }
+                var bounds = arc.Hitbox;
+                contacts.Add($"-{arc.CameraEventSlotAddress} {(arc.Mirrored ? 1 : 0)} " +
+                    $"{(arc.Direction == Direction.RIGHT ? 1 : 0)} {arc.Origin.X.Floor()} {arc.Origin.Y.Floor()} " +
+                    $"{bounds.Left.Floor()} {bounds.Top.Floor()} {bounds.Right.Floor()} {bounds.Bottom.Floor()} " +
+                    $"{box.Left.Floor()} {box.Top.Floor()} {box.Right.Floor()} {box.Bottom.Floor()} " +
+                    $"{arc.ContactDamage.Floor()} {(saved == Direction.RIGHT ? 1 : 0)} {retiring}");
+            }
+        }
+        // Change facing only for the late weapon call. Restore it even
+        // when the arc has just been marked for removal.
+        void AdvanceAndRestore()
+        {
+            try { Advance(weapon); }
+            finally
+            {
+                if (restore != null)
+                    foreach (var item in restore) item.arc.Direction = item.saved;
+            }
+        }
+        if (contacts == null || overlap is not { } rotor ||
+            weapon is not X3FrostShieldWeapon { Charged: true, Detached: false } ice)
+        {
+            AdvanceAndRestore();
+            return;
+        }
+        var projectile = (IEnemyProjectile)rotor;
+        if (projectile.ExcludeFromShieldScan || projectile.ShieldResponse != null || rotor.ContactDamage != 0)
+            throw new InvalidOperationException("Unexpected rotor scan defaults");
+        // The rotor has already taken its player and weapon checks. Substitute
+        // only the fallback value exposed to Intercept in this late pass.
+        if (positiveResponse) rotor.ContactDamage = 3;
+        bool inside = X3BusterControl.Intersects(ice.Hitbox, rotor.Hitbox);
+        try { AdvanceAndRestore(); }
+        finally { rotor.ContactDamage = 0; }
+        contacts.Add($"0 {(positiveResponse ? 3 : 0)} {(inside ? 1 : 0)} {(Pending(rotor) ? 1 : 0)}");
+    }
+
     void EnemyShots()
     {
         var shots = engine.Entities.OfType<Enemy>().Where(Pending)
@@ -334,7 +451,7 @@ while ((line = Console.ReadLine()) != null)
                 is { Alive: true, MarkedToRemove: false, Retiring: false, Submitted: true };
             if (mode != 0 && shot is EarthCommanderArc arc && arc.Owner?.Target is { Alive: true } owner)
                 retained[arc.Index] = (owner.Origin, owner.Velocity, owner.Direction == Direction.RIGHT);
-            Activate(shot);
+            VisitReceiver(shot);
             // Only the outgoing coordinates change. The original Fang controls apply to
             // rotating arcs. The Frost controls also include ordinary arcs losing an owner.
             if (mode != 0 && shot is EarthCommanderArc { Alive: true, MarkedToRemove: false } retiring
@@ -354,7 +471,7 @@ while ((line = Console.ReadLine()) != null)
             if (!Pending(body)) continue;
             bool walking = body is Crablaster { Alive: true, ActionCode: 0 };
             var initial = body.Origin;
-            Activate(body);
+            VisitReceiver(body);
             // Mode 3 reflects only an actual displacement, after the managed
             // call. Collision and terrain decisions inside the call are untouched.
             if (mode == 3 && walking && body.Alive && !body.MarkedToRemove && body.Origin.X != initial.X)
@@ -419,6 +536,40 @@ while ((line = Console.ReadLine()) != null)
             $"{(item.Collected ? 1 : 0)}";
     }
 
+    var effectCamera = engine.Camera.LeftTop;
+    void ObserveFragment(X3FrostFragment ice, List<string> fragments)
+    {
+        // Isolate the camera argument for this effect. The Frost route
+        // uses 128 horizontal lead and a fixed vertical camera here.
+        var initial = engine.Camera.LeftTop;
+        if (motionCamera)
+            engine.Camera.LeftTop = effectCamera;
+        var camera = engine.Camera.LeftTop;
+        var origin = ice.Origin;
+        int slot = ice.NativeSlot.Address;
+        bool spawned = ice.Alive;
+        Activate(ice);
+        if (motionCamera) engine.Camera.LeftTop = initial;
+        fragments.Add($"{slot} {camera.X.Floor()} {camera.Y.Floor()} " +
+            $"{(spawned ? 1 : 0)} {origin.X.RawValue >> 8} {origin.Y.RawValue >> 8} " +
+            $"{(Pending(ice) ? 1 : 0)} {ice.Origin.X.RawValue >> 8} {ice.Origin.Y.RawValue >> 8}");
+    }
+
+    string DashSlots()
+    {
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        var seen = new List<string>();
+        foreach (var f in engine.Entities.OfType<SpriteEffect>().Where(Pending)
+            .Where(f => f is X3GroundDashSpark or X3DashDust))
+        {
+            if (!pool.TryGetOwnedSlot(f.Index, out var slot)) throw new InvalidOperationException("Lost dash slot");
+            int kind = f is X3GroundDashSpark ? 11 : 49;
+            int age = f is X3GroundDashSpark spark ? ByteField(spark, "age") : ByteField((X3DashDust)f, "age");
+            seen.Add($"{slot.Address} {kind} {age}");
+        }
+        return string.Join("|", seen);
+    }
+
     string Pose()
     {
         int counter = (int)typeof(Player).GetField("shotFrameCounter", instance)!.GetValue(player)!;
@@ -444,6 +595,8 @@ while ((line = Console.ReadLine()) != null)
             screen.Invoke(engine, null);
         }
         bool held = frost && (engine.Freezing || engine.IsPlayerUpdateHeld(player));
+        contacts?.Clear();
+        overlap = null;
         string beforePose = inspectFragments ? Pose() : "";
         if (held) player.PushKeys((Keys)v[i]);
         // Probe.Tick omits the protection countdown in Sprite.OnPostThink.
@@ -505,7 +658,7 @@ while ((line = Console.ReadLine()) != null)
             Bodies();
             if (late)
             {
-                foreach (var weapon in live) Advance(weapon);
+                foreach (var weapon in live) VisitLateWeapon(weapon);
                 Children();
             }
             if (frost)
@@ -522,27 +675,33 @@ while ((line = Console.ReadLine()) != null)
                     }
                     if (!trail.MarkedToRemove && trail.Alive) Advance(trail);
                 }
+                if (motionCamera) effectCamera = (player.Origin.X.Floor() - 128, 128);
                 foreach (var chip in chips.ToArray())
                 {
                     if (fragments == null || chip is not X3FrostFragment ice)
                     {
-                        Activate(chip);
+                        if (endSpark && held && chip is X3GroundDashSpark) chip.Kill();
+                        else Activate(chip);
                         continue;
                     }
-                    // Isolate the camera argument for this effect. The Frost route
-                    // uses 128 horizontal lead and a fixed vertical camera here.
-                    var initial = engine.Camera.LeftTop;
-                    if (motionCamera)
-                        engine.Camera.LeftTop = (player.Origin.X.Floor() - 128, 128);
-                    var camera = engine.Camera.LeftTop;
-                    var origin = ice.Origin;
-                    int slot = ice.NativeSlot.Address;
-                    bool spawned = ice.Alive;
-                    Activate(ice);
-                    if (motionCamera) engine.Camera.LeftTop = initial;
-                    fragments.Add($"{slot} {camera.X.Floor()} {camera.Y.Floor()} " +
-                        $"{(spawned ? 1 : 0)} {origin.X.RawValue >> 8} {origin.Y.RawValue >> 8} " +
-                        $"{(Pending(ice) ? 1 : 0)} {ice.Origin.X.RawValue >> 8} {ice.Origin.Y.RawValue >> 8}");
+                    ObserveFragment(ice, fragments);
+                }
+            }
+        }
+        else if (frozenEffects)
+        {
+            // $00:DB34 admits occupied negative headers during recovery.
+            // Keep the last completed camera until normal dispatch resumes.
+            foreach (var ice in engine.Entities.OfType<X3FrostFragment>().Where(Pending).ToArray())
+                ObserveFragment(ice, fragments!);
+            if (visitSpark)
+            {
+                foreach (var spark in engine.Entities.OfType<X3GroundDashSpark>().Where(Pending).ToArray())
+                {
+                    // The collection visit retains the prior player action.
+                    // Later held visits in this comparison have action $18.
+                    if (endSpark && held) spark.Kill();
+                    else Activate(spark);
                 }
             }
         }
@@ -579,8 +738,10 @@ while ((line = Console.ReadLine()) != null)
                     previous += $" {player.RemainingInvincibilityFrames} {(player.TakingDamage ? 1 : 0)}";
             }
         }
+        if (contacts != null) previous += ";" + string.Join("|", contacts);
         if (fragments != null)
             previous += ";" + string.Join("|", fragments) + $";{(held ? 1 : 0)} {beforePose} {afterPose} {Pose()}";
+        if (inspectDash) previous += $";{(player.Dashing ? 1 : 0)};{DashSlots()}";
         Console.WriteLine($"{t} {previous}");
     }
 }

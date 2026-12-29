@@ -434,8 +434,13 @@ cada divergência ainda ocorre na versão em uso.
   da fase 07 e o [controle de câmera](../native-x1-kuwanger-focus/README.md).
   A [entrada pela esquerda](../native-x1-kuwanger-entry/README.md) usa
   98 e 83 comandos de duas gravações Rev 1 em um ensaio de CPU na
-  revisão 1.0. Conferir a origem, a rolagem e os limites antes de
-  comparar as trajetórias completas.
+  revisão 1.0. A [convergência em 1.120 visitas](../native-x1-kuwanger-regions/README.md)
+  e o [teste do carregador](../native-x1-kuwanger-policy/README.md) separam
+  contato e retirada. As duas opções passaram nos 126 contatos. Só
+  a opção com índice de região solicitou a retirada ao ultrapassar
+  o limite em cada uma das 14 regiões. No [segundo conjunto de testes](../native-field-dec29/README.md),
+  medir a posição de X após a câmera antes de estender a comparação
+  a todos os atores.
 - **Fase 05 e A17.** O [embarque no convés](../native-code/x1/x1-shared-80e115.md)
   separa a solicitação do novo limite da correção do jogador. Na
   aproximação inferior X já está em 6249 quando os dois limites
@@ -520,6 +525,15 @@ cada divergência ainda ocorre na versão em uso.
 
 ### Mega Man X2
 
+- **B160 e B107, início da partida.** No [primeiro trajeto](b160-x2-intro-first.md)
+  comparar a câmera no momento da seleção e no envio. O primeiro
+  brilho visível do segundo READY ocorre em 1781. Conferir o pivô
+  do piloto e a armadura nos ensaios separados de inventário.
+- **B162, B165 e B166, Morph Moth.** Separar a [caixa das peças que voltam](b162-moth-scraps-managed.md)
+  dos [disparos próximos à porta](b162-moth-scrap-door.md). No
+  [desenho do robô](b165-pararoid-draw.md), o braço 06 cruza o
+  centro nas duas orientações. A [exceção de câmera](b166-moth-corridor.md)
+  já ocorre em X=4976, antes da troca para o checkpoint 4.
 - **B159 e B161.** O [primeiro disparo de Morgun](b159-morgun-precache.md)
   falha na primeira vaga disponível em `ca446c28`. Conferir a declaração
   da chama no carregamento do checkpoint 1. Na [esteira da fábrica](b161-factory-cues.md),
@@ -534,9 +548,12 @@ cada divergência ainda ocorre na versão em uso.
   uma falha de contato no centro.
 - **B37 e B38, fechamento das paredes.** A [ordem de aplicação dos campos](../native-x2-slidame-order/README.md)
   e a [segunda tentativa de salto](../native-x2-slidame-landing/README.md)
-  separam o teto, o piso e o sinal de esmagamento. Ainda é preciso
-  conferir a composição das paredes em cada altura e as entradas
-  alternativas pela escada.
+  separam o teto, o piso e o sinal de esmagamento. No [desenho dos cinco poços](../native-x2-slidame-draw/README.md)
+  coincidem 3.635 frentes. Verificar o instante das juntas e dos
+  acessórios. Nenhuma das 1.040 diferenças na ordem de envio inverte
+  componentes sobrepostos no ensaio de geometria. As [duas revisões](../native-field-dec29/README.md)
+  ainda precisam de comparação com os pixels finais e com as
+  entradas alternativas pela escada.
 - **B61 e P04, Flame Stag.** No [último trecho da subida](p04-stag-actors.md)
   as chamadas isoladas explicam os resultados dos espaços ocupados
   nas 3.488 amostras. Em 2055 a passagem da arma troca o descritor
@@ -639,6 +656,20 @@ cada divergência ainda ocorre na versão em uso.
 
 ### Mega Man X3
 
+- **P02, Frost Shield.** Nos controles da versão `999a448e`,
+  continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
+  reduziu as diferenças de ocupação ou posição de 1.252 para 306.
+  A primeira restante é em 787. Verificar em conjunto a [faísca,
+  a poeira e o gelo](../native-x3-frost-spark/README.md). Medir apenas
+  o gelo até 870 aceita duas alterações que ainda deixam diferenças
+  nos outros efeitos. No [rotor em 2972](../native-x3-frost-rotor/README.md)
+  observar primeiro o dano e depois a resposta da passagem tardia.
+  Conferir a revisão usada na implementação antes de alterar essas
+  regras.
+- **B167, dano após o primeiro contato.** Acompanhar o dono de cada
+  débito na [broca](b167-x3-fang-managed.md), na [lâmina](b167-x3-blade-managed.md),
+  na [gota de ácido](b167-x3-acid-managed.md) e no [campo elétrico](b167-x3-triad.md).
+  Verificar a reutilização antes de inicializar o próximo ocupante.
 - **P02 e P04, Catfish.** Na saída do [arco de Earth Commander](../native-x3-catfish-earth/README.md),
   comparar as frações do registro liberado. O [retorno](../native-x3-frost-arc-return/README.md)
   exclui essas frações como causa da interrupção entre 733 e 734 no

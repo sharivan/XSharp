@@ -9,11 +9,12 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from managed_clock_control import run_control
-from managed_field_symbols import SYMBOL_CHECK, documents, source_bytes
+from managed_field_symbols import DEC29, SYMBOL_CHECK, documents, source_bytes
 from test_x1_iceless_camera_managed import SOURCES as CAMERA_SOURCES
 from test_x1_kuwanger_entry import INITIAL, LENGTH, path, rest_path
 
 
+DECEMBER_29 = __name__ == "__main__" and sys.argv[1:] == ["--dec29"]
 SOURCES = (*CAMERA_SOURCES,
            "XSharp.Tests/LevelPackageTests.cs",
            "XSharp.Tests/X1IntroCameraLockTests.cs",
@@ -30,11 +31,11 @@ SOURCES = (*CAMERA_SOURCES,
            "XSharpShared/Engine/Collision/CollisionData.cs")
 
 
-def records(build):
-    yield from documents(build, SOURCES)
+def records(build, *, revision=None):
+    yield from documents(build, SOURCES, revision=revision)
     # Read only the two metadata members. Pass the original marker and
     # trigger to LevelEntityLoader in the repository's empty test package.
-    raw = source_bytes("XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel")
+    raw = source_bytes("XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel", revision=revision)
     with ZipFile(BytesIO(raw)) as archive:
         marker = json.loads(archive.read("events/native.json"))[65]
         entities = json.loads(archive.read("entities/entities.json"))
@@ -235,11 +236,14 @@ def expected(route, indexed, release=False):
         previous = left, top
 
 
-@unittest.skipUnless(os.environ.get("XSHARP_TEST_CLOCK_BUILD"), "Requires the 999a448e test build and .NET 9")
+@unittest.skipUnless(os.environ.get("XSHARP_TEST_CLOCK_BUILD"), "Requires a supported test build and .NET 9")
 class ManagedKuwangerEntry(unittest.TestCase):
     def test_region_writes_under_each_loader_policy(self):
         build = Path(os.environ["XSHARP_TEST_CLOCK_BUILD"]).resolve(strict=True)
-        self.check_rows(run_control(build, PROGRAM, records(build)))
+        self.check_build(build, revision=DEC29 if DECEMBER_29 else None)
+
+    def check_build(self, build, *, revision=None):
+        self.check_rows(run_control(build, PROGRAM, records(build, revision=revision)))
 
     def check_rows(self, records):
         locks, entries, players = {}, {}, {}
@@ -291,4 +295,4 @@ class ManagedKuwangerEntry(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(argv=[sys.argv[0]] if DECEMBER_29 else None)

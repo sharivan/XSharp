@@ -16,7 +16,7 @@ from test_x3_catfish_managed_frost_stride import parse
 
 
 AVAILABLE = bool(ROOT and BIN and os.environ.get(INITIAL) and os.environ.get("XSHARP_TEST_ROM_X3"))
-OLD, MOTION = "fragment-old", "fragment-motion"
+OLD, MOTION, FROZEN = "fragment-old", "fragment-motion", "fragment-held"
 
 
 @dataclass(frozen=True)
@@ -55,10 +55,10 @@ def decode_camera(output):
 
 @cache
 def camera_run(profile):
-    """The two profiles have identical inputs. Only fragment activation can see a different camera."""
+    """Keep identical inputs. Isolate the camera or dispatch the pieces during recovery."""
     from managed_clock_control import run_control
 
-    if profile not in (OLD, MOTION):
+    if profile not in (OLD, MOTION, FROZEN):
         raise ValueError("Unknown camera test")
     image = asm.load_game("X3")
     scene = load_scene(ROOT, FROST)

@@ -6,10 +6,11 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from managed_clock_control import run_control
-from managed_field_symbols import SYMBOL_CHECK, documents
+from managed_field_symbols import DEC29, SYMBOL_CHECK, documents
 from test_x1_iceless_camera import BOUNDS, position, samples, scroll
 
 
+DECEMBER_29 = __name__ == "__main__" and sys.argv[1:] == ["--dec29"]
 SOURCES = (
     "XSharp.Tests/LadderGapPhysicsTests.cs",
     "XSharp.Tests/X1HorizontalCameraTests.cs",
@@ -30,8 +31,8 @@ SOURCES = (
 )
 
 
-def records(build, history):
-    yield from documents(build, SOURCES)
+def records(build, history, *, revision=None):
+    yield from documents(build, SOURCES, revision=revision)
     for r in history:
         x, y = position(r)
         yield f"{x} {y}"
@@ -91,13 +92,16 @@ foreach (string mode in new[] { "exact", "integer", "late" })
 """
 
 
-@unittest.skipUnless(os.environ.get("XSHARP_TEST_CLOCK_BUILD"), "Requires the 999a448e test build and .NET 9")
+@unittest.skipUnless(os.environ.get("XSHARP_TEST_CLOCK_BUILD"), "Requires a supported test build and .NET 9")
 class ManagedIcelessCamera(unittest.TestCase):
     def test_exact_integer_and_one_visit_late_focus(self):
         build = Path(os.environ["XSHARP_TEST_CLOCK_BUILD"]).resolve(strict=True)
+        self.check_build(build, revision=DEC29 if DECEMBER_29 else None)
+
+    def check_build(self, build, *, revision=None):
         history = samples()
         results = {}
-        for line in run_control(build, PROGRAM, records(build, history)):
+        for line in run_control(build, PROGRAM, records(build, history, revision=revision)):
             fields = line.split()
             if fields[:1] == ["FOCUS"]:
                 _, mode, tick, *data = fields
@@ -121,4 +125,4 @@ class ManagedIcelessCamera(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(argv=[sys.argv[0]] if DECEMBER_29 else None)
