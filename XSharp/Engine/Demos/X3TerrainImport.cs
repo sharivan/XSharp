@@ -175,7 +175,8 @@ public abstract partial class BaseEngine
         EnsureImportedSpawn(platform);
         platform.Origin = (Coordinate(ram[(match + 4)..]), Coordinate(ram[(match + 7)..]));
         platform.LastOrigin = platform.Origin;
-        platform.ResumeStationary();
+        platform.ResumeStationary(BinaryPrimitives.ReadUInt16LittleEndian(row[0x14..]), row[0x13],
+            row[0x17], (row[0x0E] & 0x80) != 0);
     }
 
     private void RetireImportedLift(VerticalLift lift)

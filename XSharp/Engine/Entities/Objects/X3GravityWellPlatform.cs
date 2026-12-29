@@ -2,6 +2,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -52,7 +53,7 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
     {
         base.OnSpawn();
         Static = Invincible = true;
-        Visible = true;
+        Visible = !UseX3CameraEventSlot;
         Animating = KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         restingOrigin = Origin;
@@ -69,12 +70,35 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
     private void SelectLight(int selector) =>
         script.Set(BaseEngine.GravityPlatformAnimations, selector, Engine.ReadGravityPlatformAnimation);
 
-    internal void ResumeStationary()
+    internal (ushort Cursor, byte Remaining, byte Frame) Light =>
+        (script.ScriptAddress, script.Remaining, script.Frame);
+
+    internal void ResumeStationary(ushort cursor, byte ticks, byte image, bool submitted)
     {
         // The imported 02/00 record already completed $01:CBBB..CBE6.
         restingOrigin = Origin;
         homeY = restingOrigin.Y.Floor();
         initialized = true;
+        Visible = submitted;
+        if (ticks == 0) return;
+
+        // Walk the idle list only. +17 holds the assembly ID. The flags
+        // for the loop at the last cell belong to the script entry itself.
+        var candidate = new NativeSpriteAnimation();
+        candidate.Set(BaseEngine.GravityPlatformAnimations, 0, Engine.ReadGravityPlatformAnimation);
+        while (candidate.ScriptAddress < cursor && (candidate.Flags & 128) == 0)
+        {
+            if (candidate.Remaining == 0) return;
+            for (int i = candidate.Remaining; i > 0; i--)
+                candidate.Advance(0x3F0000, Engine.ReadGravityPlatformAnimation);
+        }
+        if (candidate.ScriptAddress != cursor || candidate.Frame != (image & 127) || ticks > candidate.Remaining)
+            return;
+        while (candidate.Remaining > ticks)
+            candidate.Advance(0x3F0000, Engine.ReadGravityPlatformAnimation);
+        script = candidate;
+        SetCurrentAnimationByName("Original", script.Frame);
+        Animating = false;
     }
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
@@ -110,6 +134,11 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
             initialized = true;
         else
         {
+            // $01:CC5A requests $02:D636 with the pre-movement
+            // coordinates. $CC5E advances even outside the draw window.
+            if (UseX3CameraEventSlot)
+                Visible = X3VerticalLiftControl.CanDraw(Origin.X.Floor() - Engine.Camera.Left.Floor(),
+                    Origin.Y.Floor() - Engine.Camera.Top.Floor());
             script.Advance(0x3F0000, Engine.ReadGravityPlatformAnimation);
             MovePlatform();
         }

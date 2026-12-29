@@ -15,6 +15,11 @@ internal static partial class MovieSceneActors
             Palette(p, BaseEngine.X3PaletteStarts),
         ChangeDynamicPropertyTrigger trigger => DynamicPropertyState(trigger),
         BackgroundScrollTrigger scroll => new { side = ObservedSide(scroll) },
+        X3GravityWellPlatform deck => new
+        {
+            animationCursor = deck.Light.Cursor, animationRemaining = deck.Light.Remaining,
+            animationFrame = deck.Light.Frame
+        },
         VerticalLift lift => new { lift.Travel, lift.InTransit, lift.Returning, lift.Delay },
         VerticalLiftMotor motor => new { animationFrame = motor.Image, animationRemaining = motor.Remaining },
         X3BusterTrailEffect trail => new { trail.Ordinal },

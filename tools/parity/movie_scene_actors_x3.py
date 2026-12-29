@@ -225,9 +225,15 @@ def effect(actor, slot, details):
 def body(actor, slot, details):
     kind = actor['type']
     if kind == GRAVITY_PLATFORM:
-        # x3-actor-37.md. The stationary deck retains the enemy slot offscreen.
-        # Its managed support controller has no animation or health projection.
-        return dict(velocity=velocity(actor, slot))
+        # $01:CC5E advances the light even when the deck is offscreen.
+        # The sheet at +16 is independent of the animation flags.
+        values = dict(velocity=velocity(actor, slot))
+        if 'animationCursor' in details:
+            values.update(drawRequested=(bool(slot[14] & 128), actor['visible']),
+                          animationCursor=(word(slot, 20), details.get('animationCursor')),
+                          animationRemaining=(slot[19], details.get('animationRemaining')),
+                          animationFrame=(slot[23] & 127, details.get('animationFrame')))
+        return values
     if kind == LIFT:
         fields = dict(animationFrame=(slot[23] & 127, image(actor, details, ('Wide', 'Narrow'))))
         # X3LiftStart: routine four no longer encodes the travel phase.
