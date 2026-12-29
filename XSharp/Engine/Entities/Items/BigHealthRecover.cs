@@ -85,7 +85,7 @@ public class BigHealthRecover : Item, IFSMEntity<BigHealthRecoverState>
 
     protected override void OnThink()
     {
-        if (!Collected || X3LaunchedHealth && DurationFrameCounter >= 0)
+        if (!Collected || (X2HealthRecovery || X3LaunchedHealth) && DurationFrameCounter >= 0)
             base.OnThink();
         else
         {

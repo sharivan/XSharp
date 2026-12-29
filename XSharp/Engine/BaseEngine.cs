@@ -1979,6 +1979,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             DyingEffectFrameCounter++;
         }
 
+        AdvanceX2HealthClock();
         AdvanceX3PickupClock();
         if (Freezing)
         {
@@ -2596,7 +2597,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     Camera.PostThink();
                     CompleteX1TankCamera();
                 }
-                else if (AcquiringX2HeartTank)
+                else if (AcquiringX2HeartTank || AcquiringX2Health)
                 {
                     AdvanceOpeningPalettes();
                     Player?.ChargingEffect?.AdvanceX2RestrictedPass();
@@ -6999,6 +7000,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void StartHealthRecovering(int amount)
     {
+        if (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X2)
+        {
+            StartX2HealthRecovery(amount);
+            return;
+        }
         if (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3)
         {
             x3RecoveryStarted = true;

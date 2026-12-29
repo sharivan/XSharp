@@ -55,17 +55,21 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(16, 5, false, false)]
     [InlineData(16, 3, true, true)]
     [InlineData(18, 4, true, true)]
-    public void IntroTransferTiredPoseIncludesExactlyOneQuarterOnlyOnStrictX1(
-        int capacity, int hp, bool strict, bool other)
+    public void IntroTransferTiredPoseIncludesExactlyOneQuarterOnTheThreeNativeProfiles(
+        int capacity, int hp, bool native, bool legacy)
     {
         PrepareCarrierImport(false);
         engine.HealthCapacity = capacity;
         var player = Target();
         player.Health = hp;
-        player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManXStrict);
-        Assert.Equal(strict, player.Tired);
-        player.ApplyConsolePhysics(PlayerPhysicsProfile.FromName("x2"));
-        Assert.Equal(other, player.Tired);
+        foreach (var profile in new[] { PlayerPhysicsProfile.MegaManXStrict, PlayerPhysicsProfile.MegaManX2,
+                                       PlayerPhysicsProfile.MegaManX3 })
+        {
+            player.ApplyConsolePhysics(profile);
+            Assert.Equal(native, player.Tired);
+        }
+        player.ApplyConsolePhysics(PlayerPhysicsProfile.Legacy);
+        Assert.Equal(legacy, player.Tired);
     }
 
     [Fact]

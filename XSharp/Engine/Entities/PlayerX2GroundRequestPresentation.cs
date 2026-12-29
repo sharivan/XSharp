@@ -154,8 +154,35 @@ public partial class Player
         x2GroundRequest = IdleRequestCell(next == PlayerState.PRE_WALK);
     }
 
+    // $2F:A548 and $3F:CF53 use the same seventeen cells as $AF:A3EF.
+    // The legacy atlas supplies 120 ticks but interpolates different
+    // images. Preserve the active script even when the HP bias clears.
+    internal X1StandPose? TiredStandPresentation => ReadTiredStand(false);
+
+    private X1StandPose? ReadTiredStand(bool advance)
+    {
+        if (!Standing || IsCaptured || EncounterHeld || ScriptedWalking || Shooting || x1RequestImage.HasValue ||
+            !Engine.PlayerProfile.UsesLegacyVisualProjection || Physics is not (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) ||
+            CurrentAnimationName != "Tired" || CurrentAnimation.SpriteSheet.GetFrameSequence("Tired") is not { Count: 120 })
+            return null;
+        int age = CurrentAnimation.CurrentFrame;
+        if ((uint)age >= 120) return null;
+        if (advance) age = (age + 1) % 120;
+        int cursor = Physics is MegaManX2PhysicsProfile ? 0xA548 : 0xCF53;
+        var cells = StandCells(StandScript.Tired);
+        for (int i = 0; i < cells.Length; i += 2, cursor += 3)
+        {
+            if (age < cells[i])
+                return StandPose(cells[i + 1], (byte)(cells[i] - age), (ushort)cursor);
+            age -= cells[i];
+        }
+        return null;
+    }
+
     private X1AirPose? IdleRequestCell(bool advance)
     {
+        if (ReadTiredStand(advance) is { } tired)
+            return new(tired.Image, tired.Ticks, tired.Sequence, tired.Index);
         if (CurrentAnimationName != "Stand" ||
             CurrentAnimation.SpriteSheet.GetFrameSequence("Stand") is not { Count: 172 } row)
             return null;

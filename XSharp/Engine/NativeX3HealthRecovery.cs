@@ -56,7 +56,7 @@ public abstract partial class BaseEngine
 
         // $04:8207 -> $04:AB67 -> $04:AF13 still services the charge
         // palette during action $18, including the final held visit.
-        Player?.AdvanceX3PickupPalette();
+        Player?.AdvancePickupPalette(OriginalGame.X3);
         if (heart)
             AdvanceX3HeartTankClock();
         else if (!releasingHealth && (Player == null || Player.Health <= 0))

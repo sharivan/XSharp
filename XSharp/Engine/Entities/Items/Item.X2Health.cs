@@ -105,8 +105,14 @@ public abstract partial class Item
     // centered rectangles at $06:E278 / E26E for both motion and collection.
     private void AdvanceX2Health()
     {
-        if (Collected || collectionCarrier is not null)
+        if (collectionCarrier is not null) return;
+        if (Collected)
+        {
+            // $01:D679 advances the item to deletion after the release.
+            if (this is SmallHealthRecover or BigHealthRecover && !Engine.Freezing)
+                KillOnNextFrame();
             return;
+        }
 
         Animating = false;
         if (FrameCounter == 0 && DurationFrameCounter == 0)

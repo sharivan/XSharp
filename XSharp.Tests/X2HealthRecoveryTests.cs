@@ -1,3 +1,4 @@
+using System.Reflection;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -5,6 +6,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -93,6 +95,43 @@ public partial class CommonEnemyIntegrationTests
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1518, 48, 16).Pool;
         Assert.Equal(16, pool.FreeCount);
         Assert.Equal(51, pool.VacantRecord(0)[7]);
+    }
+
+    [Fact]
+    public void X2BigHealthKeepsItsSlotButDropsItsDrawRequestDuringRecovery()
+    {
+        var inventory = PrepareX2Health(out var player);
+        engine.PlayerProfile = PlayerProfile.X2;
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        player.Health = 10;
+        var item = engine.AddBigHealthRecover((128, 184));
+        X2HealthImport.Restore(engine, SupportedX2HealthSlot(), SpawnImportedActor);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1518, 48, 16).Pool;
+        player.Origin = (140.75, 175);
+        TickRecoveryActor(item);
+        Assert.True(item.Collected);
+        Assert.True(item.Visible);
+        Assert.True(engine.AcquiringX2Health);
+
+        Set("aliveEntities", new EntitySet<Entity> { item });
+        var fading = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!;
+        if (fading.GetValue(engine) == null)
+            fading.SetValue(engine, Activator.CreateInstance(fading.PropertyType));
+        var screen = typeof(BaseEngine).GetMethod("HandleScreenEffects", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        for (int visit = 1; visit <= 34; visit++)
+        {
+            clock.SetValue(engine, (long)visit);
+            engine.BeginEntityUpdateFrame();
+            screen.Invoke(engine, null);
+            if (!engine.Freezing) TickRecoveryActor(item);
+            Assert.Equal(visit <= 32, engine.Freezing);
+            Assert.Equal(10 + visit / 4, player.Health.Floor());
+            Assert.False(item.Visible);
+            Assert.Equal(visit == 34, item.MarkedToRemove);
+            Assert.Equal(visit < 34 ? 15 : 16, pool.FreeCount);
+            Assert.Equal(1, inventory.GetSubTankEnergy("reserve"));
+        }
     }
 
     [Fact]

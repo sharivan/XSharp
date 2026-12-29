@@ -209,7 +209,9 @@ public sealed partial class PlayerWeaponSchedulingTests
                 engine.BeginEntityUpdateFrame();
                 AdvanceScreenClock();
                 Assert.Equal(visit < 5, engine.Freezing);
-                Assert.Equal(visit < 5 ? 8 : 9, (int) player.Health);
+                int award = profile == PlayerProfile.X2 ? 4 : 5;
+                Assert.Equal(visit < award ? 8 : 9, (int) player.Health);
+                Assert.Equal(profile == PlayerProfile.X2 && visit == 5, engine.IsPlayerUpdateHeld(player));
                 Assert.False(engine.DispatchingX3HealthRecovery);
             }
         }

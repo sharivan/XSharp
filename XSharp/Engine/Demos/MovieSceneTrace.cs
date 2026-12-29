@@ -315,7 +315,7 @@ public sealed class MovieSceneTrace
             x3Recoil = x.X3RecoilPresentation,
             request = MovementPose(x.MovementRequestPresentation, x.X1MovementRequestTicks ?? x.X2MovementRequestTicks ?? x.X3MovementRequestTicks),
             wall = MovementPose(x.WallSlidePresentation, x.X1WallSlideTicks ?? x.X2WallSlideTicks ?? x.X3WallSlideTicks),
-            stand = x.X1StandPresentation ?? x.X2StandingBusterPresentation ?? x.X3StandingShotPresentation,
+            stand = x.X1StandPresentation ?? x.TiredStandPresentation ?? x.X2StandingBusterPresentation ?? x.X3StandingShotPresentation,
             air = x.AirPresentation, landing = (object)x.X1LandingPresentation ?? x.X2LandingPresentation ?? x.X3LandingPresentation,
             ladderTicks = x.X2LadderClockOverride, ladderRequest = x.X2LadderRequestPresentation,
             groundRequest = x.X2GroundRequestPresentation,

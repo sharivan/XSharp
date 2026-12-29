@@ -927,8 +927,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
-    // $81:9A70 includes the last whole HP at one quarter of capacity.
-    public bool Tired => Physics is StrictMegaManXPhysicsProfile
+    // X1 $81:9A70, X2 $08:BFAD and X3 $04:B104 include the last whole HP at one quarter of capacity.
+    public bool Tired => Physics is StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile or MegaManX3PhysicsProfile
         ? Health <= Engine.HealthCapacity.Floor() / 4
         : Health / Engine.HealthCapacity < X_TIRED_PERCENTAGE;
 

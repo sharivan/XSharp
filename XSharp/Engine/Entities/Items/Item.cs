@@ -406,8 +406,11 @@ public abstract partial class Item : Sprite
                         Animating = false;
                     else
                         Visible = false;
-                    // X3 holds the stage slot until the recovery gate opens.
-                    if (!X3LaunchedRecovery || !Engine.Freezing)
+                    // A timed refill keeps the item in its stage slot
+                    // through the separate gate-release visit.
+                    bool delayedHealth = X2HealthRecovery && Engine.AcquiringX2Health &&
+                        this is SmallHealthRecover or BigHealthRecover && collectionCarrier is null;
+                    if (!delayedHealth && (!X3LaunchedRecovery || !Engine.Freezing))
                         KillOnNextFrame();
                 }
                 else

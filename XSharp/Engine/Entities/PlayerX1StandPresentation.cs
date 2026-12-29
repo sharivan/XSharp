@@ -53,18 +53,23 @@ public partial class Player
                 return null;
 
             byte image = StandCells(x1StandScript)[2 * x1StandEntry + 1];
-            var (sequence, index) = image switch
-            {
-                0 => ("Stand", 0),
-                1 => ("Stand", 80),
-                2 => ("Stand", 84),
-                0x1E => ("Tired", 20),
-                0x1F => ("Tired", 0),
-                0x31 => ("Shooting", 0),
-                _ => ("Shooting", 4)
-            };
-            return new(image, x1StandRemaining, sequence, index, (ushort)((ushort)x1StandScript + x1StandEntry * 3));
+            return StandPose(image, x1StandRemaining, (ushort)((ushort)x1StandScript + x1StandEntry * 3));
         }
+    }
+
+    private static X1StandPose StandPose(byte image, byte remaining, ushort cursor)
+    {
+        var (sequence, index) = image switch
+        {
+            0 => ("Stand", 0),
+            1 => ("Stand", 80),
+            2 => ("Stand", 84),
+            0x1E => ("Tired", 20),
+            0x1F => ("Tired", 0),
+            0x31 => ("Shooting", 0),
+            _ => ("Shooting", 4)
+        };
+        return new(image, remaining, sequence, index, cursor);
     }
 
     internal void RestoreX1StandPresentation(ReadOnlySpan<byte> slot)
