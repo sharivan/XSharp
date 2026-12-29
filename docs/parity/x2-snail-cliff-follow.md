@@ -47,10 +47,36 @@ expanded test run passed 17 cases, including both slot policies, block
 motion and breakage, Gator imports, and pure presentation shakes.
 The latter remain invisible to event admission.
 
+## Standard door contact and scroll
+
+Research revision `c44340d3` isolates the contact at $01:DFE5.
+The standard vertical door has radii 13 and 12 in $06:E371 and
+accepts equality after truncating both origins to whole pixels.
+A walking player at X=5093 can therefore touch the door at 5112.
+The local trigger uses radii 14 and 13 with the engine's existing
+strict overlap. The first approach previously waited one extra visit.
+
+$00:DE9E follows the current integer player position before $00:E08F
+applies the limits from the previous pass. When the upper bound
+allows three pixels but the player is only two pixels beyond the
+center, the camera takes two. In the ledge approach this gives left
+4988 on crossing age 103. The full 118 player steps of 116/256 pixel
+remain intact. Scroll reaches 5120 at age 169, the door closes from
+170 and the last slot releases at 252.
+
+Three CPU checks and six packaged tests passed. Two walking contact
+grids check 5,074 origin pairs across fractions 0 and 255. The ledge
+run continues without resetting the player. Two controls isolate the
+other arrivals by setting the incoming X and Y fractions once before
+the last walking step. Each digest covers 253 visits including initial
+contact and retirement. Its fields are raw player X and Y (signed
+32-bit), unshaken left and top (unsigned 16-bit) and phase (one byte)
+in little-endian order. The ledge also checks the visible pulse for
+the first 140 updates. Before the change only one arrival passed.
+
 ## Scope
 
-These controls measure vertical follow at a particular transition.
-They do not establish full-stage parity. A separate passage check
-still finds an earlier difference in player Y and a delay at door
-contact. Horizontal displacement, object order and the
-two other games require their own comparisons.
+The ledge approach still has an earlier difference in player Y.
+The two controlled contacts do not cover every preceding horizontal
+step of the two jumps. Object order, other poses and the other games
+need their own comparisons.

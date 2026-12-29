@@ -2,9 +2,11 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using XSharp.LevelSandbox;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -22,36 +24,9 @@ public sealed class X2SnailCliffTests
         var options = Assert.Single(SandboxContent.CreateModules().OfType<X2GameplayModule>());
         Assert.True(options.EnableNativeCameraBounds);
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: options.EnableNativeCameraBounds);
-        stage.LoadX2(6, 2);
-        var game = stage.Game;
-        for (int i = 0; i < 700 && game.Player is not
-            { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; i++)
-            stage.Tick();
-        var player = game.Player;
-        Assert.Equal(new Vector(3184, 879), player.Origin);
-        var camera = game.Camera;
-        var controller = Assert.Single(game.Entities.OfType<NativeCameraBoundsController>());
-
-        // One placement after READY. Rebuild columns at this viewport
-        // before the first input. Do not reposition X during the approach.
         bool right = lastJump == 0;
-        player.Origin = right ? (4960, 671) : (4840, 687);
-        camera.SetOrigin(right ? (4960, 703) : (4840, 687), false);
-        camera.FocusOn = player;
-        game.NoCameraConstraints = camera.NoConstraints = false;
-        var limits = new byte[X2SceneMemory.BytesPerFrame];
-        void Word(int offset, ushort value) => BinaryPrimitives.WriteUInt16LittleEndian(limits.AsSpan(offset), value);
-        Word(0x1E66, 4624);
-        Word(0x1E68, 4864);
-        Word(0x1E6A, 512);
-        Word(0x1E6C, 1280);
-        Word(0x1E6E, 4624);
-        Word(0x1E70, 4864);
-        Word(0x1E78, 512);
-        Word(0x1E7E, 1280);
-        controller.RestoreMovie(limits);
-        game.RestartImportedCameraEvents([]);
-
+        var controller = Start(stage, right);
+        var camera = stage.Game.Camera;
         using var fields = new MemoryStream();
         using var words = new BinaryWriter(fields);
         for (int i = 1; i <= (right ? 180 : 400); i++)
@@ -71,6 +46,122 @@ public sealed class X2SnailCliffTests
             words.Write((ushort)requested.MaxY);
         }
         Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(fields.ToArray())));
+    }
+
+    private static NativeCameraBoundsController Start(PackagedStage stage, bool right)
+    {
+        stage.LoadX2(6, 2);
+        var game = stage.Game;
+        for (int i = 0; i < 700 && game.Player is not
+            { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; i++)
+            stage.Tick();
+        var player = game.Player;
+        Assert.Equal(new Vector(3184, 879), player.Origin);
+        var camera = game.Camera;
+        var controller = Assert.Single(game.Entities.OfType<NativeCameraBoundsController>());
+
+        // One placement after READY. Rebuild columns at this viewport
+        // before the first input. Do not reposition X during the approach.
+        player.Origin = right ? (4960, 671) : (4840, 687);
+        camera.SetOrigin(right ? (4960, 703) : (4840, 687), false);
+        camera.FocusOn = player;
+        game.NoCameraConstraints = camera.NoConstraints = false;
+        var limits = new byte[X2SceneMemory.BytesPerFrame];
+        void Word(int offset, ushort value) => BinaryPrimitives.WriteUInt16LittleEndian(limits.AsSpan(offset), value);
+        Word(0x1E66, 4624);
+        Word(0x1E68, 4864);
+        Word(0x1E6A, 512);
+        Word(0x1E6C, 1280);
+        Word(0x1E6E, 4624);
+        Word(0x1E70, 4864);
+        Word(0x1E78, 512);
+        Word(0x1E7E, 1280);
+        controller.RestoreMovie(limits);
+        game.RestartImportedCameraEvents([]);
+
+        return controller;
+    }
+
+    [Theory]
+    [InlineData(true, 200)]
+    [InlineData(false, 256)]
+    [InlineData(true, 122)]
+    public void StandardDoorIncludesBothEdgesAndFollowsTheCurrentWholePixel(bool slots, int offset)
+    {
+        using var stage = new PackagedStage(slots, keepFrames: true, nativeCameraBounds: true);
+        Start(stage, true);
+        var game = stage.Game;
+        var player = game.Player;
+        for (int visit = 1; visit <= 102; visit++)
+        {
+            stage.Tick(visit < 10 ? Keys.NONE : Keys.RIGHT);
+            VerifyImpact(visit);
+        }
+        var door = Assert.Single(game.Entities.OfType<BossDoor>(), d => d.Origin.X.Floor() == 5112);
+        Assert.False(player.CrossingBossDoor);
+        int contact = 5093 * 256 + offset;
+        if (offset == 200)
+        {
+            Assert.Equal(contact - 376, player.Origin.X.RawValue >> 8);
+            var walking = player.Hitbox;
+            foreach (int fraction in new[] { 0, 255 })
+                for (int x = -21; x <= 21; x++)
+                    for (int y = -28; y <= 30; y++)
+                    {
+                        var sample = new Vector(FixedSingle.FromSubpixels(((5112 + x) << 8) + fraction),
+                            FixedSingle.FromSubpixels(((679 + y) << 8) + fraction));
+                        Assert.Equal(x is >= -19 and <= 19 && y is >= -25 and <= 27,
+                            door.IntersectsHitbox(walking + (sample - player.Origin)));
+                    }
+        }
+        else
+        {
+            // Preserve both incoming fractions from each of the two
+            // jumping approaches before the last walking step.
+            int y = offset == 256 ? 176019 : 175896;
+            player.Origin = (FixedSingle.FromSubpixels(contact - 376), FixedSingle.FromSubpixels(y));
+        }
+        using var rows = new MemoryStream();
+        using var stream = new BinaryWriter(rows);
+        for (int age = 0; age <= 252; age++)
+        {
+            stage.Tick(Keys.RIGHT);
+            Assert.Equal(age < 252, player.CrossingBossDoor);
+            Assert.Equal(contact + 116 * System.Math.Clamp(age - 52, 0, 118), player.Origin.X.RawValue >> 8);
+            Assert.Equal(687, player.Origin.Y.Floor());
+            Assert.Equal(512, game.Camera.Top.Floor());
+            Assert.Equal(age switch
+            {
+                < 52 => BossDoorState.OPENING,
+                < 170 => BossDoorState.OPEN,
+                < 252 => BossDoorState.CLOSING,
+                _ => BossDoorState.READY
+            }, door.State);
+            VerifyImpact(103 + age);
+            int left = game.Camera.Left.Floor();
+            stream.Write((int)(player.Origin.X.RawValue >> 8));
+            stream.Write((int)(player.Origin.Y.RawValue >> 8));
+            stream.Write((ushort)left);
+            stream.Write((ushort)game.Camera.Top.Floor());
+            stream.Write((byte)door.State);
+            if (offset == 200 && age is 101 or 102 or 103 or 104)
+                Assert.Equal(4984 + 2 * (age - 101), left);
+            if (age == 168) Assert.True(left < 5120);
+            if (age >= 169) Assert.Equal(5120, left);
+        }
+        Assert.Equal(offset switch
+        {
+            200 => "B0D26F296D576C680C1DFB0009046F406550D6C8153FD09096DCD2E38C4911C3",
+            256 => "0CE62D843D6941286A71DB20851AB52D9562B8F5B85F1BEA8C41F9A3A3319685",
+            _ => "B5526A1D2CA2254CC7A142DEFC1BD6402CEA41B3929882509BDC1973859C7E3C"
+        }, Convert.ToHexString(SHA256.HashData(rows.ToArray())));
+
+        void VerifyImpact(int visit)
+        {
+            if (visit > 140 || offset != 200) return;
+            int pulse = (visit is >= 50 and <= 76 or >= 100 and <= 126) && (visit & 1) == 0 ? 3 : 0;
+            Assert.Equal(game.Camera.Left.Floor() + pulse, game.Camera.EventScroll.X.Floor());
+        }
     }
 
     private static Keys Approach(int visit, int lastJump)

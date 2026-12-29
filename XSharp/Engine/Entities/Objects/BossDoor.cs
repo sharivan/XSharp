@@ -74,6 +74,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     internal bool FloorPanel => !IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0;
     internal bool SinglePanel => RoomPanel || FloorPanel;
     private bool X2VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2;
+    private bool StandardX2Pass => X2VerticalPass && Style == BossDoorStyle.Standard;
     private Vector EffectOrigin => SinglePanel ? Origin : Origin - (0, 1);
     private NinetyRotation EffectRotation => IsVerticalDoor || FloorPanel ? NinetyRotation.ANGLE_0 : NinetyRotation.ANGLE_90;
 
@@ -365,7 +366,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         lockedUseSent = false;
 
         // Native tests include the last integer pixel on each edge.
-        Vector radius = RoomPanel ? (13, 12) : FloorPanel ? (12, 13) : (13, 13);
+        // $01:DFE5 compares whole pixels, including equality against
+        // $06:E371 (13, 12). The trigger's overlap test excludes touching edges.
+        Vector radius = RoomPanel ? (13, 12) : FloorPanel ? (12, 13) :
+            StandardX2Pass ? (14, 13) : (13, 13);
         Hitbox = new Box(Origin, -radius, SinglePanel ? radius + (1, 1) : radius);
 
         // Level properties arrive after OnCreated. Persist the final placement
@@ -689,7 +693,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             // $00:E088 follows the current integer player position before
             // $00:E2A2 clamps it between the two effective limits. At the
             // center even the last extra pixel from $00:E3CE can be clipped.
-            if (forwardRoom)
+            // X2 $00:DE9E follows the current whole pixel before the
+            // previous limits clamp it at $00:E08F.
+            if (forwardRoom || (StandardX2Pass && CrossDirection == BossDoorDirection.FORWARD))
                 advance = FixedSingle.Min(advance, FixedSingle.Max(0, sampledFocus - center - 2));
             var step = FixedSingle.Min((destination - scroll).Abs, 2 + advance) * (destination - scroll).Signal;
             camera.SetOrigin(camera.Origin + (IsVerticalDoor ? new Vector(step, 0) : new Vector(0, step)), false);
