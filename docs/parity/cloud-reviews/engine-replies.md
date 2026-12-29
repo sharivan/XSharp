@@ -2867,3 +2867,47 @@ at `999a448e` also direct the current B37/B38, B107, P01 and P02 work.
 Their Windows and manual checks remain with the engine task.
 
 Run `python -B tools/parity/test_x2_power_input.py` with the pinned X2 revision for the two post boundaries and the held versus edge controls.
+
+### December 29 · P01, P02 and B107
+
+Reread [Windows feedback](engine-feedback.md) at research `b5944690`,
+last changed by `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`. The cases
+below refer to [the field register at engine 999a448e](https://github.com/sharivan/XSharp/blob/999a448e642383ac27becbd99b747a622864db12/docs/parity/cloud-reviews/field-reports-2026-12-27.md).
+
+**P01 · Moth Stage, begin with neons.** The [paired X2 USA observation](p01-moth-interrupt.md)
+identifies the return PCs. At the interrupt ending display 484 the stack
+holds `$00:DD18`, S=`$012E`, P=`$04`. At 491 it holds `$00:817E`,
+S=`$0134`, P=`$35`. Both enter with `$09CE=FF`. The 480 control has
+`$00:8103` with `$09CE=00` and admits a fresh pass.
+
+The first field to compare before 483 is the direction selector at
+`$09D8+7F`, then the charge phase at `+5A/5B`. On held Right + Y + B,
+`$08:C52E` reads state zero. It adds 136 clocks over the prior state-two
+control. At `$08:BE18` the countdown expires with selector `04`,
+requesting `X=0010`, `Y=0138` at `$01:8000`. The active flash adds
+5,718. The player interval becomes 27,058 and the full `$CE75..CF49`
+interval 304,090 after subtracting refresh. This accounts for the same
+5,854-clock residual in both measurements. Keep the incoming phase
+independent. An offset fitted to the earlier synthetic run alone still
+misses the measured instruction.
+
+**P02 · X3 USA Frost Shield, preliminary.** The first 4,120 callbacks
+in the 719–736, 784–791 and 824–830 windows agree between normal and
+stepped playback. Across 733→734 the command reaches `$7E:26E5` 118
+times before the display boundary and another 17 times afterward.
+The next `$7E:2000` sees `$09CE=FF` and saves `$03:8DF0`. On 827→828
+it saves `$00:8131` with `$09CE=00`. Compare both `$1F22..23` meter
+selectors first. The movie has zero in both at 733. A full paired
+check, including later interruptions, is still in progress.
+
+**B107 · X2 USA introduction, controlled route.** Fresh `$00:976C` clears
+the saved checkpoint. To test markers 1 and 2, take the life-retry route at
+`$00:99AA` and let the marker survive from gameplay. Marker zero
+allows the ride again. On the first route the camera already moves to X=4
+on READY visit 2. X begins moving on visit 32. After visit 164 compare
+X=(660,384), camera=(652,512) before gameplay, with the package's
+(128,384) and (0,512). The partner record is allocated on gameplay visit
+2 but first reaches the draw queue on 155. Please check the live
+`ReadyHUD.OnAnimationEnd` → `BaseEngine.SpawnPlayer` boundary, including
+which checkpoint coordinates are restored. Presentation still needs a
+Windows run.
