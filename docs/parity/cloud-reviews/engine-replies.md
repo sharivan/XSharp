@@ -4073,3 +4073,52 @@ One more frozen visit with player admission held on release gets
 all three returns right. In X1 keep the previous walk phase.
 These are isolated controls. The reproducible managed tests for
 these two follow-ups are being checked with the next batches.
+
+### December 29 · B72 · Crystal Snail, vertical lock and first door
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X2 USA.** The [right ledge control](b72-snail-cliff.md) starts at
+(4960,671) with scroll (4832,575), then runs 180 visits with native
+terrain, both lock slots, the last block, enemy $44/05 and door
+$07/0A. All 49 CX4 projections were checked with the private data
+ROM as well. The preceding approach is a fixture. The reported
+screenshot does not establish the previous values.
+
+Compare **event 120 after follow** with **door 121 before follow**.
+Y maximum is requested as 512 on visit 1, becomes 573 on 2 and
+clamps scroll to 573 on 3. Compare Y=512 on 34 and the last write
+at X=5023 on 55. X=5024 exits the rectangle. $01:E0C3/C6 install
+both X requests at 5120 on 155 before $00:DDDE. That visit ends
+with effective X limits 4866/4866 and displayed left 4864. On 156
+the limits are 4868/4869. Watch for early publication of 5120
+when transferring ownership to the door.
+
+For $51/03 check $08:DF87 on 49 and 99. There are 28 post-clamp
++3 pulses. Twelve of them overlap the open-door phase starting
+at 103. The original left can exceed 4864 during a pulse. Compare
+camera and shake offset separately before changing the bounds.
+The largest horizontal and vertical steps here are 3 and 2.
+The full approach from below and a Windows comparison remain open.
+
+**Parallel checks at 999a448e.** In X1 a controlled Kuwanger lift
+ride agrees on the platform, rider, camera, history and four limits
+for 1,365 visits with support supplied from the actor. Omitting
+the current pulse changes 26 lower limits from 1328 and positions
+from 1329. B99 in X1 has 52 visibility differences in 190 visits,
+46 after correcting just refill timing. Restoring visibility on
+contact and evaluating blink parity at the held age removes those
+46 without a new player step. Check the logical flag before judging
+pixels. In X2 all 26,636 samples in nine recordings lack an ordinary
+HP hold. The three visible boundaries are Heart Tanks. In separate
+ordinary controls, the first free visit is 4n+2 for n HP. The build
+gives 5n. At eight HP even the two consumed buttons can change the
+action. Preserve the incoming substate.
+
+**P04, X3.** When the second ordinary drill follows the first by
+59, 60 or 61 visits, the CPU emits 3, 2 or 2 total. The managed
+control emits 3, 3 or 2. On 60 the earlier slot clears the mark at
+$01:AB41 before the next one tests it at $01:AB54. Putting the first
+drill in a later slot gives three on the CPU too. A fixed change to
+the threshold would miss this reversal. The parallel checks will
+travel with their replay tests in the next grouped updates.

@@ -1,0 +1,447 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "stage": 6,
+  "sha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "case": "B72",
+  "source": "controlled right ledge with native placements",
+  "visits": 180,
+  "requestVisits": 55,
+  "advancesY": 32,
+  "startsX": [
+    49,
+    99
+  ],
+  "pulseX": [
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112,
+    114,
+    116,
+    118,
+    120,
+    122,
+    124,
+    126
+  ],
+  "doorRequest": [
+    155
+  ],
+  "projections": 49,
+  "maxAbsCameraStep": [
+    3,
+    2
+  ],
+  "samples": [
+    {
+      "visit": 1,
+      "playerAndScroll": [
+        4960,
+        671,
+        4832,
+        575
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        1280
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 2
+    },
+    {
+      "visit": 2,
+      "playerAndScroll": [
+        4960,
+        671,
+        4832,
+        575
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        573
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 2
+    },
+    {
+      "visit": 3,
+      "playerAndScroll": [
+        4960,
+        671,
+        4832,
+        573
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        571
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 2
+    },
+    {
+      "visit": 33,
+      "playerAndScroll": [
+        4990,
+        687,
+        4862,
+        513
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 2
+    },
+    {
+      "visit": 34,
+      "playerAndScroll": [
+        4992,
+        687,
+        4864,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 2
+    },
+    {
+      "visit": 49,
+      "playerAndScroll": [
+        5014,
+        687,
+        4864,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 29,
+      "doorPhase": 2
+    },
+    {
+      "visit": 50,
+      "playerAndScroll": [
+        5015,
+        687,
+        4867,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 28,
+      "doorPhase": 2
+    },
+    {
+      "visit": 55,
+      "playerAndScroll": [
+        5023,
+        687,
+        4864,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 23,
+      "doorPhase": 2
+    },
+    {
+      "visit": 56,
+      "playerAndScroll": [
+        5024,
+        687,
+        4867,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 22,
+      "doorPhase": 2
+    },
+    {
+      "visit": 99,
+      "playerAndScroll": [
+        5087,
+        687,
+        4864,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 29,
+      "doorPhase": 2
+    },
+    {
+      "visit": 103,
+      "playerAndScroll": [
+        5093,
+        687,
+        4864,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 25,
+      "doorPhase": 4
+    },
+    {
+      "visit": 104,
+      "playerAndScroll": [
+        5093,
+        687,
+        4867,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 24,
+      "doorPhase": 4
+    },
+    {
+      "visit": 126,
+      "playerAndScroll": [
+        5093,
+        687,
+        4867,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 2,
+      "doorPhase": 4
+    },
+    {
+      "visit": 128,
+      "playerAndScroll": [
+        5093,
+        687,
+        4864,
+        512
+      ],
+      "effective": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "requested": [
+        4624,
+        4864,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 4
+    },
+    {
+      "visit": 155,
+      "playerAndScroll": [
+        5093,
+        687,
+        4864,
+        512
+      ],
+      "effective": [
+        4866,
+        4866,
+        512,
+        512
+      ],
+      "requested": [
+        5120,
+        5120,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 6
+    },
+    {
+      "visit": 156,
+      "playerAndScroll": [
+        5094,
+        687,
+        4866,
+        512
+      ],
+      "effective": [
+        4868,
+        4869,
+        512,
+        512
+      ],
+      "requested": [
+        5120,
+        5120,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 6
+    },
+    {
+      "visit": 180,
+      "playerAndScroll": [
+        5105,
+        687,
+        4925,
+        512
+      ],
+      "effective": [
+        4927,
+        4928,
+        512,
+        512
+      ],
+      "requested": [
+        5120,
+        5120,
+        512,
+        512
+      ],
+      "timerX": 0,
+      "doorPhase": 6
+    }
+  ],
+  "visitsSha256": "1722e83d6ae5d930a667cfd0aa709fed9fc0abd2cd6d24a2fd85b204e346490c"
+}
