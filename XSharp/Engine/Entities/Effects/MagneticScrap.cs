@@ -68,13 +68,11 @@ public sealed class MagneticScrap : SpriteEffect
         }
         Velocity = (0, FixedSingle.FromSubpixels(motion.Step(emitter?.Target?.Polarity ?? MagneticPolarity.Off)));
         Origin += Velocity;
+        // $02:D99B checks player weapons only. The heavy piece's +$28
+        // value of 3 selects a weapon response row. Neither magnetic
+        // path calls the player damage scan at $08:D752.
         if (motion.Outside(bounds, Origin.Y.Floor()))
-        {
             Kill();
-            return;
-        }
-        if (!IsSmallEffect && Engine.Player is { Alive: true, NoClip: false } player && Hitbox.IsOverlaping(player.Hitbox))
-            Hurt(player, 3);
     }
 
     protected override void DoPhysics() { }
