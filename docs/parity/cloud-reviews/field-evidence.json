@@ -1037,15 +1037,16 @@
       "id": "B107",
       "line": 211,
       "status": "Testing",
-      "next": "Compare the full composition, offscreen actors, random draws, cues and handoff to live input after release.",
+      "next": "Check the remaining offscreen actors, random draws, cues and handoff to live input after the two READY passes.",
       "game": "X2",
       "finding": "At the checkpoint-zero release the CPU already has player X 660 and camera X 652. Copying initial origins gives 128 and 0.",
       "evidence": [
         "../native-intro-arrival/README.md",
-        "@docs/parity/cloud-reviews/x2-intro-arrival.md"
+        "@docs/parity/cloud-reviews/x2-intro-arrival.md",
+        "b160-x2-intro-first.md"
       ],
       "topic": "Intro riders",
-      "basis": "CPU"
+      "basis": "Playback"
     },
     {
       "id": "B108",
@@ -1341,14 +1342,15 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Intro prompt and facing",
-      "basis": "CPU",
+      "basis": "Playback",
       "evidence": [
+        "b160-x2-intro-first.md",
         "../native-intro-arrival/README.md",
         "@docs/parity/cloud-reviews/x2-intro-arrival.md",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "The point-zero movement handoff in B107 does not date the first visible READY letters. R07 also reports the rider facing left.",
-      "next": "Capture the first letters against dismount, landing and leg destruction. Check the rider and mount on fresh and equipped starts and the two returns."
+      "finding": "On Game Start the first READY stays off the left edge. The landing banner first glints at F1781, then shows R at F1782. At T1 the reflected rider has 287 opaque points on screen. The host transform retains 391.",
+      "next": "Check both banner origins and the rider pivot in the running stage. Keep the stationary prompts. Compare fresh inventory separately from the four synthetic attachments."
     },
     {
       "id": "B161",
@@ -1376,10 +1378,11 @@
         "b162-moth-scraps.md",
         "../native-code/x2/x2-actor-pararoid-s38.md",
         "../native-code/x2/x2-pool-fa37-22.md",
-        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b162-moth-scrap-door.md"
       ],
       "finding": "Garakuta effects $2B and returning pieces $04 share poses 9–12. Only the latter scan for contact. At visit 176 the left-facing subtype 1 center in b278f85d is 16 pixels left of the CPU center.",
-      "next": "Check the direction sign and inclusive edges separately. Identify the slot that first changes HP by the orange door. R10 has no input index."
+      "next": "Correct sign and inclusive edges independently. In the actual reported room compare the first HP writer with $1318 on the ledge approach and the separate enemy body controls."
     },
     {
       "id": "B163",
@@ -1387,13 +1390,14 @@
       "status": "Testing",
       "game": "All",
       "topic": "Held frame advance",
-      "basis": "Source",
+      "basis": "Compiled",
       "evidence": [
+        "b163-frame-step.md",
         "@tests/XSharp.LevelSmoke/FrameAdvanceBindingsSmoke.cs",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "The existing smoke test expects the same frame on 80 further polls with Backslash held after one step. R11 requests delayed normal play.",
-      "next": "Test tap, hold threshold, normal pacing, release to pause, repeat, focus loss, other pause commands and a remapped key."
+      "finding": "Held Backslash and F6 yield one console request. The binding masks the raw one-second hold. Refocusing with the key down gives a fresh request. BizHawk 2.11 uses a configurable 500 ms default.",
+      "next": "Test elapsed-time boundaries on the bound action, ordinary timing and release to pause. Check focus, an intervening Pause and rebinding while held."
     },
     {
       "id": "B164",
@@ -1465,7 +1469,9 @@
         "b167-x3-blade.md",
         "b167-x3-blade-managed.md",
         "b167-x3-acid.md",
-        "b167-x3-acid-managed.md"
+        "b167-x3-acid-managed.md",
+        "b167-x3-triad.md",
+        "b167-x3-triad-managed.md"
       ],
       "finding": "On the second Pararoid, the native wheel can hit the same armor at 2512 and 2523. The ordinary and charged-fragment amounts are 25 and 50. Both managed controls return 2. A changed launch can select a reflecting guard.",
       "next": "Check X2 live re-entry and the first changed receiver. In X3 distinguish the drill after a kill, the Hamma Hamma center, the pending ordinary blade and Acid Burst slot reuse before initialization."

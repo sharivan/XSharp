@@ -5091,3 +5091,73 @@ Ride Chaser package comparisons will follow separately.
 The new suites passed 27 tests, plus seven field-index checks.
 The private `b278f85d` test projection still excludes the lighting
 fixture affected by CS0103.
+
+### December 29 · Game Start rider, held input and the corridor damage controls
+
+Reread ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+
+**R07 / B160.** [Game Start and the first bike](b160-x2-intro-first.md)
+now has a reproducible 1,955-advance cold-start check. The first
+READY samples its world origin once. The active test at `$00:D859`
+uses camera X128..160 on V34..42. Packing at `$00:D42A` uses
+X132..164. Even the rightmost point of the 25 parts is at X−17.
+V43 fails admission. No initial full-screen prompt is expected.
+Preserve both stationary checkpoint prompts. After the leg break
+and landing, use F1781 for the second prompt's first glint at
+20 opaque points and F1782 for its first R at 35.
+
+In `ca446c28` both direction properties read RIGHT, but the rider
+submits M11=+1 while the bike submits −1. On pose 104, reflecting
+the rider around the eight-pixel pivot changes 391 on-screen points
+to 287, agreeing with the live OBJ geometry. Check this transform
+before changing either direction property.
+
+Natural Game Start has `$1FD0=0`. With all four upgrades supplied
+before initialization, the packer sees body, legs, arms, then the
+helmet-bearing base. Poses 104, 106 and 105 at T1, T465 and T473
+use the two transfers listed per pose. All 16 masks were checked on
+first mount. The compiled provider keeps `UseEquipment` false in
+the rider path. Changing the vehicle sprite alone would leave the
+independent player components unhandled.
+
+**R18 / B79.** The separate Ride Chaser check is in progress. In
+the marker 15 host control on `b278f85d`, tick 2 hides the player
+and emits the same composite 11 across the unequipped, four single
+and full loadouts. The initial console control retains an independent
+player pose. We are checking slope transitions and dismount before
+extending that finding to the ramp.
+
+**R11 / B163.** [Bound and legacy input](b163-frame-step.md) on
+`ca446c28` and `b278f85d` explains why changing the 1,000 ms
+constant in `HandleInput` alone cannot recover held progress.
+The binding masks the physical shortcut. Only the first console
+step is requested, even after 1,100 ms. F6 reproduces it. Refocus
+while still down requests another step. The optional binary check
+verifies BizHawk 2.11's default of 500 ms and separate continuous
+throttle signal. Preserve a Pause command that intervenes during
+the hold.
+
+**R10 / B162.** In [five independent approaches](b162-moth-scrap-door.md)
+the falling player takes the first high Cannon Driver round on 53.
+Standing below it allows the lower shot through on 84. Both use
+D=`$1318` at `$08:D9E9`. Suppressing the responsible slot at the
+last step preserves the trail and all 16 HP. The linked scrap,
+R-5, V-1 and Cannon Driver body remain separate comparisons. We
+cannot select one of these paths from the field description alone.
+
+**B167 / X3.** The [Triad Thunder field](b167-x3-triad.md) can
+debit the same surviving receiver on 26, 28 and 30. On the late
+route a hit at 84 leaves the same field inhibited. The debit at
+107 belongs to a different slot. Compare the player rearm marker
+as well as the receiver.
+
+The [matched receiver test](b167-x3-triad-managed.md) records the
+same node or field for both bodies on the first host pass even
+when the first body survives. The same 145 observations per build
+agree on the two compiled revisions.
+
+These controls passed 30 tests and seven field-index checks, the
+private opening audit and the independent BizHawk delay check.
+The `b278f85d` projection retains the lighting test exclusion noted
+above.
