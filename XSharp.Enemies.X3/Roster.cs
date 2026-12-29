@@ -123,6 +123,20 @@ public static class X3EnemyRoster
             rock.Place();
             return rock;
         }, typeof(HangingRock));
+        registry.Register(OriginalGame.X3, 0x3B, (engine, subtype, origin) =>
+        {
+            if (subtype != 0) return null;
+            var gate = engine.Entities.Create<CrawfishVileGate>(new { Origin = origin }).Target;
+            gate.Place(respawnable: false);
+            return gate;
+        }, typeof(CrawfishVileGate));
+        registry.Register(OriginalGame.X3, 0x3C, (engine, subtype, origin) =>
+        {
+            if (subtype != 0) return null;
+            var receiver = engine.Entities.Create<CrawfishFieldTarget>(new { Origin = origin }).Target;
+            receiver.Place(respawnable: false);
+            return receiver;
+        }, typeof(CrawfishFieldTarget));
         registry.Register(OriginalGame.X3, 0x4B, (engine, subtype, origin) =>
         {
             var crate = engine.Entities.Create<HornetCrate>(new { Origin = origin, Subtype = (byte)subtype }).Target;

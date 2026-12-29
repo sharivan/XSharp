@@ -147,7 +147,8 @@ public abstract partial class BaseEngine
     private bool X3StageCleared(int stage) => CampaignClearedX3(stage) ||
         GameManager?.Context.WeaponEnergy.ContainsKey(X3MenuWeaponIds[Menus.NativeStageExitRules.RequiredWeaponSlot("X3", stage) - 1]) == true;
 
-    internal bool VileStageAccessible()
+    /// <summary>Shared X3 access decision for transporters, the floor gate and explicit stage variants.</summary>
+    public bool VileStageAccessible()
     {
         // Buffalo's power state is independent of the fortress gate.
         if (CurrentStage is 5 or 6 && CurrentStageVariant != StageVariant.Automatic)
