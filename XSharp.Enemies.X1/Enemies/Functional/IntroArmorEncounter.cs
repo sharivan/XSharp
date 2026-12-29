@@ -72,8 +72,28 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
 
     protected override Box GetHitbox() => Combat == null ? Box.EMPTY_BOX : new Box(-9, -38, 16, 72);
 
+    private const int RecoveredArmorHealth = 0x30;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (!base.OnTakeDamage(attacker, ref damage))
+            return false;
+
+        // $83:CFBD caches the pre-scan HP. $83:CFCB adds the same $30
+        // to that cache and the depleted body, so the difference used by
+        // $83:CBBD cannot exceed the HP the armor had before this shot.
+        if (Combat != null && damage > Health)
+            damage = Health;
+        return true;
+    }
+
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
+        // A depleted $32 stays in combat. Restore it before ApplyHurt
+        // tests for ordinary enemy destruction and releases the rider.
+        if (Combat != null && Health == 0)
+            InitializeHealth(RecoveredArmorHealth);
+
         if (attacker != null && damage > 0 && Combat != null)
         {
             Combat.Hit(damage.Ceil(), attacker.Origin.X < Origin.X);
@@ -138,7 +158,12 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         // $83:CFAC dispatches movement before $84:9B43 scans the player
         // shots. A newly armed recoil starts moving the body next update.
         if (OwnsWeaponCollisionPass)
+        {
             CheckOriginalWeapons();
+            // A hit callback can explicitly remove the rider, ending this visit.
+            if (!Alive || MarkedToRemove)
+                return;
+        }
         // $83:D01D consumes the first tick on the impact update itself.
         AdvanceFlashCooldown();
         if (Combat.Sound != 0)
@@ -179,7 +204,11 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
             // reloads the regular bank on the next actor update.
             StartHitFlash();
             var remaining = Health - IntroRescueMotion.RescueDamage;
-            InitializeHealth(remaining > 0 ? remaining : 0x30);
+            // The rescue motion arms the full blast. Limit that impulse
+            // before the first displacement when fewer HP were available.
+            if (remaining < 0)
+                Combat.Hit(Health.Ceil(), true);
+            InitializeHealth(remaining > 0 ? remaining : RecoveredArmorHealth);
             flash = ArmFlash();
         }
         AdvanceFlashCooldown();
