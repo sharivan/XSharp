@@ -62,6 +62,11 @@ def extract(rom):
     row1a = read(row1a_address, 38)
     if len(row1a) != 38 or [(i, v) for i, v in enumerate(row1a) if v >= 128] != [(i, 0x80) for i in (14, 23, 30)]:
         raise ValueError("Unexpected receiver 1A response")
+    row21_address = table + int.from_bytes(read(table + 2 * 0x21, 2), "little")
+    row22_address = table + int.from_bytes(read(table + 2 * 0x22, 2), "little")
+    row21, row22 = read(row21_address, 38), read(row22_address, 38)
+    if len(row21) != 38 or max(row21) > 0x80 or len(row22) != 38 or set(row22) != {0, 0x80}:
+        raise ValueError("Unexpected Worm Seeker-R receivers")
     spans = [(0x04CEDE, 0x04CF6A, "Receiver +28 selects row; weapon +0A indexes it. Negative entries dispatch special handlers; selected positive damage is subtracted from HP."),
              (table, table + 12, "First six receiver-row offsets, relative to06E4A5."),
              (address, address + 38, "Default receiver00: basic, dash and compound arm weapon columns."),
@@ -81,6 +86,9 @@ def extract(rom):
              (row_e_address, row_e_address + 38, "Mine Tortoise after release. 80 reflects and 00 ignores."),
              (table + 30, table + 32, "Receiver 0F offset, relative to 06E4A5."),
              (row_f_address, row_f_address + 38, "Hamma Hamma guarding the Crawfish hatch."),
+             (table + 66, table + 70, "Receiver 21 and 22 offsets, relative to 06E4A5."),
+             (row21_address, row21_address + 38, "Worm Seeker-R head. Response 80 reflects."),
+             (row22_address, row22_address + 38, "Links can ignore or reflect a hit."),
              (table + 52, table + 54, "Receiver 1A offset, relative to 06E4A5."),
              (row1a_address, row1a_address + 38, "Hotareeca body. Response 80 reflects the incoming weapon."),
              (0x04CFE4, 0x04D00E, "Negative entry dispatch and response 80. Attack 12 skips the reflection sound."),
@@ -93,6 +101,8 @@ def extract(rom):
         receiver0DAddress=f"{row_d_address:06X}", receiver0DHex=row_d.hex().upper(),
         receiver0EAddress=f"{row_e_address:06X}", receiver0EHex=row_e.hex().upper(),
         receiver0FAddress=f"{row_f_address:06X}", receiver0FHex=row_f.hex().upper(),
+        receiver21Address=f"{row21_address:06X}", receiver21Hex=row21.hex().upper(),
+        receiver22Address=f"{row22_address:06X}", receiver22Hex=row22.hex().upper(),
         receiver1AAddress=f"{row1a_address:06X}", receiver1AHex=row1a.hex().upper(),
         receiver09Address=f"{row9_address:06X}", receiver09Hex=row9.hex().upper(),
         receiver06Address=f"{row6_address:06X}", receiver06Hex=row6.hex().upper(),
@@ -102,7 +112,7 @@ def extract(rom):
         weapons={"normal": 0, "semi": 1, "charged": 3, "dashNormal": 6, "armOrb": 29, "crossCore": 31, "crossRay": 32},
         damage={"normal": row[0], "semi": row[1], "charged": row[3], "dashNormal": row[6],
                 "armOrb": row[29], "crossCore": row[31], "crossRay": row[32]},
-        scope="Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D, receiver0E, receiver0F and receiver1A. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+        scope="Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D, receiver0E, receiver0F, receiver1A, receiver21 and receiver22. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
         source=[dict(address=f"{a:06X}", bytes=read(a, b-a).hex().upper(), interpretation=note) for a,b,note in spans])
 
 
@@ -122,6 +132,8 @@ def main():
     row1_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver01Hex"]))
     row2_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver02Hex"]))
     row3_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver03Hex"]))
+    row21_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver21Hex"]))
+    row22_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver22Hex"]))
     row1a_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver1AHex"]))
     row_e_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver0EHex"]))
     row_f_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver0FHex"]))
@@ -149,6 +161,8 @@ internal static class X3EnemyDamageData
     internal static System.ReadOnlySpan<byte> Receiver0E => [{row_e_values}];
     internal static System.ReadOnlySpan<byte> Receiver0F => [{row_f_values}];
     internal static System.ReadOnlySpan<byte> Receiver1A => [{row1a_values}];
+    internal static System.ReadOnlySpan<byte> Receiver21 => [{row21_values}];
+    internal static System.ReadOnlySpan<byte> Receiver22 => [{row22_values}];
 }}
 """
     outputs = {root / "XSharp.Enemies.X3/X3EnemyDamageData.g.cs": enemy_code,

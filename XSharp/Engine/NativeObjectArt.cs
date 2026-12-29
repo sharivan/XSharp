@@ -85,31 +85,36 @@ internal static class NativeObjectArt
 
     // The image directory is ordered by transfer dependencies. Keep the tiles
     // that survive a partial upload, even when an intervening image omits them.
-    internal static Group ReadProjectile(Stream stream, int imageCount)
+    internal static Group ReadProjectile(Stream stream, int imageCount) =>
+        ReadTransfers(stream, imageCount, 128);
+
+    internal static Group ReadTransfers(Stream stream, int imageCount, int tileCount, int alternatePaletteAt = int.MaxValue)
     {
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
         var colors = ReadColors(reader);
-        var tiles = new byte[128 * 32];
-        var resident = new bool[128];
+        var alternate = alternatePaletteAt < imageCount ? ReadColors(reader) : null;
+        var tiles = new byte[tileCount * 32];
+        var resident = new bool[tileCount];
         var frames = new Frame[imageCount];
         for (int i = 0; i < imageCount; i++)
         {
             int image = reader.ReadByte();
             if (image >= imageCount || frames[image] != null)
-                throw new InvalidDataException("Invalid projectile image index.");
+                throw new InvalidDataException("Invalid object image index.");
             int transfers = reader.ReadByte();
             for (int j = 0; j < transfers; j++)
             {
                 int start = reader.ReadUInt16(), size = reader.ReadUInt16();
                 if (size == 0 || ((start | size) & 31) != 0 || start + size > tiles.Length)
-                    throw new InvalidDataException("Invalid projectile tile upload.");
+                    throw new InvalidDataException("Invalid object tile upload.");
                 stream.ReadExactly(tiles.AsSpan(start, size));
                 Array.Fill(resident, true, start / 32, size / 32);
             }
-            frames[image] = ReadFrame(reader, tiles, colors, 192, 192, resident);
+            var palette = image >= alternatePaletteAt ? alternate : colors;
+            frames[image] = ReadFrame(reader, tiles, palette, 192, 192, resident);
         }
         if (stream.ReadByte() != -1)
-            throw new InvalidDataException("Unexpected data after projectile frames.");
+            throw new InvalidDataException("Unexpected data after object frames.");
         return new("Original", frames);
     }
 

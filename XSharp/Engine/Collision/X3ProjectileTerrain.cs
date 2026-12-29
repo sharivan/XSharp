@@ -22,6 +22,12 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
         Box box, int inset, int floorLookahead = 4) =>
         ProbeCore(layout, previous, previous + delta, box, inset, delta.Y < 0, floorLookahead, bothAxes: true, out _);
 
+    /// <summary>$04:C0E6 sets $14 before both probes. A hit leaves the
+    /// penetrated position intact and the second axis sees the original X.</summary>
+    public static byte CheckContacts(Layout layout, Vector previous, Vector delta, Box box, int inset) =>
+        ProbeCore(layout, previous, previous + delta, box, inset, delta.Y < 0, 0,
+            bothAxes: true, out _, flagsOnly: true).Flags;
+
     // $04:C92A/C938. The material handler acts on whichever record
     // actually took the floor branch. Slope bit 6 selects $C691/$C6FC
     // or the corresponding quarter slopes. The speed word is unchanged.
@@ -52,7 +58,7 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
     }
 
     private static X3ProjectileTerrain ProbeCore(Layout layout, Vector previous, Vector requested,
-        Box box, int inset, bool risingOnEqualY, int floorLookahead, bool bothAxes, out int push)
+        Box box, int inset, bool risingOnEqualY, int floorLookahead, bool bothAxes, out int push, bool flagsOnly = false)
     {
         bool needsCollider = false;
         int floorHeight = 0;
@@ -115,7 +121,7 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
                 !Solid(side, y + box.Bottom.Floor() - inset))
                 return 0;
             int dx = west ? 16 - (side & 15) : -1 - (side & 15);
-            position += (dx, 0);
+            if (!flagsOnly) position += (dx, 0);
             return (byte)(west ? 2 : 1);
         }
 
@@ -130,10 +136,17 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
         // $04:C17B uses four pixels normally and zero when +2F is set.
         // $04:C5EB subtracts that same lookahead from the penetration.
         int oldY = previous.Y.Floor();
+        if (flagsOnly && requested.Y == previous.Y) return new(requested, flags, needsCollider);
         bool rising = y < oldY || y == oldY && risingOnEqualY;
         int edge = rising ? top : bottom + floorLookahead;
-        if (Solid(x + box.Center.X.Floor(), edge, !rising, center: true) || Solid(left, edge, !rising) || Solid(right, edge, !rising))
+        // A miss at $04:C54D or $04:C3E3 returns the Z flag from
+        // $04:C241. In the flags-only pass its last LDY reloads the
+        // saved world Y. A nonzero word skips both vertical corners.
+        bool checkCorners = !flagsOnly || y == 0;
+        if (Solid(x + box.Center.X.Floor(), edge, !rising, center: true) ||
+            checkCorners && (Solid(left, edge, !rising) || Solid(right, edge, !rising)))
         {
+            if (flagsOnly) return new(requested, (byte)(flags | (rising ? 8 : 4)), needsCollider);
             int dy = (rising ? 16 : floorLookahead - 1 + floorHeight) - (edge & 15);
             requested += (0, dy);
             if (!rising)

@@ -150,9 +150,9 @@ public sealed partial class SnesObjectPoolController : Entity
         if (addressSpace == OriginalGame.X2 && StartAddress == 0x10D8 && actor is Weapons.BusterWeapon buster &&
             TryReleaseX2BusterSlot(buster))
             return;
-        // $02:D928 clears the effect header, leaving the last queue for
-        // initializers such as $07:F6C8 that write only the OBJ attributes.
-        if (addressSpace == OriginalGame.X3 && StartAddress == 0x1818 && Pool.UsesNativeSlots &&
+        // $02:D928 and $02:D933 leave +$12 intact. Effect $07:F6C8
+        // and projectile $07:FE67 initialize attributes without a queue.
+        if (addressSpace == OriginalGame.X3 && StartAddress is 0x1818 or 0x1318 && Pool.UsesNativeSlots &&
             actor is Sprite { Alive: true, ReleasedQueue: byte queue } && Pool.TryGetOwnedSlot(actor.Index, out _))
             Pool.WriteRetainedByte(actor.Index, 0x12, queue);
         // $02:D917 leaves +$2F intact in the X3 enemy pool. The next

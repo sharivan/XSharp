@@ -23,6 +23,11 @@ internal static class RoomDoorSmoke
             BaseEngine.RunSingleFrame();
         var body = engine.Entities.OfType<Enemy>().SingleOrDefault(e => e.Alive && !e.MarkedToRemove &&
             e is IX3RoomDoorLock { BlocksRoomDoor: true });
+        // The worm starts winding above the aperture. The control
+        // handoff precedes the first damageable pose by several updates.
+        if (body is WormSeeker)
+            for (int i = 0; i < 32 && !body.CheckTouchingEntities; i++)
+                BaseEngine.RunSingleFrame();
         if (body == null || player.InputLocked || !body.CheckTouchingEntities ||
             requireProjection && body is not Shurikein)
             throw new InvalidOperationException("The room did not release X to a live encounter.");
@@ -30,12 +35,13 @@ internal static class RoomDoorSmoke
         if (body.Health > 0 || !Locked())
             throw new InvalidOperationException("The room did not enter the terminal sequence.");
         int terminal = 0;
-        while (Locked() && terminal < 640)
+        int deadline = body is WormSeeker ? 674 : 640;
+        while (Locked() && terminal < deadline)
         {
             BaseEngine.RunSingleFrame();
             terminal++;
         }
-        if (Locked() || body is Shurikein && terminal != 240)
+        if (Locked() || body is Shurikein && terminal != 240 || body is WormSeeker && terminal != 674)
             throw new InvalidOperationException($"The exit cleared at the wrong time ({terminal}).");
     }
 

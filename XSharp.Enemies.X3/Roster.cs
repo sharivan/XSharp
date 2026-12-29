@@ -57,6 +57,12 @@ public static class X3EnemyRoster
             (subtype & 0x80) != 0 ? HeadGunnerCustomer.Data : HeadGunner.Data, subtype, origin));
         registry.Register(OriginalGame.X3, 0x1E, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
             subtype == 1 ? VictoroidCustomer.Data : Victoroid.Data, subtype, origin));
+        registry.Register(OriginalGame.X3, 0x27, (engine, _, origin) =>
+        {
+            var head = engine.Entities.Create<WormSeeker>(new { Origin = origin }).Target;
+            head.Place();
+            return head;
+        }, typeof(WormSeeker));
         registry.Register(OriginalGame.X3, 0x29, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
             engine.CurrentLevel is 1 or 2 ? IceDeVoux.Data : IwanDeVoux.Data, subtype, origin));
         registry.Register(OriginalGame.X3, 0x2A, (engine, _, origin) =>

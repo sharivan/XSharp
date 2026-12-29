@@ -16,6 +16,10 @@
   "receiver0EHex": "8080808080808000008080800000028080808080800080048010208080808080808030808080",
   "receiver0FAddress": "06E511",
   "receiver0FHex": "03050A0830040500050F19040000011E03053032010005010010200F010A101E1E0A1E01077F",
+  "receiver21Address": "06E68D",
+  "receiver21Hex": "03051E0980040509020F0905000F80090902801E09000F800505090505090F1209091E09067F",
+  "receiver22Address": "06E9F7",
+  "receiver22Hex": "8080808080808080008080800080808080008080800080808080808080800080808080808080",
   "receiver1AAddress": "06E87B",
   "receiver1AHex": "0101100208040101010301010003800501010101010005800102030201028003020302010100",
   "receiver09Address": "06E725",
@@ -46,7 +50,7 @@
     "crossCore": 30,
     "crossRay": 30
   },
-  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D, receiver0E, receiver0F and receiver1A. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D, receiver0E, receiver0F, receiver1A, receiver21 and receiver22. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
   "source": [
     {
       "address": "04CEDE",
@@ -142,6 +146,21 @@
       "address": "06E511",
       "bytes": "03050A0830040500050F19040000011E03053032010005010010200F010A101E1E0A1E01077F",
       "interpretation": "Hamma Hamma guarding the Crawfish hatch."
+    },
+    {
+      "address": "06E4E7",
+      "bytes": "E8015205",
+      "interpretation": "Receiver 21 and 22 offsets, relative to 06E4A5."
+    },
+    {
+      "address": "06E68D",
+      "bytes": "03051E0980040509020F0905000F80090902801E09000F800505090505090F1209091E09067F",
+      "interpretation": "Worm Seeker-R head. Response 80 reflects."
+    },
+    {
+      "address": "06E9F7",
+      "bytes": "8080808080808080008080800080808080008080800080808080808080800080808080808080",
+      "interpretation": "Links can ignore or reflect a hit."
     },
     {
       "address": "06E4D9",

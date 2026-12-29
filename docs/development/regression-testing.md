@@ -631,3 +631,14 @@ Run `dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~X2Blecker` 
 `python -m unittest tools.parity.test_enemy_event_lifetime` with the three USA images enabled.
 The [release tests](../parity/cloud-reviews/x2-blecker.md) cover the two slot
 services in each game and all eight Blecker placements through stage rebuild.
+
+### Neon Tiger room and both projectile variants
+
+[X3 Worm Seeker-R](../parity/cloud-reviews/x3-worm-seeker.md) ties the room
+timing to independent CPU, capture and engine tests. Run the XSharp.Tests
+filter `FullyQualifiedName~X3WormSeeker` and the Python modules
+`test_x3_worm_seeker` and `test_x3_miniboss_defeat` with the X3 USA image.
+`XSHARP_TEST_NEON_TIGER` optionally adds the private BSNES runs 31 and 55
+for the recorded sweep, 21 composite images, both room outcomes and the
+OAM order checks. A 1,697-visit controller comparison does not establish
+whole-scene parity. The Windows door smoke also checks the release time.

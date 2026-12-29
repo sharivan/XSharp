@@ -27,14 +27,20 @@ public abstract partial class BaseEngine
     public void PrecacheX1ObjectGroup(Assembly assembly, string key, string path) =>
         PrecacheObjectGroup(assembly, key, path);
 
-    public void PrecacheObjectGroup(Assembly assembly, string key, string path, int maxHeight = 64, int maxWidth = 96)
+    public void PrecacheObjectGroup(Assembly assembly, string key, string path, int maxHeight = 64, int maxWidth = 96) =>
+        PrecacheGroup(assembly, key, path, stream => ReadObjectGroup(stream, maxHeight, maxWidth));
+
+    public void PrecacheTransferredObjectGroup(Assembly assembly, string key, string path, int count, int alternatePaletteAt) =>
+        PrecacheGroup(assembly, key, path, stream => NativeObjectArt.ReadTransfers(stream, count, 256, alternatePaletteAt));
+
+    private void PrecacheGroup(Assembly assembly, string key, string path, System.Func<Stream, NativeObjectArt.Group> read)
     {
         if (GetSpriteSheetByName(key) != null)
             return;
         RequireAssetPrecache(path);
         using var source = assembly.GetManifestResourceStream(path)
             ?? throw new InvalidDataException($"Missing object resource {path}.");
-        var art = ReadObjectGroup(source, maxHeight, maxWidth);
+        var art = read(source);
         UploadObjectGroup(CreateSpriteSheet(key, true, true), art);
     }
 }
