@@ -84,6 +84,17 @@ comparisons with the managed implementation.
   attachment queue. Compare arm 15/06 before the center with 15/08
   after it. Check the [shared OAM rules](../../../tools/parity/native_obj_order.py)
   before comparing the displayed positions in either direction.
+  In [X1 Road Attacker](b164-b165-x1-road-order.md), reversing which
+  stopped pair receives selectors 2/0 exposes an import-order error.
+  In [X3 Catfish](b164-b165-x3-object-order.md), use display 277 for
+  the two opaque arcs, 260 for the floor and 734 and 778 for the
+  retained prior picture.
+- **B167, X2.** For [Spin Wheel](b167-spin-wheel.md), try a normal
+  hit at ages 1 and 12, then a lethal charged hit before the burst.
+  For [Speed Burner](b167-speed-burner.md), distinguish the initial
+  shot from the flame allocated in another slot. The charged attack
+  can hit every other update on the moving Jelly Seeker. The
+  [charged Strike Chain](b51-jelly-chain.md) has consecutive hits.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

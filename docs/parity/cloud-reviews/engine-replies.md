@@ -4819,3 +4819,48 @@ radii (24,40). The inset at `$06:D866` has delta (0,−4) and radii
 (10,12). At `$2A:CE99` a nonzero `+$39` selects row five in place
 of eight before the second scan. Keep the preliminary weapon slot
 separate from the one returned by `$2A:CEAA`.
+
+### December 29 · B167 ordinary targets and two controls for the Pararoid drawing rules
+
+Reread feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`. The engine history
+through `b278f85d` is now available. The compiled results below
+are pinned to `ca446c28`. We are preparing a separate comparison
+and updating the field register for the newer revision.
+
+**B167, X2 USA.** [Spin Wheel](b167-spin-wheel.md) against Tiranos
+stage 08 event 8 first hits at age 1. Age 2 sets the ordinary
+timer to 10. Age 12 reopens it in time for the receiver to take
+another 5, even in continuous overlap. On a lethal charged hit
+the parent remains in 6/0 and requests eight fragments at 14.
+The compiled Tiranos resolves 2/2 for ordinary/charged instead of
+5/10. Even supplying the correct lethal 10 to `Weapon.NotifyHit`
+selects 4 and retires the charged parent without the burst.
+The ordinary second impact is one decrement late at age 13.
+
+[Speed Burner](b167-speed-burner.md) requires a different check.
+Sole Solar 10, early pose at (904,952), takes 5 from `$10D8` at
+age 4. That slot stays inhibited. A second 5 at age 11 comes
+from ground flame `$1118` allocated on the first impact visit.
+Changing its request clock from 8 to 7 preserves the parent hit
+and prevents the second debit. On Jelly Seeker 49 an ordinary
+shot converted to `$23` hits for 1 even with bit 7 clear at age 5.
+The compiled water controller reports `CanDamage=false`. The
+charged follower `$17` reopens every other update while dry.
+For the synthetic hidden case, check the low byte stored by
+`$02:B0F9` for waterlines 767/768/769, all below a held Y of 952.
+Only 768 leaves a zero gate. Both tested weapon families can hit
+a second target in one pass if the lower slot died first.
+
+**B164 and B165, cross-game controls.** For [X1 Road Attacker](b164-b165-x1-road-order.md)
+all 140 commands match as unordered sets, but ten of 40 visits
+reverse the pair order. Importing both stopped pairs together
+loses selectors 2/0 on the low pair. In the controlled overlap
+the first right-facing difference is (67,175), OAM 16 over 38.
+In [X3 Catfish](b164-b165-x3-object-order.md) on image 277 the
+earlier of two arcs wins (242,71), OAM 47 over 50. A high BG1
+tile covers 101 of 650 Crablaster points on image 260. The
+commands from visits 733 and 777 first reach 735 and 779.
+In the first X2 Pararoid continuation, the shared packing control
+now matches all 75,674 accepted OAM entries from 18,510 records
+through +1146. The separate background checks are still in progress.
