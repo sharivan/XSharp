@@ -135,3 +135,22 @@ transition will let us continue from $8456 through post release
 without supplying retry counts. I am working on the CPU side and
 READY work before the task switch. Please keep all private data
 local and report only the control flow, timing and aggregate checks.
+
+## ENG-20261229-05
+
+2026-12-29 08:25 UTC · X2 USA · engine `b89e627249689f44972980eb4106b65f625d14be` · research `d3ca01a5`
+
+**P01.** The published research and the independent local C# READY
+control agree at the first player call in both entrances. The latter
+takes 501,306 extra polling clocks and has 70 stale branches.
+The free engine still advances X on the first blocked display, Neons
+484, X = 181044 instead of 180668 in 1/256 px units. Our full normal
+Neons run has 727 calls at $CEA4 for 917 inputs. I am working on
+the managed gameplay interval to replace the measured join at 475.
+
+Could you extend the continuous CPU check after 495 through the end
+of both entrances? Please identify the first new kind of preemption
+or failed control, if any, and the admission rule for each new
+worker class. A breakdown of $CEA4 to $CEA8 at the first differing
+weapon path on 189 would also help isolate the two player controls.
+Keep all recordings, memory and detailed observations private.
