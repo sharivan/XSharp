@@ -1,0 +1,109 @@
+<Project>
+  <!-- The stage-09 Zero actor uses pose uploads from a decompressed
+       staging page, unlike actors with one fixed set of resident tiles. -->
+  <UsingTask TaskName="ReadX1FortressZero" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 0x8000;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 0x8000 + (a & 0x7FFF);
+        Func<int, int> word = a => BitConverter.ToUInt16(rom, offset(a));
+        Func<int, int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        Action<string, byte[], string> save = (name, bytes, expected) =>
+        {
+            using (var hash = SHA256.Create())
+                if (BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "") != expected)
+                    throw new InvalidDataException("Unexpected X1 fortress resource " + name);
+            Directory.CreateDirectory(Destination);
+            File.WriteAllBytes(Path.Combine(Destination, name), bytes);
+        };
+
+        for (int id = 0x17; id <= 0x18; id++)
+        {
+            int start = word(0x84C886 + id * 2), end = word(0x84C886 + id * 2 + 2);
+            if (end <= start || end - start > 1024) throw new InvalidDataException("Invalid Zero message directory.");
+            var message = new byte[end - start];
+            Array.Copy(rom, offset(0x840000 + start), message, 0, message.Length);
+            save("X1FortressDialogue." + id.ToString("X2") + ".bin", message, id == 0x17
+                ? "FE65DDCD6886E6249E9960056163FEE0C22F5294E37981AF5E7980CC5EF1897F"
+                : "D89A8737F3292A16872AC8B946DCCC8B6DC036382A7E3E6DBB0384C764EAE3E7");
+        }
+
+        int graphics = 0x86F6F7 + 5 * 0x51;
+        int size = word(graphics), cursor = offset(pointer(graphics + 2));
+        if (size != 8448) throw new InvalidDataException("Invalid X1 Zero staging page.");
+        var tiles = new byte[size];
+        for (int row = 0; row < size / 8; row++)
+        {
+            int mask = rom[cursor++];
+            byte repeated = rom[cursor++];
+            for (int bit = 7; bit >= 0; bit--)
+                tiles[8 * row + (7 - bit)] = (mask & (1 << bit)) != 0 ? rom[cursor++] : repeated;
+        }
+
+        using (var data = new MemoryStream())
+        using (var output = new BinaryWriter(data))
+        {
+            int descriptor = 0x860001 + word(0x868133 + 0xF6);
+            output.Write(rom, offset(0x850000 | word(descriptor)), 32);
+            int assembly = pointer(0x8D8000 + 3 * 0x53);
+            for (int image = 0; image < 35; image++)
+            {
+                // $88:A3C2 installs the bank-local transfer directory.
+                // A zero count leaves the preceding tile window intact.
+                int record = offset(0x850000 | (ushort)(0xA96E + word(0x85A96E + 2 * image)));
+                int transfers = 0;
+                if (rom[record] != 0)
+                {
+                    while ((rom[record + 5 * transfers + 4] & 0x80) == 0)
+                        if (++transfers >= 32) throw new InvalidDataException("Unterminated Zero transfer.");
+                    transfers++;
+                }
+                output.Write((byte)image);
+                output.Write((byte)transfers);
+                for (int i = 0; i < transfers; i++, record += 5)
+                {
+                    int length = rom[record] * 16;
+                    int source = BitConverter.ToUInt16(rom, record + 1);
+                    int target = ((rom[record + 4] & 127) - 0x60) * 512;
+                    if (rom[record + 3] != 0x7F || source + length > tiles.Length ||
+                        length == 0 || length % 32 != 0 || target < 0 || target + length > 8192)
+                        throw new InvalidDataException("Invalid Zero transfer.");
+                    output.Write((ushort)target);
+                    output.Write((ushort)length);
+                    output.Write(tiles, source, length);
+                }
+                int part = offset(pointer(assembly + image * 3));
+                byte count = rom[part++];
+                if (count == 0 || count > 128) throw new InvalidDataException("Invalid Zero image.");
+                output.Write(count);
+                for (int i = 0; i < count; i++, part += 4)
+                {
+                    output.Write(rom[part + 3]);
+                    output.Write(rom, part, 3);
+                }
+            }
+            save("X1FortressZero.53.bin", data.ToArray(), "C68E57074CFD60162C89CD50FF46F0CCDE51084351720485D2DB1CE7D33BCC98");
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="IncludeX1FortressZero" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1FortressZero">
+    <ItemGroup>
+      <_FortressAsset Include="$(IntermediateOutputPath)X1FortressZero.53.bin;$(IntermediateOutputPath)X1FortressDialogue.17.bin;$(IntermediateOutputPath)X1FortressDialogue.18.bin" />
+      <EmbeddedResource Include="@(_FortressAsset)" LogicalName="%(Filename)%(Extension)" />
+      <FileWrites Include="@(_FortressAsset)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ExtractX1FortressZero" Inputs="$(X1IntroDialogueSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)X1FortressZero.53.bin;$(IntermediateOutputPath)X1FortressDialogue.17.bin;$(IntermediateOutputPath)X1FortressDialogue.18.bin">
+    <ReadX1FortressZero Source="$(X1IntroDialogueSource)" Destination="$(IntermediateOutputPath)" />
+  </Target>
+</Project>

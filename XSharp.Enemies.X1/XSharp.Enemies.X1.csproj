@@ -14,4 +14,5 @@
     <EmbeddedResource Include="Assets/Sprites/Enemies/X1/Sine Faller.png" />
   </ItemGroup>
   <Import Project="../build/X1IntroDialogue.targets" />
+  <Import Project="../build/X1FortressZero.targets" />
 </Project>

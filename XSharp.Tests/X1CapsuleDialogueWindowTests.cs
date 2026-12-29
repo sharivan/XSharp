@@ -9,7 +9,7 @@ namespace XSharp.Tests;
 public sealed class X1CapsuleDialogueWindowTests
 {
     [Theory]
-    [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(8)]
+    [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(8)] [InlineData(9)]
     public void ResourceWaitOpeningTextAndFullClosingUseX1Scheduling(int stage)
     {
         var window = new Control(stage);
@@ -100,7 +100,7 @@ public sealed class X1CapsuleDialogueWindowTests
     }
 
     [Theory]
-    [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(8)]
+    [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(8)] [InlineData(9)]
     [InlineData(0, false)] [InlineData(0, true)]
     public void SaveContinuationPreservesAllWindowPhases(int stage, bool farewell = false)
     {

@@ -1,5 +1,8 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Reflection;
+using XSharp.Engine.Entities.Objects;
 using System.Runtime.InteropServices;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
@@ -19,6 +22,41 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
         X1CapsuleDialoguePresentation.Precache(Engine);
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
     }
+    // $88:A45E selects one of two programs. Keep them in the optional
+    // fortress module and never expose them through the capsule path.
+    public static void PrepareFortressMessages(Assembly source)
+    {
+        var programs = X1CapsuleDialoguePresentation.Get(Engine).Programs;
+        for (byte id = 0x17; id <= 0x18; id++)
+        {
+            using var stream = source.GetManifestResourceStream($"X1FortressDialogue.{id:X2}.bin") ??
+                throw new InvalidDataException("Missing X1 fortress message.");
+            using var bytes = new MemoryStream();
+            stream.CopyTo(bytes);
+            var program = bytes.ToArray();
+            var task = new X1CapsuleDialogueTextControl(program);
+            if (task.Snapshot.ProgramSha256 != (id == 0x17
+                    ? "FE65DDCD6886E6249E9960056163FEE0C22F5294E37981AF5E7980CC5EF1897F"
+                    : "D89A8737F3292A16872AC8B946DCCC8B6DC036382A7E3E6DBB0384C764EAE3E7"))
+                throw new InvalidDataException("Unexpected X1 fortress message.");
+            programs[id] = program;
+        }
+    }
+
+    public static bool TryOpenFortressMessage(byte id, out EntityReference<X1CapsuleDialogueHUD> hud)
+    {
+        hud = null;
+        if (id is not (0x17 or 0x18) || Engine.CurrentGame != OriginalGame.X1 || Engine.CurrentStage != 9 ||
+            !X1CapsuleDialoguePresentation.Get(Engine).Programs.ContainsKey(id) ||
+            !X1CapsuleEffectSlots.TryOpenWindow(9, id, out hud))
+            return false;
+        // The actor held its previous pose throughout the countdown.
+        // There is no hologram transfer blocking the first window visit.
+        hud.Target.HologramTransferFrame = null;
+        hud.Target.Spawn();
+        return true;
+    }
+
     private X1CapsuleDialogueCanvas canvas;
     private X1CapsuleDialogueWindowControl window;
     private X1CapsuleDialogueTextControl text;
@@ -30,7 +68,7 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
     internal long? HologramTransferFrame { get; set; }
     // Both $5C actors read the previous text signals before the window
     // advances them, regardless of the host's entity allocation order.
-    public override int ControllerPriority => HologramTransferFrame.HasValue ? 1 : base.ControllerPriority;
+    public override int ControllerPriority => Stage == 9 || HologramTransferFrame.HasValue ? 1 : base.ControllerPriority;
     [NotSerializable] private uint[] pixels;
     [NotSerializable] private int[] row;
     public int Stage { get; set; } = 2;
@@ -46,7 +84,8 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
 
     public bool OpenMessage(byte id)
     {
-        if (!CanOpenMessage || !X1CapsuleDialoguePresentation.Get(Engine).Programs.ContainsKey(id))
+        if (!CanOpenMessage || (Stage == 9) != (id is 0x17 or 0x18) ||
+            !X1CapsuleDialoguePresentation.Get(Engine).Programs.ContainsKey(id))
         {
             Engine.LogWarning($"Cannot open X1 capsule message{id:X2}: a window is active or the message is unavailable.", GetType().Name);
             return false;
@@ -77,7 +116,8 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
         Animating = false; Invincible = true;
         CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         initializedFrame = Engine.FrameCounter;
-        if (!OpenMessage(InitialMessageId ?? X1CapsuleHologramData.Message(Stage))) { Kill(); return; }
+        if (Stage == 9 && !InitialMessageId.HasValue ||
+            !OpenMessage(InitialMessageId ?? X1CapsuleHologramData.Message(Stage))) { Kill(); return; }
         Advance();
     }
     protected override void OnThink()

@@ -42,7 +42,7 @@ public sealed class X1CapsuleDialogueWindowControl
 
     private X1CapsuleDialogueWindowControl(int stage, bool introFarewell)
     {
-        if (stage != 0) _ = X1CapsuleHologramData.Message(stage);
+        if (stage is not (0 or 9)) _ = X1CapsuleHologramData.Message(stage);
         Snapshot = new(stage, Phase.WaitForResources, 0, 0) { IntroFarewell = introFarewell };
     }
 
@@ -98,7 +98,7 @@ public sealed class X1CapsuleDialogueWindowControl
 
     public void Restore(State value)
     {
-        if (value.Stage != 0) _ = X1CapsuleHologramData.Message(value.Stage);
+        if (value.Stage is not (0 or 9)) _ = X1CapsuleHologramData.Message(value.Stage);
         if (value.IntroFarewell && value.Stage != 0) throw new ArgumentException("Invalid Intro window stage.", nameof(value));
         byte height = HeightFor(value);
         bool opening = value.HalfHeight == System.Math.Min(value.HalfWidth, height);

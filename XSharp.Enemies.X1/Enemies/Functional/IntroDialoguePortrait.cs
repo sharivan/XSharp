@@ -8,7 +8,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal enum IntroSpeaker : byte { Player, Captor, Ally }
+internal enum IntroSpeaker : byte { Player, Captor, Ally, FortressAlly }
 
 // $87:ABF9. The enemy dispatcher samples the preceding text update.
 // The text task can stop on a page indefinitely or print a whole batch.
@@ -31,7 +31,7 @@ internal sealed class IntroPortraitControl
     private Script Current => Speaker switch
     {
         IntroSpeaker.Captor => Warning,
-        IntroSpeaker.Ally => Reply,
+        IntroSpeaker.Ally or IntroSpeaker.FortressAlly => Reply,
         _ => Phase == 4 ? Reaction : Talking
     };
 
@@ -69,6 +69,12 @@ internal sealed class IntroPortraitControl
             }
             if (Phase == 4 && cue == 4)
                 return false;
+        }
+        else if (Speaker == IntroSpeaker.FortressAlly)
+        {
+            // $87:ACC0 reads the cue, unlike variant two which tests
+            // the task handle. Cue two is still a live portrait.
+            if (cue == 0) return false;
         }
         else if (!printing || Speaker == IntroSpeaker.Captor)
             return printing;

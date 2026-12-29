@@ -112,6 +112,18 @@ public partial class Player
         victoryPhase = X1VictoryPhase.Request;
     }
 
+    // $88:A4B7 posts the request during the NPC pass. As at $81:8258,
+    // leave a rejected request out of the player action dispatcher.
+    public bool RequestX1FortressExit(Entity owner)
+    {
+        if (Engine.CurrentGame != OriginalGame.X1 || Engine.CurrentStage != 9 ||
+            !Alive || Dying || Health <= 0 || X1VictoryActive || !IsEncounterHeldBy(owner))
+            return false;
+        EndEncounterHold(owner);
+        BeginX1Victory();
+        return true;
+    }
+
     internal void BeginX1Victory()
     {
         // USA v1.0 $84:AA18 checks remaining HP after the stage clear.
