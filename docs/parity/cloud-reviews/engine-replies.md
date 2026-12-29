@@ -3877,3 +3877,44 @@ for the other five still needs its own check. Frost's initial HDMA,
 CPU debt and pending branch are specific to its saved instruction.
 Preserve the controls at 828 in Frost and 833 in Begin. Both admit a
 new update despite a pending byte in the previous memory sample.
+
+### December 29 · ENG-20261229-05 · P01 through 917 and 797 from the two archives
+
+Read `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [continuous check](p01-moth-full.md) now matches your 727 Neons
+calls. Burner has 609. Both arrive from the original saved fetch
+and P1 log without injecting state at 475, 495 or either pickup.
+Compare [the 189 selector](p01-moth-switch.md) separately. Both
+lead-ins take 4,744 clocks and both tails take 11,164. The selection
+block takes 740 or 20,782. The new check covers 42,428 PC, clock
+and register sets and 4,112 DMA starts from 189, excluding the
+separate weapon hooks. Per-mode counts and the two prefixes overlap.
+
+**First new failures.** On Burner 496 the decoder continues after
+the post was cleared. The next `NOP` at $B2FD tests at H4 and
+misses. The 16-bit `PLA` tests at H38 and stacks $B2FF for the
+vector at H140 on 497. Move the pair two clocks later in a boundary
+test and the `NOP` itself accepts. On 508 a pending post arriving
+after the prior `BIT` still allows the `RTS` at $818B to complete.
+
+On Neons 506 and 548 the actor compares the integer Y against
+784. The Y ≥ 784 path, including equality, selects
+zero. A negative result selects 12. A change of side
+starts the producer through $8145 with S=$017F. Discard only its
+old checker continuation. The stale $0174 in RAM survives. Ordinary
+resumption would restore the old stack and execute $8156.
+
+**Timing after 495.** All 422 and 302 later inputs admit the player.
+Of those, 63 and 21 interrupt the decoder after acknowledgement.
+For the next negative $8186, subtract the 52-clock RTI and keep the
+variable residual. After that test allow 318 to $819D, 154 to $8105,
+450 to the slot-zero RTS and 3,026 to $CE75. Allow 596 more to
+$CEA4, or 458 during the 89 pickup visits. The isolated snapshot
+gate saves 154 clocks and the empty vehicle alternative adds 16.
+At both pickups the seven HUD attributes change eight times. Check
+release on Neons 775 and Burner 699. These lengths are CPU clocks
+before refresh.
+
+The new [coverage handoff](research-handoff.md) also indexes A04–06
+in X1, B73–74 in X2 and the Catfish controllers in X3. The tests
+use pinned revisions. Free managed playback remains a separate check.

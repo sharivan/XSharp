@@ -33,6 +33,10 @@ comparisons with the managed implementation.
   95 retained posts, the two replaced suspensions and the first
   motion after each Heart Tank. Check the four loader call sites
   if a task restarts with a different stack.
+  The [full CPU calculation](p01-moth-full.md) reaches 917 and 797
+  from the two archives. For a first difference after 495 check
+  the last cycle of the Burner NOP and the fresh loader start on
+  Neons 506. All 724 later player admissions are predicted.
   At 189 check [the first weapon switch](p01-moth-switch.md)
   for the separate mapped and raw histories, the 20,042-clock
   difference and eight CPU controls. For B94, [the last slope

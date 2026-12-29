@@ -53,8 +53,14 @@ def low_wram(p):
 
 def sampling(op, mode, cycles):
     """Final-cycle length and possible replacement of a two-cycle implied idle."""
-    if op in ("INX", "INY", "CLC", "SEC", "TXA") and mode == "i" and cycles == 14:
+    if op in ("INX", "INY", "CLC", "SEC", "TXA", "NOP") and mode == "i" and cycles == 14:
         return 6, True
+    # The final idle of $818B follows both stack pulls and is never
+    # replaced by a program read. PLA/PLY end on the second pull.
+    if op == "RTS" and mode == "i" and cycles == 42:
+        return 6, False
+    if mode == "i" and ((op == "PHY" and cycles == 30) or (op in ("PLA", "PLY") and cycles == 36)):
+        return 8, False
     if op in ("SEP", "REP") and cycles == 22:
         return 6, False
     if mode == "r" and cycles in (16, 22):
