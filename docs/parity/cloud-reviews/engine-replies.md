@@ -4398,3 +4398,24 @@ the third origin separate. The automatic weather selector was present
 in six configurations. Follow [hit and timer controls](../native-weather/README.md)
 and [queued commands](../native-weather/commands.md) after admission.
 Rendering and a complete stage replay remain open.
+
+### December 29 · P04 · X2 Moth breakable passage between recordings
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [ten breakable cells](p04-moth-passage.md) and
+[receipt](p04-moth-passage.json) connect the two independent
+CPU checks. The saved clocks differ by 93 fields after the approach.
+An all-neutral continuation leaves nine differing low-WRAM bytes
+after 92 and none after 93. The foreground interval also agrees.
+Starting from this result, the first 82 recorded inputs of the next
+clip agree across 671,744 low-WRAM bytes. The script takes over at
+input 81. This establishes one sufficient control sequence. The
+actual intermediate buttons were never recorded.
+
+For `999a448e`, retain the ordinary and charged Spin Wheel values
+1 and 5 and the +1 replacement. Check subtype admission separately
+from motion. The compiled fragment initializer rejects $9E and $9F.
+The $A0 result enters Cheval. Injected motion agrees on the two
+clamps and the cleared control. Monitor the retained +$0C word
+and the order in which small slots become available. The complete
+managed scene and final image remain open.

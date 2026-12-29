@@ -95,6 +95,10 @@ comparisons with the managed implementation.
   distinguish the repeated count at 105 from the interrupted actor
   at 284. Use the [two BSNES runs](p04-moth-replays.md) to check
   the order of the two internal cycles at 636 and the vector at 637.
+  The [ten breakable cells](p04-moth-passage.md) explain how the
+  changed foreground reaches the next save. A 93-field neutral gap
+  reproduces the memory samples and the next 82 inputs. The actual
+  input in the gap is unknown.
   In the [capsule recording](p04-moth-capsule.md), distinguish
   a late stage update on 824 from both player and stage work on
   826. The [paired replays](p04-moth-capsule-replays.md) resolve
