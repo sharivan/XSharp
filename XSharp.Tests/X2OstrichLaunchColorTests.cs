@@ -1,6 +1,7 @@
 using XSharp.Bosses.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Graphics.Snes;
 using XSharp.Math.Fixed.Geometry;

@@ -3,6 +3,7 @@ using XSharp.Bosses.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;

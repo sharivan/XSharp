@@ -2,6 +2,7 @@ using XSharp.Bosses.X2;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
 using Xunit;
 
 namespace XSharp.Tests;
