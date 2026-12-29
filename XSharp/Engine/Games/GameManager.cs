@@ -35,6 +35,10 @@ public enum X2ZeroParts
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    // X2 $1FD9. Each of the eight rooms owns one bit.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public byte X2RematchMask { get; set; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public X3PoliceEncounter BitEncounter { get; set; }
 

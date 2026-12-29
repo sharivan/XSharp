@@ -3048,6 +3048,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void LoadLevel(ushort level, ushort checkpoint = 0)
     {
         using var gameplayScope = BeginGameplayLoad();
+        checkpoint = PrepareX2RematchProgress(level, checkpoint);
         pendingTransport = null;
         InvalidateCrystalHunterCaptures();
         customLevel?.ValidateCheckpoint(checkpoint);
@@ -7285,6 +7286,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void OnRematchDefeated(Boss actor, Player player)
     {
         if (Boss != actor) return;
+        ReleasePlacedEncounter(actor, player);
+        TryFinishX2Rematch(actor, player);
+    }
+
+    private void ReleasePlacedEncounter(Boss actor, Player player)
+    {
         actor.BossDefeatedEvent -= OnRematchDefeated;
         BossBattle = BossIntroducing = false;
         boss = actor.SuspendedBoss;
@@ -7299,7 +7306,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (actor == null || Boss != actor || !BossBattle) return;
         actor.BossDefeatedEvent -= OnBossDefeated;
-        OnRematchDefeated(actor, Player);
+        ReleasePlacedEncounter(actor, Player);
     }
 
     internal void StartBossBattle()
