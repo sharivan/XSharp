@@ -47,6 +47,7 @@ internal sealed class PararoidS38CenterVisual : Sprite
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         KillOnOffscreen = false;
         Sync();
+        Visible = PararoidS38.RequestsDraw(Origin);
     }
 
     internal void Advance(Vector origin, Direction facing, byte pose)

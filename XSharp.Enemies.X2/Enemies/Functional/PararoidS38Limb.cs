@@ -40,6 +40,7 @@ internal sealed class PararoidS38Limb : Enemy
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
         Sync();
+        Visible = PararoidS38.RequestsDraw(Origin);
     }
 
     internal void SetContactEnabled(bool enabled)

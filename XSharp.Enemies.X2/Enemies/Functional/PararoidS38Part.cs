@@ -40,6 +40,7 @@ internal sealed class PararoidS38Part : Sprite
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         KillOnOffscreen = false;
         Sync();
+        Visible = PararoidS38.RequestsDraw(Origin);
     }
 
     internal void Sync()

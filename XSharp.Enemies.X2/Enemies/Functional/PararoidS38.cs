@@ -188,8 +188,8 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         // back its movement. The three other receivers run later in slot order.
         if (Armor is { Detached: false, Alive: true } shell && shell.Health > 0)
         {
-            if (!ReflectShots) ProtectBody(); // Saves with a dormant body.
-            ScanAssemblyWeapon(this);
+            if (!ReflectShots || ContactDamage != 4) ProtectBody(); // Older saves.
+            ScanProtectedBody();
         }
         if (Armor is { Detached: true })
         {
@@ -244,6 +244,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
                 attaching.AdvanceAttachment(this, opening.Placement);
                 if (Junk == null)
                 {
+                    if (!CanCreateChassis()) return;
                     junk = Engine.Entities.Create<PararoidS38Junk>().Target;
                     junk.Initialize(this, opening.Placement);
                     junk.Spawn();
@@ -268,8 +269,9 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         }
         // $01:C374 creates the stationary 14/00 and its children on the
         // first visit. Only $01:C693 starts its wake timer, after landing.
-        if (Junk == null && Engine.Entities.Count < Consts.MAX_ENTITIES)
+        if (Junk == null)
         {
+            if (!CanCreateChassis()) return;
             junk = Engine.Entities.Create<PararoidS38Junk>().Target;
             junk.Initialize(this, opening.Placement);
             junk.Spawn();
@@ -348,16 +350,33 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = Junk == null;
         ProtectBody();
+        // $01:C31E runs the state handler before testing +$33.
+        ScanProtectedBody();
     }
 
     private void ProtectBody()
     {
+        // $01:C69B replaces the parasite's descriptor and strength together.
+        ContactDamage = 4;
         CheckTouchingEntities = true;
         HitResponse = HitResponse.REFLECT;
         Invincible = true;
     }
 
     public override bool OwnsWeaponCollisionPass => ReflectShots;
+    public override bool OwnsPlayerCollisionPass => ReflectShots;
+
+    private void ScanProtectedBody()
+    {
+        ScanAssemblyWeapon(this);
+        // $01:C343 calls $08:D752 before the chassis moves or submits.
+        // Both ends of the integer player and receiver bounds count.
+        const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
+        if (Visible && Engine.Player is { Alive: true, Dying: false, CheckTouchingEntities: true,
+            NoClip: false, MountedVehicle: null } player &&
+            Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor(), closed, closed))
+            Hurt(player, ContactDamage);
+    }
 
     internal static void ScanAssemblyWeapon(Enemy? target)
     {
@@ -376,6 +395,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         assembly = null;
         Second?.Kill();
         second = null;
+        ContactDamage = AssembledProfile.Damage;
         HitResponse = HitResponse.ACCEPT;
         Invincible = false;
         CheckTouchingEntities = true;
@@ -400,9 +420,13 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Animating = false;
     }
 
+    private bool CanCreateChassis() =>
+        Engine.Entities.Count < Consts.MAX_ENTITIES &&
+        X2ActorDispatcher.PararoidSlots(Engine, this) is not { PararoidCapacity: < 8 };
+
     internal void RebuildArmor()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+        if (!CanCreateChassis())
             return;
         Armor?.Kill();
         armor = null;
@@ -437,7 +461,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
                 RequestArenaLock(placement);
                 return;
             }
-            if (!PararoidS38Opening.Aligned(placement, Engine.Camera.Left))
+            if (!PararoidS38Opening.Aligned(placement, Engine.Camera.Left) || !CanCreateChassis())
                 return;
             // $01:C440 releases X and creates type 14/02 in this update.
             Origin = placement + ChassisOffset;

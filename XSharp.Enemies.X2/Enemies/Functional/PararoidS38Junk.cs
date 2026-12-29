@@ -13,12 +13,16 @@ internal sealed class PararoidS38Junk : Entity
     internal PararoidS38JunkMotion Motion { get; private set; } = null!;
     private readonly NativeSpriteAnimation animation = new();
     private int previousPose = 2;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool runsBeforeBody;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool skippedFirstVisit;
 
     internal void Initialize(PararoidS38 body, Vector placement, bool rebuilding = false)
     {
         Body = Engine.Entities.GetReferenceTo(body);
+        runsBeforeBody = X2ActorDispatcher.PararoidSlots(Engine, body)?.ReservePararoidChassis(body, this) == true;
         Motion = new(rebuilding ? placement : placement.RoundToFloor() + body.ChassisOffset,
             rebuilding ? body.Direction : Direction.LEFT);
+        Origin = Motion.Origin;
         var scripts = PararoidS38.Data.Art.OriginalAnimation;
         animation.Set(scripts.Table, 0x1B, scripts.Read);
     }
@@ -35,17 +39,22 @@ internal sealed class PararoidS38Junk : Entity
         return Box.EMPTY_BOX;
     }
 
-    private PararoidS38Components? EnsureComponents()
+    private PararoidS38Components? EnsureComponents(out X2ActorDispatcher? slots)
     {
+        slots = null;
         var components = Engine.Entities.OfType<PararoidS38Components>()
             .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Chassis.Target == this);
         if (components == null && Engine.Entities.Count <= Consts.MAX_ENTITIES - 3)
         {
+            slots = X2ActorDispatcher.PararoidSlots(Engine, this);
+            if (slots is { PararoidCapacity: < 7 })
+                return null;
             components = Engine.Entities.Create<PararoidS38Components>().Target;
             components.Initialize(this, Motion.Origin);
             components.Spawn();
             // $04:84AE and $04:84C9 are optional allocations, in that order.
-            for (int i = 0; i < 2 && Engine.Entities.Count < Consts.MAX_ENTITIES; i++)
+            int covers = slots == null ? 2 : System.Math.Min(2, slots.PararoidCapacity - 7);
+            for (int i = 0; i < covers && Engine.Entities.Count < Consts.MAX_ENTITIES; i++)
             {
                 var cover = Engine.Entities.Create<PararoidS38Panel>().Target;
                 cover.Initialize(this, latch: i == 1);
@@ -64,13 +73,28 @@ internal sealed class PararoidS38Junk : Entity
 
     internal void PresentParked()
     {
-        EnsureComponents()?.Advance(Motion.Origin, Motion.Facing, (byte)Motion.Pose);
+        // $00:D1C1 never revisits an earlier slot within this pass.
+        if (runsBeforeBody && !Alive)
+        {
+            skippedFirstVisit = true;
+            return;
+        }
+        skippedFirstVisit = false;
+        var components = EnsureComponents(out var slots);
+        components?.Advance(Motion.Origin, Motion.Facing, (byte)Motion.Pose);
+        if (components != null)
+            slots?.ReservePararoidParts(this, components);
         OpenCovers(opening: false);
     }
 
     internal void Advance(PararoidS38 body, bool presentAssembledBody)
     {
-        var components = EnsureComponents();
+        if (skippedFirstVisit)
+        {
+            PresentParked();
+            return;
+        }
+        var components = EnsureComponents(out var slots);
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var previousOrigin = Motion.Origin;
         var previousFacing = Motion.Facing;
@@ -78,23 +102,24 @@ internal sealed class PararoidS38Junk : Entity
         int playerX = Engine.Player?.PixelOrigin.X.Floor() ?? Motion.Origin.X.Floor();
         byte cue = Motion.Advance(playerX, Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter,
             Engine.RNG.NextValue, CollisionAt, () => dispatcher.SpawnPararoidScrap(Motion.Origin, Motion.Facing));
+        Origin = Motion.Origin;
         if (cue != 0)
             body.PlayJunkCue(cue);
         if (!Motion.Retired)
             components?.Advance(Motion.Origin, Motion.Facing, (byte) Motion.Pose, dispatcher.CurrentLogicCounter);
+        if (components != null)
+            slots?.ReservePararoidParts(this, components);
         OpenCovers(opening: true);
         if (!presentAssembledBody)
             return;
 
-        // During emergence and descent the parent samples the chassis
-        // before its slot runs. Only the combat pass writes back new X/Y.
-        bool writesBack = previouslyFighting && !Motion.Dismantling;
+        // $01:C6C3 samples the position available when the parent runs.
+        // Combat also writes back integer coordinates from the later slot.
+        bool writesBack = (runsBeforeBody || previouslyFighting) && !Motion.Dismantling;
         body.Origin = (writesBack ? Motion.Origin : previousOrigin).RoundToFloor() +
             (body.Origin - body.PixelOrigin);
         body.Velocity = Motion.Dismantling ? Vector.NULL_VECTOR : Motion.Velocity;
-        // The parasite ran before the chassis. All seven parts use the
-        // new direction this visit, the parasite samples it on the next.
-        body.Direction = previousFacing;
+        body.Direction = runsBeforeBody ? Motion.Facing : previousFacing;
         body.Visible = PararoidS38.RequestsDraw(body.Origin);
         UpdateBodyPose(body);
     }
