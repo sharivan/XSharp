@@ -136,6 +136,16 @@ class SaberMotion(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
 
+    def test_short_saber_changes_the_body_guard_count_even_without_a_wave(self):
+        for air, arm in ((False, 0), (False, 2), (True, 2)):
+            p = player(self.image, air, room=True)
+            p.put(0x1FD1, arm)
+            for tick in range(1, 34):
+                room_step(p, tick)
+                melee = int(7 + air <= tick < 19 + air)
+                wave = int(bool(arm) and 15 + air <= tick < 30 + air)
+                self.assertEqual(p.byte(0x0A0D), melee + wave)
+
     def test_ground_ticks_on_entry_air_waits_one_player_visit(self):
         for air in (False, True):
             with self.subTest(air=air):

@@ -152,10 +152,7 @@ public sealed class Tombort : ContentEnemy, IPlayerSolidContactSource
             case Phase.Fly:
                 // $07:D9CB compares the active player-shot count before moving.
                 int previous = playerShots;
-                playerShots = Engine.Player is { } player
-                    ? Engine.Entities.OfType<Weapon>().Count(w => (w.Alive || w.Spawning) && !w.MarkedToRemove &&
-                        w.Shooter == player && w.BlocksWeaponSwitch)
-                    : 0;
+                playerShots = Engine.OutstandingX3Weapons;
                 if (playerShots > previous)
                 {
                     phase = Phase.Open;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 using XSharp.Engine.Content;
 using XSharp.Math.Fixed.Geometry;
@@ -38,6 +39,23 @@ public abstract partial class BaseEngine
     // $02:D8C6 scans nine 64-byte records. X1 uses part of this range for enemies.
     public SnesObjectPoolController X3WeaponPool() => UseOriginalObjectSlots
         ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X3) : null;
+
+    /// <summary>X3 $0A0D, observed by enemies before the weapon pass.
+    /// The short saber and its wave occupy independent records. A short
+    /// slash contributes even though it never blocks weapon selection.</summary>
+    public int OutstandingX3Weapons
+    {
+        get
+        {
+            if (Player is not { } owner || Entities == null) return 0;
+            int count = 0;
+            for (var e = Entities.FirstEntity; e != null; e = e.next)
+                if (e is Weapon shot && (shot.Alive || shot.Spawning) && !shot.MarkedToRemove &&
+                    shot.Shooter == owner && (shot.BlocksWeaponSwitch || shot is X3SaberWeapon))
+                    count++;
+            return count;
+        }
+    }
 
     private bool IsEquipmentActionAvailable(SpecialWeaponDefinition definition)
     {

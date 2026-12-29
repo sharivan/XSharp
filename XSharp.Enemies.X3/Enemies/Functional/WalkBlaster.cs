@@ -160,24 +160,12 @@ public sealed class WalkBlaster : ContentEnemy
         if (submitted && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
     }
 
-    // $0A0D is the player shot counter. Mirror the engine's switch-blocking weapon policy.
-    private static int PlayerShots()
-    {
-        if (Engine.Player is not { } owner) return 0;
-        int count = 0;
-        foreach (var entity in Engine.Entities)
-            if (entity is Weapon shot && (shot.Alive || shot.Spawning) && !shot.MarkedToRemove &&
-                shot.Shooter == owner && shot.BlocksWeaponSwitch)
-                count++;
-        return count;
-    }
-
     private byte Probe(int dx, int dy) =>
         (byte) (Engine.World.ForegroundLayout.GetMapFrom(Origin + (dx, dy) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
 
     private void Walk(bool changed)
     {
-        int shots = PlayerShots();
+        int shots = Engine.OutstandingX3Weapons;
         bool incoming = shots > previousShots;
         previousShots = shots;
         if (incoming && System.Math.Abs(Engine.Player.Origin.X.Floor() - Origin.X.Floor()) < 112)
@@ -251,7 +239,7 @@ public sealed class WalkBlaster : ContentEnemy
                 Begin(Motion.LowHold);
                 break;
             case Motion.LowHold:
-                Begin(PlayerShots() != 0 ? Motion.LowRecoil : Motion.Rise);
+                Begin(Engine.OutstandingX3Weapons != 0 ? Motion.LowRecoil : Motion.Rise);
                 break;
             case Motion.Rise:
                 Begin(Motion.Stand);
