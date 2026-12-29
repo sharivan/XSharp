@@ -32,6 +32,7 @@ internal sealed class X2ActivePortReceiver
     }
 
     internal long VisibleAt => checked(origin + phase / S + 1);
+    internal long Phase => phase;
 
     internal bool Compare(X2PortComparison comparison)
     {
@@ -81,6 +82,9 @@ public sealed class X2PendingPortBlock
     public long CpuWork => transfer.IntrinsicMasterCycles + cpu.InterruptWork;
     public int WordsRemaining { get; private set; }
     public int BankCrossings => transfer.BankCrossings;
+    internal X2PortInterruptClock Processor => cpu;
+    internal long TerminalPhase => Complete ? receiver.Phase :
+        throw new InvalidOperationException("No terminal echo yet.");
 
     private X2PendingPortBlock(long master, SnesNtscCpuClock clock, X2PortState registers, X2PortTransferWork transfer,
         X2PortInterruptClock cpu)

@@ -19,6 +19,7 @@ public sealed class BizHawkStart
     /// by a verified core layout. Missing timing is distinct from power-on.</summary>
     public long? InitialMasterCycles { get; private init; }
     public X2PortState? InitialX2Port { get; private init; }
+    public int? InitialX2ReceiverPulse { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
     // first-use bits are independent of the stage's cleared state.
     internal bool HasX3Weapon(int slot) => Game == OriginalGame.X3 && slot is >= 1 and <= 8 &&
@@ -142,11 +143,13 @@ public sealed class BizHawkStart
         if (state.Length < offset + 8192 || !state[..offset].EndsWith(timing))
             return null;
         long? master = BsnesCx4Waterbox.MasterCycles(state, game.Value);
+        var port = game == OriginalGame.X2 && master.HasValue
+            ? BsnesCx4Waterbox.PendingPort(state, master.Value) : null;
         return new BizHawkStart(game.Value, state.Slice(offset, 8192))
         {
             InitialMasterCycles = master,
-            InitialX2Port = game == OriginalGame.X2 && master.HasValue
-                ? BsnesCx4Waterbox.PendingPort(state, master.Value) : null,
+            InitialX2Port = port,
+            InitialX2ReceiverPulse = port.HasValue ? BsnesCx4Waterbox.FirstReceiverPulse(state) : null,
             X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000
                 ? state.Slice(offset + 0xF800, 2048).ToArray() : default
         };

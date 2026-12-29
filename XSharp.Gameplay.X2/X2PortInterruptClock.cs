@@ -22,6 +22,7 @@ internal sealed class X2PortInterruptClock
 
     public bool AwaitingNmi { get; private set; }
     public int CallerWork { get; private set; }
+    internal X2GraphicsInterruptTiming Timing => timing;
     internal ushort InterruptedAt { get; private set; }
     internal long? FinalReturn { get; private set; }
     internal long InterruptWork { get; private set; }
@@ -116,6 +117,24 @@ internal sealed class X2PortInterruptClock
         Execute();
     }
 
+    // $8498 restores Y, skips the completed entry and checks for $FF.
+    // The head uses the alternate path back through $8475. Both start
+    // at the instruction after RTS and keep the existing NMI line.
+    internal void ContinueSelection(X2PortTransferWork next, bool primary)
+    {
+        if (Boundary != X2PortTransferPoll.Completed || AwaitingNmi || CallerWork != 0 || instructions.Count != 0 ||
+            next.Boundary != X2PortTransferPoll.Shadow || next.IntrinsicMasterCycles != next.EntryMasterCycles)
+            throw new InvalidOperationException("Expected a fresh selection after the previous RTS.");
+        const int nextIndex = 28 + 14 + 22 + 32 + 16;
+        const int dependent = 16 + 22 + 16 + 46;
+        const int head = 22 + 42 + 28 + 40 + 16 + 24;
+        timing.CompleteCheckpoint(nextIndex + (primary ? head : dependent));
+        transfer = next;
+        FinalReturn = null;
+        Entry();
+        Execute();
+    }
+
     public void Advance(bool acknowledged)
     {
         if (AwaitingNmi || Boundary == X2PortTransferPoll.Completed)
@@ -128,9 +147,9 @@ internal sealed class X2PortInterruptClock
         int work = transfer.Advance(acknowledged);
         // CMP always ends on a six-clock I/O read. $83C5 compares a word.
         Add(new(previous == X2PortTransferPoll.Ready ? 36 : 30, 6,
-            NextPc: dataLoop ? (ushort)0x83EE : (ushort)0));
+            NextPc: dataLoop ? (ushort)0x83EE : previous == X2PortTransferPoll.Ready ? (ushort)0x83C8 : (ushort)0));
         if (previous == X2PortTransferPoll.Ready)
-            Internal(22); // SEP before BNE
+            Add(new(22, 6, NextPc: 0x83CA)); // SEP before BNE
         if (dataLoop && !acknowledged)
             Add(new(22, 6, NextPc: 0x83EB));
         else

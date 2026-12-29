@@ -490,9 +490,55 @@ and affects 474 stores overall. These counts check the result and
 do not pace the uploader.
 
 Run `X2PendingPortBlockTests` with the same movie directory as
-`BsnesCx4ClockTests`. The result stops at the end of this block.
-The two following mode changes, the $5A and $12 transfers, and the
-remaining path to the scheduler join still require continuous timing.
+`BsnesCx4ClockTests`. This first check stops at the end of the interrupted block.
+
+## From the terminal echo to admission (29 December)
+
+The saved $8498 caller has one dependent left before the $8475 head.
+The $09:8000 directory gives $0C:B51D for $5A (12 and 548 bytes) and
+$0A:87F4 for $12 (1,934 bytes). An optional X2 USA test checks those
+headers and the selector cursor without copying any contents.
+
+`X2PortAdmission` continues on the same clock. The Waterbox reader
+checks the receiver's saved returns, zero reset mask, timer gate,
+retained high echo and the port shadow. The timer has 7,313 half cycles
+to the next pulse at the initial boundary. The receiver drains the timer
+20 half cycles before each terminal echo. It reads the mode at +137
+from the echo and every 92 half cycles thereafter. The confirming read follows at +8. A write between
+the two reads causes a direct retry at +24. A changed timer path is
+unsupported. The two zero-mask resets each take 4,036 full receiver
+cycles. The primary adds an eight-cycle call.
+
+At $83C5 the read at +26 usable clocks must be strictly after the low
+reply. The second strobe at +32 still sees the retained $BB, 53 to 54
+and 47 to 48 master clocks before the identical high rewrite. Waiting
+for the rewrite would add one attempt to each selection. The first
+header samples seven half cycles after that rewrite, repeats at 20 and
+replies after 73. The first sequence uses 15, 16 and 49 respectively.
+Subsequent nonempty headers take 85 from acceptance.
+
+| Request | Ready attempts | First header still old / new | Successful read | Header attempts |
+| --- | ---: | --- | ---: | --- |
+| $5A | 468 | +768 / +770 | +794 | 15, 18, 29 |
+| $12 | 438 | +932 / +934 | +950 | 18, 28 |
+
+Header offsets are elapsed master clocks from the low-byte write.
+The second mode preserves the comparison flags across a return to
+$83CA. The uploader sends 8,265 data bytes and makes 102,606 sequence
+comparisons plus 60 drain comparisons. The original post survives 23
+handlers. After slot zero suspends, the dispatcher clears the post
+before the last empty descriptor. The first normal vector is at V225
++118, with $8103 on the stack. Restored Z takes the stale branch.
+Admission at $8105 is at V225 +12,368. Both starts reach it after
+7,990,384 usable and 8,231,784 elapsed clocks. No future input, retry
+count or handler callback is used to advance this model.
+
+`X2PortAdmissionTests` covers both starts, a synthetic full run, dirty
+page shifts, negative stack and gate controls, the two sides of the
+mode comparison and the optional directory check. The timing matches
+the independent receiver study in research commit `59efce4b`.
+The unpaced host still needs the continuous READY and active gameplay
+intervals before the measured join can be removed.
 
 ## Limits and reproduction
 
@@ -517,6 +563,6 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
 (cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_moth_interrupt_reference)
 ```

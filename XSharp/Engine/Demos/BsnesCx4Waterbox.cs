@@ -68,6 +68,27 @@ internal static class BsnesCx4Waterbox
         return state.Slice(Data + preceding * PageSize, PageSize);
     }
 
+    // The loop after an active block can use a short timer path only
+    // when the two receiver returns, direction and gate bits agree.
+    // No receiver memory or request payload leaves the reader.
+    internal static int? FirstReceiverPulse(ReadOnlySpan<byte> state)
+    {
+        var page = Page(state, 0x22D);
+        var memory = Page(state, 0x5CE);
+        var shadow = Page(state, 0x5BE);
+        if (page.IsEmpty || memory.IsEmpty || shadow.IsEmpty) return null;
+        var receiver = page[0xE0..];
+        var ram = memory[0x628..];
+        int stack = receiver[13];
+        if (stack > 250 || !ram[(257 + stack)..].StartsWith<byte>([0x7B, 4, 0xF9, 0xFC, 2]) ||
+            ram[0xC3] != 0 || receiver[0x85] != 0xBB || receiver[0x86] != 1 || shadow[0x46A] != 1 ||
+            !receiver[0x7C..].StartsWith<byte>([0, 1, 0, 1])) return null;
+        var timer = receiver[0x8C..];
+        if (timer[0] >= 128 || timer[1] > 1 || timer[4] != timer[1] || timer[5] != 1 ||
+            timer[6] != 64 || timer[2] >= timer[6]) return null;
+        return (timer[6] - timer[2]) * 256 - timer[1] * 128 - timer[0];
+    }
+
     internal static X2PortState? PendingPort(ReadOnlySpan<byte> state, long master)
     {
         // BSNES can stop part way through a group of two-clock CPU
