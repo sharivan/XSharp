@@ -289,3 +289,32 @@ The [recovery rules](x2-sandbox-recovery.md#what-can-keep-running) and
 Eighteen factory and log cases passed, including a closed console, a failed
 log path, rotation and a missed parent declaration. The in-game test checks
 the notice text. Screen rendering remains a desktop check.
+
+## R22. X2 Stag end of stage crash, B159
+
+Received at 15:25 UTC. The attachment retry is the same incident.
+The log and minidump stay private.
+
+> Ainda ocorre crash no final da fase do Stag.
+
+The DX11 host on `b278f85d` stopped on frame 6104 of stage 4,
+checkpoint 1. The exception names `MorgunFlame`. The call from
+`Morgun.FireOne` through the generic optional creation path and
+`RequireAssetPrecache` matches [R06](#r06-x2-stag-sandbox-crash-b159).
+The dump also contains the X2 module and that asset name. This build
+predates the dependency fix. Keep the first-volley regression with
+the cache closed, alongside the separate warning path for an optional
+asset that really is unavailable. Repeat the route on Windows.
+
+## R23. X1 Intro Stage Vile fight crash, A18
+
+Received at 15:30 UTC with a private log and dump.
+
+> Mais um crash, desta vez na Intro Stage do X1, na luta contra Vile.
+
+The DX11 host at `b278f85d` stopped with a null reference on frame
+12408, stage zero, checkpoint 2. `RoadAttackerCarrier.OnThink` called
+`RoadAttackerPassenger.AdvanceCombat`. The first read after the
+weapon scan and flash update dereferences the combat controller's sound
+request. Check the lifetime of that controller when a weapon consumes
+the last HP, as well as the actual rescue and armor retirement paths.

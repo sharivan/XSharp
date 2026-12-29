@@ -2,7 +2,7 @@
 
 Three independent reports came from the Windows DX11 sandbox at `ca446c28`.
 The [field intake](field-reports-2026-12-29.md) records R06, R14, R19, R20
-and R21. The logs and minidumps stay private. Each first failure was reproduced
+and R21, plus a second Stag report on a later build. The logs and minidumps stay private. Each first failure was reproduced
 in an isolated regression. These tests exercise the faulty call paths without
 restoring the process or certifying the full stages.
 
@@ -16,6 +16,12 @@ cache closed, 8 of 10 focused cases and 13 of 25 expanded cases failed.
 The dependency walk now recognizes both spawn operations. The expanded
 Morgun suite exercises the first and later volleys, including slot pressure.
 The expected result is a working flame with the preload guard still active.
+
+The [second Stag crash](field-reports-2026-12-29.md#r22-x2-stag-end-of-stage-crash-b159)
+on `b278f85d` reached the same check from `Morgun.FireOne` at frame 6104.
+The later test build still lacked the dependency change. Keep both
+incidents under B159. Skipping the projectile would conceal the missing
+declaration and change gameplay.
 
 ## Morph Moth, checkpoint 3, frame 39425
 
