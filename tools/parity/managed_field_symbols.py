@@ -1,0 +1,66 @@
+"""Verify local field-control assembly IDs and source files before running a test."""
+from hashlib import sha256
+import subprocess
+
+from annotated_routines import ROOT
+
+
+REVISION = "999a448e642383ac27becbd99b747a622864db12"
+
+
+def source_bytes(path):
+    return subprocess.check_output(["git", "show", REVISION + ":" + path], cwd=ROOT)
+
+
+def documents(build, paths):
+    """Write the build and one expected source hash per document to the C# preamble."""
+    yield str(build)
+    yield str(len(paths))
+    for path in paths:
+        yield path + " " + sha256(source_bytes(path)).hexdigest()
+
+
+SYMBOL_CHECK = r"""
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Runtime.Loader;
+
+string directory = Console.ReadLine();
+const BindingFlags instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Static;
+
+// Verify the assembly/symbol pairs and the individual documents before using the fixture.
+var documents = new Dictionary<string, string>();
+int documentCount = int.Parse(Console.ReadLine(), System.Globalization.CultureInfo.InvariantCulture);
+for (int i = 0; i < documentCount; i++)
+{
+    string[] pair = Console.ReadLine().Split(' ');
+    documents.Add(pair[0], pair[1]);
+}
+foreach (var group in documents.GroupBy(p => p.Key.Split('/')[0]))
+{
+    string stem = Path.Combine(directory, group.Key);
+    using var pe = new PEReader(File.OpenRead(stem + ".dll"));
+    using var pdb = MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(stem + ".pdb"));
+    var meta = pdb.GetMetadataReader();
+    var id = new BlobContentId(meta.DebugMetadataHeader.Id);
+    if (!pe.ReadDebugDirectory().Any(entry => entry.Type == DebugDirectoryEntryType.CodeView &&
+        pe.ReadCodeViewDebugDirectoryData(entry).Guid == id.Guid && entry.Stamp == id.Stamp))
+        throw new InvalidDataException("Assembly mismatch " + group.Key);
+    foreach (var file in group)
+    {
+        var doc = meta.Documents.Select(handle => meta.GetDocument(handle))
+            .Single(d => meta.GetString(d.Name).Replace('\\', '/').EndsWith("/" + file.Key, StringComparison.Ordinal));
+        if (!Convert.ToHexString(meta.GetBlobBytes(doc.Hash)).Equals(file.Value, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Source mismatch " + file.Key);
+    }
+}
+
+AssemblyLoadContext.Default.Resolving += (context, name) =>
+{
+    string file = Path.Combine(directory, name.Name + ".dll");
+    return File.Exists(file) ? context.LoadFromAssemblyPath(file) : null;
+};
+var tests = Assembly.LoadFile(Path.Combine(directory, "XSharp.Tests.dll"));
+"""

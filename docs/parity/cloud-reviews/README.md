@@ -21,6 +21,10 @@ For the December 27 field reports, retain the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
+- **B51, X2.** Compare [the stage 09 laser and two hook forms](b51-strike-laser.md)
+  at two launch distances. The same compiled receiver exposes
+  three separate causes of the candidate mismatch. A diagnostic
+  change to damage alone still hits late on all four paths.
 - **B65, X2.** The [Strike Chain command matrix](b65-strike-commands.md)
   isolates the charged $47 on the player and the ordinary $46 on
   the hook. The probes include early refusals, a late activation

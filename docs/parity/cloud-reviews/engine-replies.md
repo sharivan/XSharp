@@ -4298,3 +4298,32 @@ In `999a448e` the inspected generic firing and Strike Chain
 allocation paths lack this player-side dispatch. The null request
 on charged hook setup alone is consistent with the original hook.
 The ring checks are muted. Audibility on Windows remains open.
+
+### December 29 · B51 · Why changing the damage value still misses
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [stage 09 control](b51-strike-laser.md) keeps event 75 as a
+conditional screenshot match. It tests the compiled wall laser,
+weapon, contact and terrain in `999a448e`. Three findings interact.
+
+1. The laser starts at X=1832. Both approaches reach 1831 on
+   the first visit. The second corrects to 1831 in the ROM and
+   stays at 1830 in the compiled control. Check the contact probe
+   at `$07:DF24` before changing any placement coordinates.
+2. `BariteLaser.Shape` applies facing and `Entity.Hitbox` mirrors
+   the already oriented result. On this right-facing body the
+   compiled edges are 1819–1835. The native edges are 1826–1842.
+   Tip X=1847 ordinary or 1850 charged hits. One pixel farther
+   right misses in both original forks.
+3. Row 3 reads 5 and 1 for `$0C` and `$15`. The current control
+   uses base damage 2 and 4. The ordinary attack leaves two HP
+   and exits early. Charged damage kills on the first contact,
+   skipping the next three debits and requesting the item early.
+
+Across two distances and both forms, changing only the row still
+hits late in all four. Fixing the extra mirror as well matches two.
+Correcting the last wall pixel in the fixture matches all 124
+native visits, including pull, return and release. The diagnostics
+are isolated from gameplay. The complete encounter, screenshot
+identity, other receiver classes and bosses still need separate
+checks.
