@@ -75,7 +75,7 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
             string? currentPath = current?.FilePath;
             if (currentPath == null && current?.Id.StartsWith("file:", StringComparison.Ordinal) == true)
                 currentPath = current.Id[5..];
-            string? status = null;
+            Exception? catalogError = null;
             if (File.Exists(currentPath))
             {
                 try
@@ -84,13 +84,13 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
                 }
                 catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
                 {
-                    status = exception.Message;
+                    catalogError = exception;
                 }
             }
             using var dialog = new LevelSelectionDialog(catalog, currentPath, engine.CurrentCheckpoint?.Point ?? 0,
                 (level, checkpoint) => LoadLevel(engine, level, checkpoint), engine.CurrentStageVariant);
-            if (status != null)
-                dialog.ShowStatus(status);
+            if (catalogError != null)
+                dialog.ShowFailure($"Read {Path.GetFileName(currentPath)}", catalogError);
             dialog.ShowDialog(owner);
         }
         finally
@@ -111,13 +111,21 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
         {
             engine.LoadLevel(XSharp.Engine.Levels.LevelDefinition.FromFile(level.Path, level.Variant), checkpoint);
         }
-        catch
+        catch (Exception loading)
         {
             // Archive validation runs before the current level is replaced.
             if (previous != null && engine.CurrentLevelDefinition != previous)
             {
-                engine.LoadLevel(previous, previousPoint);
-                engine.Paused = paused;
+                try
+                {
+                    engine.LoadLevel(previous, previousPoint);
+                    engine.Paused = paused;
+                }
+                catch (Exception restoring)
+                {
+                    engine.Paused = true;
+                    throw new LevelRestoreException(loading, restoring);
+                }
             }
             throw;
         }

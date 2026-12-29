@@ -46,29 +46,47 @@ public abstract partial class BaseEngine
             Interlocked.Increment(ref droppedEngineLogs);
             return;
         }
-        engineLogs.Enqueue(new(FrameCounter, severity, message.Length > 32768 ? message[..32768] : message,
-            source?.Length > 128 ? source[..128] : source));
+        engineLogs.Enqueue(CreateLogEntry(severity, message, source));
     }
+
+    // Modal windows can suspend the update loop. Their owner runs on
+    // the engine thread and must deliver the failure before the next tick.
+    public void LogModalError(string message, string source = null)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        DrainEngineLogs();
+        PublishLog(CreateLogEntry(EngineLogSeverity.Error, message, source));
+    }
+
+    private EngineLogEntry CreateLogEntry(EngineLogSeverity severity, string message, string source) =>
+        new(FrameCounter, severity, message.Length > 32768 ? message[..32768] : message,
+            source?.Length > 128 ? source[..128] : source);
+
+    private void PublishLog(EngineLogEntry entry)
+    {
+        Console.Print($"[{entry.Severity}]" + (string.IsNullOrEmpty(entry.Source) ? " " : $" [{entry.Source}] ") + entry.Message,
+            entry.Severity switch
+            {
+                EngineLogSeverity.Warning => ConsoleLineKind.Warning,
+                EngineLogSeverity.Error => ConsoleLineKind.Error,
+                _ => ConsoleLineKind.Text
+            });
+        if (Logged != null)
+            foreach (Action<EngineLogEntry> listener in Logged.GetInvocationList())
+                try
+                {
+                    listener(entry);
+                }
+                catch (Exception ex) { Console.Print("Log listener failed: " + ex.Message, ConsoleLineKind.Warning); }
+    }
+
     private void DrainEngineLogs()
     {
         // Cap each drain as producers may keep writing from background jobs.
         for (int i = 0; i < 4096 && engineLogs.TryDequeue(out var entry); i++)
         {
             Interlocked.Decrement(ref queuedEngineLogs);
-            Console.Print($"[{entry.Severity}]" + (string.IsNullOrEmpty(entry.Source) ? " " : $" [{entry.Source}] ") + entry.Message,
-                entry.Severity switch
-                {
-                    EngineLogSeverity.Warning => ConsoleLineKind.Warning,
-                    EngineLogSeverity.Error => ConsoleLineKind.Error,
-                    _ => ConsoleLineKind.Text
-                });
-            if (Logged != null)
-                foreach (Action<EngineLogEntry> listener in Logged.GetInvocationList())
-                    try
-                    {
-                        listener(entry);
-                    }
-                    catch (Exception ex) { Console.Print("Log listener failed: " + ex.Message, ConsoleLineKind.Warning); }
+            PublishLog(entry);
         }
         int dropped = Interlocked.Exchange(ref droppedEngineLogs, 0);
         if (dropped != 0)

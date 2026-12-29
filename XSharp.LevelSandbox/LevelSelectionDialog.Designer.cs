@@ -18,6 +18,7 @@ partial class LevelSelectionDialog
     private ComboBox checkpointBox = null!;
     private Label statusLabel = null!;
     private Button loadButton = null!;
+    private Button detailsButton = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -40,6 +41,7 @@ partial class LevelSelectionDialog
         checkpointBox = new ComboBox();
         statusLabel = new Label();
         loadButton = new Button();
+        detailsButton = new Button();
         layout.SuspendLayout();
         buttons.SuspendLayout();
         SuspendLayout();
@@ -96,6 +98,8 @@ partial class LevelSelectionDialog
 
         statusLabel.Name = "statusLabel";
         statusLabel.Dock = DockStyle.Fill;
+        statusLabel.UseMnemonic = false;
+        statusLabel.AutoEllipsis = true;
         statusLabel.Margin = new Padding(3, 8, 3, 4);
 
         buttons.Name = "buttons";
@@ -123,6 +127,13 @@ partial class LevelSelectionDialog
         buttons.Controls.Add(cancelButton);
         buttons.Controls.Add(loadButton);
         buttons.Controls.Add(browseButton);
+        detailsButton.Name = "detailsButton";
+        detailsButton.Text = "&Details...";
+        detailsButton.AutoSize = true;
+        detailsButton.Visible = false;
+        detailsButton.TabIndex = 3;
+        detailsButton.Click += ShowDetails;
+        buttons.Controls.Add(detailsButton);
 
         layout.Controls.Add(gameLabel, 0, 0);
         layout.Controls.Add(gameBox, 1, 0);

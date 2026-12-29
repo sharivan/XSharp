@@ -40,6 +40,7 @@ internal static class SandboxSelectionSmoke
             "08: Safari Park Stage (Neon Tiger)", "Wrong X3 title for stage 08.");
         int selectableRoutes = catalog.Levels.Count;
         TestExternalPackage(catalog);
+        TestLoadFailureDetails(owner, engine, catalog);
         using var selector = new SandboxLevelSelector(owner, assetDirectory);
         var systemMenu = GetSystemMenu(owner.Handle, false);
         Require(systemMenu != 0 && GetMenuState(systemMenu, 0x1D10, 0) != uint.MaxValue,
@@ -237,6 +238,51 @@ internal static class SandboxSelectionSmoke
         finally
         {
             File.Delete(path);
+        }
+    }
+
+    private static void TestLoadFailureDetails(Form owner, BaseEngine engine, SandboxLevelCatalog catalog)
+    {
+        var seen = new List<EngineLogEntry>();
+        engine.Logged += seen.Add;
+        try
+        {
+            var stage = catalog.Levels.First(level => level.Game == OriginalGame.X3 && level.Stage == 1);
+            bool fail = true;
+            using var dialog = new LevelSelectionDialog(catalog, stage.Path, 0, (_, _) =>
+            {
+                if (fail)
+                    throw new System.Reflection.TargetInvocationException(
+                        new System.Reflection.TargetInvocationException(new InvalidDataException("Invalid stage resource.")));
+            }, stage.Variant);
+            dialog.Show(owner);
+            var load = Control<Button>(dialog, "loadButton");
+            load.PerformClick();
+            var status = Control<Label>(dialog, "statusLabel");
+            Require(status.Text.Contains("Invalid stage resource.") && load.Enabled && dialog.DialogResult == DialogResult.None,
+                "The selector lost the cause or disabled the next attempt.");
+            Require(Control<Button>(dialog, "detailsButton").Visible &&
+                dialog.FailureDetails.Contains("TargetInvocationException") &&
+                dialog.FailureDetails.Contains("X3 stage 01, checkpoint 0"),
+                "The selector lost the original chain or the selected stage.");
+            Require(seen.Count(e => e.Source == "LevelSandbox" && e.Severity == EngineLogSeverity.Error &&
+                e.Message == dialog.FailureDetails) == 1, "The modal error did not reach the log on this frame.");
+            Require(engine.Console.Lines.Any(l => l.Text.Contains("Invalid stage resource.")),
+                "The modal error did not reach the console.");
+
+            dialog.ShowFailure("Load stage", new LevelRestoreException(
+                new System.Reflection.TargetInvocationException(new InvalidDataException("First cause.")),
+                new IOException("Restore failed.")));
+            Require(status.Text.Contains("First cause.") && dialog.FailureDetails.Contains("Restore failed."),
+                "Restoring the previous stage masked the load failure.");
+            fail = false;
+            load.PerformClick();
+            Require(dialog.DialogResult == DialogResult.OK && dialog.FailureDetails.Length == 0,
+                "A successful retry retained the previous failure.");
+        }
+        finally
+        {
+            engine.Logged -= seen.Add;
         }
     }
 
