@@ -19,6 +19,8 @@ BETWEEN = {
     0x038F67: "Testing the draw byte of $0AE8",
     0x038F6C: "About to submit $0AE8",
 }
+DIRECTORY = (0x038FB7, 0x038FBD)
+NEXT_INDEX = 0x038F19
 
 
 def previous(case):
@@ -60,7 +62,22 @@ def owner(nmi, before, old, image):
     inner = inside_stack(nmi["sp"], 0x132)
     require(inside_stack(nmi["sp"], 0x134) and word(before, 0x134) == int(old["callerReturn"], 16)
             and word(before, 0x132) == int(old["emitReturn"], 16), "Different list stack")
-    if pc == 0x038F2C:
+    extra = {}
+    if pc == NEXT_INDEX:
+        index = before[0xE]
+        count = before[0xEC]
+        require(0 < index < count <= 32 and nmi["a"] == index and p & 0x83 == 0x80 and
+                word(before, 0x800+2*index) == prior and word(before, 0x800+2*(index-1)) == x,
+                "Queue test has not selected the next slot")
+        extra.update(index=index, count=count)
+    elif pc in DIRECTORY:
+        group = before[prior+0x16]
+        require(nmi["sp"] == 0x12B and inside_stack(nmi["sp"], 0x130) and
+                word(before, 0x130) == prior and x == 3*group, "Different saved slot or group")
+        index = 0 if pc == DIRECTORY[0] else 2
+        require(nmi["a"] == word(asm.read(image, 0x0D8000+x+index, 2), 0), "Wrong directory load")
+        extra.update(group=group)
+    elif pc == 0x038F2C:
         # Queue 4 is finished. $0E has already been cleared for queue 5.
         count = before[0xEC]
         require(0 < count <= 32 and word(before, 0x800+2*(count-1)) == x and before[0xED] == 0
@@ -71,7 +88,7 @@ def owner(nmi, before, old, image):
                 and not p & 2, "Different fixed-slot selection")
     else:
         require(x == prior and widths(p)[1] == 16, "Different active emitter")
-    require(inner == (pc not in BETWEEN), "Stale emitter return classified as live")
+    require(inner == (pc not in BETWEEN and pc != NEXT_INDEX), "Stale emitter return classified as live")
     a = nmi["a"]
     if pc in (0x038F9C, 0x038FA1):
         require(a == word(before, x+(5 if pc == 0x038F9C else 8)), "Different integer position")
@@ -85,7 +102,7 @@ def owner(nmi, before, old, image):
         require(a == word(target, int(pc == 0x038FDC)), "Different pointer word")
         if pc == 0x038FCD:
             require(y == selector*3, "Expected the pointer index before restoring Y")
-    return dict(old=prior, live=inner, id=before[x+10])
+    return dict(old=prior, live=inner, id=before[(prior if pc in DIRECTORY else x)+10], **extra)
 
 
 def inspect_boundary(blocks, i, old, image, before, anchor):
@@ -120,6 +137,10 @@ def inspect_boundary(blocks, i, old, image, before, anchor):
     if pc == 0x038DF0:
         require(old["path"] == "wram" and live.elapsed(live.single(block, i, 0x7E26F4), nmi) == 138
                 and nmi["sp"] == 0x130, "Missing masked command return")
+    elif pc == 0x817F:
+        require(old["path"] == "yielded" and nmi["sp"] == 0x134 and nmi["task"] == 2 and
+                nmi["wait"] == 1 and nmi["x"] == 0 and nmi["a"] == 0x138 and
+                live.elapsed(rti, live.single(block, i, ACK)) == 1372, "Different suspended task")
     else:
         require(old["path"] in ("fixed", "list") and
                 live.single(block, i, 0x038DEC)["cycles"] > rti["cycles"] and
@@ -164,7 +185,7 @@ def verify(case, data, image=None):
     require(data["movie"] == ref["movie_sha256"] and data["memory"] == ref["scene_sha256"],
             "Different input or memory trace")
     require((proof["samples"], proof["images"], proof["callbacks"]) ==
-            (live.selected(case)[-1]+1, len(live.selected(case)), {"CB": 7272, "CC": 6549}[case]),
+            (live.selected(case)[-1]+1, len(live.selected(case)), {"CB": 7272, "CC": 6549, "CF": 31377}[case]),
             "Incomplete paired trace")
     require(proof["domains"] == ["WRAM", "VRAM", "CGRAM", "OAM", "APURAM"] and
             len(proof["warnings"]) == 2 and
@@ -179,7 +200,7 @@ def verify(case, data, image=None):
         event = dict(frame=display, **{k: row[k] for k in ("v", "h", "cycles")})
         require(row["offset"] == asm.offset(pc) and origin.matches(event), "Invalid ROM location or beam")
         require(0 <= row["status"] <= 255 and widths(row["status"])[1] ==
-                (8 if pc in (0x8131, 0x038DF0) else 16), "Different index width")
+                (8 if pc in (0x8131, 0x817F, 0x038DF0) else 16), "Different index width")
         if image is not None:
             opcode = asm.decode(image, pc, *widths(row["status"]))
             require(row["op"] == opcode.mnemonic+" "+opcode.operand, "Saved instruction differs from ROM")
@@ -198,11 +219,21 @@ def verify(case, data, image=None):
         if old["path"] == "wram":
             require(pc == 0x038DF0 and row["sp"] == 0x130 and row["x"] == 1,
                     "Unexpected command continuation")
+        elif old["path"] == "yielded":
+            require(pc == 0x817F and row["sp"] == 0x134 and row["x"] == 0 and
+                    row["status"] == 0x14, "Unexpected task continuation")
         else:
             require(row["sp"] in (0x12B, 0x12D, 0x12F) and row["old"] == int(old["slot"], 16) and
-                    row["live"] == inside_stack(row["sp"], 0x132) == (pc not in BETWEEN),
+                    row["live"] == inside_stack(row["sp"], 0x132) == (pc not in BETWEEN and pc != NEXT_INDEX),
                     "Wrong emitter attribution")
-            if row["live"]:
+            if pc in DIRECTORY:
+                require(row["sp"] == 0x12B and row["group"] in range(256) and
+                        row["x"] == 3*row["group"] and row["id"] == int(old["id"], 16),
+                        "Confused directory index with saved slot")
+            elif pc == NEXT_INDEX:
+                require((row["index"], row["count"], row["x"], row["old"]) == (1, 4, 0x1318, 0x1358)
+                        and row["status"] & 0x83 == 0x80, "Incorrect queue branch")
+            elif row["live"]:
                 require(row["x"] == row["old"] and row["id"] == int(old["id"], 16),
                         "Different active emitter")
             else:

@@ -13,6 +13,7 @@ MOVIES = {
     "P02": ("X3", "Frost Shield.bk2", ((719, 736), (784, 791), (824, 830), (2907, 2914), (4008, 4015))),
     "CB": ("X3", "Catfish Stage (begin).bk2", ((531, 541), (828, 836), (869, 897))),
     "CC": ("X3", "Catfish Stage (climbing to body armor).bk2", ((151, 163), (189, 193), (228, 251))),
+    "CF": ("X3", "Frost Shield.bk2", ((718, 835), (2899, 2922), (3979, 3989), (4007, 4016), (4330, 4362))),
 }
 MODES = ("normal", "paused-a")
 SITES = {
@@ -24,7 +25,7 @@ SITES = {
     "P02": (0x9987, 0x9C54, 0xDD59, 0x038DAE, 0x038DEC, 0x7E26C8, 0x7E26D8,
             0x7E26E5, 0x7E26F4, 0x038DF0, 0x817F, 0x812E, 0x7E2000),
 }
-SITES["CB"] = SITES["CC"] = SITES["P02"] + (0x038FA7, 0x038FDF, 0x8131, 0x7E2042)
+SITES["CB"] = SITES["CC"] = SITES["CF"] = SITES["P02"] + (0x038FA7, 0x038FDF, 0x8131, 0x7E2042)
 COLUMNS = ("frame pc cycles v h a x y p d db sp stacked status passes logic cd post nmi meters "
            "task wait current a1 a2 a3 a4 a5 a6 held old edge zero six ptr next row life link "
            "rng playerX playerY cameraX cameraY lengths descriptors").split()
@@ -163,7 +164,7 @@ def events(path, case):
     return result
 
 
-def validate(folder, case, mode, memory):
+def validate(folder, case, mode, memory, *, checkpoints=None):
     """Keep all screenshots, WRAM, state and individual callback logs private."""
     from PIL import Image
     game = MOVIES[case][0]
@@ -183,7 +184,8 @@ def validate(folder, case, mode, memory):
             sha256(memory).hexdigest().upper() == ref["scene_sha256"].upper(), "Wrong independent trace")
     labels, states = audit.read_trace(folder/"frames.csv", mode, visits)
     require(labels == audit.FIELDS, "State header differs")
-    wanted = set(selected(case))
+    wanted = set(selected(case) if checkpoints is None else checkpoints)
+    require(bool(wanted) and all(0 <= i < visits for i in wanted), "Invalid screen selection")
     with (folder/"domains.csv").open(encoding="ascii", newline="") as stream:
         rows = list(csv.reader(stream))
     require(len(rows) == visits+1, "Truncated memory trace")
@@ -209,9 +211,10 @@ def validate(folder, case, mode, memory):
                 module=digest(folder/"emulator/dll"/(audit.MODULES[core]+".zst")))
 
 
-def paired(case, normal, stepped, previous):
+def paired(case, normal, stepped, previous, *, checkpoints=None):
     memory = previous.read_bytes()
-    a, b = [validate(path, case, mode, memory) for path, mode in zip((normal, stepped), MODES)]
+    a, b = [validate(path, case, mode, memory, checkpoints=checkpoints)
+            for path, mode in zip((normal, stepped), MODES)]
     for k in ("header", "domains", "states", "screens", "events", "emulator", "module"):
         require(a[k] == b[k], f"Normal and individually advanced runs disagree on {k}")
     return a["events"], dict(samples=len(a["states"]), images=len(a["screens"]), callbacks=len(a["events"]),

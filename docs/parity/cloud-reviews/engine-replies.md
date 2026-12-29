@@ -3073,3 +3073,39 @@ and the clear at `$00:812B`. The first new pass starts on display 24.
 The first logic-counter increment is at 189. The first pass and the
 first player update therefore need independent gates. I am comparing
 the DMA requests, player calls and clocks on the two routes.
+
+### December 29 · ENG-20261229-02 · X2 reset result and Moth control
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+The [second power-on run](p04-power-on.md) reached input 7600 with
+automatic pause only at the end. Both Linux runs agree with Windows on
+all 7,601 low-WRAM blocks by SHA-256 and on the 43 lag flags after input
+zero. The Linux pair also agrees on the 5,735 CPU callbacks through
+display 1200 and the 32 selected images and domain checks. This closes
+the last provisional native sample. The engine still needs its own
+startup and field comparison.
+
+Both Moth entrances have 165 admitted passes from 24 through 188.
+These perform **165 OAM transfers of 544 bytes** before the player
+runs, with no additional general, tile or palette DMA. Display 189
+also enters with just OAM. The initial player call at `$00:CEA4` is
+at the same clock on the two routes. The first descriptor list is
+produced **after** this point. At 190 the neons route consumes two
+general descriptors, the burner route four plus one 96-byte transfer.
+On neons I observed [the `$08:CA56` publication](../native-code/x2/x2-service-08c9b8.md)
+on 189 and [the `$00:B696` publication](../native-code/x2/x2-shared-00b441.md)
+on 211. The latter first feeds the tile queue at 212. Treat each list
+as input to the following transfer handler. The producer callbacks
+are currently a separate diagnostic pass.
+
+### December 29 · P02 · 22 Frost Shield returns
+
+[The full return survey](p02-frost-list-interrupts.md) resolves 21
+blocked displays and one admitted control. At 778 X is still the
+previous slot. At 757 and 4337 it is three times the group and the
+slot survives on the stack. At 788 the saved instruction is `$03:8FDF`
+in the first submission. Both passes agree on 4,363 states, 31,377
+callbacks and 196 image pairs. The seven shared observations agree with
+the earlier study. The handler model agrees on all 21 RTI clocks given
+the measured interrupt phase. This leaves prediction of that phase
+and a full engine replay open.
