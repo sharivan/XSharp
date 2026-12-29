@@ -4,6 +4,7 @@ using Moq;
 using Moq.Protected;
 using XSharp.Bosses.X3;
 using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Graphics;
@@ -13,6 +14,101 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void X3GravityBeetleResolvesTheCrossingOrbsInNativeSlotOrder()
+    {
+        // At the crossing both shots are on OBJ 2 and share queue zero.
+        // The larger orb in $1318 masks $1358 even if that slot was allocated first.
+        var body = new GravityBeetle();
+        var second = new GravityBeetleProjectile();
+        var first = new GravityBeetleProjectile();
+        first.CameraEventSlotAddress = 0x1318;
+        second.CameraEventSlotAddress = 0x1358;
+        Assert.Equal(0, second.GetSpawnPriority([first]));
+        Assert.Equal(-1, first.GetSpawnPriority([second]));
+        Assert.Equal<byte?>(0, first.ReleasedQueue);
+        Assert.Equal<byte?>(2, first.OriginalObjectPriority);
+        Assert.Equal<byte?>(5, first.OriginalObjectPalette);
+        Assert.Equal<byte?>(6, body.ReleasedQueue);
+        Assert.Equal<byte?>(2, body.OriginalObjectPriority);
+        Assert.Equal(0, body.GetSpawnPriority([first]));
+        Assert.Equal(-1, second.GetSpawnPriority([body]));
+        Assert.Equal(ObjectsBackToFront(first, second, body), ObjectsBackToFront(body, second, first));
+        Assert.Equal([body, second, first], ObjectsBackToFront(second, body, first));
+    }
+
+    [Fact]
+    public void X3GravityBeetleFieldMatchesTheControllerOnlyOpening()
+    {
+        // Stage 03, 143 pixels into the boss room. The publication record
+        // starts at (143,44) after the rising object is clipped at the ceiling.
+        var window = new GravityBeetleFieldWindow();
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> rows = stackalloc byte[89 * 2];
+        for (int i = 0; i <= 80; i++)
+        {
+            if (i > 0) Assert.False(window.Advance(6799, false));
+            for (int row = 0; row < 89; row++)
+                (rows[2*row], rows[2*row+1]) = window.Edges(6799, 300, row);
+            hash.AppendData(rows);
+        }
+        Assert.Equal("5D394CA5D10619F77386C1BF41900435D6A59A635BAB3E5D318C4CED2740E2EC",
+            Convert.ToHexString(hash.GetHashAndReset()));
+        Assert.False(window.Advance(6799, false));
+        Assert.Equal(((byte)67, (byte)219), window.Edges(6799, 300, 44));
+    }
+
+    [Fact]
+    public void X3GravityBeetleHoldsTheClosingFieldDuringTheDefeatWorker()
+    {
+        // Keep the body registered so the after-camera effect sees its real owner.
+        Floor();
+        Target();
+        PrepareFacingSprite<BossHealthHUD>("HP", "Boss", 1);
+        PrepareFacingSprite<GravityBeetle>("X3.GravityBeetle", "Body", 1);
+        Get<Dictionary<string, int>>("precachedPalettesByName")["X3.GravityBeetle"] = 0;
+        Set("precachedSoundsByName", new Dictionary<string, int>());
+        var body = engine.Entities.Create<GravityBeetle>().Target;
+        body.Alive = true;
+        typeof(GravityBeetleFieldEffect).GetMethod("TryStart", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, [body, new XSharp.Math.Fixed.Geometry.Vector(6799, 300)]);
+        var field = Assert.Single(engine.Entities.OfType<GravityBeetleFieldEffect>());
+        field.NotifySpawn();
+        field.PostSpawn();
+        void Step()
+        {
+            field.PreThink();
+            field.DoFrame();
+            field.PostThink();
+        }
+        for (int i = 0; i < 80; i++) Step();
+        Assert.Equal(0, field.Window.Expansion);
+
+        typeof(Boss).GetProperty(nameof(Boss.Exploding))!.SetValue(body, true);
+        var tick = typeof(Boss).GetProperty(nameof(Boss.ExplodingFrameCounter))!;
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> edges = stackalloc byte[178];
+        for (int i = 0; i <= 136; i++)
+        {
+            tick.SetValue(body, i);
+            Step();
+            if (i == 136) break;
+            Assert.False(field.MarkedToRemove);
+            if (i is >= 71 and <= 130)
+            {
+                Assert.Equal(6, field.Window.Closing);
+                Assert.Equal(((byte)137, (byte)149), field.BackgroundWindow(44));
+                continue;
+            }
+            for (int row = 0; row < 89; row++)
+                (edges[2*row], edges[2*row+1]) = field.BackgroundWindow(row);
+            hash.AppendData(edges);
+        }
+        Assert.True(field.MarkedToRemove);
+        Assert.Equal("38AE80458889ACE344A1419E598EE6C521738761D8EB8FB1BA34A380DC6728AA",
+            Convert.ToHexString(hash.GetHashAndReset()));
+    }
+
     [Fact]
     public void X3GravityBeetleShotsKeepTheSecondRowWhileTheBodyCycles()
     {

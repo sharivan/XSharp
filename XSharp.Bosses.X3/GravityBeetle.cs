@@ -21,7 +21,16 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
     // $13:F7AC replaces +$39 with 70 before the first decrement.
     protected override X3DefeatSchedule X3Defeat => new(70 + 1);
 
+    // $3F:E28E blocks the ordinary effect pass. $3F:E1FA clears the
+    // restriction on the final decrement, before starting the palette task.
+    internal bool HoldsFieldWindow => Exploding && ExplodingFrameCounter >= X3Defeat.WorkerVisit &&
+        ExplodingFrameCounter < X3Defeat.PaletteVisit - 1;
+
     internal const string Overlay = "Overlay-5A";
+
+    // The body follows the player and both $22 shots, even during the hit flash.
+    protected override byte? OriginalObjectQueue => 6;
+    public override byte? OriginalObjectPriority => 2;
 
     protected override int? DamageFlashTicks => Control.RecoveryTicks;
 

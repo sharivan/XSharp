@@ -569,6 +569,14 @@ run `python3 -B -m unittest test_x3_beetle_sky test_x3_beetle_door test_x3_open_
 with `XSHARP_TEST_ROM_X3` set for the original CPU paths. The [BG2 reference](../parity/cloud-reviews/x3-beetle-sky.md)
 documents separate pixel checks.
 
+Run `dotnet test XSharp.Tests --filter FullyQualifiedName~X3GravityBeetle`
+for the boss, its projectiles and the BG1/BG2 window. The Python tests
+`test_x3_gravity_window` and `test_x3_beetle_projectile_layers` cover the
+CPU writes and the [arena captures](../parity/cloud-reviews/x3-gravity-beetle.md).
+The three private run directories are supplied separately by
+`XSHARP_TEST_BEETLE_ORBS`, `XSHARP_TEST_BEETLE_FIELD` and
+`XSHARP_TEST_BEETLE_CLOSE`.
+
 ### X3 shaft elevators
 
 Run `dotnet test XSharp.Tests --filter 'FullyQualifiedName~X3ShaftLift|FullyQualifiedName~X3VerticalLift|FullyQualifiedName~StageEffectArt'`

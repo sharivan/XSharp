@@ -28,6 +28,11 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
     public override OriginalGame SoundGame => OriginalGame.X3;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x22;
+    // $13:F949 selects +$11 = $2B ($6B mirrored) and leaves +$12 at zero.
+    // The projectile pool's controller order breaks ties within this list.
+    protected override byte? OriginalObjectQueue => 0;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 5;
     public bool ExcludeFromShieldScan => kind is Body.ShotKind.DashContact or Body.ShotKind.Field;
     public byte? ShieldResponse => 2; // Orb +$28 stays constant through both growth steps.
     public override bool OwnsWeaponCollisionPass => true;

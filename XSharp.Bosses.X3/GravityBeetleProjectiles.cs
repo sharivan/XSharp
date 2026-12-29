@@ -141,8 +141,15 @@ public sealed class GravityBeetleFieldEffect : Entity, IBackgroundWindowSource
     protected override void OnThink()
     {
         base.OnThink();
-        if (Owner is not { Alive: true, MarkedToRemove: false } body ||
-            Window.Advance(Origin.X.Floor(), body.Exploding || body.Control.State == Body.Phase.Defeated))
+        if (Owner is not { Alive: true, MarkedToRemove: false } body)
+        {
+            Kill();
+            return;
+        }
+
+        // A logical entity still gets after-camera callbacks while sprites are frozen.
+        if (body.HoldsFieldWindow) return;
+        if (Window.Advance(Origin.X.Floor(), body.Exploding || body.Control.State == Body.Phase.Defeated))
             Kill();
     }
 }
