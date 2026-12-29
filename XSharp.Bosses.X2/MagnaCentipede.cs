@@ -15,8 +15,9 @@ using Contact = XSharp.Bosses.X2.MagnaCentipedeContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimationScale
+public sealed class MagnaCentipede : X2Maverick, IMagneticDrainSource, IVerticalAnimationScale
 {
+    public override byte RematchCheckpoint => 6;
     private const string Overlay = "Overlay-5B";
     private EntityReference<MagnaCentipedeTail>? tail;
     private MagnaCentipedeCapture capture = new();
@@ -31,7 +32,7 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
     public int MagneticDrain => Alive && !MarkedToRemove && Control.State is >= Phase.Idle and < Phase.Defeat ? Control.DrainCount : 0;
     public int AnimationAge { get; private set; }
     public MagnaCentipedeTail? Tail => tail?.Target;
-    public override bool ControlsDoorIntroduction => true;
+    public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -91,6 +92,7 @@ public sealed class MagnaCentipede : Boss, IMagneticDrainSource, IVerticalAnimat
 
     protected override void OnThink()
     {
+        if (AwaitFortressAdmission()) return;
         bool dying = X2Dying;
         base.OnThink();
         if (dying)

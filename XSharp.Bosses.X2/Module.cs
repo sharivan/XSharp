@@ -1,3 +1,4 @@
+using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Math.Fixed.Geometry;
 
@@ -6,6 +7,13 @@ namespace XSharp.Bosses.X2;
 public sealed class X2BossesModule : IGameContentModule
 {
     public string Id => "XSharp.Bosses.X2";
+    private static T PlaceRematch<T>(BaseEngine engine, Vector origin) where T : X2Maverick, new()
+    {
+        var candidate = engine.Entities.Create<T>(new { Origin = origin, SpawnOnCameraColumn = true })?.Target;
+        candidate?.Place(respawnable: false);
+        return candidate;
+    }
+
     public void Register(EnemyContentRegistry registry)
     {
         // The horizontal hatch only posts its closing cue. CF-0 is
@@ -36,44 +44,47 @@ public sealed class X2BossesModule : IGameContentModule
         }, typeof(OverdriveOstrich));
         registry.Register(OriginalGame.X2, 0x23, (engine, variant, origin) =>
         {
-            // Stage 12 needs teleporter admission rather than a second-door event.
-            if (variant != 0 || engine.CurrentStage == 12) return null;
+            if (variant != 0) return null;
+            if (engine.CurrentStage == 12) return PlaceRematch<WireSponge>(engine, origin);
             return engine.CreateBoss<WireSponge>(origin)?.Target;
         }, typeof(WireSponge));
         registry.Register(OriginalGame.X2, 0x38, (engine, variant, origin) =>
         {
-            // Stage 12 needs teleporter admission rather than a second-door event.
-            if (variant != 0 || engine.CurrentStage == 12) return null;
+            if (variant != 0) return null;
+            if (engine.CurrentStage == 12) return PlaceRematch<FlameStag>(engine, origin);
             return engine.CreateBoss<FlameStag>(origin)?.Target;
         }, typeof(FlameStag));
         registry.Register(OriginalGame.X2, 0x3B, (engine, variant, origin) =>
         {
-            // Stage 12 needs teleporter admission rather than a second-door event.
-            if (variant != 0 || engine.CurrentStage == 12) return null;
+            if (variant != 0) return null;
+            if (engine.CurrentStage == 12) return PlaceRematch<MorphMoth>(engine, origin);
             return engine.CreateBoss<MorphMoth>(origin)?.Target;
         }, typeof(MorphMoth));
-        // The paired placements share an origin but only $3C owns the door.
-        // Stage 12 requires its own teleport admission.
+        // The two Gator placements share their origin. The body starts
+        // the floor controller both at the door and after the pad.
         registry.Register(OriginalGame.X2, 0x45, (engine, variant, origin) =>
         {
-            if (variant != 0 || engine.CurrentStage != 8) return null;
+            if (variant != 0 || engine.CurrentStage is not (8 or 12)) return null;
             return engine.Entities.Create<WheelGatorArena>(new { Origin = origin })?.Target;
         }, typeof(WheelGatorArena));
         registry.Register(OriginalGame.X2, 0x3C, (engine, variant, origin) =>
         {
-            if (variant != 0 || engine.CurrentStage != 8) return null;
+            if (variant != 0) return null;
+            if (engine.CurrentStage == 12) return PlaceRematch<WheelGator>(engine, origin);
+            if (engine.CurrentStage != 8) return null;
             return engine.CreateBoss<WheelGator>(origin)?.Target;
         }, typeof(WheelGator));
         registry.Register(OriginalGame.X2, 0x34, (engine, variant, origin) =>
         {
-            // Only stage 05 admits the body through the second door. The fortress uses a pad.
-            if (variant != 0 || engine.CurrentStage != 5) return null;
+            if (variant != 0) return null;
+            if (engine.CurrentStage == 12) return PlaceRematch<MagnaCentipede>(engine, origin);
+            if (engine.CurrentStage != 5) return null;
             return engine.CreateBoss<MagnaCentipede>(origin)?.Target;
         }, typeof(MagnaCentipede));
         registry.Register(OriginalGame.X2, 0x1D, (engine, variant, origin) =>
         {
-            // The fortress transfer selects a different entry page from the regular door.
-            if (variant != 0 || engine.CurrentStage == 12) return null;
+            if (variant != 0) return null;
+            if (engine.CurrentStage == 12) return PlaceRematch<CrystalSnail>(engine, origin);
             return engine.CreateBoss<CrystalSnail>(origin)?.Target;
         }, typeof(CrystalSnail));
         registry.Register(OriginalGame.X2, 0x1E, (engine, variant, origin) =>
@@ -82,9 +93,7 @@ public sealed class X2BossesModule : IGameContentModule
             if (engine.CurrentStage != 12)
                 return engine.CreateBoss<BubbleCrab>(origin)?.Target;
 
-            // $29:FD64 is the sole primary Crab placement in the fortress.
-            // Leave the room owner alone until a transfer exposes this event.
-            if (origin != new Vector(384, 1175)) return null;
+            // $29:FD64 is admitted by the destination checkpoint.
             BubbleCrab body = engine.Entities.Create<BubbleCrab>(new
             {
                 Origin = origin, SpawnOnCameraColumn = true, Rematch = true

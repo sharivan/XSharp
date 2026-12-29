@@ -13,8 +13,9 @@ using Body = XSharp.Bosses.X2.OverdriveOstrichControl;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class OverdriveOstrich : Boss
+public sealed class OverdriveOstrich : X2Maverick
 {
+    public override byte RematchCheckpoint => 8;
     private const string Overlay = "Overlay-5E";
 
     [Precache]

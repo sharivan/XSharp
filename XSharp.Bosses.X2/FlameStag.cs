@@ -15,15 +15,16 @@ using Contact = XSharp.Bosses.X2.FlameStagContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class FlameStag : Boss, ICameraShakeSource
+public sealed class FlameStag : X2Maverick, ICameraShakeSource
 {
+    public override byte RematchCheckpoint => 5;
     private const string Overlay = "Overlay-59";
     private bool outside;
     private XSharp.Engine.Levels.SteppedShakeControl shake = new();
     private Body.Hit? pendingHit;
 
     public Body Control { get; private set; } = new(4);
-    public override bool ControlsDoorIntroduction => true;
+    public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;
     public Vector CameraShakeOffset => new(0, shake.Offset);
 
@@ -51,7 +52,7 @@ public sealed class FlameStag : Boss, ICameraShakeSource
     {
         PaletteName = FlameStagAtlas.Sheet;
         base.OnSpawn();
-        Control = new(4);
+        Control = new(FortressRoom ? (byte)12 : (byte)4);
         pendingHit = null;
         outside = true;
         shake = new();
@@ -75,6 +76,7 @@ public sealed class FlameStag : Boss, ICameraShakeSource
 
     protected override void OnThink()
     {
+        if (AwaitFortressAdmission()) return;
         base.OnThink();
 
         var player = Engine.Player;
@@ -86,6 +88,8 @@ public sealed class FlameStag : Boss, ICameraShakeSource
         {
             NextRandom = static () => (byte)Engine.RNG.NextValue(),
             Frame = (byte)Engine.FrameCounter,
+            PlayerBusy = FortressRoom && player.InputLocked,
+            Loading = FortressRoom && Engine.X2ObjectGraphicsBusy,
             AlreadyCleared = Control.Mode == Body.Behavior.Entry && previous == Body.Step.Start &&
                 Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(4) ||
@@ -112,7 +116,7 @@ public sealed class FlameStag : Boss, ICameraShakeSource
             KillOnNextFrame();
             return;
         }
-        if ((flags & Signal.SetupStage) != 0)
+        if (previous == Body.Step.Start && (flags & Signal.LockPlayer) != 0)
         {
             player.InputLocked = player.Invincible = true;
             player.StopMoving();

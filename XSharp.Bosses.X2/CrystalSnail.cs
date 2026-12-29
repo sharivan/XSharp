@@ -18,8 +18,9 @@ using Contact = XSharp.Bosses.X2.CrystalSnailContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
+public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeSource
 {
+    public override byte RematchCheckpoint => 7;
     private const string Overlay = "Overlay-5F";
     private EntityReference<CrystalSnailShell>? shell;
     private CrystalSnailShellControl? virtualShell;
@@ -36,7 +37,7 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
         Engine.Entities.OfType<CrystalSnailShot>().FirstOrDefault(s =>
             s.Alive && !s.MarkedToRemove && s.Distortion?.Active == true)?.Distortion : null;
     protected override byte? OriginalObjectQueue => 2;
-    public override bool ControlsDoorIntroduction => true;
+    public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -96,6 +97,7 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
 
     protected override void OnThink()
     {
+        if (AwaitFortressAdmission()) return;
         bool dying = X2Dying;
         base.OnThink();
         if (dying)
@@ -121,6 +123,7 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
             (byte)Engine.FrameCounter, grounded, wall, ceiling, WeaponSpawned: fired,
             ForceRush: player.CaptureOwner is CrystalSnailShot, Detached: DetachedShell?.Status ?? virtualShell?.Status,
             PlayerDown: !player.Alive || player.Dying || player.Health <= 0, AlreadyCleared: cleared,
+            Rematch: FortressRoom, RoomBusy: FortressRoom && Engine.X2ObjectGraphicsBusy,
             CameraX: (ushort)camera.X.Floor(), CameraY: (ushort)camera.Y.Floor());
         var actions = Control.Advance(input, Draw, ResolveContacts);
         bool Has(Request signal) => (actions.Requests & signal) != 0;

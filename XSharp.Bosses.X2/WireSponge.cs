@@ -16,8 +16,9 @@ using Contact = XSharp.Bosses.X2.WireSpongeContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListener
+public sealed class WireSponge : X2Maverick, XSharp.Serialization.ISerializableListener
 {
+    public override byte RematchCheckpoint => 3;
     private const string Overlay = "Overlay-58";
     private bool outside;
     private bool landingEnd, fullRed;
@@ -27,7 +28,7 @@ public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListene
     private Body.Hit? pendingHit;
 
     public Body Control { get; private set; } = new();
-    public override bool ControlsDoorIntroduction => true;
+    public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -71,7 +72,7 @@ public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListene
         bool cleared = Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(2) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 2));
-        Control = new(cleared: cleared);
+        Control = new(rematch: FortressRoom, cleared: cleared);
         AnimationAge = signal = 0;
         landingEnd = fullRed = false;
         Split = null;
@@ -104,6 +105,7 @@ public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListene
 
     protected override void OnThink()
     {
+        if (AwaitFortressAdmission()) return;
         bool exploding = Exploding;
         base.OnThink();
         if (exploding && !Exploding)
@@ -120,6 +122,7 @@ public sealed class WireSponge : Boss, XSharp.Serialization.ISerializableListene
         int scanTimer = previous == Phase.Charge ? 72 : Control.Timer;
         var effects = Control.Advance(new(
             (ushort)player.Origin.X.Floor(), (ushort)camera.X.Floor(), (ushort)camera.Y.Floor(),
+            Loading: FortressRoom && Engine.X2ObjectGraphicsBusy,
             Marker: Timeline.Marker(Control.Animation, AnimationAge),
             End: previous == Phase.LandingEnd ? landingEnd : Timeline.Terminal(Control.Animation, AnimationAge),
             Clock: (byte)Engine.FrameCounter,

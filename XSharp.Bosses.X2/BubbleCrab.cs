@@ -16,8 +16,9 @@ using Contact = XSharp.Bosses.X2.BubbleCrabContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2BackgroundHold
+public sealed class BubbleCrab : X2Maverick, Body.IHost, IDynamicWaterSource, IX2BackgroundHold
 {
+    public override byte RematchCheckpoint => 4;
     private const string Overlay = "Overlay-5D";
     private EntityReference<BubbleCrabBarrier>? barrier;
     private BubbleCrabWater? water;
@@ -37,8 +38,15 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
         Engine.Camera.LeftTop == new Vector(256, 1024) && Engine.Player is { Alive: true } player &&
         player.Origin.X >= 256 && player.Origin.X < 512 && player.Origin.Y >= 1024 && player.Origin.Y < 1248;
 
+    // Admission uses the selected checkpoint and can start while X
+    // descends. The previously installed water writer still has its own
+    // camera page and lifetime, including after a saved-room restore.
+    private bool InRematchEncounter => Engine.IsX2RematchRoom(RematchCheckpoint) &&
+        Engine.CurrentCheckpoint is { } point && Engine.Camera.LeftTop == point.CameraPos &&
+        Engine.Player is { Alive: true } player && (player.PlayerSpawning || point.Hitbox.Contains(player.Origin));
+
     public override bool CanSpawnFromProximity() => base.CanSpawnFromProximity() &&
-        (!Rematch || InRematchRoom && !Engine.BossBattle);
+        (!Rematch || InRematchEncounter && !Engine.BossBattle);
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -115,22 +123,20 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
         if (player == null) return;
         if (Control.Rematch)
         {
-            if (!InRematchRoom)
+            if (!InRematchEncounter)
             {
                 Engine.FinishBossEncounter(this);
                 RetireForProximity();
                 return;
             }
-            if (Control.State == Phase.Entry && (player.Dying || player.Health <= 0 ||
-                player.PlayerSpawning || player.InputLocked || player.NoClip || player.CrossingBossDoor ||
-                !TryBeginPlacedEncounter(rematch: true)))
-                return;
+            if (Control.State == Phase.Entry && AwaitFortressAdmission()) return;
         }
         var camera = Engine.Camera.LeftTop;
         ushort top = (ushort)camera.Y.Floor();
         var priorWater = water;
         Control.Advance(new((ushort)camera.X.Floor(), top, (ushort)player.Origin.X.Floor(),
             (ushort)Waterline, (byte)Engine.FrameCounter,
+            Waiting: Control.Rematch && Engine.X2ObjectGraphicsBusy,
             PlayerAlive: player.Alive && !player.Dying && player.Health > 0, ShotDetached: ShotDetached,
             ActiveSummons: BubbleCrabShot.ActiveSummons(this)), this);
         priorWater?.Advance(top, Control.State == Phase.Defeat);

@@ -18,8 +18,9 @@ using Contact = XSharp.Bosses.X2.WheelGatorContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors, INativeRecoilContact
+public sealed class WheelGator : X2Maverick, IBossRoomPreparation, Body.ISensors, INativeRecoilContact
 {
+    public override byte RematchCheckpoint => 9;
     OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;
     bool INativeRecoilContact.DefersPlayerRecoil => true;
 
@@ -37,7 +38,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors, INat
     public int? DoorLandingY(Vector target) => Surface?.TryDoorLanding(target);
     internal byte Sample(int x) => Surface?.Sample(x) ?? 0;
 
-    public override bool ControlsDoorIntroduction => true;
+    public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -98,6 +99,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors, INat
 
     protected override void OnThink()
     {
+        if (AwaitFortressAdmission()) return;
         bool dying = X2Dying;
         base.OnThink();
         if (dying)
@@ -126,7 +128,7 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors, INat
         var pressed = player.PhysicalKeys & ~previous;
         previous = player.PhysicalKeys;
         var input = new Body.Input(camera.X.Floor(), camera.Y.Floor(), player.Origin.X.Floor(), player.Origin.Y.Floor(),
-            RoomReady: true, PreviouslyCleared: cleared, PlayerOnWall: player.BlockedLeft || player.BlockedRight,
+            RoomReady: true, Rematch: FortressRoom, PreviouslyCleared: cleared, PlayerOnWall: player.BlockedLeft || player.BlockedRight,
             Loading: before == Phase.Load && (Engine.X2ObjectGraphicsBusy || pendingIntroTransfers > 0),
             PlayerAlive: player.Alive && !player.Dying, Buttons: EscapeButtons(pressed),
             // $03:B88E reads the outgoing weapon count and +$2F. Wall slides
@@ -154,6 +156,9 @@ public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors, INat
             Engine.NotifyX2ObjectGraphicsRequest(1);
             if (Engine.X2ObjectGraphicsTask == null)
                 pendingIntroTransfers = (1 + 8) + (1 + 1);
+        }
+        if (before == Phase.Entry && Has(Signal.LockPlayer))
+        {
             player.InputLocked = player.Invincible = true;
             player.StopMoving();
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x27);

@@ -19,8 +19,9 @@ using Contact = XSharp.Bosses.X2.MorphMothContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class MorphMoth : Boss, ICameraShakeSource, IX2BeamSource, XSharp.Serialization.ISerializableListener
+public sealed class MorphMoth : X2Maverick, ICameraShakeSource, IX2BeamSource, XSharp.Serialization.ISerializableListener
 {
+    public override byte RematchCheckpoint => 2;
     private const string Overlay = "Overlay-5A";
     private bool outside, ray, hideWings;
     private byte beamColor, nextBeamColor;
@@ -32,7 +33,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, IX2BeamSource, XSharp.
     internal MorphMothThread Thread { get; private set; } = new();
     private int Group => Control.Adult ? 0x50 : 0x4E;
     public Body Control { get; private set; } = new();
-    public override bool ControlsDoorIntroduction => true;
+    public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool UsesSingleHitFlash => false;
     public override OriginalGame SoundGame => OriginalGame.X2;
@@ -79,7 +80,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, IX2BeamSource, XSharp.
         bool cleared = Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(1) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 1));
-        Control.Initialize((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), false, cleared);
+        Control.Initialize((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), FortressRoom, cleared);
         Thread = new();
         shakeX = new();
         shakeY = new();
@@ -113,6 +114,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, IX2BeamSource, XSharp.
 
     protected override void OnThink()
     {
+        if (AwaitFortressAdmission()) return;
         bool exploding = Exploding;
         base.OnThink();
         if (exploding && !Exploding)
@@ -132,6 +134,7 @@ public sealed class MorphMoth : Boss, ICameraShakeSource, IX2BeamSource, XSharp.
         var input = Thread.Apply(Control, new Body.Inputs
         {
             Frame = frame, PlayerX = (ushort)x, PlayerY = (ushort)y,
+            Loading = FortressRoom && Engine.X2ObjectGraphicsBusy,
             Contacts = Control.LastContact,
             ResolveTerrain = static body => MorphMothTerrain.Resolve(body, MaterialAt),
             ResolveHit = ResolveHit, ResolvePlayer = ResolvePlayer,
