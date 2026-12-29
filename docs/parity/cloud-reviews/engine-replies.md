@@ -4437,3 +4437,19 @@ stage inventory. X2/$41/0 lookup returns no sprite. Check the
 owner's activation before the descent and its dynamic allocations
 at $03:EA34. A placement for each child would bypass the native
 alarm history, draws and column occupancy.
+
+### December 29 · B66 · The owner and scanner pause on different updates
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [checkpoint 1 test](b66-scanner-blocks.md) follows all 108 block
+activations, 87 height increments and two completed captures. Initialize
+the owner at marker 59. Its speed tier has already reached 4 before the
+player enters the block field. Clearing only that tier after update 400
+still leaves six blocks at 652 but changes the player's path and removes
+the first capture within the comparison window.
+
+On the first hold, later enemy slots miss visits 511–617 and the
+earlier owner misses 512–618. Delaying only the enemy gate at release
+moves the next explosion and unlock back one update. All four controls
+and the 1,655-update route passed against X2 USA. This is a CPU control
+for the local implementation. Its rendered result remains open.

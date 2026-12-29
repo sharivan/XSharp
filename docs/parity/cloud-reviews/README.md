@@ -38,7 +38,9 @@ comparisons with the managed implementation.
 - **B66, X2.** Check the [scanner and falling block admission paths](b66-scanner-admission.md)
   separately. Removing native event 59 from a memory copy leaves
   the prepared plan unchanged. Removing authored object 66 removes
-  precisely the scanner action.
+  precisely the scanner action. The [control run from checkpoint 1](b66-scanner-blocks.md)
+  reproduces 108 activations and two captures. The owner and
+  subsequent blocks pause and resume on different updates.
 - **B72, X2.** [Two routes across the Crystal Snail gap](b72-snail-passage.md)
   reproduce a 73-pixel vertical difference in the Level Sandbox
   camera control at 999a448e. Check the optional bounds controller
