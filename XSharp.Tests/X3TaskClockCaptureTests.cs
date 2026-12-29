@@ -9,18 +9,24 @@ public sealed class X3TaskClockCaptureTests
 {
     private sealed class PrivateClockFact : FactAttribute
     {
-        public PrivateClockFact(bool requireHandlers = false)
+        public PrivateClockFact(bool requireHandlers = false, bool requireContinuation = false)
         {
             var folder = Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK");
             if (!Directory.Exists(folder) ||
                 !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")) ||
                 requireHandlers && !File.Exists(Path.Combine(folder, "Frost Shield", "handlers.jsonl")))
                 Skip = "Run linux_x3_task_clock.py with --work and set XSHARP_TEST_X3_CLOCK and XSHARP_TEST_ROM_X3.";
+            else if (requireContinuation &&
+                (!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES") ?? "", "Frost Shield.bk2")) ||
+                 !File.Exists(Path.Combine(folder, "Frost Shield", "pause.jsonl")) ||
+                 !File.Exists(Path.Combine(folder, "Frost Shield", "continuation.jsonl")) ||
+                 !File.Exists(Path.Combine(folder, "Frost Shield", "terminal.jsonl"))))
+                Skip = "Add --complete-frost to the private CPU export for the long test.";
         }
     }
 
     private sealed record TaskInput(int Sample, long Start, int H, int V, bool Odd, int Front, byte[] Memory,
-        byte[] Links, ushort First, ushort Second, long Camera, int Pages, int Reads, long Poll,
+        byte[] Links, ushort? First, ushort? Second, long Camera, int Pages, int Reads, long Poll,
         int Pc, int Stack, bool Held, long Vector, long Next, ushort[]? Joy);
 
     private static IEnumerable<TaskInput> Read(string movie, string file) =>
@@ -34,6 +40,15 @@ public sealed class X3TaskClockCaptureTests
         return clock;
     }
 
+    private static X3EventMarker[] Markers(TaskInput input)
+    {
+        Assert.Equal(Catfish.Length, input.Links.Length);
+        var markers = (X3EventMarker[])Catfish.Clone();
+        for (int i = 0; i < markers.Length; i++)
+            markers[i] = markers[i] with { Linked = input.Links[i] != 0 };
+        return markers;
+    }
+
     private static X3SpriteTaskResume Run(TaskInput input, SnesNtscCpuClock clock, byte[] image,
         bool resident = true)
     {
@@ -41,23 +56,22 @@ public sealed class X3TaskClockCaptureTests
         if (input.Camera != 0)
             Assert.Equal(input.Camera, clock.MasterCycles);
         Assert.Equal(8192, input.Memory.Length);
-        Assert.Equal(Catfish.Length, input.Links.Length);
-        var markers = (X3EventMarker[])Catfish.Clone();
-        for (int i = 0; i < markers.Length; i++)
-            markers[i] = markers[i] with { Linked = input.Links[i] != 0 };
+        var markers = Markers(input);
         var strips = X3CameraStripClock.FromOrdinaryScan(input.Memory);
 
         // Both valid JOY words take the same port path. Predict the number
         // of posts before choosing which pad sample reaches the next task.
-        Assert.Equal(0, (input.First | input.Second) & 15);
+        Assert.True(input.First.HasValue, "Expected a following controller sample.");
+        Assert.Equal(0, (input.First.Value | input.Second.GetValueOrDefault()) & 15);
         X3SpriteTaskResume Simulate(SnesNtscCpuClock time, ushort admitted) =>
             X3TaskReturnClock.ResumeFromCameraEvents(time, input.Memory, markers, strips.Payloads,
-                new(admitted), new(input.First), portReady: true, program: new X3Cx4Program(image, resident, resident)).Sprites;
-        var retry = new SnesNtscCpuClock(clock.MasterCycles, clock.HorizontalMasterCycles, clock.Scanline, clock.OddField);
-        var result = Simulate(clock, input.First);
+                new(admitted), new(input.First.Value), portReady: true, program: new X3Cx4Program(image, resident, resident)).Sprites;
+        var retry = FromCounter(clock.MasterCycles, clock.HorizontalMasterCycles, clock.Scanline, clock.OddField);
+        var result = Simulate(clock, input.First.Value);
         if (result.Task.DiscardedPost.HasValue && input.First != input.Second)
         {
-            result = Simulate(retry, input.Second);
+            Assert.True(input.Second.HasValue, "The final observed post cannot be discarded.");
+            result = Simulate(retry, input.Second.Value);
             Assert.Equal(retry.MasterCycles, clock.MasterCycles);
         }
         return result;
@@ -187,6 +201,146 @@ public sealed class X3TaskClockCaptureTests
             }
         }
         Assert.Equal((802, 829, 6_982_906_316L), (visits, next, clock!.MasterCycles));
+    }
+
+    [PrivateClockFact]
+    public void EndingBeforeTheNextControllerSampleRequiresAnUninterruptedAcknowledgement()
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        var inputs = Read("Frost Shield", "visits.jsonl").ToDictionary(row => row.Sample);
+        X3TaskReturn Stop(TaskInput input, SnesNtscCpuClock clock)
+        {
+            Assert.Equal(0, clock.AdvanceCpuWork(input.Front).VBlankEdges);
+            return X3TaskReturnClock.AcknowledgeFromCameraEvents(clock, input.Memory, Markers(input), new(image));
+        }
+
+        var ordinary = inputs[722];
+        var time = SnesNtscCpuClock.FromNonInterlacedPowerOn(ordinary.Start);
+        var resume = Run(ordinary, SnesNtscCpuClock.FromNonInterlacedPowerOn(ordinary.Start), image);
+        Assert.Equal(resume.Task.Acknowledgement, Stop(ordinary, time));
+        Assert.InRange(time.MasterCycles, ordinary.Poll + 36, resume.Task.NormalInterrupt.AcceptedAt - 1);
+
+        foreach (var sample in new[] { 733, 827 })
+        {
+            var input = inputs[sample];
+            Assert.Throws<NotSupportedException>(() =>
+                Stop(input, SnesNtscCpuClock.FromNonInterlacedPowerOn(input.Start)));
+        }
+    }
+
+    [PrivateClockFact(requireContinuation: true)]
+    public void TheSameInitialPhasePredictsAllFrostPostsThroughTheLastInput()
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        var anchors = Read("Frost Shield", "visits.jsonl").ToDictionary(row => row.Sample);
+        var clock = X3PauseReturnTests.AfterPause(image);
+        var held = new List<int>();
+        var saved = new Dictionary<int, int>();
+        int next = 13, retries = 0;
+        var inputs = Read("Frost Shield", "continuous.jsonl")
+            .Concat(Read("Frost Shield", "continuation.jsonl"));
+        X3TaskInterrupt last = default;
+        foreach (var row in inputs)
+        {
+            Assert.Equal(next, row.Sample);
+            long start = clock.MasterCycles;
+            var sprites = Run(row, clock, image);
+            var task = sprites.Task;
+            last = task.NormalInterrupt;
+            saved[last.ResumePc] = saved.GetValueOrDefault(last.ResumePc) + 1;
+            if (task.DiscardedPost is { } discarded)
+            {
+                held.Add(row.Sample);
+                retries += discarded.BusyReads;
+            }
+            if (anchors.Remove(row.Sample, out var observed))
+            {
+                Assert.Equal(observed.Start, start);
+                Assert.Equal(observed.Next, clock.MasterCycles);
+                Assert.Equal(observed.Held, task.DiscardedPost.HasValue);
+                var cmd = sprites.Command!.Value;
+                Assert.Equal((observed.Pages, observed.Reads, observed.Poll + 36),
+                    (cmd.PageReads, cmd.CommandReads, cmd.FinalStrobe));
+                var irq = task.Acknowledgement.Interrupt ?? task.NormalInterrupt;
+                Assert.Equal((observed.Pc, observed.Stack, observed.Vector - 62),
+                    (irq.ResumePc, irq.StackPointer, irq.AcceptedAt));
+                var pad = task.NormalHandler.First;
+                Assert.Equal(observed.Joy, new[] { pad.Current, pad.Previous, pad.Pressed });
+            }
+            next += task.DiscardedPost.HasValue ? 2 : 1;
+        }
+        Assert.Empty(anchors);
+        Assert.Equal(new[] { 733, 756, 761, 777, 780, 783, 787, 789, 791, 793, 795, 800, 804, 816,
+            2904, 2910, 2916, 3984, 4011, 4336, 4354 }, held);
+        Assert.Equal(607, retries);
+        Assert.Equal(3, saved.Count);
+        Assert.Equal((2478, 3002, 1), (saved[0x8103], saved[0x8106], saved[0x8131]));
+
+        // Last recorded input. No synthetic pad or following idle interrupt.
+        var terminal = Read("Frost Shield", "terminal.jsonl").Single();
+        Assert.Equal(5515, next);
+        Assert.Equal(next, terminal.Sample);
+        Assert.Null(terminal.First);
+        Assert.Null(terminal.Second);
+        const long edge = 8_657_498_252L;
+        // The vector fetch starts 62 clocks after acceptance. Its JML
+        // consumes another 32 before the first instruction at $7E:2000.
+        Assert.Equal((0x8103, edge + 26), (last.ResumePc, last.AcceptedAt));
+        Assert.Equal(edge + 120, last.AcceptedAt + 62 + 32);
+        // $8108 admits the controller at H80. The return via $814B to
+        // $9987 crosses the refresh in that same scanline.
+        var admitted = SnesNtscCpuClock.FromNonInterlacedPowerOn(edge + 12_356);
+        Assert.Equal(80, admitted.HorizontalMasterCycles);
+        admitted.AdvanceCpuWork(514);
+        Assert.Equal(admitted.MasterCycles, clock.MasterCycles);
+        Assert.Equal(0, clock.AdvanceCpuWork(terminal.Front).VBlankEdges);
+        Assert.Equal(edge + 93_378, clock.MasterCycles);
+        var result = X3TaskReturnClock.AcknowledgeFromCameraEvents(clock, terminal.Memory, Markers(terminal), new(image));
+        Assert.True(result.PostCleared);
+        Assert.Null(result.Interrupt);
+        Assert.Equal(edge + 125_474, clock.MasterCycles);
+    }
+
+    [PrivateClockFact(requireContinuation: true)]
+    public void RecoveryAdmitsPlayerWorkIncludingTheChargeBlinkTimer()
+    {
+        var expected = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "health-recovery.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .ToDictionary(row => row[1], row => row[2..]);
+        Assert.Equal(47, expected.Count);
+        var blink = new List<byte>();
+        int visits = 0, recovery = 0;
+        TaskInput? previous = null;
+        foreach (var row in Read("Frost Shield", "continuous.jsonl")
+            .Concat(Read("Frost Shield", "continuation.jsonl")).Concat(Read("Frost Shield", "terminal.jsonl")))
+        {
+            var ram = row.Memory;
+            if (expected.Remove(row.Sample, out var status))
+                Assert.Equal(status, new[] { ram[0x9FF] & 127, ram[0x1FD2], ram[0x153F], ram[0x1F25], ram[0x1F35] });
+
+            Assert.All(ram[0x1F25..0x1F2C], flag => Assert.Equal(ram[0x1F25], flag));
+            Assert.Equal(127 * ram[0x1F25], ram[0x1F4F]);
+            if (previous != null)
+            {
+                var old = previous.Memory;
+                Assert.Equal((old[0x9CB] + 1) & 255, ram[0x9CB]);
+                Assert.Equal((old[0x9CC] + 1) & 255, ram[0x9CC]);
+                Assert.Equal((old[0x9CF] + row.Sample - previous.Sample) & 255, ram[0x9CF]);
+                if (old[0x1F25] != 0)
+                {
+                    recovery++;
+                    Assert.Equal(0x18, ram[0x9DA]);
+                    Assert.Equal(old[0xA2F..0xA31], ram[0xA2F..0xA31]);
+                    if (old[0xA33] != 0)
+                        blink.Add(ram[0xA32]);
+                }
+            }
+            previous = row;
+            visits++;
+        }
+        Assert.Empty(expected);
+        Assert.Equal((5482, 37), (visits, recovery));
+        Assert.Equal(new byte[] { 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 }, blink);
     }
 
     [PrivateClockFact]

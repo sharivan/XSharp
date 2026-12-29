@@ -41,6 +41,19 @@ internal ref partial struct X3TaskReturnClock
     private X3SpriteTaskResume SubmitSprites(int records, X3Cx4BusyReads waits, NormalWork transfers,
         X3PadSample admitted, X3Cx4Program? program, int reserved)
     {
+        var submission = SubmitToPoll(records, waits, program, reserved);
+        return submission.WithTask(Resume(transfers, admitted));
+    }
+
+    private readonly record struct X3SpriteSubmission(int CpuToFinalPoll, IReadOnlyList<X3SpriteCall> Records,
+        int? InterruptedRecord, X3Cx4Command? Command)
+    {
+        public X3SpriteTaskResume WithTask(X3TaskResume task) =>
+            new(CpuToFinalPoll, Records, InterruptedRecord, task) { Command = Command };
+    }
+
+    private X3SpriteSubmission SubmitToPoll(int records, X3Cx4BusyReads waits, X3Cx4Program? program, int reserved)
+    {
         var calls = new List<X3SpriteCall>(records);
         int? interrupted = null;
         SpriteHeader();
@@ -68,7 +81,7 @@ internal ref partial struct X3TaskReturnClock
         int strobe = command.HasValue ? StatusStrobe : 0;
         int prefix = cpu - strobe;
         CommandTail(strobe);
-        return new(prefix, calls.AsReadOnly(), interrupted, Resume(transfers, admitted)) { Command = command };
+        return new(prefix, calls.AsReadOnly(), interrupted, command);
     }
 
     private int ValidateLists(X3Cx4BusyReads waits, X3Cx4Program? program)

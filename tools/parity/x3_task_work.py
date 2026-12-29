@@ -131,20 +131,46 @@ class BeforeVector:
 
     def __init__(self, cpu, edge):
         self.cpu, self.edge = cpu, edge
+        # Both STA dp instructions are 16-bit in this part of the emitter.
+        # The second overlaps the bank byte with the following byte.
+        self.address = {(0x038FB5, 0x038FB7): 0x1C, (0x038FBB, 0x038FBD): 0x1E}.get(
+            (edge.previous, edge.stackPC))
+        self.prior = None
 
     def __contains__(self, pc):
         p, e = self.cpu, self.edge
+        if self.address is not None:
+            if pc == e.previous:
+                require(p.d == 0 and not p.p & 0x20, "Unexpected pointer store mode")
+                self.prior = memory(p, self.address, 2)
+            elif pc != e.stackPC:
+                self.prior = None
         return pc == e.stackPC and (p.s, p.x, p.y, p.a, p.d, p.db, p.p) == (
             e.sp + 4, e.x, e.y, e.a, e.d, e.b, e.stackP)
 
 
-def changes(p, stream):
+    def pending_write(self):
+        """Validate the completed write and retain the pre-store bytes for the video sample."""
+        if self.address is None:
+            return None
+        require(self.prior is not None and
+                memory(self.cpu, self.address, 2) == self.edge.a.to_bytes(2, "little"),
+                "Unexpected pointer store at the interrupted instruction")
+        return self.address, self.prior
+
+
+def changes(p, stream, pending=None):
     expected, actual = stream.read(8192), memory(p, 0, 8192)
     require(len(expected) == 8192, "Missing low WRAM sample")
+    if pending is not None:
+        # Reconstruct the earlier sample from the CPU's own memory.
+        # Neither the live CPU nor any byte of the reference is changed.
+        start, prior = pending
+        actual = actual[:start] + prior + actual[start+len(prior):]
     return {i for i in range(8192) if not 0x100 <= i < 0x300 and expected[i] != actual[i]}
 
 
-def continuation(p, stream, events, pad, cameras):
+def continuation(p, stream, events, pad, cameras, *, complete=False, terminal=None):
     """Resume the positive control from the first interrupted CPU pass.
 
     Observed vectors position the CPU for *later* actor inputs only. The
@@ -156,26 +182,42 @@ def continuation(p, stream, events, pad, cameras):
     stream.seek(n * 8192)
     while True:
         edge = vectors.get(n)
+        pending = None
         if edge and edge.post:
-            p.run(0x9C54, stop=BeforeVector(p, edge), limit=45000)
-            # The video sample can precede completion of the interrupted
-            # pointer store. The CPU has finished it on vector entry.
-            expected = {0x1C, 0x1D} if edge.stackPC == 0x038FB7 else set()
-            require(changes(p, stream) == expected, f"Unexpected interrupted state at {n}")
+            stop = BeforeVector(p, edge)
+            p.run(0x9C54, stop=stop, limit=45000)
+            require(not changes(p, stream, stop.pending_write()), f"Unexpected interrupted state at {n}")
             post(p, pad[n+1], edge.stackPC)
             p.run(edge.stackPC, stop=(0x8103,), limit=45000)
             n += 1
         else:
-            p.run(0x9C54, stop=(0x8103,), limit=45000)
-        # STZ $09CE starts before the vector and finishes after sampling.
-        expected = {0x09CE} if edge and edge.stackPC == 0x8131 else set()
-        require(changes(p, stream) == expected, f"Unexpected resumed state at {n}")
-        if n == 828:
+            if edge and (edge.previous, edge.stackPC) == (0x812E, 0x8131):
+                # STZ $09CE starts before the vector and finishes after sampling.
+                p.run(0x9C54, stop=(0x812E,), limit=45000)
+                pending = 0x09CE, memory(p, 0x09CE, 1)
+                p.run(0x812E, stop=(0x8103,), limit=45000)
+                require(pending[1] == bytes([255]) and not p.byte(0x09CE), "Unexpected STZ at display entry")
+            else:
+                p.run(0x9C54, stop=(0x8103,), limit=45000)
+        require(not changes(p, stream, pending), f"Unexpected resumed state at {n}")
+        if not complete and n == 828:
             break
         n += 1
         post(p, pad[n], 0x8103)
         p.run(0x8103, stop=(0x9987,), limit=65000)
-        yield dict(Sample=n, **prefix(p, pad[n+1], pad[n+2]), Camera=cameras.get(n, 0))
+        if n == len(pad) - 1:
+            # The recording ends before the next controller sample.
+            # Export only work through the last acknowledgement.
+            row = prefix(p, None, None)
+            del row["First"], row["Second"]
+            require(terminal is not None and not terminal, "Unexpected terminal task")
+            terminal.append(dict(Sample=n, **row, Camera=cameras.get(n, 0)))
+            p.run(0x9C54, stop=(0x8103,), limit=45000)
+            require(not changes(p, stream), f"Unexpected terminal state at {n}")
+            require(not stream.read(1), "Extra terminal WRAM samples")
+            break
+        second = pad[n+2] if n+2 < len(pad) else None
+        yield dict(Sample=n, **prefix(p, pad[n+1], second), Camera=cameras.get(n, 0))
 
 
 def suspended_pause(folder, image):
@@ -188,7 +230,7 @@ def suspended_pause(folder, image):
     return p
 
 
-def continuous(folder, events, beam, image, pad):
+def continuous(folder, events, beam, image, pad, *, complete=False, terminal=None):
     """Use only the startup state and pad log up to the first missed post.
 
     At startup the pause-close handler is suspended. Resume via the actual
@@ -233,24 +275,32 @@ def continuous(folder, events, beam, image, pad):
                 require(int.from_bytes(expected[x], "little") == 492592 and
                         int.from_bytes(actual[x], "little") == 493632 and
                         actual[0x9DC:0x9DF] != expected[0x9DC:0x9DF], "Missing extra update")
-        yield from continuation(interrupted, stream, events, pad, cameras)
+        yield from continuation(interrupted, stream, events, pad, cameras, complete=complete, terminal=terminal)
 
 
-def export(folder, ref, events, beam, target):
+def export(folder, ref, events, beam, target, *, complete_frost=False):
     """Write test inputs only to a fresh directory outside version control."""
     output = private(target) / folder.name
     output.mkdir(mode=0o700, parents=True)
     image = (folder / "source.sfc").read_bytes()
     pad = joy1(folder, ref)
 
-    def write(name, rows):
+    def write(name, rows, *, through=None):
         with (output / name).open("x", encoding="ascii") as stream:
             for row in rows:
                 stream.write(json.dumps(row, separators=(",", ":")) + "\n")
+                if row["Sample"] == through:
+                    break
 
     write("visits.jsonl", visits(folder, ref, events, beam, image, pad))
     write("handlers.jsonl", handlers(folder, ref, events, beam))
     if ref["movie"] == "Frost Shield.bk2":
         from x3_pause_work import pending_pause
         write("pause.jsonl", pending_pause(suspended_pause(folder, image), pad, post))
-        write("continuous.jsonl", continuous(folder, events, beam, image, pad))
+        terminal = []
+        rows = continuous(folder, events, beam, image, pad, complete=complete_frost, terminal=terminal)
+        write("continuous.jsonl", rows, through=828 if complete_frost else None)
+        if complete_frost:
+            write("continuation.jsonl", rows)
+            require(len(terminal) == 1, "Missing terminal acknowledgement")
+            write("terminal.jsonl", terminal)

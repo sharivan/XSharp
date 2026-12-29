@@ -136,8 +136,59 @@ the embedded startup state. Older exports still support the isolated
 control. With local resources present the combined X2/X3 clock and
 corridor tests passed 58 of 58, including both origins and all three
 HDMA displays. The Python pause and task controls passed nine of nine.
-The second export reproduced the private pause workload byte for byte.
+The repeated export at that revision reproduced the pause input byte
+for byte. Splitting the absolute JSR into six bus cycles later changed
+the representation of 49 calls. All 13 work totals and event offsets
+in clocks stayed identical.
 No emulator resources or raw observations are bundled here.
+
+### Continue to the last recorded input
+
+The short export still stops at 828. Add `--complete-frost` to the
+`--all-x3 --work` command below to continue the same CPU state after
+the first corridor. Use a fresh private destination for each run.
+The [long tests](../../XSharp.Tests/X3TaskClockCaptureTests.cs) read
+`continuous.jsonl`, `continuation.jsonl` and the final work item in
+`terminal.jsonl`. The export checks all later low-WRAM observations
+outside the stack pages, including the display between each interrupted
+pass and its return. It uses the recorded vector sites to suspend the
+original CPU for generating later actor work. The managed admission
+clock receives the preceding work and the initial phase. It must find
+the interrupted instruction, discarded post and subsequent controller
+sample itself.
+
+There are 5,481 ordinary player work items with a following input.
+After the first fourteen discarded posts, the next seven are at
+2904, 2910, 2916, 3984, 4011, 4336 and 4354. The 21 blocked handlers
+make 607 busy reads in total. At the next normal interrupt the saved
+PCs break down as follows.
+
+| Saved PC | Returns |
+| --- | ---: |
+| `$00:8103` | 2,478 |
+| `$00:8106` | 3,002 |
+| `$00:8131` | 1 |
+
+Input 5515 has its own terminal acknowledgement. VBlank H0 is at
+master clock 8,657,498,252. NMI is accepted at H26. Entry takes 62 clocks.
+The 32-clock jump reaches `$7E:2000` at H120. The post is admitted at
++12,356. The game resumes at `$00:9987` after 514 CPU clocks
+and a 40-clock refresh.
+Camera work begins at +93,378, and the store to
+`$09CE` completes at +125,474. Stop the clock at this store. The
+recording supplies no next controller sample or following interrupt.
+
+The [recovery receipt](x23-movies/health-recovery.csv) contains 47
+checkpoints. The long control also counts the 37 recovery calls across
+all 5,482 player work items and compares both charge-blink windows.
+Read the previous restriction latch to classify the current player
+call. For an ordinary enemy such as the Gravity Well platform, the
+current restriction latch selects the restricted scan later in the
+same update.
+
+The optional test is a CPU timing comparison. It still needs the
+original actor work. Ordinary playback cannot use measured suspension
+sites, scripted holds or later actor memory to establish scene parity.
 
 ### Independent research cross-check
 

@@ -29,18 +29,41 @@ internal ref partial struct X3TaskReturnClock
         byte[] state = memory.ToArray();
         var path = new X3TaskReturnClock(clock, state, discarded.First, discarded.Second, Entry.CameraEvents, 0x13B);
         var transfers = path.PlanNormal(tilePayloads, admitted, portReady);
-        int records = path.ValidateLists(waits, program);
-        path.ValidateMeters();
+        var work = path.SubmitFromCameraEvents(state, directory, waits, program);
+        return new(work.Events, work.Meters, work.Sprites.WithTask(path.Resume(transfers, admitted)));
+    }
+
+    /// <summary>
+    /// End at $00:8131 when there is no next controller sample. The caller
+    /// must supply a task that can finish before the next interrupt.
+    /// </summary>
+    public static X3TaskReturn AcknowledgeFromCameraEvents(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<X3EventMarker> directory, X3Cx4Program program)
+    {
+        byte[] state = memory.ToArray();
+        var path = new X3TaskReturnClock(clock, state, 0, 0, Entry.CameraEvents, 0x13B);
+        path.SubmitFromCameraEvents(state, directory, default, program);
+        var result = path.Yield();
+        if (result.Interrupt.HasValue || !result.PostCleared)
+            throw new NotSupportedException("The task needs a subsequent controller sample.");
+        return result;
+    }
+
+    private (X3EventWork Events, X3MeterWork Meters, X3SpriteSubmission Sprites) SubmitFromCameraEvents(
+        byte[] state, ReadOnlySpan<X3EventMarker> directory, X3Cx4BusyReads waits, X3Cx4Program? program)
+    {
+        int records = ValidateLists(waits, program);
+        ValidateMeters();
         if (state[0x1F4F] == 0 && (state[0xA56] & 1) == 0 &&
             (((state[0x1F5D] & 32) != 0 && state[0x9DA] != 0x76) || (state[0xA13] & 16) != 0))
             throw new NotSupportedException("The task leaves gameplay for a menu.");
-        var scan = path.PlanEvents(directory, state);
-        path.CameraEvents(scan);
-        path.PauseCheck();
-        var events = new X3EventWork(path.cpu, scan.Columns.Count, scan.Reads, scan.Checks, scan.Searches,
+        var scan = PlanEvents(directory, state);
+        CameraEvents(scan);
+        PauseCheck();
+        var events = new X3EventWork(cpu, scan.Columns.Count, scan.Reads, scan.Checks, scan.Searches,
             scan.Allocations.AsReadOnly());
-        var meters = path.Meters();
-        return new(events, meters, path.SubmitSprites(records, waits, transfers, admitted, program, meters.ReservedSprites & 255));
+        var meters = Meters();
+        return (events, meters, SubmitToPoll(records, waits, program, meters.ReservedSprites & 255));
     }
 
     private readonly record struct EventPool(int Start, int Stride, int Count, int Routine);

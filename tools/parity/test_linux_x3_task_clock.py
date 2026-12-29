@@ -13,6 +13,75 @@ def edge(frame, pc, tick, v, h, **fields):
 
 
 class X3TaskClockTests(unittest.TestCase):
+    def test_last_prefix_has_no_next_controller_sample_and_consumes_the_capture(self):
+        from io import BytesIO
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import x3_task_work as work
+
+        pad = list(range(736))
+        p = SimpleNamespace(run=lambda *args, **kwargs: None, _ram={})
+        terminal = []
+
+        def replay(extra=b""):
+            terminal.clear()
+            stream = BytesIO()
+            stream.seek(733 * 8192)
+            stream.write(bytes(3 * 8192) + extra)
+            with patch.object(work, "post") as post, patch.object(work, "prefix",
+                 lambda cpu, first, second: dict(Front=932, First=first, Second=second)):
+                rows = list(work.continuation(p, stream, [], pad, {}, complete=True, terminal=terminal))
+                self.assertEqual([734, 735], [call.args[1] for call in post.call_args_list])
+                return rows
+
+        self.assertEqual([dict(Sample=734, Front=932, Camera=0, First=735, Second=None)], replay())
+        self.assertEqual([dict(Sample=735, Front=932, Camera=0)], terminal)
+        with self.assertRaisesRegex(ValueError, "Extra terminal"):
+            replay(b"0")
+
+    def test_interrupted_directory_stores_compare_the_previous_bytes_and_keep_the_live_cpu(self):
+        from io import BytesIO
+        from types import SimpleNamespace
+        from x3_task_work import BeforeVector, changes, memory
+
+        for pc, address, old, new in ((0x038FB5, 0x1C, 0x1234, 0x5678),
+                                     (0x038FBB, 0x1E, 0xAB34, 0x5634)):
+            with self.subTest(pc=pc):
+                e = edge(1, 0x1FF3, 0, 225, 22, previous=pc, stackPC=pc+2, a=new)
+                p = SimpleNamespace(s=4, x=0, y=0, a=new, d=0, db=0, p=0, _ram={})
+                page = bytearray(8192)
+                pack_into("<H", page, address, old)
+                p._ram.update(enumerate(page, 0x7E0000))
+                stop = BeforeVector(p, e)
+                self.assertNotIn(pc, stop)
+                p._ram.update(enumerate(new.to_bytes(2, "little"), 0x7E0000+address))
+                self.assertIn(pc+2, stop)
+                pending = stop.pending_write()
+                self.assertFalse(changes(p, BytesIO(page), pending))
+                self.assertEqual(new.to_bytes(2, "little"), memory(p, address, 2))
+                for offset in (-1, 0, 1, 2):
+                    altered = page.copy()
+                    altered[address+offset] ^= 0x80
+                    self.assertEqual({address+offset}, changes(p, BytesIO(altered), pending))
+                p._ram[0x7E0000+address] ^= 1
+                with self.assertRaisesRegex(ValueError, "store"):
+                    stop.pending_write()
+
+    def test_directory_snapshot_belongs_to_the_last_matching_instruction(self):
+        from types import SimpleNamespace
+        from x3_task_work import BeforeVector
+
+        e = edge(1, 0x1FF3, 0, 225, 22, previous=0x038FB5, stackPC=0x038FB7)
+        p = SimpleNamespace(s=4, x=0, y=0, a=0, d=0, db=0, p=0, _ram={})
+        stop = BeforeVector(p, e)
+        self.assertNotIn(e.previous, stop)
+        self.assertNotIn(0x038FA7, stop)
+        self.assertIn(e.stackPC, stop)
+        with self.assertRaisesRegex(ValueError, "store"):
+            stop.pending_write()
+        for other in (e._replace(previous=0x038FB3), e._replace(stackPC=0x038FB8)):
+            self.assertIsNone(BeforeVector(p, other).pending_write())
+
     def test_completed_and_pending_calls_do_not_own_a_suspended_record(self):
         from x3_task_work import suspended_emitter
         memory = bytearray(8192)

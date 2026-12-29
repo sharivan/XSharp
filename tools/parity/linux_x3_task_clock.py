@@ -182,8 +182,11 @@ def main():
     parser.add_argument("--rom", type=Path)
     parser.add_argument("--cx4", type=Path)
     parser.add_argument("--work", type=Path, help="new private inputs for X3TaskClockCaptureTests")
+    parser.add_argument("--complete-frost", action="store_true",
+                        help="with --work, extend the Frost Shield CPU comparison to the final input")
     parser.add_argument("--timeout", type=int, default=14400)
     opt = parser.parse_args()
+    require(not opt.complete_frost or opt.work, "--complete-frost needs --work")
     base = private(opt.folder)
     if opt.capture:
         require(all((opt.emulator, opt.movies, opt.rom, opt.cx4)), "Missing private capture inputs")
@@ -206,7 +209,7 @@ def main():
         print(ref["movie"], ref["inputs"] + 1, "samples", warnings, file=sys.stderr)
         if opt.work:
             from x3_task_work import export
-            export(folder, ref, events, beam, opt.work)
+            export(folder, ref, events, beam, opt.work, complete_frost=opt.complete_frost)
         for n, _, vector, _ in collect(events, review_samples(ref)):
             print(folder.name, n, f"{vector.stackPC:06X}", f"{vector.sp + 4:04X}", vector.v, vector.h,
                   "hold" if vector.post else "advance", sep=",")
