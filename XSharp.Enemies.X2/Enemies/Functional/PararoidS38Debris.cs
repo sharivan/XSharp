@@ -10,7 +10,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Silent type-2B fragments emitted by $01:C9D9 with supplied velocities.</summary>
 internal sealed class PararoidS38Debris : Sprite
 {
-    private const string Sheet = "Pararoid S-38 Debris";
+    internal const string Sheet = "Pararoid S-38 Debris";
     private SnesObjectSlot slot;
     internal ushort NativeSlotAddress => slot.Address;
     internal X2DebrisMotion Motion { get; } = new();
