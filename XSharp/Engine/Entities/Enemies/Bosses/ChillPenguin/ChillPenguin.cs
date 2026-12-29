@@ -1230,7 +1230,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         // The item pass has already run on the killing visit. The
         // restricted pass next sees the owner's cleared health.
         if (holding)
-            Lever.ObserveDefeat();
+            Lever?.ObserveDefeat();
     }
 
     protected override void OnDying()
