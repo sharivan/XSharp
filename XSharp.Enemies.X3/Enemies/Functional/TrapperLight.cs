@@ -15,7 +15,19 @@ public sealed class TrapperLight : Sprite
     public Kind Part { get; private set; }
     // $01:FBF4 clears both priority bits on role 4. Its dark endpoint
     // belongs below the floor. The scanner and beam retain the sensor row.
-    public override byte? OriginalObjectPriority => Part == Kind.Flash ? (byte)0 : base.OriginalObjectPriority;
+    public override byte? OriginalObjectPriority => Part == Kind.Flash ? (byte)0 : (byte)2;
+    public override byte? OriginalObjectPalette => 7;
+    // $01:FCCE parks the closed scanner on list $0C until $01:FD2C.
+    protected override byte? OriginalObjectQueue => Part switch
+    {
+        Kind.Flash => 2,
+        Kind.Scanner when previousAction == 0x12 => 12,
+        _ => 4
+    };
+    // $00:DA16 scans the small slots in ascending order after the body
+    // pass. A later segment can occupy an earlier slot in the same list.
+    private int slotIndex;
+    public override int ControllerPriority => 1000 + slotIndex;
     public int Lifetime { get; private set; }
     public bool Retiring { get; private set; }
     public int AnimationTicks => script.Remaining;
@@ -41,6 +53,7 @@ public sealed class TrapperLight : Sprite
         SnesObjectSlot slot = default;
         if (pool != null && !pool.TryReserveUntilDeath(light, out slot))
             throw new InvalidOperationException("Trapper effect slot changed during allocation.");
+        light.slotIndex = slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32;
         light.Part = kind;
         light.rangeIndex = (8 - source.AlarmDuration) / 2;
         light.Layer = source.Layer;

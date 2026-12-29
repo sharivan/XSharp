@@ -100,6 +100,59 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X3TrapperPacksItsEffectsByQueueAndReusedSmallSlotBeforeTheSensor()
+    {
+        var definition = Prepare(typeof(Trapper));
+        Floor();
+        var player = Target();
+        EnableX3ProjectileSlots();
+        var pool = ReserveCarrierRecords(8, effects: true);
+        var sensor = Assert.IsType<Trapper>(ContentEnemyRegistration.Create(engine, definition, 1, (128, 128)));
+        sensor.Spawn();
+        sensor.CreateResources();
+        sensor.NotifySpawn();
+        sensor.PostSpawn();
+        player.Origin = sensor.Origin + (0, 48);
+        AdvanceX3Trapper(sensor, 3);
+        CompleteSpawns();
+        var scanner = Assert.Single(engine.Entities.OfType<TrapperLight>(), e => e.Part == TrapperLight.Kind.Scanner);
+        var flash = Assert.Single(engine.Entities.OfType<TrapperLight>(), e => e.Part == TrapperLight.Kind.Flash);
+        var beam = Assert.Single(engine.Entities.OfType<TrapperLight>(), e => e.Part == TrapperLight.Kind.Segment);
+        Assert.Equal<byte?>(6, sensor.ReleasedQueue);
+        Assert.Equal<byte?>(4, scanner.ReleasedQueue);
+        Assert.Equal<byte?>(4, beam.ReleasedQueue);
+        Assert.Equal<byte?>(2, flash.ReleasedQueue);
+        Assert.Equal<byte?>(0, flash.OriginalObjectPriority);
+        foreach (var part in new Sprite[] { sensor, beam, scanner })
+        {
+            Assert.Equal<byte?>(2, part.OriginalObjectPriority);
+            Assert.Equal<byte?>(7, part.OriginalObjectPalette);
+        }
+        Assert.Equal<byte?>(7, flash.OriginalObjectPalette);
+        Assert.Equal(0, sensor.GetSpawnPriority([beam, scanner, flash]));
+        Assert.Equal(0, beam.GetSpawnPriority([scanner, flash]));
+        Assert.Equal(-1, flash.GetSpawnPriority([sensor, beam, scanner]));
+
+        // The second beam can take a lower slot than the first one.
+        pool.Release(3000, (0.25, 0.5));
+        AdvanceX3Trapper(sensor, 1);
+        CompleteSpawns();
+        var earlier = Assert.Single(engine.Entities.OfType<TrapperLight>(),
+            e => e.Part == TrapperLight.Kind.Segment && e != beam);
+        Assert.Equal(-1, earlier.GetSpawnPriority([sensor, beam, scanner]));
+        Assert.Equal(0, scanner.GetSpawnPriority([earlier]));
+        AdvanceX3Trapper(sensor, 4);
+        var frame = typeof(XSharp.Engine.BaseEngine).GetProperty(nameof(XSharp.Engine.BaseEngine.FrameCounter))!;
+        frame.SetValue(engine, engine.FrameCounter + 1);
+        StepGansekiCarrier(scanner);
+        Assert.Equal<byte?>(12, scanner.ReleasedQueue);
+        Assert.False(scanner.Visible);
+        AdvanceX3Trapper(sensor, 150);
+        StepGansekiCarrier(scanner);
+        Assert.Equal<byte?>(4, scanner.ReleasedQueue);
+    }
+
+    [Fact]
     public void TrapperRequiresItsScannerButCanAlarmWithNoFreeEffectSlot()
     {
         Prepare(typeof(Trapper));

@@ -642,3 +642,13 @@ filter `FullyQualifiedName~X3WormSeeker` and the Python modules
 for the recorded sweep, 21 composite images, both room outcomes and the
 OAM order checks. A 1,697-visit controller comparison does not establish
 whole-scene parity. The Windows door smoke also checks the release time.
+
+### X3 Volt Catfish alarm and floor
+
+`X3TrapperReviewTests` exercises both orientations, the sensor switch
+between lists 4 and 12, reuse in the effect pool and the rear plane of
+the terminal image. `test_x3_trapper_layers.py` needs the X3 USA image.
+For [two full discharges](../parity/cloud-reviews/x3-volt-catfish.md#controller-only-replay)
+set `XSHARP_TEST_VOLT_TRAPPERS` to the 450-frame private export.
+`test_x3_trapper_recording.py` reads the six map cells and verifies each
+visible pixel in both 48-frame effects, including sprite ties and BG1.

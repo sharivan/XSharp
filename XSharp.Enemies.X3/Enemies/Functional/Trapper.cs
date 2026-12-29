@@ -44,6 +44,11 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3Weap
             DetectionRange = (source & 0x7F) switch { 0 => 128, 1 => 96, 2 => 64, _ => 0 }
         }
     };
+    // $05:BDD7 selects list six for the sensor body.
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 7;
+    protected override byte? OriginalObjectQueue => 6;
+
     public override EnemyDefinition Definition => Data;
 
     /// <summary>Latched from detection until the next scan begins.</summary>
