@@ -156,3 +156,74 @@ Received at 13:32 UTC in response to the stage question for R08.
 
 Check the opening stage's own sound context. Counter Hunter I is a
 separate control for related hardware, not the reported location.
+
+## R13. X2 first Pararoid dive and arm order, B164 and B165
+
+Received at 13:36 UTC. The supplied views show the insect at floor level
+on the right, an antenna with no visible chassis, successive stages of the
+rise and the assembled robot. No input indices were supplied.
+
+> A cena desse primeiro miniboss da fase do Moth entrando no chão parece estar incorreta. Recomendo analisar novamente no original.
+>
+> Novamente percebe-se que você ainda não se atentou a ordem de renderização dos gráficos e layers, um dos braços do corpo robótico controlado pelo miniboss deveria estar sendo desenhado atrás das demais partes, enquanto aparece à frente.
+>
+> Recomendo instruir o agente que está realizando a análise de engenharia reversa pesquisar mais a fundo sobre ordem de renderização e layers.
+
+Track the dive separately from the relative drawing order of both arms.
+Check the insect, antenna, chassis and floor at every transition. For the
+arms compare the queue, object priority, final ordering and opaque
+overlap in each direction. Research request `ENG-20261229-07` also asks
+for controls across the three games. Keep B94–B98 open on their existing
+evidence until the corresponding behavior has been checked.
+
+## R14. X2 Moth boss corridor crash, B166
+
+Received at 13:38 UTC. The log and minidump remain private.
+
+> Mais um crash, desta vez na fase do Moth enquanto estava no corredor do chefe.
+
+In the Windows DX11 sandbox at `ca446c28`, stage 1, checkpoint 3, frame
+39425, the first failing field is the horizontal pair passed by
+`NativeCameraBoundsController.OnCameraUpdated` to the camera controller.
+The log and dump contain `Inverted camera limits`. At the entrance edge
+of the corridor the packaged lock requests equal left and right bounds.
+Check how the native camera consumes that request, the following door
+transition and ordinary wider bounds. The earlier Stag crash is unrelated.
+
+## R15. X2 weapon recontact and penetration, B167
+
+Received at 13:40 UTC. This extends B51 beyond the reported jellyfish.
+
+> Instrua o agente da análise de engenharia reversa a verificar o dano causado pelas armas nos inimigos comuns também, notei que o problema do Strike Chain também ocorre com outras armas como Spin Wheel e Speed Burner no qual mesmo que o disparo não mate um inimigo no primeiro hit, deveria causar danos contínuos até mata-lo. Talvez dependa do tipo de inimigo e da arma em si, alguma nuance ainda passada despercebida que pode controlar não apenas o dano da arma mas também sua penetração nos inimigos.
+
+Research request `ENG-20261229-08` asks for receiver and weapon tables,
+repeated contacts, vulnerability, hit-stop, continuation of the scan and
+the conditions for projectile retirement. Trace each hit through both
+normal and charged forms, moving and stationary contact, separation and
+re-entry, a surviving target, two consecutive enemies and a blocked hit.
+No input frame or second target was specified.
+
+## R16. X2 Magna Quartz core and drones, B168
+
+Received at 13:47 UTC. The screenshot shows X in the Crystal Snail
+arena with the red core visible through the tilted crystal. The weapon
+and first missed frame were not specified.
+
+> Esse miniboss tem problemas com hitbox, na maioria das vezes não consigo atingi-lo. Lembrando que a parte que precisa ser atingia é o núcleo (que fica dentro do cristal), os drones são invencíveis e sempre refletem tiros.
+
+Test alignment of the red core and its damage box at both orientations,
+outer facets, invulnerability and drone reflection. Check shots that cross
+more than one receiver on the same visit. B19 activation and B70 graphics
+are separate controls.
+
+## R17. X2 Crystal Snail shell and thruster, B169
+
+Received at 13:51 UTC. One view shows a gap beneath the closed shell
+before the life meter appears. The other shows the airborne shell,
+the bright jet and several exhaust rings while the meter is visible.
+
+> Snail não toca no chão durante sua apresentasção enquanto ainda está dentro do casco. Verifique se o posicionamento do propulsor dele está mesmo correto.
+
+Check the initial floor, logical shell position, lowest visible tile and
+first visible jet separately. Compare the exhaust anchor and released
+rings as the shell changes position, including both facing directions.
