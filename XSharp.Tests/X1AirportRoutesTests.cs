@@ -267,7 +267,11 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(new Vector(x, y), deck.Origin);
             Assert.Equal(y >= 288, deck.Visible);
             Assert.Equal(x, player.Origin.X.Floor());
-            Assert.Equal(y - new[] { 0, 5, 9, 13 }[System.Math.Min(3, visit / 4)], player.Origin.Y.Floor());
+            // Both the upper gate and the lower entrance reach the same
+            // replacement shape. Folding keeps the last offset for one
+            // visit. The first rise resolves against $86:D2A0.
+            int riderOffset = visit <= 16 ? new[] { 0, 5, 9, 13 }[System.Math.Min(3, visit / 4)] : 14;
+            Assert.Equal(y - riderOffset, player.Origin.Y.Floor());
             if (visit == 16)
                 Assert.Equal(5984, engine.CameraConstraintsBox.Left.Floor());
             if (visit == 229)

@@ -9,6 +9,7 @@ using XSharp.Engine.IO;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using Contact = XSharp.Engine.Players.X3CapsuleCollisionControl;
 
 // $87:C07A owns boarding from either entrance. Event $20 independently
 // admits Storm Eagle on the checkpoint route.
@@ -21,6 +22,7 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
     private const int ArenaLeft = 0x1760;
     private static readonly (int Duration, Vector Delta)[] route = [(64, (0, -1)), (80, (-2, 0)), (68, (0, -1))];
     private int elapsed, delay, segment, command;
+    private bool rider;
     private X1HorizontalShakeControl horizontal = new(), vertical = new();
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
     public Step Phase { get; private set; }
@@ -28,8 +30,8 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
     public override bool OwnsPlayerCollisionPass => true;
     public override bool OwnsWeaponCollisionPass => true;
     public PlayerSolidContact GetPlayerSolidContact(Player player) => player == Engine.Player &&
-        player.IsEncounterHeldBy(this) ? new(Direction.DOWN) { CarriesUp = Velocity.Y < 0 } : default;
-    object IMovieActorState.DescribeMovieActor() => new { Phase, elapsed, delay, segment, command, CameraShakeOffset };
+        rider && player.IsEncounterHeldBy(this) ? new(Direction.DOWN) { CarriesUp = Velocity.Y < 0 } : default;
+    object IMovieActorState.DescribeMovieActor() => new { Phase, elapsed, delay, segment, command, rider, CameraShakeOffset };
 
     [Precache]
     internal static void Precache()
@@ -61,6 +63,7 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
         horizontal = new();
         vertical = new();
         elapsed = delay = segment = command = 0;
+        rider = false;
         Phase = Step.Setup;
     }
 
@@ -118,9 +121,13 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
                     }
                     delay = route[segment].Duration;
                 }
+                // $87:C07A switches from $86:D29C to $86:D2A0 at
+                // the end of the fold. $82:D86C resolves the new
+                // top before $82:C726 transfers the deck movement.
+                rider = ResolveSupport(player);
                 Velocity = route[segment].Delta;
                 Origin += Velocity;
-                if (player.IsEncounterHeldBy(this))
+                if (rider)
                     player.Origin += Velocity;
                 Visible = Origin.Y.Floor() >= 0x120;
                 break;
@@ -168,6 +175,20 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
         }
     }
 
+    private bool ResolveSupport(Player player)
+    {
+        if (!player.IsEncounterHeldBy(this)) return false;
+        int x = player.Origin.X.Floor(), y = player.Origin.Y.Floor();
+        var box = player.Hitbox;
+        var contact = Contact.Intersect(
+            (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), new(5, 7, 43, 8),
+            (ushort)x, (ushort)y, new((short)(box.Center.X.Floor() - x), (short)(box.Center.Y.Floor() - y),
+                (byte)(box.Width.Floor() / 2), (byte)(box.Height.Floor() / 2)));
+        var push = Contact.Resolve(contact, player.Landed);
+        player.Origin += (push.DeltaX, push.DeltaY);
+        return push.Rider;
+    }
+
     private int Present()
     {
         if (Phase == Step.Folding) elapsed++;
@@ -195,6 +216,7 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
         foreach (var actor in Engine.Entities)
             if (actor != this && actor.Alive && actor is (Enemy or Weapon))
                 actor.Kill();
+        rider = true;
         Phase = Step.Folding;
     }
 
