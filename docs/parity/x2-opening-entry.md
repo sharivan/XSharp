@@ -78,3 +78,42 @@ individual instruction boundaries are not fully timed. A foreground
 service that overruns the otherwise idle part of its pass can change
 the result. The synthetic route does not establish complete power-on
 playback or visual parity.
+
+## Power-on reference on Linux, 29 December
+
+The two independent normal-speed runs of *Chop Register Floor Travel
+With CSG* start without a saved state or SaveRAM. Both used BizHawk
+2.11 with BSNESv115+, the USA X2 revision, a verified CX4 loaded by the
+core and a private read-only movie. Sound was off, clock throttling on,
+speed 100% and frame skipping off. The movie omits the CX4 header.
+The [separate power-on check](../../tools/parity/linux_x2_power_reference.py)
+requires the firmware digest and the emulator's active firmware receipt
+even in this case. The ordinary importer still requires a saved state.
+
+From zero through input 7,600 both runs produced identical 8,192-byte
+WRAM samples and identical player traces. The low-WRAM digest matches
+the [published receipt](movie-wram-receipts.json) and the independent
+stepped check reported in the shared research branch at `460f1453`.
+The two normal-speed Linux traces also agree on all 43 post-input lag
+flags at 1, 2, 25 through 61, 681, 4938, 4954 and 4960. The last sample
+is stage 05, mode 04, submode 04. Both runs reported two X11 BadMatch
+warnings and no Waterbox hash mismatch. No image comparison follows
+from these observations.
+
+For a new measurement use a new private directory. To verify an existing
+measurement run the same command without `--capture` and the source
+options. The optional adapter supplies the managed opening controls.
+
+```sh
+python -B tools/parity/linux_x2_power_reference.py "$PRIVATE/x2-reset" --capture --adapter \
+  --emulator "$EMUHAWK" --movies "$XSHARP_TEST_MOVIES" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+export XSHARP_TEST_X2_RESET_LINUX="$PRIVATE/x2-reset"
+export XSHARP_TEST_X2_OPENING="$PRIVATE/x2-reset"
+(cd tools/parity && python -B -m unittest test_linux_x2_power_reference test_linux_movie_audit)
+```
+
+The generic saved-stage replay still rejects this startup mode.
+Connecting the reset, opening and stage-entry routines to live gameplay
+with the original input edges and dispatch timing is outstanding.
+The comparison has no verified XSharp frames for this recording.

@@ -116,7 +116,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def inspect(movie, rom, firmware):
+def inspect(movie, rom, firmware, *, power_on=False):
     """Read only the BK2 metadata. Let EmuHawk load its own state."""
     with ZipFile(movie) as z:
         names = z.namelist()
@@ -128,8 +128,13 @@ def inspect(movie, rom, firmware):
         count = sum(line.startswith(b"|") for line in z.read("Input Log.txt").splitlines())
         settings = json.loads(z.read("SyncSettings.json"))
         states = [n for n in ("Core.bin.zst", "Core.bin", "Core", "Core.txt") if n in names]
-        require(header.get("StartsFromSavestate", "").lower() == "true" and len(states) == 1
-                and z.getinfo(states[0]).file_size > 0, "A BK2 with one embedded initial state is required")
+        if power_on:
+            require(all(v.lower() == "false" for k, v in header.items() if k.lower().startswith("startsfrom"))
+                    and not any(n.lower().startswith(("core.", "saveram", "savestate")) or n.lower() == "core"
+                                for n in names), "Expected a reset movie without saved state or SaveRAM")
+        else:
+            require(header.get("StartsFromSavestate", "").lower() == "true" and len(states) == 1
+                    and z.getinfo(states[0]).file_size > 0, "A BK2 with one embedded initial state is required")
     require(header.get("Platform") == "SNES" and header.get("emuVersion") == "Version 2.11",
             "Expected a BizHawk 2.11 SNES recording")
     require(count >= VISITS - 1 and settings, "Need at least 60 inputs and recorded sync settings")
@@ -137,8 +142,12 @@ def inspect(movie, rom, firmware):
     require(actual == header.get("SHA1", "").lower(), "Movie and ROM revisions differ")
     game = next((k for k, v in REVISIONS.items() if actual == v), None)
     require(game in CORES and header.get("Core") == CORES[game], "Expected the project's pinned revision and core")
+    require(not power_on or game == "X2", "Only the X2 reset path has been reviewed")
     if game in ("X2", "X3"):
-        require(header.get("SNES_Firmware_CX4", "").lower() == CX4 and firmware is not None
+        # A reset BK2 may omit the firmware line. Still verify the supplied
+        # image here and its actual use in playback_checks.
+        expected = header.get("SNES_Firmware_CX4", CX4 if power_on else "")
+        require(expected.lower() == CX4 and firmware is not None
                 and firmware.is_file() and sha1(firmware.read_bytes()).hexdigest() == CX4,
                 f"Provide the matching private CX4 firmware with SHA-1 {CX4}")
     return game, count

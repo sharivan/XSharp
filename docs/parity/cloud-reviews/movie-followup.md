@@ -1,6 +1,6 @@
 # Próximas comparações por gravação
 
-A medição de [27 de dezembro](../handoff-2026-12-27/movies.md) cobre 75.425 dos 83.026 estados previstos. A gravação de Chop Register Floor Travel With CSG inicia pelo reset. Os 7.601 estados dela aguardam o suporte a esse início. As tabelas preservam os resultados de `d3ac06b8`.
+A medição de [27 de dezembro](../handoff-2026-12-27/movies.md) cobre 75.425 dos 83.026 estados previstos. Duas execuções de [Chop Register Floor Travel With CSG desde o reset](../x2-opening-entry.md#power-on-reference-on-linux-29-december) confirmaram as 7.601 amostras de memória e os 43 sinais de lag no BSNES. Falta conectar esse início ao XSharp. As tabelas preservam os resultados de `d3ac06b8`.
 
 O primeiro desvio inclui todos os campos individuais empatados no menor índice de diferença. A primeira lacuna considera apenas campos com pelo menos uma observação disponível. O índice zero representa o estado inicial. Um traço indica ausência de ocorrência nessa categoria.
 
