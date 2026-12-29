@@ -1,8 +1,11 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X1;
@@ -48,6 +51,10 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
     private bool entering, forcedJump, dying, deathInitialized;
     private short vx, vy, recoil;
     private EntityReference<RideArmor> vehicle;
+    [NamedSnapshotOnly] private byte terrainContact, airborne;
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+    public override bool UsesInclusiveWeaponContact => true;
+    public override byte? X1WeaponResponseRow => hurtTimer == 0 ? (byte) 3 : (byte) 5;
     protected virtual bool StartsAsGunner => false;
     protected override bool UseX1StandardBusterDamage => true;
 
@@ -73,6 +80,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
         entering = true;
         dying = forcedJump = deathInitialized = false;
         timer = waitPhase = hurtTimer = deathTimer = 0;
+        terrainContact = airborne = 0;
         vx = vy = recoil = 0;
         vehicle = null;
         Armored = StartsArmored;
@@ -112,16 +120,75 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
     }
     protected override void ThinkOriginalControl()
     {
+        var previous = Origin;
+        bool scan = OwnsWeaponCollisionPass;
+        if (!scan && !dying)
+            AdvanceResponse();
+
         ThinkNativeState();
-        // $CBB2 runs after the AI, so recoil must not freeze its timers/animation.
-        if (!dying && recoil != 0)
+        if (dying || MarkedToRemove)
+            return;
+
+        // $83:C676 reads one projectile after the action, before recoil and terrain.
+        if (scan)
+        {
+            CheckOriginalWeapons();
+            if (dying || MarkedToRemove)
+                return;
+        }
+
+        bool armed = scan && hurtTimer == 6;
+        if (scan)
+            AdvanceResponse();
+        if (!armed && recoil != 0)
         {
             recoil = (short) (recoil > 0 ? System.Math.Max(0, recoil - 0x40) : System.Math.Min(0, recoil + 0x40));
-            Vector original = Velocity;
-            MoveOriginal(recoil, Landed ? (short) 0 : (short) -0x40);
-            Velocity = original;
+            if (scan)
+                Origin += (FixedSingle.FromSubpixels(recoil), FixedSingle.FromSubpixels(0x40));
+            else
+            {
+                Vector original = Velocity;
+                MoveOriginal(recoil, Landed ? (short) 0 : (short) -0x40);
+                Velocity = original;
+            }
         }
+        if (scan)
+            ResolveTerrain(previous);
     }
+
+    private void AdvanceResponse()
+    {
+        if (hurtTimer != 0 && --hurtTimer == 0)
+            Invincible = false;
+    }
+
+    private bool OnFloor => OwnsWeaponCollisionPass ? (terrainContact & 4) != 0 : Landed;
+    private bool AtCeiling => OwnsWeaponCollisionPass ? (terrainContact & 8) != 0 : BlockedUp;
+    private bool AtWall => OwnsWeaponCollisionPass ? (terrainContact & 3) != 0 : BlockedLeft || BlockedRight;
+
+    private void MoveSoldier(short horizontal, short upward)
+    {
+        if (!OwnsWeaponCollisionPass)
+        {
+            MoveOriginal(horizontal, upward);
+            return;
+        }
+        Velocity = (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
+        Origin += Velocity;
+    }
+
+    private void ResolveTerrain(Vector previous)
+    {
+        // $86:CF31 and $86:CF3B have independent terrain and combat extents.
+        var terrain = X1EnemyTerrain.Resolve(Origin, unchecked((ushort) previous.X.Floor()),
+            unchecked((ushort) previous.Y.Floor()), vy, 0x40, airborne, Direction == Direction.RIGHT,
+            Armored ? new(0, 1, 15, 32, 10) : new(0, -2, 7, 20, 8),
+            point => CollisionAt(new Vector(point.X, point.Y)));
+        terrainContact = terrain.Contact;
+        airborne = terrain.Airborne;
+        Origin = terrain.Origin;
+    }
+
     private void ThinkNativeState()
     {
         if (dying)
@@ -148,11 +215,6 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
                 CreateDestructionBurst(new Vector(Origin.X.Floor() + x, Origin.Y.Floor() + y));
             }
             return;
-        }
-        if (hurtTimer != 0)
-        {
-            hurtTimer--;
-            Invincible = hurtTimer != 0;
         }
         bool first = entering;
         entering = false;
@@ -204,7 +266,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
                     vy = 0x500;
                     SetOriginalAnimation(0x1A);
                 }
-                if (!first && vy <= 0 && Landed)
+                if (!first && vy <= 0 && OnFloor)
                 {
                     if (VehicleTaken())
                         return;
@@ -246,7 +308,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
                     Change(0x0A);
                     return;
                 }
-                if (!Landed)
+                if (!OnFloor)
                 {
                     vy = 0;
                     Change(0x16);
@@ -266,7 +328,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
             case 0x0A: // $C82D: face/track, distant dash, shot reaction, close punch.
                 if (first)
                     SetOriginalAnimation(1);
-                if (!Landed)
+                if (!OnFloor)
                 {
                     vy = 0;
                     Change(0x16);
@@ -274,15 +336,15 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
                 }
                 FaceToPlayer();
                 vx = (short) (Direction.GetHorizontalSignal() * 0x178);
-                MoveOriginal(vx, 0);
+                MoveSoldier(vx, 0);
                 if (distance >= 112)
                 {
                     Change(0x10);
                     return;
                 }
-                if (BlockedLeft || BlockedRight || ShotThreat(player))
+                if (AtWall || ShotThreat(player))
                 {
-                    forcedJump = BlockedLeft || BlockedRight || Origin.Y - player.Origin.Y >= 24;
+                    forcedJump = AtWall || Origin.Y - player.Origin.Y >= 24;
                     Change(0x0C);
                     return;
                 }
@@ -305,7 +367,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
                     PlayNativeSound(0x38, "Armored jump");
                     SetOriginalAnimation(3);
                 }
-                if (vy < 0 || BlockedUp)
+                if (vy < 0 || AtCeiling)
                 {
                     Change(0x16);
                     return;
@@ -320,9 +382,9 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
             case 0x0E:
                 if (first)
                     SetOriginalAnimation(5);
-                if (BlockedUp)
+                if (AtCeiling)
                     vy = 0;
-                if (Landed && !first)
+                if (OnFloor && !first)
                 {
                     Change(0x18);
                     return;
@@ -349,13 +411,13 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
                     Change(0x1A);
                     return;
                 }
-                if (!Landed)
+                if (!OnFloor)
                 {
                     vy = 0;
                     Change(0x16);
                     return;
                 }
-                if (BlockedLeft || BlockedRight)
+                if (AtWall)
                 {
                     forcedJump = true;
                     Change(0x0C);
@@ -366,25 +428,25 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
                     Change(0x12);
                     return;
                 }
-                MoveOriginal(vx, 0);
+                MoveSoldier(vx, 0);
                 AdvanceOriginalAnimation();
                 break;
             case 0x12:
                 if (first)
                     SetOriginalAnimation(8);
-                if (--timer == 0 || BlockedLeft || BlockedRight)
+                if (--timer == 0 || AtWall)
                 {
                     Change(0x1A);
                     return;
                 }
-                if (!Landed)
+                if (!OnFloor)
                 {
                     vy = 0;
                     Change(0x16);
                     return;
                 }
                 PunchPlayer();
-                MoveOriginal(vx, 0);
+                MoveSoldier(vx, 0);
                 AdvanceOriginalAnimation();
                 break;
             case 0x14: // $C9E6: gunner waits 60 ticks between complete native shot scripts.
@@ -415,7 +477,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
             case 0x16:
                 if (first)
                     SetOriginalAnimation(3);
-                if (Landed)
+                if (OnFloor)
                 {
                     Change(0x18);
                     return;
@@ -469,7 +531,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
     private void AirMove()
     {
         vy = (short) System.Math.Max(-0x580, vy - 0x40);
-        MoveOriginal(vx, vy);
+        MoveSoldier(vx, vy);
     }
     private void Change(byte next)
     {
@@ -553,15 +615,47 @@ public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
         }
     }
 
+    protected override bool ResolveOriginalWeapons(Weapon[] shots, bool stopAfterContact) =>
+        !dying && Health > 0 && HitFirstX1WeaponPart(shots, 0);
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+        {
+            // $86:EF9B returns zero on hits during recoil, except the fatal column.
+            if (hurtTimer != 0 && attack.NativeWeaponIndex != 27)
+                return 0;
+            return X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
+        }
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (hurtTimer == 0 || !Invincible || dying || attacker is not INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: 27 })
+            return base.OnTakeDamage(attacker, ref damage);
+        Invincible = false;
+        bool hit = base.OnTakeDamage(attacker, ref damage);
+        Invincible = true;
+        return hit;
+    }
+
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        if (!Armored || Health <= 0)
+        if (!Armored || Health <= 0 || damage <= 0)
             return;
         hurtTimer = 6;
         Invincible = true;
-        recoil = (short) (System.Math.Min(damage.Ceil(), 7) * 256 * (attacker.Origin.X < Origin.X ? 1 : -1));
+        int sign = attacker.Origin.X < Origin.X ? 1 : -1;
+        if (attacker is INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1 })
+            sign = attacker.Velocity.X != 0 ? attacker.Velocity.X > 0 ? 1 : -1
+                : attacker.PixelOrigin.X < PixelOrigin.X ? 1 : -1;
+        recoil = (short) (System.Math.Min(damage.Ceil(), 7) * 256 * sign);
         base.OnDamaged(attacker, damage);
     }
+
     protected override bool OnBreak()
     {
         if (!dying)
