@@ -3226,3 +3226,58 @@ vertical, three pixels, with unchanged X. Also compare `$02:DBAD`
 before moving the shot. It copies integer Y and retains the player's
 fraction. These are CPU and source checks. Final shell compositing
 remains open.
+
+### December 29 · ENG-20261229-02 · through the first ordinary X2 post
+
+Rechecked `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+
+**P01, Moth.** The [transfer clock](p01-moth-transfer.md) now reaches
+the first `$00:8105` in both entrances. Keep the 20 clocks remaining
+on the initial branch separate from the 94 for interrupt entry and
+the vector jump. The first vector establishes the residual. After
+that, supply external poll counts and lengths. Remove interrupt
+markers from the counts, including a comparison split by a vector.
+Compute the edge before the last CPU cycle. Charge a 52-clock failed
+sequence poll, 46 on success and another 56 for a cursor rollover.
+
+Both routes agree on all 34,983 grouped observations through the first
+admission, including 24 return PCs, vector times and RTIs. The 23 held
+handlers need 42 to 46 retries on the automatic controller read. On
+the next NMI, `$00:8103` still takes the branch on the restored Z flag.
+Reload `$09CE` before admitting work. The measured interval comprises
+7,990,384 clocks of work and 241,400 of refresh. These totals are
+diagnostics. The two remaining dependencies are the external receiver
+response schedule and continuous timing after admission.
+
+**A07, B73 and B76.** A .NET 9 build of `999a448e` with the original
+enemy resources passes all 18 `CommonEnemyIntegrationTests.CragMan*`,
+12 `X2CrystalSnailProjectileTests` and seven `X2CrystalSnailContactTests`.
+The Crag Man expectation at 37 is therefore exercised. For the Snail
+wall response, check the side selected after impact. Against the left
+wall the native transition at 34 changes X from 5,402 to 5,394 and
+faces left. The managed rule moves to 5,410 facing right. The other
+wall reverses both results. Six opposing projectiles retain the same
+slot bytes as their isolated runs through removal, including three
+centre crossings. Test collision with X before applying wall correction.
+
+**P01, a second boundary in the published .NET planner.** At observed
+vector entry, with the native list lengths and the pending device
+treated as ready, `X2BlockedNmiWorkPlanner` and
+`X2NormalNmiWorkPlanner` agree with 778 of the 990 RTI clocks across
+both entrances. All 48 held, 62 full-palette and 668 ordinary calls
+match. All 212 partial-palette calls miss one transfer. The first
+miss is at 215 for neons (1,108 clocks early) and 190 for burner
+(1,056 early). This tests `999a448e`. A later local build may already
+support this path.
+
+With `$A1=0` and `$A2` nonzero, follow the
+[partial CGRAM path](../native-code/x2/x2-service-7e2043.md) after
+OAM. In the planner's units, charge 374 CPU master clocks before
+the next DMA, issue 96 bytes with an eight-clock halted cycle and
+use 98 for the consumed prefix instead of the full-palette 28.
+The 374 includes the source-bank clear at `$7E:2076`. The change
+adds 276 CPU clocks beyond the no-palette path plus DMA and any
+new refresh. Full palette still wins if both are set. A separate
+timing calculation with this branch agrees with all 990 RTIs.
+This isolates an NMI cost under measured entry conditions. It
+does not establish the cause of the unpaced difference at 484.

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "rom": "637079014421563283cded6aeaa0604597b2e33c",
+  "emulator": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "module": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "warnings": {
+    "MN": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    },
+    "MB": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    }
+  },
+  "pairs": 24,
+  "groups": 34983,
+  "callbacks": 129498,
+  "polls": {
+    "83EB": 102606,
+    "83FB": 60,
+    "8447": 137
+  },
+  "modes": 906,
+  "written": 8265,
+  "controllers": {
+    "42": 2,
+    "43": 6,
+    "44": 7,
+    "45": 6,
+    "46": 2
+  },
+  "returns": {
+    "8103": 1,
+    "83CA": 1,
+    "83DF": 1,
+    "83EB": 11,
+    "83EE": 10
+  },
+  "through": 24,
+  "elapsed": 8231784,
+  "work": 7990384
+}
