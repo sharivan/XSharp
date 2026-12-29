@@ -13,6 +13,7 @@ from native_probe import I, M, X, Z
 import native_x2_moth_boot as boot
 from native_x2_moth_cx4 import stamp
 import native_x3_catfish_scenes as scenes
+import native_x3_catfish_window as window
 from native_x3_catfish_scheduler import TaskProbe
 import native_x3_frost_post as fp
 from native_x3_frost_schedule import PAUSE, SAVED
@@ -24,7 +25,7 @@ WRAM = boot.modes.WRAM
 NMI = (fp.POST, 0x7E2027, 0x7E2034, 0x7E2042)
 SITES = NMI + (0x8108, 0x812E, 0x8131, 0x817F, 0x819E, 0xCCDF, 0xCB2B, 0xC5DB, 0x998C,
                0x9987, 0x9C54, 0xDD59, 0x038DAE, 0x038DEC, 0x7E26C8, 0x7E26F4, 0x038DF0)
-MOVES = (0x7E2326, 0xCD49, 0xCFD8, 0xCFE4, 0xCB54, 0xA39B, 0xA3A7)
+MOVES = (0x7E2326, 0xCD49, 0xCFD8, 0xCFE4, 0xCB54, 0xA39B, 0xA3A7, 0x02FA27, 0x02FAD9, 0x02FBB6)
 LAST = 18
 SPIN = (8, 8, 8, 8, 8, 8, 6)
 
@@ -122,7 +123,9 @@ def transfer_queue(p, tr):
                              ports[0x4305]+256*ports[0x4306]))
     require(len(schedule) == len(tr.dma), "Missing transfer length")
     enabled = ports.get(0x420C, 0)
-    if enabled:
+    if enabled == 192:
+        require(window.source(ports) == p.word(0x8DB), "Window source disagrees with the descriptor")
+    elif enabled:
         require(enabled == 128 and [ports[i] for i in range(0x4370, 0x4375)] == [1, 38, 2, 9, 0],
                 "Unreviewed HDMA channel or source")
     return schedule, enabled
@@ -191,7 +194,7 @@ def cycles(op, n):
 
 
 def halt(absolute, cost, step):
-    require(step in (6, 8) and cost in (16, 32), "Unexpected HDMA request")
+    require(step in (6, 8) and cost in (16, 24, 32, 40), "Unexpected HDMA request")
     used = 8-absolute % 8+cost
     return used+step-used % step
 
@@ -199,7 +202,9 @@ def halt(absolute, cost, step):
 class Scan:
     def __init__(self, p, phase, start, enabled):
         self.phase, self.at = phase, start
-        self.requests = list(events(p, phase)) if enabled else []
+        self.window = enabled == 192
+        stream = window.requests if self.window else events
+        self.requests = list(stream(p, phase)) if enabled else []
         self.index = self.total = 0
         self.pending = False
 
@@ -221,7 +226,7 @@ class Scan:
         if self.index == len(self.requests) or self.at+n <= self.requests[self.index][0]:
             self.at += n
             return
-        steps = cycles(op, n)
+        steps = window.cycles(op, n, cycles) if self.window else cycles(op, n)
         require(n == sum(steps), "Incorrect CPU bus steps")
         for step in steps:
             self.pay(step)

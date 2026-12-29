@@ -70,13 +70,15 @@ def restore(image, data):
     return p, phase, offset, (pc, mar, seed.debt)
 
 
-def replay(image, archive, key):
+def replay(image, archive, key, *, before_step=None):
     """Only the accepted image, the embedded state and the P1 input log drive the prediction."""
     name = capture.KEYS[key]
     data = rx.read_verified_state(archive, scenes.SCENES[name][2])
     p, phase, offset, start = restore(image, data)
     low, pc, steps, pending = p.low(), WAIT+3, [], []
     for i, pad in enumerate(origin.inputs(archive, scene=name), 1):
+        if before_step is not None:
+            before_step(p, phase.at(i), pc, offset, pending)
         step, pending = carry.advance(p, phase.at(i), pc, offset, pad, pending, sites=SITES)
         steps.append(step)
         pc, offset = step.display.following
@@ -97,20 +99,25 @@ def compare(low, start, steps, pair, root, key):
     require(next(stream, None) is None, "Unexpected callback after the terminal visit")
     require([(r["frame"], r["post"]) for r in events if r["pc"] == fp.POST] ==
             [(i, s.posted) for i, s in enumerate(steps, 1)], "Different pending posts")
-    if key in ("HC", "NC"):
-        worker_posts(events, steps)
+    if key in ("HC", "NC", "AC"):
+        worker_posts(events, steps, {i for i, s in enumerate(steps, 1) if s.posted})
     return complete.ports(pair/key/"normal/ports.csv", steps, initial_pc=start[0])
 
 
-def worker_posts(events, steps):
+def worker_posts(events, steps, held=()):
     """Check private post and owner observations independently of CPU register equivalence."""
-    active = [s.display.phase.display for s in steps if s.display.vector not in carry.IDLE]
+    active = [s.display.phase.display for s in steps if s.display.vector not in carry.IDLE
+              and s.display.phase.display not in held]
     idle = [r for r in events if r["pc"] == fp.POST and r["current"] == 96 and r["stacked"] in carry.IDLE]
     finished = [r["frame"]+1 for r in events if r["pc"] == 0xB816]
     require([r["frame"] for r in idle] == finished, "Different owner after retirement")
     for pc, value in ((0x8108, 255), (0x812E, 255), (0x8131, 0)):
+        # If H0 interrupts the player task, the previous pass acknowledges after RTI.
+        # A worker interruption occurs after STZ and allows a fresh dispatch at this input.
+        shift = int(pc != 0x8108)
         require([(r["frame"], r["post"]) for r in events if r["pc"] == pc] ==
-                [(i, value) for i in range(1, len(steps)+1)], "Unexpected acknowledgement")
+                [(i, value) for i in range(1, len(steps)+1) if i+shift not in held],
+                "Unexpected dispatch or acknowledgement")
     for pc, post in ((0x8189, 255), (0x819E, 255), (0x81A0, 255), (0x8159, 0)):
         rows = [r for r in events if r["pc"] == pc and
                 (pc != 0x8159 or r["current"] == 96) and (pc != 0x8189 or r["post"])]
@@ -153,10 +160,12 @@ def describe(low, start, steps, key):
     slots = {point(pc): [s.display.phase.display for s in steps for r in s.display.rows if r[0] == pc]
              for pc in (0xB1FC, 0xB730, 0xB816)}
     meter = Counter(s.display.phase.display for s in steps for r in s.display.rows if r[0] == 0x01EA26)
-    workers = [handoff(a, b) for a, b in zip(steps, steps[1:]) if a.acceptance]
-    require(all(sum(r[0] == complete.PLAYER for r in s.display.rows) == 1 and
-                sum(r[0] == complete.ACK for r in s.display.rows) == 1 for s in steps),
-            "Expected one player and acknowledgment per input")
+    workers = [handoff(a, b) for a, b in zip(steps, steps[1:]) if a.acceptance and not b.posted]
+    held = {i for i, s in enumerate(steps, 1) if s.posted}
+    require((not held or key == "AC" and 1 not in held and all(i-1 not in held for i in held))
+            and all(sum(r[0] == complete.PLAYER for r in s.display.rows) == int(i not in held) and
+                    sum(r[0] == complete.ACK for r in s.display.rows) == int(i+1 not in held)
+                    for i, s in enumerate(steps, 1)), "Changed player calls or post acknowledgements")
     return dict(schema=1, case="P04", game="X3 USA", route=key, inputs=len(steps),
                 origin=first.phase.origin, initial=[point(start[0]), point(start[1]), start[2]],
                 first=[point(first.vector), first.rows[0][1]-first.phase.origin],
@@ -178,7 +187,7 @@ def evidence(pair, root, key="HC"):
     return result
 
 
-def verify_workers(data):
+def verify_workers(data, *, held=()):
     """Use the independent earlier windows only as cross-checks on the completed result."""
     known = WORKERS[capture.KEYS[data["route"]]]
     workers = data["workers"]
@@ -207,6 +216,7 @@ def verify_workers(data):
     observed = Counter(data["vectors"])
     for pc in carry.IDLE:
         observed.pop(carry.point(pc), None)
+    expected.update(row["saved"] for row in held)
     require(observed == expected, "Different active returns")
 
 

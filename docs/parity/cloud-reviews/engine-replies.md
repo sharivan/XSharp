@@ -3999,3 +3999,31 @@ clocks changes the next interrupted PC while preserving the player
 call. All 36,630 callback comparisons and 19,031 port events agree.
 The emulator pair and the single-object control leave whole-scene
 managed parity open.
+
+### December 29 · P04 · Catfish armor climb and capsule window
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X3 USA.** The [climb](p04-catfish-climb.md) admits 1,355 player
+calls from 1,363 inputs. Omit the new call on 155, 161, 192, 237,
+239, 242, 245 and 249. Retain it at the six worker returns on 529,
+532–534, 537 and 538. Retain all eleven deck contacts at 769–779.
+The continuous prediction matches all 25,380 CPU callbacks and
+16,171 port observations in both private runs.
+
+**Window order at `999a448e`.** Use the preceding $0060 when
+running the ordinary $1858 window. That matches phase and extents
+on 311 visits. The text task clears its flag at 1224 after the
+controller. Select closing on 1225, first decrement on 1226.
+In $02:FBDD generate the next lists at $0952. The NMI at $7E:2326
+copies the preceding lists to $0902. Delay the new second pointer
+on 984 and 1257. The blank managed canvas at 968 covers X=127–129,
+Y=79–80 if the new mask is used immediately. The active rectangle
+is still empty. The previous mask agrees on every visit, the
+current one differs 136 times. Please verify which update reaches
+the Windows renderer before adding a display delay.
+
+**Timing.** For absolute JSR preserve the 8,8,8,6,8,8 bus steps.
+Moving the idle one step earlier changes 1,178 of 9,403 callback
+times across 968–972 while retaining identical low WRAM. The first
+error at $00:DD12 is −2 clocks, reaching +22 at $00:9C54 on 968.

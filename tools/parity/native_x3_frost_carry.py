@@ -96,6 +96,7 @@ class Step:
     transfers: list
     crossing: tuple | None
     acceptance: tuple | None
+    hdma_mask: int = 0
 
 
 def strobes(p, phase, offset, queue):
@@ -174,7 +175,7 @@ def advance(p, phase, pc, offset, pad, carry, *, sites=None):
         next_pc, delay = scan.finish()
     row = origin.Display(phase, pc, status, carry+rows+this, [n for _, n, _ in transfers], dma, scan.total,
                          scan.index, task.commands, task.sample or p.low(), (next_pc, delay+94))
-    return Step(row, posted, retries, transfers, task.crossing, task.accepted), following
+    return Step(row, posted, retries, transfers, task.crossing, task.accepted, enabled), following
 
 
 def replay(image, archive, last=LAST):
@@ -217,7 +218,7 @@ def actual_transfers(path, end, *, initial_pc=0x8107):
                 yield i, pc, size, tick
                 size = None
             else:
-                require(bus == 0x06420C and value in (0, 128), "Unexpected DMA port")
+                require(bus == 0x06420C and value in (0, 128, 192), "Unexpected DMA port")
         require(low is None and size is None, "Partial final length")
 
 

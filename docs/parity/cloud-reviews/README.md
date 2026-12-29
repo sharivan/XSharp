@@ -77,6 +77,10 @@ comparisons with the managed implementation.
   returns. For the [gravity platform](../native-x3-gravity-deck/README.md#managed-import-check)
   the two mapped vectors agree throughout both recordings. The
   script timer diverges at import in both.
+  The [armor climb](p04-catfish-climb.md) separates eight blocked
+  player updates from six worker returns. Follow the two HDMA
+  lists from the prior staging buffer through the NMI before
+  comparing dialogue geometry.
 - **X2 introduction.** The [bike and its followers](../native-intro-effects/README.md)
   signal Cannon Driver after its turn. It reads the signal on the following pass.
 

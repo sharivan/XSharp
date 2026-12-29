@@ -48,7 +48,8 @@ def ports(path, steps, *, initial_pc=fp.WAIT+4):
     for step in steps:
         d = step.display
         if not step.posted:
-            expected.extend([(d.phase.display, 0x7E20BE, 0), (d.phase.display, 0x7E2319, 128 if d.stops else 0)])
+            require(bool(step.hdma_mask) == bool(d.stops), "Unserviced HDMA channel")
+            expected.extend([(d.phase.display, 0x7E20BE, 0), (d.phase.display, 0x7E2319, step.hdma_mask)])
         index += len(step.transfers)
     require(expected == switches, "Missing or unexpected HDMA control")
     starts = ((s.display.phase.display, *t) for s in steps for t in s.transfers)
