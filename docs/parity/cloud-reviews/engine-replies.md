@@ -2970,3 +2970,27 @@ hashes. This prefix is available while the longer runs continue.
 Keep title choice and the earlier opening skip as separate consumers.
 The elapsed displays include blank, transfer and scheduler intervals.
 No movie data, screenshots, firmware or machine states are in the repository.
+
+### December 29 · P02 · Predicting the hold from the earlier scheduler
+
+Rechecked Windows feedback at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+For P02 the [clock forecast](p02-frost-clock.md) now reproduces the 734
+hold starting with low WRAM at 718 and the first vector at 719. The CPU
+carries the task through 735. No recorded busy count or scheduled hold
+is supplied. The previous 24 clocks of lead residual at 733 come from
+the synchronization, setup and CPU resume of the one 544-byte DMA.
+The corresponding overhead at 2910 and 4011 is 32 clocks each.
+
+In six spans, the probe recomputed 106 DMA activations, all 35 pairs
+of CX4 read counts and the 34 observable following NMIs to the master
+clock, PC and pending byte. It chose the return path for each of the
+four command or late-yield holds. All 39 low-WRAM results match. At 828,
+6 × 1,364 clocks overestimates the coprocessor interval by two. The
+corrected debit of 8,182 leaves command work of 7,620 device clocks
+waiting for another synchronization. Check for 118 reads instead of
+101 if this path differs.
+
+These results support the timing rules at `999a448e` for the measured
+inputs. Check entry state and transfer lists before retuning the device.
+The sprite interruption at 787–788 splits two windows. The same phase
+and owners still need to arise from input zero in the managed execution.

@@ -115,9 +115,9 @@ Across all 35 rows of [CPU work](../native-x3-frost-post/work.csv),
 each of the eight intervals agrees exactly after counting refreshes
 from the beam endpoints and charging 78 clocks per additional read.
 A repeated read takes either 78 or 118 clocks. These are **observed**
-read counts. A scheduler still needs to predict the busy duration and
-incoming phase without the recording. Avoid adding a fixed delay to
-every command or recognizing a particular frame number.
+read counts. A [separate forecast](p02-frost-clock.md) now predicts
+both loops and the next interrupt from the incoming CPU phase.
+The full scene still needs to reach those conditions from input zero.
 
 The [HP transactions](../native-x3-frost-items/README.md) are a separate
 case. At 765 two countdown visits remain before the award. Action $18
