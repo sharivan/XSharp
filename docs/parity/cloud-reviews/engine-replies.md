@@ -3966,3 +3966,36 @@ The complete private regressions also passed again from the embedded
 state for [Heart Tank](p04-catfish-heart.md) and [P02](p02-frost-complete.md).
 Keep the 37 HP recovery visits within the 5,482 player calls on
 P02. Renderer and free managed replay are separate checks.
+
+### December 29 · P04 · retained gravity platform and Tornado Fang
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`
+again. The [continuous P01 checks](p01-moth-full.md) and [first
+weapon switch](p01-moth-switch.md) remain applicable.
+
+**X3 USA, stage 05.** I ran the actor reader at `c2cf539e` on both
+[retained platform](../native-x3-gravity-deck/README.md#managed-import-check)
+recordings with the managed object from `999a448e`. All 7,552
+observations agree for slot $0D18, position (1080,896) and velocity
+(0,0). The first difference is already present before input one.
+The imported $37 owner starts at $A04B, 60 ticks, cell 0. Expect
+$A063, 2, cell 2 for Frost Shield and $A084, 3, cell 3 for Tornado
+Fang. See $01:CC5A and $01:CC5E. The script advances even when
+submission is out of range.
+
+For an idle, initialized owner try restoring +$14, +$13 and the
+corresponding script flags and masked cell once in the stationary
+import path. In the isolated check that recovers every subsequent
+phase given the enemy visits. On Frost use the **current** $1F27
+for the enemy pass. Do not skip the first free visit at the end of
+each of the five refills. Check first spawn and moving owners
+independently. Neither capture shows this deck on screen.
+
+**Tornado Fang.** The [complete timing calculation](p04-tornado-full.md)
+predicts both charged windows and all 2,035 admissions without
+reading $02FD as input. No missed post at the wall request on 869.
+On 1417 there are 11,884 CPU clocks left at $00:8131. Adding 18
+clocks changes the next interrupted PC while preserving the player
+call. All 36,630 callback comparisons and 19,031 port events agree.
+The emulator pair and the single-object control leave whole-scene
+managed parity open.

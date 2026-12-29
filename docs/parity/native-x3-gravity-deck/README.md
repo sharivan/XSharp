@@ -68,27 +68,65 @@ negative. This path skips the body controller.
 
 ## Managed import check
 
-At XSharp `999a448e`, `X3TerrainImport.RestoreStationaryGravityPlatform`
-retains an unambiguous idle owner at the precise slot and restores its
-fractional origin. `movie_scene_actors_x3.py` recognizes the enemy and
-compares position and velocity. The native targets in each occupied
-record are (1080,896) and (0,0).
+The [historical actor reader](../../../tools/parity/test_x3_retained_gravity.py)
+at XSharp `c2cf539e` accepts the enemy in both recordings.
+It compares two vectors per observation. **All 15,104 vectors
+agree** with the positions and velocities of the managed owner at
+`999a448e`, including both starting states. Its slot stays $0D18.
+The test supplies an unambiguous stationary owner at the stage
+placement, calls `RestoreX3Terrain` once, and runs that object with
+a blank sheet. It compares fixed-point values without rounding.
+A one-bit error in managed X fails. The velocity controls include
+a native upward subpixel and an opposite managed Y sign.
 
-There is a separate timer question. `X3GravityWellPlatform.OnSpawn`
-selects the beginning of the idle script. `ResumeStationary` sets the
-origin, home Y and initialization latch. The reviewed path has no restore
-of +$14 or +$13. A fresh native initialization gives pointer $A04B with
-60 ticks. The imported Frost Shield and Tornado Fang records begin at
-$A063 with two ticks and $A084 with three ticks respectively. A managed
-script retaining the initial timer would have the correct stationary
-coordinates and a different phase. Neither recording brings that owner
-back into submission range, so these observations cannot demonstrate
-a visible discrepancy.
+The reader does not project the light animation. Extending the
+comparison to the actual `NativeSpriteAnimation` object reveals a
+separate import problem. `OnSpawn` runs `SelectLight(0)` and
+`ResumeStationary` restores origin, home Y and initialization.
+The script still begins at $A04B, 60 ticks, cell zero. The original
+two starting states are partway through the idle loop.
 
-Set `XSHARP_TEST_ROM_X3` to the reviewed USA image. The optional scene
-test uses the [six private movie inputs](../native-x3-wall-posts/README.md)
-under `XSHARP_TEST_X3_CAPTURES`. Run in `tools/parity`.
+| Scene | Native pointer | Ticks | Cell | Samples | Wrong pointer | Wrong ticks | Wrong cell |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Frost Shield | $A063 | 2 | 2 | 5,516 | 5,516 | 5,516 | 5,516 |
+| Tornado Fang | $A084 | 3 | 3 | 2,036 | 1,884 | 2,036 | 1,686 |
+
+### One change at import
+
+For a known idle record, read the word at +$14 and the remaining
+byte at +$13. Use the matching entry in the three-byte script in
+bank $3F, table $3F:A047 (file $1FA047). The next two bytes of the
+entry supply flags and the cell masked by $7F. Compare the cell
+against the low seven bits at +$17. The flags here are inferred
+from the entry. The native byte at +$16 is not a copy of them.
+
+In the isolated control, set the cursor, countdown, flags and cell
+once after import. All 7,552 script states agree through both ends.
+No later phase, position or velocity is fed back. The test **supplies
+the visit gate** from the actor counter advance and the restriction
+at the new sample. In Frost Shield there are five transitions into
+and five out of $1F27. Using the old value on those edges advances
+the wrong visit. Running on every input instead gives 5,515 incorrect
+script states after a correct origin. In [Tornado Fang](../cloud-reviews/p04-tornado-full.md)
+all 2,035 inputs advance the deck.
+
+This isolates the import and update rule. Restrict any repair to
+a valid cursor and remaining time on the retained idle owner.
+Moving platforms, reactions, missing owners, first spawn and
+ride contact require separate tests. Neither movie brings this
+owner back on screen, so no visible defect follows from this check.
+
+### Reproduction
+
+Set `XSHARP_TEST_ROM_X3` to the reviewed USA image. The optional
+scene tests use the [six private movie inputs](../native-x3-wall-posts/README.md)
+under `XSHARP_TEST_X3_CAPTURES`. For the managed test set
+`XSHARP_TEST_X3_WALL_MANAGED` to the trusted .NET 9 test output at
+`999a448e` with `XSharp.Tests.dll` and its dependencies. Keep the
+pinned reader commit available locally. The test checks the hashes
+of its five Python modules before loading them in memory.
+Run from `tools/parity`.
 
 ```sh
-python3 -B -m unittest -v test_x3_gravity_deck test_x3_gravity_posts
+python3 -B -m unittest -v test_x3_gravity_deck test_x3_gravity_posts test_x3_retained_gravity
 ```

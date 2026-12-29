@@ -73,6 +73,10 @@ comparisons with the managed implementation.
   player visits. Its adjacent worker returns on 442 and 443
   separate a test still ahead from a branch using the old flags.
   See the 125 ROM controls before changing the delay.
+  [Tornado Fang](p04-tornado-full.md) predicts all 2,035 idle
+  returns. For the [gravity platform](../native-x3-gravity-deck/README.md#managed-import-check)
+  the two mapped vectors agree throughout both recordings. The
+  script timer diverges at import in both.
 - **X2 introduction.** The [bike and its followers](../native-intro-effects/README.md)
   signal Cannon Driver after its turn. It reads the signal on the following pass.
 
