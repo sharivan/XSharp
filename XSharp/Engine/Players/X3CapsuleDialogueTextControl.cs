@@ -181,6 +181,13 @@ public sealed class X3CapsuleDialogueTextControl
                             int cursor = Fetch() | Fetch() << 8;
                             Snapshot = Snapshot with { CursorBase = unchecked((ushort)(cursor + (Snapshot.ScrollOffset & 0x1F8) * 4)), Column = 0 };
                             break;
+                        case 0x8B:
+                            // $00:E90F consumes a byte and yields once,
+                            // independently of the previous visibility.
+                            byte visibility = Fetch();
+                            Snapshot = Snapshot with { Visible = visibility };
+                            Yield(Phase.Run, 1);
+                            return Result();
                         case 0x8A:
                             Snapshot = Snapshot with { Visible = unchecked((byte)(Snapshot.Visible + 1)) };
                             Yield(Phase.Run, 1);
@@ -208,11 +215,11 @@ public sealed class X3CapsuleDialogueTextControl
     private static int ArgumentCount(byte opcode) => opcode switch
     {
         < 128 or >= 192 or 0x80 or 0x81 or 0x82 or 0x8A => 0,
-        0x86 or 0x87 or 0x88 => 1,
+        0x86 or 0x87 or 0x88 or 0x8B => 1,
         0x89 => 2,
         _ => throw new InvalidDataException($"Unreviewed capsule text opcode {opcode:X2}.")
     };
-    private static void ValidateProgram(ReadOnlySpan<byte> bytes)
+    internal static void ValidateProgram(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length is < 1 or > 1024) throw new InvalidDataException("Invalid capsule text program size.");
         for (int pc = 0; pc < bytes.Length;)

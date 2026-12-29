@@ -3,6 +3,13 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Logical;
 
+/// <summary>A native arrival may own an unmodified camera intro in its
+/// own stage. An authored intro or an unavailable owner keeps its pan.</summary>
+public interface ICameraIntroArrival : IStageArrival
+{
+    bool TryClaim(CameraIntro intro);
+}
+
 /// <summary>Pan before READY, then start gameplay from a different checkpoint.</summary>
 [Entity("logic_camera_intro")]
 public sealed class CameraIntro : LogicalEntity
@@ -27,6 +34,11 @@ public sealed class CameraIntro : LogicalEntity
             DestinationPoint == StartPoint || DestinationPoint < 0 || DestinationPoint >= Engine.Checkpoints.Count ||
             PixelsPerFrame <= 0)
             return false;
+        if (!Engine.Editing)
+            foreach (var owner in Engine.Entities)
+                if (owner.Alive && !owner.MarkedToRemove && !Engine.IsInterfaceEntity(owner) &&
+                    owner is ICameraIntroArrival scene && scene.TryClaim(this))
+                    return false;
         cameraX = Engine.CurrentCheckpoint.CameraPos.X.Floor();
         Playing = true;
         return true;

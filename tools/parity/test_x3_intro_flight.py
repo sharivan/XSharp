@@ -5,7 +5,9 @@ grant is supplied after each relevant pass. Only the dialogue job receives
 held bit 7. Hold Right after the script releases the player, stopping
 before the first window build. This is not a hardware frame or display latency test.
 """
+from hashlib import sha256
 import os
+from struct import pack
 from pathlib import Path
 import sys
 import unittest
@@ -68,6 +70,43 @@ def flight(image):
     """Start t0 at $00:9C40 after READY. Keep summaries instead of a CPU trace."""
     p = _start(image)
     t = -165
+    tracks = [sha256() for _ in range(5)]
+
+    def record(index, *values):
+        # X3IntroControlTests writes the same signed little-endian 32-bit
+        # fields for its independent managed pass. Retain only digests.
+        tracks[index].update(pack("<" + "i" * len(values), *values))
+
+    def point(a):
+        return (p.byte(a) + (p.word(a + 1) << 8), p.byte(a + 3) + (p.word(a + 4) << 8))
+
+    def motion(a):
+        return (*point(a + 4), (p.word(a + 26) ^ 0x8000) - 0x8000,
+                (p.word(a + 28) ^ 0x8000) - 0x8000)
+
+    def observe():
+        record(1, *motion(X), p.byte(X + 3), p.byte(X + 23) & 127, *point(0x1E5C))
+        if 878 <= t <= 1583:
+            record(2, int(bool(p.byte(FIXED))), p.byte(FIXED + 2), *motion(FIXED),
+                   p.byte(FIXED + 22), p.byte(FIXED + 23) & 127, p.byte(FIXED + 14))
+        if 878 <= t <= 1015:
+            record(4, (p.byte(0xD18 + 17) >> 1) & 7)
+            for address in (0x10D8, 0x1118):
+                if p.byte(address):
+                    record(4, p.byte(address), p.byte(address + 1), *motion(address),
+                           p.byte(address + 22), p.byte(address + 23) & 127,
+                           (p.byte(address + 17) >> 1) & 7, p.byte(address + 14))
+                else:
+                    record(4, *([0] * 10))
+            if any(p.byte(0x10D8 + 64 * i) for i in range(2, 9)):
+                raise AssertionError("Unexpected third opening weapon")
+        if 62 <= t <= 1140:
+            for address in (0xDD8, 0xD98, 0xD58, 0xD18):
+                event = p.byte(address + 10)
+                if p.byte(address) and p.byte(address + 1) == 2 and event in (0x14, 0x17):
+                    record(3, event, *motion(address), p.byte(address + 14), p.byte(address + 23) & 127)
+                else:
+                    record(3, *([0] * 7))
     results = dict(ready=None,
                    jobs=[], player=[], fixed=[], aircraft=[], latch=[], camera=[], shots=[],
                    windows=[], air=[], intro=[], final=[], calls={}, emitted=[], checkpoints=[], entry=[])
@@ -97,6 +136,7 @@ def flight(image):
         if t < 0:
             clear_outputs(p)
             p.run(0x009BA1, stop=(0x009C16,), limit=20000)
+            record(0, *point(X + 4), *point(0x1E5C))
             if bool(p.byte(0x1CF8)) != (t < -1):
                 raise ValueError("Unexpected READY lifetime")
             if t == -1:
@@ -123,6 +163,7 @@ def flight(image):
         camera = p.word(0x1E5D)
         aircraft = _xy(p, AIR)
         scene(p, t)
+        observe()
         here = {i.bus for i in p.executed.values()}
         for pc in sites:
             if pc in here:
@@ -186,6 +227,7 @@ def flight(image):
                 raise ValueError("Task stack did not return to its own base")
             results["jobs"].append((start, t, entry, q.admissions, q.s, q.trace.count(0x00B75A),
                                     q.trace.count(0x00E921), q.trace.count(0x00E78C), p.byte(0x1F18)))
+    results["tracks"] = tuple(track.hexdigest() for track in tracks)
     return results
 
 
@@ -197,6 +239,13 @@ class X3IntroFlightTests(unittest.TestCase):
 
     def test_flight_uses_previous_aircraft_position_then_splits_the_two_landings(self):
         a = flight(self.image)
+        self.assertEqual((
+            "e8d6c8d5a944e26e6269f2c33085c04c17a4cba209faab03c72d1fc613fb245a",
+            "764ad891e91abfdcdfc0b655079976db3833c196b0871ec14749d8af4080e67b",
+            "c408913981cd87c252a5e424c3a574d7429ce8b4e2757f90948048b001260759",
+            "ce12ed3d8f8df2d2687328e48e8df9ac0b620f3ef7b440f704ddc460c9bbd279",
+            "6005756ec0194e6bb31ad2a4d1f1dc567ecf5cfddc247c23d366ebdd7fca8cc1"
+        ), a["tracks"])
         self.assertEqual((582, 256, 0, 0), a["ready"])
         self.assertEqual([
             (0, 0x005A, 592, 256, 582, 0), (1, 0x025A, 616, 448, 584, 60),

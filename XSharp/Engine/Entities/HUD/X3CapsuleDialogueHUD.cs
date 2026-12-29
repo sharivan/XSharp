@@ -25,6 +25,7 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     private X3CapsuleDialogueWindowControl window;
     private X3CapsuleDialogueTextControl text;
     private X3CapsuleDialogueWindowControl.Geometry? mask;
+    [NamedSnapshotOnly] private byte[] sceneProgram;
     private byte message, mouth, visible;
     private bool printing, reuse;
     private long initializedFrame;
@@ -40,6 +41,16 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     public X3ArmorCapsuleHologramControl.Dialogue DialogueSignals =>
         new(visible != 0, printing, mouth, text?.Active == true, ContinuationPending);
     public override bool InitializeInCurrentUpdate => true;
+
+    /// <summary>Use a validated message from an optional X3 scene for
+    /// the first window. Capsule message IDs remain independent.</summary>
+    public void SetSceneMessage(ReadOnlySpan<byte> program)
+    {
+        if (Alive || Spawning)
+            throw new InvalidOperationException("Set the scene message before spawning the dialogue HUD.");
+        X3CapsuleDialogueTextControl.ValidateProgram(program);
+        sceneProgram = program.ToArray();
+    }
 
     public bool OpenMessage(byte id)
     {
@@ -75,7 +86,12 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
         Animating = false; Invincible = true;
         CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false;
         initializedFrame = Engine.FrameCounter;
-        if (!OpenMessage(InitialMessageId)) { Kill(); return; }
+        if (sceneProgram != null)
+        {
+            window = new();
+            printing = true;
+        }
+        else if (!OpenMessage(InitialMessageId)) { Kill(); return; }
         Advance();
     }
     protected override void OnThink()
@@ -95,8 +111,11 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
             var step = window.Advance(new(ReuseOpenWindow: reuse, ContinuationPending: ContinuationPending, TextRunning: text?.Active == true));
             if (step.Mask is { } geometry) mask = geometry;
             if (step.BeginText)
-                text = new(X3CapsuleDialoguePresentation.Get(Engine).Programs[message], canvas.ScrollOffset,
-                    text?.Snapshot.LastRenderedScroll ?? 0, mouth, visible);
+            {
+                text = new(sceneProgram ?? X3CapsuleDialoguePresentation.Get(Engine).Programs[message],
+                    canvas.ScrollOffset, text?.Snapshot.LastRenderedScroll ?? 0, mouth, visible);
+                sceneProgram = null;
+            }
             if (step.FinishPrinting) printing = false;
             if (step.ClearMask) mask = null;
             if (step.ReuseOpenWindow is { } retained) reuse = retained;
@@ -113,7 +132,7 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
         var step = text.Advance(input); canvas.Apply(step.Commands);
         mouth = text.Snapshot.Mouth; visible = text.Snapshot.Visible;
         if (step.SoundCommand is { } sound)
-            Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule text", GetType().FullName);
+            Engine.PlayNativeSound(OriginalGame.X3, sound, "X3 dialogue", GetType().FullName);
     }
     public override void Render(IRenderTarget target)
     {
