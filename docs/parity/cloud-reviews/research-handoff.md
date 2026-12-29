@@ -16,7 +16,7 @@ As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
 Os [testes posteriores](follow-ups.md) verificam **6.356 entradas**
-com 2.885 métodos. As contagens de entradas, fichas, testes e
+com 2.892 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -40,8 +40,8 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1.487.222/1.572.864 | 94,555% | 1.238 | 84.404 | 70.473 | 13.931 |
 | X2 | 1.481.880/1.572.864 | 94,215% | 4.025 | 86.959 | 65.537 | 21.422 |
-| X3 | 1.939.957/2.097.152 | 92,504% | 1.395 | 155.800 | 122.987 | 32.813 |
-| Total | 4.909.059/5.242.880 | 93,633% | 6.658 | 327.163 | 258.997 | 68.166 |
+| X3 | 1.940.033/2.097.152 | 92,508% | 1.395 | 155.724 | 122.987 | 32.737 |
+| Total | 4.909.135/5.242.880 | 93,634% | 6.658 | 327.087 | 258.997 | 68.090 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -58,9 +58,9 @@ Os números abaixo medem trechos anotados que os testes executaram.
 
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 47.386/85.819 | 47.340 | 3.378/8.140 | 1.072 | 3.690 |
-| X2 | 62.618/102.059 | 62.535 | 4.530/8.965 | 1.102 | 3.333 |
-| X3 | 56.498/102.901 | 56.348 | 3.897/9.452 | 1.329 | 4.226 |
+| X1 | 47.386/85.819 | 47.340 | 3.379/8.140 | 1.071 | 3.690 |
+| X2 | 62.626/102.059 | 62.543 | 4.532/8.965 | 1.101 | 3.332 |
+| X3 | 56.508/102.901 | 56.358 | 3.899/9.452 | 1.329 | 4.224 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
 Uma execução com entrada fornecida pode alcançar código ausente no fluxo
@@ -92,8 +92,8 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 38.433 | 46 | 2 | 0 | 0 | 1 |
-| X2 | 39.441 | 83 | 1 | 1 | 1 | 2 |
-| X3 | 46.403 | 150 | 0 | 6 | 0 | 3 |
+| X2 | 39.433 | 83 | 1 | 1 | 1 | 2 |
+| X3 | 46.393 | 150 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
    [X3](routine-index-x3.md). O link de cada limite abre `Open questions`

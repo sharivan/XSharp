@@ -146,7 +146,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D24D`](../native-code/x1/x1-actor-4c.md) | `00524D` | Dripping lava emitter and falling drop | 0 | 75/241 | 7/23 | [4](../native-code/x1/x1-actor-4c.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-actor-53.md) | `00524D` | Snow Shooter aim limits and deferred projectile dispatch | 0 | 132/348 | 8/25 | [4](../native-code/x1/x1-actor-53.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-actor-amenhopper.md) | `00524D` | Amenhopper movement, first-update order and two child pools | 0 | 222/689 | 19/63 | [3](../native-code/x1/x1-actor-amenhopper.md#open-questions) |
-| [`80:D24D`](../native-code/x1/x1-actor-armor-soldier.md) | `00524D` | Armor Soldier boarding, pursuit and pilot fire | 1 | 379/901 | 29/110 | [5](../native-code/x1/x1-actor-armor-soldier.md#open-questions) |
+| [`80:D24D`](../native-code/x1/x1-actor-armor-soldier.md) | `00524D` | Armor Soldier boarding, pursuit and pilot fire | 1 | 379/901 | 30/110 | [5](../native-code/x1/x1-actor-armor-soldier.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-actor-death-rogumer-cannon.md) | `00524D` | Death Rogumer Cannon firing order, contact and debris | 0 | 334/678 | 32/67 | [4](../native-code/x1/x1-actor-death-rogumer-cannon.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-actor-ray-trap.md) | `00524D` | Ray Trap arming, failed shots and laser retirement | 0 | 94/369 | 9/32 | [4](../native-code/x1/x1-actor-ray-trap.md#open-questions) |
 | [`80:D24D`](../native-code/x1/x1-pool-f793-0e.md) | `00524D` | Gun Volt missiles, sparks and smoke requests | 0 | 333/605 | 25/59 | [3](../native-code/x1/x1-pool-f793-0e.md#open-questions) |

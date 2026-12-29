@@ -474,10 +474,10 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | Primeiro bloco | Arquivo | Estudo | Entradas | Inícios | Desvios | Limites |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | [`3C:A014`](../native-code/x3/x3-shared-3ca73b.md) | `1E2014` | Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter | 2 | 86/86 | 1/1 | [3](../native-code/x3/x3-shared-3ca73b.md#open-questions) |
-| [`3C:A1FF`](../native-code/x3/x3-shared-3ca2da.md) | `1E21FF` | Hell Crusher waits on shared drill signals across a seven-step vertical attack | 13 | 165/179 | 13/14 | [3](../native-code/x3/x3-shared-3ca2da.md#open-questions) |
+| [`3C:A1FF`](../native-code/x3/x3-shared-3ca2da.md) | `1E21FF` | Hell Crusher waits on shared drill signals across a seven-step vertical attack | 13 | 169/179 | 13/14 | [3](../native-code/x3/x3-shared-3ca2da.md#open-questions) |
 | [`3C:A204`](../native-code/x3/x3-shared-3ca9db.md) | `1E2204` | Hell Crusher copies just three attribute bits to each nonzero drill pointer | 1 | 54/62 | 3/5 | [3](../native-code/x3/x3-shared-3ca9db.md#open-questions) |
 | [`3C:A217`](../native-code/x3/x3-shared-3ca9ca.md) | `1E2217` | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte | 6 | 98/99 | 5/6 | [3](../native-code/x3/x3-shared-3ca9ca.md#open-questions) |
-| [`3C:A805`](../native-code/x3/x3-shared-3ca805.md) | `1E2805` | Hell Crusher body link, attached X follow and signal ordering | 1 | 121/128 | 7/12 | [2](../native-code/x3/x3-shared-3ca805.md#open-questions) |
+| [`3C:A805`](../native-code/x3/x3-shared-3ca805.md) | `1E2805` | Hell Crusher body link, attached X follow and signal ordering | 1 | 127/128 | 9/12 | [2](../native-code/x3/x3-shared-3ca805.md#open-questions) |
 | [`3C:A8E1`](../native-code/x3/x3-shared-3ca8e1.md) | `1E28E1` | Hell Crusher consumes the launch marker even when all eight projectile records are occupied | 9 | 210/210 | 17/18 | [6](../native-code/x3/x3-shared-3ca8e1.md#open-questions) |
 | [`3C:ACCB`](../native-code/x3/x3-shared-3caccb.md) | `1E2CCB` | Ganseki Carrier destruction before the fifth reward draw | 4 | 24/24 | 2/2 | [2](../native-code/x3/x3-shared-3caccb.md#open-questions) |
 | [`3C:B069`](../native-code/x3/x3-shared-3cb069.md) | `1E3069` | Ganseki Carrier forward material probe and branch priority | 2 | 97/98 | 9/14 | [2](../native-code/x3/x3-shared-3cb069.md#open-questions) |

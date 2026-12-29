@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 2885 additional test methods exercise the 6356 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 2892 additional test methods exercise the 6356 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1332,25 +1332,25 @@ Follow the entry link for the contract, dependencies, known engine differences a
 
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
-| X3 | [`3C:A73B`](../native-code/x3/x3-shared-3ca73b.md) | `3C:A73B` | `1E273B` | 8/8 | 2 | — | Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter |
-| X3 | [`3C:A0D9`](../native-code/x3/x3-shared-3ca73b.md) | `3C:A0D9` | `1E20D9` | 8/8 | 2 | — | Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter |
-| X3 | [`3C:A8AA`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A8AA` | `1E28AA` | 8/8 | 3 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
-| X3 | [`3C:A100`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A100` | `1E2100` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
-| X3 | [`3C:A16D`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A16D` | `1E216D` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A73B`](../native-code/x3/x3-shared-3ca73b.md) | `3C:A73B` | `1E273B` | 8/8 | 4 | — | Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter |
+| X3 | [`3C:A0D9`](../native-code/x3/x3-shared-3ca73b.md) | `3C:A0D9` | `1E20D9` | 8/8 | 4 | — | Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter |
+| X3 | [`3C:A8AA`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A8AA` | `1E28AA` | 8/8 | 5 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A100`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A100` | `1E2100` | 8/8 | 4 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A16D`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A16D` | `1E216D` | 8/8 | 4 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
 | X3 | [`3C:A550`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A550` | `1E2550` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
 | X3 | [`3C:A562`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A562` | `1E2562` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
 | X3 | [`3C:A57F`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A57F` | `1E257F` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
 | X3 | [`3C:A594`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A594` | `1E2594` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
 | X3 | [`3C:A5AB`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A5AB` | `1E25AB` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
-| X3 | [`3C:A6E4`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A6E4` | `1E26E4` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A6E4`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A6E4` | `1E26E4` | 8/8 | 4 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
 | X3 | [`3C:A70E`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A70E` | `1E270E` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
-| X3 | [`3C:A721`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A721` | `1E2721` | 8/8 | 1 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
-| X3 | [`3C:A763`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A763` | `1E2763` | 8/8 | 3 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
-| X3 | [`3C:A86D`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A86D` | `1E286D` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
-| X3 | [`3C:A9DB`](../native-code/x3/x3-shared-3ca9db.md) | `3C:A9DB` | `1E29DB` | 8/8 | 4 | — | Hell Crusher copies just three attribute bits to each nonzero drill pointer |
+| X3 | [`3C:A721`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A721` | `1E2721` | 8/8 | 2 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A763`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A763` | `1E2763` | 8/8 | 5 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A86D`](../native-code/x3/x3-shared-3ca8aa.md) | `3C:A86D` | `1E286D` | 8/8 | 4 | — | Integer movement selects Hell Crusher tread patches in both the body and the track slot |
+| X3 | [`3C:A9DB`](../native-code/x3/x3-shared-3ca9db.md) | `3C:A9DB` | `1E29DB` | 8/8 | 7 | — | Hell Crusher copies just three attribute bits to each nonzero drill pointer |
 | X3 | [`3C:A9CA`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A9CA` | `1E29CA` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
-| X3 | [`3C:A5BD`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A5BD` | `1E25BD` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
-| X3 | [`3C:A5FF`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A5FF` | `1E25FF` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
+| X3 | [`3C:A5BD`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A5BD` | `1E25BD` | 8/8 | 2 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
+| X3 | [`3C:A5FF`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A5FF` | `1E25FF` | 8/8 | 2 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
 | X3 | [`3C:A629`](../native-code/x3/x3-shared-3ca9ca.md) | `3C:A629` | `1E2629` | 8/8 | 1 | — | Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte |
 | X3 | [`3C:A2DA`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A2DA` | `1E22DA` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
 | X3 | [`3C:A2EE`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A2EE` | `1E22EE` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
@@ -1360,9 +1360,9 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`3C:A36E`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A36E` | `1E236E` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
 | X3 | [`3C:A39B`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A39B` | `1E239B` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
 | X3 | [`3C:A3B4`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A3B4` | `1E23B4` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
-| X3 | [`3C:A7B4`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7B4` | `1E27B4` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A7B4`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7B4` | `1E27B4` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
 | X3 | [`3C:A7CA`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7CA` | `1E27CA` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
-| X3 | [`3C:A7E3`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7E3` | `1E27E3` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
+| X3 | [`3C:A7E3`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A7E3` | `1E27E3` | 8/8 | 2 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
 | X3 | [`3C:A93A`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A93A` | `1E293A` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
 | X3 | [`3C:A952`](../native-code/x3/x3-shared-3ca2da.md) | `3C:A952` | `1E2952` | 8/8 | 1 | — | Hell Crusher waits on shared drill signals across a seven-step vertical attack |
 | X3 | [`39:B4D5`](../native-code/x3/x3-shared-39b4d5.md) | `39:B4D5` | `1CB4D5` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
@@ -1833,11 +1833,11 @@ Follow the entry link for the contract, dependencies, known engine differences a
 
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
-| X2 | [`02:B5F7`](../native-code/x2/x2-shared-02b5f7.md) | `02:B5F7` | `0135F7` | 8/8 | 1 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
-| X2 | [`02:B612`](../native-code/x2/x2-shared-02b5f7.md) | `02:B612` | `013612` | 8/8 | 1 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
+| X2 | [`02:B5F7`](../native-code/x2/x2-shared-02b5f7.md) | `02:B5F7` | `0135F7` | 8/8 | 2 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
+| X2 | [`02:B612`](../native-code/x2/x2-shared-02b5f7.md) | `02:B612` | `013612` | 8/8 | 2 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
 | X2 | [`02:B65A`](../native-code/x2/x2-shared-02b5f7.md) | `02:B65A` | `01365A` | 8/8 | 2 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
-| X2 | [`02:B68F`](../native-code/x2/x2-shared-02b5f7.md) | `02:B68F` | `01368F` | 8/8 | 2 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
-| X2 | [`02:B71E`](../native-code/x2/x2-shared-02b5f7.md) | `02:B71E` | `01371E` | 8/8 | 1 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
+| X2 | [`02:B68F`](../native-code/x2/x2-shared-02b5f7.md) | `02:B68F` | `01368F` | 8/8 | 3 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
+| X2 | [`02:B71E`](../native-code/x2/x2-shared-02b5f7.md) | `02:B71E` | `01371E` | 8/8 | 2 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
 | X2 | [`02:B73D`](../native-code/x2/x2-shared-02b5f7.md) | `02:B73D` | `01373D` | 8/8 | 1 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
 | X2 | [`02:B76E`](../native-code/x2/x2-shared-02b5f7.md) | `02:B76E` | `01376E` | 8/8 | 1 | — | Opening actor $13, Scrambler conversion and the alternative Mecha Arm target |
 | X2 | [`02:B7A4`](../native-code/x2/x2-shared-02b7a4.md) | `02:B7A4` | `0137A4` | 8/8 | 2 | — | Opening actor $13 terrain impact, ten fragment reservations and retirement |
@@ -4290,13 +4290,13 @@ Follow the entry link for the contract, dependencies, known engine differences a
 
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
-| X2 | [`29:A316`](../native-code/x2/x2-shared-29a316.md) | `29:A316` | `14A316` | 8/8 | 3 | — | Violen, delayed floor test and stage-dependent opening |
-| X2 | [`29:A33F`](../native-code/x2/x2-shared-29a316.md) | `29:A33F` | `14A33F` | 8/8 | 3 | — | Violen, delayed floor test and stage-dependent opening |
+| X2 | [`29:A316`](../native-code/x2/x2-shared-29a316.md) | `29:A316` | `14A316` | 8/8 | 4 | — | Violen, delayed floor test and stage-dependent opening |
+| X2 | [`29:A33F`](../native-code/x2/x2-shared-29a316.md) | `29:A33F` | `14A33F` | 8/8 | 4 | — | Violen, delayed floor test and stage-dependent opening |
 | X2 | [`29:A370`](../native-code/x2/x2-shared-29a316.md) | `29:A370` | `14A370` | 8/8 | 1 | — | Violen, delayed floor test and stage-dependent opening |
-| X2 | [`29:A382`](../native-code/x2/x2-shared-29a316.md) | `29:A382` | `14A382` | 8/8 | 3 | — | Violen, delayed floor test and stage-dependent opening |
-| X2 | [`29:A395`](../native-code/x2/x2-shared-29a316.md) | `29:A395` | `14A395` | 8/8 | 2 | — | Violen, delayed floor test and stage-dependent opening |
-| X2 | [`29:A3BE`](../native-code/x2/x2-shared-29a3be.md) | `29:A3BE` | `14A3BE` | 8/8 | 4 | — | Violen, contact order and the first accepted buster hit |
-| X2 | [`29:A3C8`](../native-code/x2/x2-shared-29a3be.md) | `29:A3C8` | `14A3C8` | 8/8 | 4 | — | Violen, contact order and the first accepted buster hit |
+| X2 | [`29:A382`](../native-code/x2/x2-shared-29a316.md) | `29:A382` | `14A382` | 8/8 | 4 | — | Violen, delayed floor test and stage-dependent opening |
+| X2 | [`29:A395`](../native-code/x2/x2-shared-29a316.md) | `29:A395` | `14A395` | 8/8 | 3 | — | Violen, delayed floor test and stage-dependent opening |
+| X2 | [`29:A3BE`](../native-code/x2/x2-shared-29a3be.md) | `29:A3BE` | `14A3BE` | 8/8 | 5 | — | Violen, contact order and the first accepted buster hit |
+| X2 | [`29:A3C8`](../native-code/x2/x2-shared-29a3be.md) | `29:A3C8` | `14A3C8` | 8/8 | 5 | — | Violen, contact order and the first accepted buster hit |
 | X2 | [`29:A66B`](../native-code/x2/x2-shared-29a3be.md) | `29:A66B` | `14A66B` | 8/8 | 1 | — | Violen, contact order and the first accepted buster hit |
 | X2 | [`29:A75A`](../native-code/x2/x2-shared-29a75a.md) | `29:A75A` | `14A75A` | 8/8 | 2 | — | Violen, sixty-visit freeze and roaming Hunter retirement |
 | X2 | [`29:A77F`](../native-code/x2/x2-shared-29a75a.md) | `29:A77F` | `14A77F` | 8/8 | 2 | — | Violen, sixty-visit freeze and roaming Hunter retirement |

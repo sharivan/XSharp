@@ -12899,9 +12899,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 231816,
-        "otherDocumented": 1708141,
+        "otherDocumented": 1708217,
         "localOnly": 1395,
-        "unaccounted": 155800
+        "unaccounted": 155724
       },
       "banks": [
         {
@@ -13140,9 +13140,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 20320,
+          "otherDocumented": 20396,
           "localOnly": 424,
-          "unaccounted": 12012,
+          "unaccounted": 11936,
           "unaccountedFileRanges": [
             "030087..03017F",
             "030807..03083A",
@@ -13313,7 +13313,7 @@
             "03647D..036481",
             "036487..0364A4",
             "03661B..036640",
-            "03668D..0366D8",
+            "0366B3..0366D8",
             "0366FF..03671C",
             "03671F..036724",
             "03674D..036770",
@@ -13329,7 +13329,8 @@
             "03694E..03694E",
             "03696B..03696B",
             "036974..036974",
-            "036985..036A34",
+            "036985..0369F6",
+            "036A1D..036A34",
             "036A39..036A40",
             "036A45..036A6E",
             "036A73..036A78",
@@ -14635,7 +14636,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122987,
-        "remainingBytes": 32813,
+        "remainingBytes": 32737,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -15820,12 +15821,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036985",
-            "highMirror": "86:E985",
-            "size": 176,
-            "targets": []
-          },
-          {
             "fileOffset": "04244C",
             "highMirror": "88:A44C",
             "size": 165,
@@ -15949,6 +15944,12 @@
             "fileOffset": "044860",
             "highMirror": "88:C860",
             "size": 119,
+            "targets": []
+          },
+          {
+            "fileOffset": "036985",
+            "highMirror": "86:E985",
+            "size": 114,
             "targets": []
           },
           {
@@ -16104,12 +16105,6 @@
           {
             "fileOffset": "0352A3",
             "highMirror": "86:D2A3",
-            "size": 76,
-            "targets": []
-          },
-          {
-            "fileOffset": "03668D",
-            "highMirror": "86:E68D",
             "size": 76,
             "targets": []
           },
@@ -16504,6 +16499,12 @@
           {
             "fileOffset": "03661B",
             "highMirror": "86:E61B",
+            "size": 38,
+            "targets": []
+          },
+          {
+            "fileOffset": "0366B3",
+            "highMirror": "86:E6B3",
             "size": 38,
             "targets": []
           },
@@ -16966,6 +16967,12 @@
           {
             "fileOffset": "033C0E",
             "highMirror": "86:BC0E",
+            "size": 24,
+            "targets": []
+          },
+          {
+            "fileOffset": "036A1D",
+            "highMirror": "86:EA1D",
             "size": 24,
             "targets": []
           },
@@ -21360,7 +21367,7 @@
       }
     }
   },
-  "probeTests": 2885,
+  "probeTests": 2892,
   "followUps": [
     {
       "game": "X2",
@@ -45085,7 +45092,9 @@
       "title": "Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter",
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
-        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 19,
       "missing": [],
@@ -45108,7 +45117,9 @@
       "title": "Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter",
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
-        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 17,
       "missing": [],
@@ -45133,6 +45144,8 @@
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
         "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently",
         "test_x3_hell_crusher.X3HellCrusherTests.test_track_phase_uses_the_sign_of_the_wrapped_integer_difference"
       ],
       "localInstructions": 28,
@@ -45156,7 +45169,9 @@
       "title": "Integer movement selects Hell Crusher tread patches in both the body and the track slot",
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
-        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 16,
       "missing": [],
@@ -45184,7 +45199,9 @@
       "title": "Integer movement selects Hell Crusher tread patches in both the body and the track slot",
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
-        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 34,
       "missing": [],
@@ -45317,7 +45334,9 @@
       "title": "Integer movement selects Hell Crusher tread patches in both the body and the track slot",
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
-        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 11,
       "missing": [],
@@ -45359,7 +45378,8 @@
       "group": "Hell Crusher room admission, links and attack phases",
       "title": "Integer movement selects Hell Crusher tread patches in both the body and the track slot",
       "tests": [
-        "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 13,
       "missing": [],
@@ -45382,6 +45402,8 @@
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
         "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently",
         "test_x3_hell_crusher.X3HellCrusherTests.test_track_phase_uses_the_sign_of_the_wrapped_integer_difference"
       ],
       "localInstructions": 11,
@@ -45405,7 +45427,9 @@
       "title": "Integer movement selects Hell Crusher tread patches in both the body and the track slot",
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
-        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 11,
       "missing": [],
@@ -45427,8 +45451,11 @@
       "tests": [
         "test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool",
         "test_x3_hell_crusher.X3HellCrusherTests.test_breach_and_entry_patch_the_loaded_rooms",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets",
         "test_x3_hell_crusher.X3HellCrusherTests.test_hide_fills_include_the_low_horizontal_pointer_before_restore",
-        "test_x3_hell_crusher.X3HellCrusherTests.test_palette_merges_two_independent_nullable_words_without_status_check"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_palette_merges_two_independent_nullable_words_without_status_check",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_player_hold_fade_and_blue_effect_bank_precede_the_palette_task",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 26,
       "missing": [],
@@ -45468,7 +45495,8 @@
       "group": "Hell Crusher room admission, links and attack phases",
       "title": "Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte",
       "tests": [
-        "test_x3_hell_crusher.X3HellCrusherTests.test_hide_fills_include_the_low_horizontal_pointer_before_restore"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_hide_fills_include_the_low_horizontal_pointer_before_restore",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_player_hold_fade_and_blue_effect_bank_precede_the_palette_task"
       ],
       "localInstructions": 7,
       "missing": [],
@@ -45491,7 +45519,8 @@
       "group": "Hell Crusher room admission, links and attack phases",
       "title": "Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte",
       "tests": [
-        "test_x3_hell_crusher.X3HellCrusherTests.test_hide_fills_include_the_low_horizontal_pointer_before_restore"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_hide_fills_include_the_low_horizontal_pointer_before_restore",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_player_hold_fade_and_blue_effect_bank_precede_the_palette_task"
       ],
       "localInstructions": 48,
       "missing": [],
@@ -45733,7 +45762,8 @@
       "group": "Hell Crusher room admission, links and attack phases",
       "title": "Hell Crusher waits on shared drill signals across a seven-step vertical attack",
       "tests": [
-        "test_x3_hell_crusher.X3HellCrusherTests.test_attack_priority_and_failed_projectile_request"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_attack_priority_and_failed_projectile_request",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 10,
       "missing": [],
@@ -45779,7 +45809,8 @@
       "group": "Hell Crusher room admission, links and attack phases",
       "title": "Hell Crusher waits on shared drill signals across a seven-step vertical attack",
       "tests": [
-        "test_x3_hell_crusher.X3HellCrusherTests.test_attack_priority_and_failed_projectile_request"
+        "test_x3_hell_crusher.X3HellCrusherTests.test_attack_priority_and_failed_projectile_request",
+        "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
       ],
       "localInstructions": 10,
       "missing": [],
@@ -54225,6 +54256,7 @@
       "group": "Intro actor 13, Mecha Arm, Scrambler and Rightod",
       "title": "Opening actor $13, Scrambler conversion and the alternative Mecha Arm target",
       "tests": [
+        "test_x2_bank02_actors.X2Bank02Actors.test_opening_factory_uninterrupted_belt_and_cover",
         "test_x2_bank02_actors.X2Bank02Actors.test_opening_middle_item_hands_a_wounded_body_to_mecha_arm"
       ],
       "localInstructions": 13,
@@ -54247,6 +54279,7 @@
       "group": "Intro actor 13, Mecha Arm, Scrambler and Rightod",
       "title": "Opening actor $13, Scrambler conversion and the alternative Mecha Arm target",
       "tests": [
+        "test_x2_bank02_actors.X2Bank02Actors.test_opening_factory_uninterrupted_belt_and_cover",
         "test_x2_bank02_actors.X2Bank02Actors.test_opening_middle_item_hands_a_wounded_body_to_mecha_arm"
       ],
       "localInstructions": 47,
@@ -54299,6 +54332,7 @@
       "title": "Opening actor $13, Scrambler conversion and the alternative Mecha Arm target",
       "tests": [
         "test_x2_bank02_actors.X2Bank02Actors.test_group_index_contact_gate_and_late_pickup_without_grip",
+        "test_x2_bank02_actors.X2Bank02Actors.test_opening_factory_uninterrupted_belt_and_cover",
         "test_x2_bank02_actors.X2Bank02Actors.test_opening_middle_item_hands_a_wounded_body_to_mecha_arm"
       ],
       "localInstructions": 62,
@@ -54320,6 +54354,7 @@
       "group": "Intro actor 13, Mecha Arm, Scrambler and Rightod",
       "title": "Opening actor $13, Scrambler conversion and the alternative Mecha Arm target",
       "tests": [
+        "test_x2_bank02_actors.X2Bank02Actors.test_opening_factory_uninterrupted_belt_and_cover",
         "test_x2_bank02_actors.X2Bank02Actors.test_opening_middle_item_hands_a_wounded_body_to_mecha_arm"
       ],
       "localInstructions": 14,
@@ -98654,6 +98689,7 @@
       "title": "Violen, delayed floor test and stage-dependent opening",
       "tests": [
         "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_overlay_and_music_at_entry_and_after_gauge_fill",
         "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
         "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
       ],
@@ -98681,6 +98717,7 @@
       "title": "Violen, delayed floor test and stage-dependent opening",
       "tests": [
         "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_overlay_and_music_at_entry_and_after_gauge_fill",
         "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
         "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
       ],
@@ -98728,6 +98765,7 @@
       "title": "Violen, delayed floor test and stage-dependent opening",
       "tests": [
         "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_overlay_and_music_at_entry_and_after_gauge_fill",
         "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
         "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
       ],
@@ -98751,6 +98789,7 @@
       "group": "Violen defeat in the fortress and the roaming encounter",
       "title": "Violen, delayed floor test and stage-dependent opening",
       "tests": [
+        "test_x2_bank29_violen.X2Bank29Violen.test_overlay_and_music_at_entry_and_after_gauge_fill",
         "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
         "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff"
       ],
@@ -98776,6 +98815,7 @@
       "title": "Violen, contact order and the first accepted buster hit",
       "tests": [
         "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_overlay_and_music_at_entry_and_after_gauge_fill",
         "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
         "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff",
         "test_x2_bank29_violen.X2Bank29Violen.test_surviving_buster_contact_and_lethal_skip_at_both_edges"
@@ -98806,6 +98846,7 @@
       "title": "Violen, contact order and the first accepted buster hit",
       "tests": [
         "test_x2_bank29_violen.X2Bank29Violen.test_first_meeting_message_wait_and_no_player_health",
+        "test_x2_bank29_violen.X2Bank29Violen.test_overlay_and_music_at_entry_and_after_gauge_fill",
         "test_x2_bank29_violen.X2Bank29Violen.test_roaming_defeat_returns_via_selector",
         "test_x2_bank29_violen.X2Bank29Violen.test_stage_nine_first_vulnerable_hit_and_grounded_handoff",
         "test_x2_bank29_violen.X2Bank29Violen.test_surviving_buster_contact_and_lethal_skip_at_both_edges"

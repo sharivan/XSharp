@@ -1,14 +1,14 @@
 # Instruction and conditional branch evidence
 
-The [queue](status.md) and [additional entry probes](follow-ups.md) together ran 2981 test methods. Counts below include only instructions actually fetched by those bounded tests on the pinned revisions. A passing test can exercise callees. A hook can supply data or replace a service. The counters describe controlled CPU paths and do not measure console time, gameplay reachability or whole-scene parity.
+The [queue](status.md) and [additional entry probes](follow-ups.md) together ran 2988 test methods. Counts below include only instructions actually fetched by those bounded tests on the pinned revisions. A passing test can exercise callees. A hook can supply data or replace a service. The counters describe controlled CPU paths and do not measure console time, gameplay reachability or whole-scene parity.
 
 An instruction counts when its actual bytes, including operand length, match a reviewed instruction at the same file offset. The width column additionally requires M and X to match at least one review of that offset. An opcode with a fixed length can execute under several width combinations. This distinction matters for accumulator and index operations. Relocated code must still match the installed template. The probe records each conditional decision before changing PC, including zero-displacement branches.
 
 | Game | Reviewed starts | Executed | Matching widths | Conditional sites | Visited | Both outcomes | Other starts or lengths |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 85,819 | 47,386 | 47,340 | 8,140 | 4,450 | 3,378 | 0 |
-| X2 | 102,059 | 62,618 | 62,535 | 8,965 | 5,632 | 4,530 | 13 |
-| X3 | 102,901 | 56,498 | 56,348 | 9,452 | 5,226 | 3,897 | 132 |
+| X1 | 85,819 | 47,386 | 47,340 | 8,140 | 4,450 | 3,379 | 0 |
+| X2 | 102,059 | 62,626 | 62,543 | 8,965 | 5,633 | 4,532 | 13 |
+| X3 | 102,901 | 56,508 | 56,358 | 9,452 | 5,228 | 3,899 | 142 |
 
 The [machine-readable record](execution.json) lists partially exercised branches, unmatched instruction runs and all reviews touched. Each run groups adjacent addresses with the same widths, example test and reason. It can include disjoint paths in that test. Use the cited fixture to reproduce it. No unlisted instruction is added to verified byte coverage here. Check the [open transfers](frontier.md) for known predecessors. The next addresses are expressed in the canonical listing’s program bank.
 
@@ -38,7 +38,7 @@ The table includes each review named by the two registers. A review can share co
 | [x1-actor-64](../native-code/x1/x1-actor-64.md) | 401 / 408 | 401 | 30 / 30 | 25 |
 | [x1-actor-65](../native-code/x1/x1-actor-65.md) | 576 / 1434 | 576 | 53 / 127 | 46 |
 | [x1-actor-6b](../native-code/x1/x1-actor-6b.md) | 287 / 546 | 287 | 28 / 44 | 24 |
-| [x1-actor-armor-soldier](../native-code/x1/x1-actor-armor-soldier.md) | 379 / 901 | 378 | 45 / 110 | 29 |
+| [x1-actor-armor-soldier](../native-code/x1/x1-actor-armor-soldier.md) | 379 / 901 | 378 | 45 / 110 | 30 |
 | [x1-actor-batton-bone](../native-code/x1/x1-actor-batton-bone.md) | 516 / 667 | 516 | 59 / 75 | 45 |
 | [x1-actor-batton-m501](../native-code/x1/x1-actor-batton-m501.md) | 427 / 570 | 427 | 46 / 62 | 33 |
 | [x1-actor-compressor](../native-code/x1/x1-actor-compressor.md) | 175 / 471 | 175 | 21 / 51 | 14 |
@@ -339,7 +339,7 @@ The table includes each review named by the two registers. A review can share co
 | [x2-event-15](../native-code/x2/x2-event-15.md) | 211 / 261 | 210 | 8 / 8 | 6 |
 | [x2-event-dispatch](../native-code/x2/x2-event-dispatch.md) | 364 / 377 | 363 | 27 / 27 | 23 |
 | [x2-flame-stag](../native-code/x2/x2-flame-stag.md) | 213 / 299 | 212 | 24 / 30 | 17 |
-| [x2-fortress-boss](../native-code/x2/x2-fortress-boss.md) | 268 / 280 | 268 | 14 / 15 | 14 |
+| [x2-fortress-boss](../native-code/x2/x2-fortress-boss.md) | 276 / 280 | 276 | 15 / 15 | 15 |
 | [x2-hunter-rotation](../native-code/x2/x2-hunter-rotation.md) | 273 / 275 | 273 | 47 / 47 | 36 |
 | [x2-magna-centipede](../native-code/x2/x2-magna-centipede.md) | 346 / 413 | 346 | 45 / 52 | 29 |
 | [x2-player-states](../native-code/x2/x2-player-states.md) | 355 / 373 | 354 | 53 / 55 | 41 |
@@ -1048,9 +1048,9 @@ The table includes each review named by the two registers. A review can share co
 | [x3-shared-39b876](../native-code/x3/x3-shared-39b876.md) | 198 / 200 | 198 | 18 / 18 | 15 |
 | [x3-shared-39b89f](../native-code/x3/x3-shared-39b89f.md) | 660 / 665 | 659 | 58 / 58 | 50 |
 | [x3-shared-39b9fd](../native-code/x3/x3-shared-39b9fd.md) | 311 / 311 | 311 | 26 / 26 | 24 |
-| [x3-shared-3ca2da](../native-code/x3/x3-shared-3ca2da.md) | 165 / 179 | 165 | 13 / 14 | 13 |
+| [x3-shared-3ca2da](../native-code/x3/x3-shared-3ca2da.md) | 169 / 179 | 169 | 14 / 14 | 13 |
 | [x3-shared-3ca73b](../native-code/x3/x3-shared-3ca73b.md) | 86 / 86 | 86 | 1 / 1 | 1 |
-| [x3-shared-3ca805](../native-code/x3/x3-shared-3ca805.md) | 121 / 128 | 121 | 11 / 12 | 7 |
+| [x3-shared-3ca805](../native-code/x3/x3-shared-3ca805.md) | 127 / 128 | 127 | 12 / 12 | 9 |
 | [x3-shared-3ca8aa](../native-code/x3/x3-shared-3ca8aa.md) | 211 / 211 | 210 | 17 / 17 | 17 |
 | [x3-shared-3ca8e1](../native-code/x3/x3-shared-3ca8e1.md) | 210 / 210 | 210 | 18 / 18 | 17 |
 | [x3-shared-3ca9ca](../native-code/x3/x3-shared-3ca9ca.md) | 98 / 99 | 98 | 6 / 6 | 5 |

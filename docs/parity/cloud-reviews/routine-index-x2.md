@@ -54,7 +54,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:81DF`](../native-code/x2/x2-shared-0081df.md) | `0001DF` | Startup region test and the two reads of the cold-start marker | 4 | 30/30 | 3/3 | [3](../native-code/x2/x2-shared-0081df.md#open-questions) |
 | [`00:82B4`](../native-code/x2/x2-shared-0082b4.md) | `0002B4` | Header-dependent delay and three holds around the startup input polls | 5 | 18/18 | n/a | [3](../native-code/x2/x2-shared-0082b4.md#open-questions) |
 | [`00:8348`](../native-code/x2/x2-additional-checkpoints-00.md) | `000348` | Opening sequence checkpoint selection and event handoff | 0 | 492/787 | 27/52 | [3](../native-code/x2/x2-additional-checkpoints-00.md#open-questions) |
-| [`00:837B`](../native-code/x2/x2-service-008457.md) | `00037B` | Request selection, transfer cursor and port acknowledgement | 0 | 13/156 | 0/20 | [3](../native-code/x2/x2-service-008457.md#open-questions) |
+| [`00:837B`](../native-code/x2/x2-service-008457.md) | `00037B` | Request selection, transfer cursor and port acknowledgement | 0 | 14/156 | 0/20 | [3](../native-code/x2/x2-service-008457.md#open-questions) |
 | [`00:84E3`](../native-code/x2/x2-shared-0084e3.md) | `0004E3` | Pause request pair, preserving close call and interrupt gates | 2 | 57/57 | 1/1 | [4](../native-code/x2/x2-shared-0084e3.md#open-questions) |
 | [`00:84EF`](../native-code/x2/x2-shared-0084ef.md) | `0004EF` | Transition requests at $00:84EF and their caller arguments | 0 | 114/337 | 9/28 | [2](../native-code/x2/x2-shared-0084ef.md#open-questions) |
 | [`00:84F5`](../native-code/x2/x2-shared-0084f5.md) | `0004F5` | Five $F0 call sites and their inherited argument bytes | 1 | 138/138 | 14/14 | [3](../native-code/x2/x2-shared-0084f5.md#open-questions) |
@@ -171,7 +171,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:D1C1`](../native-code/x2/x2-actor-weather-seed.md) | `0051C1` | WeatherSeed release, failed hatches and debris allocation | 0 | 331/362 | 15/31 | [4](../native-code/x2/x2-actor-weather-seed.md#open-questions) |
 | [`00:D1C1`](../native-code/x2/x2-crystal-snail.md) | `0051C1` | Crystal Snail shell recovery, kick dispatch and time gates | 1 | 480/504 | 37/52 | [4](../native-code/x2/x2-crystal-snail.md#open-questions) |
 | [`00:D1C7`](../native-code/x2/x2-actor-pararoid-v1.md) | `0051C7` | Pararoid V-1 flight carry and lethal drop selection | 0 | 102/340 | 7/28 | [4](../native-code/x2/x2-actor-pararoid-v1.md#open-questions) |
-| [`00:D1C7`](../native-code/x2/x2-fortress-boss.md) | `0051C7` | Roaming X-Hunter selection, child allocation and shared room setup | 1 | 268/280 | 14/15 | [3](../native-code/x2/x2-fortress-boss.md#open-questions) |
+| [`00:D1C7`](../native-code/x2/x2-fortress-boss.md) | `0051C7` | Roaming X-Hunter selection, child allocation and shared room setup | 1 | 276/280 | 15/15 | [3](../native-code/x2/x2-fortress-boss.md#open-questions) |
 | [`00:D1C9`](../native-code/x2/x2-wire-sponge.md) | `0051C9` | Wire Sponge attack choices and storm timing | 1 | 126/367 | 5/33 | [4](../native-code/x2/x2-wire-sponge.md#open-questions) |
 | [`00:D211`](../native-code/x2/x2-actor-fishern.md) | `005211` | Fishern tracking overlap and timed child spawning | 0 | 417/797 | 33/76 | [3](../native-code/x2/x2-actor-fishern.md#open-questions) |
 | [`00:D211`](../native-code/x2/x2-actor-rideroid-g.md) | `005211` | Rideroid G armor arbitration and mounted recoil | 0 | 324/450 | 26/52 | [3](../native-code/x2/x2-actor-rideroid-g.md#open-questions) |
@@ -577,7 +577,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | [`2A:AD17`](../native-code/x2/x2-shared-2aad17.md) | `152D17` | Stage Select short transfers copy literal bytes using a masked selector | 1 | 41/41 | 2/2 | [2](../native-code/x2/x2-shared-2aad17.md#open-questions) |
 | [`2A:AEFA`](../native-code/x2/x2-shared-2aaefa.md) | `152EFA` | Stage Select map, five palette bands and repeated endpoint transfers | 3 | 28/28 | 1/1 | [3](../native-code/x2/x2-shared-2aaefa.md#open-questions) |
-| [`2A:C082`](../native-code/x2/x2-shared-2ac082.md) | `154082` | Defeat setup, actor scheduling and player requests | 0 | 645/659 | 71/79 | [2](../native-code/x2/x2-shared-2ac082.md#open-questions) |
+| [`2A:C082`](../native-code/x2/x2-shared-2ac082.md) | `154082` | Defeat setup, actor scheduling and player requests | 0 | 645/659 | 72/79 | [2](../native-code/x2/x2-shared-2ac082.md#open-questions) |
 | [`2A:C12A`](../native-code/x2/x2-shared-15f9d3.md) | `15412A` | Request and position draws for the auxiliary boss effect | 2 | 49/49 | 2/2 | [3](../native-code/x2/x2-shared-15f9d3.md#open-questions) |
 | [`2A:CAEF`](../native-code/x2/x2-shared-2acaef.md) | `154AEF` | Installer selector calls, lock countdown and the bank-$2A return paths | 0 | 148/483 | 9/45 | [4](../native-code/x2/x2-shared-2acaef.md#open-questions) |
 | [`2A:D101`](../native-code/x2/x2-shared-2ad101.md) | `155101` | Sigma Virus admission, forced player walk and delayed gate | 4 | 19/19 | 1/1 | [3](../native-code/x2/x2-shared-2ad101.md#open-questions) |
@@ -672,7 +672,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`80:D008`](../native-code/x2/x2-pool-f653-2f.md) | `005008` | Stage 07 scene scroll bands and duplicate admission | 0 | 165/167 | 13/14 | [2](../native-code/x2/x2-pool-f653-2f.md#open-questions) |
 | [`80:D008`](../native-code/x2/x2-pool-f653-31.md) | `005008` | Rising effect shared by dash and actor emitters | 0 | 235/332 | 17/32 | [3](../native-code/x2/x2-pool-f653-31.md#open-questions) |
 | [`80:D008`](../native-code/x2/x2-pool-f653-32.md) | `005008` | Stage 07 overlay admission, scroll and retirement | 0 | 136/197 | 15/23 | [3](../native-code/x2/x2-pool-f653-32.md#open-questions) |
-| [`80:D008`](../native-code/x2/x2-pool-f653-34.md) | `005008` | Violen family 1 ID $34 and the seven links between body and weapon | 0 | 392/400 | 18/21 | [4](../native-code/x2/x2-pool-f653-34.md#open-questions) |
+| [`80:D008`](../native-code/x2/x2-pool-f653-34.md) | `005008` | Violen family 1 ID $34 and the seven links between body and weapon | 0 | 400/400 | 19/21 | [4](../native-code/x2/x2-pool-f653-34.md#open-questions) |
 | [`80:D008`](../native-code/x2/x2-pool-f653-36.md) | `005008` | Stage $03 camera convergence and ID $36 handoff | 2 | 267/300 | 24/35 | [3](../native-code/x2/x2-pool-f653-36.md#open-questions) |
 | [`80:D008`](../native-code/x2/x2-pool-f653-38.md) | `005008` | Family 1 record $38 and its dynamic creation path | 0 | 139/367 | 16/30 | [3](../native-code/x2/x2-pool-f653-38.md#open-questions) |
 | [`80:D008`](../native-code/x2/x2-pool-f653-39.md) | `005008` | Capsule bursts, random velocity and delayed small-slot release | 0 | 148/302 | 12/23 | [2](../native-code/x2/x2-pool-f653-39.md#open-questions) |

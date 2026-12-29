@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": 2981,
+  "tests": 2988,
   "tracked": [
     "x1-actor-01",
     "x1-actor-03",
@@ -1060,7 +1060,7 @@
       "matchingWidths": 47340,
       "conditionals": 8140,
       "observed": 4450,
-      "bothDirections": 3378,
+      "bothDirections": 3379,
       "openStarts": 0,
       "candidateRuns": [],
       "partialBranches": [
@@ -6537,14 +6537,6 @@
           "review": "x1-actor-armor-soldier"
         },
         {
-          "fileOffset": "01C612",
-          "canonicalSite": "83:C612",
-          "condition": "BCC",
-          "unseenOutcome": "taken",
-          "canonicalNext": "83:C61D",
-          "review": "x1-actor-armor-soldier"
-        },
-        {
           "fileOffset": "01C635",
           "canonicalSite": "83:C635",
           "condition": "BEQ",
@@ -10072,7 +10064,7 @@
           "matchingWidths": 378,
           "conditionals": 110,
           "observed": 45,
-          "bothDirections": 29
+          "bothDirections": 30
         },
         "x1-actor-batton-bone": {
           "instructions": 667,
@@ -13567,11 +13559,11 @@
     "X2": {
       "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
       "instructions": 102059,
-      "reached": 62618,
-      "matchingWidths": 62535,
+      "reached": 62626,
+      "matchingWidths": 62543,
       "conditionals": 8965,
-      "observed": 5632,
-      "bothDirections": 4530,
+      "observed": 5633,
+      "bothDirections": 4532,
       "openStarts": 13,
       "candidateRuns": [
         {
@@ -22127,14 +22119,6 @@
           "review": "x2-actor-4b"
         },
         {
-          "fileOffset": "1540D2",
-          "canonicalSite": "2A:C0D2",
-          "condition": "BEQ",
-          "unseenOutcome": "taken",
-          "canonicalNext": "2A:C081",
-          "review": "x2-shared-2ac082"
-        },
-        {
           "fileOffset": "154246",
           "canonicalSite": "2A:C246",
           "condition": "BNE",
@@ -23330,11 +23314,11 @@
         },
         "x2-fortress-boss": {
           "instructions": 280,
-          "reached": 268,
-          "matchingWidths": 268,
+          "reached": 276,
+          "matchingWidths": 276,
           "conditionals": 15,
-          "observed": 14,
-          "bothDirections": 14
+          "observed": 15,
+          "bothDirections": 15
         },
         "x2-gator-scroll": {
           "instructions": 191,
@@ -23826,11 +23810,11 @@
         },
         "x2-pool-f653-34": {
           "instructions": 400,
-          "reached": 392,
-          "matchingWidths": 392,
+          "reached": 400,
+          "matchingWidths": 400,
           "conditionals": 21,
-          "observed": 20,
-          "bothDirections": 18
+          "observed": 21,
+          "bothDirections": 19
         },
         "x2-pool-f653-35": {
           "instructions": 237,
@@ -24434,8 +24418,8 @@
         },
         "x2-service-008457": {
           "instructions": 156,
-          "reached": 13,
-          "matchingWidths": 11,
+          "reached": 14,
+          "matchingWidths": 12,
           "conditionals": 20,
           "observed": 1,
           "bothDirections": 0
@@ -27574,7 +27558,7 @@
           "matchingWidths": 618,
           "conditionals": 79,
           "observed": 78,
-          "bothDirections": 71
+          "bothDirections": 72
         },
         "x2-shared-2acaef": {
           "instructions": 483,
@@ -27909,12 +27893,12 @@
     "X3": {
       "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "instructions": 102901,
-      "reached": 56498,
-      "matchingWidths": 56348,
+      "reached": 56508,
+      "matchingWidths": 56358,
       "conditionals": 9452,
-      "observed": 5226,
-      "bothDirections": 3897,
-      "openStarts": 132,
+      "observed": 5228,
+      "bothDirections": 3899,
+      "openStarts": 142,
       "candidateRuns": [
         {
           "entry": "00:F4F0",
@@ -28223,6 +28207,28 @@
           "length": 6,
           "reason": "unlisted",
           "example": "test_x3_neon_guard.NeonGuard.test_last_guard_visit_and_first_unguarded_release_in_the_same_room"
+        },
+        {
+          "entry": "3C:A284",
+          "source": "3C:A284",
+          "fileOffset": "1E2284",
+          "m": 8,
+          "x": 8,
+          "count": 4,
+          "length": 10,
+          "reason": "unlisted",
+          "example": "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
+        },
+        {
+          "entry": "3C:A292",
+          "source": "3C:A292",
+          "fileOffset": "1E2292",
+          "m": 8,
+          "x": 8,
+          "count": 6,
+          "length": 15,
+          "reason": "unlisted",
+          "example": "test_x3_hell_crusher.X3HellCrusherTests.test_retreat_and_rush_advance_the_two_scripts_independently"
         }
       ],
       "partialBranches": [
@@ -38035,6 +38041,14 @@
           "review": "x3-actor-hell-crusher"
         },
         {
+          "fileOffset": "1E23D2",
+          "canonicalSite": "3C:A3D2",
+          "condition": "BNE",
+          "unseenOutcome": "not taken",
+          "canonicalNext": "3C:A3D4",
+          "review": "x3-shared-3ca2da"
+        },
+        {
           "fileOffset": "1E23F4",
           "canonicalSite": "3C:A3F4",
           "condition": "BEQ",
@@ -38101,14 +38115,6 @@
         {
           "fileOffset": "1E2842",
           "canonicalSite": "3C:A842",
-          "condition": "BEQ",
-          "unseenOutcome": "taken",
-          "canonicalNext": "3C:A850",
-          "review": "x3-shared-3ca805"
-        },
-        {
-          "fileOffset": "1E2846",
-          "canonicalSite": "3C:A846",
           "condition": "BEQ",
           "unseenOutcome": "taken",
           "canonicalNext": "3C:A850",
@@ -43302,10 +43308,10 @@
         },
         "x3-shared-3ca2da": {
           "instructions": 179,
-          "reached": 165,
-          "matchingWidths": 165,
+          "reached": 169,
+          "matchingWidths": 169,
           "conditionals": 14,
-          "observed": 13,
+          "observed": 14,
           "bothDirections": 13
         },
         "x3-shared-3ca73b": {
@@ -43318,11 +43324,11 @@
         },
         "x3-shared-3ca805": {
           "instructions": 128,
-          "reached": 121,
-          "matchingWidths": 121,
+          "reached": 127,
+          "matchingWidths": 127,
           "conditionals": 12,
-          "observed": 11,
-          "bothDirections": 7
+          "observed": 12,
+          "bothDirections": 9
         },
         "x3-shared-3ca8aa": {
           "instructions": 211,
