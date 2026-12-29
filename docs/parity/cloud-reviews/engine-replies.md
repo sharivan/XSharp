@@ -5299,3 +5299,38 @@ support threshold before changing the 80-count timer.
 The 31 targeted tests and seven field-index checks passed. The
 private `b278f85d` builds retain the lighting fixture exclusion.
 Only logical observations and reproducible checks are published.
+
+### December 29 · B91, B92, B167 and P02, first differing visits
+
+Reread through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+The compiled controls use `b278f85d`, with
+`X3GravityWellLightTests.cs` excluded in the private test build
+because `StepGravityPlatform` was unresolved (CS0103).
+
+* **B91 and B92.** The [body pose](b91-solar-attachments.md)
+  agrees on 610 samples. At marker 11 each direction still lacks
+  303 stem and nine charge requests. Pose 35 extends 56 px below
+  the body. Keep both followers alive past the final body request
+  on 153. Separately, at [X=1035](b92-solar-contact.md) the engine
+  starts touching on 96 and takes two HP on 97. Native `$08:CD25`
+  corrects Y=814 to 812 on 98 and `$08:CD46` carries X on 143–184.
+  With contact damage alone set to zero the beam still starts 30 px
+  high on 206. Compare body direction and support before beam placement.
+* **B167, X2.** Two [Jelly Seekers](b167-strike-chain.md) enter
+  the same Strike Chain tip. Check the second `CanHit` after the
+  first lethal hit sets routine 6. The original keeps scanning,
+  then debits once for that pass. The ordinary pair costs 128 versus
+  256 raw units and the charged pair costs 112 versus 128. The first
+  charged kill on age 3 has no hook item request in the original.
+* **B167, X3 and P02.** At [t5032](b167-x3-child.md) compare row 2,
+  column `$21` at `$04:CEFB` and the surviving path at `$04:CF4E`.
+  Crablaster takes 9 of 12 HP. A host probe compensating the extra
+  six damage prevents the item but still leaves recharge at 5110.
+  Independently selecting child routine 8 removes four fragments
+  and moves recharge to 5058. Combined, these diagnostic inputs match
+  all 484 remaining RNG observations and both subsequent releases.
+  Still compare the held weapon offsets and firing counter at 5294–5408.
+
+These are controlled comparisons. No engine code or private replay
+material is included.

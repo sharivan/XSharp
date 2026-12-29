@@ -23,7 +23,7 @@
       "id": "P02",
       "line": 50,
       "status": "Partial",
-      "next": "Separate the player offset at 734 from dust and ice reuse at 787. At b278f85d the rotor debit on 2972 agrees. Check the arc slot on 2973 and detached weapon column at 5032.",
+      "next": "Check arc allocation at 2973, landing at 4384 and slot reuse. At 5032 preserve 3 HP and test child routine 8 independently. Check the remaining firing counter and held offsets at 5294–5408.",
       "game": "X3",
       "finding": "The 5,515-input CPU run has 5,482 player updates. The last orbiter still blocks a fresh L edge on 1205.",
       "evidence": [
@@ -36,7 +36,8 @@
         "../native-x3-frost-spark/README.md",
         "../native-x3-frost-rotor/README.md",
         "b167-x3-frost-managed.md",
-        "b167-x3-earth.md"
+        "b167-x3-earth.md",
+        "b167-x3-child.md"
       ],
       "topic": "Frost Shield",
       "basis": "Playback"
@@ -898,29 +899,31 @@
       "id": "B91",
       "line": 195,
       "status": "Testing",
-      "next": "Compare both records, palette and stem origin at every height on all seven placements.",
+      "next": "Check stage palettes on all seven markers, draw order on 143–151 and the independent stem and charge releases through 157.",
       "game": "X2",
-      "finding": "Event 11 reserves the stem at $1818 on visit 1 and submits it on visit 2. The managed source skips the reservation.",
+      "finding": "At marker 11 all 610 sampled body states agree. Each direction lacks 303 stem and 9 charge submissions in b278f85d. Pose 35 reaches 56 pixels below the body.",
       "evidence": [
+        "b91-solar-attachments.md",
         "../native-sole-solar/README.md",
         "x2-solar-weapons.md"
       ],
       "topic": "Sole Solar stem",
-      "basis": "CPU"
+      "basis": "Compiled"
     },
     {
       "id": "B92",
       "line": 196,
       "status": "Testing",
-      "next": "Check top, side and underside contacts at every phase. Keep the stem and body tests separate.",
+      "next": "Check the support range X=1014–1048, previous mask, direction while carrying X, side kicks and underside. Keep the stem out of the body response.",
       "game": "X2",
-      "finding": "A phase-specific solid probe carries X and permits a side kick. The source profile has damage 2 and defaults to nonsolid.",
+      "finding": "b278f85d makes contact on 96 and takes 2 HP on 97. X2 USA corrects Y on 98 and carries X on 143–184. Suppressing contact damage alone still leaves the beam 30 pixels high at 206.",
       "evidence": [
+        "b92-solar-contact.md",
         "../native-sole-solar/support.md",
         "x2-solar-weapons.md"
       ],
       "topic": "Riding Sole Solar",
-      "basis": "CPU"
+      "basis": "Compiled"
     },
     {
       "id": "B93",
@@ -1483,6 +1486,8 @@
       "topic": "Weapon recontact",
       "basis": "Compiled",
       "evidence": [
+        "b167-strike-chain.md",
+        "b167-x3-child.md",
         "b167-spin-assembly.md",
         "b167-spin-wheel.md",
         "b167-speed-burner.md",
@@ -1503,8 +1508,8 @@
         "x2-solar-weapons.md",
         "b167-x3-earth.md"
       ],
-      "finding": "On the second Pararoid, the native wheel can hit the same armor at 2512 and 2523. The ordinary and charged-fragment amounts are 25 and 50. Both managed controls return 2. A changed launch can select a reflecting guard.",
-      "next": "Check X2 live re-entry, Sonic Slicer on four inhibited visits and damage against Sole Solar. In X3 isolate the first arc choice at 2973 from the landing at 4384 and detached weapon column at 5032."
+      "finding": "One X2 chain tip kills both swimmers in one pass. The second check fails at routine 6 in b278f85d. Ordinary costs 128 versus 256 and charged 112 versus 128. The second Pararoid also accepts wheel hits at 2512 and 2523.",
+      "next": "Check changing X2 guards, Sonic Slicer on inhibited visits and damage against Sole Solar. In X3 compare the arc slot at 2973 and the landing at 4384 separately from the two responses at 5032."
     },
     {
       "id": "B168",
