@@ -73,8 +73,16 @@ def sampling(op, mode, cycles):
     raise ValueError(f"Unreviewed interrupt candidate {op} {mode} {cycles}")
 
 
+def masked_rtl(end, edge):
+    """$7E:26D1 restores NMITIMEN after sampling. The following RTL can accept the NMI."""
+    require(end-edge >= 44 and not (end-edge) % 2, "Expected a complete RTL after V225")
+    return 0x7E26D4, end-edge-44, end-edge-8, end-edge
+
+
 class TraceGame(ready.TaskTrace):
     """Keep the task stacks separate across ordinary and retained posts."""
+
+    final_cycle = staticmethod(sampling)
 
     def __init__(self, p, observe):
         self.observe = observe
@@ -106,6 +114,10 @@ class TraceGame(ready.TaskTrace):
             Trace.append(self, pc)
         else:
             super().append(pc)
+        # A command can straddle V225 while NMI is masked. Charge both busy
+        # loops before testing the RTL after the $4200 write in Game.execute.
+        if 0x7E26A8 <= pc <= 0x7E26D4:
+            return
         if self.edge is None or self.elapsed < self.edge:
             return
         if self.sample is None:
@@ -115,7 +127,7 @@ class TraceGame(ready.TaskTrace):
         if self.elapsed < self.edge+6:
             return
         op = p.executed[pc, p.p & (M | X)]
-        last, implied = sampling(op.mnemonic, moth.asm.OPCODES[op.raw[0]][1], self.elapsed-before)
+        last, implied = self.final_cycle(op.mnemonic, moth.asm.OPCODES[op.raw[0]][1], self.elapsed-before)
         point = self.elapsed-last-self.edge
         if point >= 6:
             self.accepted = True
@@ -162,6 +174,7 @@ class Field:
 
 
 class Game(hold.MothTask):
+    dma_sites = moth.DMA
 
     def __init__(self, image, low, observe=None):
         super().__init__(image, low)
@@ -185,9 +198,9 @@ class Game(hold.MothTask):
                 size |= value << 8
             elif addr == 0x06420B:
                 delay, site = next(pending)
-                require(value == 1 and size and site+3 in moth.DMA, "Unexpected DMA")
+                require(value == 1 and size and site+3 in self.dma_sites, "Unexpected DMA")
                 at = cx.stamp(phase, offset+delay-14+dma_cost(phase.origin+offset, schedule))
-                strobes.append((moth.DMA[site+3], size, at))
+                strobes.append((self.dma_sites[site+3], size, at))
                 schedule.append((delay+94, 6 if self.byte(site+3) == 0x8A else 8, size))
                 size = 0
         require(len(schedule) == len(self.trace.dma), "Missing strobe")
@@ -269,7 +282,19 @@ class Game(hold.MothTask):
         if target == cx.RETURN:
             command = self.command(phase, start)
             now += command.cost.extra
-            require(now < hold.WINDOW-4*phase.odd, "Interrupt in command polls")
+            edge = hold.WINDOW - 4*phase.odd
+            if now >= edge:
+                # No low-WRAM stores from the interrupt mask through the RTL.
+                # The zero-retry trace has already popped the return stack.
+                shadow = self.byte(0xC3)
+                writes = [v for a, v in self.writes if a & 0xFFFF == 0x4200]
+                require(shadow & 128 and writes[-2:] == [shadow & 1, shadow] and
+                        tr.elapsed - tr.start[0x7E26D4] == 44 and
+                        start + tr.start[0x7E26A8] < edge <= start + tr.start[0x7E26CD] + command.cost.extra,
+                        "Unreviewed masked command boundary")
+                tr.sample = low_wram(self)
+                tr.poll = masked_rtl(now, edge)
+                tr.accepted = True
             return visits, now, ready.IDLE, command
         if self.byte(0x09CE):
             # The decoder yielded with a retained post. Re-enter directly.
@@ -293,7 +318,9 @@ def advance(p, phase, pc, offset, pads):
     target = cx.RETURN
     carry = []
     for pad in pads:
-        require(100 <= offset < 160 and not offset % 2, "Unexpected vector phase")
+        masked = pc == cx.RETURN and p.trace.poll and p.trace.poll[0] == 0x7E26D4
+        require(not offset % 2 and (offset == p.trace.poll[-1]+94 if masked else 100 <= offset < 160),
+                "Unexpected vector phase")
         visits, now, kind, strobes, cpu, dma = p.service(pc, phase, offset, pad)
         pads_at_rti = tuple(p.word(a) for a in (0xA8, 0xAA, 0xAC))
         command = None

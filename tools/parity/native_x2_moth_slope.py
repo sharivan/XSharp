@@ -17,7 +17,7 @@ BASE = game.DEST.parent
 DEST = BASE / "p01-moth-slope"
 LOW, LAST = 8192, 568
 ROUTES = ("begin with neons", "begin with burner", "reaching the capsule", "capsule", "slope jumps")
-SLOPE = ROUTES[-1]
+REACH, SLOPE = ROUTES[2], ROUTES[-1]
 BODY, ENDS = 0x0D18, 0x10D8
 FIXED = (0x0B08, 0x0B28, 0x0AE8)
 MARKER = 2976
@@ -77,11 +77,11 @@ def survey(root):
     return dict(spans=spans, joins=matches)
 
 
-def pads(archive):
+def pads(archive, length=LAST):
     with ZipFile(archive) as z:
         lines = z.read("Input Log.txt").decode("utf-8-sig").splitlines()
-    require(lines[:2] == ["[Input]", cx.nmi.KEY] and lines[-1] == "[/Input]" and len(lines) == LAST+3,
-            "Unexpected slope input format")
+    require(lines[:2] == ["[Input]", cx.nmi.KEY] and lines[-1] == "[/Input]" and len(lines) == length+3,
+            "Unexpected Moth input format")
     return tuple(map(cx.nmi.buttons, lines[2:-1]))
 
 
@@ -100,20 +100,21 @@ def timing(phase, offset, ticks):
 
 
 def push_sample(low, sp, a, elapsed):
-    """PHA M16 writes high at +22 and low at +30. Writes at H0 have not committed yet."""
+    """A 16-bit PHA or PHY writes high at +22 and low at +30. Writes at H0 have not committed yet."""
     require(1 <= sp < LOW and 0 <= a < 65536 and 22 < elapsed <= 30, "Outside the split word push")
     return low[:sp]+bytes([a >> 8])+low[sp+1:]
 
 
 class SlopeTrace(game.TraceGame):
     def append(self, pc):
-        if pc != 0xB2EF or self.edge is None or not 22 < self.edge-self.elapsed <= 30:
+        if pc not in (0xB2EF, 0xB2CD) or self.edge is None or not 22 < self.edge-self.elapsed <= 30:
             return super().append(pc)
         before = self.elapsed
         super().append(pc)
-        require(not self.p.p & game.M and self.elapsed-before == 30 and self.sample is not None,
+        flag, value = (game.M, self.p.a) if pc == 0xB2EF else (game.X, self.p.y)
+        require(not self.p.p & flag and self.elapsed-before == 30 and self.sample is not None,
                 "Unexpected stack push at the interrupt edge")
-        self.sample = push_sample(self.sample, self.p.s, self.p.a, self.edge-before)
+        self.sample = push_sample(self.sample, self.p.s, value, self.edge-before)
         self.p.splits.append([pc, self.p.s, before+22-self.edge, self.elapsed-self.edge])
 
 
@@ -142,9 +143,11 @@ class Slope(game.Game):
         return game.Command(phase.display, count, parts, ticks, first-meters, entry-first, start+entry, cost)
 
 
-def restore(image, data):
+def restore(image, data, route=SLOPE, *, task=Slope):
     """Read the initial CPU, clocks, low WRAM and active event and slot bookkeeping."""
     require(sha1(image).hexdigest() == moth.asm.REVISIONS["X2"], "Unexpected X2 revision")
+    require(route in (REACH, SLOPE), "Unreviewed Moth archive entry")
+    operand = route == REACH
     spans = ((0, LOW), (0xFA00, 0xFE00), (0xFFFE, 0xFFFF), (0x18000, 0x18400), (0x1D000, 0x1D002))
     wanted = {addr//rx.PAGE for addr in (rx.CPU, rx.COUNTER, rx.SMP)}
     for a, b in spans:
@@ -163,9 +166,10 @@ def restore(image, data):
     origin = field(rx.COUNTER, 8)
     phase = moth.vblank_phase(1, origin)
     clock = rx.Seed(origin, 1, 0, 0, field(c+0x48, 8), field(rx.SMP+0x20, 8), field(rx.SMP+0x28, 8, True))
-    require(phase.origin == origin and phase.odd and (clock.cpu_rate, clock.receiver_rate) == (21477272, 2050560),
+    require(phase.origin == origin and phase.odd != operand and (clock.cpu_rate, clock.receiver_rate) == (21477272, 2050560),
             "Different VBlank position or clock rates")
-    require((field(c+8, 3), field(c+0x28, 3)) == (0x8101, 0x8100), "Expected the suspended LDA opcode fetch")
+    require((field(c+8, 3), field(c+0x28, 3)) ==
+            (0x8101 + operand, 0x8100 + operand), "Expected the suspended LDA fetch")
     flags = take(c+25, 8)
     status = sum(bit << i for i, bit in enumerate(flags))
     registers = (field(c+12, 2), field(c+14, 2), field(c+16, 2), status, field(c+22, 2), field(c+24), field(c+20, 2))
@@ -173,23 +177,32 @@ def restore(image, data):
             "Expected the waiting CPU in native mode")
     low = take(WRAM, LOW)
     high = {0x7E0000+a+i: b for a, end in spans[1:] for i, b in enumerate(take(WRAM+a, end-a))}
-    p = Slope(image, low, high, registers)
+    p = task(image, low, high, registers)
     # Check the input map, NMI handler and wrapper against the independent copies.
     boot.check_high(data, {a: p.byte(a) for base, size in ((0x7EFFC0, 6), (0x7E2000, 0x5DE), (0x7E2680, 0x55))
                            for a in range(base, base+size)})
-    require(not p.byte(0x09CE) and p.byte(0x1F18) == 3, "Unexpected pending post or load selector")
-    done = rx.trailing_fetch(rx.cpu_page(data), clock.debt)
-    rx.device_phase(data, origin, 8-done)
+    require(not p.byte(0x09CE) and p.byte(0x1F18) == (12 if operand else 3),
+            "Unexpected pending post or load selector")
+    page = rx.cpu_page(data)
+    if operand:
+        require(clock.debt == 4 and int.from_bytes(page[0xED8:0xEE0], "little") == rx.HOST+0x10E977 and
+                int.from_bytes(page[0xF28:0xF30], "little") == rx.HOST+0x11EB17,
+                "Expected the first half of the low operand read")
+        done = 8 + clock.debt
+        rx.device_phase(data, origin, 0)
+    else:
+        done = rx.trailing_fetch(page, clock.debt)
+        rx.device_phase(data, origin, 8-done)
     # LDA $09CE takes 32 clocks. Its last sample occurs at +24 and vectors on completion.
-    require(done in (6, 8) and 24-done >= 6, "Unexpected progress before the interrupt sample")
+    require(done in ((12,) if operand else (6, 8)) and 24-done >= 6, "Unexpected progress before the interrupt sample")
     return p, phase, game.ready.BRANCH, 32-done+94
 
 
-def begin(image, root):
-    row = references()[SLOPE]
+def begin(image, root, route=SLOPE, *, task=Slope):
+    row = references()[route]
     archive = directory(root, row) / "recording.bk2"
     data = rx.read_verified_state(archive, row["movie_sha256"])
-    return (*restore(image, data), pads(archive))
+    return (*restore(image, data, route, task=task), pads(archive, row["inputs"]))
 
 
 def record(p, initial, rows, observed):

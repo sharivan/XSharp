@@ -4250,3 +4250,27 @@ them with `test_x2_snail_door` and a walking player in stage 06.
   as a negative control. It already agrees without either change.
   The two switches are confined to the test fixture. Check other
   profiles and doors separately before extending either rule.
+
+### December 29 · P04 · Interrupted actor on the way to the Moth capsule
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+For another control on the P01 scheduling rule, see the
+[continuous CPU route](p04-moth-reaching.md) and
+[two BSNES replays](p04-moth-replays.md).
+
+The initial state and 967 inputs agree at 968 low-WRAM boundaries.
+There are 927 visits to `$00:CEA4` and 40 repeated player counters.
+Distinguish the 39 outstanding posts from the missed player updates.
+Input 105 finishes the previous sprite command and resumes at
+`$00:D2AA`. On 115 three transfers still run. At 284 unfinished
+actor work moves the camera three pixels while X stays put. Keep
+the suspended actor and camera work when the player skips a visit.
+
+The most sensitive order check is `$08:C9DF` on 636 (D=`$0D18`,
+P=`$04`, V20 H270). On 637 the NMI vector arrives at +108 clocks
+with return PC low word `$8100`. Reordering predicts +132. Both
+Linux playbacks agree on 288,844 callbacks per run and 2,483 DMA
+strobes. Five memory domains and the decoded screens agree at
+seven checkpoints. Each session logged a Waterbox warning and
+two X11 diagnostics. The continuous managed run, remaining
+screen comparisons and Windows rendering check stay open.

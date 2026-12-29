@@ -73,7 +73,11 @@ comparisons with the managed implementation.
   [pickup controls](../native-x3-frost-items/README.md) cover health
   requests and the hold on the player.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
-  without a starting state. For X3, check [the active stack in Catfish](p04-catfish-interrupts.md)
+  without a starting state. On the [way to Moth's capsule](p04-moth-reaching.md),
+  distinguish the repeated count at 105 from the interrupted actor
+  at 284. Use the [two BSNES runs](p04-moth-replays.md) to check
+  the order of the two internal cycles at 636 and the vector at 637.
+  For X3, check [the active stack in Catfish](p04-catfish-interrupts.md)
   before selecting an interrupted slot. The return word can survive a
   completed call. The [Heart Tank prediction](p04-catfish-heart.md)
   follows all 481 inputs, including the 11 live worker returns and
