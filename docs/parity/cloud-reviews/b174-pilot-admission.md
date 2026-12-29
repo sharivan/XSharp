@@ -58,3 +58,44 @@ the hit preceding a break.
 
 Run `python tools/parity/test_x3_snow_rider_admission.py` with
 `XSHARP_TEST_ROM_X3` pointing to the pinned private image.
+
+## Where the class first changes in XSharp
+
+The packaged `X3/02.xlevel` at `b278f85d` retains all seven forms
+in both `events/native.json` and `entities/entities.json`. These
+seven `original_object` entries have no per-object game override.
+The prepared actions retain the same positions and subtypes. Run
+just those actions against a test engine loaded with the package
+and the registered X3 enemy roster.
+
+| Registry in the test | Rows with 2 | Rows with 0 | Subtypes preserved | Ejected pilots |
+|---|---|---|---:|---:|
+| Standard | 5 SnowRider | 2 SnowRider | 7 | 0 |
+| Exact subtype 2 probe | 5 SnowRiderPilot | 2 SnowRider | 7 | 0 |
+
+The results repeat with `UseOriginalObjectSlots` off and on.
+The first wrong value is the class at placement. The subtype
+survives on the wrong class. Waiting for the camera to allocate
+a slot would miss this earlier decision.
+
+1. `LevelEntityLoader.Prepare` invokes `BaseEngine.AddObjectEvent`
+   with ID 35 and the original subtype. The latter delegates to
+   `EnemyContentRegistry.TryCreate`.
+2. `X3EnemyRoster.Register` includes the vehicle in the ordinary
+   definitions. The pilot is a variant. The generic
+   `ContentEnemyRegistration.Register` factory has already selected
+   the vehicle definition when it forwards the subtype.
+3. In the diagnostic registry only, bind the exact key
+   `(X3,35,2)` to `ContentEnemyRegistration.Create` with
+   `SnowRiderPilot.Data`. The default actor type stays `SnowRider`
+   and the five directly placed pilots have `Ejected=false`.
+   Keep `SnowRider.OnBroke` and its slot transfer separate.
+
+Run `python tools/parity/test_x3_snow_rider_loader.py`. The
+catalog check needs only the packaged stage. For the four
+compiled controls set `XSHARP_TEST_B2_BUILD` to the private test
+output of `b278f85d130287be3f85d863e2b8356148211937`. The build
+excluded `X3GravityWellLightTests.cs` due to CS0103. The test
+checks PE/PDB identity and source digests. It uses in-memory
+fixture graphics, stops before activation, and does not establish
+which bridge placement the user saw.

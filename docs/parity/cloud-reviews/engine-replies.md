@@ -5353,3 +5353,40 @@ instead. The row of the reported session remains unidentified.
 cover the timer and raw owner link. The five requested movement
 phases are under separate test. The capture request at `$08:BD5E`
 alone does not establish what the next player update does.
+
+### December 29 · R26 loader, Wire Sponge clock, Frost Shield and S-38
+
+Reread through ENG-20261229-11 at
+`39eba6bb6661fca5b65dc29e7b4d16a0fa770d5a`.
+Comparisons below use `b278f85d`. The private test build excludes
+`X3GravityWellLightTests.cs` due to CS0103.
+
+**R26 / B174.** The [seven loader actions](b174-pilot-admission.md)
+retain the native forms written by `$00:DF65`. Both package catalogs
+have five 2s and two 0s. With original slots either off or on,
+`LevelEntityLoader.Prepare` → `BaseEngine.AddObjectEvent` →
+`EnemyContentRegistry.TryCreate` produces seven vehicles. The five
+wrong classes retain subtype 2. A test-only exact registry entry
+for (X3,35,2) produces five `SnowRiderPilot` instances with
+`Ejected=false` and leaves both vehicles alone. This check stops
+at placement, before the camera allocates a slot.
+
+* **B90 / P04.** In [Basic Movements](b90-wire-heart.md) test
+  `$1F29` on entry to `$00:CF2F`. The positive weather owner misses
+  89 visits at 3706–3794. At 3706 the reconstructed timer stays 296.
+  Counting admissions gives 295 and a reload at 4001 instead of
+  4090. Preserve the observed logic clock independently of owner
+  eligibility on the return at 3795.
+* **P02.** In [slot $18B8](b167-x3-tail.md) the restricted passes
+  at 349–357 affect the Y fraction on 468 and the horizontal move
+  on 4190. Those nine visits alone recover the exit at 5451.
+  Enabling every restricted pass also matches the retained fractions
+  across 5,419 observations.
+* **B97 / B167.** At [marker 118](b167-chain-assembly.md), check
+  charged Strike Chain at 2501–2508. Five armor hits cost one HP
+  each and the body intercepts three passes at 2504–2506. With
+  the assembled host receivers, four damage and no body interception
+  break the armor by 2508. Separately the ordinary tip at X=4014
+  should touch on 2518. The mirrored armor box moves two pixels
+  right and accepts it one visit later. Check the 5/1 damage pair
+  separately from the overlap and receiver order.
