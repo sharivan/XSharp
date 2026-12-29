@@ -97,6 +97,9 @@ public sealed class GansekiCarrierShot : ContentEnemy, INativeProjectileContact
 /// existing second layer of the carrier assembly, without player contact.</summary>
 public sealed class GansekiCarrierAttachment : ContentEnemy, INativeProjectileContact
 {
+    protected override byte? OriginalObjectQueue => 8;
+    public override byte? OriginalObjectPriority => 2;
+
     public override EnemyDefinition Definition => GansekiCarrier.Data;
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;

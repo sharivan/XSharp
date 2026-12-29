@@ -8,6 +8,12 @@ namespace XSharp.Enemies.X3;
 /// <summary>Small effect $1E, selector $0D. The carrier releases it when it begins hovering.</summary>
 public sealed class GansekiCarrierExhaust : Sprite
 {
+    protected override byte? OriginalObjectQueue => 6;
+    public override byte? OriginalObjectPriority => 2;
+    // $03:8DA0 submits the effects after the cargo on the same list.
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort effectSlot = 0x1818;
+    protected override int? ObjectSubmissionIndex => effectSlot;
+
     private EntityReference<GansekiCarrier> owner;
     private int tick;
     private bool detached, retiring;
@@ -30,6 +36,7 @@ public sealed class GansekiCarrierExhaust : Sprite
         {
             if (!slots.TryReserveUntilDeath(effect, out var slot))
                 throw new InvalidOperationException("Ganseki Carrier exhaust slot changed during allocation.");
+            effect.effectSlot = slot.Address;
             effect.Origin = slot.ApplyFractions(carrier.Origin);
         }
         effect.owner = Engine.Entities.GetReferenceTo(carrier);

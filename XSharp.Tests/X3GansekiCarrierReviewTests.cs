@@ -288,7 +288,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(engine.Entities.OfType<GansekiCarrierShot>());
     }
 
-    private GansekiCarrier PrepareLoadedRockCarrier(int targetX = 200, int targetY = 80)
+    private void PrepareCarrierRockArt()
     {
         const string sheet = nameof(GansekiCarrierRock);
         PrepareFacingSprite<GansekiCarrierRock>(sheet, "Rock", 1);
@@ -298,6 +298,11 @@ public partial class CommonEnemyIntegrationTests
         var fragment = typeof(RockFragment);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[fragment.AssemblyQualifiedName!] = new(fragment) { Called = true };
         Get<Dictionary<string, int>>("precachedPalettesByName")[sheet] = 0;
+    }
+
+    private GansekiCarrier PrepareLoadedRockCarrier(int targetX = 200, int targetY = 80)
+    {
+        PrepareCarrierRockArt();
         var carrier = PrepareGansekiCarrier(1, targetX, targetY);
         CompleteSpawns();
         carrier.Origin = (128, 80);

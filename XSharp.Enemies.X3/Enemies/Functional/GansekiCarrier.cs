@@ -19,6 +19,9 @@ public enum GansekiCarrierDeployment
 /// <summary>X3 event $35, $3C:AB43. The patrol and the diving pass carry different mines.</summary>
 public sealed class GansekiCarrier : ContentEnemy, IX3WeaponTarget
 {
+    protected override byte? OriginalObjectQueue => 4;
+    public override byte? OriginalObjectPriority => 2;
+
     // $3C:AB6D and $3C:ABD2
     public override bool IgnoresTriadThunderField => Deployment != GansekiCarrierDeployment.Stationary;
 

@@ -16,6 +16,10 @@ public enum GansekiMineDeployment { ThrowLeft, ThrowRight, Drop, CarriedLeft, Ca
 /// <summary>X3 USA $07:C777..CB65. The carrier owns the held position and signals release.</summary>
 public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
 {
+    protected override byte? OriginalObjectQueue => 6;
+    public override byte? OriginalObjectPriority => 2;
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress;
+
     public static EnemyDefinition Data { get; } = new(typeof(GansekiMine),
         new(EnemyMotion.Hop, Health: 5, Damage: 2, Speed: 2.5), nativeAnimation: true)
     {

@@ -12,6 +12,10 @@ namespace XSharp.Enemies.X3;
 /// <summary>The carried $82 form of X3 event $33. Its first floor contact bypasses rolling.</summary>
 public sealed class GansekiCarrierRock : Enemy
 {
+    protected override byte? OriginalObjectQueue => 6;
+    public override byte? OriginalObjectPriority => 2;
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress;
+
     private enum Phase { Held, Falling, Expiring }
 
     private Phase phase;
