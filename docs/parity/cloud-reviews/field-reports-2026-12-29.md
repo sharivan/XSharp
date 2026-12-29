@@ -119,3 +119,15 @@ Received at 13:25 UTC as a clarification of R08.
 Preserve the intended effect. Check the original voice and mixer levels,
 the extraction step, overlap and the playback gain for the charge loop
 and the reported effect. Keep user volume settings unchanged.
+
+## R10. X2 Moth scrap contact, B162
+
+Received at 13:29 UTC. The screenshot shows a scrap corridor with an
+orange door on the right. X stands next to a green pile at floor level,
+another similar pile hangs to the left and two smaller pieces are aloft.
+
+> Na fase do Moth, aparentemente alguns desses detritos que deveriam ser apenas parte do cenário, estão agindo como se fossem inimigos e causando dano ao X.
+
+Identify the object, its actual graphic and the handler that changes HP.
+Compare grounded and airborne pieces with real damaging projectiles before
+changing contact. A similar appearance alone does not establish the actor.
