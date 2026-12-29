@@ -25,7 +25,9 @@ comparisons with the managed implementation.
   reproduce a 73-pixel vertical difference in the Level Sandbox
   camera control at 999a448e. Check the optional bounds controller
   first. The [right ledge and first door](b72-snail-cliff.md)
-  isolate the pulse and the order of the two requests.
+  isolate the pulse and the order of the two requests. The
+  [block dispatcher](b72-snail-impact.md) starts the horizontal
+  shake one visit late, affecting 56 observations per approach.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

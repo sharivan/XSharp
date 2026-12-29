@@ -4156,3 +4156,41 @@ These controls provide the CPU player positions and impact times to
 the managed camera. Live scheduling, XSharp player movement and final
 pixels remain open. The test starts from a placement at (4840,687)
 and uses only controller inputs thereafter on the original CPU.
+
+### December 29 · B72 · CrystalImpact admission and the first tick
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X2, stage 06.** The [actor dispatcher control](b72-snail-impact.md)
+now uses the real `CrystalBlock`, the stage terrain and the ordinary
+controller scheduler. The block reaches the original positions
+including fractions on all 238 live observations. Requests occur
+on 87 and 137 from the left, 49 and 99 from the right.
+
+At 87 the original has already decremented $1E89 to 29 and toggled
+$1E94 to $80. The managed object is pending at 30. Both foreground
+origins read 4719. The first divergence is at 88, with 4720 on the
+CPU and 4717 in the managed effect and foreground observations.
+Ordinary dispatch differs on 56 visits per route. Admitting the
+effect without advancing it differs on 58. Admitting it and taking
+one tick before sampling removes all differences. Verify a single
+first tick and test restarts separately. The event coordinate still
+excludes the pulse. Player positions and unshaken camera origins
+come from the CPU for this comparison.
+
+**B37 and B38, X2.** On stages 00/56, 09/55 and 09/40 the first
+ladder difference under the closed ceiling is on the 25th Up visit
+(340, 389, 410 with admission at zero). The native Y−22 sample
+reads $3B and prevents ascent. At 999a448e the next two managed
+steps move up 376/256 and 120/256 and then hit `BlockedUp`.
+Suppressing only this upward motion when the sample is blocked
+aligns all 1,151 observations in the three short controls. The
+extended 09/40 test also reproduces two remounts. Jump still works.
+The reported loss of Jump needs a separate reproduction.
+
+**P04, Moth capsule.** Sample 603 clears the action but keeps
+the previous image and timer. At 604 $08:C6C7 sets 80, $08:C677
+takes it to 79 and $08:C9C1 clears the high image bit before the
+body update. Check the first idle visit against image 0 and timer
+79. The ladder and capsule tests will accompany their grouped
+research updates.

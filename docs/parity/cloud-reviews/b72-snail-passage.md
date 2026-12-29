@@ -172,9 +172,10 @@ agrees on X throughout. Advancing it starting the following visit
 instead changes 58 horizontal observations on each route. The
 managed `EventScroll` omits the pulse in both controls on 28 visits
 and `PreviousScroll` lacks it on the next 28. The entity supplying
-the impact is created explicitly in the test. Confirm actual
-admission, event scanning and display timing in the live engine
-before changing its pulse schedule.
+the impact is created explicitly in this control. The [block and
+actor dispatcher](b72-snail-impact.md) now isolate the first tick.
+Ordinary dispatch changes 56 observations per window. Confirm the
+shared event scan and final display timing in the live engine.
 
 ## Reproduction
 
