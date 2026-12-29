@@ -11,6 +11,10 @@ center wins over a lateral plate and the rear arm. With the isolated
 [host order](b165-pararoid-draw.md) the plate wins. Moving the rear
 arm cannot repair this pixel while the plate still covers the center.
 
+For the [second encounter](b164-pararoid-return.md), track the
+attachment by ID and pointer. Its new slot changes when the
+chassis runs and which pieces first appear together.
+
 ## How to read the clocks
 
 All inputs through 568 are the private X2 USA Slope Jumps recording.

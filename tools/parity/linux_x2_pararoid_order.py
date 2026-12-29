@@ -447,10 +447,10 @@ class Sight:
         return [self.n, self.own, self.shown, self.min_y, self.max_y, self.first_y, self.last_y]
 
 
-def full_group(step, entries, owners):
+def full_group(step, entries, owners, rank=RANK):
     """Only permute complete contiguous groups with equal priority."""
-    active = [n for n, addr in enumerate(owners) if addr in RANK]
-    if not active or set(owners[i] for i in active) != set(MAIN):
+    active = [n for n, addr in enumerate(owners) if addr in rank]
+    if not active or set(owners[i] for i in active) != set(rank):
         return False
     require(active == list(range(active[0], active[-1]+1)) and
             all(entries[i].priority == 2 for i in active), f"Cannot isolate component order +{step}")
@@ -470,12 +470,12 @@ def horizon(step, plane):
     return [dx, dy, *line]
 
 
-def measure(step, entries, placements, plane, points, rejected, cut, screens):
+def measure(step, entries, placements, plane, points, rejected, cut, screens, *, crowd=CROWD, rank=RANK):
     """Read every overflow row and every on-screen intersection involving a tracked slot."""
     require([p.entry.slot for p in placements] == list(range(16, 16+len(placements))),
             f"Noncontiguous OAM slots +{step}")
     owners = [0]*16+[p.owner for p in placements]
-    complete = full_group(step, entries, owners)
+    complete = full_group(step, entries, owners, rank)
     lookup = TURN_POINTS if len(screens) == 2 else FORWARD_POINTS
     witness = lookup.get(step)
     sample_point = None
@@ -498,7 +498,7 @@ def measure(step, entries, placements, plane, points, rejected, cut, screens):
     for (x, y), hits in points.items():
         slot, addr = hits[0]
         owner = owners[slot]
-        if owner not in CROWD and not any(owners[i] in CROWD for i, _ in hits[1:]):
+        if owner not in crowd and not any(owners[i] in crowd for i, _ in hits[1:]):
             continue
         layers = plane.layers(x, y)
         label, reveal, target = colors(entries[slot], palette[addr], layers, palette[0])
@@ -507,10 +507,10 @@ def measure(step, entries, placements, plane, points, rejected, cut, screens):
             raise ValueError(f"+{step} at ({x},{y}) {label} {values} expected {target} with {layers}")
         tally[label] += 1
         shown = label.startswith("OBJ")
-        if complete and shown and owner in RANK and (len(hits) > 1 or (x, y) == witness):
+        if complete and shown and owner in rank and (len(hits) > 1 or (x, y) == witness):
             # Do not reschedule the scanline fetch. Change only owner order, keeping the
             # first opaque cell of a given owner, its palette and its real background.
-            other, index = min(hits, key=lambda hit: RANK.get(owners[hit[0]], len(MAIN)))
+            other, index = min(hits, key=lambda hit: rank.get(owners[hit[0]], len(rank)))
             if palette[index] != palette[addr]:
                 changes[f"{owner:X}>{owners[other]:X}"] += 1
             if (x, y) == witness:
@@ -518,7 +518,7 @@ def measure(step, entries, placements, plane, points, rejected, cut, screens):
         previous = set()
         for i, pix in hits:
             current = owners[i]
-            if current not in CROWD or current in previous:
+            if current not in crowd or current in previous:
                 continue
             previous.add(current)
             sample[current].mark(y, current == owner, current == owner and shown)
@@ -527,7 +527,7 @@ def measure(step, entries, placements, plane, points, rejected, cut, screens):
                     tally["restored"] += 1
                     examples.setdefault(f"floor_{current:X}", [x, y, slot, layers[1][0], target[0], target[1]])
                 continue
-            if not shown or owner not in CROWD:
+            if not shown or owner not in crowd:
                 continue
             if palette[addr] != palette[pix]:
                 name = f"{owner:X}>{current:X}"
@@ -602,9 +602,9 @@ def overlap(rows):
     return result
 
 
-def by_actor(rows):
+def by_actor(rows, crowd=CROWD):
     result = {}
-    for address in CROWD:
+    for address in crowd:
         key = f"{address:X}"
         commands = [r for r in rows if key in r["poses"]]
         seen = [r for r in rows if key in r["masks"]]

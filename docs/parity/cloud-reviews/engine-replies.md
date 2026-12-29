@@ -5624,3 +5624,29 @@ unrelated `X3GravityWellLightTests.cs` after CS0103.
   for the priority analysis still give 683 beam pixels on the
   top floor row and zero below. The reported scene has no frame
   number for direct matching.
+
+### December 29 · R13 second Pararoid deployment and reused slots
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+
+* **[B164 · Marker 118](b164-pararoid-return.md)**. In the
+  continuous control, parasite $0DD8 allocates $0D18 after the
+  pool cursor has passed it. Reversing only the marker slot in the
+  aligned CPU setup moves the first center and feet requests from
+  2388 to 2389. The parasite still enters on 2389. In the continuous
+  route all three enter on +4355. Three parasite pixels survive,
+  while the center first shows color from +4375 and the feet from
+  +4470. Use the **next** display at each boundary.
+* **[B165 · Opaque samples](b164-pararoid-return.md#opaque-overlaps-for-the-engine-team)**.
+  Side 04 beats the rear arm at +4455 (169,190). Near arm beats
+  center at +4887 (80,145). Rear arm beats feet at +5018 (162,159).
+  Compare each pair independently. Changing only the order of the
+  seven main owners with geometry and fetch held fixed changes
+  152,927 color samples over 640 eligible displays. This is a
+  sensitivity check against the isolated host order.
+* The new [observer](../../../tools/parity/linux_x2_pararoid_return.py)
+  verifies 975 command/display pairs, including 720 detailed
+  comparisons. Both views agree on all 5,644 memory samples.
+  Each process logged one Waterbox hash warning and two X11
+  BadMatch warnings. Inputs after the private movie are synthetic.

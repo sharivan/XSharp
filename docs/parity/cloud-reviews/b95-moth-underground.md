@@ -6,8 +6,11 @@ advance on 2486.**
 
 This is the aligned second-room fixture at stage 01 marker 118.
 Its visit numbers belong to the existing [receiver controls](../../../tools/parity/test_x2_pararoid_receivers.py).
-Only the [first room](b95-moth-parts.md) has a synthetic route
-from the recorded boundary.
+The [first room](b95-moth-parts.md) and the later
+[second-room continuation](b164-pararoid-return.md) both start at
+the same recorded boundary. The continuous second room allocates
+the parent after the chassis in slot order. The isolated fixture
+below places the parent first.
 
 ## Shared origin and delayed parts
 
