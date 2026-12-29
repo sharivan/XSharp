@@ -109,6 +109,72 @@ class CrusherRecordingTests(unittest.TestCase):
                 self.assertEqual((ram[0xD6A], ram[0xD2A]), (2, 8))
                 self.assertIn((arm_attr, cab_attr), ((0x39, 0x29), (0x31, 0x21)))
 
+    def test_visible_high_bg2_hides_the_cab_but_not_the_arm(self):
+        from linux_x3_tunnel import pixels, stage_cell, u16, visible_objects
+
+        run = "hcParts1"
+        ram = self.data(run, 26233, "WRAM")
+        vram, oam, cgram = [self.data(run, 26234, domain) for domain in ("VRAM", "OAM", "CGRAM")]
+        x1, y1, x2, y2 = (u16(ram, address) for address in range(0xB5, 0xBD, 2))
+        screen = pixels(self.root/run/"26234.png")
+        # Count only cases where the two possible colors differ. Resolve
+        # the OBJ at each pixel in OAM order before testing its priority.
+        counts = {2: 0, 3: 0}
+        for (x, y), (priority, obj, slot) in visible_objects(vram, oam, cgram).items():
+            high, index = stage_cell(vram, 2, x+x2, y+y2+1)
+            if not high or not index or stage_cell(vram, 1, x+x1, y+y1+1)[0]:
+                continue
+            track = u16(cgram, 2*index) & 0x7FFF
+            if obj == track:
+                continue
+            self.assertIn(slot, range(38, 61) if priority == 2 else range(18, 30))
+            counts[priority] += 1
+            offset = (256*y+x)*4
+            color = sum((screen[offset+c] >> 3) << (5*c) for c in range(3))
+            self.assertEqual(color, track if priority == 2 else obj, (x, y, slot))
+        self.assertEqual(counts, {2: 505, 3: 524})
+
+    def test_treads_follow_the_reused_record_and_keep_the_bg_palette_on_hits(self):
+        from linux_x3_tunnel import stage_cell, u16
+
+        # The cab bobs on a separate animation. The BG2 strip advances
+        # only on a change to the tread record's integer X coordinate.
+        for name, end in (("hcParts1", 26550), ("hcUp1", 26400)):
+            flashes = moves = 0
+            previous = None
+            for frame in range(26126, end+1):
+                ram = self.data(name, frame, "WRAM")
+                x, y = u16(ram, 0xD9D), u16(ram, 0xDA0)
+                self.assertEqual((u16(ram, 0xB9), u16(ram, 0xBB)),
+                                 (u16(ram, 0xB5)+0xB80-x, u16(ram, 0xB7)+0x1B0-y))
+                if previous is not None:
+                    old_x, pose = previous
+                    moves += int(x != old_x)
+                    self.assertEqual(ram[0xDCE], (pose + (x < old_x) - (x > old_x)) % 3)
+                previous = (x, ram[0xDCE])
+                flashes += int(ram[0xD29] == 0x21)
+                palette = self.data(name, min(frame+1, end), "CGRAM")[98:128]
+                self.assertEqual(sha256(palette).hexdigest().upper(),
+                                 "D69F94732DBF7E16483AE75A79DD995ABBE41BFE6B312E5CE0B8E756CAF87AFA")
+            self.assertEqual((moves, flashes), (108, 89 if name == "hcParts1" else 0))
+
+        for frame, expected in enumerate((
+                "E04CFF187460FDBFCBD08D0E37CDADADFC991C83870426582EE2AF9354291106",
+                "AA9054188A50D26660160B292753B574A1E1911EBD51ECA0E9CFFEA9DAF234E3",
+                "E9F3E043E64E3056DCFF5D4B28BF2DF7004E281B8D136F63EA6DFC3C7C9F462B"), 26230):
+            vram = self.data("hcParts1", frame, "VRAM")
+            indices = bytearray()
+            for row in range(3):
+                for col in range(6):
+                    for y in range(16):
+                        for x in range(16):
+                            high, index = stage_cell(vram, 2, 336+16*col+x, 144+16*row+y)
+                            if index:
+                                self.assertTrue(high)
+                                self.assertEqual(index // 16, 3)
+                            indices.append(index)
+            self.assertEqual(sha256(indices).hexdigest().upper(), expected)
+
     def test_original_pixels_at_actor_origin(self):
         from linux_x3_tunnel import object_colors
 

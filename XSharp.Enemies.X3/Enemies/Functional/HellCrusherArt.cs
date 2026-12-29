@@ -62,7 +62,5 @@ public sealed partial class HellCrusher
             };
         CurrentAnimation.CurrentFrame = BodyPose;
         Animating = false;
-        TreadPose = tracks is Track.Outbound or Track.Return or Track.Align ||
-            Action is Phase.Recover or Phase.BackUp or Phase.Entering ? age / 2 % 3 : 0;
     }
 }

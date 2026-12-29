@@ -688,6 +688,9 @@ internal static class LevelAnimationSmoke
         var chassis = parts.Single(p => !p.IsArm);
         Require(arm.Visible && chassis.Visible && arm.Origin == boss.PixelOrigin - (2, 0) &&
             chassis.Origin == boss.BasePosition && chassis.HitboxPartCount == 2, "Incorrect arm or tread placement.");
+        Require(chassis.ControlsBackground && chassis.UpperBackgroundOverActors && !chassis.CurrentAnimation.Visible &&
+            chassis.BackgroundCameraPosition == engine.Camera.LeftTop.RoundToFloor() + (0xB80, 0x1B0) - chassis.PixelOrigin,
+            "Hell Crusher's tread page was not following the base.");
         player.Origin = (4200, 1424);
         Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Charge, 61);
         startCycle = engine.FrameCounter - 1;
@@ -768,7 +771,7 @@ internal static class LevelAnimationSmoke
         player.Hurt(boss, 32);
         Require(boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Defeat && boss.IgnoreShots, "Missing defeat phase.");
         Until(() => !boss.Alive, 690);
-        Require(!arm.Alive && !chassis.Alive && !player.InputLocked &&
+        Require(!arm.Alive && !chassis.Alive && !chassis.ControlsBackground && !player.InputLocked &&
             !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive) &&
             !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherLink>().Any(d => d.Alive),
             "Encounter left input locked, drills active or orphaned links.");

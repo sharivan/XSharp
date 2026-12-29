@@ -82,7 +82,8 @@ It keeps moving past the shaft, so the exact OAM slots differ there.
   The visible arm accounts for 1387 pixels including 385 differing
   overlap pixels, all consistent with the arm in front at the
   core's color precision. The treads use the room map and +$12 =
-  $0C. The engine keeps their existing proxy underneath the chassis.
+  $0C. The [moving high BG2 page](tunnel-rhino/README.md#hell-crusher-treads)
+  covers the body on OBJ2 while the arm on OBJ3 stays in front of it.
   See [the actor sweep](../../../tools/parity/test_x3_hell_crusher.py)
   and [destruction checks](room-defeat.md).
 * In the horizontal attack the head uses OBJ3 queue 0, the arm and

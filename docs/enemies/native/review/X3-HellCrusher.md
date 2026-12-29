@@ -77,7 +77,7 @@ After the track state runs, $3C:A4E9 tests bit 0 of +2C. Only a rider receives t
 
 The [two controller-only recordings](../../../parity/cloud-reviews/tunnel-rhino/README.md#hell-crusher-assemblies) confirm group $B5 with graphics $A9 and palette $1D8. The runtime builds the torso, arm, drill heads, links and impact debris from the ordered parts. The arm uses OBJ3 and queue 2. The cab uses OBJ2 and queue 8. Their animation scripts can differ by one visit in a rush. Backing up keeps both still. The post-attack fold selects cab image 1 without lifting the arm.
 
-The links at $12:DF25 and $12:DF2E each repeat a tile. The level test checks both halves of each decoded texture against the source hashes for $BC and $BD. Tread rendering and the full encounter still need separate verification.
+The links at $12:DF25 and $12:DF2E each repeat a tile. The level test checks both halves of each decoded texture against the source hashes for $BC and $BD. [Tread checks](../../../parity/cloud-reviews/tunnel-rhino/README.md#hell-crusher-treads) cover scroll, movement, three sets of BG2 maps and palette retention when hit. The full encounter is still outside the verified movie set.
 
 ## Regression coverage
 

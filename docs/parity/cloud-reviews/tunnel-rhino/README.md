@@ -131,6 +131,43 @@ the first 8192 WRAM bytes are needed for the actor checks.
   visits. The following two poses each last six. CPU tests check both
   horizontal attacks and the full and exhausted effect banks.
 
+## Hell Crusher treads
+
+The separate track record sets +$12 to $0C and leaves OBJ submission
+disabled. At $3C:A763 it scrolls a high-priority BG2 strip independently
+of the upper body. In the two attack branches, 425 and 275 consecutive
+observations starting at input 26126 satisfy both equations.
+
+```text
+BG2HOFS = camera X + $0B80 - track X
+BG2VOFS = camera Y + $01B0 - track Y
+```
+
+The stage already contains the map in scene 8. The 96×48 region starts
+at ($0B50,$0190). The first visible line accounts for the SNES one-line
+offset. Four consecutive 16×16 cells at ($0B60,$01B0) change together.
+The first map of each set is $3C, $48 or $4C. As the integer X changes,
+the phase advances once to the left or retreats once to the right,
+regardless of speed. It holds at rest. A reused record that retains
+$C3 in X adds a movement to the entrance, changing the resting phase.
+
+* Inputs 26230–26232 cover all three arrangements. Extract 18 maps in
+  row order, then 16×16 pixels per map, with transparent indices set
+  to zero. Each result contains 2,248 opaque pixels on high BG2.
+  `X3HellCrusherTrackTests.cs` compares the resulting SHA-256 values to
+  the engine's live layout and indexed tile atlas.
+* The room uses palette selector 3. The 15 visible entries at CGRAM
+  $62–7F remain fixed even during the 89 visits with the cab's hit
+  palette. The test compares the loaded colors as little-endian BGR555.
+* At input 26234, resolve OAM order first and discard identical colors.
+  High BG2 wins over 505 differing pixels on the cab (OBJ2, slots
+  38–60). The arm (OBJ3, slots 18–29) wins at 524 pixels over the
+  same page. This order is specific to the room's mode 1 display.
+* The engine keeps a solid actor for support and contact. Its second
+  drawing path is disabled while BG2 owns the tracks. Rooms without
+  the four identifying map cells retain the sprite fallback. Removing
+  the actor releases the scroll override.
+
 ## Reproduce privately on Linux
 
 Use a fresh directory outside Git with several GiB of free space, the

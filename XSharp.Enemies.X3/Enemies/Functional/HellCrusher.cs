@@ -74,6 +74,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         Action = Phase.Waiting;
         Impacts = age = ticks = defeatTick = flash = armAge = retractAge = baseTimer = 0;
         tracks = Track.Attached;
+        TreadPose = 0;
         side = top = null;
         impactWait = null;
         waitingPlayer = null;
@@ -189,7 +190,9 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 break;
             case Phase.Entering:
                 Origin += Velocity;
+                var previous = BasePosition;
                 BasePosition = PixelOrigin + (0, 32);
+                UpdateTreads(previous);
                 if (PixelOrigin.X >= room.X + 144) return;
                 ReleaseInput();
                 Set(Phase.Idle, 60);
@@ -245,7 +248,9 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         }
         AdvanceBody();
         AdvanceArm();
+        var previous = BasePosition;
         AdvanceTracks();
+        UpdateTreads(previous);
         Pose();
         if (Visible)
         {
@@ -443,6 +448,14 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         if (!horizontalReady || !armFired) return;
         if (++retractAge == 1) PlayNativeSound(0x32, "Retract arm");
         if (retractAge >= 19 && tracks == Track.Attached) raised = false;
+    }
+
+    // $3C:A763 advances one phase per changed integer X, even if
+    // the base moves several pixels. A stopped belt keeps its phase.
+    private void UpdateTreads(Vector previous)
+    {
+        int delta = previous.X.Floor() - BasePosition.X.Floor();
+        if (delta != 0) TreadPose = (TreadPose + (delta > 0 ? 1 : 2)) % 3;
     }
 
     private void AdvanceTracks()

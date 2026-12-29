@@ -11,7 +11,7 @@ namespace XSharp.Enemies.X3;
 
 // $3C:A674 allocates two ordinary enemy records. The arm is decorative.
 // The tracks keep their own floor position when the body rises.
-public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContactSource
+public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContactSource, IBackgroundScrollSource
 {
     private Direction contact;
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
@@ -23,10 +23,44 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
     public override byte? OriginalObjectPriority => IsArm ? (byte)3 : null;
     public override byte? OriginalObjectPalette => IsArm ? (byte)4 : null;
 
+    // $3C:A171 hides this actor's OBJ. $3C:A763 scrolls the upper BG2
+    // page with the base, independently of the cab and its damage flash.
+    private bool trackPage;
+    public bool ControlsBackground => trackPage && Alive && !MarkedToRemove;
+    // Mode 1 puts high BG2 above OBJ2 (cab) and below OBJ3 (arm).
+    public bool UpperBackgroundOverActors => true;
+    public bool RepeatHorizontally => false;
+    public Vector BackgroundCameraPosition => Engine.Camera.LeftTop.RoundToFloor() + (0xB80, 0x1B0) - PixelOrigin;
+
+    private bool UpdateTrackPage(int pose)
+    {
+        if (Engine.CurrentGame != OriginalGame.X3 || Engine.CurrentStage != 7)
+            return false;
+        var layout = Engine.World.BackgroundLayout;
+        // Scene 8 has a fixed cap and two fixed end pieces. Their map
+        // indices also give the atlas offset in a combined level package.
+        Vector cap = Consts.WORLD_OFFSET + (0xB60, 0x190);
+        Vector strip = cap + (0, 32);
+        int offset = (layout.GetMapFrom(cap)?.ID ?? -1) - 0x46;
+        if (offset < 0 || layout.GetMapFrom(cap + (16, 0))?.ID != offset + 0x47 ||
+            layout.GetMapFrom(strip - (16, 0))?.ID != offset + 0x51 ||
+            layout.GetMapFrom(strip + (64, 0))?.ID != offset + 0x50)
+            return false;
+
+        int first = offset + (pose switch { 1 => 0x48, 2 => 0x4C, _ => 0x3C });
+        for (int col = 0; col < 4; col++)
+        {
+            var at = strip + (16 * col, 0);
+            var map = layout.GetMapByID(first + col);
+            if (layout.GetMapFrom(at) != map)
+                layout.SetMapLocal(at, map);
+        }
+        return true;
+    }
+
     protected override int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites)
     {
-        // $3C:A171 suppresses the tread actor's OBJ. $3C:A763 updates
-        // the map. Keep the engine's tread graphic underneath the chassis.
+        // A custom room without the BG2 page uses a sprite under the cab.
         if (!IsArm && Owner?.Target is { } body)
             for (int i = 0; i < sprites.Count; i++)
                 if (sprites[i] == body) return i;
@@ -59,6 +93,7 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         ContactDamage = IsArm ? 0 : 2;
         HitResponse = HitResponse.IGNORE;
         contact = Direction.NONE;
+        trackPage = false;
         SetCurrentAnimationByName(IsArm ? "Original" : "Tracks", IsArm ? 11 : 0);
     }
 
@@ -89,9 +124,9 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
             return;
         }
         Visible = body.Visible;
-        PaletteName = body.PaletteName;
         if (IsArm)
         {
+            PaletteName = body.PaletteName;
             Origin = body.ArmPosition;
             CurrentAnimation.CurrentFrame = body.ArmPose;
             return;
@@ -104,6 +139,8 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         Origin = body.BasePosition;
         if (rider != null) rider.Origin += Origin.RoundToFloor() - start;
         CurrentAnimation.CurrentFrame = body.TreadPose;
+        trackPage = UpdateTrackPage(body.TreadPose);
+        CurrentAnimation.Visible = !trackPage;
         if (!Visible || !body.AcceptShots) return;
         HitResponse = HitResponse.ACCEPT;
         // $3C:A4FC and $3C:A50D each test player then weapons with
