@@ -47,7 +47,10 @@ public sealed class X1HomingTorpedoWeapon : X1SpecialWeapon
         foreach (var entity in Engine.Entities)
         {
             if (entity is not Enemy actor || !Tracked(actor) || actor.Spawning || !actor.Visible ||
-                actor is IEnemyProjectile || !Engine.X1WeaponView.Contains(actor.Origin)) continue;
+                // $83:9067 rejects row zero only during acquisition. $83:90AF
+                // keeps an established lock when the active receiver changes.
+                actor.X1WeaponResponseRow is 0 || actor is IEnemyProjectile ||
+                !Engine.X1WeaponView.Contains(actor.Origin)) continue;
             int slot = actor.CameraEventSlotAddress;
             if (slot == 0) slot = 0x10000 + actor.Index;
             else if (slot is < 0x0E68 or >= 0x1228) continue;
@@ -99,15 +102,15 @@ public sealed class X1HomingTorpedoWeapon : X1SpecialWeapon
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        Impact();
+        Impact(IsLethalResponse(enemy, damage));
     }
 
-    public override void Reflect() => Impact();
+    public override void Reflect() => Impact(false);
 
-    private void Impact()
+    private void Impact(bool lethal)
     {
         contact = Origin.RoundToFloor();
         impact = true;
-        Damage = 0;
+        if (!lethal) Damage = 0;
     }
 }

@@ -13,6 +13,12 @@ namespace XSharp.Engine.Entities.Weapons;
 public abstract class X1SpecialWeapon : Weapon, INativeWeaponAttack
 {
     private long initializedFrame;
+
+    // $84:9E7F resolves the response before the receiver can restore HP.
+    // Response 6 leaves +$30 clear for later receivers in this sweep.
+    // Response 8 and reflection both close the slot.
+    protected static bool IsLethalResponse(Enemy enemy, FixedSingle damage) =>
+        !enemy.Invincible && damage > 0 && enemy.Health <= damage;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public SnesObjectSlot NativeSlot { get; set; }
     public Direction InitialDirection { get; set; }

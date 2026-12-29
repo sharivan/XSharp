@@ -50,7 +50,8 @@ public sealed class X1FireWaveWeapon : X1SpecialWeapon
     {
         base.OnHit(enemy, damage);
         control.Contact();
-        Damage = 0;
+        if (!IsLethalResponse(enemy, damage))
+            Damage = 0;
     }
 
     public override void Reflect()

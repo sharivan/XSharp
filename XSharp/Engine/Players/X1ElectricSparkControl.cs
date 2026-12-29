@@ -46,7 +46,10 @@ internal struct X1ElectricSparkControl
     public Vector Origin { get; private set; }
     public Vector Velocity { get; private set; }
     public bool Visible { get; private set; }
-    public bool CanDamage => Visible && Routine == 2;
+    // $83:96A4 resumes routine 2 without reopening +$30. In contrast,
+    // a terrain trigger enters the same split delay with +$30 clear.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool inhibited;
+    public bool CanDamage => Visible && !inhibited && Routine is 2 or 6;
     public byte Image => animation.Image;
     internal NativeWeaponAnimation Animation => animation;
     public int Children { get; private set; }
@@ -75,10 +78,10 @@ internal struct X1ElectricSparkControl
         };
     }
 
-    public void Contact(bool reflect)
+    public void Contact(bool reflect, bool lethal = false)
     {
         if (!CanDamage) return;
-        Routine = reflect ? (byte)4 : (byte)8;
+        Routine = reflect ? (byte)4 : lethal ? (byte)6 : (byte)8;
     }
 
     private void Transition(byte phase)
@@ -118,9 +121,10 @@ internal struct X1ElectricSparkControl
             }
             else Travel(art, 3, new(right ? 8 : -8, 0));
         }
-        else if (Routine == 8)
+        else if (Routine is 6 or 8)
         {
-            // $83:9748 consumes the first impact row on the contact visit.
+            // $83:9748 closes the gate even after a lethal response.
+            inhibited = true;
             animation.Set(art, 0x47, 1);
             if ((animation.Flags & 0x80) != 0) Routine = 10;
             animation.Advance(art);
@@ -129,6 +133,7 @@ internal struct X1ElectricSparkControl
         {
             if (Routine == 4)
             {
+                inhibited = true;
                 Routine = 2;
                 if (!secondary)
                 {

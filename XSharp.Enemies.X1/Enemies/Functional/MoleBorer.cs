@@ -5,6 +5,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -32,6 +33,7 @@ public sealed class MoleBorer : OriginalAnimatedEnemy, IEntitySnapshotListener
     private const byte Acceleration = 0x40;
     public bool UseOriginalTerrainPatches { get; set; } = true;
     public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+    public override bool UsesInclusiveWeaponContact => true;
     private bool firstCut;
     private short upward;
     private byte below, side, airborne, recovery;
@@ -195,9 +197,46 @@ public sealed class MoleBorer : OriginalAnimatedEnemy, IEntitySnapshotListener
         return box;
     }
 
-    private bool DrillOnly(Entity other) =>
-        other != null && HitboxPartCount == 2 && !other.IntersectsHitbox(GetHitboxPart(0)) &&
-        other.IntersectsHitbox(GetHitboxPart(1));
+    private enum ReceiverPart : byte { None, Body, Drill }
+
+    [XSharp.Serialization.NotSerializable] private ReceiverPart scanning;
+
+    // $83:BF51 selects the body. $83:BF9A leaves the drill row in place
+    // until the next actor visit, including the intervening weapon sweep.
+    public override byte? X1WeaponResponseRow => scanning == ReceiverPart.Body ? (byte)9 : (byte)0;
+
+    protected override bool ResolveOriginalWeapons(Weapon[] shots, bool stopAfterContact)
+    {
+        if (Health <= 0 || BreakupTicks != 0)
+            return false;
+        // $83:BF5B and $83:BFA0 each stop at the first weapon. The drill
+        // still runs after a surviving body hit, with the same slot order.
+        try
+        {
+            scanning = ReceiverPart.Body;
+            bool hit = HitFirstX1WeaponPart(shots, 0);
+            if ((hit && stopAfterContact) || Health <= 0 || MarkedToRemove || IsParasitized || IsCrystallized)
+                return hit;
+
+            scanning = ReceiverPart.Drill;
+            return HitFirstX1WeaponPart(shots, 1) || hit;
+        }
+        finally
+        {
+            scanning = ReceiverPart.None;
+        }
+    }
+
+    private bool DrillOnly(Entity other)
+    {
+        if (scanning == ReceiverPart.Drill)
+            return true;
+        if (other == null || HitboxPartCount != 2)
+            return false;
+        return other is Weapon or INativeWeaponAttack
+            ? !IntersectsInclusiveHitboxPart(other, 0) && IntersectsInclusiveHitboxPart(other, 1)
+            : !other.IntersectsHitbox(GetHitboxPart(0)) && other.IntersectsHitbox(GetHitboxPart(1));
+    }
 
     // The ordinary overlap pass precedes movement. $83:BF57 and $83:BF9C use
     // the new pose and coordinates, with the body processed before the drill.
@@ -259,10 +298,17 @@ public sealed class MoleBorer : OriginalAnimatedEnemy, IEntitySnapshotListener
     {
         if (BreakupTicks != 0)
             return false;
-        if ((attacker is XSharp.Engine.Entities.Weapons.Weapon or INativeWeaponAttack) && !IntersectsHitboxes(attacker))
+        if ((attacker is Weapon or INativeWeaponAttack) && !IntersectsInclusiveHitboxes(attacker))
             return false;
         if (!DrillOnly(attacker))
-            return recovery == 0 && base.OnTakeDamage(attacker, ref damage);
+        {
+            // $83:BF5B runs the weapon response before $83:BF6B restores HP.
+            // A tentative lethal hit can still reach the next receiver.
+            if (recovery != 0 && attacker is not (Weapon and INativeWeaponAttack
+                { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1 }))
+                return false;
+            return base.OnTakeDamage(attacker, ref damage) && recovery == 0;
+        }
 
         var previous = HitResponse;
         HitResponse = attacker is INativeWeaponAttack

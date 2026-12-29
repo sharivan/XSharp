@@ -458,6 +458,10 @@ public abstract partial class Enemy : Sprite
     /// Other-game/custom attacks retain their own damage contract.</summary>
     protected virtual bool UsesX1CommonResistance => false;
 
+    /// <summary>The current +$28 row for X1 searches, when the receiver supplies one.
+    /// A live actor can end its collision pass on a different row from its body.</summary>
+    public virtual byte? X1WeaponResponseRow => null;
+
     protected virtual FixedSingle LegacyHealthScale => UseX1StandardBusterDamage ? 0.5 : 1;
 
     protected virtual FixedSingle LegacyContactDamage => ContactDamage;
@@ -538,14 +542,19 @@ public abstract partial class Enemy : Sprite
     // Keep the individual parts, including disjoint parts of a weapon.
     protected internal bool IntersectsInclusiveHitboxes(Entity other)
     {
-        const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
         for (int i = 0; i < HitboxPartCount; i++)
-        {
-            var body = GetHitboxPart(i).RoundOriginToFloor();
-            for (int j = 0; j < other.HitboxPartCount; j++)
-                if (body.IsOverlaping(other.GetHitboxPart(j).RoundOriginToFloor(), closed, closed))
-                    return true;
-        }
+            if (IntersectsInclusiveHitboxPart(other, i))
+                return true;
+        return false;
+    }
+
+    protected bool IntersectsInclusiveHitboxPart(Entity other, int part)
+    {
+        const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
+        var body = GetHitboxPart(part).RoundOriginToFloor();
+        for (int j = 0; j < other.HitboxPartCount; j++)
+            if (body.IsOverlaping(other.GetHitboxPart(j).RoundOriginToFloor(), closed, closed))
+                return true;
         return false;
     }
 
@@ -625,8 +634,32 @@ public abstract partial class Enemy : Sprite
             !(shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3, NativeWeaponIndex: 0x12 } && IgnoresTriadThunderField);
     }
 
+    // $84:9B55 scans one X1 descriptor at a time. Keep unnumbered
+    // shots in their supplied order after the eight original records.
+    protected bool HitFirstX1WeaponPart(Weapon[] shots, int part)
+    {
+        var slots = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.FindX1PlayerWeapons(Engine) : null;
+        int first = int.MaxValue;
+        Weapon selected = null;
+        foreach (var shot in shots)
+        {
+            if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player)
+                continue;
+            int address = slots != null && slots.Pool.TryGetOwnedSlot(shot.Index, out var slot)
+                ? slot.Address : 0x1428;
+            if (address >= first || !shot.CanHit(this) || !IntersectsInclusiveHitboxPart(shot, part))
+                continue;
+            selected = shot;
+            first = address;
+            if (first == 0x1228)
+                break;
+        }
+        selected?.Hit(this);
+        return selected != null;
+    }
+
     // Multi-region receivers must test the same snapshot in each pass.
-    protected bool ResolveOriginalWeapons(Weapon[] shots, bool stopAfterContact)
+    protected virtual bool ResolveOriginalWeapons(Weapon[] shots, bool stopAfterContact)
     {
         bool hit = false;
         foreach (var shot in shots)

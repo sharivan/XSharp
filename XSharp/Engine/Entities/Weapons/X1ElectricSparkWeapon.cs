@@ -45,8 +45,8 @@ public sealed class X1ElectricSparkWeapon : X1SpecialWeapon
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        control.Contact(false);
-        Damage = 0;
+        control.Contact(false, IsLethalResponse(enemy, damage));
+        if (!control.CanDamage) Damage = 0;
     }
 
     public override void Reflect()

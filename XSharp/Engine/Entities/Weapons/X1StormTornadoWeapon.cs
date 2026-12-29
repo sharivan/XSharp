@@ -45,7 +45,8 @@ public sealed class X1StormTornadoWeapon : X1SpecialWeapon
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        Damage = 0;
+        if (!IsLethalResponse(enemy, damage))
+            Damage = 0;
     }
 
     public override void Reflect()
