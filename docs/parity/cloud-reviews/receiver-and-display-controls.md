@@ -65,3 +65,43 @@ shot reflect during departure and return. The hit boundary includes
 turn and reattachment on both sides. The 28 controller cases and
 two player projectile probes include visits 1, 46, 47, 92, 93, 131
 and 132. The attached part uses the boss's own hit path.
+
+## Trapper at the Doppler III floor (R44 and R45)
+
+The [two independent original passes](https://github.com/sharivan/XSharp/blob/fe9eb219/docs/parity/cloud-reviews/b193-trapper-floor.md)
+agree for 118 displayed frames. At the end of two alarms the eighth
+beam segment contributes 683 pixels on the first row of the floor and
+none below that row. The placement still requests the full segment.
+At 4,336 deeper pixels the endpoint flash wins sprite selection first.
+The lower-priority floor then covers the flash.
+
+`31618ef9` links the last segment to that alarm's flash. The flash
+covers eight rows of the 16-pixel segment. The renderer submits the
+remaining region about the original pivot, including on inverted
+sensors. If no flash could be allocated, the renderer keeps the full
+segment. The range, contact and original slot order stay unchanged.
+Stage 12 selects palette 5 and the other sensors retain palette 7.
+
+[Eight submission cases](../../../XSharp.Tests/X3TrapperFloorTests.cs)
+cover the three lengths in both directions, hidden flashes, all five
+beam images and two missed allocations. A further 134 shared cases
+passed. These are renderer calls with memory textures. They leave
+the final desktop composite unverified.
+
+## Doctor Doppler in the last chamber (R46)
+
+The build in the reports predates the registered encounter in
+`e8b4cfce`. The stage has two distinct uses of event $48. The
+approach starts a palette effect. The boss remains dormant until
+the second door closes. A refight in the capsule room must leave
+the doctor and the staging event inactive.
+
+[The package checks](../../../XSharp.Tests/DoctorDopplerStageTests.cs)
+in `2dc75e1b` exercise checkpoint 2 in the campaign and both slot
+modes of the sandbox. [The test approach](../../../XSharp.Tests/DopplerStageRoute.cs)
+positions X before the staging trigger and the door, then uses
+controller input for the crossing. It never calls the boss spawner.
+It checks the opening, lock, first projectile, defeat effects and
+reply. Defeat is requested by the fixture after the first attack.
+Five checks passed. These cases do not establish a complete run from
+the starting checkpoint through the eight refights.
