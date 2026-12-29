@@ -10,9 +10,9 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private VileTransporter? pendingTransport;
+    private IRoomTransferSource? pendingTransport;
 
-    internal void QueueVileTransfer(VileTransporter pad) => pendingTransport = pad;
+    internal void QueueVileTransfer(VileTransporter pad) => RequestRoomTransfer(pad);
 
     // Resolve only catalog or numbered siblings of the installed map.
     // Event data cannot supply an arbitrary destination path.

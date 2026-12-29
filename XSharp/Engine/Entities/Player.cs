@@ -1799,7 +1799,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         PaletteName = Engine.NormalPlayerPalette;
         Velocity = Physics.TeleportSpeed * Vector.DOWN_VECTOR;
         Lives = Engine.GameManager?.Context.Lives ?? X_INITIAL_LIVES;
-        Health = Engine.HealthCapacity;
+        Health = ConsumeRoomArrivalHealth();
         Freezed = false;
         waterIdlePending = resumeDoorIdle = doorFloorReached = doorLanding = false;
         CrossingBossDoor = false;

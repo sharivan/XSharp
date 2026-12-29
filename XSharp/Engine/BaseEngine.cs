@@ -3141,7 +3141,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     if (CurrentLevelPackage?.NativeControllersEnabled != false)
                         foreach (var controller in Content.CreateLevelControllers(CurrentGame, CurrentStage, this))
                             controller.Spawn();
-                    if (CurrentLevelDefinition != null)
+                    if (CurrentLevelDefinition != null && !ReloadingRoom)
                         GameManager?.OnLevelLoaded(this, CurrentLevelDefinition);
                     levelLogicLoaded = CurrentLevelDefinition != null;
                     CurrentLevelDefinition?.OnLoaded(this);
@@ -3155,7 +3155,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 loadingLevel = false;
                 respawning = false;
 
-                if (enableSpawningBlackScreen)
+                if (ReloadingRoom)
+                {
+                    SpawningBlackScreen = false;
+                    FadingControl.Reset();
+                }
+                else if (enableSpawningBlackScreen)
                 {
                     SpawningBlackScreen = true;
                     SpawningBlackScreenFrameCounter = 0;

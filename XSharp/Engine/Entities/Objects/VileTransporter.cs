@@ -6,7 +6,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Objects;
 
 /// <summary>X3 type 0 event $1A, dispatched at $01:ECEC.</summary>
-public sealed class VileTransporter : Sprite, IPlayerSolidContactSource
+public sealed class VileTransporter : Sprite, IPlayerSolidContactSource, IRoomTransferSource
 {
     private enum Step { Waiting, Landing, Oscillating, Hidden, Disabled }
     private Step step;
@@ -116,6 +116,8 @@ public sealed class VileTransporter : Sprite, IPlayerSolidContactSource
     private bool Touches(Box box) =>
         box.Left <= Origin.X + 2 && box.Right >= Origin.X - 2 &&
         box.Top <= Origin.Y + 20 && box.Bottom >= Origin.Y - 20;
+
+    void IRoomTransferSource.Complete() => Complete();
 
     internal void Complete()
     {
