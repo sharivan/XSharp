@@ -352,10 +352,13 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
 
     protected override Box GetHitbox()
     {
-        if (!Rotating) return new(-24, -6, 24, 12);
-        // $04:ED33 indexes the pose with +3A, but the box with twice
-        // the variant in an 8-bit X register (80 -> 00, 81 -> 02).
-        return Mirrored ? new(-32, -6, 32, 12) : new(-24, 0, 24, 24);
+        // $04:CC5C uses the same signed centers for player contact and
+        // shield scans. $D17D, $D15F and $D173 extend right with bit 6
+        // clear. Entity.Hitbox mirrors them when the arc faces right.
+        if (!Rotating) return new(0, -6, 24, 12);
+        // $04:ED33 selects the box by variant. Only $81 sets bit 7,
+        // flipping the vertical center of $D173 from +12 to -12.
+        return Mirrored ? new(0, -6, 32, 12) : new(0, 0, 24, 24);
     }
 
     protected override void DropItems() { }

@@ -359,7 +359,7 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal((FixedSingle)width, box.Width);
                 Assert.Equal((FixedSingle)(spark.Mirrored ? 12 : 24), box.Height);
                 Assert.Equal(spark.Origin.Y - (spark.Mirrored ? 6 : 24), box.Top);
-                Assert.Equal(spark.Origin.X, spark.Direction == Direction.LEFT ? box.Right : box.Left);
+                Assert.Equal(spark.Origin.X, spark.Direction == Direction.LEFT ? box.Left : box.Right);
             }
         }
     }
