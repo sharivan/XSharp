@@ -104,6 +104,8 @@ comparisons with the managed implementation.
   torpedo lock](b167-x1-homing-torpedo.md) with the [Electric Spark
   reflection](b167-x1-electric-spark.md). On [Mad Pecker](b167-x1-pecker.md)
   check the amount, edge inclusion and number of callbacks separately.
+  On [Armor Soldier](b167-x1-armor-soldier.md) inspect the floor
+  before boarding and the direction of the second charged Spark hit.
   In X3 check [the held orb on visit one](b167-x3-ray.md) before testing
   [the second target after a kill](b167-x3-ray-managed.md). With
   [Parasitic Bomb](b167-x3-bomb.md), inspect both parts of Earth
@@ -111,6 +113,8 @@ comparisons with the managed implementation.
   [linked part and its peer](b167-x3-bomb-managed.md) before cleanup.
   On a charged shot compare [target reservations and damage](b167-x3-bees.md)
   with [positions before and after PostSpawn](b167-x3-bees-managed.md).
+  [One unit and no open slot](b167-x3-bees-reserve.md) test different
+  reasons a second child can appear or a paid request can fail.
 - **B190–B193, X3.** Check [the pad-room return](b190-doppler-return.md)
   before checking [the dispenser's one-time read](b190-doppler-gate.md)
   and [the two panels](b190-doppler-panels.md). At the alarms,
@@ -169,7 +173,9 @@ comparisons with the managed implementation.
   before advancing either actor. Then count [the firing parts](p04-sea-parts.md)
   by admitted turn. The launcher reaches age 85 on 660.
   In [the continuation through 805](p04-sea-bubble.md) distinguish
-  the flag on 701, the retained turn on 702 and allocation on 703.
+  the flag on 701, the pause on 702 and allocation on 703.
+  Compare [the first movement after setup](p04-sea-linked-managed.md)
+  for the turret and the bubble on 509 and 705.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
   without a starting state. On the [way to Moth's capsule](p04-moth-reaching.md),
   distinguish the repeated count at 105 from the interrupted actor

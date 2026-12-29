@@ -5735,3 +5735,33 @@ Reread through ENG-20261229-15 at
   hits here. The CPU still delivers both. The .NET 9 probe checks
   496 visits and 48 spawns, excluding `X3GravityWellLightTests.cs`
   due to the missing `StepGravityPlatform` call.
+
+### December 29 · B167 Armor Soldier and Bomb capacity, P04 first movement
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+The two compiled controls below use the private .NET 9 build of
+`b278f85d` with `X3GravityWellLightTests.cs` excluded because
+`StepGravityPlatform` is unresolved.
+
+* **[X1 · Armor Soldier](b167-x1-armor-soldier.md)**. The first
+  floor pass gives pilot Y 1389 on the CPU and 1392 in the host.
+  Boarding is on visits 101 and 100 respectively. While occupied,
+  a nonlethal hit selects row 5 for the next five checks. At the
+  second charged Spark debit, age 23, $84:9EA9 still uses the sign
+  of weapon velocity. The host uses relative X and reverses the
+  impulse in both approaches. Correcting HP alone leaves this error.
+* **[X2 · Sea Canthller](p04-sea-linked-managed.md)**. First compare
+  $1318 on display 509. The host advances its Y by −511/256 pixel
+  during setup. On 705 the bubble is already at the position reached
+  on 707 in the ROM. Keeping spawn callbacks and delaying just the
+  first actor turn of the new shots removes 460 differences and
+  matches all 468 initialized positions. Four pending positions and
+  two retained velocity samples still differ. This isolates the two
+  parts with an external body, camera and player.
+* **[X3 · Bomb capacity](b167-x3-bees-reserve.md)**. With one unit,
+  $11D8 gets the last paid child on t34. The other locked cursor
+  still launches on t40, reusing $1158. With no slot at launch, a
+  request can still cost energy. Check the previous link and the
+  callee's carry separately from the byte comparison at $01:AE24.
+  This capacity check is on the CPU.
