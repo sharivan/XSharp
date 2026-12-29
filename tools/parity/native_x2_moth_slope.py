@@ -17,7 +17,7 @@ BASE = game.DEST.parent
 DEST = BASE / "p01-moth-slope"
 LOW, LAST = 8192, 568
 ROUTES = ("begin with neons", "begin with burner", "reaching the capsule", "capsule", "slope jumps")
-REACH, SLOPE = ROUTES[2], ROUTES[-1]
+REACH, CAPSULE, SLOPE = ROUTES[2:]
 BODY, ENDS = 0x0D18, 0x10D8
 FIXED = (0x0B08, 0x0B28, 0x0AE8)
 MARKER = 2976
@@ -146,9 +146,13 @@ class Slope(game.Game):
 def restore(image, data, route=SLOPE, *, task=Slope):
     """Read the initial CPU, clocks, low WRAM and active event and slot bookkeeping."""
     require(sha1(image).hexdigest() == moth.asm.REVISIONS["X2"], "Unexpected X2 revision")
-    require(route in (REACH, SLOPE), "Unreviewed Moth archive entry")
-    operand = route == REACH
+    require(route in (REACH, CAPSULE, SLOPE), "Unreviewed Moth archive entry")
+    operand, final_read = route == REACH, route == CAPSULE
     spans = ((0, LOW), (0xFA00, 0xFE00), (0xFFFE, 0xFFFF), (0x18000, 0x18400), (0x1D000, 0x1D002))
+    if final_read:
+        # The archive already contains the opened route to the capsule.
+        # Compare the foreground against the ROM reconstruction first.
+        spans += ((0x2800, 0x9C00),)
     wanted = {addr//rx.PAGE for addr in (rx.CPU, rx.COUNTER, rx.SMP)}
     for a, b in spans:
         wanted.update(range((WRAM+a)//rx.PAGE, (WRAM+b-1)//rx.PAGE+1))
@@ -166,10 +170,10 @@ def restore(image, data, route=SLOPE, *, task=Slope):
     origin = field(rx.COUNTER, 8)
     phase = moth.vblank_phase(1, origin)
     clock = rx.Seed(origin, 1, 0, 0, field(c+0x48, 8), field(rx.SMP+0x20, 8), field(rx.SMP+0x28, 8, True))
-    require(phase.origin == origin and phase.odd != operand and (clock.cpu_rate, clock.receiver_rate) == (21477272, 2050560),
+    require(phase.origin == origin and phase.odd == (route == SLOPE) and (clock.cpu_rate, clock.receiver_rate) == (21477272, 2050560),
             "Different VBlank position or clock rates")
-    require((field(c+8, 3), field(c+0x28, 3)) ==
-            (0x8101 + operand, 0x8100 + operand), "Expected the suspended LDA fetch")
+    expected = (0x8103, 0x0609CE) if final_read else (0x8101+operand, 0x8100+operand)
+    require((field(c+8, 3), field(c+0x28, 3)) == expected, "Expected the suspended LDA read")
     flags = take(c+25, 8)
     status = sum(bit << i for i, bit in enumerate(flags))
     registers = (field(c+12, 2), field(c+14, 2), field(c+16, 2), status, field(c+22, 2), field(c+24), field(c+20, 2))
@@ -177,23 +181,35 @@ def restore(image, data, route=SLOPE, *, task=Slope):
             "Expected the waiting CPU in native mode")
     low = take(WRAM, LOW)
     high = {0x7E0000+a+i: b for a, end in spans[1:] for i, b in enumerate(take(WRAM+a, end-a))}
+    if final_read:
+        foreground = {a: high.pop(a) for a in range(0x7E2800, 0x7E9C00)}
     p = task(image, low, high, registers)
+    if final_read:
+        p.closed = {a: p.byte(a) for a, value in foreground.items() if value != p.byte(a)}
+        require(sorted(p.closed) == [0x7E5D2C + 32*j + x for j in range(5) for x in (0, 2)],
+                "Different set of mutable foreground cells")
+        p._ram.update(foreground)
     # Check the input map, NMI handler and wrapper against the independent copies.
     boot.check_high(data, {a: p.byte(a) for base, size in ((0x7EFFC0, 6), (0x7E2000, 0x5DE), (0x7E2680, 0x55))
                            for a in range(base, base+size)})
-    require(not p.byte(0x09CE) and p.byte(0x1F18) == (12 if operand else 3),
+    require(not p.byte(0x09CE) and p.byte(0x1F18) == {REACH: 12, CAPSULE: 13, SLOPE: 3}[route],
             "Unexpected pending post or load selector")
     page = rx.cpu_page(data)
-    if operand:
+    if operand or final_read:
         require(clock.debt == 4 and int.from_bytes(page[0xED8:0xEE0], "little") == rx.HOST+0x10E977 and
                 int.from_bytes(page[0xF28:0xF30], "little") == rx.HOST+0x11EB17,
-                "Expected the first half of the low operand read")
-        done = 8 + clock.debt
+                "Expected the first half of the suspended read")
+        done = (24 if final_read else 8) + clock.debt
         rx.device_phase(data, origin, 0)
     else:
         done = rx.trailing_fetch(page, clock.debt)
         rx.device_phase(data, origin, 8-done)
-    # LDA $09CE takes 32 clocks. Its last sample occurs at +24 and vectors on completion.
+    # LDA $09CE takes 32 clocks. Its last sample occurs at +24.
+    if final_read:
+        # The interrupt sample preceded this last read. Loading a zero
+        # post makes BEQ take the branch before native entry.
+        require(done == 28 and p.p & 2, "Unexpected progress in the last LDA cycle")
+        return p, phase, game.ready.IDLE, 32-done+22+94
     require(done in ((12,) if operand else (6, 8)) and 24-done >= 6, "Unexpected progress before the interrupt sample")
     return p, phase, game.ready.BRANCH, 32-done+94
 

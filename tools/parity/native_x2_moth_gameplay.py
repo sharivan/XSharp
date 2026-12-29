@@ -211,6 +211,7 @@ class Game(hold.MothTask):
         tr.edge = None
         waiting = pc in (ready.IDLE, ready.BRANCH)
         blocked = bool(self.byte(0x09CE))
+        scripted = tuple(self.word(a) for a in (0xA8, 0xAA, 0xAC)) if self.byte(0x1F63) else None
         kind = "poll" if waiting else "blocked" if blocked else "retained"
         if waiting:
             ready.Scheduler.idle(self, pc)
@@ -239,7 +240,11 @@ class Game(hold.MothTask):
         finally:
             if blocked:
                 del self.byte
-        require(self.pc == moth.RTI and self.byte(0x09CE) == 255 and self.word(0xA8) == pad, "NMI exit")
+        require(self.pc == moth.RTI and self.byte(0x09CE) == 255, "NMI exit")
+        if scripted is None:
+            require(self.word(0xA8) == pad, "Unexpected port-one input")
+        else:
+            require(tuple(self.word(a) for a in (0xA8, 0xAA, 0xAC)) == scripted, "Changed scripted input")
         tr.visits.append(ready.state(self, moth.RTI, tr.elapsed))
         counts, strobes = self.transfers(phase, offset)
         require(bool(counts) != blocked, "Transfer gate changed")

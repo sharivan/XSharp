@@ -99,15 +99,17 @@ def instrumented(basic, extra):
     return Watched
 
 
-def compare(rows, folder):
+def compare(rows, folder, *, transfers=None, end=reaching.LAST, expected=288844):
     """The archive-derived schedules must match every callback in each mode, in order."""
-    import linux_x2_moth_reaching as live
+    if transfers is None:
+        from linux_x2_moth_reaching import transfers
 
+    require([row.phase.display for row in rows] == list(range(1, end+1)), "Incomplete CPU playback")
     totals = []
     for mode in ("normal", "paused-a"):
         count = 0
-        strobes = live.transfers(folder / mode)
-        require(sorted(strobes) == list(range(1, reaching.LAST+1)), f"Missing {mode} fields")
+        strobes = transfers(folder / mode)
+        require(sorted(strobes) == list(range(1, end+1)), f"Missing {mode} fields")
         with (folder / mode / "beam.csv").open(encoding="utf-8", newline="") as stream:
             recorded = csv.DictReader(stream)
             for row in rows:
@@ -130,5 +132,5 @@ def compare(rows, folder):
                     count += 1
             require(next(recorded, None) is None, f"Trailing {mode} callbacks")
         totals.append(count)
-    require(totals[0] == totals[1] == 288844, "Mismatched playback modes")
+    require(totals[0] == totals[1] == expected, "Mismatched playback modes")
     return totals[0]

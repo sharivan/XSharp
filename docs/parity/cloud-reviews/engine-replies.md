@@ -4327,3 +4327,32 @@ native visits, including pull, return and release. The diagnostics
 are isolated from gameplay. The complete encounter, screenshot
 identity, other receiver classes and bosses still need separate
 checks.
+
+### December 29 · P04 · Complete X2 Moth capsule recording
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+Use the [CPU replay](p04-moth-capsule.md) to extend the Giga Crush
+checks and the [two Linux captures](p04-moth-capsule-replays.md)
+for an independent order check. All 1,469 low-WRAM boundaries
+match, starting at the embedded state. Both playbacks match the
+113,269 execution callbacks and 2,978 transfer requests.
+
+- Input ownership changes during 81. NMIs 82–848 retain all
+  three scripted input words. Of 1,468 inputs, 17 encounter a
+  pending post and the remaining 1,451 enter `$00:CEA4`.
+- At 824 only the stage timer remains. At 826 both player and
+  stage work must finish. The full CPU control preserves the
+  interrupted call chain.
+- On 848 the NMI writes 112 to `$0902`. `$08:A5D1` increments
+  it through the bank-six mirror before HDMA setup. Length 113
+  gives 6,154 HDMA clocks and +122 with stacked `$8103` on 849.
+  Freezing the earlier byte predicts +108 and `$8100`, even
+  though the low-WRAM check at 848 passes.
+- Restore all ten changed cells from the opened passage.
+  Reverting only `$7E:5DAE` at 1126 moves X and the camera two
+  pixels lower and changes thirty low-WRAM bytes.
+
+The two modes agree on 30 screens and five memory domains at
+those checkpoints. One Waterbox warning and two X11 diagnostics
+appeared per run. The remaining images, continuous managed
+comparison and Windows renderer are open.

@@ -85,6 +85,11 @@ comparisons with the managed implementation.
   distinguish the repeated count at 105 from the interrupted actor
   at 284. Use the [two BSNES runs](p04-moth-replays.md) to check
   the order of the two internal cycles at 636 and the vector at 637.
+  In the [capsule recording](p04-moth-capsule.md), distinguish
+  a late stage update on 824 from both player and stage work on
+  826. The [paired replays](p04-moth-capsule-replays.md) resolve
+  the two writes to the HDMA table on 848. Restore the altered
+  foreground before testing the exit at 1126.
   For X3, check [the active stack in Catfish](p04-catfish-interrupts.md)
   before selecting an interrupted slot. The return word can survive a
   completed call. The [Heart Tank prediction](p04-catfish-heart.md)
