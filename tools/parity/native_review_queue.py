@@ -22,7 +22,7 @@ import native_port_transfers as ports
 import native_pose_programs as poses
 import native_animation_graph as clocks
 import native_tile_programs as tiles
-import native_stage_jobs as jobs
+import native_stage_jobs as stage_jobs
 import native_aux_maps as auxiliary
 import native_door_maps as doors
 import native_stage_palettes as palettes
@@ -656,8 +656,8 @@ def build(images, *, check_history=False, jobs=1):
                            tileRomInputBytes=data["verifiedBytes"]-data["controlBytes"],
                            tileSelectors=sum(len(s["selectors"]) for s in data["stages"]),
                            tileRecords=len(data["commands"]), tileStaged=len(data["staged"]))
-    initial_jobs = {game: jobs.catalogue(game, image) for game, image in images.items()}
-    asm.verify(jobs.documents(initial_jobs), jobs.DEST)
+    initial_jobs = {game: stage_jobs.catalogue(game, image) for game, image in images.items()}
+    asm.verify(stage_jobs.documents(initial_jobs), stage_jobs.DEST)
     for game, data in initial_jobs.items():
         rows = data["lists"].values()
         games[game].update(initialSelectors=len(data["slots"]), initialLists=len(rows),
