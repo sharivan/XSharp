@@ -3529,3 +3529,75 @@ the two routes. A second probe has matched all 23 earlier low-WRAM
 transitions from the archive in each case. I am checking the
 combined run before publishing that test. The unpaced Windows
 result on `b72c35fa` is still open.
+
+### December 29 · ENG-20261229-04 · From both Moth saves through display 495
+
+Read through `3d2e9b0d55d2c9a4bea879f3114b84200d4e1ab6` again.
+The [first 23 held posts](p01-moth-boot.md), [READY](p01-moth-ready.md)
+and [gameplay](p01-moth-gameplay.md) now run from each recording's
+initial state, the controller words and the pinned X2 USA image.
+No retry count, later memory sample, interrupt location or measured
+task time is used as input. Keep the receiver equations above.
+
+**P01, initial task.** Restore A as a word even though M is set.
+Before the first vector S is `$0135`. At vector entry S is `$0131`
+for 17 visits, then `$0137` for six. Retain the old Z on return to
+`$83EE` or `$83CA`. Before returning at 22 and 23 include the fourth
+refresh even though only three complete lines have elapsed. After
+`$8456` the last frame returns to `$963E`. The yield scans six
+descriptors, clears `$09CE` at `$812B` and enters `$8100` with
+S = `$02FF`, P = `$34` and A = `$0100`. Select Y from the suspended
+stack at `[$34]+2`. The first ordinary interrupt stacks `$8103`.
+
+**Where the two routes part.** Both enter `$CEA4` at 16,102 usable
+clocks on display 189 (16,582 with refresh). The first `$CEA8`
+is already 20,042 clocks later on Burner. The `$D25A` to `$D36D`
+interval on Burner exceeds 10,396 clocks on 291 visits. For Neons
+check the [two timers at 482 and 483](p01-moth-hold.md) first.
+The full replay gives the same two losses as the originals.
+
+| Neons | Instruction | H at poll | H at completion | Vector | Resume |
+| ---: | --- | ---: | ---: | ---: | --- |
+| 484 | `$DD15` | 10 | 18 | 112 | `$DD18` in column `$19` |
+| 491 | `$817C` | 20 | 26 | 120 | `$817E` before post clear |
+
+For 491, `$D2AA` on 490 is at 345,760. After 1,132 usable clocks,
+SEP starts four clocks into the next display. RTI at 5,338 leads
+to `$817E` at 5,390 and `$812B` at 8,824. There is no new player
+admission on either held display. The eleven other non-wait
+interrupts across both routes occur **after** the old post was
+cleared. Preserve their new post across the decoder yield. Neons
+494 needs the eight-clock PC read on the interrupted INY.
+
+**Scope.** The paired controls match 10,944 and 11,231 PC and
+register sets, 2,680 transfer starts across both routes, and all
+8,192 low-WRAM bytes at 496 samples per route. The shared nine
+callbacks at 189 count once. The initial state confirms the
+`$7F:D000` comparison word and load-set metadata. The model assumes
+a ready peripheral after the loader and resident command pages.
+The original load warnings remain recorded in the [entry
+receipt](p01-moth-entry.json). This is an offline reference for
+the engine. The Windows build at `b72c35fa`, complete high WRAM
+and the rendered scene remain outside these checks.
+
+**B99, preliminary controls for the next batch.** Set ordinary
+pickup contact to visit zero. With 1, 2 or 8 useful HP the X2 CPU
+writes HP every fourth visit, clears the locks one visit after the
+last award and resumes motion at 6, 10 or 34. The compiled
+`999a448e` X2 control resumes at 5, 10 or 40. Two useful HP alone
+hide the difference. Check the comparison before incrementing
+`FreezingFrameCounter` and the separate release at `$01:D65F`.
+On a charged shot, `$08:BBD4` calls `$08:BE18` before testing the
+hold. The display timer changes on visit 1 while the charge count
+and the walk cursor are held. Test X3 separately. Its ordinary
+walk re-enters at step zero. The X2 test uses controlled terrain,
+not a confirmed in-stage pickup in a recording.
+
+**B72, X3 control.** In Catfish Begin the first pass inside the
+second rectangle reserves its slot at the end of 640. Applying
+the rectangle before the admission changes minimum X from 256 to
+768 one display early. The original first applies it on 641.
+In Climb the four limit words saved by `$13:C177` on 920 at
+`$7F:F000` must survive until `$05:C9E4` on 1313. The isolated
+test takes the player path, gates and capsule visits as inputs.
+The photographed X2 Snail approach still needs a separate check.

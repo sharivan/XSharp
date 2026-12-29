@@ -311,8 +311,8 @@ contain the first and last clock and the count in each group. Both
 predictions finish before importing any observed lengths, attempts,
 interrupts or beam positions. The [older conditional clock](p01-moth-transfer.md)
 still tests CPU and interrupt costs separately. The [READY clock](p01-moth-ready.md)
-now takes its entrance directly from this prediction. The latter
-study still supplies the low-WRAM sample at 23.
+takes its entrance from this prediction and the [bootstrap
+execution](p01-moth-boot.md), including the calculated RAM at 23.
 
 ## Why the last mode comparison succeeds
 

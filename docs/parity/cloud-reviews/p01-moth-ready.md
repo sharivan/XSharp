@@ -15,14 +15,16 @@ status also agree on all 166 deliveries.
   all remaining poll counts from the saved clocks and ROM headers.
   Use their resulting field, stacked PC and vector offset for the
   first ordinary post. No callback time or wait count is supplied.
-- Seed **one** 8 KiB low-WRAM image from sample 23. The initial
+- Carry the [calculated 8 KiB](p01-moth-boot.md) at the end of display 23.
+  No intermediate RAM observation is supplied. The initial
   scheduler convention is native mode, P = `$34` before the poll,
   A high byte 1, D zero, DBR six and Y from the suspended task's
   saved byte at `$013A`. Rebuild the two code copies and default
   control bindings from the X2 USA image. Supply the movie's pad
   words and an idle second controller. Model the same ready port,
-  zero flag at `$7E:FFFE` and ignored `$70:0006` seed mirror as in
-  the [separate service](p01-moth-nmi.md) and [list](p01-moth-cx4.md) checks.
+  shadow 1 at `$7E:FFFE` and ignored `$70:0006` seed mirror. The
+  [separate service](p01-moth-nmi.md) and [list](p01-moth-cx4.md) checks
+  use the same ready comparison with the two bytes normalized to zero.
 - Advance through the arrival at the first player call before reading
   comparison samples. The **1,351,680** byte comparisons
   per route cover all of low WRAM after each pass from 24 through 188.

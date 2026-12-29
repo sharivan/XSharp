@@ -10,6 +10,7 @@ from linux_movie_audit import require
 import native_x2_moth_cx4 as cx
 import native_x2_moth_receiver as receiver
 import native_x2_moth_modes as modes
+from native_x2_moth_boot import bootstrap
 from native_x3_frost_post import Trace
 from native_x3_poll_clock import dma_cost
 
@@ -69,7 +70,7 @@ class Scheduler(cx.Ready):
         self.run(0x82A7, stop=(0x82B4,))
         self._ram.update({0x7E0000+j: b for j, b in enumerate(low)})
         self._ram.update({0x7E2000+j: b for j, b in enumerate(moth.asm.read(image, 0x088000, 0x5DE))})
-        self.put(0x7EFFFE, 0)
+        self.put(0x7EFFFE, 1)
         self.a, self.y, self.p = 0x0100, self.byte(self.word(0x34)+2), 0x34
         self.d, self.db = 0, 6
         self.saved = {}
@@ -93,7 +94,7 @@ class Scheduler(cx.Ready):
         self.put(0x4212, 0)
         self.put(0x4218, pad, 2)
         self.put(0x421A, 0, 2)
-        self.put(0x2142, 0)
+        self.put(0x2142, self.byte(0x7EFFFE))
         self.run(moth.VECTOR, stop=(moth.RTI,), limit=3000)
         tr = self.trace
         require(self.pc == moth.RTI and tr.elapsed == 7392 and tr.dma == [(1436, 0x7E2073)] and
@@ -140,7 +141,7 @@ def predict(image, low, phase, pc, offset, pads):
         schedule = [(q, cx.stamp(phase, t), *r) for q, t, *r in visits]
         stop = start+elapsed
         if p.pc == moth.PLAYER:
-            require(i == LAST, "Premature player")
+            require(i == LAST and p.byte(0x7EFFFE) == 1, "Changed player or handshake phase")
             yield phase, pc, schedule, dma, extra, None
             return
         low = bytes(p._ram[0x7E0000+n] for n in range(8192))
@@ -155,15 +156,12 @@ def case(pairs, root, key):
     image = (folder/"source.sfc").read_bytes()
     require(sha1(image).hexdigest() == moth.asm.REVISIONS["X2"], "Unexpected X2 ROM")
     archive = folder/"recording.bk2"
-    start = modes.schedule(image, archive, key)
+    start, seed_low = bootstrap(image, archive, key)
     with ZipFile(archive) as z:
         lines = z.read("Input Log.txt").decode("utf-8-sig").splitlines()
     require(lines[:2] == ["[Input]", cx.nmi.KEY] and lines[-1] == "[/Input]", "Unexpected controller layout")
     pads = [cx.nmi.buttons(lines[i+1]) for i in range(FIRST, LAST+1)]
     memory = root/Path(live.MOVIES[key][1]).stem/"scene-memory.bin"
-    with memory.open("rb") as stream:
-        stream.seek((FIRST-1)*8192)
-        seed_low = stream.read(8192)
     run = list(predict(image, seed_low, *start, pads))
     # Subsequent low WRAM and hook records only enter the comparison.
     expected = memory.read_bytes()
@@ -267,14 +265,16 @@ status also agree on all 166 deliveries.
   all remaining poll counts from the saved clocks and ROM headers.
   Use their resulting field, stacked PC and vector offset for the
   first ordinary post. No callback time or wait count is supplied.
-- Seed **one** 8 KiB low-WRAM image from sample 23. The initial
+- Carry the [calculated 8 KiB](p01-moth-boot.md) at the end of display 23.
+  No intermediate RAM observation is supplied. The initial
   scheduler convention is native mode, P = `$34` before the poll,
   A high byte 1, D zero, DBR six and Y from the suspended task's
   saved byte at `$013A`. Rebuild the two code copies and default
   control bindings from the X2 USA image. Supply the movie's pad
   words and an idle second controller. Model the same ready port,
-  zero flag at `$7E:FFFE` and ignored `$70:0006` seed mirror as in
-  the [separate service](p01-moth-nmi.md) and [list](p01-moth-cx4.md) checks.
+  shadow 1 at `$7E:FFFE` and ignored `$70:0006` seed mirror. The
+  [separate service](p01-moth-nmi.md) and [list](p01-moth-cx4.md) checks
+  use the same ready comparison with the two bytes normalized to zero.
 - Advance through the arrival at the first player call before reading
   comparison samples. The **{data["totals"]["bytes"]:,}** byte comparisons
   per route cover all of low WRAM after each pass from 24 through 188.

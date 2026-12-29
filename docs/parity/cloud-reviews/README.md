@@ -25,8 +25,11 @@ comparisons with the managed implementation.
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
   then check [the READY gate and first lists](p01-moth-entry.md).
-  [One scheduler state](p01-moth-ready.md) reaches the player call
-  at 189. Compare [the CX4 costs](p01-moth-cx4.md) with the compiled
+  [The first 23 posts](p01-moth-boot.md) supply the RAM used by
+  [READY through 189](p01-moth-ready.md). Follow both routes to
+  [display 495](p01-moth-gameplay.md) for the two blocked Neons
+  updates and the eleven decoder continuations across both routes.
+  Compare [the CX4 costs](p01-moth-cx4.md) with the compiled
   helpers and [the remaining 34 clocks at 483](p01-moth-interrupt.md#the-other-34-clocks-at-display-483)
   with [the first blocked camera scan](p01-moth-hold.md).
   The [NMI comparison](p01-moth-nmi.md) traces all 2,680 DMA starts
