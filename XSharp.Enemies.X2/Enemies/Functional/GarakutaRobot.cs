@@ -167,9 +167,9 @@ public sealed class GarakutaRobot : ContentEnemy
     }
     protected override Box GetHitbox()
     {
-        return Control?.Motion.Layer == 2
-        ? new(1 * -Direction.GetHorizontalSignal() - 12, -19, 24, 28)
-        : new(3 * -Direction.GetHorizontalSignal() - 11, -34, 22, 44);
+        // $06:C487/C491 are local to the left-facing body. Entity.Hitbox
+        // mirrors each rectangle when the controller turns to the right.
+        return Control?.Motion.Layer == 2 ? new(-11, -19, 24, 28) : new(-8, -34, 22, 44);
     }
 
     public override FixedSingle GetGravity()
