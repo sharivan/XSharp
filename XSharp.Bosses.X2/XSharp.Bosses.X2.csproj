@@ -34,6 +34,7 @@
   <ItemGroup>
     <!-- LevelSandbox can load the gameplay module independently of the optional audio/profile package. -->
     <StageEffectGame Include="CrystalSnailShell" />
+    <StageEffectGame Include="OstrichIce" />
     <StageEffectGame Include="Violen;ViolenVolley;SergesTank;AgileFlyer;Mechaniloid;MechaniloidHead" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />

@@ -118,9 +118,10 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             nose = null;
             camera.FocusOn = null;
             camera.StopMoving();
-            // $00:B1A8 selects the arena palette. The object and background tiles stay loaded.
+            // $01:CC88 calls $01:8011 with Y=$6E before $00:B1A8 writes
+            // rows one and six. Restore all map rows, leaving both tile sets in place.
             if (Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(Engine.CurrentResourceState with { Palette = 2 }) == true)
-                Engine.Palette = 2;
+                Engine.ReloadStageMapPalette(2);
             player.Origin = output.PlayerDestination;
             player.Velocity = Vector.NULL_VECTOR;
             Detach(player);

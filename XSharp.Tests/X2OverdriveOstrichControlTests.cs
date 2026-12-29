@@ -267,6 +267,49 @@ public sealed class X2OverdriveOstrichControlTests
         Assert.Equal(State.Decide, boss.Mode);
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void CrystalImpactIntegratesOnceOnEntryAndCountsOnlyGroundedVisits(bool rematch, bool right)
+    {
+        var boss = Fight(rematch);
+        Tick(boss, Ready with { AcceptedHit = new Boss.Hit(29, !right, true) });
+        Assert.Equal((State.Recoil, 0, 59), (boss.Mode, boss.Step, boss.HitTimer));
+        var input = Ready with { PlayerX = right ? 200 : 0 };
+        var origin = boss.Origin;
+        var first = Tick(boss, input);
+        Assert.True(first.CrystalImpact);
+        Assert.Equal(origin, first.CrystalOrigin);
+        Assert.Equal(Boss.Tint.Ice, boss.DisplayTint);
+        Assert.Equal((right, 21, 49), (boss.Right, boss.Script, boss.Frame));
+        Assert.Equal(origin + (right ? -1 : 1, 0), boss.Origin);
+        Assert.Equal((4, 65, 58), (boss.Step, boss.Timer, boss.HitTimer));
+        for (int held = 1; held <= 65; held++)
+        {
+            var result = Tick(boss, input with { LogicCounter = held + 1 });
+            Assert.Equal(held switch { 58 => Boss.Tint.Ordinary, 65 => Boss.Tint.Flash, _ => Boss.Tint.Ice },
+                boss.DisplayTint);
+            Assert.False(result.CrystalImpact);
+            Assert.Equal(held == 65 ? Boss.Emission.IceShards : Boss.Emission.None, result.Spawn);
+            Assert.Equal(65 - held, boss.Timer);
+            Assert.Equal(origin + (right ? -1 : 1, 0), boss.Origin);
+            Assert.Equal(held == 65 ? 59 : System.Math.Max(0, 58 - held), boss.HitTimer);
+            Assert.Equal(held == 65 ? State.Volley : State.Recoil, boss.Mode);
+        }
+    }
+
+    [Fact]
+    public void CrystalHunterSparklesShardsAndBothRowsAreReadFromTheSameSet()
+    {
+        using var data = typeof(Boss).Assembly.GetManifestResourceStream("Objects/X2/OstrichIce.bin");
+        Assert.NotNull(data);
+        Assert.Equal(265, data!.Length);
+        Assert.Equal("F5991CCB3828C84CFBC2167A0FB9D2D1C8795E3FEF952E3BE1C3CDE5D4CDF551",
+            Convert.ToHexString(SHA256.HashData(data)));
+    }
+
     [Fact]
     public void RecoilWaitsForLandingAndSixtyFiveUpdatesThenRequestsShards()
     {
@@ -275,7 +318,6 @@ public sealed class X2OverdriveOstrichControlTests
         Assert.Equal(State.Recoil, boss.Mode);
         Assert.True(Tick(boss).CrystalImpact);
         Assert.Equal(-256, boss.Horizontal);
-        Tick(boss);
         Assert.Equal(65, boss.Timer);
         for (int i = 0; i < 64; i++) Assert.Equal(Boss.Emission.None, Tick(boss).Spawn);
         Assert.Equal(Boss.Emission.IceShards, Tick(boss).Spawn);
@@ -292,9 +334,9 @@ public sealed class X2OverdriveOstrichControlTests
         for (int i = 0; i < 58; i++) Tick(boss);
         Assert.Equal((1, 5, State.Recoil), (boss.HitTimer, boss.ReceiverRow, boss.Mode));
         Tick(boss);
-        Assert.Equal((0, 13, 8), (boss.HitTimer, boss.ReceiverRow, boss.Timer));
+        Assert.Equal((0, 13, 7), (boss.HitTimer, boss.ReceiverRow, boss.Timer));
         Tick(boss, Ready with { AcceptedHit = new Boss.Hit(26, true, true) });
-        Assert.Equal((59, 7, 4), (boss.HitTimer, boss.Timer, boss.Step));
+        Assert.Equal((59, 6, 4), (boss.HitTimer, boss.Timer, boss.Step));
     }
 
     [Fact]

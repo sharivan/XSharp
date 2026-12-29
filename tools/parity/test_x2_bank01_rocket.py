@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
+from native_stage_palettes import _digest, _rgba
 from native_probe import C, M, N, V, X, Z, Probe
 from test_x2_bank01_pickups import foreground
 
@@ -135,18 +136,21 @@ class X2Bank01Rocket(unittest.TestCase):
 
     def prepare(self):
         p = rocket(self.image)
+        p.put(0xC1, 0x13)
         p.put(0x9DD, 7423, 2)
         update(p, 0)
         self.assertEqual((p.word(D + 5), p.word(D + 8), p.byte(D + 2)), (7424, 5040, 0))
         p.put(0x9DD, 7424, 2)
         update(p, 1)
         self.assertEqual((p.word(D + 5), p.word(D + 8), p.byte(D + 2), p.byte(D + 51)), (7808, 4992, 2, 33))
+        self.assertEqual(p.byte(0xC1), 0x11)
         self.assertEqual((p.word(0x1E70), p.byte(0x1E99), p.byte(0x1EAA)), (7680, 10, 10))
         self.assertEqual((p.word(D + 0x12), p.word(D + 0x14), p.byte(D + 0x27)), (0x580, 0x1F0, 127))
         for i in range(1, 34):
             update(p, i)
             self.assertEqual((p.byte(D + 1), p.byte(D + 2)), (2, 0) if i == 33 else (0, 2))
             self.assertEqual((p.byte(D + 51), p.word(0x1F42)), (33 - i, D))
+            self.assertEqual(p.byte(0xC1), 0x13 if i == 33 else 0x11)
         return p
 
     def board(self, p, x, y):
@@ -239,11 +243,13 @@ class X2Bank01Rocket(unittest.TestCase):
     def test_cbad_launch_flight_current_contact_transfer_and_cleanup(self):
         p = self.prepare()
         self.board(p, 7784, 4995)
+        self.assertEqual(p.byte(0xC1), 0x17)
         requests = []
         for i in range(1, 121):
             update(p, i)
             if p.byte(0x9D3):
                 requests.append((i, p.byte(0x9A2)))
+            self.assertEqual((p.byte(0xC1), p.word(0xBF)), (0x17, 0))
             self.assertEqual((p.byte(D + 51), p.byte(D + 2)), (120 - i, 2 if i < 120 else 4))
         self.assertEqual(requests, [(i, 0x78) for i in range(8, 120, 16)] + [(120, 0x79)])
         self.assertEqual((p.word(D + 26), p.word(D + 28), p.word(D + 30), p.byte(0x0A7B)), (0, 0, 16, 0xC0))
@@ -258,11 +264,22 @@ class X2Bank01Rocket(unittest.TestCase):
                 self.assertEqual((p.byte(D + 2), p.word(D + 8), p.byte(D + 7), p.word(D + 28)), checkpoints[i])
             self.assertEqual((p.word(0x09E0), p.byte(D + 44)), (p.word(D + 8) + 3, 1))
             self.assertEqual((0x08DFA9 in p.trace, 0x08E10B in p.trace), (i % 32 == 0, i >= 146))
-            self.assertEqual(p.word(0xBF), -8 * i & 0xFFFF)
+            self.assertEqual((p.byte(0xC1), p.word(0xBF)), (0x17, -8 * i & 0xFFFF))
 
+        # The transfer replaces all map colors, including in-flight cycles.
+        # Keep the object banks separate. $00:B1A8 by itself changes only two rows.
+        for address in range(0x300, 0x500):
+            p.put(address, 0xA5)
         for i in range(1, 65):
             update(p, i)
             self.assertEqual(0x00E26D in p.trace, i != 64)
+            self.assertEqual(p.word(0xBF), -8 * (511 + i) & 0xFFFF)
+            if i < 64:
+                self.assertEqual(span(p, 0x300, 256), b"\xa5" * 256)
+        self.assertEqual((p.trace.count(0x018058), p.trace.count(0x00B222)), (128, 32))
+        self.assertEqual(span(p, 0x400, 256), b"\xa5" * 256)
+        colors = tuple(_rgba(p.word(0x300 + 2 * i), i) for i in range(128))
+        self.assertEqual(_digest(colors), "b47c7614f06958b55c843e9b0020eac25f6df667d5e7bbd706e76c56f09b44db")
         self.assertLess(p.trace.index(0x018011), p.trace.index(0x00B1A8))
         self.assertLess(p.trace.index(0x00B1A8), p.trace.index(0x01CD10))
         self.assertEqual((p.word(0x9DD), p.word(0x9E0), p.word(0x1E5D), p.word(0x1E60)), (6088, 96, 5984, 0))

@@ -767,7 +767,8 @@ internal sealed partial class JsonLevelLoader
             SelectGraphics(engine, engine.CurrentResourceState);
     }
 
-    internal void SelectGraphics(BaseEngine engine, LevelResourceState state, DynamicProperty? request = null)
+    internal void SelectGraphics(BaseEngine engine, LevelResourceState state, DynamicProperty? request = null,
+        bool reloadMapPalette = false)
     {
         if (!graphics.TryGetValue(state, out var layers))
             throw new System.IO.InvalidDataException($"Unknown level resource state {state.Key}.");
@@ -792,6 +793,10 @@ internal sealed partial class JsonLevelLoader
         // Tile changes do not call the palette service. Its input is live WRAM,
         // including colors left by earlier animations and opposite-side crossings.
         if (request != DynamicProperty.PALETTE) rows = 0;
+        // Some room transitions first restore the eight map rows and
+        // then issue the ordinary selector. The prepared snapshot already
+        // contains the result of those writes, excluding live OBJ colors.
+        else if (reloadMapPalette) rows = byte.MaxValue;
         if (rows != 0) engine.PreserveDisplayedMapColors(front, back);
         BindGraphics(engine, layers);
         var nextFront = engine.ForegroundPalette;

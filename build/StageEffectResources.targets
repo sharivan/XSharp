@@ -656,6 +656,31 @@
                 decompress(offset(pointer(entry)), pages);
                 data.Write(pages, 2 * 0x480, 2 * 0x480);
             }
+            else if (Game == "OstrichIce")
+            {
+                // Group $49 reuses $4D. The two rows immediately after
+                // the body palette are the sparkle and frozen body rows.
+                data.Write(rom, offset(0x05BCA0), 64);
+                int entry = 0x06FA01 + 0x4D * 5;
+                var tiles = new byte[word(entry + 3)];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0xF0 * 32, 4 * 32);
+                int table = pointer(0x0D8000 + 0x49 * 3);
+                for (int pose = 55; pose <= 59; pose++)
+                {
+                    int at = offset(pointer(table + 3 * pose));
+                    int count = rom[at++];
+                    data.WriteByte((byte)count);
+                    for (int part = 0; part < count; part++, at += 4)
+                    {
+                        int tile = rom[at + 3] - 0xF0;
+                        if (tile < 0 || tile >= 4 || (rom[at] & 32) != 0)
+                            throw new InvalidDataException("Unexpected ice effect tile in group $49.");
+                        data.Write(rom, at, 3);
+                        data.WriteByte((byte)tile);
+                    }
+                }
+            }
             else if (Game == "AssemblyBelt" || Game == "AssemblyCover")
             {
                 // X2/00 set 3. The moving belt and the cover over the
@@ -1368,6 +1393,7 @@
                 : Game == "IntroGreenBike" ? "5E41151DFE6425562C21845FE223EA329B0B9BE8A102BE99EFA84F4FD87FC9E5"
                 : Game == "IntroFlyby" ? "5CE1A24BD69F488F18FEBE41B0D8B3A3930A58888FEBC251D4421DA5BB4B2339"
                 : Game == "CrystalSnailShell" ? "02F3986B0D9279EAA382C58CBECA1F7071B532B893BC21ACEBE1963B7523D50D"
+                : Game == "OstrichIce" ? "F5991CCB3828C84CFBC2167A0FB9D2D1C8795E3FEF952E3BE1C3CDE5D4CDF551"
                 : Game == "AssemblyBelt" ? "BC00CFC19CD65CF4C99CED6D8E12F94EEA9D223A799F14BB83374584623FE9CE"
                 : Game == "AssemblyCover" ? "E83F8D0345ED02FE6D977E7726C2FDEF81CD6B8D7FE0F7634546375BBD65CAB0"
                 : Game == "Mechaniloid" ? "BE0FF16D34385B9624494E3BC5DE2058551625F8514AB50575837B447BD4EA21"
@@ -1438,6 +1464,7 @@
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="IntroXRide;IntroXBike;IntroGreenBike;IntroFlyby" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalSnailShell" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="OstrichIce" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead;AssemblyBelt;AssemblyCover;MechaArm" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

@@ -13,6 +13,84 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(6)]
+    [InlineData(7)]
+    public void X2OstrichRocketReloadsDaylightOnTransferAndRetainsItDuringTheFall(int shaft)
+    {
+        PrepareEventSpawning();
+        Set("cameraConstraints", new List<Vector>());
+        using var graphics = new StageGraphics(engine);
+        var root = OstrichArrival.Value;
+        var initial = new LevelResourceState(9, 0, shaft);
+        var destination = initial with { Palette = 2 };
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, root);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, new FadingControl());
+        var loader = LoadStageGraphics(root, initial);
+        Assert.True(loader.NativePaletteWrites);
+        var retry = PackageColors(root, new JsonLevelLoader(root).ResourcesFor(3));
+        var indoor = PackageColors(root, initial);
+        var expected = PackageColors(root, destination);
+        Assert.Equal(retry.AsSpan(0, 128).ToArray(), expected.AsSpan(0, 128).ToArray());
+        // A normal command for selector two only copies map rows one and six.
+        Assert.Equal("b47c7614f06958b55c843e9b0020eac25f6df667d5e7bbd706e76c56f09b44db", MapDigest(expected));
+        var partial = WithWrittenRows(indoor, expected, 0x42);
+        Assert.NotEqual(MapDigest(expected), MapDigest(partial));
+        var player = Target();
+        player.Origin = (7784, 2689);
+        engine.Camera.SetOrigin(7808, 2688, false);
+        Assert.Equal(new Vector(7680, 2560), engine.Camera.LeftTop);
+        foreach (var type in new[] { typeof(OverdriveRocket), typeof(RocketClock) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new(type) { Called = true };
+        var clock = engine.Entities.Create<RocketClock>().Target;
+        clock.LogicCounter = 1;
+        clock.Alive = true;
+        var rocket = engine.Entities.Create<OverdriveRocket>(new { Origin = new Vector(7424, 5040) }).Target;
+        rocket.Spawn();
+        engine.CompleteGameplaySpawns();
+        var control = rocket.Control;
+        var input = new OverdriveRocketControl.Input(7784, 4972, 7680, 1, OnLaunchPad: true);
+        for (int visit = 0; visit < 800 && control.WhiteLevel < 30; visit++)
+            control.Advance(input);
+        Assert.Equal(30, control.WhiteLevel);
+        rocket.Origin = control.Origin;
+        void Step()
+        {
+            rocket.PreThink();
+            rocket.DoFrame();
+            rocket.PostThink();
+        }
+        // An in-flight animation in a row untouched by the partial selector
+        // cannot survive the full map list. Preserve the object colors.
+        indoor[77] = indoor[208] = XSharp.Graphics.Color.White;
+        expected[208] = indoor[208];
+        engine.ForegroundPalette.SetColors(0, indoor);
+        engine.BackgroundPalette.SetColors(0, indoor);
+        Step();
+        Assert.Equal(initial, engine.CurrentResourceState);
+        CheckPalette("last shaft visit", engine.BackgroundPalette, indoor);
+        Step();
+        Assert.Equal(destination, engine.CurrentResourceState);
+        Assert.Equal(OverdriveRocketControl.State.Falling, control.Mode);
+        CheckPalette("arena foreground", engine.ForegroundPalette, expected);
+        CheckPalette("arena background", engine.BackgroundPalette, expected);
+        Assert.Equal(new Vector(6088, 96), player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        Assert.Same(player, engine.Camera.FocusOn);
+        Assert.False(player.InputLocked);
+        Assert.False(rocket.ControlsBackground);
+        Step();
+        CheckPalette("fall after transfer", engine.BackgroundPalette, expected);
+        // Neither the object banks nor an unrelated animation channel
+        // may be refreshed by a subsequent ordinary selector-two crossing.
+        expected[77] = indoor[77];
+        engine.ForegroundPalette.SetColors(0, expected);
+        engine.BackgroundPalette.SetColors(0, expected);
+        engine.Palette = 2;
+        CheckPalette("ordinary crossing", engine.BackgroundPalette, expected);
+    }
+
     [Fact]
     public void X2OstrichRocketUpperBackgroundClearsTheOpaqueShaftButStaysBelowActors()
     {

@@ -22,6 +22,7 @@ public sealed class OverdriveOstrich : Boss
     {
         OverdriveAtlas.Precache(Engine);
         Engine.PrecacheEntityAssets<OverdriveBlade>();
+        Engine.PrecacheEntityAssets<OverdriveIce>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A, 0x2C);
@@ -32,6 +33,7 @@ public sealed class OverdriveOstrich : Boss
     public bool Rematch { get; set; }
     public override bool TakesCrystalHunterDamageWithoutCapture => true;
     public override bool OwnsWeaponCollisionPass => true;
+    protected override bool UsesSingleHitFlash => false;
     private bool outside;
     private int carryTicks, carrySpeed;
     private string ownedTrack;
@@ -149,8 +151,13 @@ public sealed class OverdriveOstrich : Boss
             ownedTrack = $"Native/X2/Music/{result.Music:X2}";
         PlayCue(result.Sound);
 
+        if (result.CrystalImpact)
+            OverdriveIce.Emit(this, result.CrystalOrigin, shatter: false);
         switch (result.Spawn)
         {
+            case Body.Emission.IceShards:
+                OverdriveIce.Emit(this, result.SpawnOrigin, shatter: true);
+                break;
             case Body.Emission.OpeningRunner:
             case Body.Emission.ReturningRunner:
                 Runner.Initialize(result);
@@ -212,6 +219,12 @@ public sealed class OverdriveOstrich : Boss
         Direction = Control.Right ? Direction.RIGHT : Direction.LEFT;
         Velocity = Control.Mode == Body.State.Dying ? Vector.NULL_VECTOR : Control.Velocity;
         SetCurrentAnimationByName("Body", Control.Frame);
+        PaletteName = Control.DisplayTint switch
+        {
+            Body.Tint.Ice when Engine.GetPaletteByName(OverdriveIce.Frozen) != null => OverdriveIce.Frozen,
+            Body.Tint.Flash => "flashingPalette",
+            _ => OverdriveAtlas.Sheet
+        };
         Animating = false;
     }
 
@@ -311,8 +324,6 @@ public sealed class OverdriveOstrich : Boss
         if (damage <= 0) return;
         Control.AcceptHit(new(Health.Floor(), X2HitFacesRight(attacker), attacker is X2CrystalHunterWeapon));
         PlayCue(0x21);
-        if (Control.Mode != Body.State.Recoil && Health > 0)
-            MakeBlinking(60);
     }
 
     protected override void OnDeath()

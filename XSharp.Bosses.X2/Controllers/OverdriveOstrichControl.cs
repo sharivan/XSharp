@@ -34,6 +34,7 @@ public sealed class OverdriveOstrichControl
         public int Music;
         public int? DustOffsetX;
         public bool CrystalImpact;
+        public Vector CrystalOrigin;
         public bool BeginDefeat;
     }
 
@@ -53,7 +54,11 @@ public sealed class OverdriveOstrichControl
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromSubpixels(Horizontal), FixedSingle.FromSubpixels(-Upward));
     public enum Posture { Standing, Running, Airborne }
-    internal bool HopInFlight => Mode == State.Hop && hopStep != 0;
+    // $2F remains set if a Crystal Hunter catches the hop in midair.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool recoilFlight;
+    internal bool HopInFlight => Mode == State.Hop && hopStep != 0 || Mode == State.Recoil && recoilFlight;
+    public enum Tint { Ordinary, Ice, Flash }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public Tint DisplayTint { get; private set; }
     public Posture Shape { get; private set; }
     public int ReceiverRow => protectedPose ? 0 : HitTimer != 0 ? 5 : 13;
     private bool End => (Flags & 128) != 0;
@@ -96,7 +101,8 @@ public sealed class OverdriveOstrichControl
         x = origin.X.RawValue >> 8;
         y = origin.Y.RawValue >> 8;
         Rematch = rematch;
-        Right = grounded = protectedPose = false;
+        Right = grounded = protectedPose = recoilFlight = false;
+        DisplayTint = Tint.Ordinary;
         Step = Timer = Health = HitTimer = Horizontal = Upward = acceleration = 0;
         hopStep = hopCount = repeats = 0;
         volleys = -1;
@@ -167,7 +173,16 @@ public sealed class OverdriveOstrichControl
         if (input.AcceptedHit is { } hit) AcceptHit(hit);
         output.BeginDefeat = Mode == State.Dying;
         // $08:F47F skips the flash during recoil but still reaches DEC $35.
-        if (HitTimer > 0 && !output.BeginDefeat) HitTimer--;
+        // On expiry $08:F498 restores the ordinary row for this one draw.
+        if (Mode == State.Recoil)
+        {
+            if (Step != 0) DisplayTint = Tint.Ice;
+        }
+        else
+            DisplayTint = HitTimer > 0 && (input.LogicCounter & 2) != 0 && !output.BeginDefeat
+                ? Tint.Flash : Tint.Ordinary;
+        if (HitTimer > 0 && !output.BeginDefeat && --HitTimer == 0)
+            DisplayTint = Tint.Ordinary;
         return output;
     }
 
@@ -189,6 +204,7 @@ public sealed class OverdriveOstrichControl
         {
             Right = hit.FromRight;
             Shape = Posture.Standing;
+            recoilFlight = HopInFlight;
             Enter(State.Recoil);
         }
     }
@@ -498,13 +514,16 @@ public sealed class OverdriveOstrichControl
                 Step = 2;
                 Select(21);
                 output.CrystalImpact = true;
-                break;
+                output.CrystalOrigin = Origin;
+                // $08:EFCC falls through to $08:F01F on this visit.
+                goto case 2;
             case 2:
                 Move();
                 var contact = Resolve(terrain);
                 if (contact.Grounded)
                 {
                     Upward = 0;
+                    recoilFlight = false;
                     Timer = 65;
                     Step = 4;
                 }

@@ -240,6 +240,47 @@ class X2Bank08OstrichHop(unittest.TestCase):
                          [(r["t"], r["ix"], r["after"]["row"], r["after"]["hp"], r["after"]["hit"])
                           for r in (aligned, cleared, delayed)])
 
+    def test_freeze_palette_follower_and_fragments_have_independent_clocks(self):
+        p = _impact(self.image, 0x4567)
+        # The receiver fixture omits the object loader. Supply its palette
+        # assignment once and retain the live row through all actor passes.
+        p.put(0x7F834D, 8)
+        p.put(BODY + 17, (p.byte(BODY + 17) & 0xF1) | 8)
+        p.put(BODY + 51, 8)
+        follower = 0x1838
+        slots = range(0x1818, 0x1D18, 32)
+        for t in range(142):
+            row = _dispatch(p, t)["after"]
+            tint = p.byte(BODY + 17) & 14
+            if 45 <= t < 127:
+                self.assertEqual(8 if t == 103 else 12, tint, t)
+            if 127 <= t:
+                self.assertEqual(0 if t & 2 else 8, tint, t)
+            if t == 44:
+                self.assertEqual([0x20, 0x21], [p.byte(0x09A2 + i) for i in range(0, p.byte(0x09D3), 2)])
+            if t == 45:
+                self.assertEqual((36, 4, 106), tuple(p.byte(follower + i) for i in (10, 11, 17)))
+                self.assertEqual((1583664, 231296, -256, -64),
+                                 tuple(row[k] for k in ("x256", "y256", "vx", "vy")))
+            if t == 62:
+                self.assertEqual((4, 65), (row["phase"], row["timer"]))
+            if t == 127:
+                shards = [d for d in slots if p.byte(d) and not p.byte(d + 1) and p.byte(d + 10) == 0x37]
+                self.assertEqual([0x1818, 0x1858, 0x1878, 0x1898, 0x18B8], shards)
+                self.assertEqual([0x8E, 0x8E, 0x8F, 0x8F, 0x8F], [p.byte(d + 11) for d in shards])
+                self.assertEqual([0x6C] * 5, [p.byte(d + 17) for d in shards])
+            p.d = 0
+            p.p |= M | X
+            p.run(0xCF2F, stop={0xCF3C}, limit=10000)
+            if 45 <= t < 141:
+                age = t - 45
+                self.assertEqual((1, 4, 10, 96 - age, (57, 57, 56, 56, 56, 56, 55, 55)[age % 8]),
+                                 (p.byte(follower), p.byte(follower + 11), p.byte(follower + 17),
+                                  p.byte(follower + 26), p.byte(follower + 23) & 127), t)
+            if t == 127:
+                self.assertEqual(10, sum(addr & 65535 == 0x09D6 for addr, _ in p.writes))
+        self.assertEqual(0, p.byte(follower))
+
     def test_recoil_side_halts_horizontal_only_in_the_absence_of_floor(self):
         base = receiver(self.image, 7, hp=24, dx=78)
         # Real stage 7 samples. The mixed side+floor branch preserves horizontal velocity.
