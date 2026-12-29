@@ -8,16 +8,19 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal enum IntroSpeaker : byte { Player, Captor, Ally, FortressAlly }
+internal enum IntroSpeaker : byte
+{
+    Player, Captor, Ally, FortressAlly, ArmorAlly, LeapingAlly, WoundedAlly, ArmorCaptor
+}
 
 // $87:ABF9. The enemy dispatcher samples the preceding text update.
 // The text task can stop on a page indefinitely or print a whole batch.
 [XSharp.Serialization.Serializable]
-internal sealed class IntroPortraitControl
+internal sealed partial class IntroPortraitControl
 {
     public IntroSpeaker Speaker { get; private set; }
     public byte Phase { get; private set; }
-    public bool Visible => Phase != 0;
+    public bool Visible => Phase != 0 && !betweenSpeeches;
 
     // $AF:D808, selectors 0, 1, 3 and 5. Each entry takes three bytes.
     private sealed record Script(ushort Start, int Loop, params (byte Duration, byte Image)[] Frames);
@@ -31,7 +34,9 @@ internal sealed class IntroPortraitControl
     private Script Current => Speaker switch
     {
         IntroSpeaker.Captor => Warning,
-        IntroSpeaker.Ally or IntroSpeaker.FortressAlly => Reply,
+        IntroSpeaker.Ally or IntroSpeaker.FortressAlly or IntroSpeaker.ArmorAlly or IntroSpeaker.LeapingAlly => Reply,
+        IntroSpeaker.WoundedAlly => quiet ? WoundedQuiet : WoundedTalking,
+        IntroSpeaker.ArmorCaptor => Threat,
         _ => Phase == 4 ? Reaction : Talking
     };
 
@@ -51,8 +56,14 @@ internal sealed class IntroPortraitControl
         Remaining = Current.Frames[index].Duration;
     }
 
-    public bool Advance(byte cue, bool hold, bool printing)
+    public bool Advance(byte cue, bool hold, bool printing) =>
+        Advance(cue, hold ? (byte)1 : (byte)0, printing);
+
+    public bool Advance(byte cue, byte mouth, bool printing)
     {
+        if (Speaker >= IntroSpeaker.ArmorAlly)
+            return AdvanceFortress(cue, mouth);
+        bool hold = mouth != 0;
         if (!Visible)
         {
             if (Speaker == IntroSpeaker.Ally ? cue == 4 : cue != 0)
@@ -81,13 +92,19 @@ internal sealed class IntroPortraitControl
 
         if (hold && Phase != 4)
             Select(Phase);
-        else if (--Remaining == 0)
+        else
+            Tick();
+        return true;
+    }
+
+    private void Tick()
+    {
+        if (--Remaining == 0)
         {
             if (++index == Current.Frames.Length)
                 index = Current.Loop;
             Remaining = Current.Frames[index].Duration;
         }
-        return true;
     }
 }
 
@@ -118,7 +135,7 @@ internal sealed class IntroDialoguePortrait : HUD, IMovieActorState
     {
         speaker = (byte)Control.Speaker,
         Control.Phase,
-        script = Control.Visible ? new { Control.Image, Control.Remaining, Control.Cursor, Control.Flags } : null
+        script = Control.Phase != 0 ? new { Control.Image, Control.Remaining, Control.Cursor, Control.Flags } : null
     };
 
     internal void Begin(IntroSpeaker speaker, SnesObjectSlot slot)
@@ -127,7 +144,9 @@ internal sealed class IntroDialoguePortrait : HUD, IMovieActorState
         Slot = slot.Address;
         PaletteName = IntroPortraitArt.PaletteFor(Control.Image);
         // $86:D176. The native slot keeps both fractions, even while hidden.
-        Offset = slot.ApplyFractions(new Vector(Engine.Camera.Width / 2 + (speaker == IntroSpeaker.Player ? -64 : 64),
+        bool left = speaker is IntroSpeaker.Player or IntroSpeaker.ArmorAlly
+            or IntroSpeaker.LeapingAlly or IntroSpeaker.ArmorCaptor;
+        Offset = slot.ApplyFractions(new Vector(Engine.Camera.Width / 2 + (left ? -64 : 64),
             (Engine.Camera.Height - 224) / 2 + (speaker == IntroSpeaker.Captor ? 88 : 104)));
         Origin = ScreenOrigin + Offset;
         Spawn();
@@ -141,16 +160,19 @@ internal sealed class IntroDialoguePortrait : HUD, IMovieActorState
         Visible = Animating = false;
     }
 
-    internal void Advance(byte cue, bool hold, bool printing)
+    internal void Advance(byte cue, bool hold, bool printing) =>
+        Advance(cue, hold ? (byte)1 : (byte)0, printing);
+
+    internal void Advance(byte cue, byte mouth, bool printing)
     {
-        if (!Control.Advance(cue, hold, printing))
+        if (!Control.Advance(cue, mouth, printing))
         {
             Kill();
             return;
         }
-        if (!Control.Visible)
+        Visible = Control.Visible;
+        if (!Visible)
             return;
-        Visible = true;
         SetCurrentAnimationByName("Original", Control.Image);
         Animating = false;
     }

@@ -21,7 +21,7 @@ public sealed class X1IntroPortraitArtTests
     }
 
     [Fact]
-    public void OriginalSequenceUsesTheNineCenteredAssemblyImagesInHardwareOrder()
+    public void OriginalSequenceUsesTheTwelveCenteredAssemblyImagesInHardwareOrder()
     {
         using var sheet = new MemorySheet();
         var switches = new List<int>();
@@ -32,7 +32,8 @@ public sealed class X1IntroPortraitArtTests
         [
             (798, 2992), (832, 2992), (866, 2992), (900, 2992),
             (179, 80),
-            (6, 236), (74, 236), (108, 236), (40, 236)
+            (6, 236), (74, 236), (108, 236), (40, 236),
+            (176, 236), (142, 236), (210, 236)
         ];
         Assert.Equal(rectangles.Length, frames.Count);
         for (int i = 0; i < rectangles.Length; i++)
@@ -160,7 +161,7 @@ public sealed class X1IntroPortraitArtTests
     [Theory]
     [InlineData(0, 3, "0040F0 181818 1858B0 203080 50A0F0 78D8F0 804020 808080 B86048 E0E0E0 F04010 F8B080")]
     [InlineData(4, 4, "282828 583880 686868 784830 A0A0A0 C050E8 C06830 D89050 F0D078 F0F0F0")]
-    [InlineData(5, 8, "1858B0 382828 683010 68B0F0 787878 804020 A0A0A0 A83008 B86048 E8E8F8 F05008 F0C048 F8B080")]
+    [InlineData(5, 11, "1858B0 382828 683010 68B0F0 787878 804020 A0A0A0 A83008 B86048 C09020 E8E8F8 F05008 F0C048 F8B080")]
     public void EveryOpaqueAtlasColorHasANonzeroIndex(int first, int last, string atlasRgb)
     {
         string name = IntroPortraitArt.PaletteFor(first);

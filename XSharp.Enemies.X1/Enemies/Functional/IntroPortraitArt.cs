@@ -97,7 +97,7 @@ internal static class IntroPortraitArt
     {
         >= 0 and <= 3 => Key + "X",
         4 => Key + "Vile",
-        >= 5 and <= 8 => Key + "Zero",
+        >= 5 and <= 11 => Key + "Zero",
         _ => throw new ArgumentOutOfRangeException(nameof(image))
     };
 
@@ -105,7 +105,7 @@ internal static class IntroPortraitArt
     {
         >= 0 and <= 3 => PlayerColors,
         4 => RoadAttackerPassenger.Colors,
-        >= 5 and <= 8 => ZeroX1Art.Colors,
+        >= 5 and <= 11 => ZeroX1Art.Colors,
         _ => throw new ArgumentOutOfRangeException(nameof(image))
     };
 
@@ -161,5 +161,11 @@ internal static class IntroPortraitArt
         frames.AddFrame(74, 236, 32, 32);
         frames.AddFrame(108, 236, 32, 32);
         frames.AddFrame(40, 236, 32, 32);
+
+        // The wounded portraits in $7A are 9 (base), 10 (forehead)
+        // and 11 (forehead and mouth). The first two swap atlas order.
+        frames.AddFrame(176, 236, 32, 32);
+        frames.AddFrame(142, 236, 32, 32);
+        frames.AddFrame(210, 236, 32, 32);
     }
 }

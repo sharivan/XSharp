@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -22,12 +23,24 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
         X1CapsuleDialoguePresentation.Precache(Engine);
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
     }
-    // $88:A45E selects one of two programs. Keep them in the optional
-    // fortress module and never expose them through the capsule path.
+
+    // $83:E8E6 and $88:A45E/D4B3/D73D select distinct programs
+    // from the same directory. Keep the additional files in the X1
+    // module and unavailable through the capsule path.
+    private static readonly Dictionary<byte, string> FortressPrograms = new()
+    {
+        [0x11] = "43BB107AD55DC15A5BB449ED7CF7295B08FE379D2BE35EA4F153895DB80F6C2C",
+        [0x14] = "6D2CC028274B3F4E814302219BD049E1433D5C389D48D563FFC1492EEBB07DCA",
+        [0x17] = "FE65DDCD6886E6249E9960056163FEE0C22F5294E37981AF5E7980CC5EF1897F",
+        [0x18] = "D89A8737F3292A16872AC8B946DCCC8B6DC036382A7E3E6DBB0384C764EAE3E7",
+        [0x1C] = "F944AD7269ABAF6284534B6C0451CBB4D4F1386AF4A0A76608B73003D7DBBBF7",
+        [0x1D] = "3BC322A0692CA3BD26AF002C4036CECB2F92EE2A3BD0E2AB869B756861507DB0",
+    };
+
     public static void PrepareFortressMessages(Assembly source)
     {
         var programs = X1CapsuleDialoguePresentation.Get(Engine).Programs;
-        for (byte id = 0x17; id <= 0x18; id++)
+        foreach (var (id, expected) in FortressPrograms)
         {
             using var stream = source.GetManifestResourceStream($"X1FortressDialogue.{id:X2}.bin") ??
                 throw new InvalidDataException("Missing X1 fortress message.");
@@ -35,9 +48,7 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
             stream.CopyTo(bytes);
             var program = bytes.ToArray();
             var task = new X1CapsuleDialogueTextControl(program);
-            if (task.Snapshot.ProgramSha256 != (id == 0x17
-                    ? "FE65DDCD6886E6249E9960056163FEE0C22F5294E37981AF5E7980CC5EF1897F"
-                    : "D89A8737F3292A16872AC8B946DCCC8B6DC036382A7E3E6DBB0384C764EAE3E7"))
+            if (task.Snapshot.ProgramSha256 != expected)
                 throw new InvalidDataException("Unexpected X1 fortress message.");
             programs[id] = program;
         }
@@ -46,7 +57,7 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
     public static bool TryOpenFortressMessage(byte id, out EntityReference<X1CapsuleDialogueHUD> hud)
     {
         hud = null;
-        if (id is not (0x17 or 0x18) || Engine.CurrentGame != OriginalGame.X1 || Engine.CurrentStage != 9 ||
+        if (!FortressPrograms.ContainsKey(id) || Engine.CurrentGame != OriginalGame.X1 || Engine.CurrentStage != 9 ||
             !X1CapsuleDialoguePresentation.Get(Engine).Programs.ContainsKey(id) ||
             !X1CapsuleEffectSlots.TryOpenWindow(9, id, out hud))
             return false;
@@ -84,7 +95,7 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
 
     public bool OpenMessage(byte id)
     {
-        if (!CanOpenMessage || (Stage == 9) != (id is 0x17 or 0x18) ||
+        if (!CanOpenMessage || (Stage == 9) != FortressPrograms.ContainsKey(id) ||
             !X1CapsuleDialoguePresentation.Get(Engine).Programs.ContainsKey(id))
         {
             Engine.LogWarning($"Cannot open X1 capsule message{id:X2}: a window is active or the message is unavailable.", GetType().Name);
