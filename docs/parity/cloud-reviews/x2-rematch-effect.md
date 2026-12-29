@@ -1,0 +1,9 @@
+# X2 transporter flash
+
+The [pad](x2-rematch-transit.md) hides X before $2A:F0E4 tries to allocate the small scene effect. A full 40-slot pool suppresses the effect while the pad continues its own timer. On the original [small pass](../native-code/x2/x2-shared-03ec5e.md), setup reads the $06:E89F descriptor and begins the sequence without submitting a sprite. The previous occupant's position remains intact.
+
+$03:EC5E subsequently copies the player's integer coordinates after the pad displacement. The recycled slot supplies both fractions. The program advances through 17 displayed poses. Its final negative marker still submits an image. The next visit releases the slot before another position copy. The camera visibility test accepts horizontal offsets from −32 through 287 and vertical offsets from −16 through 239. Culling leaves the sequence running.
+
+The build checks the stage directory, the two transfer destinations, the palette and the effect descriptor against the selected local X2 source. The eight-tile and four-tile requests have a gap between them. Keeping their separate destinations gives six visual poses and the timed program. The intermediate 812-byte bank remains local. The actor uses the mounted resource and the shared scene pool. A missing bank cannot change the checkpoint selection or timing of the pad.
+
+`test_x2_rematch_effect.py` checks both ends of the pool, all individual poses, the outside and inside pixels at each culling edge, and the last retained position. The existing `test_x2_late_effects.py` covers deferred dispatch and pool exhaustion. `X2RematchFlashTests` checks the pad and the actor together with zero, 39 and 40 occupied slots. The previous handler left every slot free after hiding X. The display checks here cover the controller, its selected frames and the loaded resource. A rendered comparison against the full hub scene and relative priority between other simultaneous effects is still open.

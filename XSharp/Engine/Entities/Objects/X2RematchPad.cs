@@ -17,6 +17,7 @@ internal sealed class X2RematchMarker : Entity, IX2CameraEffectPlacement, IMovie
     internal static void Precache()
     {
         Engine.PrecacheEntityAssets<X2RematchPad>();
+        Engine.PrecacheEntityAssets<X2RematchFlash>();
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
     }
 
@@ -186,6 +187,7 @@ internal sealed class X2RematchPad : Entity, IRoomTransferSource, IMovieActorSta
                     // displacement of 24 belongs to the next visit.
                     phase = Phase.Countdown;
                     player.Visible = false;
+                    X2RematchFlash.Emit(Engine);
                 }
                 else Displace(player, timer);
                 return;
