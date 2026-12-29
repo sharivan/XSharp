@@ -55,14 +55,63 @@ internal partial class LevelSelectionDialog : Form
         UpdateCheckpoints();
     }
 
-    internal void ShowStatus(string message)
+    internal string FailureDetails { get; private set; } = "";
+
+    private void ClearStatus()
     {
-        statusLabel.Text = message;
+        FailureDetails = "";
+        detailsButton.Visible = false;
+        statusLabel.Text = "";
+    }
+
+    internal void ShowFailure(string context, Exception failure)
+    {
+        // Keep the original load error first, even if restoring another
+        // level failed too. Retain all wrappers and stacks for diagnosis.
+        var error = failure.GetBaseException();
+        bool restoreFailed = failure is LevelRestoreException;
+        if (error is AggregateException { InnerExceptions.Count: > 0 } group)
+            error = group.InnerExceptions[0].GetBaseException();
+
+        string reason = $"{error.GetType().Name} — {error.Message}";
+        statusLabel.Text = restoreFailed ? $"Restore also failed. {reason}" : reason;
+        FailureDetails = $"{context} — {statusLabel.Text}{Environment.NewLine}{failure}";
+        detailsButton.Visible = true;
+        XSharp.Engine.BaseEngine.Engine?.LogModalError(FailureDetails, "LevelSandbox");
+    }
+
+    private void ShowDetails(object? sender, EventArgs e)
+    {
+        using var dialog = new Form
+        {
+            Text = "Level selection error",
+            StartPosition = FormStartPosition.CenterParent,
+            ShowInTaskbar = false,
+            MinimizeBox = false,
+            ClientSize = new Size(720, 360)
+        };
+        var text = new TextBox
+        {
+            Name = "exceptionDetails",
+            AccessibleName = "Error details",
+            ReadOnly = true,
+            Multiline = true,
+            ScrollBars = ScrollBars.Both,
+            WordWrap = false,
+            Dock = DockStyle.Fill,
+            Text = FailureDetails
+        };
+        var close = new Button { Text = "Close", AutoSize = true, Dock = DockStyle.Bottom, DialogResult = DialogResult.Cancel };
+        dialog.Controls.Add(text);
+        dialog.Controls.Add(close);
+        dialog.CancelButton = close;
+        text.Select(0, 0);
+        dialog.ShowDialog(this);
     }
 
     private void UpdateCheckpoints()
     {
-        statusLabel.Text = "";
+        ClearStatus();
         checkpointBox.Items.Clear();
         var level = levelBox.SelectedItem as SandboxLevel;
         checkpointBox.Enabled = loadButton.Enabled = level != null;
@@ -104,7 +153,7 @@ internal partial class LevelSelectionDialog : Form
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
         {
-            statusLabel.Text = exception.Message;
+            ShowFailure($"Open {Path.GetFileName(path)}", exception);
         }
     }
 
@@ -113,6 +162,7 @@ internal partial class LevelSelectionDialog : Form
         if (load == null || levelBox.SelectedItem is not SandboxLevel level || checkpointBox.SelectedItem is not ushort point)
             return;
         loadButton.Enabled = false;
+        ClearStatus();
         try
         {
             load(level, point);
@@ -120,11 +170,16 @@ internal partial class LevelSelectionDialog : Form
         }
         catch (Exception exception)
         {
-            statusLabel.Text = exception.Message;
+            ShowFailure($"Load {level.Game} stage {level.Stage:D2}, checkpoint {point}, variant {level.Variant}", exception);
         }
         finally
         {
             loadButton.Enabled = true;
         }
     }
+}
+
+internal sealed class LevelRestoreException(Exception loading, Exception restoring)
+    : AggregateException("Loading the selected level and restoring the previous one both failed.", loading, restoring)
+{
 }

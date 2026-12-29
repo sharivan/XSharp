@@ -36,6 +36,27 @@ public sealed class LocalWarningLogTests : IDisposable
     }
 
     [Fact]
+    public void ModalErrorsReachTheFileAndConsoleOnceWithoutRunningAnotherFrame()
+    {
+        using var writer = new LocalWarningLog(folder.FullName, 4096);
+        writer.Attach(engine);
+        var events = new List<EngineLogEntry>();
+        engine.Logged += events.Add;
+        long frame = engine.FrameCounter;
+        engine.LogWarning("pending warning");
+        engine.LogModalError("Selected stage failed\nNested exception", "LevelSandbox");
+        Assert.Equal(frame, engine.FrameCounter);
+        Assert.Equal(new[] { EngineLogSeverity.Warning, EngineLogSeverity.Error }, events.Select(e => e.Severity));
+        Assert.Equal("LevelSandbox", events[1].Source);
+        Assert.Single(engine.Console.Lines, l => l.Kind == ConsoleLineKind.Error && l.Text.Contains("Nested exception"));
+        string[] rows = File.ReadAllLines(Assert.Single(folder.GetFiles()).FullName);
+        Assert.Equal(2, rows.Length);
+        Assert.Contains("[Error] [LevelSandbox] Selected stage failed\\nNested exception", rows[1]);
+        Drain();
+        Assert.Equal(2, events.Count);
+    }
+
+    [Fact]
     public void ThePreviousSegmentIsRetainedAndRotationStaysBounded()
     {
         using var writer = new LocalWarningLog(folder.FullName, 1);
