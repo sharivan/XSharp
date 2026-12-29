@@ -79,6 +79,45 @@ class MountedChain(unittest.TestCase):
                     result, = contact(p, charged, dx=distance)
                     self.assertEqual((result[0], result[3]), (max(0, hp - amount * hit), int(hit)))
 
+    def test_wall_approach_snaps_with_the_terrain_descriptor_and_keeps_both_fractions(self):
+        self.assertEqual((1, 0, 6, 9, 4), tuple(read(self.image, 0x06CD8A + 5, 5)))
+        directory = placements.decode_directory(self.image, placements.DIRECTORIES["X2"])
+        count = 0
+        terrain = {}
+        for stage in range(13):
+            events = directory[stage][2]
+            for event in events:
+                if event.kind != 3 or event.selector != 0x2D or event.parameter & 128:
+                    continue
+                if stage not in terrain:
+                    terrain[stage] = foreground(self.image, stage)
+                right = bool(event.parameter & 64)
+                for fraction in (0, 255):
+                    p = deepcopy(terrain[stage])
+                    place(p, BODY, event)
+                    p.put(BODY + 4, fraction)
+                    p.put(BODY + 7, fraction)
+                    for at, value in ((0x1E5D, event.x - 128), (0x1E60, event.y - 80),
+                                      (0x09DD, event.x + 56), (0x09E0, event.y + 6), (0x09F8, 0xA153)):
+                        p.put(at, value, 2)
+                    p.put(0x09FF, 16)
+                    for tick in range(18):
+                        enemy_visit(p, tick)
+                        self.assertEqual((fraction, fraction), (p.byte(BODY + 4), p.byte(BODY + 7)))
+                        side = p.byte(BODY + 43) & 3
+                        if side:
+                            self.assertEqual(2 if right else 1, side)
+                            self.assertEqual(7 if right else 8, p.word(BODY + 5) & 15)
+                            self.assertEqual(0xCD8A, p.word(BODY + 32))
+                            if stage == 9 and event.x == 1832 and event.y == 1312:
+                                self.assertEqual((1, 1831), (tick, p.word(BODY + 5)))
+                            break
+                        self.assertEqual(event.x + (tick + 1) * (-1 if right else 1), p.word(BODY + 5))
+                    else:
+                        self.fail(f"No wall at stage {stage} ({event.x}, {event.y})")
+                    count += 1
+        self.assertEqual(64, count)
+
     def test_actual_wall_mounts_mirror_the_front_and_rear_limits(self):
         events = placements.decode_directory(self.image, placements.DIRECTORIES["X2"])
         for index, sign in ((127, -1), (133, 1)):

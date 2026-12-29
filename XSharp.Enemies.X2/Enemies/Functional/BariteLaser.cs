@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -69,12 +70,20 @@ public sealed class BariteLaser : OriginalAnimatedEnemy, IX2LegacyPlacement
             SetOriginalAnimation(2);
         }
     }
+    private CollisionData Sample(int x, int y) => (CollisionData)CollisionAt((x, y));
+
     protected override void ThinkOriginalControl()
     {
         if (attaching)
         {
-            MoveOriginal(Direction == Direction.RIGHT ? (short) -0x100 : (short) 0x100, 0);
-            if (BlockedLeft || BlockedRight)
+            // $07:DF24 uses $08:CD5E after the one-pixel approach.
+            // $06:CD8A+5 describes the terrain probes independently of
+            // the damage rectangle. A mount can already be inside a wall.
+            int sign = Direction.GetHorizontalSignal();
+            var probes = new X2TerrainSweep(-sign, 0, 6, 9, 4);
+            Velocity = (-sign, 0);
+            Origin = probes.Resolve(Origin, Origin + Velocity, 0, Sample, out byte contacts);
+            if ((contacts & 3) != 0)
             {
                 attaching = false;
                 Restart();

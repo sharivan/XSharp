@@ -347,3 +347,19 @@ Run `test_x2_mounted_chain` and `test_x2_selected_launch` from
 `tools/parity` with the private X2 USA image. The managed checks are
 `X2MountedReceiverTests`, `X2StrikeChainSoundTests` and the existing
 Strike Chain contact, pull, retirement and firing timer tests.
+
+### Wall approach and contact
+
+The first shot can encounter a different horizontal box when the
+mount starts inside terrain. The old approach checked one point and
+stopped one pixel short or passed the native contact. $07:DF24 moves
+one pixel toward the wall, then uses $08:CD5E with the terrain half
+of $06:CD8A. The five fields starting at +5 describe the contact
+probes. The damage rectangle in the first four bytes is independent.
+
+The CPU test checks both fractions at 32 placements. The eight
+managed examples in `X2BariteMountTests.cs` cover both orientations
+in stages 03, 05 and 09, initial overlap and free approaches of up to
+twelve visits. They failed before the change. Both checks keep the
+subpixel component at contact and follow the mounted position for
+two further visits. The carrier path bypasses the wall approach.
