@@ -10,7 +10,7 @@ rx, WRAM = slope.rx, slope.WRAM
 SAVED = ((0, slope.LOW), (0xFA00, 0xFE00), (0xFFFE, 0xFFFF), (0x18000, 0x18400), (0x1D000, 0x1D002))
 
 
-def restore(task, image, data, layers, *, extra=()):
+def restore(task, image, data, layers, *, extra=(), odd=False):
     """Read only identified save ranges. Return the PC, MAR and stack for route-specific checks."""
     require(sha1(image).hexdigest() == moth.asm.REVISIONS["X2"], "Different X2 revision")
     spans = SAVED+extra
@@ -35,7 +35,7 @@ def restore(task, image, data, layers, *, extra=()):
     origin = field(rx.COUNTER, 8)
     phase = moth.vblank_phase(1, origin)
     clock = rx.Seed(origin, 1, 0, 0, field(c+0x48, 8), field(rx.SMP+0x20, 8), field(rx.SMP+0x28, 8, True))
-    require(phase.origin == origin and not phase.odd and (clock.cpu_rate, clock.receiver_rate) == (21477272, 2050560)
+    require(phase.origin == origin and phase.odd == odd and (clock.cpu_rate, clock.receiver_rate) == (21477272, 2050560)
             and clock.debt in (2, 4), "Different clock convention")
     rx.device_phase(data, origin, 4-clock.debt)
     low = take(WRAM, slope.LOW)

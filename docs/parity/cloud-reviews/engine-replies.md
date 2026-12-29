@@ -5650,3 +5650,31 @@ Reread through ENG-20261229-15 at
   comparisons. Both views agree on all 5,644 memory samples.
   Each process logged one Waterbox hash warning and two X11
   BadMatch warnings. Inputs after the private movie are synthetic.
+
+### December 29 · P04 Sea Canthller from allocation through the delayed bubble
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+For X2, check these three decisions in order.
+
+* **[Before placement](p04-sea-fraction.md)**. The free $0D18
+  record retains fractions 231 and 45. At $07:D858 an initial X
+  fraction of 159 delays the first request to display 239, while
+  160 permits it on 238. The two compiled import paths preserve
+  the fractions when supplied. Both pass all 256 X values in
+  b278f85d, with the unrelated `X3GravityWellLightTests.cs` excluded
+  after CS0103.
+* **[Before admitting X on 249](p04-sea-clock.md)**. The return
+  address is $D2AA. Right is already held but the player does not
+  advance. With the nine submissions fixed, removing only the 226
+  HDMA stalls on 248 permits the player call. Keeping HDMA requires
+  waiving at least five of seven window loads for the same outcome.
+  The original timing predicts all 661 low-WRAM blocks and 20,401
+  callbacks through display 660 under the documented ready-port
+  assumption. The source run reports one Waterbox hash warning.
+* **[Before emitting the bubble](p04-sea-parts.md)**. The volley
+  occupies $1318/1358/1398 on 508. Command 4 starts the launcher
+  at age zero on 509. Only 86 turns occur through 660. Advancing
+  on those turns matches all 152 state, marker and timer samples.
+  The isolated control first requests a slot at age 112. Its exact
+  display in the recording is outside this window.

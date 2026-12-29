@@ -84,6 +84,11 @@ comparisons with the managed implementation.
   attachment queue. Compare arm 15/06 before the center with 15/08
   after it. Check the [shared OAM rules](../../../tools/parity/native_obj_order.py)
   before comparing the displayed positions in either direction.
+  In the [first room](b164-pararoid-display.md), inspect +343, +344
+  and +404 separately. In the [second room](b164-pararoid-return.md),
+  the reused slot puts the chassis before the parasite in the scan.
+  Both the parasite and the center enter on +4355. The rear arm
+  beats the feet at +5018 (162,159). Use the following display.
   In [X1 Road Attacker](b164-b165-x1-road-order.md), reversing which
   stopped pair receives selectors 2/0 exposes an import-order error.
   In [X3 Catfish](b164-b165-x3-object-order.md), use display 277 for
@@ -95,6 +100,21 @@ comparisons with the managed implementation.
   shot from the flame allocated in another slot. The charged attack
   can hit every other update on the moving Jelly Seeker. The
   [charged Strike Chain](b51-jelly-chain.md) has consecutive hits.
+- **B167, X1 and X3.** In X1 compare [the last receiver row before a
+  torpedo lock](b167-x1-homing-torpedo.md) with the [Electric Spark
+  reflection](b167-x1-electric-spark.md). In X3 check [the held orb
+  on visit one](b167-x3-ray.md) before testing [the second target
+  after a kill](b167-x3-ray-managed.md).
+- **B190–B193, X3.** Check [the pad-room return](b190-doppler-return.md)
+  before checking [the dispenser's one-time read](b190-doppler-gate.md)
+  and [the two panels](b190-doppler-panels.md). At the alarms,
+  [the Trapper floor](b193-trapper-floor.md) leaves part of one
+  beam row visible. The flash and the eighth segment use different queues.
+- **B194 and B195, X3.** Compare [secondary scroll](b194-doppler-background.md)
+  and [visible source rows](b194-doppler-opacity.md) separately.
+  For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
+  [the single owner through both forms](b195-doppler-final.md)
+  and [the compiled dispatcher](b195-doppler-objects.md).
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
@@ -136,6 +156,12 @@ comparisons with the managed implementation.
   compares 170 returns under three CX4 configurations. The
   [pickup controls](../native-x3-frost-items/README.md) cover health
   requests and the hold on the player.
+- **P04, X2 Sea Canthller.** Before the gate, check [the two vacant
+  fractions](p04-sea-fraction.md) and the first request on 238.
+  At 239 inspect [the wait pose and controller report](p04-sea-wait.md).
+  At 249 check [the interrupt return and HDMA cost](p04-sea-clock.md)
+  before advancing either actor. Then count [the firing parts](p04-sea-parts.md)
+  by admitted turn. The launcher reaches age 85 on 660.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
   without a starting state. On the [way to Moth's capsule](p04-moth-reaching.md),
   distinguish the repeated count at 105 from the interrupted actor
