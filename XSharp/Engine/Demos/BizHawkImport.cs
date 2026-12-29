@@ -499,7 +499,8 @@ namespace XSharp.Engine
             RestoreX1EnemyPlacements(start);
             bool x2Scene = start.Game == OriginalGame.X2 && (start.PlayerInitialized ||
                 start.ReadyFrames > 0 && !start.LoadingCheckpoint);
-            RestartImportedCameraEvents(restored, x2Scene || start.PlayerInitialized && enemies != null ? ram : default);
+            bool x3Scene = start.Game == OriginalGame.X3 && start.PlayerInitialized && !start.LoadingCheckpoint;
+            RestartImportedCameraEvents(restored, x2Scene || x3Scene || start.PlayerInitialized && enemies != null ? ram : default);
             if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)
                 PrepareX3OpeningPalettes();
             if (enemies != null && start.PlayerInitialized)
@@ -621,6 +622,7 @@ namespace XSharp.Engine
             {
                 RetireDistantImportedTriggers();
                 RestoreX2CameraTriggers(scene, restored);
+                RestoreX3CameraTriggers(scene, restored);
                 RestoreX2PlacedLives(scene);
             }
             // Filter the initial population only. A later camera crossing
