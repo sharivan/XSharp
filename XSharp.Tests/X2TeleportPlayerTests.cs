@@ -43,6 +43,34 @@ public sealed partial class X2TeleportPlayerTests
             BinaryPrimitives.ReadUInt16LittleEndian(ram[0xA0E..]), BinaryPrimitives.ReadUInt16LittleEndian(ram[0x9D6..]),
             [64, 128, 32, 8, 4, 1]);
         var first = X2SpawnDispatch.Measure(controller, inventory, bank);
+        var particle = new X2ChargeParticleTask(ram);
+        byte trigger = 0;
+        bool arms = (ram[0x1FD0] & 2) != 0;
+        using var effects = new MemoryStream();
+        using var effectFields = new BinaryWriter(effects);
+        using var cameras = new MemoryStream();
+        using var cameraFields = new BinaryWriter(cameras);
+        void RecordEffect(byte owner)
+        {
+            effectFields.Write(owner);
+            if (!particle.Active) return;
+            Assert.Equal(0xB48, particle.Address);
+            foreach (int raw in new[] { particle.Origin.X.RawValue, particle.Origin.Y.RawValue })
+            {
+                effectFields.Write((byte)(raw >> 8));
+                effectFields.Write((ushort)(raw >> 16));
+            }
+            effectFields.Write(particle.Flags11);
+            effectFields.Write(particle.Group);
+            effectFields.Write((byte)(particle.Image | 128));
+        }
+        void RecordCamera(X2NormalGameplayClock clock)
+        {
+            cameraFields.Write(clock.CameraX);
+            cameraFields.Write(clock.CameraY);
+            cameraFields.Write(clock.BackgroundX);
+            cameraFields.Write(clock.BackgroundY);
+        }
         var player = new X2TeleportPlayer(first, inventory, (ushort)(start.PlayerX256 >> 8), start.PlayerY256, ram[0xA3C]);
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -59,7 +87,13 @@ public sealed partial class X2TeleportPlayerTests
         {
             controller = X2NormalPlayerAdmission.Decode(X2NormalPlayerAdmission.Pad(inputs[n + 187]),
                 controller.Held, controller.Seed, [64, 128, 32, 8, 4, 1]);
+            byte oldPhase = player.Charge.Phase;
             var visit = player.Visit(controller, bank, Floor);
+            if (oldPhase == 2 && player.Charge.Phase == 4)
+                trigger = particle.Request(trigger);
+            trigger = particle.Visit(trigger, player.Charge, 16, arms, (ushort)(start.PlayerX256 >> 8),
+                (ushort)(visit.RequestedYRaw >> 8), 0x62, 0, 512);
+            RecordEffect(trigger);
             sum += visit.IntrinsicMasterCycles;
             if (n == 2) Assert.Equal(variant == "neons" ? 12614 : 12700, visit.IntrinsicMasterCycles);
             Assert.Equal(n < 60 ? 0 : 4, player.Contacts);
@@ -91,7 +125,8 @@ public sealed partial class X2TeleportPlayerTests
 
         var state = player.Landed(0x3B) with
         {
-            AirDashEquipped = (ram[0x1FD0] & 8) != 0, HelmetEquipped = (ram[0x1FD0] & 1) != 0
+            AirDashEquipped = (ram[0x1FD0] & 8) != 0, HelmetEquipped = (ram[0x1FD0] & 1) != 0,
+            Arm = new() { TriggerA5 = trigger }
         };
         var charge = new XSharp.Engine.Players.X2BusterChargeControl();
         charge.Restore(player.Charge);
@@ -104,12 +139,11 @@ public sealed partial class X2TeleportPlayerTests
                 12780, 18962, 19398, 18950, 12650, 18832, 19596, 18970, 12650,
                 18832, 19746, 18964, 12780, 18962, 19180, 18900, 12716, 25786];
         var terrain = X2LatePlayerWorkPlannerTests.StageForeground(1);
-        // Keep the camera inside an ordinary bounded area. Enemy and
-        // object work is intentionally absent in this dispatch control.
+        // The initial room has separate limits for the rising and falling Y axes.
         var bounds = new X2CameraBoundsControl();
-        bounds.Initialize(new(0, 2048, 768, 768), new(0, 2048, 768, 768));
+        bounds.Initialize(new(0, 2048, 512, 760), new(0, 2048, 512, 760));
         var run = new X2NormalGameplayClock(new(), new(), new(), [64, 128, 32, 8, 4, 1],
-            controller.Held, controller.Seed, 212, state, 0, 768, 0, 384);
+            controller.Held, controller.Seed, 212, state, 0, 760, 0, 380);
         ulong occupied = 1;
         NativeAnimation? spark = null;
         int sparkSlot = -1, late = 0;
@@ -122,7 +156,6 @@ public sealed partial class X2TeleportPlayerTests
         using var entrants = new Entrants(terrain);
         var dust = new NativeAnimation?[40];
         var items = new byte[0x300];
-        bool armUpgrade = (ram[0x1FD0] & 2) != 0;
         // End on the held shot before release in each route. The actors
         // supply their own lifecycle and link occupancy, without adding
         // handler or list work to this player-only timing control.
@@ -130,10 +163,11 @@ public sealed partial class X2TeleportPlayerTests
         for (int i = 0; i <= last - 70; i++)
         {
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + i])));
-            var next = run.DispatchChargingPlayer(occupied, terrain, charge, armUpgrade);
+            var next = run.DispatchChargingPlayer(occupied, terrain, charge, arms);
             byte floorState = run.Player.Mode is 6 or 8 or 0x54 ? (byte)8 : (byte)0;
             entrants.Visit(run, floorState);
-            var result = run.ResolvePlayer(floorState, 0, terrain);
+            var result = run.ResolveChargingPlayer(floorState, 0, terrain, particle, charge.Snapshot, 16, arms);
+            RecordEffect(run.Player.Arm.TriggerA5);
             fields.Write(next.IntrinsicMasterCycles);
             fields.Write(result.IntrinsicMasterCycles);
             fields.Write((int)run.Player.Motion.XRaw);
@@ -152,6 +186,7 @@ public sealed partial class X2TeleportPlayerTests
                 if (jump) Assert.Equal(6, run.Player.Mode);
             }
             run.TrackCamera(bounds);
+            RecordCamera(run);
             occupied = next.SmallSlots;
             for (int j = 0; j < dust.Length; j++)
             {
@@ -225,7 +260,7 @@ public sealed partial class X2TeleportPlayerTests
             // The visible charge is released with jump after entering the
             // air dash. The two action changes precede vertical movement.
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + last - 70 + 1])));
-            var next = run.DispatchChargingPlayer(occupied, terrain, charge, armUpgrade);
+            var next = run.DispatchChargingPlayer(occupied, terrain, charge, arms);
             Assert.Equal(22634, next.IntrinsicMasterCycles);
             Assert.Equal(0x4E, run.Player.Mode);
             Assert.Equal(0, run.Player.Substate);
@@ -242,9 +277,25 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Equal(2, run.Player.Arm.Stock8E);
             Assert.Equal(2, run.Player.Arm.Stock8F);
             Assert.Null(next.ArmRequest);
-            var contact = run.ResolvePlayer(8, 0, terrain);
+            entrants.RestartDigest();
+            entrants.Visit(run, 8);
+            var contact = run.ResolveChargingPlayer(8, 0, terrain, particle, charge.Snapshot, 16, arms);
+            RecordEffect(run.Player.Arm.TriggerA5);
+            Assert.False(particle.Active);
+            Assert.Equal(580, particle.HandlerMasterCycles);
+            Assert.Equal(0, run.Player.Arm.TriggerA5);
             Assert.Equal(12044, contact.IntrinsicMasterCycles);
+            CheckReleasedShot(run, bounds, image, inputs, ram, entrants, occupied, terrain, items, RecordCamera);
         }
+
+        Assert.Equal(neons
+            ? "BB158F8ACE52A5CEA06902B8FFA94A3579708D1DB84649E8A02F9305DC7FED9C"
+            : "B067D5B85B48267A96F6A3EF67A4ECAB3F76AD91DA5D121747FEB1F5E7CB57E2",
+            Convert.ToHexString(SHA256.HashData(effects.ToArray())));
+        Assert.Equal(neons
+            ? "09E5EC0D444B636A4D035923AAF41235B474F476C2F2E172188BDE6866A27BCF"
+            : "2509EB71DCD3C3CC8F3E7863BAF84B2E17A2CB785A45BFABD0E85E3930E26B0A",
+            Convert.ToHexString(SHA256.HashData(cameras.ToArray())));
     }
 
     [Theory]

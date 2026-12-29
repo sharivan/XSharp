@@ -76,6 +76,34 @@ public sealed class X2FirstArmBusterTests
     }
 
     [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void ConfirmedDepletionKeepsTheSlotAndResumesBeforeTheNextMotion(int sign)
+    {
+        var free = Start(0);
+        var live = Start(0);
+        for (int i = 0; i < 15; i++)
+        {
+            var a = free.Visit(PostPlayer(i, sign, 0), 0, 0, new(), X2PlayerGraphicsData.Bank05);
+            var b = live.Visit(PostPlayer(i, sign, 0), 0, 0, new(), X2PlayerGraphicsData.Bank05);
+            var baseline = a.Weapons[0];
+            var after = b.Weapons[0];
+            Assert.Equal(baseline with
+            {
+                HandlerMasterCycles = baseline.HandlerMasterCycles + (i > 1 ? 76 : 0)
+            }, after);
+            Assert.Equal(i != 0, after.PrimaryHitbox.HasValue);
+            Assert.False(live.ConfirmPrimaryDepletion(new(0, 0, 2, 2)));
+            if (after.PrimaryHitbox is not { } hitbox) continue;
+            Assert.Equal(i >= 6 ? 48 : 26, hitbox.Width.Floor());
+            Assert.Equal(i >= 6 ? 36 : 18, hitbox.Height.Floor());
+            Assert.True(live.ConfirmPrimaryDepletion(hitbox));
+            Assert.True(live.ConfirmPrimaryDepletion(hitbox));
+            Assert.Equal(1, live.WeaponMask);
+        }
+    }
+
+    [Theory]
     [InlineData(1, 1, 6892, 9)]
     [InlineData(-1, 5, 2856, 0)]
     [InlineData(1, 6, 6178, 12)]

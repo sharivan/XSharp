@@ -221,6 +221,22 @@ public sealed class X2NormalGameplayClock
         return flight;
     }
 
+    /// <summary>Admit a sole charge effect between the weapon and terrain
+    /// passes. The $0B48 scan includes the retiring visit on button release.</summary>
+    public X2LatePlayerWork ResolveChargingPlayer(byte floorState2F, byte skip64,
+        Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle,
+        SnesBusterChargeControl.State charge, byte health, bool arms)
+    {
+        ArgumentNullException.ThrowIfNull(particle);
+        if (Phase != X2NormalGameplayPhase.Terrain)
+            throw new InvalidOperationException("Expected the X2 effect pass before terrain.");
+        var trigger = particle.Visit(Player.Arm.TriggerA5, charge, health, arms,
+            (ushort)(Player.Motion.XRaw >> 8), (ushort)(Player.Motion.YRaw >> 8), Player.Flags11, CameraX, CameraY);
+        Player = Player with { Arm = Player.Arm with { TriggerA5 = trigger } };
+        return ResolvePlayer(floorState2F, skip64, readTile,
+            pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles]);
+    }
+
     /// <summary>
     /// $CEA8..CF26, including the five active-handler scans. Handles
     /// flat floor landings and ordinary side contact while rising.

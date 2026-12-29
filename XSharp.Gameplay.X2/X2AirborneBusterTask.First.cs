@@ -9,6 +9,18 @@ public sealed partial class X2AirborneBusterTask
 {
     [XSharp.Serialization.NamedSnapshotOnly] private X2BusterControl? firstShot;
 
+    /// <summary>$08:DB28. A receiver that reached zero leaves the box
+    /// available for later slots in this sweep. The next $F968 visit
+    /// still enters routine six once, regardless of the number of hits.</summary>
+    public bool ConfirmPrimaryDepletion(Box receiver)
+    {
+        if (firstShot is not { CanDamage: true } shot) return false;
+        var weapon = shot.Origin + shot.Hitbox;
+        if (!X2BusterControl.Intersects(weapon, receiver)) return false;
+        shot.Hit(true, X2BusterControl.ContactPoint(receiver, weapon, shot.Origin));
+        return shot.ConfirmDepletion();
+    }
+
     // $00:F968 calls $01:8AC7 for weapon $03. The player has already
     // incremented +35. The weapon owns +7D, including the visit after the
     // camera rejects its submission. Other occupied slots belong to the host.
@@ -62,7 +74,9 @@ public sealed partial class X2AirborneBusterTask
             else
             {
                 queue.AppendChargedBusterFlight(before, shot.OriginalState, bank05, loadedResourceBase: resourceBase);
-                clocks = FirstShotClocks(before, (flags & 64) != 0);
+                // $01:8AFE clears the lethal notification and rejoins
+                // $01:8B04 without consuming an extra animation visit.
+                clocks = FirstShotClocks(before, (flags & 64) != 0) + (before.Routine == 6 ? 76 : 0);
                 // $08:C9B8 uploads even on the last flight visit. The
                 // following $00:D859 exits at X before testing Y.
                 if (!shot.DrawRequested)
@@ -74,7 +88,11 @@ public sealed partial class X2AirborneBusterTask
         var actor = new X2ArmFlightActor(slots[0].Address, 0, 0,
             (firstShot.Origin.X.RawValue >> 8) & 0xFFFFFF, (firstShot.Origin.Y.RawValue >> 8) & 0xFFFFFF,
             (short)(firstShot.Velocity.X.RawValue >> 8), (short)(-firstShot.Velocity.Y.RawValue >> 8),
-            0, state.AnimationRemaining, state.AnimationFrame, flags, clocks, firstShot.DrawRequested) { Group = 0x9E };
+            0, state.AnimationRemaining, state.AnimationFrame, flags, clocks, firstShot.DrawRequested)
+        {
+            Group = 0x9E,
+            PrimaryHitbox = firstShot.CanDamage ? firstShot.Origin + firstShot.Hitbox : null
+        };
         if (!firstShot.Alive) firstShot = null;
         return new(player, [actor], 1) { Display = dispatch.ArmDisplay, Launch = dispatch.ArmRequest };
     }

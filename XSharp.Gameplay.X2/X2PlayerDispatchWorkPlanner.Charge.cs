@@ -4,6 +4,11 @@ namespace XSharp.Gameplay.X2;
 
 public static partial class X2PlayerDispatchWorkPlanner
 {
+    // A live particle can hold bit zero throughout an otherwise
+    // ordinary charge. A failed request also leaves that bit latched.
+    private static bool HasOnlyChargeFlag(X2ArmDispatchState arm) =>
+        arm.TriggerA5 <= 1 && (arm with { TriggerA5 = 0 }) == default;
+
     /// <summary>
     /// Continue an already visible buster charge while the ordinary
     /// controller is free to move. The input mapper has run once.
@@ -19,7 +24,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (before.Phase is not (4 or 6 or 8 or 10) || before.PaletteTimer == 0 ||
             (!armUpgrade && (before.Phase >= 8 || before.FirstStored != 0 || before.SecondStored != 0)) ||
             (input.Held & FireButton) == 0 || (input.Pressed & FireButton) != 0 ||
-            player.Shot != default || player.Arm != default)
+            player.Shot != default || !HasOnlyChargeFlag(player.Arm))
             throw new NotSupportedException("Expected a continuing visible buster charge without firing.");
 
         // $BBD1 precedes dash selection. Its held bit does not participate
@@ -60,7 +65,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (player is not { Mode: 0x54, Substate: 1, Contacts2B: 0, Descriptor20: 0xB045 } ||
             before is not { Phase: 10, FirstStored: 2, SecondStored: 2, PaletteLevel: 1, PaletteTimer: 1 or 2 } ||
             input.Pressed is not (0 or JumpButton) || input.Held != (direction | JumpButton) ||
-            direction != (right ? Right : Left) || player.Shot != default || player.Arm != default ||
+            direction != (right ? Right : Left) || player.Shot != default || !HasOnlyChargeFlag(player.Arm) ||
             motion.SurfaceDrift != 0 || player.Wall.DashWindow56 != 0)
             throw new NotSupportedException("Expected a fully stored X2 buster release during an unobstructed air dash jump.");
         if ((uint)motion.XRaw > 0xFFFFFF || (uint)motion.YRaw > 0xFFFFFF || input.SmallSlots >> 40 != 0)

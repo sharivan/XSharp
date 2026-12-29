@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using XSharp.Enemies.Common.Native;
 using XSharp.Enemies.X2;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -19,6 +21,9 @@ public sealed partial class X2TeleportPlayerTests
         private readonly List<X2PendingEnemy> queued = [];
         private readonly Dictionary<int, ushort> links = [];
         private readonly List<int> retiring = [];
+        private readonly HashSet<int> exploding = [];
+        public int SupportsReleased { get; private set; }
+        public int BodiesDepleted { get; private set; }
         private DiskBoyMotion? disk;
         private DiskBoyShieldMotion? shield;
         private int diskSlot, shieldSlot;
@@ -35,7 +40,8 @@ public sealed partial class X2TeleportPlayerTests
         private CollisionData Material(Vector at) =>
             (CollisionData)terrain((ushort)at.X.Floor(), (ushort)at.Y.Floor());
 
-        public void Visit(X2NormalGameplayClock run, byte floor)
+        public void Visit(X2NormalGameplayClock run, byte floor, X2AirborneBusterTask? shot = null,
+            Box? box = null)
         {
             int x = run.Player.Motion.XRaw >> 8;
             foreach (int slot in retiring)
@@ -67,14 +73,7 @@ public sealed partial class X2TeleportPlayerTests
             for (int i = 0; i < 15; i++)
             {
                 if (bodies.TryGetValue(i, out var body))
-                {
-                    if (!queued.Any(placement => placement.Slot == i))
-                        body.Advance(x, Material);
-                    if (X2ActorCulling.IsOutsideCamera(body.Origin.X.Floor(), body.Origin.Y.Floor(),
-                            run.CameraX, run.CameraY))
-                        retiring.Add(i);
-                    Record(i, 0x11, body.State, body.Step, body.Origin, body.Animation);
-                }
+                    VisitBody(run, i, body, shot, box);
                 else if (disk != null && i == diskSlot)
                 {
                     if (!entering)
@@ -93,6 +92,54 @@ public sealed partial class X2TeleportPlayerTests
             visits.WriteByte(0xFF);
             queued.Clear();
         }
+
+        private void VisitBody(X2NormalGameplayClock run, int slot, HangedReploidMotion body,
+            X2AirborneBusterTask? shot, Box? box)
+        {
+            // $01:C27B and $01:C291 keep the last pose and location.
+            // This digest observes the original body slot, excluding the
+            // separately allocated explosion, pickup and fragment slots.
+            if (exploding.Remove(slot))
+            {
+                Record(slot, 0x11, 2, body.Step, body.Origin, body.Animation);
+                retiring.Add(slot);
+                return;
+            }
+
+            int playerX = run.Player.Motion.XRaw >> 8;
+            if (!queued.Any(placement => placement.Slot == slot))
+                body.Advance(playerX, Material, checkHangingShots: position =>
+                {
+                    if (box is not Box weapon) return;
+                    var zone = HangedReploid.SelectHitZone(weapon, position, body.State, body.Step);
+                    if (zone == HangedReploidHitZone.None) return;
+                    Assert.Equal(HangedReploidHitZone.Support, zone);
+                    body.QueueHit(zone);
+                    Assert.True(shot!.ConfirmPrimaryDepletion(position + HangedReploid.SupportBox));
+                    SupportsReleased++;
+                });
+
+            if (body.Released && body.Step != 0 && box is Box active)
+            {
+                var receiver = body.Origin + new Box(-5, -16, 10, 32);
+                if (X2BusterControl.Intersects(active, receiver))
+                {
+                    // The ordinary $11 row accepts one full arm shot.
+                    Assert.Equal(8, body.Health);
+                    Assert.True(BusterProfile.X2.GetDamage(PlayerWeaponKind.Charged) >= body.Health);
+                    Assert.True(shot!.ConfirmPrimaryDepletion(receiver));
+                    exploding.Add(slot);
+                    BodiesDepleted++;
+                }
+            }
+
+            if (X2ActorCulling.IsOutsideCamera(body.Origin.X.Floor(), body.Origin.Y.Floor(),
+                    run.CameraX, run.CameraY))
+                retiring.Add(slot);
+            Record(slot, 0x11, exploding.Contains(slot) ? (byte)0 : body.State, body.Step, body.Origin, body.Animation);
+        }
+
+        public void RestartDigest() => visits.SetLength(0);
 
         private void Record(int slot, byte id, byte action, byte step, Vector at, NativeSpriteAnimation animation)
         {

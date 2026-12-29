@@ -58,6 +58,21 @@ class FirstArmFlight(unittest.TestCase):
                 self.assertEqual((0, 0, 1, 1, 1, 1, 3, 3, 4, 4, 2, 2, 3, 3, 4)[i], p.byte(SHOT + 23))
                 self.assertEqual((1, 1, int(i != 0)), (p.byte(0xA0D), p.byte(0xA55), p.byte(0xE9)))
 
+    def test_release_after_a_lethal_receiver_preserves_the_animation(self):
+        # $01:8AFE returns to routine 2 before the original action.
+        # Exercise the preparation pose, script change and moving shot.
+        for sign in (1, -1):
+            live = first(self.image, sign == 1)
+            hit = first(self.image, sign == 1)
+            for i in range(15):
+                if i > 1:
+                    hit.put(SHOT + 1, 6)
+                clocks, count, units = tick(live, i, sign)
+                self.assertEqual((clocks + (76 if i > 1 else 0), count, units), tick(hit, i, sign))
+                self.assertEqual(2, hit.byte(SHOT + 1))
+                self.assertEqual([live.byte(SHOT + j) for j in range(48)],
+                                 [hit.byte(SHOT + j) for j in range(48)])
+
     def test_camera_rejects_after_upload_and_releases_on_the_following_scan(self):
         for sign in (1, -1):
             for edge, saving in ((0x1E5D, 432), (0x1E60, 268)):
