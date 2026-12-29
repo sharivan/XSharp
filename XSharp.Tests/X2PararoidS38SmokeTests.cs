@@ -166,6 +166,7 @@ public partial class CommonEnemyIntegrationTests
     public void PararoidS38RemovalRetiresTheEntireChassisEvenAfterTheComponentPass(bool releaseFirst)
     {
         var (chassis, components) = PreparePararoidPieces();
+        var body = chassis.Body.Target;
         var children = engine.Entities.Where(actor =>
             actor is PararoidS38Part or PararoidS38Limb or PararoidS38CenterVisual).ToArray();
         Assert.Equal(7, children.Length);
