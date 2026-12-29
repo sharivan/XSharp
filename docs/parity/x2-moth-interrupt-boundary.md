@@ -761,6 +761,31 @@ insufficient. This control keeps the camera bounded, uses a resident
 list and omits other actors and effects. It cannot time the display
 or predict the interrupted return on its own.
 
+## First landing and enemy reservation, 29 December
+
+The late pass uses the airborne floor selector written on launch.
+Clearing it in midair falsely produces a floor contact five visits
+early. The live selector remains 8 until the late collision at
+$08:D265. At that point the mode is still 8 and contact bit 2 is
+set. The next dispatch consumes the contact.
+
+The paired dispatch test now reaches visits 126 and 125. Each digest
+checks both work intervals in the table above and raw X and Y as four
+little-endian 32-bit integers followed by mode, substate and contact
+as three bytes per visit, starting at visit 70. The arrivals share
+X=314+174/256. They retain different Y fractions. Expected work and
+state come from the original player dispatches and late foreground
+routine, independently of the managed planner.
+
+The first camera search for the hanging actor needs a free enemy slot
+and a live placement link even before the actor runs. The dispatch
+test reserves the header on visits 100 and 99. The separate placement
+tests exercise empty, partially occupied and full banks, reentry, the
+two adjacent supports and the later Disk Boy entry. Callers with no
+owner for these enemies still reject the event. The reservation does
+not account for actor execution, animation, graphics loading or the
+interrupt clock.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured

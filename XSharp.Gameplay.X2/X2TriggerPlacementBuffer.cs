@@ -2,15 +2,21 @@ using System.Buffers.Binary;
 
 namespace XSharp.Gameplay.X2;
 
+/// <summary>New $0D18 record before the next actor dispatch initializes it.</summary>
+public readonly record struct X2PendingEnemy(byte Slot, byte Id, byte Subtype,
+    ushort X, ushort Y, ushort PlacementAddress);
+
 /// <summary>
 /// Scratch for one X2 camera search, after the current actor pass. The
 /// mask includes inactive slots with a nonzero second header byte. New
 /// links are immediately visible to the other columns in the same search.
 /// </summary>
-public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occupiedEnemies = null)
+public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occupiedEnemies = null,
+    bool queuePendingEnemies = false)
 {
     private List<X2GraphicsTrigger>? added;
     private List<X2ScriverTask>? enemies;
+    private List<X2PendingEnemy>? pending;
     private byte[]? items;
     private List<Allocation>? allocations;
 
@@ -24,6 +30,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
 
     public ushort? OccupiedEnemies { get; private set; } = occupiedEnemies;
     public IReadOnlyList<X2ScriverTask> AddedEnemies => enemies is null ? Array.Empty<X2ScriverTask>() : enemies;
+
+    /// <summary>Opt-in admissions for the actor owner to initialize on
+    /// its next pass. A Scriver-only workload still rejects these events.</summary>
+    public IReadOnlyList<X2PendingEnemy> PendingEnemies => pending is null ? Array.Empty<X2PendingEnemy>() : pending;
 
     public ushort OccupiedSlots { get; private set; } = occupiedSlots;
     public IReadOnlyList<X2GraphicsTrigger> Added => added is null ? Array.Empty<X2GraphicsTrigger>() : added;
@@ -40,6 +50,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     {
         if (added != null)
             foreach (var actor in added)
+                if (actor.PlacementAddress == address)
+                    return true;
+        if (pending != null)
+            foreach (var actor in pending)
                 if (actor.PlacementAddress == address)
                     return true;
         if (enemies != null)
@@ -76,7 +90,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             byte id = bank[pos + 3];
             if (type == 2 && id is not (0 or 0x15 or 0x17 or 0x18 or 0x1A))
                 throw new NotSupportedException("This X2 trigger needs another startup routine.");
-            if (type == 3 && (id != 9 || bank[pos + 4] != 0))
+            if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !(queuePendingEnemies && id is 0x11 or 0x49)))
                 throw new NotSupportedException("This X2 enemy needs another startup routine.");
             // $DD57..DD98 links the placement and writes packed coordinates.
             // $02:EB1C initializes the lock or $01:FD39 establishes a
@@ -97,8 +111,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             else if (type == 3)
             {
                 OccupiedEnemies = occupied;
-                enemies ??= [];
-                enemies.Add(new(slot, x, y, address));
+                if (id == 9)
+                    (enemies ??= []).Add(new(slot, x, y, address));
+                else
+                    (pending ??= []).Add(new(slot, id, bank[pos + 4], x, y, address));
             }
             else
             {

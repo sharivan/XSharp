@@ -1,0 +1,65 @@
+using XSharp.Gameplay.X2;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X2ActorPlacementTests
+{
+    private sealed class StageFactAttribute : FactAttribute
+    {
+        public StageFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")))
+                Skip = "Set XSHARP_TEST_ROM_X2 to the X2 USA image.";
+        }
+    }
+
+    private static byte[] Image() => File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+
+    [StageFact]
+    public void FirstEnemyReservesOneHeaderAndRemainsLinkedOnTheNextSearch()
+    {
+        byte[] image = Image();
+        int Scan(int previous, int x, int y, X2TriggerPlacementBuffer pool) =>
+            X2CameraEventScan.Measure((ushort)previous, (ushort)y, (ushort)x, (ushort)y,
+                image.AsSpan(0x29 * 0x8000, 0x8000), 1, placements: pool);
+        Assert.Throws<NotSupportedException>(() => Scan(95, 96, 760, new(0, 0)));
+        var open = new X2TriggerPlacementBuffer(0, 0, queuePendingEnemies: true);
+        Assert.Equal(646, Scan(92, 95, 760, open));
+        Assert.Equal(2114, Scan(95, 96, 616, open));
+        Assert.Equal(2114, Scan(95, 96, 905, open));
+        Assert.Empty(open.PendingEnemies);
+        foreach (int y in new[] { 617, 760, 904 })
+        foreach (int busy in new[] { 0, 1, 2, 14, 15 })
+        {
+            var pool = new X2TriggerPlacementBuffer(0, (ushort)((1 << busy) - 1), true);
+            Assert.Equal(busy == 15 ? 5448 : 3850 + 174 * busy, Scan(93, 96, y, pool));
+            Assert.Equal(busy == 15 ? 5448 : 2174, Scan(95, 96, y, pool));
+            Assert.Empty(pool.AddedEnemies);
+            if (busy == 15) Assert.Empty(pool.PendingEnemies);
+            else Assert.Equal(new X2PendingEnemy((byte)busy, 0x11, 0, 373, 872, 0xFA0C), Assert.Single(pool.PendingEnemies));
+        }
+    }
+
+    [StageFact]
+    public void TheSecondSupportUsesTheNextHeaderAndAFullSearchCanBeRetried()
+    {
+        byte[] image = Image();
+        int Scan(X2TriggerPlacementBuffer pool, ushort previous = 381, ushort x = 384) =>
+            X2CameraEventScan.Measure(previous, 760, x, 760, image.AsSpan(0x29 * 0x8000, 0x8000), 1, placements: pool);
+        var open = new X2TriggerPlacementBuffer(0, 0, true);
+        Assert.Equal(6140, Scan(open));
+        Assert.Equal(2614, Scan(open));
+        Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 661, 864, 0xFA11), open.PendingEnemies[0]);
+        Assert.Equal(new X2PendingEnemy(1, 0x11, 0, 643, 880, 0xFA16), open.PendingEnemies[1]);
+        var last = new X2TriggerPlacementBuffer(0, 0x3FFF, true);
+        Assert.Equal(10000, Scan(last));
+        Assert.Equal(5888, Scan(last));
+        Assert.Equal(new X2PendingEnemy(14, 0x11, 0, 661, 864, 0xFA11), Assert.Single(last.PendingEnemies));
+        Assert.Equal((ushort)0x7FFF, last.OccupiedEnemies);
+        Assert.Equal(9162, Scan(new(0, 0x7FFF, true)));
+        var next = new X2TriggerPlacementBuffer(0, 0, true);
+        Assert.Equal(3850, Scan(next, 447, 449));
+        Assert.Equal(new X2PendingEnemy(0, 0x49, 0, 720, 896, 0xFA1B), Assert.Single(next.PendingEnemies));
+    }
+}

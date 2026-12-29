@@ -113,17 +113,36 @@ public sealed class X2TeleportPlayerTests
         int[] ramp = variant == "neons"
             ? [943, 941, 939, 938, 936, 934, 933, 931, 929]
             : [942, 940, 938, 937, 935, 933, 931, 930, 928];
-        for (int i = 0; i < costs.Length; i++)
+        using var dispatches = new MemoryStream();
+        using var fields = new BinaryWriter(dispatches);
+        X2PendingEnemy? admission = null;
+        var items = new byte[0x300];
+        // Continue for 29 visits after launch, through the first floor
+        // contact. Pending actors retain their links but never supply
+        // player or camera state to this isolated dispatch control.
+        for (int i = 0; i < costs.Length + 29; i++)
         {
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + i])));
             var next = run.DispatchChargingPlayer(occupied, terrain, charge);
-            Assert.Equal(costs[i], next.IntrinsicMasterCycles);
-            var result = run.ResolvePlayer(0, 0, terrain);
-            late += result.IntrinsicMasterCycles;
-            bool jump = i == costs.Length - 1;
-            Assert.Equal(jump ? 0 : 4, run.Player.Contacts2B);
-            int height = i < 10 ? 943 : i >= 10 + ramp.Length ? 927 : ramp[i - 10];
-            Assert.Equal(height << 8, run.Player.Motion.YRaw);
+            byte floorState = run.Player.Mode is 6 or 8 ? (byte)8 : (byte)0;
+            var result = run.ResolvePlayer(floorState, 0, terrain);
+            fields.Write(next.IntrinsicMasterCycles);
+            fields.Write(result.IntrinsicMasterCycles);
+            fields.Write((int)run.Player.Motion.XRaw);
+            fields.Write((int)run.Player.Motion.YRaw);
+            fields.Write((byte)run.Player.Mode);
+            fields.Write((byte)run.Player.Substate);
+            fields.Write((byte)run.Player.Contacts2B);
+            if (i < costs.Length)
+            {
+                Assert.Equal(costs[i], next.IntrinsicMasterCycles);
+                late += result.IntrinsicMasterCycles;
+                bool jump = i == costs.Length - 1;
+                Assert.Equal(jump ? 0 : 4, run.Player.Contacts2B);
+                int height = i < 10 ? 943 : i >= 10 + ramp.Length ? 927 : ramp[i - 10];
+                Assert.Equal(height << 8, run.Player.Motion.YRaw);
+                if (jump) Assert.Equal(6, run.Player.Mode);
+            }
             run.TrackCamera(bounds);
             occupied = next.SmallSlots;
             if (next.SparkSlot is int slot)
@@ -140,13 +159,28 @@ public sealed class X2TeleportPlayerTests
                 }
                 else spark.Advance();
             }
+            var placements = new X2TriggerPlacementBuffer(0, admission.HasValue ? (ushort)1 : (ushort)0,
+                queuePendingEnemies: true);
             var end = run.CompleteDisplay(image, 1, [], [], 16, 16, false, [], [],
-                previousResident: true, commandResident: true);
+                previousResident: true, commandResident: true, placements: placements,
+                enemyLinks: admission is { } live ? [live.PlacementAddress] : [], itemSlots: items);
+            if (placements.PendingEnemies.Count != 0)
+            {
+                Assert.Null(admission);
+                Assert.Equal(costs.Length + 2, i);
+                admission = Assert.Single(placements.PendingEnemies);
+            }
             Assert.False(end.Discarded);
         }
         Assert.Equal(variant == "neons" ? 470066 : 449370, late);
-        Assert.Equal(6, run.Player.Mode);
-        Assert.Equal(67 + costs.Length, charge.Snapshot.Counter);
+        Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 373, 872, 0xFA0C), admission);
+        Assert.Equal(8, run.Player.Mode);
+        Assert.Equal(4, run.Player.Contacts2B);
+        Assert.Equal(67 + costs.Length + 29, charge.Snapshot.Counter);
+        Assert.Equal(variant == "neons"
+            ? "ED3C833DB384DD9CA247CD323D70CE45FF41A90A85FE17E4248D4EEB25139454"
+            : "277054A1D885FEF6ECC28ABABC5E2C9736A8C0297871111DA4809ACBD1BED159",
+            Convert.ToHexString(SHA256.HashData(dispatches.ToArray())));
     }
 
     [Theory]
