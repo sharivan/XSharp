@@ -39,7 +39,7 @@ public partial class CommonEnemyIntegrationTests
         using var writer = new BinaryWriter(buffer);
         for (int i = 0; i <= visits; i++)
         {
-            if (i != 0) StepGravityPlatform(platform);
+            if (i != 0) StepGansekiCarrier(platform);
             var light = platform.Light;
             Assert.Equal(light.Frame, platform.CurrentAnimation.CurrentFrame);
             Assert.Equal((ushort)0x0D18, platform.CameraEventSlotAddress);
@@ -66,7 +66,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(platform.Alive);
         Assert.Equal((ushort)0x0D18, platform.CameraEventSlotAddress);
         Assert.Equal(((ushort)0xA04B, (byte)60, (byte)0), platform.Light);
-        StepGravityPlatform(platform);
+        StepGansekiCarrier(platform);
         Assert.Equal(((ushort)0xA04B, (byte)59, (byte)0), platform.Light);
     }
 
@@ -76,7 +76,7 @@ public partial class CommonEnemyIntegrationTests
         var platform = Assert.IsType<X3GravityWellPlatform>(PrepareGravityPlatform());
         engine.RestoreX3Terrain(GravityLightStart(0xA0A5, 1, 4));
         Assert.Equal(((ushort)0xA0A5, (byte)1, (byte)4), platform.Light);
-        StepGravityPlatform(platform);
+        StepGansekiCarrier(platform);
         Assert.Equal(((ushort)0xA04B, (byte)60, (byte)0), platform.Light);
     }
 
@@ -95,7 +95,7 @@ public partial class CommonEnemyIntegrationTests
         {
             camera.SetOrigin(camera.Origin + new Vector(left, top) - camera.LeftTop, false);
             Assert.Equal(new Vector(left, top), camera.LeftTop);
-            StepGravityPlatform(platform);
+            StepGansekiCarrier(platform);
             Assert.Equal(visible, platform.Visible);
             Assert.True(platform.Alive);
         }
@@ -113,7 +113,7 @@ public partial class CommonEnemyIntegrationTests
         var camera = engine.Camera;
         camera.SetOrigin(camera.Origin + new Vector(1024, 639) - camera.LeftTop, false);
         Assert.True(platform.Visible);
-        StepGravityPlatform(platform);
+        StepGansekiCarrier(platform);
         Assert.False(platform.Visible);
         Assert.Equal(((ushort)0xA04B, (byte)52, (byte)0), platform.Light);
     }
