@@ -24,6 +24,12 @@ public sealed class FlameStagProjectile
     public bool Powered { get; private set; }
     public bool FacingRight { get; private set; }
     public bool VerticalFlip { get; private set; }
+    internal void Displace(int dx, int dy)
+    {
+        X256 = (X256 + (dx << 8)) & 0xFFFFFF;
+        Y256 = (Y256 + (dy << 8)) & 0xFFFFFF;
+    }
+
     public int X256 { get; private set; }
     public int Y256 { get; private set; }
     public int X => X256 >> 8;

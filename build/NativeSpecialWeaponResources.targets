@@ -1,0 +1,248 @@
+<Project>
+  <!-- Only the local intermediate directory receives the decoded programs.
+       X1 stores OBJ flags last and uses 5-byte DMA entries. X2 stores flags
+       first and adds a low byte to each destination. -->
+  <UsingTask TaskName="ReadSpecialWeaponPrograms" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Game ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        bool first = Game == "X1";
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        string expected = first ? "449A00631208FBCC8D58209E66D0D488674B7FB1" : "637079014421563283CDED6AEAA0604597B2E33C";
+        using (var sha = SHA1.Create())
+            if ((!first && Game != "X2") || (header != 0 && header != 512) ||
+                BitConverter.ToString(sha.ComputeHash(rom, header, rom.Length - header)).Replace("-", "") != expected)
+                throw new InvalidDataException("Unexpected weapon source revision.");
+        Func<int,int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int,int> read = a => rom[offset(a)];
+        Func<int,int> word = a => read(a) | read(a+1) << 8;
+        Func<int,int> pointer = a => word(a) | read(a+2) << 16;
+
+        // Each sheet records its assembly number, extent, selector count and
+        // the optional +31 animation transfer table in bank $05.
+        Action<string,int,int[][]> weapon = (name, selection, sheets) =>
+        {
+            using (var data = new MemoryStream())
+            using (var writer = new BinaryWriter(data))
+            {
+                Action<int> palette = displacement =>
+                {
+                    int table = first ? 0x068133 : 0x06817A;
+                    int at = 0x060000 | word(table + selection + displacement);
+                    if (read(at) != 16 || read(at+3) != (displacement == 0x40 ? 0x80 : 0x90))
+                        throw new InvalidDataException("Unexpected weapon palette.");
+                    writer.Write(rom, offset(0x050000 | word(at+1)), 32);
+                };
+                writer.Write((byte)(first ? 1 : 2));
+                writer.Write((byte)selection);
+                palette(0x100);
+                if (first && selection == 2)
+                {
+                    // $83:8F84 and $83:9A85 index the same 32 vectors.
+                    // The two selector maps are distinct lookups.
+                    for (int i = 0; i < 32; i++)
+                    {
+                        int at = 0x06EE37 + 4 * i;
+                        writer.Write(unchecked((short)word(at)));
+                        writer.Write(unchecked((short)-word(at+2)));
+                        writer.Write((byte)read(0x06BEB0 + i));
+                        writer.Write((byte)read(0x06BF84 + i));
+                    }
+                    // $83:9133 requests $09/05. These four cells are
+                    // resident in the common OBJ bank, palette row two.
+                    int descriptor = 0x06F6F7 + 0x0A * 5;
+                    int cursor = offset(pointer(descriptor + 2));
+                    byte[] tiles = new byte[word(descriptor)];
+                    for (int pos = 0; pos < tiles.Length;)
+                    {
+                        int mask = rom[cursor++];
+                        byte repeat = rom[cursor++];
+                        for (int bit = 7; bit >= 0; bit--)
+                            tiles[pos++] = (mask & (1 << bit)) == 0 ? repeat : rom[cursor++];
+                    }
+                    writer.Write(tiles, (0xCE - 0x80) * 32, 4 * 32);
+                    int pal = 0x060000 | word(0x068133 + 0x1C);
+                    writer.Write(rom, offset(0x050000 | word(pal + 1)), 32);
+                    int smoke = pointer(0x0D8000 + 3 * 0x17);
+                    for (int cell = 0; cell < 4; cell++)
+                    {
+                        int part = pointer(smoke + 3 * (27 + cell));
+                        if (read(part) != 1 || read(part + 3) != 0xCE + cell)
+                            throw new InvalidDataException("Unexpected torpedo exhaust cell.");
+                        writer.Write((byte)1);
+                        writer.Write((byte)read(part + 4));
+                        writer.Write(rom, offset(part + 1), 2);
+                        writer.Write((byte)cell);
+                    }
+                }
+                if (first && selection == 12)
+                {
+                    // $83:97AE also indexes the *unmasked* material above
+                    // $39/$3A. Convert both signed velocities to world axes.
+                    for (int i = 0; i < 256; i++)
+                    {
+                        int at = 0x06BF34 + 4 * i;
+                        writer.Write(unchecked((short)-word(at)));
+                        writer.Write(unchecked((short)word(at+2)));
+                    }
+                }
+                writer.Write((byte)sheets.Length);
+                int total = 0;
+                foreach (int[] group in sheets)
+                {
+                    int sheet = group[0], count = group[1], selectors = group[2];
+                    int table = pointer(0x2FA000 + 3 * sheet);
+                    writer.Write((byte)sheet);
+                    writer.Write((byte)count);
+                    writer.Write((byte)selectors);
+                    for (int index = 0; index < selectors; index++)
+                    {
+                        int entry = table + word(table + index*2);
+                        var visited = new Dictionary<int,int>();
+                        int p = entry;
+                        using (var rows = new MemoryStream())
+                        {
+                            while (!visited.ContainsKey(p))
+                            {
+                                if (visited.Count == 255 || read(p) == 0 || read(p+2) >= count ||
+                                    (p >> 16) != (table >> 16))
+                                    throw new InvalidDataException("Invalid weapon animation.");
+                                visited.Add(p, visited.Count);
+                                rows.WriteByte((byte)read(p));
+                                rows.WriteByte((byte)read(p+1));
+                                rows.WriteByte((byte)(total+read(p+2)));
+                                p += 3;
+                                if ((read(p-2) & 128) != 0) p += (short)word(p);
+                            }
+                            writer.Write((ushort)entry);
+                            writer.Write((byte)visited.Count);
+                            writer.Write((byte)visited[p]);
+                            rows.WriteTo(data);
+                        }
+                    }
+                    total += count;
+                }
+                palette(0x40);
+                int firstImage = 0;
+                foreach (int[] group in sheets)
+                {
+                    int sheet = group[0], count = group[1], table = group[3];
+                    int frames = pointer(0x0D8000 + 3 * sheet);
+                    // Charged Storm starts at image 22. Image 0 consumes the
+                    // last row pair installed by image 25, before image 1.
+                    int firstPose = first && sheet == 0x41 ? 22 : 0;
+                    for (int step = 0; step < count; step++)
+                    {
+                        int image = (firstPose + step) % count;
+                        writer.Write((byte)(firstImage+image));
+                        long countAt = data.Position;
+                        writer.Write((byte)0);
+                        byte uploads = 0;
+                        Action<int,int,int> transfer = (address, dest, size) =>
+                        {
+                            int start = (dest - 0x6000) * 2;
+                            if (size <= 0 || start < 0 || start+size > 128*32 || ((start|size)&31) != 0 || uploads == 32)
+                                throw new InvalidDataException("Unexpected " + name + " OBJ request.");
+                            writer.Write((ushort)start);
+                            writer.Write((ushort)size);
+                            writer.Write(rom, offset(address), size);
+                            uploads++;
+                        };
+                        if (step == 0)
+                        {
+                            int slot = (first ? 0x0698C5 : 0x069664) + 0x3E + selection;
+                            for (int p = 0x060000 | word(slot); (read(p)&1) == 0; p += 7)
+                                transfer(pointer(p+4), word(p+2), word(p));
+                        }
+                        // Charged Slicer image 18 shares the row of image 12.
+                        // Its +31 table has 18 entries, followed by DMA data.
+                        if (table != 0 && (first || sheet != 0x87 || image != 18))
+                        {
+                            int at = 0x050000 | table;
+                            for (int p = at + word(at+image*2); read(p) != 0; p += first ? 5 : 6)
+                            {
+                                int dest = first ? read(p+4)<<8 : word(p+4);
+                                transfer(pointer(p+1), dest&0x7FFF, read(p)*16);
+                                if ((dest&0x8000) != 0) break;
+                            }
+                        }
+                        int parts = pointer(frames + 3*image);
+                        if (!first && parts == 0x0DBC47)
+                        {
+                            // The shared invisible cell at (-4,-4) uses empty tile zero.
+                            writer.Write((ushort)0);
+                            writer.Write((ushort)32);
+                            writer.Write(new byte[32]);
+                            uploads++;
+                        }
+                        long after = data.Position;
+                        data.Position = countAt;
+                        writer.Write(uploads);
+                        data.Position = after;
+                        writer.Write((byte)read(parts));
+                        for (int i = 0; i < read(parts); i++)
+                        {
+                            int p = parts+1+i*4;
+                            writer.Write((byte)read(p + (first ? 3 : 0)));
+                            writer.Write(rom, offset(p + (first ? 0 : 1)), 3);
+                        }
+                    }
+                    firstImage += count;
+                }
+                Directory.CreateDirectory(Destination);
+                File.WriteAllBytes(Path.Combine(Destination, name + ".bin"), data.ToArray());
+            }
+        };
+        if (first)
+        {
+            weapon("HomingTorpedo", 2, new[] { new[] { 0x10,16,16,0xABE5 }, new[] { 0x93,16,16,0xACA5 } });
+            weapon("FireWave", 8, new[] { new[] { 0x46,6,2,0 }, new[] { 0x8C,20,2,0 } });
+            weapon("StormTornado", 10, new[] { new[] { 0x87,32,2,0xAE67 }, new[] { 0x41,26,5,0xAECF } });
+            weapon("ElectricSpark", 12, new[] { new[] { 0x47,13,4,0 } });
+        }
+        else
+        {
+            weapon("SilkShot", 6, new[] { new[] { 0x48,30,26,0x9FEF } });
+            weapon("SonicSlicer", 10, new[] { new[] { 0x41,23,6,0x9F83 }, new[] { 0x87,19,4,0x9FBE } });
+            weapon("MagnetMine", 14, new[] { new[] { 0x0F,16,4,0 }, new[] { 0x13,12,3,0xA0B1 } });
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <SpecialWeaponSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/</SpecialWeaponSource>
+    <SpecialWeaponTarget>$(MSBuildThisFileFullPath)</SpecialWeaponTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <SpecialWeaponBank Include="HomingTorpedo;FireWave;StormTornado;ElectricSpark"
+        Condition="'$(MSBuildProjectName)' != 'XSharp.Assets.X2'" Game="X1" />
+    <SpecialWeaponBank Include="SilkShot;SonicSlicer;MagnetMine"
+        Condition="'$(MSBuildProjectName)' != 'XSharp.Assets.X1'" Game="X2" />
+  </ItemGroup>
+  <Target Name="IncludeSpecialWeaponPrograms" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1WeaponPrograms;ExtractX2WeaponPrograms">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)%(SpecialWeaponBank.Identity).bin"
+                        LogicalName="Weapons/%(SpecialWeaponBank.Game)/%(SpecialWeaponBank.Identity).bin" />
+      <FileWrites Include="$(IntermediateOutputPath)%(SpecialWeaponBank.Identity).bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ExtractX1WeaponPrograms" Condition="'$(MSBuildProjectName)' != 'XSharp.Assets.X2'"
+      Inputs="$(SpecialWeaponSource)ShittyDash.mmx;$(SpecialWeaponTarget)"
+      Outputs="$(IntermediateOutputPath)HomingTorpedo.bin;$(IntermediateOutputPath)FireWave.bin;$(IntermediateOutputPath)StormTornado.bin;$(IntermediateOutputPath)ElectricSpark.bin">
+    <ReadSpecialWeaponPrograms Game="X1" Source="$(SpecialWeaponSource)ShittyDash.mmx" Destination="$(IntermediateOutputPath)" />
+  </Target>
+  <Target Name="ExtractX2WeaponPrograms" Condition="'$(MSBuildProjectName)' != 'XSharp.Assets.X1'"
+      Inputs="$(SpecialWeaponSource)BestGame.mmx;$(SpecialWeaponTarget)"
+      Outputs="$(IntermediateOutputPath)SilkShot.bin;$(IntermediateOutputPath)SonicSlicer.bin;$(IntermediateOutputPath)MagnetMine.bin">
+    <ReadSpecialWeaponPrograms Game="X2" Source="$(SpecialWeaponSource)BestGame.mmx" Destination="$(IntermediateOutputPath)" />
+  </Target>
+</Project>

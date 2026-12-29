@@ -19,6 +19,7 @@ public readonly record struct AclandaProjectileOriginalState(AclandaProjectileKi
 /// <summary>Original Aclanda projectile dispatch 29, including delay, expansion and free flight.</summary>
 public sealed class AclandaProjectile : Enemy, INativeProjectileContact
 {
+    public void OnWeaponDisplacement(Vector delta) => control?.Displace(delta);
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x29;
     private AclandaProjectileControl control = new();

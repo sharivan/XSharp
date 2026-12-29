@@ -15,6 +15,11 @@ public sealed class FlameStagShot : Enemy, INativeProjectileContact
     public FlameStag? Owner => owner?.Target;
     public FlameStagProjectile Control { get; private set; }
     public override OriginalGame SoundGame => OriginalGame.X2;
+    public void OnWeaponDisplacement(Vector delta)
+    {
+        Control?.Displace(delta.X.Floor(), delta.Y.Floor());
+    }
+
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x1A;
     public bool ExcludeFromShieldScan => Control?.InAttackPool != true;

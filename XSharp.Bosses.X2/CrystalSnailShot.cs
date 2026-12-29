@@ -35,6 +35,11 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         : -100 + (slot.Address == 0 ? 0 : (slot.Address - 0x1318) / 64);
     protected override int? ObjectSubmissionIndex => slot.Address != 0 ? slot.Address : null;
     protected override byte? OriginalObjectQueue => role == Role.Crystal ? (byte)0 : base.OriginalObjectQueue;
+    public void OnWeaponDisplacement(Vector delta)
+    {
+        Projectile?.Displace(delta.X.Floor(), delta.Y.Floor());
+    }
+
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => role == Role.Crystal ? (byte)11 : (byte)12;
     public bool ExcludeFromShieldScan => Projectile?.State != Phase.Flight;

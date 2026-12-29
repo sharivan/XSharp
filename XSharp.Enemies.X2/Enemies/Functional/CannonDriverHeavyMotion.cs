@@ -8,6 +8,8 @@ namespace XSharp.Enemies.X2;
 [XSharp.Serialization.Serializable]
 internal sealed class CannonDriverHeavyMotion
 {
+    internal void Displace(Vector delta) => Origin += delta;
+
     internal Vector Origin
     {
         get; private set;

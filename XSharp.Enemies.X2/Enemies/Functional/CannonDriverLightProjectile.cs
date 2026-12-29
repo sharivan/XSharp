@@ -11,6 +11,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Native projectile02: quarter-heading pursuit, no weapon receiver, deferred impact/removal.</summary>
 internal sealed class CannonDriverLightProjectile : Enemy, INativeProjectileContact
 {
+    public void OnWeaponDisplacement(Vector delta) => Motion?.Displace(delta);
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 2;
     internal CannonDriverLightMotion Motion { get; private set; } = null!;

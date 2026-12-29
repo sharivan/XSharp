@@ -22,6 +22,12 @@ public sealed class WireSpongeShot : Enemy, INativeProjectileContact
     public WireSpongeProjectile? Projectile { get; private set; }
     public WireSpongeHook? Hook { get; private set; }
     public override OriginalGame SoundGame => OriginalGame.X2;
+    public void OnWeaponDisplacement(Vector delta)
+    {
+        Projectile?.Displace(delta.X.Floor(), delta.Y.Floor());
+        Hook?.Displace(delta.X.Floor(), delta.Y.Floor());
+    }
+
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x10;
     public bool ExcludeFromShieldScan => Hook?.Contact != true && Projectile?.CheckPlayerContact != true;

@@ -14,6 +14,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Native projectile01: separate terrain, weapon, contact, draw and cleanup phases.</summary>
 internal sealed class CannonDriverHeavyProjectile : Enemy, INativeProjectileContact
 {
+    public void OnWeaponDisplacement(Vector delta) => Motion?.Displace(delta);
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 1;
     internal CannonDriverHeavyMotion Motion { get; private set; } = null!;

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "storm_tornado",
+  "name": "Storm Tornado",
+  "sourceGame": "X1",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 512,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 256,
+  "playerPaletteName": "X1 Storm Tornado Player",
+  "chargeGame": "X1"
+}

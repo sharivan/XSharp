@@ -26,6 +26,8 @@ internal sealed class AclandaProjectileControl
     {
         get; private set;
     }
+    internal void Displace(Vector delta) => Origin += delta;
+
     internal Vector Origin
     {
         get; private set;

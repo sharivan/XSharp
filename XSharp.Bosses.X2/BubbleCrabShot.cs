@@ -23,6 +23,11 @@ public sealed class BubbleCrabShot : Enemy, INativeProjectileContact
     private EntityReference<BubbleCrabShot>? crab;
     private bool initialized;
     public override OriginalGame SoundGame => OriginalGame.X2;
+    public void OnWeaponDisplacement(Vector delta)
+    {
+        Projectile?.Displace(delta.X.Floor(), delta.Y.Floor());
+    }
+
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => Projectile?.Id ?? 0;
     public bool ExcludeFromShieldScan => Projectile?.Role == Kind.Crab;

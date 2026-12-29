@@ -205,6 +205,21 @@ public sealed partial class LadderGapPhysicsTests
             source.ReadExactly(raw);
             engine.PrecachePalette(name, BaseEngine.BuildNativeWeaponPlayerPalette(raw, game));
         }
+        else if (game is OriginalGame.X1 or OriginalGame.X2 && GetType().Assembly.GetManifestResourceStream(
+            $"Weapons/{game}/{definition.Name.Replace(" ", "")}.bin") is { } program)
+        {
+            using (program)
+            {
+                int selection = definition.Id switch
+                {
+                    "homing_torpedo" => 2, "silk_shot" => 6, "fire_wave" => 8,
+                    "storm_tornado" or "sonic_slicer" => 10, "electric_spark" => 12,
+                    "magnet_mine" => 14, _ => throw new InvalidDataException(definition.Id)
+                };
+                raw = new NativeSpecialWeaponArt(program, game, selection).PlayerPalette;
+            }
+            engine.PrecachePalette(name, BaseEngine.BuildNativeWeaponPlayerPalette(raw, game));
+        }
         else
         {
             var file = definition.PlayerPaletteAsset ?? $"Weapons/{game}/{definition.Name.Replace(" ", "")}{game}.json";
@@ -232,8 +247,8 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(OriginalGame.X1, "x1-strict", 4)]
-    [InlineData(OriginalGame.X2, "x2", 5)]
+    [InlineData(OriginalGame.X1, "x1-strict", 8)]
+    [InlineData(OriginalGame.X2, "x2", 8)]
     [InlineData(OriginalGame.X3, "x3", 8)]
     public void PlayerWeaponPalettesReachAllArmorLayersAndReturnToBuster(OriginalGame game, string profile, int count)
     {

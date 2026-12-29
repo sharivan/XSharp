@@ -14,6 +14,8 @@ internal sealed class SeaCanthllerProjectileMotion
     private static readonly byte[] VolleyPoses = [25, 24, 23, 22, 21, 22, 23, 24]; // $06:E029
 
     internal NativeSpriteAnimation Animation { get; } = new();
+    internal void Displace(Vector delta) => Origin += delta;
+
     internal Vector Origin
     {
         get; private set;

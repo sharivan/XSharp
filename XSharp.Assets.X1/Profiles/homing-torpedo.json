@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "homing_torpedo",
+  "name": "Homing Torpedo",
+  "sourceGame": "X1",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 128,
+  "chargedShotCost": 768,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 256,
+  "playerPaletteName": "X1 Homing Torpedo Player",
+  "chargeGame": "X1"
+}

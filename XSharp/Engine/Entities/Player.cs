@@ -1726,6 +1726,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         SetSceneLayer(XSharp.Engine.IO.SpriteLayerMode.Automatic);
         RestoreX1Action();
         bubbleRepeat = 0;
+        fireWaveRepeat = 4;
         supportMomentumX = 0;
         carriedBySupport = false;
         waterMarker = false;

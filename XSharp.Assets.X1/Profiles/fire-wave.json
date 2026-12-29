@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "fire_wave",
+  "name": "Fire Wave",
+  "sourceGame": "X1",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 16,
+  "chargedShotCost": 768,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 256,
+  "playerPaletteName": "X1 Fire Wave Player",
+  "chargeGame": "X1"
+}

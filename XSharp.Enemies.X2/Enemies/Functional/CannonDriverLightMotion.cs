@@ -9,6 +9,8 @@ namespace XSharp.Enemies.X2;
 internal sealed class CannonDriverLightMotion
 {
     private short horizontal, upward;
+    internal void Displace(Vector delta) => Origin += delta;
+
     internal Vector Origin
     {
         get; private set;

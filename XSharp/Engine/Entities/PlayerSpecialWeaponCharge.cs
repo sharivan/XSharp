@@ -66,6 +66,9 @@ public partial class Player
     [XSharp.Serialization.NamedSnapshotOnly]
     private int bubbleRepeat;
 
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte fireWaveRepeat = 4;
+
     private void UpdateChargedSpecialWeaponInput()
     {
         bool available = !Dying && !NoClip && !teleporting && MountedVehicle == null;
@@ -78,6 +81,14 @@ public partial class Player
         // $04:B7C5 tests the blink level before $04:AB61 samples held fire.
         // A release on this visit prevents rearming, but the drill still deploys.
         var selected = Engine.SelectedSpecialWeapon;
+        // $08:C475 sees the mapped press before $BBD1 checks the held
+        // word. A group may start on release. Even a partial allocation
+        // sets +89/+7D before the charge clock can emit another weapon.
+        bool silk = selected?.Id == BaseEngine.SilkShotWeaponId;
+        bool hasGroup = silk && Engine.HasSilkShotGroup(this);
+        bool formed = silk && !hasGroup && canFire && !PressedShot &&
+            NativeCharge.Snapshot is { Phase: not 0, PaletteLevel: 1 } &&
+            Engine.PlayerArmorEquipment.Arms != null && Engine.TryFormSilkShot(this);
         bool drill = selected?.Id == BaseEngine.TornadoFangWeaponId;
         bool nativeDrill = drill && UsesNativeX3SpecialCharge;
         if (drill && (nativeDrill ? Engine.HasChargedTornadoFang(this) : Engine.ActiveTornadoFangPose(this).HasValue))
@@ -125,7 +136,9 @@ public partial class Player
         }
         if (X1SpecialSelected)
         {
-            var x1 = X1Charge.StepSpecial(PressingShot || PressedShot, PressedShot, X1ChargeArms, canFire,
+            bool rapid = selected?.Id == BaseEngine.FireWaveWeaponId && X1FireWaveControl.Repeat(
+                ref fireWaveRepeat, PressingShot, Engine.FireWaveGroupActive(this), X1Charge.Snapshot.PaletteLevel);
+            var x1 = X1Charge.StepSpecial(PressingShot || PressedShot, PressedShot || rapid, X1ChargeArms, canFire,
                 !available || TakingDamage || InputLocked || spawning || CrossingBossDoor, X1ChargeVisible);
             RestoreX1BusterCharge(X1Charge.Snapshot);
             if (x1.StartSound) Engine.StartNativeChargeSound(OriginalGame.X1);
@@ -152,9 +165,9 @@ public partial class Player
         // final cleanup of a charged Frost Shield or its detached ice.
         bool frost = selected?.Id == BaseEngine.FrostShieldWeaponId && UsesNativeX3SpecialCharge &&
             Engine.HasChargedFrostShield(this);
-        bool blocked = burnerHeld || shield || frost;
+        bool blocked = burnerHeld || shield || frost || formed || (hasGroup && PressingShot);
         bool frozen = !available || (TakingDamage && !AdvancesX3RecoilCharge) || InputLocked || blocked;
-        var result = AdvanceSpecialChargeClock(repeat, frozen, canFire && !blocked);
+        var result = AdvanceSpecialChargeClock(repeat, frozen, canFire && !blocked && !hasGroup);
         // Item Tracer and Giga Crush only act on the initial press. A
         // transferred charge must never fire a second tool on release.
         if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) && (!bomb || PressedShot) &&

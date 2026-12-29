@@ -47,6 +47,7 @@
     <StageEffectGame Include="X2DefeatEffects" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" />
+  <Import Project="../build/NativeSpecialWeaponResources.targets" />
   <Import Project="../build/NativeAudioAssets.targets" />
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X2/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X2 audio collection with AudioExtractor before building this optional asset package." />

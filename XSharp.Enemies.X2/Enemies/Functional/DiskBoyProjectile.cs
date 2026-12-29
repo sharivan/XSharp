@@ -11,6 +11,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Native projectile 20 with its own art, lifetime, slot and owner cleanup.</summary>
 internal sealed class DiskBoyProjectile : Enemy, INativeProjectileContact
 {
+    public void OnWeaponDisplacement(Vector delta) => Motion?.Displace(delta);
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x20;
     internal EntityReference<DiskBoyControl> Owner { get; private set; } = null!;

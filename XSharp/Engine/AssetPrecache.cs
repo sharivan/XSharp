@@ -101,8 +101,10 @@ public abstract partial class BaseEngine
         PrepareNativeSpeedBurner();
         PrepareNativeCrystalHunter();
         PrepareNativeBubbleSplash();
+        PrepareX2SpecialWeapons();
         PrepareNativeTornadoFang();
         PrepareNativeShotgunIce();
+        PrepareX1SpecialWeapons();
         PrepareNativeBoomerangCutter();
         PrepareNativeRollingShield();
         PrepareNativeChameleonSting();

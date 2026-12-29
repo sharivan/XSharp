@@ -12,7 +12,9 @@ public sealed class X1DashDust : X1ExpandingSmoke, IX1GravityPoolEffect
     byte IX1GravityPoolEffect.StoredGravity => 0x10;
     protected override bool PrimeWithoutAdvancing => true;
 
-    public static X1DashDust Emit(Player player)
+    public static X1DashDust Emit(Player player) => Emit(player.PixelOrigin + (0, 15), player.Direction);
+
+    internal static X1DashDust Emit(Vector origin, Direction direction)
     {
         if (Engine.FindFreeX1SmallEffectSlot(31) is not int slot)
             return null;
@@ -20,12 +22,12 @@ public sealed class X1DashDust : X1ExpandingSmoke, IX1GravityPoolEffect
         if (dust == null)
             return null;
         dust.NativeSlot = slot;
-        dust.Origin = player.PixelOrigin + (0, 15);
+        dust.Origin = origin;
         Engine.RetainX1SmallEffectPosition(dust, slot);
         dust.Spawn();
         // $82:F90D preserves the facing stored at the request, even
         // when the player turns before the next smoke submission.
-        dust.Direction = player.Direction;
+        dust.Direction = direction;
         return dust;
     }
 

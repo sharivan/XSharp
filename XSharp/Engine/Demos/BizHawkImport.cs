@@ -719,6 +719,7 @@ namespace XSharp.Engine.Entities
                 WaterReference = start.Stage == 1 ? ram[0x1F2D] : 0;
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
+                fireWaveRepeat = slot[0x78];
                 byte phase = slot[0x58];
                 if (phase == 0)
                 {

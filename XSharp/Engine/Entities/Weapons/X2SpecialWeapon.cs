@@ -14,6 +14,10 @@ public abstract class X2SpecialWeapon : Weapon
     private byte? launchPose;
     protected byte? LaunchPose => launchPose;
 
+    // $02:AD44 writes the peer's hit routine without issuing a reflection
+    // sound. Other weapon families can coexist under the sandbox policy.
+    internal virtual void OnMineChain() { }
+
     internal void SpawnInSlot(SnesObjectPoolController slots)
     {
         // $00:DB02 reserves before dispatch. $00:DB67 does not clear +04/+07.

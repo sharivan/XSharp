@@ -21,6 +21,11 @@ public sealed class MorphMothShot : Enemy, INativeProjectileContact
     public MorphMothProjectile Projectile { get; private set; } = null!;
 
     public override OriginalGame SoundGame => OriginalGame.X2;
+    public void OnWeaponDisplacement(Vector delta)
+    {
+        Projectile?.Displace(delta.X.Floor(), delta.Y.Floor());
+    }
+
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => Projectile?.ProjectileId ?? 0;
     public bool ExcludeFromShieldScan => Projectile?.ContactDamage is not 2;

@@ -13,6 +13,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Projectile 03, $02:D74F: fixed downward diagonal, then a damaging impact animation.</summary>
 internal sealed class HangedReploidProjectile : Enemy, INativeProjectileContact
 {
+    public void OnWeaponDisplacement(Vector delta) => Motion?.Displace(delta);
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x03;
     private SnesObjectSlot slot;
@@ -99,6 +100,8 @@ internal sealed class HangedReploidProjectile : Enemy, INativeProjectileContact
 [XSharp.Serialization.Serializable]
 internal sealed class HangedReploidProjectileMotion
 {
+    internal void Displace(Vector delta) => Origin += delta;
+
     internal Vector Origin
     {
         get; private set;

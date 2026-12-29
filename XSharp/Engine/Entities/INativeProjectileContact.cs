@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
@@ -31,6 +32,10 @@ public interface INativeRecoilContact
 public interface INativeProjectileContact : IEnemyProjectile, INativeRecoilContact
 {
     OriginalGame INativeRecoilContact.RecoilGame => ProjectileGame;
+
+    /// <summary>The weapon already moved the entity. Keep any independent
+    /// projectile position in sync without changing velocity or age.</summary>
+    void OnWeaponDisplacement(Vector delta) { }
 
     OriginalGame ProjectileGame
     {

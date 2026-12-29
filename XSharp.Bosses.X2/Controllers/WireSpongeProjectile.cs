@@ -24,6 +24,12 @@ public sealed class WireSpongeProjectile
     private readonly int[] linkX = new int[3], linkY = new int[3], linkAngle = new int[3];
 
     public Child Role { get; }
+    internal void Displace(int dx, int dy)
+    {
+        XRaw = (XRaw + (dx << 8)) & 0xFFFFFF;
+        YRaw = (YRaw + (dy << 8)) & 0xFFFFFF;
+    }
+
     public int XRaw { get; private set; }
     public int YRaw { get; private set; }
     public int X => unchecked((short)(XRaw >> 8));

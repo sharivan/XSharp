@@ -21,6 +21,12 @@ public sealed class MorphMothProjectile
     public bool CheckWeapons { get; private set; }
     public bool SpawnDust { get; private set; }
     public int ScaleDelta { get; private set; }
+    internal void Displace(int dx, int dy)
+    {
+        XRaw = (XRaw + (dx << 8)) & 0xFFFFFF;
+        YRaw = (YRaw + (dy << 8)) & 0xFFFFFF;
+    }
+
     public int XRaw { get; private set; }
     public int YRaw { get; private set; }
     public int X => unchecked((short)(XRaw >> 8));

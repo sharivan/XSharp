@@ -15,6 +15,11 @@ public sealed class MagnaCentipedeShot : Enemy, INativeProjectileContact
     public MagnaCentipede? Owner => owner?.Target;
     public MagnaCentipedeProjectile Projectile { get; private set; } = null!;
     public override OriginalGame SoundGame => OriginalGame.X2;
+    public void OnWeaponDisplacement(Vector delta)
+    {
+        Projectile?.Displace(delta.X.Floor(), delta.Y.Floor());
+    }
+
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x14;
     public override bool OwnsWeaponCollisionPass => true;

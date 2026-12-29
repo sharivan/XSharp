@@ -9,6 +9,12 @@ public sealed class CrystalSnailProjectile
     public enum Phase { New, Flight, Floor, Wall, Capture, Grow, Bounce, Hold, Shatter, Retire, Removed }
 
     public Phase State { get; private set; }
+    internal void Displace(int dx, int dy)
+    {
+        X = (X + (dx << 8)) & 0xFFFFFF;
+        Y = (Y + (dy << 8)) & 0xFFFFFF;
+    }
+
     public int X { get; private set; }
     public int Y { get; private set; }
     public int Horizontal { get; private set; }

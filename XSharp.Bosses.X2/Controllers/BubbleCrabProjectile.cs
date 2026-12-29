@@ -8,6 +8,12 @@ public sealed class BubbleCrabProjectile
 
     public Kind Role { get; }
     public Phase State { get; private set; }
+    internal void Displace(int dx, int dy)
+    {
+        XRaw = (XRaw + (dx << 8)) & 0xFFFFFF;
+        YRaw = (YRaw + (dy << 8)) & 0xFFFFFF;
+    }
+
     public int XRaw { get; private set; }
     public int YRaw { get; private set; }
     public int X => XRaw >> 8;
