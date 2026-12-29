@@ -1,0 +1,399 @@
+{
+  "id": "x1-shared-84b64d",
+  "game": "X1",
+  "title": "Thunder Slimer admits four shots during camera convergence at full HP",
+  "summary": "X1 USA v1.0, $84:B64D at headerless file offset $02364D. At 48 HP the first sample skips the launch. The second has a zero low pair and reaches the allocator before the room is sealed. It populates four linked slots in descending variant order. Each shot first moves on the next scheduler visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-03.md",
+    "docs/parity/native-code/x1/x1-pool-f793-19.md",
+    "docs/parity/native-code/x1/x1-pool-f793-18.md",
+    "docs/parity/native-code/x1/x1-event-00.md",
+    "docs/parity/native-code/x1/x1-event-0d.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_slimer_anchor.py",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/SlimerProjectile.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "tools/parity/test_x1_slimer_goo.py"
+  ],
+  "blocks": [
+    {
+      "at": "84B1EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Approach, camera and seal table.",
+      "notes": {
+        "84B1EC": "Even byte offsets zero, two and four."
+      }
+    },
+    {
+      "at": "84B1F5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Start room hold at X 3104.",
+      "notes": {
+        "84B1FD": "The last miss is X 3103 on visit 681.",
+        "84B202": "Request horizontal limits 3072.",
+        "84B20B": "Request vertical limits 768.",
+        "84B217": "Hold the player after its action pass."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player hold request.",
+      "notes": {
+        "849FE8": "Action $1E.",
+        "849FEE": "Keep a second copy."
+      }
+    },
+    {
+      "at": "84B21E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for equality before sealing.",
+      "notes": {
+        "84B228": "Camera reaches the target after the body on visit 730.",
+        "84B232": "Eight visits between patches.",
+        "84B236": "First patch on visit 731."
+      }
+    },
+    {
+      "at": "84B23B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent seal updates.",
+      "notes": {
+        "84B243": "Advance every eighth visit.",
+        "84B249": "Indices one and two request patches.",
+        "84B24B": "Clear weapon inhibit at three.",
+        "84B253": "Release room hold on 755."
+      }
+    },
+    {
+      "at": "84B25C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Map patch and common wait return.",
+      "notes": {
+        "84B25C": "Programs one and two on 739 and 747."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Room release.",
+      "notes": {
+        "849FFE": "Reset the player action.",
+        "84A004": "Clear the extra request field."
+      }
+    },
+    {
+      "at": "84B629",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Slime sample after the selected body action.",
+      "notes": {
+        "84B62C": "Sample on multiples of 64.",
+        "84B630": "Consume a draw even when siblings remain.",
+        "84B636": "A zero result bypasses HP subtraction.",
+        "84B642": "Otherwise subtract masked current HP from the prior sample.",
+        "84B647": "No loss on the first and third samples.",
+        "84B64B": "The count is zero on the second.",
+        "84B64D": "Try four shots.",
+        "84B654": "Refresh the snapshot."
+      }
+    },
+    {
+      "at": "84B657",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "The allocator keeps Y as the variant.",
+      "notes": {
+        "84B65C": "Search the projectile pool.",
+        "84B665": "Count only successful slots.",
+        "84B66D": "Write variant three first.",
+        "84B676": "Four bytes per displacement pair.",
+        "84B67C": "Store integer X.",
+        "84B685": "Store integer Y.",
+        "84B689": "Link child to parent direct page.",
+        "84B690": "Count down through variant zero."
+      }
+    },
+    {
+      "at": "83A8BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Each projectile on its own pass.",
+      "notes": {
+        "83A8BF": "Dispatch by the current primary offset."
+      }
+    },
+    {
+      "at": "83A8C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the spawn position.",
+      "notes": {
+        "83A8D2": "All four starts pass the material test."
+      }
+    },
+    {
+      "at": "83A8D9",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and continue directly into the first action.",
+      "notes": {
+        "83A8E9": "Zero damage still allows a later overlap.",
+        "83A8F3": "Four HP.",
+        "83A8FE": "Initial descriptor $C2FD.",
+        "83A903": "Byte Y keeps only twice the child variant.",
+        "83A904": "Read signed horizontal velocity.",
+        "83A90C": "Initial upward speed 757.",
+        "83A911": "Gravity 64."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Previous HP sample.",
+      "refs": [
+        "84B63F",
+        "84B654"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Outstanding shots.",
+      "refs": [
+        "84B649",
+        "84B665"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current parent HP.",
+      "refs": [
+        "84B638",
+        "84B650"
+      ]
+    },
+    {
+      "base": "Goo",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct page.",
+      "refs": [
+        "84B689"
+      ]
+    },
+    {
+      "base": "Goo",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate.",
+      "refs": [
+        "83A907"
+      ]
+    },
+    {
+      "base": "Goo",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward rate.",
+      "refs": [
+        "83A90C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player action.",
+      "refs": [
+        "849FE8",
+        "849FFE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Encounter action request.",
+      "refs": [
+        "849FEE",
+        "84A004"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Clock.",
+      "refs": [
+        "84B629"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84B1EF",
+      "width": 2,
+      "bank": "84",
+      "target": "84B1F5",
+      "use": "84B1EC",
+      "meaning": "Arrival."
+    },
+    {
+      "at": "84B1F1",
+      "width": 2,
+      "bank": "84",
+      "target": "84B21E",
+      "use": "84B1EC",
+      "meaning": "Camera."
+    },
+    {
+      "at": "84B1F3",
+      "width": 2,
+      "bank": "84",
+      "target": "84B23B",
+      "use": "84B1EC",
+      "meaning": "Seal."
+    },
+    {
+      "at": "83A8C2",
+      "width": 2,
+      "bank": "83",
+      "target": "83A8C8",
+      "use": "83A8BF",
+      "meaning": "Constructor."
+    },
+    {
+      "at": "83A8C4",
+      "width": 2,
+      "bank": "83",
+      "target": "83A921",
+      "use": "83A8BF",
+      "meaning": "Update."
+    },
+    {
+      "at": "83A8C6",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB0F",
+      "use": "83A8BF",
+      "meaning": "Release."
+    },
+    {
+      "at": "84B218",
+      "width": 3,
+      "target": "849FE6",
+      "use": "84B217",
+      "meaning": "Hold."
+    },
+    {
+      "at": "84B237",
+      "width": 3,
+      "target": "848000",
+      "use": "84B236",
+      "meaning": "First patch."
+    },
+    {
+      "at": "84B254",
+      "width": 3,
+      "target": "849FFE",
+      "use": "84B253",
+      "meaning": "Release."
+    },
+    {
+      "at": "84B25D",
+      "width": 3,
+      "target": "848000",
+      "use": "84B25C",
+      "meaning": "Next patch."
+    },
+    {
+      "at": "84B631",
+      "width": 3,
+      "target": "849086",
+      "use": "84B630",
+      "meaning": "Sample draw."
+    },
+    {
+      "at": "84B64E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B657",
+      "use": "84B64D",
+      "meaning": "Burst."
+    },
+    {
+      "at": "84B65D",
+      "width": 3,
+      "target": "828358",
+      "use": "84B65C",
+      "meaning": "Allocator."
+    },
+    {
+      "at": "83A8CD",
+      "width": 3,
+      "target": "8490A0",
+      "use": "83A8CC",
+      "meaning": "Initial material."
+    }
+  ],
+  "gaps": [
+    "Stage 06, checkpoint zero. Use the foreground and READY sequence from test_x1_chameleon_axemax and right through visit 215. Run the reset seed store and align once on the upper corridor at (2846,591), camera (2718,512) with horizontal bounds 0 and 2816 and vertical bounds 512. Only raw input and queue consumption follow. Visit numbers count scheduler calls. The route to that starting alignment, cartridge checks, device responses, interrupts and presentation remain outside the probes.",
+    "Use right through 333, down through 425, left through 523, right through 727 and no input through 747. The shared action and facing windows keep WRAM. Fall entry stops at $81:8526 and a separate suffix starts at $81:8542 with the CPU return stack intact. This occurs on visits 223, 268, 313, 418, 514 and 537 during the approach.",
+    "Visits 622, 686 and 750 have clock bytes 192, 0 and 64. The corresponding generator words after sampling are $C3FB, $A328 and $BDB1. The zero low pair on visit 686 takes $84:B649 with no HP loss and no live siblings. At the time the player is already in room hold and the camera is still converging.",
+    "Slots $1428, $1468, $14A8 and $14E8 start at (3220,812), (3229,809), (3171,809) and (3180,812). The projectile pass precedes the parent, so no child dispatch occurs on 686. On 687 all four have upward speed 693 and horizontal speeds 512, 256, −256 and −512. The two inner starts reach Y 807 as terrain correction follows integration.",
+    "A04 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. ThunderSlimer.OnThink at this revision allows the zero-roll bypass and updates previousHealth. This resolves the earlier static gate concern for this revision. The zero-roll branch with a live count and a partially occupied allocation failure remain outside the first wave."
+  ],
+  "dataReads": [
+    {
+      "at": "86C537",
+      "count": 4,
+      "stride": 4,
+      "firstIndex": 0,
+      "meaning": "Signed X and Y displacements.",
+      "uses": [
+        "84B679",
+        "84B682"
+      ]
+    },
+    {
+      "at": "86C311",
+      "count": 4,
+      "stride": 2,
+      "firstIndex": 0,
+      "meaning": "Horizontal rates.",
+      "use": "83A904"
+    }
+  ]
+}

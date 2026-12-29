@@ -1,0 +1,562 @@
+{
+  "id": "x2-shared-07b592",
+  "game": "X2",
+  "title": "B74. Crystal Snail landing requests, stored angle and display origin",
+  "summary": "Entry $07:B592, file $03B592. With DBR $06, word A, byte indexes and D=$0D18, the alignment path clears the angle before its final batch. On the stage-six entrance the three CPU requests all use zero. Publishing the six transfer records precedes the angle update to 504. The CPU reuses the same source addresses while bouncing and changes the terrain descriptor on emergence.",
+  "sources": [
+    "docs/parity/native-snail-shell/README.md",
+    "docs/parity/native-code/x2/x2-shared-07b455.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailAnimation.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "tools/parity/test_x2_snail_alignment.py"
+  ],
+  "blocks": [
+    {
+      "at": "07B464",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The entrance phase runs before terrain and display.",
+      "notes": {
+        "07B466": "Read an even phase in +$03.",
+        "07B46D": "On 504 this already sees the exposed descriptor.",
+        "07B471": "Submit the corrected integer origin."
+      }
+    },
+    {
+      "at": "07B489",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the stage-six body.",
+      "notes": {
+        "07B493": "Group $2F.",
+        "07B497": "Selector two.",
+        "07B4AE": "X 5584.",
+        "07B4B6": "Y 512.",
+        "07B4C5": "The first three parts keep angle zero before subtracting 42."
+      }
+    },
+    {
+      "at": "07B4CC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "One part per falling dispatch.",
+      "notes": {
+        "07B4CC": "First request on 3, first complete batch on 5.",
+        "07B4DF": "The position advances independently of the rotation cursor."
+      }
+    },
+    {
+      "at": "07B559",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Slow the shell according to the low three clock bits.",
+      "notes": {
+        "07B56E": "Clock-zero entrance reaches alignment at 272.",
+        "07B573": "Final step eight.",
+        "07B577": "This transition still processes one part."
+      }
+    },
+    {
+      "at": "07B57A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Alignment and final batch.",
+      "notes": {
+        "07B57C": "Angle six at the start of 370.",
+        "07B581": "No nine-bit reduction after adding four.",
+        "07B586": "Twelve and larger repeat the one-part path.",
+        "07B58E": "Five floor responses.",
+        "07B592": "Zero both angle bytes before processing part zero.",
+        "07B594": "Clear upward speed.",
+        "07B598": "First request.",
+        "07B59B": "Second request.",
+        "07B59E": "Third request on acceptance, sole request on retry."
+      }
+    },
+    {
+      "at": "07BDC6",
+      "count": 67,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the parameters and distinguish requests from the next angle.",
+      "notes": {
+        "07BDCC": "Current low angle.",
+        "07BDD1": "Current high angle.",
+        "07BDD9": "Pivot X 24.",
+        "07BDE4": "Pivot Y 24.",
+        "07BDEF": "Width 48.",
+        "07BDFA": "Height 48.",
+        "07BE27": "Part offsets zero, sixteen and thirty-two.",
+        "07BE33": "Observe the eight parameter fields immediately before this call.",
+        "07BE3C": "Record selector 3, 4 or 5 without reading device output.",
+        "07BE46": "Only part two completes a batch.",
+        "07BE4C": "Publish the six requests with the old angle still live.",
+        "07BE58": "Subtract the rate as a word.",
+        "07BE5D": "The result 504 remains in memory until emergence. The alignment batch already used zero."
+      }
+    },
+    {
+      "at": "08E39B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Independent metadata check, stopping before the move.",
+      "notes": {
+        "08E3A5": "Source address only.",
+        "08E3A9": "The three destinations differ by 512.",
+        "08E3AC": "Final byte index 511. The last two bytes of each eight-byte row are outside these loads."
+      }
+    },
+    {
+      "at": "08E303",
+      "count": 61,
+      "m": 8,
+      "x": 8,
+      "role": "Six address records per complete rotation or moving bounce.",
+      "notes": {
+        "08E303": "A stride word at the end of the template.",
+        "08E31C": "Six iterations.",
+        "08E351": "One eight-byte request.",
+        "08E357": "First source offset $C040.",
+        "08E36D": "Six units per request.",
+        "08E375": "First destination $7000.",
+        "08E37B": "192 bytes per request.",
+        "08E382": "The next source is 256 bytes later.",
+        "08E397": "The cursor reaches 48 before the angle subtraction."
+      }
+    },
+    {
+      "at": "07B5AE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Read the last contact and pause on the fifth.",
+      "notes": {
+        "07B5B2": "The floor response follows the sweep by one visit.",
+        "07B5BA": "Five decrements at 386, 414, 438, 458 and 474.",
+        "07B5C0": "Do not move or publish another repeat on 474."
+      }
+    },
+    {
+      "at": "07B5C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Moving portion of the rebound.",
+      "notes": {
+        "07B5CD": "Negated incoming upward speed minus three.",
+        "07B5D4": "Integrate once.",
+        "07B5DA": "Reference the same six source offsets. No call to $07:BDC6."
+      }
+    },
+    {
+      "at": "07B54D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pause expiry.",
+      "notes": {
+        "07B54D": "The timer reaches zero on 504.",
+        "07B555": "Use the exposed body."
+      }
+    },
+    {
+      "at": "07BE83",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the exposed group and terrain box.",
+      "notes": {
+        "07BE85": "Switch group $2F to $2E.",
+        "07BE89": "Script eight.",
+        "07BE96": "Descriptor $C61E changes the lower extent."
+      }
+    },
+    {
+      "at": "08CE59",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Read the horizontal extent on a one-pixel displacement control.",
+      "notes": {
+        "08CE5B": "The horizontal offset is zero on both descriptors.",
+        "08CE6A": "Leading radius 18."
+      }
+    },
+    {
+      "at": "08CE73",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Read the remaining terrain shape bytes.",
+      "notes": {
+        "08CE75": "Y offset zero.",
+        "08CE85": "Half-height 17 or 22.",
+        "08CE89": "Side inset five."
+      }
+    },
+    {
+      "at": "08CDF6",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Compute the lower sample after the descriptor has changed.",
+      "notes": {
+        "08CDFD": "Vertical offset.",
+        "08CE01": "Add the lower extent.",
+        "08CE12": "Test the resulting point on the stage-six floor."
+      }
+    },
+    {
+      "at": "08D256",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Correct only the integer Y.",
+      "notes": {
+        "08D261": "Y 686 for $C60A or 681 for $C61E, retaining 76/256 in the control.",
+        "08D265": "Clear the flight flag on contact."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Intro phase.",
+      "refs": [
+        "07B464",
+        "07B56E",
+        "07B58A",
+        "07B5C0"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y.",
+      "refs": [
+        "07B4B6",
+        "08D261"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly group.",
+      "refs": [
+        "07B493",
+        "07BE85"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain shape pointer.",
+      "refs": [
+        "07BE96",
+        "08CE59",
+        "08CDFB"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Bounces remaining.",
+      "refs": [
+        "07B58E",
+        "07B5BA"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Next angle. Later than the completed requests at the same visit.",
+      "refs": [
+        "07B592",
+        "07BDCA",
+        "07BDCF",
+        "07BE5D"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Current part.",
+      "refs": [
+        "07BE25",
+        "07BE40",
+        "07BE48"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Angular step.",
+      "refs": [
+        "07B4C5",
+        "07B573",
+        "07BE58"
+      ]
+    },
+    {
+      "base": "Command",
+      "offset": "$7F80",
+      "size": 24,
+      "meaning": "Eight parameters at three-byte intervals.",
+      "refs": [
+        "07BDCC",
+        "07BDD9",
+        "07BDE4",
+        "07BDEF",
+        "07BDFA",
+        "07BE05",
+        "07BE12",
+        "07BE2A"
+      ]
+    },
+    {
+      "base": "Queue",
+      "offset": "$0500",
+      "size": 48,
+      "meaning": "Six records with source and destination addresses.",
+      "refs": [
+        "08E351",
+        "08E357",
+        "08E375",
+        "08E37B"
+      ]
+    },
+    {
+      "base": "Queue",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Published end cursor.",
+      "refs": [
+        "08E30F",
+        "08E397"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B475",
+      "width": 2,
+      "target": "07B489",
+      "use": "07B466",
+      "meaning": "Intro phase 0.",
+      "bank": "07"
+    },
+    {
+      "at": "07B477",
+      "width": 2,
+      "target": "07B4CC",
+      "use": "07B466",
+      "meaning": "Intro phase 2.",
+      "bank": "07"
+    },
+    {
+      "at": "07B47F",
+      "width": 2,
+      "target": "07B54D",
+      "use": "07B466",
+      "meaning": "Intro phase 10.",
+      "bank": "07"
+    },
+    {
+      "at": "07B481",
+      "width": 2,
+      "target": "07B559",
+      "use": "07B466",
+      "meaning": "Intro phase 12.",
+      "bank": "07"
+    },
+    {
+      "at": "07B483",
+      "width": 2,
+      "target": "07B57A",
+      "use": "07B466",
+      "meaning": "Intro phase 14.",
+      "bank": "07"
+    },
+    {
+      "at": "07B487",
+      "width": 2,
+      "target": "07B5AE",
+      "use": "07B466",
+      "meaning": "Intro phase 18.",
+      "bank": "07"
+    },
+    {
+      "at": "07B46E",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07B46D",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "07B4CD",
+      "width": 2,
+      "target": "07BDC6",
+      "use": "07B4CC",
+      "meaning": "Falling part.",
+      "bank": "07"
+    },
+    {
+      "at": "07B599",
+      "width": 2,
+      "target": "07BDC6",
+      "use": "07B598",
+      "meaning": "First alignment part.",
+      "bank": "07"
+    },
+    {
+      "at": "07B59C",
+      "width": 2,
+      "target": "07BDC6",
+      "use": "07B59B",
+      "meaning": "Second alignment part.",
+      "bank": "07"
+    },
+    {
+      "at": "07BE3D",
+      "width": 3,
+      "target": "08E39B",
+      "use": "07BE3C",
+      "meaning": "Device-result selector."
+    },
+    {
+      "at": "07BE4D",
+      "width": 3,
+      "target": "08E303",
+      "use": "07BE4C",
+      "meaning": "Commit."
+    },
+    {
+      "at": "07B5DB",
+      "width": 3,
+      "target": "08E303",
+      "use": "07B5DA",
+      "meaning": "Repeat."
+    },
+    {
+      "at": "07BE8A",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BE89",
+      "meaning": "Exposed program."
+    }
+  ],
+  "gaps": [
+    "Stage-six marker 125, actor wrapper, fixed camera at (5376,512) and the room wait cleared at visit one. The first completed requests at 5 have angle zero and the next accumulator is 470. With clock residue zero, the last ordinary queue is 369, angle 14. On 370 alignment resets six to zero before preparing each of the three parts.",
+    "The CPU probe records the three-byte parameter writes before the relocated command and substitutes the result-copy callback. Independent entries at $08:E39B stop after the source, destination and size reads. No device results or queued payloads are inspected. The pivot inputs (24,24) and 48 by 48 dimensions do not establish final screen coordinates or rotation precision.",
+    "The visit-370 control repeats the floor sequence on both display facings. The fifth response at 474 skips the motion queue. The body retains Y 686 plus 76/256 until the exposed descriptor changes the bottom extent from 17 to 22 on 504, yielding Y 681 with the same fraction.",
+    "Forced nonzero part cursors demonstrate a different order of writes around the commit, with one or two later submissions at 504. The eight measured entrance clock residues all select part zero at the start of the last batch."
+  ],
+  "dataReads": [
+    {
+      "at": "06C62C",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Three part offsets.",
+      "use": "07BE27"
+    },
+    {
+      "at": "06B1A0",
+      "count": 1,
+      "stride": 6,
+      "meaning": "Address and length metadata for selector 3.",
+      "uses": [
+        "08E3A5",
+        "08E3A9",
+        "08E3AC"
+      ],
+      "firstIndex": 24
+    },
+    {
+      "at": "06B1A0",
+      "count": 1,
+      "stride": 6,
+      "meaning": "Address and length metadata for selector 4.",
+      "uses": [
+        "08E3A5",
+        "08E3A9",
+        "08E3AC"
+      ],
+      "firstIndex": 32
+    },
+    {
+      "at": "06B1A0",
+      "count": 1,
+      "stride": 6,
+      "meaning": "Address and length metadata for selector 5.",
+      "uses": [
+        "08E3A5",
+        "08E3A9",
+        "08E3AC"
+      ],
+      "firstIndex": 40
+    },
+    {
+      "at": "06B150",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Number of records, source, count and stride.",
+      "uses": [
+        "08E31C",
+        "08E322",
+        "08E328",
+        "08E32E",
+        "08E334",
+        "08E33A",
+        "08E303",
+        "08E309"
+      ],
+      "firstIndex": 8
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 5,
+      "meaning": "Terrain half of descriptor $C60A.",
+      "uses": [
+        "08CE5B",
+        "08CE75",
+        "08CE6A",
+        "08CE85",
+        "08CE89"
+      ],
+      "firstIndex": 50698
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 5,
+      "meaning": "Terrain half of descriptor $C61E.",
+      "uses": [
+        "08CE5B",
+        "08CE75",
+        "08CE6A",
+        "08CE85",
+        "08CE89"
+      ],
+      "firstIndex": 50718
+    }
+  ]
+}

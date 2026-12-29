@@ -1,0 +1,296 @@
+{
+  "id": "x1-shared-83d936",
+  "game": "X1",
+  "title": "Crag Man first floor, quarter rebound and landing children",
+  "summary": "X1 USA v1.0, $83:D936 at headerless file offset $01D936. The first floor branch selects sequence six and reverses one quarter of the signed downward speed. The three preset children precede five successful random allocations. The latter consume fifteen RNG calls in addition to the ordinary stage draw.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-crag-man.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_bank83_riders.py",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs",
+    "XSharp.Tests/CragManArrivalTests.cs",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs",
+    "tools/parity/test_x1_chameleon_cragman.py"
+  ],
+  "blocks": [
+    {
+      "at": "83D90E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Falling phase. Perform the movement before testing the floor.",
+      "notes": {
+        "83D90E": "Subtract $0040 from upward speed and integrate.",
+        "83D912": "Sample the original foreground with the active record.",
+        "83D91A": "Without bit two, retain phase four.",
+        "83D91E": "Start sequence six on the first floor.",
+        "83D924": "Enter the rebound phase.",
+        "83D928": "Submit a single request on the impact branch.",
+        "83D930": "Negate the negative upward word.",
+        "83D936": "Two logical shifts give 448, 496, 512, 496 and 480 subpixels upward.",
+        "83D940": "Three fixed rows in descending order.",
+        "83D947": "Five independently randomized children."
+      }
+    },
+    {
+      "at": "83DA93",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a small effect.",
+      "notes": {
+        "83DA93": "The first call has short indexes. Later iterations return here with long indexes."
+      }
+    },
+    {
+      "at": "83DA97",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Preset rows from bank $86.",
+      "notes": {
+        "83DA97": "Each of these calls finds room.",
+        "83DA9E": "Effect $2B.",
+        "83DAB7": "Base zero and descending count give rows 2, 1, 0.",
+        "83DAB8": "Read the parameter before doubling the index.",
+        "83DAC7": "Read the signed X displacement.",
+        "83DACA": "The pre-aim body uses the same orientation on both approaches."
+      }
+    },
+    {
+      "at": "83DAD0",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Unmirrored placement and first rate lookup.",
+      "notes": {
+        "83DAD3": "Store body X plus 11, −10 or 0.",
+        "83DAD6": "Y displacements +4, +9 and −13.",
+        "83DAE3": "The word index is still 4, 2 or 0.",
+        "83DAE6": "No negation on the tested impacts."
+      }
+    },
+    {
+      "at": "83DAEC",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Write speeds and spend a slot.",
+      "notes": {
+        "83DAEC": "Horizontal rates 805, −560 and 0.",
+        "83DAEF": "Upward rates 895, 1059 and 1383.",
+        "83DAFC": "Continue until all three slots are filled."
+      }
+    },
+    {
+      "at": "83DB01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try the next random slot.",
+      "notes": {
+        "83DB01": "Returns long indexes on each attempt."
+      }
+    },
+    {
+      "at": "83DB05",
+      "count": 41,
+      "m": 8,
+      "x": 16,
+      "role": "Three draws per successful random allocation.",
+      "notes": {
+        "83DB05": "No random draws before allocation.",
+        "83DB14": "First draw in byte mode.",
+        "83DB1A": "Expose the hidden byte with a zero high byte.",
+        "83DB1E": "Parameter index in 0 through 15.",
+        "83DB26": "Second draw in word mode.",
+        "83DB2A": "Carry selects the sign of the horizontal rate.",
+        "83DB2F": "Read a magnitude using an even byte index.",
+        "83DB32": "Both signs occur.",
+        "83DB3B": "Third draw supplies a separate vertical index.",
+        "83DB43": "Positive upward rate.",
+        "83DB4B": "Use integer body X.",
+        "83DB50": "Use the newly settled body Y.",
+        "83DB62": "Only the first call enters with short indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity, signed 8.8.",
+      "refs": [
+        "83D92E",
+        "83D936"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags.",
+      "refs": [
+        "83D916"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining child count.",
+      "refs": [
+        "83D93E",
+        "83D945",
+        "83DAB4",
+        "83DAFA",
+        "83DB60"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Preset base zero.",
+      "refs": [
+        "83D93A",
+        "83DAB1"
+      ]
+    },
+    {
+      "base": "Child indexed by X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate.",
+      "refs": [
+        "83DAEC",
+        "83DB38"
+      ]
+    },
+    {
+      "base": "Child indexed by X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical rate.",
+      "refs": [
+        "83DAF2",
+        "83DB46"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D90F",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83D90E",
+      "meaning": "Vertical integration."
+    },
+    {
+      "at": "83D913",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83D912",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "83D91F",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D91E",
+      "meaning": "Start sequence."
+    },
+    {
+      "at": "83D941",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA93",
+      "use": "83D940",
+      "meaning": "Fixed effects."
+    },
+    {
+      "at": "83D948",
+      "width": 2,
+      "bank": "83",
+      "target": "83DB01",
+      "use": "83D947",
+      "meaning": "Random effects."
+    },
+    {
+      "at": "83DA94",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83DA93",
+      "meaning": "Small effect allocator."
+    },
+    {
+      "at": "83DB15",
+      "width": 3,
+      "target": "849086",
+      "use": "83DB14",
+      "meaning": "Parameter draw."
+    },
+    {
+      "at": "83DB27",
+      "width": 3,
+      "target": "849086",
+      "use": "83DB26",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "83DB3C",
+      "width": 3,
+      "target": "849086",
+      "use": "83DB3B",
+      "meaning": "Vertical draw."
+    }
+  ],
+  "gaps": [
+    "Stage 02 marker indices 25, 26, 28, 29 and 30 in that order. Separate approaches use the original checkpoint-zero foreground, the READY sequence and 33 right inputs through visit 207. Each then runs the reset seed store and supplies one starting alignment. Controller data and queue consumption are the only further inputs. The scheduler uses the shared WRAM action and suffix probes from test_x1_chameleon_axemax. The intervening cartridge check, external feedback, device work, interrupts, rendering and the route between alignments remain outside these calls.",
+    "Trigger age zero keeps the placement Y. For age t before impact, Y in subpixels is initial Y times 256 plus 32t(t+1). Floor ages 28, 31, 32, 31 and 30 settle at Y 687, 719, 687, 687 and 671 with fractions 128, 0, 0, 0 and 64. The test verifies the entire descent and rebound, including the fractional remainders on the second floor.",
+    "The fixed children occupy $1968, $1988 and $19A8. The random group occupies $19C8 through $1A48. The post-impact stage seeds are $B3F8, $F458, $8245, $8640 and $558C. These depend on the supplied starting points. The larger fatal allocation path and the later rendering of debris are separate questions.",
+    "A07 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. CragMan.DoPhysics has the first reversal and request. The tested code path there does not schedule these eight children or their fifteen draws."
+  ],
+  "dataReads": [
+    {
+      "at": "86D038",
+      "use": "83DAC7",
+      "count": 3,
+      "stride": 2,
+      "meaning": "First landing in descending row order. Signed X displacement."
+    },
+    {
+      "at": "86D044",
+      "use": "83DAD6",
+      "count": 3,
+      "stride": 2,
+      "meaning": "First landing in descending row order. Signed Y displacement."
+    },
+    {
+      "at": "86D050",
+      "use": "83DAE3",
+      "count": 3,
+      "stride": 2,
+      "meaning": "First landing in descending row order. Horizontal rate."
+    },
+    {
+      "at": "86D05C",
+      "use": "83DAEF",
+      "count": 3,
+      "stride": 2,
+      "meaning": "First landing in descending row order. Upward rate."
+    },
+    {
+      "at": "86D068",
+      "use": "83DAB8",
+      "count": 3,
+      "stride": 1,
+      "meaning": "First landing in descending row order. Parameter byte."
+    }
+  ]
+}

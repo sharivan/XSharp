@@ -264,9 +264,13 @@ Local return
 - `XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs`
 - `XSharpShared/Engine/Enemies/Native/NativeAim32.cs`
 - `XSharp.Tests/X3HeadGunnerReviewTests.cs`
+- `tools/parity/test_x3_wall_effect_dispatch.py`
+- `tools/parity/test_x3_catfish_wall_effects.py`
+- `docs/parity/native-x3-catfish-wall-effects/README.md`
 
 ## Open questions
 
 - Regression. Run test_x3_gunner_flight.py. Stage 5 event 57 starts at (1664,2480), camera (1456,2336), target (1500,2479), fixed t0 at actor initialization. With $1FBE bit six clear, move ten at t71 installs -124 vertical speed and t72 adds 124 downward subpixels. At t74 the wall corrects integer X to 1608, retaining fractions (80,116), and t75 releases. With bit six set the slower shot collides at t80, releases at t81 and leaves fractions (176,0) for the second round at t108. The walker segment excludes player movement and effect updates.
 - The CPU controls cover 32 headings, two X signs and four previous-correction cases. X1 $84:A07C, X2 $08:DD6A and X3 $04:D308 agree on 47 supplied pairs each, including odd-eighth bin edges and 16-bit wrap. X1 reads $0BAD/$0BB0 and $86:BB5A. X2 and X3 read $09DD/$09E0 and different DBR-$06 tables. This does not establish equivalent projectile controllers.
 - HeadGunnerShot.Steer and NativeAim32.Select agree by source inspection on the tested signs and strict ratio comparisons. The managed steered flag can represent the first-correction predicate through a normal lifetime. X3MovementTrail.Emit adds a global entity cap and depends on original-slot settings for retained fractions. No whole-stage ordering, managed execution or ordinary producer of projectile modes six, eight and ten was established here.
+- P04. The 20 Begin admissions through $04:F776 account for 502 occupied states, including 22 holds. Position advances on the first effect pass. The shot initializes +$01 and bypasses $02:F26B. Six fresh records still have nonzero +$0B. Even a zero residue does not identify the producer, since wall dust starts at the same group $17 cursor $A98E.

@@ -1,0 +1,803 @@
+{
+  "id": "x2-shared-02da5d",
+  "game": "X2",
+  "title": "B76. Crystal Snail crossing shots, wall direction and independent retirement",
+  "summary": "Entry $02:DA5D at file $015A5D with DBR $06 and M8/X8. Each active $0B projectile consumes the previous terrain mask before deciding whether to move. With no floor or wall, motion and the timer precede player contact. The side correction follows contact. The original keeps the incoming facing and offsets the impact eight pixels toward the struck wall.",
+  "sources": [
+    "docs/parity/native-snail-capture/crossings.md",
+    "docs/parity/native-snail-capture/README.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "docs/parity/native-code/x2/x2-service-08ceb5.md",
+    "docs/parity/native-code/x2/x2-shared-08cd4d.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailProjectile.cs",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Tests/X2CrystalSnailProjectileTests.cs",
+    "tools/parity/test_x2_snail_crossing.py"
+  ],
+  "blocks": [
+    {
+      "at": "07BEC7",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "A volley is three ordinary slot requests in order.",
+      "notes": {
+        "07BECD": "The four seed controls select four rows.",
+        "07BED4": "Read ordinal two first.",
+        "07BED7": "The two-volley experiment allocates six distinct slots.",
+        "07BEE7": "Keep the body facing.",
+        "07BEF6": "Offset by 37 toward the launch side.",
+        "07BEFD": "All three inherit the same integer Y.",
+        "07BF0C": "The fourth byte of each row is never selected.",
+        "07BF14": "Finish after ordinal zero."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the eight 64-byte slots.",
+      "notes": {
+        "00D166": "Only occupied slots dispatch.",
+        "00D171": "Clearing lower slots changes the first eligible player contact.",
+        "00D174": "Stop before $1518."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position and read the bank-zero dispatcher.",
+      "notes": {
+        "00D1AE": "Prior X for the side choice.",
+        "00D1B2": "Prior Y.",
+        "00D1B8": "Retain the low display bit.",
+        "00D1BE": "ID $0B selects $00:FACF."
+      }
+    },
+    {
+      "at": "00FACF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the bank-two trap.",
+      "notes": {
+        "00FACF": "The same handler serves all six slots."
+      }
+    },
+    {
+      "at": "02D9AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the slot mode.",
+      "notes": {
+        "02D9AF": "New, active or removal."
+      }
+    },
+    {
+      "at": "02D9B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reject solid centers before starting the counter.",
+      "notes": {
+        "02D9BC": "At Y 640, X 5391 and 5616 are blocked.",
+        "02D9C2": "X 5392 and 5615 enter flight.",
+        "02D9C4": "Direct removal. No contact request."
+      }
+    },
+    {
+      "at": "02D9C8",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "The first scan keeps all three initial positions.",
+      "notes": {
+        "02D9CC": "Enable player contact on later scans.",
+        "02D9E8": "Magnitude 256, 512, 768 or 1280.",
+        "02D9ED": "Preserve a positive velocity for a right launch.",
+        "02D9F5": "Initial upward 1024, 768, 512 or 256.",
+        "02D9FD": "Descriptor $DEDE.",
+        "02DA03": "Acceleration 16 for every tested direction.",
+        "02DA12": "240 moves if no earlier interruption.",
+        "02DA20": "The initial scan does not move."
+      }
+    },
+    {
+      "at": "02DA24",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Handle contact before correcting X or Y against the foreground.",
+      "notes": {
+        "02DA26": "The flight handler may change step or set retirement.",
+        "02DA2C": "The first accepted hit prevents all subsequent player checks.",
+        "02DA2E": "First slot X 5401 before the left-wall correction.",
+        "02DA3A": "Only this shared latch is needed to arbitrate the three simultaneous overlaps.",
+        "02DA49": "On visit 32 the resulting X is 5402 on hit and miss alike.",
+        "02DA4D": "Display never removes a slot solely for leaving view."
+      }
+    },
+    {
+      "at": "02DA5D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A stored floor bit has priority.",
+      "notes": {
+        "02DA5F": "A ceiling alone does not set any of the three tested bits.",
+        "02DA65": "Choose floor action two."
+      }
+    },
+    {
+      "at": "02DA68",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Next consume a right wall.",
+      "notes": {
+        "02DA6E": "Action four for the positive probe side."
+      }
+    },
+    {
+      "at": "02DA71",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Then a left wall.",
+      "notes": {
+        "02DA77": "Action six for the negative probe side."
+      }
+    },
+    {
+      "at": "02DA7A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Free flight decrements only after moving.",
+      "notes": {
+        "02DA7A": "Subtract gravity before integration.",
+        "02DA82": "One decrement per move.",
+        "02DA88": "Mode four at zero. Contact is still possible before the next scan."
+      }
+    },
+    {
+      "at": "02DA8B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First floor-script visit.",
+      "notes": {
+        "02DA96": "Increase low Y by eight. The floor control moves 693 to 701.",
+        "02DA9A": "Script two."
+      }
+    },
+    {
+      "at": "02DA9F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Floor end marker.",
+      "notes": {
+        "02DAA5": "Set retirement one visit after the marker."
+      }
+    },
+    {
+      "at": "02DAAC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Right-wall script.",
+      "notes": {
+        "02DAB4": "Keep bit six set.",
+        "02DABB": "Low X plus eight. Right-wall control 5605 to 5613.",
+        "02DABF": "Script three."
+      }
+    },
+    {
+      "at": "02DAC4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Right-wall end marker.",
+      "notes": {
+        "02DACA": "One more visit before cleanup."
+      }
+    },
+    {
+      "at": "02DAD1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Left-wall script.",
+      "notes": {
+        "02DAD9": "Keep bit six clear.",
+        "02DAE0": "Low X minus eight. Left-wall control 5402 to 5394.",
+        "02DAE4": "Script three."
+      }
+    },
+    {
+      "at": "02DAE9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Left-wall end marker.",
+      "notes": {
+        "02DAEB": "First slot reads the marker on 59.",
+        "02DAEF": "The slot still exists until 60."
+      }
+    },
+    {
+      "at": "02DC17",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Removal.",
+      "notes": {
+        "02DC17": "Clear this header only."
+      }
+    },
+    {
+      "at": "02DC1B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the stored impact before the contact gate.",
+      "notes": {
+        "02DC1F": "Zero eligibility blocks player contact even during overlap.",
+        "02DC21": "The ordinary sweep is suppressed."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared retirement.",
+      "notes": {
+        "00DB69": "The other projectile headers are untouched.",
+        "00DB6D": "Clear the display word, not the entire slot."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract acceleration from both speeds.",
+      "notes": {
+        "00D928": "Upward loses 16.",
+        "00D936": "No horizontal acceleration."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the fraction and integer with signed extension.",
+      "notes": {
+        "00D9B6": "The two volleys meet at X 5510 after six, ten or fifteen moves.",
+        "00D9CC": "The three corresponding Y fractions are 80, 112 and 128."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Player test with two independent gates.",
+      "notes": {
+        "08D756": "Impact already cleared +$27.",
+        "08D75F": "Use $1F1D to isolate projectile motion.",
+        "08D76E": "On the flight boundary compare against the standing player."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Add the radii at the two live descriptors.",
+      "notes": {
+        "08D884": "Read the projectile integer center.",
+        "08D89E": "X holds descriptor $DEDE.",
+        "08D8A5": "Projectile radius eight.",
+        "08D8A9": "The player contributes six.",
+        "08D8B0": "Vertical radius eight."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the projectile X offset.",
+      "notes": {
+        "08D8D7": "The word read also fetches Y. Only the low byte enters this sum."
+      }
+    },
+    {
+      "at": "08D8ED",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Compare the signed displacement to the summed radii.",
+      "notes": {
+        "08D902": "Fourteen produces carry. Fifteen clears it.",
+        "08D911": "Skip the Y test on a horizontal miss."
+      }
+    },
+    {
+      "at": "08D925",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve Y when the X overlap was inclusive.",
+      "notes": {
+        "08D925": "The offset is zero in flight."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "After the contact decision, clear and rebuild this slot’s terrain mask.",
+      "notes": {
+        "08CD73": "Clear only the low byte.",
+        "08CD75": "Run horizontal correction first.",
+        "08CD78": "Then check floor or ceiling."
+      }
+    },
+    {
+      "at": "08CE4C",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Determine the side from integer displacement.",
+      "notes": {
+        "08CE51": "Compare against the prior value saved by the projectile scan.",
+        "08CE5B": "Trap offset zero.",
+        "08CE6A": "Left radius ten."
+      }
+    },
+    {
+      "at": "08CE6F",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Use the center, upper and lower sample points.",
+      "notes": {
+        "08CE70": "Right radius ten.",
+        "08CE7A": "The first blocking point ends the search.",
+        "08CE89": "Inset four from radius ten."
+      }
+    },
+    {
+      "at": "08CEB5",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Retain the material response flags while choosing the side bit.",
+      "notes": {
+        "08CECC": "Use the low six bits of the material.",
+        "08CED2": "Nonnegative side is one.",
+        "08CED8": "Negative side is two."
+      }
+    },
+    {
+      "at": "08CEDB",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Positive wall response.",
+      "notes": {
+        "08CEE1": "The following scan consumes the selected bit."
+      }
+    },
+    {
+      "at": "08CEE9",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Nonblocking sample.",
+      "notes": {
+        "08CEED": "Remove the selected bit."
+      }
+    },
+    {
+      "at": "08CF7D",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Snap to the outside of the tile, preserving the X fraction.",
+      "notes": {
+        "08CF88": "The negative side uses 17 minus the one-based sample column.",
+        "08CF94": "This is the first correction of 5401 to 5402.",
+        "08CF9A": "Propagate to the high byte."
+      }
+    },
+    {
+      "at": "08CFA7",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Positive return.",
+      "notes": {
+        "08CFA7": "The caller sets the wall bit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Active two and deferred removal four.",
+      "refs": [
+        "02D9CA",
+        "02DA88",
+        "02DAA5",
+        "02DACA",
+        "02DAEF"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Flight, impact or capture and substep.",
+      "refs": [
+        "02DA26",
+        "02DA36",
+        "02DC1B",
+        "02DC1D"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Q8 X, low integer byte alone for script offsets.",
+      "refs": [
+        "00D9B6",
+        "08CF94",
+        "02DABB",
+        "02DAE0"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Q8 Y and floor offset.",
+      "refs": [
+        "00D9CC",
+        "02DA96"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six.",
+      "refs": [
+        "07BEE7",
+        "02DAB4",
+        "02DAD9"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward speeds.",
+      "refs": [
+        "02D9F3",
+        "02D9F8",
+        "00D928",
+        "00D936"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Flight descriptor.",
+      "refs": [
+        "02D9FD",
+        "08D89E",
+        "08CE59"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer coordinates.",
+      "refs": [
+        "00D1AE",
+        "00D1B2",
+        "08CE51"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Contact eligibility.",
+      "refs": [
+        "02D9CC",
+        "02DC1F",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Right, left, floor and ceiling bits.",
+      "refs": [
+        "08CEE1",
+        "02DA5D"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Sweep suppression.",
+      "refs": [
+        "02DA0C",
+        "02DC21",
+        "02DA45"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Flight countdown.",
+      "refs": [
+        "02DA12",
+        "02DA82"
+      ]
+    },
+    {
+      "base": "Room",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "First successful capture suppresses later player checks.",
+      "refs": [
+        "02DA29",
+        "02DA3A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D9B2",
+      "width": 2,
+      "target": "02D9B8",
+      "use": "02D9AF",
+      "meaning": "Slot mode 0.",
+      "bank": "02"
+    },
+    {
+      "at": "02D9B4",
+      "width": 2,
+      "target": "02DA24",
+      "use": "02D9AF",
+      "meaning": "Slot mode 2.",
+      "bank": "02"
+    },
+    {
+      "at": "02D9B6",
+      "width": 2,
+      "target": "02DC17",
+      "use": "02D9AF",
+      "meaning": "Slot mode 4.",
+      "bank": "02"
+    },
+    {
+      "at": "02DA51",
+      "width": 2,
+      "target": "02DA5D",
+      "use": "02DA26",
+      "meaning": "Projectile action 0.",
+      "bank": "02"
+    },
+    {
+      "at": "02DA53",
+      "width": 2,
+      "target": "02DA8B",
+      "use": "02DA26",
+      "meaning": "Projectile action 2.",
+      "bank": "02"
+    },
+    {
+      "at": "02DA55",
+      "width": 2,
+      "target": "02DAAC",
+      "use": "02DA26",
+      "meaning": "Projectile action 4.",
+      "bank": "02"
+    },
+    {
+      "at": "02DA57",
+      "width": 2,
+      "target": "02DAD1",
+      "use": "02DA26",
+      "meaning": "Projectile action 6.",
+      "bank": "02"
+    },
+    {
+      "at": "00FA4D",
+      "width": 2,
+      "target": "00FACF",
+      "use": "00D1BE",
+      "meaning": "Trap dispatcher.",
+      "bank": "00"
+    },
+    {
+      "at": "07BED8",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "07BED7",
+      "meaning": "Projectile reservation."
+    },
+    {
+      "at": "00FAD0",
+      "width": 3,
+      "target": "02D9AD",
+      "use": "00FACF",
+      "meaning": "Slot mode."
+    },
+    {
+      "at": "02D9BD",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "02D9BC",
+      "meaning": "Center material."
+    },
+    {
+      "at": "02DA2F",
+      "width": 3,
+      "target": "08D752",
+      "use": "02DA2E",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "02DA4A",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "02DA49",
+      "meaning": "Terrain sweep."
+    },
+    {
+      "at": "02DA7B",
+      "width": 3,
+      "target": "00D919",
+      "use": "02DA7A",
+      "meaning": "Gravity and motion."
+    },
+    {
+      "at": "08CD76",
+      "width": 2,
+      "target": "08CE4C",
+      "use": "08CD75",
+      "meaning": "Side probes.",
+      "bank": "08"
+    },
+    {
+      "at": "08CE7B",
+      "width": 2,
+      "target": "08CEB5",
+      "use": "08CE7A",
+      "meaning": "Center material.",
+      "bank": "08"
+    },
+    {
+      "at": "08CE8F",
+      "width": 2,
+      "target": "08CEB5",
+      "use": "08CE8E",
+      "meaning": "Upper material.",
+      "bank": "08"
+    },
+    {
+      "at": "08CEA3",
+      "width": 2,
+      "target": "08CEB5",
+      "use": "08CEA2",
+      "meaning": "Lower material.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "Two controlled calls to the native allocator create opposing volleys. Six independent copies preserve the same six slot addresses one at a time. All 64 bytes match the corresponding solo slot from initialization through scan 98. Equal Q8 centers occur at 6, 10 and 15. This comparison is about projectile interaction, not the frequency of opposed volleys in the encounter.",
+    "In the ordinary volley with player contact inhibited, wall masks arrive on 32, 48 and 68. Two visits later the wall script starts at X 5394, eight pixels left of the corrected X. Visits 60, 76 and 96 clear the headers. The opposite direction uses positive eight. Floor overrides either wall. Ceiling leaves the shot in flight.",
+    "Enabling player contact on 32 brackets a one-pixel difference. At player X 5415 the incoming shot reaches the inclusive horizontal limit of 14. At 5416 it misses. Both paths then correct the shot to X 5402. On the miss, the following visit consumes the wall result before trying contact again.",
+    "With normal player input and the original volley, capture on 30, escape on 91 and breakup on 92 leave the other wall and clearance dates unchanged. Disabling terrain or shortening a lifetime explicitly tests the counter branch. A last-move capture with a forced timer of one is not established as an ordinary room outcome."
+  ],
+  "dataReads": [
+    {
+      "at": "06C634",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 0 reads ordinals two, one, zero.",
+      "use": "07BF0C"
+    },
+    {
+      "at": "06C634",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 1 reads ordinals two, one, zero.",
+      "use": "07BF0C",
+      "firstIndex": 4
+    },
+    {
+      "at": "06C634",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 2 reads ordinals two, one, zero.",
+      "use": "07BF0C",
+      "firstIndex": 8
+    },
+    {
+      "at": "06C634",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 3 reads ordinals two, one, zero.",
+      "use": "07BF0C",
+      "firstIndex": 12
+    },
+    {
+      "at": "06DEE8",
+      "count": 4,
+      "stride": 4,
+      "meaning": "Four pairs of velocity words.",
+      "uses": [
+        "02D9E8",
+        "02D9F5"
+      ]
+    },
+    {
+      "at": "06DEF8",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Acceleration bytes for the four selectors.",
+      "use": "02DA03"
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Flight offsets and player contact radii. The byte at +4 is outside these reads.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 57054
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 5,
+      "meaning": "Flight terrain offset, radii and inset.",
+      "uses": [
+        "08CE5B",
+        "08CE75",
+        "08CE6A",
+        "08CE85",
+        "08CE89"
+      ],
+      "firstIndex": 57054
+    }
+  ]
+}

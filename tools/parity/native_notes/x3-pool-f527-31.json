@@ -12,13 +12,16 @@
     "XSharp/Engine/Entities/Effects/X1DashDust.cs",
     "XSharp.Tests/X1DashPresentationEffectsTests.cs",
     "XSharp.Tests/HorizontalDashPresentationTests.cs",
-    "XSharp.Tests/X3WaterEffectTests.cs"
+    "XSharp.Tests/X3WaterEffectTests.cs",
+    "tools/parity/test_x3_catfish_dash_dust.py",
+    "tools/parity/test_x3_catfish_dust_movies.py",
+    "docs/parity/native-x3-catfish-slots/README.md"
   ],
   "gaps": [
-    "These are counts of controller dispatches. A restricted scan can refresh a positive record without advancing its countdown. No runtime capture or managed suite was run. Neither the number of visible updates nor the number of requests accepted during a particular dash follows from the phase test alone.",
+    "The six private Catfish recordings show 316 subtype-zero births, 8,094 occupied rows, 85 rows with a held gameplay clock and 109 restricted effect visits. Each child retires on its twenty-sixth controller dispatch. Other routes and custom effect factories remain open.",
     "Only the subtype zero producer was established here. The nonzero branch uses half the acceleration and forwards the full subtype. This does not establish a particular nonzero producer, duration or safe index range.",
     "The count is a per-dash success budget, independent of how many child slots are active. An observed $0B dash effect or the separate X3 water-splash pool test cannot validate the $31 material filters, slot residue or last movement.",
-    "Player.cs lines 2722 to 2730 gate the non-X1 request on the local dash counter modulo four after increment and the Underwater predicate. The native path uses $09CC and two specific material reads before allocation. BaseEngine.StartDashSmokeEffect first allows a custom effect. Its generic DashSmokeEffect fallback positions relative to the hitbox and retires on animation end. The six-success path and fraction test in X1DashDust and X1DashPresentationEffectsTests apply to X1. No X3 equivalence for this controller is established by those tests."
+    "XSharp 999a448e has a dedicated X3DashDust.Emit and AdvanceDust. Its managed tests check the global phase, contact gates, reservations, retained fractions and lifetime. The older generic DashSmokeEffect cannot stand in for that path. The historical movie reader still needs a distinct X3 binding and a continuous comparison across restricted scans."
   ],
   "blocks": [
     {

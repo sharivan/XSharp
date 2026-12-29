@@ -9,7 +9,10 @@
     "docs/parity/native-code/x3/x3-wall-contact.md",
     "docs/parity/native-code/x3/x3-proximity.md",
     "XSharp/Engine/Entities/Player.cs",
-    "XSharp/Engine/Entities/Effects/WallKickEffect.cs"
+    "XSharp/Engine/Entities/Effects/WallKickEffect.cs",
+    "tools/parity/test_x3_wall_effect_dispatch.py",
+    "tools/parity/test_x3_catfish_wall_effects.py",
+    "docs/parity/native-x3-catfish-wall-effects/README.md"
   ],
   "blocks": [
     {
@@ -525,6 +528,7 @@
     "Static code and table inspection only. No emulator run, frame timing, rendered position or gameplay parity is claimed. The wall sampler is called directly in bank $04. Its map lookup and global collision semantics are outside this note.",
     "The descriptor and effect lookup use absolute indexed reads under the inherited data bank. The values here use bank $06 as initialized at $00:803B. These helpers do not themselves establish DBR. Alternate calling contexts would need independent verification.",
     "Player.cs requests StartWallKickEffect during its wall jump sequence. WallKickEffect.GetOrigin computes from the hitbox corner, direction and a constant vertical offset of 27. That method has no explicit height-index argument. Coordinate origins, dispatch to other effects and active game configuration must be reconciled before inferring an on-screen difference.",
-    "The slide jump path at $04:89C6 can replace the sampled height with index 1 on contact. Other callers can supply an index without invoking this probe. The V flag after failure has no defined wall-contact interpretation here."
+    "The slide jump path at $04:89C6 can replace the sampled height with index 1 on contact. Other callers can supply an index without invoking this probe. The V flag after failure has no defined wall-contact interpretation here.",
+    "P04. Across five of the six Catfish recordings, 35 wall flashes run with the $04:B606 store and the $02:F26B clear. Each record lasts three observations. The separate X3WallKickFlash path at 999a448e uses a saved height. Its six side and height controls passed. The earlier generic WallKickEffect comparison does not characterize that X3 path."
   ]
 }

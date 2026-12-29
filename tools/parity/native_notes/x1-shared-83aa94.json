@@ -1,0 +1,244 @@
+{
+  "id": "x1-shared-83aa94",
+  "game": "X1",
+  "title": "Thunder Slimer release by ordinary zero and by an edge after wrap",
+  "summary": "X1 USA v1.0, $83:AA94 at headerless file offset $01AA94. Two controller histories share nineteen events. Continued holding reaches zero on DEC. The twentieth edge instead reaches zero after SBC and placement continues. The next two ordinary visits wrap the byte and the next edge takes BMI.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-03.md",
+    "docs/parity/native-code/x1/x1-pool-f793-19.md",
+    "docs/parity/native-code/x1/x1-pool-f793-18.md",
+    "docs/parity/native-code/x1/x1-event-00.md",
+    "docs/parity/native-code/x1/x1-event-0d.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_slimer_anchor.py",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/SlimerProjectile.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "tools/parity/test_x1_slimer_goo.py"
+  ],
+  "blocks": [
+    {
+      "at": "83AA6A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded action $0C and ordinary expiry.",
+      "notes": {
+        "83AA6C": "One initialization per grounded claim.",
+        "83AA75": "Use descriptor $C307.",
+        "83AA77": "Sample X only on entry.",
+        "83AA80": "120 before the first decrement.",
+        "83AA88": "Test the raw player HP byte.",
+        "83AA8D": "A negative value also releases.",
+        "83AA91": "Post bit three before testing the counter.",
+        "83AA94": "Byte decrement. Zero goes directly to burst.",
+        "83AA9A": "Select $10 and reset the substate."
+      }
+    },
+    {
+      "at": "83AA9D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Newly pressed bits from either controller byte.",
+      "notes": {
+        "83AAA0": "Fold both bytes.",
+        "83AAA3": "Held inputs without any edge cost only the ordinary decrement.",
+        "83AAA8": "One subtraction for a nonempty mask.",
+        "83AAAC": "Test bit seven after storing. Zero continues.",
+        "83AAB2": "Repeat placement only if the hold continued."
+      }
+    },
+    {
+      "at": "83AB38",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Integer placement.",
+      "notes": {
+        "83AB38": "Use a word and clear carry.",
+        "83AB3F": "Player Y becomes the projectile's integer Y minus eight.",
+        "83AB44": "Copy integer X with the player's fraction left alone."
+      }
+    },
+    {
+      "at": "83AAF6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Burst selection and end flag.",
+      "notes": {
+        "83AAFE": "Use selector nine once.",
+        "83AB04": "Wait for bit seven.",
+        "83AB08": "Dispatch state four on the next slot visit."
+      }
+    },
+    {
+      "at": "83AB0F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed return of ownership.",
+      "notes": {
+        "83AB11": "Word pointer into the enemy pool.",
+        "83AB13": "Lower the parent count once.",
+        "83AB16": "Then clear the child."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Hold timer.",
+      "refs": [
+        "83AA80",
+        "83AA94",
+        "83AAA5",
+        "83AAAA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Command flags.",
+      "refs": [
+        "83AB02"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct page.",
+      "refs": [
+        "83AB11"
+      ]
+    },
+    {
+      "base": "Parent at X",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Outstanding goo.",
+      "refs": [
+        "83AB13"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP.",
+      "refs": [
+        "83AA88"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Posted hold status.",
+      "refs": [
+        "83AA91"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BE2",
+      "size": 2,
+      "meaning": "New edges.",
+      "refs": [
+        "83AA9D",
+        "83AAA0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "83AA77",
+        "83AB44"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "83AB3F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83AA85",
+      "width": 3,
+      "target": "848F07",
+      "use": "83AA84",
+      "meaning": "Start hold."
+    },
+    {
+      "at": "83AA9B",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83AA9A",
+      "meaning": "Action store."
+    },
+    {
+      "at": "83AAAF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83AAAE",
+      "meaning": "Advance while waiting."
+    },
+    {
+      "at": "83AAB3",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB38",
+      "use": "83AAB2",
+      "meaning": "Place."
+    },
+    {
+      "at": "83AAFF",
+      "width": 3,
+      "target": "848F07",
+      "use": "83AAFE",
+      "meaning": "Start burst."
+    },
+    {
+      "at": "83AB0B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83AB0A",
+      "meaning": "Step burst."
+    },
+    {
+      "at": "83AB17",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83AB16",
+      "meaning": "Retire child."
+    }
+  ],
+  "gaps": [
+    "Stage 06, checkpoint zero. Use the foreground and READY sequence from test_x1_chameleon_axemax and right through visit 215. Run the reset seed store and align once on the upper corridor at (2846,591), camera (2718,512) with horizontal bounds 0 and 2816 and vertical bounds 512. Only raw input and queue consumption follow. Visit numbers count scheduler calls. The route to that starting alignment, cartridge checks, device responses, interrupts and presentation remain outside the probes.",
+    "Use right through 333, down through 425, left through 523, right through 727 and no input through 747. The shared action and facing windows keep WRAM. Fall entry stops at $81:8526 and a separate suffix starts at $81:8542 with the CPU return stack intact. This occurs on visits 223, 268, 313, 418, 514 and 537 during the approach.",
+    "Real overlap stops before $84:9D07. Continue independently at $84:9D23 with the same WRAM and CPU return stack. No device read or counter update is supplied. The scheduler tests only the sign of $1F9F. Two increments from zero would still leave this clear. The suffix checks that no other reader consults that counter. Later observations are conditional on these windows.",
+    "Alternate right and left from 748 through 767. Hold jump from 756. Add shot on 748, 756 and 765. Keep left on 768 and 769, then resume alternating from 770 through 792. An additional fall-entry suffix is used on 758.",
+    "At 748 no input leaves 119 in a separate continuation. The main input mask $4100 leaves 114. At the room release on 755 the value is 72. Nineteen edge visits leave six on 766. A branch holding right and jump gives six empty edge words, selection of $10 on visit 772 and no placement on that last visit.",
+    "In the main run the twentieth event leaves exactly zero on 767. Held inputs on 768 and 769 leave 255 and 254. On 770 a new direction leaves 248, selects $10 and skips placement. The status bit remains set at that return, clears on 771 and stays clear. The end flag posts state four on 791. On 792 the parent count falls from four to three and the child slot clears.",
+    "A04 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. SlimerProjectile.AdvanceGoo uses byte arithmetic and distinguishes the ordinary equality test from the sign after the extra subtraction at this revision. The two controller histories provide timing checks. These paths do not test loss of the owner or a zero HP interruption."
+  ]
+}

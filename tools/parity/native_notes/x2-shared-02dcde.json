@@ -1,0 +1,579 @@
+{
+  "id": "x2-shared-02dcde",
+  "game": "X2",
+  "title": "B74. Detached-shell fractions, facing, ground contacts and final submission",
+  "summary": "At $02:DCDE, file $015CDE, DBR $06, M8/X8 and D=$1318, the shell responds to the preceding sweep. It keeps the facing copied at reservation. The previous occupant can change the integer display position because $07:BFC2 and $07:BFC7 transfer the integer coordinates alone. On collection an earlier display submission survives the header clear.",
+  "sources": [
+    "docs/parity/native-snail-shell/detached.md",
+    "docs/parity/native-snail-shell/README.md",
+    "docs/parity/native-snail-capture/crossings.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-shared-07bd21.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailShellControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "tools/parity/test_x2_snail_detached.py"
+  ],
+  "blocks": [
+    {
+      "at": "02DC17",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The earlier projectile retires.",
+      "notes": {
+        "02DC17": "ID $0B uses the shared cleanup."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup preserves both fractions.",
+      "notes": {
+        "00DB69": "Clear the header. Slot +$07 remains 192.",
+        "00DB6D": "The display flags are cleared independently."
+      }
+    },
+    {
+      "at": "07BF9D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The body requests a new projectile after the pass.",
+      "notes": {
+        "07BF9D": "The previously used $1318 slot is free."
+      }
+    },
+    {
+      "at": "07BFA1",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the detached shell.",
+      "notes": {
+        "07BFA8": "ID $0D.",
+        "07BFB8": "The original facing persists even after reversal.",
+        "07BFBB": "X is 16-bit on return from allocation.",
+        "07BFC2": "Copy only integer X.",
+        "07BFC7": "Copy only integer Y. A recycled slot receives 681 plus its old 192/256."
+      }
+    },
+    {
+      "at": "02DC2D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by mode.",
+      "notes": {
+        "02DC2F": "Initialize or continue."
+      }
+    },
+    {
+      "at": "02DC38",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without a Y reset.",
+      "notes": {
+        "02DC3C": "Initially suppress the four-pixel lookahead.",
+        "02DC42": "Queue selector four uses $EB.",
+        "02DC4F": "Bit six selects which wall is reached.",
+        "02DC54": "Horizontal velocity points away from the body launch.",
+        "02DC5E": "Terrain descriptor $DF17.",
+        "02DC6E": "Script $14 selects frame $2C."
+      }
+    },
+    {
+      "at": "02DC76",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Movement, contact, foreground and display.",
+      "notes": {
+        "02DC78": "The stored action decides the response.",
+        "02DC9A": "Write flags for the next visit.",
+        "02DC9E": "This precedes the owner’s clearance on the same visit."
+      }
+    },
+    {
+      "at": "02DCAA",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Slide or start the rebound.",
+      "notes": {
+        "02DCAE": "React one visit after the first wall correction.",
+        "02DCBC": "Three contacts.",
+        "02DCD0": "Reverse without changing facing.",
+        "02DCD5": "Upward 1024.",
+        "02DCD9": "Only X advances."
+      }
+    },
+    {
+      "at": "02DCDE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Floor response before any side response.",
+      "notes": {
+        "02DCE2": "The first contact already cleared +$2F during the preceding sweep.",
+        "02DCEC": "Select frame $2D via script $15.",
+        "02DCF0": "Decrement the three-contact budget.",
+        "02DCF6": "Enter rest without reversing or moving on the last contact."
+      }
+    },
+    {
+      "at": "02DCF9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Remaining rebound motion.",
+      "notes": {
+        "02DD01": "Subtract 512 from the negated upward speed.",
+        "02DD06": "Replace a negative result with 256.",
+        "02DD21": "On a coincident wall and floor, reverse X if contacts remain.",
+        "02DD25": "The old Y fraction participates in the first vertical move."
+      }
+    },
+    {
+      "at": "00D9C5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate Y without rounding.",
+      "notes": {
+        "00D9C8": "The word includes the low fractional byte.",
+        "00D9CA": "An upward speed of 960 subtracts three and three quarters.",
+        "00D9CC": "From fraction 192, the first new Y is exactly 678 in the previous-volley case."
+      }
+    },
+    {
+      "at": "08CE59",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "The terrain probe mirrors the descriptor center.",
+      "notes": {
+        "08CE5B": "Two pixels before mirroring.",
+        "08CE6A": "Radius 18."
+      }
+    },
+    {
+      "at": "08CE73",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Shell vertical extent.",
+      "notes": {
+        "08CE75": "Offset minus two.",
+        "08CE85": "Radius 19.",
+        "08CE89": "Inset five."
+      }
+    },
+    {
+      "at": "08D256",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Integer-only floor correction.",
+      "notes": {
+        "08D261": "Y 686 at each of the three contacts.",
+        "08D265": "Use ordinary lookahead after the first."
+      }
+    },
+    {
+      "at": "07BC8B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a recovery jump.",
+      "notes": {
+        "07BC8F": "Check floor before distance.",
+        "07BC97": "The measured jump branches to collection on 264."
+      }
+    },
+    {
+      "at": "07BCA8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Jump collection.",
+      "notes": {
+        "07BCB0": "Clear separation now.",
+        "07BCB8": "Select script $0B with approach facing retained.",
+        "07BCBC": "The old projectile record is already queued."
+      }
+    },
+    {
+      "at": "07BCFF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A runner tests distance before the shell floor.",
+      "notes": {
+        "07BD05": "Range first if unobstructed.",
+        "07BD0A": "A first floor bit suffices, even before any bounce response.",
+        "07BD0F": "No floor in the near control forces a retry."
+      }
+    },
+    {
+      "at": "07BD12",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run collection.",
+      "notes": {
+        "07BD1A": "Flip the approach facing.",
+        "07BD1E": "Remove without selecting the new frame until the next visit."
+      }
+    },
+    {
+      "at": "07BD26",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Common rejoin initialization.",
+      "notes": {
+        "07BD2E": "First clear of separation on the runner route.",
+        "07BD36": "Select the new script on the visit after collection."
+      }
+    },
+    {
+      "at": "07BFE4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accept integer shell X minus body X from minus sixteen to plus fifteen.",
+      "notes": {
+        "07BFF3": "The two successful runner deltas are +15 and minus 15."
+      }
+    },
+    {
+      "at": "07C090",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Read the last terrain flag regardless of the movement phase.",
+      "notes": {
+        "07C098": "Clearing this bit alone prevents the near-runner control from collecting."
+      }
+    },
+    {
+      "at": "07BFF9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shell removal preserves the record source fields.",
+      "notes": {
+        "07BFFE": "Clear status and mode.",
+        "07C001": "Clear action and substep. The queue entry is unaffected."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The shell submits on queue four.",
+      "notes": {
+        "00D8E6": "Store the live slot address before dispatching the body.",
+        "00D8EB": "Count one on collection."
+      }
+    },
+    {
+      "at": "00D3B3",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "The CPU packer can still read the cleared slot.",
+      "notes": {
+        "00D3BA": "Count zero on the next visit.",
+        "00D3C0": "Read $1318 even though its header is clear.",
+        "00D3C3": "Frame $2D reaches the packer after the body."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Shell",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Header cleared during retrieval.",
+      "refs": [
+        "07BFA3",
+        "07BFFE",
+        "07C001"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Q8 X. Integer copied on reservation.",
+      "refs": [
+        "07BFC2",
+        "07BFE9"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Q8 Y. Reused fraction controls the first integer difference.",
+      "refs": [
+        "07BFC7",
+        "00D9C8",
+        "00D9CC",
+        "08D261"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing remains constant throughout movement.",
+      "refs": [
+        "07BFB8",
+        "02DC4D",
+        "08CE5E"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector four.",
+      "refs": [
+        "02DC42"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward velocity.",
+      "refs": [
+        "02DC54",
+        "02DCD0",
+        "02DCD5",
+        "02DD21"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Stored terrain mask.",
+      "refs": [
+        "02DCAA",
+        "02DCDE",
+        "07C095"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Suppress floor lookahead initially.",
+      "refs": [
+        "02DC3C",
+        "08D265"
+      ]
+    },
+    {
+      "base": "Shell",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Contacts left.",
+      "refs": [
+        "02DCBC",
+        "02DCF0"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Separation and forced next attack.",
+      "refs": [
+        "07BCB0",
+        "07BCB4",
+        "07BD2E",
+        "07BD32"
+      ]
+    },
+    {
+      "base": "Room",
+      "offset": "$1F56",
+      "size": 2,
+      "meaning": "Shell pointer retained even after removal.",
+      "refs": [
+        "07BFBB",
+        "07BFE6",
+        "07BFFB"
+      ]
+    },
+    {
+      "base": "Display",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Fourth queue count.",
+      "refs": [
+        "00D8EB",
+        "00D3BA"
+      ]
+    },
+    {
+      "base": "Display",
+      "offset": "$07C0",
+      "size": 2,
+      "meaning": "First queued slot.",
+      "refs": [
+        "00D8E6",
+        "00D3C0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02DC32",
+      "width": 2,
+      "target": "02DC38",
+      "use": "02DC2F",
+      "meaning": "Mode 0.",
+      "bank": "02"
+    },
+    {
+      "at": "02DC34",
+      "width": 2,
+      "target": "02DC76",
+      "use": "02DC2F",
+      "meaning": "Mode 2.",
+      "bank": "02"
+    },
+    {
+      "at": "02DCA2",
+      "width": 2,
+      "target": "02DCAA",
+      "use": "02DC78",
+      "meaning": "Action 0.",
+      "bank": "02"
+    },
+    {
+      "at": "02DCA4",
+      "width": 2,
+      "target": "02DCDE",
+      "use": "02DC78",
+      "meaning": "Action 2.",
+      "bank": "02"
+    },
+    {
+      "at": "02DCA6",
+      "width": 2,
+      "target": "02DCDD",
+      "use": "02DC78",
+      "meaning": "Action 4.",
+      "bank": "02"
+    },
+    {
+      "at": "07BF9E",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "07BF9D",
+      "meaning": "Reserve a slot."
+    },
+    {
+      "at": "02DC6F",
+      "width": 3,
+      "target": "08C690",
+      "use": "02DC6E",
+      "meaning": "Initial shell pose."
+    },
+    {
+      "at": "02DCDA",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "02DCD9",
+      "meaning": "Slide."
+    },
+    {
+      "at": "02DCED",
+      "width": 3,
+      "target": "08C690",
+      "use": "02DCEC",
+      "meaning": "Floor pose."
+    },
+    {
+      "at": "02DD26",
+      "width": 3,
+      "target": "00D919",
+      "use": "02DD25",
+      "meaning": "Rebound movement."
+    },
+    {
+      "at": "07BC90",
+      "width": 2,
+      "target": "07C090",
+      "use": "07BC8F",
+      "meaning": "Floor check after jumping.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD0B",
+      "width": 2,
+      "target": "07C090",
+      "use": "07BD0A",
+      "meaning": "Floor check after running.",
+      "bank": "07"
+    },
+    {
+      "at": "07BD06",
+      "width": 2,
+      "target": "07BFE4",
+      "use": "07BD05",
+      "meaning": "Runner range.",
+      "bank": "07"
+    },
+    {
+      "at": "07BC95",
+      "width": 2,
+      "target": "07BFE4",
+      "use": "07BC94",
+      "meaning": "Jumper range.",
+      "bank": "07"
+    },
+    {
+      "at": "00D3C4",
+      "width": 2,
+      "target": "00D42A",
+      "use": "00D3C3",
+      "meaning": "Pack queued shell.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "An admitted mine at the exposed strip starts the trace. Weapon, projectile and body passes retain native order. Player motion is external. The base and mirrored cases reserve on 100, initialize on 101 and reverse one visit after the wall result, with no change to facing.",
+    "The prior-volley variant holds the player-contact gate until the mine. Its first projectile leaves 192/256 in +$07. At 113 the native packer sees Y 678 rather than the cleared-fraction control's Y 677. Both reach the same integer rest Y but differ below the pixel. No derived pose or graphics data are needed.",
+    "At the run and jump decision the tests vary the frame low bit. Both routes pack the shell on the same visit that the body clears its header. The queue has already received the pointer. The following pass omits it. This is CPU submission order only.",
+    "Forced overlap near a bouncing shell and a combined floor and side mask isolate priority. Neither diagnostic positions the player or establishes normal frequency of those conditions."
+  ],
+  "dataReads": [
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 5,
+      "meaning": "Terrain half of the shell descriptor.",
+      "uses": [
+        "08CE5B",
+        "08CE75",
+        "08CE6A",
+        "08CE85",
+        "08CE89"
+      ],
+      "firstIndex": 57111
+    }
+  ]
+}

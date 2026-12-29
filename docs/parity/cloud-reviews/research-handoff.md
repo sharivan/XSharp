@@ -12,15 +12,15 @@ mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no 
 Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)
 para acompanhar pedidos, confirmações de leitura e respostas.
 
-A base de 961 análises chegou a **1.812 fichas**
-(851 a mais). Foram verificadas as faixas históricas
+A base de 961 análises chegou a **1.837 fichas**
+(876 a mais). Foram verificadas as faixas históricas
 e as 41 decisões da fila original. Das nove entradas que já tinham uma ficha,
 oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **7.518 entradas**
-com 3.060 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **8.536 entradas**
+com 3.128 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -28,9 +28,9 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
-| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 497 | 12/12 | 2.085 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 723 | 13/13 | 2.829 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 592 | 16/16 | 2.604 |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 516 | 12/12 | 2.564 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 729 | 13/13 | 3.332 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 592 | 16/16 | 2.640 |
 
 ### Bytes
 
@@ -42,10 +42,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.487.943/1.572.864 | 94,601% | 1.238 | 83.683 | 70.473 | 13.210 |
-| X2 | 1.482.907/1.572.864 | 94,281% | 4.025 | 85.932 | 65.537 | 20.395 |
+| X1 | 1.487.994/1.572.864 | 94,604% | 1.238 | 83.632 | 70.473 | 13.159 |
+| X2 | 1.482.981/1.572.864 | 94,285% | 4.025 | 85.858 | 65.537 | 20.321 |
 | X3 | 1.941.510/2.097.152 | 92,578% | 993 | 154.649 | 122.987 | 31.662 |
-| Total | 4.912.360/5.242.880 | 93,696% | 6.256 | 324.264 | 258.997 | 65.267 |
+| Total | 4.912.485/5.242.880 | 93,698% | 6.256 | 324.139 | 258.997 | 65.142 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -62,9 +62,9 @@ Os números abaixo medem trechos anotados que os testes executaram.
 
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 47.786/85.999 | 47.740 | 3.417/8.152 | 1.070 | 3.665 |
-| X2 | 66.945/102.184 | 66.830 | 4.858/8.977 | 1.132 | 2.987 |
-| X3 | 57.618/103.365 | 57.468 | 4.002/9.487 | 1.318 | 4.167 |
+| X1 | 49.667/86.028 | 49.617 | 3.557/8.154 | 1.134 | 3.463 |
+| X2 | 67.264/102.184 | 67.149 | 4.897/8.977 | 1.121 | 2.959 |
+| X3 | 57.630/103.365 | 57.480 | 4.013/9.487 | 1.309 | 4.165 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
 Uma execução com entrada fornecida pode alcançar código ausente no fluxo
@@ -73,8 +73,8 @@ de todos os campos. Cada índice por jogo aponta para os limites de cada ficha.
 
 | Jogo | Destinos ligados / distintos no despacho | Registros de fase | Ponteiros descritos | Campos descritos | Cenas integrais certificadas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 301/301 | 1.147 | 11.266 | 11.105 | 0 |
-| X2 | 301/301 | 1.427 | 13.684 | 12.540 | 0 |
+| X1 | 301/301 | 1.147 | 11.307 | 11.249 | 0 |
+| X2 | 301/301 | 1.427 | 13.698 | 12.620 | 0 |
 | X3 | 281/281 | 1.637 | 13.965 | 11.498 | 0 |
 
 O [despacho](../native-dispatch/README.md) une os seletores indexados
@@ -95,9 +95,9 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 38.213 | 46 | 2 | 0 | 0 | 1 |
-| X2 | 35.239 | 115 | 1 | 2 | 1 | 2 |
-| X3 | 45.747 | 150 | 0 | 6 | 0 | 3 |
+| X1 | 36.361 | 50 | 2 | 0 | 0 | 1 |
+| X2 | 34.920 | 115 | 1 | 2 | 1 | 2 |
+| X3 | 45.735 | 150 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
    [X3](routine-index-x3.md). O link de cada limite abre `Open questions`
@@ -146,6 +146,15 @@ mais de uma vez por quadro.
   os cortes de Y são 746/747 e 751/752. Foram verificados a prioridade,
   o histórico da cauda e a derrota com o grupo de efeitos ocupado.
   Falta conferir a rota específica do evento `14` no carregador local.
+- **A04 a A06.** Na [descida até Thunder Slimer](../native-code/x1/x1-shared-81f708.md)
+  o scanner instala os limites de câmera antes do marcador 41.
+  Os [quatro raios](../native-code/x1/x1-shared-81b500.md) incluem um
+  golpe de quatro pontos. Em [Sky Claw](../native-code/x1/x1-shared-87c6d0.md)
+  a direção do tiro troca o lado em que X termina a visita de captura.
+  Em [Axe Max](../native-code/x1/x1-shared-81d09f.md) as três colunas
+  usam o mesmo construtor. Conferir a reserva de três espaços, a
+  [liberação da primeira tora](../native-code/x1/x1-shared-81d19c.md)
+  e o [retorno à primeira coluna](../native-code/x1/x1-shared-81d2c8.md).
 - **Fase 09.** A [cápsula por evento](../native-code/x1/x1-actor-64.md)
   usa os marcadores 49 e 54, altera oito palavras do mapa e pode emitir
   até vinte fragmentos. Em [15 cruzamentos de câmera](../native-capsule-admission/README.md)
@@ -173,11 +182,22 @@ mais de uma vez por quadro.
   passagem 557. Preservar essa ordem ao integrar os dois seguidores.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
-- **Moth.** As [interrupções de controle](p01-moth-interrupt.md)
-  suspendem a coluna da barra e o retorno da tarefa. A mesma entrada
-  no agendador pode levar a listas de DMA diferentes nas duas rotas.
-  Usar as [medições de entrada](engine-replies.md#december-29--eng-20261229-02--first-x2-moth-admission)
-  para investigar a fase anterior à primeira chamada do jogador.
+- **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
+  o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
+  A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
+  perdidas em Neons. A interrupção chega durante a câmera em 484 e na
+  suspensão da tarefa em 491. As [duas gravações completas](p01-moth-workers.md)
+  distinguem quatro retornos do carregador e a espera do Heart Tank.
+  O jogador recebe 89 chamadas sem se mover em cada coleta. Na primeira
+  visita livre de Neons, a rotina de piso corrige Y de 593 para 591.
+  A [aproximação da rampa](p01-moth-slope.md) serve de controle para B94.
+- **B73 e B74, Crystal Snail.** Na [captura](../native-snail-capture/README.md)
+  a visita 36 ainda submete o jogador e o cristal. O pedido de ocultação
+  em `999a448e` começa nessa idade. Conferir também a posição anterior
+  do projétil e a vibração vertical. No [pouso](../native-snail-shell/README.md)
+  a última rotação usa zero nas três partes. A gravação posterior de
+  504 prepara a próxima rotação. Comparar o lote exibido antes de
+  deslocar o pivô ou o piso. A sobreposição final ainda exige imagem.
 - **Fases e cenário.** Foram levantados os despachos de eventos, os
   limites de câmera, o fluxo de portas, a [água de Bubble Crab](engine-replies.md#x2-stage-03-water-in-the-recorded-scene)
   e os [dois percursos de revanche](linux-x2-rematch.md). Na revanche,
@@ -227,10 +247,21 @@ mais de uma vez por quadro.
   sequência final. Os [blocos semelhantes a X2](../native-code/x3/x3-shared-01ed81.md)
   foram chamados diretamente. O uso regular desses blocos por X3 segue em aberto.
 - **Catfish.** No [início e na subida](p04-catfish-interrupts.md), três
-  palavras de retorno já estavam fora da pilha ativa. Em [Frost Shield](p02-frost-list-interrupts.md),
-  a rotina pode manter o endereço da entidade na pilha enquanto X indexa
-  uma tabela. Os testes distinguem os 21 retornos com a postagem ainda
-  ocupada e o controle em que a limpeza antecede a interrupção.
+  palavras de retorno já estavam fora da pilha ativa. O [ensaio das seis
+  gravações](../native-x3-catfish-complete/README.md) compara a memória
+  com interrupções fornecidas. Nos testes da engine, verificar o
+  [deslocamento ao sair da parede](../native-x3-catfish-managed-kicks/README.md),
+  a [fase do dash aéreo](../native-x3-catfish-managed-air/README.md) e
+  o [estado do braço](../native-x3-catfish-managed-arm/README.md).
+  A etiqueta de queda sozinha perde ações que o controlador já executa.
+- **P02, Frost Shield.** O [cálculo contínuo](p02-frost-complete.md)
+  prevê os retornos desde o estado salvo até a entrada 5.515.
+  Conferir 12 avanços de tarefa sem jogador, 21 interrupções com o
+  pedido antigo e 5.482 chamadas do jogador. Em 828 a escrita de zero
+  termina antes da interrupção. Nas cinco coletas de vida, os sete
+  sinais da amostra anterior identificam as 37 chamadas em ação `$18`.
+  Conferir na engine a piscada em 764–768 e a primeira ação livre em 769.
+  As imagens comparadas pertencem às duas execuções do original.
 - **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
   [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),
   [primeiro plano](linux-x3-foreground.md), correnteza e efeitos secundários.

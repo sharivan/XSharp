@@ -1,0 +1,857 @@
+{
+  "id": "x2-shared-07b9d0",
+  "game": "X2",
+  "title": "B75. Crystal Snail trail origin and the three shell rotation requests",
+  "summary": "At $07:B9D0, file $03B9D0, M8/X8, DBR $06 and D=$0D18, moving dives requeue all six source ranges even if only one of the three rotation requests has changed. $07:C038 reserves the trail before the terrain sweep. The small slot uses the integer position at that instant and both preexisting fractions. A later pass in the same visit initializes it without submission.",
+  "sources": [
+    "docs/parity/native-snail-shell/trail.md",
+    "docs/parity/native-snail-shell/README.md",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-shared-07b990.md",
+    "docs/parity/native-code/x2/x2-shared-07b89d.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Bosses.X2/CrystalSnailAtlas.cs",
+    "tools/parity/test_x2_snail_trail.py"
+  ],
+  "blocks": [
+    {
+      "at": "07B81D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select the rising frame and move on subsequent visits.",
+      "notes": {
+        "07B81F": "Stay here until the negative script control.",
+        "07B82E": "The controlled seed gives 47.",
+        "07B832": "Clear both rotation-rate bytes.",
+        "07B837": "Four pixels upward per turn.",
+        "07B841": "Direct selector-two transfer on 31."
+      }
+    },
+    {
+      "at": "07B84B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and normal-health exit.",
+      "notes": {
+        "07B84D": "The movement tail also runs on the transition visit.",
+        "07B854": "Select the diving action."
+      }
+    },
+    {
+      "at": "07B862",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance before placing the child.",
+      "notes": {
+        "07B86B": "Change the rate to one on 78.",
+        "07B86F": "Only integer Y will be copied to a new slot.",
+        "07B875": "Request a fresh direct queue.",
+        "07B87B": "The caller still has to sweep the body."
+      }
+    },
+    {
+      "at": "07B899",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from direct queue to rotation on 79.",
+      "notes": {
+        "07B89F": "Group $2F.",
+        "07B8A9": "Select $A44B.",
+        "07B8AC": "One last direct frame.",
+        "07B8B6": "Angle zero.",
+        "07B8BF": "The staged table is $A49C."
+      }
+    },
+    {
+      "at": "07B8C2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The animation can advance between requests.",
+      "notes": {
+        "07B8CA": "Frames two, three and three during the first batch.",
+        "07B8CE": "Submit the current part only."
+      }
+    },
+    {
+      "at": "07BE6F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Direct record table.",
+      "notes": {
+        "07BE74": "Set the low word for DBR $05."
+      }
+    },
+    {
+      "at": "07BE79",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Staged record table.",
+      "notes": {
+        "07BE7E": "The same field now addresses a different table."
+      }
+    },
+    {
+      "at": "08C9B8",
+      "count": 70,
+      "m": 8,
+      "x": 8,
+      "role": "Build direct queue records from the active selector.",
+      "notes": {
+        "08C9C6": "DBR $05.",
+        "08C9DF": "Table $A44B with byte index four.",
+        "08C9F9": "First record at $A453. Size contributes to the queue budget.",
+        "08CA04": "Direct records include a bank byte.",
+        "08CA16": "Each queue entry describes 192 bytes.",
+        "08CA19": "The rise increments by 192 between records.",
+        "08CA2F": "Destination with bit fifteen set on the sixth.",
+        "08CA41": "Advance six bytes."
+      }
+    },
+    {
+      "at": "08CA47",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Write the last direct request.",
+      "notes": {
+        "08CA56": "Publish a 48-byte queue."
+      }
+    },
+    {
+      "at": "08CAC6",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Select the staged record on a rotating visit.",
+      "notes": {
+        "08CAD2": "DBR $05.",
+        "08CAEB": "Index four or six relative to $A49C.",
+        "08CAF9": "X points to $A4A4 or $A4AA.",
+        "08CB09": "Offsets $0900 and $0D80.",
+        "08CB13": "Destination carries the terminal bit."
+      }
+    },
+    {
+      "at": "08CB2E",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Staging address and length.",
+      "notes": {
+        "08CB31": "Destination $6600.",
+        "08CB37": "Last index 1151.",
+        "08CB3A": "Both records use the same destination and count."
+      }
+    },
+    {
+      "at": "07B948",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Select the velocity on 176, then request part zero.",
+      "notes": {
+        "07B94D": "Only a matching heading selects dive motion.",
+        "07B951": "Action eight, substep eight.",
+        "07B975": "Time to target.",
+        "07B983": "Horizontal speed plus or minus 850.",
+        "07B989": "Upward speed minus 568.",
+        "07B98D": "Angle 164, no complete queue yet."
+      }
+    },
+    {
+      "at": "07BDC6",
+      "count": 64,
+      "m": 8,
+      "x": 8,
+      "role": "Submit current parameters and queue after part two.",
+      "notes": {
+        "07BDC6": "Stage the current selector.",
+        "07BDCC": "Angle low byte.",
+        "07BDD9": "Pivot X 24.",
+        "07BDE4": "Pivot Y 24.",
+        "07BDEF": "Width 48.",
+        "07BDFA": "Height 48.",
+        "07BE27": "Part selects one of three offsets.",
+        "07BE33": "Observe the eight parameter writes before handoff.",
+        "07BE3C": "Result copy intercepted. The CPU call selects 3, 4 or 5.",
+        "07BE46": "Part zero on 176 and part one on 232 stop here.",
+        "07BE4C": "Part two reaches this on 175 and 233.",
+        "07BE5D": "Store the next angle only after publishing the queue."
+      }
+    },
+    {
+      "at": "07B990",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the last movement and queue before leaving the dive.",
+      "notes": {
+        "07B992": "Last wall result is read on 230.",
+        "07B9A9": "High rate byte clears, low rate remains 24.",
+        "07B9C6": "The next dispatch opens the shell.",
+        "07B9CA": "Still move on this visit.",
+        "07B9D0": "From 177 through 230 submit every source pair without new rotation requests.",
+        "07B9D4": "Reserve another child even on the final movement visit."
+      }
+    },
+    {
+      "at": "08E303",
+      "count": 61,
+      "m": 8,
+      "x": 8,
+      "role": "The moving and complete-part paths share the six transfers.",
+      "notes": {
+        "08E303": "Both callers supply X=8.",
+        "08E31C": "Six records.",
+        "08E357": "First source is $7F:C040.",
+        "08E36D": "Six times six units.",
+        "08E37B": "Each record describes 192 bytes.",
+        "08E385": "Next source is 256 bytes higher.",
+        "08E397": "Publish 48 bytes of queue metadata."
+      }
+    },
+    {
+      "at": "07B9E2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Open after the final moving visit.",
+      "notes": {
+        "07B9EB": "Rate 32 on 231.",
+        "07B9ED": "No vertical motion."
+      }
+    },
+    {
+      "at": "07B9F2",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Threshold after the next advance.",
+      "notes": {
+        "07B9FC": "A stored angle of four is accepted on 246.",
+        "07BA0B": "Restore the exposed group.",
+        "07BA16": "Start frame 21 before dropping to the floor."
+      }
+    },
+    {
+      "at": "07BA1B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the partial rotation.",
+      "notes": {
+        "07BA1B": "Part one, angle 164, on visit 232."
+      }
+    },
+    {
+      "at": "07C021",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Two motion tails use the same small-slot search.",
+      "notes": {
+        "07C026": "Skip every odd visit.",
+        "07C032": "Search before the regular small pass."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search forty small headers.",
+      "notes": {
+        "00DA9C": "Read a two-byte header.",
+        "00DAA7": "Last slot is $1CF8.",
+        "00DAAE": "A slot retiring later in this visit cannot help."
+      }
+    },
+    {
+      "at": "07C036",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Write the trail while the body still has its uncorrected coordinates.",
+      "notes": {
+        "07C036": "A failed request is lost.",
+        "07C038": "Slot status one.",
+        "07C040": "Preset $10.",
+        "07C045": "Action $10 is independent of the preset.",
+        "07C048": "The current display facing is copied from +$11.",
+        "07C055": "Store the two integer X bytes only.",
+        "07C05A": "Store integer Y, retaining the earlier fraction.",
+        "07C060": "Use the low nine bits of angle plus rate.",
+        "07C06B": "Horizontal velocity uses +$39 independently of +$11.",
+        "07C078": "Opposite sector.",
+        "07C084": "Signed horizontal velocity.",
+        "07C08A": "Signed upward velocity."
+      }
+    },
+    {
+      "at": "07B696",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Body correction and submission follow the action.",
+      "notes": {
+        "07B696": "Y 549 becomes 550 on 64. X 5406 becomes 5410 in the left dive on 230.",
+        "07B6A0": "Only now refresh the display facing.",
+        "07B6A2": "Queue the corrected position."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "The later small-object pass.",
+      "notes": {
+        "00D00A": "Start at $1818.",
+        "00D01C": "ID $10.",
+        "00D028": "Forty possible visits."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The new trail initializes without display.",
+      "notes": {
+        "03EAC5": "Initialized slots dispatch by action.",
+        "03EACB": "Clear the preset.",
+        "03EAD0": "Y is 64.",
+        "03EAE4": "The published attribute already contains bit one."
+      }
+    },
+    {
+      "at": "03EAF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set the submission queue and initial frame.",
+      "notes": {
+        "03EAF5": "Display selector six.",
+        "03EAFA": "Group $2E.",
+        "03EAFF": "Stop after starting the script."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action dispatch.",
+      "notes": {
+        "03EB05": "Offset 16."
+      }
+    },
+    {
+      "at": "03EBC3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Previous terminal bit, advance, move and submit.",
+      "notes": {
+        "03EBC5": "The terminal bit set on movement eight is consumed one visit later.",
+        "03EBC7": "Retire before submitting."
+      }
+    },
+    {
+      "at": "03EBCB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance before submission.",
+      "notes": {
+        "03EBCF": "Advance the position even on the first submission.",
+        "03EBD3": "The packer receives eight moving positions."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Add horizontal and subtract upward speed.",
+      "notes": {
+        "00D9B2": "The old X fraction can cross an integer boundary.",
+        "00D9C8": "The old Y fraction is independent.",
+        "00D9CC": "The first reused slot reaches Y 639 rather than the cleared control at 638."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the header and display flag words only.",
+      "notes": {
+        "00DB60": "Neither coordinate is touched.",
+        "00DB62": "The next trail initializes with no active submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Uncorrected integer X.",
+      "refs": [
+        "07B955",
+        "07C053"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Uncorrected integer Y.",
+      "refs": [
+        "07B95A",
+        "07C058"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current display facing.",
+      "refs": [
+        "07C048",
+        "07B6A0"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Selector and direct request bit.",
+      "refs": [
+        "07B875",
+        "08C9BB",
+        "08CACD"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Last terrain result.",
+      "refs": [
+        "07B990",
+        "07BA0E"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Selector table in bank $05.",
+      "refs": [
+        "07BE74",
+        "07BE7E",
+        "08C9DF",
+        "08CAEB"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Current direction used for the speed lookup.",
+      "refs": [
+        "07C06B",
+        "07B69E"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Next request angle.",
+      "refs": [
+        "07B8B6",
+        "07BDCA",
+        "07BE5D",
+        "07C05D"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Next part, zero through two.",
+      "refs": [
+        "07BE25",
+        "07BE40",
+        "07BE48"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Rate. Only the low nine bits affect trail speed.",
+      "refs": [
+        "07B832",
+        "07B86B",
+        "07B9A9",
+        "07C060"
+      ]
+    },
+    {
+      "base": "Command",
+      "offset": "$7F80",
+      "size": 24,
+      "meaning": "Eight three-byte parameters.",
+      "refs": [
+        "07BDCC",
+        "07BDD9",
+        "07BDE4",
+        "07BDEF",
+        "07BDFA"
+      ]
+    },
+    {
+      "base": "Queue",
+      "offset": "$0500",
+      "size": 48,
+      "meaning": "Six direct or staged ranges.",
+      "refs": [
+        "08CA16",
+        "08CA20",
+        "08CA38",
+        "08E357",
+        "08E37B"
+      ]
+    },
+    {
+      "base": "Queue",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Cursor.",
+      "refs": [
+        "08CA56",
+        "08E397"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Status, mode and action.",
+      "refs": [
+        "07C038",
+        "07C045",
+        "03EAC7",
+        "00DB5E",
+        "00DB60"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X, with retained fractional byte.",
+      "refs": [
+        "07C055",
+        "00D9B2",
+        "00D9B6"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y, with retained fractional byte.",
+      "refs": [
+        "07C05A",
+        "00D9C8",
+        "00D9CC"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and initial preset.",
+      "refs": [
+        "07C03D",
+        "07C040",
+        "03EAC9",
+        "03EACB"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Previous terminal control.",
+      "refs": [
+        "03EBC3",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing copied before body correction.",
+      "refs": [
+        "07C04E",
+        "03EAE0"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display selector.",
+      "refs": [
+        "03EAF5"
+      ]
+    },
+    {
+      "base": "Trail",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed velocity pair.",
+      "refs": [
+        "07C084",
+        "07C08A",
+        "00D9B4",
+        "00D9CA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03EB18",
+      "width": 2,
+      "target": "03EBC3",
+      "use": "03EB05",
+      "meaning": "Action $10.",
+      "bank": "03"
+    },
+    {
+      "at": "07B842",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07B841",
+      "meaning": "First direct request."
+    },
+    {
+      "at": "07B878",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "07B877",
+      "meaning": "Each moving rise."
+    },
+    {
+      "at": "07B87C",
+      "width": 2,
+      "target": "07C021",
+      "use": "07B87B",
+      "meaning": "Ascent trail.",
+      "bank": "07"
+    },
+    {
+      "at": "07B8AA",
+      "width": 2,
+      "target": "07BE6F",
+      "use": "07B8A9",
+      "meaning": "Direct record table.",
+      "bank": "07"
+    },
+    {
+      "at": "07B8C0",
+      "width": 2,
+      "target": "07BE79",
+      "use": "07B8BF",
+      "meaning": "Staging table.",
+      "bank": "07"
+    },
+    {
+      "at": "07B98E",
+      "width": 2,
+      "target": "07BDC6",
+      "use": "07B98D",
+      "meaning": "Submit the current part.",
+      "bank": "07"
+    },
+    {
+      "at": "07B9CB",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "07B9CA",
+      "meaning": "Dive motion."
+    },
+    {
+      "at": "07B9D1",
+      "width": 3,
+      "target": "08E303",
+      "use": "07B9D0",
+      "meaning": "Queue without a new command."
+    },
+    {
+      "at": "07BE4D",
+      "width": 3,
+      "target": "08E303",
+      "use": "07BE4C",
+      "meaning": "Queue all three parts."
+    },
+    {
+      "at": "07B9D5",
+      "width": 2,
+      "target": "07C021",
+      "use": "07B9D4",
+      "meaning": "Dive trail.",
+      "bank": "07"
+    },
+    {
+      "at": "07BA1C",
+      "width": 2,
+      "target": "07BDC6",
+      "use": "07BA1B",
+      "meaning": "Resume rotation.",
+      "bank": "07"
+    },
+    {
+      "at": "07C033",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07C032",
+      "meaning": "Search forty headers."
+    },
+    {
+      "at": "07B697",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07B696",
+      "meaning": "Correct the body only."
+    },
+    {
+      "at": "03EBC8",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EBC7",
+      "meaning": "Retire a small object."
+    },
+    {
+      "at": "03EBD0",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "03EBCF",
+      "meaning": "Child motion."
+    },
+    {
+      "at": "03EBD4",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EBD3",
+      "meaning": "Submit the moving record."
+    }
+  ],
+  "gaps": [
+    "Both directions use stage six, controlled actor positions and a fixed rush input for visits zero and one. The tests run the weapon, body, foreground and small-slot passes through idle. The multiplier returns the unsigned product of the two port writes. Display processing stops at the CPU requests.",
+    "During the rise, selector two passes through the direct queue at $08:C9B8. During rotation, selectors two and three select distinct staging offsets using $08:CAC6. The program supplies the same center and size. Source selection, queue ranges and CPU commands say nothing about the contents of a device result.",
+    "On visits 177 through 230 the three most recent request angles are 164, 188 and 188. An angle of 164 for all three requires two more calls. Neither the visit-176 partial update nor the one on 232 uses the complete-transfer path.",
+    "Every other visit during motion requests a child. First compare the visit-32 initialization and 33 pack, then change either stored fraction at 42. Compare uncorrected versus corrected Y at 64 and X at 230. The final submission at 238 precedes both the body group change at 246 and landing at 278."
+  ],
+  "dataReads": [
+    {
+      "at": "050000",
+      "count": 6,
+      "stride": 6,
+      "meaning": "Direct transfer headers. Size, source, bank and destination.",
+      "uses": [
+        "08C9F9",
+        "08CA19",
+        "08CA04",
+        "08CA2F"
+      ],
+      "firstIndex": 42067
+    },
+    {
+      "at": "050000",
+      "count": 1,
+      "stride": 3,
+      "meaning": "Selector 2. Staging length and source offset.",
+      "uses": [
+        "08CAF9",
+        "08CB09"
+      ],
+      "firstIndex": 42148
+    },
+    {
+      "at": "050004",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Selector 2. Terminal bit and destination.",
+      "use": "08CB13",
+      "firstIndex": 42148
+    },
+    {
+      "at": "050000",
+      "count": 1,
+      "stride": 3,
+      "meaning": "Selector 3. Staging length and source offset.",
+      "uses": [
+        "08CAF9",
+        "08CB09"
+      ],
+      "firstIndex": 42154
+    },
+    {
+      "at": "050004",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Selector 3. Terminal bit and destination.",
+      "use": "08CB13",
+      "firstIndex": 42154
+    },
+    {
+      "at": "06E7EF",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Preset $10. Resource key, group, script and queue selector.",
+      "uses": [
+        "03EAD0",
+        "03EAF7",
+        "03EAFC",
+        "03EAF2"
+      ],
+      "firstIndex": 64
+    },
+    {
+      "at": "06B150",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Transfer selector eight.",
+      "uses": [
+        "08E31C",
+        "08E322",
+        "08E328",
+        "08E32E",
+        "08E334",
+        "08E33A",
+        "08E303",
+        "08E309"
+      ],
+      "firstIndex": 8
+    }
+  ]
+}

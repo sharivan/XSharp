@@ -445,6 +445,15 @@ mais de uma vez por quadro.
   os cortes de Y são 746/747 e 751/752. Foram verificados a prioridade,
   o histórico da cauda e a derrota com o grupo de efeitos ocupado.
   Falta conferir a rota específica do evento `14` no carregador local.
+- **A04 a A06.** Na [descida até Thunder Slimer](../native-code/x1/x1-shared-81f708.md)
+  o scanner instala os limites de câmera antes do marcador 41.
+  Os [quatro raios](../native-code/x1/x1-shared-81b500.md) incluem um
+  golpe de quatro pontos. Em [Sky Claw](../native-code/x1/x1-shared-87c6d0.md)
+  a direção do tiro troca o lado em que X termina a visita de captura.
+  Em [Axe Max](../native-code/x1/x1-shared-81d09f.md) as três colunas
+  usam o mesmo construtor. Conferir a reserva de três espaços, a
+  [liberação da primeira tora](../native-code/x1/x1-shared-81d19c.md)
+  e o [retorno à primeira coluna](../native-code/x1/x1-shared-81d2c8.md).
 - **Fase 09.** A [cápsula por evento](../native-code/x1/x1-actor-64.md)
   usa os marcadores 49 e 54, altera oito palavras do mapa e pode emitir
   até vinte fragmentos. Em [15 cruzamentos de câmera](../native-capsule-admission/README.md)
@@ -472,11 +481,22 @@ mais de uma vez por quadro.
   passagem 557. Preservar essa ordem ao integrar os dois seguidores.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
-- **Moth.** As [interrupções de controle](p01-moth-interrupt.md)
-  suspendem a coluna da barra e o retorno da tarefa. A mesma entrada
-  no agendador pode levar a listas de DMA diferentes nas duas rotas.
-  Usar as [medições de entrada](engine-replies.md#december-29--eng-20261229-02--first-x2-moth-admission)
-  para investigar a fase anterior à primeira chamada do jogador.
+- **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
+  o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
+  A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
+  perdidas em Neons. A interrupção chega durante a câmera em 484 e na
+  suspensão da tarefa em 491. As [duas gravações completas](p01-moth-workers.md)
+  distinguem quatro retornos do carregador e a espera do Heart Tank.
+  O jogador recebe 89 chamadas sem se mover em cada coleta. Na primeira
+  visita livre de Neons, a rotina de piso corrige Y de 593 para 591.
+  A [aproximação da rampa](p01-moth-slope.md) serve de controle para B94.
+- **B73 e B74, Crystal Snail.** Na [captura](../native-snail-capture/README.md)
+  a visita 36 ainda submete o jogador e o cristal. O pedido de ocultação
+  em `999a448e` começa nessa idade. Conferir também a posição anterior
+  do projétil e a vibração vertical. No [pouso](../native-snail-shell/README.md)
+  a última rotação usa zero nas três partes. A gravação posterior de
+  504 prepara a próxima rotação. Comparar o lote exibido antes de
+  deslocar o pivô ou o piso. A sobreposição final ainda exige imagem.
 - **Fases e cenário.** Foram levantados os despachos de eventos, os
   limites de câmera, o fluxo de portas, a [água de Bubble Crab](engine-replies.md#x2-stage-03-water-in-the-recorded-scene)
   e os [dois percursos de revanche](linux-x2-rematch.md). Na revanche,
@@ -526,10 +546,21 @@ mais de uma vez por quadro.
   sequência final. Os [blocos semelhantes a X2](../native-code/x3/x3-shared-01ed81.md)
   foram chamados diretamente. O uso regular desses blocos por X3 segue em aberto.
 - **Catfish.** No [início e na subida](p04-catfish-interrupts.md), três
-  palavras de retorno já estavam fora da pilha ativa. Em [Frost Shield](p02-frost-list-interrupts.md),
-  a rotina pode manter o endereço da entidade na pilha enquanto X indexa
-  uma tabela. Os testes distinguem os 21 retornos com a postagem ainda
-  ocupada e o controle em que a limpeza antecede a interrupção.
+  palavras de retorno já estavam fora da pilha ativa. O [ensaio das seis
+  gravações](../native-x3-catfish-complete/README.md) compara a memória
+  com interrupções fornecidas. Nos testes da engine, verificar o
+  [deslocamento ao sair da parede](../native-x3-catfish-managed-kicks/README.md),
+  a [fase do dash aéreo](../native-x3-catfish-managed-air/README.md) e
+  o [estado do braço](../native-x3-catfish-managed-arm/README.md).
+  A etiqueta de queda sozinha perde ações que o controlador já executa.
+- **P02, Frost Shield.** O [cálculo contínuo](p02-frost-complete.md)
+  prevê os retornos desde o estado salvo até a entrada 5.515.
+  Conferir 12 avanços de tarefa sem jogador, 21 interrupções com o
+  pedido antigo e 5.482 chamadas do jogador. Em 828 a escrita de zero
+  termina antes da interrupção. Nas cinco coletas de vida, os sete
+  sinais da amostra anterior identificam as 37 chamadas em ação `$18`.
+  Conferir na engine a piscada em 764–768 e a primeira ação livre em 769.
+  As imagens comparadas pertencem às duas execuções do original.
 - **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
   [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),
   [primeiro plano](linux-x3-foreground.md), correnteza e efeitos secundários.

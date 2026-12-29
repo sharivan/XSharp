@@ -1,0 +1,297 @@
+{
+  "id": "x1-shared-83da43",
+  "game": "X1",
+  "title": "Crag Man release clock, selector control and aimed flight",
+  "summary": "X1 USA v1.0, $83:DA43 at headerless file offset $01DA43. Count body calls after the falling rock writes its collision reply. The first call accepts the rock and the sixty-second issues the shot. A selector-eight restart on a separate clone reproduces a 37-update delay. The two cave directions release at equal distances from the body with opposite horizontal rates.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-crag-man.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_bank83_riders.py",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs",
+    "XSharp.Tests/CragManArrivalTests.cs",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs",
+    "tools/parity/test_x1_chameleon_cragman.py"
+  ],
+  "blocks": [
+    {
+      "at": "83DA2E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Attack updates after the acceptance call.",
+      "notes": {
+        "83DA2E": "Refresh facing throughout the wind-up.",
+        "83DA35": "Advance before testing either flag.",
+        "83DA3B": "Once the release latch is set, bypass all later low-nibble events.",
+        "83DA41": "The first nonzero nibble occurs at $A9AD.",
+        "83DA43": "Latch the event before searching for a free slot.",
+        "83DA45": "The incoming rock already vacated $1428."
+      }
+    },
+    {
+      "at": "83DA49",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Successful reallocation. X16 on return from the allocator.",
+      "notes": {
+        "83DA4B": "Reactivate the slot.",
+        "83DA53": "Both identifier and parameter start at $17.",
+        "83DA62": "Copy facing.",
+        "83DA6C": "Use +22 for right and −22 for left.",
+        "83DA74": "Only the integer X word changes.",
+        "83DA7D": "Integer Y minus eight. Fractional Y survives from the incoming rock.",
+        "83DA80": "Restore both short widths."
+      }
+    },
+    {
+      "at": "83DA82",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Completion after the throw.",
+      "notes": {
+        "83DA84": "Wait until the sign bit appears.",
+        "83DA88": "Restore sequence $10.",
+        "83DA8E": "Back to phase ten.",
+        "83DA90": "Permit the next attack."
+      }
+    },
+    {
+      "at": "83A764",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Aimed initialization after the common rock setup.",
+      "notes": {
+        "83A766": "Phase four.",
+        "83A768": "Aim at the current player position.",
+        "83A76C": "The stored parameter becomes the raw aim code.",
+        "83A774": "Branch left if facing bit six is clear.",
+        "83A778": "Both tested rightward codes are below thirteen."
+      }
+    },
+    {
+      "at": "83A77E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rightward lower bound.",
+      "notes": {
+        "83A780": "Keep code ten in the cave.",
+        "83A782": "Flat-floor code two uses the code-four velocity."
+      }
+    },
+    {
+      "at": "83A786",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Leftward upper bound.",
+      "notes": {
+        "83A788": "The leftward cave shot is below 29."
+      }
+    },
+    {
+      "at": "83A78E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Leftward lower bound.",
+      "notes": {
+        "83A790": "Keep code 22."
+      }
+    },
+    {
+      "at": "83A794",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Two doubled signed words per effective aim code.",
+      "notes": {
+        "83A796": "Four-byte stride.",
+        "83A79D": "Signed horizontal velocity.",
+        "83A7A3": "Signed upward velocity.",
+        "83A7A7": "No movement on initialization."
+      }
+    },
+    {
+      "at": "83A803",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Unobstructed flight while the two players jump clear.",
+      "notes": {
+        "83A803": "Apply the rates one visit after initialization.",
+        "83A80B": "No player impact.",
+        "83A811": "The two shots remain in view until the end of the test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Single-release latch.",
+      "refs": [
+        "83DA39",
+        "83DA43",
+        "83DA90"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low nibble event and final sign bit.",
+      "refs": [
+        "83DA3D",
+        "83DA82"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing source.",
+      "refs": [
+        "83DA60"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero parameter, replaced by raw direction.",
+      "refs": [
+        "83DA53",
+        "83A76C"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity.",
+      "refs": [
+        "83A79D"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity.",
+      "refs": [
+        "83A7A3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83DA2F",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "83DA2E",
+      "meaning": "Facing."
+    },
+    {
+      "at": "83DA33",
+      "width": 2,
+      "bank": "83",
+      "target": "83DB67",
+      "use": "83DA32",
+      "meaning": "Support."
+    },
+    {
+      "at": "83DA36",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83DA35",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "83DA46",
+      "width": 3,
+      "target": "828358",
+      "use": "83DA45",
+      "meaning": "Allocate the shot."
+    },
+    {
+      "at": "83DA89",
+      "width": 3,
+      "target": "848F07",
+      "use": "83DA88",
+      "meaning": "Reset idle sequence."
+    },
+    {
+      "at": "83A769",
+      "width": 3,
+      "target": "84A07C",
+      "use": "83A768",
+      "meaning": "Aim."
+    },
+    {
+      "at": "83A804",
+      "width": 3,
+      "target": "82820A",
+      "use": "83A803",
+      "meaning": "Integrate shot."
+    },
+    {
+      "at": "83A808",
+      "width": 3,
+      "target": "849B03",
+      "use": "83A807",
+      "meaning": "Check player contact."
+    }
+  ],
+  "gaps": [
+    "Stage 02 marker indices 25, 26, 28, 29 and 30 in that order. Separate approaches use the original checkpoint-zero foreground, the READY sequence and 33 right inputs through visit 207. Each then runs the reset seed store and supplies one starting alignment. Controller data and queue consumption are the only further inputs. The scheduler uses the shared WRAM action and suffix probes from test_x1_chameleon_axemax. The intervening cartridge check, external feedback, device work, interrupts, rendering and the route between alignments remain outside these calls.",
+    "Follow markers 28 and 30 past their collisions at ages 224 and 220. Sixty-one more visits give releases at 285 and 281. The body issues (2233,679) and (2853,663) with residual Y fractions 192 and 0. Initialization one visit later sets horizontal speeds −914 and +914 and an upward speed of −456. Next comes the first movement. Jump from release plus six through plus 26. Reload phase returns at plus 25 with timer thirty and the next visit decrements it.",
+    "The separate flat-floor control follows the CommonEnemyIntegrationTests fixture. Use solid material at Y 192, a stationary target at (150,100), a camera top of 16, Crag Man at (100,100) and the two slot bridges. Constructor visit 0 precedes trigger visit 1. Set the seed to $0109 after the second contact. This isolates the actor and rock from scheduler RNG and from the five cave approaches.",
+    "Count the first body call after the collision write as one. It advances from $A99B to $A99E. Call 37 is still at $A9A7 with timer 20. Call 62 issues (122,167). This count applies to both orders. Counting scheduler visits instead gives collision plus 61 with projectile-first dispatch and plus 62 if the parent already ran. The isolated rightward shot stores raw code two and uses code-four rates 722 and 722.",
+    "Two explicit counterfactuals call $84:8F07 on clones after the first body call. Selector seven restarts at $A99B with timer one and issues a shot after 62 further calls. Selector eight restarts at $A9A7 with timer 32 and issues after 37. Neither restart is part of the original acceptance path.",
+    "A07 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. CragMan.TryCatchRock restarts selector eight during the collision. CragManUsesTheReloadGateAndThrowsOnlyAfterReceivingTheFallingRock expects release on the 37th subsequent parent update. The isolated restart reproduces that expectation. The untouched CPU path differs by 25 parent calls. This is a source comparison without a managed runtime or presentation check."
+  ],
+  "dataReads": [
+    {
+      "at": "86EE37",
+      "uses": [
+        "83A799",
+        "83A79F"
+      ],
+      "count": 1,
+      "stride": 4,
+      "firstIndex": 16,
+      "meaning": "Flat-floor clamp."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83A799",
+        "83A79F"
+      ],
+      "count": 1,
+      "stride": 4,
+      "firstIndex": 40,
+      "meaning": "Marker 30 rightward shot."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83A799",
+        "83A79F"
+      ],
+      "count": 1,
+      "stride": 4,
+      "firstIndex": 88,
+      "meaning": "Marker 28 leftward shot."
+    }
+  ]
+}

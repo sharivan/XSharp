@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 3060 additional test methods exercise the 7518 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 3128 additional test methods exercise the 8536 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -9446,5 +9446,1088 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`00:D88C`](../native-code/x2/x2-shared-03eb98.md) | `00:D88C` | `00588C` | 8/8 | 10 | — | B91. Sole Solar stem and charge through one full height cycle |
 | X2 | [`00:D8D1`](../native-code/x2/x2-shared-03eb98.md) | `00:D8D1` | `0058D1` | 16/8 | 10 | — | B91. Sole Solar stem and charge through one full height cycle |
 | X2 | [`00:D8DF`](../native-code/x2/x2-shared-03eb98.md) | `00:D8DF` | `0058DF` | 8/8 | 8 | — | B91. Sole Solar stem and charge through one full height cycle |
+
+## X1 Chameleon first Axe Max and later stacks, actual retreat, readmission and throws
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:D029`](../native-code/x1/x1-shared-81d09f.md) | `81:D029` | `00D029` | 8/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D07C`](../native-code/x1/x1-shared-81d09f.md) | `81:D07C` | `00D07C` | 8/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D080`](../native-code/x1/x1-shared-81d09f.md) | `81:D080` | `00D080` | 8/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D089`](../native-code/x1/x1-shared-81d09f.md) | `81:D089` | `00D089` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D09F`](../native-code/x1/x1-shared-81d09f.md) | `81:D09F` | `00D09F` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D0A5`](../native-code/x1/x1-shared-81d09f.md) | `81:D0A5` | `00D0A5` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D0C3`](../native-code/x1/x1-shared-81d09f.md) | `81:D0C3` | `00D0C3` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D0D9`](../native-code/x1/x1-shared-81d09f.md) | `81:D0D9` | `00D0D9` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D0E9`](../native-code/x1/x1-shared-81d09f.md) | `81:D0E9` | `00D0E9` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D0F1`](../native-code/x1/x1-shared-81d09f.md) | `81:D0F1` | `00D0F1` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D0FD`](../native-code/x1/x1-shared-81d09f.md) | `81:D0FD` | `00D0FD` | 8/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D1F1`](../native-code/x1/x1-shared-81d09f.md) | `81:D1F1` | `00D1F1` | 16/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D210`](../native-code/x1/x1-shared-81d09f.md) | `81:D210` | `00D210` | 16/16 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D219`](../native-code/x1/x1-shared-81d09f.md) | `81:D219` | `00D219` | 16/16 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D21D`](../native-code/x1/x1-shared-81d09f.md) | `81:D21D` | `00D21D` | 16/16 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:B1D5`](../native-code/x1/x1-shared-81d09f.md) | `81:B1D5` | `00B1D5` | 8/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:B1E3`](../native-code/x1/x1-shared-81d09f.md) | `81:B1E3` | `00B1E3` | 8/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:B1F1`](../native-code/x1/x1-shared-81d09f.md) | `81:B1F1` | `00B1F1` | 8/8 | 3 | — | Axe Max entry and first pile across all three Chameleon columns |
+| X1 | [`81:D109`](../native-code/x1/x1-shared-81d19c.md) | `81:D109` | `00D109` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D130`](../native-code/x1/x1-shared-81d19c.md) | `81:D130` | `00D130` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D136`](../native-code/x1/x1-shared-81d19c.md) | `81:D136` | `00D136` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D13A`](../native-code/x1/x1-shared-81d19c.md) | `81:D13A` | `00D13A` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D145`](../native-code/x1/x1-shared-81d19c.md) | `81:D145` | `00D145` | 8/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D16D`](../native-code/x1/x1-shared-81d19c.md) | `81:D16D` | `00D16D` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D18A`](../native-code/x1/x1-shared-81d19c.md) | `81:D18A` | `00D18A` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D190`](../native-code/x1/x1-shared-81d19c.md) | `81:D190` | `00D190` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D19C`](../native-code/x1/x1-shared-81d19c.md) | `81:D19C` | `00D19C` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D1A8`](../native-code/x1/x1-shared-81d19c.md) | `81:D1A8` | `00D1A8` | 8/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D1BA`](../native-code/x1/x1-shared-81d19c.md) | `81:D1BA` | `00D1BA` | 8/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D1BE`](../native-code/x1/x1-shared-81d19c.md) | `81:D1BE` | `00D1BE` | 8/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D1C4`](../native-code/x1/x1-shared-81d19c.md) | `81:D1C4` | `00D1C4` | 8/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D236`](../native-code/x1/x1-shared-81d19c.md) | `81:D236` | `00D236` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D248`](../native-code/x1/x1-shared-81d19c.md) | `81:D248` | `00D248` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D25B`](../native-code/x1/x1-shared-81d19c.md) | `81:D25B` | `00D25B` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D25F`](../native-code/x1/x1-shared-81d19c.md) | `81:D25F` | `00D25F` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:D26B`](../native-code/x1/x1-shared-81d19c.md) | `81:D26B` | `00D26B` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:B244`](../native-code/x1/x1-shared-81d19c.md) | `81:B244` | `00B244` | 16/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:B250`](../native-code/x1/x1-shared-81d19c.md) | `81:B250` | `00B250` | 16/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:B25A`](../native-code/x1/x1-shared-81d19c.md) | `81:B25A` | `00B25A` | 8/16 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:B298`](../native-code/x1/x1-shared-81d19c.md) | `81:B298` | `00B298` | 8/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:B2A7`](../native-code/x1/x1-shared-81d19c.md) | `81:B2A7` | `00B2A7` | 16/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`81:B2AB`](../native-code/x1/x1-shared-81d19c.md) | `81:B2AB` | `00B2AB` | 16/8 | 3 | — | Axe Max readiness, linked release and the promoted second log |
+| X1 | [`80:DC67`](../native-code/x1/x1-shared-81d2c8.md) | `80:DC67` | `005C67` | 16/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`80:DC76`](../native-code/x1/x1-shared-81d2c8.md) | `80:DC76` | `005C76` | 16/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`80:DC8C`](../native-code/x1/x1-shared-81d2c8.md) | `80:DC8C` | `005C8C` | 16/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`80:DC92`](../native-code/x1/x1-shared-81d2c8.md) | `80:DC92` | `005C92` | 16/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:B18D`](../native-code/x1/x1-shared-81d2c8.md) | `81:B18D` | `00B18D` | 8/8 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:B196`](../native-code/x1/x1-shared-81d2c8.md) | `81:B196` | `00B196` | 8/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:B1AB`](../native-code/x1/x1-shared-81d2c8.md) | `81:B1AB` | `00B1AB` | 8/8 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:B1C1`](../native-code/x1/x1-shared-81d2c8.md) | `81:B1C1` | `00B1C1` | 8/8 | 1 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:B366`](../native-code/x1/x1-shared-81d2c8.md) | `81:B366` | `00B366` | 16/16 | 1 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:B370`](../native-code/x1/x1-shared-81d2c8.md) | `81:B370` | `00B370` | 16/16 | 1 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:B373`](../native-code/x1/x1-shared-81d2c8.md) | `81:B373` | `00B373` | 16/16 | 1 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:D2B8`](../native-code/x1/x1-shared-81d2c8.md) | `81:D2B8` | `00D2B8` | 8/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:D2BE`](../native-code/x1/x1-shared-81d2c8.md) | `81:D2BE` | `00D2BE` | 8/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:D2C8`](../native-code/x1/x1-shared-81d2c8.md) | `81:D2C8` | `00D2C8` | 8/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`81:D2CA`](../native-code/x1/x1-shared-81d2c8.md) | `81:D2CA` | `00D2CA` | 8/16 | 1 | — | Axe Max retirement threshold and a second claim on the opening column |
+| X1 | [`82:807D`](../native-code/x1/x1-shared-81d2c8.md) | `82:807D` | `01007D` | 16/16 | 3 | — | Axe Max retirement threshold and a second claim on the opening column |
+
+## X1 Chameleon cave claims, Crag Man landing, reload, catch and release against the flat-floor control
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`83:D862`](../native-code/x1/x1-shared-83d8fd.md) | `83:D862` | `01D862` | 8/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D8C2`](../native-code/x1/x1-shared-83d8fd.md) | `83:D8C2` | `01D8C2` | 8/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D8D0`](../native-code/x1/x1-shared-83d8fd.md) | `83:D8D0` | `01D8D0` | 8/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D8E1`](../native-code/x1/x1-shared-83d8fd.md) | `83:D8E1` | `01D8E1` | 16/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D8EE`](../native-code/x1/x1-shared-83d8fd.md) | `83:D8EE` | `01D8EE` | 16/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D8F4`](../native-code/x1/x1-shared-83d8fd.md) | `83:D8F4` | `01D8F4` | 16/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D8F9`](../native-code/x1/x1-shared-83d8fd.md) | `83:D8F9` | `01D8F9` | 8/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D8FD`](../native-code/x1/x1-shared-83d8fd.md) | `83:D8FD` | `01D8FD` | 8/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D903`](../native-code/x1/x1-shared-83d8fd.md) | `83:D903` | `01D903` | 8/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D907`](../native-code/x1/x1-shared-83d8fd.md) | `83:D907` | `01D907` | 8/8 | 2 | — | Crag Man camera claims and the strict approach on both sides |
+| X1 | [`83:D90E`](../native-code/x1/x1-shared-83d936.md) | `83:D90E` | `01D90E` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:D912`](../native-code/x1/x1-shared-83d936.md) | `83:D912` | `01D912` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:D91A`](../native-code/x1/x1-shared-83d936.md) | `83:D91A` | `01D91A` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:D924`](../native-code/x1/x1-shared-83d936.md) | `83:D924` | `01D924` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:D936`](../native-code/x1/x1-shared-83d936.md) | `83:D936` | `01D936` | 16/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:D940`](../native-code/x1/x1-shared-83d936.md) | `83:D940` | `01D940` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:D947`](../native-code/x1/x1-shared-83d936.md) | `83:D947` | `01D947` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DA93`](../native-code/x1/x1-shared-83d936.md) | `83:DA93` | `01DA93` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DAB8`](../native-code/x1/x1-shared-83d936.md) | `83:DAB8` | `01DAB8` | 8/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DAC7`](../native-code/x1/x1-shared-83d936.md) | `83:DAC7` | `01DAC7` | 16/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DAD6`](../native-code/x1/x1-shared-83d936.md) | `83:DAD6` | `01DAD6` | 16/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DAE3`](../native-code/x1/x1-shared-83d936.md) | `83:DAE3` | `01DAE3` | 16/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DAEF`](../native-code/x1/x1-shared-83d936.md) | `83:DAEF` | `01DAEF` | 16/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DAFC`](../native-code/x1/x1-shared-83d936.md) | `83:DAFC` | `01DAFC` | 8/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DB01`](../native-code/x1/x1-shared-83d936.md) | `83:DB01` | `01DB01` | 8/8 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DB1E`](../native-code/x1/x1-shared-83d936.md) | `83:DB1E` | `01DB1E` | 8/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DB2F`](../native-code/x1/x1-shared-83d936.md) | `83:DB2F` | `01DB2F` | 16/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DB32`](../native-code/x1/x1-shared-83d936.md) | `83:DB32` | `01DB32` | 16/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DB43`](../native-code/x1/x1-shared-83d936.md) | `83:DB43` | `01DB43` | 16/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:DB62`](../native-code/x1/x1-shared-83d936.md) | `83:DB62` | `01DB62` | 8/16 | 2 | — | Crag Man first floor, quarter rebound and landing children |
+| X1 | [`83:D955`](../native-code/x1/x1-shared-83d99c.md) | `83:D955` | `01D955` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D963`](../native-code/x1/x1-shared-83d99c.md) | `83:D963` | `01D963` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D965`](../native-code/x1/x1-shared-83d99c.md) | `83:D965` | `01D965` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D969`](../native-code/x1/x1-shared-83d99c.md) | `83:D969` | `01D969` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D96E`](../native-code/x1/x1-shared-83d99c.md) | `83:D96E` | `01D96E` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D972`](../native-code/x1/x1-shared-83d99c.md) | `83:D972` | `01D972` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D981`](../native-code/x1/x1-shared-83d99c.md) | `83:D981` | `01D981` | 16/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D994`](../native-code/x1/x1-shared-83d99c.md) | `83:D994` | `01D994` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D99C`](../native-code/x1/x1-shared-83d99c.md) | `83:D99C` | `01D99C` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9A6`](../native-code/x1/x1-shared-83d99c.md) | `83:D9A6` | `01D9A6` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9AA`](../native-code/x1/x1-shared-83d99c.md) | `83:D9AA` | `01D9AA` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9B3`](../native-code/x1/x1-shared-83d99c.md) | `83:D9B3` | `01D9B3` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9B7`](../native-code/x1/x1-shared-83d99c.md) | `83:D9B7` | `01D9B7` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9BF`](../native-code/x1/x1-shared-83d99c.md) | `83:D9BF` | `01D9BF` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9C1`](../native-code/x1/x1-shared-83d99c.md) | `83:D9C1` | `01D9C1` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9C5`](../native-code/x1/x1-shared-83d99c.md) | `83:D9C5` | `01D9C5` | 8/16 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9C7`](../native-code/x1/x1-shared-83d99c.md) | `83:D9C7` | `01D9C7` | 8/16 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9E4`](../native-code/x1/x1-shared-83d99c.md) | `83:D9E4` | `01D9E4` | 16/16 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9F3`](../native-code/x1/x1-shared-83d99c.md) | `83:D9F3` | `01D9F3` | 16/16 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:D9FE`](../native-code/x1/x1-shared-83d99c.md) | `83:D9FE` | `01D9FE` | 8/16 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:DA08`](../native-code/x1/x1-shared-83d99c.md) | `83:DA08` | `01DA08` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:DB73`](../native-code/x1/x1-shared-83d99c.md) | `83:DB73` | `01DB73` | 8/8 | 2 | — | The second floor, sequence completion and first reload |
+| X1 | [`83:A740`](../native-code/x1/x1-shared-83a7dc.md) | `83:A740` | `01A740` | 8/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A74E`](../native-code/x1/x1-shared-83a7dc.md) | `83:A74E` | `01A74E` | 16/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A762`](../native-code/x1/x1-shared-83a7dc.md) | `83:A762` | `01A762` | 8/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A7B9`](../native-code/x1/x1-shared-83a7dc.md) | `83:A7B9` | `01A7B9` | 8/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A7BF`](../native-code/x1/x1-shared-83a7dc.md) | `83:A7BF` | `01A7BF` | 8/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A7CD`](../native-code/x1/x1-shared-83a7dc.md) | `83:A7CD` | `01A7CD` | 8/16 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A7D4`](../native-code/x1/x1-shared-83a7dc.md) | `83:A7D4` | `01A7D4` | 8/16 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A7D8`](../native-code/x1/x1-shared-83a7dc.md) | `83:A7D8` | `01A7D8` | 8/16 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A7DC`](../native-code/x1/x1-shared-83a7dc.md) | `83:A7DC` | `01A7DC` | 8/16 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:A7DF`](../native-code/x1/x1-shared-83a7dc.md) | `83:A7DF` | `01A7DF` | 8/16 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:DA16`](../native-code/x1/x1-shared-83a7dc.md) | `83:DA16` | `01DA16` | 8/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:DA1C`](../native-code/x1/x1-shared-83a7dc.md) | `83:DA1C` | `01DA1C` | 8/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:DA1E`](../native-code/x1/x1-shared-83a7dc.md) | `83:DA1E` | `01DA1E` | 8/8 | 2 | — | The falling rock posts a collision before its receiver advances |
+| X1 | [`83:DA2E`](../native-code/x1/x1-shared-83da43.md) | `83:DA2E` | `01DA2E` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA35`](../native-code/x1/x1-shared-83da43.md) | `83:DA35` | `01DA35` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA3B`](../native-code/x1/x1-shared-83da43.md) | `83:DA3B` | `01DA3B` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA41`](../native-code/x1/x1-shared-83da43.md) | `83:DA41` | `01DA41` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA43`](../native-code/x1/x1-shared-83da43.md) | `83:DA43` | `01DA43` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA53`](../native-code/x1/x1-shared-83da43.md) | `83:DA53` | `01DA53` | 8/16 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA6C`](../native-code/x1/x1-shared-83da43.md) | `83:DA6C` | `01DA6C` | 16/16 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA74`](../native-code/x1/x1-shared-83da43.md) | `83:DA74` | `01DA74` | 16/16 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA7D`](../native-code/x1/x1-shared-83da43.md) | `83:DA7D` | `01DA7D` | 16/16 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA84`](../native-code/x1/x1-shared-83da43.md) | `83:DA84` | `01DA84` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:DA8E`](../native-code/x1/x1-shared-83da43.md) | `83:DA8E` | `01DA8E` | 8/8 | 1 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A768`](../native-code/x1/x1-shared-83da43.md) | `83:A768` | `01A768` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A76C`](../native-code/x1/x1-shared-83da43.md) | `83:A76C` | `01A76C` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A774`](../native-code/x1/x1-shared-83da43.md) | `83:A774` | `01A774` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A780`](../native-code/x1/x1-shared-83da43.md) | `83:A780` | `01A780` | 8/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A782`](../native-code/x1/x1-shared-83da43.md) | `83:A782` | `01A782` | 8/8 | 1 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A790`](../native-code/x1/x1-shared-83da43.md) | `83:A790` | `01A790` | 8/8 | 1 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A799`](../native-code/x1/x1-shared-83da43.md) | `83:A799` | `01A799` | 16/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A79F`](../native-code/x1/x1-shared-83da43.md) | `83:A79F` | `01A79F` | 16/8 | 2 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A803`](../native-code/x1/x1-shared-83da43.md) | `83:A803` | `01A803` | 8/8 | 1 | — | Crag Man release clock, selector control and aimed flight |
+| X1 | [`83:A807`](../native-code/x1/x1-shared-83da43.md) | `83:A807` | `01A807` | 8/8 | 1 | — | Crag Man release clock, selector control and aimed flight |
+
+## B92 X2 Sole Solar landing, transport, wall kick and stem exclusion
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:CE81`](../native-code/x2/x2-shared-07b3ae.md) | `00:CE81` | `004E81` | 16/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`00:CE87`](../native-code/x2/x2-shared-07b3ae.md) | `00:CE87` | `004E87` | 16/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`00:CEA4`](../native-code/x2/x2-shared-07b3ae.md) | `00:CEA4` | `004EA4` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`00:CF1A`](../native-code/x2/x2-shared-07b3ae.md) | `00:CF1A` | `004F1A` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9436`](../native-code/x2/x2-shared-07b3ae.md) | `08:9436` | `041436` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:943A`](../native-code/x2/x2-shared-07b3ae.md) | `08:943A` | `04143A` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9465`](../native-code/x2/x2-shared-07b3ae.md) | `08:9465` | `041465` | 16/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9469`](../native-code/x2/x2-shared-07b3ae.md) | `08:9469` | `041469` | 16/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:98DC`](../native-code/x2/x2-shared-07b3ae.md) | `08:98DC` | `0418DC` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:98DE`](../native-code/x2/x2-shared-07b3ae.md) | `08:98DE` | `0418DE` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:98E2`](../native-code/x2/x2-shared-07b3ae.md) | `08:98E2` | `0418E2` | 8/8 | 7 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:98E5`](../native-code/x2/x2-shared-07b3ae.md) | `08:98E5` | `0418E5` | 8/8 | 7 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:993C`](../native-code/x2/x2-shared-07b3ae.md) | `08:993C` | `04193C` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9946`](../native-code/x2/x2-shared-07b3ae.md) | `08:9946` | `041946` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:997B`](../native-code/x2/x2-shared-07b3ae.md) | `08:997B` | `04197B` | 8/8 | 7 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9BBE`](../native-code/x2/x2-shared-07b3ae.md) | `08:9BBE` | `041BBE` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9C11`](../native-code/x2/x2-shared-07b3ae.md) | `08:9C11` | `041C11` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9C15`](../native-code/x2/x2-shared-07b3ae.md) | `08:9C15` | `041C15` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9C19`](../native-code/x2/x2-shared-07b3ae.md) | `08:9C19` | `041C19` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:9C20`](../native-code/x2/x2-shared-07b3ae.md) | `08:9C20` | `041C20` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:BA39`](../native-code/x2/x2-shared-07b3ae.md) | `08:BA39` | `043A39` | 8/8 | 7 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:BA52`](../native-code/x2/x2-shared-07b3ae.md) | `08:BA52` | `043A52` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:BA5F`](../native-code/x2/x2-shared-07b3ae.md) | `08:BA5F` | `043A5F` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:AE42`](../native-code/x2/x2-shared-07b3ae.md) | `07:AE42` | `03AE42` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:AE59`](../native-code/x2/x2-shared-07b3ae.md) | `07:AE59` | `03AE59` | 16/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:AF41`](../native-code/x2/x2-shared-07b3ae.md) | `07:AF41` | `03AF41` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:AF47`](../native-code/x2/x2-shared-07b3ae.md) | `07:AF47` | `03AF47` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:AF52`](../native-code/x2/x2-shared-07b3ae.md) | `07:AF52` | `03AF52` | 8/8 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:AF6C`](../native-code/x2/x2-shared-07b3ae.md) | `07:AF6C` | `03AF6C` | 8/8 | 9 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B2F2`](../native-code/x2/x2-shared-07b3ae.md) | `07:B2F2` | `03B2F2` | 8/16 | 1 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B31F`](../native-code/x2/x2-shared-07b3ae.md) | `07:B31F` | `03B31F` | 16/16 | 1 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B328`](../native-code/x2/x2-shared-07b3ae.md) | `07:B328` | `03B328` | 16/16 | 1 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B3B0`](../native-code/x2/x2-shared-07b3ae.md) | `07:B3B0` | `03B3B0` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B3B2`](../native-code/x2/x2-shared-07b3ae.md) | `07:B3B2` | `03B3B2` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B3B9`](../native-code/x2/x2-shared-07b3ae.md) | `07:B3B9` | `03B3B9` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B3BB`](../native-code/x2/x2-shared-07b3ae.md) | `07:B3BB` | `03B3BB` | 8/8 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`07:B3BD`](../native-code/x2/x2-shared-07b3ae.md) | `07:B3BD` | `03B3BD` | 8/8 | 5 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CC91`](../native-code/x2/x2-shared-07b3ae.md) | `08:CC91` | `044C91` | 8/16 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CC98`](../native-code/x2/x2-shared-07b3ae.md) | `08:CC98` | `044C98` | 8/16 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CC9C`](../native-code/x2/x2-shared-07b3ae.md) | `08:CC9C` | `044C9C` | 8/16 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCAC`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCAC` | `044CAC` | 16/16 | 10 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCB2`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCB2` | `044CB2` | 16/16 | 10 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCC2`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCC2` | `044CC2` | 16/16 | 3 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCC8`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCC8` | `044CC8` | 16/16 | 1 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCD3`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCD3` | `044CD3` | 16/16 | 3 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCD7`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCD7` | `044CD7` | 16/16 | 3 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCE7`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCE7` | `044CE7` | 16/16 | 5 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CCF7`](../native-code/x2/x2-shared-07b3ae.md) | `08:CCF7` | `044CF7` | 16/16 | 5 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD02`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD02` | `044D02` | 8/16 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD09`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD09` | `044D09` | 8/16 | 1 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD1E`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD1E` | `044D1E` | 16/16 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD25`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD25` | `044D25` | 16/16 | 7 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD29`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD29` | `044D29` | 16/16 | 7 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD34`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD34` | `044D34` | 16/8 | 5 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD40`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD40` | `044D40` | 16/8 | 5 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:CD46`](../native-code/x2/x2-shared-07b3ae.md) | `08:CD46` | `044D46` | 16/8 | 5 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:D86B`](../native-code/x2/x2-shared-07b3ae.md) | `08:D86B` | `04586B` | 8/16 | 2 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:D8E7`](../native-code/x2/x2-shared-07b3ae.md) | `08:D8E7` | `0458E7` | 16/16 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:D904`](../native-code/x2/x2-shared-07b3ae.md) | `08:D904` | `045904` | 16/16 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:D911`](../native-code/x2/x2-shared-07b3ae.md) | `08:D911` | `045911` | 16/16 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+| X2 | [`08:D94B`](../native-code/x2/x2-shared-07b3ae.md) | `08:D94B` | `04594B` | 16/16 | 11 | — | B92. Sole Solar landing, carriage, side slide and underside guard |
+
+## B73 X2 Crystal Snail player pose, display records, vertical shake and release
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:9575`](../native-code/x2/x2-shared-02db1e.md) | `08:9575` | `041575` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:957A`](../native-code/x2/x2-shared-02db1e.md) | `08:957A` | `04157A` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:95B2`](../native-code/x2/x2-shared-02db1e.md) | `08:95B2` | `0415B2` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:94BF`](../native-code/x2/x2-shared-02db1e.md) | `08:94BF` | `0414BF` | 8/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:94C1`](../native-code/x2/x2-shared-02db1e.md) | `08:94C1` | `0414C1` | 8/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:E533`](../native-code/x2/x2-shared-02db1e.md) | `00:E533` | `006533` | 16/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:E562`](../native-code/x2/x2-shared-02db1e.md) | `00:E562` | `006562` | 16/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:D9D2`](../native-code/x2/x2-shared-02db1e.md) | `02:D9D2` | `0159D2` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:D9D4`](../native-code/x2/x2-shared-02db1e.md) | `02:D9D4` | `0159D4` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:D9DA`](../native-code/x2/x2-shared-02db1e.md) | `02:D9DA` | `0159DA` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:D9DC`](../native-code/x2/x2-shared-02db1e.md) | `02:D9DC` | `0159DC` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA2C`](../native-code/x2/x2-shared-02db1e.md) | `02:DA2C` | `015A2C` | 8/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA2E`](../native-code/x2/x2-shared-02db1e.md) | `02:DA2E` | `015A2E` | 8/8 | 8 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA36`](../native-code/x2/x2-shared-02db1e.md) | `02:DA36` | `015A36` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA3A`](../native-code/x2/x2-shared-02db1e.md) | `02:DA3A` | `015A3A` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA3D`](../native-code/x2/x2-shared-02db1e.md) | `02:DA3D` | `015A3D` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA3F`](../native-code/x2/x2-shared-02db1e.md) | `02:DA3F` | `015A3F` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA41`](../native-code/x2/x2-shared-02db1e.md) | `02:DA41` | `015A41` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA47`](../native-code/x2/x2-shared-02db1e.md) | `02:DA47` | `015A47` | 8/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DA4D`](../native-code/x2/x2-shared-02db1e.md) | `02:DA4D` | `015A4D` | 8/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:D965`](../native-code/x2/x2-shared-02db1e.md) | `08:D965` | `045965` | 8/16 | 5 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:D971`](../native-code/x2/x2-shared-02db1e.md) | `08:D971` | `045971` | 8/16 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:D9E6`](../native-code/x2/x2-shared-02db1e.md) | `08:D9E6` | `0459E6` | 8/16 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:D9F5`](../native-code/x2/x2-shared-02db1e.md) | `08:D9F5` | `0459F5` | 8/16 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:DBD0`](../native-code/x2/x2-shared-02db1e.md) | `08:DBD0` | `045BD0` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:A72A`](../native-code/x2/x2-shared-02db1e.md) | `08:A72A` | `04272A` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:A72C`](../native-code/x2/x2-shared-02db1e.md) | `08:A72C` | `04272C` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D188`](../native-code/x2/x2-shared-02db1e.md) | `00:D188` | `005188` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D193`](../native-code/x2/x2-shared-02db1e.md) | `00:D193` | `005193` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DAF9`](../native-code/x2/x2-shared-02db1e.md) | `02:DAF9` | `015AF9` | 8/8 | 9 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB00`](../native-code/x2/x2-shared-02db1e.md) | `02:DB00` | `015B00` | 8/8 | 7 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB05`](../native-code/x2/x2-shared-02db1e.md) | `02:DB05` | `015B05` | 8/8 | 7 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB0D`](../native-code/x2/x2-shared-02db1e.md) | `02:DB0D` | `015B0D` | 8/8 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB13`](../native-code/x2/x2-shared-02db1e.md) | `02:DB13` | `015B13` | 8/8 | 7 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB1E`](../native-code/x2/x2-shared-02db1e.md) | `02:DB1E` | `015B1E` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB33`](../native-code/x2/x2-shared-02db1e.md) | `02:DB33` | `015B33` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB37`](../native-code/x2/x2-shared-02db1e.md) | `02:DB37` | `015B37` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB3E`](../native-code/x2/x2-shared-02db1e.md) | `02:DB3E` | `015B3E` | 16/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB43`](../native-code/x2/x2-shared-02db1e.md) | `02:DB43` | `015B43` | 16/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB48`](../native-code/x2/x2-shared-02db1e.md) | `02:DB48` | `015B48` | 16/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB4E`](../native-code/x2/x2-shared-02db1e.md) | `02:DB4E` | `015B4E` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB53`](../native-code/x2/x2-shared-02db1e.md) | `02:DB53` | `015B53` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB61`](../native-code/x2/x2-shared-02db1e.md) | `02:DB61` | `015B61` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB69`](../native-code/x2/x2-shared-02db1e.md) | `02:DB69` | `015B69` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB75`](../native-code/x2/x2-shared-02db1e.md) | `02:DB75` | `015B75` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB7B`](../native-code/x2/x2-shared-02db1e.md) | `02:DB7B` | `015B7B` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB82`](../native-code/x2/x2-shared-02db1e.md) | `02:DB82` | `015B82` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB8A`](../native-code/x2/x2-shared-02db1e.md) | `02:DB8A` | `015B8A` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB96`](../native-code/x2/x2-shared-02db1e.md) | `02:DB96` | `015B96` | 16/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DB9B`](../native-code/x2/x2-shared-02db1e.md) | `02:DB9B` | `015B9B` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBA1`](../native-code/x2/x2-shared-02db1e.md) | `02:DBA1` | `015BA1` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBA5`](../native-code/x2/x2-shared-02db1e.md) | `02:DBA5` | `015BA5` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBAD`](../native-code/x2/x2-shared-02db1e.md) | `02:DBAD` | `015BAD` | 16/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBB2`](../native-code/x2/x2-shared-02db1e.md) | `02:DBB2` | `015BB2` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBB9`](../native-code/x2/x2-shared-02db1e.md) | `02:DBB9` | `015BB9` | 8/8 | 5 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBC0`](../native-code/x2/x2-shared-02db1e.md) | `02:DBC0` | `015BC0` | 16/8 | 5 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBC5`](../native-code/x2/x2-shared-02db1e.md) | `02:DBC5` | `015BC5` | 8/8 | 5 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBC7`](../native-code/x2/x2-shared-02db1e.md) | `02:DBC7` | `015BC7` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBC9`](../native-code/x2/x2-shared-02db1e.md) | `02:DBC9` | `015BC9` | 8/8 | 2 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBD1`](../native-code/x2/x2-shared-02db1e.md) | `02:DBD1` | `015BD1` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBD4`](../native-code/x2/x2-shared-02db1e.md) | `02:DBD4` | `015BD4` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBD9`](../native-code/x2/x2-shared-02db1e.md) | `02:DBD9` | `015BD9` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBDE`](../native-code/x2/x2-shared-02db1e.md) | `02:DBDE` | `015BDE` | 8/16 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBE2`](../native-code/x2/x2-shared-02db1e.md) | `02:DBE2` | `015BE2` | 8/16 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBE4`](../native-code/x2/x2-shared-02db1e.md) | `02:DBE4` | `015BE4` | 8/16 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DBFC`](../native-code/x2/x2-shared-02db1e.md) | `02:DBFC` | `015BFC` | 8/16 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DC14`](../native-code/x2/x2-shared-02db1e.md) | `02:DC14` | `015C14` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`02:DC17`](../native-code/x2/x2-shared-02db1e.md) | `02:DC17` | `015C17` | 8/8 | 3 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:DFB5`](../native-code/x2/x2-shared-02db1e.md) | `08:DFB5` | `045FB5` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`08:DFC6`](../native-code/x2/x2-shared-02db1e.md) | `08:DFC6` | `045FC6` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:DDFA`](../native-code/x2/x2-shared-02db1e.md) | `00:DDFA` | `005DFA` | 16/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:E137`](../native-code/x2/x2-shared-02db1e.md) | `00:E137` | `006137` | 8/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:E15C`](../native-code/x2/x2-shared-02db1e.md) | `00:E15C` | `00615C` | 16/8 | 1 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D291`](../native-code/x2/x2-shared-02db1e.md) | `00:D291` | `005291` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D297`](../native-code/x2/x2-shared-02db1e.md) | `00:D297` | `005297` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D391`](../native-code/x2/x2-shared-02db1e.md) | `00:D391` | `005391` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D394`](../native-code/x2/x2-shared-02db1e.md) | `00:D394` | `005394` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D3AB`](../native-code/x2/x2-shared-02db1e.md) | `00:D3AB` | `0053AB` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D49F`](../native-code/x2/x2-shared-02db1e.md) | `00:D49F` | `00549F` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D4A1`](../native-code/x2/x2-shared-02db1e.md) | `00:D4A1` | `0054A1` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D4A3`](../native-code/x2/x2-shared-02db1e.md) | `00:D4A3` | `0054A3` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D43C`](../native-code/x2/x2-shared-02db1e.md) | `00:D43C` | `00543C` | 16/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D443`](../native-code/x2/x2-shared-02db1e.md) | `00:D443` | `005443` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D44A`](../native-code/x2/x2-shared-02db1e.md) | `00:D44A` | `00544A` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D44F`](../native-code/x2/x2-shared-02db1e.md) | `00:D44F` | `00544F` | 8/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D45B`](../native-code/x2/x2-shared-02db1e.md) | `00:D45B` | `00545B` | 16/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D471`](../native-code/x2/x2-shared-02db1e.md) | `00:D471` | `005471` | 16/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D47B`](../native-code/x2/x2-shared-02db1e.md) | `00:D47B` | `00547B` | 16/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+| X2 | [`00:D491`](../native-code/x2/x2-shared-02db1e.md) | `00:D491` | `005491` | 16/16 | 4 | — | B73. Captured player records, trap growth, vertical shake and release |
+
+## B76 X2 Crystal Snail crossing trajectories, wall sign, capture order and timers
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:BECD`](../native-code/x2/x2-shared-02da5d.md) | `07:BECD` | `03BECD` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BED4`](../native-code/x2/x2-shared-02da5d.md) | `07:BED4` | `03BED4` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BED7`](../native-code/x2/x2-shared-02da5d.md) | `07:BED7` | `03BED7` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BEE2`](../native-code/x2/x2-shared-02da5d.md) | `07:BEE2` | `03BEE2` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BEE7`](../native-code/x2/x2-shared-02da5d.md) | `07:BEE7` | `03BEE7` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BEF6`](../native-code/x2/x2-shared-02da5d.md) | `07:BEF6` | `03BEF6` | 16/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BEF8`](../native-code/x2/x2-shared-02da5d.md) | `07:BEF8` | `03BEF8` | 16/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BEFD`](../native-code/x2/x2-shared-02da5d.md) | `07:BEFD` | `03BEFD` | 16/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BF0C`](../native-code/x2/x2-shared-02da5d.md) | `07:BF0C` | `03BF0C` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BF0F`](../native-code/x2/x2-shared-02da5d.md) | `07:BF0F` | `03BF0F` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`07:BF14`](../native-code/x2/x2-shared-02da5d.md) | `07:BF14` | `03BF14` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:D166`](../native-code/x2/x2-shared-02da5d.md) | `00:D166` | `005166` | 8/8 | 12 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:D171`](../native-code/x2/x2-shared-02da5d.md) | `00:D171` | `005171` | 16/8 | 12 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:D1AE`](../native-code/x2/x2-shared-02da5d.md) | `00:D1AE` | `0051AE` | 16/8 | 12 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:D1B2`](../native-code/x2/x2-shared-02da5d.md) | `00:D1B2` | `0051B2` | 16/8 | 12 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:D1BE`](../native-code/x2/x2-shared-02da5d.md) | `00:D1BE` | `0051BE` | 8/8 | 12 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:FACF`](../native-code/x2/x2-shared-02da5d.md) | `00:FACF` | `007ACF` | 8/8 | 12 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9AF`](../native-code/x2/x2-shared-02da5d.md) | `02:D9AF` | `0159AF` | 8/8 | 12 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9BC`](../native-code/x2/x2-shared-02da5d.md) | `02:D9BC` | `0159BC` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9C2`](../native-code/x2/x2-shared-02da5d.md) | `02:D9C2` | `0159C2` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9C4`](../native-code/x2/x2-shared-02da5d.md) | `02:D9C4` | `0159C4` | 8/8 | 1 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9CC`](../native-code/x2/x2-shared-02da5d.md) | `02:D9CC` | `0159CC` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9E8`](../native-code/x2/x2-shared-02da5d.md) | `02:D9E8` | `0159E8` | 16/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9ED`](../native-code/x2/x2-shared-02da5d.md) | `02:D9ED` | `0159ED` | 16/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9F3`](../native-code/x2/x2-shared-02da5d.md) | `02:D9F3` | `0159F3` | 16/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9F5`](../native-code/x2/x2-shared-02da5d.md) | `02:D9F5` | `0159F5` | 16/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9F8`](../native-code/x2/x2-shared-02da5d.md) | `02:D9F8` | `0159F8` | 16/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:D9FD`](../native-code/x2/x2-shared-02da5d.md) | `02:D9FD` | `0159FD` | 16/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA03`](../native-code/x2/x2-shared-02da5d.md) | `02:DA03` | `015A03` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA06`](../native-code/x2/x2-shared-02da5d.md) | `02:DA06` | `015A06` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA0A`](../native-code/x2/x2-shared-02da5d.md) | `02:DA0A` | `015A0A` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA0C`](../native-code/x2/x2-shared-02da5d.md) | `02:DA0C` | `015A0C` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA12`](../native-code/x2/x2-shared-02da5d.md) | `02:DA12` | `015A12` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA1C`](../native-code/x2/x2-shared-02da5d.md) | `02:DA1C` | `015A1C` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA20`](../native-code/x2/x2-shared-02da5d.md) | `02:DA20` | `015A20` | 8/8 | 6 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA29`](../native-code/x2/x2-shared-02da5d.md) | `02:DA29` | `015A29` | 8/8 | 10 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA49`](../native-code/x2/x2-shared-02da5d.md) | `02:DA49` | `015A49` | 8/8 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA5D`](../native-code/x2/x2-shared-02da5d.md) | `02:DA5D` | `015A5D` | 8/8 | 10 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA5F`](../native-code/x2/x2-shared-02da5d.md) | `02:DA5F` | `015A5F` | 8/8 | 10 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA61`](../native-code/x2/x2-shared-02da5d.md) | `02:DA61` | `015A61` | 8/8 | 10 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA65`](../native-code/x2/x2-shared-02da5d.md) | `02:DA65` | `015A65` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA6A`](../native-code/x2/x2-shared-02da5d.md) | `02:DA6A` | `015A6A` | 8/8 | 10 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA6E`](../native-code/x2/x2-shared-02da5d.md) | `02:DA6E` | `015A6E` | 8/8 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA73`](../native-code/x2/x2-shared-02da5d.md) | `02:DA73` | `015A73` | 8/8 | 10 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA77`](../native-code/x2/x2-shared-02da5d.md) | `02:DA77` | `015A77` | 8/8 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA7A`](../native-code/x2/x2-shared-02da5d.md) | `02:DA7A` | `015A7A` | 8/8 | 9 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA7E`](../native-code/x2/x2-shared-02da5d.md) | `02:DA7E` | `015A7E` | 8/8 | 9 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA82`](../native-code/x2/x2-shared-02da5d.md) | `02:DA82` | `015A82` | 8/8 | 9 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA84`](../native-code/x2/x2-shared-02da5d.md) | `02:DA84` | `015A84` | 8/8 | 9 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA88`](../native-code/x2/x2-shared-02da5d.md) | `02:DA88` | `015A88` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA8D`](../native-code/x2/x2-shared-02da5d.md) | `02:DA8D` | `015A8D` | 8/8 | 1 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA96`](../native-code/x2/x2-shared-02da5d.md) | `02:DA96` | `015A96` | 8/8 | 1 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DA9A`](../native-code/x2/x2-shared-02da5d.md) | `02:DA9A` | `015A9A` | 8/8 | 1 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAA1`](../native-code/x2/x2-shared-02da5d.md) | `02:DAA1` | `015AA1` | 8/8 | 1 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAA5`](../native-code/x2/x2-shared-02da5d.md) | `02:DAA5` | `015AA5` | 8/8 | 1 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAAE`](../native-code/x2/x2-shared-02da5d.md) | `02:DAAE` | `015AAE` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAB4`](../native-code/x2/x2-shared-02da5d.md) | `02:DAB4` | `015AB4` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DABB`](../native-code/x2/x2-shared-02da5d.md) | `02:DABB` | `015ABB` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DABF`](../native-code/x2/x2-shared-02da5d.md) | `02:DABF` | `015ABF` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAC6`](../native-code/x2/x2-shared-02da5d.md) | `02:DAC6` | `015AC6` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DACA`](../native-code/x2/x2-shared-02da5d.md) | `02:DACA` | `015ACA` | 8/8 | 2 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAD3`](../native-code/x2/x2-shared-02da5d.md) | `02:DAD3` | `015AD3` | 8/8 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAD9`](../native-code/x2/x2-shared-02da5d.md) | `02:DAD9` | `015AD9` | 8/8 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAE0`](../native-code/x2/x2-shared-02da5d.md) | `02:DAE0` | `015AE0` | 8/8 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAE4`](../native-code/x2/x2-shared-02da5d.md) | `02:DAE4` | `015AE4` | 8/8 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAEB`](../native-code/x2/x2-shared-02da5d.md) | `02:DAEB` | `015AEB` | 8/8 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DAEF`](../native-code/x2/x2-shared-02da5d.md) | `02:DAEF` | `015AEF` | 8/8 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DC1B`](../native-code/x2/x2-shared-02da5d.md) | `02:DC1B` | `015C1B` | 8/8 | 7 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DC1F`](../native-code/x2/x2-shared-02da5d.md) | `02:DC1F` | `015C1F` | 8/8 | 7 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`02:DC21`](../native-code/x2/x2-shared-02da5d.md) | `02:DC21` | `015C21` | 8/8 | 7 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:DB69`](../native-code/x2/x2-shared-02da5d.md) | `00:DB69` | `005B69` | 16/8 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`00:DB6D`](../native-code/x2/x2-shared-02da5d.md) | `00:DB6D` | `005B6D` | 16/8 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:D756`](../native-code/x2/x2-shared-02da5d.md) | `08:D756` | `045756` | 8/16 | 10 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:D75F`](../native-code/x2/x2-shared-02da5d.md) | `08:D75F` | `04575F` | 8/16 | 9 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:D884`](../native-code/x2/x2-shared-02da5d.md) | `08:D884` | `045884` | 16/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:D8A9`](../native-code/x2/x2-shared-02da5d.md) | `08:D8A9` | `0458A9` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:D8B0`](../native-code/x2/x2-shared-02da5d.md) | `08:D8B0` | `0458B0` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CD73`](../native-code/x2/x2-shared-02da5d.md) | `08:CD73` | `044D73` | 16/16 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CD75`](../native-code/x2/x2-shared-02da5d.md) | `08:CD75` | `044D75` | 16/16 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CE51`](../native-code/x2/x2-shared-02da5d.md) | `08:CE51` | `044E51` | 16/16 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CE70`](../native-code/x2/x2-shared-02da5d.md) | `08:CE70` | `044E70` | 8/16 | 3 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CE7A`](../native-code/x2/x2-shared-02da5d.md) | `08:CE7A` | `044E7A` | 8/16 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CE8E`](../native-code/x2/x2-shared-02da5d.md) | `08:CE8E` | `044E8E` | 8/16 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CED2`](../native-code/x2/x2-shared-02da5d.md) | `08:CED2` | `044ED2` | 8/16 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CED8`](../native-code/x2/x2-shared-02da5d.md) | `08:CED8` | `044ED8` | 8/16 | 7 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CEE1`](../native-code/x2/x2-shared-02da5d.md) | `08:CEE1` | `044EE1` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CEED`](../native-code/x2/x2-shared-02da5d.md) | `08:CEED` | `044EED` | 8/16 | 8 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CF88`](../native-code/x2/x2-shared-02da5d.md) | `08:CF88` | `044F88` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CF94`](../native-code/x2/x2-shared-02da5d.md) | `08:CF94` | `044F94` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+| X2 | [`08:CF9A`](../native-code/x2/x2-shared-02da5d.md) | `08:CF9A` | `044F9A` | 8/16 | 5 | — | B76. Crystal Snail crossing shots, wall direction and independent retirement |
+
+## P02 and P04 X3 dash dust phase, terrain, positive slots and delayed retirement
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:B42F`](../native-code/x3/x3-pool-f527-31.md) | `04:B42F` | `02342F` | 8/8 | 3 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`04:B45A`](../native-code/x3/x3-pool-f527-31.md) | `04:B45A` | `02345A` | 8/16 | 3 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`04:B47E`](../native-code/x3/x3-pool-f527-31.md) | `04:B47E` | `02347E` | 8/8 | 3 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`04:B174`](../native-code/x3/x3-pool-f527-31.md) | `04:B174` | `023174` | 8/8 | 3 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`80:F69A`](../native-code/x3/x3-pool-f527-31.md) | `80:F69A` | `00769A` | 8/8 | 1 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`01:FE20`](../native-code/x3/x3-pool-f527-31.md) | `01:FE20` | `00FE20` | 8/8 | 1 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`01:FE50`](../native-code/x3/x3-pool-f527-31.md) | `01:FE50` | `00FE50` | 8/8 | 1 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`01:FE58`](../native-code/x3/x3-pool-f527-31.md) | `01:FE58` | `00FE58` | 8/8 | 1 | — | Grounded dash dust requests and delayed marker retirement |
+| X3 | [`80:DB47`](../native-code/x3/x3-pool-f527-31.md) | `80:DB47` | `005B47` | 8/8 | 1 | — | Grounded dash dust requests and delayed marker retirement |
+
+## P04 X3 movement effect 0B tail request, first visibility and four lifetimes
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:86E6`](../native-code/x3/x3-shared-009b44.md) | `04:86E6` | `0206E6` | 8/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:86F4`](../native-code/x3/x3-shared-009b44.md) | `04:86F4` | `0206F4` | 8/8 | 3 | — | Stage 01 checkpoint one after both doors and on restart |
+| X3 | [`04:8AA8`](../native-code/x3/x3-service-04b497.md) | `04:8AA8` | `020AA8` | 8/8 | 3 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`04:8B22`](../native-code/x3/x3-service-04b497.md) | `04:8B22` | `020B22` | 8/8 | 3 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`04:8C6B`](../native-code/x3/x3-service-04b497.md) | `04:8C6B` | `020C6B` | 8/8 | 3 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`04:B497`](../native-code/x3/x3-service-04b497.md) | `04:B497` | `023497` | 8/8 | 3 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`04:B4A2`](../native-code/x3/x3-service-04b497.md) | `04:B4A2` | `0234A2` | 8/16 | 3 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`80:F5E6`](../native-code/x3/x3-service-04b497.md) | `80:F5E6` | `0075E6` | 8/8 | 2 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`01:F5BC`](../native-code/x3/x3-service-04b497.md) | `01:F5BC` | `00F5BC` | 8/8 | 2 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`01:F5F4`](../native-code/x3/x3-service-04b497.md) | `01:F5F4` | `00F5F4` | 8/8 | 2 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`01:F601`](../native-code/x3/x3-service-04b497.md) | `01:F601` | `00F601` | 8/8 | 2 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`01:F623`](../native-code/x3/x3-service-04b497.md) | `01:F623` | `00F623` | 8/8 | 1 | — | Dash effect $0B allocation, scheduling and retirement |
+
+## P04 X3 wall requests, rising shot trail and camera margin of effect 10
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:B5FB`](../native-code/x3/x3-service-04ca52.md) | `04:B5FB` | `0235FB` | 8/8 | 1 | — | Wall probe priority and kick effect height |
+| X3 | [`04:B606`](../native-code/x3/x3-service-04ca52.md) | `04:B606` | `023606` | 8/16 | 1 | — | Wall probe priority and kick effect height |
+| X3 | [`04:B62E`](../native-code/x3/x3-service-04ca52.md) | `04:B62E` | `02362E` | 16/16 | 1 | — | Wall probe priority and kick effect height |
+| X3 | [`04:B639`](../native-code/x3/x3-service-04ca52.md) | `04:B639` | `023639` | 16/16 | 1 | — | Wall probe priority and kick effect height |
+| X3 | [`04:B3F3`](../native-code/x3/x3-shared-04b162.md) | `04:B3F3` | `0233F3` | 8/16 | 2 | — | Player gravity latch and post-movement wall dust use the same water comparison |
+| X3 | [`04:B40E`](../native-code/x3/x3-shared-04b162.md) | `04:B40E` | `02340E` | 16/16 | 2 | — | Player gravity latch and post-movement wall dust use the same water comparison |
+| X3 | [`04:B41B`](../native-code/x3/x3-shared-04b162.md) | `04:B41B` | `02341B` | 16/16 | 2 | — | Player gravity latch and post-movement wall dust use the same water comparison |
+| X3 | [`04:F776`](../native-code/x3/x3-shared-04f66f.md) | `04:F776` | `027776` | 8/16 | 1 | — | Head Gunner horizontal speed, steering and rising trail |
+| X3 | [`04:F77B`](../native-code/x3/x3-shared-04f66f.md) | `04:F77B` | `02777B` | 8/16 | 1 | — | Head Gunner horizontal speed, steering and rising trail |
+| X3 | [`04:F7B6`](../native-code/x3/x3-shared-04f66f.md) | `04:F7B6` | `0277B6` | 16/16 | 1 | — | Head Gunner horizontal speed, steering and rising trail |
+| X3 | [`02:F26B`](../native-code/x3/x3-shared-02f2fe.md) | `02:F26B` | `01726B` | 8/8 | 3 | — | Current spray, first motion and pre-move lifetime |
+| X3 | [`02:F2A3`](../native-code/x3/x3-shared-02f2fe.md) | `02:F2A3` | `0172A3` | 8/8 | 3 | — | Current spray, first motion and pre-move lifetime |
+| X3 | [`02:F2CE`](../native-code/x3/x3-actor-helit.md) | `02:F2CE` | `0172CE` | 8/8 | 3 | — | Helit flight, child dispatch and missile impact ordering |
+| X3 | [`02:F2D2`](../native-code/x3/x3-actor-helit.md) | `02:F2D2` | `0172D2` | 8/8 | 3 | — | Helit flight, child dispatch and missile impact ordering |
+| X3 | [`02:F2DA`](../native-code/x3/x3-actor-helit.md) | `02:F2DA` | `0172DA` | 8/8 | 3 | — | Helit flight, child dispatch and missile impact ordering |
+
+## X1 stage 05 Sky Claw patrol, live mouth contact, turns, shots, escape and timed blast
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`87:C389`](../native-code/x1/x1-shared-87c44a.md) | `87:C389` | `03C389` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C392`](../native-code/x1/x1-shared-87c44a.md) | `87:C392` | `03C392` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C3A8`](../native-code/x1/x1-shared-87c44a.md) | `87:C3A8` | `03C3A8` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C3B6`](../native-code/x1/x1-shared-87c44a.md) | `87:C3B6` | `03C3B6` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C3D7`](../native-code/x1/x1-shared-87c44a.md) | `87:C3D7` | `03C3D7` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C3E2`](../native-code/x1/x1-shared-87c44a.md) | `87:C3E2` | `03C3E2` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C3FC`](../native-code/x1/x1-shared-87c44a.md) | `87:C3FC` | `03C3FC` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C40E`](../native-code/x1/x1-shared-87c44a.md) | `87:C40E` | `03C40E` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C425`](../native-code/x1/x1-shared-87c44a.md) | `87:C425` | `03C425` | 16/16 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C42A`](../native-code/x1/x1-shared-87c44a.md) | `87:C42A` | `03C42A` | 16/16 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C43B`](../native-code/x1/x1-shared-87c44a.md) | `87:C43B` | `03C43B` | 16/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C441`](../native-code/x1/x1-shared-87c44a.md) | `87:C441` | `03C441` | 16/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C446`](../native-code/x1/x1-shared-87c44a.md) | `87:C446` | `03C446` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C44A`](../native-code/x1/x1-shared-87c44a.md) | `87:C44A` | `03C44A` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C44E`](../native-code/x1/x1-shared-87c44a.md) | `87:C44E` | `03C44E` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C451`](../native-code/x1/x1-shared-87c44a.md) | `87:C451` | `03C451` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C5FF`](../native-code/x1/x1-shared-87c44a.md) | `87:C5FF` | `03C5FF` | 8/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C6E2`](../native-code/x1/x1-shared-87c44a.md) | `87:C6E2` | `03C6E2` | 16/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C6EA`](../native-code/x1/x1-shared-87c44a.md) | `87:C6EA` | `03C6EA` | 16/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C6F5`](../native-code/x1/x1-shared-87c44a.md) | `87:C6F5` | `03C6F5` | 16/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C6F7`](../native-code/x1/x1-shared-87c44a.md) | `87:C6F7` | `03C6F7` | 16/8 | 1 | — | Sky Claw patrol bounds and a dive from marker nine |
+| X1 | [`87:C464`](../native-code/x1/x1-shared-87c62e.md) | `87:C464` | `03C464` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C479`](../native-code/x1/x1-shared-87c62e.md) | `87:C479` | `03C479` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C47D`](../native-code/x1/x1-shared-87c62e.md) | `87:C47D` | `03C47D` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C486`](../native-code/x1/x1-shared-87c62e.md) | `87:C486` | `03C486` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C499`](../native-code/x1/x1-shared-87c62e.md) | `87:C499` | `03C499` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C4A1`](../native-code/x1/x1-shared-87c62e.md) | `87:C4A1` | `03C4A1` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C608`](../native-code/x1/x1-shared-87c62e.md) | `87:C608` | `03C608` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C614`](../native-code/x1/x1-shared-87c62e.md) | `87:C614` | `03C614` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C616`](../native-code/x1/x1-shared-87c62e.md) | `87:C616` | `03C616` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C620`](../native-code/x1/x1-shared-87c62e.md) | `87:C620` | `03C620` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C624`](../native-code/x1/x1-shared-87c62e.md) | `87:C624` | `03C624` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C629`](../native-code/x1/x1-shared-87c62e.md) | `87:C629` | `03C629` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C62E`](../native-code/x1/x1-shared-87c62e.md) | `87:C62E` | `03C62E` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C631`](../native-code/x1/x1-shared-87c62e.md) | `87:C631` | `03C631` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C635`](../native-code/x1/x1-shared-87c62e.md) | `87:C635` | `03C635` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C63B`](../native-code/x1/x1-shared-87c62e.md) | `87:C63B` | `03C63B` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C643`](../native-code/x1/x1-shared-87c62e.md) | `87:C643` | `03C643` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`84:9B0B`](../native-code/x1/x1-shared-87c62e.md) | `84:9B0B` | `021B0B` | 8/16 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`84:9B15`](../native-code/x1/x1-shared-87c62e.md) | `84:9B15` | `021B15` | 8/16 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`84:9B23`](../native-code/x1/x1-shared-87c62e.md) | `84:9B23` | `021B23` | 8/16 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`84:9D25`](../native-code/x1/x1-shared-87c62e.md) | `84:9D25` | `021D25` | 8/16 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`84:9D7B`](../native-code/x1/x1-shared-87c62e.md) | `84:9D7B` | `021D7B` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`80:9A75`](../native-code/x1/x1-shared-87c62e.md) | `80:9A75` | `001A75` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`80:9A78`](../native-code/x1/x1-shared-87c62e.md) | `80:9A78` | `001A78` | 8/8 | 1 | — | Sky Claw mouth overlap and the first capture write |
+| X1 | [`87:C4D3`](../native-code/x1/x1-shared-87c6d0.md) | `87:C4D3` | `03C4D3` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C4E8`](../native-code/x1/x1-shared-87c6d0.md) | `87:C4E8` | `03C4E8` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C4F6`](../native-code/x1/x1-shared-87c6d0.md) | `87:C4F6` | `03C4F6` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C4FE`](../native-code/x1/x1-shared-87c6d0.md) | `87:C4FE` | `03C4FE` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C501`](../native-code/x1/x1-shared-87c6d0.md) | `87:C501` | `03C501` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C511`](../native-code/x1/x1-shared-87c6d0.md) | `87:C511` | `03C511` | 16/16 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C516`](../native-code/x1/x1-shared-87c6d0.md) | `87:C516` | `03C516` | 16/16 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C51C`](../native-code/x1/x1-shared-87c6d0.md) | `87:C51C` | `03C51C` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C520`](../native-code/x1/x1-shared-87c6d0.md) | `87:C520` | `03C520` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C528`](../native-code/x1/x1-shared-87c6d0.md) | `87:C528` | `03C528` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C530`](../native-code/x1/x1-shared-87c6d0.md) | `87:C530` | `03C530` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C6B6`](../native-code/x1/x1-shared-87c6d0.md) | `87:C6B6` | `03C6B6` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C6BF`](../native-code/x1/x1-shared-87c6d0.md) | `87:C6BF` | `03C6BF` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C6C5`](../native-code/x1/x1-shared-87c6d0.md) | `87:C6C5` | `03C6C5` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C6C8`](../native-code/x1/x1-shared-87c6d0.md) | `87:C6C8` | `03C6C8` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C6CA`](../native-code/x1/x1-shared-87c6d0.md) | `87:C6CA` | `03C6CA` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C6D0`](../native-code/x1/x1-shared-87c6d0.md) | `87:C6D0` | `03C6D0` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`87:C6D9`](../native-code/x1/x1-shared-87c6d0.md) | `87:C6D9` | `03C6D9` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:957C`](../native-code/x1/x1-shared-87c6d0.md) | `81:957C` | `00957C` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:9585`](../native-code/x1/x1-shared-87c6d0.md) | `81:9585` | `009585` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:93E8`](../native-code/x1/x1-shared-87c6d0.md) | `81:93E8` | `0093E8` | 8/16 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A220`](../native-code/x1/x1-shared-87c6d0.md) | `81:A220` | `00A220` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A22E`](../native-code/x1/x1-shared-87c6d0.md) | `81:A22E` | `00A22E` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A236`](../native-code/x1/x1-shared-87c6d0.md) | `81:A236` | `00A236` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A238`](../native-code/x1/x1-shared-87c6d0.md) | `81:A238` | `00A238` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A23D`](../native-code/x1/x1-shared-87c6d0.md) | `81:A23D` | `00A23D` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A562`](../native-code/x1/x1-shared-87c6d0.md) | `81:A562` | `00A562` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A56A`](../native-code/x1/x1-shared-87c6d0.md) | `81:A56A` | `00A56A` | 8/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A58E`](../native-code/x1/x1-shared-87c6d0.md) | `81:A58E` | `00A58E` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A598`](../native-code/x1/x1-shared-87c6d0.md) | `81:A598` | `00A598` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`81:A5A7`](../native-code/x1/x1-shared-87c6d0.md) | `81:A5A7` | `00A5A7` | 16/8 | 1 | — | Sky Claw places the player opposite the live shot direction |
+| X1 | [`80:E58D`](../native-code/x1/x1-shared-87c568.md) | `80:E58D` | `00658D` | 16/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`80:E590`](../native-code/x1/x1-shared-87c568.md) | `80:E590` | `006590` | 16/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C533`](../native-code/x1/x1-shared-87c568.md) | `87:C533` | `03C533` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C539`](../native-code/x1/x1-shared-87c568.md) | `87:C539` | `03C539` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C547`](../native-code/x1/x1-shared-87c568.md) | `87:C547` | `03C547` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C549`](../native-code/x1/x1-shared-87c568.md) | `87:C549` | `03C549` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C54B`](../native-code/x1/x1-shared-87c568.md) | `87:C54B` | `03C54B` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C55A`](../native-code/x1/x1-shared-87c568.md) | `87:C55A` | `03C55A` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C55D`](../native-code/x1/x1-shared-87c568.md) | `87:C55D` | `03C55D` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C562`](../native-code/x1/x1-shared-87c568.md) | `87:C562` | `03C562` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C564`](../native-code/x1/x1-shared-87c568.md) | `87:C564` | `03C564` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C568`](../native-code/x1/x1-shared-87c568.md) | `87:C568` | `03C568` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C56C`](../native-code/x1/x1-shared-87c568.md) | `87:C56C` | `03C56C` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C570`](../native-code/x1/x1-shared-87c568.md) | `87:C570` | `03C570` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C57D`](../native-code/x1/x1-shared-87c568.md) | `87:C57D` | `03C57D` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C585`](../native-code/x1/x1-shared-87c568.md) | `87:C585` | `03C585` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C59C`](../native-code/x1/x1-shared-87c568.md) | `87:C59C` | `03C59C` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C5A2`](../native-code/x1/x1-shared-87c568.md) | `87:C5A2` | `03C5A2` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C5A5`](../native-code/x1/x1-shared-87c568.md) | `87:C5A5` | `03C5A5` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C5A9`](../native-code/x1/x1-shared-87c568.md) | `87:C5A9` | `03C5A9` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`81:8542`](../native-code/x1/x1-shared-87c568.md) | `81:8542` | `008542` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`81:8565`](../native-code/x1/x1-shared-87c568.md) | `81:8565` | `008565` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`81:8567`](../native-code/x1/x1-shared-87c568.md) | `81:8567` | `008567` | 8/8 | 1 | — | Sky Claw escape ends placement while the claim remains |
+| X1 | [`87:C54D`](../native-code/x1/x1-shared-87c58e.md) | `87:C54D` | `03C54D` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C553`](../native-code/x1/x1-shared-87c58e.md) | `87:C553` | `03C553` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C555`](../native-code/x1/x1-shared-87c58e.md) | `87:C555` | `03C555` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`84:A445`](../native-code/x1/x1-shared-87c58e.md) | `84:A445` | `022445` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`84:A44B`](../native-code/x1/x1-shared-87c58e.md) | `84:A44B` | `02244B` | 8/16 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`84:A450`](../native-code/x1/x1-shared-87c58e.md) | `84:A450` | `022450` | 8/16 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`84:A457`](../native-code/x1/x1-shared-87c58e.md) | `84:A457` | `022457` | 16/16 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`84:A45C`](../native-code/x1/x1-shared-87c58e.md) | `84:A45C` | `02245C` | 16/16 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C70A`](../native-code/x1/x1-shared-87c58e.md) | `87:C70A` | `03C70A` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C729`](../native-code/x1/x1-shared-87c58e.md) | `87:C729` | `03C729` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C744`](../native-code/x1/x1-shared-87c58e.md) | `87:C744` | `03C744` | 16/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C747`](../native-code/x1/x1-shared-87c58e.md) | `87:C747` | `03C747` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C750`](../native-code/x1/x1-shared-87c58e.md) | `87:C750` | `03C750` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C752`](../native-code/x1/x1-shared-87c58e.md) | `87:C752` | `03C752` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C756`](../native-code/x1/x1-shared-87c58e.md) | `87:C756` | `03C756` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C75A`](../native-code/x1/x1-shared-87c58e.md) | `87:C75A` | `03C75A` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`84:9D2C`](../native-code/x1/x1-shared-87c58e.md) | `84:9D2C` | `021D2C` | 8/16 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`84:9D51`](../native-code/x1/x1-shared-87c58e.md) | `84:9D51` | `021D51` | 8/16 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C588`](../native-code/x1/x1-shared-87c58e.md) | `87:C588` | `03C588` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C58E`](../native-code/x1/x1-shared-87c58e.md) | `87:C58E` | `03C58E` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C591`](../native-code/x1/x1-shared-87c58e.md) | `87:C591` | `03C591` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C595`](../native-code/x1/x1-shared-87c58e.md) | `87:C595` | `03C595` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C599`](../native-code/x1/x1-shared-87c58e.md) | `87:C599` | `03C599` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C5D9`](../native-code/x1/x1-shared-87c58e.md) | `87:C5D9` | `03C5D9` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C5E1`](../native-code/x1/x1-shared-87c58e.md) | `87:C5E1` | `03C5E1` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C5E7`](../native-code/x1/x1-shared-87c58e.md) | `87:C5E7` | `03C5E7` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+| X1 | [`87:C706`](../native-code/x1/x1-shared-87c58e.md) | `87:C706` | `03C706` | 8/8 | 1 | — | Sky Claw timeout, blast admission and actual damage order |
+
+## B74 X2 Crystal Snail submitted angles, transfer timing and landing heights
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:B466`](../native-code/x2/x2-shared-07b592.md) | `07:B466` | `03B466` | 8/8 | 6 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B46D`](../native-code/x2/x2-shared-07b592.md) | `07:B46D` | `03B46D` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B471`](../native-code/x2/x2-shared-07b592.md) | `07:B471` | `03B471` | 8/8 | 6 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B493`](../native-code/x2/x2-shared-07b592.md) | `07:B493` | `03B493` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B497`](../native-code/x2/x2-shared-07b592.md) | `07:B497` | `03B497` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B4AE`](../native-code/x2/x2-shared-07b592.md) | `07:B4AE` | `03B4AE` | 16/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B4B6`](../native-code/x2/x2-shared-07b592.md) | `07:B4B6` | `03B4B6` | 16/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B4C5`](../native-code/x2/x2-shared-07b592.md) | `07:B4C5` | `03B4C5` | 16/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B4DF`](../native-code/x2/x2-shared-07b592.md) | `07:B4DF` | `03B4DF` | 8/8 | 2 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B56E`](../native-code/x2/x2-shared-07b592.md) | `07:B56E` | `03B56E` | 16/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B573`](../native-code/x2/x2-shared-07b592.md) | `07:B573` | `03B573` | 16/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B577`](../native-code/x2/x2-shared-07b592.md) | `07:B577` | `03B577` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B57C`](../native-code/x2/x2-shared-07b592.md) | `07:B57C` | `03B57C` | 16/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B581`](../native-code/x2/x2-shared-07b592.md) | `07:B581` | `03B581` | 16/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B586`](../native-code/x2/x2-shared-07b592.md) | `07:B586` | `03B586` | 8/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B58E`](../native-code/x2/x2-shared-07b592.md) | `07:B58E` | `03B58E` | 8/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B592`](../native-code/x2/x2-shared-07b592.md) | `07:B592` | `03B592` | 16/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B594`](../native-code/x2/x2-shared-07b592.md) | `07:B594` | `03B594` | 16/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B598`](../native-code/x2/x2-shared-07b592.md) | `07:B598` | `03B598` | 8/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B59B`](../native-code/x2/x2-shared-07b592.md) | `07:B59B` | `03B59B` | 8/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B59E`](../native-code/x2/x2-shared-07b592.md) | `07:B59E` | `03B59E` | 8/8 | 4 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BDCA`](../native-code/x2/x2-shared-07b592.md) | `07:BDCA` | `03BDCA` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BDCC`](../native-code/x2/x2-shared-07b592.md) | `07:BDCC` | `03BDCC` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BDD1`](../native-code/x2/x2-shared-07b592.md) | `07:BDD1` | `03BDD1` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BDD9`](../native-code/x2/x2-shared-07b592.md) | `07:BDD9` | `03BDD9` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BDE4`](../native-code/x2/x2-shared-07b592.md) | `07:BDE4` | `03BDE4` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BDEF`](../native-code/x2/x2-shared-07b592.md) | `07:BDEF` | `03BDEF` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BDFA`](../native-code/x2/x2-shared-07b592.md) | `07:BDFA` | `03BDFA` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE05`](../native-code/x2/x2-shared-07b592.md) | `07:BE05` | `03BE05` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE12`](../native-code/x2/x2-shared-07b592.md) | `07:BE12` | `03BE12` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE25`](../native-code/x2/x2-shared-07b592.md) | `07:BE25` | `03BE25` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE27`](../native-code/x2/x2-shared-07b592.md) | `07:BE27` | `03BE27` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE2A`](../native-code/x2/x2-shared-07b592.md) | `07:BE2A` | `03BE2A` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE33`](../native-code/x2/x2-shared-07b592.md) | `07:BE33` | `03BE33` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE37`](../native-code/x2/x2-shared-07b592.md) | `07:BE37` | `03BE37` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE3A`](../native-code/x2/x2-shared-07b592.md) | `07:BE3A` | `03BE3A` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE40`](../native-code/x2/x2-shared-07b592.md) | `07:BE40` | `03BE40` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE46`](../native-code/x2/x2-shared-07b592.md) | `07:BE46` | `03BE46` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE48`](../native-code/x2/x2-shared-07b592.md) | `07:BE48` | `03BE48` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE4C`](../native-code/x2/x2-shared-07b592.md) | `07:BE4C` | `03BE4C` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE52`](../native-code/x2/x2-shared-07b592.md) | `07:BE52` | `03BE52` | 16/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE58`](../native-code/x2/x2-shared-07b592.md) | `07:BE58` | `03BE58` | 16/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE5A`](../native-code/x2/x2-shared-07b592.md) | `07:BE5A` | `03BE5A` | 16/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE5D`](../native-code/x2/x2-shared-07b592.md) | `07:BE5D` | `03BE5D` | 16/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE66`](../native-code/x2/x2-shared-07b592.md) | `07:BE66` | `03BE66` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E3A4`](../native-code/x2/x2-shared-07b592.md) | `08:E3A4` | `0463A4` | 16/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E3A5`](../native-code/x2/x2-shared-07b592.md) | `08:E3A5` | `0463A5` | 16/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E3A9`](../native-code/x2/x2-shared-07b592.md) | `08:E3A9` | `0463A9` | 16/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E3AC`](../native-code/x2/x2-shared-07b592.md) | `08:E3AC` | `0463AC` | 16/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E3AF`](../native-code/x2/x2-shared-07b592.md) | `08:E3AF` | `0463AF` | 16/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E303`](../native-code/x2/x2-shared-07b592.md) | `08:E303` | `046303` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E309`](../native-code/x2/x2-shared-07b592.md) | `08:E309` | `046309` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E30F`](../native-code/x2/x2-shared-07b592.md) | `08:E30F` | `04630F` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E31C`](../native-code/x2/x2-shared-07b592.md) | `08:E31C` | `04631C` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E322`](../native-code/x2/x2-shared-07b592.md) | `08:E322` | `046322` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E328`](../native-code/x2/x2-shared-07b592.md) | `08:E328` | `046328` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E32E`](../native-code/x2/x2-shared-07b592.md) | `08:E32E` | `04632E` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E334`](../native-code/x2/x2-shared-07b592.md) | `08:E334` | `046334` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E33A`](../native-code/x2/x2-shared-07b592.md) | `08:E33A` | `04633A` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E351`](../native-code/x2/x2-shared-07b592.md) | `08:E351` | `046351` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E357`](../native-code/x2/x2-shared-07b592.md) | `08:E357` | `046357` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E35D`](../native-code/x2/x2-shared-07b592.md) | `08:E35D` | `04635D` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E363`](../native-code/x2/x2-shared-07b592.md) | `08:E363` | `046363` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E36D`](../native-code/x2/x2-shared-07b592.md) | `08:E36D` | `04636D` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E375`](../native-code/x2/x2-shared-07b592.md) | `08:E375` | `046375` | 16/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E37B`](../native-code/x2/x2-shared-07b592.md) | `08:E37B` | `04637B` | 16/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E382`](../native-code/x2/x2-shared-07b592.md) | `08:E382` | `046382` | 16/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E38A`](../native-code/x2/x2-shared-07b592.md) | `08:E38A` | `04638A` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E38F`](../native-code/x2/x2-shared-07b592.md) | `08:E38F` | `04638F` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E395`](../native-code/x2/x2-shared-07b592.md) | `08:E395` | `046395` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:E397`](../native-code/x2/x2-shared-07b592.md) | `08:E397` | `046397` | 8/8 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5B2`](../native-code/x2/x2-shared-07b592.md) | `07:B5B2` | `03B5B2` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5BA`](../native-code/x2/x2-shared-07b592.md) | `07:B5BA` | `03B5BA` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5C0`](../native-code/x2/x2-shared-07b592.md) | `07:B5C0` | `03B5C0` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5C2`](../native-code/x2/x2-shared-07b592.md) | `07:B5C2` | `03B5C2` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5CD`](../native-code/x2/x2-shared-07b592.md) | `07:B5CD` | `03B5CD` | 16/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5D4`](../native-code/x2/x2-shared-07b592.md) | `07:B5D4` | `03B5D4` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5D8`](../native-code/x2/x2-shared-07b592.md) | `07:B5D8` | `03B5D8` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B5DA`](../native-code/x2/x2-shared-07b592.md) | `07:B5DA` | `03B5DA` | 8/8 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:B555`](../native-code/x2/x2-shared-07b592.md) | `07:B555` | `03B555` | 8/8 | 2 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE85`](../native-code/x2/x2-shared-07b592.md) | `07:BE85` | `03BE85` | 8/8 | 2 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE89`](../native-code/x2/x2-shared-07b592.md) | `07:BE89` | `03BE89` | 8/8 | 2 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`07:BE96`](../native-code/x2/x2-shared-07b592.md) | `07:BE96` | `03BE96` | 16/8 | 2 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:CE5B`](../native-code/x2/x2-shared-07b592.md) | `08:CE5B` | `044E5B` | 8/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:CE75`](../native-code/x2/x2-shared-07b592.md) | `08:CE75` | `044E75` | 8/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:CE85`](../native-code/x2/x2-shared-07b592.md) | `08:CE85` | `044E85` | 8/16 | 1 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:CDFD`](../native-code/x2/x2-shared-07b592.md) | `08:CDFD` | `044DFD` | 8/16 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:CE01`](../native-code/x2/x2-shared-07b592.md) | `08:CE01` | `044E01` | 8/16 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:CE12`](../native-code/x2/x2-shared-07b592.md) | `08:CE12` | `044E12` | 8/16 | 5 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:D261`](../native-code/x2/x2-shared-07b592.md) | `08:D261` | `045261` | 16/16 | 2 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+| X2 | [`08:D265`](../native-code/x2/x2-shared-07b592.md) | `08:D265` | `045265` | 8/16 | 2 | — | B74. Crystal Snail landing requests, stored angle and display origin |
+
+## B74 X2 Crystal Snail detached-shell reuse, facing and rejoin records
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:BF9D`](../native-code/x2/x2-shared-02dcde.md) | `07:BF9D` | `03BF9D` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFA1`](../native-code/x2/x2-shared-02dcde.md) | `07:BFA1` | `03BFA1` | 8/16 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFA3`](../native-code/x2/x2-shared-02dcde.md) | `07:BFA3` | `03BFA3` | 8/16 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFA8`](../native-code/x2/x2-shared-02dcde.md) | `07:BFA8` | `03BFA8` | 8/16 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFB8`](../native-code/x2/x2-shared-02dcde.md) | `07:BFB8` | `03BFB8` | 8/16 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFBB`](../native-code/x2/x2-shared-02dcde.md) | `07:BFBB` | `03BFBB` | 8/16 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFC2`](../native-code/x2/x2-shared-02dcde.md) | `07:BFC2` | `03BFC2` | 16/16 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFC7`](../native-code/x2/x2-shared-02dcde.md) | `07:BFC7` | `03BFC7` | 16/16 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC2F`](../native-code/x2/x2-shared-02dcde.md) | `02:DC2F` | `015C2F` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC3A`](../native-code/x2/x2-shared-02dcde.md) | `02:DC3A` | `015C3A` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC3C`](../native-code/x2/x2-shared-02dcde.md) | `02:DC3C` | `015C3C` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC42`](../native-code/x2/x2-shared-02dcde.md) | `02:DC42` | `015C42` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC4F`](../native-code/x2/x2-shared-02dcde.md) | `02:DC4F` | `015C4F` | 16/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC54`](../native-code/x2/x2-shared-02dcde.md) | `02:DC54` | `015C54` | 16/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC59`](../native-code/x2/x2-shared-02dcde.md) | `02:DC59` | `015C59` | 16/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC5E`](../native-code/x2/x2-shared-02dcde.md) | `02:DC5E` | `015C5E` | 16/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC64`](../native-code/x2/x2-shared-02dcde.md) | `02:DC64` | `015C64` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC6E`](../native-code/x2/x2-shared-02dcde.md) | `02:DC6E` | `015C6E` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC72`](../native-code/x2/x2-shared-02dcde.md) | `02:DC72` | `015C72` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC78`](../native-code/x2/x2-shared-02dcde.md) | `02:DC78` | `015C78` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC93`](../native-code/x2/x2-shared-02dcde.md) | `02:DC93` | `015C93` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC9A`](../native-code/x2/x2-shared-02dcde.md) | `02:DC9A` | `015C9A` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DC9E`](../native-code/x2/x2-shared-02dcde.md) | `02:DC9E` | `015C9E` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCAE`](../native-code/x2/x2-shared-02dcde.md) | `02:DCAE` | `015CAE` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCBC`](../native-code/x2/x2-shared-02dcde.md) | `02:DCBC` | `015CBC` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCCB`](../native-code/x2/x2-shared-02dcde.md) | `02:DCCB` | `015CCB` | 16/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCD0`](../native-code/x2/x2-shared-02dcde.md) | `02:DCD0` | `015CD0` | 16/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCD5`](../native-code/x2/x2-shared-02dcde.md) | `02:DCD5` | `015CD5` | 16/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCD9`](../native-code/x2/x2-shared-02dcde.md) | `02:DCD9` | `015CD9` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCE2`](../native-code/x2/x2-shared-02dcde.md) | `02:DCE2` | `015CE2` | 8/8 | 6 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCEC`](../native-code/x2/x2-shared-02dcde.md) | `02:DCEC` | `015CEC` | 8/8 | 4 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCF0`](../native-code/x2/x2-shared-02dcde.md) | `02:DCF0` | `015CF0` | 8/8 | 4 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCF2`](../native-code/x2/x2-shared-02dcde.md) | `02:DCF2` | `015CF2` | 8/8 | 4 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DCF6`](../native-code/x2/x2-shared-02dcde.md) | `02:DCF6` | `015CF6` | 8/8 | 4 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DD01`](../native-code/x2/x2-shared-02dcde.md) | `02:DD01` | `015D01` | 16/8 | 4 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DD04`](../native-code/x2/x2-shared-02dcde.md) | `02:DD04` | `015D04` | 16/8 | 4 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DD06`](../native-code/x2/x2-shared-02dcde.md) | `02:DD06` | `015D06` | 16/8 | 3 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DD11`](../native-code/x2/x2-shared-02dcde.md) | `02:DD11` | `015D11` | 8/8 | 6 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DD21`](../native-code/x2/x2-shared-02dcde.md) | `02:DD21` | `015D21` | 16/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`02:DD25`](../native-code/x2/x2-shared-02dcde.md) | `02:DD25` | `015D25` | 8/8 | 6 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`00:D9C8`](../native-code/x2/x2-shared-02dcde.md) | `00:D9C8` | `0059C8` | 16/8 | 6 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`00:D9CC`](../native-code/x2/x2-shared-02dcde.md) | `00:D9CC` | `0059CC` | 16/8 | 6 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BC8F`](../native-code/x2/x2-shared-02dcde.md) | `07:BC8F` | `03BC8F` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BC94`](../native-code/x2/x2-shared-02dcde.md) | `07:BC94` | `03BC94` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BC97`](../native-code/x2/x2-shared-02dcde.md) | `07:BC97` | `03BC97` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BCB0`](../native-code/x2/x2-shared-02dcde.md) | `07:BCB0` | `03BCB0` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BCB4`](../native-code/x2/x2-shared-02dcde.md) | `07:BCB4` | `03BCB4` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BCB8`](../native-code/x2/x2-shared-02dcde.md) | `07:BCB8` | `03BCB8` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BCBC`](../native-code/x2/x2-shared-02dcde.md) | `07:BCBC` | `03BCBC` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD05`](../native-code/x2/x2-shared-02dcde.md) | `07:BD05` | `03BD05` | 8/8 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD0A`](../native-code/x2/x2-shared-02dcde.md) | `07:BD0A` | `03BD0A` | 8/8 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD0D`](../native-code/x2/x2-shared-02dcde.md) | `07:BD0D` | `03BD0D` | 8/8 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD0F`](../native-code/x2/x2-shared-02dcde.md) | `07:BD0F` | `03BD0F` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD1A`](../native-code/x2/x2-shared-02dcde.md) | `07:BD1A` | `03BD1A` | 8/8 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD1E`](../native-code/x2/x2-shared-02dcde.md) | `07:BD1E` | `03BD1E` | 8/8 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD2E`](../native-code/x2/x2-shared-02dcde.md) | `07:BD2E` | `03BD2E` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD32`](../native-code/x2/x2-shared-02dcde.md) | `07:BD32` | `03BD32` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BD36`](../native-code/x2/x2-shared-02dcde.md) | `07:BD36` | `03BD36` | 8/8 | 1 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFF3`](../native-code/x2/x2-shared-02dcde.md) | `07:BFF3` | `03BFF3` | 16/16 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:C095`](../native-code/x2/x2-shared-02dcde.md) | `07:C095` | `03C095` | 8/16 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:C098`](../native-code/x2/x2-shared-02dcde.md) | `07:C098` | `03C098` | 8/16 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:BFFE`](../native-code/x2/x2-shared-02dcde.md) | `07:BFFE` | `03BFFE` | 16/16 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`07:C001`](../native-code/x2/x2-shared-02dcde.md) | `07:C001` | `03C001` | 16/16 | 2 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`00:D8EB`](../native-code/x2/x2-shared-02dcde.md) | `00:D8EB` | `0058EB` | 8/8 | 5 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`00:D3BA`](../native-code/x2/x2-shared-02dcde.md) | `00:D3BA` | `0053BA` | 8/16 | 3 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`00:D3C0`](../native-code/x2/x2-shared-02dcde.md) | `00:D3C0` | `0053C0` | 8/16 | 3 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+| X2 | [`00:D3C3`](../native-code/x2/x2-shared-02dcde.md) | `00:D3C3` | `0053C3` | 8/16 | 3 | — | B74. Detached-shell fractions, facing, ground contacts and final submission |
+
+## X1 stage 06 Thunder Slimer approach, room hold, airborne capture, two releases and four bolts
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:F69B`](../native-code/x1/x1-shared-81f708.md) | `81:F69B` | `00F69B` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F69D`](../native-code/x1/x1-shared-81f708.md) | `81:F69D` | `00F69D` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6A0`](../native-code/x1/x1-shared-81f708.md) | `81:F6A0` | `00F6A0` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6A8`](../native-code/x1/x1-shared-81f708.md) | `81:F6A8` | `00F6A8` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6B3`](../native-code/x1/x1-shared-81f708.md) | `81:F6B3` | `00F6B3` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6BF`](../native-code/x1/x1-shared-81f708.md) | `81:F6BF` | `00F6BF` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6C7`](../native-code/x1/x1-shared-81f708.md) | `81:F6C7` | `00F6C7` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6CC`](../native-code/x1/x1-shared-81f708.md) | `81:F6CC` | `00F6CC` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6D3`](../native-code/x1/x1-shared-81f708.md) | `81:F6D3` | `00F6D3` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6D8`](../native-code/x1/x1-shared-81f708.md) | `81:F6D8` | `00F6D8` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6E0`](../native-code/x1/x1-shared-81f708.md) | `81:F6E0` | `00F6E0` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6E5`](../native-code/x1/x1-shared-81f708.md) | `81:F6E5` | `00F6E5` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6ED`](../native-code/x1/x1-shared-81f708.md) | `81:F6ED` | `00F6ED` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6F2`](../native-code/x1/x1-shared-81f708.md) | `81:F6F2` | `00F6F2` | 8/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F6F5`](../native-code/x1/x1-shared-81f708.md) | `81:F6F5` | `00F6F5` | 8/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F701`](../native-code/x1/x1-shared-81f708.md) | `81:F701` | `00F701` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F705`](../native-code/x1/x1-shared-81f708.md) | `81:F705` | `00F705` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F708`](../native-code/x1/x1-shared-81f708.md) | `81:F708` | `00F708` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`81:F70D`](../native-code/x1/x1-shared-81f708.md) | `81:F70D` | `00F70D` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC3E`](../native-code/x1/x1-shared-81f708.md) | `88:EC3E` | `046C3E` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC45`](../native-code/x1/x1-shared-81f708.md) | `88:EC45` | `046C45` | 16/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC4B`](../native-code/x1/x1-shared-81f708.md) | `88:EC4B` | `046C4B` | 16/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC52`](../native-code/x1/x1-shared-81f708.md) | `88:EC52` | `046C52` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC5D`](../native-code/x1/x1-shared-81f708.md) | `88:EC5D` | `046C5D` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC65`](../native-code/x1/x1-shared-81f708.md) | `88:EC65` | `046C65` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC6A`](../native-code/x1/x1-shared-81f708.md) | `88:EC6A` | `046C6A` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC75`](../native-code/x1/x1-shared-81f708.md) | `88:EC75` | `046C75` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC7D`](../native-code/x1/x1-shared-81f708.md) | `88:EC7D` | `046C7D` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC99`](../native-code/x1/x1-shared-81f708.md) | `88:EC99` | `046C99` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`88:EC9B`](../native-code/x1/x1-shared-81f708.md) | `88:EC9B` | `046C9B` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`80:E023`](../native-code/x1/x1-shared-81f708.md) | `80:E023` | `006023` | 8/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`84:B404`](../native-code/x1/x1-shared-81f708.md) | `84:B404` | `023404` | 16/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`84:B40A`](../native-code/x1/x1-shared-81f708.md) | `84:B40A` | `02340A` | 16/8 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`80:D56B`](../native-code/x1/x1-shared-81f708.md) | `80:D56B` | `00556B` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`80:D56E`](../native-code/x1/x1-shared-81f708.md) | `80:D56E` | `00556E` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`80:D579`](../native-code/x1/x1-shared-81f708.md) | `80:D579` | `005579` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`80:D57C`](../native-code/x1/x1-shared-81f708.md) | `80:D57C` | `00557C` | 16/16 | 1 | — | Thunder Slimer approach through both camera rectangles and the ladder |
+| X1 | [`84:B1FD`](../native-code/x1/x1-shared-84b64d.md) | `84:B1FD` | `0231FD` | 16/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B202`](../native-code/x1/x1-shared-84b64d.md) | `84:B202` | `023202` | 16/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B20E`](../native-code/x1/x1-shared-84b64d.md) | `84:B20E` | `02320E` | 16/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B215`](../native-code/x1/x1-shared-84b64d.md) | `84:B215` | `023215` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:9FE8`](../native-code/x1/x1-shared-84b64d.md) | `84:9FE8` | `021FE8` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:9FEE`](../native-code/x1/x1-shared-84b64d.md) | `84:9FEE` | `021FEE` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B228`](../native-code/x1/x1-shared-84b64d.md) | `84:B228` | `023228` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B22C`](../native-code/x1/x1-shared-84b64d.md) | `84:B22C` | `02322C` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B236`](../native-code/x1/x1-shared-84b64d.md) | `84:B236` | `023236` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B23D`](../native-code/x1/x1-shared-84b64d.md) | `84:B23D` | `02323D` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B243`](../native-code/x1/x1-shared-84b64d.md) | `84:B243` | `023243` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B249`](../native-code/x1/x1-shared-84b64d.md) | `84:B249` | `023249` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B259`](../native-code/x1/x1-shared-84b64d.md) | `84:B259` | `023259` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:9FFE`](../native-code/x1/x1-shared-84b64d.md) | `84:9FFE` | `021FFE` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:A004`](../native-code/x1/x1-shared-84b64d.md) | `84:A004` | `022004` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B62E`](../native-code/x1/x1-shared-84b64d.md) | `84:B62E` | `02362E` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B630`](../native-code/x1/x1-shared-84b64d.md) | `84:B630` | `023630` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B636`](../native-code/x1/x1-shared-84b64d.md) | `84:B636` | `023636` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B638`](../native-code/x1/x1-shared-84b64d.md) | `84:B638` | `023638` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B642`](../native-code/x1/x1-shared-84b64d.md) | `84:B642` | `023642` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B647`](../native-code/x1/x1-shared-84b64d.md) | `84:B647` | `023647` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B649`](../native-code/x1/x1-shared-84b64d.md) | `84:B649` | `023649` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B64B`](../native-code/x1/x1-shared-84b64d.md) | `84:B64B` | `02364B` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B64D`](../native-code/x1/x1-shared-84b64d.md) | `84:B64D` | `02364D` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B654`](../native-code/x1/x1-shared-84b64d.md) | `84:B654` | `023654` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B657`](../native-code/x1/x1-shared-84b64d.md) | `84:B657` | `023657` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B65C`](../native-code/x1/x1-shared-84b64d.md) | `84:B65C` | `02365C` | 8/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B660`](../native-code/x1/x1-shared-84b64d.md) | `84:B660` | `023660` | 8/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B665`](../native-code/x1/x1-shared-84b64d.md) | `84:B665` | `023665` | 8/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B669`](../native-code/x1/x1-shared-84b64d.md) | `84:B669` | `023669` | 8/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B66D`](../native-code/x1/x1-shared-84b64d.md) | `84:B66D` | `02366D` | 8/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B679`](../native-code/x1/x1-shared-84b64d.md) | `84:B679` | `023679` | 16/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B682`](../native-code/x1/x1-shared-84b64d.md) | `84:B682` | `023682` | 16/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B689`](../native-code/x1/x1-shared-84b64d.md) | `84:B689` | `023689` | 16/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`84:B690`](../native-code/x1/x1-shared-84b64d.md) | `84:B690` | `023690` | 8/16 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8BD`](../native-code/x1/x1-shared-84b64d.md) | `83:A8BD` | `01A8BD` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8BF`](../native-code/x1/x1-shared-84b64d.md) | `83:A8BF` | `01A8BF` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8C8`](../native-code/x1/x1-shared-84b64d.md) | `83:A8C8` | `01A8C8` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8D2`](../native-code/x1/x1-shared-84b64d.md) | `83:A8D2` | `01A8D2` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8D9`](../native-code/x1/x1-shared-84b64d.md) | `83:A8D9` | `01A8D9` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8E9`](../native-code/x1/x1-shared-84b64d.md) | `83:A8E9` | `01A8E9` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8F3`](../native-code/x1/x1-shared-84b64d.md) | `83:A8F3` | `01A8F3` | 8/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A8FE`](../native-code/x1/x1-shared-84b64d.md) | `83:A8FE` | `01A8FE` | 16/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A904`](../native-code/x1/x1-shared-84b64d.md) | `83:A904` | `01A904` | 16/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A90C`](../native-code/x1/x1-shared-84b64d.md) | `83:A90C` | `01A90C` | 16/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A911`](../native-code/x1/x1-shared-84b64d.md) | `83:A911` | `01A911` | 16/8 | 1 | — | Thunder Slimer admits four shots during camera convergence at full HP |
+| X1 | [`83:A927`](../native-code/x1/x1-shared-83a94f.md) | `83:A927` | `01A927` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A92D`](../native-code/x1/x1-shared-83a94f.md) | `83:A92D` | `01A92D` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A934`](../native-code/x1/x1-shared-83a94f.md) | `83:A934` | `01A934` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A936`](../native-code/x1/x1-shared-83a94f.md) | `83:A936` | `01A936` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A93B`](../native-code/x1/x1-shared-83a94f.md) | `83:A93B` | `01A93B` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A93D`](../native-code/x1/x1-shared-83a94f.md) | `83:A93D` | `01A93D` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A941`](../native-code/x1/x1-shared-83a94f.md) | `83:A941` | `01A941` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A945`](../native-code/x1/x1-shared-83a94f.md) | `83:A945` | `01A945` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A949`](../native-code/x1/x1-shared-83a94f.md) | `83:A949` | `01A949` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A94D`](../native-code/x1/x1-shared-83a94f.md) | `83:A94D` | `01A94D` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A94F`](../native-code/x1/x1-shared-83a94f.md) | `83:A94F` | `01A94F` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A952`](../native-code/x1/x1-shared-83a94f.md) | `83:A952` | `01A952` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A956`](../native-code/x1/x1-shared-83a94f.md) | `83:A956` | `01A956` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A95F`](../native-code/x1/x1-shared-83a94f.md) | `83:A95F` | `01A95F` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A96D`](../native-code/x1/x1-shared-83a94f.md) | `83:A96D` | `01A96D` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A971`](../native-code/x1/x1-shared-83a94f.md) | `83:A971` | `01A971` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A987`](../native-code/x1/x1-shared-83a94f.md) | `83:A987` | `01A987` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A98D`](../native-code/x1/x1-shared-83a94f.md) | `83:A98D` | `01A98D` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A997`](../native-code/x1/x1-shared-83a94f.md) | `83:A997` | `01A997` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A99B`](../native-code/x1/x1-shared-83a94f.md) | `83:A99B` | `01A99B` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A99E`](../native-code/x1/x1-shared-83a94f.md) | `83:A99E` | `01A99E` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A9A9`](../native-code/x1/x1-shared-83a94f.md) | `83:A9A9` | `01A9A9` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A9AF`](../native-code/x1/x1-shared-83a94f.md) | `83:A9AF` | `01A9AF` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A9B9`](../native-code/x1/x1-shared-83a94f.md) | `83:A9B9` | `01A9B9` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A9C2`](../native-code/x1/x1-shared-83a94f.md) | `83:A9C2` | `01A9C2` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:A9C6`](../native-code/x1/x1-shared-83a94f.md) | `83:A9C6` | `01A9C6` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AB4F`](../native-code/x1/x1-shared-83a94f.md) | `83:AB4F` | `01AB4F` | 16/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AB53`](../native-code/x1/x1-shared-83a94f.md) | `83:AB53` | `01AB53` | 16/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAB5`](../native-code/x1/x1-shared-83a94f.md) | `83:AAB5` | `01AAB5` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AABD`](../native-code/x1/x1-shared-83a94f.md) | `83:AABD` | `01AABD` | 16/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAC4`](../native-code/x1/x1-shared-83a94f.md) | `83:AAC4` | `01AAC4` | 16/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AACD`](../native-code/x1/x1-shared-83a94f.md) | `83:AACD` | `01AACD` | 16/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAD7`](../native-code/x1/x1-shared-83a94f.md) | `83:AAD7` | `01AAD7` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AADC`](../native-code/x1/x1-shared-83a94f.md) | `83:AADC` | `01AADC` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAE3`](../native-code/x1/x1-shared-83a94f.md) | `83:AAE3` | `01AAE3` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAE5`](../native-code/x1/x1-shared-83a94f.md) | `83:AAE5` | `01AAE5` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAE9`](../native-code/x1/x1-shared-83a94f.md) | `83:AAE9` | `01AAE9` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAEC`](../native-code/x1/x1-shared-83a94f.md) | `83:AAEC` | `01AAEC` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AAF3`](../native-code/x1/x1-shared-83a94f.md) | `83:AAF3` | `01AAF3` | 8/8 | 1 | — | Airborne goo claims the player while the room seal is still active |
+| X1 | [`83:AA6A`](../native-code/x1/x1-shared-83aa94.md) | `83:AA6A` | `01AA6A` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA75`](../native-code/x1/x1-shared-83aa94.md) | `83:AA75` | `01AA75` | 16/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA77`](../native-code/x1/x1-shared-83aa94.md) | `83:AA77` | `01AA77` | 16/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA80`](../native-code/x1/x1-shared-83aa94.md) | `83:AA80` | `01AA80` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA84`](../native-code/x1/x1-shared-83aa94.md) | `83:AA84` | `01AA84` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA88`](../native-code/x1/x1-shared-83aa94.md) | `83:AA88` | `01AA88` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA91`](../native-code/x1/x1-shared-83aa94.md) | `83:AA91` | `01AA91` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA94`](../native-code/x1/x1-shared-83aa94.md) | `83:AA94` | `01AA94` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA96`](../native-code/x1/x1-shared-83aa94.md) | `83:AA96` | `01AA96` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA9A`](../native-code/x1/x1-shared-83aa94.md) | `83:AA9A` | `01AA9A` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AA9D`](../native-code/x1/x1-shared-83aa94.md) | `83:AA9D` | `01AA9D` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAA3`](../native-code/x1/x1-shared-83aa94.md) | `83:AAA3` | `01AAA3` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAA8`](../native-code/x1/x1-shared-83aa94.md) | `83:AAA8` | `01AAA8` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAAA`](../native-code/x1/x1-shared-83aa94.md) | `83:AAAA` | `01AAAA` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAAC`](../native-code/x1/x1-shared-83aa94.md) | `83:AAAC` | `01AAAC` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAAE`](../native-code/x1/x1-shared-83aa94.md) | `83:AAAE` | `01AAAE` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAB2`](../native-code/x1/x1-shared-83aa94.md) | `83:AAB2` | `01AAB2` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB38`](../native-code/x1/x1-shared-83aa94.md) | `83:AB38` | `01AB38` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB3F`](../native-code/x1/x1-shared-83aa94.md) | `83:AB3F` | `01AB3F` | 16/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB44`](../native-code/x1/x1-shared-83aa94.md) | `83:AB44` | `01AB44` | 16/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAF6`](../native-code/x1/x1-shared-83aa94.md) | `83:AAF6` | `01AAF6` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AAFE`](../native-code/x1/x1-shared-83aa94.md) | `83:AAFE` | `01AAFE` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB02`](../native-code/x1/x1-shared-83aa94.md) | `83:AB02` | `01AB02` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB08`](../native-code/x1/x1-shared-83aa94.md) | `83:AB08` | `01AB08` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB0F`](../native-code/x1/x1-shared-83aa94.md) | `83:AB0F` | `01AB0F` | 8/8 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB13`](../native-code/x1/x1-shared-83aa94.md) | `83:AB13` | `01AB13` | 8/16 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`83:AB16`](../native-code/x1/x1-shared-83aa94.md) | `83:AB16` | `01AB16` | 8/16 | 1 | — | Thunder Slimer release by ordinary zero and by an edge after wrap |
+| X1 | [`81:8165`](../native-code/x1/x1-shared-8184c0.md) | `81:8165` | `008165` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`80:D230`](../native-code/x1/x1-shared-8184c0.md) | `80:D230` | `005230` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:84BE`](../native-code/x1/x1-shared-8184c0.md) | `81:84BE` | `0084BE` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:84C0`](../native-code/x1/x1-shared-8184c0.md) | `81:84C0` | `0084C0` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:84C2`](../native-code/x1/x1-shared-8184c0.md) | `81:84C2` | `0084C2` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:84C5`](../native-code/x1/x1-shared-8184c0.md) | `81:84C5` | `0084C5` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:9E99`](../native-code/x1/x1-shared-8184c0.md) | `81:9E99` | `009E99` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:9EA0`](../native-code/x1/x1-shared-8184c0.md) | `81:9EA0` | `009EA0` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:9EE6`](../native-code/x1/x1-shared-8184c0.md) | `81:9EE6` | `009EE6` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:84D6`](../native-code/x1/x1-shared-8184c0.md) | `81:84D6` | `0084D6` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:965C`](../native-code/x1/x1-shared-8184c0.md) | `81:965C` | `00965C` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:9662`](../native-code/x1/x1-shared-8184c0.md) | `81:9662` | `009662` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:9476`](../native-code/x1/x1-shared-8184c0.md) | `81:9476` | `009476` | 8/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:9478`](../native-code/x1/x1-shared-8184c0.md) | `81:9478` | `009478` | 8/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:95F4`](../native-code/x1/x1-shared-8184c0.md) | `81:95F4` | `0095F4` | 8/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`81:A23A`](../native-code/x1/x1-shared-8184c0.md) | `81:A23A` | `00A23A` | 16/8 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:96C5`](../native-code/x1/x1-shared-8184c0.md) | `84:96C5` | `0216C5` | 16/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:96CA`](../native-code/x1/x1-shared-8184c0.md) | `84:96CA` | `0216CA` | 16/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:96CE`](../native-code/x1/x1-shared-8184c0.md) | `84:96CE` | `0216CE` | 8/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:9E6E`](../native-code/x1/x1-shared-8184c0.md) | `84:9E6E` | `021E6E` | 8/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:9E75`](../native-code/x1/x1-shared-8184c0.md) | `84:9E75` | `021E75` | 8/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:9E7F`](../native-code/x1/x1-shared-8184c0.md) | `84:9E7F` | `021E7F` | 8/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:9E8F`](../native-code/x1/x1-shared-8184c0.md) | `84:9E8F` | `021E8F` | 8/16 | 1 | — | Player actions under grounded goo and the later floor correction |
+| X1 | [`84:B157`](../native-code/x1/x1-shared-81b500.md) | `84:B157` | `023157` | 16/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B15E`](../native-code/x1/x1-shared-81b500.md) | `84:B15E` | `02315E` | 16/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B163`](../native-code/x1/x1-shared-81b500.md) | `84:B163` | `023163` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B167`](../native-code/x1/x1-shared-81b500.md) | `84:B167` | `023167` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B16F`](../native-code/x1/x1-shared-81b500.md) | `84:B16F` | `02316F` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B89F`](../native-code/x1/x1-shared-81b500.md) | `84:B89F` | `02389F` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B176`](../native-code/x1/x1-shared-81b500.md) | `84:B176` | `023176` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B17C`](../native-code/x1/x1-shared-81b500.md) | `84:B17C` | `02317C` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B185`](../native-code/x1/x1-shared-81b500.md) | `84:B185` | `023185` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B18C`](../native-code/x1/x1-shared-81b500.md) | `84:B18C` | `02318C` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B193`](../native-code/x1/x1-shared-81b500.md) | `84:B193` | `023193` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B197`](../native-code/x1/x1-shared-81b500.md) | `84:B197` | `023197` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B1A8`](../native-code/x1/x1-shared-81b500.md) | `84:B1A8` | `0231A8` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B1B0`](../native-code/x1/x1-shared-81b500.md) | `84:B1B0` | `0231B0` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B1B4`](../native-code/x1/x1-shared-81b500.md) | `84:B1B4` | `0231B4` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B1BE`](../native-code/x1/x1-shared-81b500.md) | `84:B1BE` | `0231BE` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B1C6`](../native-code/x1/x1-shared-81b500.md) | `84:B1C6` | `0231C6` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B1CC`](../native-code/x1/x1-shared-81b500.md) | `84:B1CC` | `0231CC` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B1D4`](../native-code/x1/x1-shared-81b500.md) | `84:B1D4` | `0231D4` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B5E4`](../native-code/x1/x1-shared-81b500.md) | `84:B5E4` | `0235E4` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B5EA`](../native-code/x1/x1-shared-81b500.md) | `84:B5EA` | `0235EA` | 8/16 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B5EF`](../native-code/x1/x1-shared-81b500.md) | `84:B5EF` | `0235EF` | 8/16 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B5F9`](../native-code/x1/x1-shared-81b500.md) | `84:B5F9` | `0235F9` | 16/16 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`84:B5FE`](../native-code/x1/x1-shared-81b500.md) | `84:B5FE` | `0235FE` | 16/16 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B49C`](../native-code/x1/x1-shared-81b500.md) | `81:B49C` | `00B49C` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4A2`](../native-code/x1/x1-shared-81b500.md) | `81:B4A2` | `00B4A2` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4B4`](../native-code/x1/x1-shared-81b500.md) | `81:B4B4` | `00B4B4` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4C5`](../native-code/x1/x1-shared-81b500.md) | `81:B4C5` | `00B4C5` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4C9`](../native-code/x1/x1-shared-81b500.md) | `81:B4C9` | `00B4C9` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4D3`](../native-code/x1/x1-shared-81b500.md) | `81:B4D3` | `00B4D3` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4D9`](../native-code/x1/x1-shared-81b500.md) | `81:B4D9` | `00B4D9` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4DB`](../native-code/x1/x1-shared-81b500.md) | `81:B4DB` | `00B4DB` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4E3`](../native-code/x1/x1-shared-81b500.md) | `81:B4E3` | `00B4E3` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4E8`](../native-code/x1/x1-shared-81b500.md) | `81:B4E8` | `00B4E8` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B4F9`](../native-code/x1/x1-shared-81b500.md) | `81:B4F9` | `00B4F9` | 16/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B500`](../native-code/x1/x1-shared-81b500.md) | `81:B500` | `00B500` | 16/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+| X1 | [`81:B508`](../native-code/x1/x1-shared-81b500.md) | `81:B508` | `00B508` | 8/8 | 1 | — | Two grid bolts, two proximity bolts and live damage on the fourth |
+
+## B75 X2 Crystal Snail takeoff, staged rotation and pre-sweep trail records
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:B81F`](../native-code/x2/x2-shared-07b9d0.md) | `07:B81F` | `03B81F` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B82E`](../native-code/x2/x2-shared-07b9d0.md) | `07:B82E` | `03B82E` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B832`](../native-code/x2/x2-shared-07b9d0.md) | `07:B832` | `03B832` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B837`](../native-code/x2/x2-shared-07b9d0.md) | `07:B837` | `03B837` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B841`](../native-code/x2/x2-shared-07b9d0.md) | `07:B841` | `03B841` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B84D`](../native-code/x2/x2-shared-07b9d0.md) | `07:B84D` | `03B84D` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B854`](../native-code/x2/x2-shared-07b9d0.md) | `07:B854` | `03B854` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B86B`](../native-code/x2/x2-shared-07b9d0.md) | `07:B86B` | `03B86B` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B86F`](../native-code/x2/x2-shared-07b9d0.md) | `07:B86F` | `03B86F` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B875`](../native-code/x2/x2-shared-07b9d0.md) | `07:B875` | `03B875` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B87B`](../native-code/x2/x2-shared-07b9d0.md) | `07:B87B` | `03B87B` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B89F`](../native-code/x2/x2-shared-07b9d0.md) | `07:B89F` | `03B89F` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B8A9`](../native-code/x2/x2-shared-07b9d0.md) | `07:B8A9` | `03B8A9` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B8AC`](../native-code/x2/x2-shared-07b9d0.md) | `07:B8AC` | `03B8AC` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B8B6`](../native-code/x2/x2-shared-07b9d0.md) | `07:B8B6` | `03B8B6` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B8BF`](../native-code/x2/x2-shared-07b9d0.md) | `07:B8BF` | `03B8BF` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B8CA`](../native-code/x2/x2-shared-07b9d0.md) | `07:B8CA` | `03B8CA` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B8CE`](../native-code/x2/x2-shared-07b9d0.md) | `07:B8CE` | `03B8CE` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BE74`](../native-code/x2/x2-shared-07b9d0.md) | `07:BE74` | `03BE74` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BE7E`](../native-code/x2/x2-shared-07b9d0.md) | `07:BE7E` | `03BE7E` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:C9C6`](../native-code/x2/x2-shared-07b9d0.md) | `08:C9C6` | `0449C6` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:C9DF`](../native-code/x2/x2-shared-07b9d0.md) | `08:C9DF` | `0449DF` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:C9F9`](../native-code/x2/x2-shared-07b9d0.md) | `08:C9F9` | `0449F9` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CA04`](../native-code/x2/x2-shared-07b9d0.md) | `08:CA04` | `044A04` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CA16`](../native-code/x2/x2-shared-07b9d0.md) | `08:CA16` | `044A16` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CA19`](../native-code/x2/x2-shared-07b9d0.md) | `08:CA19` | `044A19` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CA2F`](../native-code/x2/x2-shared-07b9d0.md) | `08:CA2F` | `044A2F` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CA41`](../native-code/x2/x2-shared-07b9d0.md) | `08:CA41` | `044A41` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CA56`](../native-code/x2/x2-shared-07b9d0.md) | `08:CA56` | `044A56` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CAD2`](../native-code/x2/x2-shared-07b9d0.md) | `08:CAD2` | `044AD2` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CAEB`](../native-code/x2/x2-shared-07b9d0.md) | `08:CAEB` | `044AEB` | 16/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CAF9`](../native-code/x2/x2-shared-07b9d0.md) | `08:CAF9` | `044AF9` | 8/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CB09`](../native-code/x2/x2-shared-07b9d0.md) | `08:CB09` | `044B09` | 16/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CB13`](../native-code/x2/x2-shared-07b9d0.md) | `08:CB13` | `044B13` | 16/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CB31`](../native-code/x2/x2-shared-07b9d0.md) | `08:CB31` | `044B31` | 16/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CB37`](../native-code/x2/x2-shared-07b9d0.md) | `08:CB37` | `044B37` | 16/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CB3A`](../native-code/x2/x2-shared-07b9d0.md) | `08:CB3A` | `044B3A` | 16/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B951`](../native-code/x2/x2-shared-07b9d0.md) | `07:B951` | `03B951` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B975`](../native-code/x2/x2-shared-07b9d0.md) | `07:B975` | `03B975` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B983`](../native-code/x2/x2-shared-07b9d0.md) | `07:B983` | `03B983` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B989`](../native-code/x2/x2-shared-07b9d0.md) | `07:B989` | `03B989` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B98D`](../native-code/x2/x2-shared-07b9d0.md) | `07:B98D` | `03B98D` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BDC6`](../native-code/x2/x2-shared-07b9d0.md) | `07:BDC6` | `03BDC6` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BE3C`](../native-code/x2/x2-shared-07b9d0.md) | `07:BE3C` | `03BE3C` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B992`](../native-code/x2/x2-shared-07b9d0.md) | `07:B992` | `03B992` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9A9`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9A9` | `03B9A9` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9C6`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9C6` | `03B9C6` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9CA`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9CA` | `03B9CA` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9D0`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9D0` | `03B9D0` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9D4`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9D4` | `03B9D4` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:E385`](../native-code/x2/x2-shared-07b9d0.md) | `08:E385` | `046385` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9EB`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9EB` | `03B9EB` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9ED`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9ED` | `03B9ED` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B9FC`](../native-code/x2/x2-shared-07b9d0.md) | `07:B9FC` | `03B9FC` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BA0B`](../native-code/x2/x2-shared-07b9d0.md) | `07:BA0B` | `03BA0B` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BA16`](../native-code/x2/x2-shared-07b9d0.md) | `07:BA16` | `03BA16` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C026`](../native-code/x2/x2-shared-07b9d0.md) | `07:C026` | `03C026` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C032`](../native-code/x2/x2-shared-07b9d0.md) | `07:C032` | `03C032` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:DA9C`](../native-code/x2/x2-shared-07b9d0.md) | `00:DA9C` | `005A9C` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:DAA7`](../native-code/x2/x2-shared-07b9d0.md) | `00:DAA7` | `005AA7` | 16/16 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:DAAE`](../native-code/x2/x2-shared-07b9d0.md) | `00:DAAE` | `005AAE` | 8/16 | 1 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C036`](../native-code/x2/x2-shared-07b9d0.md) | `07:C036` | `03C036` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C038`](../native-code/x2/x2-shared-07b9d0.md) | `07:C038` | `03C038` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C040`](../native-code/x2/x2-shared-07b9d0.md) | `07:C040` | `03C040` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C045`](../native-code/x2/x2-shared-07b9d0.md) | `07:C045` | `03C045` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C048`](../native-code/x2/x2-shared-07b9d0.md) | `07:C048` | `03C048` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C055`](../native-code/x2/x2-shared-07b9d0.md) | `07:C055` | `03C055` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C05A`](../native-code/x2/x2-shared-07b9d0.md) | `07:C05A` | `03C05A` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C060`](../native-code/x2/x2-shared-07b9d0.md) | `07:C060` | `03C060` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C06B`](../native-code/x2/x2-shared-07b9d0.md) | `07:C06B` | `03C06B` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C078`](../native-code/x2/x2-shared-07b9d0.md) | `07:C078` | `03C078` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C084`](../native-code/x2/x2-shared-07b9d0.md) | `07:C084` | `03C084` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C08A`](../native-code/x2/x2-shared-07b9d0.md) | `07:C08A` | `03C08A` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B696`](../native-code/x2/x2-shared-07b9d0.md) | `07:B696` | `03B696` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B6A0`](../native-code/x2/x2-shared-07b9d0.md) | `07:B6A0` | `03B6A0` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:B6A2`](../native-code/x2/x2-shared-07b9d0.md) | `07:B6A2` | `03B6A2` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:D00A`](../native-code/x2/x2-shared-07b9d0.md) | `00:D00A` | `00500A` | 16/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:D01C`](../native-code/x2/x2-shared-07b9d0.md) | `00:D01C` | `00501C` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:D028`](../native-code/x2/x2-shared-07b9d0.md) | `00:D028` | `005028` | 16/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`03:EAF5`](../native-code/x2/x2-shared-07b9d0.md) | `03:EAF5` | `01EAF5` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`03:EAFA`](../native-code/x2/x2-shared-07b9d0.md) | `03:EAFA` | `01EAFA` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`03:EBC5`](../native-code/x2/x2-shared-07b9d0.md) | `03:EBC5` | `01EBC5` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`03:EBC7`](../native-code/x2/x2-shared-07b9d0.md) | `03:EBC7` | `01EBC7` | 8/8 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`03:EBCF`](../native-code/x2/x2-shared-07b9d0.md) | `03:EBCF` | `01EBCF` | 8/8 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`03:EBD3`](../native-code/x2/x2-shared-07b9d0.md) | `03:EBD3` | `01EBD3` | 8/8 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:D9B2`](../native-code/x2/x2-shared-07b9d0.md) | `00:D9B2` | `0059B2` | 16/8 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:DB60`](../native-code/x2/x2-shared-07b9d0.md) | `00:DB60` | `005B60` | 16/8 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:DB62`](../native-code/x2/x2-shared-07b9d0.md) | `00:DB62` | `005B62` | 16/8 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BE7B`](../native-code/x2/x2-shared-07b9d0.md) | `07:BE7B` | `03BE7B` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:BE71`](../native-code/x2/x2-shared-07b9d0.md) | `07:BE71` | `03BE71` | 16/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:C9C1`](../native-code/x2/x2-shared-07b9d0.md) | `08:C9C1` | `0449C1` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:C9F0`](../native-code/x2/x2-shared-07b9d0.md) | `08:C9F0` | `0449F0` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CA32`](../native-code/x2/x2-shared-07b9d0.md) | `08:CA32` | `044A32` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CACD`](../native-code/x2/x2-shared-07b9d0.md) | `08:CACD` | `044ACD` | 8/8 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`08:CB16`](../native-code/x2/x2-shared-07b9d0.md) | `08:CB16` | `044B16` | 16/16 | 2 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C03D`](../native-code/x2/x2-shared-07b9d0.md) | `07:C03D` | `03C03D` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C04E`](../native-code/x2/x2-shared-07b9d0.md) | `07:C04E` | `03C04E` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C065`](../native-code/x2/x2-shared-07b9d0.md) | `07:C065` | `03C065` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C06D`](../native-code/x2/x2-shared-07b9d0.md) | `07:C06D` | `03C06D` | 8/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C073`](../native-code/x2/x2-shared-07b9d0.md) | `07:C073` | `03C073` | 8/16 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C081`](../native-code/x2/x2-shared-07b9d0.md) | `07:C081` | `03C081` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C087`](../native-code/x2/x2-shared-07b9d0.md) | `07:C087` | `03C087` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`07:C08D`](../native-code/x2/x2-shared-07b9d0.md) | `07:C08D` | `03C08D` | 16/16 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`03:EAC7`](../native-code/x2/x2-shared-07b9d0.md) | `03:EAC7` | `01EAC7` | 8/8 | 6 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
+| X2 | [`00:D9B6`](../native-code/x2/x2-shared-07b9d0.md) | `00:D9B6` | `0059B6` | 16/8 | 5 | — | B75. Crystal Snail trail origin and the three shell rotation requests |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

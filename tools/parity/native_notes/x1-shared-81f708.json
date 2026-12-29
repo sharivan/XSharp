@@ -1,0 +1,301 @@
+{
+  "id": "x1-shared-81f708",
+  "game": "X1",
+  "title": "Thunder Slimer approach through both camera rectangles and the ladder",
+  "summary": "X1 USA v1.0, $81:F708 at headerless file offset $00F708. Starting before marker 39 lets the scanner admit both the upper lock and the background controller. Descending the ladder admits the lower locks. The same run switches background pages, reaches the bottom corridor, admits marker 41 and publishes the room anchor.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-03.md",
+    "docs/parity/native-code/x1/x1-pool-f793-19.md",
+    "docs/parity/native-code/x1/x1-pool-f793-18.md",
+    "docs/parity/native-code/x1/x1-event-00.md",
+    "docs/parity/native-code/x1/x1-event-0d.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_slimer_anchor.py",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/SlimerProjectile.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "tools/parity/test_x1_slimer_goo.py"
+  ],
+  "blocks": [
+    {
+      "at": "81F69B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Logical event $00, DBR=$86.",
+      "notes": {
+        "81F69D": "Initialize or retest a rectangle.",
+        "81F6A0": "Camera retirement follows the player check."
+      }
+    },
+    {
+      "at": "81F6A8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage and subtype table.",
+      "notes": {
+        "81F6B3": "Twice the low subtype.",
+        "81F6BF": "Stage six selects the directory at $86:E58A.",
+        "81F6C7": "Subtypes four, five and six use $E93B, $E946 and $E951.",
+        "81F6CA": "Keep the rectangle pointer."
+      }
+    },
+    {
+      "at": "81F6CC",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Retest and execute selectors on every player match.",
+      "notes": {
+        "81F6D6": "The right bound is exclusive.",
+        "81F6DB": "The left bound is inclusive.",
+        "81F6E3": "The bottom bound is exclusive.",
+        "81F6E8": "The top bound is inclusive.",
+        "81F6ED": "Set convergence to two.",
+        "81F6F5": "Stop at a zero command.",
+        "81F701": "Load a destination from a four-byte record.",
+        "81F708": "Store the target value. The live camera limits can still differ.",
+        "81F70D": "Consider another command."
+      }
+    },
+    {
+      "at": "88EC85",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Event $0D during the downward crossing.",
+      "notes": {
+        "88EC8C": "Compare player Y with 768.",
+        "88EC91": "At equality select offset two.",
+        "88EC99": "No restart while the player remains on the same side."
+      }
+    },
+    {
+      "at": "88EC3C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First page request.",
+      "notes": {
+        "88EC45": "X zero.",
+        "88EC4B": "Y 1024.",
+        "88EC52": "Clear bit one before the transfer request."
+      }
+    },
+    {
+      "at": "88EC5A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second page request.",
+      "notes": {
+        "88EC5D": "Wait for completion of the first page.",
+        "88EC6A": "X 256."
+      }
+    },
+    {
+      "at": "88EC72",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Hold when the second request completes.",
+      "notes": {
+        "88EC7D": "Restore bit one.",
+        "88EC80": "Install the hold mode."
+      }
+    },
+    {
+      "at": "80E01E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Save and restore status.",
+      "notes": {
+        "80E023": "Mode twelve permits the later actor handoff.",
+        "80E029": "Clear the pending step."
+      }
+    },
+    {
+      "at": "84B3F3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Thunder Slimer publishes its direct page.",
+      "notes": {
+        "84B3F6": "No transfer outstanding.",
+        "84B3FD": "Require hold mode.",
+        "84B40E": "Pending owner $0E68."
+      }
+    },
+    {
+      "at": "80D55D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the owner after camera follow.",
+      "notes": {
+        "80D56E": "Camera left plus 72 minus body X.",
+        "80D57C": "Camera top plus 1112 minus body Y.",
+        "80D57F": "Clear the pending owner."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Camera event",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Saved rectangle address.",
+      "refs": [
+        "81F6CA",
+        "81F6CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E52",
+      "size": 2,
+      "meaning": "Convergence step.",
+      "refs": [
+        "81F6ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E89",
+      "size": 1,
+      "meaning": "Background mode.",
+      "refs": [
+        "80E023",
+        "84B3F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Pending page request.",
+      "refs": [
+        "88EC5A",
+        "88EC72",
+        "84B3F3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "One-visit owner.",
+      "refs": [
+        "84B40E",
+        "80D57F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E8D",
+      "size": 2,
+      "meaning": "Horizontal background origin.",
+      "refs": [
+        "88EC45",
+        "88EC65",
+        "88EC6A",
+        "80D56E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E90",
+      "size": 2,
+      "meaning": "Vertical background origin.",
+      "refs": [
+        "88EC4B",
+        "80D57C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81F6A4",
+      "width": 2,
+      "bank": "81",
+      "target": "81F6A8",
+      "use": "81F69D",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "81F6A6",
+      "width": 2,
+      "bank": "81",
+      "target": "81F6CC",
+      "use": "81F69D",
+      "meaning": "Retest."
+    },
+    {
+      "at": "81F6A1",
+      "width": 2,
+      "bank": "81",
+      "target": "81F712",
+      "use": "81F6A0",
+      "meaning": "Event retirement."
+    },
+    {
+      "at": "88EC56",
+      "width": 3,
+      "target": "80E02E",
+      "use": "88EC55",
+      "meaning": "First request."
+    },
+    {
+      "at": "88EC6E",
+      "width": 3,
+      "target": "80E02E",
+      "use": "88EC6D",
+      "meaning": "Second request."
+    },
+    {
+      "at": "88EC81",
+      "width": 3,
+      "target": "80E01E",
+      "use": "88EC80",
+      "meaning": "Hold."
+    },
+    {
+      "at": "86E592",
+      "width": 2,
+      "bank": "86",
+      "target": "86E93B",
+      "use": "81F6C7",
+      "meaning": "Stage six camera rectangle."
+    },
+    {
+      "at": "86E594",
+      "width": 2,
+      "bank": "86",
+      "target": "86E946",
+      "use": "81F6C7",
+      "meaning": "Stage six camera rectangle."
+    },
+    {
+      "at": "86E596",
+      "width": 2,
+      "bank": "86",
+      "target": "86E951",
+      "use": "81F6C7",
+      "meaning": "Stage six camera rectangle."
+    }
+  ],
+  "gaps": [
+    "Stage 06, checkpoint zero. Use the foreground and READY sequence from test_x1_chameleon_axemax and right through visit 215. Run the reset seed store and align once on the upper corridor at (2846,591), camera (2718,512) with horizontal bounds 0 and 2816 and vertical bounds 512. Only raw input and queue consumption follow. Visit numbers count scheduler calls. The route to that starting alignment, cartridge checks, device responses, interrupts and presentation remain outside the probes.",
+    "Use right through 333, down through 425, left through 523, right through 727 and no input through 747. The shared action and facing windows keep WRAM. Fall entry stops at $81:8526 and a separate suffix starts at $81:8542 with the CPU return stack intact. This occurs on visits 223, 268, 313, 418, 514 and 537 during the approach.",
+    "Marker 39 enters on visit 217 and marker 40 on 239. At (2977,655) on 306 the two writes request bottom 768 and left 2816. Live bounds still equal their starting values. Descending at X 3016 admits marker 36 on 346 and markers 34 and 35 on 373. The transition starts at Y 768 on 383. Shadow coordinates progress through (1408,704), (0,1280), (256,1280) and (256,1024) on 383, 384, 401 and 417.",
+    "At (2876,882) on 525 the next two writes request right 5376 and top 768 while live bounds remain 2816, 2816, 512 and 768. On visit 595 the camera is at (2849,768) and all four live limits match the lower corridor. The scanner claims marker 41 ($FACF) for the $03 body at (3126,929). There is no intervening repositioning between event 40 and the body.",
+    "Map programs four through six run on visits 596, 604 and 612. The first anchor handoff occurs on 621. From there the checks compare the two shadow words against the same visit's body and camera through visit 1101, including the subsequent conditional contact windows. Background transfer contents and visible color are untested."
+  ]
+}

@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 184 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 195 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -122,6 +122,8 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-slidame-kick` | [X2 Slidame and the next wall jump](../native-slidame-kick/README.md) |
 | `native-slidame-pressure` | [X2 Slidame trail pressure and field release](../native-slidame-pressure/README.md) |
 | `native-slimer-anchor` | [X1 Thunder Slimer and the held background](../native-slimer-anchor/README.md) |
+| `native-snail-capture` | [B73. X inside Crystal Snail's trap](../native-snail-capture/README.md) |
+| `native-snail-shell` | [B74. Crystal Snail's landing angle](../native-snail-shell/README.md) |
 | `native-snail-slide` | [Crystal Snail ice in X2](../native-snail-slide/README.md) |
 | `native-solar-chain` | [X2 Strike Chain and Sole Solar](../native-solar-chain/README.md) |
 | `native-solar-flight` | [X2 Sole Solar projectile flight](../native-solar-flight/README.md) |
@@ -168,9 +170,18 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x3-barrier-order` | [X3 body barrier on a charged Frost Shield release](../native-x3-barrier-order/README.md) |
 | `native-x3-buffalo-grab` | [X3 Blizzard Buffalo, release and contact damage](../native-x3-buffalo-grab/README.md) |
 | `native-x3-capsule-contact` | [X3 body chip capsule and first contact](../native-x3-capsule-contact/README.md) |
+| `native-x3-catfish-complete` | [P02 and P04 • X3 Catfish across the six recordings](../native-x3-catfish-complete/README.md) |
 | `native-x3-catfish-followers` | [P02 and P04 • Who owns the two unbound Catfish banks](../native-x3-catfish-followers/README.md) |
+| `native-x3-catfish-interlude` | [P04 • One Begin task across 36 interrupt reentries](../native-x3-catfish-interlude/README.md) |
+| `native-x3-catfish-managed-air` | [P04 • Air dash ownership and the first fall with Frost Shield](../native-x3-catfish-managed-air/README.md) |
+| `native-x3-catfish-managed-arm` | [P04 • Stored arm shots across the six Catfish recordings](../native-x3-catfish-managed-arm/README.md) |
+| `native-x3-catfish-managed-kicks` | [P04 • XSharp wall controllers across the six Catfish recordings](../native-x3-catfish-managed-kicks/README.md) |
 | `native-x3-catfish-opening` | [P04 • Catfish Begin at startup](../native-x3-catfish-opening/README.md) |
 | `native-x3-catfish-posts` | [P04 • Catfish tasks across the first two lost posts](../native-x3-catfish-posts/README.md) |
+| `native-x3-catfish-slots` | [P02 and P04 • Ground dash dust in the Catfish effect bank](../native-x3-catfish-slots/README.md) |
+| `native-x3-catfish-sparks` | [P04 • Four sources of X3 player effect $0B](../native-x3-catfish-sparks/README.md) |
+| `native-x3-catfish-wait` | [P04 • Begin from the first interrupted wait through the return to task zero](../native-x3-catfish-wait/README.md) |
+| `native-x3-catfish-wall-effects` | [P04 • Who owns small effect $10 in Catfish](../native-x3-catfish-wall-effects/README.md) |
 | `native-x3-catfish-workers` | [P04 • Catfish's staging worker across 32 NMIs](../native-x3-catfish-workers/README.md) |
 | `native-x3-contact-mirror` | [X3 contact offsets and Earth Commander arcs](../native-x3-contact-mirror/README.md) |
 | `native-x3-current-motors` | [X3 stage 04 current motor contacts](../native-x3-current-motors/README.md) |
