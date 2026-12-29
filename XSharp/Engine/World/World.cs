@@ -82,7 +82,8 @@ public partial class World : IDisposable
 
     internal void RenderBackground(int layer, IBackgroundScrollSource scroll)
     {
-        if (scroll is not Entities.Logical.X3BeetleSky sky || !Engine.DrawBeetleScenery(layer, sky))
+        if ((scroll is not Entities.Logical.X3BeetleSky sky || !Engine.DrawBeetleScenery(layer, sky)) &&
+            (scroll is not X2OstrichBands bands || !Engine.DrawOstrichBands(layer, bands)))
             BackgroundLayout.RenderGrid(BackgroundLayout, layer, scroll);
         foreach (var extra in DecorativeLayers)
             if (extra.Background && extra.AboveActors == (layer == 1)) extra.Render(Engine);

@@ -504,6 +504,8 @@ internal sealed partial class JsonLevelLoader
             create(engine);
         X1StageSlotMarker.PlaceNative(engine, package);
         if (HasStagScenery) X2Bg3ScrollSlot.PlaceNative(engine, package);
+        if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
+            X2OstrichBands.PlaceNative(engine, package);
     }
 
     internal void Apply(BaseEngine engine)
@@ -750,7 +752,10 @@ internal sealed partial class JsonLevelLoader
         }
         PreparePropellerTransfers(engine);
         if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
+        {
             engine.PrepareOstrichSand();
+            engine.PrepareOstrichBands();
+        }
         if (Game == Content.OriginalGame.X2 && Stage is 8 or 12 && NativeBackdrop.HasValue)
             engine.PrepareGatorOil();
     }

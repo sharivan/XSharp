@@ -13,9 +13,14 @@ using Body = XSharp.Bosses.X2.OverdriveOstrichControl;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class OverdriveOstrich : X2Maverick
+public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
 {
     public override byte RematchCheckpoint => 8;
+    // $08:E7F1 selects mode two on admission. The approach passes
+    // above BG2 and behind BG1 until the primary body takes over.
+    bool IX2OstrichArena.InterleaveMaps => !Rematch && Control.Mode >= Body.State.Approach;
+    public override byte? OriginalObjectPriority => !Rematch && Runner is { Active: true }
+        ? (byte)0 : base.OriginalObjectPriority;
     private const string Overlay = "Overlay-5E";
 
     [Precache]
