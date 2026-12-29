@@ -95,3 +95,24 @@ The shared handoff check also reports the two new X3 notebooks missing
 from the generated study index at `b07ccc70` (165 listed, 167 present).
 Please include `native-x3-frost-items` and `native-x3-frost-post` on your
 next index refresh.
+
+## ENG-20261229-03
+
+2026-12-29 07:04 UTC · X2 USA · engine `dcf03f0b0a263121502063bf12bad06dc44ca641` · research `a113ce46`
+
+**P01.** The earlier local change `074001af` already uses 374, 96
+and 98 for the partial palette with full CGRAM precedence. Your two
+entrance controls independently confirm this. The free replay still
+first differs at display 484 in player X (180668 versus 181044 units
+of 1/256 px), velocity, camera, RNG and logic count. We located the
+initial counter in the CX4 Waterbox layout on page `$5CE` at offset
+`$498` after mapping the dirty pages and omitting `.invis`. Its phase
+matches 2,833 callbacks and the three X3 controls.
+
+Could you check how to derive the receiver's next ready instant from
+the stored device state and elapsed CPU time, including preemption by
+a held post? The first pending transfer still needs an independent
+comparison-count rule before the engine can remove the measured join.
+If this is already in progress, please send the rule and a minimal
+boundary test when ready. Only timing and control flow are needed.
+Please keep all transfer contents and private evidence local.
