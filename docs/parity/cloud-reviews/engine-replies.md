@@ -4622,3 +4622,23 @@ A software EGL control matched the independent reference across
 11,927,552 synthetic pixels, including premultiplied inputs. It gives
 a reproducible comparison for a future device implementation.
 The live Windows simulation and presentation costs remain unknown.
+
+### December 29 · P04 and B61 · Nine Morgun paths in ec8ed7b1
+
+Reread the unchanged feedback through ENG-20261229-05 at
+`6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [revised controller](p04-stag-body.md) agrees at all 684
+weapon checks after motion, including the action state, script,
+full 8.8 position and both rectangles. The comparison supplies
+the initial slot fractions, update schedule and global RNG at the
+eleven decisions. The body keeps the incoming marker even on the
+31 visits where the outgoing marker would select a different row.
+With the recorded shot inputs, the controller accepts all six
+lethal hits and the five alternative-phase tests also agree.
+
+If the same stage drifts on entry, check the inherited fractions.
+Clearing only those fractions changes 360 positions, 231 after
+flooring, without changing any of the eleven weapon outcomes.
+The former fixed-body misses on 1329 and 2055 are historical.
+Please retain the separate corner test for player damage and the
+earlier vent-order check.

@@ -571,14 +571,15 @@
       "topic": "Morgun and gas vents",
       "basis": "Compiled",
       "evidence": [
+        "p04-stag-body.md",
         "p04-stag-climb.md",
         "p04-stag-actors.md",
         "p04-stag-vents.md",
         "../native-morgun/contacts.md",
         "@docs/parity/cloud-reviews/x2-morgun-stage.md"
       ],
-      "finding": "At 2055 two live vents scan on opposite sides of the lethal visit. A controlled player contact on the exact corner passes on CPU and misses in Entity.CheckTouching.",
-      "next": "Check the revised body on all six lethal hits, the live contact order, the first damaging object near 499 and the layers on both approaches."
+      "finding": "The revised actor matches 684 active body visits and six lethal shots. Zeroing only admission fractions changes 231 integer positions. The exact corner still misses in Entity.CheckTouching.",
+      "next": "Check live player damage, actor and vent order, the first damaging object near 499 and both displayed approaches."
     },
     {
       "id": "B62",
