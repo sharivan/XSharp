@@ -33,6 +33,14 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
     private EntityReference<AxeMaxTrunkHurtbox> hurtbox;
     private bool? initiallyStacked;
 
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool waitingForLaunch;
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool Settling { get; private set; }
+    private bool OriginalPile => TrunkBase?.AxeMax?.DeferPile == true;
+    public override int ControllerPriority => OriginalPile ? AxeMaxTrunkBase.ProjectilePriority(this) : base.ControllerPriority;
+
+
     public AxeMaxTrunkBase TrunkBase
     {
         get => trunkBase;
@@ -69,7 +77,8 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
 
     public bool Thrown => State == AxeMaxTrunkState.THROWN;
 
-    public bool Ready => Idle && PixelOrigin.Y == TrunkBase.GetTrunkPositionFromIndex(TrunkIndex).Y && Landed;
+    public bool Ready => Idle && !Settling && TrunkIndex >= 0 &&
+        PixelOrigin.Y == TrunkBase.GetTrunkPositionFromIndex(TrunkIndex).Y && (OriginalPile || Landed);
 
     public AxeMaxTrunk()
     {
@@ -115,6 +124,19 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         SelectQueue(4);
         var origin = PixelOrigin;
         var targetOrigin = TrunkBase.GetTrunkPositionFromIndex(TrunkIndex);
+        if (Settling)
+        {
+            // $81:B286..B2B3. The lower resting height belongs to the
+            // projectile. A departing sibling cannot support this log.
+            Velocity = (0, Velocity.Y + FixedSingle.FromSubpixels(64));
+            Origin += Velocity;
+            if (PixelOrigin.Y >= targetOrigin.Y)
+            {
+                Origin += (0, targetOrigin.Y - PixelOrigin.Y);
+                Settling = false;
+            }
+            return;
+        }
 
         if (TrunkBase.Landed && (TrunkBase.AxeMax.Lumberjack == null || !TrunkBase.AxeMax.Lumberjack.Throwing) && origin.Y > targetOrigin.Y)
             State = AxeMaxTrunkState.RISING;
@@ -182,12 +204,43 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
             return;
 
         TrunkBase.ThrownTrunkCount++;
+        if (OriginalPile)
+        {
+            // The enemy changed the phase after the projectile scan.
+            // The first flight instruction belongs to the next visit.
+            waitingForLaunch = true;
+            TrunkIndex = -1;
+            SetCurrentAnimationByName("TrunkIdle");
+            return;
+        }
+        StartFlight();
+    }
+
+    private void StartFlight()
+    {
         Velocity = (Direction == Direction.LEFT ? -SPEED : SPEED, 0);
         Hurtbox.ContactDamage = AxeMaxTrunkHurtbox.CONTACT_DAMAGE;
     }
 
     private void OnThrown(EntityState state, long frameCounter)
     {
+        if (!waitingForLaunch) return;
+        waitingForLaunch = false;
+        SetCurrentAnimationByName("TrunkThrown");
+        StartFlight();
+    }
+
+    internal void Settle()
+    {
+        if (!Idle) return;
+        Settling = true;
+        Velocity = Vector.NULL_VECTOR;
+    }
+
+    protected override void DoPhysics()
+    {
+        if (waitingForLaunch || OriginalPile && Idle) return;
+        base.DoPhysics();
     }
 
     protected override Box GetHitbox()
@@ -224,6 +277,7 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         CollisionData = CollisionData.SOLID;
 
         DisplayQueue = 4;
+        waitingForLaunch = Settling = false;
         if (Engine.CurrentGame != Content.OriginalGame.X1) SendToBack();
 
         if (initiallyStacked ?? TrunkBase.FirstRegenerating)

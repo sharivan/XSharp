@@ -74,6 +74,7 @@ public class AxeMaxLumberjack : Enemy, IFSMEntity<AxeMaxLumberjackState>
 
     private void OnOriginalThink(EntityState state, long frameCounter)
     {
+        AxeMax.TrunkBase.PromoteUpper();
         if (Engine.FrameCounter != initializedFrame && OriginalControl.Advance(
             AxeMax.TrunkBase.IsReady, AxeMax.TrunkBase.TrunkPile.Count > 0, AxeMax.TrunkBase.ThrowTrunk))
             AxeMax.TrunkBase.NativeRegeneration.DelayAfterThrow();

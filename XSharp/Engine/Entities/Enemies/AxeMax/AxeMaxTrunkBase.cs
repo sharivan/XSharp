@@ -26,6 +26,18 @@ public class AxeMaxTrunkBase : Sprite, IPlayerSolidContactSource
 
     private EntityReference<AxeMax> axeMax;
     private List<EntityReference<AxeMaxTrunk>> trunkPile;
+    // $80:D257 visits the projectiles in record order before $80:D271
+    // runs the regular enemies. The unbounded allocator preserves creation
+    // order within this pass. Legacy placements keep their editor behavior.
+    internal static int ProjectilePriority(Sprite actor)
+    {
+        if (actor.CameraEventSlotAddress is >= 0x1428 and < 0x1628)
+            return -9 + (actor.CameraEventSlotAddress - 0x1428) / 64;
+        return Engine.UpdatePlayerPhysicsBeforeActors && Engine.CurrentGame == OriginalGame.X1 ? -1 : 0;
+    }
+
+    public override int ControllerPriority => AxeMax?.DeferPile == true ? ProjectilePriority(this) : base.ControllerPriority;
+
     internal BitSet readyTrunks;
     public X1AxeMaxRegeneration NativeRegeneration { get; } = new();
 
@@ -111,6 +123,7 @@ public class AxeMaxTrunkBase : Sprite, IPlayerSolidContactSource
             return true;
         if (!slots.TryReserveUntilDeath(actor, out var slot))
             return false;
+        actor.CameraEventSlotAddress = slot.Address;
         actor.Origin = slot.ApplyFractions(actor.Origin);
         actor.Velocity = slots.RetainedVelocity(actor);
         return true;
@@ -268,6 +281,7 @@ public class AxeMaxTrunkBase : Sprite, IPlayerSolidContactSource
                 readyTrunks.Clear();
 
                 trunk.Throw(AxeMax.Direction);
+                if (AxeMax.DeferPile) return;
 
                 for (int i = 0; i < trunkPile.Count; i++)
                 {
@@ -287,6 +301,19 @@ public class AxeMaxTrunkBase : Sprite, IPlayerSolidContactSource
                 }
             }
         }
+    }
+
+    // $81:D252..D271. The old upper link survives the release. On the
+    // next body dispatch the surviving log takes the lower link and enters
+    // its independent descent, before the next projectile pass.
+    internal void PromoteUpper()
+    {
+        if (!AxeMax.DeferPile || trunkPile.Count == 0) return;
+        var survivor = trunkPile[0].Target;
+        if (survivor is not { TrunkIndex: 1, Alive: true, MarkedToRemove: false }) return;
+        survivor.TrunkIndex = 0;
+        readyTrunks.Clear();
+        survivor.Settle();
     }
 
     internal void NotifyTrunkReady(AxeMaxTrunk trunk)
@@ -311,6 +338,7 @@ public class AxeMaxTrunkBase : Sprite, IPlayerSolidContactSource
         {
             trunkPile.Remove(trunk);
             readyTrunks.Clear();
+            if (AxeMax.DeferPile) return;
 
             for (int i = 0; i < trunkPile.Count; i++)
             {
