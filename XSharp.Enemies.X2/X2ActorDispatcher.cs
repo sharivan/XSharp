@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Parity;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
@@ -460,14 +461,31 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         var shot = Engine.Entities.Create<SeaCanthllerProjectile>().Target;
         if (!projectileSlots.TryAllocate(shot.Index, out var slot))
             throw new InvalidOperationException("Projectile allocation changed during Sea Canthller's attack.");
-        shot.Origin = origin;
+        // The launcher writes only whole pixels. Both pending projectiles
+        // and initialized ones therefore expose the reused slot's fractions.
+        shot.Origin = slot.ApplyFractions(origin);
         shot.Encounter = Engine.Entities.GetReferenceTo(encounter);
         shot.Volley = volley;
         shot.Subtype = subtype;
-        shot.LaunchVelocity = velocity;
+        // $03:DE08 leaves the speed words in place. $01:D0C4 instead
+        // finishes bubble setup with a copy of the linked part's velocity.
+        shot.LaunchVelocity = volley && projectileSlots.UsesNativeSlots
+            ? new Vector(FixedSingle.FromSubpixels(unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1A))),
+                FixedSingle.FromSubpixels(-unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1C))))
+            : velocity;
         shot.AssignNativeSlot(slot);
         shot.Spawn();
         return true;
+    }
+
+    internal void ReleaseSeaCanthllerProjectile(SeaCanthllerProjectile shot, Vector velocity)
+    {
+        if (!shot.Spawning && projectileSlots.TryGetOwnedSlot(shot.Index, out _))
+        {
+            projectileSlots.WriteRetainedWord(shot.Index, 0x1A, unchecked((ushort) (velocity.X.RawValue >> 8)));
+            projectileSlots.WriteRetainedWord(shot.Index, 0x1C, unchecked((ushort) (-velocity.Y.RawValue >> 8)));
+        }
+        ReleaseProjectileSlot(shot);
     }
 
     internal void QueueScriverFragments(Vector origin, Direction direction)

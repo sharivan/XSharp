@@ -23,6 +23,8 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
     private Phase phase;
     private int burstTimer;
     private bool canHitDuringBurst;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool setupVisit;
 
     internal EntityReference<SeaCanthllerEncounter> Encounter { get; set; } = null!;
     internal bool Volley
@@ -65,12 +67,21 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
         KillOnOffscreen = false;
         motion.Initialize(Volley, Subtype, slot.ApplyFractions(Origin), LaunchVelocity);
         Synchronize();
-        Visible = false; // Initialization returns before the first draw.
+        Visible = false;
+        setupVisit = true;
     }
 
     protected override void OnThink()
     {
         base.OnThink();
+        // Completing the spawn and dispatching this slot share one visit.
+        // Neither initializer falls through to the flying routine.
+        if (setupVisit)
+        {
+            setupVisit = false;
+            return;
+        }
+
         switch (phase)
         {
             case Phase.Remove:
@@ -180,7 +191,7 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
 
     protected override void OnDeath()
     {
-        X2EnemyFactories.EnsureDispatcher(Engine).ReleaseProjectileSlot(this);
+        X2EnemyFactories.EnsureDispatcher(Engine).ReleaseSeaCanthllerProjectile(this, motion.Velocity);
         if (Volley)
             Encounter.Target?.ReleaseVolley();
         base.OnDeath();
