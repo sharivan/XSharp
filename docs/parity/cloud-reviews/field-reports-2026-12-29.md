@@ -88,6 +88,10 @@ path from `Morgun.FireOne` through `EntityFactory.TryCreate` to
 asset name. Check the first volley after loading, including when a previous
 attempt had no free slots. Never disable the gameplay preload guard.
 
+The [Morgun regression](x2-sandbox-recovery.md#stag-checkpoint-1-frame-17610)
+now covers 25 cases with the child discovered from the parent. The real
+checkpoint still needs a Windows DX11 run.
+
 ## R07. X2 Game Start ride, B107 and B160
 
 Received at 13:23 UTC. The screenshot shows X looking left on the bike
@@ -134,9 +138,11 @@ another similar pile hangs to the left and two smaller pieces are aloft.
 
 > Na fase do Moth, aparentemente alguns desses detritos que deveriam ser apenas parte do cenário, estão agindo como se fossem inimigos e causando dano ao X.
 
-Identify the object, its actual graphic and the handler that changes HP.
-Compare grounded and airborne pieces with real damaging projectiles before
-changing contact. A similar appearance alone does not establish the actor.
+[The magnetic scrap study](x2-magnetic-scrap.md) identifies the three
+graphics and the extra player damage call. Removing that call keeps
+16 HP on all 120 managed traversals. Pararoid's actual attack still
+has a separate contact path. The exact update in the supplied screenshot
+remains unidentified.
 
 ## R11. Hold frame advance to resume at normal speed, B163
 
@@ -147,6 +153,10 @@ Received at 13:31 UTC.
 A tap should still step exactly once. A sustained hold should switch to normal
 game timing after a short delay, then leave the game paused on release.
 Check keyboard repeat, focus loss, other pause commands and the configured binding.
+
+The initial press now steps once, a 500 ms hold uses normal game timing
+and releasing the key pauses again. Seven controller tests passed. Check
+the actual bindings and focus transitions on a desktop host.
 
 ## R12. Location of the sharp effect, B161
 
@@ -189,6 +199,10 @@ The log and dump contain `Inverted camera limits`. At the entrance edge
 of the corridor the packaged lock requests equal left and right bounds.
 Check how the native camera consumes that request, the following door
 transition and ordinary wider bounds. The earlier Stag crash is unrelated.
+
+[Native edge and door controls](x2-sandbox-recovery.md#morph-moth-checkpoint-3-frame-39425)
+show why the two target words can cross. The fixed camera suite passes
+45 cases. A desktop traversal is still open.
 
 ## R15. X2 weapon recontact and penetration, B167
 
@@ -250,6 +264,11 @@ had closed. This is a different request from Morgun's flame in R06.
 
 > Mais um crash, desta vez na fase do Ostrich enquanto pilotava a Ride Chaser proximo do final da fase. Me parece que suas últimas modificações foram um tanto descuidadas.
 
+[The graphics transfer](x2-sandbox-recovery.md#overdrive-ostrich-checkpoint-2-frame-24306)
+now uses the plane prepared while loading the map. All four tests of a
+missing optional plane and eight cases using packaged stage graphics passed.
+Check the original route again on DX11.
+
 ## R20. Recoverable sandbox failures, B171
 
 Received at 13:56 UTC. Review the failure boundary in R06, R14 and
@@ -264,3 +283,9 @@ Received at 13:57 UTC. Check the log, console and cases that warrant
 a notice during play. Avoid a repeated message on each update.
 
 > Os avisos obviamente seriam emitidos nos logs, no console e se necessário, na própria tela do jogo.
+
+The [recovery rules](x2-sandbox-recovery.md#what-can-keep-running) and
+[warning destinations](../../developer-console.md#engine-diagnostics) cover R20 and R21.
+Eighteen factory and log cases passed, including a closed console, a failed
+log path, rotation and a missed parent declaration. The in-game test checks
+the notice text. Screen rendering remains a desktop check.

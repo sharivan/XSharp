@@ -291,8 +291,25 @@ These calls accept messages before the console exists and from background jobs.
 A bounded queue delivers them on the engine thread, with distinct information,
 warning and error colors; the console need not be open. `engine.Logged` exposes
 each delivered `EngineLogEntry` (frame, severity, text, source) to other host sinks.
-The queue and visible log each retain at most 4096 entries/lines; overflow
-produces a warning rather than unbounded allocation or blocking simulation.
+The queue and visible log each retain at most 4096 entries or lines. Overflow
+produces a warning without blocking the simulation.
+
+The desktop game and LevelSandbox also write warnings and errors to
+`%LOCALAPPDATA%\XSharp\Logs\` on Windows. The first warning or error opens a
+file named for the host, UTC start time of the log and process ID. Each line
+records UTC time, game frame, severity, source and message. Line breaks in
+the message or source are escaped. The console may remain closed. A graphics
+restart keeps the session log. The writer rotates after reaching 2 MiB and
+keeps the previous segment with a `.1` suffix. If the folder or file becomes
+unavailable, the console reports that once and the session continues with
+the other log listeners. Logs are local and may contain private paths.
+
+When an optional spawn is skipped because a declaration was missed during
+level loading, the engine also shows a short notice in play. It reports this
+once per affected type per level. A missing optional scenery plane only
+needs the log and console. Regular camera locks require no warning.
+See [the X2 sandbox cases](parity/cloud-reviews/x2-sandbox-recovery.md)
+for the recovery boundaries.
 
 Lua uses the same sink:
 
