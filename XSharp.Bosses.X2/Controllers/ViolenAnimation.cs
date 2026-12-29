@@ -25,7 +25,8 @@ public static class ViolenAnimation
         new(3, new(8, 10), new(7, 10), new(6, 16), new(6, 16)),
         new(3, new(6, 10), new(7, 10), new(8, 16), new(8, 16)),
         new(4, new(10, 10), new(8, 10), new(9, 10), new(6, 10), new(6, 10)),
-        new(4, new(6, 10), new(9, 10), new(8, 10), new(10, 10), new(10, 10))
+        new(4, new(6, 10), new(9, 10), new(8, 10), new(10, 10), new(10, 10)),
+        new(0, new(1, 2), new(2, 9), new(1, 2), new(0, 5))
     ];
 
     public static bool Marker(int selector, int age) =>
@@ -45,7 +46,7 @@ public static class ViolenAnimation
     public static int AttachedPose(int selector, int age) => selector switch
     {
         1 => age switch { < 2 => 18, < 11 => 19, < 13 => 18, < 15 => 17, < 17 => 20, _ => 17 },
-        2 => age switch { < 2 => 18, < 11 => 19, < 13 => 18, _ => 17 },
+        2 or 11 => age switch { < 2 => 18, < 11 => 19, < 13 => 18, _ => 17 },
         4 => 21,
         5 => age is >= 2 and < 6 ? 22 : 21,
         6 => age is >= 4 and < 8 ? 21 : 22,

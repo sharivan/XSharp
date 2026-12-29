@@ -3,13 +3,17 @@ using Motion = XSharp.Bosses.X2.ViolenFlail.Motion;
 
 namespace XSharp.Bosses.X2;
 
-/// <summary>Stage 09, $29:A295. Positions are signed 8.8 world coordinates
-/// with positive speed upward. The initial room has a different block cycle
-/// and no roaming Hunter assignment or equipment award.</summary>
+/// <summary>$29:A295. The roaming and fortress bodies share the flail
+/// and collision passes. Positions are in 1/256 pixels, with positive speed
+/// upward. The fortress has its own opening, attack table and exit.</summary>
 [XSharp.Serialization.Serializable]
 public sealed class ViolenControl
 {
-    public enum Phase { Entry, Falling, Landing, Opening, Fill, Fight, Lethal, Frozen, WaitForFloor, Dialogue, Defeat, Victory }
+    public enum Phase
+    {
+        Entry, Falling, Landing, Opening, Fill, Fight, Lethal, Frozen, WaitForFloor, Dialogue, Defeat, Victory,
+        AwaitLanding, AwaitFlail, Farewell, Retreat, Retire, Inactive
+    }
     public enum Attack : byte
     {
         Choose, Jump = 2, Drop = 4, Punch = 6, Volley = 8, Linear = 10, Arc = 12, Celebrate = 14, Blocks = 16
@@ -21,6 +25,7 @@ public sealed class ViolenControl
         public bool PlayerDead { get; init; }
         public bool PlayerGrounded { get; init; }
         public bool MessageOpen { get; init; }
+        public bool WasVisible { get; init; } = true;
         public Action<int>? EditMaps { get; init; }
     }
 
@@ -29,9 +34,13 @@ public sealed class ViolenControl
         public bool ShakeFloor, ChangeBlocks, HorizontalImpact, VerticalImpact;
         public bool StartFight, Freeze, Release, Message, Defeat;
         public int? Shot;
+        public byte? HunterMessage;
+        public bool Recovered, RetireWeapon, RetireBody;
     }
 
     public Phase State { get; private set; }
+    public bool Roaming { get; private set; }
+    private bool firstMeeting, waitingForReply;
     public Attack Action { get; private set; }
     public int Step { get; private set; }
     public int Timer { get; private set; }
@@ -59,10 +68,19 @@ public sealed class ViolenControl
     public bool Invulnerable => Receiver != 0x1F;
     private bool Marker => ViolenAnimation.Marker(Animation, AnimationAge);
 
-    public void Enter(int eventX, int eventY)
+    public void Enter(int eventX, int eventY) => BeginArrival(eventX, eventY - 16);
+
+    public void EnterHunterRoom(int x, int y, bool firstMeeting)
     {
-        X256 = eventX * 256;
-        Y256 = (eventY - 16) * 256;
+        Roaming = true;
+        this.firstMeeting = firstMeeting;
+        BeginArrival(x, y);
+    }
+
+    private void BeginArrival(int x, int y)
+    {
+        X256 = x * 256;
+        Y256 = y * 256;
         State = Phase.Falling;
         Timer = 30;
         SetAnimation(3);
@@ -94,10 +112,27 @@ public sealed class ViolenControl
                 }
                 break;
             case Phase.Landing:
-                if (Marker) State = Phase.Opening;
+                if (Marker)
+                {
+                    State = Phase.Opening;
+                    if (firstMeeting)
+                    {
+                        waitingForReply = true;
+                        output.HunterMessage = 0x1C;
+                    }
+                }
                 Animate();
                 break;
             case Phase.Opening:
+                if (waitingForReply)
+                {
+                    if (!input.MessageOpen)
+                    {
+                        waitingForReply = false;
+                        SetAnimation(1);
+                    }
+                    break;
+                }
                 if (Marker)
                 {
                     State = Phase.Fill;
@@ -112,7 +147,7 @@ public sealed class ViolenControl
                     if (Health == 32)
                     {
                         State = Phase.Fight;
-                        Begin(Attack.Blocks);
+                        Begin(Roaming ? Attack.Choose : Attack.Blocks);
                         output.StartFight = true;
                     }
                     else Health++;
@@ -130,9 +165,43 @@ public sealed class ViolenControl
             case Phase.Frozen:
                 if (--Timer == 0)
                 {
-                    State = Phase.WaitForFloor;
                     output.Release = true;
+                    if (Roaming)
+                    {
+                        StartRetreat(input, ref output);
+                        break;
+                    }
+                    State = Phase.WaitForFloor;
                 }
+                return output;
+            case Phase.AwaitLanding:
+                Fall(input, true);
+                if (Grounded) RequestFarewell(input, ref output);
+                break;
+            case Phase.AwaitFlail:
+                if (Flail.Acknowledged) RequestFarewell(input, ref output);
+                break;
+            case Phase.Farewell:
+                if (!input.MessageOpen)
+                {
+                    State = Phase.Retreat;
+                    Horizontal = Upward = 0;
+                    SetAnimation(3);
+                }
+                Animate();
+                break;
+            case Phase.Retreat:
+                // $29:A835 calls the upward integrator $00:D957,
+                // even on the visit that retires the flail.
+                Upward += 64;
+                Y256 -= Upward;
+                if (input.WasVisible) break;
+                output.RetireWeapon = true;
+                State = Phase.Retire;
+                return output;
+            case Phase.Retire:
+                output.RetireBody = true;
+                State = Phase.Inactive;
                 return output;
             case Phase.WaitForFloor:
                 if (input.PlayerGrounded)
@@ -153,6 +222,32 @@ public sealed class ViolenControl
         }
         Flail.Advance(this, input, ref output);
         return output;
+    }
+
+    private void StartRetreat(Input input, ref Output output)
+    {
+        // $29:A7A2 sets the part before resolving either delay.
+        output.Recovered = true;
+        Timer = 60;
+        if (!Grounded)
+        {
+            State = Phase.AwaitLanding;
+            SetAnimation(3);
+        }
+        else if (Flail.InFlight)
+        {
+            State = Phase.AwaitFlail;
+            SetAnimation(8, Motion.LinearRecall);
+        }
+        else RequestFarewell(input, ref output);
+    }
+
+    private void RequestFarewell(Input input, ref Output output)
+    {
+        FacingRight = input.PlayerX >= X;
+        SetAnimation(11);
+        output.HunterMessage = 0x1D;
+        State = Phase.Farewell;
     }
 
     public void FinishDefeat()
@@ -184,7 +279,16 @@ public sealed class ViolenControl
         Step = 0;
     }
 
-    // $06:DA29. The fortress has no grounded five-shot punch in its table.
+    // $29:A42F draws once, then the room selects the table at
+    // $06:DA19 or $06:DA29. Only the fortress can request block changes.
+    private static ReadOnlySpan<Attack> HunterChoices =>
+    [
+        Attack.Jump, Attack.Jump, Attack.Linear, Attack.Arc,
+        Attack.Punch, Attack.Linear, Attack.Arc, Attack.Jump,
+        Attack.Jump, Attack.Punch, Attack.Jump, Attack.Arc,
+        Attack.Jump, Attack.Jump, Attack.Arc, Attack.Jump
+    ];
+
     private static ReadOnlySpan<Attack> Choices =>
     [
         Attack.Linear, Attack.Jump, Attack.Linear, Attack.Arc,
@@ -199,13 +303,17 @@ public sealed class ViolenControl
         switch (Action)
         {
             case Attack.Choose:
-                Begin(input.PlayerDead ? Attack.Celebrate : Choices[input.NextRandom() & 15]);
+                var actions = Roaming ? HunterChoices : Choices;
+                Begin(input.PlayerDead ? Attack.Celebrate : actions[input.NextRandom() & 15]);
                 break;
             case Attack.Jump:
                 Jump(input);
                 break;
             case Attack.Drop:
                 Drop(ref output);
+                break;
+            case Attack.Punch:
+                Punch(input, ref output);
                 break;
             case Attack.Volley:
                 Volley(ref output);
@@ -277,6 +385,31 @@ public sealed class ViolenControl
         {
             if (Marker) Begin(Attack.Choose);
             Animate();
+        }
+    }
+
+    private void Punch(Input input, ref Output output)
+    {
+        switch (Step)
+        {
+            case 0:
+                Step = 2;
+                Timer = 30;
+                FacingRight = input.PlayerX >= X;
+                SetAnimation(6);
+                break;
+            case 2:
+                if (--Timer != 0) break;
+                Step = 4;
+                Remaining = 5;
+                break;
+            case 4:
+                if (!Marker) { Animate(); break; }
+                // $29:A521 consumes the shot even on allocation failure.
+                output.Shot = --Remaining;
+                if (Remaining == 0) Begin(Attack.Choose);
+                else SetAnimation(6);
+                break;
         }
     }
 
