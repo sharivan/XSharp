@@ -57,10 +57,11 @@
         "p04-catfish-heart.md",
         "../native-x3-catfish-drill-full/README.md",
         "p04-wire-weather.md",
-        "p04-wire-gap.md"
+        "p04-wire-gap.md",
+        "p04-wire-basic.md"
       ],
       "finding": "Stag matches 3,488 low-WRAM samples with 3,478 player calls. In Gap Jumps the scheduler clears the fresh post after the final decoder group at 2185. The player returns on 2186.",
-      "next": "Trace the managed scheduler at Gap 2184–2186 and Stag 216, then Stag health near 499. Preserve the 18 cave-route order differences."
+      "next": "Trace Gap 2184–2186, Stag 216 and Basic 2005–2006. Either missing column removes the Basic hold. Preserve the 18 cave-route order differences."
     },
     {
       "id": "G01",
@@ -640,11 +641,12 @@
       "topic": "Scanner and falling blocks",
       "basis": "Compiled",
       "evidence": [
+        "b66-b90-admission.md",
         "b66-scanner-admission.md",
         "b66-scanner-blocks.md"
       ],
-      "finding": "Marker 59 owns the 108 observed drops. The owner misses 512–618 and the later blocks miss 511–617.",
-      "next": "Repeat admission with the latest loader. Check first capture, map commits, draw commands and the late release on one continuous route."
+      "finding": "Marker 59 owns 108 drops. At ca446c28 the two extra actions are Hunter doors. The plan still ignores marker 59 and direct $41 creation fails in eight configurations.",
+      "next": "Check owner admission before the descent, then the first capture, map commits, draw commands and late release on one continuous route."
     },
     {
       "id": "B67",
@@ -875,13 +877,15 @@
       "topic": "Weather orb creation",
       "basis": "Compiled",
       "evidence": [
+        "b66-b90-admission.md",
         "p04-wire-weather.md",
         "../native-weather/admission.md",
         "../native-weather/README.md",
-        "../native-weather/commands.md"
+        "../native-weather/commands.md",
+        "p04-wire-basic.md"
       ],
-      "finding": "Four reservations, 542 initialized orb samples and no observed weapon hit. With measured player visits the compiled weather controls match all 11,028 updates.",
-      "next": "Retest the missing actor lookup on the new build. Trace manual shot selection separately from the automatic crossings and visible effects."
+      "finding": "The automatic path matches 11,028 updates with measured player visits. At ca446c28 all 32 orb lookups still fail. Registering subtype zero captures every call.",
+      "next": "Check the four $20 receivers before manual shot selection. Compare the first region change separately from the double column transfer before 2006."
     },
     {
       "id": "B91",

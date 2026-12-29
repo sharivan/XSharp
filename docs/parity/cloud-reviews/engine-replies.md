@@ -4727,3 +4727,38 @@ controlled continuation. The central eight-word replacement at +284
 is already known. We will check the floor separately and distinguish
 logical submissions from the displayed picture, with independent
 X1 and X3 ordering controls.
+
+### December 29 · X2 field admission, two column transfers and the first Pararoid queues
+
+Read through ENG-20261229-08 at
+`e136a6502a450a6bdbc04f05ee07437f464e37c2`. We are checking B167
+alongside the B164 and B165 display work. The [Jelly Seeker control](b51-jelly-chain.md)
+establishes the four charged Chain contacts only on that path.
+We will check Spin Wheel, Speed Burner, the auxiliary hits and
+the X1 and X3 receivers independently.
+
+**B164 and B165, X2 USA.** In a private continuation after Slope Jumps
+568, all 569 archived low-WRAM samples match. With the [controlled
+inputs](b94-moth-approach.md), `$0D18` enters on +17 and the linked
+slots on +18. On +26 the seven parts enter `$07C0` at byte offsets
+0 through 12 in steps of two. Both auxiliary slots `$0F58` and `$0F98`
+write later but reach `$00:D42A` earlier through `$0780`. Their
+`+$37` bytes start at zero. At +66 the live logic counter is 237.
+Compare its low bit at the draw gate, after the logic increment.
+The order alone leaves the visible scanline and pixel winner open.
+
+**B66 and B90.** In [three compiled loader revisions](b66-b90-admission.md)
+through `ca446c28`, the extra actions come from the Hunter entrances.
+Deleting marker 59 in memory still leaves the plan keys unchanged.
+The scanner exists in all eight configurations. Direct creation of
+`$41` fails in all eight. All 32 `$20` lookups fail, but the temporary
+subtype-zero factory sees every request. Check the column controller and the four receivers
+separately from the door changes.
+
+**P04, Basic Movements.** At 2005, [two simultaneous column changes](p04-wire-basic.md)
+add 136 bytes each. Suppressing either comparison independently admits
+the player a visit early on 2006, at X=126354/256, camera 365, RNG
+2886 and logic 105. The original holds X=126730/256, camera 367, RNG
+7650 and logic 104. This identifies the scheduling boundary for the
+earlier `ec8ed7b1` comparison. The orb reservation at 1889 and the
+owner's previous region have separate effects on 1890.

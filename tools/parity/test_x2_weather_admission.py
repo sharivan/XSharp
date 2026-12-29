@@ -1,14 +1,13 @@
 """B90. The Wire Sponge automatic controller and four shot receivers are independent."""
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import unittest
 from zipfile import ZipFile
 
 from annotated_routines import ROOT
-from managed_clock_control import run_control
-from managed_field_symbols import SANDBOX_CHECK, sandbox_documents
+from managed_field_symbols import DEC29, sandbox_documents
+from managed_x2_field_plan import FIELD_REVISION, PACKAGE_CONTROL, FieldPlan, check_placement_indices
 
 
 PACKAGE = ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
@@ -39,6 +38,7 @@ class WeatherPackage(unittest.TestCase):
         with ZipFile(PACKAGE) as archive:
             native = json.loads(archive.read("events/native.json"))
             authored = json.loads(archive.read("entities/entities.json"))
+        check_placement_indices(self, native, 2)
         self.assertEqual(len(authored), 106)
         self.assertEqual([e["index"] for e in native if e["type"] == 3 and e["id"] == 32],
                          [v[0] for v in EVENTS])
@@ -58,14 +58,17 @@ class WeatherPackage(unittest.TestCase):
         self.assertEqual(authored[66]["Properties"]["origin"], authored[65]["Properties"]["origin"])
 
 
-def inputs(build):
+def inputs(build, *, revision=None):
     if sha256(PACKAGE.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Unexpected X2/02 level")
-    yield from sandbox_documents(build, SOURCES)
+    yield from sandbox_documents(build, SOURCES, revision=revision)
     yield str(PACKAGE)
 
 
 PROGRAM = r"""
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.IO.Compression;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
@@ -83,9 +86,7 @@ using XSharp.Math.Fixed.Geometry;
 PREAMBLE
 #nullable enable
 var type = tests.GetType("XSharp.Tests.CommonEnemyIntegrationTests", true)!;
-using var stream = File.OpenRead(Console.ReadLine()!);
-var package = LevelPackage.Read(stream);
-var actions = LevelEntityLoader.Prepare(package);
+""" + PACKAGE_CONTROL + r"""
 Console.WriteLine($"Plan {actions.Count}");
 // Run only the selected original_object actions from the unmodified package.
 var planned = actions.Where(a => a.Target != null && a.Target.GetType().GetField("position",instance)!=null &&
@@ -162,19 +163,19 @@ foreach (int mode in Enumerable.Range(0,8)) {
 """
 
 
-@unittest.skipUnless(os.environ.get("XSHARP_TEST_CLOCK_BUILD"), "Requires the 999a448e .NET 9 test build")
-class WeatherAdmission(unittest.TestCase):
+class WeatherAdmission(FieldPlan, unittest.TestCase):
+    stage = 2
+    plan_count = 110
+
     @classmethod
     def setUpClass(cls):
-        build = Path(os.environ["XSHARP_TEST_CLOCK_BUILD"])
-        cls.lines = [line.split() for line in run_control(build, PROGRAM.replace("PREAMBLE", SANDBOX_CHECK),
-                                                          inputs(build), x2_enemies=True, x2_gameplay=True)]
+        cls.lines = cls.observations(PROGRAM, inputs)
 
     def rows(self, name, mode):
         return [v[2:] for v in self.lines if v[:2] == [name, str(mode)]]
 
     def test_full_sandbox_and_small_module_combinations(self):
-        self.assertEqual(self.lines[:2], [["Plan", "110"], ["Plans", "39"]])
+        self.assertEqual(self.lines[:2], [["Plan", str(self.plan_count)], ["Plans", "39"]])
         for mode in range(8):
             with self.subTest(mode=mode):
                 self.assertEqual(self.rows("Engine", mode), [["X2", "2", "True"]])
@@ -198,6 +199,17 @@ class WeatherAdmission(unittest.TestCase):
         for mode in range(8):
             self.assertEqual(self.rows("Probe", mode),
                              [[str(x), str(y), "0"] for _, _, x, y in EVENTS])
+
+
+class WeatherDecember29(WeatherAdmission):
+    variable = "XSHARP_TEST_DEC29_BUILD"
+    revision = DEC29
+    plan_count = 111
+
+
+class WeatherFieldUpdate(WeatherDecember29):
+    variable = "XSHARP_TEST_CA_BUILD"
+    revision = FIELD_REVISION
 
 
 if __name__ == "__main__":

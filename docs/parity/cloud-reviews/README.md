@@ -54,7 +54,9 @@ comparisons with the managed implementation.
   the prepared plan unchanged. Removing authored object 66 removes
   precisely the scanner action. The [control run from checkpoint 1](b66-scanner-blocks.md)
   reproduces 108 activations and two captures. The owner and
-  subsequent blocks pause and resume on different updates.
+  subsequent blocks pause and resume on different updates. The
+  [three loader revisions](b66-b90-admission.md) distinguish two
+  new Hunter actions from the missing column controller.
 - **B72, X2.** [Two routes across the Crystal Snail gap](b72-snail-passage.md)
   reproduce a 73-pixel vertical difference in the Level Sandbox
   camera control at 999a448e. Check the optional bounds controller
@@ -68,7 +70,10 @@ comparisons with the managed implementation.
 - **B90, X2.** The [packaged orb admission test](../native-weather/admission.md)
   reaches all four X2/$20 actions but creates no receiver in eight
   configurations. Start with the actor lookup before checking the
-  [manual weather requests](../native-weather/commands.md).
+  [manual weather requests](../native-weather/commands.md). The
+  [first Basic Movements pause](p04-wire-basic.md) depends on two
+  column changes. The [later builds](b66-b90-admission.md) still
+  miss the four lookups, even with the automatic owner present.
 - **B158, X2.** Check the [emitter under the two beams](b158-emitter.md)
   on images 347–348 and 433–434. The first active line crosses
   the opaque mouth. Odd submissions retain the OBJ color and even

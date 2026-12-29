@@ -7,8 +7,8 @@ import unittest
 from zipfile import ZipFile
 
 from annotated_routines import ROOT
-from managed_clock_control import run_control
-from managed_field_symbols import SANDBOX_CHECK, sandbox_documents
+from managed_field_symbols import DEC29, sandbox_documents
+from managed_x2_field_plan import FIELD_REVISION, PACKAGE_CONTROL, FieldPlan, check_placement_indices
 
 
 PACKAGE = ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel"
@@ -39,6 +39,7 @@ class ScannerPackage(unittest.TestCase):
         with ZipFile(PACKAGE) as archive:
             native = json.loads(archive.read("events/native.json"))
             authored = json.loads(archive.read("entities/entities.json"))
+        check_placement_indices(self, native, 5)
         self.assertEqual((len(native), len(authored)), (119, 111))
         self.assertEqual([e for e in native if e["type"] == 0 and e["id"] == 0x15], [
             dict(index=59, type=0, id=21, subtype=0, x=3960, y=400, match=0, flags=0)])
@@ -51,10 +52,10 @@ class ScannerPackage(unittest.TestCase):
                              for e in authored))
 
 
-def inputs(build):
+def inputs(build, *, revision=None):
     if sha256(PACKAGE.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Unexpected X2/05 level")
-    yield from sandbox_documents(build, SOURCES)
+    yield from sandbox_documents(build, SOURCES, revision=revision)
     yield str(PACKAGE)
 
 
@@ -77,29 +78,7 @@ using XSharp.Math.Fixed.Geometry;
 #nullable disable
 PREAMBLE
 #nullable enable
-string path = Console.ReadLine()!;
-// A variant changes one JSON array in a private memory stream. The stage on disk is read only.
-LevelPackage ReadVariant(string? name, int removed)
-{
-    if (name == null) return LevelPackage.Read(path);
-    using var copy = new MemoryStream();
-    copy.Write(File.ReadAllBytes(path));
-    copy.Position = 0;
-    using (var zip = new ZipArchive(copy, ZipArchiveMode.Update, true))
-    {
-        var entry = zip.GetEntry(name)!;
-        JsonArray array;
-        using (var input = entry.Open()) array = JsonNode.Parse(input)!.AsArray();
-        array.RemoveAt(removed);
-        entry.Delete();
-        using var output = zip.CreateEntry(name).Open();
-        JsonSerializer.Serialize(output, array);
-    }
-    copy.Position = 0;
-    return LevelPackage.Read(copy);
-}
-var package = ReadVariant(null, 0);
-var actions = LevelEntityLoader.Prepare(package);
+""" + PACKAGE_CONTROL + r"""
 var noOwner = LevelEntityLoader.Prepare(ReadVariant("events/native.json",59));
 var noScanner = LevelEntityLoader.Prepare(ReadVariant("entities/entities.json",66));
 bool Plan(Action<BaseEngine> a) => a.Target != null &&
@@ -154,17 +133,17 @@ for (int mode=0;mode<8;mode++) {
 """
 
 
-@unittest.skipUnless(os.environ.get("XSHARP_TEST_CLOCK_BUILD"), "Requires the 999a448e .NET 9 test build")
-class ScannerAdmission(unittest.TestCase):
+class ScannerAdmission(FieldPlan, unittest.TestCase):
+    stage = 5
+    plan_count = 115
+
     @classmethod
     def setUpClass(cls):
-        build = Path(os.environ["XSHARP_TEST_CLOCK_BUILD"])
-        cls.rows = [line.split() for line in run_control(
-            build, PROGRAM.replace("PREAMBLE", SANDBOX_CHECK), inputs(build), x2_enemies=True, x2_gameplay=True)]
+        cls.rows = cls.observations(PROGRAM, inputs)
 
     def test_remove_one_record_at_a_time_in_memory(self):
         self.assertEqual(self.rows[:3], [
-            ["Plans", "X2", "5", "True", "115", "115", "114", "50"],
+            ["Plans", "X2", "5", "True", str(self.plan_count), str(self.plan_count), str(self.plan_count-1), "50"],
             ["Keys", "True", "True"],
             ["Selected", "obj", "61", "4240", "1608", "0"]])
         self.assertEqual(len(self.rows), 19)
@@ -175,7 +154,7 @@ class ScannerAdmission(unittest.TestCase):
                 row = self.rows[4+2*mode]
                 self.assertEqual(row[:-1], ["Actor", str(mode), "X2", "5", "1", "False", "True"])
                 self.assertIn(row[-1], ("True", "False"))
-                expected = os.environ.get("XSHARP_TEST_SCANNER_BANK")
+                expected = os.environ.get(self.bank_variable)
                 if expected is not None:
                     self.assertIn(expected, ("0", "1"))
                     self.assertEqual(row[-1], str(expected == "1"))
@@ -186,6 +165,19 @@ class ScannerAdmission(unittest.TestCase):
                 expected = ["CameraBoundsController", "PlayerAnimationController",
                             "PlayerWeaponController"] if mode & 2 else []
                 self.assertEqual(self.rows[3+2*mode], ["Controllers", str(mode), "9", *expected])
+
+
+class ScannerDecember29(ScannerAdmission):
+    variable = "XSHARP_TEST_DEC29_BUILD"
+    revision = DEC29
+    plan_count = 117
+    bank_variable = "XSHARP_TEST_DEC29_SCANNER_BANK"
+
+
+class ScannerFieldUpdate(ScannerDecember29):
+    variable = "XSHARP_TEST_CA_BUILD"
+    revision = FIELD_REVISION
+    bank_variable = "XSHARP_TEST_CA_SCANNER_BANK"
 
 
 if __name__ == "__main__":
