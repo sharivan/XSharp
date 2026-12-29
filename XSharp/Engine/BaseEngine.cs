@@ -7517,23 +7517,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             precacheActions.Add(type.AssemblyQualifiedName, action);
             first ??= action;
 
-            var methods = type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-            foreach (var method in methods)
-            {
-                var attribute = method.GetCustomAttribute<PrecacheAttribute>();
-                if (attribute != null)
-                {
-                    if (method.GetParameters().Length > 0)
-                        throw new Exception("Precache action should have no parameters.");
-
-                    if (method.ReturnType != typeof(void))
-                        throw new Exception("Precache action should have void as return type.");
-
-                    action.Method = method;
-
-                    break;
-                }
-            }
+            action.Method = PrecacheMethod(type);
 
             previous?.Parent = action;
             previous = action;

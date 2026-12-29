@@ -24,6 +24,75 @@ public sealed class EntityFactoryStateTests : IDisposable
         protected override Box GetHitbox() => Box.EMPTY_BOX;
     }
 
+    public class OptionalBase : Entity
+    {
+        [Precache(PerLevel = true)]
+        private static void Prepare() { }
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
+    public sealed class OptionalChild : OptionalBase { }
+
+    public sealed class BrokenChild : Entity
+    {
+        [Precache]
+        private static void Prepare() => throw new InvalidOperationException("Invalid asset descriptor");
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
+    [Fact]
+    public void OptionalSpawnSkipsAnUnpreparedParentBeforeAllocationAndReportsOncePerLevel()
+    {
+        var engine = BaseEngine.Engine;
+        engine.ConsoleAutoConfig = false;
+        var entries = new List<EngineLogEntry>();
+        engine.Logged += entries.Add;
+        var closed = typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!;
+        var drain = typeof(BaseEngine).GetMethod("DrainEngineLogs", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var banner = typeof(BaseEngine).GetField("infoMessage", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        for (int level = 1; level <= 2; level++)
+        {
+            closed.SetValue(engine, true);
+            int count = factory.Count;
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.False(factory.TryCreate<OptionalChild>(out var missing));
+                Assert.Null(missing);
+            }
+
+            Assert.Equal(count, factory.Count);
+            drain.Invoke(engine, null);
+            Assert.Equal(level, entries.Count);
+            var warning = entries[^1];
+            Assert.Equal(EngineLogSeverity.Warning, warning.Severity);
+            Assert.Contains(nameof(OptionalChild), warning.Message);
+            Assert.Contains(nameof(OptionalBase), warning.Message);
+            Assert.Equal(warning.Message, banner.GetValue(engine));
+            Assert.Contains(engine.Console.Lines, line => line.Kind == XSharp.CommandConsole.ConsoleLineKind.Warning &&
+                line.Text.Contains(warning.Message));
+            Assert.Throws<InvalidOperationException>(() => factory.Create<OptionalChild>());
+            Assert.True(factory.TryCreate<Marker>(out var marker));
+            Assert.Equal(count, marker.Target.Index);
+            closed.SetValue(engine, false);
+            engine.ResetLevelAssetPrecache();
+        }
+
+        engine.PrecacheEntityAssets<OptionalChild>();
+        closed.SetValue(engine, true);
+        Assert.True(factory.TryCreate<OptionalChild>(out var allowed));
+        Assert.IsType<OptionalChild>(allowed.Target);
+        drain.Invoke(engine, null);
+        Assert.Equal(2, entries.Count);
+    }
+
+    [Fact]
+    public void OptionalSpawnDoesNotSwallowAnInvalidPrecacheHandler()
+    {
+        var error = Assert.Throws<TargetInvocationException>(() => factory.TryCreate<BrokenChild>(out _));
+        Assert.IsType<InvalidOperationException>(error.InnerException);
+        Assert.Equal(0, factory.Count);
+    }
+
     private readonly EntityFactory factory;
 
     public EntityFactoryStateTests()
