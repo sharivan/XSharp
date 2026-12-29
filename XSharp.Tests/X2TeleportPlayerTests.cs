@@ -196,10 +196,17 @@ public sealed partial class X2TeleportPlayerTests
                     occupied &= ~(1UL << j);
                     dust[j] = null;
                 }
-                else animation.Advance();
+                else
+                {
+                    entrants.MoveDust(j);
+                    animation.Advance();
+                }
             }
             if (next.DustSlot is int dustSlot)
+            {
+                entrants.MoveDust(dustSlot, starting: true);
                 dust[dustSlot] = new NativeAnimation(0x17, 0);
+            }
             if (next.SparkSlot is int slot)
             {
                 spark = new NativeAnimation(0x60, 1);
@@ -285,6 +292,8 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Equal(580, particle.HandlerMasterCycles);
             Assert.Equal(0, run.Player.Arm.TriggerA5);
             Assert.Equal(12044, contact.IntrinsicMasterCycles);
+            if (spark != null && run.Player.Mode is not (0x14 or 0x54))
+                occupied &= ~(1UL << sparkSlot);
             CheckReleasedShot(run, bounds, image, inputs, ram, entrants, occupied, terrain, items, RecordCamera);
         }
 
@@ -293,7 +302,7 @@ public sealed partial class X2TeleportPlayerTests
             : "B067D5B85B48267A96F6A3EF67A4ECAB3F76AD91DA5D121747FEB1F5E7CB57E2",
             Convert.ToHexString(SHA256.HashData(effects.ToArray())));
         Assert.Equal(neons
-            ? "09E5EC0D444B636A4D035923AAF41235B474F476C2F2E172188BDE6866A27BCF"
+            ? "E2D7915397C9BF9AF85A69C36FBEE462ED32269EBCD4792D12C7458581EC76B5"
             : "2509EB71DCD3C3CC8F3E7863BAF84B2E17A2CB785A45BFABD0E85E3930E26B0A",
             Convert.ToHexString(SHA256.HashData(cameras.ToArray())));
     }

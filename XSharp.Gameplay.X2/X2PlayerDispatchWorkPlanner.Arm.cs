@@ -186,6 +186,66 @@ public static partial class X2PlayerDispatchWorkPlanner
         return slot;
     }
 
+    // $08:A83F selects the second pose on a fire edge
+    // during an air dash. $08:AF07 enters the airborne script
+    // on the next dispatch. Neither caller integrates X or Y yet.
+    private static X2PlayerDispatchWork BeginSecondArm(X2PlayerDispatchState player,
+        X2PlayerDispatchInput input, Func<ushort, ushort, byte> readTile)
+    {
+        bool dash = player.Mode == 0x54;
+        bool right = (player.Flags11 & 0x40) != 0;
+        int direction = right ? Right : Left;
+        var motion = player.Motion;
+        var arm = player.Arm;
+        bool jump = (input.Pressed & JumpButton) != 0;
+        if (player.Contacts2B != 0 || player.Descriptor20 != 0xB045 || player.Ladder.Skip64 != 0 ||
+            player.Wall.DashWindow56 != 0 || (player.FallFlags87 & 2) != 0 ||
+            player.Timers.DashTime is 0 or > 15 || player.DashBoost55 != 16 ||
+            motion.GravityY != 64 || motion.SurfaceDrift != 0 || motion.VelocityX != (right ? 885 : -885) ||
+            arm is not { Weapon33: 0, Charged7D: 0, Stock8E: 0, Stock8F: 2, PaletteTimer5B: 1 } ||
+            arm.Direction69 != (right ? 64 : 0) || arm.Active7E != (dash ? 0 : 1) ||
+            player.Shot is not { Timer50: 255, Active35: 0 } ||
+            player.Shot.ChargeMode58 != (dash ? 0 : 2) || (!dash && player.Shot.Charge57 != 0) ||
+            (input.Held & ~JumpButton) != (direction | FireButton) || (input.Pressed & ~input.Held) != 0 ||
+            (dash ? (input.Pressed & ~JumpButton) != FireButton : input.Pressed != 0) ||
+            (dash ? player.Substate != 1 || motion.AirSpeed != 885 :
+                motion.AirSpeed != 376 || motion.VelocityY is not (0 or 1363) || player.Animation.ScriptAddress != 0xA407))
+            throw new NotSupportedException("Expected the stored second arm shot out of an unobstructed dry air dash.");
+        if ((uint)motion.XRaw > 0xFFFFFF || (uint)motion.YRaw > 0xFFFFFF ||
+            player.Animation.Remaining == 0 || input.SmallSlots >> 40 != 0 || input.WeaponSlots > 0x1FF)
+            throw new ArgumentOutOfRangeException(nameof(player));
+        if (readTile((ushort)(motion.XRaw >> 8), unchecked((ushort)((motion.YRaw >> 8) + 8))) == 0x0E)
+            throw new NotSupportedException("Water entry requires bubble and splash work.");
+
+        var timers = player.Timers;
+        int clocks = 4340 + Facing(motion.VelocityX, player.Slope2E, right);
+        // $BECC selects stock before the active arm bit is set. The
+        // $BBD1 path through $BDF8 and $BC19 starts charge from zero.
+        clocks += dash ? 740 + 1364 : 346 + 718;
+        clocks += 46 + DirectionTimers(ref timers, direction, right, input.Pressed) + 1080 + 156 + 46 + 204 + 304;
+        clocks += ArmDisplay(ref arm, input.LogicCounter, out var display);
+
+        var animation = new X2PlayerAnimationClock();
+        animation.Set(dash ? (byte)0x2F : (byte)0x42);
+        if (dash)
+        {
+            // $AD7F restores ordinary launch speed without rewriting +1A.
+            motion = motion with { VelocityY = (short)(jump ? 1363 : 0), AirSpeed = 376 };
+            if (!jump) clocks += 128;
+            arm = arm with { Active7E = 1 };
+        }
+        else arm = arm with { TriggerA5 = (byte)(arm.TriggerA5 & ~8) };
+        clocks += dash ? 2500 : 1936; // $962F through the return to $947E.
+        clocks += 996 + 148 + 500 + 116 + LoadFrame(animation, player.CachedFrame, out var transfers);
+        player = player with
+        {
+            Mode = 0x50, Substate = (byte)(dash ? 0 : 2), Motion = motion, Timers = timers, Arm = arm,
+            Shot = player.Shot with { Charge57 = (byte)(dash ? 0 : 1), ChargeMode58 = 2 },
+            Animation = animation.State, CachedFrame = (byte)(animation.State.FrameFlags & 127)
+        };
+        return new(clocks, player, input.SmallSlots, null, null, transfers) { ArmDisplay = display };
+    }
+
     // $08:AF4E..B030. The held second arm shot uses the same animation
     // and direction timers as the regular path. Its marker is tested
     // before $C65F advances the script, even on a graphics cache hit.
@@ -287,7 +347,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         clocks += 996 + 148 + 500 + 116;
 
         player = player with { Motion = motion, Timers = timers, Shot = shot, Arm = arm,
-            Flags11 = (byte)((player.Flags11 & 0x1F) | facing), Animation = animation.State,
+            Flags11 = (byte)((player.Flags11 & ~0x40) | facing), Animation = animation.State,
             CachedFrame = (byte)(animation.State.FrameFlags & 127) };
         return new(clocks, player, input.SmallSlots, null, null, transfers, ArmRequest: request)
             { ArmDisplay = display };

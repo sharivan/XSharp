@@ -1,0 +1,183 @@
+using XSharp.Gameplay.X2;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X2ArmRecoveryTests
+{
+    private static X2PlayerDispatchWork Visit(int sign, bool active, bool dash, bool held,
+        bool carry = true, byte countdown = 1, bool compact = false, byte contact = 0)
+    {
+        byte facing = (byte)(sign == 1 ? 64 : 0);
+        byte direction = (byte)(sign == 1 ? 1 : 2);
+        var player = new X2PlayerDispatchState
+        {
+            Motion = new(580 * 256, 927 * 256, (short)(dash ? 0 : sign * 376), (short)(dash ? -621 : 19),
+                376, -1408, 64),
+            Animation = dash ? new(2, 130, 27, 0xA530) : new(255, 149, 222, 0xA3AF),
+            CachedFrame = (byte)(dash ? 27 : 94), Mode = 8, Substate = (byte)(dash ? 2 : 0),
+            Descriptor20 = (ushort)(compact ? 0xB045 : 0xA153), Contact2C = contact,
+            Flags11 = (byte)(facing | 0x22), DashBoost55 = 16, AirDashEquipped = true,
+            FallFlags87 = (byte)(carry && !dash ? 12 : 8),
+            Timers = new(2, 9, (byte)(dash ? 2 : 0), (byte)(dash ? 2 : 0), 8, 0, TapDirection: direction),
+            Shot = new(255, 200, 0, (byte)(active ? 1 : 0)),
+            Arm = new(0, 2, 2, facing, PaletteTimer5B: 1)
+            {
+                Charged7D = (byte)(active ? 1 : 0), PaletteCountdown5A = countdown, PaletteSelector82 = 4
+            }
+        };
+        return X2PlayerDispatchWorkPlanner.MeasureNormal(player, new(
+            (ushort)((direction << 8) | (held ? 0x8000 : 0)), (ushort)(dash ? direction << 8 : 0),
+            (byte)(dash ? 160 : 150), 0), (_, _) => 0);
+    }
+
+    [Theory]
+    [InlineData(1, 24292, 24816)]
+    [InlineData(-1, 24288, 24844)]
+    public void ArmFallKeepsTheVelocityAndSelectsThePendingPose(int sign, int carry, int ordinary)
+    {
+        foreach (bool held in new[] { true, false })
+        foreach (bool active in new[] { true, false })
+        foreach (bool pending in new[] { true, false })
+        {
+            var work = Visit(sign, active, false, held, pending);
+            var p = work.Player;
+            Assert.Equal((pending ? carry : ordinary) + (active ? 0 : 808), work.IntrinsicMasterCycles);
+            Assert.Equal(8, p.Mode);
+            Assert.Equal(2, p.Substate);
+            Assert.Equal(8, p.FallFlags87);
+            Assert.Equal(pending ? 0xA530 : 0xA52A, p.Animation.ScriptAddress);
+            Assert.Equal(3, p.Animation.Remaining);
+            Assert.Equal(pending ? -45 : -64, p.Motion.VelocityY);
+            Assert.Equal(927 * 256 - p.Motion.VelocityY, p.Motion.YRaw);
+            Assert.Equal(580 * 256 + sign * 376, p.Motion.XRaw);
+            Assert.Equal(2, p.Arm.Stock8F);
+            Assert.Equal(new X2ArmDisplayWork(4, false), work.ArmDisplay);
+        }
+    }
+
+    [Theory]
+    [InlineData(1, 47836)]
+    [InlineData(-1, 47924)]
+    public void ASecondTapDuringFallCanLaunchDespiteThePreviousShot(int sign, int clocks)
+    {
+        foreach (bool held in new[] { true, false })
+        foreach (bool active in new[] { true, false })
+        foreach (byte timer in new byte[] { 1, 2 })
+        {
+            var work = Visit(sign, active, true, held, countdown: timer);
+            var p = work.Player;
+            Assert.Equal(clocks + (active ? 0 : 808) - (timer == 2 ? 5502 : 0), work.IntrinsicMasterCycles);
+            Assert.Equal(0x54, p.Mode);
+            Assert.Equal(1, p.Substate);
+            Assert.Equal(0xB045, p.Descriptor20);
+            Assert.Equal(15, p.Timers.DashTime);
+            Assert.Equal(2, p.Timers.TapTime);
+            Assert.Equal(-109, p.Motion.VelocityY);
+            Assert.Equal(sign * 885, p.Motion.VelocityX);
+            Assert.Equal(927 * 256, p.Motion.YRaw);
+            Assert.Equal(580 * 256 + sign * 885, p.Motion.XRaw);
+            Assert.Equal(0xA614, p.Animation.ScriptAddress);
+            Assert.Equal(1, p.Animation.Remaining);
+            Assert.Equal(timer == 1 ? (byte?)4 : null, work.ArmDisplay.CopiedSelector);
+            Assert.True(work.ArmDisplay.NotifyStoredShot);
+        }
+    }
+
+    [Theory]
+    [InlineData(1, 47836, 31274)]
+    [InlineData(-1, 47924, 31362)]
+    public void FallKeepsTheCompactDescriptorAndTheSecondTapChecksForAWall(int sign, int full, int latched)
+    {
+        var fall = Visit(sign, true, false, true, compact: true);
+        Assert.Equal(sign > 0 ? 24292 : 24288, fall.IntrinsicMasterCycles);
+        Assert.Equal(0xB045, fall.Player.Descriptor20);
+        foreach (byte contact in new byte[] { 0, 128 })
+        {
+            var dash = Visit(sign, true, true, true, compact: true, contact: contact);
+            Assert.Equal(contact == 0 ? full : latched, dash.IntrinsicMasterCycles);
+            Assert.Equal(0, dash.Player.Contact2C);
+            Assert.Equal(contact == 0 ? 2 : 0, dash.Player.Wall.Probe81);
+            Assert.Equal(contact == 0 ? 0 : 10, dash.Player.Wall.DashWindow56);
+        }
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(-1, false)]
+    [InlineData(1, true)]
+    [InlineData(-1, true)]
+    public void StoredStockContinuesWhenTheFirstProjectileHasLeftTheScreen(int sign, bool dash)
+    {
+        var task = new X2AirborneBusterTask(new byte[8192]);
+        var work = Visit(sign, false, dash, true, compact: true);
+        var result = task.Visit(work, 432, 760, new(), []);
+        Assert.True(result.Weapons.IsEmpty);
+        Assert.True(result.EffectHandlers.IsEmpty);
+        Assert.Equal(0, task.WeaponMask);
+        Assert.Equal(work.Player, result.Player);
+        Assert.Equal(work.ArmDisplay, result.Display);
+        Assert.Equal(2, result.Player.Arm.Stock8F);
+        Assert.Throws<NotSupportedException>(() => task.Visit(
+            Visit(sign, true, dash, true, compact: true), 432, 760, new(), []));
+    }
+
+    [Theory]
+    [InlineData(1, 1, false, false, 13772)]
+    [InlineData(-1, 1, false, false, 13768)]
+    [InlineData(1, 4, true, false, 13718)]
+    [InlineData(-1, 4, true, false, 13714)]
+    [InlineData(1, 4, true, true, 13678)]
+    [InlineData(-1, 4, true, true, 13674)]
+    public void AFireEdgeInTheDashBeginsTheSecondShotBeforeMoving(int sign, byte remaining,
+        bool jumpHeld, bool jumpPressed, int movementClocks)
+    {
+        byte direction = (byte)(sign > 0 ? 1 : 2);
+        byte facing = (byte)(sign > 0 ? 64 : 0);
+        var p = new X2PlayerDispatchState
+        {
+            Motion = new(580 * 256, 927 * 256, (short)(sign * 885), -109, 885, -1408, 64),
+            Animation = new(1, 131, 184, 0xA61D), CachedFrame = 56, Mode = 0x54, Substate = 1,
+            Descriptor20 = 0xB045, Flags11 = (byte)(facing | 0x22), DashBoost55 = 16,
+            AirDashEquipped = true, Timers = new(2, 9, 0, 0, remaining, 0, TapDirection: direction),
+            Shot = new(255, jumpPressed ? (byte)200 : (byte)85, 0, 0),
+            Arm = new(0, 2, 2, facing, PaletteTimer5B: 1) { PaletteCountdown5A = 2, PaletteSelector82 = 4 }
+        };
+        var task = new X2AirborneBusterTask(new byte[8192]);
+        ushort held = (ushort)((jumpHeld ? 0xC000 : 0x4000) | (direction << 8));
+        ushort edge = (ushort)(jumpPressed ? 0xC000 : 0x4000);
+        short speed = (short)(jumpPressed ? 1363 : 0);
+        for (int i = 0; i < 2; i++)
+        {
+            var w = X2PlayerDispatchWorkPlanner.MeasureNormal(p,
+                new(held, i == 0 ? edge : (ushort)0,
+                    (byte)(161 + i), 0, WeaponSlots: 0), (_, _) => 0);
+            var result = task.Visit(w, 432, 760, new(), []);
+            Assert.True(result.Actors.IsEmpty);
+            Assert.Null(result.Launch);
+            Assert.Equal((i == 0 ? jumpPressed ? 16684 : 16812 : 20582) + (sign < 0 ? 10 : 0), w.IntrinsicMasterCycles);
+            Assert.Equal(2, w.Transfers.Count);
+            Assert.Equal(p.Motion with { AirSpeed = 376, VelocityY = speed }, w.Player.Motion);
+            p = result.Player;
+            Assert.Equal(0x50, p.Mode);
+            Assert.Equal(2 * i, p.Substate);
+            Assert.Equal(0xB045, p.Descriptor20);
+            Assert.Equal(2, p.Animation.Remaining);
+            Assert.Equal(i == 0 ? 0xA407 : 0xA3C8, p.Animation.ScriptAddress);
+            Assert.Equal(i == 0 ? 86 : 95, p.Animation.FrameFlags);
+            Assert.Equal(facing | 0x22, p.Flags11);
+            Assert.Equal(remaining, p.Timers.DashTime);
+            Assert.Equal(1, p.Arm.Active7E);
+            Assert.Equal(2, p.Arm.Stock8F);
+            Assert.Equal(2, p.Arm.TriggerA5);
+            Assert.Equal(new X2JumpShotState(255, (byte)i, 2, 0), p.Shot);
+        }
+        var move = X2PlayerDispatchWorkPlanner.MeasureNormal(p, new(held, 0, 163, 0, WeaponSlots: 0), (_, _) => 0);
+        Assert.Equal(movementClocks, move.IntrinsicMasterCycles);
+        Assert.Equal(p.Flags11, move.Player.Flags11);
+        Assert.Equal(p.Motion.XRaw + sign * 376, move.Player.Motion.XRaw);
+        Assert.Equal(p.Motion.YRaw - speed + 64, move.Player.Motion.YRaw);
+        Assert.Equal(speed - 64, move.Player.Motion.VelocityY);
+        Assert.Equal(2, move.Player.Shot.Charge57);
+    }
+}

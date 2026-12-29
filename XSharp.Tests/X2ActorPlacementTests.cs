@@ -17,6 +17,44 @@ public sealed class X2ActorPlacementTests
     private static byte[] Image() => File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
 
     [StageFact]
+    public void ATracerUsesTheSmallPoolAndCannotTakeEitherTriggerSlot()
+    {
+        byte[] image = Image();
+        int Scan(X2TriggerPlacementBuffer pool, ushort previous = 543) =>
+            X2CameraEventScan.Measure(previous, 760, 545, 760,
+                image.AsSpan(0x29 * 0x8000, 0x8000), 1, placements: pool);
+        Assert.Throws<NotSupportedException>(() => Scan(new(0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new X2TriggerPlacementBuffer(0, null, false, 1UL << 40));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new X2TriggerPlacementBuffer(0, null, false, 0, [0xFA25]));
+        var previousMarker = new X2TriggerPlacementBuffer(0, null, false, 2, [0xFA25]);
+        Scan(previousMarker);
+        Assert.Empty(previousMarker.Markers);
+        Assert.Equal(2, previousMarker.Added.Count);
+        foreach (int count in new[] { 0, 1, 7, 8, 9, 39, 40 })
+        {
+            var used = (1UL << count) - 1;
+            var pool = new X2TriggerPlacementBuffer(0, null, false, used);
+            Assert.Equal(646, Scan(pool, 544));
+            Assert.Empty(pool.Markers);
+            Assert.Equal(count == 40 ? 14530 : 8582 + 174 * count, Scan(pool));
+            Assert.Equal(3, pool.OccupiedSlots);
+            Assert.Equal(new ushort[] { 0xFA2A, 0xFA2F }, pool.Added.Select(actor => actor.PlacementAddress));
+            if (count == 40)
+            {
+                Assert.Empty(pool.Markers);
+                Assert.Equal(used, pool.OccupiedSmall);
+            }
+            else
+            {
+                Assert.Equal(new X2TracerPlacement((byte)count, 816, 768, 0xFA25), Assert.Single(pool.Markers));
+                Assert.Equal(used | (1UL << count), pool.OccupiedSmall);
+                Assert.Equal(3380, Scan(pool));
+                Assert.Single(pool.Markers);
+            }
+        }
+    }
+
+    [StageFact]
     public void FirstEnemyReservesOneHeaderAndRemainsLinkedOnTheNextSearch()
     {
         byte[] image = Image();

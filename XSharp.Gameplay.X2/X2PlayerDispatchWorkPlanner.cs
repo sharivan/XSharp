@@ -23,6 +23,7 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
 {
     [field: XSharp.Serialization.NamedSnapshotOnly] public X2ArmDispatchState Arm { get; init; }
     [field: XSharp.Serialization.NamedSnapshotOnly] public bool HelmetEquipped { get; init; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public byte Contact2C { get; init; }
 }
 
 /// <summary>
@@ -74,6 +75,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         ArgumentNullException.ThrowIfNull(readTile);
         if (player.Mode == 0x4E)
             return MeasureFirstAirborneArm(player, input, readTile);
+        if ((player.Mode == 0x54 && (input.Pressed & FireButton) != 0) || (player.Mode == 0x50 && player.Substate == 0))
+            return BeginSecondArm(player, input, readTile);
         if (player.Mode == 0x50)
             return MeasureAirborneArm(player, input, readTile);
         int direction = input.Held & (Left | Right);
@@ -100,17 +103,23 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool kicking = player.Mode == 0x10 && player.Substate is 0 or 2 or 4;
         bool launch = immediateLaunch || (dash && !fresh && input.Pressed == JumpButton);
         bool right = (player.Flags11 & 0x40) != 0;
-        bool dashTap = jumping && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
+        // The +35/+7D counts can still describe the first arm projectile
+        // after +7E releases the player's action. The +50 dash shot uses a separate timer.
+        bool stored = (falling || player.Mode == 0x54) && player.Contacts2B == 0 &&
+            player.Arm is { Weapon33: 0, Active7E: 0, Stock8E: 0, Stock8F: 2, PaletteTimer5B: 1, Charged7D: <= 1 } &&
+            player.Shot is { ChargeMode58: 0, Timer50: 255 } && player.Shot.Active35 == player.Arm.Charged7D &&
+            (input.Held & ~(Left | Right | JumpButton)) == 0;
+        bool dashTap = (jumping || falling) && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
             player.Timers.Tap == 2 && player.Timers.TapTime != 0 &&
             player.Timers.TapDirection == (direction >> 8) && player.AirDashEquipped && player.Motion.AirSpeed != 0x375;
         bool airDash = dashTap || player.Mode == 0x54;
         if (airDash && (direction != (right ? Right : Left) || player.Contacts2B != 0 ||
-            player.Motion.SurfaceDrift != 0 || player.Shot != default || (input.Held & Dash) != 0 ||
+            player.Motion.SurfaceDrift != 0 || (!stored && player.Shot != default) || (input.Held & Dash) != 0 ||
             (!dashTap && (player.Substate != 1 || player.Descriptor20 != 0xB045 || input.Pressed != 0 ||
                 player.Timers.DashTime is 0 or > 15 || player.Motion.VelocityX != (right ? 0x375 : -0x375)))))
             throw new NotSupportedException("Expected an unobstructed X2 air dash with the original heading.");
         bool fire = input.Pressed == FireButton && input.CanStartDashShot && player.Shot == default;
-        bool shooting = fire || player.Shot != default;
+        bool shooting = fire || (!stored && player.Shot != default);
         if (shooting && (!jumping || player.Substate != 2 || player.Motion.VelocityY < 0 ||
             player.DashBoost55 == 0 || !right || player.Contacts2B != 0 || direction != Right ||
             (fire && player.Timers.Sequence == 6) || (player.FallFlags87 & 0x40) != 0 ||
@@ -149,7 +158,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             player.Contacts2B == (player.Motion.VelocityX > 0 ? 1 : 2);
         bool lateDash = input.Pressed == Dash &&
             ((kicking && player.Substate == 0) || (sliding && player.Substate == 2 && player.Contacts2B != 0));
-        bool airTap = (((jumping || kicking) && player.Substate == 2 && player.Contacts2B == 0) || kickMotion) &&
+        bool airTap = (((jumping || falling || kicking) && player.Substate == 2 && player.Contacts2B == 0) || kickMotion) &&
             direction != 0 && input.Pressed == direction && player.Timers.Tap == 0;
         if (recovering && (player.Contacts2B != 4 || player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) ||
             (input.Pressed != 0 && (input.Pressed != direction || player.Timers.Tap != 0))))
@@ -166,7 +175,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         if ((ground || dash) && ((!walkEntry && direction != 0 && direction != (right ? Right : Left)) ||
             (player.Contacts2B & 4) == 0 || (player.Contacts2B & leadingSide) != 0))
             throw new NotSupportedException("Turn, collision or support loss requires another path.");
-        if (falling && player.Substate == 0 && (player.Contacts2B != 0 || player.Descriptor20 != 0xA153))
+        if (falling && player.Substate == 0 && (player.Contacts2B != 0 ||
+            (player.Descriptor20 != 0xA153 && !(stored && player.Descriptor20 == 0xB045))))
             throw new NotSupportedException("Unexpected contact at the start of an X2 fall.");
         // $98DC tests the floor bit. $BA31 clears +55 unconditionally.
         // $D242 establishes this floor bit only on a supported tile.
@@ -243,6 +253,19 @@ public static partial class X2PlayerDispatchWorkPlanner
         int? dust = null, spark = null;
         int animationEntry = 212;
         byte? pose = null;
+        X2ArmDisplayWork display = default;
+        if (stored)
+        {
+            var arm = player.Arm;
+            // $08:BBD9 and the +$7D test take the short branches while
+            // the first shot lives. The pending second shot still blinks.
+            // Compared with the standard arm, $BBD1 adds 108 clocks
+            // and $BE73 saves 40 with the arm upgrade present.
+            clocks += 68 + ArmDisplay(ref arm, input.LogicCounter, out display);
+            if (player.Shot.Active35 != 0) clocks -= 454;
+            if (arm.Charged7D != 0) clocks -= 354;
+            player = player with { Arm = arm };
+        }
         if (shooting)
             clocks += JumpShot(ref player, animation, fire, out pose);
         if (landing)
@@ -256,7 +279,28 @@ public static partial class X2PlayerDispatchWorkPlanner
             player = player with { Mode = 4, Substate = 0, DashBoost55 = 0 };
         }
         if (airDash)
+        {
+            if (dashTap && falling)
+            {
+                // $BB0C..BB24 tests the saved contact before calling
+                // $D673. A latched wall opens +56 without another probe.
+                var wall = player.Wall;
+                if ((player.Contact2C & 128) != 0)
+                {
+                    clocks += 124;
+                    wall = wall with { DashWindow56 = 10 };
+                }
+                else
+                {
+                    clocks += 154 + ProbeWall(motion, readTile, out byte height, out _, out int tile, allowClear: true);
+                    if (tile != -1)
+                        throw new NotSupportedException("The X2 falling double tap found a wall.");
+                    wall = wall with { Probe81 = height };
+                }
+                player = player with { Wall = wall };
+            }
             clocks += AirDash(ref player, ref motion, ref timers, dashTap, right, animation, readTile, ref slots, out spark);
+        }
         else if (strideJump)
         {
             clocks += LaunchFromWalk(ref player, ref motion, right, readTile);
@@ -369,12 +413,12 @@ public static partial class X2PlayerDispatchWorkPlanner
             int facing = timers.StepTime ^ (animation.State.Flags & 0x40);
             player = player with { Flags11 = (byte) ((player.Flags11 & 0x3F) | facing) };
         }
-        player = player with { Motion = motion, Timers = timers, Animation = animation.State,
+        player = player with { Motion = motion, Timers = timers, Animation = animation.State, Contact2C = 0,
             CachedFrame = (byte) (animation.State.FrameFlags & 127) };
         X2WallSlideParticle? particle = null;
         if (sliding && player.Mode == 0x12)
             clocks += SlideDust(player, input, ref slots, out particle);
-        return new(clocks, player, slots, dust, spark, transfers, flash, particle, pose);
+        return new(clocks, player, slots, dust, spark, transfers, flash, particle, pose) { ArmDisplay = display };
     }
 
     private static int JumpShot(ref X2PlayerDispatchState player, X2PlayerAnimationClock animation,
@@ -796,9 +840,15 @@ public static partial class X2PlayerDispatchWorkPlanner
     {
         // $98AB follows a jump release immediately. A wall kick hitting
         // a ceiling returns through $BA25 and reaches $98AB a visit later.
-        if ((player.FallFlags87 & 4) != 0)
-            throw new NotSupportedException("An alternate X2 fall animation is pending.");
         player = player with { Mode = 8, Substate = 2 };
+        if ((player.FallFlags87 & 4) != 0)
+        {
+            // $98BA bypasses $BE74. Keep the velocity and acceleration
+            // until $9952 applies this visit's gravity.
+            player = player with { FallFlags87 = (byte)(player.FallFlags87 & ~4) };
+            animation.Set(0x4F);
+            return 1540;
+        }
         animation.Set(0x4D);
         motion = motion with { VelocityX = 0, VelocityY = 0, GravityY = 64 };
         return 1564 + (right ? 500 : 532);

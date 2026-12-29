@@ -107,7 +107,15 @@ public sealed partial class X2AirborneBusterTask
         var player = dispatch.Player;
         if (firstShot != null || dispatch.ArmRequest is { First: true })
             return VisitFirst(dispatch, cameraX, cameraY, queue, bank05, resourceBase);
-        if (player.Mode == 0x4E && dispatch.ArmRequest == null && partCount == 0 && player.Arm.Charged7D == 0)
+        // The first core can be culled while the second stock still
+        // blinks. +35 and +7D must both be retired before taking the
+        // empty-pool path on a fall or a dash.
+        bool betweenShots = player.Mode is 8 or 0x54 && player.Arm is
+            { Active7E: 0, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
+        bool beforeMarker = player.Mode == 0x50 && player.Substate == 0 &&
+            player.Arm is { Active7E: 1, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
+        if ((player.Mode == 0x4E || betweenShots || beforeMarker) && dispatch.ArmRequest == null &&
+            partCount == 0 && player.Arm.Charged7D == 0)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };
         if (player.Mode != 0x50 || player.Substate != 2 || player.Arm.Charged7D != partCount)
             throw new NotSupportedException("Expected the airborne arm action with its live charged parts.");

@@ -25,11 +25,11 @@ internal sealed partial class X2SpritePreparationClock
         StepTo(0xDA70, 8, 8, 8, 8, 6, 8, 8, 8); // JSL
         StepTo(0xDA72, 8, 8, 6);
 
-        // The three handlers share a word-header loop. Only the base,
+        // The four handlers share a word-header loop. Only the base,
         // stride and end operands differ. SEP on success preserves Z.
         ushort start = allocation.Pool switch
         {
-            0 => 0xDA7D, 2 => 0xDACB, 3 => 0xDAE5,
+            0 => 0xDA7D, 1 => 0xDA97, 2 => 0xDACB, 3 => 0xDAE5,
             _ => throw new NotSupportedException("Unknown X2 placement pool.")
         };
         StepTo(start, 8, 8, 8, 6, 8, 8);

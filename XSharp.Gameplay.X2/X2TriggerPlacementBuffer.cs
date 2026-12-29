@@ -6,6 +6,9 @@ namespace XSharp.Gameplay.X2;
 public readonly record struct X2PendingEnemy(byte Slot, byte Id, byte Subtype,
     ushort X, ushort Y, ushort PlacementAddress);
 
+/// <summary>Item Tracer marker in a small $1818 slot, before its first pass.</summary>
+public readonly record struct X2TracerPlacement(byte Slot, ushort X, ushort Y, ushort PlacementAddress);
+
 /// <summary>
 /// Scratch for one X2 camera search, after the current actor pass. The
 /// mask includes inactive slots with a nonzero second header byte. New
@@ -14,9 +17,26 @@ public readonly record struct X2PendingEnemy(byte Slot, byte Id, byte Subtype,
 public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occupiedEnemies = null,
     bool queuePendingEnemies = false)
 {
+    private readonly ushort[] smallLinks = [];
+
+    /// <summary>Include the live $1818 slot headers and existing links.
+    /// The original constructor leaves allocation in this pool disabled.</summary>
+    public X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occupiedEnemies, bool queuePendingEnemies,
+        ulong occupiedSmall, ReadOnlySpan<ushort> smallLinks = default)
+        : this(occupiedSlots, occupiedEnemies, queuePendingEnemies)
+    {
+        if (occupiedSmall >= (1UL << 40))
+            throw new ArgumentOutOfRangeException(nameof(occupiedSmall));
+        if (smallLinks.Length > System.Numerics.BitOperations.PopCount(occupiedSmall))
+            throw new ArgumentOutOfRangeException(nameof(smallLinks));
+        OccupiedSmall = occupiedSmall;
+        this.smallLinks = smallLinks.ToArray();
+    }
+
     private List<X2GraphicsTrigger>? added;
     private List<X2ScriverTask>? enemies;
     private List<X2PendingEnemy>? pending;
+    private List<X2TracerPlacement>? markers;
     private byte[]? items;
     private List<Allocation>? allocations;
 
@@ -35,6 +55,11 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     /// its next pass. A Scriver-only workload still rejects these events.</summary>
     public IReadOnlyList<X2PendingEnemy> PendingEnemies => pending is null ? Array.Empty<X2PendingEnemy>() : pending;
 
+    // The occupancy includes high-byte-only headers. Omitting this
+    // input keeps the existing guard against unowned small allocations.
+    public ulong? OccupiedSmall { get; private set; }
+    public IReadOnlyList<X2TracerPlacement> Markers => markers is null ? Array.Empty<X2TracerPlacement>() : markers;
+
     public ushort OccupiedSlots { get; private set; } = occupiedSlots;
     public IReadOnlyList<X2GraphicsTrigger> Added => added is null ? Array.Empty<X2GraphicsTrigger>() : added;
 
@@ -48,9 +73,15 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
 
     internal bool Owns(ushort address)
     {
+        if (smallLinks.AsSpan().Contains(address))
+            return true;
         if (added != null)
             foreach (var actor in added)
                 if (actor.PlacementAddress == address)
+                    return true;
+        if (markers != null)
+            foreach (var marker in markers)
+                if (marker.PlacementAddress == address)
                     return true;
         if (pending != null)
             foreach (var actor in pending)
@@ -73,16 +104,26 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
                 throw new NotSupportedException("Expected a placed X2 extra life and all sixteen item slots.");
             items ??= itemSlots.ToArray();
         }
+        else if (type == 1)
+        {
+            if (!OccupiedSmall.HasValue || bank[pos + 3] != 0x3B || bank[pos + 4] != 0)
+                throw new NotSupportedException("Expected an X2 Item Tracer marker and its small slot mask.");
+        }
         else if (type != 2 && (type != 3 || !OccupiedEnemies.HasValue))
             throw new NotSupportedException("This X2 camera event uses a different actor pool.");
-        // $DA7D, $DACB and $DAE5 test both bytes of each header.
-        ushort occupied = type == 2 ? OccupiedSlots : OccupiedEnemies.GetValueOrDefault();
+        // $DA7D, $DA97, $DACB and $DAE5 test both bytes of each header.
+        ulong occupied = type switch
+        {
+            1 => OccupiedSmall.GetValueOrDefault(),
+            2 => OccupiedSlots,
+            _ => OccupiedEnemies.GetValueOrDefault()
+        };
         int clocks = 512 + 68 + 46;
-        int capacity = type == 3 ? 15 : 16;
+        int capacity = type switch { 1 => 40, 3 => 15, _ => 16 };
         for (byte slot = 0; slot < capacity; slot++)
         {
             if (type == 0 ? BinaryPrimitives.ReadUInt16LittleEndian(items.AsSpan(slot * 48)) != 0 :
-                (occupied & (1 << slot)) != 0)
+                (occupied & (1UL << slot)) != 0)
             {
                 clocks += 174;
                 continue;
@@ -97,7 +138,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             // splitter side on the following actor pass.
             ushort x = (ushort) (BinaryPrimitives.ReadUInt16LittleEndian(bank[(pos + 5)..]) & 0x1FFF);
             ushort y = BinaryPrimitives.ReadUInt16LittleEndian(bank[(pos + 1)..]);
-            occupied |= (ushort) (1 << slot);
+            occupied |= 1UL << slot;
             if (type == 0)
             {
                 // $DD66..DD92 writes only integer coordinates, selector,
@@ -108,9 +149,14 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
                 bank.Slice(pos + 1, 4).CopyTo(item[8..]);
                 BinaryPrimitives.WriteUInt16LittleEndian(item[12..], address);
             }
+            else if (type == 1)
+            {
+                OccupiedSmall = occupied;
+                (markers ??= []).Add(new(slot, x, y, address));
+            }
             else if (type == 3)
             {
-                OccupiedEnemies = occupied;
+                OccupiedEnemies = (ushort)occupied;
                 if (id == 9)
                     (enemies ??= []).Add(new(slot, x, y, address));
                 else
@@ -118,7 +164,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             }
             else
             {
-                OccupiedSlots = occupied;
+                OccupiedSlots = (ushort)occupied;
                 added ??= [];
                 added.Add(new(id, bank[pos + 4], 0, 0, x, y, true, address, slot));
             }

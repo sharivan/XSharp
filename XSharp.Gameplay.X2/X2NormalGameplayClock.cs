@@ -109,9 +109,10 @@ public sealed class X2NormalGameplayClock
             new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
             (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A))
         {
-            HelmetEquipped = (memory[0x1FD0] & 1) != 0
+            Contact2C = p[0x2C], HelmetEquipped = (memory[0x1FD0] & 1) != 0
         };
-        if (player.Mode == 0x50)
+        if (player.Mode is 0x4E or 0x50 ||
+            player.Mode is 8 or 0x54 && p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0)
             player = player with
             {
                 Shot = new(p[0x50], p[0x57], p[0x58], p[0x35]),
@@ -209,10 +210,17 @@ public sealed class X2NormalGameplayClock
     /// queues with the other actors in slot order before CompleteDisplay.
     /// </summary>
     public X2ArmFlightWork DispatchAirborneBuster(X2AirborneBusterTask task, ulong smallSlots,
-        Func<ushort, ushort, byte> readTile, ReadOnlySpan<byte> bank05 = default, ushort resourceBase = 0)
+        Func<ushort, ushort, byte> readTile, ReadOnlySpan<byte> bank05 = default, ushort resourceBase = 0) =>
+        DispatchAirborneBuster(task, smallSlots, readTile, out _, bank05, resourceBase);
+
+    /// <summary>Also return the player's dispatch so the small-object
+    /// owner can account for an air-dash spark before camera placement.</summary>
+    public X2ArmFlightWork DispatchAirborneBuster(X2AirborneBusterTask task, ulong smallSlots,
+        Func<ushort, ushort, byte> readTile, out X2PlayerDispatchWork dispatch,
+        ReadOnlySpan<byte> bank05 = default, ushort resourceBase = 0)
     {
         ArgumentNullException.ThrowIfNull(task);
-        var dispatch = DispatchPlayer(smallSlots, readTile, weaponSlots: task.WeaponMask);
+        dispatch = DispatchPlayer(smallSlots, readTile, weaponSlots: task.WeaponMask);
         Phase = X2NormalGameplayPhase.Faulted;
         var flight = task.Visit(dispatch, CameraX, CameraY, Loader.Queue,
             bank05.IsEmpty ? X2PlayerGraphicsData.Bank05 : bank05, resourceBase);

@@ -16,6 +16,12 @@ public sealed partial class X2TeleportPlayerTests
         using var tracked = new MemoryStream();
         using var fields = new BinaryWriter(tracked);
         using var armSlots = new MemoryStream();
+        using var pieces = new MemoryStream();
+        using var small = new BinaryWriter(pieces);
+        entrants.RecordFragments(small);
+        using var owners = new MemoryStream();
+        using var slots = new BinaryWriter(owners);
+        entrants.RecordSmallOwners(slots, null);
         using var weapon = new BinaryWriter(armSlots);
         void RecordPlayer(int visit)
         {
@@ -55,6 +61,10 @@ public sealed partial class X2TeleportPlayerTests
             fields.Write((byte)run.Loader.Queue.UsedUnits);
         }
         Assert.Equal(0, run.Player.Arm.TriggerA5);
+        X2GraphicsTrigger[] triggers = [];
+        X2TracerPlacement? tracer = null;
+        NativeAnimation? boost = null;
+        int boostSlot = -1;
         RecordPlayer(240);
         weapon.Write((byte)255);
         run.TrackCamera(bounds);
@@ -66,16 +76,18 @@ public sealed partial class X2TeleportPlayerTests
         Assert.Empty(nextWave.PendingEnemies);
         Assert.False(finish.Discarded);
         var task = new X2AirborneBusterTask(ram);
-        for (int visit = 241; visit <= 262; visit++)
+        for (int visit = 241; visit <= 287; visit++)
         {
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + visit - 70])));
-            var flight = run.DispatchAirborneBuster(task, occupied, terrain);
+            var flight = run.DispatchAirborneBuster(task, occupied, terrain, out var dispatch);
+            occupied = dispatch.SmallSlots;
             Assert.InRange(flight.Weapons.Length, 0, 1);
             entrants.Visit(run, 8, task, flight.Weapons.IsEmpty ? null : flight.Weapons[0].PrimaryHitbox);
             run.ResolvePlayer(8, 0, terrain, flight.WeaponHandlers);
             RecordPlayer(visit);
-            foreach (var shot in flight.Weapons)
+            if (task.WeaponMask != 0)
             {
+                var shot = flight.Weapons[0];
                 weapon.Write((byte)3);
                 weapon.Write((byte)shot.XRaw);
                 weapon.Write((ushort)(shot.XRaw >> 8));
@@ -92,21 +104,68 @@ public sealed partial class X2TeleportPlayerTests
             weapon.Write((byte)255);
             run.TrackCamera(bounds);
             recordCamera(run);
-            var scan = new X2TriggerPlacementBuffer(0, entrants.Occupied, queuePendingEnemies: true);
-            var end = run.CompleteDisplay(image, 1, [], [], 16, 16, true,
+            entrants.VisitExplosion(run, ref occupied);
+            entrants.RecordFragments(small);
+            if (dispatch.SparkSlot is int newSpark)
+            {
+                Assert.Null(boost);
+                boost = new NativeAnimation(0x60, 1);
+                boostSlot = newSpark;
+            }
+            else if (boost != null)
+            {
+                if (boost.Marker || run.Player.Mode != 0x54)
+                {
+                    occupied &= ~(1UL << boostSlot);
+                    boost = null;
+                }
+                else boost.Advance();
+            }
+            int[] markerCosts = [];
+            if (tracer is { } live)
+            {
+                markerCosts = [X2SmallObjectWorkPlanner.ItemTracerMarker(live.X, live.Y, run.CameraX,
+                    run.CameraY, true, out bool gone)];
+                Assert.False(gone);
+            }
+            var scan = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1),
+                entrants.Occupied, queuePendingEnemies: true, occupiedSmall: occupied,
+                smallLinks: tracer is { } found ? [found.PlacementAddress] : []);
+            var end = run.CompleteDisplay(image, 1, markerCosts, triggers, 16, 16, true,
                 flight.BeforePlayer, flight.AfterPlayer, previousResident: true, commandResident: true,
                 placements: scan, enemyLinks: entrants.Links, priorityCounts: flight.PriorityCounts, itemSlots: items);
+            for (int i = 0; i < triggers.Length; i++)
+            {
+                Assert.False(end.Triggers[i].Retired);
+                triggers[i] = triggers[i] with { Routine = 2, Side = end.Triggers[i].Side };
+            }
+            if (scan.Markers.Count != 0)
+            {
+                Assert.Null(tracer);
+                tracer = Assert.Single(scan.Markers);
+                occupied = scan.OccupiedSmall!.Value;
+            }
+            entrants.RecordSmallOwners(slots, tracer);
+            if (!scan.ItemSlots.IsEmpty) scan.ItemSlots.CopyTo(items);
+            triggers = [.. triggers, .. scan.Added];
             Assert.False(end.Discarded);
             Assert.Empty(scan.PendingEnemies);
         }
         Assert.Equal(1, entrants.SupportsReleased);
         Assert.Equal(1, entrants.BodiesDepleted);
+        Assert.Equal(new X2TracerPlacement(1, 816, 768, 0xFA25), tracer);
+        Assert.Equal(2, triggers.Length);
+        Assert.Equal(0xFFUL, occupied);
+        Assert.Equal("3659461B6460B742DF2066EFCA915A3BEB243581C5303792E47152E8E96E8565",
+            Convert.ToHexString(SHA256.HashData(owners.ToArray())));
+        Assert.Equal("4B8BC954B997E50E16569FBC3B8789AAC5E31FD5691388EC51209639DD53B9CE",
+            Convert.ToHexString(SHA256.HashData(pieces.ToArray())));
 
-        Assert.Equal("F047E01F2DAD8B6F1D82A0A4143FED36EFD2A9CF0741BF3743CA63D42C7973FB",
+        Assert.Equal("5CDFD963BB08D60D911A6A83E6447C3106FC3E96C1E47384C2E8D569D3823C8D",
             Convert.ToHexString(SHA256.HashData(tracked.ToArray())));
-        Assert.Equal("207D8915ABE0E4EBCDE7B12ABCEFEF1BCD97F82EF891D383AE3FE38B112188E0",
+        Assert.Equal("8A794D2A28567222A11E14773DF92B3CAD593BC575360640BB475CECCDF4E872",
             Convert.ToHexString(SHA256.HashData(armSlots.ToArray())));
-        Assert.Equal("62CD4F934E1713C2A74B09248FFEACF79686028CC136E1EABAE4BBFBDA7BD6E1",
+        Assert.Equal("B549A5C5D30B32094E825610D6AAAFE8A31E5AE43D9807FA76A3DA943CB1A537",
             entrants.Digest());
     }
 }

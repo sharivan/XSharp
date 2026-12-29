@@ -106,7 +106,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             Mode = 0x4E, Substate = 0, Timers = timers, Animation = animation.State,
             CachedFrame = (byte)(animation.State.FrameFlags & 127),
             Motion = motion with { VelocityY = (short)(jumpEdge ? 0x0553 : 0), AirSpeed = 0x0178, GravityY = 0x40 },
-            Arm = arm, Shot = new(0, after.Counter, after.Phase, 0)
+            Arm = arm, Shot = new(255, after.Counter, after.Phase, 0)
         };
         return new(clocks, player, input.SmallSlots, null, null, transfers);
     }

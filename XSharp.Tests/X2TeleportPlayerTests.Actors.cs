@@ -3,6 +3,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Enemies.X2;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
@@ -24,6 +25,12 @@ public sealed partial class X2TeleportPlayerTests
         private readonly HashSet<int> exploding = [];
         public int SupportsReleased { get; private set; }
         public int BodiesDepleted { get; private set; }
+        private readonly X2DustMotion?[] smoke = new X2DustMotion?[40];
+        private readonly List<X2DebrisMotion> fragments = [];
+        private readonly List<int> fragmentSlots = [];
+        private Vector? explosion;
+        private X2ExplosionControl? flash;
+        private int flashSlot;
         private DiskBoyMotion? disk;
         private DiskBoyShieldMotion? shield;
         private int diskSlot, shieldSlot;
@@ -101,6 +108,10 @@ public sealed partial class X2TeleportPlayerTests
             // separately allocated explosion, pickup and fragment slots.
             if (exploding.Remove(slot))
             {
+                Assert.Null(explosion);
+                Assert.Equal(0, HangedReploid.SelectRowZeroDrop((byte)run.NextRandom()));
+                Assert.Equal(0x79B9, run.Seed);
+                explosion = body.Origin;
                 Record(slot, 0x11, 2, body.Step, body.Origin, body.Animation);
                 retiring.Add(slot);
                 return;
@@ -137,6 +148,105 @@ public sealed partial class X2TeleportPlayerTests
                     run.CameraX, run.CameraY))
                 retiring.Add(slot);
             Record(slot, 0x11, exploding.Contains(slot) ? (byte)0 : body.State, body.Step, body.Origin, body.Animation);
+        }
+
+        public void MoveDust(int slot, bool starting = false)
+        {
+            var dust = smoke[slot] ??= new();
+            if (starting) dust.Initialize(dust.Origin);
+            else dust.Step();
+        }
+
+        public void VisitExplosion(X2NormalGameplayClock run, ref ulong occupied)
+        {
+            foreach (var fragment in fragments)
+                Assert.True(fragment.Step(run.CameraX, run.CameraY));
+            if (explosion is not Vector origin) return;
+            if (flash == null)
+            {
+                // $01:C27B has allocated the explosion before this
+                // small-object pass. Its fragments start one visit later.
+                flashSlot = Reserve(ref occupied);
+                flash = new();
+                return;
+            }
+            if (!flash.Step(previouslyVisible: true))
+            {
+                occupied &= ~(1UL << flashSlot);
+                explosion = null;
+                flash = null;
+                return;
+            }
+            if (fragments.Count > 0) return;
+            for (byte id = 0x99; id >= 0x94; id--)
+            {
+                int i = Reserve(ref occupied);
+                // The slot's old fractional Y survives both the earlier
+                // dash smoke and the stationary air-dash effects.
+                var slot = new SnesObjectSlot((ushort)(0x1818 + i * 32), 0,
+                    (byte)((smoke[i]?.Origin.Y.RawValue ?? 0) >> 8));
+                var piece = new X2DebrisMotion();
+                piece.Initialize(slot.ApplyFractions(origin), id, run.NextRandom);
+                fragments.Add(piece);
+                fragmentSlots.Add(i);
+            }
+            Assert.Equal(0x2F44, run.Seed);
+
+            static int Reserve(ref ulong used)
+            {
+                int slot = System.Numerics.BitOperations.TrailingZeroCount(~used);
+                Assert.InRange(slot, 0, 39);
+                used |= 1UL << slot;
+                return slot;
+            }
+        }
+
+        // $02 releases its slot on the end marker. A later $3B scan
+        // sees that vacancy, even while the six fragments remain live.
+        public void RecordSmallOwners(BinaryWriter writer, X2TracerPlacement? tracer)
+        {
+            if (flash != null)
+            {
+                var animation = flash.Animation;
+                writer.Write((byte)flashSlot);
+                writer.Write((byte)2);
+                writer.Write((byte)5);
+                writer.Write(animation.Remaining);
+                writer.Write(animation.ScriptAddress);
+                writer.Write(animation.Frame);
+                writer.Write(animation.Flags);
+            }
+            if (tracer is { } marker)
+            {
+                writer.Write(marker.Slot);
+                writer.Write((byte)0x3B);
+                writer.Write((byte)0);
+                writer.Write(marker.X);
+                writer.Write(marker.Y);
+                writer.Write(marker.PlacementAddress);
+            }
+            writer.Write((byte)0xFF);
+        }
+
+        public void RecordFragments(BinaryWriter writer)
+        {
+            for (int i = 0; i < fragments.Count; i++)
+            {
+                var piece = fragments[i];
+                writer.Write((byte)fragmentSlots[i]);
+                writer.Write((byte)((fragmentSlots[i] & 1) << 5)); // $F10F stores slot parity.
+                foreach (int raw in new[] { piece.Origin.X.RawValue, piece.Origin.Y.RawValue })
+                {
+                    writer.Write((byte)(raw >> 8));
+                    writer.Write((ushort)(raw >> 16));
+                }
+                writer.Write(piece.VelocityX);
+                writer.Write(piece.VelocityY);
+                writer.Write(piece.Animation.Remaining);
+                writer.Write(piece.Animation.Frame);
+                writer.Write(piece.Animation.Flags);
+            }
+            writer.Write((byte)255);
         }
 
         public void RestartDigest() => visits.SetLength(0);

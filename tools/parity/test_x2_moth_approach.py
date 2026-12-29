@@ -345,6 +345,33 @@ class MothApproach(unittest.TestCase):
         path = ROOT / "x2-moth-stored-work.csv"
         self.assertEqual(path.read_text().splitlines(), list(stored_work(self.image)))
 
+    def test_tracer_header_search_precedes_the_splitter_and_lock(self):
+        for busy in (0, 1, 7, 8, 9, 39, 40):
+            with self.subTest(busy=busy):
+                p = launch(self.image)
+                for i in range(40):
+                    # A high byte alone keeps the header occupied.
+                    p.put(0x1818 + 32 * i, 0x100 if i < busy else 0, 2)
+
+                def column(previous):
+                    for address, value in ((0x1E7A, previous), (0x1E5D, 545), (0x1E7C, 760), (0x1E60, 760)):
+                        p.put(address, value, 2)
+                    p.d = 0
+                    p.p |= M | X
+                    return scan(p)
+
+                self.assertEqual(646, column(544))
+                self.assertEqual(14530 if busy == 40 else 8582 + 174 * busy, column(543))
+                self.assertIn(0xDA97, p.trace)
+                self.assertEqual([0xFA2A, 0xFA2F], [p.word(i + 12) for i in (0x1D18, 0x1D28)])
+                self.assertEqual(int(busy < 40), p.byte(0x7EFA25))
+                if busy < 40:
+                    slot = 0x1818 + busy * 32
+                    self.assertEqual([1, 816, 768, 0x3B, 0xFA25],
+                                     [p.word(slot + i) for i in (0, 5, 8, 10, 12)])
+                    self.assertEqual(3380, column(543))
+                    self.assertNotIn(0xDA97, p.trace)
+
     def test_tracer_marker_checks_outer_camera_bounds_before_its_link(self):
         p = launch(self.image)
         d = 0x1818
