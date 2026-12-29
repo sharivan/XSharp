@@ -16,6 +16,7 @@ internal static class FrameAdvanceBindingsSmoke
     internal static int Run(BaseEngine engine, Action<bool> readKeyboard)
     {
         var field = typeof(BaseEngine).GetField("keyboard", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var start = typeof(BaseEngine).GetField("frameAdvanceStartTime", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var original = field.GetValue(engine);
         var keyboard = new Keyboard();
         int checks = 0;
@@ -35,15 +36,20 @@ internal static class FrameAdvanceBindingsSmoke
             for (int i = 0; i < 80; i++) Tick(frame, Key.Pause);
             Tick(frame);
             Tick(++frame, Key.Backslash);
-            for (int i = 0; i < 80; i++) Tick(frame, Key.Backslash);
+            start.SetValue(engine, Environment.TickCount64 - 500);
+            Tick(++frame, Key.Backslash);
+            Tick(++frame, Key.Backslash);
             Tick(frame);
             engine.Console.Enqueue("unbind \"|\"; bind f6 host_framestep"); engine.Console.Flush();
             Tick(frame, Key.Backslash); Tick(frame);
-            Tick(++frame, Key.F6); Tick(frame);
+            Tick(++frame, Key.F6);
+            start.SetValue(engine, Environment.TickCount64 - 500);
+            Tick(++frame, Key.F6);
+            Tick(frame);
             Tick(++frame, Key.Pause); Tick(++frame);
             if (engine.Paused) throw new InvalidOperationException("Frame advance opened the game pause menu.");
             Console.WriteLine(JsonSerializer.Serialize(new { frameAdvanceBindings = true, checks,
-                singleStep = true, noHoldRepeat = true, rebind = true, gamePauseIndependent = true, muted = true }));
+                singleStep = true, holdToRun = true, rebind = true, gamePauseIndependent = true, muted = true }));
             return 0;
         }
         finally { readKeyboard(false); field.SetValue(engine, original); }

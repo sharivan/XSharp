@@ -441,8 +441,10 @@ binary save and reloads the checkpoint with the32-HP override intact.
 ## Debug shortcuts and frame advance
 
 Keyboard **Pause** toggles the simulation freeze, independently of the gameplay
-pause menu. While frozen, press **|** to accept exactly one simulation update;
-holding the key does not repeat. Pipe and backslash refer to the same physical
+pause menu. Tap **|** for one simulation update. Hold it for 500 ms to run
+at the normal host cadence until release. Releasing the key leaves the game
+frozen. A direct `host_framestep` command still advances one frame. The delay
+also applies to a rebound key. Pipe and backslash refer to the same physical
 `backslash` key. Layouts placing pipe on another physical key can bind that key
 explicitly, for example `bind oem102 host_framestep`.
 

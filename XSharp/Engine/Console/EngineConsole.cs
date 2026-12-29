@@ -181,7 +181,7 @@ public abstract partial class BaseEngine
             c.Print(god.Bool ? "God mode enabled." : "God mode disabled.");
         }, true);
         Cmd("pause", "Toggle game pause.", _ => TogglePauseGame());
-        Cmd("host_framestep", "Advance one simulation frame while frame stepping.", _ => { frameAdvance = true; consoleStep = true; }, mutation: false);
+        Cmd("host_framestep", "Step once. Hold the bound key for half a second to run until release.", _ => { frameAdvance = true; consoleStep = true; }, mutation: false);
         Cmd("host_frameadvance", "Toggle frame advance mode.", _ => frameAdvance = !frameAdvance, mutation: false);
         Cmd("restart", "Reload the current level/checkpoint.", _ => LoadLevel());
         Cmd("weapon_list", "List registered weapons, ownership, selection and energy.", a =>
@@ -676,14 +676,24 @@ public abstract partial class BaseEngine
         Console.KeyState("pause",true);
         Console.KeyState("pause",false);
     }
+    private Key? heldStepBinding;
+
     private Keys PollConsoleBindings(IKeyboardState state)
     {
+        heldStepBinding = null;
         foreach (string name in Console.Bindings.Keys.ToArray())
             // The desktop filter owns console toggle keys, including while the
             // console captures input. Do not toggle twice on its closing key.
             if (!Console.Bindings[name].Equals("toggleconsole", StringComparison.OrdinalIgnoreCase) &&
                 Enum.TryParse<Key>(name, true, out var key)&&!(UsesWindowPauseKeyEvents&&key==Key.Pause))
-                Console.KeyState(name, state.IsPressed(key));
+            {
+                bool pressed = state.IsPressed(key);
+                // KeyState queues commands only on edges. A continuous step is a
+                // simulation gate, not repeated execution of the binding.
+                if (pressed && Console.Bindings[name].Trim().Equals("host_framestep", StringComparison.OrdinalIgnoreCase))
+                    heldStepBinding = key;
+                Console.KeyState(name, pressed);
+            }
         Console.Flush();
         return ConsoleButtonState;
     }

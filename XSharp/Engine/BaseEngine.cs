@@ -353,7 +353,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     protected bool playbacking;
 
     private bool wasPressingToggleFrameAdvance;
-    private bool wasPressingNextFrame;
+    private Key? frameStepKey;
+    private const int FrameStepDelayMilliseconds = 500;
     private bool wasPressingSaveState;
     private bool wasPressingLoadState;
     private bool wasPressingNextSlot;
@@ -1579,23 +1580,25 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 wasPressingToggleFrameAdvance = false;
             }
 
-            if (state.IsPressed(Key.Backslash))
+            bool legacyStep = state.IsPressed(Key.Backslash);
+            Key? stepKey = capturingSettings ? null : legacyStep ? Key.Backslash : heldStepBinding;
+            if (stepKey != frameStepKey)
             {
-                if (!wasPressingNextFrame)
+                frameStepKey = stepKey;
+                frameAdvanceStartTime = Environment.TickCount64;
+                // Bound keys already requested one consoleStep on the press.
+                if (legacyStep)
                 {
-                    wasPressingNextFrame = true;
                     frameAdvance = true;
-                    nextFrame = true;
-                    frameAdvanceStartTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
-                }
-                else if (DateTimeOffset.Now.ToUnixTimeMilliseconds() - frameAdvanceStartTime >= 1000)
-                {
                     nextFrame = true;
                 }
             }
-            else
+            else if (stepKey.HasValue && frameAdvance &&
+                Environment.TickCount64 - frameAdvanceStartTime >= FrameStepDelayMilliseconds)
             {
-                wasPressingNextFrame = false;
+                // Keep the pause latch set. The host clock admits each normal
+                // update while held, with no queued steps left over on release.
+                nextFrame = true;
             }
 
             if (state.IsPressed(Key.F5) && !state.IsPressed(Key.LeftShift) && !state.IsPressed(Key.RightShift))
@@ -1927,6 +1930,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         else
         {
+            frameStepKey = null;
             Console.ReleaseKeys();
             ResetConsoleInput();
         }
@@ -2399,6 +2403,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         UpdateControllerConnections(Environment.TickCount64);
         AdvanceConsole();
         bool nextFrame = !frameAdvance;
+        if (Console.CapturesInput) frameStepKey = null;
         Keys keys = Console.CapturesInput ? Keys.NONE : ReadFrameInput(out nextFrame);
         bool consoleStepping = consoleStep;
         if (consoleStep)

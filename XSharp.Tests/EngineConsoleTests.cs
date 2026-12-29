@@ -82,8 +82,31 @@ public partial class LadderGapPhysicsTests
         Assert.False(PollFrameAdvance(Key.Pause));
     }
 
+    [Theory]
+    [InlineData(Key.Backslash)]
+    [InlineData(Key.F6)]
+    public void FrameStepRunsAtHostCadenceAfterHoldingAndPausesAgainOnRelease(Key key)
+    {
+        var c = ConsoleForTest();
+        if (key == Key.F6) Execute(c, "unbind \"|\"; bind f6 host_framestep");
+        var step = typeof(BaseEngine).GetField("consoleStep", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        Assert.False(PollFrameAdvance(key));
+        Assert.True((bool)step.GetValue(engine)!);
+        step.SetValue(engine, false);
+        Assert.False(PollFrameAdvance(key));
+
+        Set("frameAdvanceStartTime", Environment.TickCount64 - 500);
+        Assert.True(PollFrameAdvance(key));
+        Assert.True(PollFrameAdvance(key));
+        Assert.False((bool)step.GetValue(engine)!);
+        Assert.False(PollFrameAdvance());
+        Assert.False(PollFrameAdvance());
+        Assert.False(PollFrameAdvance(key));
+        Assert.True((bool)step.GetValue(engine)!);
+    }
+
     [Fact]
-    public void PipeStepsOncePerPressWithoutHoldAutorepeatAndCanBeRebound()
+    public void PipeStepsOncePerPressBeforeTheHoldDelayAndCanBeRebound()
     {
         var c = ConsoleForTest();
         Assert.Equal("host_framestep", c.Bindings[DeveloperConsole.NormalizeKey("|")]);
@@ -91,7 +114,8 @@ public partial class LadderGapPhysicsTests
         var step = typeof(BaseEngine).GetField("consoleStep", BindingFlags.Instance | BindingFlags.NonPublic)!;
         Assert.True((bool)step.GetValue(engine)!);
         step.SetValue(engine, false); // OnFrame consumes the accepted step.
-        for (int i = 0; i < 100; i++) Assert.False(PollFrameAdvance(Key.Backslash));
+        Set("frameAdvanceStartTime", Environment.TickCount64);
+        Assert.False(PollFrameAdvance(Key.Backslash));
         Assert.False((bool)step.GetValue(engine)!);
         PollFrameAdvance();
         Execute(c, "unbind \"|\"; bind f6 host_framestep");
