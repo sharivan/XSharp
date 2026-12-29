@@ -2994,3 +2994,24 @@ These results support the timing rules at `999a448e` for the measured
 inputs. Check entry state and transfer lists before retuning the device.
 The sprite interruption at 787–788 splits two windows. The same phase
 and owners still need to arise from input zero in the managed execution.
+
+### December 29 · ENG-20261229-01 · P04 transfer ownership
+
+Rechecked Windows feedback at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+The first three calls to `$00:837B` start at displays 234, 238 and 257.
+They return at 238, 257 and 321. All share pass `$C3`. Every NMI at
+235–321, 87 in total, finds `$09CE=FF`. There is no new `$00:8105` in
+that interval. The clear at 321 precedes the fresh vector on 322.
+Across displays 1–1200, 184 of 1,160 vectors find a pending post.
+There are 976 pass starts and 976 clears at `$00:812B`. At 447 the
+store of `$10` to `$1FAD` is visible at the clear and consumed by
+`$00:8815` on 448. During the opening this is not a stage selection.
+
+Two independent starts agree through display 7599 on 7,600 low-WRAM
+blocks and trace rows, all 5,735 CPU callbacks and 31 images with
+domain hashes. Only the stepped run has the result for input 7600 so
+far. The normal recorder rejected the automatic pause before writing
+that final sample. A new run is checking the terminal pause explicitly.
+The stepped stream, including state zero and the last sample, has
+SHA-256 `7DF82696ECE73ACBBCCD2D1C84FFB1EA8140C3E80953A33FE907E4649117A9A2`.
+The last block remains provisional until the pair is complete.
