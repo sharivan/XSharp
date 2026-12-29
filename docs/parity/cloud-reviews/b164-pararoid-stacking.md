@@ -144,6 +144,11 @@ first omitted request at 2476 has matching motion and timer state.
 The compiled check observes the actor setter only. A renderer or
 another pass may still affect visibility.
 
+On the [independent display path](b164-pararoid-display.md) the
+first omitted command at +344 leaves no D18 points on display
+913. At +404 the new pose still occupies two OAM slots. E58
+and D98 together cover 48 of its 68 opaque points.
+
 A faithful ordering test should tag 15/06 and 15/08 by subtype in
 both directions. Controller priority and creation order alone do not
 establish the final pixel winner. In particular, the room fixture

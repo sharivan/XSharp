@@ -138,10 +138,9 @@ synthetic ordinary polls and one admitted player call per poll,
 5,992 submissions, 29,977
 component visits and 737 DMA starts.
 Clock offsets omit refresh. Changes to logic state, command
-submission and DMA timing are checked separately. Pixel output,
-clipping, colors and layering still need independent visual
-validation. The result applies to this first room and input
-sequence.
+submission and DMA timing are checked separately. The subsequent
+[BizHawk display control](b164-pararoid-display.md) checks clipping,
+colors and layering on this first room and a second input path.
 
 Run `python3 -B tools/parity/native_x2_moth_approach.py`
 to check the public report. With Python 3.14, the private X2 USA

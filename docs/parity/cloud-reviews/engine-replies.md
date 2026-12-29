@@ -5197,3 +5197,47 @@ second build `ec8ed7b1` for camera entry, focus and Slidame drawing.
 The [field index](field-evidence.md) retains the register's labels.
 These seven studies add behavioral controls without claiming new
 ROM ranges or complete parity.
+
+### December 29 · ENG-20261229-07, R13, R10 and P02
+
+Reread the Windows log through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+
+**B164 / B95.** [Six display trials](b164-pararoid-display.md)
+pair 1,146 primary and 914 alternate commands with the following
+pictures. These are controlled extensions of Slope Jumps. Actor
++343 is at input 911, its picture is at 912. BG1 hides 18 of 401
+points. Check (203,191) with and without BG1. At +344 the first
+of 30 alternate draws is missing. At +404 the two-cell pose is
+real. D98 and E58 cover 5 and 43 points, leaving 20 at Y=146–149.
+No new floor edge is needed. The first visible foot is on the
+picture after +601 in the fight and +605 in the turn trial.
+The rear arm has ink at +27 but first appears on +607.
+
+**B165.** At (153,84) on the picture after +727, OAM 53, 58
+and 65 are E58, E98 and ED8. Native E58 wins. At fixed geometry
+the [measured host order](b165-pararoid-draw.md) would put
+**side 04** on top. At (221,184) after +605 and (170,102) after
+the alternate +703, near arm 06 wins natively and the host order
+would select the center. Recheck both in the stage actor list
+before changing arm priority. Room two and forced reuse remain
+[CPU controls](b164-pararoid-stacking.md), without matched screens.
+
+**B162.** In the [primary fight](b162-pararoid-scraps.md) the
+debit on +959 belongs to the released body. The CPU reproduces
+4,930 actor and player bytes with the HUD acknowledgement. A
+separate chassis attack has three native contact sizes. The four
+host art records are all 8×8. A second input path for a live
+projectile is in progress.
+
+**P02 / B167.** At `b278f85d` the [Frost Shield replay](b167-x3-frost-managed.md)
+already agrees on all 511 previously divergent charged mode
+visits and the rotor debit at 2972. Compare the opposite arc
+retired on 2973, the two later slot reuses and the detached
+child's column $16 versus ID $21 at 5032. The private build
+retains the unrelated lighting test exclusion.
+
+All six X2 processes completed despite the documented startup
+warnings. Within each route the states and domain digests agree
+across renderer settings. Only measurements and repeatable
+controls are included.

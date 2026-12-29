@@ -512,8 +512,10 @@ on every update. The eight rewritten foreground words persist.
 The observer verifies priority order against all
 {totals["submissions"]:,} CPU submissions. The command model counts
 {totals["attempts"]:,} component attempts and {totals["ticks"]:,}
-ticks in this extension. There is no independent movie or screen
-comparison after the boundary.
+ticks in this extension. A [separate display check](b164-pararoid-display.md)
+now repeats the synthetic inputs on BSNESv115+ and follows
+the primary command through +1146. The final command on +1147
+has no paired display.
 
 ## B97 · One pixel changes the receiver
 

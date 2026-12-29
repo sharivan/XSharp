@@ -34,6 +34,13 @@ In the first pose neither direction changes the order of the seven.
 
 ## Seven opaque controls
 
+The [paired BizHawk check](b164-pararoid-display.md) verifies
+these coordinates against both the composite and isolated OBJ
+images. Holding the native geometry and fetch fixed, the host
+order changes the near arm versus center result at four points
+on the primary route and 257 on the alternate one. Count the
+lateral plate separately from the rear arm in the +727 check.
+
 The coordinates below are screen pixels. Start after the 568 inputs
 of [Slope Jumps](b94-moth-approach.md). Follow the [fight](b96-moth-finish.md)
 or, after +425, hold Right with Jump on +509 through +531 inclusive.

@@ -23,7 +23,7 @@
       "id": "P02",
       "line": 50,
       "status": "Partial",
-      "next": "Separate the player offset at 734 from dust and ice reuse at 787. Repeat the 2972 rotor hit on the target build before changing damage or recovery.",
+      "next": "Separate the player offset at 734 from dust and ice reuse at 787. At b278f85d the rotor debit on 2972 agrees. Check the arc slot on 2973 and detached weapon column at 5032.",
       "game": "X3",
       "finding": "The 5,515-input CPU run has 5,482 player updates. The last orbiter still blocks a fresh L edge on 1205.",
       "evidence": [
@@ -34,7 +34,8 @@
         "../native-x3-catfish-arm-exit/README.md",
         "../native-x3-frost-freeze/README.md",
         "../native-x3-frost-spark/README.md",
-        "../native-x3-frost-rotor/README.md"
+        "../native-x3-frost-rotor/README.md",
+        "b167-x3-frost-managed.md"
       ],
       "topic": "Frost Shield",
       "basis": "Playback"
@@ -62,7 +63,8 @@
         "p04-wire-weather.md",
         "p04-wire-gap.md",
         "p04-wire-basic.md",
-        "../native-x3-frost-rotor/README.md"
+        "../native-x3-frost-rotor/README.md",
+        "b167-x3-frost-managed.md"
       ],
       "topic": "Remaining recordings",
       "basis": "Playback"
@@ -938,13 +940,14 @@
       "id": "B95",
       "line": 199,
       "status": "Partial",
-      "next": "Compare lower attachments in both directions including clipping and overlap with the chassis.",
+      "next": "Compare the feet with BG1 present and removed in the host. Align each command with the following image.",
       "game": "X2",
-      "finding": "The lower attachment has a separate receiver. In the second fixture 36 requests precede the first cursor advance.",
+      "finding": "In the first approach the lower part has a command on +26 and ink on +33. Its first visible row is 190 on +601, four steps before the other path. In the second fixture 36 requests precede the first cursor advance.",
       "evidence": [
         "b95-moth-parts.md",
         "b95-moth-underground.md",
-        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
+        "b164-pararoid-display.md"
       ],
       "topic": "Missing lower parts",
       "basis": "Playback"
@@ -953,13 +956,14 @@
       "id": "B96",
       "line": 200,
       "status": "Partial",
-      "next": "Check auxiliary effects, moving torso and final layer order through the full fight.",
+      "next": "Compare each detaching piece and the last ten submitted center poses with the actual Windows output.",
       "game": "X2",
-      "finding": "The center still submits for 423 updates after zero HP. The first detached limb has a camera-sensitive lifetime.",
+      "finding": "The center still submits for 423 updates after zero HP. It last wins a visible point on +1056 and last contributes OAM on +1066.",
       "evidence": [
         "b96-moth-finish.md",
         "b96-moth-fall.md",
-        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
+        "b164-pararoid-display.md"
       ],
       "topic": "Disappearing torso",
       "basis": "Playback"
@@ -987,7 +991,8 @@
       "finding": "The defeated parasite occupies its slot for 180 passes and submits on 90 of them.",
       "evidence": [
         "b96-moth-finish.md",
-        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
+        "b164-pararoid-display.md"
       ],
       "topic": "Miniboss final blink",
       "basis": "Playback"
@@ -1389,10 +1394,11 @@
         "../native-code/x2/x2-actor-pararoid-s38.md",
         "../native-code/x2/x2-pool-fa37-22.md",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
-        "b162-moth-scrap-door.md"
+        "b162-moth-scrap-door.md",
+        "b162-pararoid-scraps.md"
       ],
       "finding": "Garakuta effects $2B and returning pieces $04 share poses 9–12. Only the latter scan for contact. At visit 176 the left-facing subtype 1 center in b278f85d is 16 pixels left of the CPU center.",
-      "next": "Correct sign and inclusive edges independently. In the actual reported room compare the first HP writer with $1318 on the ledge approach and the separate enemy body controls."
+      "next": "Keep the corridor and door distinct from the first S-38 room. There the released body hits on +959. The four scrap choices in a separate shot control have three native boxes and one rebound rule."
     },
     {
       "id": "B163",
@@ -1415,14 +1421,15 @@
       "status": "Testing",
       "game": "X2",
       "topic": "First S-38 dive",
-      "basis": "CPU",
+      "basis": "Playback",
       "evidence": [
+        "b164-pararoid-display.md",
         "b164-pararoid-stacking.md",
         "b95-moth-parts.md",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "The aligned opening first skips the parasite request at visit 2476. The lower attachment in the separate first-room continuation reaches the command on +26.",
-      "next": "Map commands to OAM and visible rows. Separate a smaller pose, a skipped request, floor cover and overlap behind another actor."
+      "finding": "On the first continuation BG1 covers 18 parasite pixels on +343. The first of 30 missed draws follows on +344. On +404 the center and upper guard hide 48 of the 68 points of the small pose.",
+      "next": "Compare the last visible row at 190, the wait clock and the C7 tip on rows 146–149. Check the second room and recycled slots separately."
     },
     {
       "id": "B165",
@@ -1430,8 +1437,9 @@
       "status": "Testing",
       "game": "X2",
       "topic": "S-38 arm order",
-      "basis": "Compiled",
+      "basis": "Playback",
       "evidence": [
+        "b164-pararoid-display.md",
         "b165-pararoid-draw.md",
         "b164-pararoid-stacking.md",
         "b164-b165-x1-road-order.md",
@@ -1439,8 +1447,8 @@
         "b164-b165-x3-earth-draw.md",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "In the isolated actor list the center covers the near arm, reversing the CPU order. At +727 the opposite side would cover the center with native geometry fixed. The far arm remains behind both.",
-      "next": "Check the actual stage draw and recycled slot order in both rooms. At +605 isolate E18 and E58. At +727 distinguish the lateral E98 from the far arm ED8."
+      "finding": "The near arm wins four distinguishable points over the center in the first fight and 257 in the turn trial. At +727 the lateral plate would win under the isolated host order. The rear arm stays behind.",
+      "next": "Match the seven coordinates in the stage renderer before changing insertion. Compare second-room and recycled allocations without forcing the first layout."
     },
     {
       "id": "B166",
@@ -1481,7 +1489,8 @@
         "b167-x3-acid.md",
         "b167-x3-acid-managed.md",
         "b167-x3-triad.md",
-        "b167-x3-triad-managed.md"
+        "b167-x3-triad-managed.md",
+        "b167-x3-frost-managed.md"
       ],
       "finding": "On the second Pararoid, the native wheel can hit the same armor at 2512 and 2523. The ordinary and charged-fragment amounts are 25 and 50. Both managed controls return 2. A changed launch can select a reflecting guard.",
       "next": "Check X2 live re-entry and the first changed receiver. In X3 distinguish the drill after a kill, the Hamma Hamma center, the pending ordinary blade and Acid Burst slot reuse before initialization."

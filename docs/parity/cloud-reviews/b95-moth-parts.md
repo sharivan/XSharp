@@ -90,8 +90,10 @@ entries for the seven slots from `$0D98` through `$0F18` in
 twelve. These counts describe the command cursor. The next
 vertical service has a 544-byte transfer for each step through
 +424. The check stops before the next upload after +425.
-Transfer contents, final object layering, scanline limits and
-the identification of visible legs remain open.
+The later [paired display control](b164-pararoid-display.md)
+checks OAM contents, object layering and the tile fetch limit.
+The first visible point of the lower actor appears at Y=190
+on the picture following +601 of the primary continuation.
 
 ## Isolated packet controls
 
