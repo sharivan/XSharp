@@ -377,3 +377,37 @@ invocation error. The underlying failure may be different.
 
 Compare both initial load and a switch to this checkpoint, with
 checkpoint zero as a control. Keep rollback errors distinct.
+
+## R29. X3 Volt Catfish stage selection, B177
+
+Received at 15:46 UTC. The selector shows game X3, level 05 (Power
+Control Center Stage), checkpoint 0, and the same outer exception as
+the Hornet and Gravity Beetle reports.
+
+> Exceção desconhecida ao carregar o stage do Catfish também.
+
+Compare the package, available variants and loading from another
+stage. A matching outer exception does not prove a shared cause.
+
+## R30. X3 Crush Crawfish stage selection, B178
+
+Received at 15:47 UTC. The selector shows game X3, level 06
+(Shipyard Stage), checkpoint 0. The message extends R25, R28 and R29.
+
+> Crawfish também.
+
+Include this selection in the loaded-stage and cold-start matrix.
+Check the active asset set and the underlying exception.
+
+## R31. X3 Rock carrier order, B179
+
+Received at 15:48 UTC. The capture shows a rock suspended under a
+carrier at the top left of a mine passage. A dark, circular foot
+covers part of the rock. No frame number was supplied.
+
+> Problema de ordem/layer de renderização com esse inimigo que segura essa pedra. Uma das patas dele está aparecendo à frente, sendo que deveria aparecer oculto pela pedra.
+
+Check the rear and front attachments against the held payload,
+including the first held image, both directions and the release.
+Compare the hardware sprite order within the layer separately from
+the priority against the background.
