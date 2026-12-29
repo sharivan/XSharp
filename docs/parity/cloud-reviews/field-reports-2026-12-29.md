@@ -69,6 +69,12 @@ contact cadence as well as the receiver's damage table. The charge level
 and first affected frame were not specified. Check the outbound hook,
 a held overlap and the return against a moving target.
 
+At `056b3fe7` the [receiver correction](x2-jelly-chain.md) replaces generic
+2/4 damage with 5/1 on admitted Strike Chain hits. Four engine cases
+reproduced the problem before the change. All 30 focused cases and both
+original routine tests passed. The private diagnostic ran both forms at
+all ten placements. This does not identify the exact run from the report.
+
 ## R06. X2 Stag sandbox crash, B159
 
 Received at 13:22 UTC. The supplied log and minidump are private.
@@ -131,3 +137,22 @@ another similar pile hangs to the left and two smaller pieces are aloft.
 Identify the object, its actual graphic and the handler that changes HP.
 Compare grounded and airborne pieces with real damaging projectiles before
 changing contact. A similar appearance alone does not establish the actor.
+
+## R11. Hold frame advance to resume at normal speed, B163
+
+Received at 13:31 UTC.
+
+> Apertar e pressionar o botão de frame advance, deveria avançar com o jogo normalmente após algum tempo pressionada tal tecla de atalho, é assim que funciona no BizHawk por exemplo.
+
+A tap should still step exactly once. A sustained hold should switch to normal
+game timing after a short delay, then leave the game paused on release.
+Check keyboard repeat, focus loss, other pause commands and the configured binding.
+
+## R12. Location of the sharp effect, B161
+
+Received at 13:32 UTC in response to the stage question for R08.
+
+> X2, Intro Stage
+
+Check the opening stage's own sound context. Counter Hunter I is a
+separate control for related hardware, not the reported location.
