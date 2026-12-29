@@ -58,4 +58,26 @@ public static class X2HunterScene
         ? tables.Value.Programs[stage - 1] : [];
 
     public static ReadOnlySpan<Cell> CrabEntrance => Available ? tables.Value.Programs[8] : [];
+
+    // Validate the complete strip set before committing any changes.
+    public static bool Apply(BaseEngine engine, ReadOnlySpan<Cell> cells)
+    {
+        var layout = engine.World?.ForegroundLayout;
+        if (cells.IsEmpty || layout == null || engine.CurrentGame != Content.OriginalGame.X2 ||
+            engine.CurrentLevelPackage?.NativeControllersEnabled == false) return false;
+        var maps = new World.Map[cells.Length];
+        try
+        {
+            for (int i = 0; i < cells.Length; i++)
+            {
+                if (!layout.BoundingBox.Contains(cells[i].Position)) return false;
+                maps[i] = engine.ResolveLevelMap("ForegroundTilemap", cells[i].Map);
+                if (maps[i] == null) return false;
+            }
+        }
+        catch (ArgumentOutOfRangeException) { return false; }
+
+        for (int i = 0; i < cells.Length; i++) layout.SetMapLocal(cells[i].Position, maps[i]);
+        return true;
+    }
 }

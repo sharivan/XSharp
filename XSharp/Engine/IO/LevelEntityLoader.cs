@@ -188,6 +188,13 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 3 && type == 1 &&
+                    record.GetProperty("id").GetInt32() == 0x36 && record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var hunterPoint = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => Entities.Objects.X2HunterGate.PlaceNative(engine, hunterPoint));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 0 && type == 2 &&
                     record.GetProperty("id").GetInt32() == 7 && record.GetProperty("subtype").GetByte() == 0)
                 {

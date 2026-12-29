@@ -217,6 +217,8 @@ internal sealed class SeaCanthllerEncounter : Entity, IPlayerControlSource, IPla
 
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var update = Route.Advance(playerX, dispatcher.CurrentLogicCounter, Engine.RNG.NextValue, broken);
+        if (update.SignalHunter)
+            XSharp.Engine.Entities.Objects.X2HunterGate.SignalSeaExit(Engine);
         if (broken || update.Player == SeaCanthllerRoute.PlayerRequest.Release)
         {
             gateWait = null;

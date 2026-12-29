@@ -26,7 +26,8 @@ internal sealed class SeaCanthllerRoute
     internal readonly record struct AmmoDrop(Vector Origin, bool Large);
     internal enum PlayerRequest { None, Wait, Release }
     internal readonly record struct Update(byte Sound = 0, GateMove? Gate = null, Vector? Trail = null,
-        IReadOnlyList<AmmoDrop>? Drops = null, PlayerRequest Player = PlayerRequest.None);
+        IReadOnlyList<AmmoDrop>? Drops = null, PlayerRequest Player = PlayerRequest.None,
+        bool SignalHunter = false);
 
     // $06:CB7D. Offsets are kept as source addresses relative to the table,
     // because the original branches and the speed/teardown gates use the cursor.
@@ -177,7 +178,9 @@ internal sealed class SeaCanthllerRoute
             // $07:D833 transitions without displacement. Exit setup begins on the next update.
             phase = Phase.Sinking;
             step = StepPhase.Prepare;
-            return default;
+            // $07:D83C bypasses $1F5B for operation $0A. Earlier
+            // commands publish it before the first descending visit.
+            return new(SignalHunter: operation != Operation.Park);
         }
 
         UpdateAttack(playerX, draw);
