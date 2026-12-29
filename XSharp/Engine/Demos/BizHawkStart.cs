@@ -21,6 +21,10 @@ public sealed class BizHawkStart
     /// <summary>Remaining clocks of the saved X3 scheduler branch when
     /// the suspended instruction and CPU substep can both be verified.</summary>
     internal X3SchedulerWait? InitialX3Wait { get; private init; }
+    /// <summary>Saved absolute post read. RTI resumes the branch at $00:8106.</summary>
+    internal X3SchedulerWait? InitialX3Load { get; private init; }
+    /// <summary>Saved staging task. RTI resumes at $00:B779.</summary>
+    internal X3SchedulerWait? InitialX3Jump { get; private init; }
     public X2PortState? InitialX2Port { get; private init; }
     public int? InitialX2ReceiverPulse { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
@@ -153,6 +157,10 @@ public sealed class BizHawkStart
             InitialMasterCycles = master,
             InitialX3Wait = game == OriginalGame.X3 && master.HasValue
                 ? BsnesCx4Waterbox.PendingX3Branch(state, master.Value) : null,
+            InitialX3Load = game == OriginalGame.X3 && master.HasValue
+                ? BsnesCx4Waterbox.PendingX3Load(state, master.Value, state[offset + 0x9CE]) : null,
+            InitialX3Jump = game == OriginalGame.X3 && master.HasValue
+                ? BsnesCx4Waterbox.PendingX3Jump(state, master.Value, state.Slice(offset, 8192)) : null,
             InitialX2Port = port,
             InitialX2ReceiverPulse = port.HasValue ? BsnesCx4Waterbox.FirstReceiverPulse(state) : null,
             X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000
