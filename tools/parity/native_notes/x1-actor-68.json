@@ -2,7 +2,7 @@
   "id": "x1-actor-68",
   "game": "X1",
   "title": "Stage 12 periodic source and falling patrol",
-  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Two regular $68 placements in stage $0C use parameters $40 and $00. Each active source counts down 100 scheduled updates after initialization, counts occupied $6A slots across all 15 regular records, and attempts one child only below three. The same timer reload follows success, a full pool or the population cap. The source checks camera retention after its state call. A child inherits flags and integer position without an owner link. Its five steps cover initialization, a sequence marker, vertical descent, accelerated motion and horizontal patrol. The C# roster currently aliases $68 to MadPecker.Data. The native $1E and $68 directory words, code entries, population tests and child protocols differ. This review uses numeric IDs because the alias does not establish an original character name.",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Two regular $68 placements in stage $0C use parameters $40 and $00. Each active source counts down 100 scheduled updates after initialization, counts occupied $6A slots across all 15 regular records, and attempts one child only below three. The same timer reload follows success, a full pool or the population cap. The source checks camera retention after its state call. A child inherits flags and integer position without an owner link. Its five steps cover initialization, a sequence marker, vertical descent, accelerated motion and horizontal patrol. The X1 registry assigns this pair to FortressEmitter and FortressPatrol. The native $1E and $68 directory words, code entries, population tests and child protocols differ despite using the same sprite assembly. The numeric IDs identify the routines without relying on a character name.",
   "sources": [
     "EnemyExtractor/RomImage.cs",
     "XSharp.LevelSandbox/Assets/Levels/X1/12.xlevel",
@@ -19,7 +19,12 @@
     "docs/parity/native-code/x1/x1-actor-creeper.md",
     "docs/parity/native-code/x1/x1-proximity.md",
     "docs/parity/native-code/x1/x1-drop-motion.md",
-    "docs/parity/native-code/x1/x1-actor-missile.md"
+    "docs/parity/native-code/x1/x1-actor-missile.md",
+    "XSharp.Enemies.X1/Enemies/Functional/FortressEmitter.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/FortressPatrolControl.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.X1Enemies.cs",
+    "XSharp.Tests/X1FortressSourceTests.cs",
+    "tools/parity/test_x1_fortress_emitter.py"
   ],
   "blocks": [
     {
@@ -1165,10 +1170,20 @@
     }
   ],
   "gaps": [
-    "Static checks of all thirteen default type 3 streams found two $68 records and no $6A placement. No live run established camera admission, simultaneous occupancy, exact sequence timing, collision outcomes or resource availability in another route.",
-    "The two original_object records in stage 12 use decimal ID 104. The loader calls AddObjectEvent. With enemies enabled the registry prefers a subtype-specific factory, then the X1 roster alias to MadPecker.Data. There is no $68 fallback in the inspected BaseEngine switch. Alternative registrations and runtime switches were not exercised.",
-    "MadPecker.OnSpawn faces the player and shifts X by 14 pixels. Its managed controller uses a front-facing distance below 64, a six-child limit, an 18-update attack delay, a retained Creeper and an RNG-based retry. The reviewed $68 handler leaves the source position unchanged, ORs its parameter into the initial flags, uses a 100-count period, and creates an unlinked $6A. No equivalent source-side player range or random gate appears here.",
-    "Neither the spawn writes nor the child setup explicitly clear child +$1F, used by the accelerated motion helper. The effects of previously occupied slots on this byte and on fractional position require a runtime test. The exact flag byte inherited from the shared lookup may already include bit 6. Parameter zero does not force that bit clear.",
-    "The camera tests and child limit are independent. With a fixed camera top from 1097 through 1128 inclusive, both source Y values satisfy the retention test. This geometric overlap does not establish that the two records are admitted on one pass."
-  ]
+    "No live Snes9x run established simultaneous camera admission, the full combat sequence, the rendered sprite order or continuous slot reuse in stage 12. A fixed camera top from 1097 through 1128 inclusive retains both source origins, but this does not establish that the camera admits both on one pass.",
+    "An alternate graphics lookup can supply bit 6 before the subtype is applied. The managed source uses the stage 12 load with that bit clear. Parameter zero cannot clear a bit already set in another load.",
+    "The accelerated phase reads the previous horizontal decrement. Synthetic controls cover inherited values and fractions. The complete write history of other regular actor types reaching the same slot remains unmeasured."
+  ],
+  "observations": {
+    "title": "Managed dispatch and local controls",
+    "lines": [
+      "The two original_object records in stage 12 use decimal ID 104. The loader calls AddObjectEvent. With enemies enabled the default factory preserves the event origin, applies the facing bit from the subtype and selects group $2C image 16. The $1E factory retains its own 14-pixel shift, player range test, six-child limit and random retry.",
+      "",
+      "The $68 period starts at 100 after initialization. A pending $6A consumes one of the three places shared among sources. All regular slots participate in first-free allocation, with the inherited fractions and horizontal decrement read from the selected record. A higher slot can initialize in this sweep. A lower slot waits for the next sweep. The source can leave after a successful emission and the child runs independently.",
+      "",
+      "At the first animation marker the integer X moves four pixels. The next visit starts vertical motion. An initial Y fraction below $80 takes 171 visits to reach the 128-pixel boundary. At or above $80 it takes 170. The accelerated phase subtracts retained +$1F from horizontal speed, then applies gravity before terrain correction. The patrol transition needs a corrected distance of at least 192 and bit 2 of the terrain result. In patrol bit 1 wins if both walls report contact.",
+      "",
+      "The CPU controls execute $88:D8A2, $88:D93B and $88:D94C in the USA 1.0 image. Patrol tests inject the result of the common terrain call to isolate the state machine. The managed cases exercise terrain resolution with synthetic maps, the packaged event rows, slot exhaustion and adjacent bounds. These tests do not measure a full live stage."
+    ]
+  }
 }

@@ -51,6 +51,14 @@ public static class X1EnemyRoster
             ? ContentEnemyRegistration.Create(engine, ArmorSoldier.Data, subtype, origin) : null);
         registry.Register(OriginalGame.X1, 0x2D, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
             subtype == 0 ? BattonM501.Data : BattonBone.Data, subtype, origin));
-        registry.Register(OriginalGame.X1, 0x68, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine, MadPecker.Data, subtype, origin));
+        registry.Register(OriginalGame.X1, 0x68, (engine, subtype, origin) =>
+        {
+            FortressEmitter source = engine.Entities.Create<FortressEmitter>(new
+            {
+                Origin = origin, FacesRight = (subtype & 0x40) != 0
+            });
+            source.Place();
+            return source;
+        }, typeof(FortressEmitter));
     }
 }
