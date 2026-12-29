@@ -66,7 +66,7 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
         Visible = Animating = HealthHUD.Visible = false;
         HitResponse = HitResponse.IGNORE;
         ContactDamage = 0;
-        Control = new(Origin);
+        Control = new(Origin, rematch: InDopplerRematch);
         acceptedHit = FreezeRequested = false;
         shake = new();
     }

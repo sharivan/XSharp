@@ -91,6 +91,8 @@ public sealed class CrushCrawfish : Boss
         var input = new CrushCrawfishInput(Engine.WorldCameraLeftTop, player.Origin)
         {
             RequestMusic = Consts.ENABLE_OST,
+            Gauntlet = InDopplerRematch,
+            SelectedForRematch = InDopplerRematch,
             AlreadyCleared = entering && Control.State == 0 &&
                 Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(6) ||

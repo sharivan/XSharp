@@ -349,7 +349,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         Engine.CurrentGame == Content.OriginalGame.X3 &&
         this is Enemies.Enemy or Objects.VerticalLift or Objects.ShaftLift or Objects.X3PropellerTransfer or
             Objects.X3GravityWellPlatform or Objects.X3RideArmorFloor or
-            Objects.VileLift or Objects.VileFloor or HUD.VileCountdown or Items.Item { X3PlacedPickup: true, CameraEventSlotAddress: not 0 };
+            Objects.VileLift or Objects.VileFloor or HUD.VileCountdown or Objects.DopplerPad or
+            Items.Item { X3PlacedPickup: true, CameraEventSlotAddress: not 0 };
 
     public virtual bool CanSpawnFromProximity()
     {

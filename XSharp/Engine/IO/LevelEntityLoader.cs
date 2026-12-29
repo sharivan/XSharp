@@ -217,6 +217,23 @@ internal static class LevelEntityLoader
                     ostrichSand = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
                     continue;
                 }
+                if (package.Game == Content.OriginalGame.X3 && package.Stage == 12 && type == 1 &&
+                    record.GetProperty("id").GetInt32() == 0x40 && record.GetProperty("subtype").GetInt32() == 0)
+                {
+                    Vector[] pads = ReadDopplerPads(events);
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => Entities.Objects.DopplerHubPatch.PlaceNative(engine, marker, pads));
+                    continue;
+                }
+                if (package.Game == Content.OriginalGame.X3 && package.Stage == 12 && type == 0 &&
+                    record.GetProperty("id").GetInt32() == 0x0D &&
+                    record.GetProperty("subtype").GetInt32() is >= 1 and <= 8)
+                {
+                    byte pad = record.GetProperty("subtype").GetByte();
+                    var origin = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.AddDopplerPad(pad, origin));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X1 && package.Stage == 2 && type is 0 or 2 &&
                     (type, record.GetProperty("id").GetInt32()) is (0, 0x0D) or (2, 0x1D) &&
                     record.GetProperty("subtype").GetByte() == 0)
@@ -866,5 +883,21 @@ internal static class LevelEntityLoader
         if (result.Select(c => c.Id).Distinct().Count() != result.Count)
             throw new InvalidDataException("Duplicate entity output IDs.");
         return result;
+    }
+
+    internal static Vector[] ReadDopplerPads(JsonElement events)
+    {
+        var pads = new Vector[8];
+        int present = 0;
+        foreach (var record in events.EnumerateArray())
+        {
+            if (record.GetProperty("type").GetInt32() != 0 || record.GetProperty("id").GetInt32() != 0x0D)
+                continue;
+            int number = record.GetProperty("subtype").GetInt32();
+            if (number is < 1 or > 8 || (present & (1 << (number - 1))) != 0) return [];
+            pads[number - 1] = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+            present |= 1 << (number - 1);
+        }
+        return present == 255 ? pads : [];
     }
 }

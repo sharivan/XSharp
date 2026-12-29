@@ -218,6 +218,14 @@ public sealed partial class LevelPackage
             !resourceIndex.Keys.Any(state => state.ObjectTile == 0) &&
             JsonLevelLoader.HasLegacyOstrichArena(this))
             resourceIndex.Add(new(0, 0, 2), arenaMap);
+
+        // X3/12 room 7 uses OBJ 16. The map resource is shared across
+        // the exported OBJ selectors at the same background and palette.
+        if (resourceIndex.TryGetValue(new(2, 0, 2), out var dopplerMap) &&
+            resourceIndex.TryGetValue(new(3, 0, 2), out var alternate) && dopplerMap == alternate &&
+            !resourceIndex.Keys.Any(state => state.ObjectTile == 16) &&
+            JsonLevelLoader.HasLegacyDopplerRooms(this))
+            resourceIndex.Add(new(16, 0, 2), dopplerMap);
     }
 
     public static LevelPackage Read(string path)

@@ -297,12 +297,12 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             {
                 if (!pickup.TryReserveX2Health(position)) continue;
             }
-            else if (entity is Items.Item { X3PlacedPickup: true } item &&
+            else if (entity is (Items.Item { X3PlacedPickup: true } or DopplerPad) &&
                 SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
             {
-                if (!objects.TryReserveUntilDeath(item, out var slot)) continue;
-                item.CameraEventSlotAddress = slot.Address;
-                item.Origin = slot.ApplyFractions(position);
+                if (!objects.TryReserveUntilDeath(entity, out var slot)) continue;
+                entity.CameraEventSlotAddress = slot.Address;
+                entity.Origin = slot.ApplyFractions(position);
             }
             else if (entity is (VerticalLift or ShaftLift or X3PropellerTransfer or X3GravityWellPlatform or X3RideArmorFloor or
                     VileLift or VileFloor or HUD.VileCountdown) &&

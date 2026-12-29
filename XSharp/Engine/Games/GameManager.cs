@@ -68,6 +68,14 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public VileReturnRoute? VileOrigin { get; set; }
 
+    // Both bytes are local to Doppler III. Absent fields in existing
+    // sessions mean no active selection and no completed rematch.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public byte DopplerPad { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public byte DopplerCompletionMask { get; set; }
+
     /// <summary>Host/test capacity override; zero keeps normal heart-tank progression.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int PlayerMaxHealthOverride { get; set; }
@@ -165,6 +173,8 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
         ByteEncounter?.Validate();
         if (VileOrigin is { IsValid: false })
             throw new InvalidDataException("Invalid Vile fortress return route.");
+        if (DopplerPad > 8 || DopplerPad != 0 && (DopplerCompletionMask & (1 << (DopplerPad - 1))) != 0)
+            throw new InvalidDataException("Invalid Doppler rematch state.");
         if (PlayerMaxHealthOverride is < 0 or > 255 || HadoukenCapsuleVisits is < 0 or > 5 || Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
             (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             (armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||

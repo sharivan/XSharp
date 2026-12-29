@@ -235,6 +235,10 @@ internal sealed partial class JsonLevelLoader
                 (6120, 792), (6056, 792), (0, 256), (0, 0), 0x10, 8));
             checkpointResources.Add(OstrichArenaResources);
         }
+        else if (checkpoints.Count == 3 && HasLegacyDopplerRooms(root) &&
+            root.AvailableResourceStates.Contains(DopplerRematchResources) &&
+            root.AvailableResourceStates.Contains(DopplerStoryResources))
+            AddDopplerRooms();
         entities = LevelEntityLoader.Prepare(package);
         _ = Spawn;
         _ = Camera;

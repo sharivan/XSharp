@@ -81,6 +81,8 @@ public sealed class NeonTiger : Boss
         var previous = Control.Phase;
         var output = Control.Advance(new(player.Origin, Engine.WorldCameraLeftTop)
         {
+            Rematch = InDopplerRematch,
+            RematchSelected = InDopplerRematch,
             AlreadyCleared = previous == Phase.Waiting && Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(8) ||
                  Engine.HasNativeStageExitWeapon(SoundGame, 8)),

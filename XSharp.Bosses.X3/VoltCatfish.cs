@@ -88,6 +88,7 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
         var previous = Control.Phase;
         var input = new VoltCatfishInput(Engine.WorldCameraLeftTop, player.Origin.X.Floor())
         {
+            Rematch = InDopplerRematch,
             AlreadyCleared = previous == Phase.WaitForRoom &&
                 Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(5) ||

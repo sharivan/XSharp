@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Enemies.Bosses;
 
 namespace XSharp.Bosses.X3;
 
@@ -46,47 +47,24 @@ public sealed class X3BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage != 10) return null;
             return engine.CreateBoss<PressDisposer>(origin)?.Target;
         }, typeof(PressDisposer));
-        registry.Register(OriginalGame.X3, 0x52, (engine, variant, origin) =>
+        RegisterMaverick<BlizzardBuffalo>(registry, 0x52);
+        RegisterMaverick<BlastHornet>(registry, 0x53);
+        RegisterMaverick<GravityBeetle>(registry, 0x59);
+        RegisterMaverick<ToxicSeahorse>(registry, ToxicSeahorseControl.EventId);
+        RegisterMaverick<VoltCatfish>(registry, VoltCatfishControl.EventId);
+        RegisterMaverick<CrushCrawfish>(registry, CrushCrawfishControl.EventId);
+        RegisterMaverick<TunnelRhino>(registry, 0x55);
+        RegisterMaverick<NeonTiger>(registry, 0x56);
+    }
+
+    private static void RegisterMaverick<T>(EnemyContentRegistry registry, ushort id) where T : Boss, new()
+    {
+        registry.Register(OriginalGame.X3, id, (engine, variant, origin) =>
         {
-            // Only the stage encounter owns the exit door. The fortress event
-            // shares its map with other bosses and needs teleporter admission.
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<BlizzardBuffalo>(origin)?.Target;
-        }, typeof(BlizzardBuffalo));
-        registry.Register(OriginalGame.X3, 0x53, (engine, variant, origin) =>
-        {
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<BlastHornet>(origin)?.Target;
-        }, typeof(BlastHornet));
-        registry.Register(OriginalGame.X3, 0x59, (engine, variant, origin) =>
-        {
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<GravityBeetle>(origin)?.Target;
-        }, typeof(GravityBeetle));
-        registry.Register(OriginalGame.X3, ToxicSeahorseControl.EventId, (engine, variant, origin) =>
-        {
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<ToxicSeahorse>(origin)?.Target;
-        }, typeof(ToxicSeahorse));
-        registry.Register(OriginalGame.X3, VoltCatfishControl.EventId, (engine, variant, origin) =>
-        {
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<VoltCatfish>(origin)?.Target;
-        }, typeof(VoltCatfish));
-        registry.Register(OriginalGame.X3, CrushCrawfishControl.EventId, (engine, variant, origin) =>
-        {
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<CrushCrawfish>(origin)?.Target;
-        }, typeof(CrushCrawfish));
-        registry.Register(OriginalGame.X3, 0x55, (engine, variant, origin) =>
-        {
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<TunnelRhino>(origin)?.Target;
-        }, typeof(TunnelRhino));
-        registry.Register(OriginalGame.X3, 0x56, (engine, variant, origin) =>
-        {
-            if (variant != 0 || engine.CurrentStage == 12) return null;
-            return engine.CreateBoss<NeonTiger>(origin)?.Target;
-        }, typeof(NeonTiger));
+            if (variant != 0) return null;
+            return engine.CurrentStage == 12
+                ? engine.CreateDopplerCandidate<T>(id, origin)
+                : engine.CreateBoss<T>(origin)?.Target;
+        }, typeof(T));
     }
 }

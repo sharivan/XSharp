@@ -3051,6 +3051,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         checkpoint = PrepareX2RematchProgress(level, checkpoint);
         pendingTransport = null;
         InvalidateCrystalHunterCaptures();
+        checkpoint = PrepareDopplerProgress(level, checkpoint);
         customLevel?.ValidateCheckpoint(checkpoint);
         if (CurrentLevelPackage != null && customLevel != null)
         {

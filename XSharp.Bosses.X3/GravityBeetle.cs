@@ -97,7 +97,7 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
         var player = Engine.Player;
         if (player is not { Alive: true, Dying: false } || player.Health <= 0) return;
         bool waiting = Control.State == Phase.Waiting;
-        if (waiting && Engine.GameManager?.Context is CampaignContext campaign &&
+        if (waiting && !InDopplerRematch && Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var cleared) && cleared.Contains(3) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 3)))
         {

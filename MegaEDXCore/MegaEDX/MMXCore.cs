@@ -1623,6 +1623,13 @@ public partial class MMXCore : SNESCore
                 // The type 1 event with this ID places a Ride Chaser.
                 bool ostrichArena = Type == 1 && Level == 7 && !expandedROM &&
                     e.type == 3 && e.eventId == 0x35 && e.eventSubId == 0;
+
+                // X3/0C has eight rematch pads. Their table selects points
+                // 3, 4, 5, 6 and 8, with point 7 used by a separate route.
+                if (Type == 2 && Level == 12 && !expandedROM && e.type == 0 &&
+                    e.eventId == 0x0D && e.eventSubId >= 1 && e.eventSubId <= 8 && numCheckpoints < 9)
+                    numCheckpoints = 9;
+
                 if (rematchPad || ostrichArena || airportBoarding || e.type == 0x2 && (e.eventId == 0xB || e.eventId == 0x2 || introCarrier))
                 {
                     uint checkpoint1 = ostrichArena ? 3u : introCarrier || airportBoarding ? 2u : (uint)(e.eventSubId & 0xF);

@@ -97,6 +97,8 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
             Camera = Engine.WorldCameraLeftTop,
             Player = player.Origin,
             RequestMusic = Consts.ENABLE_OST,
+            Rematch = InDopplerRematch,
+            CorrectRoom = InDopplerRematch,
             AlreadyDefeated = previous == Phase.Room && Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(7) ||
                  Engine.HasNativeStageExitWeapon(SoundGame, 7)),

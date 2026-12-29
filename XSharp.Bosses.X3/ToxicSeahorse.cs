@@ -81,7 +81,8 @@ public sealed class ToxicSeahorse : Boss
             Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(4) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 4));
-        var input = new Body.Input(player.Origin.X.Floor(), Engine.WorldCameraLeftTop, Cleared: cleared,
+        var input = new Body.Input(player.Origin.X.Floor(), Engine.WorldCameraLeftTop,
+            Rematch: InDopplerRematch, RematchSlot: 7, Cleared: cleared,
             EntryReady: player.Landed, FreeProjectiles: X3BossProjectiles.FreeSlots(),
             PaletteComplete: palette.Tick(Control), Terrain: Terrain);
         var result = Control.Step(input, NextRandom, ResolveWeapons);

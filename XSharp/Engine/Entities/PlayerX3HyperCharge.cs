@@ -49,6 +49,11 @@ public partial class Player
     {
         bool available = Engine.UsesX3ArmChip && !Dying && !spawning && !teleporting && MountedVehicle == null;
         int energy = Engine.GetWeaponEnergy(BaseEngine.HyperChargeWeaponId);
+        // $04:AA46 tests the whole energy byte before dispatch. In
+        // $04:AB4A the restored +BE waits through the entire $22 spawn,
+        // including the landing animation. No new pair can begin here.
+        if (spawning && Engine.UsesX3ArmChip && energy >= 0x100 && HyperChargeState.Phase == 6)
+            return;
         bool canBegin = available && !TakingDamage && !InputLocked && !CrossingBossDoor && !ScriptedWalking &&
             !NativeArmFiring.Active && !shootingCharged && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         hyperCharge ??= new();
