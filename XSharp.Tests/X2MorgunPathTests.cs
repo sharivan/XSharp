@@ -3,7 +3,6 @@ using Moq.Protected;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
-using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Engine.World;
 using XSharp.Math.Fixed;
@@ -63,8 +62,6 @@ public partial class CommonEnemyIntegrationTests
         var actor = SetupMorgunPath(2672, 264, false, 1);
         engine.UseOriginalObjectSlots = true;
         engine.Player.Origin = (2752, 214);
-        var child = typeof(Morgun).Assembly.GetType("XSharp.Enemies.X2.MorgunFlame")!;
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[child.AssemblyQualifiedName!] = new(child) { Called = true };
         var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
         dispatcher.NotifySpawn();
         dispatcher.PostSpawn();
@@ -74,6 +71,7 @@ public partial class CommonEnemyIntegrationTests
         ram[0x131C] = (byte)xSub;
         ram[0x131F] = (byte)ySub;
         dispatcher.ImportInitialEnemyPool(ram);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
         return actor;
     }
 

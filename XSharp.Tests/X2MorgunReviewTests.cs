@@ -2,7 +2,6 @@ using System.Reflection;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
-using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -63,12 +62,13 @@ public partial class CommonEnemyIntegrationTests
     public void X2MorgunLocksIntegerAimAndFiresFromTheFlameSide(Direction facing, int dx, int dy, int vx, int vy)
     {
         Prepare(typeof(Morgun));
-        var shotType = typeof(Morgun).Assembly.GetType("XSharp.Enemies.X2.MorgunFlame")!;
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shotType.AssemblyQualifiedName!] = new(shotType) { Called = true };
         var player = Target();
         var actor = Spawn(typeof(Morgun));
         actor.Direction = facing;
         player.Origin = actor.Origin + (dx, dy);
+
+        // Only declarations reached while preparing the parent are available once gameplay starts.
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
 
         // Enter the last wind-up update. Script 3 and both releases run through the actual controller.
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;

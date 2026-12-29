@@ -436,8 +436,6 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     public void MorgunFiresFlameFramesInsteadOfItsFullBodyPose()
     {
         var definition = Prepare(typeof(XSharp.Enemies.X2.Morgun));
-        var shotType = typeof(XSharp.Enemies.X2.Morgun).Assembly.GetType("XSharp.Enemies.X2.MorgunFlame")!;
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shotType.AssemblyQualifiedName!] = new PrecacheAction(shotType) { Called = true };
         var morgun = Spawn(typeof(XSharp.Enemies.X2.Morgun));
         typeof(XSharp.Enemies.X2.Morgun).GetMethod("FireOne", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(morgun, null);
         var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), entity => entity != morgun);

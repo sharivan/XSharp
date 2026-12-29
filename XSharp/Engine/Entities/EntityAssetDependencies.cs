@@ -53,15 +53,17 @@ internal static class EntityAssetDependencies
                     // Factory helpers can return a concrete actor or EntityReference<T>, regardless
                     // of their name (e.g. DropSmallAmmoRecover). A property getter or conversion
                     // returning an existing actor alone does not declare a child dependency.
-                    // EntityFactory lookups return existing actors; only Create declares
-                    // a dependency. Enumerable<T> queries likewise do not spawn T.
+                    // TryCreate<T> returns bool and writes the new actor through an out
+                    // reference. Its type argument declares the same asset as Create<T>.
+                    // Factory lookups and collection queries only find existing actors.
                     bool factory = method.DeclaringType == typeof(EntityFactory);
+                    bool createsEntity = factory && method.Name is nameof(EntityFactory.Create) or nameof(EntityFactory.TryCreate);
                     string ownerNamespace = method.DeclaringType?.Namespace;
                     bool collectionQuery = ownerNamespace == "System.Linq" ||
                         ownerNamespace?.StartsWith("System.Collections.", StringComparison.Ordinal) == true;
-                    if ((!factory || method.Name == "Create") && !collectionQuery && !method.IsSpecialName)
+                    if ((!factory || createsEntity) && !collectionQuery && !method.IsSpecialName)
                         Add(method.ReturnType);
-                    if (factory && method.Name == "Create" || method.Name is "CallPrecacheAction" or "PrecacheEntityAssets")
+                    if (createsEntity || method.Name is "CallPrecacheAction" or "PrecacheEntityAssets")
                     {
                         foreach (var argument in method.GetGenericArguments()) Add(argument);
                         if (!method.IsGenericMethod && typeLiterals.Count != 0) Add(typeLiterals[^1]);
