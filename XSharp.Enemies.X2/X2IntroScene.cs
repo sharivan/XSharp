@@ -11,6 +11,8 @@ public sealed partial class X2ActorDispatcher : IStageArrival, IPlayerControlSou
     [XSharp.Serialization.NamedSnapshotOnly] private bool controlling, previousInvincibility, unconstrained;
     internal X2IntroControl? Ride => ride;
 
+    bool IStageArrival.ShowOpeningReady => false;
+
     bool IStageArrival.TryBeginReady()
     {
         if (introBike == null || Engine.CurrentGame != OriginalGame.X2 || Engine.CurrentStage != 0 ||

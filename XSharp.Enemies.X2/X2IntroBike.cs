@@ -40,7 +40,10 @@ internal sealed class X2IntroBike : Sprite
     internal static void Precache()
     {
         var fallback = typeof(X2IntroBike).Assembly;
-        Engine.PrecacheObjectBank("Objects/X2/IntroXRide.bin", [RiderSheet], 0, 7, 0, 64, 64, 1, 96, fallback);
+        // The rider cells face left in the bank, but are drawn by Player
+        // (default right), independently of the left-facing bike sprite.
+        Engine.PrecacheObjectBank("Objects/X2/IntroXRide.bin", [RiderSheet], 0, 7, 0, 64, 64, 1, 96, fallback,
+            mirrorHorizontally: true);
         Engine.PrecacheObjectBank("Objects/X2/IntroXBike.bin", [BikeSheet], 156, 14, 0, 0, 64, 1, 96, fallback);
         Engine.PrecacheObjectBank("Objects/X2/IntroGreenBike.bin", [PartnerSheet], 54, 14, 0, 0, 64, 1, 96, fallback);
         Engine.PrecacheObjectBank("Objects/X2/IntroFlyby.bin", [TrafficSheet], 39, 10, 0, 0, 64, 1, 96, fallback);

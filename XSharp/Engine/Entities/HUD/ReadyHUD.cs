@@ -130,6 +130,7 @@ public class ReadyHUD : HUD
     private void BeginArrival()
     {
         arrival = null;
+        Visible = true;
         if (Engine.Editing) return;
         foreach (var entity in Engine.Entities)
         {
@@ -137,6 +138,7 @@ public class ReadyHUD : HUD
                 !scene.TryBeginReady()) continue;
             arrival = Engine.Entities.GetReferenceTo(entity);
             remaining = StageReadySequence.Allocated;
+            Visible = scene.ShowOpeningReady;
             Animating = false;
             return;
         }
@@ -150,6 +152,7 @@ public class ReadyHUD : HUD
         {
             // A removed owner must leave a usable default banner.
             arrival = null;
+            Visible = true;
             Animating = true;
             CurrentAnimation.StartFromBegin();
             return;

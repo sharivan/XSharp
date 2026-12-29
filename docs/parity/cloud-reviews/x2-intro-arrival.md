@@ -14,3 +14,41 @@ The original stage controller selects the opening ride at the initial checkpoint
 `tools/parity/test_x2_intro_bike.py` runs the original routines with the local X2 USA source, servicing the transfer queue throughout setup. `X2IntroBikeTests` follows READY through player creation, the two saved starts and the ride. Its 692-visit projection compares player X, player Y with its fraction, both stored velocities, action step, pose, animation timer, action timer and horizontal camera position. Actor and HUD checks cover selected allocation, display and release boundaries. The separate original slot and clock digests do not establish a complete managed scene match.
 
 The managed test isolates this encounter. It restores the saved random seed when the ride relinquishes control. Other live enemy draws later in that visit must be checked in a complete stage run. Keep B107 in testing for full-stage activation, all invisible actors, composited road and rider artwork, layer ordering and sound requests. The local graphics build reads the pinned X2 source. No cartridges, firmware, emulator states, rendered frames or music accompany these checks.
+
+## Visible opening, Game Start and facing (B160, December 29)
+
+The [field report](field-reports-2026-12-29.md#r07-x2-game-start-ride-b107-and-b160)
+distinguishes a moving camera from a visible READY. The opening clock is
+live. The first actor samples its world position once at $01:EAD3. When
+the delay expires, admission at $00:D859 and packing at $00:D42A use two
+successive camera positions. All 25 accepted pieces leave the screen on
+the left, with the rightmost pixel at −17. The ride therefore suppresses
+the opening HUD drawing while keeping the arrival, player spawn and
+camera clock. Other arrivals, both saved starts and owner loss retain
+the usual HUD. No stage timer is shortened.
+
+On the original cold start the released bike signals the leg break at
+visit 555, Cannon Driver accepts it at 556, and X reaches the floor at
+570. The separate landing actor allocated on 571 first packs the glint
+on 604. The hardware object list shows it one display later, then the
+first R. The flash can continue after input returns. These controls use
+gameplay visits, so time spent at the title cannot shift the rule.
+The independent cold-start audit on research revision `17900aad` and our
+normal-speed BizHawk BSNES run have different controller prefixes. In
+our run the first visible glint and R are samples 1855 and 1856, at
+(108,106) and (108,111) respectively. Neither index selects behavior.
+
+Player and bike use opposite default facing conventions. The seven
+rider parts have horizontal flip in the hardware list. At five displays
+(1295, 1315, 1410, 1495, 1660), reflecting pose 104 about the player
+anchor matched all 391 opaque rider pixels before clipping. The old
+orientation matched 78 in the first sample. Normalize both rows and
+pivot when loading this rider bank. Leave vehicle animation, player
+direction and runtime flips alone.
+
+Three of five new cases failed first. Eight presentation and existing
+ride checks pass together, including the two ordinary starts, owner
+removal, seven pivots and the 692-visit trajectory. Game Start begins
+without upgrades. Equipment controls use a separate supplied loadout.
+The tests do not certify every composited scene, leg fragment or
+camera shake offset on Windows.

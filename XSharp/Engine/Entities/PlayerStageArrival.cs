@@ -6,6 +6,9 @@ namespace XSharp.Engine.Entities;
 /// replaces the following teleport. The stage chooses the arrival once.</summary>
 public interface IStageArrival
 {
+    /// <summary>Some arrivals use the opening clock for camera work
+    /// and draw their own banner only after the player lands.</summary>
+    bool ShowOpeningReady => true;
     bool TryBeginReady();
     void AdvanceReady(bool release);
     bool TryBeginPlayer(Player player);

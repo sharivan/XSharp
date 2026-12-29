@@ -109,6 +109,14 @@ public abstract partial class BaseEngine
     /// copy without mounting unrelated resources or overriding a host package.</summary>
     public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
         int dynamicTileCount, int maxHeight, int indexedSheetCount, int maxWidth, System.Reflection.Assembly fallback)
+        => PrecacheObjectBank(path, sheetNames, tileCount, poseCount, scriptLength,
+            dynamicTileCount, maxHeight, indexedSheetCount, maxWidth, fallback, false);
+
+    /// <summary>Normalize a bank drawn for the opposite facing direction
+    /// to its host's convention. The host still controls runtime flips.</summary>
+    public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
+        int dynamicTileCount, int maxHeight, int indexedSheetCount, int maxWidth, System.Reflection.Assembly fallback,
+        bool mirrorHorizontally)
     {
         if ((uint)indexedSheetCount > sheetNames.Length)
             throw new ArgumentOutOfRangeException(nameof(indexedSheetCount));
@@ -134,6 +142,16 @@ public abstract partial class BaseEngine
             var sheet = CreateSpriteSheet(sheetNames[i], true, true);
             if (i < indexedSheetCount)
                 sheet.CurrentPalette = PrecacheObjectPalette(sheetNames[i], palettes[i]);
+            if (mirrorHorizontally)
+            {
+                for (int pose = 0; pose < group.Frames.Length; pose++)
+                {
+                    var frame = group.Frames[pose];
+                    for (int y = 0; y < frame.Height; y++)
+                        Array.Reverse(frame.Pixels, y * frame.Width, frame.Width);
+                    group.Frames[pose] = frame with { X = frame.Width - frame.X };
+                }
+            }
             UploadObjectGroup(sheet, group);
         }
         return poses.ReadBytes(scriptLength);
