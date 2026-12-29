@@ -1,4 +1,4 @@
-"""Observe the P01/P02 scheduler, CPU beam and interrupted return PC on Linux BizHawk 2.11."""
+"""Observe the P01/P02/P04 scheduler, CPU beam and interrupted return PC on Linux BizHawk 2.11."""
 import argparse
 import csv
 from hashlib import sha256
@@ -11,6 +11,8 @@ from linux_movie_audit import digest, require
 MOVIES = {
     "P01": ("X2", "Moth Stage (begin with neons).bk2", ((471, 496),)),
     "P02": ("X3", "Frost Shield.bk2", ((719, 736), (784, 791), (824, 830), (2907, 2914), (4008, 4015))),
+    "CB": ("X3", "Catfish Stage (begin).bk2", ((531, 541), (828, 836), (869, 897))),
+    "CC": ("X3", "Catfish Stage (climbing to body armor).bk2", ((151, 163), (189, 193), (228, 251))),
 }
 MODES = ("normal", "paused-a")
 SITES = {
@@ -22,6 +24,7 @@ SITES = {
     "P02": (0x9987, 0x9C54, 0xDD59, 0x038DAE, 0x038DEC, 0x7E26C8, 0x7E26D8,
             0x7E26E5, 0x7E26F4, 0x038DF0, 0x817F, 0x812E, 0x7E2000),
 }
+SITES["CB"] = SITES["CC"] = SITES["P02"] + (0x038FA7, 0x038FDF, 0x8131, 0x7E2042)
 COLUMNS = ("frame pc cycles v h a x y p d db sp stacked status passes logic cd post nmi meters "
            "task wait current a1 a2 a3 a4 a5 a6 held old edge zero six ptr next row life link "
            "rng playerX playerY cameraX cameraY lengths descriptors").split()
@@ -459,7 +462,8 @@ DEST = audit.ROOT/"docs/parity/cloud-reviews"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=MOVIES, required=True)
+    parser.add_argument("--case", choices=("P01", "P02"), required=True,
+                        help="For the Catfish pair use native_x3_catfish_interrupts.py.")
     for name in ("private", "wram", "emulator", "movie", "rom", "cx4"):
         parser.add_argument("--"+name, type=Path)
     parser.add_argument("--timeout", type=int, default=1800)

@@ -3015,3 +3015,28 @@ that final sample. A new run is checking the terminal pause explicitly.
 The stepped stream, including state zero and the last sample, has
 SHA-256 `7DF82696ECE73ACBBCCD2D1C84FFB1EA8140C3E80953A33FE907E4649117A9A2`.
 The last block remains provisional until the pair is complete.
+
+### December 29 · P04 · Catfish emitter ownership and interrupt timing
+
+Rechecked Windows feedback at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+The [two Catfish traces](p04-catfish-interrupts.md) resolve all 16
+pending observations in the opening and climb survey. To select a
+continuation, check the stacked PC and the interrupted S first. At
+opening 881 and climb 239 and 242, `$0132` is outside the active stack.
+At 881 the earlier `$0D18` is the first item in the completed queue,
+X retains `$0D98` and `$03:8F2C` is about to check the next queue. At
+239 X still holds `$0B28` while the condition concerns `$0AE8`. At 242
+the JSR for `$0AE8` has yet to execute. At 833 the task has cleared
+the post. The new one survives the first visit to `$00:8131`.
+
+Normal and individually stepped BSNESv115+ runs agree on 1,150 WRAM
+samples, 13,821 callbacks and 91 image pairs. With the measured interrupt
+phase, the P02 model predicts the RTI clock on all 15 blocked displays.
+Selecting the interrupted instruction from the prior scene remains open.
+
+On the engine side, 211 selected .NET 9 tests passed against sources at
+`999a448e642383ac27becbd99b747a622864db12`. The private build omits
+embedded assets. It supplied the Catfish event table from level 05
+and both NTSC refresh fixtures from the same revision. This checks the
+existing Frost corridor, task, list, camera, event, meter, DMA and CPU
+clock controls. It does not establish continuous gameplay or renderer parity.
