@@ -475,3 +475,60 @@ overlaps his head and chest.
 Check X against the head and platform independently on both walls,
 including approach, boarding and departure. Compare object order
 within a layer as well as the priority against the background.
+
+## R38. X3 Volt Kurageil entrance, B186
+
+Received at 15:57 UTC. The screenshot shows the darkened arena in
+Doppler II, with the boss health gauge visible.
+
+> Problema na apresentação do Volt Kurageil. X ao passar pela segunda porta, ao cair na arena ele faz isso com a animação de walking ao invés da animação de falling. A música de introdução do boss não é tocada, ao invés disso a música do stage continua tocando até que a luta contra o boss comece.
+
+Check the first unsupported update after door two through landing,
+then the intro cue, life fill and fight cue in order. Test the playback
+requests silently and keep the dry approach and the alternate route
+as controls.
+
+## R39. X3 Volt Kurageil projectile origin, B187
+
+Received at 15:57 UTC. The image shows a three-lobed orange shot
+to the right of Volt Kurageil near the waterline, with X on the
+upper right wall.
+
+> A origem do disparo desse tiro do Volt Kurageil está incorreta.
+
+Identify which attack and emitter supply the initial position. Compare
+the spawn, first submitted image and first movement separately with
+the opposite side and adjacent poses. No input frame was provided.
+
+## R40. X3 Volt Kurageil detached claw, B188
+
+Received at 15:59 UTC. The screenshot shows the lower left claw
+separated from the boss with its support exposed.
+
+> Esse ataque lançado pelo Volt Kurageil (parte do corpo dele) deveria refletir tiros caso fosse atingido, a partir do momento que fosse desprendido de seu corpo.
+
+Check an overlapping shot on the last attached update, first detached
+update, outbound flight, return and reattachment. Distinguish a
+reflected shot from a destroyed projectile and from a hit on the boss.
+
+## R41. X3 Doppler Stage 2 with Vile alive, B189
+
+Received at 16:00 UTC. The selection is X3 level 11, Vile alive
+(Vile Mk-II), checkpoint 0. The message is the invocation wrapper.
+
+> Doppler II com Vile vivo gera exceção desconhecida ao carregar.
+
+Compare the two variants of the same package at checkpoint zero.
+The previously shown Volt Kurageil fight belongs to a different
+route. Do not combine the two level selections in the results.
+
+## R42. X3 boss rush return music, B190
+
+Received at 16:01 UTC. The image shows X back on the central pad
+in the Doppler III teleporter room after defeating a refight boss.
+
+> No boss rush do X3, ao derrotar um boss, quando X teleporta de volta para a sala das capsulas de teleport, a música de boss fight continua tocando.
+
+Compare the defeat cue, teleport and room-entry request across the
+eight destinations. Check the final return and ordinary stage
+victory separately. Inspect requests with no speaker output.
