@@ -120,6 +120,7 @@ public abstract partial class BaseEngine
     {
         if (sceneryPlanes.Count == 0 || BackgroundPalette == null) return;
         DrawStagScenery();
+        DrawOstrichScenery();
         foreach (var entity in aliveEntities)
         {
             if (snowForeground != null && entity is ScrollingOverlay

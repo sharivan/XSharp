@@ -89,6 +89,8 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
         if (nose?.Target is { Alive: true } tip)
             tip.Origin = Origin;
 
+        if (output.BeginCountdown || output.BackgroundDeltaY != 0)
+            Engine.AdvanceOstrichSky(output.BeginCountdown, output.BackgroundDeltaY);
         if (output.BeginCountdown)
         {
             // $01:CB76 raises X over the silo as boarding takes control.

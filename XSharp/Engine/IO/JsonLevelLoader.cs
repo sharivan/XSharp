@@ -784,6 +784,8 @@ internal sealed partial class JsonLevelLoader
     {
         if (!graphics.TryGetValue(state, out var layers))
             throw new System.IO.InvalidDataException($"Unknown level resource state {state.Key}.");
+        if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
+            engine.SelectOstrichSky(state.ObjectTile);
         bool alternate = paletteWeapon != null && engine.HasStageWeapon(paletteWeapon);
         if (alternate)
             layers = alternateGraphics[layers];
