@@ -80,6 +80,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         // the jump edge. Both presses can arrive on the same pass.
         bool immediateLaunch = player.Mode == 4 && player.Substate == 2 && input.Pressed == (Dash | JumpButton);
         bool fresh = strideDash || immediateLaunch || player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
+        bool strideJump = player.Mode == 4 && player.Substate == 2 && input.Pressed == JumpButton;
         bool dash = fresh || (player.Mode == 0x14 && player.Substate == 1);
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
@@ -109,7 +110,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (shooting) buttons |= FireButton;
         if (seek || ladder) buttons |= Up | Down;
         // $97DB tests a new press. A held jump can survive a walking landing.
-        if (launch || jumping || falling || sliding || kicking || ladder ||
+        if (strideJump || launch || jumping || falling || sliding || kicking || ladder ||
             (player.Mode == 4 && ground && (input.Pressed & JumpButton) == 0))
             buttons |= JumpButton;
         if ((input.Held & ~buttons) != 0 || direction == (Right | Left) ||
@@ -126,7 +127,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         // $4F is reused by the wall kick. Neither the held-direction
         // landing at $99C2 nor $9803..9826 reads or resets that byte.
         if (ground && ((input.Held & Dash) != 0 || (!standing && direction == 0) ||
-            (input.Pressed != 0 && (!standing || player.Timers.Tap != 0)) ||
+            (input.Pressed != 0 && !strideJump && (!standing || player.Timers.Tap != 0)) ||
             (standing && player.Timers.WalkGrace != 0) || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("An X2 ground turn, stop or double tap requires a different path.");
         // $BAE7 records the first horizontal tap even when $9847, rather
@@ -234,7 +235,12 @@ public static partial class X2PlayerDispatchWorkPlanner
             timers = timers with { StepTime = 3 };
             player = player with { Mode = 4, Substate = 0, DashBoost55 = 0 };
         }
-        if (ground || landing)
+        if (strideJump)
+        {
+            clocks += LaunchFromWalk(ref player, ref motion, right, readTile);
+            clocks += Jump(ref player, ref motion, direction, true, animation);
+        }
+        else if (ground || landing)
         {
             clocks += Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
         }
@@ -634,6 +640,29 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         slot = null;
         return 46 + 40 * 174 - 6 + 82;
+    }
+
+    // $97DB..$97EA enters $9827 immediately. The ordinary walking
+    // path at $B9E3 copies the magnitude of +1A to +5C before looking
+    // up the launch velocity. The two faster slopes have their own
+    // records and bypass $BE74's direction check.
+    private static int LaunchFromWalk(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        bool right, Func<ushort, ushort, byte> readTile)
+    {
+        int speed = System.Math.Abs((int)motion.VelocityX);
+        if (speed is not (0x178 or 0x198 or 0x1C8) || motion.VelocityX > 0 != right ||
+            player.DashBoost55 != 0 || player.Contacts2B != 4)
+            throw new NotSupportedException("Expected forward X2 walking speed on a clear floor.");
+        int head = CheckHead(motion, readTile);
+        (int launch, int work) = speed switch
+        {
+            0x198 => (0x5C9, 724),
+            0x1C8 => (0x621, 706),
+            _ => (0x553, right ? 1092 : 1124)
+        };
+        player = player with { Mode = 6, Substate = 0 };
+        motion = motion with { VelocityY = (short)launch, GravityY = 64, AirSpeed = (short)speed };
+        return 292 + 62 + head + work + (right ? 0 : 32);
     }
 
     // $9CBD calls $D5B5 with the dash descriptor still active. The

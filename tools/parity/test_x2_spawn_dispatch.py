@@ -49,6 +49,40 @@ class SpawnDispatch(unittest.TestCase):
         return (p.byte(0xA0B), sum(work[i:j]), sum(work[j:]),
                 p.byte(0xA4) // 8, p.byte(0x1F38), p.byte(0xA2))
 
+    def test_jump_and_dash_edges_during_a_stride_at_three_speeds(self):
+        # $97DB runs after $BB8D. Without a new dash the stride velocity
+        # selects the jump table and the first air step runs immediately.
+        d = 0x09D8
+        for sign in (1, -1):
+            for speed, upward, right, left in ((376, 0x513, 34408, 34456),
+                                               (408, 0x589, 34040, 34056),
+                                               (456, 0x5E1, 34022, 34038)):
+                for dash in (0, 128):
+                    previous = 0x4100 if sign > 0 else 0x4200
+                    p = self.prepare(previous | 0x8000 | dash, 0x552, previous, 0, 0)
+                    for offset, value in ((0, 0), (1, 2), (2, 4), (3, 2), (15, 2), (16, 255),
+                                          (17, 0x62 if sign > 0 else 0x22), (19, 3), (23, 5),
+                                          (30, 64), (43, 4), (46, 0x3B), (0x4E, 3), (0x50, 255),
+                                          (0x57, 200), (0x58, 10), (0x5A, 1), (0x5B, 1),
+                                          (0x5E, 4), (0x5F, 128), (0x69, 64 if sign > 0 else 0),
+                                          (0x78, 4), (0x82, 4), (0x8E, 2), (0x8F, 2), (0xA4, 5)):
+                        p.put(d + offset, value)
+                    for offset, value in ((5, 580), (8, 927), (20, 0xA4FD), (26, sign * speed),
+                                          (28, 0), (32, 0xA153), (0x31, 0x9609), (0x5C, 0x178)):
+                        p.put(d + offset, value & 65535, 2)
+                    p.put(0x09C2, 0x7EB000, 3)
+                    p.put(0x09CC, 99)
+                    p.db, p.d, p.p = 6, 0, 0x30
+                    p.run(0xE52E, limit=700)
+                    p.trace = PlayerTrace(p)
+                    p.run(0x089428, limit=16000)
+                    self.assertEqual(((39502 if sign > 0 else 39674) if dash else
+                                      (right if sign > 0 else left)), p.trace.clocks())
+                    self.assertEqual((6 if dash else 0x206, 0 if dash else (sign * speed) & 65535,
+                                      0x553 if dash else upward, 0x375 if dash else speed),
+                                     tuple(p.word(d + k) for k in (2, 26, 28, 0x5C)))
+                    self.assertEqual(16 if dash else 0, p.byte(d + 0x55))
+
     def test_release_enters_a_stride_before_the_manual_dash(self):
         # Compare two approaches to action $02 and a dash that interrupts
         # either the first or the following step. The supplied floor result

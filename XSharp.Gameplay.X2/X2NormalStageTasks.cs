@@ -261,7 +261,7 @@ public sealed partial class X2NormalStageTasks
             }
         }
         if (kept != pickups.Length) Array.Resize(ref pickups, kept);
-        if ((player.Mode == 6 && player.Substate == 0) || (player.Mode == 8 && before.Mode != 8))
+        if ((player.Mode == 6 && (player.Substate == 0 || before.Mode == 4)) || (player.Mode == 8 && before.Mode != 8))
             floorState = 8; // $B9CC on launch or $BA2E on entry into free fall.
         if (player.Mode == 0x12)
             floorState = 0; // $BA5B before the first slide displacement.

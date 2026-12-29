@@ -65,6 +65,39 @@ public sealed class X2GroundEntryTests
         Assert.Equal(0, charge.Snapshot.SecondStored);
     }
 
+    [Theory]
+    [InlineData(376, 0x513, 34408, 34456)]
+    [InlineData(408, 0x589, 34040, 34056)]
+    [InlineData(456, 0x5E1, 34022, 34038)]
+    public void WalkingJumpUsesTheAbsoluteIncomingSpeedAndMovesImmediately(
+        int speed, int upward, int forwardWork, int reverseWork)
+    {
+        foreach (int sign in new[] { 1, -1 })
+            foreach (bool dash in new[] { false, true })
+            {
+                bool right = sign > 0;
+                var player = new X2PlayerDispatchState(
+                    new(580 << 8, 927 << 8, (short)(sign * speed), 0, 376, -1408, 64),
+                    new(0, 0, 0, 0, 0, 0, 3), new(3, 2, 5, 0xA4FD), 5, 4, 2,
+                    0xA153, right ? (byte)0x62 : (byte)0x22, 4, 0x3B);
+                ushort edge = dash ? (ushort)0x8080 : (ushort)0x8000;
+                var input = new X2PlayerDispatchInput((ushort)(edge | (right ? 0x4100 : 0x4200)), edge, 99, 0);
+                var charge = new X2BusterChargeControl();
+                charge.Restore(new(200, 10, 1, 1, 4, 2, 2));
+                var path = X2PlayerDispatchWorkPlanner.MeasureCharging(player, input, Air, charge,
+                    new X2GraphicsTransferQueue(), armUpgrade: true);
+                Assert.Equal(dash ? right ? 39502 : 39674 : right ? forwardWork : reverseWork,
+                    path.IntrinsicMasterCycles);
+                Assert.Equal(6, path.Player.Mode);
+                Assert.Equal(dash ? 0 : 2, path.Player.Substate);
+                Assert.Equal(dash ? 0x375 : speed, path.Player.Motion.AirSpeed);
+                Assert.Equal(dash ? 0x553 : upward, path.Player.Motion.VelocityY);
+                Assert.Equal((580 << 8) + (dash ? 0 : sign * speed), path.Player.Motion.XRaw);
+                Assert.Equal((927 << 8) - (dash ? 0 : upward), path.Player.Motion.YRaw);
+                Assert.Equal(dash ? 16 : 0, path.Player.DashBoost55);
+            }
+    }
+
     [Fact]
     public void WalkingCanStartDashAndJumpOnOnePress()
     {

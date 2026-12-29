@@ -814,6 +814,25 @@ stocks and releases the button on the next visit. Actor work,
 the later special controls and full clock integration remain open.
 These are dispatch indices, not movie input indices.
 
+## Walking launch and simultaneous dash, 29 December
+
+The next Neons jump starts with a stride and no fresh dash. The
+ground controller rejected that edge. At $08:97DB, after the dash
+check, $B9C8 selects the walk speed by magnitude. $9827 consumes the
+first upward step during the same call. A simultaneous dash edge is
+admitted first at $BB8D and leaves the jump at substate zero with
+the boosted horizontal speed. The late terrain call needs $2F = 8
+in either case.
+
+The isolated original and managed tests use both directions, three
+speeds and both button combinations. The original control includes
+an inactive shot timer ($50 = $FF) and the player graphics base
+($31 = $9609). A zero timer instead reloads a posture at $B94C and
+a null graphics base changes the tile transfer work at $C9DF.
+All twelve cases agree on work and motion. These are dispatch
+checks. The stage still needs its actor visits and interrupt budget
+from the opening.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured
