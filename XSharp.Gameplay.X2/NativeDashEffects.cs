@@ -4,6 +4,22 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Gameplay.X2;
 
+public sealed partial class PlayerWeaponController : IX2DashDustEmitter
+{
+    public bool TryEmitDashDust(Vector position, bool right)
+    {
+        if (!EnableNativeDust) return false;
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!pool.HasFree) return false;
+        var particle = Engine.Entities.Create<NativeDashDust>(new { Origin = position, FacingRight = right }).Target;
+        if (!pool.TryAllocate(particle.Index, out var slot))
+            throw new InvalidOperationException("Small object allocation changed during dash smoke emission.");
+        particle.AssignSlot(slot);
+        particle.Spawn();
+        return true;
+    }
+}
+
 /// <summary>Dash smoke initializes stationary, then rises with native 1/16-pixel upward acceleration.</summary>
 public sealed class NativeDashDust : NativeWallSlideDust
 {
