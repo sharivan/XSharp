@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
+using XSharp.Engine.Levels;
 using XSharp.Tools.Audio;
 
 try
@@ -218,7 +219,8 @@ try
                 exported = previous;
             else
             {
-                exported = AudioExport.Write(output, $"{rom.Game}-{(music ? "music" : "sfx")}-{id:X2}", pcm, core.SampleRate,
+                string stem = music ? NativeStageMusic.Stem(rom.Game, id) : $"{rom.Game}-sfx-{id:X2}";
+                exported = AudioExport.Write(output, stem, pcm, core.SampleRate,
                     format, encoder, quality, loop, pool.Length == 0 ? null : pool);
                 if (music)
                     exportedMusic[musicKey] = exported;

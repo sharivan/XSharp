@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using XSharp.Engine.Content;
+using XSharp.Engine.Levels;
 
 namespace XSharp.Engine.IO;
 
@@ -18,9 +19,13 @@ internal sealed record LevelSoundDefinition(string Name, string File, double Sto
     {
         if (NativeCommand is not byte id)
             return null;
-        string expected = Path.Combine("Native", game.ToString(), "Music",
-            $"{game.ToString().ToLowerInvariant()}-music-{id:x2}.flac");
-        return string.Equals(File, expected, StringComparison.OrdinalIgnoreCase) ? id : null;
+        string key = game.ToString();
+        string folder = Path.Combine("Native", key, "Music");
+        string legacy = Path.Combine(folder, $"{key}-music-{id:X2}.flac");
+        if (string.Equals(File, legacy, StringComparison.OrdinalIgnoreCase))
+            return id;
+        string named = Path.Combine(folder, NativeStageMusic.Stem(key, id) + ".flac");
+        return string.Equals(File, named, StringComparison.OrdinalIgnoreCase) ? id : null;
     }
 
     internal static LevelSoundDefinition Read(JsonElement value)

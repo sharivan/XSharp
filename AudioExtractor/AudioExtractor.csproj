@@ -8,6 +8,10 @@
     <AssemblyName>XSharp.Tools.Audio</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Keep the standalone exporter independent of engine and graphics assemblies. -->
+    <Compile Include="../XSharpShared/Engine/Levels/NativeStageFiles.cs" Link="Catalog/NativeStageFiles.cs" />
+    <Compile Include="../XSharpShared/Engine/Levels/NativeStageMusic.cs" Link="Catalog/NativeStageMusic.cs" />
+    <EmbeddedResource Include="../tools/levels/native-levels.json" LogicalName="XSharp.Native.Levels.json" />
     <EmbeddedResource Include="Data/native-sound-names.json" LogicalName="XSharp.Tools.Audio.native-sound-names.json" />
     <!-- Capture project sources before SDK-generated version files join Compile.
          The embedded sound-name catalog does not participate in MP3 conversion. -->

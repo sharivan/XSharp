@@ -28,8 +28,8 @@ public static class NativeStageFiles
 
     private static string Format(string id, JsonElement row)
     {
-        string title = row.GetProperty("title").GetString();
-        string boss = row.TryGetProperty("boss", out var value) ? value.GetString() : null;
+        string? title = row.GetProperty("title").GetString();
+        string? boss = row.TryGetProperty("boss", out var value) ? value.GetString() : null;
         if (string.IsNullOrWhiteSpace(title))
             throw new InvalidDataException($"Missing stage title for {id}.");
         string stem = id.Split('/')[1] + "_" + title + (string.IsNullOrWhiteSpace(boss) ? "" : $"_({boss})");
