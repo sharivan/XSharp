@@ -345,6 +345,36 @@ class MothApproach(unittest.TestCase):
         path = ROOT / "x2-moth-stored-work.csv"
         self.assertEqual(path.read_text().splitlines(), list(stored_work(self.image)))
 
+    def test_camera_lock_and_palette_use_separate_pools_during_teleport(self):
+        for busy in (0, 1, 7, 39, 40):
+            with self.subTest(busy=busy):
+                p = launch(self.image)
+                for address in (0x7EFA02, 0x7EFA07):
+                    p.put(address, 0)
+                for i in range(40):
+                    p.put(0x1818 + 32 * i, 0x100 if i < busy else 0, 2)
+
+                def strip(before):
+                    for address, value in ((0x1E7A, 0), (0x1E5D, 0), (0x1E7C, before), (0x1E60, before + 8)):
+                        p.put(address, value, 2)
+                    p.d = 0
+                    p.p |= M | X
+                    return scan(p)
+
+                self.assertEqual(13366, strip(600))
+                self.assertEqual(0xFA02, p.word(0x1D24))
+                self.assertEqual(11690, strip(608))
+                self.assertEqual(11690, strip(616))
+                self.assertEqual(0, p.byte(0x7EFA07))
+                self.assertEqual(19314 if busy == 40 else 13366 + 174 * busy, strip(624))
+                self.assertIn(0xDA97, p.trace)
+                self.assertEqual(int(busy < 40), p.byte(0x7EFA07))
+                if busy < 40:
+                    slot = 0x1818 + busy * 32
+                    self.assertEqual([1, 128, 896, 0x2033, 0xFA07],
+                                     [p.word(slot + i) for i in (0, 5, 8, 10, 12)])
+                self.assertEqual(19314 if busy == 40 else 11690, strip(632))
+
     def test_tracer_header_search_precedes_the_splitter_and_lock(self):
         for busy in (0, 1, 7, 8, 9, 39, 40):
             with self.subTest(busy=busy):

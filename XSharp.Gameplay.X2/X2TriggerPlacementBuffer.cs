@@ -9,6 +9,9 @@ public readonly record struct X2PendingEnemy(byte Slot, byte Id, byte Subtype,
 /// <summary>Item Tracer marker in a small $1818 slot, before its first pass.</summary>
 public readonly record struct X2TracerPlacement(byte Slot, ushort X, ushort Y, ushort PlacementAddress);
 
+/// <summary>Palette selector in a small $1818 slot, before its first upload pass.</summary>
+public readonly record struct X2PalettePlacement(byte Slot, byte Selector, ushort X, ushort Y, ushort PlacementAddress);
+
 /// <summary>
 /// Scratch for one X2 camera search, after the current actor pass. The
 /// mask includes inactive slots with a nonzero second header byte. New
@@ -37,6 +40,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     private List<X2ScriverTask>? enemies;
     private List<X2PendingEnemy>? pending;
     private List<X2TracerPlacement>? markers;
+    private List<X2PalettePlacement>? palettes;
     private byte[]? items;
     private List<Allocation>? allocations;
 
@@ -59,6 +63,8 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     // input keeps the existing guard against unowned small allocations.
     public ulong? OccupiedSmall { get; private set; }
     public IReadOnlyList<X2TracerPlacement> Markers => markers is null ? Array.Empty<X2TracerPlacement>() : markers;
+
+    public IReadOnlyList<X2PalettePlacement> Palettes => palettes is null ? Array.Empty<X2PalettePlacement>() : palettes;
 
     public ushort OccupiedSlots { get; private set; } = occupiedSlots;
     public IReadOnlyList<X2GraphicsTrigger> Added => added is null ? Array.Empty<X2GraphicsTrigger>() : added;
@@ -83,6 +89,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             foreach (var marker in markers)
                 if (marker.PlacementAddress == address)
                     return true;
+        if (palettes != null)
+            foreach (var palette in palettes)
+                if (palette.PlacementAddress == address)
+                    return true;
         if (pending != null)
             foreach (var actor in pending)
                 if (actor.PlacementAddress == address)
@@ -106,8 +116,8 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         }
         else if (type == 1)
         {
-            if (!OccupiedSmall.HasValue || bank[pos + 3] != 0x3B || bank[pos + 4] != 0)
-                throw new NotSupportedException("Expected an X2 Item Tracer marker and its small slot mask.");
+            if (!OccupiedSmall.HasValue || (bank[pos + 3], bank[pos + 4]) is not ((0x3B, 0) or (0x33, 0x20)))
+                throw new NotSupportedException("Expected an X2 Item Tracer marker or palette upload and its small slot mask.");
         }
         else if (type != 2 && (type != 3 || !OccupiedEnemies.HasValue))
             throw new NotSupportedException("This X2 camera event uses a different actor pool.");
@@ -152,7 +162,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             else if (type == 1)
             {
                 OccupiedSmall = occupied;
-                (markers ??= []).Add(new(slot, x, y, address));
+                if (id == 0x33)
+                    (palettes ??= []).Add(new(slot, bank[pos + 4], x, y, address));
+                else
+                    (markers ??= []).Add(new(slot, x, y, address));
             }
             else if (type == 3)
             {

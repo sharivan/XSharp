@@ -17,6 +17,32 @@ public sealed class X2ActorPlacementTests
     private static byte[] Image() => File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
 
     [StageFact]
+    public void AnEarlyVerticalSearchPlacesThePaletteAfterTheCameraLock()
+    {
+        byte[] image = Image();
+        int Tick(X2TriggerPlacementBuffer pool, ushort from) =>
+            X2CameraEventScan.Measure(0, from, 0, (ushort)(from + 8),
+                image.AsSpan(0x29 * 0x8000, 0x8000), 1, placements: pool);
+        foreach (int busy in new[] { 0, 1, 7, 39, 40 })
+        {
+            var pool = new X2TriggerPlacementBuffer(0, null, false, (1UL << busy) - 1);
+            Assert.Equal(13366, Tick(pool, 600));
+            Assert.Equal(0xFA02, Assert.Single(pool.Added).PlacementAddress);
+            Assert.Equal(11690, Tick(pool, 608));
+            Assert.Equal(11690, Tick(pool, 616));
+            Assert.Equal(busy == 40 ? 19314 : 13366 + 174 * busy, Tick(pool, 624));
+            Assert.Equal(busy == 40 ? 19314 : 11690, Tick(pool, 632));
+            Assert.Empty(pool.Markers);
+            if (busy < 40)
+                Assert.Equal(new X2PalettePlacement((byte)busy, 0x20, 128, 896, 0xFA07), Assert.Single(pool.Palettes));
+            else
+                Assert.Empty(pool.Palettes);
+            Assert.Single(pool.Added);
+            Assert.Equal((1UL << System.Math.Min(40, busy + 1)) - 1, pool.OccupiedSmall);
+        }
+    }
+
+    [StageFact]
     public void ATracerUsesTheSmallPoolAndCannotTakeEitherTriggerSlot()
     {
         byte[] image = Image();
