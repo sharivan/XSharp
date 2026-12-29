@@ -9,6 +9,8 @@ internal class BossDefeatExplosion : ExplosionEffect
     private int age;
     [XSharp.Serialization.SnapshotMember("XSharp.Engine.Entities.Effects.X3SmallExplosionEffect, XSharp/submitted")]
     private bool submitted;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool pendingForeground;
 
     public BossDefeatExplosion() => EffectSound = ExplosionEffectSound.NONE;
     public override byte? OriginalObjectPalette => 2;
@@ -26,6 +28,7 @@ internal class BossDefeatExplosion : ExplosionEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        pendingForeground = false;
         // $01:E695 / $01:F32D take the live player priority when +1 is zero.
         Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
     }
@@ -41,8 +44,10 @@ internal class BossDefeatExplosion : ExplosionEffect
         Present();
     }
 
-    internal void RestoreMotion(int elapsed, byte flags, byte attributes)
+    internal void RestoreMotion(int elapsed, byte flags, byte attributes, bool forceForeground)
     {
+        // Only an uninitialized X3 record still has to test $1F5D.
+        pendingForeground = elapsed < 0 && forceForeground;
         if (elapsed >= 0)
             Layer = (attributes >> 4) & 1;
         age = elapsed;
@@ -84,7 +89,12 @@ internal class BossDefeatExplosion : ExplosionEffect
             return;
         }
         if (age < 0)
-            Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
+        {
+            // $01:F322 selects $34 when the transition owns bit zero.
+            // The palette stays OBJ 2 for both $24 and $34.
+            Layer = pendingForeground ? 1 : Engine.Player?.Layer ?? Engine.NativePlayerLayer;
+            pendingForeground = false;
+        }
         age++;
         Present();
     }

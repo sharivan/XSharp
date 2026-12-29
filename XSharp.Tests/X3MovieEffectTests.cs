@@ -82,6 +82,39 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(layer, burst.Layer);
     }
 
+    [Theory]
+    [InlineData(0x00, 0, 0)]
+    [InlineData(0x01, 0, 1)]
+    [InlineData(0x02, 0, 0)]
+    [InlineData(0x20, 1, 1)]
+    [InlineData(0xFE, 0, 0)]
+    [InlineData(0xFF, 0, 1)]
+    public void X3MovieBurstSamplesTheTransitionBitOnlyAtInitialization(byte flags, int playerLayer, int layer)
+    {
+        PrepareTerrainGroup(true, 0);
+        PrepareFacingSprite<X3SmallExplosionEffect>("Explosion", "Explosion", 22);
+        var player = Target();
+        player.Layer = 1 - playerLayer;
+        var ram = new byte[8192];
+        ram[0x1F5D] = flags;
+        WriteBurst(ram, 0, -1, 0);
+        WriteBurst(ram, 1, 0, 1);
+        ram[0x1838 + 17] = 0x24;
+        engine.RestoreX3SmallEffects(ram);
+        var effects = engine.Entities.OfType<X3SmallExplosionEffect>().OrderBy(b => b.CameraEventSlotAddress).ToArray();
+        Assert.Equal(2, effects.Length);
+        Assert.False(effects[0].Visible);
+        player.Layer = playerLayer;
+        foreach (var burst in effects) burst.AdvanceBurst();
+        Assert.Equal(layer, effects[0].Layer);
+        Assert.Equal(0, effects[1].Layer);
+        Assert.All(effects, burst => Assert.Equal<byte?>(2, burst.OriginalObjectPalette));
+        player.Layer = 1 - playerLayer;
+        foreach (var burst in effects) burst.AdvanceBurst();
+        Assert.Equal(layer, effects[0].Layer);
+        Assert.Equal(0, effects[1].Layer);
+    }
+
     private static void WriteBurst(byte[] memory, int index, int step, byte remaining, byte visible = 0x81)
     {
         ReadOnlySpan<byte> images = [5, 6, 5, 7, 8, 9, 10, 11, 13];

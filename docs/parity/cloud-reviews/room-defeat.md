@@ -52,12 +52,32 @@ $05:B220 in X2 and $0C:B0E0 in X3. The active worker selects $C8,
 from $05:B9A0 and $0C:B760 respectively, replacing only the opaque
 colors. Pixels retain their indices across the two rows.
 
-At spawn the effects sample the player's plane. Within that plane,
+At spawn the effects ordinarily sample the player's plane. Within that plane,
 bursts use queue 0 and smoke uses $FF. A restored active burst keeps
 its recorded plane even when X is on a different one. The stage boss
 and the two room actors can each supply the defeat palette without
 requiring a stage boss in the room. Other actors and the HUD retain
 their own rows.
+
+### B52. Transition priority
+
+The [instruction probes](../../../tools/parity/test_defeat_effect_priority.py)
+exercise two player priorities and six flag combinations at each of the four
+effect entries. X3 $01:F322 tests bit 0 of $1F5D when action $00 initializes
+a burst. A set bit selects attribute $34. Otherwise $01:F32D takes bits 4
+and 5 of the player's $09E9 and adds $04. Both paths use OBJ palette 2.
+X2 $01:E695 and both smoke routines ($01:EA37 and $01:F4E6) always use
+the player's priority. Once action $01 is active, changing either input
+leaves the recorded attributes intact.
+
+The X3 stage transition sets the bit at $05:9DEB and clears it at $05:9E16
+on timer expiry. $03:B5A1 can also set it. These writes preserve unrelated
+flags. The importer now carries the bit to the first visit of a pending
+burst. With a lower player plane, flag values $01 and $FF previously
+left the burst on that plane. The [regression](../../../XSharp.Tests/X3MovieEffectTests.cs)
+also checks a pre-existing burst, a later change of player plane and the
+clear-bit neighbors. The priority result provides no basis for changing
+the colors again.
 
 ## Regression scope
 
@@ -72,7 +92,12 @@ their own rows.
   check the decoded indices, animation lengths and both palette states
   through the real loader for both games.
 
-These checks cover the shared effects and the reviewed room handlers.
-The final stage's special priority override and a visual survey of all
-boss-specific destruction sequences remain separate checks. No
-whole-scene engine movie has been certified here.
+These checks cover the shared effects, the reviewed room handlers and the
+imported transition boundary. Enabling the flag from the live final-stage
+controllers and checking each boss's destruction sequence remain open.
+For the orange fire reported during the cyan flash, compare the same visit
+in BizHawk at normal speed with BSNES, a 256 × 224 picture and 8:7 aspect.
+Check the effect number, OBJ attributes, color indices, OBJ 2 row, active
+worker and overlap order before, during and after the flash. The reported
+image alone cannot identify which effect was visible. No whole-scene
+engine movie has been certified here.

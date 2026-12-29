@@ -102,7 +102,7 @@ public abstract partial class BaseEngine
                     throw new InvalidOperationException("Explosion slot allocation changed during import.");
                 effect.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));
                 SpawnImportedActor(effect);
-                effect.RestoreMotion(age, row[14], row[17]);
+                effect.RestoreMotion(age, row[14], row[17], (ram[0x1F5D] & 1) != 0);
                 continue;
             }
             if (!Entities.TryCreate<CurrentParticle>(out var reference)) continue;
