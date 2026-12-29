@@ -49,7 +49,13 @@ dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualified
 ```
 
 The native tests enter the actual routines with a prepared field
-record. The managed tests inject attacks by weapon column. Player
-weapon creation, the full approach to both markers, map streaming
-during the transition, presentation and display order still need an
-end-to-end run. No recorded X3 scene in the current set covers stage $06.
+record. The managed tests cover both the response by weapon column
+and the live Triad Thunder field in the weapon scan. The latter uses
+both the ordinary entity list and the original slot pool. An inactive
+damage byte and a separated hitbox each prevent a hit. The first
+active overlap consumes the receiver once.
+
+Charging and releasing the weapon from player input, the full
+approach to both markers, map streaming during the transition,
+presentation and display order still need an end-to-end run. No
+recorded X3 scene in the current set covers stage $06.

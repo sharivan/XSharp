@@ -151,4 +151,34 @@ public partial class CommonEnemyIntegrationTests
         VisitCrawfishEvent(body);
         Assert.True(body.MarkedToRemove);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3CrawfishReceiverWaitsForTheLiveTriadFieldInTheWeaponPass(bool slotted)
+    {
+        Floor();
+        Target();
+        var body = PlaceCrawfishEvent<CrawfishFieldTarget>(0x3C, (100, 96));
+        VisitCrawfishEvent(body);
+        var field = TriadAt(body, 0x12);
+        field.Alive = true;
+        if (slotted)
+        {
+            EnableX3ProjectileSlots();
+            Assert.True(engine.X3WeaponPool().Pool.TryAllocateAt(field.Index, 0, out _));
+        }
+        field.Damage = 0;
+        VisitCrawfishEvent(body);
+        Assert.Equal((FixedSingle)5, body.Health);
+        field.Damage = 7;
+        field.Origin += (48, 0);
+        VisitCrawfishEvent(body);
+        Assert.Equal((FixedSingle)5, body.Health);
+        field.Origin -= (48, 0);
+        VisitCrawfishEvent(body);
+        Assert.Equal((FixedSingle)4, body.Health);
+        VisitCrawfishEvent(body);
+        Assert.Equal((FixedSingle)4, body.Health);
+    }
 }
