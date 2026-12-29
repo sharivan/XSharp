@@ -109,13 +109,34 @@ public sealed class X1SkyClawControlTests
         var(c,h)=Captured();c.Advance(h);c.WeaponDeath();Assert.True(c.DeathPending);
         c.Advance(h);c.Advance(h);Assert.Equal(1,h.Deaths);Assert.Equal(1,h.Releases);Assert.True(h.Ordinary);
     }
-    [Fact]
-    public void CapturedIntegerAssignmentsKeepPlayerFractionsAndFacingOffset()
+    [Theory]
+    [InlineData(false, false, 410)]
+    [InlineData(false, true, 398)]
+    [InlineData(true, false, 410)]
+    [InlineData(true, true, 398)]
+    public void CapturedIntegerAssignmentsKeepPlayerFractionsAndFacingOffset(bool carrierRight, bool playerRight, int x)
     {
-        var(c,h)=Captured();h.PlayerOrigin=new(FixedSingle.FromSubpixels(100*256+37),FixedSingle.FromSubpixels(118*256+91));
-        h.PlayerFacesRight=false;c.Advance(h);
-        Assert.Equal(FixedSingle.FromSubpixels(94*256+37),h.PlayerOrigin.X);
-        Assert.Equal(FixedSingle.FromSubpixels(116*256+91),h.PlayerOrigin.Y);
+        // $87:C6B1 reads the player's direction on each placement. Body
+        // motion and the direction chosen for the carrying run are separate.
+        var c = new X1SkyClawControl();
+        var body = new Vector(FixedSingle.FromSubpixels(404 * 256 + 211), FixedSingle.FromSubpixels(1650 * 256 + 12));
+        c.Initialize(body, false, carrierRight);
+        SetPhase(c, 2);
+        typeof(X1SkyClawControl).GetProperty(nameof(c.Subphase))!.SetValue(c, (byte)4);
+        typeof(X1SkyClawControl).GetProperty(nameof(c.Wait))!.SetValue(c, (byte)30);
+        var h = new Host
+        {
+            CanCapturePlayer = true,
+            PlayerFacesRight = !playerRight,
+            PlayerOrigin = new(FixedSingle.FromSubpixels(404 * 256 + 37), FixedSingle.FromSubpixels(1668 * 256 + 91))
+        };
+        c.Advance(h);
+        Assert.True(c.Capturing);
+        h.PlayerFacesRight = playerRight;
+        c.Advance(h);
+        Assert.Equal(body, c.Origin);
+        Assert.Equal(FixedSingle.FromSubpixels(x * 256 + 37), h.PlayerOrigin.X);
+        Assert.Equal(FixedSingle.FromSubpixels(1666 * 256 + 91), h.PlayerOrigin.Y);
     }
     [Theory]
     [InlineData(16,false)] [InlineData(17,true)]

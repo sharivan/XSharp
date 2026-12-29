@@ -161,9 +161,11 @@ public sealed class X1SkyClawControl
     private void Place(IX1SkyClawServices host)
     {
         if (!holding || !host.PlayerAlive) return;
+        // $87:C6C5 tests bit six of X's attributes, independently of the carrier.
+        int offset = host.PlayerFacesRight ? -6 : 6;
         var p = host.PlayerOrigin;
         host.PlaceCapturedPlayer(new Vector(
-            FixedSingle.FromPixelsAndSubPixels(unchecked((ushort)((x >> 8) + (host.PlayerFacesRight ? 6 : -6))), (byte)(p.X.RawValue >> 8)),
+            FixedSingle.FromPixelsAndSubPixels(unchecked((ushort)((x >> 8) + offset)), (byte)(p.X.RawValue >> 8)),
             FixedSingle.FromPixelsAndSubPixels(unchecked((ushort)((y >> 8) + 16)), (byte)(p.Y.RawValue >> 8))), Animation.Flags & 1);
     }
     private void BeginSelfDestruct(IX1SkyClawServices host)
