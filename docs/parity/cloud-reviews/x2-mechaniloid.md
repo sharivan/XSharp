@@ -36,6 +36,13 @@ The controller, all RGBA pixels and the five complete domains (WRAM, VRAM,
 CGRAM, OAM and APURAM) agree at every step. The sampled files retain only the
 first 8 KiB of WRAM. The full WRAM digest is independent of that extract.
 
+A separate normal-speed replay on Linux on 29 December 2026 reproduced
+the input digest and all five complete domain digests over 10,350 updates.
+The low-WRAM samples from 4875 through 10350 also reproduce the original
+digest and both loader gates. The launcher and Lua script exited normally.
+The log contained two X11 BadMatch warnings and no Waterbox hash warnings.
+This additional pass retained no images and did not repeat the paused run.
+
 These numbers count displayed fields from power-on, including transfer waits.
 The contact byte at $0A06 changes to $3B on landing. On the first visit,
 integer Y is already 1183 one field earlier. A position-only test gives the
