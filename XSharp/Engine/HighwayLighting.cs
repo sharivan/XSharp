@@ -20,7 +20,7 @@ public abstract partial class BaseEngine
     private Palette displayedFront, displayedBack;
     private long paletteWriteFrame = -1;
     private HighwayPalette[] flashPalettes;
-    private int flashSteps;
+    private StagePaletteFlashStep stageFlash;
     private HighwayPalette[] x2DefeatPalettes;
     private Palette defeatEffects;
     private bool usingDefeatEffects;
@@ -116,7 +116,7 @@ public abstract partial class BaseEngine
         if (flashPalettes != null)
             foreach (var entry in flashPalettes) entry?.Target.Dispose();
         flashPalettes = null;
-        flashSteps = 0;
+        stageFlash = default;
         countdown = null;
         escapeForeground?.Target.Dispose();
         escapeBackground?.Target.Dispose();
@@ -169,11 +169,11 @@ public abstract partial class BaseEngine
                 CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "BG2 fixed color", 256), additive: true);
             RenderBackgroundPalette = additiveBackground.Apply(RenderBackgroundPalette ?? BackgroundPalette, owner.BackgroundAddition);
         }
-        flashSteps = flashPalettes != null && Boss is IStagePaletteFlash flash ? flash.WhiteSteps : 0;
-        if (flashSteps > 0)
+        stageFlash = flashPalettes != null && Boss is IStagePaletteFlash flash ? flash.Flash : default;
+        if (stageFlash.Active && stageFlash.Background)
         {
-            if (ForegroundPalette != null) RenderForegroundPalette = flashPalettes[0].Apply(ForegroundPalette, flashSteps);
-            if (BackgroundPalette != null) RenderBackgroundPalette = flashPalettes[1].Apply(BackgroundPalette, flashSteps);
+            if (ForegroundPalette != null) RenderForegroundPalette = flashPalettes[0].ApplyFlash(ForegroundPalette, stageFlash);
+            if (BackgroundPalette != null) RenderBackgroundPalette = flashPalettes[1].ApplyFlash(BackgroundPalette, stageFlash);
         }
         if (countdown is { Alive: true, MarkedToRemove: false, PaletteSteps: > 0 })
         {
@@ -300,8 +300,8 @@ public abstract partial class BaseEngine
             if (sprite.OriginalObjectPalette is byte obj && obj is >= 4 and <= 7)
                 return x2DefeatPalettes[obj - 2].ApplyDefeat(source, tint, 16);
         }
-        if (flashSteps > 0 && source != null && sprite.OriginalObjectPalette is 4 or 5)
-            return flashPalettes[sprite.OriginalObjectPalette.Value - 2].Apply(source, flashSteps);
+        if (stageFlash.Active && source != null && stageFlash.IncludesObject(sprite.OriginalObjectPalette))
+            return flashPalettes[sprite.OriginalObjectPalette.Value - 2].ApplyFlash(source, stageFlash);
         if (!highwayIntensity.HasValue || source == null || sprite.OriginalObjectPalette is not byte bank ||
             bank < 4 || bank > 7)
             return source;
@@ -319,6 +319,7 @@ public abstract partial class BaseEngine
         private long revision;
         private (int Red, int Green, int Blue) intensity;
         private X2DefeatPalette? lastDefeatTint;
+        private StagePaletteFlashStep? lastStageFlash;
 
         internal void ResetSnapshot() => source = null;
 
@@ -378,11 +379,34 @@ public abstract partial class BaseEngine
             return Color.FromBgra((rgb & 0xFFFFFF) | ((uint)color.A << 24));
         }
 
+        internal Palette ApplyFlash(Palette palette, StagePaletteFlashStep step)
+        {
+            if (!step.Active || whiteStart != 0 && !step.Background)
+                return palette;
+            if (source != palette || revision != palette.ContentRevision)
+            {
+                CopySource(palette);
+                lastStageFlash = null;
+            }
+            if (step == lastStageFlash) return Target;
+            // $13:D59F saves BG5..7. The later $13:DA8C flash
+            // includes BG1..7. OBJ banks each use their own 16 colors.
+            int first = whiteStart == 0 ? 0 : step.Direction == StagePaletteDirection.FromBlack ? 80 : 16;
+            Span<Color> colors = stackalloc Color[256];
+            original.CopyTo(colors);
+            StagePaletteFlash.Apply(colors[first..(whiteStart == 0 ? 16 : 128)], step);
+            Target.SetColors(0, colors);
+            lastStageFlash = step;
+            return Target;
+        }
+
         internal Palette Apply(Palette palette, int level) =>
             Apply(palette, (level, level, neutral ? level : level >> 1));
 
         internal Palette Apply(Palette palette, (int Red, int Green, int Blue) amount)
         {
+            if (whiteStart >= 0)
+                return ApplyFlash(palette, new(amount.Red));
             if (amount == default)
                 return palette;
 
@@ -395,12 +419,7 @@ public abstract partial class BaseEngine
                 return Target;
 
             Span<Color> colors = stackalloc Color[256];
-            if (whiteStart >= 0)
-            {
-                original.CopyTo(colors);
-                StagePaletteFlash.Apply(colors.Slice(whiteStart, whiteStart == 0 ? 16 : 112), amount.Red);
-            }
-            else if (escape != null)
+            if (escape != null)
             {
                 original.CopyTo(colors);
                 escape.Tint(colors, amount.Red);

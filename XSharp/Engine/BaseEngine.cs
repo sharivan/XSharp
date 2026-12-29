@@ -3709,7 +3709,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         finally
         {
             RenderBackgroundPalette = RenderForegroundPalette = null;
-            flashSteps = 0;
+            stageFlash = default;
             x2ActorTint = null;
             highwayIntensity = null;
             renderingShakenWorld = false;
