@@ -4,8 +4,8 @@
   "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
   "hashes": {
     "XSharp/Engine/Entities/Objects/PathPlatform.cs": "8837d37b713facf70a4309289d006217753c4aba0aa3038336905c553894dbec",
-    "XSharp/Engine/Entities/Entity.cs": "6c75820cc6bb510b035ac256676381f2d4b9a3026044139a8c9c813d090516f2",
-    "XSharp/Engine/Entities/Sprite.cs": "712f4602e05fbf989658e9f6402efabb7e2990b96195461f9e4e559c6818a36f",
+    "XSharp/Engine/Entities/Entity.cs": "a3c94e629fd467ba7d0fcb580a2a223faf1b89952e81d9ea787ac3f0e427f0ac",
+    "XSharp/Engine/Entities/Sprite.cs": "e46427bbbf85896230ff1c468835c7c1098fb4f617fc43828e3e48e64d3702ba",
     "XSharp.Enemies.X1/Enemies/Functional/Flamer.cs": "4759a66b507d5f989819890a90addc7a08c55b5742b844ba2892c3c241781783",
     "XSharp.Enemies.X1/Enemies/Functional/FlamerFlame.cs": "0cd54ecbd0b3d8b165ddb97164eb53a2c6cf216000e4a468d92d04c21f120c6a",
     "XSharp.Enemies.X1/Enemies/Functional/FlamerMotion.cs": "0202310d7df4c1380fcf82ba1b4d5a58b9b46c269c5814516d57e23716578cf8",
