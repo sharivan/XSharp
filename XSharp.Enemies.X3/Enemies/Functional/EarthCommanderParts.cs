@@ -292,15 +292,16 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
     {
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         bool native = CameraEventSlotAddress != 0;
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Retiring: false } body ||
-            native && !body.Submitted)
+        var body = Owner?.Target;
+        bool active = body is { Alive: true, MarkedToRemove: false, Retiring: false };
+        if (body == null || !native && !active)
         {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
         // $04:ECB0 writes mode 4 but returns to $04:EC7E for one last
         // projection, contact and submission. $04:ECD5 frees on the next pass.
-        if (!Rotating && (!body.Flying || --remaining == 0))
+        if (!Rotating && (--remaining == 0 || !body.Flying))
         {
             if (!native)
             {
@@ -309,10 +310,15 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
             }
             retiring = true;
         }
+        var projection = body.Origin + body.Velocity;
         if (Rotating)
         {
-            // $04:ECDA seeds +38 with the opposite facing, so $04:ECBC
-            // flips the launch orientation on the first active update.
+            // $04:ECDA seeds +38 opposite the owner. The current arc facing
+            // encodes this cached direction until Face updates it below.
+            // $04:ECC3 leaves carry set for $04:ED55 except on a right-to-left turn.
+            var cached = Mirrored ? Direction : Direction.Oposite();
+            if (native && (body.Direction == Direction.RIGHT || body.Direction == cached))
+                projection += (FixedSingle.FromSubpixels(1), 0);
             Face(body.Direction, invert: native);
             if (--remaining == 0)
             {
@@ -321,7 +327,14 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
                 Pose(4 + segment);
             }
         }
-        Origin = body.Origin + body.Velocity;
+        // $04:EC85 tests the parent after projecting. Both fractional
+        // bytes survive release and can be reused by the next projectile.
+        Origin = projection;
+        if (!active || native && !body.Submitted)
+        {
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
         AdvancePose();
         if (native && !X3ProjectileSlots.InDrawWindow(Origin, 64))
         {
