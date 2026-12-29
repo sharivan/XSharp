@@ -67,8 +67,13 @@ public static class X2SpriteCommandWorkPlanner
         scan = X2CameraEventScan.Measure(previousX, previousY, x, y, out visitedRecords,
             bank29, stage, linkedPlacements, placements, columns, itemSlots);
         int clocks = 42 + 46 + scan + 46 + pauseClocks + 46;
+        return clocks + HudToLists(health, maximumLife);
+    }
+
+    internal static int HudToLists(int health, int maximumLife)
+    {
         // $D25A..D523 dispatch, sixteen initial entries and a conditional clamp.
-        clocks += 112 + 128 + 5686 + (health >= maximumLife ? 128 : 70);
+        int clocks = 112 + 128 + 5686 + (health >= maximumLife ? 128 : 70);
         health = System.Math.Min(health, maximumLife);
         // $D52C exits early for an exact number of filled units. $D572
         // always draws the final empty segment, even at zero remaining.

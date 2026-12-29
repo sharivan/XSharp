@@ -216,33 +216,37 @@ public sealed class X2PortAdmission
         const int inactive = 16 + 16 + 22 + 30 + 16 + 16 + 16 + next;
         const int resetStack = 32 + 30 + 16 + 16 + 16 + 24 + 22 + 24 + 14 + 22;
         timing.CompleteCheckpoint(suspend + next + 5 * inactive + 22 + resetStack);
+        ReturnAddress = WaitForPost(timing);
+        normal = true;
+    }
+
+    internal static ushort WaitForPost(X2GraphicsInterruptTiming timing)
+    {
         // $8100 LDA samples before its last 8 clocks. The taken BEQ
         // samples before its last 6. Neither branch reads the next post.
         while (true)
         {
             if (timing.Instruction(32))
-            {
-                ReturnAddress = 0x8103;
-                break;
-            }
+                return 0x8103;
             if (timing.Instruction(22, 6))
-            {
-                ReturnAddress = 0x8100;
-                break;
-            }
+                return 0x8100;
         }
-        normal = true;
     }
 
     private void Admit()
     {
-        var timing = Cpu.Timing;
-        timing.Enter();
-        var work = X2NormalNmiWorkPlanner.Run(Clock, [], []);
-        timing.Return(work);
-        normalWork = 94 + work.CpuMasterCycles + work.DmaMasterCycles + X2NormalNmiWorkPlanner.ReturnFromInterruptMasterCycles;
-        // RTI restores Z. A preempted load still branches on the old zero.
-        timing.CompleteCheckpoint((ReturnAddress == 0x8103 ? 22 : 0) + 32 + 16);
+        normalWork = DeliverPost(Cpu.Timing, ReturnAddress);
         Admitted = true;
+    }
+
+    internal static long DeliverPost(X2GraphicsInterruptTiming timing, ushort interrupted)
+    {
+        timing.Enter();
+        var work = X2NormalNmiWorkPlanner.Run(timing.Clock, [], []);
+        timing.Return(work);
+        long cycles = 94 + work.CpuMasterCycles + work.DmaMasterCycles + X2NormalNmiWorkPlanner.ReturnFromInterruptMasterCycles;
+        // RTI restores Z. A preempted load still branches on the old zero.
+        timing.CompleteCheckpoint((interrupted == 0x8103 ? 22 : 0) + 32 + 16);
+        return cycles;
     }
 }

@@ -1,0 +1,69 @@
+"""Control the stored-field edge and clock checks without any private files."""
+import csv
+from pathlib import Path
+import tempfile
+import unittest
+
+import x2_stage_task_clock as task
+
+
+FIELD = 262 * 1364
+BLANK = 225 * 1364
+
+
+def callback(display=1, pc=0x7E2000, tick=BLANK + 112, v=225, h=28):
+    return [display, pc, tick, v, h] + [0] * (len(task.FIELDS.split(",")) - 5)
+
+
+class TaskObservation(unittest.TestCase):
+    def read(self, *rows, count=1):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "events.csv")
+            with path.open("w", newline="", encoding="ascii") as out:
+                writer = csv.writer(out)
+                writer.writerow(task.FIELDS.split(","))
+                writer.writerows(rows)
+            return list(task.read_events(path, count))
+
+    def test_missing_reordered_or_duplicated_vector(self):
+        self.assertEqual(len(self.read(callback(), callback(2, tick=FIELD+BLANK+112), count=2)), 2)
+        for rows in ([callback()], [callback(), callback(1, tick=FIELD+BLANK+112)],
+                     [callback(2), callback(1, tick=FIELD+BLANK+112)],
+                     [callback(), callback(2, tick=3*FIELD-4+BLANK+112)]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                self.read(*rows, count=2)
+
+    def test_wrong_beam_record_size_site_or_clock(self):
+        for row in (callback(h=29), callback(v=226), callback(pc=0x1234),
+                    callback(tick=BLANK+113), callback()[:-1], callback()+[0]):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                self.read(row)
+        with self.assertRaises(ValueError):
+            self.read(callback(), callback(pc=0x8105))
+
+    def test_even_long_dots_and_odd_short_line(self):
+        for h, even, odd in [(1292, 323, 323), (1294, 323, 323), (1308, 326, 327),
+                             (1312, 327, 328), (1352, 337, 338)]:
+            for origin, dot in [(0, even), (FIELD, odd)]:
+                rows = self.read(callback(tick=origin+BLANK+112),
+                                 callback(1, 0x8105, origin+240*1364+h, 240, dot))
+                self.assertEqual(rows[-1][4], dot)
+        with self.assertRaises(ValueError):
+            self.read(callback(tick=FIELD+BLANK+112), callback(1, 0x8105, FIELD+240*1364+1352, 240, 337))
+
+    def test_a_field_can_resume_a_task_without_admitting_a_player(self):
+        rows = self.read(callback(), callback(1, 0xDD18, BLANK+120, 225, 30),
+                         callback(1, 0x812B, FIELD+10, 0, 2))
+        self.assertNotIn(0xCEA4, {row[1] for row in rows})
+
+    def test_observer_only_reads_state(self):
+        text = task.script(Path("/private/test"), 2)
+        self.assertEqual(len(set(task.SITES)), len(task.SITES))
+        self.assertIn("event.on_bus_exec", text)
+        self.assertIn("event.unregisterbyid", text)
+        for call in ("memory.write", "emu.setregister", "savestate.load", "joypad.set", "@SITES@", "@FIELDS@"):
+            self.assertNotIn(call, text)
+
+
+if __name__ == "__main__":
+    unittest.main()

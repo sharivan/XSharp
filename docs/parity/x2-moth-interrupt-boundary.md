@@ -537,8 +537,62 @@ count or handler callback is used to advance this model.
 page shifts, negative stack and gate controls, the two sides of the
 mode comparison and the optional directory check. The timing matches
 the independent receiver study in research commit `59efce4b`.
-The unpaced host still needs the continuous READY and active gameplay
-intervals before the measured join can be removed.
+## From the first post to player dispatch, 29 December
+
+`X2ReadyAdmission` continues the same physical clock without taking a
+new phase, retry count or saved CPU return address from a later display.
+The first pass through $9851 prepares an empty display. $9868 allocates
+the READY task and launches a fade in slot four. The next 164 passes
+advance the existing READY program. $01:EABF, the animation branch,
+the first camera assignment and the following stationary camera checks
+have distinct costs. Slot four posts 15 times. Its two-visit wait,
+final brightness clamp and return to the inactive list use separate
+paths. $812B clears each post before the next idle poll.
+
+Both entrances made 165 resident CX4 commands before gameplay. There
+were 130 READY submissions and 35 empty lists. The stage life meter
+clamps the initial 32 to the installed capacity of 26. Its $D25A to
+$D36D interval costs 10,396 usable clocks. An empty queue takes 1,478
+clocks to reach $7E:2680. A submitted record adds 1,996. The two device
+status loops account for another 501,306 clocks across the sequence.
+The command page is already resident and the HUD reserves 16 entries.
+
+At the 166 vectors through player dispatch the idle branch on stale Z
+executes 70 times. The other 96 resume at $8100. The last vector is at
+V225 +132 and $8105 at +12,390. At the first $CEA4 both calls are at
+V225 +16,582, absolute master clock 2,295,685,302. The test predicts
+the values before opening the callback file. The 993 checks per entrance
+cover the vector with its saved PC, admission, list entry, device command,
+return to $D2AA, post clear and the first player call. This agrees with
+the independent CPU work in research commit `d3ca01a5`.
+
+The new normal-speed BSNES v115+ runs also cover the rest of both
+recordings. The observer checks the initial memory and all later low
+WRAM against the historical streams. The checker reconstructs every
+beam coordinate, including the odd short line, from the absolute clock.
+There was one Waterbox hash warning and two X11 BadMatch warnings per run.
+
+| Entrance | Samples | CPU callbacks | Admissions | Player calls | Missing player calls after READY |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Neons | 918 | 22,813 | 892 | 727 | 484 and 491 |
+| Burner | 798 | 19,545 | 774 | 609 | None |
+
+On Neons the interrupt stacks $8103 at 479, 483 and 490. The old post
+is still set on 484 at $DD18 and on 491 at $817E. The decoder on 494
+and 495 stacks $B31E and $B319 after the clear and still admits X.
+On Burner even the return to $B329 on 490 retains the new post.
+Testing only whether the CPU was in its idle loop gives the wrong rule.
+
+To repeat privately, run `tools/parity/x2_stage_task_clock.py` with
+`--capture`, a fresh private `--output`, `--movies`, `--emulator`,
+`--rom`, `--cx4` and the two movie stems as positional arguments.
+Omit `--capture` and the source paths for an offline recheck. Set
+`XSHARP_TEST_X2_TASKS` to that output root, `XSHARP_TEST_MOVIES` to the
+private BK2 directory and `XSHARP_TEST_ROM_X2` to the local X2 USA image
+to enable the complete callback comparison in `X2ReadyAdmissionTests`.
+Neither the optional clock nor the original observations supply a
+gameplay decision to the free engine. The interval from $CEA4 to the
+previous measured join at 475 remains to be integrated.
 
 ## Limits and reproduction
 

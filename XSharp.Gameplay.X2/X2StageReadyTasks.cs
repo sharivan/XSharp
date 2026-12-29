@@ -80,7 +80,7 @@ internal sealed class X2StageReadyTasks
             }
             states[i] = new(task.Selector, task.Instruction == 0 ? (byte) 2 : (byte) 4, task.Instruction, task.Remaining);
         }
-        handlers[2] = ReadyWork(before);
+        handlers[2] = X2ReadyAdmission.ReadyWork(before);
         int clocks = X2SmallObjectWorkPlanner.ScanNormal(handlers);
 
         ushort y = control.CameraY;
@@ -105,20 +105,5 @@ internal sealed class X2StageReadyTasks
         var background = Tiles.AppendHalfSpeedBackground(0, BackgroundY, 0, y, offsetY: control.BackgroundOffset);
         BackgroundY = background.Y;
         return clocks + background.IntrinsicMasterCycles;
-    }
-
-    private static int ReadyWork(X2StageOpening before)
-    {
-        // $01:EABF..EB0C and the same $08:C690 / $08:C673 / $00:D859
-        // paths as X2SmallObjectWorkPlanner. READY is the only submission.
-        if (before.Script == 0)
-            return 636 + 1178;
-        if (before.DisplayDelay != 0)
-            return 186;
-        if (before.Remaining == 1)
-            return 182 + 202; // $DB5C release
-        int low = (before.Script + 3) & 255;
-        int animation = before.Ticks > 1 ? 232 : 806 + (low == 255 ? 12 : low == 254 ? 6 : 0);
-        return 250 + animation + 842;
     }
 }
