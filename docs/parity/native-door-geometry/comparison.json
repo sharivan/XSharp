@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "hashes": {
-    "XSharp/Engine/Entities/Objects/BossDoor.cs": "52a39f4a5ae1d718a9914346b4c01f6e6086b83b39039edfe0b20f877a1508e1",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs": "6ad4d847f6b2881dfd0f5bbdda793d7ca10c789bec913400eb28de57c6621f2f",
     "XSharp/Engine/World/Layout.cs": "7109870fbae3b9cdf5d07346e075ab895f3c0ad8402cf68bd07fffa0bb87672c",
     "XSharp/Engine/World/LayoutMapChanges.cs": "788b0346c30529876a0cb76a4e59e41134e2d5a00abb68903478c15e17e81ff6",
     "XSharp/Engine/World/LayoutWorldGeometry.cs": "1e4c53044d77af22f8e3dd6e4ee9f47b16c138f3d0420660abb5526d91c4f0d4",
