@@ -532,3 +532,53 @@ in the Doppler III teleporter room after defeating a refight boss.
 Compare the defeat cue, teleport and room-entry request across the
 eight destinations. Check the final return and ordinary stage
 victory separately. Inspect requests with no speaker output.
+
+## R43. X3 boss rush exit, B191
+
+Received at 16:03 UTC. The image shows X dashing through the right-hand exit in the Doppler III teleporter hub.
+
+> X consegue sair da sala de cápsulas de teleport do boss rush sem precisar derrotar todos os bosses. Essa porta só deveria ser ativa quando todos os 8 mavericks fossem derrotados no boss rush.
+
+Check all 256 refight masks, including each seven-win combination, the last win and re-entry after a death. Keep ordinary stage clears separate from the current refights.
+
+## R44. X3 ceiling attack at floor level, B192
+
+Received at 16:04 UTC. The image shows a ceiling device emitting a vertical line of bright segments beyond the right exit of the teleporter hub.
+
+> Verifique se a renderização do ataque desse tipo de inimigo está correta, até onde eu me lembre não deveria renderizar além do chão.
+
+Identify the device from its placement. Measure the last emitted segment, visible pixels, floor priority and the damage region independently. Keep partial overlap and fully exposed tiles as controls.
+
+## R45. X3 floor masking clarification, B192
+
+Received at 16:05 UTC. Follow-up to [R44](#r44-x3-ceiling-attack-at-floor-level-b192).
+
+> Se renderiza além do chão, deveria ficar atrás delem talvez. Cheque isso no jogo original para ter certeza.
+
+Establish whether the original submits the last segment below the
+floor and lets foreground tiles cover it. A rendered silhouette alone
+does not establish where the collision ends.
+
+## R46. X3 Doctor Doppler chamber, B193
+
+Received at 16:05 UTC. The room has closed doors on both sides, a red lens in the center and X waiting alone on the floor.
+
+> Doppler ainda não foi implementado.
+
+Identify the two type 3 events for actor $48, their admission conditions and which initializes the actual encounter. Check a normal entry after all rematches separately from a direct start.
+
+## R47. X3 final stage background gap, B194
+
+Received at 16:06 UTC. The capture shows a full-width horizontal black band above X. The HUD remains visible, with foreground steps and a raised platform below.
+
+> Parece ter um problema com o background nessa parte da Final Stage do X3.
+
+Compare the room layout, background scroll registers, map wrapping, loaded tiles and visible layers across the seam, including neighboring camera rows.
+
+## R48. X3 horizontal entrance and final battles, B195
+
+Received at 16:07 UTC. X stands in the purple room at the horizontal opening in the floor. Neither boss is visible.
+
+> Nem Sigma e nem Kaiser Sigma no X3 foram implementados. A porta horizontal que dá acesso à essa sala também não foi implementada.
+
+Track three separate checks. Test activation and closure of the horizontal door, the first battle and its handoff to Kaiser Sigma. Verify the transition from a normal approach and a fresh checkpoint.
