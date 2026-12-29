@@ -64,3 +64,25 @@ AssemblyLoadContext.Default.Resolving += (context, name) =>
 };
 var tests = Assembly.LoadFile(Path.Combine(directory, "XSharp.Tests.dll"));
 """
+
+
+def sandbox_documents(build, paths):
+    """Include the linked module factory in addition to the test project's own sources."""
+    if not any(path.startswith("XSharp.Tests/") for path in paths):
+        raise ValueError("Verify the assembly and symbols for XSharp.Tests first")
+    yield from documents(build, paths)
+    yield sha256(source_bytes("XSharp.LevelSandbox/SandboxContent.cs")).hexdigest()
+
+
+SANDBOX_CHECK = SYMBOL_CHECK + r"""
+// SandboxContent.cs is linked into the test assembly from a different project.
+using (var reader = MetadataReaderProvider.FromPortablePdbStream(
+    File.OpenRead(Path.Combine(directory, "XSharp.Tests.pdb"))))
+{
+    var meta = reader.GetMetadataReader();
+    var doc = meta.Documents.Select(h => meta.GetDocument(h)).Single(d =>
+        meta.GetString(d.Name).Replace('\\','/').EndsWith("/XSharp.LevelSandbox/SandboxContent.cs", StringComparison.Ordinal));
+    if (!Convert.ToHexString(meta.GetBlobBytes(doc.Hash)).Equals(Console.ReadLine(), StringComparison.OrdinalIgnoreCase))
+        throw new InvalidDataException("Sandbox module registration changed");
+}
+"""

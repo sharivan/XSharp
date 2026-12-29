@@ -4419,3 +4419,21 @@ The $A0 result enters Cheval. Injected motion agrees on the two
 clamps and the cleared control. Monitor the retained +$0C word
 and the order in which small slots become available. The complete
 managed scene and final image remain open.
+
+### December 29 · B66 · Centipede scanner and block admission
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+[Two independent placements](b66-scanner-admission.md) matter
+in stage 05. Start with original event 59, type 0/$15 at (3960,400).
+Its absence from a memory-only variant at `999a448e` leaves the
+115-action plan and ordered keys intact. Removing authored object
+66 instead drops one action, the type 3/$3D scanner at (4240,1608)
+from event 78.
+
+The reticle factory creates one actor in eight configurations, both
+without the scanner bank and with the verified bank supplied by the
+enemy assembly. No separate falling block controller appears in the
+stage inventory. X2/$41/0 lookup returns no sprite. Check the
+owner's activation before the descent and its dynamic allocations
+at $03:EA34. A placement for each child would bypass the native
+alarm history, draws and column occupancy.

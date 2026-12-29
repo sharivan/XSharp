@@ -8,13 +8,12 @@ from zipfile import ZipFile
 
 from annotated_routines import ROOT
 from managed_clock_control import run_control
-from managed_field_symbols import SYMBOL_CHECK, documents, source_bytes
+from managed_field_symbols import SANDBOX_CHECK, sandbox_documents
 
 
 PACKAGE = ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
 DIGEST = "843cdae02d1f3ea4d1a2e187ed566a4bd336ef58517d1203f1bd548eea0fe6c9"
 EVENTS = [(8, 6, 720, 848), (22, 20, 1456, 864), (72, 65, 3136, 336), (82, 75, 4304, 336)]
-MODULES = "XSharp.LevelSandbox/SandboxContent.cs"
 SOURCES = (
     "XSharp.Tests/CommonEnemyIntegrationTests.cs",
     "XSharp.Tests/NativeEventActivationTests.cs",
@@ -62,8 +61,7 @@ class WeatherPackage(unittest.TestCase):
 def inputs(build):
     if sha256(PACKAGE.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Unexpected X2/02 level")
-    yield from documents(build, SOURCES)
-    yield sha256(source_bytes(MODULES)).hexdigest()
+    yield from sandbox_documents(build, SOURCES)
     yield str(PACKAGE)
 
 
@@ -84,16 +82,6 @@ using XSharp.Math.Fixed.Geometry;
 #nullable disable
 PREAMBLE
 #nullable enable
-// SandboxContent.cs is linked into the test assembly from a different project.
-using (var reader = MetadataReaderProvider.FromPortablePdbStream(
-    File.OpenRead(Path.Combine(directory, "XSharp.Tests.pdb"))))
-{
-    var meta = reader.GetMetadataReader();
-    var doc = meta.Documents.Select(h => meta.GetDocument(h)).Single(d =>
-        meta.GetString(d.Name).Replace('\\','/').EndsWith("/XSharp.LevelSandbox/SandboxContent.cs", StringComparison.Ordinal));
-    if (!Convert.ToHexString(meta.GetBlobBytes(doc.Hash)).Equals(Console.ReadLine(), StringComparison.OrdinalIgnoreCase))
-        throw new InvalidDataException("Sandbox module registration changed");
-}
 var type = tests.GetType("XSharp.Tests.CommonEnemyIntegrationTests", true)!;
 using var stream = File.OpenRead(Console.ReadLine()!);
 var package = LevelPackage.Read(stream);
@@ -179,7 +167,7 @@ class WeatherAdmission(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         build = Path(os.environ["XSHARP_TEST_CLOCK_BUILD"])
-        cls.lines = [line.split() for line in run_control(build, PROGRAM.replace("PREAMBLE", SYMBOL_CHECK),
+        cls.lines = [line.split() for line in run_control(build, PROGRAM.replace("PREAMBLE", SANDBOX_CHECK),
                                                           inputs(build), x2_enemies=True, x2_gameplay=True)]
 
     def rows(self, name, mode):
