@@ -11,6 +11,7 @@ public sealed partial class X2NormalStageTasks
     private sealed class DashEffect
     {
         public byte Id;
+        [XSharp.Serialization.NamedSnapshotOnly] public bool AirDash;
         public ushort X;
         public int YRaw;
         public short VelocityY;
@@ -49,6 +50,7 @@ public sealed partial class X2NormalStageTasks
         var effect = new DashEffect
         {
             Id = memory[address + 10],
+            AirDash = memory[address + 10] == 0x0B && memory[address + 11] == 2,
             X = Word(memory, address + 5),
             YRaw = (Word(memory, address + 8) << 8) | fractionsY[slot],
             // Stationary wall effects ignore any stale velocity left in the slot.
@@ -89,6 +91,7 @@ public sealed partial class X2NormalStageTasks
         {
             effects[spark] = new()
             {
+                AirDash = work.Player.Mode == 0x54,
                 Id = 0x0B, Initial = true, X = (ushort) (work.Player.Motion.XRaw >> 8),
                 YRaw = (work.Player.Motion.YRaw & 0xFFFF00) | fractionsY[spark],
                 Flags11 = (byte) ((work.Player.Flags11 & 0x70) | 2), Animation = new(0x60, 1)
@@ -119,11 +122,13 @@ public sealed partial class X2NormalStageTasks
         int visited = 0;
         Span<X2Cx4SpriteRecord> sparks = stackalloc X2Cx4SpriteRecord[32];
         sparkCount = 0;
-        bool dashing = Gameplay.Player.Mode == 0x14;
         for (int slot = 0; slot < effects.Length; slot++)
         {
             var task = effects[slot];
             if (task == null) continue;
+            // $06:E7D9..E7DE selects animation one for both variants,
+            // but $01:EB52 compares against a different action byte.
+            bool dashing = Gameplay.Player.Mode == (task.AirDash ? 0x54 : 0x14);
             bool dust = task.Id == 0x31;
             bool rising = task.Id == 0x10 && task.VelocityY == X2RisingDust.Velocity;
             bool firstList = dust || rising;

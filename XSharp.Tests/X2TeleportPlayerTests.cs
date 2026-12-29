@@ -7,7 +7,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-public sealed class X2TeleportPlayerTests
+public sealed partial class X2TeleportPlayerTests
 {
     private sealed class EntrancesAttribute : TheoryAttribute
     {
@@ -89,7 +89,10 @@ public sealed class X2TeleportPlayerTests
         Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(stream.ToArray())));
         Assert.Throws<InvalidOperationException>(() => player.Visit(default, [], Floor));
 
-        var state = player.Landed(0x3B);
+        var state = player.Landed(0x3B) with
+        {
+            AirDashEquipped = (ram[0x1FD0] & 8) != 0, HelmetEquipped = (ram[0x1FD0] & 1) != 0
+        };
         var charge = new XSharp.Engine.Players.X2BusterChargeControl();
         charge.Restore(player.Charge);
         int[] costs = variant == "neons"
@@ -116,20 +119,20 @@ public sealed class X2TeleportPlayerTests
         using var dispatches = new MemoryStream();
         using var fields = new BinaryWriter(dispatches);
         var admissions = new List<X2PendingEnemy>();
-        var links = new List<ushort>();
-        ushort occupiedEnemies = 0;
+        using var entrants = new Entrants(terrain);
         var dust = new NativeAnimation?[40];
         var items = new byte[0x300];
         bool armUpgrade = (ram[0x1FD0] & 2) != 0;
-        // Continue past the first floor contact to the last held shot
-        // before release or the retirement of the first support. Pending
-        // actors retain their links without supplying movement or clocks.
-        int last = variant == "neons" ? 205 : 152;
+        // End on the held shot before release in each route. The actors
+        // supply their own lifecycle and link occupancy, without adding
+        // handler or list work to this player-only timing control.
+        int last = variant == "neons" ? 239 : 152;
         for (int i = 0; i <= last - 70; i++)
         {
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + i])));
             var next = run.DispatchChargingPlayer(occupied, terrain, charge, armUpgrade);
-            byte floorState = run.Player.Mode is 6 or 8 ? (byte)8 : (byte)0;
+            byte floorState = run.Player.Mode is 6 or 8 or 0x54 ? (byte)8 : (byte)0;
+            entrants.Visit(run, floorState);
             var result = run.ResolvePlayer(floorState, 0, terrain);
             fields.Write(next.IntrinsicMasterCycles);
             fields.Write(result.IntrinsicMasterCycles);
@@ -169,24 +172,24 @@ public sealed class X2TeleportPlayerTests
             }
             else if (spark != null)
             {
-                if (spark.Marker || run.Player.Mode != 0x14)
+                if (spark.Marker || run.Player.Mode is not (0x14 or 0x54))
                 {
                     occupied &= ~(1UL << sparkSlot);
                     spark = null;
                 }
                 else spark.Advance();
             }
-            var placements = new X2TriggerPlacementBuffer(0, occupiedEnemies, queuePendingEnemies: true);
+            var placements = new X2TriggerPlacementBuffer(0, entrants.Occupied, queuePendingEnemies: true);
             var end = run.CompleteDisplay(image, 1, [], [], 16, 16, false, [], [],
                 previousResident: true, commandResident: true, placements: placements,
-                enemyLinks: links.ToArray(), itemSlots: items);
-            occupiedEnemies = placements.OccupiedEnemies!.Value;
+                enemyLinks: entrants.Links, itemSlots: items);
             foreach (var entry in placements.PendingEnemies)
             {
-                Assert.Equal(admissions.Count == 0 ? costs.Length + 2 : 188 - 70, i);
+                Assert.Equal(admissions.Count switch { 0 => costs.Length + 2, 1 or 2 => 188 - 70, _ => 208 - 70 }, i);
                 admissions.Add(entry);
-                links.Add(entry.PlacementAddress);
+                entrants.Place(entry);
             }
+            Assert.Equal(placements.OccupiedEnemies!.Value, entrants.Occupied);
             if (i == costs.Length + 28)
             {
                 Assert.Equal(8, run.Player.Mode);
@@ -197,21 +200,26 @@ public sealed class X2TeleportPlayerTests
         }
         Assert.Equal(variant == "neons" ? 470066 : 449370, late);
         bool neons = variant == "neons";
-        Assert.Equal(neons ? 3 : 1, admissions.Count);
+        Assert.Equal(neons ? 4 : 1, admissions.Count);
         Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 373, 872, 0xFA0C), admissions[0]);
         if (neons)
         {
             Assert.Equal(new X2PendingEnemy(1, 0x11, 0, 661, 864, 0xFA11), admissions[1]);
             Assert.Equal(new X2PendingEnemy(2, 0x11, 0, 643, 880, 0xFA16), admissions[2]);
+            Assert.Equal(new X2PendingEnemy(0, 0x49, 0, 720, 896, 0xFA1B), admissions[3]);
         }
         Assert.Equal(neons ? 200 : 150, charge.Snapshot.Counter);
         Assert.Equal(neons ? 10 : 8, charge.Snapshot.Phase);
         Assert.Equal(neons ? 2 : 1, charge.Snapshot.FirstStored);
         Assert.Equal(charge.Snapshot.FirstStored, charge.Snapshot.SecondStored);
         Assert.Equal(neons
-            ? "73D60080C301293A6A7013045DF7DE50BB1C8ACC76C341513C00EEA3F48DACFD"
+            ? "DCA300D4D1A2900DC3C9774A74B9B6E9DBC211BE7975702129245142248E70DF"
             : "2BB1550E6FE7150991C058BB5BAD3FCBA9BD88DD5A97265BAF47775A30254612",
             Convert.ToHexString(SHA256.HashData(dispatches.ToArray())));
+        Assert.Equal(neons
+            ? "3C2B3E211CE6A4014251D2334A5C411DDBE02FD3E10E39A90567EEF9AC668279"
+            : "55F38BFE0D0C0C94CC6710C57471D7A4E22A13923DD39BCD8CA58F8421B73D2D",
+            entrants.Digest());
     }
 
     [Theory]

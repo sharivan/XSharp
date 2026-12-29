@@ -107,7 +107,10 @@ public sealed class X2NormalGameplayClock
             new(p[19], p[15], p[23], Word(p, 20)), p[0xA4],
             p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
             new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
-            (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A));
+            (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A))
+        {
+            HelmetEquipped = (memory[0x1FD0] & 1) != 0
+        };
         if (player.Mode == 0x50)
             player = player with
             {
@@ -191,9 +194,9 @@ public sealed class X2NormalGameplayClock
             Seed = particle.Seed;
         if (charge == null) Loader.Queue.Append(work.Transfers);
         Loader.Queue.ApplyArmDisplay(work.ArmDisplay, work.ArmRequest.HasValue);
-        // $08:9C85 calls $B97C once on ground dash entry. Continuing
-        // the dash does not reset the fixed slots again.
-        if (Player.Mode != 0x14 && work.Player.Mode == 0x14)
+        // $08:9C85 and $08:9D16 call $B97C once on entry to a ground
+        // or air dash. Continuing the dash leaves the fixed slots alone.
+        if (Player.Mode != work.Player.Mode && work.Player.Mode is 0x14 or 0x54)
             pendingArmor = activeArmor;
         Player = work.Player;
         Phase = X2NormalGameplayPhase.Terrain;

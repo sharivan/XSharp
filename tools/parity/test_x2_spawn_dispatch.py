@@ -49,6 +49,65 @@ class SpawnDispatch(unittest.TestCase):
         return (p.byte(0xA0B), sum(work[i:j]), sum(work[j:]),
                 p.byte(0xA4) // 8, p.byte(0x1F38), p.byte(0xA2))
 
+    def test_dash_helmet_selection_changes_only_the_entry_visit(self):
+        d = 0x9D8
+        for equipment in (0, 1, 4, 8, 9):
+            p = self.prepare(0x180, 0x552, 0x100, 0, 0)
+            p.put(0x1FD0, equipment)
+            for k, v in ((1, 2), (2, 4), (3, 2), (15, 3), (16, 255), (17, 0x62),
+                         (19, 3), (23, 6), (43, 4), (46, 0x3B), (0x50, 255),
+                         (0x52, 22), (0x5E, 4), (0x5F, 128), (0x69, 64),
+                         (0x75, 2), (0x7F, 2), (0x80, 3), (0xA4, 6)):
+                p.put(d + k, v)
+            for k, v in ((0x31, 0x9609), (20, 0xA500), (26, 376), (32, 0xA153), (0x5C, 376)):
+                p.put(d + k, v, 2)
+            p.put(d + 4, 1376054, 3)
+            p.put(d + 7, 110529, 3)
+            p.put(0x09C2, 0x7EB000, 3)
+            for slot in (0, 1, 2, 3, 7):
+                p.put(0x1818 + slot * 32, 1)
+            for i, total in enumerate((26120 if equipment & 1 else 26110, 23960)):
+                for addr in (0xA1, 0xA2, 0xA4, 0x1F38):
+                    p.put(addr, 0)
+                p.put(0x09CC, 3 + i)
+                p.db, p.d, p.p = 6, 0, 0x30
+                p.run(0xE52E, limit=700)
+                p.trace = PlayerTrace(p)
+                p.run(0x089428, limit=16000)
+                self.assertEqual(total, p.trace.clocks())
+                self.assertEqual(0x18 if equipment & 1 else 0, p.byte(d + 0x16))
+
+    def test_second_tap_accepts_the_last_count_and_preserves_vertical_low_byte(self):
+        d = 0x09D8
+        for sign, entry, second in ((1, 25954, 22344), (-1, 26052, 22380)):
+            direction = 0x100 if sign > 0 else 0x200
+            for tap in (1, 2, 12):
+                p = self.prepare(0xC000 | direction, 0x552, 0xC000, 0, 0)
+                for k, v in ((1, 2), (2, 6), (3, 2), (15, 2), (16, 255),
+                             (17, 0x62 if sign > 0 else 0x22), (19, 3), (23, 5),
+                             (30, 64), (0x4E, 3), (0x50, 255), (0x51, tap),
+                             (0x53, direction >> 8), (0x54, 2), (0x57, 200),
+                             (0x58, 10), (0x5A, 2), (0x5B, 1), (0x5E, 4),
+                             (0x5F, 128), (0x69, 64 if sign > 0 else 0), (0x78, 4),
+                             (0x82, 4), (0x8E, 2), (0x8F, 2), (0xA4, 5)):
+                    p.put(d + k, v)
+                for k, v in ((5, 580), (8, 927), (20, 0xA4FD), (28, 19),
+                             (32, 0xA153), (0x31, 0x9609), (0x5C, 376)):
+                    p.put(d + k, v, 2)
+                p.put(0x09C2, 0x7EB000, 3)
+                p.put(0x09CC, 99)
+                for i in range(2):
+                    p.db, p.d, p.p = 6, 0, 0x30
+                    p.run(0xE52E, limit=700)
+                    p.trace = PlayerTrace(p)
+                    p.run(0x089428, limit=16000)
+                    self.assertEqual(entry if not i else second + 24 * (tap == 1), p.trace.clocks())
+                    self.assertEqual((0x154, (sign * 885) & 65535, 0xFF13, 0xB045, 885),
+                                     tuple(p.word(d + k) for k in (2, 26, 28, 32, 0x5C)))
+                    self.assertEqual((tap - i, 15 - i, 16), tuple(p.byte(d + k) for k in (0x51, 0x52, 0x55)))
+                    self.assertEqual((580 << 8) + (i + 1) * sign * 885, p.word(d + 5) * 256 + p.byte(d + 4))
+                    self.assertEqual(927 * 256, p.word(d + 8) * 256 + p.byte(d + 7))
+
     def test_jump_and_dash_edges_during_a_stride_at_three_speeds(self):
         # $97DB runs after $BB8D. Without a new dash the stride velocity
         # selects the jump table and the first air step runs immediately.

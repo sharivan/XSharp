@@ -66,6 +66,52 @@ public sealed class X2GroundEntryTests
     }
 
     [Theory]
+    [InlineData(true, 1, 25954, 22368)]
+    [InlineData(true, 2, 25954, 22344)]
+    [InlineData(true, 12, 25954, 22344)]
+    [InlineData(false, 1, 26052, 22404)]
+    [InlineData(false, 2, 26052, 22380)]
+    [InlineData(false, 12, 26052, 22380)]
+    public void AirDashConsumesTheSecondDirectionEdgeBeforeExpiringTheTap(
+        bool right, byte time, int entryWork, int followingWork)
+    {
+        ushort direction = right ? (ushort)0x100 : (ushort)0x200;
+        short speed = right ? (short)0x375 : (short)-0x375;
+        var player = new X2PlayerDispatchState(
+            new(580 << 8, 927 << 8, 0, 19, 376, -1408, 64),
+            new(0, 0, 2, time, 0, 0, 3, 0, (byte)(direction >> 8)),
+            new(3, 2, 5, 0xA4FD), 5, 6, 2, 0xA153,
+            right ? (byte)0x62 : (byte)0x22, 0, 0, AirDashEquipped: true) { HelmetEquipped = true };
+        var input = new X2PlayerDispatchInput((ushort)(direction | 0xC000), direction, 99, 0);
+        var charge = new X2BusterChargeControl();
+        charge.Restore(new(200, 10, 1, 2, 4, 2, 2));
+        var queue = new X2GraphicsTransferQueue();
+        var first = X2PlayerDispatchWorkPlanner.MeasureCharging(player, input, Air, charge, queue, true);
+        Assert.Equal(entryWork, first.IntrinsicMasterCycles);
+        var dash = first.Player;
+        Assert.Equal(0x54, dash.Mode);
+        Assert.Equal(1, dash.Substate);
+        Assert.Equal(0xB045, dash.Descriptor20);
+        Assert.Equal(16, dash.DashBoost55);
+        Assert.Equal(15, dash.Timers.DashTime);
+        Assert.Equal(time, dash.Timers.TapTime);
+        Assert.Equal(0x375, dash.Motion.AirSpeed);
+        Assert.Equal(speed, dash.Motion.VelocityX);
+        Assert.Equal(-237, dash.Motion.VelocityY);
+        Assert.Equal((580 << 8) + speed, dash.Motion.XRaw);
+        Assert.Equal(927 << 8, dash.Motion.YRaw);
+
+        var next = X2PlayerDispatchWorkPlanner.MeasureCharging(dash,
+            input with { Pressed = 0 }, Air, charge, queue, true);
+        Assert.Equal(followingWork, next.IntrinsicMasterCycles);
+        Assert.Equal(14, next.Player.Timers.DashTime);
+        Assert.Equal(time - 1, next.Player.Timers.TapTime);
+        Assert.Equal((580 << 8) + 2 * speed, next.Player.Motion.XRaw);
+        Assert.Equal(927 << 8, next.Player.Motion.YRaw);
+        Assert.Equal(dash.Motion.VelocityY, next.Player.Motion.VelocityY);
+    }
+
+    [Theory]
     [InlineData(376, 0x513, 34408, 34456)]
     [InlineData(408, 0x589, 34040, 34056)]
     [InlineData(456, 0x5E1, 34022, 34038)]
@@ -79,7 +125,7 @@ public sealed class X2GroundEntryTests
                 var player = new X2PlayerDispatchState(
                     new(580 << 8, 927 << 8, (short)(sign * speed), 0, 376, -1408, 64),
                     new(0, 0, 0, 0, 0, 0, 3), new(3, 2, 5, 0xA4FD), 5, 4, 2,
-                    0xA153, right ? (byte)0x62 : (byte)0x22, 4, 0x3B);
+                    0xA153, right ? (byte)0x62 : (byte)0x22, 4, 0x3B) { HelmetEquipped = true };
                 ushort edge = dash ? (ushort)0x8080 : (ushort)0x8000;
                 var input = new X2PlayerDispatchInput((ushort)(edge | (right ? 0x4100 : 0x4200)), edge, 99, 0);
                 var charge = new X2BusterChargeControl();
@@ -96,6 +142,18 @@ public sealed class X2GroundEntryTests
                 Assert.Equal((927 << 8) - (dash ? 0 : upward), path.Player.Motion.YRaw);
                 Assert.Equal(dash ? 16 : 0, path.Player.DashBoost55);
             }
+    }
+
+    [Theory]
+    [InlineData(false, 26110)]
+    [InlineData(true, 26120)]
+    public void DashEntrySelectsTheHelmetSheetOnce(bool helmet, int cycles)
+    {
+        var player = X2PlayerDispatchWorkPlannerTests.WalkStart with { HelmetEquipped = helmet };
+        var first = X2PlayerDispatchWorkPlanner.MeasureNormal(player, new(0x180, 0x80, 3, 0x8F), Air);
+        Assert.Equal(cycles, first.IntrinsicMasterCycles);
+        var next = X2PlayerDispatchWorkPlanner.MeasureNormal(first.Player, new(0x180, 0, 4, first.SmallSlots), Air);
+        Assert.Equal(23960, next.IntrinsicMasterCycles);
     }
 
     [Fact]
@@ -121,7 +179,7 @@ public sealed class X2GroundEntryTests
     private static X2PlayerDispatchState AfterLanding(bool recentTap) => new(
         new(128 << 8, 943 << 8, 0, -2048, 0, -1408, 64),
         new(2, (byte)(recentTap ? 15 : 16), (byte)(recentTap ? 2 : 0), (byte)(recentTap ? 7 : 0), 0, 0),
-        new(255, 128, 0xBE, 0xA4B5), 62, 0, 0, 0xA153, 0x62, 4, 0x3B);
+        new(255, 128, 0xBE, 0xA4B5), 62, 0, 0, 0xA153, 0x62, 4, 0x3B) { HelmetEquipped = true };
 
     [Theory]
     [InlineData(true, 30328, 17490, 48472, 23758, 18936, 18564, 18384,

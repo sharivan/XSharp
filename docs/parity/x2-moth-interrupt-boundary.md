@@ -833,6 +833,41 @@ All twelve cases agree on work and motion. These are dispatch
 checks. The stage still needs its actor visits and interrupt budget
 from the opening.
 
+## Air dash and first enemy slot reuse, 29 December
+
+The second direction edge in the air was rejected before the caller
+could reach the next shot. $08:BAE7 tests this edge before decrementing
+the tap window. With the leg upgrade, a clear leading edge and ordinary
+jump speed, $BB65 accepts it even on the last count. $9D04 sets the high
+byte of vertical velocity to $FF and keeps the fraction. $C610 moves X
+without gravity. The spark uses subtype two. It shares sheet $60,
+animation one with the ground spark, but $01:EB52 retires it against
+action $54 instead of $14.
+
+A wider dash regression exposed a ten-clock error in the preceding
+walking work. $BB8D costs 6,350 in both cases. At $B981 the helmet bit
+alone replaces a taken branch with a two-byte immediate load of $18.
+This adds ten clocks on entry, including on an air dash. With the same
+running state and no shot, the first two calls cost 26,110 and 23,960
+without a helmet, or 26,120 and 23,960 with it. The earlier stride
+decomposition assumed that the helmet was always installed.
+
+The two player digests now reach the last held fire visits, 239 and
+152 respectively. At each visit the test separately checks a digest of
+the active enemy slots after their controller pass, ordered by slot.
+The digest includes ID, action, step, both positions with fractions,
+seven-bit image, remaining time and script flags. There are 269 such
+observations for Neons and 53 for Burner. The test keeps the actors
+that are outside the draw window. The first hanging body starts
+retirement at 205 and releases its slot at 206. The placement scan
+reserves that slot for Disk Boy at 208 and his shield enters at 209.
+
+This isolates active records at $0D18. The high graphics request bit,
+support objects, projectile pools, stale bytes in free slots and the
+complete actor timing and draw order still need their own comparisons.
+The player clock excludes actor work and remains separate from the
+uninterrupted display clock required for the column return.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured

@@ -169,7 +169,7 @@ public sealed partial class X2NormalStageTasks
                         if (Word(memory, a + 12) != 0) links.Add(Word(memory, a + 12));
                         break;
                     case 0x1818 when routine == 1 && ((id is 0x31 or 0x10 && parameter == 0) ||
-                        (id == 0x0B && parameter == 1)):
+                        (id == 0x0B && parameter is 1 or 2)):
                         ImportEffect(memory, a);
                         break;
                     case 0x1818 when id == 0x33 && routine == 4:

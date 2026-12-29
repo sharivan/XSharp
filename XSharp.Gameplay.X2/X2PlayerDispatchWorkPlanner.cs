@@ -22,6 +22,7 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     bool AirDashEquipped = false, X2PlayerLadderState Ladder = default, X2JumpShotState Shot = default)
 {
     [field: XSharp.Serialization.NamedSnapshotOnly] public X2ArmDispatchState Arm { get; init; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public bool HelmetEquipped { get; init; }
 }
 
 /// <summary>
@@ -97,6 +98,15 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool kicking = player.Mode == 0x10 && player.Substate is 0 or 2 or 4;
         bool launch = immediateLaunch || (dash && !fresh && input.Pressed == JumpButton);
         bool right = (player.Flags11 & 0x40) != 0;
+        bool dashTap = jumping && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
+            player.Timers.Tap == 2 && player.Timers.TapTime != 0 &&
+            player.Timers.TapDirection == (direction >> 8) && player.AirDashEquipped && player.Motion.AirSpeed != 0x375;
+        bool airDash = dashTap || player.Mode == 0x54;
+        if (airDash && (direction != (right ? Right : Left) || player.Contacts2B != 0 ||
+            player.Motion.SurfaceDrift != 0 || player.Shot != default || (input.Held & Dash) != 0 ||
+            (!dashTap && (player.Substate != 1 || player.Descriptor20 != 0xB045 || input.Pressed != 0 ||
+                player.Timers.DashTime is 0 or > 15 || player.Motion.VelocityX != (right ? 0x375 : -0x375)))))
+            throw new NotSupportedException("Expected an unobstructed X2 air dash with the original heading.");
         bool fire = input.Pressed == FireButton && input.CanStartDashShot && player.Shot == default;
         bool shooting = fire || player.Shot != default;
         if (shooting && (!jumping || player.Substate != 2 || player.Motion.VelocityY < 0 ||
@@ -110,11 +120,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (shooting) buttons |= FireButton;
         if (seek || ladder) buttons |= Up | Down;
         // $97DB tests a new press. A held jump can survive a walking landing.
-        if (strideJump || launch || jumping || falling || sliding || kicking || ladder ||
+        if (airDash || strideJump || launch || jumping || falling || sliding || kicking || ladder ||
             (player.Mode == 4 && ground && (input.Pressed & JumpButton) == 0))
             buttons |= JumpButton;
         if ((input.Held & ~buttons) != 0 || direction == (Right | Left) ||
-            (!ground && !dash && !recovering && !falling && !jumping && !sliding && !kicking && !ladder) ||
+            (!ground && !dash && !airDash && !recovering && !falling && !jumping && !sliding && !kicking && !ladder) ||
             (input.Pressed & ~input.Held) != 0)
             throw new NotSupportedException("Expected normal ground controls, a manual dash, jump or free fall.");
         if (player.Ladder.Skip64 != (climbing && player.Substate == 1 ? 1 : 0))
@@ -142,7 +152,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (recovering && (player.Contacts2B != 4 || player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) ||
             (input.Pressed != 0 && (input.Pressed != direction || player.Timers.Tap != 0))))
             throw new NotSupportedException("Unexpected X2 dash recovery contact, box or input.");
-        if (!ground && !recovering && !launch && !airKick && !airTap && !seek && !ladder && !lateDash && !fire &&
+        if (!ground && !recovering && !launch && !dashTap && !airKick && !airTap && !seek && !ladder && !lateDash && !fire &&
             !(sliding && input.Pressed == JumpButton) &&
             input.Pressed != (fresh ? Dash : 0))
             throw new NotSupportedException("Unexpected new button while dashing or airborne.");
@@ -201,7 +211,15 @@ public static partial class X2PlayerDispatchWorkPlanner
         int clocks = 654 + Facing(motion.VelocityX, player.Slope2E, right) + 318 + 2792 + 138 + 714 + 694 + 330;
         // $95CB dispatch, normal health, weapon and charge gates.
         var timers = player.Timers;
-        clocks += 562 + DirectionTimers(ref timers, input.Held & 0xF00, right, input.Pressed) + 854 + 110 + 158 + 206;
+        if (dashTap)
+        {
+            // $BB24 branches to the dash instead of decrementing +51.
+            var sequence = timers with { Tap = 0 };
+            clocks += DirectionTimers(ref sequence, direction, right, 0);
+            timers = timers with { Sequence = sequence.Sequence, SequenceTime = sequence.SequenceTime };
+        }
+        else clocks += DirectionTimers(ref timers, input.Held & 0xF00, right, input.Pressed);
+        clocks += 562 + 854 + 110 + 158 + 206;
         if (ladder && (input.Pressed & Dash) != 0)
             clocks += 622 + (player.AirDashEquipped ? 88 : 0); // $BB8D, $BB49 and $BB65 reject the ladder.
         if (player.Wall.DashWindow56 != 0)
@@ -235,7 +253,9 @@ public static partial class X2PlayerDispatchWorkPlanner
             timers = timers with { StepTime = 3 };
             player = player with { Mode = 4, Substate = 0, DashBoost55 = 0 };
         }
-        if (strideJump)
+        if (airDash)
+            clocks += AirDash(ref player, ref motion, ref timers, dashTap, right, animation, readTile, ref slots, out spark);
+        else if (strideJump)
         {
             clocks += LaunchFromWalk(ref player, ref motion, right, readTile);
             clocks += Jump(ref player, ref motion, direction, true, animation);
@@ -261,7 +281,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                         throw new NotSupportedException("An obstructed stride dash needs the wall contact path.");
                     player = player with { Wall = player.Wall with { Probe81 = probe } };
                 }
-                clocks += StartDash(motion, player.Descriptor20, right, readTile);
+                clocks += StartDash(motion, player.Descriptor20, right, readTile) + HelmetSelection(player);
                 motion = motion with { VelocityX = (short) (right ? 0x375 : -0x375), VelocityY = 0,
                     GravityY = 0, AirSpeed = 0x375 };
                 timers = timers with { DashTime = 32, DustCount = 0 };
@@ -294,11 +314,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             {
                 // $9C70..9D01, button-held $C2FC and horizontal $00:D9E3.
                 clocks += 728 + 254 + (right ? 0 : 20) + 478 + (motion.VelocityX < 0 ? 6 : 0);
-                if ((animation.State.Flags & 0x40) != 0)
-                {
-                    // $9CFA..9CFC and $C232. Allocation precedes animation advancement.
-                    clocks += 166 + Allocate(ref slots, out spark) + (spark.HasValue ? 338 : 70);
-                }
+                clocks += DashSpark(animation, ref slots, out spark);
                 timers = timers with { DashTime = (byte) (timers.DashTime - 1) };
                 motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
             }
@@ -594,6 +610,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         return 868 + 2284 + 2316 + (right ? 0 : 24 + 64);
     }
 
+    // $08:B981 tests $1FD0 bit zero. Selecting sheet $18 takes
+    // one LDX immediate in place of the taken branch (+16 - 6).
+    private static int HelmetSelection(X2PlayerDispatchState player) => player.HelmetEquipped ? 10 : 0;
+
     private static int StartDash(X2PlayerDispatchMotion motion, ushort descriptor, bool right,
         Func<ushort, ushort, byte> readTile)
     {
@@ -606,7 +626,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         int admission = 584 + 252 + CheckLeadingEdge(motion, right, readTile) - 158;
         // $9C74 takes the shared route to $9CAB for both entry actions.
         // Its cost is independent of the earlier $BB8D wall probe.
-        return admission + 718 + 500 + (right ? 0 : 32) + 466 + 366 + 104 + 1178 + 4;
+        return admission + 718 + 500 + (right ? 0 : 32) + 466 + 366 + 104 + 1178 - 6;
     }
 
     private static int DashDust(byte counter, X2PlayerDispatchMotion motion, Func<ushort, ushort, byte> readTile,
@@ -640,6 +660,44 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         slot = null;
         return 46 + 40 * 174 - 6 + 82;
+    }
+
+    // $9CFA (ground) and $9D7B (air) both call $C232 before advancing
+    // the script. Only the subtype of the new spark differs.
+    private static int DashSpark(X2PlayerAnimationClock animation, ref ulong slots, out int? spark)
+    {
+        spark = null;
+        if ((animation.State.Flags & 0x40) == 0) return 0;
+        return 166 + Allocate(ref slots, out spark) + (spark.HasValue ? 338 : 70);
+    }
+
+    // $BAE7 accepts a matching second tap before decrementing $51,
+    // including when only one visit remains. $BB65 tests the equipped
+    // legs, the previous air speed and the original leading edge before
+    // $BA6B replaces the current action. $9D04 changes only the high
+    // byte of vertical speed. $C610 advances X without gravity.
+    private static int AirDash(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, bool start, bool right, X2PlayerAnimationClock animation,
+        Func<ushort, ushort, byte> readTile, ref ulong slots, out int? spark)
+    {
+        int clocks = 0;
+        if (start)
+        {
+            // Replace the inactive tap visit in DirectionTimers. Its
+            // sequence work has already run for the current direction.
+            clocks += CheckLeadingEdge(motion, right, readTile) + (right ? 1268 : 1214);
+            clocks += 2878 + HelmetSelection(player) + (right ? 0 : 18);
+            animation.Set(0x5C);
+            timers = timers with { DashTime = 16, DustCount = 0 };
+            motion = motion with { AirSpeed = 0x375, VelocityX = right ? (short)0x375 : (short)-0x375,
+                VelocityY = (short)((motion.VelocityY & 255) - 256) };
+            player = player with { Mode = 0x54, Substate = 1, Descriptor20 = 0xB045, DashBoost55 = 16 };
+        }
+        clocks += DashSpark(animation, ref slots, out spark);
+        motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
+        timers = timers with { DashTime = (byte)(timers.DashTime - 1) };
+        // The common dispatch already includes $9611..9631.
+        return clocks + (1420 - 128) + (right ? 0 : 26);
     }
 
     // $97DB..$97EA enters $9827 immediately. The ordinary walking
