@@ -17,23 +17,44 @@ class FieldEvidence(unittest.TestCase):
     def test_render_and_pin_all_ids_lines_and_labels(self):
         page = index.render(self.data)
         self.assertEqual(index.PAGE.read_text(encoding="utf-8"), page)
-        self.assertEqual(len(self.rows), 186)
-        self.assertEqual(sum("next" in r for r in self.rows), 38)
+        self.assertEqual(len(self.rows), 199)
+        self.assertEqual(sum("next" in r for r in self.rows), 49)
         ordered = "".join(f"{r['line']} {r['id']} {r['status']}\n" for r in self.rows)
         self.assertEqual(sha256(ordered.encode()).hexdigest(),
-                         "6f5e85ec7be6c85292ac470e791d68cf1c45b869ca29ef0ef69e4b28cb52204b")
+                         "5510eefd448a90cd7fe6faf4c029284876e2634a917d03f0ef27b719dc2d8281")
         for row in self.rows:
             link = f"[{row['id']}]({index.BASE}{index.REPORT}#L{row['line']})"
             self.assertEqual(page.count(link), int(row["status"] != "Covered"), row["id"])
 
     def test_follow_up_is_linked_without_inventing_rows(self):
         page = index.render(self.data)
-        self.assertIn(index.BASE + index.REPORT + "#L52-L61", page)
+        self.assertIn(index.BASE + index.REPORT + "#L54-L63", page)
         self.assertEqual(len(index.FOLLOW_UP), 3)
         for name, path, action in index.FOLLOW_UP:
             self.assertIn(f"[{name}]({index.BASE}{path}). {action}", page)
         self.assertEqual([r["status"] for r in self.rows if r["id"] in ("G03", "B41")],
                          ["Covered", "Covered"])
+
+    def test_history_separates_new_cases_and_label_changes(self):
+        earlier = deepcopy(self.rows[:-13])
+        next(r for r in earlier if r["id"] == "B48")["status"] = "Testing"
+        index.check_history(earlier, self.rows)
+        for mutation in ("lost", "renamed", "missing", "order", "label", "extra"):
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                changed = deepcopy(self.rows)
+                if mutation == "lost":
+                    next(r for r in changed if r["id"] == "B48")["status"] = "Testing"
+                elif mutation == "renamed":
+                    changed[0]["id"] = "P999"
+                elif mutation == "missing":
+                    changed.pop()
+                elif mutation == "order":
+                    changed[-2], changed[-1] = changed[-1], changed[-2]
+                elif mutation == "label":
+                    changed[-13]["status"], changed[-1]["status"] = "Testing", "Covered"
+                else:
+                    changed.append(dict(id="B170", status="Testing"))
+                index.check_history(earlier, changed)
 
     def test_parse_only_source_prefixes(self):
         self.assertEqual(index.parse(

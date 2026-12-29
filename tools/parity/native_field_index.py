@@ -10,12 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "docs/parity/cloud-reviews"
 DATA = FOLDER / "field-evidence.json"
 PAGE = DATA.with_suffix(".md")
-REVISION = "ca446c283199bf107b5a92f8aff9a1259dec39bd"
+REVISION = "b278f85d130287be3f85d863e2b8356148211937"
 REPORT = "docs/parity/cloud-reviews/field-reports-2026-12-27.md"
-BLOB = "447e89f6d21a3343b7359d904411009eb76ddd67"
-PREVIOUS = "999a448e642383ac27becbd99b747a622864db12"
-COVERED_SINCE = ("B51", "B57", "B59", "B60", "B65")
-PARTIAL_SINCE = ("B61", "B73", "B74", "B75", "B76", "B85", "B86", "B89", "B94", "B95", "B96", "B97", "B98", "B99")
+BLOB = "fb63419a6b91a9e08d990cab96330a017503f88d"
+PREVIOUS = "ca446c283199bf107b5a92f8aff9a1259dec39bd"
+COVERED_SINCE = ("B48",)
+ADDED = tuple(f"B{i}" for i in range(157, 170))
+FOLLOW_LINES = (54, 63)
 BASE = "https://github.com/sharivan/XSharp/blob/" + REVISION + "/"
 FOLLOW_UP = (
     ("G03 · Weapon extensions", "docs/parity/cloud-reviews/remaining-special-weapons.md",
@@ -26,7 +27,7 @@ FOLLOW_UP = (
      "Follow the actors after control returns and check the final composition."),
 )
 PREFIXES = ("Covered", "Testing", "Partial", "Open")
-EXPECTED = {"Covered": 148, "Testing": 16, "Partial": 21, "Unlabelled": 1}
+EXPECTED = {"Covered": 150, "Testing": 27, "Partial": 21, "Unlabelled": 1}
 BASIS = ("Report", "Source", "CPU", "Compiled", "Playback")
 ROW = re.compile(r"\| ([ABGP]\d+) \| (.*?) \| (.*?) \|")
 FIELDS = {"id", "line", "status"}
@@ -49,6 +50,19 @@ def parse(source):
     return rows
 
 
+def check_history(earlier, actual):
+    """Verify the existing labels separately from the new IDs at the end."""
+    prior = actual[:len(earlier)]
+    require([r["id"] for r in earlier] == [r["id"] for r in prior], "Source IDs have changed")
+    changes = {(a["id"], a["status"], b["status"]) for a, b in zip(earlier, prior, strict=True)
+               if a["status"] != b["status"]}
+    require(changes == {(i, "Testing", "Covered") for i in COVERED_SINCE},
+            "Check the change in labels since the previous register")
+    additions = [(r["id"], r["status"]) for r in actual[len(earlier):]]
+    require(additions == [(i, "Covered" if i == "B157" else "Testing") for i in ADDED],
+            "Check the new IDs and their initial labels")
+
+
 def check_reference(rows):
     """Optional local Git check, including all links into the pinned implementation tree."""
     def git(*args):
@@ -58,19 +72,15 @@ def check_reference(rows):
     require(git("rev-parse", spec).decode().strip() == BLOB, "Reference blob changed")
     source = git("show", spec).decode("utf-8")
     actual = parse(source)
-    additions = source.splitlines()[51:61]
+    first, last = FOLLOW_LINES
+    additions = source.splitlines()[first-1:last]
     require(additions[0] == "## Implementation follow-up, 29 December 2026", "Follow-up moved")
     links = re.findall(r"\]\(([^)]+)\)", "\n".join(additions))
     resolved = [(ROOT / REPORT).parent.joinpath(path).resolve().relative_to(ROOT).as_posix() for path in links]
     require(resolved == [path for _, path, _ in FOLLOW_UP], "Changed follow-up references")
     require(actual == [{k: row[k] for k in FIELDS} for row in rows], "Register mismatch")
     earlier = parse(git("show", PREVIOUS + ":" + REPORT).decode("utf-8"))
-    changes = {(a["id"], a["status"], b["status"]) for a, b in zip(earlier, actual, strict=True)
-               if a["status"] != b["status"]}
-    require([r["id"] for r in earlier] == [r["id"] for r in actual], "Source IDs have changed")
-    expected = {(i, "Testing", "Covered") for i in COVERED_SINCE}
-    expected.update((i, "Testing", "Partial") for i in PARTIAL_SINCE)
-    require(changes == expected, "Check the change in labels since the previous register")
+    check_history(earlier, actual)
     paths = {path[1:] for row in rows for path in row.get("evidence", ()) if path.startswith("@")}
     paths.update(resolved)
     known = set(git("ls-tree", "-r", "--name-only", REVISION, "--", *sorted(paths)).decode().splitlines())
@@ -134,7 +144,9 @@ def render(data):
         "",
         f"Since the [earlier register]({BASE.replace(REVISION, PREVIOUS)}{REPORT}), "
         f"{', '.join(COVERED_SINCE)} moved from Testing to Covered.",
-        f"The other {len(PARTIAL_SINCE)} label changes moved from Testing to Partial.",
+        f"The register added {len(ADDED)} cases. B157 entered as Covered. B158 through B169 entered as Testing.",
+        "B51 retains its Covered prefix for the reported receivers. See B167 for the",
+        "extended weapon checks, including the jellyfish report from December 29.",
         "The source revision belongs to the register. Each linked study records its",
         "own build. Repeat an earlier difference before applying it to a later build.",
         "",
@@ -147,7 +159,8 @@ def render(data):
         "",
         "## Additional checks from December 29",
         "",
-        f"The [three follow-ups]({BASE}{REPORT}#L52-L61) are separate from the 38 rows.",
+        f"The [three follow-ups]({BASE}{REPORT}#L{FOLLOW_LINES[0]}-L{FOLLOW_LINES[1]}) "
+        f"are separate from the {len(queue)} rows.",
         "They add no IDs or changes to the status counts.",
         "",
     ]

@@ -4864,3 +4864,46 @@ commands from visits 733 and 777 first reach 735 and 779.
 In the first X2 Pararoid continuation, the shared packing control
 now matches all 75,674 accepted OAM entries from 18,510 records
 through +1146. The separate background checks are still in progress.
+
+### December 29 · Magna Quartz edges, Earth Commander draws and field index
+
+Reread the Windows feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+
+**ENG-09, B168.** The [Quartz control](b168-quartz-contact.md)
+locates the first difference at contact. Stage 06 event 80 puts the
+parent at (2992,908). `$06:D870` selects 19 IDs for the outer area
+at `$06:D85C`. For an ordinary shot compare the inset at `$06:D866`,
+center (2992,904). The first bullet from player (2953,908) reaches
+(2978,900). Its right edge just touches X=2982. The CPU accepts it,
+sets HP to 19 plus the hit bit and leaves 59 on the timer. The
+`ca446c28` receiver keeps HP 20 and timer zero. The other three exact
+edges have the same disagreement. The probe does not establish which
+shot the player saw miss.
+
+Eligible satellite contacts reflect all 38 columns. On the first
+shared overlap at tick 3, a surviving parent can inhibit that projectile
+before the satellite reads its row. A lethal contact permits reflection
+on the same pass. Giga Crush can damage the parent and reach the drone
+in either order. Check admission and the first response before changing
+any damage value. B169 floor, jet and ring comparisons continue separately.
+
+**ENG-07.** In [X3 Catfish](b164-b165-x3-earth-draw.md), the rotor
+follows the body in the managed draw list. Using that order with the
+recorded shapes changes three predicted color samples on displays 276
+and 277. The first change occurs while the poses still agree. Check
+actual rendering separately from the later change of rotor pose.
+
+**Field handoff.** The [index](field-evidence.md) now follows
+`b278f85d`. It keeps all 199 IDs, including the 13 additions. The 49
+follow-ups preserve the local labels and refer to the original lines.
+B51 retains its specific coverage. B167 tracks the wider weapon request.
+
+**B159.** The [guarded Stag test](b159-morgun-precache.md)
+reproduces R06 in `ca446c28`. Release the last projectile slot at
+visit 95, 98 or 99. That attempt throws from `RequireAssetPrecache`
+before reserving the slot. If all eight remain occupied through 99, the
+index reaches 6 and there is no exception. Calling the flame's own
+precache action during setup admits all three release cases with the
+guard still active. Check the stage's real checkpoint 1 load. The
+existing test setup explicitly marks the child action as already called.
