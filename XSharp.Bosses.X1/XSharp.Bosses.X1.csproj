@@ -22,4 +22,5 @@
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/MammothFlame.png" LogicalName="XSharp.Bosses.X1.Assets.MammothFlame.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/ArmadilloBall.png" LogicalName="XSharp.Bosses.X1.Assets.ArmadilloBall.png" />
   </ItemGroup>
+  <Import Project="../build/X1FortressActors.targets" />
 </Project>

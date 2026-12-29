@@ -106,6 +106,8 @@ public sealed class X1BossesModule : IGameContentModule
         }, typeof(Kuwanger));
         registry.Register(OriginalGame.X1, 0x5D, (engine, variant, origin) =>
             engine.CreateBoss<RangdaRoom>(origin)?.Target, typeof(RangdaRoom));
+        registry.Register(OriginalGame.X1, 0x62, (engine, variant, origin) =>
+            engine.CreateBoss<DRexRoom>(origin)?.Target, typeof(DRexRoom));
         registry.Register(OriginalGame.X1, 0x63, (engine, subtype, origin) => (Sprite) engine.AddBosspider(subtype, origin));
     }
 }

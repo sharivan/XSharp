@@ -38,7 +38,7 @@ internal static class OctopusSmoke
         Require(door.StartBossBattle, "Incorrect door flag.");
         if (fortress)
         {
-            Require(engine.Boss?.GetType().Name == "DRex", "Missing final boss.");
+            Require(engine.Boss?.GetType().Name == "DRexRoom", "Missing final boss.");
             // The checkpoint does not border the refight. Stage the approach
             // before the real door, without triggering the boss or gate manually.
             player.Origin = (left - 48, top + 175);
@@ -203,7 +203,7 @@ internal static class OctopusSmoke
             "Wrong defeat count or child leak.");
         if (fortress)
         {
-            Require(engine.Boss?.GetType().Name == "DRex" &&
+            Require(engine.Boss?.GetType().Name == "DRexRoom" &&
                 !engine.BossBattle && !player.InputLocked && !player.Invincible, "Final boss slot lost.");
             if (Consts.ENABLE_OST) Require(music.Last() == 0x1C, "Fortress music did not return.");
             Until(() => engine.CameraConstraintsBox.Right == 2816, 90, "Fortress gate remained closed.");

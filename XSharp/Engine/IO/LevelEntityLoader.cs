@@ -43,7 +43,7 @@ internal static class LevelEntityLoader
         ["boss_boomer_kuwanger"] = X1Boss(0x05),
         ["boss_bosspider"] = X1Boss(0x63),
         ["boss_chill_penguin"] = X1Boss(0x02),
-        ["boss_drex"] = (engine, subid, origin) => Resolve(engine.AddDRex(subid, origin)),
+        ["boss_drex"] = X1Boss(0x62),
         ["boss_flame_mammoth"] = X1Boss(0x0C),
         ["boss_jedi_sigma"] = (engine, subid, origin) => Resolve(engine.AddJediSigma(origin)),
         ["boss_launch_octupus"] = X1Boss(0x07),
