@@ -8,7 +8,11 @@ namespace XSharp.Engine.Players;
 [Serializable]
 public sealed class X3SaberActionControl
 {
-    [Serializable] public readonly record struct State(bool Active, bool Air, bool Pending, byte Resume, X3SaberAnimation.State Animation,bool UpwardDash=false);
+    [Serializable] public readonly record struct State(bool Active, bool Air, bool Pending, byte Resume, X3SaberAnimation.State Animation,bool UpwardDash=false)
+    {
+        [field: XSharp.Serialization.NamedSnapshotOnly]
+        public bool Zero { get; init; }
+    }
     public readonly record struct Update(bool Emit = false, bool JumpImpulse = false, bool ClearVertical = false, bool DeferredMotion = false, bool Complete = false);
     private X3SaberAnimation animation = new();
     private bool active, air, pending;
@@ -18,9 +22,12 @@ public sealed class X3SaberActionControl
     public bool PresentationAir => animation.Snapshot.Initialized && animation.Snapshot.Selector >= 14;
     public byte Image => animation.Image;
     public bool UpwardDash {get;private set;}
-    public State Snapshot => new(active, air, pending, resume, animation.Snapshot,UpwardDash);
-    public void Begin(bool airborne,bool upwardDash=false)
+    [XSharp.Serialization.NamedSnapshotOnly] private bool zero;
+    public State Snapshot => new(active, air, pending, resume, animation.Snapshot, UpwardDash) { Zero = zero };
+    public void Begin(bool airborne, bool upwardDash = false) => Begin(airborne, upwardDash, false);
+    internal void Begin(bool airborne, bool upwardDash, bool zero)
     {
+        this.zero = zero;
         active = true;
         UpwardDash=upwardDash;
         air = airborne;
@@ -37,12 +44,12 @@ public sealed class X3SaberActionControl
         if (pending)
         {
             pending = false;
-            animation.Select(false, (byte)((air ? 14 : 0) + resume));
+            animation.Select(false, (byte)((air ? 14 : 0) + resume), zero);
             resume = 0;
             // 94F5 falls through to9513 on ground entry. A dash classified as
             // ground can therefore request5E immediately, before its first
             // moving air update; the air entry itself remains deferred.
-            if (air || landed && !pressedJump)
+            if (air || !zero && landed && !pressedJump)
                 return new(DeferredMotion: true);
         }
         byte flags = animation.Flags;
@@ -77,8 +84,11 @@ public sealed class X3SaberActionControl
     {
         var restored = new X3SaberAnimation();
         restored.Restore(state.Animation);
-        if (state.Resume > 13 || state.Animation.Weapon || state.Active && !state.Pending && !state.Animation.Initialized)
+        if (state.Resume > (state.Zero ? 10 : 13) || state.Animation.Weapon ||
+            state.Animation.Initialized && state.Zero != state.Animation.Zero ||
+            state.Active && !state.Pending && !state.Animation.Initialized)
             throw new ArgumentException("Invalid saber player action.");
+        zero = state.Zero;
         active = state.Active;
         air = state.Air;
         pending = state.Pending;

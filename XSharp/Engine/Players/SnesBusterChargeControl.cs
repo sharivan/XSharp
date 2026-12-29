@@ -38,7 +38,7 @@ public abstract class SnesBusterChargeControl
     {
         if (value.Phase is not (0 or 2 or 4 or 6 or 8 or 10 or 12) || value.PaletteLevel is not (0 or 1 or 2 or 4) ||
             value.PaletteTimer > 4 || value.PaletteIndex is not (0 or 2 or 4 or 6 or 8 or 10 or 12 or 14) ||
-            value.SaberStored is not (0 or 1 or 128) ||
+            value.SaberStored is not (0 or 1 or 2 or 128) ||
             Game != OriginalGame.X3 && (value.SaberStored != 0 || value.Phase == 12 || value.PaletteIndex is 8 or 10) ||
             value.Phase == 12 && value.SaberStored == 0 ||
             value.FirstStored > 2 || value.SecondStored > 2 ||
@@ -149,8 +149,17 @@ public abstract class SnesBusterChargeControl
     public Result Step(bool held, bool pressed, bool frozen, bool canFire, bool arms = false, bool firing = false, byte nativeCounter = 0, bool saberOwned = false) =>
         Advance(held, pressed, frozen, canFire, arms, firing, nativeCounter, saberOwned, special: false);
 
+    // $04:AC96 bypasses the equipment bit when +B6 selects Zero.
+    // The normal buster input and palette clocks still run in full.
+    internal Result StepZero(bool held, bool pressed, bool frozen, bool canFire, bool firing, byte nativeCounter)
+    {
+        if (Game != OriginalGame.X3) throw new InvalidOperationException("Zero requires the X3 charge controller.");
+        return Advance(held, pressed, frozen, canFire, true, firing, nativeCounter,
+            saberOwned: true, special: false, zero: true);
+    }
+
     private Result Advance(bool held, bool pressed, bool frozen, bool canFire, bool arms, bool firing,
-        byte nativeCounter, bool saberOwned, bool special)
+        byte nativeCounter, bool saberOwned, bool special, bool zero = false)
     {
         saberOwned &= Game == OriginalGame.X3;
         if (!arms && (Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0 || Snapshot.Phase > 6 && Snapshot.Phase != 12))
@@ -271,7 +280,13 @@ public abstract class SnesBusterChargeControl
                         if (Game == OriginalGame.X3 && !special)
                         {
                             palette = 4;
-                            if (saberOwned) { saber = 128; palette = 8; }
+                            if (saberOwned)
+                            {
+                                // $04:AD0E..AD21 stores +B6 or the inventory
+                                // byte before selecting the same green pair.
+                                saber = zero ? (byte)2 : (byte)128;
+                                palette = 8;
+                            }
                         }
                     }
                     break;

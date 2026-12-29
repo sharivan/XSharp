@@ -22,6 +22,8 @@ internal static class X3WeaponHitboxes
                 (X3SaberData.GroundHitboxes, address - 0xB817),
             >= 0xB827 and <= 0xB833 when (address - 0xB827) % 4 == 0 =>
                 (X3SaberData.AirHitboxes, address - 0xB827),
+            >= 0xB837 and <= 0xB85B when (address - 0xB837) % 4 == 0 =>
+                (X3ZeroSaber.Hitboxes, address - 0xB837),
             X3SaberBeamControl.HitboxAddress => (X3SaberData.BeamHitbox, 0),
             0xB867 or 0xB86B => (X3BusterAnimationData.ChargedHitboxes, address - 0xB867),
             0xBB1A or 0xBB1E => (X3BusterAnimationData.ArmOrbHitboxes, address - 0xBB1A),

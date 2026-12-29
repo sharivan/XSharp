@@ -22,18 +22,19 @@ public sealed class X3SaberMeleeControl
     public Vector Origin { get; private set; }
     // $01:8DC2 skips the +20 write when contact is disabled.
     internal ushort? HitboxAddress => CanDamage
-        ? (ushort)((air ? 0xB827 : 0xB817) + (animation.Flags & 15) * 4) : null;
+        ? (ushort)((animation.Snapshot.Zero ? air ? 0xB84B : 0xB837 : air ? 0xB827 : 0xB817)
+            + (animation.Flags & 15) * 4) : null;
     public Box Hitbox => HitboxAddress is ushort address ? X3WeaponHitboxes.At(address, right) : Box.EMPTY_BOX;
 
     public void Initialize(Vector player, bool facingRight, bool airborne) =>
         Initialize(player, facingRight, airborne, default);
 
-    internal void Initialize(Vector player, bool facingRight, bool airborne, SnesObjectSlot allocation)
+    internal void Initialize(Vector player, bool facingRight, bool airborne, SnesObjectSlot allocation, bool zero = false)
     {
         slot = allocation;
         BeamAttempts = 0;
         right = facingRight; air = airborne; Alive = true; previousFlags = 0;
-        animation.Select(true, (byte)(air ? 7 : 0));
+        animation.Select(true, (byte)(air ? 7 : 0), zero);
         Step(player, air, false, true);
     }
     public void Step(Vector player, bool airborne, bool arms, bool ownerValid, bool? facingRight = null)
@@ -48,7 +49,8 @@ public sealed class X3SaberMeleeControl
         previousFlags = old;
         if (airborne != air)
         {
-            air = airborne; animation.Select(true, (byte)((air ? 7 : 0) + (old & 15)));
+            air = airborne;
+            animation.Select(true, (byte)((air ? 7 : 0) + (old & 15)), animation.Snapshot.Zero);
         }
         animation.Advance(); Origin = slot.ApplyFractions(player);
     }
