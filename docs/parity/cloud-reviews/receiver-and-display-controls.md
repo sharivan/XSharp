@@ -1,0 +1,67 @@
+# Receiver and display checks from 29 December
+
+These tests use the local game data with audio muted. In the tables,
+a visit counts a call to the relevant controller. The reports do not
+identify an exact input frame. The comparisons below exercise the
+states in the reports on controlled routes.
+
+## Snow Rider ice (R27)
+
+[The native wait](https://github.com/sharivan/XSharp/blob/af338172/docs/parity/cloud-reviews/x3-b175-rider-ice.md)
+starts on the player pass after impact. The projectile posts a request
+while X still has the previous action and speed. In the air, the first
+wait pass selects the fall posture and clears the speed without moving.
+The next pass adds 64 subpixels of downward speed. A hit on the ground
+keeps the existing contact. Other grabs retain their own movement.
+
+| Hit condition | First support after hit | First grounded wait |
+| --- | ---: | ---: |
+| Rising | 18 | 19 |
+| Near the apex | 22 | 23 |
+| Descending | 19 | 20 |
+| Floor contact at impact | 0 | 1 |
+
+[The five player and pellet cases](../../../XSharp.Tests/X3RiderIceGravityTests.cs)
+include a hit as X lands, a stationary hit, all three airborne starts,
+the ice position before floor correction and the eight input edges to
+escape. Four failed before `c3b09a06`. The five, followed by 146
+broader controls, passed after the change.
+
+## Green shot damage (R32)
+
+[The X2 and X3 contact control](https://github.com/sharivan/XSharp/blob/af338172/docs/parity/cloud-reviews/b180-buster-contact.md)
+measures 16 exposed Maverick bodies. Column $00 deals one point,
+$01 deals one and $03 deals two. A second scan of the same spent
+record leaves HP unchanged. The color in the report is taken to mean
+the intermediate charge, column $01. The damage rule is independent
+of the appearance of a mixed player profile.
+
+`78a7c6e5` uses the receiver row in the common boss path. The first
+Vile Mk II armor, CF-0 and Neo Sigma keep their own responses.
+[The regressions](../../../XSharp.Tests/BossBusterDamageTests.cs)
+check HP and repeat acceptance. Of 342 separate contact observations,
+160 changed to match the new expectation on the mixed and custom
+paths. The remaining 182 stayed equal. The 80 focused tests and the
+342 tests of the wider managed suite passed independently. This is
+separate from which frame first exposes a weak point.
+
+## Escanail (R37)
+
+At the [right and left walls](https://github.com/sharivan/XSharp/blob/af338172/docs/parity/cloud-reviews/b185-escanail-order.md),
+the player and head both use priority 2. X wins all 299 shared
+opaque positions in the unarmored control. Queue 6 follows the
+player group. `84b3340c` assigns the same order to the exposed
+support and the head. All four controls with or without armor on
+the two walls failed before the change and passed afterwards. A
+further 134 shared cases passed. Check the final desktop composite
+separately from submission order.
+
+## Volt Kurageil claw (R40)
+
+[The detached lower port](https://github.com/sharivan/XSharp/blob/af338172/docs/parity/cloud-reviews/b188-volt-claw.md)
+retains all six HP on an ordinary Buster hit. `df35504c` makes the
+shot reflect during departure and return. The hit boundary includes
+14 pixels and excludes 15. The controlled route checks the floor
+turn and reattachment on both sides. The 28 controller cases and
+two player projectile probes include visits 1, 46, 47, 92, 93, 131
+and 132. The attached part uses the boss's own hit path.

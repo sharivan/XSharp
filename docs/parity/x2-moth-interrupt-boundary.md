@@ -916,10 +916,33 @@ velocities, animation, slot scans and intrinsic clocks. They give
 and left respectively. On the air-dash route these calls correspond
 to player visits 241 through 262, with the first request at 248.
 
-These controls supply the later +7D write by the weapon owner.
-They do not measure that actor's handler, its followers, their
-graphics transfers or their collision with the stage. Those costs
-must enter the route before drawing a conclusion about display 484.
+The live [first weapon owner](../../XSharp.Gameplay.X2/X2AirborneBusterTask.First.cs)
+now performs the later +7D write in both directions. From visit 241
+through 262 the player supplies the launch request and the actor
+keeps its claim even on the dispatch that leaves $4E. Nothing injects
+the charged count into that sequence. The [native control](../../tools/parity/test_x2_first_arm_flight.py)
+and [slot tests](../../XSharp.Tests/X2FirstArmBusterTests.cs) cover a
+free first slot and occupied prefixes, both vacant fractions, retained
+speed words, the gun anchor and the first loop of group $9E.
+
+| Local weapon visit | Right-facing handler clocks | Additional left-facing clocks | Graphics units |
+| --- | ---: | ---: | ---: |
+| 0, allocation | 1452 | 32 | 0 |
+| 1, follow muzzle | 6892 | 32 | 9 |
+| 2 and 4 | 5082 | 32 | 3 |
+| 3 | 2754 | 32 | 0 |
+| 5 | 2824 | 32 | 0 |
+| 6, start flight | 6178 | 18 | 12 |
+| 7, 9, 11 and 13 | 2604 | 6 | 0 |
+| 8, 10 and 14 | 5992 | 6 | 12, 11 and 12 |
+| 12, loop | 6100 | 6 | 12 |
+
+Camera rejection still leaves the pending upload in the queue.
+Horizontal rejection saves 432 clocks, vertical rejection 268.
+The next 752-clock visit retires the weapon and releases both
+counters. The 121 managed controls and seven original routine
+checks cover these paths and the neighboring volley. They leave
+the complete actor and display schedule at 484 open.
 
 ## Limits and reproduction
 
@@ -944,6 +967,6 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
-(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_moth_interrupt_reference)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2FirstArmBuster|FullyQualifiedName~X2GroundEntry|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
+(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_first_arm_flight test_x2_arm_flight_work test_x2_moth_interrupt_reference)
 ```
