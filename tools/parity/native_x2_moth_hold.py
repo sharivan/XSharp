@@ -33,16 +33,18 @@ CONTROL_PLAYER, CONTROL_MAIN = 21204, 298236
 class MothTask(Probe):
     """Rebuild both layer directories, event links, bindings and helper code in private memory."""
 
+    map_stage = 1
+
     def __init__(self, image, low):
-        require(len(low) == 8192 and low[0x1FAD] == 1, "Expected stage 01 low WRAM")
+        require(len(low) == 8192 and low[0x1FAD] == self.map_stage, "Unexpected X2 stage")
         super().__init__(image, db=6)
         self.calls = []
         self.run(0x801A, stop=(0x8047,), limit=4000)
         self.run(0x82A7, stop=(0x82B4,))
         self.run(0xCE41, limit=2000)
-        self._ram.update(foreground(image, 1)._ram)
+        self._ram.update(foreground(image, self.map_stage)._ram)
         spec = layouts.GAMES["X2"]
-        row = layouts.pointer_rows(image, spec)[1]
+        row = layouts.pointer_rows(image, spec)[self.map_stage]
         layer = layouts.read_layer(layouts.Footprint(image), spec, row, True, descriptors=False)
         for i, value in enumerate(layer.layout.grid):
             y, x = divmod(i, layer.layout.width)

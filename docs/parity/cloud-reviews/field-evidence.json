@@ -49,6 +49,7 @@
       "topic": "Remaining recordings",
       "basis": "Playback",
       "evidence": [
+        "p04-stag-climb.md",
         "p04-power-on.md",
         "p04-stag-actors.md",
         "p04-moth-replays.md",
@@ -56,8 +57,8 @@
         "p04-catfish-heart.md",
         "../native-x3-catfish-drill-full/README.md"
       ],
-      "finding": "Stag has 19,334 occupied slot observations. The two Moth recordings separate player and stage returns.",
-      "next": "Check all slots and their order at the later observation points. Retain the 18 cave-route order differences."
+      "finding": "Stag reproduces all 3,488 low-WRAM samples with 3,478 player calls. The two Moth recordings separate player and stage returns.",
+      "next": "Measure the managed Stag hold at 216, then the first health difference near 499. Retain the 18 cave-route order differences."
     },
     {
       "id": "G01",
@@ -569,13 +570,14 @@
       "topic": "Morgun and gas vents",
       "basis": "Compiled",
       "evidence": [
+        "p04-stag-climb.md",
         "p04-stag-actors.md",
         "p04-stag-vents.md",
         "../native-morgun/contacts.md",
         "@docs/parity/cloud-reviews/x2-morgun-stage.md"
       ],
-      "finding": "The isolated pipe calls recover four ignitions. The fixed 999a448e body misses two of six lethal hits.",
-      "next": "Retest the revised body, simultaneous hits, live pipe order and displayed layers on both approaches."
+      "finding": "At 2055 two live vents scan on opposite sides of the lethal visit. A controlled player contact on the exact corner passes on CPU and misses in Entity.CheckTouching.",
+      "next": "Check the revised body on all six lethal hits, the live contact order, the first damaging object near 499 and the layers on both approaches."
     },
     {
       "id": "B62",

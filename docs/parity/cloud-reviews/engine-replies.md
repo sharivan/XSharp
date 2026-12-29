@@ -4533,3 +4533,28 @@ and [X2 airborne pickups](../native-x2-health/airborne.md). On P04,
 use the [charged drill return](../native-x3-catfish-drill-return/README.md)
 before the first position difference and compare the
 [Crablaster jump](../native-x3-catfish-crablaster/README.md) at 1422 and 1423.
+
+### December 29 · P04 and B61 · Stag's first hold and competing contacts
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [continuous Stag run](p04-stag-climb.md) starts from the saved
+wait loop, takes 3,487 controller inputs and reproduces all 3,488
+low-WRAM samples. Of 38 interrupted tasks, nine lose a player visit.
+At 216 the first missed call follows a store inside the packing loop.
+The CX4 submission is still pending at that point.
+
+At 2055 scan $0E18, then Morgun $0E58, then $0ED8. The first scan
+sees the old tail. The second overlaps a retiring body with publication
+zero. Neither ignites. The $10D8 shot wins on $B68C and a second
+eligible weapon cannot supersede that hit. For the separate player
+control, test X at (2653,330), its two outside neighbours and
+(2652,329). With $A153 and $C823 both native axis tests accept
+equality at the corner. The two generic Entity methods in 999a448e
+and ec8ed7b1 reject that contact. A closed test after flooring accepts
+it. Check the local contact path and damage callbacks before changing
+a shared predicate.
+
+An armed $0D98 can reproduce the historical HP difference on 499.
+Its invincibility timer starts three displays late. Keep that
+experiment separate from the actual cause of damage and the
+remaining layer comparisons.
