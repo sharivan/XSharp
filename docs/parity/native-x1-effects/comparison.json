@@ -1,9 +1,9 @@
 {
   "game": "X1",
   "hashes": {
-    "XSharp/Engine/Entities/Player.cs": "02f40e0b648a4ab05d46c737665a43a658fb8d175508dc8a962c2395782ade42",
+    "XSharp/Engine/Entities/Player.cs": "75a4883bdbda09d29ed058167b0f1f57dbfaada9978171cdba59a06f48650dc5",
     "XSharp/Engine/Entities/PlayerX3HyperCharge.cs": "20290551db95a755925e1fff44e22f9fb5e56b98e4d48b673d7b5b60b6d684b2",
-    "XSharp/Engine/Entities/Sprite.cs": "712f4602e05fbf989658e9f6402efabb7e2990b96195461f9e4e559c6818a36f",
+    "XSharp/Engine/Entities/Sprite.cs": "e46427bbbf85896230ff1c468835c7c1098fb4f617fc43828e3e48e64d3702ba",
     "XSharp/Engine/Entities/Effects/X1HurtPulse.cs": "3b60520ec0de4e2fa8914874f5b7e3a9653fc508f9c0814aa9ab6d2f3d19c2f8",
     "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
     "XSharpShared/Engine/StrictMegaManXPhysicsProfile.cs": "5f096b62bc0c1d645d2628db2ad25b1232bac6260f3cdf8180c2a8e3892ba83e",
