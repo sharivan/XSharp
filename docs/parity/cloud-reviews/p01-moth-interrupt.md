@@ -98,9 +98,53 @@ callback rows. Each process ran muted on a private Xvfb display with
 BizHawk 2.11 and BSNESv115+. Waterbox mismatch / X11 BadMatch warning
 counts in run order were 1 / 2, 1 / 2. These warnings remain in the receipt.
 
-This establishes the two interrupt returns and the player cost in the sampled
-interval. The 5,854 clocks alone fall 30 short of the earlier synthetic
-`$DD18` window. The live phase and previous work still matter. Do not add a
-fixed wait to the engine. Check how the charge and direction fields develop
-before this interval and compare unpaced execution from input zero. The
-Windows engine and full-scene parity remain unverified.
+## The other 34 clocks at display 483
+
+The [phase test](../../../tools/parity/test_x2_moth_hold_phase.py)
+compares the palette control in XSharp `999a448e` with neons. The
+control enters `$00:80F8` in an even field. The recording reaches
+the same poll in an odd field. From V224 after refresh, vary the
+start through all 27 even positions of one 54-clock pair.
+`X2NormalPlayerAdmission.Run` first spends 82 clocks restoring the
+stack. It uses the default actions, a held direction and two buttons,
+the two general requests of 512 and 384 bytes, and four 64-byte runs.
+Both routes take 3,524 usable clocks from the posted load to `$CE75`.
+
+Only two even-field positions reproduce the earlier `$CF49` at
+V210 H714. They reach the vector at H114 and H120, both with the
+return at `$8100`. The reference does not distinguish those two
+entries. The native callback resolves its own entry at H122, with
+the return at `$8103`. The [idle loop](p01-moth-ready.md) then takes
+the branch once more after RTI. The table excludes refresh. Each
+time starts at the V225 origin and includes the 94 clocks of entry.
+
+| Boundary | Earlier control | Neons | Difference |
+| --- | ---: | ---: | ---: |
+| RTI opcode | 25,890 | 25,898 | +8 |
+| `$CE75` | 29,466 | 29,496 | +30 |
+| `$CF49` | 327,702 | 333,586 | +5,884 |
+| Available to next V225 | 19,186 | 13,298 | −5,888 |
+
+The difference in available time is **5,854 + 8 + 22 + 4**.
+The four come from the short line 240, already behind the CPU in
+the odd field. The physical beam moves from V210 H714 to V214 H1306.
+This is a reduction of 6,048 elapsed clocks to V225, including four
+additional refreshes crossed before `$CF49`.
+
+The ninth [column lookup](../native-code/x2/x2-event-dispatch.md)
+reaches `$00:DD15` (file `$005D15`) 13,292 usable clocks after
+`$CF49`. In M16/X16, `LDY #$0001` begins six clocks before V225
+and occupies 24 clocks. Its last fetch samples the pending interrupt
+at H10. The CPU completes the instruction at H18, stacks `$DD18`
+and enters the vector at H112. This gives the observed PC and clock.
+The same calculation gives `$DD18` at reductions of 5,884 and 5,906,
+and excludes 5,882 and 5,908. The player cost alone falls 30 clocks
+short of the lower edge.
+
+Run `python3 -B -m unittest test_x2_moth_hold_phase` with
+`PYTHONPATH=tools/parity` for the arithmetic. Set `XSHARP_TEST_ROM_X2`
+for the instruction, `XSHARP_TEST_MOTH_PAIRS` for the paired observations
+and `XSHARP_TEST_CLOCK_BUILD` for the compiled sweeps. They take the
+two main workload totals as inputs. Deriving that work and the
+entrance phase from a free running engine is a separate comparison.
+A constant extra wait would not represent the fields or task state.

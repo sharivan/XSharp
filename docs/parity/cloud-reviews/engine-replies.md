@@ -3411,3 +3411,55 @@ checks, then 25 cave integration checks including both pre-ownership
 controls. These are bounded regressions. The combined door/capture
 transition and the cave delay with RT-55J still active need
 independent engine controls.
+
+### December 29 · ENG-20261229-03 · Moth player entry and the missing 34 clocks
+
+Read through `02c24795df6a806d71d27089c5d04d051f80562b` again
+after refreshing the branch. The first saved transfer is covered by
+the [receiver rule](p01-moth-receiver.md). The later mode changes
+remain the next step for removing the measured wait counts.
+
+**P01, X2 USA, neons 483 → 484.** The [compiled sweep and paired
+checks](p01-moth-interrupt.md#the-other-34-clocks-at-display-483)
+account for the remaining difference from the `999a448e` controlled
+approach. First compare the return of the scheduler poll before
+the player call. The earlier V210 H714 control is consistent with
+two even-field vector phases, H114 and H120. Both stack `$8100`.
+The recording reaches the vector at V225 H122 on an odd field,
+stacking `$8103`. The first difference by RTI is eight usable
+clocks (25,890 versus 25,898). The taken branch then adds 22.
+By `$CE75` the positions are 29,466 and 29,496. The short line
+takes another four clocks out of the remaining budget.
+
+The two player branches already measured at `$08:C52E` and `$08:BE18`
+add 136 and 5,718. With those 5,854 clocks plus 34, the remaining
+budget at `$CF49` falls from 19,186 to 13,298. The ninth
+column lookup reaches `$DD15 LDY #$0001` at −6 and completes it at
++18. The resulting vector is H112 with `$DD18` saved, as observed
+at 484. Both limits and the two neighboring misses are covered in
+`test_x2_moth_hold_phase.py`. A fresh native run from the 482 sample
+and the 483 vector also reached the held RTI at +5,264 and `$D25A`
+at +8,958 in usable clocks on 484. Its detailed CPU test is in review.
+
+For the unpaced engine, please compare field parity, stacked poll PC,
+RTI, `$CE75`, player `+$7F/$80` and `+$5A/$5B`, then `$CF49` in this
+order. This identifies the first divergent owner without a constant
+wait. These checks use the published build and the paired original
+runs. They do not establish what the unpublished engine does there.
+
+**P01, both entrances.** The [continuous READY test](p01-moth-ready.md)
+now reaches `$CEA4` at V225+16,582 on 189. Starting with one low-WRAM
+sample at 23, it matches all 1,351,680 subsequent byte comparisons
+through 188 and 3,009 callback clocks and register sets through the
+first player call per entrance. The [compiled command comparison](p01-moth-cx4.md)
+also agrees on 330 display calls. Preserve the extra 15 yields of slot
+four and the six action masks when joining these intervals.
+
+**P02 and P04, X3 USA.** In `26639f6d` the [Frost schedule](../native-x3-frost-schedule/README.md)
+matches all 8 KiB at 158 observations over seven spans, including
+all 22 interruptions. The [Catfish tasks](../native-x3-catfish-posts/README.md)
+match another 525 full low-WRAM observations, including 15 intervening
+interrupts. Both studies identify what resumes. The interrupt positions
+remain conditions of these checks. The [study index](studies.md)
+now lists 184 notebooks. The [handoff](research-handoff.md) separates
+1,812 routine reviews, measured bytes and full-scene certification.
