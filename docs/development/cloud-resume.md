@@ -11,6 +11,50 @@ Consulte também o [registro dos relatos e das verificações de 27/12](../parit
 Ele reúne os casos adicionais informados durante a implementação, as rotas
 para reproduzi-los e as verificações que ainda dependem do Windows.
 
+## Ponto de retomada de 29 de dezembro de 2026
+
+A entrega de 27/12 é histórica. Na troca de conta ou de workspace, use as
+pontas publicadas mais recentes de `master` dos **dois** projetos. Um ambiente
+salvo pode abrir uma revisão anterior. Confira os dois hashes mínimos da
+mensagem de entrega com os comandos da próxima seção. Preserve qualquer
+trabalho local e os arquivos da pesquisa paralela.
+
+A [fila de relatos](../parity/cloud-reviews/field-reports-2026-12-27.md)
+contém os identificadores de cada pedido e o alcance dos testes. Um item
+`Covered` pode precisar de conferência visual. Ao retomar, priorize os
+pontos abaixo.
+
+1. **X2, P01**. Leia o [retorno da interrupção de Morph Moth](../parity/x2-moth-interrupt-boundary.md).
+   No ensaio, as 18 observações de X até 492 coincidem, mas o retorno ainda
+   chega ao HUD entre 4.404 e 6.578 ciclos cedo demais. Investigue a fase
+   do relógio e a continuação na coluna `$19`. Preserve os controles de 479,
+   483, 484 e 490. A vida extra da coluna `$1A` aparece depois desse limite.
+2. **X3, P02**. Consulte o [relatório de Frost Shield](../parity/x3-frost-shield-boundary.md).
+   No 733 ainda sobram de 14.548 a 17.200 ciclos no ensaio. Confira a fase
+   inicial, atores sem identificação, transferências e os retornos após 734.
+3. **X1, P03 e trilogia, P04**. Mantenha a regressão do fim de Penguin,
+   incluindo 286 e 527. O [percurso maior](../parity/cloud-reviews/x1-port-replay.md)
+   ainda exige conferência da Ride Armor, projéteis e efeitos. Use a
+   [fila de gravações](../parity/cloud-reviews/movie-followup.md) para as
+   outras cenas. No levantamento inicial, 18 de 38 gravações iniciadas por
+   estado salvo coincidiram nos seis campos. As 39 seguem sem certificação
+   de cena completa, incluindo a que começa pelo reset.
+4. **Relatos de campo**. Prossiga nos itens `Testing`, `Partial` e na
+   validação contínua de B128. Em [CF-0](../parity/cloud-reviews/x2-mechaniloid.md)
+   o ensaio de duas entradas cobre a ordem do braço, a queda das peças e a
+   saída. Na segunda entrada a transferência levou uma visita a mais. Ainda
+   faltam o diagnóstico dessa diferença e a confirmação do vídeo no Windows.
+   Confira também Violen em Release, lava e pilares de Stag e as portas de X3.
+
+As verificações por controle no BizHawk usam som desligado, 100% de velocidade,
+sem salto de quadros e imagem de 256 × 224. Compare plano gráfico e ordem no
+mesmo plano, inclusive no caso de sobreposição parcial. Consulte
+[regressões](regression-testing.md) para as variáveis de entrada privadas.
+O firmware CX4, as ROMs, os BK2, os estados e os diretórios de capturas
+ficam fora do Git. Verifique primeiro a instalação ativa e seus caminhos.
+O CX4 esperado em X2 e X3 tem 3.072 bytes e SHA-1
+`a002f4efba42775a31185d443f3ed1790b0e949a`.
+
 ## 1. Escolha uma cópia atual
 
 1. No [aplicativo ou na web](https://learn.chatgpt.com/docs/cloud), entre no
