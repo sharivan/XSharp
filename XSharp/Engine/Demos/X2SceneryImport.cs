@@ -88,14 +88,21 @@ public abstract partial class BaseEngine
         AdvanceX2OpeningScenery();
     }
 
-    // Only the stage's $16 controller writes the foreground register used
-    // for event streaming. Other map shakes remain presentation effects.
+    // $00:E104 updates the foreground before the column scan. Gator's
+    // $16 scenery and crystal impacts write it. Ordinary visual effects
+    // must not admit an event or advance the logical tracking camera.
     internal Vector X2EventCameraPulse()
     {
-        if (CurrentGame == OriginalGame.X2 && CurrentStage == 8 && !Editing && aliveEntities is not null)
-            foreach (var entity in aliveEntities)
-                if (entity is ScreenShake shake && IsX2ScrollShake(shake))
-                    return shake.CameraShakeOffset;
+        if (CurrentGame != OriginalGame.X2 || Editing || aliveEntities is null)
+            return Vector.NULL_VECTOR;
+        foreach (var entity in aliveEntities)
+        {
+            if (!entity.Alive || entity.MarkedToRemove || IsInterfaceEntity(entity)) continue;
+            if (entity is ICameraShakeSource { PublishesEventScroll: true, CameraShakeActive: true } pulse)
+                return pulse.CameraShakeOffset;
+            if (CurrentStage == 8 && entity is ScreenShake shake && IsX2ScrollShake(shake))
+                return shake.CameraShakeOffset;
+        }
         return Vector.NULL_VECTOR;
     }
 

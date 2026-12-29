@@ -102,7 +102,9 @@ public partial class CommonEnemyIntegrationTests
             Assert.InRange(p.FragmentSubtype, (byte)0x85, (byte)0x88);
             Assert.Equal(p.FragmentSubtype - 0x84, p.CurrentAnimation.CurrentFrame);
         });
-        Assert.Equal(new Vector(3, 0), Assert.Single(engine.Entities.OfType<CrystalImpact>()).CameraShakeOffset);
+        var impact = Assert.Single(engine.Entities.OfType<CrystalImpact>());
+        Assert.True(impact.CameraShakeActive);
+        Assert.Equal(Vector.NULL_VECTOR, impact.CameraShakeOffset);
         for (int i = 1; i <= duration; i++)
         {
             StepCrystalRoom(block);

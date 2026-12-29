@@ -25,10 +25,32 @@ jumps the top reaches 609, 607 and 606 on visits 286 to 288 and 586
 on visit 298. On the passage the first three values are 575, 575 and
 573. The four source checks for each approach group passed.
 
+## Impact order
+
+The two axis requests at $08:DF87 and $08:DFA9 install a 30-count
+effect. $00:E104 consumes the first count before the foreground
+is published. The position remains unchanged on that request. On
+each axis, ages 1, 3, 5 through 27 contribute three pixels. A request
+during an active effect restarts just that axis. The request can
+come from either side of the old controller's visit in XSharp.
+
+The first implementation exposed the initial positive offset and
+waited for another update to admit the controller. The logical scroll
+also omitted the pulse when looking for new event columns. On the
+right ledge the original requests occur on visits 49 and 99, and
+the first nonzero offsets occur on 50 and 100. The camera center
+stays clamped. The previous foreground scroll retains the previous
+pulse until the column pass.
+
+All four birth and restart controls failed before the change. The
+expanded test run passed 17 cases, including both slot policies, block
+motion and breakage, Gator imports, and pure presentation shakes.
+The latter remain invisible to event admission.
+
 ## Scope
 
 These controls measure vertical follow at a particular transition.
 They do not establish full-stage parity. A separate passage check
 still finds an earlier difference in player Y and a delay at door
-contact. Horizontal displacement, camera shake, object order and the
+contact. Horizontal displacement, object order and the
 two other games require their own comparisons.

@@ -10,6 +10,11 @@ namespace XSharp.Enemies.X2;
 internal sealed class CrystalImpact : Entity, ICameraShakeSource
 {
     private SteppedShakeControl horizontal = new(), vertical = new();
+    [XSharp.Serialization.NamedSnapshotOnly] private long horizontalRequest = -1;
+    [XSharp.Serialization.NamedSnapshotOnly] private long verticalRequest = -1;
+
+    public override bool InitializeInCurrentUpdate => true;
+    public bool PublishesEventScroll => true;
     public bool CameraShakeActive => horizontal.Active || vertical.Active;
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
 
@@ -25,7 +30,14 @@ internal sealed class CrystalImpact : Entity, ICameraShakeSource
             actor = result.Target;
             actor.Spawn();
         }
-        (y ? actor.vertical : actor.horizontal).Begin(30, 3, 1);
+        // $08:DF87 / $08:DFA9 precede $00:E104 on the same visit.
+        // The new controller joins the scene after the ordinary actor
+        // snapshot, while a live one can run on either side of this call.
+        var axis = y ? actor.vertical : actor.horizontal;
+        axis.Begin(30, 3, 1);
+        axis.Advance();
+        if (y) actor.verticalRequest = Engine.FrameCounter;
+        else actor.horizontalRequest = Engine.FrameCounter;
     }
 
     protected override void OnSpawn()
@@ -37,8 +49,8 @@ internal sealed class CrystalImpact : Entity, ICameraShakeSource
     protected override void OnThink()
     {
         base.OnThink();
-        horizontal.Advance();
-        vertical.Advance();
+        if (horizontalRequest != Engine.FrameCounter) horizontal.Advance();
+        if (verticalRequest != Engine.FrameCounter) vertical.Advance();
         if (!CameraShakeActive) Kill();
     }
 
