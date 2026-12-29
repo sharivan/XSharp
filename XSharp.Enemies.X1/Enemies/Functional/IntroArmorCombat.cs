@@ -273,6 +273,16 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
         Pose(animation.Frame, animation.Remaining);
     }
 
+    // The fortress escort uses the same walk and terrain response.
+    // Its carrying pose advances separately from the armor's feet.
+    internal void BeginCarryWalk() => StartShared(1);
+
+    internal void CarryStep(Func<X1TerrainSample, byte> terrain, bool walking)
+    {
+        Move(Horizontal, 0, terrain);
+        if (walking) Walk();
+    }
+
     private void Walk()
     {
         AdvanceShared();

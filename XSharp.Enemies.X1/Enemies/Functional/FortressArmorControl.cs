@@ -10,7 +10,7 @@ internal readonly record struct FortressArmorEntry(bool LockCamera = false, bool
 /// are independent of the Intro. The walk, attack and retreat paths use
 /// the same movement program with a different decision table and HP gate.</summary>
 [XSharp.Serialization.Serializable]
-internal sealed class FortressArmorControl
+internal sealed partial class FortressArmorControl
 {
     public const int RoomLeft = 2688;
     public bool Retired { get; private set; }
@@ -30,6 +30,8 @@ internal sealed class FortressArmorControl
         Retired = progress is 2 or 3;
         Waiting = !Retired;
         Entered = false;
+        Queue = Hold = 4;
+        Delay = 0;
         return progress switch
         {
             3 => default,
@@ -51,6 +53,7 @@ internal sealed class FortressArmorControl
         }
         if (windowBusy) return default;
         Waiting = false;
+        Hold = 0;
         return new(ReleasePlayer: true);
     }
 
@@ -60,11 +63,14 @@ internal sealed class FortressArmorControl
     internal static int Decide(int distance, int health, Func<int> random) =>
         Encode(IntroArmorCombat.Decide(distance, HealthGate(health), random));
 
-    public void Fight(int playerX, int health, bool ready, Func<int> random,
-        Func<X1TerrainSample, byte> readTerrain, Action<Vector, bool> shoot, Func<Vector, bool> emitDust)
+    public Request Fight(int playerX, int health, bool ready, Func<int> random,
+        Func<X1TerrainSample, byte> readTerrain, Action<Vector, bool> shoot, Func<Vector, bool> emitDust,
+        bool partnerDone = false)
     {
-        if (Waiting || Retired || Combat.Phase == 0x1A)
-            return;
+        if (Waiting || Retired) return default;
+        if (Combat.Phase == 0x1A)
+            return AdvanceCarry(playerX, readTerrain, partnerDone);
         Combat.Advance(playerX, HealthGate(health), ready, random, readTerrain, shoot, emitDust);
+        return default;
     }
 }
