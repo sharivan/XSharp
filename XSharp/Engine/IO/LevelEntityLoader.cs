@@ -290,6 +290,21 @@ internal static class LevelEntityLoader
                         x1Doors.TryAdd((position, (subtype & 0x80) != 0), (subtype, (ushort)(0xFA02 + 5 * index)));
                     continue;
                 }
+                if (type == 0 && package.Game == Content.OriginalGame.X2 && package.Stage is 1 or 2 or >= 4 and <= 8 &&
+                    record.GetProperty("id").GetInt32() == 0x11)
+                {
+                    // The Crab room uses a separate camera event. All other
+                    // entrances have an accompanying type-three placement.
+                    byte parameter = record.GetProperty("subtype").GetByte();
+                    if ((parameter & 127) < 10 && events.EnumerateArray().Any(candidate =>
+                        candidate.GetProperty("type").GetInt32() == 3 && candidate.GetProperty("id").GetInt32() == 0x36 &&
+                        candidate.GetProperty("subtype").GetInt32() == 0))
+                    {
+                        var origin = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                        result.Add(engine => Entities.Objects.X2VerticalDoor.PlaceHunter(engine, origin, parameter));
+                    }
+                    continue;
+                }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && record.GetProperty("id").GetInt32() == 7)
                 {
                     // $01:DF54 excludes exactly $87 from retirement. Keep the

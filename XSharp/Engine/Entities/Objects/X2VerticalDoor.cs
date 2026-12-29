@@ -3,9 +3,9 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Objects;
 
-/// <summary>X2 type 0, $07. The transient controller shares $1518 with health
+/// <summary>X2 type 0, $07 and $11. The transient controller shares $1518 with health
 /// pickups. The closed panels and their trigger belong to the level.</summary>
-internal sealed class X2VerticalDoor : Entity
+internal sealed partial class X2VerticalDoor : Entity
 {
     internal enum DoorPhase { Pending, Contact, Opening, Crossing, Closing, Inactive }
 
@@ -13,7 +13,11 @@ internal sealed class X2VerticalDoor : Entity
     internal bool KeepsSlotOffscreen { get; set; }
     internal DoorPhase Phase { get; private set; }
     internal bool AdmitsContact => Alive && !MarkedToRemove && !Engine.FreezingSprites && Phase == DoorPhase.Contact;
-    internal void ResumeContact() => Phase = DoorPhase.Contact;
+    internal void ResumeContact()
+    {
+        if (AdmitHunter()) Phase = DoorPhase.Contact;
+        else Kill();
+    }
 
     // Run the postcheck after the trigger. $01:DF90 initializes the contact
     // descriptor on the first dispatch and only tests it on the next one.
@@ -44,6 +48,13 @@ internal sealed class X2VerticalDoor : Entity
         if (Engine.FreezingSprites && Phase is DoorPhase.Pending or DoorPhase.Contact or DoorPhase.Inactive) return;
         if (Phase == DoorPhase.Pending)
         {
+            // $01:DF83 selects $0A. The common postcheck at $01:DF52
+            // releases a rejected record during that same visit.
+            if (!AdmitHunter())
+            {
+                Kill();
+                return;
+            }
             // $01:DFB6 uses the old horizontal velocity word to remember the
             // original column. Leave the vertical word for the next occupant.
             StageObjects(Engine).Pool.WriteRetainedWord(Index, 26, (ushort)Origin.X.Floor());

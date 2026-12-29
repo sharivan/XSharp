@@ -1,0 +1,49 @@
+<Project>
+  <UsingTask TaskName="ExtractX2HunterRooms" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        byte[] rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        var tables = new byte[8 * 11 + 10 * 12];
+        for (int stage = 1; stage <= 8; stage++)
+        {
+            int target = 11 * (stage - 1);
+            // $04:BE18 and $04:B7DD use the stage without subtracting one.
+            Array.Copy(rom, offset(0x06CF71 + stage * 4), tables, target, 4);
+            tables[target + 4] = rom[offset(0x06D010 + stage)];
+            // $01:E19D reads the three closing rows by stage.
+            Array.Copy(rom, offset(0x06E3BD + stage * 6), tables, target + 5, 6);
+        }
+        // $01:E24B reads six opening maps by the masked parameter.
+        Array.Copy(rom, offset(0x06E519), tables, 8 * 11, 10 * 12);
+        using (var sha = SHA256.Create())
+            if (BitConverter.ToString(sha.ComputeHash(tables)).Replace("-", "") !=
+                "A23A1A4B6FF3338472AD8D62589852F56BBE36AA4164EB647A3579FC3217CA2D")
+                throw new InvalidDataException("Unsupported X2 Hunter room data.");
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllBytes(Destination, tables);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X2HunterSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx</X2HunterSource>
+  </PropertyGroup>
+  <Target Name="IncludeX2HunterRooms" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX2HunterRooms">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X2HunterRooms.bin" LogicalName="Levels/X2/HunterRooms.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X2HunterRooms.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadX2HunterRooms" Inputs="$(X2HunterSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)X2HunterRooms.bin">
+    <ExtractX2HunterRooms Source="$(X2HunterSource)" Destination="$(IntermediateOutputPath)X2HunterRooms.bin" />
+  </Target>
+</Project>

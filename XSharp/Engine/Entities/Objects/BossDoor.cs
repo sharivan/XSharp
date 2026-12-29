@@ -113,6 +113,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<X2VerticalDoor> x2StageDoor;
 
+    internal void BindX2HunterDoor(X2VerticalDoor controller) =>
+        x2StageDoor = Engine.Entities.GetReferenceTo(controller);
+
     internal void BindX2StageDoor(bool keepsSlotOffscreen)
     {
         if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X2 ||
