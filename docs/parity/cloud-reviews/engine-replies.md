@@ -5482,3 +5482,57 @@ inside the two cyan and white windows. Fresh Kaiser bursts and
 restored bursts differ on layer selection. [B167](b167-x1-fire-wave.md)
 gives a charged Fire Wave kill on 87 from −40 and a four-HP boundary
 at +88 on age 53. These checks do not establish full scene parity.
+
+### December 29 · R32, R37, R39, R40 and the Doppler rooms
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+These are separate controls. Each visit count starts in its own
+fixture. Managed comparisons use b278f85d with the unrelated
+`X3GravityWellLightTests.cs` excluded after CS0103.
+
+* **[R32 / B180](b180-buster-managed.md)**. In 342 overlaps,
+  matching `PlayerBuster` yields 1/1/2 for each of the 16 bosses.
+  Holding `PlayerProfile` fixed and choosing Custom, X1, X1Strict or
+  the other game's buster yields 1/2/3. ID $01 leaves 23 versus 22
+  from 24 HP. A second Hit costs zero more. Record the firing profile
+  to distinguish these cases. The reported profile remains unknown.
+* **[R37 / B185](b185-escanail-order.md)**. Both walls give support
+  on 15–23 at $0A04 bit 2. The fixed pass $03:8F3F → $03:8FE9
+  precedes queue 6 even during departure. On 20, right (192,80)
+  and left (63,80) have X piece 0 at OAM 16 before head piece 4
+  at 28, both priority 2. Plain X wins 299/299. With mask $0E
+  the four fixed parts win 35/110/27/130. Moving only the enemy
+  to queue 2 reverses every overlap. The OAM rule also fits R31.
+* **[R39 / B187](b187-volt-upper.md)**. At $3C:BCF4, visit 165,
+  left port offsets are (+12,−15), (+20,−15), (+16,−8). Right
+  gives (−12,−15), (−20,−15), (−16,−7). `Start` reads the opposite
+  coordinate half. Seeds 3/14/24 and 14/3/24 agree. On 331 the
+  CPU submits image 11 while the compiled control shows 10.
+* **[R40 / B188](b188-volt-claw.md)**. $1A/04 allocates on 171.
+  Active samples from 173 through 304 read $06:E667 = $80 at
+  $04:CF0E. Pellet mode 4 and HP 6 versus mode 8 and HP 3 in the
+  compiled receiver. At 304, Y is 559 versus 538 with contact
+  on 218 in both controls.
+* **[R42–46 and R48](b195-doppler-objects.md)**. Both $48 subtypes,
+  $02/05, $5E/00 and diagnostic $5F/08 pass `StageObjectEnabled`.
+  All five lack registry matches and return null. Stage $0D event
+  17 keeps $06/82 in the package with no entity at (1911,2760).
+* **[R47 / B194](b194-doppler-background.md)**. $00:E1B6 uses
+  (floor(X/2)−128, Y−3072). $00:BC85 wraps to 32 padded rows.
+  Undriven source rows differ in 511/609 samples. HalfX alone
+  omits 44,800 left-column rows at negative origins. Repeating
+  scene row zero there matches the 609 columns on this path.
+* **[R48 / B195](b195-doppler-final.md)**. $05:97F1 changes the
+  existing $0D58 to $5F/08 on defeat visit 698. $1F1F and the
+  $FA98 link survive. The three $44 parts join on Kaiser visit 28.
+  Combat begins on 827 at (1972,2688), row 32. No $5F placement
+  is needed.
+* **[R38 / B186](b186-volt-entry.md)**. On the paired Doppler II
+  route $04:A239 keeps image $0A with zero movement on 1657.
+  $04:A1DA selects the fall on 1658. Y first changes on 1659.
+  Scripted `WalkTo` advances (+376,+64) in 1/256 px on the first
+  unsupported tick. The 32 $15 requests run from 1880 through 1942.
+  $3C:B7B0 requests $1A on 1944. From the 1553 seed all 238,720
+  compared bytes across 373 completed visits agree. The two device
+  waits were observed separately. These are request IDs only.
