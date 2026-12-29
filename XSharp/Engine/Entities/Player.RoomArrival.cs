@@ -6,6 +6,7 @@ namespace XSharp.Engine.Entities;
 
 // $00:9F41 saves the shot tiers separately from the player's current
 // charge clock. Only Hyper Charge with a nonzero +BE restores the stock.
+[XSharp.Serialization.Serializable]
 internal readonly record struct X3RoomStock(bool Active, byte First, byte Second, byte Saber);
 
 public partial class Player
