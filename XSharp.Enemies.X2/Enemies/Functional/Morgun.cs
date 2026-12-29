@@ -1,8 +1,12 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -32,6 +36,7 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
     private bool willFire;
     private short vx, vy;
     private ushort jumpY;
+    [NamedSnapshotOnly] private byte body;
     public FixedSingle DeathPlaneY { get; set; } = 0x4F0;
     [Precache]
     internal static void Precache()
@@ -43,8 +48,9 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
     {
         mode = substate = timer = 0;
         vx = vy = 0;
+        body = 0;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         Direction = StartsRight ? Direction.RIGHT : Direction.LEFT;
-        SetOriginalAnimation(8);
     }
     protected override void ThinkOriginalControl()
     {
@@ -58,6 +64,12 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
             Kill();
             return;
         }
+        // $B984 sets, but never clears, the facing bit of the saved
+        // placement. $BC62 latches the body before the script advances.
+        if (StartsRight)
+            Direction = Direction.RIGHT;
+        body = (byte)(Definition.Art.OriginalAnimation.Read(0x06C7F7 + (OriginalAnimation.Flags & 15), true) & 15);
+        CheckTouchingEntities = ControllerAge > 2;
         switch (mode)
         {
             case 0:
@@ -88,14 +100,49 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
         vx = Direction == Direction.RIGHT ? (short) -0x80 : (short) 0x80;
         vy = -0x200;
     }
-    private void Walk()
+    private int BodyByte(int index) => Definition.Art.OriginalAnimation.Read(0x06C805 + 10 * body + index, true);
+
+    protected override Box GetHitbox()
+    {
+        if (ControllerAge < 2) return base.GetHitbox();
+        int x = (sbyte)BodyByte(0), y = (sbyte)BodyByte(1), width = BodyByte(2), height = BodyByte(3);
+        return new Box(x - width, y - height, 2 * width, 2 * height);
+    }
+
+    protected override Box GetCollisionBox()
+    {
+        if (ControllerAge < 2) return base.GetCollisionBox();
+        int x = (sbyte)BodyByte(5), y = (sbyte)BodyByte(6), width = BodyByte(7), height = BodyByte(8);
+        return new Box(x - width, y - height, 2 * width, 2 * height);
+    }
+
+    private CollisionData Sample(int x, int y) => (CollisionData)CollisionAt((x, y));
+
+    // Only the approach and the airborne step enter $08:CD5E. The
+    // descriptor's second half is independent of its damage bounds.
+    private byte MoveBody(bool sweep)
+    {
+        Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
+        var next = Origin + Velocity;
+        if (!sweep)
+        {
+            Origin = next;
+            return 0;
+        }
+        var terrain = new X2TerrainSweep(-Direction.GetHorizontalSignal() * (sbyte)BodyByte(5),
+            (sbyte)BodyByte(6), BodyByte(7), BodyByte(8), BodyByte(9));
+        Origin = terrain.Resolve(Origin, next, -vy, Sample, out byte contacts);
+        return contacts;
+    }
+
+    private byte Walk()
     {
         AdvanceOriginalAnimation();
         int sign = Direction.GetHorizontalSignal() * (substate == 6 ? -1 : 1);
         vx = (short) (vx + sign * 0x10);
-        // $00:D957 and $00:D974 both add $1E to native Y speed. MoveOriginal negates Y.
+        // $00:D957 and $00:D974 both add $1E to native Y speed.
         vy = (short) (vy + 8);
-        MoveOriginal(vx, vy);
+        return MoveBody(substate == 2);
     }
     private void WalkControl()
     {
@@ -110,13 +157,13 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
                 }
                 break;
             case 2:
-                Walk();
-                if (Landed)
+                byte contacts = Walk();
+                if ((contacts & 4) != 0)
                 {
                     mode = 4;
                     substate = 0;
                 }
-                else if (BlockedLeft || BlockedRight)
+                else if ((contacts & 3) != 0)
                 {
                     SetOriginalAnimation(willFire ? 1 : 0);
                     substate = 4;
@@ -172,17 +219,17 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
             case 4:
                 AdvanceOriginalAnimation();
                 vy = (short) (vy - 0x40);
-                MoveOriginal(vx, vy);
-                if (BlockedLeft || BlockedRight)
+                byte contacts = MoveBody(true);
+                if ((contacts & 3) != 0)
                 {
                     Direction = Direction.Oposite();
-                    if (!Landed)
+                    if ((contacts & 4) == 0)
                     {
                         vx = (short) -vx;
                         break;
                     }
                 }
-                else if (!Landed)
+                else if ((contacts & 4) == 0)
                 {
                     if (vy < 0 && (ushort) Origin.Y.Floor() >= jumpY)
                     {
@@ -279,7 +326,9 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
     private void FireOne()
     {
         PlayNativeSound(0x39, "Morgun flame shot"); // $02BB83, before projectile allocation.
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+        IX2ProjectileSlotSource? pool = Engine.CurrentGame == OriginalGame.X2 && Engine.UseOriginalObjectSlots
+            ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+        if (pool is { HasFreeProjectileSlot: false } || !Engine.Entities.TryCreate<MorgunFlame>(out var reference))
         {
             shotIndex += 2;
             return;
@@ -290,8 +339,8 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
         // $02:BBAD flips the facing bit before signing the muzzle offset.
         Direction facing = Direction.Oposite();
         Vector muzzle = Origin + (facing == Direction.RIGHT ? x : -x, y);
-        MorgunFlame shot = Engine.Entities.Create<MorgunFlame>();
-        shot.Origin = muzzle;
+        var shot = reference.Target;
+        shot.Reserve(pool, muzzle);
         shot.Facing = facing;
         shot.NativeX = (short) data.Read(0x06F324 + angle * 4, false);
         shot.NativeY = (short) data.Read(0x06F326 + angle * 4, false);
@@ -316,9 +365,24 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
 }
 
 /// <summary>X2 enemy-projectile 0E, $15:FA1F..FA83. Uses Morgun script 5's
-/// flame-only frames 28..31, rather than a full-body firing pose.</summary>
-internal sealed class MorgunFlame : OriginalAnimatedEnemy
+/// flame-only frames 28..31.</summary>
+internal sealed class MorgunFlame : OriginalAnimatedEnemy, INativeProjectileContact
 {
+    [NamedSnapshotOnly] private SnesObjectSlot slot;
+    [NamedSnapshotOnly] private bool submitted;
+    public OriginalGame ProjectileGame => OriginalGame.X2;
+    public byte NativeProjectileId => 0x0E;
+    public override int ControllerPriority => slot.Address == 0 ? 0 : -100 + (slot.Address - 0x1318) / 64;
+    public override bool OwnsPlayerCollisionPass => slot.Address != 0;
+    public override bool OwnsWeaponCollisionPass => true;
+
+    internal void Reserve(IX2ProjectileSlotSource? pool, Vector origin)
+    {
+        if (pool != null && !pool.ReserveProjectile(this, out slot))
+            throw new InvalidOperationException("Morgun projectile slot changed during reservation.");
+        Origin = slot.Address == 0 ? origin : slot.ApplyFractions(origin.RoundToFloor());
+    }
+
     public MorgunFlame()
     {
     }
@@ -345,6 +409,9 @@ internal sealed class MorgunFlame : OriginalAnimatedEnemy
         Direction = Facing;
         Health = ContactDamage = 3;
         remaining = 90;
+        submitted = false;
+        if (slot.Address != 0)
+            KillOnOffscreen = CheckTouchingEntities = Visible = false;
         Invincible = true;
         HitResponse = HitResponse.IGNORE;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -352,6 +419,15 @@ internal sealed class MorgunFlame : OriginalAnimatedEnemy
     }
     protected override void ThinkOriginalControl()
     {
+        bool native = slot.Address != 0;
+        if (native && ControllerAge == 1) return; // $15:FA1F only sets up the record.
+        int left = native ? Engine.Camera.Left.Floor() : 0;
+        int top = native ? Engine.Camera.Top.Floor() : 0;
+        if (native && X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(), left, top))
+        {
+            Kill();
+            return;
+        }
         if (--remaining == 0)
         {
             Kill();
@@ -359,10 +435,22 @@ internal sealed class MorgunFlame : OriginalAnimatedEnemy
         }
         AdvanceOriginalAnimation();
         MoveOriginal(NativeX, NativeY);
-        Visible = remaining >= 30 || (Engine.FrameCounter & 1) != 0;
+        if (!native)
+        {
+            Visible = remaining >= 30 || (Engine.FrameCounter & 1) != 0;
+            return;
+        }
+        // $15:FA6C uses the previous eligibility before the draw check.
+        if (submitted && Engine.Player is { Alive: true } player &&
+            Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))
+            Hurt(player, ContactDamage);
+        bool request = remaining >= 30 || (ILogicClockSource.GetTick(this) & 1) != 0;
+        if (request)
+            submitted = X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(), left, top);
+        Visible = request && submitted;
     }
     protected override Box GetHitbox()
     {
-        return new(-4, -5, 8, 8); // $06:DF25 = 00,FF,04,04,00.
+        return new(-5, -4, 8, 8); // $06:DF25, center (-1,0) before facing.
     }
 }
