@@ -35,6 +35,9 @@ public sealed class BariteLaser : OriginalAnimatedEnemy, IX2LegacyPlacement
     [field: NamedSnapshotOnly]
     public bool CarrierMounted { get; set; }
     public override bool ReflectCrystalHunter => true; // $07:DED0 retains common initialization's row3.
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.MountedBodyDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+
     [Precache]
     internal static void Precache()
     {
@@ -176,16 +179,15 @@ public sealed class BariteLaser : OriginalAnimatedEnemy, IX2LegacyPlacement
     }
     protected override Box GetHitbox()
     {
-        return Shape(Definition, 0x06CD8A, Direction);
+        return Shape(Definition, 0x06CD8A);
     }
 
-    internal static Box Shape(EnemyDefinition definition, int pointer, Direction facing)
+    internal static Box Shape(EnemyDefinition definition, int pointer)
     {
         var data = definition.Art.OriginalAnimation;
         int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int width = data.Read(pointer + 2, true), height = data.Read(pointer + 3, true);
-        if (facing == Direction.RIGHT)
-            x = -x;
+        // Entity.Hitbox mirrors this left-facing local box once for right mounts.
         return new Box(x - width, y - height, width * 2, height * 2);
     }
 }
@@ -257,6 +259,6 @@ internal sealed class BariteLaserBeam : OriginalAnimatedEnemy
     }
     protected override Box GetHitbox()
     {
-        return BariteLaser.Shape(Definition, 0x06DFF8, Direction);
+        return BariteLaser.Shape(Definition, 0x06DFF8);
     }
 }

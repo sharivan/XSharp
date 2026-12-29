@@ -309,3 +309,41 @@ gun-bearing pose, and controller-only BizHawk comparisons across walls,
 slopes and receiver resistance rows. The host falls back to the authored
 muzzle when a native pose is unavailable. XSharp save/movie consistency
 and original-game frame parity are distinct claims.
+
+## Mounted guns and launch requests (B51, B65)
+
+The wall and ceiling descriptions match two testable examples, Barite
+Laser ($2D, stage 09 event 62) and Refleczer ($44, stage 06 event 14).
+Their initializers at $07:DED0 and $2F:F65B retain class three from
+$00:DA22. The previous host applied the hook defaults, 2 and 4, to
+both bodies. At $08:DAB2 the row at $06:F4C8 instead gives 5 for $0C
+and 1 for $15. This change is confined to positive original X2 attacks
+on the two bodies. Crystal Hunter reflects separately. The beam, bosses,
+invulnerability and other games keep their existing paths.
+
+The USA CPU test runs the weapon and enemy passes at a controlled
+separation. Ordinary contact kills a 4 or 5 HP mount and continues.
+With 6 HP, the survivor has one point, the hook selects retirement
+and the following pass releases it. Both outcomes consume 128 more
+units. The charged tip restores its phase each time and spends 16 per
+overlapping contact, reaching $01:A868 only on the lethal visit. The
+next visit sees no receiver. Neither mount requests a terrain pull.
+
+For stage 03 events 127 and 133 the horizontal offset of the wall
+box is three pixels towards the front. The old host negated it in the
+local box and again at the entity boundary. The ordinary tip reaches
+16 pixels ahead and 10 behind, the charged tip 19 and 13. Refleczer
+reaches 14 or 17 on both sides. The edge itself is included.
+
+The launch command at $08:C4E9 runs after admission and before actor
+activation. Selection $0C gives $FF (no request) or $47 (charged).
+Only the ordinary hook requests $46 at $01:985C. Both initial costs
+are 128 with at least 256 units available. Allocation and energy
+failures issue neither request. The packaged-stage test records the
+single Common request without enabling output. Listening and replay
+of the reported route on Windows remain manual checks.
+
+Run `test_x2_mounted_chain` and `test_x2_selected_launch` from
+`tools/parity` with the private X2 USA image. The managed checks are
+`X2MountedReceiverTests`, `X2StrikeChainSoundTests` and the existing
+Strike Chain contact, pull, retirement and firing timer tests.

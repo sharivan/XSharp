@@ -55,6 +55,11 @@ public abstract partial class BaseEngine
                 .Any(w => w.PlayerOwner == player && !w.MarkedToRemove && (w.Alive || w.Spawning))) return false;
         var slots = X2WeaponPool();
         if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
+        // $08:B720/$B7D3 call $C4E9 after the slot and energy checks,
+        // before activating the hook. Selection $0C uses $FF/$47.
+        // Only the ordinary hook requests its own $46 at $01:985C.
+        if (charged)
+            PlayNativeSound(OriginalGame.X2, 0x47, "Charged Strike Chain", "Player");
         var chain = Entities.Create<X2StrikeChainWeapon>(new { PlayerOwner = player, Charged = charged,
             Origin = player.SpecialWeaponGunOrigin, InitialDirection = player.X2ShotDirection });
         chain.Target.SpawnInSlot(slots);
