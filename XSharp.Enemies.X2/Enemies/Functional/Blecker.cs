@@ -72,6 +72,14 @@ public sealed class Blecker : ContentEnemy, IPlayerSolidContactSource
         Pose(3);
     }
 
+    protected override void OnBroke()
+    {
+        // $03:A7A0 enters $00:DB5C and leaves the event consumed.
+        // Offscreen retirement ($03:A7A4 -> $00:DB4B) rearms the row.
+        Unplace();
+        base.OnBroke();
+    }
+
     private void Pose(int frame)
     {
         BodyFrame = frame;

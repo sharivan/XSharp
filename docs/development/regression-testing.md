@@ -624,3 +624,10 @@ The [Blast Hornet reference](../parity/cloud-reviews/x3-conveyors.md)
 tracks the selected floor probe, displacement, wall correction and state
 exceptions. For the 450 original updates set `XSHARP_TEST_HORNET_CONVEYORS`
 to the private capture directory and run `python -m unittest tools.parity.test_x3_conveyors`.
+
+### X2 ceiling blocks and event lifetime
+
+Run `dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~X2Blecker` and
+`python -m unittest tools.parity.test_enemy_event_lifetime` with the three USA images enabled.
+The [release tests](../parity/cloud-reviews/x2-blecker.md) cover the two slot
+services in each game and all eight Blecker placements through stage rebuild.
