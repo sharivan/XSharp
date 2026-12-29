@@ -71,6 +71,13 @@ public static class X3EnemyRoster
             panel.Place(respawnable: false);
             return panel;
         }, typeof(MineImpactWall));
+        registry.Register(OriginalGame.X3, 0x25, (engine, subtype, origin) =>
+        {
+            if (subtype > byte.MaxValue) return null;
+            var bridge = engine.Entities.Create<BeetleBridge>(new { Origin = origin, SectionCount = (byte)subtype }).Target;
+            bridge.Place(respawnable: false);
+            return bridge;
+        }, typeof(BeetleBridge));
         registry.Register(OriginalGame.X3, 0x27, (engine, _, origin) =>
         {
             var head = engine.Entities.Create<WormSeeker>(new { Origin = origin }).Target;

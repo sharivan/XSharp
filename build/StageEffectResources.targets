@@ -943,6 +943,21 @@
                     data.Write(rom, start, 1 + 4 * rom[start]);
                 }
             }
+            else if (Game == "BeetleBridge")
+            {
+                // X3/03, sets 07 and 08. The complete section is pose zero
+                // in group $40, using transfer $3D and palette $9A.
+                int entry = 0x06F730 + 5 * 0x3D;
+                int list = 0x08D7C9 + word(0x08D7C9 + 2 * 0x3D);
+                if (word(entry + 5) != 0x400 || word(list) != 0xE040)
+                    throw new InvalidDataException("Unexpected bridge transfer.");
+                var tiles = new byte[0x400];
+                decompress(offset(pointer(entry + 2)), tiles);
+                data.Write(rom, offset(0x0CE868), 32);
+                data.Write(tiles, 0, tiles.Length);
+                int start = offset(pointer(pointer(0x0D8000 + 3 * 0x40)));
+                data.Write(rom, start, 1 + 4 * rom[start]);
+            }
             else if (Game == "WormSeeker")
             {
                 // Set 03 leaves the head, shots and links 2..5 resident from
@@ -1272,6 +1287,7 @@
                 : Game == "HellCrusher" ? "9953C5F3F0165F9BB0090004937F0F230F8E19EB6F42BA3B2C0C9E210E0A6EFD"
                 : Game == "FallingCeiling" ? "691A094E254C1E7E267159A880F6E8241500F547E0942E338F0F88C7698FFE21"
                 : Game == "MineImpactWall" ? "98BE6D646FC743FBB63D12D58D76E34F92A42DF34FFBDF6ED3D9DF2A853E5E34"
+                : Game == "BeetleBridge" ? "9D0122F6ECFFCE16A80738249A0814F0B99D7D175383B2133053E38CDBFCE44B"
                 : Game == "WormSeeker" ? "C02D7BA82F053593A1866C34BA736BF09C16D3B9A299C16AE308665D8329469A"
                 : Game == "WormSeekerMotion" ? "C419DEAC4ABC6857BC98F33BB76B9530AD89EBFDD3DFB2E24561D311D5E8CE64"
                 : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
@@ -1327,7 +1343,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="FallingCeiling;MineImpactWall" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
