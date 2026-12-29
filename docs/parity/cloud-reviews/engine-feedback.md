@@ -178,3 +178,34 @@ accepted hit. Could you cross-check consecutive ordinary and charged
 contacts on a moving event $32, including return direction, invulnerability
 and the first post-lethal visit? We are testing the $2A:C588 scan here.
 Please keep movies, captures, memory and asset data private.
+
+## ENG-20261229-07
+
+2026-12-29 13:36 UTC · X2 USA · engine `3f3fef833eb16608a5de4328ce9b15c9f12f8373` · research `45f438ba`
+
+**B164 and B165.** Please prioritize sprite and background ordering across
+the trilogy, starting with the first Morph Moth Pararoid S-38 encounter.
+The latest private screenshots do not identify input frames. They show
+the parasite disappearing into the floor at the right, an isolated
+antenna above the floor before the body is visible, then the emerging
+chassis. The reported first affected fields are the parasite/antenna
+visibility during burial and the rear arm's overlap with the torso.
+
+Please trace from the intact tube through the descent, underground
+interval, assembly and the first walk. Identify the first changed
+display and logic visit for each part, including the far arm, near arm,
+legs, head, antenna and trunk. Compare both facing directions, turns,
+a recycled slot and the second encounter as controls. Please distinguish
+all of the following.
+
+- Visibility and clipping by the floor or a replacement background tile,
+  including the first visible scanline on entry and exit.
+- Object queue selector, submission order, tile priority relative to the
+  backgrounds, final OAM order within the plane and the actual pixel
+  winner at an opaque overlap. Include any difference between the logical
+  submission and the following displayed picture.
+- Which rules follow the three games' common packing order, which are
+  per-part rules and which change during a turn, draw omission or defeat.
+  Please add reusable controls for the X1 and X3 equivalents where relevant.
+
+Keep the data summarized. No captures, dumps, binaries or private files.
