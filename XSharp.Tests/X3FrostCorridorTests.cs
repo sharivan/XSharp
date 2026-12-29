@@ -25,6 +25,8 @@ public sealed class X3FrostCorridorTests
 
     // Rebuild only the inputs consumed from $9C54 on. No observed CPU
     // work, device counts or post-transfer lengths enter the scheduler.
+    internal static byte[] SetupCrossing() => Setup(Tasks.Single(row => row[0] == 160));
+
     private static byte[] Setup(int[] row)
     {
         byte[] m = X3MeterClockTests.Setup([21, 22, 0, 14, 90, 2, 2]);

@@ -1,0 +1,214 @@
+"""Generate private inputs for X3TaskClockCaptureTests from verified CPU visits.
+
+Only the ordinary $9987..$9C54 prefix uses an instruction count. The C#
+clock must determine list, CX4, interrupt, DMA and resume work independently.
+"""
+from base64 import b64encode
+from copy import deepcopy
+from itertools import repeat
+import json
+from struct import unpack_from
+
+from compare_movie_scene import BUTTONS, controls
+from linux_movie_audit import require
+from linux_x3_task_clock import RAM, collect, private, review_samples
+from test_x2_airborne_buster_work import PlayerTrace, cost
+from test_x3_sprite_list_work import SpriteTask
+from test_x3_task_resume import asm
+
+
+def joy1(folder, ref):
+    keys = controls(folder / "recording.bk2", dict(movieSha256=ref["movie_sha256"].lower(), inputs=ref["inputs"]))
+    bits = [BUTTONS[name] for name in ("B", "Y", "Select", "Start", "Up", "Down", "Left", "Right", "A", "X", "L", "R")]
+    return [0] + [sum(0x8000 >> i for i, mask in enumerate(bits) if pad & mask) for pad in keys[1:]]
+
+
+def setup(image, ram):
+    require(len(ram) == RAM and ram[0x2000:0x2624] == asm.read(image, 0x088000, 0x624) and
+            ram[0x26A0:0x27EF] == asm.read(image, 0x00D770, 0x14F), "Unexpected relocated code")
+    p = SpriteTask(image)
+    p.calls.clear()
+    p._ram = dict(enumerate(ram, 0x7E0000))
+    p.waits = repeat(0)
+    return p
+
+
+def entry(event, phase):
+    origin, short = phase
+    line = (event.v - 225) % 262
+    h = event.tick - origin - line * 1364 + 4 * (short and line > 15)
+    return dict(Start=event.tick, V=event.v, H=h, Odd=short ^ (event.v < 225))
+
+
+def memory(p, start, count):
+    return bytes(p._ram.get(0x7E0000 + i, 0) for i in range(start, start + count))
+
+
+def prefix(p, first, second):
+    require(p.s == 0x13D and p.d == 0 and p.db == 6 and p.p & 0x34 == 0x34 and
+            p.word(0x30) == 3 and p.byte(0x9CE) == 255 and not p.calls, "Expected the active main task")
+    p.entries.clear()
+    p.trace = PlayerTrace(p)
+    p.run(0x9987, stop=(0x9C54,), limit=45000)
+    clocks = sum(cost(*op, dest) for op, dest in zip(p.trace.operations, p.trace[1:] + [p.pc]))
+    require(p.pc == 0x9C54 and p.s == 0x13B and p.word(0x13C) == 0x998B and
+            not any((a & 0xFFFF) == 0x420B for a, _ in p.writes), "Unsupported main task work")
+    p.trace = []
+    linked = bytes(p.byte(0x7EFA02 + 5 * i) for i in range(151))
+    return dict(Front=clocks, Memory=b64encode(memory(p, 0, 8192)).decode("ascii"),
+                Links=b64encode(linked).decode("ascii"), First=first, Second=second)
+
+
+def visits(folder, ref, events, beam, image, pad):
+    samples = review_samples(ref)
+    if ref["movie"] == "Frost Shield.bk2":
+        samples = sorted(samples + [722, 732, 735])
+    starts = [e for e in events if e.pc == 0x9987]
+    with (folder / "tasks.bin").open("rb") as stream:
+        for n, start, vector, _ in collect(events, samples):
+            index = starts.index(start)
+            stream.seek(index * RAM)
+            p = setup(image, stream.read(RAM))
+            p.s, p.p, p.a, p.x, p.y, p.d, p.db = start.sp, start.p, start.a, start.x, start.y, start.d, start.b
+            require((p.byte(0x9CB), p.byte(0x9CC), p.byte(0x9CF)) == (start.task, start.logic, start.nmi),
+                    "Unexpected task snapshot")
+            state = prefix(p, pad[n+1], pad[n+2])
+            following = starts[index+1]
+            require(following.frame == n + 1 + bool(vector.post), "Incomplete return interval")
+            joy = unpack_from("<HHH", stream.read(RAM), 0xA8)
+            active = events[events.index(start):events.index(following)]
+            camera, = [r for r in active if r.pc == 0x9C54]
+            counts = [sum(r.pc == pc for r in active) for pc in (0x7E26B6, 0x7E26D8, 0x7E26E5)]
+            final = next(r for r in reversed(active) if r.pc == 0x7E26E5)
+            require(counts[0] == 1 and min(counts) > 0, "Unexpected CX4 call")
+            yield dict(Sample=n, **entry(start, beam[n]), **state, Camera=camera.tick,
+                       Pages=counts[1], Reads=counts[2], Poll=final.tick, Pc=vector.stackPC,
+                       Stack=vector.sp + 4, Held=bool(vector.post), Vector=vector.tick, Next=following.tick, Joy=joy)
+
+
+def post(p, pad, pc):
+    p.put(0x4218, pad, 2)
+    p.put(0x2142, p.byte(0x7EFFFE))
+    p.interrupt(pc)
+
+
+class BeforeVector:
+    """Disambiguate repeated visits to the same instruction in the sprite lists."""
+
+    def __init__(self, cpu, edge):
+        self.cpu, self.edge = cpu, edge
+
+    def __contains__(self, pc):
+        p, e = self.cpu, self.edge
+        return pc == e.stackPC and (p.s, p.x, p.y, p.a, p.d, p.db, p.p) == (
+            e.sp + 4, e.x, e.y, e.a, e.d, e.b, e.stackP)
+
+
+def changes(p, stream):
+    expected, actual = stream.read(8192), memory(p, 0, 8192)
+    require(len(expected) == 8192, "Missing low WRAM sample")
+    return {i for i in range(8192) if not 0x100 <= i < 0x300 and expected[i] != actual[i]}
+
+
+def continuation(p, stream, events, pad, cameras):
+    """Resume the positive control from the first interrupted CPU pass.
+
+    Observed vectors position the CPU for *later* actor inputs only. The
+    managed clock has no vector input and must predict every admission,
+    including the last STZ. No later memory sample is imported.
+    """
+    vectors = {e.frame - 1: e for e in events if e.pc == 0x1FF3}
+    n = 733
+    stream.seek(n * 8192)
+    while True:
+        edge = vectors.get(n)
+        if edge and edge.post:
+            p.run(0x9C54, stop=BeforeVector(p, edge), limit=45000)
+            # The video sample can precede completion of the interrupted
+            # pointer store. The CPU has finished it on vector entry.
+            expected = {0x1C, 0x1D} if edge.stackPC == 0x038FB7 else set()
+            require(changes(p, stream) == expected, f"Unexpected interrupted state at {n}")
+            post(p, pad[n+1], edge.stackPC)
+            p.run(edge.stackPC, stop=(0x8103,), limit=45000)
+            n += 1
+        else:
+            p.run(0x9C54, stop=(0x8103,), limit=45000)
+        # STZ $09CE starts before the vector and finishes after sampling.
+        expected = {0x09CE} if edge and edge.stackPC == 0x8131 else set()
+        require(changes(p, stream) == expected, f"Unexpected resumed state at {n}")
+        if n == 828:
+            break
+        n += 1
+        post(p, pad[n], 0x8103)
+        p.run(0x8103, stop=(0x9987,), limit=65000)
+        yield dict(Sample=n, **prefix(p, pad[n+1], pad[n+2]), Camera=cameras.get(n, 0))
+
+
+def continuous(folder, events, beam, image, pad):
+    """Use only the startup state and pad log up to the first missed post.
+
+    At startup the pause-close handler is suspended. Resume via the actual
+    scheduler with its four short-call frames, including the menu dispatch.
+    One ordinary post per input should first disagree at the command boundary.
+    """
+    p = setup(image, (folder / "initial.bin").read_bytes())
+    require(p.word(0x30) == 0x302 and p.word(0x34) == 0x12B and
+            [p.word(i) for i in (0x12F, 0x135, 0x137, 0x13C)] == [0xCCDE, 0xCB2A, 0xC5DA, 0x998B],
+            "Expected a suspended pause close")
+    p.calls = [("RTS", s) for s in (0x13B, 0x136, 0x134, 0x12E)]
+    p.s, p.x, p.y, p.a, p.p = 0x2FF, 0xFF, 6, 0x100, 0x36
+    starts = {r.frame: r for r in events if r.pc == 0x9987}
+    cameras = {r.frame: r.tick for r in events if r.pc == 0x9C54}
+    with (folder / "scene-memory.bin").open("rb") as stream:
+        for n in range(735):
+            if n:
+                # Ready communication port and a single normal display grant.
+                post(p, pad[n], 0x8103)
+                p.run(0x8103, stop=(0x9987, 0x80FB), limit=60000)
+                if p.pc == 0x80FB:
+                    p.run(0x80FB, stop=(0x8103,))
+                elif n < 13:
+                    p.run(0x9987, stop=(0x8103,), limit=64000)
+                else:
+                    state = prefix(p, pad[n+1], pad[n+2])
+                    if n <= 733:
+                        # The measured phase is used once. Later hooks are checks only.
+                        initial = entry(starts[n], beam[n]) if n == 13 else {}
+                        yield dict(Sample=n, **initial, **state, Camera=cameras.get(n, 0))
+                    if n == 733:
+                        interrupted = deepcopy(p)
+                    p.run(0x9C54, stop=(0x8103,), limit=50000)
+            expected = stream.read(8192)
+            actual = memory(p, 0, 8192)
+            # The interrupted idle-loop PC and saved flags can vary with
+            # physical phase. Exclude the entire task and scheduler stack.
+            if n < 733:
+                require(actual[:0x100] == expected[:0x100] and actual[0x300:] == expected[0x300:],
+                        f"Earlier disagreement at display {n}")
+            elif n == 733:
+                changes = {i for i in range(8192) if not 0x100 <= i < 0x300 and expected[i] != actual[i]}
+                require(changes == {0x30, 0x31, 0xE4, 0xE9, 0xEA, 0xEB, 0xEC, 0x9CE},
+                        "Unexpected first task boundary")
+            else:
+                x = slice(0x111C, 0x111F)
+                require(int.from_bytes(expected[x], "little") == 492592 and
+                        int.from_bytes(actual[x], "little") == 493632 and
+                        actual[0x9DC:0x9DF] != expected[0x9DC:0x9DF], "Missing extra update")
+        yield from continuation(interrupted, stream, events, pad, cameras)
+
+
+def export(folder, ref, events, beam, target):
+    """Write test inputs only to a fresh directory outside version control."""
+    output = private(target) / folder.name
+    output.mkdir(mode=0o700, parents=True)
+    image = (folder / "source.sfc").read_bytes()
+    pad = joy1(folder, ref)
+
+    def write(name, rows):
+        with (output / name).open("x", encoding="ascii") as stream:
+            for row in rows:
+                stream.write(json.dumps(row, separators=(",", ":")) + "\n")
+
+    write("visits.jsonl", visits(folder, ref, events, beam, image, pad))
+    if ref["movie"] == "Frost Shield.bk2":
+        write("continuous.jsonl", continuous(folder, events, beam, image, pad))

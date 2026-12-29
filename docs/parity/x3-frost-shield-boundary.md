@@ -1,5 +1,112 @@
 # X3 Frost Shield task return and HP holds
 
+## December 29 follow-up from the original pause
+
+The **first lost post is at the return from command zero**. The interrupt
+vector on the way to display 734 preserves PC $03:8DF0, S=$0134 before
+stacking, A=$00B1, X=1, Y=0 and P=$B5. The [Linux observer](../../tools/parity/linux_x3_task_clock.py)
+reads the stack at $00:1FF3, before the next JSL can overwrite the PC.
+The game still has $09CE=$FF. The handler reads the controllers, returns
+to the interrupted task, and its later acknowledgement consumes that post.
+X, the camera and the two shots do not get an extra turn at 734.
+
+The [CPU control](../../tools/parity/x3_task_work.py) starts with the
+initial WRAM and suspended menu call stack. It runs the original scheduler
+and movie inputs with ready ports and one ordinary grant per display. All
+7,680 low-WRAM bytes outside the two stack pages match the reference on
+every display from 0 through 732. At 733 only $30–31, $E4, $E9–EC and
+$09CE disagree. The control has already returned to idle. At 734 it
+advances X and reaches 493632 in the second shot instead of 492592.
+
+The [managed clock](../../XSharp.Tests/X3TaskClockCaptureTests.cs)
+starts at the first player update, $00:9987 at tick 6,691,283,446
+(display 13, V234 H650 in master clocks). The CPU probe supplies the work
+through the actor and camera passes, live slot contents and event links.
+The clock then computes incoming events, meters, list order, CX4 work,
+polling, interrupts, DMA and the next task fetch. No measured poll count,
+hold flag or later phase drives that calculation.
+
+| Work from the actual startup state | 722 | 733 |
+| --- | ---: | ---: |
+| Intrinsic CPU clocks from $9987 to $9C54 | 253,544 | 278,306 |
+| Intrinsic CPU clocks from $9C54 to the last poll with ports ready | 45,384 | 46,526 |
+| Of which meter work | 14,326 | 14,326 |
+| Submissions | 14 | 14 |
+| OAM entries examined and accepted, with 16 reserved | 54 | 63 |
+| CX4 device cycles | 7,948 | 8,899 |
+| Unsuccessful polls at $26B6 / $26D8 / $26E5 | 0 / 13 / 117 | 0 / 5 / 134 |
+| Bytes transferred in preceding normal post | 640 | 544 |
+| Bytes transferred in next normal post | 800 | 1,920 |
+
+The table counts unsuccessful reads. Including each successful read,
+the three loops have 1 / 14 / 118 visits at 722 and 1 / 6 / 135 at 733.
+At $7E:26E5 the observer sees 118 visits before the display boundary
+and 17 after it. The last of those 17 succeeds. At 789 the split falls
+inside the page loop (5 + 1 visits), followed by 152 command reads.
+At 827 all 7 page reads and 101 command reads precede the boundary.
+
+The earlier [two-shot control](#two-shots-with-the-camera-and-actors-running)
+began after a different room history. In the actual run the palette
+controllers still occupy $1818 and $1838. The difference before $9C54
+at 733 includes 5,816 more clocks before $DA08 and 2,648 more in the
+small-effect pass. Both meter selectors $1F22 and $1F23 are zero. The
+game builds both meters, with HP 21 of 22 and Frost Shield energy 25 of
+28. At the measured $9C54 phase, setting just those two selectors to
+two cuts the meter work to 1,250 clocks and the task advances. A transfer
+queued for the next ordinary post cannot explain the interruption.
+
+The clock predicts no blocked post through 732. At 733 the successful
+read begins at tick 6,948,932,738. NMI is accepted on the RTL at
+6,948,932,924 and the first vector instruction runs 62 clocks later.
+The blocked handler takes 20 unsuccessful JOY reads. The next $9987
+fetch is at 6,949,318,244 on display 735.
+
+After that first prediction the **CPU reference** uses the observed
+interrupt contexts to generate later actor inputs. It resumes the same
+state without importing later WRAM. Two stores span the display sample.
+At 756 the completed pointer store changes $1C–1D before vector entry.
+At 827 the completed STZ clears $09CE. All other low-WRAM bytes outside
+the stack pages agree through 828. The managed clock carries its original
+phase over 802 tasks and predicts the 14 blocked posts and the next
+fetch at 6,982,906,316 on 829. At 789 a longer command with no map
+transfer saves $03:8DF0 again. At 827 the saved $00:8131 is already
+past the STZ. The next task starts on 828.
+
+This is a timing regression. The managed engine still needs its own
+actor work and complete room state before applying this clock to
+ordinary playback. The experiment supplies no pacing or state corrections.
+
+### Independent research cross-check
+
+The [paired review at 383e0e80](https://github.com/sharivan/XSharp/blob/383e0e80b20363e56f21c221a10a404d84e19ec9/docs/parity/cloud-reviews/p02-frost-interrupt.md)
+compares normal playback and individual advances. At the same $7E:2000
+callback all seven entries in its table match this separate normal run
+for saved PC and P, X, S, V/H, post, descriptor cursor and tile cursor.
+The jump from the vector to this callback takes 32 clocks. Displays 784
+and 788 interrupt the lists at $03:8FA7 and $03:8FDF. At 2911 and 4012
+the CPU has already returned from the command and holds at $00:817F.
+At 828 it has reached $00:8131 and the post is clear.
+
+The [actor breakdown](https://github.com/sharivan/XSharp/blob/383e0e80b20363e56f21c221a10a404d84e19ec9/docs/parity/native-x3-frost-post/README.md)
+also gives 324,832 intrinsic clocks from $9987 to the first $26E5 read
+at 733, agreeing with 278,306 + 46,526 here. Its independent controls
+isolate a 2,340-clock saving from removing the two palette owners.
+Other effects and earlier work still contribute to the corridor gap.
+The [five item transactions](https://github.com/sharivan/XSharp/blob/383e0e80b20363e56f21c221a10a404d84e19ec9/docs/parity/native-x3-frost-items/README.md)
+account for 37 active player visits to action $18. The first award
+after contact at 763 is on 767 and the player is free on 769. This
+item hold runs while gameplay counters advance.
+
+### Verification on Linux
+
+All six fresh runs matched the recorded player and WRAM hashes across
+11,455 samples. The observer checked 38 interrupt vectors, including two
+controls where the task advances. Each launch logged one Waterbox hash
+warning and two X11 BadMatch warnings. The memory checks passed, and
+this run makes no claim about the display output. The focused Python
+suite passed 78 tests. The isolated .NET clock and corridor suite passed
+32 tests with the private workload present and no skips.
+
 ## What the existing samples show
 
 The [December 27 measurement](handoff-2026-12-27/metrics.csv) has 5,516
@@ -44,7 +151,7 @@ The successful $7E:26E5 poll, mask, untaken branch, shadow reload and
 $4200 restore cost 142 CPU master clocks. NMI is disabled through the
 store. An edge already pending at restoration can be accepted on the
 44-clock RTL. The [following stack observation](../../tools/parity/test_x3_nmi_context.py)
-supports **inferred** PC $03:8DF0, S=$0134, A=$00B1, X=1, Y=0 and P=$B5.
+supported the inference of PC $03:8DF0, S=$0134, A=$00B1, X=1, Y=0 and P=$B5.
 The JSL to the [empty consumer](native-code/x3/x3-shared-05a216.md)
 reused the PC bytes with $03:8DF3. Returning from that consumer would
 instead leave A low zero and Z set.
@@ -74,8 +181,9 @@ line 224 H1192 the successful command poll reaches the RTL interrupt.
 At H1190 the JSL is already complete at acceptance. From $00:998C at
 line 224 H1062–1096 the return PC is $00:817F. A start on line 223 H1104
 takes the interrupt before the STZ and H1102 takes it on the STZ. These
-phases are synthetic. No capture provides the absolute command completion
-time. The clock assumes IRQ masked and no HDMA. It models the blocked
+phases are synthetic. The December 29 measurements above establish the
+successful poll and entry into the interrupt. The clock assumes IRQ
+masked and no HDMA. It models the blocked
 NMI including both pad histories and RTI.
 
 ## From the sprite lists to the command
@@ -125,8 +233,8 @@ before the lift. With four, five or six dust entries the CPU needs
 After the interrupt the remaining path costs 4,018 clocks to the poll
 in each case. The different starting phases in this test illustrate why
 the recorded return words alone cannot supply the phase at Frost 733.
-The meter calls below cover setup with no boss bar. The live CX4 busy
-intervals still need independent timing evidence.
+The meter calls below cover setup with no boss bar. The Linux run
+also checks the live CX4 polling loops.
 
 ## Incoming columns and the meter calls
 
@@ -266,11 +374,11 @@ values with neither page resident are 46,570 and 46,572. The chained
 control has 63,464 clocks available in those two cases. A lost post
 by itself does not identify the call interrupted.
 
-These are controlled estimates for a populated room. They leave the
-first held post **unexplained**. In particular the initial RNG,
-previous slot contents, prior palette and port work, exact device phase
-and any other active actors are independent inputs. No measured delay
-or frame-specific exception is inserted into gameplay.
+These controlled estimates for a populated room omit the initial RNG,
+previous slot contents, prior palette work and other active actors.
+The December 29 measurement above starts with the recording's actual
+state. No measured delay or frame-specific exception is inserted into
+gameplay.
 
 ## From the acknowledgement to the next task
 
@@ -361,19 +469,25 @@ weapon orders, callback and countdown round trips, early cap, abort,
 release, pose, motion and profile isolation.
 
 ```sh
-export XSHARP_MUTE_AUDIO=1
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~X3TaskResumeClock|FullyQualifiedName~X3CameraStrip|FullyQualifiedName~X3EventClock|FullyQualifiedName~X3FrostCorridor|FullyQualifiedName~X2Cx4SpriteWork|FullyQualifiedName~X2SpriteCommandClock|FullyQualifiedName~X3MeterClock|FullyQualifiedName~X3SpriteListClock|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
-(cd tools/parity && python3 -B -m unittest test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary test_x3_frost_corridor test_movie_scene_actors_x3 test_x3_sprite_list_work test_x3_meter_work test_x3_event_work)
+export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
+python3 -B tools/parity/linux_x3_task_clock.py "$XSHARP_TEST_X3_CAPTURES" --all-x3 \
+    --capture --emulator "$EMUHAWK" --movies "$XSHARP_TEST_MOVIES" \
+    --rom "$XSHARP_TEST_ROM_X3" --cx4 "$XSHARP_TEST_CX4" --work "$XSHARP_TEST_X3_CLOCK"
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TaskClockCapture|FullyQualifiedName~X3TaskReturnClock|FullyQualifiedName~X3TaskResumeClock|FullyQualifiedName~X3CameraStrip|FullyQualifiedName~X3EventClock|FullyQualifiedName~X3FrostCorridor|FullyQualifiedName~X2Cx4SpriteWork|FullyQualifiedName~X2SpriteCommandClock|FullyQualifiedName~X3MeterClock|FullyQualifiedName~X3SpriteListClock|FullyQualifiedName~PlayerWeaponSchedulingTests|FullyQualifiedName~X3HealthRecovery|FullyQualifiedName~X3HeartTank|FullyQualifiedName~MovieSceneTraceTests|FullyQualifiedName~FrostShield|FullyQualifiedName~X3MovieProjectile'
+(cd tools/parity && python3 -B -m unittest test_linux_x3_task_clock test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary test_x3_frost_corridor test_movie_scene_actors_x3 test_x3_sprite_list_work test_x3_meter_work test_x3_event_work)
 ```
 
-Source-dependent checks use XSHARP_TEST_ROM_X3 with the reviewed image.
-The cloud checks also use published tables and synthetic inputs. With the
-private data on Windows, set XSHARP_TEST_X3_CAPTURES and XSHARP_TEST_ROM_X3,
-rerun the conditional checks and capture all six scenes unpaced and muted.
-Check every missing $18 owner, obtain the entrance phase, CX4 busy polls,
-cache and HDMA activity independently, then compare 722–735, 789, 827–828,
-2910–2912, 4011–4012 and both Catfish controls. The 23 other sprite
-interruptions and the remaining display configurations need their own
-work paths. Neither the first disagreement nor complete scene parity is
-certified. Full parity still requires frame zero and every input, all
-player, camera and entity states including invisible and logical actors.
+Use fresh private capture and work folders outside Git. The observer
+runs the six recordings in Linux BizHawk 2.11, BSNESv115+, at 100% with no
+frame skip or sound. Only the three with task boundaries receive extra
+CPU hooks. With existing verified
+captures, omit the options from `--capture` through `--cx4`. The broader
+tests also read the other three X3 WRAM streams produced by the
+[ordinary observer](../../tools/parity/linux_wram_reference.py). The
+Windows graphical runner is separate. Compare before and after each
+held post including 2910–2912, 4011–4012 and both Catfish controls.
+Keep the scene verification open until ordinary engine playback accounts
+for each actor, command, interrupt path and display configuration.
+Full parity still requires frame zero and every input, all player, camera
+and entity states including invisible and logical actors, animation,
+layers and order within each layer.
