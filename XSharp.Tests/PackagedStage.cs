@@ -3,6 +3,7 @@ using Moq;
 using Moq.Protected;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
@@ -30,7 +31,7 @@ internal sealed class PackagedStage : IDisposable
 
     public BaseEngine Game { get; }
 
-    public PackagedStage(bool originalSlots, bool keepFrames = false)
+    public PackagedStage(bool originalSlots, bool keepFrames = false, bool nativeCameraBounds = false)
     {
         var mock = new Mock<BaseEngine> { CallBase = true };
         Game = mock.Object;
@@ -63,7 +64,7 @@ internal sealed class PackagedStage : IDisposable
             update = typeof(BaseEngine).GetMethod("OnFrame", Instance)!.CreateDelegate<Func<bool>>(Game);
             finish = typeof(BaseEngine).GetMethod("CompleteLogicalFrame", Instance)!.CreateDelegate<Action<bool>>(Game);
             Game.UseOriginalObjectSlots = originalSlots;
-            foreach (var module in SandboxContent.CreateModules(nativeDust: originalSlots))
+            foreach (var module in SandboxContent.CreateModules(nativeCameraBounds: nativeCameraBounds, nativeDust: originalSlots))
                 Game.Content.RegisterModule(module);
         }
         catch
@@ -78,7 +79,10 @@ internal sealed class PackagedStage : IDisposable
 
     public void LoadX3(int stage, ushort checkpoint) => Load(OriginalGame.X3, stage, checkpoint);
 
-    private void Load(OriginalGame game, int stage, ushort checkpoint, bool levelTest = false)
+    public void LoadMovie(BizHawkStart start) =>
+        Load(start.Game, start.Stage, checked((ushort)MovieSceneTrace.StartupCheckpoint(start)), true, start);
+
+    private void Load(OriginalGame game, int stage, ushort checkpoint, bool levelTest = false, BizHawkStart? movie = null)
     {
         // Use the data files under the same logical names as the optional
         // package. A silent stream satisfies the legacy shot sound lookup.
@@ -101,7 +105,10 @@ internal sealed class PackagedStage : IDisposable
         // The asset projects also mount the generated stage banks at build time.
         foreach (string resource in GetType().Assembly.GetManifestResourceNames())
         {
-            if (!resource.StartsWith($"Objects/{game}/", StringComparison.Ordinal) || names.Contains(resource)) continue;
+            bool stageObject = resource.StartsWith($"Objects/{game}/", StringComparison.Ordinal);
+            bool weaponBank = resource.StartsWith($"Weapons/{game}/", StringComparison.Ordinal)
+                && resource.EndsWith(".bin", StringComparison.Ordinal);
+            if ((!stageObject && !weaponBank) || names.Contains(resource)) continue;
             names.Add(resource);
             data.Setup(a => a.GetManifestResourceStream(resource)).Returns(() => GetType().Assembly.GetManifestResourceStream(resource)!);
         }
@@ -113,6 +120,8 @@ internal sealed class PackagedStage : IDisposable
             OriginalGame.X3 => Engine.Players.PlayerProfile.X3,
             _ => Engine.Players.PlayerProfile.X2
         };
+        if (movie != null && game is OriginalGame.X2 or OriginalGame.X3)
+            Game.PlayerPhysics = Game.PlayerPhysics with { AllowHeldDashGroundJumps = false };
 
         var file = NativeStageFiles.Resolve(Path.Combine(root, "XSharp.LevelSandbox", "Assets", "Levels", game.ToString(), $"{stage:00}.xlevel"));
         var level = LevelDefinition.FromFile(file);
@@ -120,6 +129,10 @@ internal sealed class PackagedStage : IDisposable
         // level. A real campaign keeps ownership of its progression.
         GameManager manager = levelTest
             ? new LevelTestGameManager(level)
+            {
+                InitialCheckpoint = movie == null ? (ushort)0 : checkpoint,
+                ShowX1IntroPassword = movie != null && MovieSceneTrace.SupportsX1IntroPassword(movie)
+            }
             : new CampaignGameManager(game.ToString(), [level], level.Id) { SourceGame = game };
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(Game, manager);
         Game.LoadLevel(level, checkpoint);

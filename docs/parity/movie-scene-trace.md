@@ -30,6 +30,31 @@ The two [reset runs](x2-opening-entry.md#power-on-reference-on-linux-29-december
 are separate. These checks establish the original observations. Engine state,
 rendering, hidden actors and display order still need independent comparisons.
 
+## Running the logical host without a graphics device
+
+Build `XSharp.Tests` in Release with its local resources. Keep that build and
+the stage packages unchanged during a batch. For example, in a shell with the
+private paths set, run
+
+```sh
+python tools/parity/run_packaged_movie_scene.py \
+    --movies "$XSHARP_TEST_MOVIES" --output "$PRIVATE/new-traces"
+```
+
+Use `--movie` instead of `--movies` for one recording. The runner validates
+each input against the inventory and launches an isolated, muted test host
+for each supported start. It checks the input hash again at the end.
+The host writes one compressed trace from sample zero through the last input.
+The parent can compare against `--captures` after all launches have finished.
+The optional capture directory and expected fields never enter the replay.
+Keep all outputs, including the build manifest, failure receipts and partial
+files, outside Git.
+
+An input without an initial stage state gets a failure receipt. It needs a
+separate startup path. Passing the logical replay does not exercise the DX9
+composition, sound device, or every original field. Review the missing data
+and first differences in the private report before changing gameplay.
+
 ## Running on Windows
 
 Build the Release hosts in a checkout with the standard sandbox assets. The
