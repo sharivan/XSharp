@@ -8,7 +8,7 @@
     "native_placements.py": "fe43586f0e1389dc99828a2ff407017ba280730620d5dbce9060c578ee839937",
     "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
     "test_x2_bank01_pickups.py": "404f76bec7a5e226b861c7779bb4fe9a82939b4b2ab30f620be062c6fcb80d2f",
-    "test_x2_bank02_actors.py": "cb6138aa2ec5cc095c1c4541deaf654502305440552adba32116e86af0ef795a",
+    "test_x2_bank02_actors.py": "c66ea4cbe22fbd14f521c64ce5b9bf271d8f71bf61379f3010c28b6d769944a9",
     "test_x2_bank08_charge_switch.py": "e9d0f6f9e29743940c9e0b53f5d4ed5637011804a98f1a2a518e03db93caa045",
     "test_x2_slidame_exit.py": "8baf847c7205b7bab9c010ad1d2153d81a59231535e0186948889150ee941918",
     "test_x2_slidame_pressure.py": "1106cb8c40629d5a02b1b2c32e7f06e79c922fee347175887a60823c7d5d77e8",

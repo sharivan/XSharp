@@ -9,7 +9,7 @@
     "native_probe.py": "40490af0deb28283443e72729e505a7ad482d834f47d7faa0c27b65751215172",
     "test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
     "test_x3_boss_defeat.py": "0ed994a4a9112f9642d25b5063ff7551e0bb1000c757c7b6a31c3dc685b1e945",
-    "test_x3_saber_motion.py": "21ea3b81d68d22842c7778ca73d0810e2519c536b4fca46452ed9ae41e26d25f",
+    "test_x3_saber_motion.py": "06adca1104fa0edf39fcddf3ba27a0c275cd03076e07242d871ec2ea6a5ec121",
     "native_damage_rows.py": "66c99a7f7aa559fbcb93080465059d41a3b67fbd4339c6434f020b5075f23570"
   },
   "reader": "x3-pool-f7a8-04",
