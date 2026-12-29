@@ -77,7 +77,7 @@ internal sealed class PackagedStage : IDisposable
     public void LoadX1(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X1, stage, checkpoint, levelTest);
     public void LoadX2(int stage, ushort checkpoint) => Load(OriginalGame.X2, stage, checkpoint);
 
-    public void LoadX3(int stage, ushort checkpoint) => Load(OriginalGame.X3, stage, checkpoint);
+    public void LoadX3(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X3, stage, checkpoint, levelTest);
 
     public void LoadMovie(BizHawkStart start) =>
         Load(start.Game, start.Stage, checked((ushort)MovieSceneTrace.StartupCheckpoint(start)), true, start);
@@ -130,7 +130,7 @@ internal sealed class PackagedStage : IDisposable
         GameManager manager = levelTest
             ? new LevelTestGameManager(level)
             {
-                InitialCheckpoint = movie == null ? (ushort)0 : checkpoint,
+                InitialCheckpoint = checkpoint,
                 ShowX1IntroPassword = movie != null && MovieSceneTrace.SupportsX1IntroPassword(movie)
             }
             : new CampaignGameManager(game.ToString(), [level], level.Id) { SourceGame = game };
