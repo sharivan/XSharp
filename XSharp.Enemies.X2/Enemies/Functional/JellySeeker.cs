@@ -1,7 +1,9 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -12,6 +14,14 @@ public sealed class JellySeeker : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(JellySeeker), new(EnemyMotion.Swim, EnemyAttack.None, EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 0.75, Range: 160, Period: 100, Active: 40, JumpSpeed: 4, ShotSpeed: 3), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    // $2A:C52B selects row three. $2A:C588 scans the tip even
+    // when the body yields this visit's drawing to its companion.
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2, NativeWeaponIndex: 0x0C or 0x15 } attack
+            ? (FixedSingle)X2CommonDamage.ClassThree[attack.NativeWeaponIndex]
+            : base.GetWeaponDamage(attacker, damage);
+
     private JellySeekerControl control = new();
     public JellySeekerPhase Phase => control.Phase;
     [Precache]
