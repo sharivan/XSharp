@@ -28,6 +28,13 @@ public partial class CommonEnemyIntegrationTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, new FadingControl());
         var loader = LoadStageGraphics(root, initial);
         Assert.True(loader.NativePaletteWrites);
+        Set("checkpoints", new List<EntityReference<Checkpoint>>());
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(Checkpoint).AssemblyQualifiedName!] =
+            new(typeof(Checkpoint)) { Called = true };
+        for (ushort i = 0; i < 4; i++)
+            engine.AddCheckpoint(i, new Box(0, 0, 7936, 5632), (48, 100), (0, 0), (0, 0), (0, 0), 0);
+        engine.RecordRespawnCheckpoint(engine.Checkpoints[2].Target);
+
         var retry = PackageColors(root, new JsonLevelLoader(root).ResourcesFor(3));
         var indoor = PackageColors(root, initial);
         var expected = PackageColors(root, destination);
@@ -70,9 +77,11 @@ public partial class CommonEnemyIntegrationTests
         Step();
         Assert.Equal(initial, engine.CurrentResourceState);
         CheckPalette("last shaft visit", engine.BackgroundPalette, indoor);
+        Assert.Same(engine.Checkpoints[2].Target, engine.CurrentCheckpoint);
         Step();
         Assert.Equal(destination, engine.CurrentResourceState);
         Assert.Equal(OverdriveRocketControl.State.Falling, control.Mode);
+        Assert.Same(engine.Checkpoints[1].Target, engine.CurrentCheckpoint);
         CheckPalette("arena foreground", engine.ForegroundPalette, expected);
         CheckPalette("arena background", engine.BackgroundPalette, expected);
         Assert.Equal(new Vector(6088, 96), player.Origin);
@@ -89,6 +98,7 @@ public partial class CommonEnemyIntegrationTests
         engine.BackgroundPalette.SetColors(0, expected);
         engine.Palette = 2;
         CheckPalette("ordinary crossing", engine.BackgroundPalette, expected);
+        Assert.Same(engine.Checkpoints[1].Target, engine.CurrentCheckpoint);
     }
 
     [Fact]

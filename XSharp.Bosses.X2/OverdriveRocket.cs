@@ -118,6 +118,10 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             nose = null;
             camera.FocusOn = null;
             camera.StopMoving();
+            // $01:CC83 selects checkpoint one before either palette
+            // request. Only the boss entry advances it to checkpoint three.
+            if (Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 7 && Engine.Checkpoints is { Count: > 1 })
+                Engine.RecordRespawnCheckpoint(Engine.Checkpoints[1]);
             // $01:CC88 calls $01:8011 with Y=$6E before $00:B1A8 writes
             // rows one and six. Restore all map rows, leaving both tile sets in place.
             if (Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(Engine.CurrentResourceState with { Palette = 2 }) == true)
