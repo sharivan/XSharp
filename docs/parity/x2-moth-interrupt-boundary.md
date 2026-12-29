@@ -786,6 +786,34 @@ owner for these enemies still reject the event. The reservation does
 not account for actor execution, animation, graphics loading or the
 interrupt clock.
 
+## Second jump and arm stocks, 29 December
+
+The input edge for dash can coincide with a jump during walking.
+$08:BB8D selects the new dash before $08:9CBD tests the jump.
+The walk admission costs 6,350 master clocks including the JSR.
+Action two additionally probes both walls. On the clear path this
+adds 16,532 clocks, allowing for the shorter branches at $BB9C
+and $BB4F. The previous decomposition counted ten of those clocks
+in the probe instead of the shared startup. It matched the first
+stride but missed both later walking dashes.
+
+The paired control now retires the small dust slots when their
+animation reaches the marker. Leaving six old slots occupied
+would charge six extra header reads at the next dust allocation.
+The input caller passes the arm upgrade from the original equipment.
+$08:BBD1 reads the old palette pair before advancing the charge.
+The two stored shots appear together at 140 and both change at 200.
+Without the upgrade the counter still advances and wraps at 256.
+`test_x2_held_stock_clock.py` isolates both blink phases and the
+unarmored threshold and wrap.
+
+The same digest layout now runs from visit 70 through 205 for
+Neons and through 152 for Burner. Neons has reserved both additional
+enemy links and holds two upgraded shots. Burner has two initial
+stocks and releases the button on the next visit. Actor work,
+the later special controls and full clock integration remain open.
+These are dispatch indices, not movie input indices.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured

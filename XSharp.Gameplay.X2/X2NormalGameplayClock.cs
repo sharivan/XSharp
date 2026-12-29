@@ -167,14 +167,14 @@ public sealed class X2NormalGameplayClock
         DispatchPlayerCore(smallSlots, readTile, canStartDashShot, weaponSlots, null);
 
     internal X2PlayerDispatchWork DispatchChargingPlayer(ulong smallSlots,
-        Func<ushort, ushort, byte> readTile, X2BusterChargeControl charge)
+        Func<ushort, ushort, byte> readTile, X2BusterChargeControl charge, bool armUpgrade)
     {
         ArgumentNullException.ThrowIfNull(charge);
-        return DispatchPlayerCore(smallSlots, readTile, false, null, charge);
+        return DispatchPlayerCore(smallSlots, readTile, false, null, charge, armUpgrade);
     }
 
     private X2PlayerDispatchWork DispatchPlayerCore(ulong smallSlots, Func<ushort, ushort, byte> readTile,
-        bool canStartDashShot, ushort? weaponSlots, X2BusterChargeControl? charge)
+        bool canStartDashShot, ushort? weaponSlots, X2BusterChargeControl? charge, bool armUpgrade = false)
     {
         Start(X2NormalGameplayPhase.Player);
         previousX = X;
@@ -185,7 +185,7 @@ public sealed class X2NormalGameplayClock
             canStartDashShot, weaponSlots);
         var work = charge == null
             ? X2PlayerDispatchWorkPlanner.MeasureNormal(Player, input, readTile)
-            : X2PlayerDispatchWorkPlanner.MeasureCharging(Player, input, readTile, charge, Loader.Queue);
+            : X2PlayerDispatchWorkPlanner.MeasureCharging(Player, input, readTile, charge, Loader.Queue, armUpgrade);
         Charge(work.IntrinsicMasterCycles);
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;

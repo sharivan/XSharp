@@ -188,7 +188,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         probe = 2;
         right = false;
         tile = -1;
-        return clocks + 218;
+        // Relative to walking, $BB9C reaches $BBB8 through a 16,592
+        // clock JSL. The other branches save 28 clocks before $BBB8
+        // and 32 more at $BB4F. The clear path adds 16,532 in all.
+        return clocks + 208;
     }
 
     private static int Kick(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,

@@ -115,15 +115,20 @@ public sealed class X2TeleportPlayerTests
             : [942, 940, 938, 937, 935, 933, 931, 930, 928];
         using var dispatches = new MemoryStream();
         using var fields = new BinaryWriter(dispatches);
-        X2PendingEnemy? admission = null;
+        var admissions = new List<X2PendingEnemy>();
+        var links = new List<ushort>();
+        ushort occupiedEnemies = 0;
+        var dust = new NativeAnimation?[40];
         var items = new byte[0x300];
-        // Continue for 29 visits after launch, through the first floor
-        // contact. Pending actors retain their links but never supply
-        // player or camera state to this isolated dispatch control.
-        for (int i = 0; i < costs.Length + 29; i++)
+        bool armUpgrade = (ram[0x1FD0] & 2) != 0;
+        // Continue past the first floor contact to the last held shot
+        // before release or the retirement of the first support. Pending
+        // actors retain their links without supplying movement or clocks.
+        int last = variant == "neons" ? 205 : 152;
+        for (int i = 0; i <= last - 70; i++)
         {
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + i])));
-            var next = run.DispatchChargingPlayer(occupied, terrain, charge);
+            var next = run.DispatchChargingPlayer(occupied, terrain, charge, armUpgrade);
             byte floorState = run.Player.Mode is 6 or 8 ? (byte)8 : (byte)0;
             var result = run.ResolvePlayer(floorState, 0, terrain);
             fields.Write(next.IntrinsicMasterCycles);
@@ -145,6 +150,18 @@ public sealed class X2TeleportPlayerTests
             }
             run.TrackCamera(bounds);
             occupied = next.SmallSlots;
+            for (int j = 0; j < dust.Length; j++)
+            {
+                if (dust[j] is not { } animation) continue;
+                if (animation.Marker)
+                {
+                    occupied &= ~(1UL << j);
+                    dust[j] = null;
+                }
+                else animation.Advance();
+            }
+            if (next.DustSlot is int dustSlot)
+                dust[dustSlot] = new NativeAnimation(0x17, 0);
             if (next.SparkSlot is int slot)
             {
                 spark = new NativeAnimation(0x60, 1);
@@ -159,27 +176,41 @@ public sealed class X2TeleportPlayerTests
                 }
                 else spark.Advance();
             }
-            var placements = new X2TriggerPlacementBuffer(0, admission.HasValue ? (ushort)1 : (ushort)0,
-                queuePendingEnemies: true);
+            var placements = new X2TriggerPlacementBuffer(0, occupiedEnemies, queuePendingEnemies: true);
             var end = run.CompleteDisplay(image, 1, [], [], 16, 16, false, [], [],
                 previousResident: true, commandResident: true, placements: placements,
-                enemyLinks: admission is { } live ? [live.PlacementAddress] : [], itemSlots: items);
-            if (placements.PendingEnemies.Count != 0)
+                enemyLinks: links.ToArray(), itemSlots: items);
+            occupiedEnemies = placements.OccupiedEnemies!.Value;
+            foreach (var entry in placements.PendingEnemies)
             {
-                Assert.Null(admission);
-                Assert.Equal(costs.Length + 2, i);
-                admission = Assert.Single(placements.PendingEnemies);
+                Assert.Equal(admissions.Count == 0 ? costs.Length + 2 : 188 - 70, i);
+                admissions.Add(entry);
+                links.Add(entry.PlacementAddress);
+            }
+            if (i == costs.Length + 28)
+            {
+                Assert.Equal(8, run.Player.Mode);
+                Assert.Equal(4, run.Player.Contacts2B);
+                Assert.Equal(67 + costs.Length + 29, charge.Snapshot.Counter);
             }
             Assert.False(end.Discarded);
         }
         Assert.Equal(variant == "neons" ? 470066 : 449370, late);
-        Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 373, 872, 0xFA0C), admission);
-        Assert.Equal(8, run.Player.Mode);
-        Assert.Equal(4, run.Player.Contacts2B);
-        Assert.Equal(67 + costs.Length + 29, charge.Snapshot.Counter);
-        Assert.Equal(variant == "neons"
-            ? "ED3C833DB384DD9CA247CD323D70CE45FF41A90A85FE17E4248D4EEB25139454"
-            : "277054A1D885FEF6ECC28ABABC5E2C9736A8C0297871111DA4809ACBD1BED159",
+        bool neons = variant == "neons";
+        Assert.Equal(neons ? 3 : 1, admissions.Count);
+        Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 373, 872, 0xFA0C), admissions[0]);
+        if (neons)
+        {
+            Assert.Equal(new X2PendingEnemy(1, 0x11, 0, 661, 864, 0xFA11), admissions[1]);
+            Assert.Equal(new X2PendingEnemy(2, 0x11, 0, 643, 880, 0xFA16), admissions[2]);
+        }
+        Assert.Equal(neons ? 200 : 150, charge.Snapshot.Counter);
+        Assert.Equal(neons ? 10 : 8, charge.Snapshot.Phase);
+        Assert.Equal(neons ? 2 : 1, charge.Snapshot.FirstStored);
+        Assert.Equal(charge.Snapshot.FirstStored, charge.Snapshot.SecondStored);
+        Assert.Equal(neons
+            ? "73D60080C301293A6A7013045DF7DE50BB1C8ACC76C341513C00EEA3F48DACFD"
+            : "2BB1550E6FE7150991C058BB5BAD3FCBA9BD88DD5A97265BAF47775A30254612",
             Convert.ToHexString(SHA256.HashData(dispatches.ToArray())));
     }
 

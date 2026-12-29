@@ -76,7 +76,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         int direction = input.Held & (Left | Right);
         bool standing = player.Mode == 0 && player.Substate is 0 or 2;
         bool strideDash = player.Mode == 2 && player.Substate is 0 or 2 && input.Pressed == Dash;
-        bool fresh = strideDash || player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
+        // $BB8D changes walking to a dash before $9CBD tests
+        // the jump edge. Both presses can arrive on the same pass.
+        bool immediateLaunch = player.Mode == 4 && player.Substate == 2 && input.Pressed == (Dash | JumpButton);
+        bool fresh = strideDash || immediateLaunch || player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
         bool dash = fresh || (player.Mode == 0x14 && player.Substate == 1);
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
@@ -91,7 +94,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool jumping = player.Mode == 6 && player.Substate is 0 or 2;
         bool sliding = player.Mode == 0x12 && player.Substate is 0 or 2;
         bool kicking = player.Mode == 0x10 && player.Substate is 0 or 2 or 4;
-        bool launch = dash && !fresh && input.Pressed == JumpButton;
+        bool launch = immediateLaunch || (dash && !fresh && input.Pressed == JumpButton);
         bool right = (player.Flags11 & 0x40) != 0;
         bool fire = input.Pressed == FireButton && input.CanStartDashShot && player.Shot == default;
         bool shooting = fire || player.Shot != default;
@@ -595,7 +598,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         // Replace the ordinary $BB8D return. $9C74 initializes motion, sound
         // request, sprite, animation and descriptor before continuing at $9CAB.
         int admission = 584 + 252 + CheckLeadingEdge(motion, right, readTile) - 158;
-        return admission + 718 + 500 + (right ? 0 : 32) + 466 + 366 + 104 + 1178 - 6;
+        // $9C74 takes the shared route to $9CAB for both entry actions.
+        // Its cost is independent of the earlier $BB8D wall probe.
+        return admission + 718 + 500 + (right ? 0 : 32) + 466 + 366 + 104 + 1178 + 4;
     }
 
     private static int DashDust(byte counter, X2PlayerDispatchMotion motion, Func<ushort, ushort, byte> readTile,

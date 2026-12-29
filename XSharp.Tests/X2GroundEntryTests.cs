@@ -8,6 +8,81 @@ public sealed class X2GroundEntryTests
 {
     private static byte Air(ushort x, ushort y) => 0;
 
+    // $08:BBD1 on a held, upgraded buster. Keep the same ground call
+    // and vary the slot counter, blink edge and palette pair separately.
+    [Theory]
+    [InlineData(79, 4, 1256, 6)]
+    [InlineData(138, 6, 1140, 6)]
+    [InlineData(139, 6, 1442, 8)]
+    [InlineData(198, 8, 1186, 8)]
+    [InlineData(199, 8, 1302, 10)]
+    [InlineData(200, 10, 1074, 10)]
+    public void HeldArmUpgradeAccumulatesBothStoredShots(byte counter, byte phase, int cost, byte nextPhase)
+    {
+        var player = AfterLanding(true);
+        var input = new X2PlayerDispatchInput(0x4100, 0, 213, 1);
+        int baseline = X2PlayerDispatchWorkPlanner.MeasureNormal(player, input with { Held = 0x100 }, Air)
+            .IntrinsicMasterCycles - 900;
+        byte level = phase < 6 ? (byte)4 : phase < 8 ? (byte)2 : (byte)1;
+        byte stock = phase < 8 ? (byte)0 : phase == 8 ? (byte)1 : (byte)2;
+        foreach (byte timer in new byte[] { 1, 2 })
+            foreach (byte blink in new byte[] { 0, 2 })
+            {
+                var charge = new X2BusterChargeControl();
+                charge.Restore(new(counter, phase, level, timer, (byte)(blink | (phase >= 8 ? 4 : 0)), stock, stock));
+                var queue = new X2GraphicsTransferQueue();
+                var result = X2PlayerDispatchWorkPlanner.MeasureCharging(player, input, Air, charge, queue, armUpgrade: true);
+                Assert.Equal(baseline + cost + (timer == 1 ? 5502 - blink : 0), result.IntrinsicMasterCycles);
+                Assert.Equal(nextPhase, charge.Snapshot.Phase);
+                Assert.Equal(System.Math.Min(200, counter + 1), charge.Snapshot.Counter);
+                Assert.Equal(nextPhase < 8 ? 0 : nextPhase == 8 ? 1 : 2, charge.Snapshot.FirstStored);
+                Assert.Equal(charge.Snapshot.FirstStored, charge.Snapshot.SecondStored);
+                Assert.Equal(timer == 1 ? 1 : 0, queue.PlayerPaletteRequests);
+            }
+    }
+
+    [Theory]
+    [InlineData(138, 1072)]
+    [InlineData(139, 1136)]
+    [InlineData(140, 1136)]
+    [InlineData(200, 1136)]
+    [InlineData(254, 1136)]
+    [InlineData(255, 1072)]
+    public void UnarmoredCounterPassesTheThresholdAndWraps(byte counter, int clocks)
+    {
+        var player = AfterLanding(false);
+        var charge = new X2BusterChargeControl();
+        charge.Restore(new(counter, 6, 2, 2, 0));
+        var input = new X2PlayerDispatchInput(0x4100, 0, 213, 1);
+        int baseline = X2PlayerDispatchWorkPlanner.MeasureNormal(player, input with { Held = 0x100 }, Air)
+            .IntrinsicMasterCycles - 900;
+        var result = X2PlayerDispatchWorkPlanner.MeasureCharging(player, input, Air, charge,
+            new X2GraphicsTransferQueue(), armUpgrade: false);
+        Assert.Equal(baseline + clocks, result.IntrinsicMasterCycles);
+        Assert.Equal(unchecked((byte)(counter + 1)), charge.Snapshot.Counter);
+        Assert.Equal(6, charge.Snapshot.Phase);
+        Assert.Equal(0, charge.Snapshot.FirstStored);
+        Assert.Equal(0, charge.Snapshot.SecondStored);
+    }
+
+    [Fact]
+    public void WalkingCanStartDashAndJumpOnOnePress()
+    {
+        var player = AfterLanding(false) with
+        {
+            Mode = 4, Substate = 2,
+            Motion = AfterLanding(false).Motion with { VelocityX = 0x178, VelocityY = 0 }
+        };
+        var jump = X2PlayerDispatchWorkPlanner.MeasureNormal(player, new(0x8180, 0x8080, 213, 1), Air);
+        Assert.Equal(6, jump.Player.Mode);
+        Assert.Equal(0, jump.Player.Substate);
+        Assert.Equal(0x375, jump.Player.Motion.AirSpeed);
+        Assert.Equal(0x553, jump.Player.Motion.VelocityY);
+        Assert.Equal(0xA153, jump.Player.Descriptor20);
+        Assert.Equal(16, jump.Player.DashBoost55);
+        Assert.Equal(player.Motion.XRaw, jump.Player.Motion.XRaw);
+    }
+
     // $08:A628 has released $22. The outgoing descent velocity is
     // still stored, the final pose is cached and the floor bit is set.
     private static X2PlayerDispatchState AfterLanding(bool recentTap) => new(
@@ -34,7 +109,7 @@ public sealed class X2GroundEntryTests
             ushort buttons = (ushort)(i < start ? 0x4100 : 0x4180);
             var input = new X2PlayerDispatchInput(buttons, (ushort)(i == start ? 0x80 : 0), (byte)(213 + i), slots);
             var queue = new X2GraphicsTransferQueue();
-            var result = X2PlayerDispatchWorkPlanner.MeasureCharging(player, input, Air, charge, queue);
+            var result = X2PlayerDispatchWorkPlanner.MeasureCharging(player, input, Air, charge, queue, armUpgrade: true);
             Assert.Equal(work[i], result.IntrinsicMasterCycles);
             player = result.Player;
             slots = result.SmallSlots;
