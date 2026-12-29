@@ -43,6 +43,44 @@ def actors(p):
     return group
 
 
+class CaptureIntegrity(unittest.TestCase):
+    def test_domain_order_length_and_buffer_binding(self):
+        from hashlib import sha256
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import linux_x3_trapper_floor as observer
+
+        with TemporaryDirectory() as directory, patch.object(observer, "LAST", observer.FIRST):
+            root = Path(directory)
+            table = root/"domains.csv"
+            first, last = observer.LOG_FROM, observer.FIRST
+            header = "frame,"+",".join(observer.DOMAINS)
+            hashes = [sha256(key.encode()).hexdigest() for key in observer.DOMAINS]
+            for key in observer.DOMAINS[1:4]:
+                (root/f"{last}-{key}.bin").write_bytes(key.encode())
+            rows = [f"{n},"+",".join(hashes) for n in range(first, last+1)]
+            for body, message in ((rows[:-1], "Missing memory"), (rows[::-1], "Invalid memory"),
+                                  ([rows[0][:-1], *rows[1:]], "Invalid memory")):
+                table.write_text("\n".join([header, *body]), encoding="ascii")
+                with self.assertRaisesRegex(ValueError, message):
+                    observer.domains(root)
+            table.write_text("\n".join([header, *rows]), encoding="ascii")
+            self.assertEqual(len(observer.domains(root)), len(rows))
+            (root/f"{last}-OAM.bin").write_bytes(b"VRAM")
+            with self.assertRaisesRegex(ValueError, "OAM"):
+                observer.domains(root)
+
+    def test_reject_mixed_formats_before_comparison(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import linux_x3_trapper_floor as observer
+
+        pair = [(b"", b"", {}, full) for full in (True, False)]
+        with TemporaryDirectory() as directory, patch.object(observer, "receipt", side_effect=pair):
+            with self.assertRaisesRegex(ValueError, "Mixed original and extended"):
+                observer.paired(Path(directory))
+
+
 @unittest.skipUnless(ROM, "Set XSHARP_TEST_ROM_X3")
 class TrapFloor(unittest.TestCase):
     @classmethod

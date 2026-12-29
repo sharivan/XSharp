@@ -5597,3 +5597,30 @@ The compiled controls use b278f85d with the independent
   and cell. The trace reports air 27/2 on all 47 airborne displays,
   while the wait cell is 27/4. Capture the player-pass owner through
   release on 467.
+
+### December 29 · B167 target selection, held shots and the B193 display check
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+These compiled controls use b278f85d on .NET 9, excluding the
+unrelated `X3GravityWellLightTests.cs` after CS0103.
+
+* **[B167 / G03 · X1 Homing Torpedo](b167-x1-homing-torpedo.md)**.
+  Check acquisition before steering. Mole Borer finishes on the
+  drill with +$28 = 0. $83:9064 skips it despite 60 HP. From
+  (328,2452) this gives a reflection at age 39. The host locks,
+  hits the body at 27 and leaves 59 HP. Supplying only row 9 at
+  the first sweep reproduces the lock. A later zero does not undo it.
+* **[B167 · X3 Ray Splasher](b167-x3-ray.md)**. A held orb can
+  debit 9 on visit 1 while invisible. In the
+  [compiled control](b167-x3-ray-managed.md) the first debit needs
+  both the offset (+2,−44) and positive damage. Test two receivers
+  at 1,12 HP on visit 69. Native HP goes to 0,3 and then 0,0.
+  The host spends the fresh ray immediately and stays at 0,7.
+* **[R46 / B193 · Trapper](b193-trapper-floor.md)**. Two runs
+  agree on the full display and five memory domains on each of
+  118 advances, including 25 before the detailed floor window.
+  The same 3,131 callbacks replay in order. The 93 displays used
+  for the priority analysis still give 683 beam pixels on the
+  top floor row and zero below. The reported scene has no frame
+  number for direct matching.

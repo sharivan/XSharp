@@ -76,9 +76,11 @@ The two modes use BizHawk 2.11, BSNESv115+, CX4, audio muted,
 100% clock and no skipped frames. One run pauses between advances.
 The route is independent of the reported playthrough.
 
-Both modes agree on all 118 low-WRAM samples and 3,131 callbacks
-on advances 1520–1637, and OAM, VRAM, CGRAM and RGBA on every
-display 1545–1637. Each run reported two X11 BadMatch warnings
+On advances 1520–1637 both modes agree on all 118 RGBA frames,
+590 whole-domain hashes (WRAM, VRAM, CGRAM, OAM and APURAM),
+118 low-WRAM samples and 3,131 callbacks. The observer also retains
+OAM, VRAM and CGRAM on displays 1545–1637 and checks each buffer
+against its domain hash. Each run reported two X11 BadMatch warnings
 and no Waterbox hash mismatch. All 118 CX4 commands finished on
 the advance where they began. Each display used the preceding
 command after the next OAM DMA. The test checks all 93 OAM projections,
@@ -119,7 +121,10 @@ Use `tools/parity` on PYTHONPATH and the project revision in
 requires the Linux BizHawk environment and a fresh private destination.
 The [test](../../../tools/parity/test_x3_trapper_floor.py) runs its CPU
 checks without the private capture. Set `XSHARP_TEST_TRAPPER_FLOOR` to
-the pair's base directory to enable the display checks.
+the pair's base directory to enable the display checks. A pair of
+earlier captures can still verify 118 low-WRAM samples and the last
+93 displays. The observer reports this narrower scope and rejects a
+pair that mixes formats.
 
 ```sh
 python -BuP -m linux_x3_trapper_floor --capture --base "$XSHARP_TEST_TRAPPER_FLOOR" \
