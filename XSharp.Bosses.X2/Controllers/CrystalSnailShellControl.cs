@@ -23,8 +23,11 @@ public sealed class CrystalSnailShellControl
     private bool floor, wall, kickRight;
     private bool flight = true;
 
-    public static CrystalSnailShellControl At(Motion origin, bool right) =>
-        new() { x = origin.X & 0xFFFF00, y = origin.Y & 0xFFFF00, Right = right };
+    public static CrystalSnailShellControl At(Motion origin, bool right) => At(origin, right, 0, 0);
+
+    // $07:BFC0 overwrites only the integer words of the reserved slot.
+    internal static CrystalSnailShellControl At(Motion origin, bool right, byte fractionX, byte fractionY) =>
+        new() { x = (origin.X & 0xFFFF00) | fractionX, y = (origin.Y & 0xFFFF00) | fractionY, Right = right };
 
     public readonly record struct Player(int X, int Y, int RadiusX, int RadiusY, int Speed, bool Right);
     public readonly record struct Push(int X, int Y);

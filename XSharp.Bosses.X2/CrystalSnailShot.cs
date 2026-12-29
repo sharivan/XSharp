@@ -3,6 +3,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
 using Request = XSharp.Bosses.X2.CrystalSnailControl.Request;
@@ -24,11 +25,20 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
     public CrystalSnail? Owner => owner?.Target;
     public CrystalSnailProjectile? Projectile { get; private set; }
     public X2CrystalHunterWarpControl? Distortion { get; private set; }
-    public override int ControllerPriority => 2;
+    [XSharp.Serialization.NamedSnapshotOnly] private SnesObjectSlot slot;
+    [XSharp.Serialization.NamedSnapshotOnly] private Vector trailVelocity;
+    private bool Small => role is Role.Eject or Role.Trail or Role.Shard;
+    public override bool InitializeInCurrentUpdate => Small;
+    public override bool UpdateAfterCamera => Small;
+    public override int ControllerPriority => Small
+        ? 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32)
+        : -100 + (slot.Address == 0 ? 0 : (slot.Address - 0x1318) / 64);
+    protected override int? ObjectSubmissionIndex => slot.Address != 0 ? slot.Address : null;
+    protected override byte? OriginalObjectQueue => role == Role.Crystal ? (byte)0 : base.OriginalObjectQueue;
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => role == Role.Crystal ? (byte)11 : (byte)12;
     public bool ExcludeFromShieldScan => Projectile?.State != Phase.Flight;
-    public Vector CameraShakeOffset => new(shake.Offset, 0);
+    public Vector CameraShakeOffset => new(0, shake.Offset);
 
     [Precache]
     internal static void Precache() { }
@@ -36,17 +46,18 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
     private static CrystalSnailShot? Allocate(CrystalSnail boss, Role kind)
     {
         var pool = kind is Role.Eject or Role.Trail or Role.Shard
-            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40)
-            : SnesObjectPoolController.GetOrCreate(Engine, 0x1318, 64, 8);
-        if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<CrystalSnailShot>(out var reference)) return null;
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
+        if (!(pool?.Pool.HasFree ?? X2FortressSlots.HasProjectileSlot(Engine)) ||
+            !Engine.Entities.TryCreate<CrystalSnailShot>(out var reference)) return null;
         var actor = reference.Target;
-        if (!pool.TryReserveUntilDeath(actor, out var slot))
+        if (pool != null ? !pool.TryReserveUntilDeath(actor, out actor.slot)
+                         : !X2FortressSlots.ReserveProjectile(Engine, actor, out actor.slot))
             throw new InvalidOperationException("Crystal Snail slot disappeared during allocation.");
         actor.role = kind;
-        actor.alternateSlot = ((slot.Address - 0x1818) & 32) != 0;
+        actor.alternateSlot = ((actor.slot.Address - 0x1818) & 32) != 0;
         actor.owner = Engine.Entities.GetReferenceTo(boss);
         var motion = boss.Control.Position;
-        actor.Origin = CrystalSnail.FromQ8(motion.X, motion.Y).RoundToFloor();
+        actor.Origin = actor.slot.ApplyFractions(CrystalSnail.FromQ8(motion.X, motion.Y));
         return actor;
     }
 
@@ -58,8 +69,9 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
             foreach (int direction in directions)
             {
                 if (Allocate(boss, Role.Crystal) is not { } actor) break;
-                actor.Projectile = CrystalSnailProjectile.Create(burst.X, burst.Y, burst.Right, direction);
-                actor.Origin = new Vector(burst.X, burst.Y);
+                actor.Projectile = CrystalSnailProjectile.Create(burst.X, burst.Y, burst.Right, direction,
+                    actor.slot.FractionX, actor.slot.FractionY);
+                actor.Origin = actor.slot.ApplyFractions(new Vector(burst.X, burst.Y));
                 actor.Spawn();
             }
         }
@@ -77,7 +89,7 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
             int index = ((body.Angle + body.SpinRate) & 511) >> 4;
             if (!body.Right) index = -index;
             index += 16;
-            trail.Velocity = CrystalSnail.FromQ8(CrystalSnailControl.Component(index), -CrystalSnailControl.Component(index + 8));
+            trail.trailVelocity = CrystalSnail.FromQ8(CrystalSnailControl.Component(index), -CrystalSnailControl.Component(index + 8));
             trail.Spawn();
         }
     }
@@ -107,7 +119,16 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = KillOnOffscreen = false;
         CanGoOutOfMapBounds = true;
         Visible = Animating = false;
+        if (role == Role.Trail) Velocity = trailVelocity;
         Direction = (Projectile?.Right ?? Owner!.Control.Right) ? Direction.RIGHT : Direction.LEFT;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        // The small-object pass follows the type-three controller. Its
+        // initializer selects the image without submitting the first draw.
+        if (Small) AdvanceEffect();
     }
 
     protected override Box GetHitbox() => Projectile is { State: Phase.Flight }
@@ -117,12 +138,17 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
     protected override void OnThink()
     {
         base.OnThink();
-        if (Owner is not { Alive: true, MarkedToRemove: false } boss)
+        if (Owner is not { Alive: true, MarkedToRemove: false })
         {
             Release();
             Kill();
             return;
         }
+        AdvanceEffect();
+    }
+
+    private void AdvanceEffect()
+    {
         turn++;
         shake.Advance();
         switch (role)
@@ -154,16 +180,17 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
                 if (turn >= 183) Kill();
                 return;
             case Role.Crystal:
-                StepCrystal(boss);
+                StepCrystal(Owner!);
                 return;
             default:
                 int script = role == Role.Eject ? 10 : 19;
-                if (turn > (role == Role.Eject ? 91 : 9))
+                if (turn == 1) return;
+                if (turn >= (role == Role.Eject ? 91 : 10))
                 {
                     Kill();
                     return;
                 }
-                if (role == Role.Trail && turn > 1) PlaceWithoutCollision(Origin + Velocity);
+                if (role == Role.Trail) PlaceWithoutCollision(Origin + Velocity);
                 SetCurrentAnimationByName("Body", CrystalSnailAnimation.Pose(false, script, turn - 1));
                 Visible = true;
                 Animating = false;
@@ -182,10 +209,11 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         }
         bool holding = shot.Holding;
         var old = shot.State;
+        int previousY = shot.Y >> 8;
         var keys = player.PhysicalKeys;
         shot.Advance(CrystalSnail.MaterialAt, player.Origin.X.Floor(), player.Origin.Y.Floor(),
             player.Direction == Direction.RIGHT, player.CaptureOwner != this || player.TakingDamage || player.Dying,
-            (keys & ~previous) != 0);
+            (keys & ~previous) != 0, ResolveFlightContact);
         previous = keys;
         if (holding && !shot.Holding) Release();
         if (shot.State == Phase.Removed)
@@ -211,18 +239,29 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
             {
                 if (Allocate(boss, Role.Shard) is not { } shard) break;
                 shard.alternateShard = (Engine.RNG.NextValue() & 1) != 0;
-                shard.Origin = Origin.RoundToFloor();
+                shard.Origin = shard.slot.ApplyFractions(Origin);
                 shard.Spawn();
             }
         }
         if (shot.Holding)
         {
-            var anchor = new Vector(player.Origin.X, Origin.Y);
-            player.SetCapturedPose(this, anchor, hidden: shot.Age >= 5, allowWeapons: false);
+            // $02:DB82 copies only the integer Y word, before moving
+            // the bouncing crystal. X remains visible in the held pose.
+            var anchor = player.Origin;
+            if (old == Phase.Bounce) anchor += (0, previousY - anchor.Y.Floor());
+            player.SetCapturedPose(this, anchor, hidden: false, allowWeapons: false);
         }
-        else if (old == Phase.Flight && shot.State == Phase.Flight && !player.IsDamageImmune &&
-            !player.TakingDamage && X2BusterControl.Intersects(Hitbox, player.Hitbox) && player.TryCapture(this))
-            shot.Capture();
+
+        void ResolveFlightContact()
+        {
+            if (player.IsCaptured || player.IsDamageImmune || player.TakingDamage) return;
+            PlaceWithoutCollision(CrystalSnail.FromQ8(shot.X, shot.Y));
+            if (X2BusterControl.Intersects(Hitbox, player.Hitbox) && player.TryCapture(this))
+            {
+                shot.Capture();
+                player.RequestX2CapturePose(this);
+            }
+        }
     }
 
     private void Release()

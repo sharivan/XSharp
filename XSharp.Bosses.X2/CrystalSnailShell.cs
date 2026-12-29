@@ -4,6 +4,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 using Shell = XSharp.Bosses.X2.CrystalSnailShellControl;
 
@@ -14,12 +15,15 @@ public sealed class CrystalSnailShell : Enemy, ICameraShakeSource
 {
     private EntityReference<CrystalSnail> owner;
     private Shell control;
+    [XSharp.Serialization.NamedSnapshotOnly] private SnesObjectSlot slot;
     private SteppedShakeControl shake = new();
 
     public CrystalSnailControl.Shell Status => control.Status;
     public override OriginalGame SoundGame => OriginalGame.X2;
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => 2;
+    public override int ControllerPriority => -100 + (slot.Address == 0 ? 0 : (slot.Address - 0x1318) / 64);
+    protected override byte? OriginalObjectQueue => 4;
+    protected override int? ObjectSubmissionIndex => slot.Address != 0 ? slot.Address : null;
     public Vector CameraShakeOffset => new(shake.Offset, 0);
 
     [Precache]
@@ -27,13 +31,13 @@ public sealed class CrystalSnailShell : Enemy, ICameraShakeSource
 
     internal static EntityReference<CrystalSnailShell>? SpawnFor(CrystalSnail body)
     {
-        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1318, 64, 8);
-        if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<CrystalSnailShell>(out var reference)) return null;
+        if (!X2FortressSlots.HasProjectileSlot(Engine) || !Engine.Entities.TryCreate<CrystalSnailShell>(out var reference)) return null;
         var actor = reference.Target;
-        if (!pool.TryReserveUntilDeath(actor, out _))
+        if (!X2FortressSlots.ReserveProjectile(Engine, actor, out actor.slot))
             throw new InvalidOperationException("Crystal Snail shell slot disappeared during allocation.");
         actor.owner = Engine.Entities.GetReferenceTo(body);
-        actor.control = Shell.At(body.Control.Position, body.Control.Right);
+        actor.control = Shell.At(body.Control.Position, body.Control.Right,
+            actor.slot.FractionX, actor.slot.FractionY);
         var position = actor.control.Position;
         actor.Origin = CrystalSnail.FromQ8(position.X, position.Y);
         actor.Spawn();

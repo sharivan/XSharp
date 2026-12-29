@@ -24,11 +24,15 @@ public sealed class CrystalSnailProjectile
     private int wall;
 
     public static CrystalSnailProjectile Create(int x, int y, bool right, int direction)
+        => Create(x, y, right, direction, 0, 0);
+
+    internal static CrystalSnailProjectile Create(int x, int y, bool right, int direction,
+        byte fractionX, byte fractionY)
     {
         int speed = direction switch { 0 => 256, 1 => 512, 2 => 768, 3 => 1280, _ => throw new ArgumentOutOfRangeException(nameof(direction)) };
         return new()
         {
-            X = x << 8, Y = y << 8, Right = right, Horizontal = right ? speed : -speed,
+            X = (x << 8) | fractionX, Y = (y << 8) | fractionY, Right = right, Horizontal = right ? speed : -speed,
             Upward = (4 - direction) << 8, Timer = 240
         };
     }
@@ -41,6 +45,10 @@ public sealed class CrystalSnailProjectile
 
     public void Advance(Func<int, int, CollisionData> materialAt, int playerX = 0, int playerY = 0,
         bool playerRight = false, bool released = false, bool pressed = false)
+        => Advance(materialAt, playerX, playerY, playerRight, released, pressed, null);
+
+    internal void Advance(Func<int, int, CollisionData> materialAt, int playerX, int playerY,
+        bool playerRight, bool released, bool pressed, Action? flightContact)
     {
         Sound = Shake = false;
         if (Holding && released)
@@ -59,7 +67,7 @@ public sealed class CrystalSnailProjectile
                     State = Grounded ? Phase.Floor : Phase.Wall;
                     return;
                 }
-                Move(materialAt, false);
+                Move(materialAt, false, flightContact);
                 Age++;
                 if (--Timer == 0) State = Phase.Retire;
                 return;
@@ -75,8 +83,10 @@ public sealed class CrystalSnailProjectile
                     else
                     {
                         Script = 3;
-                        Right = wall < 0;
-                        X -= wall * (8 << 8);
+                        // The splash faces into the wall, eight pixels
+                        // beyond the corrected center, on either side.
+                        Right = wall > 0;
+                        X += wall * (8 << 8);
                     }
                     Age = 0;
                 }
@@ -143,7 +153,7 @@ public sealed class CrystalSnailProjectile
         State = Phase.Hold;
     }
 
-    private void Move(Func<int, int, CollisionData> materialAt, bool trapped)
+    private void Move(Func<int, int, CollisionData> materialAt, bool trapped, Action? flightContact = null)
     {
         int priorX = X, priorY = Y;
         Upward -= trapped ? 64 : 16;
@@ -151,6 +161,8 @@ public sealed class CrystalSnailProjectile
         Y -= Upward;
         if (trapped && Upward < -1280)
             Upward = -1280 + (Upward & 255);
+        // $02:DA29 checks the moved hitbox before $08:CD5E resolves terrain.
+        flightContact?.Invoke();
         Sweep(materialAt, priorX, priorY, trapped);
     }
 

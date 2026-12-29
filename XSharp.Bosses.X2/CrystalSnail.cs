@@ -35,6 +35,7 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
     public X2CrystalHunterWarpControl? Distortion => Control.SlowTicks > 0 ?
         Engine.Entities.OfType<CrystalSnailShot>().FirstOrDefault(s =>
             s.Alive && !s.MarkedToRemove && s.Distortion?.Active == true)?.Distortion : null;
+    protected override byte? OriginalObjectQueue => 2;
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
@@ -190,8 +191,9 @@ public sealed class CrystalSnail : Boss, ICrystalTimeSource, ICameraShakeSource
         ContactDamage = Control.State is >= Phase.Idle and < Phase.Defeat ? 4 : 0;
         HitResponse = ContactDamage == 0 ? HitResponse.IGNORE : HitResponse.ACCEPT;
         Visible = true;
-        SetCurrentAnimationByName("Body", CrystalSnailAnimation.Pose(Control.ShellAnimation, Control.Animation, Control.AnimationAge));
-        CurrentAnimation.Rotation = Control.ShellAnimation ? CrystalSnailAnimation.Rotation(Control.Angle) : 0;
+        SetCurrentAnimationByName("Body", Control.DisplayPose);
+        var rotation = Control.ShellAnimation ? CrystalSnailAnimation.Rotation(Control.PublishedAngle) : 0;
+        CurrentAnimation.Rotation = Control.Right ? -rotation : rotation;
         Animating = false;
         PaletteName = Control.State != Phase.Defeat && Control.HurtTicks > 0 && (Engine.FrameCounter & 2) != 0
             ? "flashingPalette" : CrystalSnailAtlas.Sheet;

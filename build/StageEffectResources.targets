@@ -645,6 +645,17 @@
                     data.Write(rom, at, 1 + rom[at] * 4);
                 }
             }
+            else if (Game == "CrystalSnailShell")
+            {
+                // $05:A49C selects the packed pages of resource $87.
+                // The two planar pages precede the two packed sources.
+                int entry = 0x06FA01 + 0x87 * 5;
+                var pages = new byte[word(entry + 3)];
+                if (pages.Length != 4 * 0x480)
+                    throw new InvalidDataException("Unexpected Crystal Snail shell page count.");
+                decompress(offset(pointer(entry)), pages);
+                data.Write(pages, 2 * 0x480, 2 * 0x480);
+            }
             else if (Game == "AssemblyBelt" || Game == "AssemblyCover")
             {
                 // X2/00 set 3. The moving belt and the cover over the
@@ -1356,6 +1367,7 @@
                 : Game == "IntroXBike" ? "BA4312CDBA74B032A2B7863DD551A95579697460D3C2C115E8DE0EC94EF46187"
                 : Game == "IntroGreenBike" ? "5E41151DFE6425562C21845FE223EA329B0B9BE8A102BE99EFA84F4FD87FC9E5"
                 : Game == "IntroFlyby" ? "5CE1A24BD69F488F18FEBE41B0D8B3A3930A58888FEBC251D4421DA5BB4B2339"
+                : Game == "CrystalSnailShell" ? "02F3986B0D9279EAA382C58CBECA1F7071B532B893BC21ACEBE1963B7523D50D"
                 : Game == "AssemblyBelt" ? "BC00CFC19CD65CF4C99CED6D8E12F94EEA9D223A799F14BB83374584623FE9CE"
                 : Game == "AssemblyCover" ? "E83F8D0345ED02FE6D977E7726C2FDEF81CD6B8D7FE0F7634546375BBD65CAB0"
                 : Game == "Mechaniloid" ? "BE0FF16D34385B9624494E3BC5DE2058551625F8514AB50575837B447BD4EA21"
@@ -1425,6 +1437,7 @@
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="IntroXRide;IntroXBike;IntroGreenBike;IntroFlyby" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="CrystalSnailShell" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead;AssemblyBelt;AssemblyCover;MechaArm" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

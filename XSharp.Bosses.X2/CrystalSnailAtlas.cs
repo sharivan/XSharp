@@ -94,22 +94,56 @@ public static class CrystalSnailAtlas
     internal static void Precache(BaseEngine engine)
     {
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
-        sheet.CurrentPalette = engine.PrecachePalette(Sheet, Colors(
+        var colors = Colors(
             0x80C0F0, 0x5880E0, 0x3860A0, 0xC04820, 0xF880F8, 0x804028,
             0x28F860, 0x18A048, 0xF0D050, 0xF08038, 0xF0F0F0, 0xB0B0B0,
             0x686868, 0x302820, 0xB0A8F0, 0x8090D8, 0x8068C8, 0x6858B8,
-            0x5048A8, 0x383898, 0x203088, 0x98C8E8, 0xD04018, 0xF07048));
+            0x5048A8, 0x383898, 0x203088, 0x98C8E8, 0xD04018, 0xF07048);
+        sheet.CurrentPalette = engine.PrecachePalette(Sheet, colors);
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(typeof(CrystalSnailAtlas).Assembly, "CrystalSnail.png");
+        var body = sheet.AddFrameSquence("Body");
+        var shot = sheet.AddFrameSquence("Shot");
+        using var pages = typeof(CrystalSnailAtlas).Assembly.GetManifestResourceStream("Objects/X2/CrystalSnailShell.bin");
+        var texture = pages == null ? null : engine.CreateAtlasSource(48, 96);
         try
         {
             PrepareCrops(sheet.CurrentTexture);
-            var body = sheet.AddFrameSquence("Body");
-            var shot = sheet.AddFrameSquence("Shot");
             for (int i = 0; i < Cuts.Length; i++)
             {
+                if (i is >= 48 and < 52 && texture != null) continue;
                 var c = Cuts[i];
                 (i < 52 ? body : shot).AddFrame(c.HotspotX, c.HotspotY, c.X, c.Y, c.Width, c.Height, 1);
             }
+        }
+        finally { sheet.ReleaseCurrentTexture(); }
+
+        if (pages == null || texture == null) return;
+        var packed = new byte[2 * 0x480];
+        pages.ReadExactly(packed);
+        // Group $2F uses the supplied sheet's body colors. Slots 4
+        // and 6 both name the same red in the original $05:B640 row.
+        sheet.CurrentTexture = texture;
+        try
+        {
+            var rect = texture.LockRectangle();
+            try
+            {
+                for (int y = 0; rect.DataPointer != IntPtr.Zero && y < 96; y++)
+                for (int x = 0; x < 48; x++)
+                {
+                    int index = packed[y * 24 + x / 2] >> (4 * (x & 1)) & 15;
+                    int color = index switch { 6 => 4, > 6 => index - 1, _ => index };
+                    Marshal.WriteInt32(rect.DataPointer, y * rect.Pitch + x * sizeof(int), colors[color].ToBgra());
+                }
+            }
+            finally { texture.UnlockRectangle(); }
+
+            // $0E:D85D..D8CC. The two direct poses sit seven and five
+            // pixels below the origin. Both rotating pages pivot at 24,24.
+            body.AddFrame(24, 17, 0, 0, 48, 48, 1);
+            body.AddFrame(24, 19, 0, 0, 48, 48, 1);
+            body.AddFrame(24, 24, 0, 0, 48, 48, 1);
+            body.AddFrame(24, 24, 0, 48, 48, 48, 1);
         }
         finally { sheet.ReleaseCurrentTexture(); }
     }

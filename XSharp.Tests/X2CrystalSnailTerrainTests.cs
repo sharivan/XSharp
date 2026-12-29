@@ -40,6 +40,18 @@ public sealed class X2CrystalSnailTerrainTests
             sweep = CrystalSnailTerrain.Resolve(body, previous, arena, sweep.Flight, before);
             Assert.False(sweep.Wall);
             Assert.False(sweep.Ceiling);
+            if (tick is >= 370 and <= 503)
+            {
+                Assert.Equal(504, body.Angle);
+                Assert.Equal(0, body.PublishedAngle);
+            }
+            if (tick is 503 or 504)
+            {
+                int height = tick == 503 ? 17 : 22;
+                Assert.Equal(height * 2, CrystalSnailContact.CollisionBox(body).Height.Floor());
+                Assert.Equal(top + 191, (sweep.Corrected.Y >> 8) + height);
+                Assert.Equal(76, sweep.Corrected.Y & 255);
+            }
             if (tick == first)
             {
                 Assert.True(sweep.Flight);

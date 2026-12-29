@@ -57,6 +57,11 @@ public sealed class CrystalSnailControl
     public int HurtTicks { get; private set; }
     public int SlowTicks { get; private set; }
     public int Angle { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public int PublishedAngle { get; private set; }
+    [XSharp.Serialization.NamedSnapshotOnly] private bool plume;
+    public int DisplayPose => ShellAnimation && Animation == 1
+        ? plume ? 51 : 50
+        : CrystalSnailAnimation.Pose(ShellAnimation, Animation, AnimationAge);
     public int SpinRate { get; private set; }
     public int BouncesLeft { get; private set; }
     // The high byte of the rotation increment doubles as the volley counter.
@@ -128,6 +133,11 @@ public sealed class CrystalSnailControl
     {
         Animation = program;
         ShellAnimation = shell;
+        if (shell)
+        {
+            PublishedAngle = 0;
+            plume = false;
+        }
         AnimationAge = 0;
     }
 
@@ -159,6 +169,13 @@ public sealed class CrystalSnailControl
             return;
         spinPart -= 3;
         int previous = Angle;
+        // $07:BE4C makes the assembled page visible before $BE58
+        // computes the next angle. Keep this image between updates.
+        PublishedAngle = Angle;
+        // The plume exists only on the last source band. The short
+        // marker in the spin-up program changes the source before this
+        // visit. The preceding complete page stays visible until now.
+        plume = Animation == 1 && CrystalSnailAnimation.Pose(true, Animation, AnimationAge) == 51;
         Angle = (Angle - SpinRate) & 511;
         if (((previous ^ Angle) & 256) != 0)
             Cue(0x71);
