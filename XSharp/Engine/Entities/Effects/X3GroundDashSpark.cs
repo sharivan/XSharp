@@ -68,7 +68,10 @@ internal sealed class X3GroundDashSpark : SpriteEffect
     {
         // $01:F613 matches action $14 through $06:D8CB. A jump or stop
         // removes the spark before drawing, as does the previous end flag.
-        if (age == 14 || owner?.Target is not { Alive: true, Dashing: true })
+        // Action $18 masks the saved dash on held updates, including
+        // release. On the contact pass the old action is still live.
+        if (age == 14 || Engine.UseOriginalObjectSlots && Engine.DispatchingX3HealthRecovery ||
+            owner?.Target is not { Alive: true, Dashing: true })
         {
             Kill();
             return;

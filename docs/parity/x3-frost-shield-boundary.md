@@ -738,3 +738,37 @@ for each actor, command, interrupt path and display configuration.
 Full parity still requires frame zero and every input, all player, camera
 and entity states including invisible and logical actors, animation,
 layers and order within each layer.
+
+## Small effects during a health award
+
+The restricted walker at `$00:DB34` accepts negative small-object
+headers even when the ordinary stage update is suspended. The ice
+pieces (`$37`, header `$88`) still integrate on contact and through the
+interior of the hold. The ground spark (`$0B/01`, header `$81`) sees
+the previous dash at contact, then action `$18` on the next visit.
+New dust (`$31`) waits for the regular pass. On release the normal
+walker owns the visit, so a piece must move only once. A generic
+freeze or a host without original slots does not enter this path.
+
+The receiver in [X3RestrictedEffectTests](../../XSharp.Tests/X3RestrictedEffectTests.cs)
+uses the existing [fragment fixture](x23-movies/frost-fragments.csv)
+from age zero. On the first restricted pass the previous engine left
+a piece at (1967.5, 1217.28125) instead of (1968.5, 1223.65625).
+The test now compares 263 occupied records over 68 visits including
+the last unrestricted visit before contact, all nine restricted visits
+and release. It checks motion, visible and invisible submissions, image,
+slot retirement, the stationary camera and player, and the resulting HP.
+Separate controls cover active and pending sparks and dust, an unrelated
+freeze, and custom scheduling.
+
+The independent `bde03377` study on the research branch
+(`docs/parity/cloud-reviews/b167-x3-tail.md`) traced one slot across
+owners. Suppressing the ice pass at 349–357 changes the retained Y
+fraction at 468 from 176 to 240. The later vertical edge at 4190
+accepts an increase of 47 subpixels and rejects 48. That lost movement
+changes the retained X fraction by 128. At 5451 the horizontal edge
+rejects an increase of 63 and accepts 64, extending the piece to 5452
+under the altered history. Those are controlled CPU and projection
+observations with two supplied inputs at 5032. The focused regression
+does not replay those later owners, establish continuous interrupt
+timing at 733–734 or compare every actor and layer in the movie.

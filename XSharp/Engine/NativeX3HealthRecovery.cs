@@ -1,5 +1,8 @@
 using System;
+using System.Linq;
 using System.Reflection;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Content;
 using XSharp.Serialization;
 
@@ -30,6 +33,27 @@ public abstract partial class BaseEngine
     [NotSerializable]
     private bool resumingX3Pickup;
     internal bool ResumingX3Pickup => resumingX3Pickup;
+
+    // $00:DB34 admits negative small-object headers. During health
+    // recovery the $37 ice and $0B/01 spark have $88 and $81. Dust
+    // and unrelated controllers keep their ordinary schedule.
+    private void AdvanceX3RecoveryEffects(bool contact)
+    {
+        if (!UsesX3StageSlots || paused || loadingLevel || Camera == null) return;
+        bool Eligible(Entity entity) =>
+            entity is X3FrostFragment or X3GroundDashSpark && !entity.MarkedToRemove &&
+            (!FreezingSprites || freezingSpriteExceptions.Contains(entity)) && CanUpdateGameplayEntity(entity);
+
+        foreach (var effect in aliveEntities.Where(Eligible).ToArray())
+        {
+            // Contact already passed the ordinary pre-think loop.
+            if (!contact) effect.PreThink();
+            if (!effect.MarkedToRemove) effect.DoFrame();
+        }
+        InitializeLateSpawns(Eligible, afterCamera: true);
+        foreach (var effect in aliveEntities.Where(Eligible).ToArray())
+            CompleteEntityPostThink(effect);
+    }
 
     private void AdvanceX3PickupClock()
     {

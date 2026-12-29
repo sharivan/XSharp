@@ -2012,6 +2012,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
+        if (Freezing && DispatchingX3HealthRecovery)
+            AdvanceX3RecoveryEffects(contact: false);
+
         // $01:E133 releases the door before the room and body see the
         // admission bit in the same visit. Waiting for post-think adds
         // another wave step. Only the door's own freeze can release it.
@@ -2094,6 +2097,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             processed = false;
             foreach (var added in spawnedEntities)
             {
+                // $00:DB34 leaves the ordinary $31 header untouched
+                // until the first unrestricted effect pass.
+                if (added is X3DashDust { MarkedToRemove: false } && UsesX3StageSlots &&
+                    Freezing && DispatchingX3HealthRecovery)
+                    continue;
                 if (added is ChillPenguin { WaitingForDoor: true, MarkedToRemove: false })
                     continue;
                 // $80:D329 does not dispatch a positive item while the first
@@ -3615,6 +3623,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
                         CompleteEntityPostThink(entity);
             }
+            else if (Freezing && x3RecoveryStarted && !AcquiringX3HeartTank)
+                AdvanceX3RecoveryEffects(contact: true);
 
             foreach (var layer in huds)
             {
