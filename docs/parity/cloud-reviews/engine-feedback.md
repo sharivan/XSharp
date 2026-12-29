@@ -209,3 +209,39 @@ all of the following.
   Please add reusable controls for the X1 and X3 equivalents where relevant.
 
 Keep the data summarized. No captures, dumps, binaries or private files.
+
+## ENG-20261229-08
+
+2026-12-29 13:40 UTC · X2 USA · engine `3614f0cf23732c736d5ec3198a043c18e618e049`
+
+**B167, extending B51.** The user reports that ordinary enemies can
+survive an initial Spin Wheel or Speed Burner hit and then take no more
+damage even during continued overlap. The possible first divergence is
+the first eligible recontact after a nonlethal hit, in receiver HP,
+the weapon hit latch or the projectile's survival. No numbered input
+frame or specific second target was supplied. Strike Chain against
+Jelly Seeker now uses the correct row in `056b3fe7` and is a control.
+
+Please investigate weapon damage, repeated hits and penetration on
+**ordinary enemies** across X1, X2 and X3. Prioritize X2 Spin Wheel,
+Speed Burner and Strike Chain, both normal and charged, including
+secondary fragments, flames and player-carried hitboxes as applicable.
+Please distinguish these decisions through original code and controlled
+comparisons, rather than assuming every weapon should pierce.
+
+1. What chooses the defender response row and weapon column? Which
+   flags or data switch the response during a pose or after armor loss?
+2. Which pass debits HP, changes vulnerability, consumes or retains the
+   projectile or stops scanning? What allows another hit while still
+   overlapping, moving or stationary, including a hidden draw?
+3. Trace first contact, next eligible visit, separation/re-entry,
+   nonlethal, lethal, zero, deflected and invulnerable cases. Include
+   two enemies in the same path in both slot orders and a linked body
+   with multiple contact boxes. Distinguish per-weapon from per-target
+   cooldowns, global hit stop and a single pass over multiple slots.
+4. Report the decisive routine addresses, field changes, first affected
+   updates and negative controls. Preserve the differences between
+   games and weapon families. Identify any common enemy exceptions that
+   bypass the shared scanner.
+
+Please return summaries and reproducible tests only, with no private files.
