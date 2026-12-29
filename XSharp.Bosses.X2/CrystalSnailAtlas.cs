@@ -104,35 +104,44 @@ public static class CrystalSnailAtlas
         var body = sheet.AddFrameSquence("Body");
         var shot = sheet.AddFrameSquence("Shot");
         using var pages = typeof(CrystalSnailAtlas).Assembly.GetManifestResourceStream("Objects/X2/CrystalSnailShell.bin");
-        var texture = pages == null ? null : engine.CreateAtlasSource(48, 96);
         try
         {
             PrepareCrops(sheet.CurrentTexture);
             for (int i = 0; i < Cuts.Length; i++)
             {
-                if (i is >= 48 and < 52 && texture != null) continue;
+                if (i is >= 48 and < 52 && pages != null) continue;
                 var c = Cuts[i];
                 (i < 52 ? body : shot).AddFrame(c.HotspotX, c.HotspotY, c.X, c.Y, c.Width, c.Height, 1);
             }
-        }
-        finally { sheet.ReleaseCurrentTexture(); }
 
-        if (pages == null || texture == null) return;
-        var packed = new byte[2 * 0x480];
-        pages.ReadExactly(packed);
-        // Group $2F uses the supplied sheet's body colors. Slots 4
-        // and 6 both name the same red in the original $05:B640 row.
-        sheet.CurrentTexture = texture;
-        try
-        {
+            if (pages == null) return;
+            var packed = new byte[2 * 0x480];
+            pages.ReadExactly(packed);
+            // The original cuts have already been copied to their individual
+            // textures. A backend without a second atlas can reuse this one.
+            if (engine.CreateAtlasSource(48, 96) is { } staging)
+            {
+                sheet.ReleaseCurrentTexture();
+                sheet.CurrentTexture = staging;
+            }
+            else if (!sheet.Precache || sheet.CurrentTexture is not { Width: >= 48, Height: >= 96 })
+            {
+                for (int i = 48; i < 52; i++)
+                {
+                    var c = Cuts[i];
+                    body.AddFrame(c.HotspotX, c.HotspotY, c.X, c.Y, c.Width, c.Height, 1);
+                }
+                return;
+            }
+
+            var texture = sheet.CurrentTexture;
             var rect = texture.LockRectangle();
             try
             {
                 for (int y = 0; rect.DataPointer != IntPtr.Zero && y < 96; y++)
                 for (int x = 0; x < 48; x++)
                 {
-                    int index = packed[y * 24 + x / 2] >> (4 * (x & 1)) & 15;
-                    int color = index switch { 6 => 4, > 6 => index - 1, _ => index };
+                    int color = CrystalSnailShellPixels.PaletteIndex(packed, y * 48 + x);
                     Marshal.WriteInt32(rect.DataPointer, y * rect.Pitch + x * sizeof(int), colors[color].ToBgra());
                 }
             }
@@ -144,6 +153,7 @@ public static class CrystalSnailAtlas
             body.AddFrame(24, 19, 0, 0, 48, 48, 1);
             body.AddFrame(24, 24, 0, 0, 48, 48, 1);
             body.AddFrame(24, 24, 0, 48, 48, 48, 1);
+            CrystalSnailShellPixels.Attach(sheet, body, packed);
         }
         finally { sheet.ReleaseCurrentTexture(); }
     }

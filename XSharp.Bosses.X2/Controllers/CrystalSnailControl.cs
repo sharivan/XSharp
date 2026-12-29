@@ -61,6 +61,8 @@ public sealed class CrystalSnailControl
     public int Angle { get; private set; }
     [field: XSharp.Serialization.NamedSnapshotOnly] public int PublishedAngle { get; private set; }
     [XSharp.Serialization.NamedSnapshotOnly] private bool plume;
+    [XSharp.Serialization.NamedSnapshotOnly] private CrystalSnailShellImage pendingShell;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal CrystalSnailShellImage DisplayedShell { get; private set; }
     public int DisplayPose => ShellAnimation && Animation == 1
         ? plume ? 51 : 50
         : CrystalSnailAnimation.Pose(ShellAnimation, Animation, AnimationAge);
@@ -137,6 +139,7 @@ public sealed class CrystalSnailControl
         ShellAnimation = shell;
         if (shell)
         {
+            DisplayedShell = default;
             PublishedAngle = 0;
             plume = false;
         }
@@ -166,21 +169,21 @@ public sealed class CrystalSnailControl
     // it once regardless of the current part, including during alignment.
     private void Rotate(int parts = 1)
     {
-        spinPart += parts;
-        if (spinPart < 3)
-            return;
-        spinPart -= 3;
-        int previous = Angle;
-        // $07:BE4C makes the assembled page visible before $BE58
-        // computes the next angle. Keep this image between updates.
-        PublishedAngle = Angle;
-        // The plume exists only on the last source band. The short
-        // marker in the spin-up program changes the source before this
-        // visit. The preceding complete page stays visible until now.
-        plume = Animation == 1 && CrystalSnailAnimation.Pose(true, Animation, AnimationAge) == 51;
-        Angle = (Angle - SpinRate) & 511;
-        if (((previous ^ Angle) & 256) != 0)
-            Cue(0x71);
+        bool source = Animation == 1 && CrystalSnailAnimation.Pose(true, Animation, AnimationAge) == 51;
+        for (int band = 0; band < parts; band++)
+        {
+            pendingShell = pendingShell.With(spinPart, new(Angle, source));
+            if (++spinPart < 3) continue;
+            spinPart = 0;
+            // $07:BE4C publishes before $BE58 subtracts the rate.
+            // Each band retains the source selected on its own visit.
+            DisplayedShell = pendingShell;
+            PublishedAngle = Angle;
+            plume = source;
+            Angle = (Angle - SpinRate) & 511;
+            if (((PublishedAngle ^ Angle) & 256) != 0)
+                Cue(0x71);
+        }
     }
 
     private void EnterRoom(Input input)
@@ -710,6 +713,9 @@ public sealed class CrystalSnailControl
             Rotate();
             return;
         }
+        // $07:B9D0 submits the current buffer during translation, even
+        // when aiming only had time to replace its upper band.
+        DisplayedShell = pendingShell;
         if (input.Wall || input.Grounded || input.Ceiling || (Timer = (Timer - 1) & 255) == 0)
         {
             if (++attempts >= 2)

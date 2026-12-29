@@ -162,7 +162,7 @@ internal sealed class PackagedStage : IDisposable
         return texture;
     }
 
-    private sealed class Sheet : SpriteSheet
+    internal sealed class Sheet : SpriteSheet
     {
         internal bool KeepFrames { get; init; }
         internal Sheet(bool dispose, bool precache) : base(dispose, precache) { }

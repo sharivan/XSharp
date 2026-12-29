@@ -9,6 +9,7 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Gameplay.X2;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Body = XSharp.Bosses.X2.CrystalSnailControl;
@@ -195,11 +196,19 @@ public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeS
         HitResponse = ContactDamage == 0 ? HitResponse.IGNORE : HitResponse.ACCEPT;
         Visible = true;
         SetCurrentAnimationByName("Body", Control.DisplayPose);
-        var rotation = Control.ShellAnimation ? CrystalSnailAnimation.Rotation(Control.PublishedAngle) : 0;
+        var rotation = Control.ShellAnimation && !CrystalSnailShellPixels.Available(SpriteSheet)
+            ? CrystalSnailAnimation.Rotation(Control.PublishedAngle) : 0;
         CurrentAnimation.Rotation = Control.Right ? -rotation : rotation;
         Animating = false;
         PaletteName = Control.State != Phase.Defeat && Control.HurtTicks > 0 && (Engine.FrameCounter & 2) != 0
             ? "flashingPalette" : CrystalSnailAtlas.Sheet;
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (Control.ShellAnimation)
+            CrystalSnailShellPixels.Present(animation.SpriteSheet, animation.CurrentFrame, Control.DisplayedShell);
+        base.RenderAnimation(target, animation);
     }
 
     private Body.Contact ResolveContacts()
