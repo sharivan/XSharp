@@ -129,9 +129,11 @@ def controller(turn, pads):
     return pads
 
 
-def script(folder, view, turn=False, *, pads=None):
+def script(folder, view, turn=False, *, pads=None, first=0):
+    """Keep every low-WRAM and memory-domain sample, optionally deferring the expensive display observers."""
     inputs = controller(turn, pads)
     last = len(inputs)
+    require(type(first) is int and 0 <= first < last, "Invalid first display window")
     mode = "normal"
     data = audit.render(folder, "X2", mode)
     flags = VIEWS[view]
@@ -154,17 +156,27 @@ def script(folder, view, turn=False, *, pads=None):
             ("\nlog:close()", "\nlow:close()\nq:close()\nports:close()\nlog:close()")):
         require(data.count(old) == 1, "Review audit template " + old)
         data = data.replace(old, new)
+    if first:
+        start = START+first
+        for old, new in (
+                (" if i<568 then return end", f" if i<{start} then return end"),
+                (' client.screenshot(out.."native-"..i..".png")',
+                 f' if i>={start} then client.screenshot(out.."native-"..i..".png") end'),
+                (f"  if {detail} then watch() end\n end\n if i>568",
+                 f" end\n if i=={start} and {detail} then watch() end\n if i>568")):
+            require(data.count(old) == 1, "Review display window " + old)
+            data = data.replace(old, new)
     return data
 
 
-def capture(folder, view, emulator, movie, rom, firmware, timeout, turn=False, *, pads=None):
+def capture(folder, view, emulator, movie, rom, firmware, timeout, turn=False, *, pads=None, first=0):
     ref = SLOPE.references()[SLOPE.SLOPE]
     require(digest(movie) == ref["movie_sha256"] and audit.inspect(movie, rom, firmware) == ("X2", 568),
             "Check the original Slope Jumps movie, ROM and firmware")
     folder = private(folder)
     mode = "normal"
     audit.capture(folder, emulator, movie, rom, firmware, "X2", mode, timeout,
-                  script_text=script(folder, view, turn, pads=pads), x11_shm=False)
+                  script_text=script(folder, view, turn, pads=pads, first=first), x11_shm=False)
 
 
 START = 568
@@ -196,12 +208,12 @@ def block(data, step):
     return data[pos:pos+BLOCK]
 
 
-def receipt(folder, view, turn=False, *, pads=None):
+def receipt(folder, view, turn=False, *, pads=None, first=0):
     volume = START+1+len(controller(turn, pads))
     folder = private(folder)
     ref = SLOPE.references()[SLOPE.SLOPE]
     fixed = json.loads(PINS.read_bytes())
-    require((folder/"read.lua").read_text(encoding="utf-8") == script(folder, view, turn, pads=pads),
+    require((folder/"read.lua").read_text(encoding="utf-8") == script(folder, view, turn, pads=pads, first=first),
             "Changed renderer settings, observers or controller data")
     movie = folder/"recording.bk2"
     emu = folder/"emulator"
@@ -229,13 +241,13 @@ def receipt(folder, view, turn=False, *, pads=None):
     return low, rows, states, warnings
 
 
-def records(folder, file, last=LAST):
+def records(folder, file, last=LAST, *, first=1):
     table = defaultdict(list)
     with (folder/file).open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):
             step = int(row.pop("step"))
             table[step].append({k: int(v) for k, v in row.items()})
-    require(list(table) == list(range(1, last+1)), "Missing visits in " + file)
+    require(list(table) == list(range(first, last+1)), "Missing visits in " + file)
     return table
 
 

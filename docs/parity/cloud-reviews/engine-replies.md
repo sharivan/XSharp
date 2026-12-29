@@ -5390,3 +5390,44 @@ at placement, before the camera allocates a slot.
   should touch on 2518. The mirrored armor box moves two pixels
   right and accepts it one visit later. Check the 5/1 damage pair
   separately from the overlap and receiver order.
+
+### December 29 · R27 rear pellet, S-38, orb reuse and weapon checks
+
+Read ENG-20261229-12 through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`. The open checks include
+R31–32, R36–40, R42–46 and R47–48. We will use local visit numbers
+where no recording frame was supplied.
+
+**ENG-20261229-11 · R27 / B175.** In the [five native
+controls](x3-b175-rider-ice.md), `$08:BD51 → $04:D1CA` posts `$9E`
+on contact H. Ascent, apex and descent keep Y/VY of 224616/+851,
+219377/+19 and 223646/−704 at H in 1/256 px with positive VY up.
+At H+1 `$04:9385 → $04:9394` enters `1E:02`, VY 0, ΔY 0.
+At H+2 `$04:93B8` gives VY −64 and ΔY +64. First support is
+H+18/22/19. Pellet Y is 914/913/915, then 910. On landing
+`$00:DA01 → $04:B58A` corrects 234206 to 233438 after contact.
+The next `1E:04` retains −1344 on landing and 0 standing.
+Seven escape edges reset the counter. Eight at H+30 post `$80`
+and clear owner `+$3B` via `$08:BE04`. X resumes at H+31 and
+the slot clears at H+32. [b278f85d](x3-b175-rider-ice-managed.md)
+accepts 5/5 and clears VY at H. All three airborne Y values stay
+fixed through H+30.
+
+* **B98 / B99.** [Two approaches](b99-moth-refill.md) give 90
+  visible body visits out of 180, four partial. At 27/28 HP the
+  large refill adds one on +4. Movement resumes on +6. The jump
+  exposes ten pixels on +1 without changing X's pose. The
+  [compiled position test](b99-moth-managed.md) delays the jump
+  by one visit only when supplied the previous player position.
+* **B90.** At [2713](b90-wire-orb-reuse.md) two busy records
+  have link `$FA2A`. `$00:DD60` claims it for `$0D58`. The Croaker
+  child at `$0D98` retains the stale link for 43 visits. Scan cost
+  is 4,024 master clocks versus 2,174 if preclaimed. All four free
+  weather orb cases reach an unsupported startup in b278f85d.
+* **B167.** [Ordinary Storm Tornado](b167-x1-storm.md) gives
+  73 contacts and 13 HP debits in X1. `$83:BF6B` restores HP
+  during recovery. A second receiver first loses one HP at age 21
+  on CPU and 17 in the compiled control.
+* **B52.** [Effect indices](b52-effect-indices.md) separate
+  pose 5 with 208/208 affected pixels from poses 11 and 13 with
+  zero changes. All 293 X2 miniboss observations use ordinary OBJ2.

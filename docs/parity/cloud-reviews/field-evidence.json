@@ -502,10 +502,11 @@
       "id": "B52",
       "line": 156,
       "status": "Partial",
-      "next": "Check the live Sigma transition and color and priority per boss in both games, including retained bursts.",
+      "next": "Compare row replacement, task start and retained burst priority at the cyan and white phases of each boss, including Sigma.",
       "game": "X2+X3",
-      "finding": "X3 burst $02 and smoke $09 select OBJ 2. Bit zero of $1F5D forces priority three on a new burst.",
+      "finding": "Burst pose 5 changes all 208 points between ordinary and defeat rows. Smoke and burst poses 11 and 13 change none. The X2 S-38 retains ordinary OBJ 2 for 293 samples. X3 alone can force new bursts to priority 3.",
       "evidence": [
+        "b52-effect-indices.md",
         "../native-x3-defeat-priority/README.md",
         "@docs/parity/cloud-reviews/room-defeat.md",
         "../native-x3-defeat-managed/README.md"
@@ -883,10 +884,11 @@
       "id": "B90",
       "line": 194,
       "status": "Testing",
-      "next": "Check the $1F29 gate separately from $09CC continuity at 3795. Test all four $20 receivers before manual shot selection and both column changes before 2006.",
+      "next": "Check actual marker ownership separately from the busy-slot mask. Compare 4,024 clocks on the fourth scan with 2,174 if preclaimed. Keep the $1F29 gate separate from $09CC continuity at 3795.",
       "game": "X2",
-      "finding": "Basic Movements skips 89 weather calls at 3706–3794. Timer 296 holds on 3706. Counting admissions instead moves the reload from 4090 to 4001. The earlier orb test still needs subtype zero.",
+      "finding": "At 2713 the Croaker child retains +$0C = $FA2A. Only $0D58 owns the marker. All four free $20/00 cases reach an unsupported startup in b278f85d. The heart pause skips 89 weather calls and preserves the reload at 4090.",
       "evidence": [
+        "b90-wire-orb-reuse.md",
         "b90-wire-heart.md",
         "b66-b90-admission.md",
         "p04-wire-weather.md",
@@ -999,10 +1001,11 @@
       "id": "B98",
       "line": 202,
       "status": "Partial",
-      "next": "Check the alternating final blink, explosions, handoff and actual room exit in the assembled stage.",
+      "next": "Compare all four partial blinks at +959, +961, +963 and +965 with the host composite. Verify maximum X restores to 3312 before leaving.",
       "game": "X2",
-      "finding": "The defeated parasite occupies its slot for 180 passes and submits on 90 of them.",
+      "finding": "Of 90 submitted S-38 blinks in 180 visits, 86 show all 401 points. Only four have partial occlusion. The last visible command is +1137 and the item claims $1518 on +1139.",
       "evidence": [
+        "b99-moth-refill.md",
         "b96-moth-finish.md",
         "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
         "b164-pararoid-display.md"
@@ -1014,17 +1017,19 @@
       "id": "B99",
       "line": 203,
       "status": "Partial",
-      "next": "Check moving platforms and airborne pickups through the first free input. Retain action, fractions and rendered pose.",
+      "next": "Check moving platforms, X3 and an assembled host replay. Retain X1 walk timing and separate the scripted Moth hold from item recovery.",
       "game": "All",
-      "finding": "X1 keeps the walk cell and remaining ticks on two- and eight-HP refills. Moth's scripted hold is a different case.",
+      "finding": "At 27/28 HP the X2 large drop awards on 4 and restores motion on 6. The jump reveals ten pixels at 1 without advancing X’s pose. Supplying the previous player position delays only airborne contact.",
       "evidence": [
+        "b99-moth-refill.md",
+        "b99-moth-managed.md",
         "../native-x1-pickup-walk/README.md",
         "../native-x1-pickup-actions/README.md",
         "p01-moth-workers.md",
         "@docs/parity/cloud-reviews/ordinary-health-recovery.md"
       ],
       "topic": "Health refill animation",
-      "basis": "CPU"
+      "basis": "Playback"
     },
     {
       "id": "B100",
@@ -1512,10 +1517,11 @@
         "b167-x3-frost-managed.md",
         "x2-solar-weapons.md",
         "b167-x3-earth.md",
-        "b167-x3-tail.md"
+        "b167-x3-tail.md",
+        "b167-x1-storm.md"
       ],
       "finding": "The second S-38 keeps 25 HP after five charged chain hits and three reflections. In b278f85d the body passes the hook through and armor breaks at 2508. The first ordinary edge at 2518 also differs by two pixels.",
-      "next": "Check the facing transform, body interception and ordinary/charged values 5/1 before hook release. Keep the two-Jelly scan, wheel recontact, Sonic Slicer and the X3 arc and landing tests independent."
+      "next": "Check X2 facing, body interception and damage 5/1 separately. On X1 distinguish HP recovery from weapon eligibility at age 17. Keep the X3 arc and landing tests independent."
     },
     {
       "id": "B168",
