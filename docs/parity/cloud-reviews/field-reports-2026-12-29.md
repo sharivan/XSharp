@@ -57,3 +57,65 @@ two further mounts on the ceiling. Verify actual health changes and the
 path to an accepted damage event on both forms. Prior controlled visits
 remain evidence only for their tested setup. Keep B65 sound and B113 weapon
 position separate.
+
+## R05. X2 Strike Chain on a Bubble Crab jellyfish, B51
+
+Received at 13:19 UTC as a clarification of R04.
+
+> Em uma das aguas vivas da fase do Crab. O problema parece ser talvez o dano por frame que não está sendo devidamente aplicado.
+
+The stage has ten Jelly Seeker placements (event `$32`). Investigate the
+contact cadence as well as the receiver's damage table. The charge level
+and first affected frame were not specified. Check the outbound hook,
+a held overlap and the return against a moving target.
+
+## R06. X2 Stag sandbox crash, B159
+
+Received at 13:22 UTC. The supplied log and minidump are private.
+
+> Ocorreu um crash no sandbox enquanto realizava testes na fase do Stag.
+
+The Windows DX11 sandbox at `ca446c28` stopped on frame 17610 in stage 4,
+checkpoint 1. The log identifies a missing `MorgunFlame` declaration on the
+path from `Morgun.FireOne` through `EntityFactory.TryCreate` to
+`RequireAssetPrecache`. The minidump includes the X2 module and the same
+asset name. Check the first volley after loading, including when a previous
+attempt had no free slots. Never disable the gameplay preload guard.
+
+## R07. X2 Game Start ride, B107 and B160
+
+Received at 13:23 UTC. The screenshot shows X looking left on the bike
+during the approach. It does not establish the exact timing of the prompt.
+
+> A cutscene no início da Intro Stage foi implementada de forma incorreta:
+>
+> - O `READY` deveria aparecer somente depois do X saltar da moto, pisar no chão e destruir as pernas do primeiro inimigo da fase. Verifique como essa cena ocorre no original, basta carregar Mega Man X2 e selecionar `Game Start`.
+> - X está de costas, deveria estar de frente.
+> - Se X está com partes da armadura, deveria aparecer usando partes da armadura ali na moto, correto?
+> - Recomendo verificar a fundo essa cutscene no original, bastando iniciar o jogo pelo `Game Start`.
+
+Check visible letters independently of the stage's internal start state.
+Compare the pilot, the mount and the first enemy across release, landing
+and leg destruction. A fresh game and an equipped sandbox start are
+separate checks, as are the two checkpoint returns.
+
+## R08. High-pitched sound in the factory, B161
+
+Received at 13:24 UTC. The screenshot shows X above a small machine on a
+brown platform, under a purple ceiling fixture and illuminated cables.
+The exact sound command cannot be determined from the image.
+
+> Nessa parte um som agudo ensurdecedor é emitido!
+
+Check the trigger, repetitions and levels offline with output disabled
+from channel creation. No screenshot, audio or machine data is included.
+
+## R09. Relative sound levels and charging, B161
+
+Received at 13:25 UTC as a clarification of R08.
+
+> Tal som está presente no jogo original, mas não é tão alto e estridente assim. Tenho notado problema semelhante com outros sons, como o do próprio tiro carregando. Verifique se os jogos originais não possui um controle de volume para isso, pois no XSharp os sons parecem serem emitidos sem controle algum.
+
+Preserve the intended effect. Check the original voice and mixer levels,
+the extraction step, overlap and the playback gain for the charge loop
+and the reported effect. Keep user volume settings unchanged.
