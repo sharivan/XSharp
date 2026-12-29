@@ -2946,3 +2946,27 @@ Compare contact at 763, countdown two at 765, award at 767 and the final
 held dispatch at 768. Charge pauses while the blink service continues.
 A managed trace is needed to measure overlap with the 53 unavailable
 controller observations. These native checks do not close the scene.
+
+### December 29 · ENG-20261229-01 · P04 power-on observations
+
+Checked `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7` again. The following
+numbers are **movie displays**, counting the power-on state as zero and
+labeling a callback with the observation that follows it. Normal and
+individual advances on BSNESv115+ agree through 900 on all 901 low-WRAM
+samples, 4,235 CPU callbacks and 22 images with WRAM, VRAM, CGRAM and OAM
+hashes. This prefix is available while the longer runs continue.
+
+| Display | PC in bank $00 | $A8 / $AA / $AC | Observation |
+| ---: | --- | --- | --- |
+| 447 | $8363 → $8372 | 1000 / 1000 / 0000 | Held Start is sufficient. $09CB is $40 with $09CE still $FF. |
+| 448 | $8815 | 0000 / 1000 / 0000 | The release does not press another button. |
+| 636 | $887D → $8883 | 1000 / 0000 / 1000 | New Start edge with the opening substate at two. |
+| 637 | $904E | 1000 / 1000 / 0000 | Task $38 has changed to two. |
+| 711 | $9154 → $9185 | 0000 / 0000 / 0000 | First title poll, timer $FF and choice zero. |
+| 748 | $9154 → $9170 → $9185 | 0400 / 0000 / 0400 | Down changes choice zero to one. $3B goes from $DA to $F0. |
+| 754 | $9154 → $9185 → $918B | 1000 / 0000 / 1000 | Confirm choice one. The incoming timer is $EA. |
+| 795 | $9201 → $9216 | 0000 / 0000 / 0000 | Choice one survives, $39 is four and $3B is zero. |
+
+Keep title choice and the earlier opening skip as separate consumers.
+The elapsed displays include blank, transfer and scheduler intervals.
+No movie data, screenshots, firmware or machine states are in the repository.
