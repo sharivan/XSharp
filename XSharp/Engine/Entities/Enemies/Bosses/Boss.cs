@@ -274,14 +274,16 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             MakeBlinking(InvincibilityFrames);
     }
 
-    // The firing profile supplies outgoing common-enemy damage. Once a shot
-    // reaches a boss, its receiver owns columns 00 and 06. Flash, armour and
-    // weapon-specific phases in the concrete controllers still run first.
+    // Mixed and custom profiles may bypass the controller's native weapon table.
+    // The exposed Mavericks in X2 ($06:F3A4) and X3 ($06:E4A5) take 1/1/2
+    // from columns 00/01/03. The controller still owns flash and guard states.
     protected virtual bool DashPelletBonus => SoundGame != XSharp.Engine.Content.OriginalGame.X3;
 
     protected virtual byte? BusterResponse(byte column) => column switch
     {
         0 => 1,
+        1 when SoundGame != XSharp.Engine.Content.OriginalGame.X1 => 1,
+        3 when SoundGame != XSharp.Engine.Content.OriginalGame.X1 => 2,
         6 => DashPelletBonus ? (byte)2 : (byte)1,
         _ => null
     };
@@ -295,7 +297,8 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
         {
             if (damage <= 0)
                 return false;
-            if (BusterResponse(buster.NativeWeaponIndex) == 0x80)
+            byte? response = BusterResponse(buster.NativeWeaponIndex);
+            if (response == 0x80)
             {
                 if (attacker is Weapon shot)
                 {
@@ -305,17 +308,14 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
                 damage = 0;
                 return false;
             }
-        }
-
-        switch (attacker)
-        {
-            case BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.SemiCharged }:
-                damage = 2;
-                break;
-
-            case BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Charged }:
-                damage = 3;
-                break;
+            // Keep the legacy X1 and upgraded-shot defaults for unmapped columns.
+            if (!response.HasValue && attacker is BusterWeapon legacy)
+                damage = legacy.BusterKind switch
+                {
+                    XSharp.Engine.Content.PlayerWeaponKind.SemiCharged => 2,
+                    XSharp.Engine.Content.PlayerWeaponKind.Charged => 3,
+                    _ => damage
+                };
         }
 
         return base.OnTakeDamage(attacker, ref damage);

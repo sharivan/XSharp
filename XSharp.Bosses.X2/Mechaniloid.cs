@@ -97,6 +97,10 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
 
     internal void ShakeOnImpact() => shake.Begin(16, 3, 1);
 
+    // CF-0's exposed head uses common row 03 even though the sprite owns a boss meter.
+    protected override byte? BusterResponse(byte column) =>
+        column is 0 or 1 or 3 or 6 ? Control.Response(column) : base.BusterResponse(column);
+
     private byte? Response(Sprite attacker) =>
         attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true } weapon
             ? Control.Response(weapon.NativeWeaponIndex) : Control.Flash > 0 ? (byte)0 : null;

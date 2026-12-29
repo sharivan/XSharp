@@ -249,6 +249,11 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
         return base.OnTakeDamage(attacker, ref damage);
     }
 
+    // The first armor has its own 1/2/3 row. The pilot and fortress use 1/1/2.
+    protected override byte? BusterResponse(byte column) =>
+        column is 1 or 3 ? (byte)VileMkIIControl.Damage(Control.Pilot || Control.Fortress, column) :
+            base.BusterResponse(column);
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         damage > 0 && NeonTiger.Column(attacker) is byte column ? VileMkIIControl.Damage(Control.Pilot || Control.Fortress, column) :
             base.GetWeaponDamage(attacker, damage);

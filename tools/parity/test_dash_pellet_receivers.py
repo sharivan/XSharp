@@ -29,15 +29,20 @@ class DashPelletReceivers(unittest.TestCase):
 
     def test_x2_chambers_and_two_sigma_forms(self):
         self.contacts("X2", {
-            3: (3, 5), 9: (1, 2), 0x16: (1, 1), 0x1D: (1, 2),
-            0x1E: (1, 1), 0x1F: (1, 1),
+            3: (3, 5, 8, 5),
+            **{row: (1, 1, 2, 2) for row in (6, 7, 8, 9, 0x0D, 0x0E, 0x0F)},
+            0x10: (128, 128, 2, 128),  # Wheel Gator guarding
+            0x16: (1, 1, 2, 1), 0x1D: (1, 2, 2, 2),
+            0x1E: (1, 1, 2, 1), 0x1F: (1, 1, 2, 1),
             0x1B: (1, 2, 2, 1), 0x1C: (128, 128, 1, 128),
         })
 
     def test_x3_actors_and_two_sigma_forms(self):
         self.contacts("X3", {
-            3: (3, 5), 7: (3, 4), 0x10: (2, 3), 0x21: (3, 5),
-            **{row: (1, 1) for row in range(0x12, 0x1F)},
+            3: (3, 5, 9, 5), 7: (3, 4), 0x10: (2, 3), 0x21: (3, 5),
+            0x0D: (128, 128, 128, 128),  # Neon Tiger guarding
+            **{row: (1, 1, 2, 1) for row in range(0x12, 0x1D)},
+            0x1D: (1, 2, 3, 1), 0x1E: (1, 1, 2, 1),  # Vile's armor and pilot
             0x1F: (1, 1, 2, 1), 0x20: (128, 1, 2, 128),
         })
         image = rows.asm.load_game("X3")

@@ -348,22 +348,27 @@ public sealed class X2MagnaCentipedeControlTests
         Assert.False(repeated.CompleteStage || repeated.CompleteRematch);
     }
 
-    [Fact]
-    public void ContactPassUsesTheNewPositionBeforeTheHitTimerTicks()
+    [Theory]
+    [InlineData(31, 4, 23)]
+    [InlineData(24, 0, 23)]
+    [InlineData(24, 1, 23)]
+    [InlineData(24, 3, 22)]
+    public void ContactPassUsesTheNewPositionBeforeTheHitTimerTicks(byte before, byte weapon, byte after)
     {
         var body = Fighting();
-        body.Advance(new(HitHealth: 31));
+        body.Advance(new(HitHealth: before));
         body.Advance(new(PlayerX: 901));
         var hit = body.Advance(default, resolveContacts: () =>
         {
             Assert.Equal(899, body.X);
             Assert.Equal((356 << 8) - 0x2D1, body.Y256);
             Assert.Equal(88, body.HitWait);
-            return ((byte)23, (byte)4);
+            return (after, weapon);
         });
         Assert.True(hit.HitSound);
+        // Stage 05, $04:ACFD sets 90 before the same visit decrements the timer.
         Assert.Equal(89, body.HitWait);
-        Assert.Equal(23, body.Health);
+        Assert.Equal(after, body.Health);
         Assert.Equal(State.Recoil, body.State);
     }
 }
