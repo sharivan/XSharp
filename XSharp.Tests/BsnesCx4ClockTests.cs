@@ -1,0 +1,162 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Parity;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class BsnesCx4ClockTests
+{
+    [Theory]
+    [InlineData(0, false, 0, 0)]
+    [InlineData(306900, false, 225, 0)]
+    [InlineData(357367, false, 261, 1363)]
+    [InlineData(357368, true, 0, 0)]
+    [InlineData(664268, true, 225, 0)]
+    [InlineData(357368 + 240 * 1364 + 1359, true, 240, 1359)]
+    [InlineData(357368 + 240 * 1364 + 1360, true, 241, 0)]
+    [InlineData(714731, true, 261, 1363)]
+    [InlineData(714732, false, 0, 0)]
+    [InlineData(2398056718L, false, 95, 1278)]
+    [InlineData(6691283446L, true, 234, 650)]
+    public void AbsoluteClockDoesNotNeedLaterCallbacks(long master, bool odd, int line, int h)
+    {
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(master);
+        Assert.Equal((master, odd, line, h), (clock.MasterCycles, clock.OddField,
+            clock.Scanline, clock.HorizontalMasterCycles));
+    }
+
+    [Fact]
+    public void RecoveredPhasePreservesRefreshStallsAcrossFields()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => SnesNtscCpuClock.FromNonInterlacedPowerOn(-1));
+        var actual = new SnesNtscCpuClock();
+        for (int i = 1; i <= 2048; i++)
+        {
+            var copy = SnesNtscCpuClock.FromNonInterlacedPowerOn(actual.MasterCycles);
+            Assert.Equal(actual.AdvanceCpuWork(2 * i), copy.AdvanceCpuWork(2 * i));
+            Assert.Equal((actual.OddField, actual.Scanline, actual.HorizontalMasterCycles, actual.RefreshPosition),
+                (copy.OddField, copy.Scanline, copy.HorizontalMasterCycles, copy.RefreshPosition));
+        }
+    }
+
+    private const int Status = 0x10C, Dirty = Status + 0xC568, Data = Dirty + 0xC568;
+    private const int CounterPage = 0x5CE;
+    private static byte[] Fixture(int before, long master)
+    {
+        var state = new byte[Data + 4096 * (before + 1) + 149];
+        "ActivatedWaterboxHost_v1"u8.CopyTo(state);
+        "ElfLoader"u8.CopyTo(state.AsSpan(0x9F));
+        Convert.FromHexString("36CD8A051EE1E5160A43EB1340D3AD41B26D029E264C85FC91DF92A8D5A54863").CopyTo(state, 0xA8);
+        "ActivatedMemoryBlock"u8.CopyTo(state.AsSpan(0xC8));
+        Convert.FromHexString("BE48BFEF3DBB29E4CE0DA7B64FFBBB5C39E8B8CA21134BC01626B96E15BFC7C6").CopyTo(state, 0xDC);
+        BinaryPrimitives.WriteInt64LittleEndian(state.AsSpan(0xFC), 0x36F00000000);
+        BinaryPrimitives.WriteInt64LittleEndian(state.AsSpan(0x104), 0xC568000);
+        "GuestThreadSet"u8.CopyTo(state.AsSpan(^149));
+        "GuestThreadSet"u8.CopyTo(state.AsSpan(^71));
+        state[Dirty + 0x210] = 1;
+        state.AsSpan(Dirty + 0x500, before).Fill(1);
+        state[Status + CounterPage] = 2;
+        state[Dirty + CounterPage] = 1;
+        var clock = state.AsSpan(Data + 4096 * before + 0x498);
+        BinaryPrimitives.WriteInt64LittleEndian(clock, master);
+        BinaryPrimitives.WriteUInt32LittleEndian(clock[12..], unchecked((uint)master));
+        return state;
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(54)]
+    [InlineData(57)]
+    public void DirtyPagesMoveTheClockWithoutChangingItsValue(int before)
+    {
+        const long master = 13124215884L;
+        byte[] state = Fixture(before, master);
+        Assert.Equal(master, BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X2));
+        Assert.Null(BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X1));
+        Assert.Null(BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X3));
+        Assert.Null(BsnesCx4Waterbox.MasterCycles(state.AsSpan(0, state.Length - 1), OriginalGame.X2));
+        foreach (var offset in new[] { 0xA8, 0xDC, 0x104, Status + CounterPage, Dirty + CounterPage,
+            Dirty + 0x490, Data + 4096 * before + 0x498 + 12, state.Length - 71 })
+        {
+            state[offset] ^= 2;
+            Assert.Null(BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X2));
+            state[offset] ^= 2;
+        }
+        Assert.Null(BsnesCx4Waterbox.MasterCycles(Fixture(before, master+2), OriginalGame.X2));
+        Assert.Null(BsnesCx4Waterbox.MasterCycles(Fixture(before, master-2), OriginalGame.X2));
+    }
+
+    private sealed class PrivateMoviesAttribute : FactAttribute
+    {
+        public PrivateMoviesAttribute()
+        {
+            if (!Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")))
+                Skip = "Set XSHARP_TEST_MOVIES to the private trilogy recordings.";
+        }
+    }
+
+    [PrivateMovies]
+    public void AllCx4SavestatesStartAtVblankWithoutReadingSuccessorFrames()
+    {
+        var folder = Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")!;
+        foreach (var (name, game, master, odd) in new (string, OriginalGame, long, bool)[]
+        {
+            ("Basic Movements", OriginalGame.X2, 2584063080, false),
+            ("Gap Jumps", OriginalGame.X2, 3987081996, false),
+            ("Gator Capsule", OriginalGame.X2, 7909888580, true),
+            ("Moth Stage (begin with burner)", OriginalGame.X2, 2228483912, true),
+            ("Moth Stage (begin with neons)", OriginalGame.X2, 2228483912, true),
+            ("Moth Stage (capsule)", OriginalGame.X2, 2892112572, false),
+            ("Moth Stage (reaching the capsule)", OriginalGame.X2, 2513304612, false),
+            ("Moth Stage (slope jumps)", OriginalGame.X2, 3502136336, true),
+            ("Sea Canthller", OriginalGame.X2, 5333279720, true),
+            ("Stag Final Climb", OriginalGame.X2, 13124215884, false),
+            ("Catfish Stage (begin)", OriginalGame.X3, 4028536452, false),
+            ("Catfish Stage (climbing to body armor)", OriginalGame.X3, 4971982692, false),
+            ("Catfish Stage (heart tank)", OriginalGame.X3, 4800089648, true),
+            ("Catfish Stage (neons to heart tank)", OriginalGame.X3, 4512410016, false),
+            ("Frost Shield", OriginalGame.X3, 6686982128, true),
+            ("Tornado Fang", OriginalGame.X3, 5638112916, false)
+        })
+        {
+            using var archive = ZipFile.OpenRead(Path.Combine(folder, name + ".bk2"));
+            string hash = game == OriginalGame.X2 ? "637079014421563283CDED6AEAA0604597B2E33C" :
+                "B226F7EC59283B05C1E276E2F433893F45027CAC";
+            var start = BizHawkStart.TryRead("BSNESv115+", hash, archive.GetEntry("Core.bin.zst")!);
+            Assert.NotNull(start);
+            Assert.Equal(master, start.InitialMasterCycles);
+            var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(start.InitialMasterCycles ?? -1);
+            Assert.Equal((odd, 225, 0), (clock.OddField, clock.Scanline, clock.HorizontalMasterCycles));
+        }
+    }
+
+    private sealed class PrivateScheduleAttribute : FactAttribute
+    {
+        public PrivateScheduleAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_INTERRUPT")))
+                Skip = "Set XSHARP_TEST_X2_INTERRUPT to the private Moth scheduler.csv.";
+        }
+    }
+
+    [PrivateSchedule]
+    public void EveryInterruptCallbackHasAnIndependentBeamCoordinate()
+    {
+        using var rows = File.ReadLines(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_INTERRUPT")!).GetEnumerator();
+        Assert.True(rows.MoveNext());
+        var columns = rows.Current.Split(',');
+        int time = Array.IndexOf(columns, "cycles"), h = Array.IndexOf(columns, "h"), v = Array.IndexOf(columns, "v");
+        int count = 0;
+        while (rows.MoveNext())
+        {
+            var row = rows.Current.Split(',');
+            var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(long.Parse(row[time], System.Globalization.CultureInfo.InvariantCulture));
+            Assert.Equal((int.Parse(row[v]), int.Parse(row[h])), (clock.Scanline, clock.HorizontalDot));
+            count++;
+        }
+        Assert.Equal(2833, count);
+    }
+}

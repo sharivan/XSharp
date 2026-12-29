@@ -40,6 +40,26 @@ public sealed class SnesNtscCpuClock
     public int HorizontalDot => MasterCyclesPerLine == 1360 ? HorizontalMasterCycles >> 2 :
         (HorizontalMasterCycles - (HorizontalMasterCycles > 1292 ? 2 : 0) - (HorizontalMasterCycles > 1310 ? 2 : 0)) >> 2;
 
+    /// <summary>Recover the beam at an absolute bus boundary. The counter must
+    /// include stalls and start at even field zero, with interlace always off.
+    /// A counter relative to a savestate or to the current task is insufficient.</summary>
+    public static SnesNtscCpuClock FromNonInterlacedPowerOn(long masterCycles)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(masterCycles);
+        const int line = 1364;
+        const int field = 262 * line;
+        int within = (int)(masterCycles % (2 * field - 4));
+        bool odd = within >= field;
+        if (odd)
+        {
+            within -= field;
+            // Line 240 has 1,360 clocks on the odd field. Restore the
+            // four missing clocks only once the next line has begun.
+            if (within >= 241 * line - 4) within += 4;
+        }
+        return new(masterCycles, within % line, within / line, odd);
+    }
+
     /// <summary>Initializes at a CPU instruction boundary, after any preceding refresh has finished.</summary>
     public SnesNtscCpuClock(long masterCycles = 0, int horizontalMasterCycles = 0, int scanline = 0,
         bool oddField = false, bool interlaced = false, byte cpuVersion = 2)

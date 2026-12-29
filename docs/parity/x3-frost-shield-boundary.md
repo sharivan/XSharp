@@ -97,6 +97,27 @@ account for 37 active player visits to action $18. The first award
 after contact at 763 is on 767 and the player is free on 769. This
 item hold runs while gameplay counters advance.
 
+The [independent Frost survey at 2820f317](https://github.com/sharivan/XSharp/blob/2820f317e956a8e6214411304ac525df4fa360d0/docs/parity/cloud-reviews/p02-frost-list-interrupts.md)
+matches all 22 local decisions at $7E:2000. The callbacks have the
+same V/H, tick, S, stacked PC and P, X, Y and post. RTI fetches match,
+as do the busy retries for the 21 held posts. The vector in the local
+task inputs is $00:1FF3. It is 62 usable clocks after acceptance and
+32 before $7E:2000. The two callback sites account for the difference
+between 62 and 94.
+
+The [170-task list control](https://github.com/sharivan/XSharp/blob/a780755a290b3587903ddff923f59fbadc18a7c0/docs/parity/cloud-reviews/p02-frost-engine.md)
+starts at $03:8DAE with the observed phase for each list. This checks
+the return cost separately from the earlier actor and meter producers.
+The resident model matches both read counts and the two return clocks
+on all 170 tasks, with 2,816 submissions. The last task of each of
+five windows lacks the next observation and is excluded.
+Forcing both CX4 pages absent at the same entry as the resident test
+changes the decision at 827 from $00:8131 to $03:8DF0. The next
+task is then 357,184 clocks late. The control keeps the same sprite
+submissions and controller sequence. Treating every command as a
+fresh cache would turn the successful acknowledgement into a hold.
+
+
 ### Verification on Linux
 
 All six fresh runs matched the recorded player and WRAM hashes across
@@ -105,7 +126,8 @@ controls where the task advances. Each launch logged one Waterbox hash
 warning and two X11 BadMatch warnings. The memory checks passed, and
 this run makes no claim about the display output. The focused Python
 suite passed 78 tests. The isolated .NET clock and corridor suite passed
-32 tests with the private workload present and no skips.
+34 tests with the private workload present and no skips, including the
+absolute-clock check and the negative CX4 cache control.
 
 ### Current packaged run
 

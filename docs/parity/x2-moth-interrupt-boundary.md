@@ -418,10 +418,52 @@ difference. It also compares 26 consecutive video buffers at normal
 speed and under frame advance. That check relates the two BSNES runs,
 not the host renderer to BSNES.
 
+## Absolute phase from the stored state, 29 December
+
+The shared study `a780755a` identifies the first clock at V225. The
+unmodified importer retained only low WRAM for X2 and X3. It lost the
+absolute counter in both the neon entrance and Frost Shield. A cold
+clock at V225 would place both on the wrong field.
+
+`BsnesCx4Waterbox` checks the core, the game's memory block and the
+Waterbox layout. In this build the count is a little-endian 64-bit word
+at page `$5CE` offset `$498`, with a second low word of 32 bits twelve
+bytes later. The file position depends on preceding dirty pages. Exclude
+the one-page ELF `.invis` section at page `$210` from that count. The
+sixteen stored X2/X3 starts cover five file positions. Never scan the
+payload for possible counters. Unsupported layouts and disagreement
+with V225 H0 leave the time unavailable without disabling input import.
+
+With a continuous non-interlaced NTSC counter that starts on the even
+field, one pair is 714,732 clocks. The even field lasts 357,368. The
+odd field loses four clocks on line 240. The recovered counter already
+includes elapsed refresh and DMA time. The next CPU operation must
+charge only the stalls it crosses.
+
+Both Moth entrances start at 2,228,483,912 on an odd field. The counter
+also recovers every V and H in the 2,833-row observation of the neon
+route. Frost Shield starts at 6,686,982,128, also odd. All 78 observed
+task and handler starts across the three X3 clock fixtures have the
+predicted field, line and horizontal master cycle. The recorded V, H
+and field now serve as checks instead of constructor arguments.
+
+The original port loop is still running at the initial boundary. The
+first 23 posts are held. Both routes reach the same player entry on
+display 189. The burner path publishes two additional descriptors for
+190. From 484 to 495 inclusive, the neon route executes ten player
+updates and the burner route executes twelve. Matching the initial
+phase alone cannot supply this difference in work.
+
+The optional `BsnesCx4ClockTests` inputs are `XSHARP_TEST_MOVIES` and
+`XSHARP_TEST_X2_INTERRUPT` (the private scheduler CSV produced below).
+Synthetic cases cover both sides of the short line, counter rollover,
+refresh, page movement, stale mirrors and invalid headers.
+
 ## Limits and reproduction
 
-The approach still starts from a controlled encounter and one measured
-phase. Reproduce the entire route to that join from input zero, extend
+The approach still starts from a controlled encounter and the measured
+absolute time at the preceding scheduler clear. Reproduce the entire
+route to that join from input zero, extend
 the checks past 492, and compare all invisible owners, layers, draw order
 and animations. Repeat with the Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

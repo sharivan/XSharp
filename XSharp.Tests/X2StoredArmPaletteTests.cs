@@ -25,7 +25,8 @@ public sealed class X2StoredArmPaletteTests
     {
         // The only measured phase input. Start at $812B in the preceding
         // admitted pass with the two pending uploads and one $A2 request.
-        var clock = new SnesNtscCpuClock(2398056718, 1278, 95);
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(2398056718);
+        Assert.Equal((false, 95, 1278), (clock.OddField, clock.Scanline, clock.HorizontalMasterCycles));
         loader.Queue.Append([new(0x80, 0x6000, 0x2C89E0, 416), new(0x80, 0x6100, 0x2C8B80, 416)]);
         loader.Queue.ApplyArmDisplay(new(4, false), false);
         loader.Visit(image);

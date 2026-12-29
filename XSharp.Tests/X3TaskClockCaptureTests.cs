@@ -27,7 +27,15 @@ public sealed class X3TaskClockCaptureTests
         File.ReadLines(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")!, movie, file))
             .Select(line => JsonSerializer.Deserialize<TaskInput>(line)!);
 
-    private static X3SpriteTaskResume Run(TaskInput input, SnesNtscCpuClock clock, byte[] image)
+    private static SnesNtscCpuClock FromCounter(long start, int h, int v, bool odd)
+    {
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(start);
+        Assert.Equal((odd, v, h), (clock.OddField, clock.Scanline, clock.HorizontalMasterCycles));
+        return clock;
+    }
+
+    private static X3SpriteTaskResume Run(TaskInput input, SnesNtscCpuClock clock, byte[] image,
+        bool resident = true)
     {
         Assert.Equal(0, clock.AdvanceCpuWork(input.Front).VBlankEdges);
         if (input.Camera != 0)
@@ -44,7 +52,7 @@ public sealed class X3TaskClockCaptureTests
         Assert.Equal(0, (input.First | input.Second) & 15);
         X3SpriteTaskResume Simulate(SnesNtscCpuClock time, ushort admitted) =>
             X3TaskReturnClock.ResumeFromCameraEvents(time, input.Memory, markers, strips.Payloads,
-                new(admitted), new(input.First), portReady: true, program: new X3Cx4Program(image)).Sprites;
+                new(admitted), new(input.First), portReady: true, program: new X3Cx4Program(image, resident, resident)).Sprites;
         var retry = new SnesNtscCpuClock(clock.MasterCycles, clock.HorizontalMasterCycles, clock.Scanline, clock.OddField);
         var result = Simulate(clock, input.First);
         if (result.Task.DiscardedPost.HasValue && input.First != input.Second)
@@ -69,7 +77,7 @@ public sealed class X3TaskClockCaptureTests
             int visits = 0, discarded = 0;
             foreach (var input in Read(movie, "visits.jsonl"))
             {
-                var clock = new SnesNtscCpuClock(input.Start, input.H, input.V, input.Odd);
+                var clock = FromCounter(input.Start, input.H, input.V, input.Odd);
                 var sprites = Run(input, clock, image);
                 var cmd = sprites.Command!.Value;
                 var task = sprites.Task;
@@ -108,12 +116,12 @@ public sealed class X3TaskClockCaptureTests
             {
                 var observed = JsonSerializer.Deserialize<Handler>(line)!;
                 Assert.True(held.Remove(observed.Sample, out var input));
-                var clock = new SnesNtscCpuClock(input.Start, input.H, input.V, input.Odd);
+                var clock = FromCounter(input.Start, input.H, input.V, input.Odd);
                 var sprites = Run(input, clock, image);
                 var blocked = sprites.Task.DiscardedPost!.Value;
                 Assert.Equal(input.Vector, observed.Start);
                 Assert.Equal(observed.Retries, blocked.BusyReads);
-                var handler = new SnesNtscCpuClock(observed.Start, observed.H, observed.V, observed.Odd);
+                var handler = FromCounter(observed.Start, observed.H, observed.V, observed.Odd);
                 // The vector hook is 62 clocks past acceptance. The second
                 // hook observes the RTI opcode before its 52-clock return.
                 handler.AdvanceCpuWork(blocked.CpuMasterCycles - 62 - 52);
@@ -135,7 +143,7 @@ public sealed class X3TaskClockCaptureTests
         {
             Assert.Equal(next, input.Sample);
             visits++;
-            clock ??= new(input.Start, input.H, input.V, input.Odd);
+            clock ??= FromCounter(input.Start, input.H, input.V, input.Odd);
             var sprites = Run(input, clock, image);
             var task = sprites.Task;
             next += task.DiscardedPost.HasValue ? 2 : 1;
@@ -171,6 +179,28 @@ public sealed class X3TaskClockCaptureTests
             }
         }
         Assert.Equal((802, 829, 6_982_906_316L), (visits, next, clock!.MasterCycles));
+    }
+
+    [PrivateClockFact]
+    public void ReplacingBothResidentPagesWithCacheMissesChangesTheAcknowledgement()
+    {
+        byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        var entry = Read("Frost Shield", "visits.jsonl").Single(i => i.Sample == 827);
+        SnesNtscCpuClock Start() => FromCounter(entry.Start, entry.H, entry.V, entry.Odd);
+
+        var normal = Start();
+        var actual = Run(entry, normal, image);
+        Assert.Equal((entry.Next, 0x8131), (normal.MasterCycles, actual.Task.NormalInterrupt.ResumePc));
+        Assert.Null(actual.Task.DiscardedPost);
+
+        var cold = Start();
+        var misses = Run(entry, cold, image, resident: false);
+        Assert.Equal(actual.Records, misses.Records);
+        Assert.True(misses.Command!.Value.PageReads > actual.Command!.Value.PageReads);
+        Assert.True(misses.Command.Value.CommandReads > actual.Command.Value.CommandReads);
+        Assert.Equal(0x038DF0, misses.Task.Acknowledgement.Interrupt!.Value.ResumePc);
+        Assert.NotNull(misses.Task.DiscardedPost);
+        Assert.Equal(357_184L, cold.MasterCycles - normal.MasterCycles);
     }
 
     [Fact]

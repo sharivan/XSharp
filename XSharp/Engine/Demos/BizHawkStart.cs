@@ -10,11 +10,14 @@ using ZstdSharp;
 
 namespace XSharp.Engine.Demos;
 
-/// <summary>Low WRAM from a supported BizHawk startup state. Never pass this to the XSharp serializer.</summary>
+/// <summary>Startup observations from a supported BizHawk state. Never pass this to the XSharp serializer.</summary>
 public sealed class BizHawkStart
 {
     public OriginalGame Game { get; }
     public ReadOnlyMemory<byte> LowRam { get; }
+    /// <summary>Absolute master clocks at the initial VBlank, when preserved
+    /// by a verified core layout. Missing timing is distinct from power-on.</summary>
+    public long? InitialMasterCycles { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
     // first-use bits are independent of the stage's cleared state.
     internal bool HasX3Weapon(int slot) => Game == OriginalGame.X3 && slot is >= 1 and <= 8 &&
@@ -139,6 +142,7 @@ public sealed class BizHawkStart
             return null;
         return new BizHawkStart(game.Value, state.Slice(offset, 8192))
         {
+            InitialMasterCycles = BsnesCx4Waterbox.MasterCycles(state, game.Value),
             X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000
                 ? state.Slice(offset + 0xF800, 2048).ToArray() : default
         };
