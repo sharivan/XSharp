@@ -988,6 +988,43 @@ entrance checks also require `XSHARP_TEST_MOVIES`. They establish
 the selected state through the first shot. The natural return to
 the interrupt comparison remains open.
 
+## Returning to the second stored shot, 29 December
+
+The first core retires before the other arm stock is consumed. On the
+Neon route the air dash ends with fire and jump held together. The new
+jump speed is 1,363 subpixels per update at admission 286. Releasing jump
+while keeping fire held gives zero vertical speed. Neither case moves X
+on that pass. At 287 the second pose loads without integration. Motion
+resumes on the next admission. The [CPU branches](../../tools/parity/test_x2_arm_recovery.py)
+cover both facings. The [managed dispatch tests](../../XSharp.Tests/X2ArmRecoveryTests.cs)
+also check the unoccupied weapon pool, tap timers, dash carry and the
+facing change without losing the other flag bits.
+
+The [actor control](../../XSharp.Tests/X2TeleportPlayerTests.Actors.cs)
+now follows the drop draw and the six debris owners. The body enters
+destruction at 254. The no-drop result at 255 leaves seed $79B9, and
+the next six fragments leave $2F44. Five of their slots retain a
+quarter-pixel Y fraction from earlier dust. Clearing those fractions
+changes the drawn fragments even with identical integer positions.
+Before the explosion completed its own animation the marker appeared
+to require slot 9. The original clears $02 at the marker of its last
+pose on 277, so the $FA25 placement on 279 can claim slot 1. The
+occupancy at 287 is $FF. The eight occupied slots are the palette
+task, an Item Tracer marker and six pieces. The two camera triggers
+have their own allocation. A [seven-case occupancy matrix](../../XSharp.Tests/X2ActorPlacementTests.cs)
+checks the separate header scan, duplicate links and the full pool.
+
+The [release comparison](../../XSharp.Tests/X2TeleportPlayerTests.First.cs)
+from admission 240 through 287 now agrees on 1,728 player bytes, 464
+weapon bytes, 2,128 enemy bytes, 2,928 fragment bytes and 305 bytes
+for the explosion and tracer. The camera check agrees on 1,744 bytes
+from admission 70. These are exact comparisons of the fields written
+by the tests. They omit several auxiliary owners and the complete
+command list. The later clock comparison still has a separate initial
+phase. The 382 managed tests, five CPU arm controls and marker matrix
+passed. Run `test_x2_arm_recovery` alongside `test_x2_moth_approach`
+in the Python suite.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured
