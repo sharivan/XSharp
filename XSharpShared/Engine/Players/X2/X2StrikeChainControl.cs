@@ -45,7 +45,9 @@ public sealed class X2StrikeChainControl
     public bool Alive { get; private set; }
     public bool Visible { get; private set; }
     public bool RopeActive { get; private set; }
-    public bool CanDamage => Alive && routine == 2;
+    // $08:DB28..34 selects the lethal return without inhibiting the tip.
+    // Another receiver may still overwrite that response before the hook runs.
+    public bool CanDamage => Alive && routine is 2 or 6;
     public Vector Origin => new(FixedSingle.FromRawValue(unchecked(x << 8)), FixedSingle.FromRawValue(unchecked(y << 8)));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx), 0);
     public byte Image => animation.Frame;

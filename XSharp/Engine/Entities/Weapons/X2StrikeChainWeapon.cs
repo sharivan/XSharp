@@ -97,7 +97,7 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
     protected override Box GetCollisionBox() => new(Vector.NULL_VECTOR, (-5, -5), (5, 5));
     public override bool CanHit(Enemy enemy)
     {
-        if (!control.CanDamage) return false;
+        if (!control.CanDamage || enemy.MarkedToRemove) return false;
         var tip = Hitbox;
         for (int i = 0; i < enemy.HitboxPartCount; i++)
             if (X2BusterControl.Intersects(tip, enemy.GetHitboxPart(i))) return true;
@@ -112,9 +112,11 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
         if (!control.CanDamage) return;
         base.OnHit(enemy, damage);
         if (!enemy.Invincible && damage > 0 && enemy.Health <= damage)
+        {
             control.HitLethal();
-        else
-            control.Hit();
+            return;
+        }
+        control.Hit();
         Damage = 0;
     }
     public override void Reflect()

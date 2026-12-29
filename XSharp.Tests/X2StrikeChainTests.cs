@@ -89,7 +89,7 @@ public partial class CommonEnemyIntegrationTests
         var enemy = new ChainTarget { Health = hp, Invincible = immune };
         shot.NotifyHit(enemy, 1);
         Assert.Equal(selector, shot.Control.Snapshot.Routine);
-        Assert.False(shot.Control.CanDamage);
+        Assert.Equal(selector == 6, shot.Control.CanDamage);
     }
 }
 
