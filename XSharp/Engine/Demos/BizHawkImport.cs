@@ -402,6 +402,8 @@ namespace XSharp.Engine
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
             if (start.Game == OriginalGame.X2 && !start.LoadingCheckpoint && start.PlayerInitialized)
                 player.RestoreX2ChargeParticle(ram, SpawnImportedActor);
+            if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && start.PlayerInitialized)
+                player.RestoreX3ChargeParticle(ram, SpawnImportedActor);
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             var shake = start.LoadingCheckpoint ? Vector.NULL_VECTOR : start.Game switch
             {

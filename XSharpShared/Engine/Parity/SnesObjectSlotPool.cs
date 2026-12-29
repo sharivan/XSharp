@@ -226,6 +226,17 @@ public sealed class SnesObjectSlotPool
         memory[start + offset] = unchecked((byte) (memory[start + offset] - 1));
     }
 
+    // X3 $01:84D0 addresses +$33 from a 32-byte record. Only a
+    // following vacant row can accept a retained field through this API.
+    internal bool TryWriteNextVacantByte(int owner, int offset, byte value)
+    {
+        if (owner < 0 || offset is < 4 or 14 or 15 || offset >= stride) return false;
+        int next = Array.IndexOf(owners, owner) + 1;
+        if (next == 0 || next >= slotCount || !IsVacant(next)) return false;
+        memory[next * stride + offset] = value;
+        return true;
+    }
+
     private int FieldOffset(int owner, int offset, int length)
     {
         if (owner < 0)

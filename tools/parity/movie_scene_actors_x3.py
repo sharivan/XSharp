@@ -70,7 +70,10 @@ STATIC = {
     'event': {LOCK: 0, SCROLL: 4}
 }
 
+CHARGE = EFFECT + 'ChargingEffect'
+
 DYNAMIC = {
+    ('pool0B48', CHARGE): (1,),
     ('event', CROSSING): range(0x15, 0x1B),
     ('weapon', BUSTER): (0, 1, 3, 6),
     ('weapon', CROSS): (0x1F, 0x20),
@@ -303,7 +306,20 @@ def measurements(pool, actor, slot):
     # and animation registers. Position is still compared at admission.
     if not slot[1] or actor['state']['spawning']:
         return fields
-    if pool == 'weapon':
+    if pool == 'pool0B48' and actor['type'] == CHARGE:
+        # $01:8554 copies X and Y before terrain. Its own slot supplies
+        # fractions, a 22-cell script and the previous weapon sample.
+        fields.update(particleStage=(slot[22] - 0x6E, details.get('particleStage')),
+                      particleImage=(slot[23] & 127, details.get('particleImage')),
+                      animationScript=(word(slot, 20), details.get('animationScript')),
+                      animationRemaining=(slot[19], details.get('animationRemaining')),
+                      drawFlags=(slot[16], details.get('drawFlags')),
+                      facingRight=(bool(slot[17] & 64), details.get('facingRight')),
+                      queue=(slot[18], details.get('queue')),
+                      drawRequested=(bool(slot[14] & 128), actor['visible']),
+                      chargeSample=(slot[30], details.get('chargeSample')),
+                      weapon=(slot[31], details.get('weapon')))
+    elif pool == 'weapon':
         fields.update(weapon(actor, slot, details))
     elif pool == 'effect':
         fields.update(effect(actor, slot, details))

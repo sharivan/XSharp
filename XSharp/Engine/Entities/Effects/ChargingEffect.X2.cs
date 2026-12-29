@@ -11,10 +11,6 @@ public partial class ChargingEffect
 
     internal bool HasX2ParticleSlot => x2ParticleSlot.Address != 0;
 
-    // $80:D107 scans the twelve player effects in address order.
-    public override int ControllerPriority => HasX2ParticleSlot
-        ? 1000 + (x2ParticleSlot.Address - 0x0B48) / 32 : base.ControllerPriority;
-
     private Vector X2ParticleOrigin => x2ParticleSlot.ApplyFractions(
         Engine.Freezing || Engine.IsPlayerUpdateHeld(Charger) ? Charger.Origin : Charger.ArmAttachmentOrigin);
 

@@ -186,7 +186,7 @@ public partial class Player
         byte previousPhase = NativeCharge.Snapshot.Phase;
         var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot || repeat, frozen, canFire,
             Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
-        AdmitX2ChargeParticle(previousPhase);
+        AdmitNativeChargeParticle(previousPhase);
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);

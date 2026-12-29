@@ -20,6 +20,15 @@ internal static partial class MovieSceneActors
             animationCursor = deck.Light.Cursor, animationRemaining = deck.Light.Remaining,
             animationFrame = deck.Light.Frame
         },
+        ChargingEffect { HasX3ParticleSlot: true } particles => new
+        {
+            dispatch = 1, particleStage = particles.NativeParticleStage,
+            particleImage = particles.NativeParticleImage,
+            animationScript = Players.X3ChargeParticleState.Cursor(particles.NativeParticleImage),
+            animationRemaining = 1, queue = particles.ReleasedQueue, drawFlags = particles.X3Particle.Flags,
+            facingRight = particles.Direction == Direction.RIGHT,
+            chargeSample = particles.X3Particle.Sample, weapon = particles.X3Particle.Selection
+        },
         VerticalLift lift => new { lift.Travel, lift.InTransit, lift.Returning, lift.Delay },
         VerticalLiftMotor motor => new { animationFrame = motor.Image, animationRemaining = motor.Remaining },
         X3BusterTrailEffect trail => new { trail.Ordinal },

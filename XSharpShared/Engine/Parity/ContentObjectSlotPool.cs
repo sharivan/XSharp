@@ -116,6 +116,11 @@ public sealed class ContentObjectSlotPool
     public void DecrementRetainedCounter(ushort address, int offset) =>
         NativeMemory.DecrementRetainedCounter(address, offset);
 
+    /// <summary>Write one retained byte of the immediately following vacant record.
+    /// Never crosses the pool, changes lifecycle state or overwrites another actor.</summary>
+    public bool TryWriteNextVacantByte(int owner, int offset, byte value) =>
+        native != null && native.TryWriteNextVacantByte(owner, offset, value);
+
     public void WriteRetainedByte(int owner, int offset, byte value)
     {
         NativeMemory.WriteRetainedByte(owner, offset, value);

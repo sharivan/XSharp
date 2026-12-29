@@ -123,7 +123,7 @@ public partial class Player
             (previousArmGate ?? shootingCharged) || Engine.SaberWeaponsActive || (TakingDamage && !recoil) || InputLocked,
             canFire, HasNativeArmUpgrade, NativeArmFiring.Active || previousArmGate.HasValue,
             unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
-        AdmitX2ChargeParticle(previousPhase);
+        AdmitNativeChargeParticle(previousPhase);
         // X2 $08:BCD8..BDC6 drops the first stock on a held release.
         // The second marker at +$8F survives even with no projectile.
         if ((restoring || recoil || held) && stored && result.StopSound)
@@ -244,15 +244,15 @@ public partial class Player
         // X2 $08:BF56 can reset the blink on every weapon selection.
         // The particle at $2A:C185 still follows the held phase, not +$5B.
         if (state.Phase < 4 || state.Phase == 12 ||
-            (state.PaletteLevel == 0 && NativeChargeGame != OriginalGame.X2))
+            (state.PaletteLevel == 0 && NativeChargeGame != OriginalGame.X2 && !UsesX3ChargeSlots))
         {
             ChargingEffect?.KillOnNextFrame();
             chargingEffect = null;
             return;
         }
-        // X2's bounded player effect has a single request on entry to
+        // X2 and X3 make a single request for the bounded effect on entry to
         // phase four. Palette and presentation updates cannot retry it.
-        if (ChargingEffect == null && !UsesX2ChargeSlots)
+        if (ChargingEffect == null && !UsesX2ChargeSlots && !UsesX3ChargeSlots)
             chargingEffect = Engine.StartChargingEffect(this);
         ChargingEffect?.UpdateNativePresentation();
     }

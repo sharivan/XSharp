@@ -111,6 +111,10 @@ public partial class ChargingEffect : SpriteEffect
     }
     private OriginalGame? NativeGame => SoundGame;
     public override bool InitializeInCurrentUpdate => Charger?.UsesNativeCharge == true || Charger?.UsesX1Charge == true;
+    // X2 $80:D107 and X3 $00:DC13 visit the twelve effects in address order.
+    public override int ControllerPriority => HasX2ParticleSlot || HasX3ParticleSlot
+        ? 1000 + (CameraEventSlotAddress - 0x0B48) / 32 : base.ControllerPriority;
+
     public byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter + initialParticlePhase);
     internal int NativeParticleStage
     {
@@ -121,7 +125,8 @@ public partial class ChargingEffect : SpriteEffect
     {
         if (NativeGame is not { } game)
             return;
-        NativeParticleStage = game == OriginalGame.X1 ? NativeChargeParticles.StageX1(NativeParticleStage, Charger.X1BusterChargeState,
+        NativeParticleStage = HasX3ParticleSlot ? x3Particle.Stage :
+            game == OriginalGame.X1 ? NativeChargeParticles.StageX1(NativeParticleStage, Charger.X1BusterChargeState,
             Charger.X1ChargeArms, Charger.OriginalX1ChargeRules)
             : NativeChargeParticles.Stage(game, NativeParticleStage, Charger.NativeBusterChargeState);
         PaletteName = null; // The source sprites carry their own RGBA palettes.
@@ -146,6 +151,7 @@ public partial class ChargingEffect : SpriteEffect
     // The slot's fractional bytes survive every visit, including birth.
     private XSharp.Math.Fixed.Geometry.Vector NativeOrigin =>
         HasX2ParticleSlot ? X2ParticleOrigin :
+        HasX3ParticleSlot ? X3ParticleOrigin :
         (NativeGame == OriginalGame.X1 && Charger.Physics is StrictMegaManXPhysicsProfile
             ? Charger.ArmAttachmentOrigin : Charger.Origin).RoundToFloor();
 
@@ -157,7 +163,7 @@ public partial class ChargingEffect : SpriteEffect
             charger = value;
             if (value != null)
             {
-                Origin = HasX2ParticleSlot ? NativeOrigin :
+                Origin = HasX2ParticleSlot || HasX3ParticleSlot ? NativeOrigin :
                     value.UsesNativeCharge || value.UsesX1Charge ? value.Origin.RoundToFloor() : value.Hitbox.Center;
                 Direction = value.Direction;
             }
@@ -192,14 +198,23 @@ public partial class ChargingEffect : SpriteEffect
         base.OnSpawn();
 
         Origin = NativeGame.HasValue ? NativeOrigin : Charger.Hitbox.Center;
-        // The X2 dispatcher samples the player directly. Parenting would
+        // The original dispatchers sample the player directly. Parenting would
         // also apply subsequent fractional displacement to the shared slot.
-        if (!HasX2ParticleSlot) Parent = Charger;
+        if (!HasX2ParticleSlot && !HasX3ParticleSlot) Parent = Charger;
         Direction = Charger.Direction;
 
         SoundGame = Charger.NativeChargeSoundGame;
         chargeSoundCaptured = true;
 
+        if (HasX3ParticleSlot)
+        {
+            if (!BeginX3Particle())
+            {
+                Kill();
+                return;
+            }
+            SubmitX3Particle();
+        }
         if (NativeGame.HasValue)
             UpdateNativePresentation();
         else
@@ -212,6 +227,12 @@ public partial class ChargingEffect : SpriteEffect
         // gameplay update can ask for another player effect.
         if (HasX2ParticleSlot && (Charger is not { Alive: true, MarkedToRemove: false } owner ||
             owner.Health <= 0 || owner.NativeBusterChargeState.Phase < 4))
+        {
+            Kill();
+            return;
+        }
+
+        if (HasX3ParticleSlot && !AdvanceX3Particle())
         {
             Kill();
             return;
@@ -234,6 +255,7 @@ public partial class ChargingEffect : SpriteEffect
         {
             Origin = NativeOrigin;
             Direction = Charger.Direction;
+            if (HasX3ParticleSlot) SubmitX3Particle();
         }
     }
 
@@ -246,6 +268,10 @@ public partial class ChargingEffect : SpriteEffect
             Engine.StopSound(2, "X Charge");
         base.OnDeath();
         x2ParticleSlot = default;
+        x3ParticleSlot = default;
+        x3Particle = default;
+        x3ChargePool = null;
+        x3Imported = false;
         initialParticlePhase = 0;
     }
 }

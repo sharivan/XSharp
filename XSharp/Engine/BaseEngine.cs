@@ -2602,6 +2602,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     AdvanceOpeningPalettes();
                     Player?.ChargingEffect?.AdvanceX2RestrictedPass();
                 }
+                else if (AcquiringX3HeartTank || DispatchingX3HealthRecovery)
+                    Player?.ChargingEffect?.AdvanceX3RestrictedPass();
                 return false;
             }
 
