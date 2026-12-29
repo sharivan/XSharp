@@ -45,6 +45,11 @@ public sealed class X1OceanArtTests
             Assert.Equal(24, tiles.Length);
             tiles = [.. tiles[..12], [], [], [], [], .. tiles[12..]];
         }
+        CompareFrames(rom, actual, group, palette, count, tiles);
+    }
+
+    internal static void CompareFrames(RomImage rom, NativeObjectArt.Group actual, int group, int palette, int count, byte[][] tiles)
+    {
         var colors = GraphicsDecoder.Palette(SpriteExtractor.ReadPalette(rom, palette).Raw);
         var frames = SpriteExtractor.Frames(rom, group).Frames;
         Assert.Equal(count, frames.Count);

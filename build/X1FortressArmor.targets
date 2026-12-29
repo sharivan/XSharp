@@ -1,0 +1,22 @@
+<Project>
+  <Import Project="X1ActorResources.targets" />
+  <PropertyGroup>
+    <X1ArmorSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1ArmorSource>
+  </PropertyGroup>
+  <!-- Stage 09, list 04. $50 replaces the end of $49 and selects the
+       final palette in the same OBJ row before the fortress fight. -->
+  <Target Name="ExtractX1FortressArmor"
+          Inputs="$(X1ArmorSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Fortress.52.bin">
+    <ReadX1ActorSprites Source="$(X1ArmorSource)" Group="82" Graphics="73" OverlayGraphics="80"
+                        Palette="506" Count="66"
+                        Digest="CACB53CB2AFB8C9D1DD0387F55C0DB092967497936D0D6BE521FC2E39E7E9488"
+                        Destination="$(IntermediateOutputPath)X1Fortress.52.bin" />
+  </Target>
+  <Target Name="IncludeX1FortressArmor" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1FortressArmor">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.52.bin" LogicalName="X1Fortress.52.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Fortress.52.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

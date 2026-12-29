@@ -9,6 +9,7 @@
       <Destination ParameterType="System.String" Required="true" />
       <Group ParameterType="System.Int32" Required="true" />
       <Graphics ParameterType="System.Int32" Required="true" />
+      <OverlayGraphics ParameterType="System.String" />
       <Palette ParameterType="System.Int32" Required="true" />
       <Count ParameterType="System.Int32" Required="true" />
       <Digest ParameterType="System.String" Required="true" />
@@ -25,36 +26,45 @@
         using (var data = new MemoryStream())
         using (var output = new BinaryWriter(data))
         {
-            int graphics = 0x86F6F7 + 5 * Graphics;
-            int size = word(graphics), cursor = offset(pointer(graphics + 2));
-            if (size == 0 || size % 32 != 0) throw new InvalidDataException("Partial X1 actor tile.");
-            var tiles = new byte[size];
-            // Eight decoded bytes per X1 control byte, MSB first.
-            for (int row = 0; row < size / 8; row++)
-            {
-                int mask = rom[cursor++];
-                byte repeated = rom[cursor++];
-                for (int bit = 7; bit >= 0; bit--)
-                    tiles[8 * row + (7 - bit)] = (mask & (1 << bit)) != 0 ? rom[cursor++] : repeated;
-            }
-            // $80:B171 scatters compact rows into VRAM. In particular,
-            // resource $38 uploads two twelve-tile strips a page apart.
-            int script = offset(0x86F1B7 + word(0x86F1B7 + 2 * Graphics));
-            int sent = 0, extent = 0;
+            // A later upload replaces only its own transfers, including bytes
+            // already resident in the same page. Keep the original load order.
             var page = new byte[8192];
-            while (true)
+            int extent = 0;
+            int[] transfers = string.IsNullOrEmpty(OverlayGraphics)
+                ? new[] { Graphics }
+                : new[] { Graphics, int.Parse(OverlayGraphics, System.Globalization.CultureInfo.InvariantCulture) };
+            foreach (int resource in transfers)
             {
-                if (rom[script] == 255) script++;
-                int length = rom[script++] * 16;
-                int dest = rom[script++], start = ((dest & 127) - 96) * 512;
-                if (length == 0 || sent + length > size || start < 0 || start + length > page.Length)
-                    throw new InvalidDataException("Invalid X1 actor transfer.");
-                Array.Copy(tiles, sent, page, start, length);
-                extent = Math.Max(extent, start + length);
-                sent += length;
-                if ((dest & 128) != 0) break;
+                int graphics = 0x86F6F7 + 5 * resource;
+                int size = word(graphics), cursor = offset(pointer(graphics + 2));
+                if (size == 0 || size % 32 != 0) throw new InvalidDataException("Partial X1 actor tile.");
+                var tiles = new byte[size];
+                // Eight decoded bytes per X1 control byte, MSB first.
+                for (int row = 0; row < size / 8; row++)
+                {
+                    int mask = rom[cursor++];
+                    byte repeated = rom[cursor++];
+                    for (int bit = 7; bit >= 0; bit--)
+                        tiles[8 * row + (7 - bit)] = (mask & (1 << bit)) != 0 ? rom[cursor++] : repeated;
+                }
+                // $80:B171 scatters compact rows into VRAM. In particular,
+                // resource $38 uploads two twelve-tile strips a page apart.
+                int script = offset(0x86F1B7 + word(0x86F1B7 + 2 * resource));
+                int sent = 0;
+                while (true)
+                {
+                    if (rom[script] == 255) script++;
+                    int length = rom[script++] * 16;
+                    int dest = rom[script++], start = ((dest & 127) - 96) * 512;
+                    if (length == 0 || sent + length > size || start < 0 || start + length > page.Length)
+                        throw new InvalidDataException("Invalid X1 actor transfer.");
+                    Array.Copy(tiles, sent, page, start, length);
+                    extent = Math.Max(extent, start + length);
+                    sent += length;
+                    if ((dest & 128) != 0) break;
+                }
+                if (sent != size) throw new InvalidDataException("Incomplete X1 actor transfer.");
             }
-            if (sent != size) throw new InvalidDataException("Incomplete X1 actor transfer.");
             output.Write((ushort)Count);
             output.Write((ushort)extent);
             output.Write(page, 0, extent);

@@ -15,4 +15,5 @@
   </ItemGroup>
   <Import Project="../build/X1IntroDialogue.targets" />
   <Import Project="../build/X1FortressZero.targets" />
+  <Import Project="../build/X1FortressArmor.targets" />
 </Project>
