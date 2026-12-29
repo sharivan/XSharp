@@ -21,10 +21,11 @@ For the December 27 field reports, retain the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
-- **B72, X2.** The [Crystal Snail ledge and first door](b72-snail-cliff.md)
-  exercise both stage 06 lock rectangles and follow the right-hand
-  approach for 180 visits. Separate the post-clamp crystal pulses
-  from the door request that precedes follow.
+- **B72, X2.** [Two routes across the Crystal Snail gap](b72-snail-passage.md)
+  reproduce a 73-pixel vertical difference in the Level Sandbox
+  camera control at 999a448e. Check the optional bounds controller
+  first. The [right ledge and first door](b72-snail-cliff.md)
+  isolate the pulse and the order of the two requests.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

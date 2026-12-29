@@ -6,13 +6,19 @@ from tempfile import TemporaryDirectory
 from xml.sax.saxutils import quoteattr
 
 
-def run_control(directory, program, records, *, x2_gameplay=False):
+def run_control(directory, program, records, *, x2_gameplay=False, x2_enemies=False, x3_enemies=False):
     """Compile a repository-provided control in a private temporary project. Exchange one line per record."""
     directory = Path(directory).expanduser().resolve(strict=True)
     references = []
     names = ("XSharpShared", "XSharp")
     if x2_gameplay:
         names += ("XSharp.Gameplay.X2",)
+    if x2_enemies or x3_enemies:
+        names += ("XSharp.Enemies.Common",)
+    if x2_enemies:
+        names += ("XSharp.Enemies.X2",)
+    if x3_enemies:
+        names += ("XSharp.Enemies.X3",)
     for name in names:
         assembly = directory / (name + ".dll")
         if not assembly.is_file():

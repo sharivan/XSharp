@@ -132,10 +132,12 @@ SITES = (0xDDDE, 0xDE41, 0xE08F, 0xE104, 0xE12B, 0xE166, 0xE26A, 0xDC50, 0xCF3C,
          0x02EB71, 0x02EB8F, 0x0593CB, 0x08DF87, 0x059396, 0x01E066, 0x01E0C3, 0x01E0C6)
 
 
-def approach(p, count=180, buttons=lambda i: 0x100 if i >= 10 else 0):
+def approach(p, count=180, buttons=lambda i: 0x100 if i >= 10 else 0, *,
+             first=1, block=0xD58, observe=None):
+    """Advance consecutive visits. A separate observer can check the stage slots."""
     result = []
     cursor = directory(p)
-    for i in range(1, count + 1):
+    for i in range(first, first + count):
         if p.byte(0xD2) != 4 or any(p.byte(a) == 1 for a in (0x40, 0x50)):
             raise ValueError(("Unexpected transition or task", i))
         p.stores.clear()
@@ -147,8 +149,10 @@ def approach(p, count=180, buttons=lambda i: 0x100 if i >= 10 else 0):
                             words(p, EFFECTIVE), words(p, REQUEST),
                             (p.word(0x9DA), p.byte(0x9FF)), (p.byte(0x1518), p.byte(0x1519)),
                             (p.byte(0x1E88), p.byte(0x1E89), p.byte(0x1E94)),
-                            (p.byte(0xD58), p.byte(0xD5A), p.word(0xD5D), p.word(0xD60)),
+                            (p.byte(block), p.byte(block+2), p.word(block+5), p.word(block+8)),
                             events, tuple(p.stores)))
+        if observe is not None:
+            observe(p, result[-1])
     return result
 
 

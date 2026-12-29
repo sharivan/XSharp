@@ -4122,3 +4122,37 @@ $01:AB41 before the next one tests it at $01:AB54. Putting the first
 drill in a later slot gives three on the CPU too. A fixed change to
 the threshold would miss this reversal. The parallel checks will
 travel with their replay tests in the next grouped updates.
+
+### December 29 · B72 · Reproducing the Crystal Snail snap at the last shaft
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**Check the Level Sandbox launch options first.** On [both approaches](b72-snail-passage.md)
+the 999a448e camera reproduces an abrupt rise with the default
+configuration. Follow `--native-camera-bounds` in `XSharpDemo/Program.cs`
+through `SandboxContent.CreateModules` and `X2GameplayModule.Register`.
+Without the controller, trigger $09 exposes the 512 limit immediately.
+The usual eight-pixel follow then makes the scroll jump. With the
+controller, the previous box remains effective during follow and the
+new request advances gradually. Keep the normal follow speed in this
+comparison.
+
+At visits 286–289 the original Y sequence is 609, 607, 606, 604.
+The default path produces 609, 601, 593, 585. At 298 the difference
+peaks at 73 pixels (586 vs 513). Jumping at 313 produces differences
+on 287–313 and 322–363. Jumping at 296 gives differences on 287–334,
+costs two HP at 312 and delays door retirement from 659 to 663.
+Together with the right ledge control, all 954 vertical observations
+agree with the controller enabled. Contact counts agree either way.
+Changing the slot option or omitting `events/native.json` leaves the
+vertical result intact.
+
+**Check horizontal shake separately.** Advancing `CrystalImpact`
+on the two request visits (87 and 137 on the long routes, 49 and 99
+on the right) matches the foreground X samples. Delaying that first
+tick changes 58 samples per route. `EventScroll` excludes 28 pulse
+samples and `PreviousScroll` lacks them on the following visits.
+These controls provide the CPU player positions and impact times to
+the managed camera. Live scheduling, XSharp player movement and final
+pixels remain open. The test starts from a placement at (4840,687)
+and uses only controller inputs thereafter on the original CPU.

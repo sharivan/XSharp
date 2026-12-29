@@ -11,8 +11,9 @@ The [receipt](b72-snail-cliff.json) records representative samples
 and a digest of all the observed fields. The screenshot in the
 [December 27 register](https://github.com/sharivan/XSharp/blob/999a448e642383ac27becbd99b747a622864db12/docs/parity/cloud-reviews/field-reports-2026-12-27.md)
 does not supply the prior controller history. The test establishes
-a native reference for one possible entry on the right. The route
-from below the cliff and the cause of the reported snap remain open.
+a native reference for one possible entry on the right.
+[Two longer routes](b72-snail-passage.md) now cross the gap from the
+left and isolate the effect of the optional X2 camera controller.
 
 ## Scene and event links
 
