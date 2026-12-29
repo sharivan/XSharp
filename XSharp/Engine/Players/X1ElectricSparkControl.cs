@@ -78,7 +78,9 @@ internal struct X1ElectricSparkControl
         };
     }
 
-    public void Contact(bool reflect, bool lethal = false)
+    public void Contact(bool reflect) => Contact(reflect, lethal: false);
+
+    public void Contact(bool reflect, bool lethal)
     {
         if (!CanDamage) return;
         Routine = reflect ? (byte)4 : lethal ? (byte)6 : (byte)8;

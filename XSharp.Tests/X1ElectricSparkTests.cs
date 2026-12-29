@@ -105,7 +105,9 @@ public sealed class X1ElectricSparkTests
         var shot = new X1ElectricSparkControl();
         shot.Begin((144, 109), true, false);
         shot.Step(Program, Screen, NoSample);
-        shot.Contact(reflect);
+        // Keep the one-argument method available to existing callers.
+        Action<bool> contact = shot.Contact;
+        contact(reflect);
         Assert.False(shot.CanDamage);
         for (int t = 2; t <= last; t++)
         {
