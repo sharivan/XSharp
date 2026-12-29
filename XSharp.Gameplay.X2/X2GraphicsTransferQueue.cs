@@ -20,6 +20,19 @@ public sealed class X2GraphicsTransferQueue
 
     public void RequestPalette() => PalettePending = true; // $01:8069 STA $A1.
 
+    // $08:BF70 posts $00:8707 descriptors. The selector then adds a
+    // flat $20 to $1F38 independently of their total size. The buster
+    // path only requests the player palette at $08:BFA3.
+    internal void PostSelection(IReadOnlyList<X2SpriteTileTransfer> transfers, bool clearCharge)
+    {
+        byte before = UsedUnits;
+        Append(transfers);
+        if (transfers.Count != 0)
+            UsedUnits = unchecked((byte)(before + 32));
+        PalettePending = false;
+        PlayerPaletteRequests = unchecked((byte)(PlayerPaletteRequests + (clearCharge ? 2 : 1)));
+    }
+
     internal void ApplyArmDisplay(X2ArmDisplayWork work, bool restore)
     {
         if (work.CopiedSelector.HasValue)

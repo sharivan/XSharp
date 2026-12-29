@@ -22,6 +22,7 @@ internal sealed class X2ReadyAdmission
     internal SnesNtscCpuClock Clock => timing.Clock;
     internal X2StageOpening Ready { get; private set; }
     internal bool PlayerRequested { get; private set; }
+    internal bool PlayerDispatched { get; private set; }
     internal long Vector { get; private set; }
     internal ushort ReturnAddress { get; private set; }
     internal long Admission { get; private set; }
@@ -117,6 +118,18 @@ internal sealed class X2ReadyAdmission
         ClearPost = Clock.MasterCycles;
         timing.CompleteCheckpoint(134 + 82);
         nextPost = X2PortAdmission.WaitForPost(timing);
+    }
+
+    /// <summary>Run the first player request on the same hardware clock.
+    /// The stage owner supplies the persistent inventory and port mapper.</summary>
+    internal X2SpawnDispatch DispatchPlayer(X2MainControllerWork input, ushort inventory, ReadOnlySpan<byte> bank06)
+    {
+        if (!PlayerRequested || PlayerDispatched)
+            throw new InvalidOperationException("Expected one pending entrance dispatch.");
+        var work = X2SpawnDispatch.Measure(input, inventory, bank06);
+        timing.CompleteCheckpoint(work.IntrinsicMasterCycles);
+        PlayerDispatched = true;
+        return work;
     }
 
     private int FadeVisit(bool installing)

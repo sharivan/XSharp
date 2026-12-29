@@ -635,6 +635,51 @@ and clock. This proves the interval only. No movie is certified here.
 See research revision `9cb5348a` for the independent CPU run and
 `b1598154` for the shared X2/X3 divider.
 
+## First player return, 29 December
+
+The first call now includes the controller remap, weapon selector,
+palette and tile requests and the initial teleport cell. It uses the
+same clock as the earlier READY work. No observed player timestamp
+is used to advance it.
+
+| First call | Neons | Burner |
+| --- | ---: | ---: |
+| Raw pad | `$4000` | `$4120` |
+| New weapon offset | `$00` | `$14` |
+| Selector with call and return | 740 | 20,782 |
+| Intrinsic clocks | 16,648 | 36,690 |
+| Elapsed clocks including refresh | 17,168 | 37,810 |
+| Absolute return at `$00:CEA8` | 2,295,702,470 | 2,295,723,112 |
+| Pending descriptors | 2 | 4 |
+| Transfer units | 9 | 41 |
+| Player palette requests | 0 | 2 |
+
+The mapped prior word in `$0A0E` survives the wait. A held shoulder
+on the physical pad can therefore produce a new mapped edge even
+when the NMI edge is clear. In the other direction a retained mapped
+shoulder suppresses the switch. The one-visit cooldown wins over a new
+edge. Both shoulders together still request the player palette.
+
+The selector walks the available inventory. A newly selected weapon
+uses the seven-byte descriptor list at `$06:9664` plus the group
+and selector offsets. The indexed word accesses charge page carries
+separately. The weapon cost in `$1F38` is a flat 32 units even when
+the listed lengths differ. The initial `$2F:A49E` cell requests image
+`$3C` and two more transfers of 224 and 64 bytes.
+
+`tools/parity/test_x2_spawn_dispatch.py` runs the actual controller
+and player code for seven entry cases and 22 directional selections.
+`X2SpawnDispatchTests` compares the two directions, all ten offsets
+and the empty inventory with synthetic and private descriptor lists.
+`X2ReadyAdmissionTests` starts at the saved clock. On the shared
+research branch, `be69ac95` extends the CPU comparison through both
+final inputs. Its 727 and 609 player calls agree with the private
+normal-speed observations. The two blocked Neons displays are 484
+and 491. A retained decoder interrupt with a cleared post can still
+admit a call. These comparisons constrain the remaining bridge from
+the first return to the live actor and worker passes. They do not
+pace ordinary playback.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured

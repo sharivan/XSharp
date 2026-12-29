@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Parity;
@@ -34,9 +35,9 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
-    [InlineData("Moth Stage (begin with neons)")]
-    [InlineData("Moth Stage (begin with burner)")]
-    public void SavedTransferDeterminesEveryReadyDisplayAndFirstPlayerCall(string name)
+    [InlineData("Moth Stage (begin with neons)", 0, 2295702470L)]
+    [InlineData("Moth Stage (begin with burner)", 20, 2295723112L)]
+    public void SavedTransferDeterminesEveryReadyDisplayAndFirstPlayerCall(string name, int weapon, long playerReturn)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         using var movie = ZipFile.OpenRead(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")!, name + ".bk2"));
@@ -50,6 +51,7 @@ public sealed class X2ReadyAdmissionTests
         for (int i = 0; i < 24; ++i) incoming.Advance();
         Assert.True(incoming.Admitted);
         var ready = new X2ReadyAdmission(incoming, (ushort) start.CameraY, life, (byte) start.HealthCapacity);
+        Assert.Throws<InvalidOperationException>(() => ready.DispatchPlayer(default, 0, []));
         int stale = 0, submitted = 0;
         var predictions = new List<(int Display, int Address, long Ticks, int Return)>();
         for (int display = 24; display <= 189; display++)
@@ -82,12 +84,28 @@ public sealed class X2ReadyAdmissionTests
         Assert.Equal(2295685302L, ready.Clock.MasterCycles);
         Assert.Throws<InvalidOperationException>(() => ready.Advance(image));
 
+        var inputs = Bk2MovieFile.Read(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")!, name + ".bk2"));
+        ushort raw = X2NormalPlayerAdmission.Pad(inputs[188]);
+        Assert.Equal(raw, X2NormalPlayerAdmission.Pad(inputs[187]));
+        var ram = start.LowRam.Span;
+        var controller = X2NormalPlayerAdmission.Decode(raw, BinaryPrimitives.ReadUInt16LittleEndian(ram[0xA0E..]),
+            BinaryPrimitives.ReadUInt16LittleEndian(ram[0x9D6..]), [64, 128, 32, 8, 4, 1]);
+        ushort available = 0;
+        for (int slot = 1; slot <= 10; slot++)
+            if ((ram[0x1FB9 + slot * 2] & 64) != 0)
+                available |= (ushort)(1 << slot);
+        var player = ready.DispatchPlayer(controller, available, image.AsSpan(6 * 0x8000, 0x8000));
+        Assert.Equal(weapon, player.Weapon);
+        Assert.Equal(playerReturn, ready.Clock.MasterCycles);
+        Assert.Throws<InvalidOperationException>(() => ready.DispatchPlayer(controller, available, []));
+        predictions.Add((189, 0xCEA8, ready.Clock.MasterCycles, 0));
+
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
         var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)
             .Select(line => line.Split(','))
             .Select(f => (Display: int.Parse(f[0]), Address: int.Parse(f[1]), Ticks: long.Parse(f[2]), Return: int.Parse(f[13])))
-            .Where(r => r.Display is >= 24 and <= 189 && r.Address is 0x7E2000 or 0x8105 or 0xD36D or 0x7E2680 or 0xD2AA or 0x812B or 0xCEA4)
-            .TakeWhile(r => r.Display < 189 || r.Address is 0x7E2000 or 0x8105 or 0xCEA4)
+            .Where(r => r.Display is >= 24 and <= 189 && r.Address is 0x7E2000 or 0x8105 or 0xD36D or 0x7E2680 or 0xD2AA or 0x812B or 0xCEA4 or 0xCEA8)
+            .TakeWhile(r => r.Display < 189 || r.Address is 0x7E2000 or 0x8105 or 0xCEA4 or 0xCEA8)
             .Select(r => (r.Display, r.Address, r.Ticks, r.Address == 0x7E2000 ? r.Return : 0)).ToList();
         Assert.Equal(predictions, observed);
     }

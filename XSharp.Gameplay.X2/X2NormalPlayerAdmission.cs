@@ -1,3 +1,4 @@
+using XSharp.Engine;
 using XSharp.Engine.Parity;
 
 namespace XSharp.Gameplay.X2;
@@ -13,6 +14,17 @@ public readonly record struct X2MainAdmission(X2MainControllerWork Controller, l
 /// </summary>
 public static class X2NormalPlayerAdmission
 {
+    /// <summary>Pack the physical controller bits before the per-game mapper.</summary>
+    internal static ushort Pad(Keys keys)
+    {
+        return (ushort)(Flag(Keys.JUMP, 0x8000) | Flag(Keys.SHOT, 0x4000) |
+            Flag(Keys.SELECT, 0x2000) | Flag(Keys.START, 0x1000) |
+            Flag(Keys.UP, 0x800) | Flag(Keys.DOWN, 0x400) | Flag(Keys.LEFT, 0x200) | Flag(Keys.RIGHT, 0x100) |
+            Flag(Keys.DASH, 0x80) | Flag(Keys.WEAPON, 0x40) | Flag(Keys.LWS, 0x20) | Flag(Keys.RWS, 0x10));
+
+        int Flag(Keys button, int bits) => (keys & button) != 0 ? bits : 0;
+    }
+
     /// <summary>
     /// Intrinsic CPU work from $8100 with a posted display through arrival
     /// at $CE75. The six masks at $7E:FFC0..FFC5 are in game binding order.
