@@ -105,7 +105,42 @@ public sealed class X2LatePlayerWorkPlannerTests
     }
 
     [Theory]
-    [InlineData(0x01)]
+    [InlineData(1, 151, 16738, 23652, 23806)]
+    [InlineData(2, 143, 16768, 23682, 23806)]
+    [InlineData(3, 151, 16672, 23568, 23788)]
+    [InlineData(4, 143, 16620, 23538, 23788)]
+    [InlineData(5, 155, 16828, 23872, 23874)]
+    [InlineData(6, 151, 16828, 23872, 23874)]
+    [InlineData(7, 147, 16828, 23872, 23874)]
+    [InlineData(8, 143, 16806, 23806, 23852)]
+    [InlineData(9, 155, 16758, 23848, 23874)]
+    [InlineData(10, 151, 16758, 23848, 23874)]
+    [InlineData(11, 147, 16758, 23848, 23874)]
+    [InlineData(12, 143, 16736, 23782, 23852)]
+    public void OnlyCenterProbesCanSettleOnTheTwelveSlopePrograms(byte kind, int y,
+        int hit, int miss, int side)
+    {
+        static X2LatePlayerWork Sweep(int x, int y, Func<ushort, ushort, byte> read) =>
+            X2LatePlayerWorkPlanner.Measure((ushort)(x - 3), (ushort)y, (ushort)x, (ushort)y,
+                0, 0x62, 0, 0, 0xB045, read);
+        bool rising = kind is <= 2 or >= 5 and <= 8;
+        ushort x = (ushort)(rising ? 143 : 128);
+        ushort far = (ushort)(rising ? 128 : 143);
+        Assert.Equal(new X2LatePlayerWork(hit, x, (ushort)y, 4),
+            Sweep(x, 153, (_, row) => row >= 160 ? kind : (byte)0));
+        Assert.Equal(new X2LatePlayerWork(miss, far, 138, 0),
+            Sweep(far, 138, (_, row) => row >= 160 ? kind : (byte)0));
+        Assert.Equal(new X2LatePlayerWork(side, 128, 153, 0),
+            Sweep(128, 153, (col, row) => col < 128 && row >= 160 ? kind : (byte)0));
+        Assert.Equal(new X2LatePlayerWork(side, 143, 153, 0),
+            Sweep(143, 153, (col, row) => col >= 144 && row >= 160 ? kind : (byte)0));
+        foreach (byte under in new byte[] { 0x39, 0x3A })
+            Assert.Equal(new X2LatePlayerWork(hit + 3958, x, (ushort)y, 4),
+                Sweep(x, 154, (_, row) => row >= 176 ? under : row >= 160 ? kind : (byte)0));
+    }
+
+    [Theory]
+    [InlineData(0x41)]
     [InlineData(0x39)]
     [InlineData(0x3F)]
     public void UnsupportedFloorHandlersHaveNoFallbackCost(int tile)

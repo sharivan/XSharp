@@ -93,22 +93,60 @@ public sealed class X2TeleportPlayerTests
         var charge = new XSharp.Engine.Players.X2BusterChargeControl();
         charge.Restore(player.Charge);
         int[] costs = variant == "neons"
-            ? [30328, 17490, 48472, 23758, 18936, 18564, 18384, 20036, 18282, 13462, 18280]
-            : [30248, 42898, 22952, 19580, 23986, 12780, 18962, 19354, 18964, 12780, 18962];
+            ? [30328, 17490, 48472, 23758, 18936, 18564, 18384, 20036, 18282,
+                13462, 18280, 20080, 18268, 13332, 18174, 20390, 18152, 13332,
+                18150, 20428, 18152, 13462, 18280, 19862, 18218, 13398, 18216,
+                20286]
+            : [30248, 42898, 22952, 19580, 23986, 12780, 18962, 19354, 18964,
+                12780, 18962, 19398, 18950, 12650, 18832, 19596, 18970, 12650,
+                18832, 19746, 18964, 12780, 18962, 19180, 18900, 12716, 25786];
+        var terrain = X2LatePlayerWorkPlannerTests.StageForeground(1);
+        // Keep the camera inside an ordinary bounded area. Enemy and
+        // object work is intentionally absent in this dispatch control.
+        var bounds = new X2CameraBoundsControl();
+        bounds.Initialize(new(0, 2048, 768, 768), new(0, 2048, 768, 768));
+        var run = new X2NormalGameplayClock(new(), new(), new(), [64, 128, 32, 8, 4, 1],
+            controller.Held, controller.Seed, 212, state, 0, 768, 0, 384);
         ulong occupied = 1;
+        NativeAnimation? spark = null;
+        int sparkSlot = -1, late = 0;
+        int[] ramp = variant == "neons"
+            ? [943, 941, 939, 938, 936, 934, 933, 931, 929]
+            : [942, 940, 938, 937, 935, 933, 931, 930, 928];
         for (int i = 0; i < costs.Length; i++)
         {
-            controller = X2NormalPlayerAdmission.Decode(X2NormalPlayerAdmission.Pad(inputs[257 + i]),
-                controller.Held, controller.Seed, [64, 128, 32, 8, 4, 1]);
-            var next = X2PlayerDispatchWorkPlanner.MeasureCharging(state,
-                new(controller.Held, controller.Pressed, (byte)(213 + i), occupied),
-                Floor, charge, new X2GraphicsTransferQueue());
+            Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + i])));
+            var next = run.DispatchChargingPlayer(occupied, terrain, charge);
             Assert.Equal(costs[i], next.IntrinsicMasterCycles);
-            state = next.Player;
+            var result = run.ResolvePlayer(0, 0, terrain);
+            late += result.IntrinsicMasterCycles;
+            bool jump = i == costs.Length - 1;
+            Assert.Equal(jump ? 0 : 4, run.Player.Contacts2B);
+            int height = i < 10 ? 943 : i >= 10 + ramp.Length ? 927 : ramp[i - 10];
+            Assert.Equal(height << 8, run.Player.Motion.YRaw);
+            run.TrackCamera(bounds);
             occupied = next.SmallSlots;
+            if (next.SparkSlot is int slot)
+            {
+                spark = new NativeAnimation(0x60, 1);
+                sparkSlot = slot;
+            }
+            else if (spark != null)
+            {
+                if (spark.Marker || run.Player.Mode != 0x14)
+                {
+                    occupied &= ~(1UL << sparkSlot);
+                    spark = null;
+                }
+                else spark.Advance();
+            }
+            var end = run.CompleteDisplay(image, 1, [], [], 16, 16, false, [], [],
+                previousResident: true, commandResident: true);
+            Assert.False(end.Discarded);
         }
-        Assert.Equal(0x14, state.Mode);
-        Assert.Equal(78, charge.Snapshot.Counter);
+        Assert.Equal(variant == "neons" ? 470066 : 449370, late);
+        Assert.Equal(6, run.Player.Mode);
+        Assert.Equal(67 + costs.Length, charge.Snapshot.Counter);
     }
 
     [Theory]

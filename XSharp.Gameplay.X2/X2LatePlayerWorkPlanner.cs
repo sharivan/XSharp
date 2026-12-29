@@ -1,3 +1,5 @@
+using XSharp.Engine.Collision;
+
 namespace XSharp.Gameplay.X2;
 
 /// <summary>
@@ -126,8 +128,33 @@ public static class X2LatePlayerWorkPlanner
             // The left floor probe also clears bit 7 of $08 at $CE17.
             clocks += facing + (probe == 0 ? 76 : (floor && probe == 1 ? 186 : 122) + 128);
             clocks += Lookup(dx, dy);
-            int tile = readTile(unchecked((ushort) (x + dx)), sampleY) & 0x3F;
-            var (handler, hit) = VerticalHandler(floor, tile);
+            ushort sampleX = unchecked((ushort)(x + dx));
+            byte material = readTile(sampleX, sampleY);
+            int tile = material & 63;
+            int correction = 0;
+            bool under = floor && probe == 0 && tile is 0x39 or 0x3A;
+            if (under)
+            {
+                // $D4CA retries the center one map higher, with $0E
+                // forced to $80. The two local returns are both charged.
+                material = readTile(sampleX, unchecked((ushort)(sampleY - 16)));
+                tile = material & 63;
+                if (tile is < 1 or > 12)
+                    throw new NotSupportedException("Expected a slope above an X2 support map.");
+                clocks += 3958;
+                correction = -16;
+            }
+            (int handler, bool hit) result;
+            if (floor && tile is >= 1 and <= 12)
+            {
+                if (material != tile)
+                    throw new NotSupportedException("X2 slope drift needs the stored speed and a second side pass.");
+                result = FloorSlope(tile, probe == 0, sampleX & 15, sampleY & 15, under, out int height);
+                correction += height;
+            }
+            else
+                result = VerticalHandler(floor, tile);
+            var (handler, hit) = result;
 
             // $D14E..D1A9 or $D00E..D043, including JSR (table,X).
             // Ground contact also runs $D5A9 with the negative player flag.
@@ -140,12 +167,36 @@ public static class X2LatePlayerWorkPlanner
             if (hit)
             {
                 int row = (sampleY & 15) + 1;
-                y = unchecked((ushort) (y + (floor ? reach - row : 17 - row)));
+                y = unchecked((ushort) (y + (floor ? reach - row + correction : 17 - row)));
                 contacts |= (byte) (floor ? 4 : 8);
                 break;
             }
         }
         return clocks + 64; // REP, RTS at $CE49 or $CDDF.
+    }
+
+    // $08:D26A..D350 and $D454..D4D0. Center and side visits use
+    // separate entry paths. A side slope never supplies floor contact.
+    // Include the local return but leave $CEA8 to the common caller.
+    private static (int Clocks, bool Hit) FloorSlope(int kind, bool center,
+        int column, int row, bool fromBelow, out int height)
+    {
+        if (!SnesSlopeSurface.TryGetHeight((CollisionData)kind, column, out height))
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        bool hit = center && (fromBelow || row >= height);
+        (int contact, int miss, int side) = kind switch
+        {
+            1 => (754, 284, 122),
+            2 => (784, 314, 122),
+            3 => (688, 236, 104),
+            4 => (636, 206, 104),
+            5 or 6 or 7 => (844, 368, 190),
+            8 => (822, 346, 168),
+            9 or 10 or 11 => (774, 344, 190),
+            12 => (752, 322, 168),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        return (hit ? contact : center ? miss : side, hit);
     }
 
     private static (int Clocks, bool Hit) VerticalHandler(bool floor, int tile) => (floor, tile) switch

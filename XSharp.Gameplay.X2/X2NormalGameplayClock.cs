@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Gameplay.X2;
@@ -162,19 +163,33 @@ public sealed class X2NormalGameplayClock
     /// host uses newly occupied slots to initialize the corresponding actors.
     /// </summary>
     public X2PlayerDispatchWork DispatchPlayer(ulong smallSlots, Func<ushort, ushort, byte> readTile,
-        bool canStartDashShot = false, ushort? weaponSlots = null)
+        bool canStartDashShot = false, ushort? weaponSlots = null) =>
+        DispatchPlayerCore(smallSlots, readTile, canStartDashShot, weaponSlots, null);
+
+    internal X2PlayerDispatchWork DispatchChargingPlayer(ulong smallSlots,
+        Func<ushort, ushort, byte> readTile, X2BusterChargeControl charge)
+    {
+        ArgumentNullException.ThrowIfNull(charge);
+        return DispatchPlayerCore(smallSlots, readTile, false, null, charge);
+    }
+
+    private X2PlayerDispatchWork DispatchPlayerCore(ulong smallSlots, Func<ushort, ushort, byte> readTile,
+        bool canStartDashShot, ushort? weaponSlots, X2BusterChargeControl? charge)
     {
         Start(X2NormalGameplayPhase.Player);
         previousX = X;
         previousY = Y;
         Charge(X2MainActorWorkPlanner.NormalEntryMasterCycles);
         LogicCounter = unchecked((byte) (LogicCounter + 1)); // $CE8C before $CEA4.
-        var work = X2PlayerDispatchWorkPlanner.MeasureNormal(Player,
-            new(Held, Pressed, LogicCounter, smallSlots, Seed, canStartDashShot, weaponSlots), readTile);
+        var input = new X2PlayerDispatchInput(Held, Pressed, LogicCounter, smallSlots, Seed,
+            canStartDashShot, weaponSlots);
+        var work = charge == null
+            ? X2PlayerDispatchWorkPlanner.MeasureNormal(Player, input, readTile)
+            : X2PlayerDispatchWorkPlanner.MeasureCharging(Player, input, readTile, charge, Loader.Queue);
         Charge(work.IntrinsicMasterCycles);
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;
-        Loader.Queue.Append(work.Transfers);
+        if (charge == null) Loader.Queue.Append(work.Transfers);
         Loader.Queue.ApplyArmDisplay(work.ArmDisplay, work.ArmRequest.HasValue);
         // $08:9C85 calls $B97C once on ground dash entry. Continuing
         // the dash does not reset the fixed slots again.
@@ -256,7 +271,11 @@ public sealed class X2NormalGameplayClock
             Player.Contacts2B == 0 && contacts == 8;
         bool clearCeiling = Player.Mode == 8 && Player.Substate == 0 && Player.Contacts2B == 8 && contacts == 0;
         bool lateral = rising || slide || fallSide || kickSide;
-        if ((work.X != X && !lateral) || (work.Y != Y && !landing && !ceiling) ||
+        // A grounded sweep follows the center height and may return to
+        // flat terrain. Speed and subpixel position survive both changes.
+        bool trackFloor = contacts == 4 && Player.Contacts2B == 4 && floorState2F == 0 &&
+            (slope is >= 1 and <= 12 || Player.Slope2E is >= 1 and <= 12);
+        if ((work.X != X && !lateral) || (work.Y != Y && !landing && !ceiling && !trackFloor) ||
             (!landing && !lateral && !lostSlide && !kick && !ceiling && !clearCeiling &&
                 contacts != (launch ? 0 : Player.Contacts2B)))
             throw new NotSupportedException("Unreviewed X2 terrain contact or correction.");

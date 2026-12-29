@@ -736,6 +736,31 @@ absent in that control, so the initial spark retains a slot. The
 recorded paths require the real late terrain result on the ramp and
 the real slot retirements. Neither controlled sum is a display clock.
 
+## From the first stride through takeoff, 29 December
+
+The dash uses the previous contact before $00:CF1A resolves movement.
+The center can land on each of the twelve ordinary ramp types. A side
+probe inside the same material cannot set floor contact. On $39 or $3A
+the center retries one map higher at $08:D4CA with $0E set to $80.
+The retry adds 3,958 master clocks and applies the upper surface even
+when the sampling row wraps. `test_x2_slope_work.py` checks a hit, a
+miss, both side probes and both supports per type on the USA CPU.
+Drifting materials still need the additional side pass.
+
+| Entrance | Player visits | $CEA4 through $CEA8 | $CF1A through $CF1E |
+| --- | --- | ---: | ---: |
+| Neons | 70–97 | 546,172 | 470,066 |
+| Burner | 70–96 | 528,378 | 449,370 |
+
+`X2TeleportPlayerTests` now keeps the early and late calls together
+on the loaded foreground, with the recorded inputs and a live spark
+until its animation retires. Both paths climb from Y=943 to 927 and
+clear floor contact on the jump. The original late contact changed
+the next early call, so reproducing the early totals alone was
+insufficient. This control keeps the camera bounded, uses a resident
+list and omits other actors and effects. It cannot time the display
+or predict the interrupted return on its own.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured
