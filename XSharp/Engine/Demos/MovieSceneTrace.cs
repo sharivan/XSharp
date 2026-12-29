@@ -295,7 +295,7 @@ public sealed class MovieSceneTrace
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
                 capsule = SelectedX1CapsulePose(engine, x), capsuleDispatch = X1CapsuleDispatch(engine, x),
-                victory = x.X1VictoryPresentation,
+                victory = x.X1VictoryPresentation, scripted = x.X1ScriptedAction,
                 heartHold = engine.AcquiringX1HeartTank, savedControllerName = x.X1SavedController?.ToString(),
                 kickSubstate = x.X1WallKickSubstate, timers = x.X1MovementClocks,
                 wallSide = (int)x.WallSlideDirection, wallFacing = (int?)x.X1WallFacing,

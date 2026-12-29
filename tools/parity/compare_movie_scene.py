@@ -15,6 +15,7 @@ import zlib
 from movie_identity import inspect_movie
 from movie_scene_actors import claims
 from movie_scene_actor_fields import obj_priority, validate_draw
+import movie_scene_controller_x1
 import movie_scene_controller_x3
 import movie_scene_globals
 from movie_scene_x1_password import PasswordComparison
@@ -464,6 +465,12 @@ def x1_controller_fields(state, substate, controller, dispatch=None, saved=None,
         known, command = x1_carrier_dispatch(entities)
         if command is not None or (carrier and not known):
             observed['controllerFamily'] = family, command
+    # Doors and the stage exit retain an unrelated motion command.
+    # Existing capsule and carrier ownership take precedence at $1E.
+    if not capsule and not carrier and not suspended and action is None:
+        script = movie_scene_controller_x1.dispatch(state, substate, x1.get('scripted'), family)
+        if script is not None:
+            observed['controllerFamily'] = script
     # $84:9FAD restores +$6A. Its stale value after release is irrelevant.
     if suspended and saved in X1:
         observed['x1SavedControllerFamily'] = (X1[saved], x1_saved_controller(controller))

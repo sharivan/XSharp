@@ -296,6 +296,19 @@ public sealed class X1PenguinEndingRouteTests
             Assert.NotEqual(0, row[0x1F26]);
             ReusedCapsuleSlot(count, row, engine);
             LeverRecord(count, row, engine);
+            // Script dispatch and high-level movement are independent.
+            // Holds belonging to a pickup or boss keep their own mapping.
+            var scripted = engine.Player.X1ScriptedAction;
+            bool expected = row[0xBAA] switch
+            {
+                0x1A or 0x1E => true,
+                0x1C => row[0xBAB] == 2,
+                0x18 => row[0xBAB] == 0,
+                _ => false
+            };
+            Assert.Equal((count, expected), (count, scripted.HasValue));
+            if (scripted is { } selected)
+                Assert.Equal((count, row[0xBAA], row[0xBAB]), (count, selected.Action, selected.Step));
             Assert.Equal((count, row[0xBAA] == 0x2C), (count, engine.Player.State == PlayerState.RIDE_ARMOR));
             // $2F/01 is a one-visit enemy placement. The fixed vehicle
             // gets integer coordinates of its own on the following pass.
