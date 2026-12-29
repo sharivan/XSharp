@@ -315,7 +315,7 @@ public partial class CommonEnemyIntegrationTests
         Check(true);
         for (int i = 0; i < 120 && opening.Phase != PararoidS38OpeningPhase.Handoff; i++) Advance();
         Assert.Equal(PararoidS38OpeningPhase.Handoff, opening.Phase);
-        Assert.False(player.InputLocked);
+        Assert.False(engine.Player.InputLocked);
         Check(true);
         var edits = layout.CaptureMapChanges();
         layout.ResetMapChanges();
