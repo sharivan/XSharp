@@ -103,6 +103,13 @@ public sealed class SnesObjectSlotPool
     public bool TryAllocate(int owner, out SnesObjectSlot slot) =>
         TryAllocate(owner, 0, slotCount, out slot);
 
+    internal bool IsActive(int index)
+    {
+        if ((uint) index >= (uint) slotCount)
+            throw new ArgumentOutOfRangeException(nameof(index));
+        return memory[index * stride] != 0;
+    }
+
     internal bool IsVacant(int index)
     {
         if ((uint) index >= (uint) slotCount)

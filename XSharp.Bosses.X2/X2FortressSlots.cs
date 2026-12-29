@@ -24,6 +24,19 @@ public static class X2FortressSlots
             ? source.TryReserveCameraActorUntilDeath(actor, out slot)
             : SnesObjectPoolController.GetOrCreate(engine, 0x0D18, 64, 15).TryReserveUntilDeath(actor, out slot);
 
+    public static bool ActorOccupied(BaseEngine engine, ushort address, bool childAlive)
+    {
+        // $04:BC19 polls the low byte of the saved address. A new
+        // occupant keeps the parent waiting even after the child died.
+        if (!engine.UseOriginalObjectSlots || address == 0) return childAlive;
+        int offset = address - 0x0D18;
+        if ((uint)offset >= 15 * 64 || (offset & 63) != 0) return false;
+        int index = offset / 64;
+        return Provider<IX2CameraActorSlotSource>(engine) is { } source
+            ? source.IsCameraActorSlotActive(index) ?? childAlive
+            : SnesObjectPoolController.GetOrCreate(engine, 0x0D18, 64, 15).Pool.IsActive(index);
+    }
+
     public static bool HasProjectileSlot(BaseEngine engine) =>
         Provider<IX2ProjectileSlotSource>(engine)?.HasFreeProjectileSlot ??
         SnesObjectPoolController.GetOrCreate(engine, 0x1318, 64, 8).Pool.HasFree;

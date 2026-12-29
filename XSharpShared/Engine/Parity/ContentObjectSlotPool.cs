@@ -51,6 +51,10 @@ public sealed class ContentObjectSlotPool
     // Reserve the precise index chosen after checking both sets of owners.
     public bool IsVacant(int index) => NativeMemory.IsVacant(index);
 
+    /// <summary>The actor dispatcher reads the activity byte alone.
+    /// Allocation checks the entire opening word through IsVacant.</summary>
+    public bool IsActive(int index) => NativeMemory.IsActive(index);
+
     /// <summary>Inspect residual bytes before reuse. A live slot has no vacant record.</summary>
     public ReadOnlySpan<byte> VacantRecord(int index) => NativeMemory.VacantRecord(index);
 

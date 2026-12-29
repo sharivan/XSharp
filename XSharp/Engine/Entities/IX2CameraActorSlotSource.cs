@@ -7,4 +7,8 @@ namespace XSharp.Engine.Entities;
 public interface IX2CameraActorSlotSource
 {
     bool TryReserveCameraActorUntilDeath(Sprite actor, out SnesObjectSlot slot);
+
+    /// <summary>Activity at an address may outlive its previous owner.
+    /// A provider with no hardware slot identity can return null.</summary>
+    bool? IsCameraActorSlotActive(int index) => null;
 }
