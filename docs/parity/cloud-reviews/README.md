@@ -69,6 +69,10 @@ comparisons with the managed implementation.
   follows all 481 inputs, including the 11 live worker returns and
   three idle ones with the same owner. When comparing input 322,
   preserve the old result of the bit test across the interrupt.
+  The [Neons route](p04-catfish-neons.md) supplies all 701
+  player visits. Its adjacent worker returns on 442 and 443
+  separate a test still ahead from a branch using the old flags.
+  See the 125 ROM controls before changing the delay.
 - **X2 introduction.** The [bike and its followers](../native-intro-effects/README.md)
   signal Cannon Driver after its turn. It reads the signal on the following pass.
 

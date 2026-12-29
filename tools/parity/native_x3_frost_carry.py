@@ -25,6 +25,9 @@ def final_cycle(op, mode, cost):
         return 6, False
     if mode == "r" and cost in (16, 22):
         return (6 if cost == 22 else 8), False
+    if (op, mode, cost) == ("PEA", "w", 40):
+        # $00:B7D8 pushes the high byte first. Sample before the low stack write.
+        return 8, False
     if (op, mode, cost) in (("ASL", "d", 38), ("BIT", "w", 32)):
         # X3 Catfish $B779 ends with the byte write. $8189 ends with the post read.
         return 8, False

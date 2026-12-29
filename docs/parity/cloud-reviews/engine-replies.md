@@ -3943,3 +3943,26 @@ after RTI to the next BIT. From that test, the saved task takes 318
 clocks to $81A0 and 154 to $8108, matching the X2 residual after its
 own negative test. The X3 poll has word indexes and saves S=$02B5.
 This controls task admission only. Check the managed route separately.
+
+### December 29 · P04 · Catfish Neons before and after the poll
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [Neons calculation](p04-catfish-neons.md) reproduces all 701
+player calls, 13,807 CPU observations and 2,365 DMA starts in X3
+USA. Both complete native replays agree. The 15 worker entries
+have an open post and retain the player. Another four entries still
+name the same task after it retired.
+
+**Which test applies.** On 439 the second stack write of `PEA $7F06`
+at $B7D8 completes before the interrupt. Check S=$02B8 on entry,
+then PLB, PHP and JSR after the return. Allow 118 clocks after RTI
+to the first negative BIT. On 442 RTI returns to $8187, 22 clocks
+before BIT. On 443 it returns to $818C after BIT has seen zero.
+Preserve N=0 through RTI. The next negative test lies 2,124 clocks
+ahead. A control that rereads $09CE at BMI gives the wrong answer
+for 12 of the 25 pairs of pre- and post-interrupt values at that PC.
+
+The complete private regressions also passed again from the embedded
+state for [Heart Tank](p04-catfish-heart.md) and [P02](p02-frost-complete.md).
+Keep the 37 HP recovery visits within the 5,482 player calls on
+P02. Renderer and free managed replay are separate checks.
