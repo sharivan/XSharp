@@ -6,14 +6,27 @@ namespace XSharp.Engine.Parity;
 internal static class Cx4DeviceTiming
 {
     internal const int CacheFill = 256 * (1 + 4); // One wait per program word.
+    private const long cpuHz = 21_477_272;
+    private const long deviceHz = 20_000_000;
+
+    // BSNES advances an idle Hitachi DSP to the first tick at or after
+    // each sync. Rounding the interval instead loses the divider phase.
+    internal static long ElapsedTicks(long first, long last)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(first);
+        ArgumentOutOfRangeException.ThrowIfLessThan(last, first);
+        return TicksAt(last) - TicksAt(first);
+
+        // Split off whole seconds to avoid overflowing the product.
+        static long TicksAt(long n) => n / cpuHz * deviceHz +
+            (n % cpuHz * deviceHz + cpuHz - 1) / cpuHz;
+    }
 
     internal static long Completion(SnesNtscCpuClock clock, int deviceCycles, bool followsPageRead)
     {
         // The core defers coprocessor synchronization to scanline boundaries.
         // An idle device first observes a host write on the next synchronization
         // and may consume the clocks accumulated since the preceding one.
-        const long cpuHz = 21_477_272;
-        const long deviceHz = 20_000_000;
         long origin = clock.MasterCycles - clock.HorizontalMasterCycles;
         int line = clock.Scanline;
         bool odd = clock.OddField;
@@ -43,6 +56,13 @@ internal static class Cx4DeviceTiming
             {
                 long intrinsic = elapsed - 40L * lines - h;
                 earliest = latest = elapsed + PollOverrun(intrinsic) - firstOverrun;
+                if (clock.HasAbsoluteOrigin)
+                {
+                    long first = origin + firstOverrun;
+                    if (ElapsedTicks(first, checked(first + earliest)) <= deviceCycles)
+                        continue;
+                    return origin + elapsed;
+                }
             }
 
             // With unknown divider phase the device can have received

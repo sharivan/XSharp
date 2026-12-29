@@ -37,18 +37,7 @@ public static partial class X2SpriteCommandClock
             throw new NotSupportedException("Expected ordinary X2 task zero and short command cleanup.");
 
         var counts = memory.Slice(0xE8, 6);
-        var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
-        bool visible = memory[0x9E6] != 0;
-        var (before, after) = QueueSizes(visible, counts, armor);
-        Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[
-            before + armor.RecordCount + (visible ? 1 : 0) + after];
-        ReadQueues(memory, 0, records[..before]);
-        armor.CopyTo(records[before..]);
-        if (visible)
-            records[before + armor.RecordCount] = Record(memory[X2SceneMemory.PlayerAddress..]);
-        ReadQueues(memory, 3, records[^after..]);
-        var work = X2Cx4SpriteWork.Measure(image, BinaryPrimitives.ReadUInt16LittleEndian(memory[0x1E60..]),
-            16, records);
+        var work = MeasureLists(memory, image, beforeCopy: true, reserved: 16);
 
         var timing = new X2GraphicsInterruptTiming(clock);
         var bank = image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default;
@@ -58,6 +47,32 @@ public static partial class X2SpriteCommandClock
         long returned = clock.MasterCycles;
         preparation.ReturnToSlotOne(knownCleanup: true);
         return new(prepared, work, command, returned, clock.MasterCycles, preparation.Interruption);
+    }
+
+    // At $D36D the HUD has published its reservation and the armor copy
+    // is complete. In contrast $CF49 must predict both for a normal task.
+    internal static X2Cx4SpriteWork MeasurePublishedLists(ReadOnlySpan<byte> memory, ReadOnlySpan<byte> image)
+    {
+        if (memory.Length < 0x2000)
+            throw new ArgumentException("Expected low X2 WRAM.", nameof(memory));
+        return MeasureLists(memory, image, beforeCopy: false, reserved: memory[0xE4]);
+    }
+
+    private static X2Cx4SpriteWork MeasureLists(ReadOnlySpan<byte> memory, ReadOnlySpan<byte> image,
+        bool beforeCopy, int reserved)
+    {
+        var armor = X2SpriteArmor.Read(memory, beforeCopy);
+        bool visible = memory[0x9E6] != 0;
+        var (before, after) = QueueSizes(visible, memory.Slice(0xE8, 6), armor);
+        Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[
+            before + armor.RecordCount + (visible ? 1 : 0) + after];
+        ReadQueues(memory, 0, records[..before]);
+        armor.CopyTo(records[before..]);
+        if (visible)
+            records[before + armor.RecordCount] = Record(memory[X2SceneMemory.PlayerAddress..]);
+        ReadQueues(memory, 3, records[^after..]);
+        return X2Cx4SpriteWork.Measure(image, BinaryPrimitives.ReadUInt16LittleEndian(memory[0x1E60..]),
+            reserved, records);
     }
 
     private static X2Cx4SpriteRecord Record(ReadOnlySpan<byte> slot) =>

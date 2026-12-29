@@ -594,6 +594,47 @@ Neither the optional clock nor the original observations supply a
 gameplay decision to the free engine. The interval from $CEA4 to the
 previous measured join at 475 remains to be integrated.
 
+## Fractional command retirement on the slope, 29 December
+
+The BSNESv115+ CPU debits a complete step before it finishes ticking
+the beam. After correcting each line crossing for that step, the
+number of CX4 ticks between A and B is
+`ceil(B * 20000000 / 21477272) - ceil(A * 20000000 / 21477272)`.
+The count must exceed the command work. The fractional phase belongs
+to the absolute power-on clock. An arbitrary relative counter and beam
+retain the previous conservative bounds. A missing page poll or an
+intervening interrupt also prevents this shortcut.
+
+The former bounds rejected a measured 8,889-tick command. At origin
+3,617,066,332 and H138, the corrected interval has A = origin + 2,
+B = origin + 9,548. Its 8,890 ticks permit retirement on line seven.
+Moving both endpoints two clocks later leaves exactly 8,889 ticks,
+which requires another line. A relative clock still rejects the tie.
+The first control uses visits 321–323 and the two longer commands
+check different trigger positions with the same work.
+
+| Slope visit | CX4 work | Page reads | Command reads |
+|---|---:|---:|---:|
+| 321 | 8753 | 5 | 118 |
+| 322 | 8889 | 13 | 118 |
+| 323 | 8996 | 5 | 135 |
+| 351 | 10159 | 8 | 135 |
+| 352 | 10159 | 14 | 135 |
+
+The normal-speed Linux run checked all 569 low-WRAM samples and
+16,772 callbacks. BizHawk logged the known Waterbox warning and two
+X11 BadMatch messages. Repeating the private observer above with
+`--lists` and the stem `Moth Stage (slope jumps)` adds an 8 KiB
+sample at each $D36D. Set `XSHARP_TEST_X2_LISTS` to the resulting
+recording directory and provide `XSHARP_TEST_ROM_X2`. For every one
+of the 568 visits, `X2PublishedListTests` reads the six live queues,
+the published armor, X and the HUD reservation and computes the time
+from $D36D through $7E:2680, both port writes and $D2AA. All four
+boundaries match per visit. Each visit starts from an observed list
+and clock. This proves the interval only. No movie is certified here.
+See research revision `9cb5348a` for the independent CPU run and
+`b1598154` for the shared X2/X3 divider.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured

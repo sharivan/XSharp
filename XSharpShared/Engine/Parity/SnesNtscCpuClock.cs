@@ -18,6 +18,11 @@ public sealed class SnesNtscCpuClock
     private byte cpuVersion;
     private bool interlaced;
     private bool refreshed;
+    // A supplied beam and a relative counter do not establish the phase
+    // of a device clocked asynchronously to the CPU.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal bool HasAbsoluteOrigin { get; private init; }
+
     public long MasterCycles
     {
         get; private set;
@@ -57,7 +62,7 @@ public sealed class SnesNtscCpuClock
             // four missing clocks only once the next line has begun.
             if (within >= 241 * line - 4) within += 4;
         }
-        return new(masterCycles, within % line, within / line, odd);
+        return new(masterCycles, within % line, within / line, odd) { HasAbsoluteOrigin = true };
     }
 
     /// <summary>Initializes at a CPU instruction boundary, after any preceding refresh has finished.</summary>

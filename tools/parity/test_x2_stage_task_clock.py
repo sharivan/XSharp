@@ -61,8 +61,24 @@ class TaskObservation(unittest.TestCase):
         self.assertEqual(len(set(task.SITES)), len(task.SITES))
         self.assertIn("event.on_bus_exec", text)
         self.assertIn("event.unregisterbyid", text)
+        self.assertNotIn("lists.bin", text)
+        text += task.script(Path("/private/test"), 2, lists=True)
+        self.assertEqual(1, text.count("if pc==0xD36D then sample_scene(lists) end"))
+        self.assertIn("(target or scene):write(", text)
+        self.assertEqual(1, text.count("lists:close()"))
         for call in ("memory.write", "emu.setregister", "savestate.load", "joypad.set", "@SITES@", "@FIELDS@"):
             self.assertNotIn(call, text)
+
+    def test_list_samples_follow_dispatches_instead_of_display_count(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "lists.bin"
+            events = {0x7E2000: 3, 0xD36D: 2}
+            for size in (0, 16383, 16385, 24576):
+                path.write_bytes(bytes(size))
+                with self.assertRaises(ValueError):
+                    task.check_lists(path, events)
+            path.write_bytes(bytes(16384))
+            task.check_lists(path, events)
 
 
 if __name__ == "__main__":

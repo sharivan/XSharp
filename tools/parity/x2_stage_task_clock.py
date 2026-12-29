@@ -39,7 +39,7 @@ OBSERVER = """
 """
 
 
-def script(folder, count):
+def script(folder, count, *, lists=False):
     require("]]" not in str(folder), "Invalid Lua path")
     original = wram.script(folder, "X2", count)
     observe = OBSERVER.replace("@FIELDS@", FIELDS).replace("@SITES@", ",".join(map(str, SITES)))
@@ -50,6 +50,16 @@ def script(folder, count):
     ):
         require(original.count(old) == 1, "Review the WRAM observer before instrumenting it")
         original = original.replace(old, new)
+    if lists:
+        for old, new in (
+            ("local function sample_scene()", "local function sample_scene(target)"),
+            ("scene:write(", "(target or scene):write("),
+            ("  local hooks={}", '  local lists=assert(io.open(ROOT.."lists.bin","wb"))\n  local hooks={}'),
+            ("      local r=emu.getregisters()", "      if pc==0xD36D then sample_scene(lists) end\n      local r=emu.getregisters()"),
+            ("  edges:close()", "  lists:close()\n  edges:close()"),
+        ):
+            require(original.count(old) == 1, "Review the WRAM and list observers")
+            original = original.replace(old, new)
     return original
 
 
@@ -92,6 +102,11 @@ def read_events(path, count):
     require(entries == Counter(range(1, count + 1)), "Expected one NMI per recorded input")
 
 
+def check_lists(path, events):
+    require(path.is_file() and not path.is_symlink() and
+            path.stat().st_size == events[0xD36D] * 8192, "Incomplete sprite lists")
+
+
 def run(opt):
     base = opt.output.resolve()
     require(not any((d / ".git").exists() for d in (base, *base.parents)), "Choose a private non-Git directory")
@@ -100,7 +115,7 @@ def run(opt):
         ref = references[name]
         folder = base / name
         require(not folder.is_symlink() and not (folder / ".git").exists(), "Choose a private recording directory")
-        source = script(folder, ref["inputs"])
+        source = script(folder, ref["inputs"], lists=opt.lists)
         if opt.capture:
             require(sys.platform == "linux" and opt.emulator and opt.emulator.name == "EmuHawk.exe"
                     and opt.movies and opt.rom and opt.cx4 and opt.timeout > 0, "Supply local BizHawk and private inputs")
@@ -121,6 +136,8 @@ def run(opt):
         warnings = audit.playback_checks(folder, "normal", "X2")
         report = wram.check_samples(folder, ref)
         events = Counter(pc for _, pc, *_ in read_events(folder / "tasks.csv", ref["inputs"]))
+        if opt.lists:
+            check_lists(folder / "lists.bin", events)
         print(name, report["samples"], "states", sum(events.values()), "callbacks",
               events[0x8105], "admissions", events[0xCEA4], "player calls", warnings, flush=True)
 
@@ -129,6 +146,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--lists", action="store_true", help="Record low WRAM at each sprite list entry")
     parser.add_argument("--timeout", type=int, default=14400)
     for key in ("emulator", "movies", "rom", "cx4"):
         parser.add_argument("--" + key, type=Path)
