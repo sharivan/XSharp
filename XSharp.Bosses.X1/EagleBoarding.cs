@@ -178,15 +178,22 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
     private bool ResolveSupport(Player player)
     {
         if (!player.IsEncounterHeldBy(this)) return false;
+        var push = ResolveContact(player);
+        player.Origin += (push.DeltaX, push.DeltaY);
+        return push.Rider;
+    }
+
+    // $87:C0D6 and $87:C0BD share the same integer contact resolver.
+    // Only the center offset changes when folding replaces the rectangle.
+    private Contact.Resolution ResolveContact(Player player)
+    {
         int x = player.Origin.X.Floor(), y = player.Origin.Y.Floor();
         var box = player.Hitbox;
         var contact = Contact.Intersect(
-            (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), new(5, 7, 43, 8),
+            (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), new(5, Phase < Step.Moving ? (short)23 : (short)7, 43, 8),
             (ushort)x, (ushort)y, new((short)(box.Center.X.Floor() - x), (short)(box.Center.Y.Floor() - y),
                 (byte)(box.Width.Floor() / 2), (byte)(box.Height.Floor() / 2)));
-        var push = Contact.Resolve(contact, player.Landed);
-        player.Origin += (push.DeltaX, push.DeltaY);
-        return push.Rider;
+        return Contact.Resolve(contact, player.Landed);
     }
 
     private int Present()
@@ -201,16 +208,19 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
 
     private void Board(Player player)
     {
-        if (!player.Alive || player.Dying || player.InputLocked || player.NoClip) return;
-        var box = player.Hitbox.RoundOriginToFloor();
-        var solid = Hitbox.RoundOriginToFloor();
-        var y = box.Bottom - solid.Top;
-        // $82:D7F9 compares the inclusive vertical penetration with eight.
-        if (y < 0 || y >= 7 || box.Right < solid.Left || box.Left > solid.Right)
+        if (!player.Alive || player.Health <= 0 || player.Dying || player.InputLocked || player.NoClip) return;
+        var push = ResolveContact(player);
+        // $82:D81A applies side penetration even when the upper-face
+        // test rejected boarding. The player retains both fractions.
+        if (!push.Rider)
+        {
+            if (push.DeltaX != 0 || push.DeltaY != 0)
+                player.Origin += (push.DeltaX, push.DeltaY);
             return;
+        }
         player.BeginEncounterHold(this);
         if (!player.IsEncounterHeldBy(this)) return;
-        player.Origin -= (0, FixedSingle.Min(y, 2));
+        player.Origin += (push.DeltaX, push.DeltaY);
         if (Engine.Checkpoints.Count > 2)
             Engine.RecordRespawnCheckpoint(Engine.Checkpoints[2]);
         foreach (var actor in Engine.Entities)

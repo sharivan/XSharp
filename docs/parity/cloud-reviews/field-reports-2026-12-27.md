@@ -83,7 +83,7 @@ and play through the reported routes before closing the corresponding manual che
 | A14 | Eagle. The opening moving platforms use the mid-stage art. Distinguish the two sets. | Covered. `23258f6c` separates the ten opening paths from the twelve mid-stage paths and checks their art. |
 | A15 | Eagle. Break the glass around the Sub Tank from the left and right to access it. | Covered. `23258f6c` tests opening the glass from either side and restores passage. |
 | A16 | Eagle. All three final platforms should spawn, fall when stepped on and respawn. | Covered. `23258f6c` tests all three late platforms, support, falling and return. |
-| A17 | Eagle. Start the Storm Eagle encounter both through the boss door and by the lower alternate route. | Covered. `23258f6c` handles the door and lower boarding approaches with the lift and checkpoint 2, including legacy packages. [The fold](../x1-eagle-boarding.md) now tests the changed surface before upward carry across 410 visits on both arrivals. The excluded side contact and final pixels remain open. |
+| A17 | Eagle. Start the Storm Eagle encounter both through the boss door and by the lower alternate route. | Covered. `23258f6c` handles the door and lower boarding approaches with the lift and checkpoint 2, including legacy packages. [The fold](../x1-eagle-boarding.md) now tests the changed surface before upward carry across 410 visits on both arrivals. The excluded side contact and final pixels remain open. Rider contact now includes the HP-zero gate and five edge controls on both access routes. |
 
 ## X2
 

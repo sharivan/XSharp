@@ -40,6 +40,34 @@ class EagleRider(unittest.TestCase):
             raise ValueError(f'Boarding {p.word(ACTOR+2):04X} {p.word(ACTOR+32):04X} {p.word(0xBB0)}')
         cls.start = p
 
+    def test_boarding_checks_health_and_resolves_rejected_side_contacts(self):
+        for x, y, hp, accepted, end_x, end_y in (
+            (-45, 2, 16, False, -45, 2), (-44, 2, 16, True, -44, 2),
+            (54, 2, 16, True, 54, 2), (55, 2, 16, False, 55, 2),
+            (0, 1, 16, False, 0, 1), (0, 2, 16, True, 0, 2),
+            (0, 8, 16, True, 0, 6), (0, 9, 16, False, -6, 9),
+            (0, 2, 128, False, 0, 2), (0, 2, 129, True, 0, 2),
+            (-41, 9, 16, False, -44, 9), (50, 9, 16, False, 54, 9),
+            (-37, 9, 16, False, -43, 9), (45, 9, 16, False, 51, 9),
+            (5, 9, 16, False, -1, 9), (6, 9, 16, False, 12, 9),
+        ):
+            with self.subTest(x=x, y=y, hp=hp):
+                p = Probe(self.start.image, db=0x86, d=ACTOR)
+                p.put(0x1F80, 5)
+                p.put(ACTOR, 1)
+                p.put(ACTOR+10, 0x48)
+                p.put(ACTOR+5, 5632, 2)
+                p.put(ACTOR+8, 208, 2)
+                for offset, value in ((1, 2), (2, 4), (4, 64), (7, 128), (17, 32), (39, hp)):
+                    p.put(0xBA8 + offset, value)
+                for offset, value in ((5, 6208+x), (8, 352+y), (32, 0xA552), (34, 6208+x), (36, 352+y)):
+                    p.put(0xBA8 + offset, value, 2)
+                visit(p)
+                visit(p)
+                self.assertEqual((p.byte(ACTOR+2), p.byte(0xBAA)), (2, 0x46) if accepted else (0, 4))
+                self.assertEqual((p.word(0xBAD), p.word(0xBB0)), (6208+end_x, 352+end_y))
+                self.assertEqual((p.byte(0xBAC), p.byte(0xBAF)), (64, 128))
+
     def test_first_lift_corrects_against_the_replaced_shape_before_carry(self):
         p = deepcopy(self.start)
         for n in range(1, 411):
