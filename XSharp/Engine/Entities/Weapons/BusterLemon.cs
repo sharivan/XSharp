@@ -18,7 +18,11 @@ public enum LemonState
 public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 {
     private bool reflected;
+    // Keep the original snapshot member name. Both X1 lemon selectors
+    // use a stationary setup visit after a deflection.
     private bool pendingDashReflection;
+    internal bool ReflectionPending => pendingDashReflection;
+    internal bool Reflected => reflected;
     private long reflectionSetupFrame = -1;
 
     /// <summary>Native gun attachment captured at the firing request. Its presence
@@ -100,6 +104,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     {
         base.OnSpawn();
         pendingImpact = null;
+        reflected = pendingDashReflection = false;
+        reflectionSetupFrame = -1;
         x2Control = null;
 
         Direction = InitialDirection ?? (Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
@@ -149,7 +155,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     private void OnShooting(EntityState state, long frameCounter)
     {
-        if (x2Control != null || nativeInitializationFrame == Engine.FrameCounter)
+        if (x2Control != null || nativeInitializationFrame == Engine.FrameCounter ||
+            reflected && UsesX1ShotSlot) // $81:A2A3 and $81:A4F7 keep horizontal acceleration at zero.
             return;
         Velocity += new Vector(Velocity.X > 0 ? Profile.LemonAcceleration : -Profile.LemonAcceleration, 0);
         if (!Profile.ClampLemonSpeedAfterMovement || reflected || DashLemon)
@@ -181,7 +188,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (Profile.ClampLemonSpeedAfterMovement && !reflected && !DashLemon && State == LemonState.SHOOTING)
             ClampSpeed();
         // $81:A287 releases the slot in this same update, before enemy AI.
-        if ((UsesX1Impact || reflected && UsesNativeDashMotion) && State == LemonState.SHOOTING && HasLeftX1Viewport())
+        if ((UsesX1Impact || reflected && (UsesNativeDashMotion || UsesX1ShotSlot)) && State == LemonState.SHOOTING && HasLeftX1Viewport())
             Kill();
     }
 
@@ -232,12 +239,16 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             }
         }
 
-        // X1 dash shot $06 enters routine $04 on contact. The following
+        // X1 $00 and $06 enter routine $04 on contact. The following
         // update reverses velocity without integrating motion or gravity.
         if (pendingDashReflection)
         {
             pendingDashReflection = false;
+            AdvanceX1ShotExclusion(); // $81:A2B3 and $81:A534
             reflectionSetupFrame = Engine.FrameCounter;
+            // $80:D439 still snapshots the integer position. This
+            // stationary setup bypasses the normal motion and pose tick.
+            if (UsesX1ShotSlot) LastOrigin = Origin;
             Velocity = new Vector(-Velocity.X, LEMON_REFLECTION_VSPEED);
             return;
         }
@@ -278,8 +289,10 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             // hit. $84:A524 reads those words next update. The projectile's
             // drawing and later receivers still use its unmoved +05/+08.
             pendingImpact = X1ContactPoint(enemy);
-            if (UsesX1ShotSlot)
-                RetainX1ShotContact(enemy, damage, pendingImpact);
+            // $84:9E53 accepts a numeric zero. An immune receiver
+            // survives, records the point and excludes the shot as well.
+            if (UsesX1ShotSlot && !enemy.Broke)
+                RetainX1ShotPoint(pendingImpact.Value, enemy.Invincible || enemy.Health > damage);
         }
 
         // X1 dash shots enter routine 06 on a lethal hit. Other receivers
@@ -347,6 +360,15 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             SetCurrentAnimationByName(Sequence("LemonShot"));
     }
 
+    internal void ReflectFrom(Enemy target)
+    {
+        // $84:9EE9 writes the contact words before handing off to the
+        // weapon dispatcher. No impact effect is requested on this path.
+        if (UsesX1ShotSlot && !reflected && State != LemonState.EXPLODING)
+            RetainX1ShotPoint(X1ContactPoint(target), exclude: true);
+        Reflect();
+    }
+
     public override void Reflect()
     {
         if (x2Control != null)
@@ -361,7 +383,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (!reflected && GetState<LemonState>() != LemonState.EXPLODING)
         {
             Damage = 0;
-            pendingDashReflection = UsesNativeDashMotion;
+            pendingDashReflection = UsesNativeDashMotion || UsesX1ShotSlot;
             reflected = true;
             if (!pendingDashReflection)
                 Velocity = new Vector(-Velocity.X, LEMON_REFLECTION_VSPEED);
