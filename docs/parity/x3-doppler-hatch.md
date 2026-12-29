@@ -1,8 +1,7 @@
 # Doppler IV background and upward hatch
 
-R47 / B194, X3 US. This is a stage-level regression. No movie is
-registered by these checks. The report identifies no screen or frame
-for a reference raster.
+R47 / B194 and the door in R48 / B195, X3 US. These stage-level
+regressions do not register a movie.
 
 ## Secondary plane
 
@@ -28,7 +27,34 @@ control in the research branch at 9265a286 counted 33 clear rows across
 both planes at (1792,3584) for either origin. One step up at Y 3582,
 the correct origin has 31 clear rows and the previous one has 32.
 Keeping the original strips avoids inventing replacement tiles. The
-exact reported image and a rendered comparison remain open.
+Windows output and a color comparison remain open.
+
+## Reproducing the corridor gap
+
+The forty-pixel wall at lower left, the edge of its top, the floor and
+the 64-row opening locate a matching view at camera (1688,3328). The
+image has no camera telemetry, so this identifies the geometry and the
+reported symptom. It does not identify the exact input frame.
+
+With the old vertical tracking, BG2 starts at (716,384). Rows 63–126
+of the 256×224 viewport have no opaque pixels in either plane. The
+checkpoint program places BG2 at (716,256). All 16,384 affected
+positions have background pixels. Both results use the same maps.
+No replacement layer or solid rectangle was added.
+
+`DopplerCorridorTests` loads stage 13 through the sandbox package reader
+and walks both camera axes from the checkpoint. It checks two independent
+one-bit masks per view, including X ± 1, Y ± 2 and a lower view at
+(1792,3584). The last one must retain its 33 transparent rows. The
+managed side samples the actual atlas index in the live map cells.
+For the reference, use `test_x3_doppler_opacity.py` in the research
+branch at `9265a286`. After `DopplerOpacity.setUpClass()`, evaluate
+`coverage(loaded(), DopplerOpacity.tiles)` for each plane. Hash the
+224 rows from Y + 1 in order, each as 32 big-endian bytes. No palette
+color, character or host scaling is part of these geometry checks.
+
+The exporter produced 15 fresh X3 packages, with one background
+controller in each and `CheckpointModes = HalfX` in stage 13.
 
 ## Room programs
 
