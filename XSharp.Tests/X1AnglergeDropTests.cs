@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X1;
 using XSharp.Tools.Enemies;
 using Xunit;
 
