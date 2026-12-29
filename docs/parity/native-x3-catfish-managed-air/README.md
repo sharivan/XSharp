@@ -47,14 +47,16 @@ Without this source and with the same starting timer, the generic
 presentation switches from image 57 to 54 on 5380 and stays on 54 through
 the fall request at 5384. With the attachment, all five agree.
 
-Two differences remain.
+Two differences are visible in these controls.
 
 * The first shield retains primary mode 6 from 4099 through 4116.
   `X3ChargedFrostShieldControl.Step` restores mode 2 on the first update
   after `Contact()`. The second shield starts in mode 2. In the 45
   comparisons both controls agree on phase, timer, integer offset from
-  the player, gun index and the shield's own image and ticks. Whether
-  the primary mode changes later collision results remains open.
+  the player, gun index and the shield's own image and ticks. The later
+  [receiver-order control](../native-x3-catfish-shield-contact/README.md)
+  forces mode 2 at the contact return. All eight impacts and both exits
+  still match under the supplied controller and interrupt schedule.
 * Fall begins on 4117 and 5385. $04:84F7 consumes +$87 bit 2 and binds
   the fall row directly, bypassing $04:8505. `FrostShieldGunPose` and
   the native lookup both see image 27 and enter mode 10 on that visit.
@@ -63,7 +65,9 @@ Two differences remain.
   `UsesX3DashRecoveryFallRow` gate requires a null selected weapon.
   The local player still has Frost Shield selected. Image ticks, velocity
   and displacement agree on all 25 of those airborne visits. The test
-  ends before the first floor corrections on 4129 and 5398.
+  ends before the first floor corrections on 4129 and 5398. The
+  [fall selector controls](../native-x3-catfish-fall-row/README.md)
+  include both corrections and separate the pose from the timer.
 
 ## Reproduction and limits
 

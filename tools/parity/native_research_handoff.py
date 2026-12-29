@@ -454,6 +454,26 @@ mais de uma vez por quadro.
   usam o mesmo construtor. Conferir a reserva de três espaços, a
   [liberação da primeira tora](../native-code/x1/x1-shared-81d19c.md)
   e o [retorno à primeira coluna](../native-code/x1/x1-shared-81d2c8.md).
+- **A07 e A08, caverna.** Na [aproximação inferior](../native-code/x1/x1-shared-83efd6.md)
+  o produtor tenta alocar uma pedra a cada 30 visitas. Na rota superior
+  a [sala de RT-55J](../native-code/x1/x1-shared-87fc19.md) ainda espera
+  o fim da derrota se X já tiver a armadura. Nos [seis trechos de saída](../native-code/x1/x1-shared-87fcc8.md)
+  o comando de primeiro plano precede os efeitos de cada linha. Na
+  [morte e nova tentativa](../native-code/x1/x1-shared-80db65.md) o
+  sinal sobrevive às 191 visitas de espera. A limpeza preserva a
+  armadura e libera as pedras. READY limpa os marcadores depois.
+- **A12, Launch Octopus.** Após o [último golpe em Anglerge](../native-code/x1/x1-shared-82b393.md)
+  em 791, a visita 792 prepara a saída. As 120 seguintes tratam o mapa.
+  Na visita 912 os limites voltam. Compare também o [Sky Claw do navio](../native-code/x1/x1-shared-87c5b0.md),
+  que sobe seis vezes com a câmera em movimento, e os [dois disparos
+  da bomba](../native-code/x1/x1-shared-87c95c.md). O primeiro contato
+  por proximidade não desconta vida.
+- **A16 e A17, Storm Eagle.** Na [plataforma](../native-code/x1/x1-shared-84ab9f.md)
+  conferir o resto subpixel herdado no primeiro apoio. A
+  [aproximação por baixo](../native-code/x1/x1-shared-82d86c.md)
+  aceita Y=360 com X=6208 e muda a resolução em Y=361. No
+  [reinício](../native-code/x1/x1-shared-87d884.md) a primeira
+  chamada do chefe já consome uma unidade do atraso de 60 visitas.
 - **Fase 09.** A [cápsula por evento](../native-code/x1/x1-actor-64.md)
   usa os marcadores 49 e 54, altera oito palavras do mapa e pode emitir
   até vinte fragmentos. Em [15 cruzamentos de câmera](../native-capsule-admission/README.md)
@@ -490,6 +510,20 @@ mais de uma vez por quadro.
   O jogador recebe 89 chamadas sem se mover em cada coleta. Na primeira
   visita livre de Neons, a rotina de piso corrige Y de 593 para 591.
   A [aproximação da rampa](p01-moth-slope.md) serve de controle para B94.
+- **B72, Crystal Snail.** A [aproximação da direita](b72-snail-cliff.md)
+  separa os pedidos da porta e das regiões. Em [duas travessias](b72-snail-passage.md)
+  a omissão de `--native-camera-bounds` na revisão `999a448e`
+  antecipa a subida da câmera. No ponto de maior diferença a ROM
+  mostra Y=586 e o controle mostra 513. Com o controlador ativo,
+  as 954 posições verticais conferem. O [tremor horizontal](b72-snail-impact.md)
+  começa uma visita tarde. Conferir o primeiro passo do efeito
+  ainda na chamada que o criou, depois testar a movimentação
+  livre de X e a imagem no Windows.
+- **B99, recuperação de vida.** Na [coleta comum](../native-x2-health/README.md)
+  de n pontos, o primeiro movimento livre ocorre em 4n+2 após o
+  contato. Na engine de referência ocorre em 5n. O caso de dois
+  pontos esconde a diferença. Usar um e oito pontos e conferir
+  também os comandos aceitos ao sair e a carga visível do canhão.
 - **B73 e B74, Crystal Snail.** Na [captura](../native-snail-capture/README.md)
   a visita 36 ainda submete o jogador e o cristal. O pedido de ocultação
   em `999a448e` começa nessa idade. Conferir também a posição anterior
@@ -553,6 +587,20 @@ mais de uma vez por quadro.
   a [fase do dash aéreo](../native-x3-catfish-managed-air/README.md) e
   o [estado do braço](../native-x3-catfish-managed-arm/README.md).
   A etiqueta de queda sozinha perde ações que o controlador já executa.
+- **B72, Catfish.** O [seguimento da câmera](../native-x3-catfish-camera/README.md)
+  depende das [regiões já admitidas](../native-x3-catfish-locks/README.md).
+  Em Begin o marcador entra em 640 e só atua em 641. Compare
+  [os dois arquivos do pacote](../native-x3-catfish-managed-locks/README.md)
+  com a execução sem os dados nativos. Em Climb os limites podem
+  coincidir apesar de 241 diferenças de endereço. Conservar [as
+  lacunas da lista inicial](../native-x3-catfish-lock-residents/README.md)
+  e testar a [restauração pelo holograma](../native-x3-catfish-restore/README.md)
+  em 1313 antes da liberação em 1314.
+- **P04, pouso e tiro.** Nos [onze pousos](../native-x3-catfish-landings/README.md)
+  de Frost Shield e Tornado Fang com transição `0208` → `020A`,
+  verificar [a seleção da imagem de queda](../native-x3-catfish-fall-row/README.md).
+  O controle de referência usa a imagem 36 em dois trechos onde
+  a CPU escolhe 27. Conferir também o [início de Catfish](p04-catfish-begin.md).
 - **P02, Frost Shield.** O [cálculo contínuo](p02-frost-complete.md)
   prevê os retornos desde o estado salvo até a entrada 5.515.
   Conferir 12 avanços de tarefa sem jogador, 21 interrupções com o
@@ -560,6 +608,10 @@ mais de uma vez por quadro.
   termina antes da interrupção. Nas cinco coletas de vida, os sete
   sinais da amostra anterior identificam as 37 chamadas em ação `$18`.
   Conferir na engine a piscada em 764–768 e a primeira ação livre em 769.
+  A [retomada do passo](../native-x3-catfish-managed-health/README.md)
+  distingue a identificação da ação do avanço efetivo. Na visita
+  2972 o [dano fatal no rotor](../native-x3-catfish-shield-contact/README.md)
+  antecede a leitura pelo dono, que ainda lança dois arcos.
   As imagens comparadas pertencem às duas execuções do original.
 - **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
   [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),

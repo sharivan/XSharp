@@ -1,0 +1,399 @@
+{
+  "id": "x1-shared-80e01a",
+  "game": "X1",
+  "title": "Two page requests and the return to the shell slope",
+  "summary": "X1 USA v1.0, $80:E01A at headerless file offset $00601A. While the controller waits, each request spends one visit at a 256-pixel Y displacement and sixteen visits moving back by 16. The ship stays hidden for 37 visits on entry and 18 on exit. At player X 6040, ordinary tracking resumes at (2956,815) with camera (5912,511).",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-event-03.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "80E02E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter from the placement's two requests.",
+      "notes": {
+        "80E02E": "Call on visits 1533 and 1550."
+      }
+    },
+    {
+      "at": "80E032",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request a background mode.",
+      "notes": {
+        "80E03C": "Save twelve on both requests.",
+        "80E041": "Install mode six.",
+        "80E044": "Clear the local step.",
+        "80E047": "Store six in the pending byte. This value is the selector."
+      }
+    },
+    {
+      "at": "80DEF1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Run between the anchor consumer and water controller.",
+      "notes": {
+        "80DEF8": "Switch the direct page to $1E88.",
+        "80DEFB": "The save gate can preserve the previous published coordinates.",
+        "80DF07": "Choose the mode with 16-bit A and byte X.",
+        "80DF13": "Publish X.",
+        "80DF18": "Publish Y.",
+        "80DF1B": "Restore direct page."
+      }
+    },
+    {
+      "at": "80DFF0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Two local steps under mode six.",
+      "notes": {
+        "80DFF2": "Indexed jump with word A."
+      }
+    },
+    {
+      "at": "80DFF9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Begin a request.",
+      "notes": {
+        "80DFFB": "Save the exact current origin.",
+        "80DFFE": "Add 256 to Y.",
+        "80E001": "First page starts at (2445,273) on the live jump path. Second page starts at (2701,273).",
+        "80E005": "The next visit begins the return."
+      }
+    },
+    {
+      "at": "80E008",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Finish each request exactly on the saved origin.",
+      "notes": {
+        "80E00B": "Subtract sixteen.",
+        "80E010": "Equality on visits 1549 and 1566.",
+        "80E016": "Restore mode twelve.",
+        "80E018": "Clear local step.",
+        "80E01A": "Clear the request on a word store."
+      }
+    },
+    {
+      "at": "82EC87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore visibility on 1569.",
+      "notes": {
+        "82EC87": "Idle after the published visit.",
+        "82EC89": "Set the mask bit again."
+      }
+    },
+    {
+      "at": "82ED52",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply both masks.",
+      "notes": {
+        "82ED54": "$15 becomes $17.",
+        "82ED57": "Update the paired mask."
+      }
+    },
+    {
+      "at": "82ECF4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Exit toward the high-X region on 2218.",
+      "notes": {
+        "82ECFC": "Select mode fourteen immediately.",
+        "82ED01": "Initialize an independent eighteen-visit delay.",
+        "82ED0B": "Hide the layer.",
+        "82ED0E": "Disable further hull publication."
+      }
+    },
+    {
+      "at": "82ED11",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the exit timer.",
+      "notes": {
+        "82ED15": "Bring the layer back on 2236 at player X 5931.",
+        "82ED18": "Return to idle."
+      }
+    },
+    {
+      "at": "82ED47",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the outer masks.",
+      "notes": {
+        "82ED49": "$17 again.",
+        "82ED4E": "Restore the paired mask."
+      }
+    },
+    {
+      "at": "80DFDD",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Mode fourteen begins with a half-speed X target.",
+      "notes": {
+        "80DFDD": "Compute X.",
+        "80DFE0": "Continue with full Y."
+      }
+    },
+    {
+      "at": "80E0E0",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Compute X in words.",
+      "notes": {
+        "80E0E3": "Logical shift of camera left.",
+        "80E0E7": "With zero offset and camera X 5912 the target is 2956."
+      }
+    },
+    {
+      "at": "80DFD2",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Compute the vertical target.",
+      "notes": {
+        "80DFD6": "The checkpoint offset is 304.",
+        "80DFD8": "Camera top 511 gives 815.",
+        "80DFDA": "Compare against the previous coordinates."
+      }
+    },
+    {
+      "at": "80DF3F",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Check horizontal direction.",
+      "notes": {
+        "80DF44": "From (3228,157) toward (2888,815), X decreases.",
+        "80DF49": "Small ordinary rightward steps retain the target."
+      }
+    },
+    {
+      "at": "80DF64",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the large leftward step on 2218.",
+      "notes": {
+        "80DF68": "Compare the distance with sixteen.",
+        "80DF6D": "At least 264.",
+        "80DF75": "Target X plus 256 gives 3144."
+      }
+    },
+    {
+      "at": "80DF7C",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "The next fifteen left steps and the initial vertical jump.",
+      "notes": {
+        "80DF7F": "Subtract sixteen from the previous X while distance allows.",
+        "80DF8E": "Small Y changes retain the target.",
+        "80DF90": "The initial Y difference exceeds 263.",
+        "80DF98": "Target Y minus 256 gives 559."
+      }
+    },
+    {
+      "at": "80DF9F",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Restore ordinary Y tracking.",
+      "notes": {
+        "80DFA2": "Add sixteen until reaching 815 on 2234.",
+        "80DFA5": "The last two hidden visits already have ordinary tracking."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Background direct page $1E88",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode.",
+      "refs": [
+        "80DF05",
+        "80E016"
+      ]
+    },
+    {
+      "base": "Background direct page $1E88",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical origin.",
+      "refs": [
+        "80DFF9",
+        "80E001",
+        "80E008",
+        "80E00E",
+        "80DFD8",
+        "80DF9B",
+        "80DFA5"
+      ]
+    },
+    {
+      "base": "Background direct page $1E88",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Exact Y completion value.",
+      "refs": [
+        "80DFFB",
+        "80E010"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Pending selector low byte.",
+      "refs": [
+        "80E047",
+        "80E01A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "First mask.",
+      "refs": [
+        "82ED54",
+        "82ED49"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DF24",
+      "width": 2,
+      "bank": "80",
+      "target": "80DFF0",
+      "use": "80DF07",
+      "meaning": "Mode six."
+    },
+    {
+      "at": "80DF2A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DF38",
+      "use": "80DF07",
+      "meaning": "Mode twelve."
+    },
+    {
+      "at": "80DF2C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DFDD",
+      "use": "80DF07",
+      "meaning": "Mode fourteen."
+    },
+    {
+      "at": "80DFF5",
+      "width": 2,
+      "bank": "80",
+      "target": "80DFF9",
+      "use": "80DFF2",
+      "meaning": "Save and displace."
+    },
+    {
+      "at": "80DFF7",
+      "width": 2,
+      "bank": "80",
+      "target": "80E008",
+      "use": "80DFF2",
+      "meaning": "Move by sixteen."
+    },
+    {
+      "at": "80E02F",
+      "width": 2,
+      "bank": "80",
+      "target": "80E032",
+      "use": "80E02E",
+      "meaning": "Install request."
+    },
+    {
+      "at": "82EC8A",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED52",
+      "use": "82EC89",
+      "meaning": "Restore the middle mask."
+    },
+    {
+      "at": "82ED0C",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED5B",
+      "use": "82ED0B",
+      "meaning": "Mask the exit."
+    },
+    {
+      "at": "82ED0F",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED72",
+      "use": "82ED0E",
+      "meaning": "Stop publication."
+    },
+    {
+      "at": "82ED16",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED47",
+      "use": "82ED15",
+      "meaning": "Restore outer masks."
+    },
+    {
+      "at": "80DFDE",
+      "width": 2,
+      "bank": "80",
+      "target": "80E0E0",
+      "use": "80DFDD",
+      "meaning": "Half horizontal target."
+    },
+    {
+      "at": "80DFDB",
+      "width": 2,
+      "bank": "80",
+      "target": "80DF3F",
+      "use": "80DFDA",
+      "meaning": "Adjust deltas."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Continue right with the jump intervals in JUMPS. Release all buttons from 1826 through 1853. Tap left on 2308, walk right twice, then idle. A second path omits the 1355 through 1403 jump on a copy after visit 1354 and stops at $80:9AD6 on 1568.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1SinkingShipController.cs has PageVisits equal to 17 and a separate delay of 18. The earlier controlled camera approach in docs/levels/launch-octopus-columns.md also returns to (2956,815). This route uses only player inputs after setup and tests actual CPU scroll and visibility state. It does not test the rendered scene."
+  ]
+}

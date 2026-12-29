@@ -1,0 +1,269 @@
+{
+  "id": "x1-shared-83efd6",
+  "game": "X1",
+  "title": "From the first checkpoint to eight lower-cave rock attempts",
+  "summary": "X1 USA v1.0, $83:EFD6 at headerless file offset $01EFD6. A camera at (1216,430) admits scanner and producer together. Every thirtieth producer visit claims a real actor slot before the second filter runs. The first four requests fail at the horizontal bound. The next two fall. The seventh is close enough to draw and fail a separate proximity roll. The eighth survives.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/native_x1_cave.py",
+    "tools/parity/test_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_path.py"
+  ],
+  "blocks": [
+    {
+      "at": "83EF49",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Unrestricted cave with camera already in horizontal range.",
+      "notes": {
+        "83EF49": "Round camera X down to a multiple of sixteen.",
+        "83EF4D": "Offset by 136 before selecting a signed displacement.",
+        "83EF55": "Top 430 on admission satisfies this lower bound.",
+        "83EF5E": "Item phase chooses initialization or an ordinary visit."
+      }
+    },
+    {
+      "at": "83EF6D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First item visit on 1492.",
+      "notes": {
+        "83EF71": "Draw from the running scheduler.",
+        "83EF77": "First stored exclusion $70.",
+        "83EF7B": "The same visit decrements this count."
+      }
+    },
+    {
+      "at": "83EFAE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Every thirtieth visit.",
+      "notes": {
+        "83EFB0": "Expiration visits are 1521 through 1731 by thirty.",
+        "83EFB6": "Exactly one new draw on each of these eight attempts.",
+        "83EFC0": "Keep the new selection even if the actor later fails.",
+        "83EFC6": "Probe at Y plus 32.",
+        "83EFCE": "Each material sample here is below $34.",
+        "83EFD0": "Search the regular pool."
+      }
+    },
+    {
+      "at": "83EFD4",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Regular actor admission at the selected position.",
+      "notes": {
+        "83EFD6": "The first four slots are immediately retired in the later actor pass.",
+        "83EFDB": "Actor $18.",
+        "83EFDE": "Subtype zero.",
+        "83EFE5": "Copy 616.",
+        "83EFF0": "Both displacement signs occur.",
+        "83EFF2": "Sign extend a negative multiple of sixteen.",
+        "83EFF8": "Store the candidate X."
+      }
+    },
+    {
+      "at": "83BBD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common selector $18 entry.",
+      "notes": {
+        "83BBD4": "The scanner and generated rocks use distinct phases."
+      }
+    },
+    {
+      "at": "83BBDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization.",
+      "notes": {
+        "83BBE5": "Subtype zero enters the rock checks."
+      }
+    },
+    {
+      "at": "83BC26",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize rock contact fields and test horizontal limits.",
+      "notes": {
+        "83BC2C": "One HP.",
+        "83BC3B": "Rock box.",
+        "83BC42": "3104 excluded.",
+        "83BC47": "Require at least 1504."
+      }
+    },
+    {
+      "at": "83BC49",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Drop a failed candidate.",
+      "notes": {
+        "83BC49": "Shared by range and proximity failure. The latter arrives in byte mode."
+      }
+    },
+    {
+      "at": "83BC4D",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Second filter approaches the actual player.",
+      "notes": {
+        "83BC50": "Subtract player X.",
+        "83BC58": "Finish absolute value for a negative difference.",
+        "83BC5E": "Skip the extra draw at distances of at least 24.",
+        "83BC60": "Only 1701 takes this draw among the eight candidates.",
+        "83BC68": "Low nibble seven is below ten."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Live player X.",
+      "refs": [
+        "83BC50"
+      ]
+    },
+    {
+      "base": "Producer direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Excluded high nibble.",
+      "refs": [
+        "83EF77",
+        "83EFBC",
+        "83EFC0"
+      ]
+    },
+    {
+      "base": "Producer direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Countdown after initialization and periodic reload.",
+      "refs": [
+        "83EF7B",
+        "83EFAE",
+        "83EFB4"
+      ]
+    },
+    {
+      "base": "Producer direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed X offset also used for the material test.",
+      "refs": [
+        "83EFC2",
+        "83EFE8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Candidate X.",
+      "refs": [
+        "83BC3D",
+        "83BC4D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83BBD7",
+      "width": 2,
+      "bank": "83",
+      "target": "83BBDF",
+      "use": "83BBD4",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "83BBD9",
+      "width": 2,
+      "bank": "83",
+      "target": "83BCA6",
+      "use": "83BBD4",
+      "meaning": "Wait above the cave."
+    },
+    {
+      "at": "83BBDB",
+      "width": 2,
+      "bank": "83",
+      "target": "83BCBF",
+      "use": "83BBD4",
+      "meaning": "Fall and rebound."
+    },
+    {
+      "at": "83BBDD",
+      "width": 2,
+      "bank": "83",
+      "target": "83BD6A",
+      "use": "83BBD4",
+      "meaning": "Placed weapon scanner."
+    },
+    {
+      "at": "83EF72",
+      "width": 3,
+      "target": "849086",
+      "use": "83EF71",
+      "meaning": "Initial draw."
+    },
+    {
+      "at": "83EFB7",
+      "width": 3,
+      "target": "849086",
+      "use": "83EFB6",
+      "meaning": "Periodic draw."
+    },
+    {
+      "at": "83EFC9",
+      "width": 3,
+      "target": "8490A0",
+      "use": "83EFC8",
+      "meaning": "Material."
+    },
+    {
+      "at": "83EFD1",
+      "width": 3,
+      "target": "828321",
+      "use": "83EFD0",
+      "meaning": "Free slot."
+    },
+    {
+      "at": "83BC4A",
+      "width": 3,
+      "target": "828398",
+      "use": "83BC49",
+      "meaning": "Remove the candidate."
+    },
+    {
+      "at": "83BC61",
+      "width": 3,
+      "target": "849086",
+      "use": "83BC60",
+      "meaning": "Proximity draw."
+    }
+  ],
+  "gaps": [
+    "Stage 02 checkpoint zero, no armor. Use the foreground and READY setup from test_x1_chameleon_axemax. Execute the reset seed store. From visit 175 use only raw controls and queue consumption. No alignment, manual slot placement, terrain edits, inventory change or selected RNG draw. Visit numbers count scheduler calls. The probe excludes cartridge operations, interrupt delivery, concurrent transfers and presentation.",
+    "Hold right through 1711. Use the fifteen jump intervals listed in JUMPS and press shot every twelfth visit with remainder one from 1001 through 1299. At 1000 the player is at (870,655) with six HP. At 1325 the player has three HP at (1176,687). The wall kick on 1360, arrival on the ledge by 1440 and last jump from 1475 through 1518 carry the camera past the pair of markers. Press shot alone on 1720. Otherwise idle after 1711.",
+    "Use the reviewed action and facing windows. Stop at $81:8526 on the sixteen specified falls and use $81:8542 independently. The six contacts on 362, 454, 546, 751, 842 and 1128 stop at $84:9D07 and continue at $84:9D23. Five effect allocations stop at $84:A46D and continue at $84:A484. Retain WRAM and the return stack without supplying readbacks or counter updates. Only the scheduler sign test can read the omitted contact counter. Six increments from zero would still leave that bit clear. The probe rejects effect-counter reads.",
+    "On 1491 player (1344,526) admits marker 19 at (1472,608) in $0E68 and 20 at (1472,616) in $1628. The next pass leaves timer 29. Selected offsets $F0, $10, $80, $A0, $E0, $70, $00 and $90 give X 1384, 1464, 1368, 1432, 1544, 1736, 1672 and 1576. On 1701 player X 1667 differs from the seventh candidate by five and the final RNG value is $5867.",
+    "A08 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1CaveControllers.cs and X1CaveRock.cs express the same generator-before-actor distinction, signed offsets and proximity thresholds. The zero-state fallback, repeated high nibbles and a full pool are outside this run."
+  ]
+}

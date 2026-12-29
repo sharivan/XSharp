@@ -1,0 +1,234 @@
+{
+  "id": "x1-shared-87c95c",
+  "game": "X1",
+  "title": "Two bomb trigger paths with the same player",
+  "summary": "X1 USA v1.0, $87:C95C at headerless file offset $03C95C. On 1792 a zero-damage proximity check starts a blast without body damage. The later blast contact drops HP from 16 to 13 on 1795. On 1887 a second bomb passes both the proximity and body checks during one scheduler call. HP immediately drops from 13 to 10.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C78B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary bomb update contains two player checks.",
+      "notes": {
+        "87C78B": "Try the proximity record.",
+        "87C790": "Dispatch can now see action eight.",
+        "87C793": "Weapon check.",
+        "87C797": "Check the ordinary body even on entry to action eight.",
+        "87C79B": "Leave the actor update."
+      }
+    },
+    {
+      "at": "87C94C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily replace both the descriptor and contact value.",
+      "notes": {
+        "87C94E": "Skip action zero.",
+        "87C952": "Skip an already armed bomb.",
+        "87C95A": "Complete $D2FD.",
+        "87C95C": "No damage on the first probe.",
+        "87C95E": "Overlap at (5514,604) on 1792 and (5530,582) on 1887.",
+        "87C966": "Arm action eight.",
+        "87C968": "Reset the substep.",
+        "87C970": "Restore $D2F9.",
+        "87C974": "Restore damage three."
+      }
+    },
+    {
+      "at": "87C8B6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the terminal delay.",
+      "notes": {
+        "87C8BE": "One visit until allocation."
+      }
+    },
+    {
+      "at": "87C8C1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the terminal delay.",
+      "notes": {
+        "87C8D0": "Reach zero on 1793 and 1888.",
+        "87C8D6": "Select retirement.",
+        "87C8D8": "Allocate the blast after the new phase is stored."
+      }
+    },
+    {
+      "at": "84A445",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Use the same regular actor pool as the source.",
+      "notes": {
+        "84A445": "Returns with word X."
+      }
+    },
+    {
+      "at": "84A449",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Create actor $4A.",
+      "notes": {
+        "84A44B": "The first blast occupies $1068.",
+        "84A450": "Set ID $4A.",
+        "84A457": "Copy integer X 5514.",
+        "84A45C": "Copy integer Y 604."
+      }
+    },
+    {
+      "at": "87C8DD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the logical and physical slots.",
+      "notes": {
+        "87C8DF": "The first slot is free on 1794. The second is free on 1889.",
+        "87C8E2": "On the following visit the roster refills the vacancy."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Bomb action.",
+      "refs": [
+        "87C78E",
+        "87C94C",
+        "87C966"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary then restored descriptor.",
+      "refs": [
+        "87C956",
+        "87C95A",
+        "87C96C",
+        "87C970"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Temporary and restored contact value.",
+      "refs": [
+        "87C95C",
+        "87C974"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "One-visit delay.",
+      "refs": [
+        "87C8BE",
+        "87C8C7",
+        "87C8D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 6,
+      "meaning": "Occupancy indexed by subtype.",
+      "refs": [
+        "87C8DF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C7A7",
+      "width": 2,
+      "bank": "87",
+      "target": "87C8B6",
+      "use": "87C790",
+      "meaning": "Trigger delay."
+    },
+    {
+      "at": "87C78C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C94C",
+      "use": "87C78B",
+      "meaning": "Proximity check."
+    },
+    {
+      "at": "87C794",
+      "width": 3,
+      "target": "849B43",
+      "use": "87C793",
+      "meaning": "Weapon check."
+    },
+    {
+      "at": "87C798",
+      "width": 3,
+      "target": "849B03",
+      "use": "87C797",
+      "meaning": "Body contact."
+    },
+    {
+      "at": "87C95F",
+      "width": 3,
+      "target": "849B03",
+      "use": "87C95E",
+      "meaning": "Zero-damage contact."
+    },
+    {
+      "at": "87C8D9",
+      "width": 3,
+      "target": "84A445",
+      "use": "87C8D8",
+      "meaning": "Blast request."
+    },
+    {
+      "at": "84A446",
+      "width": 3,
+      "target": "828321",
+      "use": "84A445",
+      "meaning": "Regular allocation."
+    },
+    {
+      "at": "87C8E3",
+      "width": 3,
+      "target": "828398",
+      "use": "87C8E2",
+      "meaning": "Record retirement."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Continue right with the jump intervals in JUMPS. Release all buttons from 1826 through 1853. Tap left on 2308, walk right twice, then idle. A second path omits the 1355 through 1403 jump on a copy after visit 1354 and stops at $80:9AD6 on 1568.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "The first three contact sources at the boundary are $0F28/$D2FD, $1068/$D2F5 and $0EE8/$D2FD. On the last visit the same $0EE8 slot reaches $84:9D07 again from $84:9B25, now with $D2F9, the player in X and a balanced pending long return at stack $01F0. Retain that stack through the second independent $84:9D23 window.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1ShipBomb.cs OnThink likewise separates the trigger from the later body test. The two paths distinguish delayed blast damage from same-visit body damage. Projectile destruction of an armed bomb and allocation failure remain separate."
+  ]
+}

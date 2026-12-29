@@ -16,10 +16,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,487,994 | 94.604% | +1,293,053 | 1,489,232 | 94.683% | +1,288,017 |
+| X1 | 1,572,864 | 1,488,085 | 94.610% | +1,293,144 | 1,489,232 | 94.683% | +1,288,017 |
 | X2 | 1,572,864 | 1,482,981 | 94.285% | +1,254,475 | 1,487,006 | 94.541% | +1,242,177 |
 | X3 | 2,097,152 | 1,941,510 | 92.578% | +1,709,304 | 1,942,503 | 92.626% | +1,707,103 |
-| Total | 5,242,880 | 4,912,485 | 93.698% | +4,256,832 | 4,918,741 | 93.818% | +4,237,297 |
+| Total | 5,242,880 | 4,912,576 | 93.700% | +4,256,923 | 4,918,741 | 93.818% | +4,237,297 |
 
 ### Map and palette reads within the documented bytes
 
@@ -119,10 +119,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 516 | 86,028 | 194,559 | 11,307 | 11,249 | 1,874 | 2 |
+| X1 | 548 | 86,085 | 194,685 | 11,337 | 11,427 | 1,874 | 2 |
 | X2 | 729 | 102,184 | 232,245 | 13,698 | 12,620 | 1,876 | 1 |
-| X3 | 592 | 103,365 | 232,900 | 13,965 | 11,498 | 2,244 | 0 |
-| Total | 1,837 | 291,577 | 659,704 | 38,970 | 35,367 | 5,994 | 3 |
+| X3 | 593 | 103,511 | 233,250 | 13,981 | 11,520 | 2,246 | 0 |
+| Total | 1,870 | 291,780 | 660,180 | 39,016 | 35,567 | 5,996 | 3 |
 
 ### Isolated behavior and whole-scene parity
 

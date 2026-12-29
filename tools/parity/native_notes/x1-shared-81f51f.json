@@ -1,0 +1,249 @@
+{
+  "id": "x1-shared-81f51f",
+  "game": "X1",
+  "title": "Three whirlpool activations under continuous control",
+  "summary": "X1 USA v1.0, $81:F51F at headerless file offset $00F51F. Marker 35 appears while the player is at (4416,585) on 990. The first countdown tick waits until X is 4444 on 1009. The 240, 60 and 255 visit phases then run without losing time over two complete cycles and the third activation at the shell slope.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "81F483",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization in the small-record pool.",
+      "notes": {
+        "81F485": "The first update is 991.",
+        "81F48B": "Load 240 without decrement.",
+        "81F48D": "Clear the motion flag."
+      }
+    },
+    {
+      "at": "81F49E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Admission uses current player coordinates.",
+      "notes": {
+        "81F4A6": "Hold the timer at 240 before crossing X 4444.",
+        "81F4AB": "X remains below 6144 through 2419.",
+        "81F4B3": "Y is below 848 throughout the accepted run.",
+        "81F4BC": "Live player reaches the ordinary gate."
+      }
+    },
+    {
+      "at": "81F4C2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Advance motion before phase dispatch.",
+      "notes": {
+        "81F4C4": "The no-jump control ends at zero HP.",
+        "81F4C6": "Clear the previous response latch.",
+        "81F4C9": "Advance the displacement.",
+        "81F4D2": "Index by even phase."
+      }
+    },
+    {
+      "at": "81F4DB",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Request the warning pairs before arming the quota.",
+      "notes": {
+        "81F4DD": "First expiry on 1248. The next two occur on 1803 and 2358.",
+        "81F4E7": "Load 60.",
+        "81F4EB": "Select phase two.",
+        "81F4F3": "The column stride is four bytes.",
+        "81F4F9": "The map Y stride is two bytes.",
+        "81F505": "Four requests account for eight word locations.",
+        "81F511": "Run in descending column order.",
+        "81F515": "Set motion count 37.",
+        "81F51B": "First eligible column can consume this immediately.",
+        "81F51F": "Quota eight.",
+        "81F526": "Load vertical speed 73.",
+        "81F528": "Clear the integer part of the displacement."
+      }
+    },
+    {
+      "at": "81F52B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start the active phase without testing player overlap yet.",
+      "notes": {
+        "81F52D": "Activation on 1308, 1863 and 2418.",
+        "81F537": "Switch to four.",
+        "81F53B": "Load 255.",
+        "81F53F": "The active columns change 116 word locations."
+      }
+    },
+    {
+      "at": "81F550",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reach zero after the final 254 active scan visits.",
+      "notes": {
+        "81F556": "Nonzero continues to the column walk.",
+        "81F55A": "Reset to 240 on 1563 and 2118.",
+        "81F55E": "Another 116 writes at each reset.",
+        "81F561": "Byte A clears only the low velocity byte.",
+        "81F564": "Return to phase zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record $1988",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time latch.",
+      "refs": [
+        "81F483",
+        "81F487"
+      ]
+    },
+    {
+      "base": "Small record $1988",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase.",
+      "refs": [
+        "81F4D0",
+        "81F4EB",
+        "81F537",
+        "81F564"
+      ]
+    },
+    {
+      "base": "Small record $1988",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Remaining phase visits.",
+      "refs": [
+        "81F48B",
+        "81F4DB",
+        "81F4E7",
+        "81F52B",
+        "81F53B",
+        "81F554",
+        "81F55A"
+      ]
+    },
+    {
+      "base": "Small record $1988",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Maximum allocated children.",
+      "refs": [
+        "81F51F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Current player X.",
+      "refs": [
+        "81F4A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Current player Y.",
+      "refs": [
+        "81F4AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BC4",
+      "size": 1,
+      "meaning": "Low vertical velocity byte.",
+      "refs": [
+        "81F561"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81F4D5",
+      "width": 2,
+      "bank": "81",
+      "target": "81F4DB",
+      "use": "81F4D2",
+      "meaning": "Delay."
+    },
+    {
+      "at": "81F4D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81F52B",
+      "use": "81F4D2",
+      "meaning": "Warning."
+    },
+    {
+      "at": "81F4D9",
+      "width": 2,
+      "bank": "81",
+      "target": "81F543",
+      "use": "81F4D2",
+      "meaning": "Active."
+    },
+    {
+      "at": "81F4CA",
+      "width": 2,
+      "bank": "81",
+      "target": "81F5FE",
+      "use": "81F4C9",
+      "meaning": "Column motion."
+    },
+    {
+      "at": "81F506",
+      "width": 3,
+      "target": "848011",
+      "use": "81F505",
+      "meaning": "Warning pair."
+    },
+    {
+      "at": "81F540",
+      "width": 2,
+      "bank": "81",
+      "target": "81F68B",
+      "use": "81F53F",
+      "meaning": "Initialize active columns."
+    },
+    {
+      "at": "81F55F",
+      "width": 2,
+      "bank": "81",
+      "target": "81F68B",
+      "use": "81F55E",
+      "meaning": "Remove columns."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Walk right through 329 with jump from 288 through 325. Press shot on 357, 364 and 371. From 376 through 925 press right only with integer X below 4322 and shoot every tenth visit with remainder two. Leave the miniboss with sixteen player HP.",
+    "Continue right with the jump intervals in JUMPS. Release all buttons from 1826 through 1853. Tap left on 2308, walk right twice, then idle. A second path omits the 1355 through 1403 jump on a copy after visit 1354 and stops at $80:9AD6 on 1568.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1WhirlpoolController.cs uses the same coordinate window, timers and quota. At camera (5912,511), the player reaches X 6040 on 2310 in phase zero with 48 visits remaining. Holding still gives phase two on 2358 and phase four on 2418. Control timing matters when comparing nominally identical camera positions."
+  ]
+}

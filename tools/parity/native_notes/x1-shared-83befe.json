@@ -1,0 +1,203 @@
+{
+  "id": "x1-shared-83befe",
+  "game": "X1",
+  "title": "Live cave fragment row and the first independent movement",
+  "summary": "X1 USA v1.0, $83:BEFE at headerless file offset $01BEFE. The scanner selects the third row of four fragment records from a running RNG. The burst loads columns three through zero into consecutive small slots and initializes them in the same scheduler pass. On the next pass their positions diverge using the per-column velocity words.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/native_x1_cave.py",
+    "tools/parity/test_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_path.py"
+  ],
+  "blocks": [
+    {
+      "at": "83BEC3",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Burst entry after the accepted cell.",
+      "notes": {
+        "83BEC6": "Count down from three.",
+        "83BEC8": "One RNG call for the entire group.",
+        "83BED0": "Row base eight on this visit."
+      }
+    },
+    {
+      "at": "83BED2",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Request the next free small slot.",
+      "notes": {
+        "83BED2": "First call has byte indices, later ones word indices."
+      }
+    },
+    {
+      "at": "83BED6",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Every request succeeds on 1726.",
+      "notes": {
+        "83BEDD": "Small selector $2B.",
+        "83BEE3": "Use column plus row base.",
+        "83BEE6": "Original subtype, indexed by a byte displacement.",
+        "83BEF3": "Vertical decrement 64.",
+        "83BEFA": "Double the combined index.",
+        "83BEFE": "Horizontal velocity in subpixels.",
+        "83BF04": "Up-positive vertical velocity.",
+        "83BF0D": "Impact X.",
+        "83BF13": "Impact Y.",
+        "83BF1D": "Stop after column zero."
+      }
+    },
+    {
+      "at": "83BF20",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the remaining probes.",
+      "notes": {
+        "83BF20": "Caller is still in word mode."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Small object initialization on the later pass.",
+      "notes": {
+        "83F947": "From 1727 skip initialization.",
+        "83F94F": "Keep the low seven subtype bits for the initial lookup.",
+        "83F954": "Four-byte record index."
+      }
+    },
+    {
+      "at": "83F97E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Parameter flag test.",
+      "notes": {
+        "83F982": "The four original subtype bytes have clear sign bits."
+      }
+    },
+    {
+      "at": "83F9A3",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Reuse the subtype byte for slot parity.",
+      "notes": {
+        "83F9A5": "Subtract the first small slot.",
+        "83F9AC": "Offsets alternate between zero and 32."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scanner direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected row base.",
+      "refs": [
+        "83BED0",
+        "83BEE3"
+      ]
+    },
+    {
+      "base": "Fragment direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial subtype becomes slot parity.",
+      "refs": [
+        "83F94D",
+        "83F9AC"
+      ]
+    },
+    {
+      "base": "Fragment indexed by X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal subpixels.",
+      "refs": [
+        "83BF01"
+      ]
+    },
+    {
+      "base": "Fragment indexed by X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical subpixels.",
+      "refs": [
+        "83BF07"
+      ]
+    },
+    {
+      "base": "Fragment indexed by X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Per-visit vertical decrement.",
+      "refs": [
+        "83BEF3",
+        "83BEF6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83BEC9",
+      "width": 3,
+      "target": "849086",
+      "use": "83BEC8",
+      "meaning": "Select one row."
+    },
+    {
+      "at": "83BED3",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83BED2",
+      "meaning": "Find a fragment slot."
+    }
+  ],
+  "gaps": [
+    "Stage 02 checkpoint zero, no armor. Use the foreground and READY setup from test_x1_chameleon_axemax. Execute the reset seed store. From visit 175 use only raw controls and queue consumption. No alignment, manual slot placement, terrain edits, inventory change or selected RNG draw. Visit numbers count scheduler calls. The probe excludes cartridge operations, interrupt delivery, concurrent transfers and presentation.",
+    "Hold right through 1711. Use the fifteen jump intervals listed in JUMPS and press shot every twelfth visit with remainder one from 1001 through 1299. At 1000 the player is at (870,655) with six HP. At 1325 the player has three HP at (1176,687). The wall kick on 1360, arrival on the ledge by 1440 and last jump from 1475 through 1518 carry the camera past the pair of markers. Press shot alone on 1720. Otherwise idle after 1711.",
+    "Use the reviewed action and facing windows. Stop at $81:8526 on the sixteen specified falls and use $81:8542 independently. The six contacts on 362, 454, 546, 751, 842 and 1128 stop at $84:9D07 and continue at $84:9D23. Five effect allocations stop at $84:A46D and continue at $84:A484. Retain WRAM and the return stack without supplying readbacks or counter updates. Only the scheduler sign test can read the omitted contact counter. Six increments from zero would still leave that bit clear. The probe rejects effect-counter reads.",
+    "On 1726 the four slots from $1968 to $19C8 in steps of 32 start at (1729,716). Horizontal components are −400, 384, −480 and 560. Vertical components are 424, 547, 869 and 1383. The next visit places the fragments at (1727,715), (1730,715), (1727,713) and (1731,711). The values zero and 32 at +$0B are already the overwritten parity.",
+    "Only the selected four records and first movement are exercised in this route. The other three rows, exhaustion and multiple simultaneous bursts are outside this observation."
+  ],
+  "dataReads": [
+    {
+      "at": "86CAAA",
+      "count": 4,
+      "stride": 2,
+      "firstIndex": 16,
+      "meaning": "Horizontal words, indices eleven through eight.",
+      "use": "83BEFE"
+    },
+    {
+      "at": "86CACA",
+      "count": 4,
+      "stride": 2,
+      "firstIndex": 16,
+      "meaning": "Vertical words at the same doubled indices.",
+      "use": "83BF04"
+    },
+    {
+      "at": "86CAEA",
+      "count": 4,
+      "stride": 1,
+      "firstIndex": 8,
+      "meaning": "Initial subtypes at the undoubled indices.",
+      "use": "83BEE6"
+    }
+  ]
+}

@@ -12,15 +12,15 @@ mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no 
 Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)
 para acompanhar pedidos, confirmações de leitura e respostas.
 
-A base de 961 análises chegou a **1.837 fichas**
-(876 a mais). Foram verificadas as faixas históricas
+A base de 961 análises chegou a **1.870 fichas**
+(909 a mais). Foram verificadas as faixas históricas
 e as 41 decisões da fila original. Das nove entradas que já tinham uma ficha,
 oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **8.536 entradas**
-com 3.128 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **9.634 entradas**
+com 3.185 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -28,9 +28,9 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
-| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 516 | 12/12 | 2.564 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 729 | 13/13 | 3.332 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 592 | 16/16 | 2.640 |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 548 | 12/12 | 3.376 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 729 | 13/13 | 3.438 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 2.820 |
 
 ### Bytes
 
@@ -42,10 +42,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.487.994/1.572.864 | 94,604% | 1.238 | 83.632 | 70.473 | 13.159 |
+| X1 | 1.488.085/1.572.864 | 94,610% | 1.147 | 83.632 | 70.473 | 13.159 |
 | X2 | 1.482.981/1.572.864 | 94,285% | 4.025 | 85.858 | 65.537 | 20.321 |
 | X3 | 1.941.510/2.097.152 | 92,578% | 993 | 154.649 | 122.987 | 31.662 |
-| Total | 4.912.485/5.242.880 | 93,698% | 6.256 | 324.139 | 258.997 | 65.142 |
+| Total | 4.912.576/5.242.880 | 93,700% | 6.165 | 324.139 | 258.997 | 65.142 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -62,9 +62,9 @@ Os números abaixo medem trechos anotados que os testes executaram.
 
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 49.667/86.028 | 49.617 | 3.557/8.154 | 1.134 | 3.463 |
-| X2 | 67.264/102.184 | 67.149 | 4.897/8.977 | 1.121 | 2.959 |
-| X3 | 57.630/103.365 | 57.480 | 4.013/9.487 | 1.309 | 4.165 |
+| X1 | 51.946/86.085 | 51.892 | 3.800/8.160 | 1.112 | 3.248 |
+| X2 | 67.380/102.184 | 67.267 | 4.911/8.977 | 1.126 | 2.940 |
+| X3 | 57.881/103.511 | 57.731 | 4.049/9.504 | 1.302 | 4.153 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
 Uma execução com entrada fornecida pode alcançar código ausente no fluxo
@@ -73,9 +73,9 @@ de todos os campos. Cada índice por jogo aponta para os limites de cada ficha.
 
 | Jogo | Destinos ligados / distintos no despacho | Registros de fase | Ponteiros descritos | Campos descritos | Cenas integrais certificadas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 301/301 | 1.147 | 11.307 | 11.249 | 0 |
+| X1 | 301/301 | 1.147 | 11.337 | 11.427 | 0 |
 | X2 | 301/301 | 1.427 | 13.698 | 12.620 | 0 |
-| X3 | 281/281 | 1.637 | 13.965 | 11.498 | 0 |
+| X3 | 281/281 | 1.637 | 13.981 | 11.520 | 0 |
 
 O [despacho](../native-dispatch/README.md) une os seletores indexados
 a instruções válidas. Os [eventos das fases](../native-placements/README.md)
@@ -95,9 +95,9 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 36.361 | 50 | 2 | 0 | 0 | 1 |
-| X2 | 34.920 | 115 | 1 | 2 | 1 | 2 |
-| X3 | 45.735 | 150 | 0 | 6 | 0 | 3 |
+| X1 | 34.139 | 54 | 2 | 0 | 0 | 1 |
+| X2 | 34.804 | 113 | 1 | 2 | 1 | 2 |
+| X3 | 45.630 | 150 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
    [X3](routine-index-x3.md). O link de cada limite abre `Open questions`
@@ -155,6 +155,26 @@ mais de uma vez por quadro.
   usam o mesmo construtor. Conferir a reserva de três espaços, a
   [liberação da primeira tora](../native-code/x1/x1-shared-81d19c.md)
   e o [retorno à primeira coluna](../native-code/x1/x1-shared-81d2c8.md).
+- **A07 e A08, caverna.** Na [aproximação inferior](../native-code/x1/x1-shared-83efd6.md)
+  o produtor tenta alocar uma pedra a cada 30 visitas. Na rota superior
+  a [sala de RT-55J](../native-code/x1/x1-shared-87fc19.md) ainda espera
+  o fim da derrota se X já tiver a armadura. Nos [seis trechos de saída](../native-code/x1/x1-shared-87fcc8.md)
+  o comando de primeiro plano precede os efeitos de cada linha. Na
+  [morte e nova tentativa](../native-code/x1/x1-shared-80db65.md) o
+  sinal sobrevive às 191 visitas de espera. A limpeza preserva a
+  armadura e libera as pedras. READY limpa os marcadores depois.
+- **A12, Launch Octopus.** Após o [último golpe em Anglerge](../native-code/x1/x1-shared-82b393.md)
+  em 791, a visita 792 prepara a saída. As 120 seguintes tratam o mapa.
+  Na visita 912 os limites voltam. Compare também o [Sky Claw do navio](../native-code/x1/x1-shared-87c5b0.md),
+  que sobe seis vezes com a câmera em movimento, e os [dois disparos
+  da bomba](../native-code/x1/x1-shared-87c95c.md). O primeiro contato
+  por proximidade não desconta vida.
+- **A16 e A17, Storm Eagle.** Na [plataforma](../native-code/x1/x1-shared-84ab9f.md)
+  conferir o resto subpixel herdado no primeiro apoio. A
+  [aproximação por baixo](../native-code/x1/x1-shared-82d86c.md)
+  aceita Y=360 com X=6208 e muda a resolução em Y=361. No
+  [reinício](../native-code/x1/x1-shared-87d884.md) a primeira
+  chamada do chefe já consome uma unidade do atraso de 60 visitas.
 - **Fase 09.** A [cápsula por evento](../native-code/x1/x1-actor-64.md)
   usa os marcadores 49 e 54, altera oito palavras do mapa e pode emitir
   até vinte fragmentos. Em [15 cruzamentos de câmera](../native-capsule-admission/README.md)
@@ -191,6 +211,20 @@ mais de uma vez por quadro.
   O jogador recebe 89 chamadas sem se mover em cada coleta. Na primeira
   visita livre de Neons, a rotina de piso corrige Y de 593 para 591.
   A [aproximação da rampa](p01-moth-slope.md) serve de controle para B94.
+- **B72, Crystal Snail.** A [aproximação da direita](b72-snail-cliff.md)
+  separa os pedidos da porta e das regiões. Em [duas travessias](b72-snail-passage.md)
+  a omissão de `--native-camera-bounds` na revisão `999a448e`
+  antecipa a subida da câmera. No ponto de maior diferença a ROM
+  mostra Y=586 e o controle mostra 513. Com o controlador ativo,
+  as 954 posições verticais conferem. O [tremor horizontal](b72-snail-impact.md)
+  começa uma visita tarde. Conferir o primeiro passo do efeito
+  ainda na chamada que o criou, depois testar a movimentação
+  livre de X e a imagem no Windows.
+- **B99, recuperação de vida.** Na [coleta comum](../native-x2-health/README.md)
+  de n pontos, o primeiro movimento livre ocorre em 4n+2 após o
+  contato. Na engine de referência ocorre em 5n. O caso de dois
+  pontos esconde a diferença. Usar um e oito pontos e conferir
+  também os comandos aceitos ao sair e a carga visível do canhão.
 - **B73 e B74, Crystal Snail.** Na [captura](../native-snail-capture/README.md)
   a visita 36 ainda submete o jogador e o cristal. O pedido de ocultação
   em `999a448e` começa nessa idade. Conferir também a posição anterior
@@ -254,6 +288,20 @@ mais de uma vez por quadro.
   a [fase do dash aéreo](../native-x3-catfish-managed-air/README.md) e
   o [estado do braço](../native-x3-catfish-managed-arm/README.md).
   A etiqueta de queda sozinha perde ações que o controlador já executa.
+- **B72, Catfish.** O [seguimento da câmera](../native-x3-catfish-camera/README.md)
+  depende das [regiões já admitidas](../native-x3-catfish-locks/README.md).
+  Em Begin o marcador entra em 640 e só atua em 641. Compare
+  [os dois arquivos do pacote](../native-x3-catfish-managed-locks/README.md)
+  com a execução sem os dados nativos. Em Climb os limites podem
+  coincidir apesar de 241 diferenças de endereço. Conservar [as
+  lacunas da lista inicial](../native-x3-catfish-lock-residents/README.md)
+  e testar a [restauração pelo holograma](../native-x3-catfish-restore/README.md)
+  em 1313 antes da liberação em 1314.
+- **P04, pouso e tiro.** Nos [onze pousos](../native-x3-catfish-landings/README.md)
+  de Frost Shield e Tornado Fang com transição `0208` → `020A`,
+  verificar [a seleção da imagem de queda](../native-x3-catfish-fall-row/README.md).
+  O controle de referência usa a imagem 36 em dois trechos onde
+  a CPU escolhe 27. Conferir também o [início de Catfish](p04-catfish-begin.md).
 - **P02, Frost Shield.** O [cálculo contínuo](p02-frost-complete.md)
   prevê os retornos desde o estado salvo até a entrada 5.515.
   Conferir 12 avanços de tarefa sem jogador, 21 interrupções com o
@@ -261,6 +309,10 @@ mais de uma vez por quadro.
   termina antes da interrupção. Nas cinco coletas de vida, os sete
   sinais da amostra anterior identificam as 37 chamadas em ação `$18`.
   Conferir na engine a piscada em 764–768 e a primeira ação livre em 769.
+  A [retomada do passo](../native-x3-catfish-managed-health/README.md)
+  distingue a identificação da ação do avanço efetivo. Na visita
+  2972 o [dano fatal no rotor](../native-x3-catfish-shield-contact/README.md)
+  antecede a leitura pelo dono, que ainda lança dois arcos.
   As imagens comparadas pertencem às duas execuções do original.
 - **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
   [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),

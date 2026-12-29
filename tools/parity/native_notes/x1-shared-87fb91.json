@@ -1,0 +1,351 @@
+{
+  "id": "x1-shared-87fb91",
+  "game": "X1",
+  "title": "Upper cave entry, camera convergence and six actual wall pieces",
+  "summary": "X1 USA v1.0, $87:FB91 at headerless file offset $03FB91. The approach admits stage 02 event $1D before the player reaches its threshold. Completing camera convergence starts six successive piece requests. All six use the first item slot and land on the changing foreground. The final request releases the player and creates RT-55J while that piece is still falling.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-81cc0c.md",
+    "docs/parity/native-code/x1/x1-shared-81cd5c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_rt55j.py",
+    "tools/parity/native_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_body.py"
+  ],
+  "blocks": [
+    {
+      "at": "87FB40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Slot $1D08, DBR $86.",
+      "notes": {
+        "87FB42": "Eight even offsets. Each handler returns directly to the scheduler."
+      }
+    },
+    {
+      "at": "87FB55",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the player with room X plus 48.",
+      "notes": {
+        "87FB5B": "Subtract 48 using word coordinates.",
+        "87FB62": "Carry clear at 1582. Set at 1584.",
+        "87FB64": "Retirement check while waiting."
+      }
+    },
+    {
+      "at": "87FB6F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Lock the player and set equal target bounds.",
+      "notes": {
+        "87FB73": "Set the convergence latch.",
+        "87FB76": "Player action becomes $1E.",
+        "87FB82": "Vertical targets 256.",
+        "87FB8B": "Horizontal targets 1536."
+      }
+    },
+    {
+      "at": "87FB91",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the camera before the next follow step.",
+      "notes": {
+        "87FB96": "Actual camera left.",
+        "87FB99": "Stay in phase two until equal.",
+        "87FBA0": "Clear the latch as a word.",
+        "87FBA6": "Initialize the counter as a word over the old room coordinates.",
+        "87FBAB": "Initialize the 60-visit delay."
+      }
+    },
+    {
+      "at": "87FBAE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the piece timer.",
+      "notes": {
+        "87FBB0": "Return until expiration.",
+        "87FBB2": "Find a 48-byte item slot. The index comes back at word width."
+      }
+    },
+    {
+      "at": "87FBB6",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Every request here succeeds.",
+      "notes": {
+        "87FBB6": "Branch on free slot."
+      }
+    },
+    {
+      "at": "87FBBB",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Use the item slot and count down toward the enemy request.",
+      "notes": {
+        "87FBC0": "Item $11.",
+        "87FBCE": "Publish at (1552,256).",
+        "87FBD5": "Five reloads of sixty.",
+        "87FBD7": "Release action $1E before allocating RT-55J.",
+        "87FBE6": "Selector nine.",
+        "87FBEB": "Room phase six.",
+        "87FBF8": "Spawn at (1744,224).",
+        "87FBFB": "The marker pointer field now holds $0E68."
+      }
+    },
+    {
+      "at": "87FC03",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Successful nonfinal allocation.",
+      "notes": {
+        "87FC05": "Reload only the low timer byte."
+      }
+    },
+    {
+      "at": "87EF35",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the piece and resolve terrain on its own schedule.",
+      "notes": {
+        "87EF37": "Clear velocity.",
+        "87EF44": "Vertical decrement 64.",
+        "87EF52": "Wait for floor contact.",
+        "87EF67": "A sufficiently negative signed difference takes the rebound path.",
+        "87EF6F": "Supply piece X minus eight.",
+        "87EF78": "Supply piece Y minus eight.",
+        "87EF7E": "Foreground command zero with the supplied offset.",
+        "87EF82": "Free before the next request."
+      }
+    },
+    {
+      "at": "87EF86",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Reflect and reduce the incoming velocity.",
+      "notes": {
+        "87EF89": "Negate the word.",
+        "87EF8C": "Store one quarter of the magnitude.",
+        "87EF8E": "Shared tail."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current camera left.",
+      "refs": [
+        "87FB96"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Target right bound and convergence comparison.",
+      "refs": [
+        "87FB88",
+        "87FB93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Convergence latch, word clear also reaches $1F4A.",
+      "refs": [
+        "87FB73",
+        "87FBA0"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Remaining pieces. Low byte decremented on allocation.",
+      "refs": [
+        "87FBA6",
+        "87FBD3"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Countdown, word initialization and byte reload.",
+      "refs": [
+        "87FBAB",
+        "87FBAE",
+        "87FC05"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Enemy slot followed by the room.",
+      "refs": [
+        "87FBFB"
+      ]
+    },
+    {
+      "base": "Piece direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity, positive upward.",
+      "refs": [
+        "87EF37",
+        "87EF62",
+        "87EF8C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87FB45",
+      "width": 2,
+      "bank": "87",
+      "target": "87FB55",
+      "use": "87FB42",
+      "meaning": "Wait for entry."
+    },
+    {
+      "at": "87FB47",
+      "width": 2,
+      "bank": "87",
+      "target": "87FB91",
+      "use": "87FB42",
+      "meaning": "Wait for the camera."
+    },
+    {
+      "at": "87FB49",
+      "width": 2,
+      "bank": "87",
+      "target": "87FBAE",
+      "use": "87FB42",
+      "meaning": "Build the wall."
+    },
+    {
+      "at": "87FB4B",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC08",
+      "use": "87FB42",
+      "meaning": "Wait for the actor."
+    },
+    {
+      "at": "87FB4D",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC1E",
+      "use": "87FB42",
+      "meaning": "Delay the capsule."
+    },
+    {
+      "at": "87FB4F",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC44",
+      "use": "87FB42",
+      "meaning": "Check ownership."
+    },
+    {
+      "at": "87FB51",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC64",
+      "use": "87FB42",
+      "meaning": "Remove the wall."
+    },
+    {
+      "at": "87FB53",
+      "width": 2,
+      "bank": "87",
+      "target": "87FCC2",
+      "use": "87FB42",
+      "meaning": "Final delay."
+    },
+    {
+      "at": "87FB77",
+      "width": 3,
+      "target": "849FE6",
+      "use": "87FB76",
+      "meaning": "Start restricted player action."
+    },
+    {
+      "at": "87FBB3",
+      "width": 3,
+      "target": "8282B9",
+      "use": "87FBB2",
+      "meaning": "Find an item."
+    },
+    {
+      "at": "87FBD8",
+      "width": 3,
+      "target": "849FFE",
+      "use": "87FBD7",
+      "meaning": "Clear restricted action."
+    },
+    {
+      "at": "87FBDC",
+      "width": 3,
+      "target": "828321",
+      "use": "87FBDB",
+      "meaning": "Find a regular actor."
+    },
+    {
+      "at": "87EF47",
+      "width": 3,
+      "target": "8281E8",
+      "use": "87EF46",
+      "meaning": "Move the piece."
+    },
+    {
+      "at": "87EF4B",
+      "width": 3,
+      "target": "8491BE",
+      "use": "87EF4A",
+      "meaning": "Resolve the map."
+    },
+    {
+      "at": "87EF7F",
+      "width": 3,
+      "target": "848011",
+      "use": "87EF7E",
+      "meaning": "Apply the offset command."
+    },
+    {
+      "at": "87EF83",
+      "width": 3,
+      "target": "828398",
+      "use": "87EF82",
+      "meaning": "Retire the piece."
+    }
+  ],
+  "gaps": [
+    "Use stage 02 checkpoint zero with Body already owned, maximum health 32, the full-health command enabled and one spare. Use the foreground, READY and player windows from test_x1_chameleon_axemax. Execute the reset seed store. Hold right from visit 175 through 250, then align once in the upper corridor with player (1510,431) and camera (1278,256), before marker 23. The route to this alignment and acquisition are open. Visit numbers count scheduler calls. Omit cartridge operations, interrupts, concurrent uploads and presentation.",
+    "Right through 369, idle through 769, right through 828, left through 879, right through 882. Start the four-visit attack commands on 883 and 1085. Jump from 1038 through 1082, adding right through 1060. Otherwise idle until 1858. Use the separate fall suffix at $81:8542 after stopping at $81:8526 on visit 1061, retaining WRAM and the CPU return stack.",
+    "The marker at $7E:FA75 is claimed on 251. Player X reaches 1584 on 300. Camera X stays 1456 on 300 and 301 before moving two pixels per visit to 1536 on 341. The item spawns on 401, 461, 521, 581, 641 and 701. Command zero executes on 454, 508, 562, 615, 665 and 714. Enemy HP first initializes on 702 and landing is visible on 747.",
+    "The room allocator succeeds throughout this approach. Exhaustion and the fallback exits remain separate from this timing."
+  ]
+}

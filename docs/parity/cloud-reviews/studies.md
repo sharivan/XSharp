@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 195 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 205 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -165,19 +165,29 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x1-stage-composition` | [X1 water and power-plant windows](../native-x1-stage-composition/README.md) |
 | `native-x1-stage01-columns` | [X1 stage 01 four-column cycle](../native-x1-stage01-columns/README.md) |
 | `native-x1-terrain-boxes` | [X1 terrain shapes behind actor contact pointers](../native-x1-terrain-boxes/README.md) |
+| `native-x2-health` | [B99 • X2 ordinary health refills and the first resumed pose](../native-x2-health/README.md) |
 | `native-x2-palette-requests` | [X2 palette updates that share an upload](../native-x2-palette-requests/README.md) |
 | `native-x23-contact-boxes` | [Which rectangle did the CPU read?](../native-x23-contact-boxes/README.md) |
 | `native-x3-barrier-order` | [X3 body barrier on a charged Frost Shield release](../native-x3-barrier-order/README.md) |
 | `native-x3-buffalo-grab` | [X3 Blizzard Buffalo, release and contact damage](../native-x3-buffalo-grab/README.md) |
 | `native-x3-capsule-contact` | [X3 body chip capsule and first contact](../native-x3-capsule-contact/README.md) |
+| `native-x3-catfish-camera` | [B72 • X3 camera follow and the two horizontal player limits](../native-x3-catfish-camera/README.md) |
 | `native-x3-catfish-complete` | [P02 and P04 • X3 Catfish across the six recordings](../native-x3-catfish-complete/README.md) |
+| `native-x3-catfish-fall-row` | [P04 • X3 firing pose after horizontal recovery](../native-x3-catfish-fall-row/README.md) |
 | `native-x3-catfish-followers` | [P02 and P04 • Who owns the two unbound Catfish banks](../native-x3-catfish-followers/README.md) |
 | `native-x3-catfish-interlude` | [P04 • One Begin task across 36 interrupt reentries](../native-x3-catfish-interlude/README.md) |
+| `native-x3-catfish-landings` | [P04 • X3 landing after the last fall update](../native-x3-catfish-landings/README.md) |
+| `native-x3-catfish-lock-residents` | [B72 • X3 lock records already live at entry](../native-x3-catfish-lock-residents/README.md) |
+| `native-x3-catfish-locks` | [B72 • X3 camera events from the moving scanner](../native-x3-catfish-locks/README.md) |
 | `native-x3-catfish-managed-air` | [P04 • Air dash ownership and the first fall with Frost Shield](../native-x3-catfish-managed-air/README.md) |
 | `native-x3-catfish-managed-arm` | [P04 • Stored arm shots across the six Catfish recordings](../native-x3-catfish-managed-arm/README.md) |
+| `native-x3-catfish-managed-health` | [P04 and B99 • X3 health holds and the next walking cell](../native-x3-catfish-managed-health/README.md) |
 | `native-x3-catfish-managed-kicks` | [P04 • XSharp wall controllers across the six Catfish recordings](../native-x3-catfish-managed-kicks/README.md) |
+| `native-x3-catfish-managed-locks` | [B72 • X3 lock streaming in the stage 05 package](../native-x3-catfish-managed-locks/README.md) |
 | `native-x3-catfish-opening` | [P04 • Catfish Begin at startup](../native-x3-catfish-opening/README.md) |
 | `native-x3-catfish-posts` | [P04 • Catfish tasks across the first two lost posts](../native-x3-catfish-posts/README.md) |
+| `native-x3-catfish-restore` | [B72 and P04 • X3 Climb restores the camera before freeing actor $5C](../native-x3-catfish-restore/README.md) |
+| `native-x3-catfish-shield-contact` | [P02 and P04 • X3 Frost Shield receiver order](../native-x3-catfish-shield-contact/README.md) |
 | `native-x3-catfish-slots` | [P02 and P04 • Ground dash dust in the Catfish effect bank](../native-x3-catfish-slots/README.md) |
 | `native-x3-catfish-sparks` | [P04 • Four sources of X3 player effect $0B](../native-x3-catfish-sparks/README.md) |
 | `native-x3-catfish-wait` | [P04 • Begin from the first interrupted wait through the return to task zero](../native-x3-catfish-wait/README.md) |

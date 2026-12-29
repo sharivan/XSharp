@@ -1,0 +1,239 @@
+{
+  "id": "x1-shared-87fdaf",
+  "game": "X1",
+  "title": "Airport checkpoint two, strict crossing and 29 failed alignments",
+  "summary": "X1 USA v1.0, $87:FDAF at headerless file offset $03FDAF. The scanner admits event 105 without a seeded slot. Equality with X 7040 leaves the player in motion. At 7041 the event locks the player and tests alignment immediately. The camera overshoots by one on 406, then aligns on 407 and the event creates actor $52.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-20.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-2f.md",
+    "docs/parity/native-code/x1/x1-shared-87de3f.md",
+    "docs/parity/native-code/x1/x1-shared-87dde0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_boss_victory.py",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "tools/parity/test_x1_eagle_checkpoint.py"
+  ],
+  "blocks": [
+    {
+      "at": "87FD4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the room event phase.",
+      "notes": {
+        "87FD51": "Three entries, indexed by a byte offset in bank $87."
+      }
+    },
+    {
+      "at": "87FD5A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First actor visit after the scanner claim.",
+      "notes": {
+        "87FD5C": "Set phase two on 289.",
+        "87FD62": "Compare against the live player after successful admission on 288.",
+        "87FD65": "The player is still left of the boundary."
+      }
+    },
+    {
+      "at": "87FD6C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a strict crossing.",
+      "notes": {
+        "87FD70": "On 377 both values are 7040.",
+        "87FD73": "Carry clears on 378 when player X reaches 7041."
+      }
+    },
+    {
+      "at": "87FD76",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the ordinary stage bounds.",
+      "notes": {
+        "87FD7B": "Stage five follows the regular arm.",
+        "87FD80": "Both horizontal limits become 7008.",
+        "87FD8C": "Both vertical limits become 47."
+      }
+    },
+    {
+      "at": "87FD9A",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Hold once and keep polling with exact equality.",
+      "notes": {
+        "87FD9C": "Set the player action once.",
+        "87FDA0": "Increment the pending byte from zero.",
+        "87FDA5": "All further attempts start at phase four.",
+        "87FDA9": "Read the live camera. This is 6916 on the first hold.",
+        "87FDAF": "Twenty-nine mismatches through visit 406 inclusive, ending with 7009.",
+        "87FDB1": "Alignment at 7008 on 407 allows the first search."
+      }
+    },
+    {
+      "at": "87FDC6",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Pending alignment return.",
+      "notes": {
+        "87FDC6": "No allocation while misaligned."
+      }
+    },
+    {
+      "at": "87FDB5",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "The allocator returns M8 and X16.",
+      "notes": {
+        "87FDB7": "Activate the first regular slot $0E68.",
+        "87FDBC": "Store ID $52. The regular pass already ran this visit.",
+        "87FDBF": "Clear the pending byte after admission.",
+        "87FDC2": "Release the event."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the player at (7041,207).",
+      "notes": {
+        "849FE8": "Install action $1E.",
+        "849FEB": "Clear the substep.",
+        "849FEE": "Mirror the hold."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Room event $1D08",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Event phase.",
+      "refs": [
+        "87FD4F",
+        "87FD5C",
+        "87FDA5"
+      ]
+    },
+    {
+      "base": "Room event $1D08",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Boundary X.",
+      "refs": [
+        "87FD60",
+        "87FD6E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Current integer player X.",
+      "refs": [
+        "87FD62",
+        "87FD70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left after the foreground step.",
+      "refs": [
+        "87FDA9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Upper horizontal limit and alignment target.",
+      "refs": [
+        "87FD80",
+        "87FDAC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Pending room entry.",
+      "refs": [
+        "87FDA0",
+        "87FDBF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Forced action.",
+      "refs": [
+        "849FE8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87FD54",
+      "width": 2,
+      "bank": "87",
+      "target": "87FD5A",
+      "use": "87FD51",
+      "meaning": "Initial gate."
+    },
+    {
+      "at": "87FD56",
+      "width": 2,
+      "bank": "87",
+      "target": "87FD6C",
+      "use": "87FD51",
+      "meaning": "Crossing."
+    },
+    {
+      "at": "87FD58",
+      "width": 2,
+      "bank": "87",
+      "target": "87FDA7",
+      "use": "87FD51",
+      "meaning": "Retry."
+    },
+    {
+      "at": "87FD9D",
+      "width": 3,
+      "target": "849FE6",
+      "use": "87FD9C",
+      "meaning": "Hold player."
+    },
+    {
+      "at": "87FDB2",
+      "width": 3,
+      "target": "828321",
+      "use": "87FDB1",
+      "meaning": "Allocate body."
+    },
+    {
+      "at": "87FDC3",
+      "width": 3,
+      "target": "828398",
+      "use": "87FDC2",
+      "meaning": "Clear event."
+    }
+  ],
+  "gaps": [
+    "A17, stage 05 checkpoint two. Use the stage preload, READY and bounded player actions from the prior controls. Execute the reset seed store and hold right from 175 through 759. The initial player X is 6800 with camera (6672,0). This fixture starts the checkpoint with zero previous X, the crossing case of test_x1_eagle_scroll. The $2F latch $1F45 is two when READY releases.",
+    "No actor, HP, gate, alignment, terrain or camera adjustment during the approach. Observe the calls to $80:87A2 on 408 and 728 at the caller and omit the external operation. The clock numbers refer to scheduler visits. Interrupts, asynchronous transfers, hardware responses and presentation are outside this test.",
+    "The event claim at (6909,207) uses camera left 6784. The room marker points to $FC0F and remains in $1D08 until admission. Checkpoint startup with a retained previous X above 5712 can change the camera shake history. This checkpoint test is independent of the initial boarding route.",
+    "Comparison with XSharp master 999a448e642383ac27becbd99b747a622864db12, XSharp.Bosses.X1/Controllers/StormEagleControl.cs and XSharp.Tests/X1AirportCheckpointTests.cs. StormEagleRoomControl.Advance makes the same distinction between first check, strict crossing and equality for spawning. Its call frequency and camera shake remain host-dependent."
+  ]
+}

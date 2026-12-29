@@ -4194,3 +4194,34 @@ takes it to 79 and $08:C9C1 clears the high image bit before the
 body update. Check the first idle visit against image 0 and timer
 79. The ladder and capsule tests will accompany their grouped
 research updates.
+
+### December 29 · A07–A08, A12, A16–A17, B72, B99, P02 and P04 · Updated evidence
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [handoff](research-handoff.md) now indexes 1,870 verified notes.
+The original 41 decisions and 9,634 follow-up entries passed the
+full ordered run with 3,281 tests. Test and byte coverage do not
+certify a scene.
+
+* **X1.** In the [cave retry](../native-code/x1/x1-shared-80db65.md)
+  keep the rock flag through the death wait. The retry clears it
+  independently of Body. At [Anglerge](../native-code/x1/x1-shared-82b393.md)
+  compare the last blow at 791, setup at 792 and restoration at 912.
+  Check the [Eagle boarding edges](../native-code/x1/x1-shared-82d86c.md)
+  before using the [boss retry](../native-code/x1/x1-shared-87d884.md).
+* **X2.** The [ordinary refill tests](../native-x2-health/README.md)
+  include an eight-point recovery with first motion at 34 on the
+  original and 40 in the 999a448e control. With one useful point,
+  first motion is 6 and 5. Two useful points hide the error.
+* **X3.** On [Catfish](../native-x3-catfish-camera/README.md)
+  compare the Begin lock on 641 and the immediate Climb changes
+  on 920 and 1313. Replaying just the current screen can collapse
+  [vacant slots](../native-x3-catfish-lock-residents/README.md).
+  For [Frost Shield](../native-x3-catfish-shield-contact/README.md)
+  the lethal rotor hit at 2972 precedes the owner's attack. For the
+  [fall pose](../native-x3-catfish-fall-row/README.md) compare
+  4117–4129 and 5385–5398. The generic lookup selects 36 against
+  27 on the CPU. Isolating the special-weapon check in
+  `UsesX3DashRecoveryFallRow` changes the generic cell to 27
+  throughout both intervals. The weapon-specific gun pose and
+  renderer still need separate checks.

@@ -1,0 +1,296 @@
+{
+  "id": "x1-shared-82b046",
+  "game": "X1",
+  "title": "Three repeated proposals during live Anglerge combat",
+  "summary": "X1 USA v1.0, $82:B046 at headerless file offset $013046. The two movement attacks each last 120 timer decrements. Both displace the player left by 320 subpixels on 119 of those visits. The third proposal of action six selects its sibling action two before the scan reservation.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "82AFFB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the idle timer without spending a tick.",
+      "notes": {
+        "82AFFD": "Only an existing step reaches the margin check.",
+        "82B003": "Twenty visits remain."
+      }
+    },
+    {
+      "at": "82B006",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "All three waits run inside the admitted margins.",
+      "notes": {
+        "82B006": "Check camera-relative position.",
+        "82B00A": "Carry clear allows the timer decrement."
+      }
+    },
+    {
+      "at": "82B00D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Three identical action proposals from an unforced seed.",
+      "notes": {
+        "82B00F": "Reach zero on 406, 548 and 690.",
+        "82B01A": "Variant two selects base index eight.",
+        "82B020": "The player is to the right of 4318 here.",
+        "82B023": "Skip the additional pair offset."
+      }
+    },
+    {
+      "at": "82B027",
+      "count": 26,
+      "m": 16,
+      "x": 8,
+      "role": "Draw from the nearer pair.",
+      "notes": {
+        "82B027": "Draws leave $EC5A, $6082 and $964B.",
+        "82B030": "All three low pairs of bits are nonzero. Read index nine.",
+        "82B033": "Bank $86 supplies six.",
+        "82B03C": "First proposal differs from the $FF sentinel.",
+        "82B03E": "Increment on the next two proposals.",
+        "82B044": "Keep repeat one.",
+        "82B046": "Repeat two on 690 selects the other byte of the pair.",
+        "82B049": "Reset after a change or replacement.",
+        "82B051": "The separate part latch still permits action two.",
+        "82B055": "The reservation bit is free.",
+        "82B05C": "Reserve bit six before returning."
+      }
+    },
+    {
+      "at": "82B064",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No prior scan detection intervenes.",
+      "notes": {
+        "82B066": "Leave the selected action intact."
+      }
+    },
+    {
+      "at": "82B06C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Record the selected action for the next proposal.",
+      "notes": {
+        "82B06E": "History receives six, six, then two."
+      }
+    },
+    {
+      "at": "82B071",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Use the sibling without consuming another draw.",
+      "notes": {
+        "82B072": "Toggle the low index bit.",
+        "82B075": "Read index eight.",
+        "82B078": "Replace six with two."
+      }
+    },
+    {
+      "at": "82B07B",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Arm each movement attack.",
+      "notes": {
+        "82B07D": "Re-entry spends the timer.",
+        "82B085": "Load 120 on 407 and 549.",
+        "82B096": "No detection override.",
+        "82B0A1": "A separate draw determines intensity.",
+        "82B0A8": "The observed values are two and three."
+      }
+    },
+    {
+      "at": "82B0B4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement starts on the next visit.",
+      "notes": {
+        "82B0B4": "Both intensity draws are nonzero."
+      }
+    },
+    {
+      "at": "82B0CF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the timer before applying displacement.",
+      "notes": {
+        "82B0D1": "The last decrement bypasses the position adjustment."
+      }
+    },
+    {
+      "at": "82B0DC",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Return to idle on expiry.",
+      "notes": {
+        "82B0DE": "Clear action.",
+        "82B0E0": "Clear substep."
+      }
+    },
+    {
+      "at": "82B0E3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The direction test permits both pulls.",
+      "notes": {
+        "82B0E3": "Check player status and position.",
+        "82B0F0": "Action six reaches the signed lookup."
+      }
+    },
+    {
+      "at": "82B101",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Sign-extend the selected word across the 24-bit horizontal coordinate.",
+      "notes": {
+        "82B10B": "The player status contributes four.",
+        "82B112": "Nonzero intensity contributes two more.",
+        "82B114": "Index six reads $FEC0 from $86:CBB4.",
+        "82B120": "Add negative 320 to the fraction and low integer byte.",
+        "82B12E": "Supply a high byte of $FF for sign extension.",
+        "82B134": "Include carry from the low word.",
+        "82B137": "Complete the coordinate after player motion."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Idle or flow timer.",
+      "refs": [
+        "82B003",
+        "82B00D",
+        "82B085",
+        "82B0CF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Last selected action.",
+      "refs": [
+        "82B03A",
+        "82B06E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Consecutive repeats.",
+      "refs": [
+        "82B03E",
+        "82B040",
+        "82B049"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Intensity selects the signed displacement.",
+      "refs": [
+        "82B0A8",
+        "82B10E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAC",
+      "size": 3,
+      "meaning": "Player horizontal position in subpixels.",
+      "refs": [
+        "82B020",
+        "82B11D",
+        "82B122",
+        "82B131",
+        "82B137"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Shared reservation bit six.",
+      "refs": [
+        "82B055",
+        "82B05C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82B007",
+      "width": 3,
+      "target": "82806E",
+      "use": "82B006",
+      "meaning": "Margin check."
+    },
+    {
+      "at": "82B028",
+      "width": 3,
+      "target": "849086",
+      "use": "82B027",
+      "meaning": "Action draw."
+    },
+    {
+      "at": "82B047",
+      "width": 2,
+      "bank": "82",
+      "target": "82B071",
+      "use": "82B046",
+      "meaning": "Pair replacement."
+    },
+    {
+      "at": "82B0A2",
+      "width": 3,
+      "target": "849086",
+      "use": "82B0A1",
+      "meaning": "Intensity draw."
+    },
+    {
+      "at": "82B0E4",
+      "width": 2,
+      "bank": "82",
+      "target": "82B5E1",
+      "use": "82B0E3",
+      "meaning": "Direction check."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Walk right through 329 with jump from 288 through 325. Press shot on 357, 364 and 371. From 376 through 925 press right only with integer X below 4322 and shoot every tenth visit with remainder two. Leave the miniboss with sixteen player HP.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1Anglerge.cs Idle uses the same pair selection and repeat count. X1Anglerge.Attacks.cs handles horizontal displacement. The player never tests the other side of 4318 on an action proposal in this run."
+  ]
+}

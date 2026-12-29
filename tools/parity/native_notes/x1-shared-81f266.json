@@ -1,0 +1,275 @@
+{
+  "id": "x1-shared-81f266",
+  "game": "X1",
+  "title": "RT-55J claw and ten live links before and during defeat",
+  "summary": "X1 USA v1.0, $81:F266 at headerless file offset $00F266. Each of the ten small objects holds both the claw address and the enemy address. The same slots request 480 divisions across 48 visits. On the second hit they abandon interpolation before the claw enters its own release phase.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-81cc0c.md",
+    "docs/parity/native-code/x1/x1-shared-81cd5c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_rt55j.py",
+    "tools/parity/native_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_body.py"
+  ],
+  "blocks": [
+    {
+      "at": "81CDE4",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Claw request on 1057, X already a word.",
+      "notes": {
+        "81CDE8": "The first slot succeeds.",
+        "81CDEF": "Selector seven.",
+        "81CE00": "Place eleven pixels lower.",
+        "81CE0C": "Parent $0E68.",
+        "81CE11": "Enable the guard skip."
+      }
+    },
+    {
+      "at": "81B112",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First link ordinal.",
+      "notes": {
+        "81B114": "Preserve the byte across allocation."
+      }
+    },
+    {
+      "at": "81B115",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Successful link series.",
+      "notes": {
+        "81B120": "Small selector $0D.",
+        "81B130": "Claw $1428.",
+        "81B135": "Enemy $0E68.",
+        "81B13B": "Ordinal one through ten.",
+        "81B141": "Use ten successful slots here."
+      }
+    },
+    {
+      "at": "81F1DB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Read the claw facing and dispatch.",
+      "notes": {
+        "81F1DD": "Read through the claw pointer.",
+        "81F1E3": "Three phases."
+      }
+    },
+    {
+      "at": "81F209",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check enemy defeat before claw existence.",
+      "notes": {
+        "81F20B": "Read enemy +$37 through the second pointer.",
+        "81F20D": "All ten take this branch on 1106.",
+        "81F211": "Otherwise require a live claw."
+      }
+    },
+    {
+      "at": "81F219",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Follow a live claw.",
+      "notes": {
+        "81F21B": "Test claw +$37.",
+        "81F227": "Fixed shoulder coordinate.",
+        "81F22B": "Subtract current claw X.",
+        "81F22E": "The sampled arm extends left."
+      }
+    },
+    {
+      "at": "81F234",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Form ordinal times span.",
+      "notes": {
+        "81F238": "Byte index one through ten.",
+        "81F23E": "Repeated word addition."
+      }
+    },
+    {
+      "at": "81F242",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Request a quotient and start the left-facing placement.",
+      "notes": {
+        "81F242": "Dividend is a word.",
+        "81F247": "Divisor is a byte.",
+        "81F252": "Carry from the facing bit.",
+        "81F254": "Positive ten on this side."
+      }
+    },
+    {
+      "at": "81F25C",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Read the quotient as a word.",
+      "notes": {
+        "81F25D": "Base equals 1630 plus ten.",
+        "81F266": "Read the unsigned quotient. LDA preserves the facing carry.",
+        "81F271": "Subtract the quotient from the base."
+      }
+    },
+    {
+      "at": "81F278",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Commit X.",
+      "notes": {
+        "81F278": "Retain Y 426."
+      }
+    },
+    {
+      "at": "81F280",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Switch each link into free motion.",
+      "notes": {
+        "81F282": "Roll the horizontal component.",
+        "81F28A": "Choose its sign from bit zero.",
+        "81F290": "Replace the old enemy pointer.",
+        "81F299": "Vertical speed from the low eleven bits.",
+        "81F29F": "Vertical decrement 64.",
+        "81F2A3": "Phase four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Link direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One-based ordinal.",
+      "refs": [
+        "81F238"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Claw address.",
+      "refs": [
+        "81F1DD",
+        "81F211",
+        "81F21B",
+        "81F225"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Enemy address until defeat, then horizontal velocity.",
+      "refs": [
+        "81F20B",
+        "81F290"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Span and placement scratch, then vertical velocity.",
+      "refs": [
+        "81F234",
+        "81F260",
+        "81F26E",
+        "81F299"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Link X.",
+      "refs": [
+        "81F278"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81F1E6",
+      "width": 2,
+      "bank": "81",
+      "target": "81F1EC",
+      "use": "81F1E3",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "81F1E8",
+      "width": 2,
+      "bank": "81",
+      "target": "81F209",
+      "use": "81F1E3",
+      "meaning": "Linked."
+    },
+    {
+      "at": "81F1EA",
+      "width": 2,
+      "bank": "81",
+      "target": "81F2A9",
+      "use": "81F1E3",
+      "meaning": "Free motion."
+    },
+    {
+      "at": "81CDE5",
+      "width": 3,
+      "target": "828358",
+      "use": "81CDE4",
+      "meaning": "Find a claw slot."
+    },
+    {
+      "at": "81B116",
+      "width": 3,
+      "target": "8282D3",
+      "use": "81B115",
+      "meaning": "Find a link slot."
+    },
+    {
+      "at": "81F283",
+      "width": 3,
+      "target": "849086",
+      "use": "81F282",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "81F293",
+      "width": 3,
+      "target": "849086",
+      "use": "81F292",
+      "meaning": "Vertical draw."
+    }
+  ],
+  "gaps": [
+    "Use stage 02 checkpoint zero with Body already owned, maximum health 32, the full-health command enabled and one spare. Use the foreground, READY and player windows from test_x1_chameleon_axemax. Execute the reset seed store. Hold right from visit 175 through 250, then align once in the upper corridor with player (1510,431) and camera (1278,256), before marker 23. The route to this alignment and acquisition are open. Visit numbers count scheduler calls. Omit cartridge operations, interrupts, concurrent uploads and presentation.",
+    "Right through 369, idle through 769, right through 828, left through 879, right through 882. Start the four-visit attack commands on 883 and 1085. Jump from 1038 through 1082, adding right through 1060. Otherwise idle until 1858. Use the separate fall suffix at $81:8542 after stopping at $81:8526 on visit 1061, retaining WRAM and the CPU return stack.",
+    "For all ten links, supply only each quotient requested at $81:F266, with no timing model. For allocated effects stop at $84:A46D and enter $84:A484 independently with the same WRAM and CPU return stack. Do not supply the external read or counter update. The probe rejects any reader of that effect counter. Group requests from $87:FC19 and $83:FE15 are recorded and the loading work omitted.",
+    "The claw is admitted at (1666,426). On 1059 the player is at (1627,376) and claw at (1624,426). For each slot from $1968 through $1A88 in steps of 32, X equals 1640 minus the integer quotient of ordinal times (1630 minus claw X) over ten. The span holds at 54 from 1069 through 1105. No quotient requests on 1106. All ten links enter phase four on that visit. Claw phase sixteen follows on 1107 and the slot is clear on 1128.",
+    "Only the leftward extension and this particular allocation pressure are measured. Hardware division latency and the opposite orientation remain open."
+  ]
+}

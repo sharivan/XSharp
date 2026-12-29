@@ -1,0 +1,394 @@
+{
+  "id": "x1-shared-81a0d9",
+  "game": "X1",
+  "title": "Two controller commands against the moving RT-55J guard and body",
+  "summary": "X1 USA v1.0, $81:A0D9 at headerless file offset $00A0D9. The unmodified 64 HP actor draws a jump, then a claw. The jump admits a full-health shot below the moving guard. Delaying that sequence by eight visits still hits the body at the inclusive horizontal boundary. A delay of nine instead reaches the guard on the following visit. A second command while the claw is out removes the remaining 32 HP.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-81cc0c.md",
+    "docs/parity/native-code/x1/x1-shared-81cd5c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_rt55j.py",
+    "tools/parity/native_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_body.py"
+  ],
+  "blocks": [
+    {
+      "at": "81A058",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player command phase in +$7F.",
+      "notes": {
+        "81A05A": "Use the even offset."
+      }
+    },
+    {
+      "at": "81A065",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Down on the low direction nibble.",
+      "notes": {
+        "81A069": "Require four.",
+        "81A073": "Start a 20-visit window."
+      }
+    },
+    {
+      "at": "81A0BC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six.",
+      "notes": {
+        "81A0BE": "One visit into the last 20."
+      }
+    },
+    {
+      "at": "81A0C2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check the shot transition and action gate.",
+      "notes": {
+        "81A0C8": "Released shot bit.",
+        "81A0CE": "New shot press on this route.",
+        "81A0D5": "Require Z set on return.",
+        "81A0D9": "Enter action $42.",
+        "81A0DD": "Reset the command progress."
+      }
+    },
+    {
+      "at": "81A0E0",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Allow selected actions with the command enabled.",
+      "notes": {
+        "81A0EE": "Require 32 current HP.",
+        "81A0F5": "Test the supplied unlock.",
+        "81A0FD": "Action zero returns Z set.",
+        "81A101": "Action two also qualifies.",
+        "81A105": "So does action four."
+      }
+    },
+    {
+      "at": "81A109",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the comparison flags.",
+      "notes": {
+        "81A109": "Caller tests Z."
+      }
+    },
+    {
+      "at": "81A10A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a player weapon.",
+      "notes": {
+        "81A10A": "Receives an index word."
+      }
+    },
+    {
+      "at": "81A10E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "The first slot is free both times.",
+      "notes": {
+        "81A113": "Advance the player weapon count.",
+        "81A117": "Weapon four."
+      }
+    },
+    {
+      "at": "81CD9D",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Range-qualified draws in the actor scheduler.",
+      "notes": {
+        "81CDA3": "Low five bits of the next RNG result.",
+        "81CDA7": "Thirty keeps the jump. Five selects the claw.",
+        "81CDAB": "Attack phase eight."
+      }
+    },
+    {
+      "at": "81CCB4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Jump toward the live player.",
+      "notes": {
+        "81CCC1": "Start upward at $0618.",
+        "81CCC7": "Subtract 1744 from 1666.",
+        "81CCCB": "Four times the signed distance is −312."
+      }
+    },
+    {
+      "at": "81CC07",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the guard first, then the body after phase motion.",
+      "notes": {
+        "81CC09": "A phase can enable or disable the guard before the checks.",
+        "81CC0E": "Skip the first pair while the claw is deployed.",
+        "81CC17": "Guard box $C70B.",
+        "81CC1F": "The delayed branch with nine extra visits reflects here on 918.",
+        "81CC28": "Restore body box $C701.",
+        "81CC34": "Resistance five even on the decrement to zero.",
+        "81CC3C": "Only the body result can select defeat.",
+        "81CC42": "Nonlethal positive result on 917. Negative result on 1106.",
+        "81CC44": "Publish defeat to the links.",
+        "81CC4E": "No held-player release on the measured lethal hit."
+      }
+    },
+    {
+      "at": "81CC54",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start cooldown when clear.",
+      "notes": {
+        "81CC5E": "Start a 30-visit resistance change.",
+        "81CC63": "Common tail."
+      }
+    },
+    {
+      "at": "81CC73",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy initialization.",
+      "notes": {
+        "81CC7F": "Contact damage two.",
+        "81CC87": "Start at 64 HP.",
+        "81CC8D": "Guard in place.",
+        "81CC8F": "No cooldown."
+      }
+    },
+    {
+      "at": "849E3D",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon result with bit seven set.",
+      "notes": {
+        "849E43": "Guard response is a dispatch.",
+        "849E4B": "Indirect handler on the late branch."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Body damage from the positive table value.",
+      "notes": {
+        "849E6B": "Ignore the high bit when subtracting.",
+        "849E6E": "Subtract 32 both times.",
+        "849E73": "Exact zero selects defeat.",
+        "849E7F": "Nonlethal shot receives phase eight."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7E",
+      "size": 1,
+      "meaning": "Bit seven enables the command.",
+      "refs": [
+        "81A0F2"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$7F",
+      "size": 1,
+      "meaning": "Command state.",
+      "refs": [
+        "81A058",
+        "81A06F",
+        "81A0DD"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current health.",
+      "refs": [
+        "81A0EC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Enemy health and hit bit.",
+      "refs": [
+        "81CC87",
+        "849E69",
+        "849E75"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Nonzero bypasses the guard.",
+      "refs": [
+        "81CC0C",
+        "81CC8D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Cooldown on the body response.",
+      "refs": [
+        "81CC2E",
+        "81CC32",
+        "81CC5E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81A05D",
+      "width": 2,
+      "bank": "81",
+      "target": "81A065",
+      "use": "81A05A",
+      "meaning": "Down."
+    },
+    {
+      "at": "81A05F",
+      "width": 2,
+      "bank": "81",
+      "target": "81A076",
+      "use": "81A05A",
+      "meaning": "Diagonal."
+    },
+    {
+      "at": "81A061",
+      "width": 2,
+      "bank": "81",
+      "target": "81A099",
+      "use": "81A05A",
+      "meaning": "Horizontal."
+    },
+    {
+      "at": "81A063",
+      "width": 2,
+      "bank": "81",
+      "target": "81A0BC",
+      "use": "81A05A",
+      "meaning": "Shot edge."
+    },
+    {
+      "at": "81CC67",
+      "width": 2,
+      "bank": "81",
+      "target": "81CC73",
+      "use": "81CC09",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "81CC69",
+      "width": 2,
+      "bank": "81",
+      "target": "81CCA9",
+      "use": "81CC09",
+      "meaning": "Jump."
+    },
+    {
+      "at": "81CC6B",
+      "width": 2,
+      "bank": "81",
+      "target": "81CD01",
+      "use": "81CC09",
+      "meaning": "Fall."
+    },
+    {
+      "at": "81CC6D",
+      "width": 2,
+      "bank": "81",
+      "target": "81CD5C",
+      "use": "81CC09",
+      "meaning": "Wait and select."
+    },
+    {
+      "at": "81CC6F",
+      "width": 2,
+      "bank": "81",
+      "target": "81CDB4",
+      "use": "81CC09",
+      "meaning": "Claw."
+    },
+    {
+      "at": "81CC71",
+      "width": 2,
+      "bank": "81",
+      "target": "81CEC6",
+      "use": "81CC09",
+      "meaning": "Defeat."
+    },
+    {
+      "at": "81A0D3",
+      "width": 2,
+      "bank": "81",
+      "target": "81A0E0",
+      "use": "81A0D2",
+      "meaning": "Eligibility."
+    },
+    {
+      "at": "81A10B",
+      "width": 3,
+      "target": "82833E",
+      "use": "81A10A",
+      "meaning": "Find a weapon."
+    },
+    {
+      "at": "81CDA0",
+      "width": 3,
+      "target": "849086",
+      "use": "81CD9F",
+      "meaning": "Advance RNG."
+    },
+    {
+      "at": "81CC20",
+      "width": 3,
+      "target": "849B43",
+      "use": "81CC1F",
+      "meaning": "Guard versus weapon."
+    },
+    {
+      "at": "81CC3D",
+      "width": 3,
+      "target": "849B43",
+      "use": "81CC3C",
+      "meaning": "Body versus weapon."
+    }
+  ],
+  "gaps": [
+    "Use stage 02 checkpoint zero with Body already owned, maximum health 32, the full-health command enabled and one spare. Use the foreground, READY and player windows from test_x1_chameleon_axemax. Execute the reset seed store. Hold right from visit 175 through 250, then align once in the upper corridor with player (1510,431) and camera (1278,256), before marker 23. The route to this alignment and acquisition are open. Visit numbers count scheduler calls. Omit cartridge operations, interrupts, concurrent uploads and presentation.",
+    "Right through 369, idle through 769, right through 828, left through 879, right through 882. Start the four-visit attack commands on 883 and 1085. Jump from 1038 through 1082, adding right through 1060. Otherwise idle until 1858. Use the separate fall suffix at $81:8542 after stopping at $81:8526 on visit 1061, retaining WRAM and the CPU return stack.",
+    "Use down, down-right, right and right with shot. Command offsets become two, four, six and zero. Action and subphase are $0242 at the fourth visit. Shots enter $1228 on 903 and 1105 at (1622,428) and (1655,428). The first hit on 917 at (1674,428) finds the enemy at (1670,390). Resistance five applies from 918 through 947. Resistance six returns on 948.",
+    "Branch from before 883 with idle input before and after each alternate command. Starting on 891 gives projectile X 1642 at 917, exactly 28 left of the actor. Starting on 892 gives X 1637, then a guard response at 1641 on 918 and HP stays 64. Player X on 917 differs by one, 1597 and 1596 respectively. The target matches in both branches. No positions or HP were changed for these controls.",
+    "For all ten links, supply only each quotient requested at $81:F266, with no timing model. For allocated effects stop at $84:A46D and enter $84:A484 independently with the same WRAM and CPU return stack. Do not supply the external read or counter update. The probe rejects any reader of that effect counter. Group requests from $87:FC19 and $83:FE15 are recorded and the loading work omitted. The second hit on 1106 omits the guard, selects phase ten and marks the projectile $0601. On 1107 it is moving again at (1659,428)."
+  ]
+}

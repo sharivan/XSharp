@@ -1,0 +1,293 @@
+{
+  "id": "x1-shared-87d884",
+  "game": "X1",
+  "title": "First boss dispatch and physical landing from the airport retry",
+  "summary": "X1 USA v1.0, $87:D884 at headerless file offset $03D884. The first actor update on 408 consumes the first of sixty delay ticks. The position is installed on 468 at camera left plus 208 and camera top. Real floor resolution arrests the descent at Y 196 before the health fill.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-20.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-2f.md",
+    "docs/parity/native-code/x1/x1-shared-87de3f.md",
+    "docs/parity/native-code/x1/x1-shared-87dde0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_boss_victory.py",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "tools/parity/test_x1_eagle_checkpoint.py"
+  ],
+  "blocks": [
+    {
+      "at": "87D85C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body on the following regular pass.",
+      "notes": {
+        "87D85E": "Dispatch by outer offset."
+      }
+    },
+    {
+      "at": "87D869",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test completion exactly once.",
+      "notes": {
+        "87D86B": "The recurring wait bypasses the admission check.",
+        "87D86F": "Check stage completion.",
+        "87D873": "This fresh stage allows the entry."
+      }
+    },
+    {
+      "at": "87D879",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Load sixty and immediately spend one.",
+      "notes": {
+        "87D87B": "Set the delay.",
+        "87D880": "The checkpoint reaches the external call.",
+        "87D884": "Observe the call site only.",
+        "87D888": "59 after visit 408.",
+        "87D88A": "Reach zero on 467."
+      }
+    },
+    {
+      "at": "87D88D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the body before placement.",
+      "notes": {
+        "87D88D": "Shared setup on 467.",
+        "87D8A3": "Health is initially zero.",
+        "87D8AB": "Contact damage four.",
+        "87D8B2": "Body descriptor.",
+        "87D8BB": "Enter with substep zero."
+      }
+    },
+    {
+      "at": "87D8BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the five entry substeps.",
+      "notes": {
+        "87D8C0": "The first placement has its own visit."
+      }
+    },
+    {
+      "at": "87D8D1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Position from the live camera on 468.",
+      "notes": {
+        "87D8D3": "The next state is descent.",
+        "87D8E7": "Add 208 to the camera left.",
+        "87D8EA": "X 7216.",
+        "87D8EF": "Y 47.",
+        "87D8F4": "Signed upward velocity −256.",
+        "87D8FF": "Set the airborne byte."
+      }
+    },
+    {
+      "at": "87D902",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "One-pixel descent and ordinary floor test.",
+      "notes": {
+        "87D902": "Move before the floor query.",
+        "87D91C": "Use the original terrain service.",
+        "87D924": "Bit two confirms landing.",
+        "87D928": "Switch to substep four.",
+        "87D92A": "Clear airborne.",
+        "87D930": "Install selector eleven.",
+        "87D937": "Publish the boss record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Admission delay.",
+      "refs": [
+        "87D87B",
+        "87D888"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial X.",
+      "refs": [
+        "87D8EA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial Y.",
+      "refs": [
+        "87D8EF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity.",
+      "refs": [
+        "87D8F4"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne byte.",
+      "refs": [
+        "87D8FF",
+        "87D92A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera left.",
+      "refs": [
+        "87D8E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top.",
+      "refs": [
+        "87D8EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Published boss direct page.",
+      "refs": [
+        "87D937"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87D861",
+      "width": 2,
+      "bank": "87",
+      "target": "87D869",
+      "use": "87D85E",
+      "meaning": "Admission."
+    },
+    {
+      "at": "87D863",
+      "width": 2,
+      "bank": "87",
+      "target": "87D8BE",
+      "use": "87D85E",
+      "meaning": "Entry."
+    },
+    {
+      "at": "87D865",
+      "width": 2,
+      "bank": "87",
+      "target": "87D9A1",
+      "use": "87D85E",
+      "meaning": "First attack."
+    },
+    {
+      "at": "87D8C7",
+      "width": 2,
+      "bank": "87",
+      "target": "87D8D1",
+      "use": "87D8C0",
+      "meaning": "Place."
+    },
+    {
+      "at": "87D8C9",
+      "width": 2,
+      "bank": "87",
+      "target": "87D902",
+      "use": "87D8C0",
+      "meaning": "Descend."
+    },
+    {
+      "at": "87D8CB",
+      "width": 2,
+      "bank": "87",
+      "target": "87D93D",
+      "use": "87D8C0",
+      "meaning": "Landing."
+    },
+    {
+      "at": "87D8CD",
+      "width": 2,
+      "bank": "87",
+      "target": "87D94A",
+      "use": "87D8C0",
+      "meaning": "Fill."
+    },
+    {
+      "at": "87D8CF",
+      "width": 2,
+      "bank": "87",
+      "target": "87D992",
+      "use": "87D8C0",
+      "meaning": "Release."
+    },
+    {
+      "at": "87D870",
+      "width": 3,
+      "target": "84AAD3",
+      "use": "87D86F",
+      "meaning": "Completion check."
+    },
+    {
+      "at": "87D88E",
+      "width": 3,
+      "target": "82827D",
+      "use": "87D88D",
+      "meaning": "Body setup."
+    },
+    {
+      "at": "87D903",
+      "width": 3,
+      "target": "82825D",
+      "use": "87D902",
+      "meaning": "Vertical integration."
+    },
+    {
+      "at": "87D91D",
+      "width": 3,
+      "target": "8491BE",
+      "use": "87D91C",
+      "meaning": "Floor test."
+    },
+    {
+      "at": "87D931",
+      "width": 3,
+      "target": "848F07",
+      "use": "87D930",
+      "meaning": "Landing sequence."
+    }
+  ],
+  "gaps": [
+    "A17, stage 05 checkpoint two. Use the stage preload, READY and bounded player actions from the prior controls. Execute the reset seed store and hold right from 175 through 759. The initial player X is 6800 with camera (6672,0). This fixture starts the checkpoint with zero previous X, the crossing case of test_x1_eagle_scroll. The $2F latch $1F45 is two when READY releases.",
+    "No actor, HP, gate, alignment, terrain or camera adjustment during the approach. Observe the calls to $80:87A2 on 408 and 728 at the caller and omit the external operation. The clock numbers refer to scheduler visits. Interrupts, asynchronous transfers, hardware responses and presentation are outside this test.",
+    "Comparison with XSharp master 999a448e642383ac27becbd99b747a622864db12, XSharp.Bosses.X1/Controllers/StormEagleControl.cs and XSharp.Tests/X1AirportCheckpointTests.cs. Admission, EntryDelay and Entrance agree on sixty delay visits followed by position placement. The initial boarding case in X1AirportRoutesTests uses a different camera origin and can place the same actor at X 6192."
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "id": "x1-shared-80db65",
+  "game": "X1",
+  "title": "Death completion, bounded retry clear and cave marker reuse",
+  "summary": "X1 USA v1.0, $80:DB65 at headerless file offset $005B65. One spare pays for a retry after 191 death-wait visits. The cave flag remains set through that wait. The low-WRAM clear reaches the flag but leaves Body intact. A later READY step clears the separate marker array. A controlled camera crossing then admits both records and a new falling rock despite the retained ownership.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-81cc0c.md",
+    "docs/parity/native-code/x1/x1-shared-81cd5c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_rt55j.py",
+    "tools/parity/native_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_body.py"
+  ],
+  "blocks": [
+    {
+      "at": "818A75",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Death action initialization on wait visit one.",
+      "notes": {
+        "818A77": "Timer 30.",
+        "818A79": "Copy the same count."
+      }
+    },
+    {
+      "at": "818A88",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initial wait.",
+      "notes": {
+        "818A8A": "Compare with two before decrement.",
+        "818A92": "Count 30 updates after initialization.",
+        "818A98": "Switch subphase."
+      }
+    },
+    {
+      "at": "818AC2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second wait on visit 31.",
+      "notes": {
+        "818AC4": "Separate 60-visit timer.",
+        "818AC8": "Replace the death timer with 160."
+      }
+    },
+    {
+      "at": "818B0D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Final countdown.",
+      "notes": {
+        "818B13": "Test a multiple of 32 before decrement.",
+        "818B1F": "Zero on 191.",
+        "818B27": "Publish completion."
+      }
+    },
+    {
+      "at": "809B39",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the scheduler until death completion.",
+      "notes": {
+        "809B3C": "Run the relevant actor windows.",
+        "809B45": "Read the player signal.",
+        "809B48": "Wait while zero."
+      }
+    },
+    {
+      "at": "809B54",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Separate spare-life branch.",
+      "notes": {
+        "809B57": "One spare allows this route.",
+        "809B59": "Spend the last spare.",
+        "809B5E": "Schedule the restart.",
+        "809B74": "Clear actor and stage WRAM.",
+        "809B7A": "Probe stops at the display transfer boundary."
+      }
+    },
+    {
+      "at": "80DB55",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Set DBR zero and clear words.",
+      "notes": {
+        "80DB5F": "Begin at player $0BA8.",
+        "80DB62": "2513 iterations.",
+        "80DB65": "Last word at $1F48. Body at $1F99 is outside.",
+        "80DB6D": "Restore status."
+      }
+    },
+    {
+      "at": "80DB6E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return with the original DBR.",
+      "notes": {
+        "80DB6E": "Restore the bank."
+      }
+    },
+    {
+      "at": "80DB70",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Separate marker clear during the next initialization.",
+      "notes": {
+        "80DB72": "Use bank $7E.",
+        "80DB78": "Start at the end of the 1024-byte span.",
+        "80DB7B": "Clear the pair containing each marker.",
+        "80DB80": "Finish after offset zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0B",
+      "size": 1,
+      "meaning": "Death completion observed in the same scheduler visit.",
+      "refs": [
+        "818B27",
+        "809B45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F80",
+      "size": 1,
+      "meaning": "Spare lives.",
+      "refs": [
+        "809B54",
+        "809B59"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Player death timer.",
+      "refs": [
+        "818A77",
+        "818A92",
+        "818AC8",
+        "818B1F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "809B3D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D203",
+      "use": "809B3C",
+      "meaning": "Run scheduler actors."
+    },
+    {
+      "at": "809B75",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809B74",
+      "meaning": "Bounded clear."
+    },
+    {
+      "at": "809B78",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809B77",
+      "meaning": "Next reset helper."
+    }
+  ],
+  "gaps": [
+    "Use stage 02 checkpoint zero with Body already owned, maximum health 32, the full-health command enabled and one spare. Use the foreground, READY and player windows from test_x1_chameleon_axemax. Execute the reset seed store. Hold right from visit 175 through 250, then align once in the upper corridor with player (1510,431) and camera (1278,256), before marker 23. The route to this alignment and acquisition are open. Visit numbers count scheduler calls. Omit cartridge operations, interrupts, concurrent uploads and presentation.",
+    "Right through 369, idle through 769, right through 828, left through 879, right through 882. Start the four-visit attack commands on 883 and 1085. Jump from 1038 through 1082, adding right through 1060. Otherwise idle until 1858. Use the separate fall suffix at $81:8542 after stopping at $81:8526 on visit 1061, retaining WRAM and the CPU return stack.",
+    "For all ten links, supply only each quotient requested at $81:F266, with no timing model. For allocated effects stop at $84:A46D and enter $84:A484 independently with the same WRAM and CPU return stack. Do not supply the external read or counter update. The probe rejects any reader of that effect counter. Group requests from $87:FC19 and $83:FE15 are recorded and the loading work omitted.",
+    "After the release, hold left through 2051 and then idle. Separate fall suffixes occur on visits 1972, 2027 and 2053. No further position or camera alignment until the independent scanner control after the second READY sequence.",
+    "The pit death stops before $80:9AD6. Use $80:9ADF for the separate return. The next 191 scheduler calls retain Body and $1F3F. Then use $80:9B54, omitting fade and display calls $80:8995 and $80:8B90 and stopping at $80:8A45. All three markers $FA61, $FA66 and $FA75 remain one across that low-WRAM reset. They are clear from the first resumed READY visit. After 175 visits the new player has 32 HP and Body remains owned.",
+    "The post-retry control uses an independent camera crossing, as in native_x1_cave. Start at (1216,512) with player X 1344. After the first pass, use (1536,512) and player (1792,630) through pass 30. The producer chooses $40 then $70 and the new rock appears at (1784,616). The route back from the checkpoint to this crossing is outside this control."
+  ]
+}

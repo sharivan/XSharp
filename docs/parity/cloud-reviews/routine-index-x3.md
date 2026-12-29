@@ -1,6 +1,6 @@
 # X3 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 592 fichas · 2.198 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 593 fichas · 2.201 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -24,9 +24,9 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | [`00:8000`](../native-code/x3/x3-boot-scheduler.md) | `000000` | Reset, hardware setup stream and the first task switch | 10 | 278/281 | 17/18 | [3](../native-code/x3/x3-boot-scheduler.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-actor-meta-capsule.md) | `000036` | Meta Capsule launch, owner loss and late floor detachment | 0 | 523/1.352 | 61/146 | [3](../native-code/x3/x3-actor-meta-capsule.md#open-questions) |
-| [`00:8036`](../native-code/x3/x3-additional-checkpoints-14.md) | `000036` | Doppler II alternate checkpoint selection and reload | 0 | 382/483 | 18/40 | [4](../native-code/x3/x3-additional-checkpoints-14.md#open-questions) |
+| [`00:8036`](../native-code/x3/x3-additional-checkpoints-14.md) | `000036` | Doppler II alternate checkpoint selection and reload | 0 | 386/483 | 19/40 | [4](../native-code/x3/x3-additional-checkpoints-14.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-blast-hornet.md) | `000036` | Blast Hornet targeting, return and swarm selection | 0 | 562/741 | 36/64 | [4](../native-code/x3/x3-blast-hornet.md#open-questions) |
-| [`00:8036`](../native-code/x3/x3-event-03.md) | `000036` | Blizzard Buffalo snowfall and turbine shutdown | 0 | 292/625 | 18/50 | [4](../native-code/x3/x3-event-03.md#open-questions) |
+| [`00:8036`](../native-code/x3/x3-event-03.md) | `000036` | Blizzard Buffalo snowfall and turbine shutdown | 0 | 296/625 | 19/50 | [4](../native-code/x3/x3-event-03.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-pool-f527-2f.md) | `000036` | Press Disposer water effects and the projectile owner link | 0 | 341/519 | 23/42 | [3](../native-code/x3/x3-pool-f527-2f.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-service-00872f.md) | `000036` | X3 VRAM request queue and bank boundary handling | 1 | 98/115 | 7/9 | [3](../native-code/x3/x3-service-00872f.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-shared-00a52b.md) | `000036` | Scene handoff, working memory reset and task suspension | 1 | 458/632 | 24/33 | [3](../native-code/x3/x3-shared-00a52b.md#open-questions) |
@@ -58,7 +58,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`00:8B78`](../native-code/x3/x3-shared-008b7c.md) | `000B78` | Opening scratch reset versus the menu’s full player-area clear | 3 | 63/93 | 3/4 | [2](../native-code/x3/x3-shared-008b7c.md#open-questions) |
 | [`00:8C27`](../native-code/x3/x3-shared-008c65.md) | `000C27` | Attract checkpoint preparation, vertical preload and READY handoff | 28 | 91/91 | 8/8 | [4](../native-code/x3/x3-shared-008c65.md#open-questions) |
 | [`00:8C68`](../native-code/x3/x3-proximity.md) | `000C68` | Camera event directory, slot allocation and three retirement paths | 0 | 388/394 | 28/32 | [4](../native-code/x3/x3-proximity.md#open-questions) |
-| [`00:8D6C`](../native-code/x3/x3-event-dispatch.md) | `000D6C` | Type 2 scheduling, slot allocation and release | 1 | 203/211 | 13/15 | [4](../native-code/x3/x3-event-dispatch.md#open-questions) |
+| [`00:8D6C`](../native-code/x3/x3-event-dispatch.md) | `000D6C` | Type 2 scheduling, slot allocation and release | 4 | 207/211 | 14/15 | [4](../native-code/x3/x3-event-dispatch.md#open-questions) |
 | [`00:8DDE`](../native-code/x3/x3-pause-open.md) | `000DDE` | Pause equipment opening, cursor and page dispatch | 0 | 373/600 | 22/67 | [4](../native-code/x3/x3-pause-open.md#open-questions) |
 | [`00:9031`](../native-code/x3/x3-shared-00ea2f.md) | `001031` | Options navigation, held-repeat timing, mode selection and six binding labels | 5 | 311/325 | 25/27 | [4](../native-code/x3/x3-shared-00ea2f.md#open-questions) |
 | [`00:9043`](../native-code/x3/x3-shared-009043.md) | `001043` | Opening map uploads, discarded queue entry and repeated palette setup | 2 | 197/197 | 6/6 | [3](../native-code/x3/x3-shared-009043.md#open-questions) |
@@ -68,10 +68,10 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`00:9619`](../native-code/x3/x3-shared-009619.md) | `001619` | Stage 00 checkpoint 5, two staged BG2 columns and a four-visit scroll clock | 1 | 249/268 | 5/8 | [2](../native-code/x3/x3-shared-009619.md#open-questions) |
 | [`00:997F`](../native-code/x3/x3-life-cycle.md) | `00197F` | Heart Tank capacity, extra lives and death recovery | 0 | 425/568 | 31/63 | [5](../native-code/x3/x3-life-cycle.md#open-questions) |
 | [`00:9B44`](../native-code/x3/x3-shared-009b44.md) | `001B44` | Stage 01 checkpoint one after both doors and on restart | 34 | 598/601 | 52/65 | [5](../native-code/x3/x3-shared-009b44.md#open-questions) |
-| [`00:9BEA`](../native-code/x3/x3-camera-scroll.md) | `001BEA` | Primary scroll, follow caps and four requested limits | 0 | 351/400 | 38/55 | [3](../native-code/x3/x3-camera-scroll.md#open-questions) |
-| [`00:9C51`](../native-code/x3/x3-shared-39b9fd.md) | `001C51` | Toxic Seahorse foreground overlap from marker admission to the upper door | 19 | 311/311 | 24/26 | [7](../native-code/x3/x3-shared-39b9fd.md#open-questions) |
+| [`00:9BEA`](../native-code/x3/x3-camera-scroll.md) | `001BEA` | Primary scroll, follow caps and four requested limits | 19 | 394/400 | 47/55 | [3](../native-code/x3/x3-camera-scroll.md#open-questions) |
+| [`00:9C51`](../native-code/x3/x3-shared-39b9fd.md) | `001C51` | Toxic Seahorse foreground overlap from marker admission to the upper door | 19 | 311/311 | 25/26 | [7](../native-code/x3/x3-shared-39b9fd.md#open-questions) |
 | [`00:9E59`](../native-code/x3/x3-shared-009e59.md) | `001E59` | Unconfirmed completion setup and the separately indexed wait | 1 | 3/3 | n/a | [3](../native-code/x3/x3-shared-009e59.md#open-questions) |
-| [`00:A1C9`](../native-code/x3/x3-checkpoint-loader.md) | `0021C9` | Checkpoint lookup, camera initialization and delayed top limit | 0 | 238/272 | 12/17 | [4](../native-code/x3/x3-checkpoint-loader.md#open-questions) |
+| [`00:A1C9`](../native-code/x3/x3-checkpoint-loader.md) | `0021C9` | Checkpoint lookup, camera initialization and delayed top limit | 2 | 238/272 | 12/17 | [4](../native-code/x3/x3-checkpoint-loader.md#open-questions) |
 | [`00:A21D`](../native-code/x3/x3-shared-00a21d.md) | `00221D` | Checkpoint buffer geometry and the two helmet resource gates | 6 | 56/56 | 9/9 | [4](../native-code/x3/x3-shared-00a21d.md#open-questions) |
 | [`00:A282`](../native-code/x3/x3-shared-00b819.md) | `002282` | Foreground and background fills, row segmentation and large queue cursors | 4 | 221/221 | 4/5 | [3](../native-code/x3/x3-shared-00b819.md#open-questions) |
 | [`00:A33D`](../native-code/x3/x3-shared-00a370.md) | `00233D` | Pause snapshot, two restore gates and stale list entries | 1 | 113/126 | 7/12 | [2](../native-code/x3/x3-shared-00a370.md#open-questions) |
@@ -115,7 +115,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`00:D9BE`](../native-code/x3/x3-actor-hangerter.md) | `0059BE` | Hangerter, the Intro scene owner and the suspended Chimera | 19 | 458/531 | 24/35 | [4](../native-code/x3/x3-actor-hangerter.md#open-questions) |
 | [`00:D9BE`](../native-code/x3/x3-shared-01dae1.md) | `0059BE` | Sub Tank placement identities, first support and the restricted item pass | 5 | 205/242 | 17/33 | [3](../native-code/x3/x3-shared-01dae1.md#open-questions) |
 | [`00:D9F7`](../native-code/x3/x3-shared-04c469.md) | `0059F7` | Upper and lower nonblocking materials write the player’s next fall parameters | 5 | 90/90 | 9/9 | [2](../native-code/x3/x3-shared-04c469.md#open-questions) |
-| [`00:DA08`](../native-code/x3/x3-service-04d5a2.md) | `005A08` | Landing shake resets one camera axis and its phase clock | 0 | 108/183 | 8/20 | [4](../native-code/x3/x3-service-04d5a2.md#open-questions) |
+| [`00:DA08`](../native-code/x3/x3-service-04d5a2.md) | `005A08` | Landing shake resets one camera axis and its phase clock | 0 | 133/183 | 11/20 | [4](../native-code/x3/x3-service-04d5a2.md#open-questions) |
 | [`00:DA7F`](../native-code/x3/x3-shared-00da7f.md) | `005A7F` | Three fixed armor records, one-time assembly setup and live pose mirroring | 1 | 125/125 | 15/15 | [3](../native-code/x3/x3-shared-00da7f.md#open-questions) |
 | [`00:DAF0`](../native-code/x3/x3-shared-01d6cc.md) | `005AF0` | Placed health recovery from launch through contact, belt release and slot reuse | 15 | 191/203 | 16/26 | [6](../native-code/x3/x3-shared-01d6cc.md#open-questions) |
 | [`00:DAFA`](../native-code/x3/x3-shared-01d942.md) | `005AFA` | Placed extra lives use a negative parameter to remove launch speed and expiry | 5 | 122/171 | 6/27 | [2](../native-code/x3/x3-shared-01d942.md#open-questions) |
@@ -124,8 +124,8 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`00:DB00`](../native-code/x3/x3-sub-tanks.md) | `005B00` | Sub-tank ownership, recovery drops and pause transfer | 5 | 290/413 | 26/55 | [4](../native-code/x3/x3-sub-tanks.md#open-questions) |
 | [`00:DB07`](../native-code/x3/x3-map-animation.md) | `005B07` | Small effect $33 admission, palette clock and banked word copy | 0 | 195/208 | 19/26 | [4](../native-code/x3/x3-map-animation.md#open-questions) |
 | [`00:DB5D`](../native-code/x3/x3-fortress-boss.md) | `005B5D` | Doppler I corridor patches and Doppler II stage selection | 0 | 252/292 | 14/26 | [3](../native-code/x3/x3-fortress-boss.md#open-questions) |
-| [`00:DB63`](../native-code/x3/x3-shared-39b89f.md) | `005B63` | The stage 04 water window, shared BG3 loads and the 255-step door drain | 21 | 660/665 | 50/58 | [6](../native-code/x3/x3-shared-39b89f.md#open-questions) |
-| [`00:DB9F`](../native-code/x3/x3-buster-hit.md) | `005B9F` | Normal buster slot dispatch, launch and receiver contact | 8 | 427/442 | 52/55 | [3](../native-code/x3/x3-buster-hit.md#open-questions) |
+| [`00:DB63`](../native-code/x3/x3-shared-39b89f.md) | `005B63` | The stage 04 water window, shared BG3 loads and the 255-step door drain | 21 | 664/665 | 51/58 | [6](../native-code/x3/x3-shared-39b89f.md#open-questions) |
+| [`00:DB9F`](../native-code/x3/x3-buster-hit.md) | `005B9F` | Normal buster slot dispatch, launch and receiver contact | 24 | 427/442 | 52/55 | [3](../native-code/x3/x3-buster-hit.md#open-questions) |
 | [`00:DBF9`](../native-code/x3/x3-shared-00f826.md) | `005BF9` | Weapon scan bridges for Spinning Blade and charged Tornado Fang | 3 | 11/11 | n/a | [3](../native-code/x3/x3-shared-00f826.md#open-questions) |
 | [`00:DC7B`](../native-code/x3/x3-actor-drill-waying.md) | `005C7B` | Drill Waying bit retention and hub return | 1 | 638/662 | 40/56 | [4](../native-code/x3/x3-actor-drill-waying.md#open-questions) |
 | [`00:DCC0`](../native-code/x3/x3-actor-blady.md) | `005CC0` | Blady blade latch, dust ownership and bomb capture | 0 | 293/489 | 16/50 | [4](../native-code/x3/x3-actor-blady.md#open-questions) |
@@ -140,7 +140,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`00:DCC0`](../native-code/x3/x3-stage-route.md) | `005CC0` | Stage completion, Stage Select confirmation and the next stage | 19 | 653/1.047 | 36/94 | [10](../native-code/x3/x3-stage-route.md#open-questions) |
 | [`00:DCC2`](../native-code/x3/x3-actor-walk-blaster.md) | `005CC2` | Walk Blaster attack and projectile submission | 0 | 287/757 | 21/75 | [4](../native-code/x3/x3-actor-walk-blaster.md#open-questions) |
 | [`00:DCC6`](../native-code/x3/x3-actor-trapper.md) | `005CC6` | Trapper alarm geometry, linked lights and contact selection | 0 | 502/732 | 43/75 | [5](../native-code/x3/x3-actor-trapper.md#open-questions) |
-| [`00:DCC6`](../native-code/x3/x3-capsule.md) | `005CC6` | Capsule admission, chip refusals and reward selection | 18 | 241/303 | 26/32 | [7](../native-code/x3/x3-capsule.md#open-questions) |
+| [`00:DCC6`](../native-code/x3/x3-capsule.md) | `005CC6` | Capsule admission, chip refusals and reward selection | 20 | 241/303 | 26/32 | [7](../native-code/x3/x3-capsule.md#open-questions) |
 | [`00:DCC8`](../native-code/x3/x3-shared-00fca6.md) | `005CC8` | Doppler III boss admission, eight dispatch words and the first completed load | 6 | 33/33 | 2/2 | [7](../native-code/x3/x3-shared-00fca6.md#open-questions) |
 | [`00:DD10`](../native-code/x3/x3-actor-caterkiller.md) | `005D10` | Caterkiller patrol, tread scheduling and bomb capture | 3 | 161/759 | 8/68 | [5](../native-code/x3/x3-actor-caterkiller.md#open-questions) |
 | [`00:DD10`](../native-code/x3/x3-actor-mine-tortoise.md) | `005D10` | Mine Tortoise return width and failed effect requests | 0 | 150/676 | 13/70 | [3](../native-code/x3/x3-actor-mine-tortoise.md#open-questions) |
@@ -186,8 +186,8 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`01:A08F`](../native-code/x3/x3-shared-01a08f.md) | `00A08F` | Spinning Blade pair, reversal and final movement | 10 | 62/62 | 7/7 | [3](../native-code/x3/x3-shared-01a08f.md#open-questions) |
 | [`01:A672`](../native-code/x3/x3-frost-shield.md) | `00A672` | Ordinary Frost Shield flight, rebound and grounded break | 0 | 167/346 | 13/34 | [4](../native-code/x3/x3-frost-shield.md#open-questions) |
 | [`01:A683`](../native-code/x3/x3-shared-01a6c6.md) | `00A683` | Frost Shield muzzle material, windup and upload gate | 3 | 43/43 | 1/1 | [3](../native-code/x3/x3-shared-01a6c6.md#open-questions) |
-| [`01:A7FF`](../native-code/x3/x3-service-04c0f7.md) | `00A7FF` | Terrain probes, position restoration and contact bits | 13 | 335/486 | 30/51 | [5](../native-code/x3/x3-service-04c0f7.md#open-questions) |
-| [`01:BAC8`](../native-code/x3/x3-shared-01bad9.md) | `00BAC8` | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing | 30 | 241/241 | 17/19 | [4](../native-code/x3/x3-shared-01bad9.md#open-questions) |
+| [`01:A7FF`](../native-code/x3/x3-service-04c0f7.md) | `00A7FF` | Terrain probes, position restoration and contact bits | 18 | 335/486 | 30/51 | [5](../native-code/x3/x3-service-04c0f7.md#open-questions) |
+| [`01:BAC8`](../native-code/x3/x3-shared-01bad9.md) | `00BAC8` | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing | 40 | 241/241 | 17/19 | [4](../native-code/x3/x3-shared-01bad9.md#open-questions) |
 | [`01:BBB5`](../native-code/x3/x3-shared-01bbb5.md) | `00BBB5` | Charged Frost Shield in water, rise, surface timer and inhibited weapon scan | 12 | 84/84 | 7/7 | [4](../native-code/x3/x3-shared-01bbb5.md#open-questions) |
 | [`01:BE58`](../native-code/x3/x3-tornado-fang.md) | `00BE58` | Charged Tornado Fang attachment, wall probe and collision records | 0 | 136/171 | 6/18 | [3](../native-code/x3/x3-tornado-fang.md#open-questions) |
 | [`01:BEB4`](../native-code/x3/x3-shared-01af4a.md) | `00BEB4` | Charged drill admission, first-free debris and command order | 2 | 68/68 | 7/7 | [3](../native-code/x3/x3-shared-01af4a.md#open-questions) |
@@ -210,10 +210,10 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | Primeiro bloco | Arquivo | Estudo | Entradas | Inícios | Desvios | Limites |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | [`02:C55A`](../native-code/x3/x3-shared-02c584.md) | `01455A` | Horizontal patch boundary, tail-first queue and row packing | 2 | 105/105 | 7/8 | [3](../native-code/x3/x3-shared-02c584.md#open-questions) |
-| [`02:D58A`](../native-code/x3/x3-event-0b.md) | `01558A` | Checkpoint direction and one-time admission | 0 | 232/239 | 16/20 | [5](../native-code/x3/x3-event-0b.md#open-questions) |
+| [`02:D58A`](../native-code/x3/x3-event-0b.md) | `01558A` | Checkpoint direction and one-time admission | 0 | 236/239 | 17/20 | [5](../native-code/x3/x3-event-0b.md#open-questions) |
 | [`02:D5DA`](../native-code/x3/x3-shared-02d5da.md) | `0155DA` | Drill Waying range, shared draw queues and contact on a full queue | 1 | 141/141 | 12/12 | [2](../native-code/x3/x3-shared-02d5da.md#open-questions) |
 | [`02:D636`](../native-code/x3/x3-pool-f8d8-1d.md) | `015636` | Godkarmachine projectile $1D, wall split, steering pair and attached cannon | 0 | 405/964 | 32/81 | [3](../native-code/x3/x3-pool-f8d8-1d.md#open-questions) |
-| [`02:D6F8`](../native-code/x3/x3-air-dash.md) | `0156F8` | Forward air dash, recovery and ordinary jump release | 2 | 175/289 | 16/39 | [4](../native-code/x3/x3-air-dash.md#open-questions) |
+| [`02:D6F8`](../native-code/x3/x3-air-dash.md) | `0156F8` | Forward air dash, recovery and ordinary jump release | 33 | 207/289 | 18/39 | [4](../native-code/x3/x3-air-dash.md#open-questions) |
 | [`02:D6F8`](../native-code/x3/x3-pool-f8d8-1f.md) | `0156F8` | Byte magnet and player carriers in the X3 projectile pool | 0 | 440/817 | 39/88 | [5](../native-code/x3/x3-pool-f8d8-1f.md#open-questions) |
 | [`02:D6F8`](../native-code/x3/x3-pool-f8d8-23.md) | `0156F8` | Toxic Seahorse acid orbs, droplet splits and paired rebounds | 0 | 162/816 | 10/66 | [4](../native-code/x3/x3-pool-f8d8-23.md#open-questions) |
 | [`02:D76C`](../native-code/x3/x3-shared-02d76c.md) | `01576C` | Unsigned vertical acceleration and the shared two-axis position update | 0 | 265/909 | 20/77 | [4](../native-code/x3/x3-shared-02d76c.md#open-questions) |
@@ -301,17 +301,17 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 
 | Primeiro bloco | Arquivo | Estudo | Entradas | Inícios | Desvios | Limites |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| [`04:8000`](../native-code/x3/x3-player-states.md) | `020000` | Player dispatch, walk startup and direction-dependent ground speed | 2 | 406/448 | 42/68 | [4](../native-code/x3/x3-player-states.md#open-questions) |
+| [`04:8000`](../native-code/x3/x3-player-states.md) | `020000` | Player dispatch, walk startup and direction-dependent ground speed | 5 | 406/448 | 42/68 | [4](../native-code/x3/x3-player-states.md#open-questions) |
 | [`04:8000`](../native-code/x3/x3-service-04b497.md) | `020000` | Dash effect $0B allocation, scheduling and retirement | 12 | 185/186 | 18/18 | [5](../native-code/x3/x3-service-04b497.md#open-questions) |
 | [`04:8002`](../native-code/x3/x3-hyper-charge.md) | `020002` | Hyper Charge selection, stock latches and conditional energy debit | 0 | 330/378 | 37/74 | [4](../native-code/x3/x3-hyper-charge.md#open-questions) |
 | [`04:8002`](../native-code/x3/x3-service-04a89d.md) | `020002` | Ladder entry, signed climbing motion and the lethal-contact action | 0 | 121/332 | 8/41 | [3](../native-code/x3/x3-service-04a89d.md#open-questions) |
 | [`04:8002`](../native-code/x3/x3-service-04b871.md) | `020002` | Wall slide hold and shared 24-bit velocity integration | 0 | 187/200 | 12/13 | [4](../native-code/x3/x3-service-04b871.md#open-questions) |
-| [`04:8002`](../native-code/x3/x3-terrain-motion.md) | `020002` | Player ice carry and half-pixel floor conveyors | 1 | 181/186 | 17/28 | [3](../native-code/x3/x3-terrain-motion.md#open-questions) |
+| [`04:8002`](../native-code/x3/x3-terrain-motion.md) | `020002` | Player ice carry and half-pixel floor conveyors | 4 | 181/186 | 17/28 | [3](../native-code/x3/x3-terrain-motion.md#open-questions) |
 | [`04:801B`](../native-code/x3/x3-shared-04b162.md) | `02001B` | Player gravity latch and post-movement wall dust use the same water comparison | 5 | 89/89 | 13/13 | [4](../native-code/x3/x3-shared-04b162.md#open-questions) |
 | [`04:801D`](../native-code/x3/x3-shared-04b209.md) | `02001D` | Player terrain $30 entry and $31 edges share the small effect pool | 2 | 125/126 | 12/14 | [3](../native-code/x3/x3-shared-04b209.md#open-questions) |
 | [`04:8049`](../native-code/x3/x3-shared-04afbf.md) | `020049` | Shoulder eligibility, post-selection updates and the pause cleanup bridge | 2 | 112/112 | 18/19 | [3](../native-code/x3/x3-shared-04afbf.md#open-questions) |
 | [`04:804E`](../native-code/x3/x3-shared-04b7c5.md) | `02004E` | Charged Tornado Fang admission, failed reservation and pose recovery | 2 | 73/73 | 18/18 | [3](../native-code/x3/x3-shared-04b7c5.md#open-questions) |
-| [`04:8054`](../native-code/x3/x3-service-04b645.md) | `020054` | Player entry, stage coordinates and contact descriptor pairs | 0 | 249/289 | 13/21 | [4](../native-code/x3/x3-service-04b645.md#open-questions) |
+| [`04:8054`](../native-code/x3/x3-service-04b645.md) | `020054` | Player entry, stage coordinates and contact descriptor pairs | 0 | 253/289 | 13/21 | [4](../native-code/x3/x3-service-04b645.md#open-questions) |
 | [`04:8088`](../native-code/x3/x3-service-04a63c.md) | `020088` | Ordinary player animation family and transfer selection | 0 | 157/165 | 16/20 | [4](../native-code/x3/x3-service-04a63c.md#open-questions) |
 | [`04:820A`](../native-code/x3/x3-shared-04a93f.md) | `02020A` | On-foot ground dash eligibility, wall buffer and competing inputs | 2 | 71/71 | 15/21 | [3](../native-code/x3/x3-shared-04a93f.md#open-questions) |
 | [`04:820A`](../native-code/x3/x3-shared-04b104.md) | `02020A` | Quarter-health selector bias and the idle recovery latch | 1 | 24/24 | 5/5 | [2](../native-code/x3/x3-shared-04b104.md#open-questions) |
@@ -325,12 +325,12 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`04:823F`](../native-code/x3/x3-shared-04a6bf.md) | `02023F` | Player action $72, charged Triad markers and the shared equipment triplet | 8 | 48/48 | 5/5 | [5](../native-code/x3/x3-shared-04a6bf.md#open-questions) |
 | [`04:823F`](../native-code/x3/x3-vertical-dash.md) | `02023F` | Vertical dash input, movement and stop timing | 0 | 89/215 | 8/37 | [4](../native-code/x3/x3-vertical-dash.md#open-questions) |
 | [`04:830B`](../native-code/x3/x3-service-04a407.md) | `02030B` | Fixed firing poses, shot limits and deferred actions | 0 | 138/178 | 12/27 | [4](../native-code/x3/x3-service-04a407.md#open-questions) |
-| [`04:8401`](../native-code/x3/x3-service-04a32f.md) | `020401` | Walking shot admission and phase-preserving launch | 0 | 125/136 | 18/28 | [3](../native-code/x3/x3-service-04a32f.md#open-questions) |
+| [`04:8401`](../native-code/x3/x3-service-04a32f.md) | `020401` | Walking shot admission and phase-preserving launch | 0 | 125/136 | 19/28 | [3](../native-code/x3/x3-service-04a32f.md#open-questions) |
 | [`04:84B6`](../native-code/x3/x3-service-04b723.md) | `0204B6` | Ladder-body mount probes and signed horizontal alignment | 0 | 12/88 | 0/14 | [3](../native-code/x3/x3-service-04b723.md#open-questions) |
 | [`04:8529`](../native-code/x3/x3-service-04c988.md) | `020529` | Ordered headroom probes and jump priority across airborne actions | 0 | 131/330 | 8/72 | [4](../native-code/x3/x3-service-04c988.md#open-questions) |
 | [`04:8564`](../native-code/x3/x3-shared-0493d9.md) | `020564` | Surface jump from fall, delayed launch and the first vertical step | 5 | 28/28 | 4/4 | [3](../native-code/x3/x3-shared-0493d9.md#open-questions) |
-| [`04:8573`](../native-code/x3/x3-wall-contact.md) | `020573` | Wall slide, kick preparation and airborne pose handoff | 14 | 300/333 | 19/42 | [3](../native-code/x3/x3-wall-contact.md#open-questions) |
-| [`04:85B8`](../native-code/x3/x3-service-04a6fe.md) | `0205B8` | Ground jump speed selection and recovery input windows | 0 | 129/148 | 7/20 | [4](../native-code/x3/x3-service-04a6fe.md#open-questions) |
+| [`04:8573`](../native-code/x3/x3-wall-contact.md) | `020573` | Wall slide, kick preparation and airborne pose handoff | 21 | 300/333 | 19/42 | [3](../native-code/x3/x3-wall-contact.md#open-questions) |
+| [`04:85B8`](../native-code/x3/x3-service-04a6fe.md) | `0205B8` | Ground jump speed selection and recovery input windows | 16 | 130/148 | 8/20 | [4](../native-code/x3/x3-service-04a6fe.md#open-questions) |
 | [`04:8620`](../native-code/x3/x3-shared-04862b.md) | `020620` | Hurt entry selects stock by weapon and exits into fall without a floor | 6 | 29/29 | 5/5 | [3](../native-code/x3/x3-shared-04862b.md#open-questions) |
 | [`04:8C7F`](../native-code/x3/x3-shared-048cd4.md) | `020C7F` | Window state restoration, the skipped mask save and both station exits | 1 | 154/154 | 4/4 | [2](../native-code/x3/x3-shared-048cd4.md#open-questions) |
 | [`04:8FA3`](../native-code/x3/x3-shared-049036.md) | `020FA3` | Helmet map marker coordinates, ownership masks and linked effects | 3 | 146/148 | 7/11 | [3](../native-code/x3/x3-shared-049036.md#open-questions) |
@@ -340,7 +340,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`04:956D`](../native-code/x3/x3-shared-049672.md) | `02156D` | Opening flight, the two camera thresholds and a word-sized pose | 3 | 46/46 | 5/5 | [5](../native-code/x3/x3-shared-049672.md#open-questions) |
 | [`04:97C6`](../native-code/x3/x3-shared-07fd20.md) | `0217C6` | Diagonal scene particles consume a second draw only on allocation | 2 | 123/123 | 9/9 | [3](../native-code/x3/x3-shared-07fd20.md#open-questions) |
 | [`04:9B0B`](../native-code/x3/x3-shared-049b0b.md) | `021B0B` | Airborne second arm shot after the emission check | 4 | 17/17 | 2/2 | [4](../native-code/x3/x3-shared-049b0b.md#open-questions) |
-| [`04:9C31`](../native-code/x3/x3-shared-049c31.md) | `021C31` | Interrupted first airborne arm shot and pending request ownership | 0 | 331/556 | 27/87 | [3](../native-code/x3/x3-shared-049c31.md#open-questions) |
+| [`04:9C31`](../native-code/x3/x3-shared-049c31.md) | `021C31` | Interrupted first airborne arm shot and pending request ownership | 0 | 331/556 | 28/87 | [3](../native-code/x3/x3-shared-049c31.md#open-questions) |
 | [`04:A873`](../native-code/x3/x3-shared-04a873.md) | `022873` | Grounded first arm action $4A across stock release, Hyper Charge and landing | 0 | 483/644 | 49/114 | [4](../native-code/x3/x3-shared-04a873.md#open-questions) |
 | [`04:AA85`](../native-code/x3/x3-service-04b6d6.md) | `022A85` | Player palette selection, blink timing and descriptor writes | 0 | 140/152 | 12/15 | [4](../native-code/x3/x3-service-04b6d6.md#open-questions) |
 | [`04:AB15`](../native-code/x3/x3-shared-04ae9b.md) | `022B15` | Wall Hyper Charge restores the limit even after a failed launch | 7 | 50/50 | 3/3 | [3](../native-code/x3/x3-shared-04ae9b.md#open-questions) |
@@ -357,9 +357,9 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`04:C535`](../native-code/x3/x3-shared-04c7ff.md) | `024535` | Slope bases resample an upper cell and can recurse through several rows | 7 | 113/116 | 8/10 | [5](../native-code/x3/x3-shared-04c7ff.md#open-questions) |
 | [`04:CA52`](../native-code/x3/x3-service-04ca52.md) | `024A52` | Wall probe priority and kick effect height | 4 | 114/116 | 12/18 | [5](../native-code/x3/x3-service-04ca52.md#open-questions) |
 | [`04:CBC4`](../native-code/x3/x3-shared-04cbc4.md) | `024BC4` | Actor overlap search with an explicit self exclusion | 4 | 34/34 | 8/8 | [3](../native-code/x3/x3-shared-04cbc4.md#open-questions) |
-| [`04:CC0E`](../native-code/x3/x3-shared-04cc0e.md) | `024C0E` | Charged Frost Shield projectile scan, response codes and reused rotor slot | 6 | 36/36 | 8/8 | [5](../native-code/x3/x3-shared-04cc0e.md#open-questions) |
+| [`04:CC0E`](../native-code/x3/x3-shared-04cc0e.md) | `024C0E` | Charged Frost Shield projectile scan, response codes and reused rotor slot | 8 | 36/36 | 8/8 | [5](../native-code/x3/x3-shared-04cc0e.md#open-questions) |
 | [`04:CD65`](../native-code/x3/x3-armor-shield.md) | `024D65` | Body armor damage, chip requests and the barrier effect | 12 | 348/390 | 38/57 | [7](../native-code/x3/x3-armor-shield.md#open-questions) |
-| [`04:CFC7`](../native-code/x3/x3-service-04d757.md) | `024FC7` | Saved-contact reconstruction and stationary impact allocation | 3 | 328/339 | 31/33 | [3](../native-code/x3/x3-service-04d757.md#open-questions) |
+| [`04:CFC7`](../native-code/x3/x3-service-04d757.md) | `024FC7` | Saved-contact reconstruction and stationary impact allocation | 5 | 332/339 | 32/33 | [3](../native-code/x3/x3-service-04d757.md#open-questions) |
 | [`04:D2E1`](../native-code/x3/x3-shared-04d2e1.md) | `0252E1` | Three pending commands and the scripted Buster initialization | 4 | 48/48 | n/a | [5](../native-code/x3/x3-shared-04d2e1.md#open-questions) |
 | [`04:D5F0`](../native-code/x3/x3-shared-04d66f.md) | `0255F0` | Reward result six, the reachable weights and the unused zero mask | 2 | 22/22 | 2/2 | [3](../native-code/x3/x3-shared-04d66f.md#open-questions) |
 | [`04:D8CF`](../native-code/x3/x3-service-04d8cf.md) | `0258CF` | Stage $0C boss selection and the zero-HP weapon gate | 0 | 322/357 | 43/60 | [3](../native-code/x3/x3-service-04d8cf.md#open-questions) |
@@ -391,6 +391,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`05:AA06`](../native-code/x3/x3-shared-05aad1.md) | `02AA06` | Vile exit passage orders three bursts and six foreground writes | 1 | 46/46 | 1/1 | [3](../native-code/x3/x3-shared-05aad1.md#open-questions) |
 | [`05:AF16`](../native-code/x3/x3-shared-05b050.md) | `02AF16` | Vile Mk-II wreck bursts, palette-dependent exit and shield clock | 2 | 81/92 | 6/6 | [3](../native-code/x3/x3-shared-05b050.md#open-questions) |
 | [`05:B02B`](../native-code/x3/x3-shared-05b02b.md) | `02B02B` | Vile Mk-II ram trail, global phase and movement veto | 1 | 72/106 | 3/8 | [2](../native-code/x3/x3-shared-05b02b.md#open-questions) |
+| [`05:C837`](../native-code/x3/x3-capsule-restore.md) | `02C837` | Actor $5C waits for dialogue, restores four camera requests and retires on the next visit | 18 | 148/148 | 17/17 | [3](../native-code/x3/x3-capsule-restore.md#open-questions) |
 
 ## Banco 07
 
@@ -499,7 +500,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`3F:E209`](../native-code/x3/x3-shared-3fe34a.md) | `1FE209` | Periodic defeat requests change radius before the flashes finish | 4 | 110/112 | 9/10 | [3](../native-code/x3/x3-shared-3fe34a.md#open-questions) |
 | [`3F:E214`](../native-code/x3/x3-shared-0096f6.md) | `1FE214` | The posted defeat palette task advances $0058 before both three-flash groups | 10 | 281/281 | 14/14 | [2](../native-code/x3/x3-shared-0096f6.md#open-questions) |
 | [`3F:E22A`](../native-code/x3/x3-shared-3fe2fc.md) | `1FE22A` | One free slot lets the moving defeat effect consume two draws before the periodic burst | 1 | 103/103 | 13/13 | [3](../native-code/x3/x3-shared-3fe2fc.md#open-questions) |
-| [`3F:E393`](../native-code/x3/x3-shared-00dd27.md) | `1FE393` | One pending background anchor between primary and secondary scroll | 2 | 58/58 | 7/7 | [3](../native-code/x3/x3-shared-00dd27.md#open-questions) |
+| [`3F:E393`](../native-code/x3/x3-shared-00dd27.md) | `1FE393` | One pending background anchor between primary and secondary scroll | 3 | 58/58 | 7/7 | [3](../native-code/x3/x3-shared-00dd27.md#open-questions) |
 | [`3F:E793`](../native-code/x3/x3-service-3feb94.md) | `1FE793` | Tunnel Rhino recovery gate and drill reservation checks | 0 | 55/227 | 1/35 | [4](../native-code/x3/x3-service-3feb94.md#open-questions) |
 | [`3F:E85D`](../native-code/x3/x3-tunnel-rhino.md) | `1FE85D` | Tunnel Rhino charge, drill allocation and impact velocity | 0 | 45/548 | 3/57 | [3](../native-code/x3/x3-tunnel-rhino.md#open-questions) |
 
@@ -517,12 +518,12 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:D9B1`](../native-code/x3/x3-actor-31.md) | `0059B1` | Vile lift boarding edges and falling projectiles | 0 | 126/511 | 13/48 | [5](../native-code/x3/x3-actor-31.md#open-questions) |
 | [`80:D9B1`](../native-code/x3/x3-pool-f8d8-16.md) | `0059B1` | Vile lift falling projectiles and the linked generator at $3FEFBB | 0 | 535/925 | 60/101 | [4](../native-code/x3/x3-pool-f8d8-16.md#open-questions) |
 | [`80:D9B1`](../native-code/x3/x3-pool-f8d8-19.md) | `0059B1` | Vile transporter solid and its link to the stage event | 0 | 307/418 | 33/51 | [3](../native-code/x3/x3-pool-f8d8-19.md#open-questions) |
-| [`80:DA08`](../native-code/x3/x3-event-04.md) | `005A08` | Player crossings change the background offsets after the follow pass | 0 | 163/519 | 11/13 | [5](../native-code/x3/x3-event-04.md#open-questions) |
+| [`80:DA08`](../native-code/x3/x3-event-04.md) | `005A08` | Player crossings change the background offsets after the follow pass | 0 | 167/519 | 12/13 | [5](../native-code/x3/x3-event-04.md#open-questions) |
 | [`80:DA16`](../native-code/x3/x3-pool-f527-0a.md) | `005A16` | Delayed camera-center effect from player action $5A | 0 | 180/181 | 18/20 | [2](../native-code/x3/x3-pool-f527-0a.md#open-questions) |
 | [`80:DA16`](../native-code/x3/x3-pool-f527-11.md) | `005A16` | Ride Armor station model icons and selection cursor | 0 | 263/266 | 15/21 | [3](../native-code/x3/x3-pool-f527-11.md#open-questions) |
 | [`80:DA16`](../native-code/x3/x3-pool-f527-12.md) | `005A16` | Stage 00 opening camera effect and asynchronous setup | 0 | 220/220 | 15/15 | [3](../native-code/x3/x3-pool-f527-12.md#open-questions) |
 | [`80:DA16`](../native-code/x3/x3-pool-f527-1a.md) | `005A16` | Godkarmachine ascent effects and release conditions | 0 | 119/315 | 10/32 | [3](../native-code/x3/x3-pool-f527-1a.md#open-questions) |
-| [`80:DA23`](../native-code/x3/x3-event-00.md) | `005A23` | Camera lock rectangles, edge commands and release order | 0 | 231/235 | 20/23 | [4](../native-code/x3/x3-event-00.md#open-questions) |
+| [`80:DA23`](../native-code/x3/x3-event-00.md) | `005A23` | Camera lock rectangles, edge commands and release order | 13 | 235/235 | 23/23 | [4](../native-code/x3/x3-event-00.md#open-questions) |
 | [`80:DAA0`](../native-code/x3/x3-pool-f49b-0a.md) | `005AA0` | Door-side player and pause flags | 1 | 187/191 | 30/33 | [3](../native-code/x3/x3-pool-f49b-0a.md#open-questions) |
 | [`80:DAA0`](../native-code/x3/x3-pool-f49b-0e.md) | `005AA0` | Two player contacts drive opposite three-step patch passes | 0 | 151/255 | 15/25 | [3](../native-code/x3/x3-pool-f49b-0e.md#open-questions) |
 | [`80:DAA0`](../native-code/x3/x3-pool-f49b-17.md) | `005AA0` | Ride Armor field modules and collection scheduling | 0 | 121/306 | 13/30 | [4](../native-code/x3/x3-pool-f49b-17.md#open-questions) |
@@ -547,7 +548,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:DB07`](../native-code/x3/x3-pool-f527-23.md) | `005B07` | Gravity Beetle window, dash trail and short-lived particles in the $23 effect slots | 0 | 69/406 | 8/37 | [4](../native-code/x3/x3-pool-f527-23.md#open-questions) |
 | [`80:DB07`](../native-code/x3/x3-pool-f527-24.md) | `005B07` | Hamma Hamma mace links and their shared owner word | 0 | 163/449 | 16/52 | [3](../native-code/x3/x3-pool-f527-24.md#open-questions) |
 | [`80:DB07`](../native-code/x3/x3-pool-f527-26.md) | `005B07` | Mosquitus and the linked $26 effect | 0 | 340/358 | 30/37 | [3](../native-code/x3/x3-pool-f527-26.md#open-questions) |
-| [`80:DB07`](../native-code/x3/x3-pool-f527-2a.md) | `005B07` | Dialogue window allocation, extent counters and scene locks | 0 | 429/475 | 28/40 | [4](../native-code/x3/x3-pool-f527-2a.md#open-questions) |
+| [`80:DB07`](../native-code/x3/x3-pool-f527-2a.md) | `005B07` | Dialogue window allocation, extent counters and scene locks | 0 | 439/475 | 28/40 | [4](../native-code/x3/x3-pool-f527-2a.md#open-questions) |
 | [`80:DB07`](../native-code/x3/x3-pool-f527-2e.md) | `005B07` | Vile Mk-II pulse and its two linked effects | 0 | 112/385 | 11/29 | [3](../native-code/x3/x3-pool-f527-2e.md#open-questions) |
 | [`80:DB07`](../native-code/x3/x3-pool-f527-30.md) | `005B07` | Stage $0D position triggers for scripted movement and actor allocation | 0 | 220/220 | 18/19 | [4](../native-code/x3/x3-pool-f527-30.md#open-questions) |
 | [`80:DB07`](../native-code/x3/x3-pool-f527-31.md) | `005B07` | Grounded dash dust requests and delayed marker retirement | 9 | 390/396 | 33/42 | [4](../native-code/x3/x3-pool-f527-31.md#open-questions) |
@@ -559,21 +560,21 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:DB17`](../native-code/x3/x3-pool-f527-1d.md) | `005B17` | Blast Hornet's linked wing effect in the $F527 pool | 0 | 304/387 | 23/29 | [6](../native-code/x3/x3-pool-f527-1d.md#open-questions) |
 | [`80:DB17`](../native-code/x3/x3-pool-f527-2c.md) | `005B17` | Vehicle-linked effect with delayed coordinate tracking | 0 | 130/159 | 13/19 | [3](../native-code/x3/x3-pool-f527-2c.md#open-questions) |
 | [`80:DB17`](../native-code/x3/x3-pool-f527-3a.md) | `005B17` | Doppler III rematch hub, completed pad map updates | 0 | 244/273 | 20/25 | [3](../native-code/x3/x3-pool-f527-3a.md#open-questions) |
-| [`80:DB5D`](../native-code/x3/x3-event-07.md) | `005B5D` | Camera-clipped windows and the Toxic Seahorse door hold | 0 | 517/535 | 39/52 | [5](../native-code/x3/x3-event-07.md#open-questions) |
-| [`80:DB5D`](../native-code/x3/x3-event-20.md) | `005B5D` | Dynamic background rise and camera ascent | 0 | 615/941 | 39/60 | [4](../native-code/x3/x3-event-20.md#open-questions) |
+| [`80:DB5D`](../native-code/x3/x3-event-07.md) | `005B5D` | Camera-clipped windows and the Toxic Seahorse door hold | 0 | 521/535 | 40/52 | [5](../native-code/x3/x3-event-07.md#open-questions) |
+| [`80:DB5D`](../native-code/x3/x3-event-20.md) | `005B5D` | Dynamic background rise and camera ascent | 0 | 619/941 | 40/60 | [4](../native-code/x3/x3-event-20.md#open-questions) |
 | [`80:DB63`](../native-code/x3/x3-event-09.md) | `005B63` | Buffalo BG3 transfer and re-entry timing | 1 | 158/379 | 11/29 | [3](../native-code/x3/x3-event-09.md#open-questions) |
 | [`80:DB63`](../native-code/x3/x3-event-1b.md) | `005B63` | One-shot map patch with a selectable origin | 0 | 331/366 | 17/21 | [5](../native-code/x3/x3-event-1b.md#open-questions) |
 | [`80:DB65`](../native-code/x3/x3-event-0d.md) | `005B65` | Intro fixed-color pulse and camera signal | 9 | 100/100 | 11/11 | [3](../native-code/x3/x3-event-0d.md#open-questions) |
 | [`80:DB65`](../native-code/x3/x3-event-14.md) | `005B65` | Side changes select resources before camera retirement | 2 | 76/112 | 4/5 | [5](../native-code/x3/x3-event-14.md#open-questions) |
-| [`80:DB65`](../native-code/x3/x3-event-1e.md) | `005B65` | Stage 03 scrolling BG3 overlay | 0 | 102/296 | 7/27 | [4](../native-code/x3/x3-event-1e.md#open-questions) |
-| [`80:DB65`](../native-code/x3/x3-event-1f.md) | `005B65` | BG2 half-speed reset at the camera boundary | 0 | 91/146 | 11/14 | [3](../native-code/x3/x3-event-1f.md#open-questions) |
+| [`80:DB65`](../native-code/x3/x3-event-1e.md) | `005B65` | Stage 03 scrolling BG3 overlay | 0 | 106/296 | 8/27 | [4](../native-code/x3/x3-event-1e.md#open-questions) |
+| [`80:DB65`](../native-code/x3/x3-event-1f.md) | `005B65` | BG2 half-speed reset at the camera boundary | 0 | 95/146 | 12/14 | [3](../native-code/x3/x3-event-1f.md#open-questions) |
 | [`80:DB69`](../native-code/x3/x3-event-0e.md) | `005B69` | Giant Dam current, motor cutoffs and spray allocation | 24 | 192/192 | 23/24 | [9](../native-code/x3/x3-event-0e.md#open-questions) |
 | [`80:DB69`](../native-code/x3/x3-event-11.md) | `005B69` | Two player-X thresholds schedule one transfer | 1 | 109/143 | 3/7 | [3](../native-code/x3/x3-event-11.md#open-questions) |
 | [`80:DB9F`](../native-code/x3/x3-pool-f7a8-03.md) | `005B9F` | Fully charged buster in the nine-slot weapon pool | 0 | 575/626 | 47/69 | [3](../native-code/x3/x3-pool-f7a8-03.md#open-questions) |
 | [`80:DB9F`](../native-code/x3/x3-pool-f7a8-04.md) | `005B9F` | Saber wave $04 and linked follow-up $05 | 0 | 495/536 | 46/69 | [3](../native-code/x3/x3-pool-f7a8-04.md#open-questions) |
 | [`80:DB9F`](../native-code/x3/x3-pool-f7a8-06.md) | `005B9F` | Dash buster in player weapon slot $06, including reflection and impact | 0 | 347/421 | 35/56 | [4](../native-code/x3/x3-pool-f7a8-06.md#open-questions) |
 | [`80:DB9F`](../native-code/x3/x3-pool-f7a8-09.md) | `005B9F` | Triad Thunder nodes, linked discharge and scatter | 0 | 390/512 | 23/51 | [2](../native-code/x3/x3-pool-f7a8-09.md#open-questions) |
-| [`80:DB9F`](../native-code/x3/x3-pool-f7a8-0b.md) | `005B9F` | Ray Splasher arm emitter, independent rays and delayed trail release | 0 | 174/516 | 21/46 | [3](../native-code/x3/x3-pool-f7a8-0b.md#open-questions) |
+| [`80:DB9F`](../native-code/x3/x3-pool-f7a8-0b.md) | `005B9F` | Ray Splasher arm emitter, independent rays and delayed trail release | 19 | 174/516 | 21/46 | [3](../native-code/x3/x3-pool-f7a8-0b.md#open-questions) |
 | [`80:DB9F`](../native-code/x3/x3-pool-f7a8-0c.md) | `005B9F` | Gravity Well, ordinary shot and field receivers | 0 | 486/712 | 45/82 | [4](../native-code/x3/x3-pool-f7a8-0c.md#open-questions) |
 | [`80:DB9F`](../native-code/x3/x3-pool-f7a8-0e.md) | `005B9F` | Ordinary Tornado Fang allocation, movement and contact | 0 | 355/479 | 28/55 | [3](../native-code/x3/x3-pool-f7a8-0e.md#open-questions) |
 | [`80:DB9F`](../native-code/x3/x3-pool-f7a8-13.md) | `005B9F` | Charged Spinning Blade, link states and release acceleration | 0 | 324/727 | 34/87 | [3](../native-code/x3/x3-pool-f7a8-13.md#open-questions) |
@@ -591,7 +592,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:DC06`](../native-code/x3/x3-pool-f8a4-01.md) | `005C06` | Player charge effect in small slot type $01 | 0 | 365/442 | 37/81 | [3](../native-code/x3/x3-pool-f8a4-01.md#open-questions) |
 | [`80:DC06`](../native-code/x3/x3-pool-f8a4-02.md) | `005C06` | Auxiliary IDs $02 and $03 and the Parasitic Bomb attachment | 0 | 183/239 | 16/25 | [4](../native-code/x3/x3-pool-f8a4-02.md#open-questions) |
 | [`80:DC06`](../native-code/x3/x3-pool-f8a4-05.md) | `005C06` | Player effects with a Hyper Charge latch or helmet recovery marker | 0 | 138/251 | 17/39 | [3](../native-code/x3/x3-pool-f8a4-05.md#open-questions) |
-| [`80:DC59`](../native-code/x3/x3-pool-f8d8-03.md) | `005C59` | Earth Commander rotor, prior submission and linked attack modes | 0 | 606/695 | 45/75 | [3](../native-code/x3/x3-pool-f8d8-03.md#open-questions) |
+| [`80:DC59`](../native-code/x3/x3-pool-f8d8-03.md) | `005C59` | Earth Commander rotor, prior submission and linked attack modes | 4 | 617/695 | 47/75 | [3](../native-code/x3/x3-pool-f8d8-03.md#open-questions) |
 | [`80:DC59`](../native-code/x3/x3-pool-f8d8-18.md) | `005C59` | Ganseki Carrier projectile $18 and linked attachment | 0 | 548/838 | 45/87 | [3](../native-code/x3/x3-pool-f8d8-18.md#open-questions) |
 | [`80:DC59`](../native-code/x3/x3-pool-f8d8-1b.md) | `005C59` | Press Disposer projectile $1B and its four variants | 0 | 431/1.063 | 20/94 | [3](../native-code/x3/x3-pool-f8d8-1b.md#open-questions) |
 | [`80:DC59`](../native-code/x3/x3-pool-f8d8-1c.md) | `005C59` | Intro actor $62 and its $1C projectiles in the $F8D8 pool | 0 | 517/716 | 39/62 | [4](../native-code/x3/x3-pool-f8d8-1c.md#open-questions) |
@@ -600,7 +601,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:DC59`](../native-code/x3/x3-pool-f8d8-29.md) | `005C59` | Straight and steering projectiles from family three ID $51 | 0 | 503/830 | 49/93 | [3](../native-code/x3/x3-pool-f8d8-29.md#open-questions) |
 | [`80:DC59`](../native-code/x3/x3-pool-f8d8-2a.md) | `005C59` | Bit projectile $2A in the $1318 pool | 0 | 185/619 | 14/62 | [4](../native-code/x3/x3-pool-f8d8-2a.md#open-questions) |
 | [`80:DC59`](../native-code/x3/x3-pool-f8d8-2c.md) | `005C59` | Sigma projectile subtypes, splitting and steering | 0 | 837/985 | 50/83 | [3](../native-code/x3/x3-pool-f8d8-2c.md#open-questions) |
-| [`80:DCA9`](../native-code/x3/x3-pool-f8d8-04.md) | `005CA9` | Earth Commander paired arcs and parent-relative motion | 10 | 403/458 | 30/48 | [2](../native-code/x3/x3-pool-f8d8-04.md#open-questions) |
+| [`80:DCA9`](../native-code/x3/x3-pool-f8d8-04.md) | `005CA9` | Earth Commander paired arcs and parent-relative motion | 10 | 408/458 | 31/48 | [2](../native-code/x3/x3-pool-f8d8-04.md#open-questions) |
 | [`80:DCA9`](../native-code/x3/x3-pool-f8d8-11.md) | `005CA9` | Worm Seeker-R projectile $11, paired allocation and eight collision responses | 0 | 175/428 | 13/49 | [3](../native-code/x3/x3-pool-f8d8-11.md#open-questions) |
 | [`80:DCA9`](../native-code/x3/x3-pool-f8d8-1a.md) | `005CA9` | Volt Kurageil missiles, spiral volleys and lower-port return | 0 | 280/669 | 16/47 | [3](../native-code/x3/x3-pool-f8d8-1a.md#open-questions) |
 | [`80:DCA9`](../native-code/x3/x3-pool-f8d8-27.md) | `005CA9` | Volt Catfish projectile variants and owner links | 0 | 149/669 | 12/68 | [4](../native-code/x3/x3-pool-f8d8-27.md#open-questions) |
@@ -616,7 +617,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:DCC0`](../native-code/x3/x3-actor-64.md) | `005CC0` | Two actor roles and a paired 32-step path | 0 | 195/433 | 15/40 | [3](../native-code/x3/x3-actor-64.md#open-questions) |
 | [`80:DCC0`](../native-code/x3/x3-actor-68.md) | `005CC0` | Press Disposer pipe links and nozzle recoil | 0 | 142/407 | 8/27 | [3](../native-code/x3/x3-actor-68.md#open-questions) |
 | [`80:DCC0`](../native-code/x3/x3-actor-escanail.md) | `005CC0` | Escanail patrol, shell transitions and platform contacts | 0 | 312/594 | 28/74 | [4](../native-code/x3/x3-actor-escanail.md#open-questions) |
-| [`80:DCC0`](../native-code/x3/x3-actor-hamma-hamma.md) | `005CC0` | Hamma Hamma defeat and entrance effects | 0 | 1.221/1.930 | 114/194 | [12](../native-code/x3/x3-actor-hamma-hamma.md#open-questions) |
+| [`80:DCC0`](../native-code/x3/x3-actor-hamma-hamma.md) | `005CC0` | Hamma Hamma defeat and entrance effects | 0 | 1.226/1.930 | 115/194 | [12](../native-code/x3/x3-actor-hamma-hamma.md#open-questions) |
 | [`80:DCC0`](../native-code/x3/x3-actor-wall-cancer.md) | `005CC0` | Wall Cancer firing gates, linked hits and orb collisions | 0 | 352/1.053 | 27/107 | [6](../native-code/x3/x3-actor-wall-cancer.md#open-questions) |
 | [`80:DD10`](../native-code/x3/x3-actor-02.md) | `005D10` | ID 02 camera windows, duplicate suppression and transfer deferral | 0 | 176/185 | 9/14 | [6](../native-code/x3/x3-actor-02.md#open-questions) |
 | [`80:DD10`](../native-code/x3/x3-actor-05.md) | `005D10` | Contact-triggered ascent, shake and return | 0 | 97/279 | 10/30 | [3](../native-code/x3/x3-actor-05.md#open-questions) |
@@ -635,7 +636,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:DD10`](../native-code/x3/x3-actor-59.md) | `005D10` | Gravity Beetle admission, combat and rematch exit | 0 | 152/864 | 6/84 | [3](../native-code/x3/x3-actor-59.md#open-questions) |
 | [`80:DD10`](../native-code/x3/x3-actor-65.md) | `005D10` | Stage 0C weapon-triggered pickup dispenser | 0 | 208/517 | 11/53 | [4](../native-code/x3/x3-actor-65.md#open-questions) |
 | [`80:DD10`](../native-code/x3/x3-actor-6b.md) | `005D10` | Seven-step transfer with a separate task caller | 16 | 118/118 | 7/7 | [4](../native-code/x3/x3-actor-6b.md#open-questions) |
-| [`80:DD10`](../native-code/x3/x3-actor-earth-commander.md) | `005D10` | Earth Commander rotor loss, landing probes and wall reversal | 6 | 448/707 | 35/74 | [4](../native-code/x3/x3-actor-earth-commander.md#open-questions) |
+| [`80:DD10`](../native-code/x3/x3-actor-earth-commander.md) | `005D10` | Earth Commander rotor loss, landing probes and wall reversal | 10 | 455/707 | 36/74 | [4](../native-code/x3/x3-actor-earth-commander.md#open-questions) |
 | [`80:DD1A`](../native-code/x3/x3-actor-14.md) | `005D1A` | Camera-relative scripted actors and their two spawn paths | 0 | 293/293 | 18/19 | [3](../native-code/x3/x3-actor-14.md#open-questions) |
 | [`80:DD1A`](../native-code/x3/x3-actor-15.md) | `005D1A` | Type 3 $15 entrance, contact ordering and two exit paths | 0 | 7/424 | 0/38 | [4](../native-code/x3/x3-actor-15.md#open-questions) |
 | [`80:DD1A`](../native-code/x3/x3-actor-20.md) | `005D1A` | Falling ceiling section and scripted lead-in | 0 | 54/308 | 3/18 | [3](../native-code/x3/x3-actor-20.md#open-questions) |

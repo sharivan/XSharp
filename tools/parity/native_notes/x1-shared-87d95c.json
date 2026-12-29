@@ -1,0 +1,211 @@
+{
+  "id": "x1-shared-87d95c",
+  "game": "X1",
+  "title": "Health fill, room expansion and first weapon pass",
+  "summary": "X1 USA v1.0, $87:D95C at headerless file offset $03D95C. The first fill tick is on visit 666 and the last on 728. The boss regains 32 HP on alternate updates while the player remains at (7041,207). The horizontal limits expand to 6656 and 7168 before the delay expires on 758.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-20.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-2f.md",
+    "docs/parity/native-code/x1/x1-shared-87de3f.md",
+    "docs/parity/native-code/x1/x1-shared-87dde0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_boss_victory.py",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "tools/parity/test_x1_eagle_checkpoint.py"
+  ],
+  "blocks": [
+    {
+      "at": "87D93D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing marker.",
+      "notes": {
+        "87D93D": "Update the sequence first.",
+        "87D943": "Wait until the marker is negative.",
+        "87D947": "Choose substep six for the next scheduler visit."
+      }
+    },
+    {
+      "at": "87D94A",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Odd timer values add one low health point.",
+      "notes": {
+        "87D94A": "Increment first.",
+        "87D94E": "Low bit enters carry.",
+        "87D94F": "Even ages bypass the increment.",
+        "87D959": "Remove the previous transient bit.",
+        "87D95C": "32 visits from 666 through 728 inclusive, every other update.",
+        "87D960": "Only the last increment continues.",
+        "87D964": "Select substep eight.",
+        "87D968": "Load thirty without spending a tick here.",
+        "87D96F": "Mask camera left to its high byte.",
+        "87D976": "Subtract one page for the lower limit 6656.",
+        "87D97D": "Add two pages for the upper limit 7168.",
+        "87D989": "Observe the external request at the caller.",
+        "87D98F": "Set the transient high bit even on visits without an increment."
+      }
+    },
+    {
+      "at": "87D992",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Player release is separate from the first combat update.",
+      "notes": {
+        "87D992": "First decrement on 729.",
+        "87D996": "Return control on 758.",
+        "87D99C": "Outer offset four.",
+        "87D99E": "Action zero."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the paired hold fields.",
+      "notes": {
+        "849FFE": "Reset the action.",
+        "84A001": "Reset its substep.",
+        "84A004": "Clear the mirrored field."
+      }
+    },
+    {
+      "at": "87D9A1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The next regular dispatch enters the attack.",
+      "notes": {
+        "87D9A7": "Run the action before checking weapons.",
+        "87D9B1": "The pending hit counter is clear."
+      }
+    },
+    {
+      "at": "87D9B5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First ordinary weapon pass.",
+      "notes": {
+        "87D9B5": "Response row seven.",
+        "87D9B7": "This occurs on visit 759, body visit 352."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Fill tick and subsequent delay.",
+      "refs": [
+        "87D94A",
+        "87D94C",
+        "87D968",
+        "87D992"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low health plus transient bit.",
+      "refs": [
+        "87D957",
+        "87D95C",
+        "87D98F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entry substep before combat.",
+      "refs": [
+        "87D947",
+        "87D964",
+        "87D99E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Lower horizontal limit.",
+      "refs": [
+        "87D976"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Upper horizontal limit.",
+      "refs": [
+        "87D97D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 2,
+      "meaning": "Player action and substep.",
+      "refs": [
+        "849FFE",
+        "84A001"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Hold mirror.",
+      "refs": [
+        "84A004"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87D93E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87D93D",
+      "meaning": "Landing clock."
+    },
+    {
+      "at": "87D997",
+      "width": 3,
+      "target": "849FFE",
+      "use": "87D996",
+      "meaning": "Player release."
+    },
+    {
+      "at": "87D9AB",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE3F",
+      "use": "87D9AA",
+      "meaning": "Fresh marker test."
+    },
+    {
+      "at": "87D9B8",
+      "width": 3,
+      "target": "849B43",
+      "use": "87D9B7",
+      "meaning": "Weapon pass."
+    }
+  ],
+  "gaps": [
+    "A17, stage 05 checkpoint two. Use the stage preload, READY and bounded player actions from the prior controls. Execute the reset seed store and hold right from 175 through 759. The initial player X is 6800 with camera (6672,0). This fixture starts the checkpoint with zero previous X, the crossing case of test_x1_eagle_scroll. The $2F latch $1F45 is two when READY releases.",
+    "No actor, HP, gate, alignment, terrain or camera adjustment during the approach. Observe the calls to $80:87A2 on 408 and 728 at the caller and omit the external operation. The clock numbers refer to scheduler visits. Interrupts, asynchronous transfers, hardware responses and presentation are outside this test.",
+    "The independently initialized room in test_x1_boss_victory also reaches its first weapon check on actor visit 352. Here the original scheduler carries the same player and floor through that check. No projectile is supplied.",
+    "Comparison with XSharp master 999a448e642383ac27becbd99b747a622864db12, XSharp.Bosses.X1/Controllers/StormEagleControl.cs and XSharp.Tests/X1AirportCheckpointTests.cs. Landing, Filling and ReleaseDelay agree on alternating health increments, the two-page constraint width, thirty further visits and the next dispatch for combat."
+  ]
+}

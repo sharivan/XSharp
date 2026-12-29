@@ -1,0 +1,216 @@
+{
+  "id": "x1-shared-82d9c3",
+  "game": "X1",
+  "title": "From the ship placement to six live bomb slots",
+  "summary": "X1 USA v1.0, $82:D9C3 at headerless file offset $0159C3. The stage controller enters the freed object slot $1628 on 1232. One scheduler visit later the new hull at $0E68 has its authored coordinates and no bombs. The next visit admits all six bombs and initializes the two groups with distinct actions.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "82EBCC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Use the actual controller from marker 38.",
+      "notes": {
+        "82EBCE": "Initialize the placement at (4912,464).",
+        "82EBD2": "Clear the first link.",
+        "82EBDA": "Initial region two.",
+        "82EBDE": "Reserve a regular slot."
+      }
+    },
+    {
+      "at": "82EBE2",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "The successful call leaves X wide.",
+      "notes": {
+        "82EBE4": "Reuse $0E68 after Anglerge.",
+        "82EBE9": "Set dynamic actor $28.",
+        "82EBEC": "Parameter zero.",
+        "82EBEF": "Retain the hull link."
+      }
+    },
+    {
+      "at": "82D526",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the hull in the same scheduler pass.",
+      "notes": {
+        "82D528": "Start the normal hull phase.",
+        "82D52A": "Publication is initially disabled.",
+        "82D52E": "The undamaged hull starts at 64.",
+        "82D545": "Parameter zero selects the initial quartet.",
+        "82D549": "X 5472.",
+        "82D54E": "Y 392.",
+        "82D553": "Horizontal pivot 2925.",
+        "82D558": "Vertical pivot 32.",
+        "82D55F": "Initial upward velocity 64 subpixels.",
+        "82D571": "Load 65."
+      }
+    },
+    {
+      "at": "82D576",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run both producers even when the hull is beyond the camera margin.",
+      "notes": {
+        "82D57E": "Record the margin result.",
+        "82D582": "Separate timer for the $49 child.",
+        "82D585": "Visit the six-position bomb roster."
+      }
+    },
+    {
+      "at": "82D9AB",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Track logical occupancy separately from physical actor allocation.",
+      "notes": {
+        "82D9AD": "Start at logical position five.",
+        "82D9B3": "Retain every existing occupant.",
+        "82D9B5": "Probe only the vacancies.",
+        "82D9BB": "First fill uses $0EA8 through $0FE8.",
+        "82D9C0": "ID $4B.",
+        "82D9C3": "Reserve the logical position by ID.",
+        "82D9C7": "Subtype equals the position.",
+        "82D9D2": "Four-byte stride.",
+        "82D9D6": "First group X values 5546, 5530 and 5514. Second group 5562, 5546 and 5530.",
+        "82D9DC": "Initial Y values 423 and 403 respectively.",
+        "82D9E3": "Finish with position zero."
+      }
+    },
+    {
+      "at": "87C769",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The new records initialize before the pass ends.",
+      "notes": {
+        "87C773": "Contact value three.",
+        "87C77D": "Positions zero through two retain action zero.",
+        "87C781": "Positions three through five start in action two.",
+        "87C788": "Default body descriptor $D2F9."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Object $1628",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Regular actor link.",
+      "refs": [
+        "82EBD2",
+        "82EBEF"
+      ]
+    },
+    {
+      "base": "Hull $0E68",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Publication flag.",
+      "refs": [
+        "82D52A"
+      ]
+    },
+    {
+      "base": "Hull $0E68",
+      "offset": "+$12",
+      "size": 4,
+      "meaning": "Horizontal and vertical pivots.",
+      "refs": [
+        "82D553",
+        "82D558"
+      ]
+    },
+    {
+      "base": "Bomb direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bomb subtype.",
+      "refs": [
+        "87C779"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 6,
+      "meaning": "Logical occupancy for positions zero through five.",
+      "refs": [
+        "82D9B0",
+        "82D9C3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82EBDF",
+      "width": 3,
+      "target": "828321",
+      "use": "82EBDE",
+      "meaning": "Initial hull allocation."
+    },
+    {
+      "at": "82D579",
+      "width": 3,
+      "target": "82806E",
+      "use": "82D578",
+      "meaning": "Hull margin check."
+    },
+    {
+      "at": "82D583",
+      "width": 2,
+      "bank": "82",
+      "target": "82D97A",
+      "use": "82D582",
+      "meaning": "Additional timed actor."
+    },
+    {
+      "at": "82D586",
+      "width": 2,
+      "bank": "82",
+      "target": "82D9AB",
+      "use": "82D585",
+      "meaning": "Bomb roster."
+    },
+    {
+      "at": "82D9B6",
+      "width": 3,
+      "target": "828321",
+      "use": "82D9B5",
+      "meaning": "Individual bomb allocation."
+    },
+    {
+      "at": "87C76A",
+      "width": 3,
+      "target": "82827D",
+      "use": "87C769",
+      "meaning": "Bomb setup."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Continue right with the jump intervals in JUMPS. Release all buttons from 1826 through 1853. Tap left on 2308, walk right twice, then idle. A second path omits the 1355 through 1403 jump on a copy after visit 1354 and stops at $80:9AD6 on 1568.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1SinkingShipController.cs uses the placement as a controller and X1ShipBomb.cs distinguishes the starting motions. This route leaves the ship intact. Sinking or losing a roster allocation to a full pool requires another input path."
+  ]
+}
