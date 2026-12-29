@@ -167,6 +167,9 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         extraSide = false;
         if (grade != previousGrade && phase is not (Phase.Turn or Phase.Rise))
             StartPitch(grade != 4);
+        // Losing support at $02:A174 bypasses the hull countdown ($08:C673).
+        // The mounted player's animation still advances on this visit.
+        bool advanceHull = phase != Phase.Drive || floor;
         if (held.HasUp() && pressed.HasJump()) Release(beforePlayer);
         switch (phase)
         {
@@ -199,7 +202,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         IntegerDisplacement = PixelOrigin - before.RoundToFloor();
         Velocity = (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
         AdvancePilot();
-        Show();
+        Show(advanceHull);
     }
 
     private void Enter(Phase next)
@@ -236,6 +239,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         {
             upward = 0x56A;
             StartPitch(false);
+            pitchAge = 0; // $02:A69C selects the complete recovery on jump.
             Enter(Phase.Rise);
         }
         if (shotTimer != 0) shotTimer--;
@@ -385,10 +389,10 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         pitchAge = (ascending ? pitch : 2 - pitch) * 8;
     }
 
-    private void Show()
+    private void Show(bool advanceHull)
     {
         if (CurrentAnimation == null) return;
-        if (pitchAge < 16) pitchAge++;
+        if (advanceHull && pitchAge < 16) pitchAge++;
         pitch = tilt ? pitchAge / 8 : 2 - pitchAge / 8;
         int pose = phase == Phase.Turn && age > 0
             ? age switch { < 7 => 6, < 15 => 7, < 24 => 8, < 30 => 9, _ => 10 }

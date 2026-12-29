@@ -46,7 +46,7 @@ public static class RideChaserDrive
     {
         // $02:A381, Cx4 command 05. The input divisor comes from $06:B324.
         int divisor = previousGrade < 2 ? 236 : 251;
-        return (0x10000 / divisor * System.Math.Abs(horizontal)) >> 8;
+        return (System.Math.Abs(horizontal) << 8) / divisor;
     }
 
     // $06:B2F3, terrain center (0,0), half extents (12,12), side inset 11.
@@ -81,30 +81,45 @@ public static class RideChaserDrive
         }
         else
         {
-            int probe = y + 12 + (airborne ? 0 : 4);
+            int extension = airborne ? 0 : 4;
+            int probe = y + 12 + extension;
             ReadOnlySpan<int> offsets = [0, -12, 12];
             foreach (int offset in offsets)
             {
                 int sample = probe;
                 var tile = terrain((x + offset, sample));
                 int material = (int) tile & 63;
-                // A slope base redirects the center sample to the map above it.
+                // $08:D432 retries the tile above a slope base at each
+                // probe. Only the center uses its height to place the hull.
                 bool slopeBase = material is 0x39 or 0x3A;
-                if (slopeBase && offset == 0)
+                if (slopeBase)
                 {
-                    sample -= 16;
-                    tile = terrain((x, sample));
+                    tile = terrain((x + offset, sample - 16));
                     material = (int) tile & 63;
+                    if (offset == 0) sample -= 16;
                 }
+                bool useSurface = !slopeBase || offset == 0;
                 int height = 0;
                 if (material is >= 1 and <= 12)
                 {
-                    if (offset != 0 || !SnesSlopeSurface.TryGetHeight(tile, x & 15, out height) ||
-                        !slopeBase && (sample & 15) < height)
+                    if (offset == 0)
+                    {
+                        if (!SnesSlopeSurface.TryGetHeight(tile, x & 15, out height) ||
+                            !slopeBase && (sample & 15) < height)
+                            continue;
+                    }
+                    else if (!slopeBase)
                         continue;
                     grade = material switch { <= 2 => 0, <= 4 => 1, <= 8 => 2, _ => 3 };
                 }
-                else if (material != (int) CollisionData.TOP_LADDER && material < 0x33)
+                else if (useSurface && material is 0x3E or 0x3F)
+                {
+                    // $08:D51F requires two pixels of penetration before
+                    // the extended probe can snap to the recessed surface.
+                    if ((sample & 15) + 1 - extension < 2) continue;
+                    height = 2;
+                }
+                else if (useSurface && material != (int) CollisionData.TOP_LADDER && material < 0x33)
                     continue;
                 y = (sample & ~15) + height - 13;
                 onFloor = true;
