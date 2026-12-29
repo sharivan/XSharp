@@ -144,7 +144,10 @@ internal sealed class X3IntroActor : Sprite
 
     protected override void OnDeath()
     {
-        if (slot.Address != 0)
+        // Both aircraft roles reserve their factory index. Only the
+        // native allocator gives that reservation a nonzero address.
+        // The fixed partner uses neither allocation policy.
+        if (Actor != Role.Partner)
             SnesObjectPoolController.GetOrCreate(Engine, 0xD18, 64, 15).Pool.Release(Index, Origin);
         base.OnDeath();
     }
