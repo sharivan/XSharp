@@ -218,6 +218,14 @@ internal sealed partial class JsonLevelLoader
                 (6800, 0), (6672, 0), (768, 0), (0, 0), 16, 18));
             checkpointResources.Add(AirportBoardingResources);
         }
+        else if (checkpoints.Count == 1 && root.X2RematchRooms != null)
+        {
+            foreach (var room in root.X2RematchRooms)
+            {
+                checkpoints.Add(engine => room.Apply(engine));
+                checkpointResources.Add(room.Resources);
+            }
+        }
         else if (checkpoints.Count == 3 && HasLegacyOstrichArena(root) &&
             root.AvailableResourceStates.Contains(OstrichArenaResources))
         {

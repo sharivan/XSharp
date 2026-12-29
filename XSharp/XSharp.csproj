@@ -485,4 +485,5 @@
     <ProjectReference Include="../XSharp.Console/XSharp.Console.csproj" />
     <ProjectReference Include="../XSharp.Scripting.Lua/XSharp.Scripting.Lua.csproj" />
   </ItemGroup>
+  <Import Project="../build/X2RematchResources.targets" Condition="Exists('Assets/ROMs/BestGame.mmx')" />
 </Project>

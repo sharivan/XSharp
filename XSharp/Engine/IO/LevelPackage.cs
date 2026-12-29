@@ -147,7 +147,7 @@ public sealed partial class LevelPackage
         if (!resourceIndex.TryGetValue(state, out string path))
             throw new InvalidDataException($"Unknown level resource state {state.Key}.");
         if (path == null)
-            return this;
+            return x2MapRow != null && state.Palette == 1 ? X2RoomPalette(state) : this;
         if (loadedSnapshots.TryGetValue(path, out var ready))
             return ready;
         if (!snapshots.TryGetValue(path, out var bytes))
@@ -208,6 +208,8 @@ public sealed partial class LevelPackage
             !resourceIndex.Keys.Any(state => state.ObjectTile == 7) &&
             JsonLevelLoader.HasLegacyAirportBoarding(this))
             resourceIndex.Add(new(7, 0, 1), airportMap);
+
+        BindX2RematchRooms();
 
         // X2/07's arena selects OBJ 0. The original stage export includes
         // the same palette-2 map at the entry and pre-launch OBJ selectors.

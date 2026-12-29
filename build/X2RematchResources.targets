@@ -1,0 +1,51 @@
+<Project>
+  <UsingTask TaskName="ExtractX2RematchRooms" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        byte[] rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int, int> word = a => BitConverter.ToUInt16(rom, offset(a));
+        // $00:9D6E indexes the stage list and then the checkpoint list.
+        const int table = 0x06A4C5;
+        int stage = table + word(table + 12 * 2);
+        var rows = new byte[10 * 31 + 33];
+        for (int i = 0; i < 10; i++)
+            Array.Copy(rom, offset(table + word(stage + i * 2)), rows, i * 31, 31);
+        // $00:B1A8. Only palette selector one replaces a map row.
+        const int palettes = 0x069DD1;
+        int transfer = palettes + word(palettes + word(palettes + 12 * 2) + 2);
+        if (word(transfer + 3) != 0xFFFF)
+            throw new InvalidDataException("Unexpected X2 rematch palette program.");
+        rows[310] = rom[offset(transfer + 2)];
+        Array.Copy(rom, offset(0x050000 | word(transfer)), rows, 311, 32);
+        using (var sha = SHA256.Create())
+            if (BitConverter.ToString(sha.ComputeHash(rows)).Replace("-", "") !=
+                "5FC0E1CEAB7DB9E06C021B954BE4552CB16671DE9A27319E0EB392B332CD2F7D")
+                throw new InvalidDataException("Unsupported X2 rematch checkpoint data.");
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllBytes(Destination, rows);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X2RematchSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx</X2RematchSource>
+  </PropertyGroup>
+  <Target Name="IncludeX2RematchRooms" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX2RematchRooms">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X2RematchRooms.bin" LogicalName="Levels/X2/RematchRooms.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X2RematchRooms.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadX2RematchRooms" Inputs="$(X2RematchSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)X2RematchRooms.bin">
+    <ExtractX2RematchRooms Source="$(X2RematchSource)" Destination="$(IntermediateOutputPath)X2RematchRooms.bin" />
+  </Target>
+</Project>

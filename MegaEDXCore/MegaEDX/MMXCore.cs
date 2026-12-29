@@ -1616,11 +1616,14 @@ public partial class MMXCore : SNESCore
                 // X1's boarding lift ($87:C0E3) also selects point 2 without a checkpoint marker.
                 bool airportBoarding = Type == 0 && Level == 5 && !expandedROM &&
                     e.type == 3 && e.eventId == 0x48 && e.eventSubId == 0;
+                // X2's final fortress pads load the pointed room directly.
+                bool rematchPad = Type == 1 && Level == 12 && !expandedROM &&
+                    e.type == 1 && e.eventId == 0x40 && e.eventSubId is >= 1 and <= 9;
                 // X2's Ostrich body chooses point 3 on room admission.
                 // The type 1 event with this ID places a Ride Chaser.
                 bool ostrichArena = Type == 1 && Level == 7 && !expandedROM &&
                     e.type == 3 && e.eventId == 0x35 && e.eventSubId == 0;
-                if (ostrichArena || airportBoarding || e.type == 0x2 && (e.eventId == 0xB || e.eventId == 0x2 || introCarrier))
+                if (rematchPad || ostrichArena || airportBoarding || e.type == 0x2 && (e.eventId == 0xB || e.eventId == 0x2 || introCarrier))
                 {
                     uint checkpoint1 = ostrichArena ? 3u : introCarrier || airportBoarding ? 2u : (uint)(e.eventSubId & 0xF);
                     // X1 fortress gates select a signed checkpoint through a table.
