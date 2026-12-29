@@ -37,6 +37,21 @@ class PauseWorkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dma_edge(100, 0x8A)
 
+    def test_absolute_jsr_fetches_both_operands_before_the_idle_cycle(self):
+        call = SimpleNamespace(raw=bytes((0x20, 0x12, 0xDD)))
+        expected = (8, 8, 8, 6, 8, 8)
+        steps = bus_steps(call, 46)
+        self.assertEqual(expected, steps)
+        # The two layouts have equal CPU work. After a request at +16,
+        # the following halt sees different clocks and different bus widths.
+        early = (8, 8, 6, 8, 8, 8)
+        self.assertEqual(sum(steps), sum(early))
+        self.assertEqual((24, 6), (sum(steps[:3]), steps[3]))
+        self.assertEqual((22, 8), (sum(early[:3]), early[3]))
+        self.assertEqual((-44,), bus_steps(call, 44))
+        self.assertEqual((-62,), bus_steps(SimpleNamespace(raw=bytes((0xFC, 0, 0))), 62))
+        self.assertEqual((8, 8, 8, 8, 6, 8, 8, 8), bus_steps(SimpleNamespace(raw=bytes((0x22, 0, 0, 0))), 62))
+
     def test_unreviewed_bus_sequence_stays_indivisible(self):
         self.assertEqual((-30,), bus_steps(SimpleNamespace(raw=b"\x82"), 30))
         self.assertEqual((8, 8, 8, 8, 8, 6, 6), bus_steps(SimpleNamespace(raw=b"\x54"), 52))

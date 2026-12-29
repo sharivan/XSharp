@@ -37,6 +37,10 @@ def bus_steps(item, n):
         steps = (8, 8, 8, 8, 8, 6, 6)
     elif op == "RTS":
         steps = (8, 6, 6, 8, 8, 6)
+    elif op == "JSR" and item.raw[0] == 0x20:
+        # Fetch opcode and both operands before the idle and two pushes.
+        # $FC has a separate indexed bus sequence.
+        steps = (8, 8, 8, 6, 8, 8)
     elif op == "JSL":
         steps = (8, 8, 8, 8, 6, 8, 8, 8)
     elif op in ("PHP", "PHX", "PHY", "PHB", "PHD", "PHA"):

@@ -624,6 +624,24 @@ can follow a due award. The native comparison requires a unique HP item,
 matching gates, latch, countdown and release request. Ammo, unrelated
 freezes and an old trace without this signal cannot establish ownership.
 
+## Absolute JSR at a transfer request, 29 December
+
+An absolute `JSR` in the measured slow memory reads its opcode and
+both operand bytes before the idle cycle and the two stack writes.
+The six bus intervals cost 8, 8, 8, 6, 8 and 8 master clocks. A halt
+after the third interval sees 24 clocks and a six-clock bus step
+ahead. Moving the idle earlier gives 22 and eight despite the same
+46-clock total. The previous pause planner treated the call as one
+indivisible interval. `test_x3_pause_work.py` now checks the split,
+the incompatible total and the separate indexed JSR and long call.
+
+The [Catfish climb comparison](https://github.com/sharivan/XSharp/commit/08c35a228d1a4725aa40cc5e5677e7ddd48f7ef4)
+on the shared research branch found 1,178 altered callback times out
+of 9,403 on displays 968 through 972 with the early idle. Low WRAM
+was identical. This is a timing control for the same CPU path. It
+does not imply a one-display delay in the engine or change a complete
+instruction sum during a Frost Shield pause with HDMA disabled.
+
 ## Reproduction and remaining checks
 
 Run with XSHARP_MUTE_AUDIO=1. The [return tests](../../XSharp.Tests/X3TaskReturnClockTests.cs)
