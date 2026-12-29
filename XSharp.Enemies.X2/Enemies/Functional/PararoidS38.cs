@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
@@ -165,6 +166,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         RefreshProfile();
         Health = AssembledProfile.Health;
         ContactDamage = AssembledProfile.Damage;
+        HitResponse = HitResponse.ACCEPT;
         Invincible = true;
         Visible = false;
         CheckTouchingEntities = false;
@@ -182,6 +184,13 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         if (Armor == null && Junk != null && Arena is { CombatReady: true })
             EnableCombat();
         Armor?.Advance();
+        // $01:C32D samples the previous position before the chassis writes
+        // back its movement. The three other receivers run later in slot order.
+        if (Armor is { Detached: false, Alive: true } shell && shell.Health > 0)
+        {
+            if (!ReflectShots) ProtectBody(); // Saves with a dormant body.
+            ScanAssemblyWeapon(this);
+        }
         if (Armor is { Detached: true })
         {
             // A pre-controller save can already contain a detached armor receiver.
@@ -338,8 +347,22 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         }
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = Junk == null;
-        CheckTouchingEntities = false;
+        ProtectBody();
+    }
+
+    private void ProtectBody()
+    {
+        CheckTouchingEntities = true;
+        HitResponse = HitResponse.REFLECT;
         Invincible = true;
+    }
+
+    public override bool OwnsWeaponCollisionPass => ReflectShots;
+
+    internal static void ScanAssemblyWeapon(Enemy? target)
+    {
+        if (target is { Alive: true, MarkedToRemove: false, CheckTouchingEntities: true })
+            SnesObjectPoolController.FirstX2PlayerWeapon(target, includeOtherWeapons: true)?.Hit(target);
     }
 
     internal void DetachArmor()
@@ -353,6 +376,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         assembly = null;
         Second?.Kill();
         second = null;
+        HitResponse = HitResponse.ACCEPT;
         Invincible = false;
         CheckTouchingEntities = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
@@ -458,6 +482,9 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
 
     protected override Box GetHitbox()
     {
+        // $06:C33E is the assembled guard, separate from the damageable center.
+        if (ReflectShots)
+            return new(1, -39, 16, 50);
         if (Armor is not { Detached: true } || Free is not { } detached)
             return base.GetHitbox();
         var motion = detached.Motion;

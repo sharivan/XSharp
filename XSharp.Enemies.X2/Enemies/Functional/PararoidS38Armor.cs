@@ -30,6 +30,7 @@ internal sealed class PararoidS38Armor : Enemy
     protected override void OnCreate()
     {
         base.OnCreate();
+        DefaultDirection = XSharp.Engine.Direction.LEFT;
         SpawnFacedToPlayer = false;
         SpriteSheetName = PaletteName = PararoidS38.Data.Key;
         SetAnimationNames("Original");
@@ -47,6 +48,8 @@ internal sealed class PararoidS38Armor : Enemy
         Origin = Body.Target.Origin;
         Direction = Body.Target.Direction;
     }
+
+    public override bool OwnsWeaponCollisionPass => Body?.Target?.Junk != null;
 
     // $06:C3C5 has center (-1,-13), half-width 14 and half-height 22.
     protected override Box GetHitbox()

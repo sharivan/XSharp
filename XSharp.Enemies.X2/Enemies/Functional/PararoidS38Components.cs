@@ -100,7 +100,9 @@ internal sealed class PararoidS38Components : Entity
             if (!Dropping(part.Motion.Subtype))
                 part.Visible = PararoidS38.RequestsDraw(part.Origin);
         }
-        bool active = body.Armor is not { } receiver || receiver.Health > 0;
+        var receiver = body.Armor;
+        bool active = receiver == null || receiver.Health > 0;
+        PararoidS38Limb? upper = null, feet = null;
         foreach (byte subtype in LimbSubtypes)
         {
             var limb = Engine.Entities.OfType<PararoidS38Limb>()
@@ -126,11 +128,23 @@ internal sealed class PararoidS38Components : Entity
                     limb.Motion.Advance(subtype == 10 ? origin : history[(cursor - delay) & 3], pose, pose != previousPose);
                 limb.Direction = facing;
                 limb.SetContactEnabled(active && !falling);
+                if (subtype == 0) upper = limb;
+                if (subtype == 10) feet = limb;
                 limb.Sync();
                 if (!falling)
                     limb.Visible = PararoidS38.RequestsDraw(limb.Origin);
             }
         }
+        // $0D98, $0E58, $0F18. The upper guard reads history, while
+        // the center and feet use the position reached on this visit.
+        PararoidS38.ScanAssemblyWeapon(upper);
+        if (active && receiver is { Detached: false })
+        {
+            receiver.Origin = origin;
+            receiver.Direction = facing;
+            PararoidS38.ScanAssemblyWeapon(receiver);
+        }
+        PararoidS38.ScanAssemblyWeapon(feet);
         previousPose = pose;
         var center = Engine.Entities.OfType<PararoidS38CenterVisual>()
             .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Components.Target == this);

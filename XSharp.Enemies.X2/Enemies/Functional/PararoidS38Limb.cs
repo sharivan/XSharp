@@ -14,6 +14,7 @@ internal sealed class PararoidS38Limb : Enemy
     protected override byte? OriginalObjectQueue => 4;
     protected override int? ObjectSubmissionIndex => PararoidS38Components.SubmissionIndex(Motion?.Subtype);
     private bool Guard => Motion?.Subtype is 0 or 10;
+    public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
     public override int ControllerPriority => (Components?.Target?.Chassis?.Target?.Body?.Target?.ControllerPriority ?? 0) + 1;
 
