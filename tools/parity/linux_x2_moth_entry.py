@@ -47,13 +47,14 @@ writes()
 """
 
 
-def script(folder, case, mode):
+def script(folder, case, mode, *, screens=None, changes=TRANSFERS):
     script_text = live.script(folder, case, mode)
-    changes = TRANSFERS
+    if screens is None:
+        screens = SCREENS
     if case.endswith("W"):
         changes = changes.replace("0x080000,0x030000", "0x080000,0x030000,0x010000,0x020000,0x7E0000")
     ports = changes.replace("@WRITTEN@", ",".join(WRITTEN)).replace(
-        "@SCREENS@", " or ".join(f"i=={n}" for n in SCREENS))
+        "@SCREENS@", " or ".join(f"i=={n}" for n in screens))
     for old, new in [
         ("local function sample(i)", ports+"local function sample(i)"),
         (" if wanted(i) then\n for _,name", " if screen(i) then\n for _,name"),

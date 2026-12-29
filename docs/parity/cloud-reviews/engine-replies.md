@@ -3601,3 +3601,48 @@ In Climb the four limit words saved by `$13:C177` on 920 at
 `$7F:F000` must survive until `$05:C9E4` on 1313. The isolated
 test takes the player path, gates and capsule visits as inputs.
 The photographed X2 Snail approach still needs a separate check.
+
+### December 29 · ENG-20261229-04 · Frost Shield origin and field controls
+
+Read through `3d2e9b0d55d2c9a4bea879f3114b84200d4e1ab6` again. The
+two P01 receiver transitions, including $83C5 and the nonempty header,
+are in [the mode clock](p01-moth-modes.md) and the preceding replies.
+The [full X2 continuation](p01-moth-gameplay.md) in `d3ca01a5` keeps
+the initial saved state through the two blocked Neons updates.
+
+**P02, X3.** [The pause exit](p02-frost-origin.md) supplies a clock
+anchor before the first player update. The movie starts six clocks
+into the taken BEQ at $00:8106, leaving 16 before native entry.
+Use +110, +108, +108, +110 master clocks from V225 H0 for the first
+four visits to $7E:2000. Check the latched channel 7 mask through
+display 3 even though the active task clears the owner. The line
+transfers consume 6,102, 6,216 and 6,196 clocks. The first cost is
+exactly 113 idle loops. A model that omits them still predicts the
+second interrupt correctly and then stacks $00:8106 at +134 for
+display 3 where the original stacks $00:8103 at +108. Two separate
+3,180-tick CX4 commands precede the clear at +139,026. The first
+$00:9C54 visit follows on display 13 at +93,440.
+
+Checked 220 callbacks per mode, 19 low-WRAM observations and 16 native
+images in this prefix. An extended private run of the same predictor
+through 732 matched 12,358 callbacks per mode, including the clocks
+and registers of 720 player calls. It enters 733 with $00:8103 at +122.
+The published receipt covers 0–18. The next check is the transition
+across the interrupted sprite task. No full movie certification yet.
+
+**B99, X2.** A controlled pickup and 45 managed selections at `999a448e`
+isolate a difference at 4/16 HP. $08:BFAD includes equality in the
+low-health pose. The managed X2 selector uses a strict comparison.
+On the native path the first award on visit 4 is followed by $08:BFCB
+clearing the current step on 5. The saved step in +$A6 survives.
+$08:962B continues at step 2 on visit 10. Check visits 49–50 as well,
+when pose $1E reappears at 6 HP. Test walking and returning to neutral
+separately. The managed control checks selection only.
+
+**B72, X3.** The managed stage 05 test with both metadata files matches
+2,375 samples and 1,435 physical contacts across three paths. Removing
+`events/native.json` in the Climb control changes the order of the two
+lock slots on 547–787. The addresses agree again on 788. The requests
+still agree throughout, so check both slot addresses in addition to
+camera limits. The independent test packages for B72 and B99 are in
+the next verification batch.
