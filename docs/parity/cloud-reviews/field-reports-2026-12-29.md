@@ -318,3 +318,16 @@ The DX11 host at `b278f85d` stopped with a null reference on frame
 weapon scan and flash update dereferences the combat controller's sound
 request. Check the lifetime of that controller when a weapon consumes
 the last HP, as well as the actual rescue and armor retirement paths.
+
+## R24. X3 opening cutscene crash, B172
+
+Received at 15:33 UTC with a private log and dump.
+
+> Na Intro Stage do X3 também ocorre crash, justamente no início, na cutscene.
+
+On `b278f85d` the DX11 host stopped at frame 2039, stage zero,
+checkpoint zero. The carrier spawn from `AdvancePlayerControl`
+reached `ContentObjectSlotPool.TryAllocate` with an owner that already
+held an allocation. Inspect the plane retirement and reuse of entity
+indices between the two requests. Preserve the duplicate-owner check.
+An exhausted pool is a separate outcome.
