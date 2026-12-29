@@ -378,7 +378,8 @@ public sealed partial class X2AirborneSearchTests
             Assert.Equal(timeline.MasterCycles, result.ArmorEntry);
             timeline.AdvanceCpuWork(796 + 2 * 740 + 42 + 46); // Two fixed slots, $CF4E, $9902.
             Assert.Equal(timeline.MasterCycles, result.EventScanEntry);
-            timeline.AdvanceCpuWork(Number(9) + 46 + 286 + 46); // Scan, pause check, call to HUD.
+            Assert.Equal(1, game.Player.Arm.Active7E & 1);
+            timeline.AdvanceCpuWork(Number(9) + 46 + 158 + 46); // $9F3E exits on +7E before the Start test.
             Assert.Equal(timeline.MasterCycles, result.HudEntry);
         }
     }

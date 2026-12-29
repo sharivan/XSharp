@@ -7,7 +7,14 @@ public readonly record struct X2ArmDispatchState(byte Active7E, byte Stock8F, by
     byte Weapon33 = 0, byte PaletteTimer5B = 0)
 {
     [field: XSharp.Serialization.NamedSnapshotOnly] public byte Charged7D { get; init; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public byte PaletteCountdown5A { get; init; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public byte PaletteSelector82 { get; init; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public byte Stock8E { get; init; }
 }
+
+/// <summary>The selector copied before the marker and the optional command 7.
+/// A successful second launch restores the ordinary row after this copy.</summary>
+public readonly record struct X2ArmDisplayWork(byte? CopiedSelector, bool NotifyStoredShot);
 
 /// <summary>Writes made by $08:B078 before the $10D8 pool starts. The
 /// projectile handler owns its position, motion and subsequent clock.</summary>
@@ -24,6 +31,39 @@ public readonly record struct X2ArmDispatchRequest(int Slot)
 
 public static partial class X2PlayerDispatchWorkPlanner
 {
+    // $08:BE18..BE73 runs between the stock check and the charged-parts
+    // gate. The normal path already includes its 162-clock inactive visit.
+    private static int ArmDisplay(ref X2ArmDispatchState arm, byte logic, out X2ArmDisplayWork display)
+    {
+        display = default;
+        if (arm.PaletteTimer5B == 0)
+            return 0;
+        if (arm.PaletteSelector82 is not (0 or 2 or 4 or 6))
+            throw new NotSupportedException("Unknown X2 charge palette selector.");
+
+        byte timer = arm.PaletteCountdown5A;
+        byte next = arm.PaletteSelector82;
+        byte applied = SnesChargePalette.Advance(ref timer, ref next, SnesChargePalette.Normal);
+        int clocks = 60; // DEC +5A, BNE, including the changed BEQ at $BE1A.
+        if (next != arm.PaletteSelector82)
+        {
+            // The nonzero $06:AF88 words use the biased $01:8000 copy.
+            // The others call $01:8011 for the selected buster row.
+            clocks += SnesChargePalette.Highlight(applied) ? 5502 : 5500;
+            display = new(applied, false);
+        }
+        arm = arm with { PaletteCountdown5A = timer, PaletteSelector82 = next };
+        if (arm.PaletteTimer5B != 1)
+            return clocks;
+        if (arm.Stock8E != 0)
+            return clocks + 46;
+        if (arm.Stock8F == 0)
+            return clocks + 92;
+        bool notify = (logic & 15) == 0;
+        display = display with { NotifyStoredShot = notify };
+        return clocks + 156 + (notify ? 538 : 0);
+    }
+
     // $08:AF4E..B030. The held second arm shot uses the same animation
     // and direction timers as the regular path. Its marker is tested
     // before $C65F advances the script, even on a graphics cache hit.
@@ -38,7 +78,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         // matches $A153 but its combat center and half height differ.
         if (player.Substate != 2 || player.Contacts2B != 0 || player.Descriptor20 is not (0xA153 or 0xB045) ||
             player.Ladder.Skip64 != 0 || (arm.Active7E & 1) == 0 || arm.Weapon33 != 0 ||
-            arm.PaletteTimer5B != 0 || shot.ChargeMode58 != 2 || shot.Charge57 >= 19 ||
+            shot.ChargeMode58 != 2 || shot.Charge57 >= 19 ||
             input.Pressed != 0 || (input.Held & FireButton) == 0 || direction == (Left | Right) ||
             (input.Held & ~(Left | Right | FireButton | JumpButton)) != 0 ||
             player.Animation.ScriptAddress is < 0xA3C8 or > 0xA3D7 ||
@@ -63,6 +103,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         int clocks = 4340 + Facing(motion.VelocityX, player.Slope2E, right);
         clocks += (shot.Active35 != 0 ? 286 : 346) + (arm.Charged7D != 0 ? 252 : 718);
         clocks += 46 + DirectionTimers(ref timers, direction, right, 0) + 1080 + 156 + 46 + 204 + 304;
+        clocks += ArmDisplay(ref arm, input.LogicCounter, out var display);
         if (player.Wall.DashWindow56 != 0)
         {
             player = player with { Wall = player.Wall with { DashWindow56 = (byte)(player.Wall.DashWindow56 - 1) } };
@@ -101,7 +142,10 @@ public static partial class X2PlayerDispatchWorkPlanner
             {
                 clocks += 7174;
                 request = new(slot);
-                arm = arm with { Stock8F = 0, TriggerA5 = (byte)(arm.TriggerA5 | 8) };
+                // $B093..B095 consumes the stock and calls $BD51. The
+                // selector has already advanced and survives this reset.
+                arm = arm with { Stock8F = 0, TriggerA5 = (byte)(arm.TriggerA5 | 8),
+                    PaletteTimer5B = 0, PaletteCountdown5A = 0 };
                 shot = shot with { Active35 = unchecked((byte)(shot.Active35 + 1)) };
             }
         }
@@ -124,6 +168,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         player = player with { Motion = motion, Timers = timers, Shot = shot, Arm = arm,
             Flags11 = (byte)((player.Flags11 & 0x1F) | facing), Animation = animation.State,
             CachedFrame = (byte)(animation.State.FrameFlags & 127) };
-        return new(clocks, player, input.SmallSlots, null, null, transfers, ArmRequest: request);
+        return new(clocks, player, input.SmallSlots, null, null, transfers, ArmRequest: request)
+            { ArmDisplay = display };
     }
 }

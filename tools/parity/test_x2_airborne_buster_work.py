@@ -116,6 +116,40 @@ class AirborneBusterWork(unittest.TestCase):
             self.assertEqual(("JML", 4), (jump.mnemonic, len(jump.raw)))
             self.assertEqual(4 * 8, cost(jump, True, False, 0x08C92B))
 
+    def test_blink_cost_and_stored_notice_use_independent_counters(self):
+        # $BE18..BE73 including RTS. Compare each path with level zero.
+        for countdown in (0, 2, 1):
+            for selector in (0, 2, 4, 6):
+                for level, first, second, logic, gate in (
+                        (0, 0, 2, 16, 0), (4, 0, 2, 16, 60), (2, 0, 2, 16, 60),
+                        (1, 2, 2, 16, 106), (1, 0, 0, 16, 152),
+                        (1, 0, 2, 15, 216), (1, 0, 2, 16, 754), (1, 0, 2, 17, 216)):
+                    p = player(self.image)
+                    p.d = PLAYER
+                    for i, value in ((0x5A, countdown), (0x5B, level), (0x82, selector),
+                                     (0x8E, first), (0x8F, second)):
+                        p.put(PLAYER + i, value)
+                    p.put(0x9CC, logic)
+                    p.run(0x08BE18)
+                    copied = level != 0 and countdown == 1
+                    self.assertEqual(gate == 754, 0x8549 in p.trace)
+                    self.assertEqual((selector ^ 2 if copied else selector, int(copied)),
+                                     (p.byte(PLAYER + 0x82), p.byte(0xA2)))
+                    extra = (5500 if selector & 2 else 5502) if copied else 0
+                    self.assertEqual(162 + gate + extra, p.trace.clocks() - 62)
+
+    def test_active_arm_blocks_pause_before_health_or_input_is_read(self):
+        for locked, arm_flags, health, pressed, clocks in (
+                (1, 1, 26, 0x10, 96), (0, 1, 26, 0, 158), (0, 3, 0, 0x10, 158),
+                (0, 2, 0, 0x10, 222), (0, 0, 26, 0, 286)):
+            p = player(self.image)
+            p.d = 0
+            for a, v in ((0x1F4F, locked), (PLAYER + 0x7E, arm_flags),
+                         (PLAYER + 39, health), (PLAYER + 0x3B, pressed)):
+                p.put(a, v)
+            p.run(0x9F3E)
+            self.assertEqual(clocks, p.trace.clocks() - 62)
+
     def test_same_clock_handles_ordinary_fall_and_animation_loop(self):
         p = player(self.image, script=0xA530, ticks=4, buttons=0x100, charge=0,
                    vx=885, vy=-512, x=1377057, y=101210)

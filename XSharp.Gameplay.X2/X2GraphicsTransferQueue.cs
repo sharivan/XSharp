@@ -15,8 +15,27 @@ public sealed class X2GraphicsTransferQueue
     public ReadOnlySpan<X2SpriteTileTransfer> Transfers => entries;
     public byte UsedUnits { get; private set; }
     public bool PalettePending { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public byte PlayerPaletteRequests { get; private set; }
 
     public void RequestPalette() => PalettePending = true; // $01:8069 STA $A1.
+
+    internal void ApplyArmDisplay(X2ArmDisplayWork work, bool restore)
+    {
+        if (work.CopiedSelector.HasValue)
+        {
+            // $08:BE34/$BE4A clears the word at $A1 before incrementing $A2.
+            PalettePending = false;
+            PlayerPaletteRequests = 1;
+        }
+        if (restore)
+        {
+            // $08:C411 clears only the low byte. A copy on the marker
+            // visit and the following restore still require just one DMA.
+            PalettePending = false;
+            PlayerPaletteRequests = unchecked((byte)(PlayerPaletteRequests + 1));
+        }
+    }
 
     /// <summary>
     /// Supply consecutive states around one full-charge preparation or flight Step.
@@ -65,7 +84,8 @@ public sealed class X2GraphicsTransferQueue
         Span<ushort> sizes = stackalloc ushort[entries.Length];
         for (int i = 0; i < entries.Length; i++)
             sizes[i] = entries[i].ByteCount;
-        var result = X2NormalNmiWorkPlanner.Run(clock, sizes, tileSizes, PalettePending, audio);
+        var result = X2NormalNmiWorkPlanner.Run(clock, sizes, tileSizes, 0, PalettePending, audio,
+            playerPalettePending: PlayerPaletteRequests != 0);
         Acknowledge();
         return result;
     }
@@ -77,5 +97,6 @@ public sealed class X2GraphicsTransferQueue
         entries = [];
         UsedUnits = 0;
         PalettePending = false;
+        PlayerPaletteRequests = 0;
     }
 }

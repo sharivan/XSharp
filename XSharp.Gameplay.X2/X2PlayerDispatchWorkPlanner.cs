@@ -38,7 +38,10 @@ public readonly record struct X2PlayerDispatchInput(ushort Held, ushort Pressed,
 public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2PlayerDispatchState Player,
     ulong SmallSlots, int? DustSlot, int? SparkSlot, IReadOnlyList<X2SpriteTileTransfer> Transfers,
     X2WallKickFlash? WallKick = null, X2WallSlideParticle? WallDust = null, byte? FiredPose = null,
-    X2ArmDispatchRequest? ArmRequest = null);
+    X2ArmDispatchRequest? ArmRequest = null)
+{
+    public X2ArmDisplayWork ArmDisplay { get; init; }
+}
 
 /// <summary>
 /// Optional X2 USA $00:CEA4 JSL $08:9428 through return to $00:CEA8.

@@ -17,6 +17,8 @@ public readonly record struct X2ArmFlightActor(ushort Address, byte Variant, ush
 public sealed class X2ArmFlightWork
 {
     public X2PlayerDispatchState Player { get; }
+    public X2ArmDisplayWork Display { get; internal init; }
+    public X2ArmDispatchRequest? Launch { get; internal init; }
     public ReadOnlySpan<X2ArmFlightActor> Actors => actors;
     public ReadOnlySpan<X2ArmFlightActor> Weapons => actors.AsSpan(0, weapons);
     public ReadOnlySpan<int> WeaponHandlers => costs.AsSpan(0, weapons);
@@ -103,7 +105,7 @@ public sealed class X2AirborneBusterTask
         if (player.Mode != 0x50 || player.Substate != 2 || player.Arm.Charged7D != partCount)
             throw new NotSupportedException("Expected the airborne arm action with its live charged parts.");
         if (partCount == 0 && !dispatch.ArmRequest.HasValue)
-            return new(player, [], 0);
+            return new(player, [], 0) { Display = dispatch.ArmDisplay };
         if (bank05.Length != 0x8000)
             throw new ArgumentException("Supply X2 graphics metadata bank $05.", nameof(bank05));
         Span<int> handlers = stackalloc int[3];
@@ -153,7 +155,7 @@ public sealed class X2AirborneBusterTask
         }
         for (int i = 0; i < followerCount; i++)
             actors[partCount + i] = ReadFollower(followers[i], launch, cameraX, cameraY);
-        return new(player, actors, partCount);
+        return new(player, actors, partCount) { Display = dispatch.ArmDisplay, Launch = dispatch.ArmRequest };
     }
 
     private void Launch(X2PlayerDispatchState player, X2ArmDispatchRequest request, ushort cameraX,

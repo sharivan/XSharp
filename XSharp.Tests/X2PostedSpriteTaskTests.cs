@@ -101,7 +101,7 @@ public sealed class X2PostedSpriteTaskTests
     [Fact]
     public void TheRecordedColumnConstrainsTheDifferenceFromThePaletteRun()
     {
-        // The palette approach independently reached $CF49 at 210/714.
+        // Keep the earlier 210/714 reference phase fixed as a control.
         // This synthetic sweep only locates the call to $DCE9. It never
         // changes the clock used by the player or the approach test.
         var (memory, image) = Posted();

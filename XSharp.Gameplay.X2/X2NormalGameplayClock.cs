@@ -20,6 +20,8 @@ public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprite
     public long ArmorEntry { get; init; }
     public long EventScanEntry { get; init; }
     public long HudEntry { get; init; }
+    /// <summary>Arrival at $812B before testing the decoder slot.</summary>
+    public long SlotAcknowledgement { get; init; }
 }
 
 /// <summary>
@@ -109,7 +111,11 @@ public sealed class X2NormalGameplayClock
             player = player with
             {
                 Shot = new(p[0x50], p[0x57], p[0x58], p[0x35]),
-                Arm = new(p[0x7E], p[0x8F], p[0xA5], p[0x69], p[0x33], p[0x5B]) { Charged7D = p[0x7D] }
+                Arm = new(p[0x7E], p[0x8F], p[0xA5], p[0x69], p[0x33], p[0x5B])
+                {
+                    Charged7D = p[0x7D], PaletteCountdown5A = p[0x5A], PaletteSelector82 = p[0x82],
+                    Stock8E = p[0x8E]
+                }
             };
         var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
@@ -169,6 +175,7 @@ public sealed class X2NormalGameplayClock
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;
         Loader.Queue.Append(work.Transfers);
+        Loader.Queue.ApplyArmDisplay(work.ArmDisplay, work.ArmRequest.HasValue);
         // $08:9C85 calls $B97C once on ground dash entry. Continuing
         // the dash does not reset the fixed slots again.
         if (Player.Mode != 0x14 && work.Player.Mode == 0x14)
@@ -359,7 +366,8 @@ public sealed class X2NormalGameplayClock
         long armorEntry = Clock.MasterCycles;
         var arrivals = preparation.BeforeLists(previousCameraX, previousCameraY, CameraX, CameraY, life, maximumLife,
             image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements,
-            afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(0, 0, life, (byte) (Pressed >> 8)),
+            afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(0, Player.Arm.Active7E,
+                life, (byte) (Pressed >> 8)),
             itemSlots: itemSlots);
         pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
@@ -377,6 +385,7 @@ public sealed class X2NormalGameplayClock
 
         var timing = new X2GraphicsDecodeClock(Loader, spriteTiming);
         timing.SetNextNmi(Tiles.Sizes, audio);
+        long acknowledgement = Clock.MasterCycles;
         timing.Dispatch();
         long entry = Clock.MasterCycles;
         bool discarded = spriteTiming.Count != 0;
@@ -392,6 +401,7 @@ public sealed class X2NormalGameplayClock
             timing.LastHandler.ElapsedMasterCycles, discarded)
         {
             BlockedNmi = preparation.Interruption,
+            SlotAcknowledgement = acknowledgement,
             ArmorEntry = armorEntry,
             EventScanEntry = arrivals.EventScan,
             HudEntry = arrivals.Hud

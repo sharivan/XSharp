@@ -32,7 +32,7 @@ $0A56 in 158, zero masked HP in 222 and no mapped Start edge in 286.
 These counts include RTS and exclude the caller, refresh, HDMA and
 interrupt service. A Start edge admitted past all three guards needs
 the actual menu path. The clock rejects this unsupported case. The three
-neighboring controls have the same ordinary pause outcome and the same
+neighboring controls take the 158-clock exit and have the same
 active arms and legs. Neither condition selects the two waits.
 
 [The armor reader](../../XSharp.Gameplay.X2/X2SpriteArmor.cs) distinguishes
@@ -321,14 +321,14 @@ before transfer. The check covers each $0500 descriptor byte and the
 ordered lengths at $7E:F000. On the pass preceding 483, X posts 512 and
 384 bytes for destinations $6000 and $6100. Four separate 64-byte tile
 runs bring $A6 to 272. No palette upload or fixed fill is pending then.
-These are the requests in the CPU control. The recording's corresponding
-queue contents still need verification.
+The BSNES run confirms those two uploads and four tile lengths.
+The additional player palette request on the following pass is separate.
 
 | Observation | Main without palette | $CF49 line / H | Main with palette | $CF49 line / H | Next display |
 | ---: | ---: | --- | ---: | --- | --- |
-| 479 | 192,360 | 119 / 1322 | 195,556 | 122 / 576 | Admitted |
-| 483 | 296,870 | 209 / 688 | 298,236 | 210 / 714 | No admission |
-| 490 | 250,028 | 168 / 308 | 251,394 | 169 / 320 | No admission |
+| 479 | 192,360 | 119 / 1334 | 195,556 | 122 / 494 | Admitted |
+| 483 | 296,870 | 209 / 706 | 298,236 | 210 / 722 | No admission |
+| 490 | 250,028 | 168 / 264 | 251,394 | 169 / 320 | No admission |
 
 Both controls start with an already posted first display at line 1 H0
 and empty decoder. The same pad stays held. Of 16 displays, 14 advance
@@ -336,24 +336,14 @@ gameplay. Both repeats and the subsequent player dispatch match all 18
 rows from 475 through 492 in position, stored velocity, action, step,
 script, duration and admission. No recorded hold drives either test.
 
-At 483 both runs reach the HUD before the interrupt. The captured stack
-still places it inside camera column $19, so the first hold agrees in
-admission but occurs at a different point. At 490 the continuation is
-$B247 without the palette and $817E with it. The latter agrees with the
-captured task having yielded. The exact PC is a prediction of the
-controlled clock and has not been observed in the recording.
-
-The CPU trace locates the interrupt polls in the ninth call. Relative to
-$DC50, the preceding branch polls at 10,248 and the return at 12,424.
-At $CF49 on line 210 H714 there are 19,192 CPU clocks to the first
-eligible interrupt, after fourteen refreshes. Subtract 2,364 for both
-followers, the return and the call. That leaves 16,828 for the search.
-The [independent sweep](../../XSharp.Tests/X2PostedSpriteTaskTests.cs)
-tests all 1,090 even offsets from 4,402 through 6,580. The ninth call
-requires **4,404 to 6,578 additional clocks** relative to that run.
-The narrower 5,884 to 5,906 interval applies only if the continuation
-is $DD18. Neither interval identifies a missing handler. These offsets
-are diagnostics and are never supplied to the approach or host.
+At 483 both synthetic runs reach the HUD before the interrupt. At 490
+they return to $811A without the palette and $817C with it. The
+original control at line 210 H714 still provides a useful
+[phase sweep](../../XSharp.Tests/X2PostedSpriteTaskTests.cs).
+The ninth call requires an offset of 4,404 to 6,578 CPU clocks there,
+with $DD18 only from 5,884 to 5,906. These ranges locate the polling
+window. Neither the synthetic runs nor the stored-shot regression below
+apply any of those offsets.
 
 At 490, rising past Y = 784 requests the first resource $36. The
 [task scan](../../XSharp.Gameplay.X2/X2SpritePreparationClock.Slots.cs)
@@ -365,31 +355,91 @@ cover 142 and 63 polling points respectively. An NMI accepted on the
 last branch is blocked. An edge after its sample reaches the store
 that clears $09CE, which allows a fresh display post.
 
+## Stored shot and the two recorded returns, 29 December
+
+Three read-only BizHawk 2.11 / BSNESv115+ passes at normal speed
+agree on all 918 low-WRAM samples, including sample zero. The Linux
+runs reported the Waterbox build warning and two X11 BadMatch warnings.
+The evidence here covers CPU and memory only. No image timing was inferred.
+
+The original $09CC is $8F at zero and through 188. Starting at 189, the
+287 calls through 475 leave $AE. The second stock is still visible at
+the join. Its countdown, level and selector (+5A/+5B/+82) are 2/1/6.
+The sequence timer +80 is 7. The weapon and reader slots start with no
+subpixels. Five of the six small debris slots retain 64/256 in Y.
+Both fixed armor followers are active. Life and maximum life are 26.
+The received state, CPU phase and initial queue are test inputs only.
+
+The [original routines](../../tools/parity/test_x2_airborne_buster_work.py)
+explain the change in the [work table](../../XSharp.Tests/Fixtures/Armor/x2-moth-stored-work.csv).
+At $08:BE18 a nonzero +5B decrements +5A. On expiry it reloads two,
+copies the selected row and toggles bit 1 of +82. The stored-shot
+notification additionally needs level one, no first stock, a remaining
+second stock and the low nibble of $09CC clear. This sends command 7
+at 477. At the marker, $08:B078 consumes the stock only on successful
+allocation. It ends the blink and restores the player palette. At 483
+the extra work is 5,718 clocks for the active display path and 136
+for the sequence timer restarting after expiry. The compact +20
+descriptor still selects the airborne collision box.
+
+The copy clears the word starting at $A1 and increments $A2. The
+restore clears only $A1 before incrementing $A2. A later $A1 request
+takes precedence, as on 479. Otherwise $7E:209A submits one 96-byte
+DMA even when $A2 is two. Both requests survive the blocked NMI at
+484. The normal NMI at 485 consumes them together with four 128-byte
+uploads and eight tile runs. $9F3E tests bit zero of +7E before HP
+or Start. Reaching the Start check instead adds 128 CPU clocks and
+changes later polling phases even though the game never pauses.
+
+The [third approach](../../XSharp.Tests/X2AirborneSearchTests.Approach.cs)
+starts once at $812B on 475, line 95 H1278, master clock 2,398,056,718.
+Two 416-byte requests and one player palette request are outstanding.
+It advances independently with the held pad. A SHA-256 assertion checks
+all 70 arrivals (14 passes times $CE75, $CF49, $DC50, $D25A and $812B)
+as little-endian signed 64-bit master clocks in task order. An interrupted
+pass can span two displays.
+
+| Display | Main CPU clocks | $CF49 line / H | $CF49 master clock | Blocked NMI on next display | Saved PC | Handler clocks |
+| ---: | ---: | --- | ---: | ---: | --- | ---: |
+| 479 | 201,274 | 126 / 998 | 2,399,528,186 | none | — | — |
+| 483 | 304,090 | 214 / 1306 | 2,401,077,990 | 2,401,091,800 | $00:DD18 | 5,312 |
+| 490 | 251,394 | 169 / 354 | 2,403,517,222 | 2,403,593,372 | $00:817E | 5,378 |
+
+The first interrupt follows $DD15 with $FA34 in A, at camera column
+$19. HUD starts after RTI. The second interrupt follows $817C, after
+the task has saved its stack. Neither runs a second actor pass.
+This resolves the previously unobserved return addresses for this
+interval. No asset, state or full CPU trace is required by the clock.
+
+The independent run on the shared research branch at `b14ecf0e`
+(`docs/parity/cloud-reviews/p01-moth-interrupt.md`) reports the same
+three arrival times, both stacked return addresses and the 5,854-clock
+difference. It also compares 26 consecutive video buffers at normal
+speed and under frame advance. That check relates the two BSNES runs,
+not the host renderer to BSNES.
+
 ## Limits and reproduction
 
-The times above are **phase controls**, not measured entry clocks for
-the movie. The available samples do not give the pre-copy CPU phase,
-the full live queues, item owner and cache state together. A real
-bank-$29 check validates the directory independently. The timing model
-covers uninterrupted flight before the speed cap. Impacts, detachment,
-other live actors and the starting phase still need a combined timing
-check against the recording.
-The controlled interval selects both holds independently. It does not
-establish the uninterrupted route from the beginning of the movie.
+The approach still starts from a controlled encounter and one measured
+phase. Reproduce the entire route to that join from input zero, extend
+the checks past 492, and compare all invisible owners, layers, draw order
+and animations. Repeat with the Burner entrance, Gator, Sponge and Stag.
+Full scene verification and the unpaced host integration remain open.
 
-On Windows, use the existing muted BSNESv115+ capture path and sample
-$CF49, $CF4E, $DC50, $DD18, $9F3E, $D36D, $7E:2680, $D2AA, $817E and
-$812B with the CPU beam, pending interrupts, $09CE and task stack.
-Retain the six lengths and pointers, all three fixed slots before and
-after publication, and the $1518 owner of $FA34. Check 479, 483 and 490
-and repeat on the Burner entrance, Gator, Sponge and Stag. Then run an
-unpaced scene from input zero including invisible actors.
+Use a new private directory outside Git for the optional Linux measurement.
+Omit the capture flag and input paths to check an existing observation.
+
+```sh
+python -B tools/parity/x2_moth_interrupt_reference.py "$PRIVATE/irq" --capture \
+  --emulator "$EMUHAWK" --movies "$XSHARP_TEST_MOVIES" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+```
 
 Run the managed checks with audio muted and the optional local X2
 image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
-(cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
+(cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_moth_interrupt_reference)
 ```

@@ -34,7 +34,12 @@ public static class X2NormalNmiWorkPlanner
     /// </summary>
     public static X2NmiWorkResult Run(SnesNtscCpuClock clock, ReadOnlySpan<ushort> generalUploadByteCounts,
         ReadOnlySpan<byte> tileUploadByteCounts, byte fixedFillMask, bool palettePending = false,
-        X2NmiAudioState audio = default)
+        X2NmiAudioState audio = default) =>
+        Run(clock, generalUploadByteCounts, tileUploadByteCounts, fixedFillMask, palettePending, audio, false);
+
+    internal static X2NmiWorkResult Run(SnesNtscCpuClock clock, ReadOnlySpan<ushort> generalUploadByteCounts,
+        ReadOnlySpan<byte> tileUploadByteCounts, byte fixedFillMask, bool palettePending,
+        X2NmiAudioState audio, bool playerPalettePending)
     {
         ArgumentNullException.ThrowIfNull(clock);
         if (fixedFillMask > 0x3F)
@@ -81,13 +86,22 @@ public static class X2NormalNmiWorkPlanner
         // per-frame delays. DMA alignment and refresh depend on the live clock.
         Cpu(1436);
         Dma(544, 8); // $2043..2076 OAM.
+        int prefix = 0;
         if (palettePending)
         {
             Cpu(312);
             Dma(512, 8);
+            prefix = 28;
         }
-
-        int prefix = palettePending ? 28 : 0;
+        else if (playerPalettePending)
+        {
+            // $7E:209A..20B9, only if $A1 was clear. The second test
+            // and explicit CGADD cost 46 + 16 more clocks before DMA.
+            // Only one STZ remains after it, skipping a further 70 clocks.
+            Cpu(374);
+            Dma(96, 8);
+            prefix = 98;
+        }
         if (fixedFillMask != 0)
         {
             // The original 4386-clock route to the first general DMA consists

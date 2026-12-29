@@ -116,8 +116,23 @@ def advance(p, pad):
     assert p.pc == 0xCF49
 
 
-def visits(image, with_palette=False):
+def visits(image, with_palette=False, stored=False):
     p = approach(image, with_palette)
+    if stored:
+        # First airborne shot, before either stock has been released.
+        # $09CC was already $8F at the start of the recording. It stays
+        # put through READY. Preserve the six vacant slots' low Y bytes.
+        p.put(0x9CC, (0x8F + 240) & 255)
+        for offset, value in ((0x50, 255), (0x52, 8), (0x53, 1), (0x57, 200), (0x58, 0),
+                              (0x5A, 1), (0x5B, 1), (0x7F, 2), (0x80, 12), (0x82, 6)):
+            p.put(PLAYER + offset, value)
+        for base, count, stride in ((0x10D8, 9, 64), (0xB48, 12, 32)):
+            for address in range(base, base + count * stride, stride):
+                p.put(address + 4, 0)
+                p.put(address + 7, 0)
+        p.put(0x1838 + 7, 128)
+        for address in range(0x1858, 0x18F8, 32):
+            p.put(address + 7, 64)
     i = 0
     for count, pad in ((15, 0x8100), (6, 0x8000), (5, 0x8100), (6, 0x8000),
                        (6, 0x8100), (7, 0x100), (16, 0xC100)):
@@ -125,6 +140,27 @@ def visits(image, with_palette=False):
             advance(p, pad)
             i += 1
             yield i, p
+
+
+def stored_work(image):
+    """Hold the controls through both shots. No clock or subsequent state inputs."""
+    yield "visit,main,player,body,logic,sequence,timer,level,countdown,selector,second,full,partial,command"
+    for visit, p in visits(image, True, stored=True):
+        if visit >= 48:
+            cost = clocks(p)
+            calls = p.trace.count(0x8549)
+            assert calls <= 1
+            command = 7 if 0x8BE6F in p.trace else 6 if 0x8B09A in p.trace else 0
+            assert bool(command) == bool(calls)
+            body, = intervals(p, cost, 0xFDC7)
+            player_cost = sum(cost[p.trace.index(0xCEA4):p.trace.index(0xCEA8)])
+            values = [visit, sum(cost), player_cost, body, p.byte(0x9CC),
+                      *(p.byte(PLAYER + offset) for offset in (0x7F, 0x80, 0x5B, 0x5A, 0x82, 0x8F)),
+                      p.byte(0xA1), p.byte(0xA2), command]
+            yield ",".join(map(str, values))
+        p.d = 0
+        p.p |= M | X
+        scan(p)
 
 
 def intervals(p, costs, start):
@@ -304,6 +340,10 @@ class MothApproach(unittest.TestCase):
     def test_new_graphics_request_and_inactive_slot_scan(self):
         path = ROOT / "x2-object-slot-samples.csv"
         self.assertEqual(path.read_text().splitlines(), scheduler_table(self.image))
+
+    def test_stored_display_runs_before_the_launch_and_changes_the_transfer_request(self):
+        path = ROOT / "x2-moth-stored-work.csv"
+        self.assertEqual(path.read_text().splitlines(), list(stored_work(self.image)))
 
     def test_tracer_marker_checks_outer_camera_bounds_before_its_link(self):
         p = launch(self.image)

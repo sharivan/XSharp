@@ -69,8 +69,8 @@ def references(root=ROOT):
     return rows
 
 
-def script(root, game, count):
-    lua = windows.lua_script(root, count, scene_memory=True)
+def script(root, game, count, *, scheduler_window=None):
+    lua = windows.lua_script(root, count, scene_memory=True, scheduler_window=scheduler_window, x3=game == "X3")
     require(lua.count('  client.SetSoundOn(false)') == lua.count("0x1FAD,") == lua.count("done.txt") == 1,
             "Review upstream capture changes")
     lua = lua.replace("done.txt", "result.txt")
