@@ -944,6 +944,50 @@ counters. The 121 managed controls and seven original routine
 checks cover these paths and the neighboring volley. They leave
 the complete actor and display schedule at 484 open.
 
+## Charge ownership, continued camera selection and arm contacts, 29 December
+
+The entrance comparison in `2e149edb` consumes the same two controller
+streams. These are logic visits counting the player teleport.
+Camera observations start on the first walking pass.
+
+* On release the first remaining difference was bit zero of X's
+  `+$A5`. The charge particle still owned it. The action call starts
+  the jump but the handler at `$2A:C195` in the `$0B48` pass clears
+  that bit when the charge drops below phase four. The retirement
+  costs 580 master clocks after the sprite is initialized. A failed
+  reservation leaves the request bit set. Health loss uses a
+  separate 522-clock branch.
+* The [effect controls](../../XSharp.Tests/X2ChargeParticleWorkTests.cs)
+  check entry, 22 image advances per loop, exact counters 80 and 140,
+  both arm configurations, camera edges and slot loss. The private
+  checks compare 2,201 bytes on the neons entrance and 1,330 on
+  Burner. Both also check the four integer scroll words on each
+  camera visit. There are 193 camera samples through visit 262 and
+  83 through 152 respectively.
+* The next difference was the hanging body in slot one at visit
+  249. The shot overlaps the support before the released receiver.
+  A lethal notification sets routine six. The next weapon pass at
+  `$01:8AFE` rejoins routine two at an additional cost of 76 clocks
+  and keeps its animation, travel and remaining contacts. The same
+  shot can therefore deplete the falling body. The notification is
+  conditional on the current primary box and a confirmed depletion.
+  A nonlethal contact must go through the damage handler.
+* The [release comparison](../../XSharp.Tests/X2TeleportPlayerTests.First.cs)
+  checks 23 successive player and weapon passes and the active
+  [enemy slots](../../XSharp.Tests/X2TeleportPlayerTests.Actors.cs).
+  The original and managed fields agree on all 828 player, 263
+  weapon and 1,128 enemy bytes. The earlier discrepancies were
+  observed with the same inputs and initial state. These selected
+  fields omit explosion owners and the complete draw list.
+
+The 137 managed checks and 11 CPU controls passed. To repeat the
+charge and flight probes, run `python -B -m unittest
+test_x2_charge_particle_work test_x2_first_arm_flight test_x2_arm_flight_work` in
+`tools/parity` with the X2 image configured. The two private
+entrance checks also require `XSHARP_TEST_MOVIES`. They establish
+the selected state through the first shot. The natural return to
+the interrupt comparison remains open.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured

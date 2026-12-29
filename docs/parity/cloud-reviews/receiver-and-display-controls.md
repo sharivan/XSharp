@@ -105,3 +105,36 @@ It checks the opening, lock, first projectile, defeat effects and
 reply. Defeat is requested by the fixture after the first attack.
 Five checks passed. These cases do not establish a complete run from
 the starting checkpoint through the eight refights.
+
+## The eight refights and the room return (R42 and R43)
+
+The gate belongs to the capsule room. Its state is sampled by the
+dispenser at `$39:A2D0` when checkpoint 1 loads. The low bit of
+`$1F5F` stays set for any incomplete mask in `$1FDA`. Even after the
+dispenser retires, item `$07` checks this bit at `$01:E0AE`, just
+as item `$11` does. This covers contact, a continuing overlap and
+the door output. The eight previous stage clears are independent of
+the eight victories in this room. Entering checkpoint 2 directly
+bypasses the machine. There is no new lock in that case.
+
+`e3e55fa3` also restores the stage music request (`$29` in the US
+game) when the return transfer succeeds. The request is made before
+the mask, the active fight and the checkpoint change. A rejected
+transfer leaves them untouched. An authored package can supply its
+own stage selection.
+
+The [room tests](../../../XSharp.Tests/X3DopplerRoomTests.cs) and
+[transfer tests](../../../XSharp.Tests/X3DopplerTransferTests.cs)
+cover all 256 masks, both slot modes, an eighth win, the standard
+exit, a destroyed dispenser and return after a Crawfish defeat.
+The input route uses the fixture's victory signal to exercise the
+full roster and separately uses the boss's break sequence to check
+the commands. The 24 cases passed, including adjacent Doctor Doppler
+checks. Playback was silent. The [native door study](https://github.com/sharivan/XSharp/blob/f56f5e3b/docs/parity/cloud-reviews/b190-doppler-gate.md)
+also tests changing the mask after the dispenser has sampled it.
+
+A separate continuous and paused cold start from checkpoint 2
+agreed on 1,780 advances. With only Right held after 1,229,
+X stops at (1497,1247) from advance 1,294. This position is already
+past the $07/07 door at (1272,1111) and before the first Trapper.
+It cannot verify the checkpoint 1 gate or the floor effect.
