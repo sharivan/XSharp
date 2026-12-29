@@ -18,7 +18,7 @@ internal static class X2StageBackdropData
         (9, 0 or 1) => 0x1C86,
         (10, 0 or 1) => 0x1000,
         (11, 0 or 1 or 2 or 3 or 4) => 0x0443,
-        (12, 0) => 0x0001,
+        (12, 0 or 1) => 0x0001,
         _ => -1
     };
 }

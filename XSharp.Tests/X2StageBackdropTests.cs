@@ -64,6 +64,8 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(3, "X2/03", true, true, true, 6)]
     [InlineData(4, "X2/04", true, true, true, 5)]
     [InlineData(5, "X2/05", true, true, true, 32)]
+    [InlineData(5, "X2/05", true, true, true, 6)]
+    [InlineData(12, "X2/12", true, true, true, 2)]
     [InlineData(13, "X2/13", true, true, true, 0)]
     public void X2StageBackdropRequiresTheReviewedPackageAndSelector(int stage, string id, bool pinned,
         bool native, bool events, int selector)

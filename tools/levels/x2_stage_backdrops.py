@@ -20,6 +20,10 @@ def generate(image):
     if hashlib.sha1(image).hexdigest().upper() != SHA1:
         raise ValueError("Unsupported X2 revision")
     word = checkpoints.word
+    # Legacy level packages may list only the hub. The importer now
+    # exposes the pad checkpoints as additional resource snapshots.
+    # $00:9D6E reads palette selection from byte two of each record.
+    records, _ = checkpoints.resolve(image, checkpoints.LAYOUTS["X2"])
     rows = []
     for stage in range(13):
         # $00:9E66 selects $60 + stage * 2. $01:8011 reads the base
@@ -30,7 +34,9 @@ def generate(image):
         base = word(image, 0x050000 | word(image, desc + 1))
         with ZipFile(ROOT / f"XSharp.LevelSandbox/Assets/Levels/X2/{stage:02}.xlevel") as level:
             states = json.loads(level.read("resources/index.json"))
-            selectors = sorted({state["palette"] for state in states})
+            selectors = {state["palette"] for state in states}
+            if stage == 12:
+                selectors.update(row["selectors"][2] for row in records if row["stage"] == stage)
             for name in level.namelist():
                 if name.startswith("animations/palette-") and json.loads(level.read(name))["FirstColor"] == 0:
                     raise ValueError(f"Animated backdrop in stage {stage}")
@@ -38,7 +44,7 @@ def generate(image):
         # $00:9F2A runs the stage's row list after the ordinary transfer.
         # Keep gaps such as X2/03 selector 6 out of the generated cases.
         grouped = {}
-        for selector in selectors:
+        for selector in sorted(selectors):
             color = base
             for source, destination in resolve(image, GAMES["X2"], stage, selector, 0).transfers:
                 if destination == 0x0300:

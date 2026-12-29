@@ -70,6 +70,7 @@ public partial class CommonEnemyIntegrationTests
         {
             var expected = new LevelResourceState(i < 2 ? 0 : i, 0, i == 2 ? 1 : 0);
             Assert.Equal(expected, loader.ResourcesFor(i));
+            Assert.Equal(new XSharp.Graphics.Color(8, 0, 0), JsonLevelLoader.ReadNativeBackdrop(level.ForResources(expected)));
             var colors = PackageColors(level, expected);
             Assert.Equal(i == 2 ? moth : original, MapDigest(colors));
             Assert.Equal(first[..49], colors[..49]);
@@ -79,6 +80,7 @@ public partial class CommonEnemyIntegrationTests
         }
         var restart = new JsonLevelLoader(level.ForResources(loader.ResourcesFor(2)), level);
         Assert.Equal(10, restart.CheckpointCount);
+        Assert.Equal(new XSharp.Graphics.Color(8, 0, 0), restart.NativeBackdrop);
         PrepareEventSpawning();
         Set("checkpoints", new List<EntityReference<Checkpoint>>());
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
