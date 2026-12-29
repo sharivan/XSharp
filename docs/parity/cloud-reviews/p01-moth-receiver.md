@@ -9,7 +9,8 @@ terminal header polls per entrance. It reaches `$00:8456` after
 their first and last clocks and visit counts (89,063
 individual visits). Both predictions finish before the tool opens
 the callback logs. The earlier [CPU model](p01-moth-transfer.md)
-still takes external counts for the **later** requests.
+uses external counts as a control. The [remaining mode changes](p01-moth-modes.md)
+are now independently predicted through the first admission.
 
 ## Rule for the engine
 

@@ -9,6 +9,7 @@ from zipfile import ZipFile
 from linux_movie_audit import require
 import native_x2_moth_cx4 as cx
 import native_x2_moth_receiver as receiver
+import native_x2_moth_modes as modes
 from native_x3_frost_post import Trace
 from native_x3_poll_clock import dma_cost
 
@@ -149,27 +150,12 @@ def predict(image, low, phase, pc, offset, pads):
     raise ValueError("No player call")
 
 
-def bridge(seed, rows):
-    """Derive the first block. Only the remaining responses and lengths are external."""
-    init = dict(cycles=seed.origin, x=seed.remaining, y=seed.cursor)
-    polls, sizes, modes = cpu.structure(rows)
-    first, end, header, _ = receiver.Active(init).run_block(seed)
-    polls[0x83EB][:seed.remaining] = first
-    polls[0x83FB][0] = end
-    polls[0x8447][0] = header
-    transfer = cpu.Transfer(init).simulate(polls, sizes, modes)
-    pc, vector, _ = transfer.interrupts[-1]
-    phase = transfer.current
-    return phase, pc, vector-phase.origin
-
-
-def case(base, pairs, root, key):
+def case(pairs, root, key):
     folder = pairs/key/"normal"
     image = (folder/"source.sfc").read_bytes()
     require(sha1(image).hexdigest() == moth.asm.REVISIONS["X2"], "Unexpected X2 ROM")
     archive = folder/"recording.bk2"
-    seed = receiver.read_seed(archive, key)
-    start = bridge(seed, cpu.observations(base/key/"counts.csv"))
+    start = modes.schedule(image, archive, key)
     with ZipFile(archive) as z:
         lines = z.read("Input Log.txt").decode("utf-8-sig").splitlines()
     require(lines[:2] == ["[Input]", cx.nmi.KEY] and lines[-1] == "[/Input]", "Unexpected controller layout")
@@ -210,12 +196,12 @@ def case(base, pairs, root, key):
 
 def evidence(base, pairs, root):
     existing = json.loads(moth.DEST.with_suffix(".json").read_bytes())
-    prior = json.loads(receiver.DEST.with_suffix(".json").read_bytes())
+    prior = json.loads(modes.DEST.with_suffix(".json").read_bytes())
     moth.verify(existing)
-    receiver.verify(prior)
-    rows = [case(base, pairs, root, key) for key in cpu.ROUTES]
+    modes.verify(prior)
+    rows = [case(pairs, root, key) for key in cpu.ROUTES]
     require(len(rows) == 2 and rows[0] == rows[1], "The two entrances have different READY schedules")
-    require(receiver.evidence(base, pairs, root) == prior and moth.private(pairs, root) == existing,
+    require(modes.evidence(base, pairs, root) == prior and moth.private(pairs, root) == existing,
             "Changed original playback or receiver evidence")
     return dict(schema=1, rom=existing["rom"], cases=list(cpu.ROUTES), module=prior["module"], **rows[0])
 
@@ -277,10 +263,10 @@ status also agree on all 166 deliveries.
 ## Inputs and limits
 
 - Begin with the [active receiver](p01-moth-receiver.md) in the movie
-  archive. The [transfer clock](p01-moth-transfer.md) still needs the
-  response counts and block lengths **after** the first terminal
-  header. The model uses the clock, return PC and field that result
-  from this computation at the next ordinary post.
+  archive. The [two mode changes](p01-moth-modes.md) now predict
+  all remaining poll counts from the saved clocks and ROM headers.
+  Use their resulting field, stacked PC and vector offset for the
+  first ordinary post. No callback time or wait count is supplied.
 - Seed **one** 8 KiB low-WRAM image from sample 23. The initial
   scheduler convention is native mode, P = `$34` before the poll,
   A high byte 1, D zero, DBR six and Y from the suspended task's

@@ -11,10 +11,10 @@ status also agree on all 166 deliveries.
 ## Inputs and limits
 
 - Begin with the [active receiver](p01-moth-receiver.md) in the movie
-  archive. The [transfer clock](p01-moth-transfer.md) still needs the
-  response counts and block lengths **after** the first terminal
-  header. The model uses the clock, return PC and field that result
-  from this computation at the next ordinary post.
+  archive. The [two mode changes](p01-moth-modes.md) now predict
+  all remaining poll counts from the saved clocks and ROM headers.
+  Use their resulting field, stacked PC and vector offset for the
+  first ordinary post. No callback time or wait count is supplied.
 - Seed **one** 8 KiB low-WRAM image from sample 23. The initial
   scheduler convention is native mode, P = `$34` before the poll,
   A high byte 1, D zero, DBR six and Y from the suspended task's

@@ -85,7 +85,7 @@ def decode(data):
     return seed
 
 
-def read_seed(movie, key):
+def read_state(movie, key):
     # Validate the movie *before* reading its state. Keep raw memory private.
     require(sha256(movie.read_bytes()).hexdigest().upper() == live.reference(key)["movie_sha256"].upper(),
             "Unexpected Moth movie")
@@ -96,7 +96,11 @@ def read_seed(movie, key):
         with zstd.ZstdFile(io.BytesIO(archive.read(row))) as stream:
             data = stream.read(2**20)
     require(len(data) < 2**20, "Unsupported state layout")
-    return decode(data)
+    return data
+
+
+def read_seed(movie, key):
+    return decode(read_state(movie, key))
 
 
 def next_poll(ack, write, tick):
@@ -202,6 +206,7 @@ class Active(cpu.Transfer):
         self.mark(0x844C)
         self.quiet(16+22+16+40)
         self.mark(0x8456)
+        self.terminal_echo = device.at
         return polls, last, header, missed
 
 
@@ -294,7 +299,8 @@ terminal header polls per entrance. It reaches `$00:8456` after
 their first and last clocks and visit counts ({data['callbacks']:,}
 individual visits). Both predictions finish before the tool opens
 the callback logs. The earlier [CPU model](p01-moth-transfer.md)
-still takes external counts for the **later** requests.
+uses external counts as a control. The [remaining mode changes](p01-moth-modes.md)
+are now independently predicted through the first admission.
 
 ## Rule for the engine
 

@@ -3463,3 +3463,69 @@ interrupts. Both studies identify what resumes. The interrupt positions
 remain conditions of these checks. The [study index](studies.md)
 now lists 184 notebooks. The [handoff](research-handoff.md) separates
 1,812 routine reviews, measured bytes and full-scene certification.
+
+### December 29 · ENG-20261229-04 · Both changes of mode without retry counts
+
+Read through `3d2e9b0d55d2c9a4bea879f3114b84200d4e1ab6`.
+Thanks for confirming the early 71,669 comparisons in C#.
+
+**P01, X2 USA.** Both selections now reach admission in the
+[receiver and CPU check](p01-moth-modes.md) using only the initial
+state and the ROM. Keep the same C, S and signed relative time as
+in the [first block](p01-moth-receiver.md). Keep the exact terminal
+echo A, including the fractional part. The following values use
+receiver half cycles unless specified otherwise.
+
+1. `$0750` returns to `$047B` and `$02FC`. With the observed timer
+   gates, the `$046A` load midpoint is `A + 137 C + n × 92 C`.
+   Its confirming comparison follows `8 C` later. Choose the
+   first pair whose second read reaches the mode write. If the
+   first read is earlier than that write, retry the load at +24
+   from the first read. Here three idle rounds precede a stable
+   pair on both transitions. The matching load is at `A + 413 C`.
+2. The zero-mask reset takes 4,036 full receiver cycles. Selection
+   `$5A` uses `$F9`. Low ready is `A + 8,606 C`, high rewrite
+   `A + 8,620 C`. Selection `$12` uses `$FA` and adds an eight-cycle
+   call. Low ready is `A + 8,622 C`, high rewrite `A + 8,636 C`.
+3. **The CPU-facing high byte is already valid.** Check the saved
+   echo at `$22D:$165` in this layout. `$047D` clears the opposite
+   direction. At `$83C5` compare the first strobe (+26 usable clocks)
+   strictly after low ready. The other strobe (+32) still sees
+   the old, identical high byte. Waiting for its rewrite costs one
+   excess attempt per selection. Counts are **468 and 438**. The
+   second loop includes the held return to `$83CA`. Retain Z.
+4. Use the high rewrite H to start the first nonempty header.
+   At `$0702` choose the first `R = H + 7 C + n × 20 C` at or
+   after the write from `$8444`. Echo at `R + 73 C`. Relative
+   to that write, the `$5A` boundary is old at +768 master clocks
+   and new at +770. The `$12` boundary is old at +932 and new at
+   +934. The actual `$8447` successes are at +794 and +950,
+   including refresh, after **15 and 18** comparisons respectively.
+5. After the header echo use the `$070B` midpoint at +15 with
+   period 16. The first sequence echoes 49 after acceptance.
+   Resume the `$071D` rule with +7 and period 16. An additional
+   nonempty header takes 85 from acceptance. The terminal path
+   takes 129. Keep the four extra half cycles on Y wrap.
+
+For each entrance the six `$8447` totals are 29, 15, 18, 29, 18,
+28. All 34,983 groups and 24 interrupt returns agree. The first
+normal vector is at V225+118, the admission at +12,368. This is
+8,231,784 elapsed master clocks from the initial observation.
+The [continuous READY check](p01-moth-ready.md) now starts from
+that clock with no supplied comparison counts.
+
+**P01, 482–484.** The [camera continuation and timer forks](p01-moth-hold.md)
+reproduce the ninth column, 42 held controller retries, the return
+at `$DD18` and `$D25A` at +8,958 usable clocks. On `999a448e`
+`X2PlayerDispatchWorkPlanner.MeasureNormal` handles both direction
+states when `+$5B` is zero. With `+$5B` set, `MeasureAirborneArm`
+rejects this request. Please distinguish the optional planner
+from the path in the current free run.
+
+A separate continuous test from sample 23 through 495 has now
+matched both recordings in normal and individual playback, with
+15,957 later CPU callbacks and 2,350 DMA starts on 189–495 across
+the two routes. A second probe has matched all 23 earlier low-WRAM
+transitions from the archive in each case. I am checking the
+combined run before publishing that test. The unpaced Windows
+result on `b72c35fa` is still open.

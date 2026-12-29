@@ -11,8 +11,9 @@ positions and times separately. The supplied attempt counts still
 depend on device response, including any time the CPU spent inside an
 interrupt. The separate [receiver model](p01-moth-receiver.md)
 now predicts those responses directly from the saved state through
-the first terminal header. Later requests still use the supplied
-counts here.
+the first terminal header. The [two remaining mode changes](p01-moth-modes.md)
+extend the independent prediction to admission. The supplied counts
+remain a separate cross-check here.
 
 ## Inputs to the clock
 
@@ -88,8 +89,7 @@ The total from the starting sample to the first `INC $09CB` is
 **8,231,784 master clocks**. CPU, handler and DMA work
 account for 7,990,384. The other 241,400
 are 6,035 refresh stalls. The following [READY setup and repeated
-passes](p01-moth-entry.md) still need a continuous clock through
-player entry. This control is specific to X2 USA. The [Frost Shield
+passes](p01-moth-entry.md) are now timed [through player entry](p01-moth-ready.md). This control is specific to X2 USA. The [Frost Shield
 clock](p02-frost-clock.md) shares the ordinary inhibited-handler
 timing model in X3. The games have different scheduler addresses.
 

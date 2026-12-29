@@ -22,12 +22,13 @@ The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
-  and [the interrupted transfer](p01-moth-transfer.md),
+  and [the two mode changes](p01-moth-modes.md). Compare
+  [the interrupted transfer](p01-moth-transfer.md) against both,
   then check [the READY gate and first lists](p01-moth-entry.md).
   [One scheduler state](p01-moth-ready.md) reaches the player call
   at 189. Compare [the CX4 costs](p01-moth-cx4.md) with the compiled
   helpers and [the remaining 34 clocks at 483](p01-moth-interrupt.md#the-other-34-clocks-at-display-483)
-  with the interrupted camera task.
+  with [the first blocked camera scan](p01-moth-hold.md).
   The [NMI comparison](p01-moth-nmi.md) traces all 2,680 DMA starts
   and isolates the cost of a partial palette upload in the published planner.
   The [Moth observations](p01-moth-interrupt.md) distinguish

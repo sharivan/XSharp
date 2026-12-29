@@ -158,13 +158,16 @@ class Transfer:
             self.quiet(14+(22 if k+1 < count else 16))
         return y
 
-    def mode(self, attempts):
+    def enter_mode(self):
         self.mark(0x837B)
         self.quiet(24+22+24+32+14+32+14+48+24+14+24+32+22+40+14+16+24)
         self.mark(0x83A0)
         self.quiet(14+16+24+32*(38+14+22)-6+32+32+40)
         self.mark(0x83B6)
         self.quiet(30+16)
+
+    def mode(self, attempts):
+        self.enter_mode()
         for k in range(attempts):
             self.mark(0x83BB)
             self.quiet(24+30+22+24)
@@ -180,11 +183,14 @@ class Transfer:
             self.mark(pc)
             self.quiet(30+(22 if j+1 < count else 16))
 
-    def header(self, attempts, terminal):
+    def submit_header(self):
         self.mark(0x8404)
         self.quiet(22+3*(48+20+14+22)+14+48)
         self.mark(0x8429)
         self.quiet(30+14+22+20+30+24+16+14+30+16+28+30)
+
+    def header(self, attempts, terminal):
+        self.submit_header()
         self.wait(0x8447, attempts)
         self.mark(0x844C)
         if terminal:
@@ -386,8 +392,9 @@ positions and times separately. The supplied attempt counts still
 depend on device response, including any time the CPU spent inside an
 interrupt. The separate [receiver model](p01-moth-receiver.md)
 now predicts those responses directly from the saved state through
-the first terminal header. Later requests still use the supplied
-counts here.
+the first terminal header. The [two remaining mode changes](p01-moth-modes.md)
+extend the independent prediction to admission. The supplied counts
+remain a separate cross-check here.
 
 ## Inputs to the clock
 
@@ -463,8 +470,7 @@ The total from the starting sample to the first `INC $09CB` is
 **{data['elapsed']:,} master clocks**. CPU, handler and DMA work
 account for {data['work']:,}. The other {data['elapsed']-data['work']:,}
 are 6,035 refresh stalls. The following [READY setup and repeated
-passes](p01-moth-entry.md) still need a continuous clock through
-player entry. This control is specific to X2 USA. The [Frost Shield
+passes](p01-moth-entry.md) are now timed [through player entry](p01-moth-ready.md). This control is specific to X2 USA. The [Frost Shield
 clock](p02-frost-clock.md) shares the ordinary inhibited-handler
 timing model in X3. The games have different scheduler addresses.
 
