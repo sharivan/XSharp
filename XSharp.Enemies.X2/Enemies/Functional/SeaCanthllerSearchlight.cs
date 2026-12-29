@@ -171,10 +171,27 @@ internal sealed class SeaCanthllerSearchlight : Sprite, IX2SearchlightWindow
     internal byte SweepPhase => control.Phase;
     internal EntityReference<SeaCanthllerPart> Part { get; set; } = null!;
 
+    protected override int GetSpawnPriority(IReadOnlyList<Sprite> sprites)
+    {
+        // On hosts without window composition, the hull covers the source
+        // of both beams. Keep the other actors in their original order.
+        var part = Part?.Target;
+        var body = part?.Body?.Target;
+        if (body != null)
+            for (int i = 0; i < sprites.Count; i++)
+                if (sprites[i] == body || sprites[i] is SeaCanthllerPart piece && piece.Body?.Target == body)
+                    return i;
+        return base.GetSpawnPriority(sprites);
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        Layer = 1;
+        if (Part?.Target is { Layer: >= 0 } part && Layer != part.Layer)
+        {
+            Layer = part.Layer;
+            Priority = GetSpawnPriority(Engine.GetSprites(Layer));
+        }
         Visible = false;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;

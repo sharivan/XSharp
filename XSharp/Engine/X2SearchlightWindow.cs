@@ -74,7 +74,10 @@ public abstract partial class BaseEngine
         searchlightCount = 0;
         if (giga || Editing || snesPass == null || CurrentGame != OriginalGame.X2 ||
             !drawSprites || !GameplayLayerVisible("actors")) return;
-        foreach (var sprite in sprites[1])
+        // The fallback sprite belongs beside its emitter. A level can
+        // explicitly place that actor on either side of the upper map.
+        foreach (var layer in sprites)
+        foreach (var sprite in layer)
         {
             if (sprite is not IX2SearchlightWindow source || !sprite.Alive || sprite.MarkedToRemove ||
                 !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors") continue;

@@ -84,6 +84,54 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, draws);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void SeaCanthllerWindowDrawsBeforeItsEmitterWithoutACompositionTarget(bool left, bool narrow)
+    {
+        var light = SeaCanthllerAcquire(left, 100, 100, 2);
+        var part = light.Part.Target;
+        var body = part.Body.Target;
+        if (narrow) light.Advance(part, body.ActiveEncounter!);
+        Assert.Equal(narrow, light.SubmittedWindow.Narrow);
+        Assert.True(light.Visible);
+        Assert.False(engine.ComposesSearchlight(light));
+        Assert.Equal(part.Layer, light.Layer);
+        Assert.Equal(body.Layer, light.Layer);
+        var sprites = engine.GetSprites(light.Layer).ToList();
+        int first = sprites.IndexOf(light);
+        Assert.True(first >= 0);
+        Assert.True(first < sprites.IndexOf(body));
+        Assert.True(first < sprites.IndexOf(part));
+    }
+
+    // First intersections with the lower emitter on each width and parity
+    // in the X2 BSNES trace. The window copy uses $09CC from the actor pass.
+    [Theory]
+    [InlineData(59, 102, 250, 0, false, false)]
+    [InlineData(60, 101, 251, 1, false, true)]
+    [InlineData(145, 222, 336, 89, true, false)]
+    [InlineData(146, 220, 337, 90, true, true)]
+    public void SeaCanthllerEmitterUsesSubmittedClockEvenAfterTheHostAdvances(
+        byte clock, int heading, int childX, int pixelX, bool narrow, bool masked)
+    {
+        var light = SeaCanthllerAcquire(false, 100, 100, clock);
+        var part = light.Part.Target;
+        if (narrow) light.Advance(part, part.Body.Target.ActiveEncounter!);
+        var submitted = light.SubmittedWindow;
+        Assert.Equal(narrow, submitted.Narrow);
+        Assert.Equal(masked, submitted.MaskObjects);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+        Assert.Equal(submitted, light.SubmittedWindow);
+
+        var crossing = submitted with { Left = 272, Top = 1135, X = childX + 23, Y = 1224, Heading = heading };
+        Span<System.Drawing.Rectangle> spans = stackalloc System.Drawing.Rectangle[224];
+        int count = BaseEngine.ProjectSearchlight(crossing, spans, 256, 224, 256, 224);
+        Assert.Contains(spans[..count].ToArray(), rectangle => rectangle.Contains(pixelX, 90));
+    }
+
     [Fact]
     public void SeaCanthllerActiveLightIsSelectedByTheWorldPassOnlyWhileVisible()
     {
