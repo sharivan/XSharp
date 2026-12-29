@@ -45,8 +45,8 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
         SpriteSheetName = PaletteName = nameof(HellCrusher);
-        SetAnimationNames("Drill");
-        InitialAnimationName = "Drill";
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
     }
 
     protected override void OnSpawn()
@@ -59,7 +59,7 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
         hold = linkCount = 0;
         returning = retiring = false;
         start = Origin;
-        SetCurrentAnimationByName("Drill", Vertical ? 1 : 0);
+        SetCurrentAnimationByName("Original", Vertical ? 20 : 19);
         Animating = false;
     }
 
@@ -184,8 +184,8 @@ public sealed class HellCrusherLink : SpriteEffect
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
         SpriteSheetName = PaletteName = nameof(HellCrusher);
-        SetAnimationNames("Link", "LinkEnd");
-        InitialAnimationName = "Link";
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
     }
 
     protected override void OnSpawn()
@@ -193,12 +193,7 @@ public sealed class HellCrusherLink : SpriteEffect
         base.OnSpawn();
         Visible = Animating = KillOnOffscreen = CheckCollisionWithSolidSprites = false;
         initialized = Engine.FrameCounter;
-        bool vertical = Drill.Target.Vertical;
-        SetCurrentAnimationByName("Link", vertical ? 1 : 0);
-        var end = Animations["LinkEnd"];
-        end.Visible = true;
-        end.CurrentFrame = vertical ? 1 : 0;
-        end.Offset = vertical ? (0, 8) : (8, 0);
+        SetCurrentAnimationByName("Original", Vertical ? 18 : 17);
     }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
@@ -214,12 +209,6 @@ public sealed class HellCrusherLink : SpriteEffect
             return;
         }
         Visible = X3ProjectileSlots.InDrawWindow(Origin);
-    }
-
-    protected override void RenderAnimation(IRenderTarget target, Animation animation)
-    {
-        base.RenderAnimation(target, animation);
-        Animations["LinkEnd"].Render(target);
     }
 }
 
@@ -262,8 +251,8 @@ public sealed class HellCrusherDebris : SpriteEffect
     {
         base.OnCreate();
         SpriteSheetName = PaletteName = nameof(HellCrusher);
-        SetAnimationNames("Debris");
-        InitialAnimationName = "Debris";
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
     }
 
     protected override void OnSpawn()
@@ -271,7 +260,7 @@ public sealed class HellCrusherDebris : SpriteEffect
         base.OnSpawn();
         Visible = Animating = KillOnOffscreen = CheckCollisionWithSolidSprites = false;
         initialized = Engine.FrameCounter;
-        SetCurrentAnimationByName("Debris", image);
+        SetCurrentAnimationByName("Original", 21 + image);
     }
 
     protected override void OnPostSpawn()

@@ -49,7 +49,7 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         SpawnFacedToPlayer = false;
         DefaultDirection = Direction.LEFT;
         SpriteSheetName = PaletteName = nameof(HellCrusher);
-        SetAnimationNames("Tracks", "Arm", "Rear");
+        SetAnimationNames("Tracks", "Original");
     }
 
     protected override void OnSpawn()
@@ -59,7 +59,7 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         ContactDamage = IsArm ? 0 : 2;
         HitResponse = HitResponse.IGNORE;
         contact = Direction.NONE;
-        SetCurrentAnimationByName(IsArm ? "Arm" : "Tracks", 0);
+        SetCurrentAnimationByName(IsArm ? "Original" : "Tracks", IsArm ? 11 : 0);
     }
 
     // $06:C496 is the platform. The separate left and right points at
@@ -93,16 +93,7 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         if (IsArm)
         {
             Origin = body.ArmPosition;
-            int pose = body.ArmPose;
-            CurrentAnimation.CurrentFrame = pose <= 13 ? 0 : pose == 14 ? 1 : 2;
-            CurrentAnimation.Offset = (0, pose == 12 ? -2 : 0);
-            var drill = Animations["Rear"];
-            drill.Visible = pose != 16;
-            drill.CurrentFrame = pose < 13 ? 0 : 1;
-            drill.Offset = pose switch
-            {
-                12 => (0, -2), 14 => (-11, -4), 15 => (-16, -8), _ => (0, 0)
-            };
+            CurrentAnimation.CurrentFrame = body.ArmPose;
             return;
         }
 
@@ -141,11 +132,5 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         }
         damage = 0;
         return false;
-    }
-
-    protected override void RenderAnimation(IRenderTarget target, Animation animation)
-    {
-        base.RenderAnimation(target, animation);
-        if (IsArm && Animations["Rear"].Visible) Animations["Rear"].Render(target);
     }
 }

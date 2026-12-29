@@ -17,7 +17,7 @@ import native_placements as placements
 from native_probe import C, N, V, Z, Probe
 
 
-def load_room(image):
+def load_room(image, *, fx=0, fy=0):
     """Expand both layers in one WRAM image, then release the requested object set."""
     spec = layouts.GAMES["X3"]
     row = layouts.pointer_rows(image, spec)[7]
@@ -41,6 +41,8 @@ def load_room(image):
                      (0x1FAE, 7), (0x1E5D, 4096), (0x1E60, 1280), (0x1F18, 10),
                      (0x09DD, 4160), (0x09E0, 1415), (0x09D6, 0x8A95)):
         p.put(a, value, 2)
+    p.put(0xD1C, fx)
+    p.put(0xD1F, fy)
     for _ in range(2):
         p.run(0x00DCC0)
         if (p.word(0x0040), p.word(0x0042), p.byte(0x1F18), p.word(0x0D1A)) != (
@@ -115,6 +117,36 @@ class X3HellCrusherTests(unittest.TestCase):
         p.run(0x00DCC0)
         self.assertEqual((p.byte(0x0D51), p.byte(0x0DCE), p.word(0x7EB76C)), (59, 2, 0x4C))
         self.assertNotIn(0x3CA763, p.trace)
+
+    def test_entry_retains_slot_fractions_then_holds_the_cab_while_the_arm_resets(self):
+        for x, y, count, last, pose in ((0xBF, 1, 107, 0x8FFF, 1), (0xC0, 3, 108, 0x8DC0, 0),
+                                         (0xC3, 42, 108, 0x8DC3, 0)):
+            p = load_room(self.image, fx=x, fy=y)
+            self.assertEqual((p.byte(0xD1C), p.byte(0xD1F)), (x, y))
+            for _ in range(60):
+                p.run(0x00DCC0, limit=8000)
+            for move in range(1, count + 1):
+                p.run(0x00DCC0, limit=3000)
+                cab = move // 2 % 2
+                self.assertEqual((p.byte(0xD2F) & 127, p.byte(0xD6F) & 127),
+                                 (cab, 11 if move == count else 11 + cab))
+                self.assertEqual(p.word(0xD19), 2 if move == count else 0x600)
+            self.assertEqual((p.word(0xD1C), p.word(0xD1F)), (last, 0x9000+y))
+            for _ in range(59):
+                p.run(0x00DCC0, limit=3000)
+                self.assertEqual((p.byte(0xD2F) & 127, p.byte(0xD6F) & 127), (pose, 11))
+
+    def test_retreat_and_rush_advance_the_two_scripts_independently(self):
+        entry = load_room(self.image)
+        for _ in range(167):
+            entry.run(0x00DCC0, limit=8000)
+        for dx, cab, arm in ((56, (0, 0, 0, 0), (11, 11, 11, 11)), (-130, (0, 0, 1, 1), (11, 12, 12, 11))):
+            p = deepcopy(entry)
+            p.put(0x09DD, 4239+dx, 2)
+            p.put(0xD51, 1)
+            for step in range(26):
+                p.run(0x00DCC0, limit=8000)
+                self.assertEqual((p.byte(0xD2F) & 127, p.byte(0xD6F) & 127), (cab[step % 4], arm[step % 4]))
 
     def test_burst_group_crosses_the_two_table_ends(self):
         first = []
@@ -267,6 +299,7 @@ class X3HellCrusherTests(unittest.TestCase):
             p.put(0x1E89, 0)
             effect_vacancies(p, free)
             new, body, tracks, vertical, horizontal, returns = [], [], [], [], [], []
+            arm_poses, cab_poses = [], []
             for tick in range(1, done + 1):
                 p.put(0x09CB, tick)
                 p.put(0x09CC, tick)
@@ -294,6 +327,10 @@ class X3HellCrusherTests(unittest.TestCase):
                 if not tracks or p.byte(0x0D9B) != tracks[-1][1]:
                     tracks.append((tick, p.byte(0x0D9B), p.word(0x0D9D) - 4096, p.word(0x0D20) - 1280))
                 p.run(0x00DB07, limit=9000)
+                for changes, address in ((cab_poses, 0x0D2F), (arm_poses, 0x0D6F)):
+                    pose = p.byte(address) & 127
+                    if not changes or pose != changes[-1][1]:
+                        changes.append((tick, pose))
                 # $39:B3A9/$B3CC, then $B5D8/$B59D. A missing slot
                 # must not manufacture a link or inherit the other axis.
                 if free and tick == (23 if y == 1415 else 37):
@@ -303,6 +340,18 @@ class X3HellCrusherTests(unittest.TestCase):
                         self.assertEqual(tuple(p.byte(address + i) for i in (10, 14, 17, 18)),
                                          (selector, 0x81, 0x39 if y == 1415 else 0x29, group))
             self.assertEqual((new, body), (launches, transitions))
+            expected_arm = [(1, 11)]
+            if y == 1415 or free:
+                start = 1 if y == 1415 else 117
+                back = start + (182 if free else 84)
+                expected_arm += [(start + 6, 13), (start + 12, 14), (start + 18, 15), (start + 20, 16),
+                                 (back, 15), (back + 5, 14), (back + 11, 13), (back + 17, 11)]
+            self.assertEqual(arm_poses, expected_arm)
+            expected_cab = [(1, 0)]
+            if y == 1350:
+                expected_cab += [(5 + i*4, 2+i) for i in range(8)] + [(35, 10)]
+                expected_cab += [(done - 33 + i*4, 9-i) for i in range(9)] + [(done, 0)]
+            self.assertEqual(cab_poses, expected_cab)
             self.assertEqual(tracks, [(1, 0, 143, 144)] + (
                 [(117, 2, 143, 80), (213, 4, 143, 80), (244, 6, 52, 80),
                  (364, 8, 52, 80), (416, 10, 208, 80), (459, 0, 143, 80)]

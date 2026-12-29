@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
@@ -13,19 +14,15 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private HellCrusher PrepareHellCrusher(bool draw = false)
+    private HellCrusher PrepareHellCrusher(bool draw = false, int fractionX = 0, int fractionY = 0, int moves = 107)
     {
         Floor();
         Target().Origin = (30, 144);
         const string key = nameof(HellCrusher);
-        PrepareFacingSprite<HellCrusher>(key, "Body", 2);
-        var sheet = engine.GetSpriteSheetByName(key);
-        foreach (var name in new[] { "Tracks", "Arm", "Rear", "Front", "Joint", "Drill", "Debris", "Link", "LinkEnd" })
-        {
-            var sequence = sheet.AddFrameSquence(name);
-            for (int i = 0; i < 4; i++)
-                sequence.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
-        }
+        PrepareFacingSprite<HellCrusher>(key, "Original", 24);
+        var belt = engine.GetSpriteSheetByName(key).AddFrameSquence("Tracks");
+        for (int i = 0; i < 3; i++)
+            belt.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
         Get<Dictionary<string, int>>("precachedPalettesByName")[key] = 0;
         foreach (var type in new[] { typeof(X3MovieShake), typeof(HellCrusherPart),
             typeof(HellCrusherDrill), typeof(HellCrusherDebris), typeof(HellCrusherLink) })
@@ -35,6 +32,8 @@ public partial class CommonEnemyIntegrationTests
         engine.Content.RegisterModule(new X3EnemiesModule());
         Assert.True(engine.Content.TryCreate(OriginalGame.X3, 0x30, engine, 0, (128,128), out var placed));
         var body = Assert.IsType<HellCrusher>(placed);
+        var fraction = new Vector(FixedSingle.FromSubpixels(fractionX), FixedSingle.FromSubpixels(fractionY));
+        body.Origin += fraction;
         body.Spawn();
         if (draw)
             engine.CompleteGameplaySpawns();
@@ -57,15 +56,52 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(5, body.Impacts);
         StepGansekiCarrier(body);
         Assert.Equal(6, body.Impacts);
-        Assert.Equal(new Vector(384, 144), body.Origin);
+        Assert.Equal(new Vector(384, 144) + fraction, body.Origin);
         Assert.Equal(new Vector(-2.25, 0), body.Velocity);
-        StepGansekiCarrier(body, 106);
+        StepGansekiCarrier(body, moves - 1);
         Assert.Equal(HellCrusher.Phase.Entering, body.Action);
         StepGansekiCarrier(body);
-        Assert.Equal(new Vector(143.25, 144), body.Origin);
+        Assert.Equal(new Vector(384 - moves * 2.25, 144) + fraction, body.Origin);
         Assert.Equal(HellCrusher.Phase.Idle, body.Action);
         Assert.False(engine.Player.InputLocked);
         return body;
+    }
+
+    [Theory]
+    [InlineData(0x00, 0x00, 107, 143, 0x40, 1)]
+    [InlineData(0xBF, 0x01, 107, 143, 0xFF, 1)]
+    [InlineData(0xC0, 0x03, 108, 141, 0xC0, 0)]
+    [InlineData(0xC3, 0x2A, 108, 141, 0xC3, 0)]
+    public void HellCrusherKeepsSlotFractionsAndHoldsTheLastEntryPose(
+        int x, int y, int moves, int stopX, int stopFraction, int pose)
+    {
+        var body = PrepareHellCrusher(fractionX: x, fractionY: y, moves: moves);
+        Assert.Equal(new Vector(stopX + FixedSingle.FromSubpixels(stopFraction), 144 + FixedSingle.FromSubpixels(y)), body.Origin);
+        Assert.Equal(new Vector(stopX, 176), body.BasePosition);
+        for (int idle = 0; idle < 60; idle++)
+        {
+            Assert.Equal(HellCrusher.Phase.Idle, body.Action);
+            Assert.Equal((pose, 11), (body.CurrentAnimation.CurrentFrame, body.ArmPose));
+            StepGansekiCarrier(body);
+        }
+        Assert.Equal(HellCrusher.Phase.Recover, body.Action);
+    }
+
+    [Theory]
+    [InlineData(-130)]
+    [InlineData(56)]
+    public void HellCrusherReversesWithSeparateCabAndArmScripts(int dx)
+    {
+        var body = PrepareHellCrusher();
+        engine.Player.Origin = body.PixelOrigin + (dx, 0);
+        StepGansekiCarrier(body, 59);
+        for (int visit = 1; visit <= 26; visit++)
+        {
+            StepGansekiCarrier(body);
+            Assert.Equal(dx < 0 ? HellCrusher.Phase.Recover : HellCrusher.Phase.BackUp, body.Action);
+            Assert.Equal(dx < 0 && visit % 4 is 0 or 3 ? 1 : 0, body.BodyPose);
+            Assert.Equal(dx < 0 && visit % 4 is 2 or 3 ? 12 : 11, body.ArmPose);
+        }
     }
 
     [Theory]
@@ -296,6 +332,8 @@ public partial class CommonEnemyIntegrationTests
             if (tick == signal) Assert.False(drill!.Visible);
             if (tick == signal + 1) Assert.True(drill!.MarkedToRemove && shots.HasFree);
             if (tick == signal && vertical) Assert.Equal(HellCrusher.Phase.Fold, body.Action);
+            if (!vertical && tick >= signal - 1)
+                Assert.Equal(tick switch { < 85 => 16, < 90 => 15, < 96 => 14, < 102 => 13, _ => 11 }, body.ArmPose);
             Assert.Equal(tick == idle, body.Action == HellCrusher.Phase.Idle);
         }
     }
@@ -374,6 +412,8 @@ public partial class CommonEnemyIntegrationTests
                 drills.Add(drill);
             }
 
+            Assert.Equal(body.BodyPose, body.CurrentAnimation.CurrentFrame);
+            Assert.Equal(body.ArmPose, arm.CurrentAnimation.CurrentFrame);
             Assert.Equal(visit < 34 ? 0 : visit < 136 || !admitSide ? 1 : 2, drills.Count);
             if (visit == 34) Assert.True(drills[0].Vertical);
             if (visit is 117 or 136) Assert.Equal(new Vector(143.25, 80.875), body.Origin);
@@ -386,7 +426,8 @@ public partial class CommonEnemyIntegrationTests
             }
             if (visit is 135 or 136) Assert.Equal(15, body.ArmPose);
             if (visit >= 137 && (!admitSide || visit < 299)) Assert.Equal(16, body.ArmPose);
-            if (visit == 299 && admitSide) Assert.Equal(15, body.ArmPose);
+            if (visit >= 299 && admitSide)
+                Assert.Equal(visit switch { < 304 => 15, < 310 => 14, < 316 => 13, _ => 11 }, body.ArmPose);
             if (visit >= 461 && admitSide) Assert.Equal(body.PixelOrigin - (2, 0), arm.Origin);
             Assert.Equal(visit switch
             {
@@ -472,6 +513,34 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(body.MarkedToRemove);
         Assert.True(body.IgnoreShots);
         Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
+    }
+
+    // VRAM, CGRAM and ordered OAM from the two controller-only routes in
+    // docs/parity/cloud-reviews/tunnel-rhino. Keep the actor origin fixed.
+    [Theory]
+    [InlineData(0, 11, "4502EEAD58CC845BEB3AB13BFB2FA9121E3B8EAAD89DA352B068662C06098FCE")]
+    [InlineData(11, 17, "190045040D4277BCE409E80D9861ADF8341F5C0ECE260D83A96B6EC47455E7AD")]
+    [InlineData(17, 21, "4115234320BB908B8046E8DD15545B10E69E518D36DF6B6831D03B07E95A8BDE")]
+    [InlineData(21, 24, "198F5B1F3136C4809222939C4E182AE96A3C1FA2B2368ABC1D5DFAA3C88B0317")]
+    public void HellCrusherComposesOrderedPartsAtTheRecordedOffsets(int first, int end, string expected)
+    {
+        using var bank = typeof(HellCrusher).Assembly.GetManifestResourceStream("Objects/X3/HellCrusher.bin");
+        Assert.NotNull(bank);
+        using var reader = new BinaryReader(bank);
+        var colors = NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(0x1800);
+        var poses = NativeObjectArt.ReadGroup(reader, "Original", 24, tiles, colors, 104, 112);
+        Assert.Equal(bank.Length, bank.Position);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var canvas = new int[160 * 160];
+        foreach (var frame in poses.Frames[first..end])
+        {
+            Array.Clear(canvas);
+            for (int y = 0; y < frame.Height; y++)
+                Array.Copy(frame.Pixels, y * frame.Width, canvas, (80 - frame.Y + y) * 160 + 80 - frame.X, frame.Width);
+            hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(canvas.AsSpan()));
+        }
+        Assert.Equal(expected, Convert.ToHexString(hash.GetHashAndReset()));
     }
 
     private sealed class HellCrusherRomFactAttribute : FactAttribute

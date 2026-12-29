@@ -126,6 +126,10 @@ Set `XSHARP_TEST_X3_TUNNEL` to the directory with the paired `normal`
 and `paused` private [Tunnel Rhino runs](../parity/cloud-reviews/tunnel-rhino/README.md)
 to compare the captured video and memory domains. The input, reference
 receipt, priority rules and failure cases are checked without a ROM.
+For the 24 Hell Crusher poses, set `XSHARP_TEST_CRUSHER_POSES` to the parent
+of `hcParts1`, `hcParts2`, `hcUp1` and `hcUp2` and supply `XSHARP_TEST_ROM_X3`.
+The [pose references](../parity/cloud-reviews/tunnel-rhino/README.md#hell-crusher-assemblies)
+list the branch inputs and frame format.
 
 ## Complete BizHawk movie parity
 

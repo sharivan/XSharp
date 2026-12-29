@@ -83,6 +83,54 @@ agreed, including the pixels where high background tiles hide sprites.
   changes to $09CC, including the last active visit before each recycle.
   Repeated video frames remain in the input and image comparison.
 
+## Hell Crusher assemblies
+
+Two local branches start at input 26100 of this same power-on run.
+`hcParts` continues the controller file. For `hcUp` hold Left through
+input 26355, adding B when `i % 22 < 19` and Y when `i % 11 < 5`,
+where `i` is the absolute input number. From 26356 use Y alone. This
+changes the attack selection through X's position. Neither route writes
+memory. Each branch ran on the same muted BSNESv115+ core in BizHawk
+2.11, once at 100% clock speed (suffix 1) and once paused after every
+advance (suffix 2). Both retained every native 256×224 video buffer.
+
+| Inputs | Controller TSV SHA-256 | Domain rows SHA-256 | RGBA SHA-256 |
+| --- | --- | --- | --- |
+| 26101–26550 | `db4adfa79130d348d128a1b2e13c83234026d5e75ddf8a480e2629dfa71db0d9` | `5bb58a34e0eb7c6aeac52c2a32a87b1ce8a2775f709115698bbdd73517af8ca4` | `9b8ee7a04617282d0fd6109ed6c1368a19083fdbfe49833922e539eec59b6f49` |
+| 26101–26400 | `9cff9733e0526ad0ae13a4256b74d07fe964e30e2ccf4fc37c96336a3662ed2d` | `2ee19dd78ec581d43df3ed4da1790386f379e7761e643995f0c3a41dfe22e487` | `00d1ff249e84099f2099470a9cd7f69d701e11c29066cb6929375e308ce4a41a` |
+
+Each pair agreed on all three columns. The first branch also matches
+the corresponding five domains and RGBA of the cold boot. The TSV has
+one absolute input number and one button string per line. The domain
+hash excludes the CSV header and covers the full WRAM, VRAM, CGRAM,
+OAM and APURAM hash rows. All text uses LF. The private exports use
+`<input>.png` and `<input>-<domain>.bin` in each run directory. Only
+the first 8192 WRAM bytes are needed for the actor checks.
+
+* For each input from 26220 to the end of each branch, take the last
+  submitted cab and arm from WRAM $0D18 and $0D58 one update earlier.
+  Match every part in order against the ROM assembly including size,
+  flips, tile page, palette, camera and position. The 512 pairs put
+  the arm before the cab, including the palette-zero damage flashes.
+* At 26234 the old arm crops lost 75 of 1,387 pixels and changed the
+  color at 34 more. Drawing the near drill last changed 65 pixels
+  inside the 2,742-pixel cab even with its OBJ plane set correctly.
+  Group $B5 submits those shapes together. Its first opaque part wins.
+* `test_x3_hell_crusher_recording.py` locates an unclipped example
+  of each of the 24 assemblies. It reads actual VRAM and CGRAM into
+  separate 160×160 canvases with the actor at (80,80). Transparent
+  pixels are zero and opaque colors are BGRA with each five-bit
+  component shifted left by three. `HellCrusherComposesOrderedPartsAtTheRecordedOffsets`
+  checks those four group hashes against the runtime decoder for
+  poses 0–10, 11–16, 17–20 and 21–23. These isolate actor geometry
+  from occlusion by unrelated actors and the PPU scanline limits.
+* The live entry retains $C3 in the low X byte of the enemy record.
+  WRAM at input 26234 still has local X 144 + 3/256. Input 26235
+  starts the wait at 141 + 195/256. A clean record stops one movement
+  earlier at 143 + 64/256. On return the first arm pose lasts five
+  visits. The following two poses each last six. CPU tests check both
+  horizontal attacks and the full and exhausted effect banks.
+
 ## Reproduce privately on Linux
 
 Use a fresh directory outside Git with several GiB of free space, the

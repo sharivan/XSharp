@@ -896,6 +896,23 @@
                     data.Write(rom, start, 1 + 4 * rom[start]);
                 }
             }
+            else if (Game == "HellCrusher")
+            {
+                // X3/07, set 09. $A9 fills OBJ $100..$1BF. Group $B5
+                // includes the casing, arm, links, drill heads and wall chips.
+                int entry = 0x06F730 + 5 * 0xA9;
+                var tiles = new byte[word(entry + 5)];
+                if (tiles.Length != 0x1800) throw new InvalidDataException("Unexpected Hell Crusher transfer.");
+                decompress(offset(pointer(entry + 2)), tiles);
+                data.Write(rom, offset(0x0CD6C6), 32);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0xB5);
+                for (int pose = 0; pose < 24; pose++)
+                {
+                    int start = offset(pointer(table + 3 * pose));
+                    data.Write(rom, start, 1 + 4 * rom[start]);
+                }
+            }
             else if (Game == "WormSeeker")
             {
                 // Set 03 leaves the head, shots and links 2..5 resident from
@@ -1222,6 +1239,7 @@
                 : Game == "CarryArmDeck" ? "6F9812C7AFBCA8B9D606860A90A703BADC8BC0C082C004C7C0B5975A51B61E9C"
                 : Game == "CarryArmCarrier" ? "A7EF930BC6926997303FE0BF323BC4DC43C707D6D1CDF13E450F0B7D4026EC35"
                 : Game == "CarryArmHull" ? "53E6DA730E06A594D236D98BE14364DBAC52BD214A6C882880D62467E0D82987"
+                : Game == "HellCrusher" ? "9953C5F3F0165F9BB0090004937F0F230F8E19EB6F42BA3B2C0C9E210E0A6EFD"
                 : Game == "WormSeeker" ? "C02D7BA82F053593A1866C34BA736BF09C16D3B9A299C16AE308665D8329469A"
                 : Game == "WormSeekerMotion" ? "C419DEAC4ABC6857BC98F33BB76B9530AD89EBFDD3DFB2E24561D311D5E8CE64"
                 : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
@@ -1277,7 +1295,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

@@ -567,24 +567,30 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 520 && player.CrossingBossDoor; i++) BaseEngine.RunSingleFrame();
         Require(!player.CrossingBossDoor, "Room door did not finish.");
         var boss = engine.Entities.OfType<XSharp.Enemies.X3.HellCrusher>().Single(e => e.Alive);
-        var links = engine.GetSpriteSheetByName(nameof(XSharp.Enemies.X3.HellCrusher)).GetFrameSequence("Link");
+        var poses = engine.GetSpriteSheetByName(nameof(XSharp.Enemies.X3.HellCrusher)).GetFrameSequence("Original");
+        Require(poses.Count == 24, $"Unexpected Hell Crusher pose count {poses.Count}.");
         string[] tileHashes = ["D5D5FDC93AB441C9E9A0BA4709999F4B89D43355A9BD2503CC1587CE2AE42A6E",
             "16EBBEC2AE5514C103149107AB5B9DEF7B2F760215A869C0B4BF7D395AA994DE"];
         for (int axis = 0; axis < 2; axis++)
         {
-            var frame = links[axis];
-            Require(frame.BoundingBox.Left == (axis == 0 ? -8 : -4) && frame.BoundingBox.Top == (axis == 0 ? -4 : -8) &&
-                frame.BoundingBox.Width == 8 && frame.BoundingBox.Height == 8, $"Link origin {frame.BoundingBox}.");
+            var frame = poses[17 + axis];
+            int width = axis == 0 ? 16 : 8, height = axis == 0 ? 8 : 16;
+            Require(frame.BoundingBox.Left == -width / 2 && frame.BoundingBox.Top == -height / 2 &&
+                frame.BoundingBox.Width == width && frame.BoundingBox.Height == height, $"Link origin {frame.BoundingBox}.");
             var pixels = new byte[64];
             var locked = frame.Texture.LockRectangle();
             try
             {
-                for (int y = 0; y < 8; y++)
-                    System.Runtime.InteropServices.Marshal.Copy(locked.DataPointer + y * locked.Pitch, pixels, y * 8, 8);
+                for (int half = 0; half < 2; half++)
+                {
+                    int offset = 8 * half * (axis == 0 ? 1 : locked.Pitch);
+                    for (int y = 0; y < 8; y++)
+                        System.Runtime.InteropServices.Marshal.Copy(locked.DataPointer + offset + y * locked.Pitch, pixels, y * 8, 8);
+                    Require(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels)) == tileHashes[axis],
+                        $"Hell Crusher link {axis} half {half} does not match the source tile.");
+                }
             }
             finally { frame.Texture.UnlockRectangle(); }
-            Require(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels)) == tileHashes[axis],
-                $"Hell Crusher link {axis} does not match the source tile.");
         }
         long startCycle = -1;
         bool verticalCycle = false;
@@ -603,13 +609,14 @@ internal static class LevelAnimationSmoke
                 _ => CrusherPhase.Idle
             } : tick < 202 ? CrusherPhase.Charge : CrusherPhase.Idle;
             Require(boss.Action == phase, $"Attack {tick} expected {phase}, got {boss.Action} at {boss.Origin}.");
+            Require(boss.CurrentAnimation.CurrentFrame == boss.BodyPose, $"Body pose {boss.BodyPose} at {tick}.");
             int armTick = verticalCycle ? tick - 116 : tick;
             if (armTick is >= 1 and <= 202)
             {
                 int pose = armTick switch
                 {
                     <= 6 => 11, <= 12 => 13, <= 18 => 14, <= 20 => 15, < 183 => 16,
-                    < 189 => 15, < 195 => 14, < 201 => 13, _ => 11
+                    < 188 => 15, < 194 => 14, < 200 => 13, _ => 11
                 };
                 Require(boss.ArmPose == pose, $"Arm {tick} expected {pose}, got {boss.ArmPose}.");
             }
@@ -642,10 +649,10 @@ internal static class LevelAnimationSmoke
                 int y = verticalCycle ? 1371 : 1435;
                 for (int i = 0; i < horizontal; i++)
                     Require(live.Any(l => l.PixelOrigin == new Vector(4227 - System.Math.Max(1, 16 * i), y) &&
-                        l.CurrentAnimation.CurrentFrame == 0), $"Missing horizontal link {i} at {tick}.");
+                        l.CurrentAnimation.CurrentFrame == 17), $"Missing horizontal link {i} at {tick}.");
                 for (int i = 0; i < vertical; i++)
                     Require(live.Any(l => l.PixelOrigin == new Vector(4220, 1379 - 16 * i) &&
-                        l.CurrentAnimation.CurrentFrame == 1), $"Missing vertical link {i} at {tick}.");
+                        l.CurrentAnimation.CurrentFrame == 18), $"Missing vertical link {i} at {tick}.");
             }
         }
         void Until(Func<bool> condition, int limit)

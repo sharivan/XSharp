@@ -65,6 +65,8 @@ public partial class CommonEnemyIntegrationTests
         var link = Assert.Single(engine.Entities.OfType<HellCrusherLink>());
         var drawn = new Dictionary<Sprite, BaseEngine.MovieDraw>();
         engine.ObserveMovieDrawQueues(drawn);
+        Assert.Equal(vertical ? 20 : 19, drill.CurrentAnimation.CurrentFrame);
+        Assert.Equal(vertical ? 18 : 17, link.CurrentAnimation.CurrentFrame);
         var casing = vertical ? (Sprite)body : arm;
         foreach (var part in new Sprite[] { drill, link })
         {

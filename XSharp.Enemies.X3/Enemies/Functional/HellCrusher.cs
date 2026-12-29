@@ -64,8 +64,8 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         SpawnFacedToPlayer = false;
         DefaultDirection = Direction.LEFT;
         SpriteSheetName = PaletteName = nameof(HellCrusher);
-        SetAnimationNames("Body", "Front", "Joint");
-        InitialAnimationName = "Body";
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
     }
 
     protected override void OnSpawn()
@@ -94,6 +94,9 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
 
     private void Set(Phase phase, int delay = 0)
     {
+        // $3C:A100 leaves the final cab image up during the entrance wait.
+        if (phase == Phase.Idle)
+            BodyPose = Action == Phase.Entering ? age / 2 % 2 : 0;
         Action = phase;
         age = 0;
         ticks = delay;
@@ -166,8 +169,10 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 Set(Phase.Loading);
                 break;
             case Phase.Loading:
-                Origin = room + (384, 144);
-                BasePosition = Origin + (0, 32);
+                // Only the integer coordinates are replaced. The fractional
+                // bytes belong to the reused enemy slot, not the room.
+                Origin += room + (384, 144) - PixelOrigin;
+                BasePosition = PixelOrigin + (0, 32);
                 Attach(true);
                 Attach(false);
                 Set(Phase.Breaching, 10);
