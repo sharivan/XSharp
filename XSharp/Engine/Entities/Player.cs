@@ -871,7 +871,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // Keep cinematic control separate from locks owned by other systems.
     public void BeginEncounterHold(Entity owner) => BeginEncounterHold(owner, null);
 
-    public void BeginEncounterHold(Entity owner, Vector? controllerVelocity)
+    public void BeginEncounterHold(Entity owner, Vector? controllerVelocity) =>
+        BeginEncounterHold(owner, controllerVelocity, false);
+
+    private void BeginEncounterHold(Entity owner, Vector? controllerVelocity, bool waitForFloor)
     {
         if (owner == null || !owner.Alive || owner.MarkedToRemove || EncounterHeld ||
             !Alive || Dying || NoClip || IsCaptured || MountedVehicle != null || CrossingBossDoor)
@@ -882,6 +885,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         x1EncounterFiringEntry = X1PreWalkFiringPresentation;
         encounterHoldOwner = Engine.Entities.GetReferenceTo(owner);
         encounterControllerSpeed = controllerVelocity;
+        iceWait = waitForFloor ? IceWait.Request : IceWait.None;
         if (Physics is StrictMegaManXPhysicsProfile && Shooting && !x1StandHeld)
             x1StandResumeTimer = (byte)(Consts.SHOT_DURATION - shotFrameCounter);
         // $84:9FEB and $84:A075 set +$6E. The idle charge dispatcher
@@ -889,6 +893,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         SuspendBusterForWait();
         EndFiringPose();
         ResetExternalVelocity();
+        if (waitForFloor) return;
         // X1 $84:9FEB requests $1E without clearing the speed registers.
         // The grounded controller ($81:8B79) suspends integration instead.
         bool grounded = HasFloorContact;
@@ -915,6 +920,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             encounterHoldOwner = null;
             encounterControllerSpeed = null;
+            iceWait = iceWait == IceWait.Grounded ? IceWait.Released : IceWait.None;
             x1EncounterFiringEntry = null;
         }
     }
@@ -1742,6 +1748,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         WaterDescent = null;
         sprayTicks = breathTicks = 0;
         encounterHoldOwner = sceneInputOwner = null;
+        iceWait = IceWait.None;
         updraftSource = null;
         triadCast = null;
         victoryPhase = X1VictoryPhase.None;
@@ -2110,6 +2117,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool holdWaitRequest = x1DefeatWaitRequested && X1ForcedWait && Standing;
         if (!Engine.Paused)
         {
+            if (iceWait == IceWait.Released)
+            {
+                iceWait = IceWait.None;
+                Velocity = Vector.NULL_VECTOR;
+                RestartIdleAfterX3Wait();
+            }
             BeginX2StandingPresentation();
             BeginX2LadderPresentation();
             x3IdleInitializing = x3WalkIdlePending && Standing && Physics is MegaManX3PhysicsProfile;
@@ -4677,7 +4690,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
             return;
         }
-        if (EncounterHeld || HoldDoorLanding || resumeDoorIdle) return;
+        if (EncounterHeld)
+        {
+            AdvanceIceWait();
+            return;
+        }
+        if (HoldDoorLanding || resumeDoorIdle) return;
         if (CrossingBossDoor)
         {
             if (doorLanding)
@@ -4894,8 +4912,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
-        // X3 $04:9D95 tail-calls $02:D6F8 with the action's own +$1E.
-        if (x3VictoryFallStep)
+        // X3 $04:9D95 and $04:93B8 reach $02:D6F8 with +$1E = $40.
+        if (x3VictoryFallStep || iceWait == IceWait.Falling && EncounterHeld)
         {
             Velocity = (0, Velocity.Y + FixedSingle.FromSubpixels(0x40));
             return Velocity;

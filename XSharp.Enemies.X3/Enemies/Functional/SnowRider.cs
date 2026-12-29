@@ -347,7 +347,7 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
         // sets it only on capture. Another pellet cannot steal this hold.
         var rider = Launcher?.Target;
         if (rider?.ActiveIce?.Target is { Alive: true, MarkedToRemove: false }) return;
-        player.BeginEncounterHold(this);
+        player.BeginIceWait(this);
         if (!player.IsEncounterHeldBy(this)) return;
         if (rider is { Alive: true, MarkedToRemove: false }) rider.ActiveIce = this;
         IceTimer = Impact;
@@ -381,7 +381,8 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
         // advances through frames 3/4/5 for 2/3/4 turns and holds frame 6.
         // +04/+07 survive the integer writes on an occupied native slot.
         var fractions = CameraEventSlotAddress == 0 ? Vector.NULL_VECTOR : Origin - Origin.RoundToFloor();
-        PlaceWithoutCollision(player.Origin.RoundToFloor() + (0, -1) + fractions);
+        // The pellet samples the motion before the later $04:B58A floor snap.
+        PlaceWithoutCollision(player.IceAttachmentOrigin(this).RoundToFloor() + (0, -1) + fractions);
         if (CurrentAnimation.CurrentFrame != 6)
         {
             int elapsed = X3IceEscape.Window - IceTimer + 1;
