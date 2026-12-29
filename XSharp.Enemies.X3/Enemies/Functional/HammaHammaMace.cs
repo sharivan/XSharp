@@ -17,6 +17,7 @@ public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
     protected override byte? OriginalObjectQueue => 4;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x15;
     public bool ExcludeFromShieldScan => true;
@@ -83,10 +84,14 @@ public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
     {
         if (!X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect))
             return base.OnTakeDamage(attacker, ref damage);
-        if (!Falling && !retiring && reflect && attacker is Weapon weapon)
+        if (!Falling && !retiring && attacker is Weapon weapon)
         {
-            weapon.ReflectionSoundGame = OriginalGame.X3;
-            weapon.Reflect();
+            if (reflect)
+            {
+                weapon.ReflectionSoundGame = OriginalGame.X3;
+                weapon.Reflect();
+            }
+            else NotifyBlockedWeapon(weapon);
         }
         damage = 0;
         return false;
@@ -156,6 +161,10 @@ public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
                 Origin += Velocity;
                 break;
         }
+        // $08:C803. Linked maces receive before the body. The detached
+        // action bypasses both contacts even while still visible.
+        if (OwnsWeaponCollisionPass && Visible && !Falling && !retiring && !MarkedToRemove)
+            CheckFirstX3Weapon();
     }
 
     // $04:D308 uses the same 32-sector ratio comparisons as NativeAim32.

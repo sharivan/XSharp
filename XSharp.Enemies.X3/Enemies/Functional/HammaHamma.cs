@@ -6,6 +6,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -16,7 +17,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:F1AD. Stage entrance and stationary guard with two separately recalled maces.</summary>
-public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShakeSource
+public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShakeSource, IX3DrillReceiver
 {
     public static EnemyDefinition Data { get; } = new(typeof(HammaHamma),
         new(EnemyMotion.Stationary, EnemyAttack.Returning, EnemyDefense.FrontalShield,
@@ -32,7 +33,11 @@ public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShak
     public bool ScriptedEntrance { get; set; }
     [field: NamedSnapshotOnly] public bool BreaksFloorOnDefeat { get; set; }
     private static readonly EnemyProfile FloorGuard = Data.Profile with { Defense = EnemyDefense.Normal };
-    protected override EnemyProfile SelectProfile() => BreaksFloorOnDefeat ? FloorGuard : Data.Profile;
+    [field: NamedSnapshotOnly] public int DrillTicks { get; private set; }
+    [XSharp.Serialization.NotSerializable] private bool upperRegion;
+    [XSharp.Serialization.NotSerializable] private bool nativeResponse;
+    protected override EnemyProfile SelectProfile() => BreaksFloorOnDefeat || nativeResponse ? FloorGuard : Data.Profile;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     public override bool IgnoresTriadThunderField => inheritedFlag;
     protected override byte? OriginalObjectQueue => 8;
     public override bool UsesGenericController => false;
@@ -82,6 +87,8 @@ public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShak
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Velocity = Vector.NULL_VECTOR;
         first = second = null;
+        DrillTicks = 0;
+        nativeResponse = upperRegion = false;
         age = 0;
         shake = new();
         // $07:F207 uses the no-draw priority and disables weapon contact until release.
@@ -128,15 +135,80 @@ public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShak
         base.OnDeath();
     }
 
-    protected override Box GetHitbox() => new(-17, -16, 34, 32);
+    // $06:C3B9 and $06:C3C3. Direction mirrors the second box about
+    // the origin. Its center is eight pixels toward the facing side.
+    protected override Box GetHitbox() => upperRegion
+        ? new Box(-22, -31, 28, 14)
+        : new Box(-17, -16, 34, 32);
+
+    private bool Armored => upperRegion || phase is Phase.Dropping or Phase.BreakFloor;
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        if (BreaksFloorOnDefeat && damage > 0 && attacker is INativeWeaponAttack
-            { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var column } &&
-            column < X3EnemyDamageData.Receiver0F.Length)
-            return X3EnemyDamageData.Receiver0F[column];
+        if (Armored && X3EnemyDamage.TryReceiver0D(attacker, damage, out _)) return 0;
+        if (BreaksFloorOnDefeat && X3EnemyDamage.TryReceiver0F(attacker, damage, out byte sturdy)) return sturdy;
+        if (X3EnemyDamage.TryReceiver02(attacker, damage, out byte value)) return value;
         return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (DrillTicks > 0 || phase is Phase.AwaitDrop or Phase.Shattering) return false;
+        if (Armored && X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect))
+        {
+            if (attacker is Weapon shot)
+            {
+                if (reflect)
+                {
+                    shot.ReflectionSoundGame = OriginalGame.X3;
+                    shot.Reflect();
+                }
+                else NotifyBlockedWeapon(shot);
+            }
+            damage = 0;
+            return false;
+        }
+        if (!X3EnemyDamage.TryReceiver02(attacker, damage, out _))
+            return base.OnTakeDamage(attacker, ref damage);
+
+        // The ordinary receiver is exposed on both sides. Keep the
+        // authored frontal shield for attacks without a native X3 column.
+        var previous = HitResponse;
+        nativeResponse = true;
+        RefreshProfile();
+        HitResponse = HitResponse.ACCEPT;
+        try { return base.OnTakeDamage(attacker, ref damage); }
+        finally
+        {
+            nativeResponse = false;
+            HitResponse = previous;
+            RefreshProfile();
+        }
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (damage > 0 && Health > 0 && X3EnemyDamage.IsDrill(attacker)) DrillTicks = 16;
+    }
+
+    protected override void OnContactDamage(Player player)
+    {
+        if (DrillTicks == 0) base.OnContactDamage(player);
+    }
+
+    private void ScanWeapons()
+    {
+        if (!OwnsWeaponCollisionPass || !Visible) return;
+        CheckFirstX3Weapon();
+        // $07:F27E reads the action after the controller. A lethal
+        // primary contact or a fresh drill hold ends this visit.
+        if (MarkedToRemove || Health <= 0 || DrillTicks > 0 ||
+            phase is >= Phase.Windup and <= Phase.Recover or Phase.Shattering)
+            return;
+        upperRegion = true;
+        try { CheckFirstX3Weapon(); }
+        finally { upperRegion = false; }
     }
 
     protected override void DoPhysics()
@@ -159,6 +231,16 @@ public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShak
     {
         age++;
         shake.Advance();
+        // $07:F23E runs the common hold in place of the action.
+        // The visit which releases the body still returns here.
+        if (DrillTicks > 0)
+        {
+            DrillTicks--;
+            if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 64, out bool submitted))
+                RetireForProximity();
+            else Visible = submitted;
+            return;
+        }
         // $07:F581 retains this placement below the camera during the descent.
         if (ScriptedEntrance && Engine.WorldCameraLeftTop.Y.Floor() >= Origin.Y.Floor())
         {
@@ -224,6 +306,7 @@ public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShak
                     // $07:F3C7 does not reselect the windup on failure.
                     // $04:B94A wraps its last single-tick pose to tick zero.
                     poseTicks = 0;
+                    ScanWeapons();
                     DrawPose();
                     return;
                 }
@@ -272,6 +355,8 @@ public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShak
                 Enter(Phase.Ready, 112);
                 break;
         }
+        ScanWeapons();
+        if (MarkedToRemove || phase == Phase.Shattering) return;
         poseTicks++;
         DrawPose();
     }
