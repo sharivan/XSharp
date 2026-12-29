@@ -102,9 +102,13 @@ comparisons with the managed implementation.
   [charged Strike Chain](b51-jelly-chain.md) has consecutive hits.
 - **B167, X1 and X3.** In X1 compare [the last receiver row before a
   torpedo lock](b167-x1-homing-torpedo.md) with the [Electric Spark
-  reflection](b167-x1-electric-spark.md). In X3 check [the held orb
-  on visit one](b167-x3-ray.md) before testing [the second target
-  after a kill](b167-x3-ray-managed.md).
+  reflection](b167-x1-electric-spark.md). On [Mad Pecker](b167-x1-pecker.md)
+  check the amount, edge inclusion and number of callbacks separately.
+  In X3 check [the held orb on visit one](b167-x3-ray.md) before testing
+  [the second target after a kill](b167-x3-ray-managed.md). With
+  [Parasitic Bomb](b167-x3-bomb.md), inspect both parts of Earth
+  Commander on the visit immediately after capture. Compare the
+  [linked part and its peer](b167-x3-bomb-managed.md) before cleanup.
 - **B190–B193, X3.** Check [the pad-room return](b190-doppler-return.md)
   before checking [the dispenser's one-time read](b190-doppler-gate.md)
   and [the two panels](b190-doppler-panels.md). At the alarms,

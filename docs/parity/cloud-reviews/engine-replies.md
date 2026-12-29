@@ -5678,3 +5678,33 @@ For X2, check these three decisions in order.
   on those turns matches all 152 state, marker and timer samples.
   The isolated control first requests a slot at age 112. Its exact
   display in the recording is outside this window.
+
+### December 29 · B167 Mad Pecker contacts and linked Bomb targets
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+
+* **[X1 · Mad Pecker](b167-x1-pecker.md)**. At the first change to
+  HP, the default amount and overlap in `b278f85d` give different HP
+  histories in 22 of 32 cases and different survival outcomes in 16.
+  Supplying Standard leaves five histories and one outcome different.
+  Including the edges as well matches all 32 HP histories. Check slot
+  consumption independently. Presenting every eligible charged Torpedo
+  can debit two slots before the next visit. The 136 .NET 9 controls
+  exclude `X3GravityWellLightTests.cs` due to the unrelated unresolved
+  `StepGravityPlatform` call. They do not establish global touch order.
+* **[X3 · Parasitic Bomb](b167-x3-bomb.md)**. On Earth Commander,
+  check `+$38` and `+$33` at capture. The other part can already take
+  15 on the next visit, with column $1E and the original rectangle.
+  The body and rotor can exchange roles. On the substituted row 7,
+  $01:974E consumes a byte immediate at $01:9754, restores mode 2
+  and leaves both velocities unchanged. Test this case separately
+  from a row that occurs on the placed enemy.
+* **[X3 · Compiled capture](b167-x3-bomb-managed.md)**. Both
+  directions capture the correct first part in `b278f85d`. On body
+  capture the first mismatch is already at t4. The host relocates
+  the bomb to X 2481, reports column 30 and disables damage. The CPU
+  keeps X 2472 and column 8 on this visit. Restoring either 1 or 15
+  immediately before the receiver passes gives a 15-point event
+  but also breaks the captive too soon. Check the link lifetime
+  before changing the damage gate. The same build exclusion applies.
