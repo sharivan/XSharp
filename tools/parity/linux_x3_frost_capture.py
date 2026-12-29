@@ -18,14 +18,15 @@ live.MOVIES[CASE] = ("X3", "Frost Shield.bk2", ((1, LAST),))
 live.SITES[CASE] = origin.SITES
 
 
-def script(folder, mode):
+def script(folder, mode, *, terminal=True):
     registers = ("0x420B,0x420C,0x4300,0x4301,0x4302,0x4303,0x4304,0x4305,0x4306,\n"
                  "    0x09CE,0x09CC,0x00A1,0x00A2,0x00A4,0x00A6,0x1F22")
     banks = "0,0x060000,0x070000,0x080000,0x030000"
     require(registers in entry.TRANSFERS and banks in entry.TRANSFERS, "Review shared port filter")
     changes = entry.TRANSFERS.replace(registers, "0x420B,0x420C,0x4305,0x4306")
     changes = changes.replace(banks, "0,0x060000,0x080000")
-    return entry.script(folder, CASE, mode, screens=SCREENS, changes=changes)
+    text = entry.script(folder, CASE, mode, screens=SCREENS, changes=changes)
+    return live.audit.through_last_input(text) if terminal else text
 
 
 def checkpoints(folder, mode, scene, last):
@@ -40,7 +41,11 @@ def checkpoints(folder, mode, scene, last):
             live.digest(folder/"recording.bk2").upper() == live.reference(CASE)["movie_sha256"].upper(),
             "Unexpected core build or archive")
     lua = (folder/"read.lua").read_text(encoding="utf-8")
-    require(lua == script(folder.resolve(), mode), "Unexpected private observation script or mode")
+    # An earlier prefix-only capture used a stricter normal-speed pause assertion.
+    matches = lua == script(folder.resolve(), mode)
+    if last < LAST and not matches:
+        matches = lua == script(folder.resolve(), mode, terminal=False)
+    require(matches, "Unexpected private observation script or mode")
     with (folder/"domains.csv").open(encoding="ascii", newline="") as f:
         reader = csv.reader(f)
         header = next(reader)

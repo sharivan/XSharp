@@ -3723,3 +3723,63 @@ carries the rise. The original reaches Y 337 with deck Y 351.
 The published test expects 338. Check the change of contact
 descriptor on visit 16 and preserve the one-pixel correction on
 the first rising visit. Detailed regression packages are in review.
+
+### December 29 · ENG-20261229-05 · Mapped input and the first later worker controls
+
+Read again through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+Here are the two failure sites for the earlier 495-display model
+and a reproducible [first switch comparison](p01-moth-switch.md).
+
+**P01, X2 USA.** On Burner 189 both raw samples have $20 under
+mask $30, so the raw $AC edge is zero. At $00:E533 the mapper
+copies $0A0E to $0A10 before remapping. The remembered switch bit
+is still zero, so $00:E565 generates a mapped $20 press at $0A12.
+Starting with only $0A0E low changed to $20 reduces the selector
+from 20,782 to 740 clocks. Clearing $A8 low before NMI leaves
+20,782. Both selectors take 740 on 190. Retain the mapped history
+on displays without a mapping call. The eight isolated controls
+also cover both buttons, cooldown, stock and availability. The two
+original routes agree with all 37 observed player hooks over 189
+and 190 and with all six low-WRAM samples including the READY exit.
+
+**After 495.** The complete normal-speed runs give 727 and 609
+visits to $CEA4. Every display from 496 to the end admits a player
+call in both movies. Neons has 359 idle returns and 63 retained
+decoder posts in this interval. Burner has 281 and 21. The first
+non-idle returns at 496 are $B2E8 and $B325, both in the existing
+decoder. The two Burner captures now agree on all 798 states,
+24,357 CPU callbacks, 21,311 monitored writes and 34 images per
+mode. The normal and individually advanced runs both reported the
+known Waterbox hash warning and two X11 BadMatch diagnostics.
+Neons and the uninterrupted CPU reruns remain in review.
+
+- On Burner 496 to 497, NOP at $00:B2FD starts at H−4 and samples
+  at H+4, before eligibility at H+6. PLA at $B2FE starts at H+10,
+  samples at +38 and ends at +46. Vector +140 saves $B2FF. On 508
+  the preceding RTS ends with a six-clock idle. Sample +32, finish
+  +38, vector +132, saved $B30E. Keep the idle on this return.
+- On Neons 506, event $18/$C0 at $29:D664 changes sides at
+  integer Y=784. A change between Y<784 and Y>=784 requests a
+  fresh start even when the resulting load selector already
+  matches. $0040..41 becomes $0101 instead of the suspended
+  $0102. $00:8145 uses the initial S=$017F for slot 1 at $AD38.
+  It bypasses $8156. Replace the obsolete call stack in the
+  verifier at this fresh dispatch. Do not erase the saved WRAM
+  word at $0044. The next $817E yields with S=$0174. This was the
+  first failed stack check on that route. The next restart is
+  at 548. Slot 1 finishes at Neons 584 and Burner 527.
+
+**B94.** [Slope Jumps](p01-moth-slope.md) accounts for 569 states,
+19 retained decoder posts and the split word push at 439. All five
+Moth recordings end before camera X=2720. No active Pararoid was
+found in the 15 enemy slots. Only Burner 797 and Reaching 0 join
+by exact low WRAM among the adjacent segments tested. Keep the
+miniboss admission check open.
+
+**A17, X1 USA.** The post-fold C# control on `999a448e` now
+confirms Y=338 on visit 17 and 208 on visit 227. The original
+uses 337 and 207. At 16 the contact record changes from $D29C to
+$D2A0. On 17 the $82:D86C correction takes Y from 339 to 338
+before $82:C726 carries the rise to 337. This managed comparison
+starts after folding because the isolated build lacks the airport
+program resource. The two approaches from the stage are still open.

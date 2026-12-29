@@ -168,9 +168,9 @@ def effect(image, memory):
     return dict(checked=165*len(watched), setup=1, updates=164, draw=len(visible), release=188)
 
 
-def transfer_rows(ports):
+def transfer_rows(ports, end=END):
     """Keep only transfer lengths and control registers. Never access payload bytes."""
-    reg, result = {}, {i: [] for i in range(1, END+1)}
+    reg, result = {}, {i: [] for i in range(1, end+1)}
     for row in ports:
         addr, value = row["bus"] & 0xFFFF, row["value"]
         if 0x4300 <= addr <= 0x4306:
@@ -205,8 +205,8 @@ def check_list(vector, rti, commands):
             for (a, length, when), (b, size) in zip(commands, expected)), "Unexpected transfer list")
 
 
-def grouping(events):
-    groups = {i: [] for i in range(1, END+1)}
+def grouping(events, end=END):
+    groups = {i: [] for i in range(1, end+1)}
     for e in events:
         groups[e["frame"]].append(e)
     return groups

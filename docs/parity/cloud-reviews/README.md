@@ -29,6 +29,11 @@ comparisons with the managed implementation.
   [READY through 189](p01-moth-ready.md). Follow both routes to
   [display 495](p01-moth-gameplay.md) for the two blocked Neons
   updates and the eleven decoder continuations across both routes.
+  At 189 check [the first weapon switch](p01-moth-switch.md)
+  for the separate mapped and raw histories, the 20,042-clock
+  difference and eight CPU controls. For B94, [the last slope
+  approach](p01-moth-slope.md) locates the first missing 20 pixels
+  before admission and checks three fractional CX4 cases.
   Compare [the CX4 costs](p01-moth-cx4.md) with the compiled
   helpers and [the remaining 34 clocks at 483](p01-moth-interrupt.md#the-other-34-clocks-at-display-483)
   with [the first blocked camera scan](p01-moth-hold.md).

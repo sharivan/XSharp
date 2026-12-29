@@ -144,6 +144,17 @@ def inspect(movie, rom, firmware):
     return game, count
 
 
+def through_last_input(script):
+    """Permit a normal-speed auto-pause only on the actual final input. Stay read-only."""
+    old = 'assert(client.ispaused()==(STEP or i==0),"Unexpected pause status")'
+    require(script.count(old) == 1, "Review Lua pause guard")
+    new = ('assert(movie.getreadonly(),"Writable movie")\n'
+           ' local last=i==LAST and movie.length()==i\n'
+           ' assert(client.ispaused()==(STEP or i==0) or (last and not STEP and client.ispaused()),'
+           '"Unexpected pause status")')
+    return script.replace(old, new)
+
+
 def render(root, game, mode):
     require(mode in MODES and "]]" not in root.as_posix(), "Invalid mode or Lua path")
     values = dict(STEP="false" if mode == "normal" else "true", CORE=CORES[game],
