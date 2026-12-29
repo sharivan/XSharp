@@ -220,6 +220,31 @@ public sealed partial class X2TeleportPlayerTests
             ? "3C2B3E211CE6A4014251D2334A5C411DDBE02FD3E10E39A90567EEF9AC668279"
             : "55F38BFE0D0C0C94CC6710C57471D7A4E22A13923DD39BCD8CA58F8421B73D2D",
             entrants.Digest());
+        if (neons)
+        {
+            // The visible charge is released with jump after entering the
+            // air dash. The two action changes precede vertical movement.
+            Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + last - 70 + 1])));
+            var next = run.DispatchChargingPlayer(occupied, terrain, charge, armUpgrade);
+            Assert.Equal(22634, next.IntrinsicMasterCycles);
+            Assert.Equal(0x4E, run.Player.Mode);
+            Assert.Equal(0, run.Player.Substate);
+            Assert.Equal(0xA3F3, run.Player.Animation.ScriptAddress);
+            Assert.Equal(2, run.Player.Animation.Remaining);
+            Assert.Equal(0x52, run.Player.CachedFrame);
+            Assert.Equal(159011, run.Player.Motion.XRaw);
+            Assert.Equal(223521, run.Player.Motion.YRaw);
+            Assert.Equal(0x375, run.Player.Motion.VelocityX);
+            Assert.Equal(0x553, run.Player.Motion.VelocityY);
+            Assert.Equal(0x178, run.Player.Motion.AirSpeed);
+            Assert.Equal(0, charge.Snapshot.Phase);
+            Assert.Equal(1, run.Player.Arm.PaletteCountdown5A);
+            Assert.Equal(2, run.Player.Arm.Stock8E);
+            Assert.Equal(2, run.Player.Arm.Stock8F);
+            Assert.Null(next.ArmRequest);
+            var contact = run.ResolvePlayer(8, 0, terrain);
+            Assert.Equal(12044, contact.IntrinsicMasterCycles);
+        }
     }
 
     [Theory]

@@ -108,6 +108,34 @@ class SpawnDispatch(unittest.TestCase):
                     self.assertEqual((580 << 8) + (i + 1) * sign * 885, p.word(d + 5) * 256 + p.byte(d + 4))
                     self.assertEqual(927 * 256, p.word(d + 8) * 256 + p.byte(d + 7))
 
+                # $08:A7E7 jumps only on a new edge. Without it, $A7F6
+                # clears both velocity bytes after calling the same routine.
+                for pressed in (True, False):
+                    for countdown, index, palette in ((2, 4, 0), (1, 4, 5502), (1, 6, 5500)):
+                        q = Probe(self.image, db=6)
+                        q._ram = p._ram.copy()
+                        q._ports = p._ports.copy()
+                        q.a, q.x, q.y, q.s = p.a, p.x, p.y, p.s
+                        q.db, q.d, q.p = 6, 0, 0x30
+                        q.put(0xA8, 0x8000 | direction, 2)
+                        q.put(d + 0x36, direction | (0x4000 if pressed else 0xC000), 2)
+                        q.put(d + 0x5A, countdown)
+                        q.put(d + 0x82, index)
+                        q.run(0xE52E, limit=700)
+                        q.trace = PlayerTrace(q)
+                        q.run(0x089428, limit=16000)
+                        base = {1: 22634, 2: 22738, 12: 22714}[tap] + 10 * (sign < 0)
+                        self.assertEqual(base + palette + 128 * (not pressed), q.trace.clocks())
+                        self.assertEqual((0x004E, 0xA3F3, (sign * 885) & 65535,
+                                          0x553 if pressed else 0, 376),
+                                         tuple(q.word(d + k) for k in (2, 20, 26, 28, 0x5C)))
+                        self.assertEqual((2, 0x52, 0, 3 - countdown, 1, 1,
+                                          index ^ (2 if countdown == 1 else 0), 2, 2),
+                                         tuple(q.byte(d + k) for k in
+                                               (0x13, 0x17, 0x58, 0x5A, 0x5B, 0x7E, 0x82, 0x8E, 0x8F)))
+                        for k in (4, 5, 6, 7, 8, 9):
+                            self.assertEqual(p.byte(d + k), q.byte(d + k))
+
     def test_jump_and_dash_edges_during_a_stride_at_three_speeds(self):
         # $97DB runs after $BB8D. Without a new dash the stride velocity
         # selects the jump table and the first air step runs immediately.

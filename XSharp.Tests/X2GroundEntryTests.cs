@@ -109,6 +109,44 @@ public sealed class X2GroundEntryTests
         Assert.Equal((580 << 8) + 2 * speed, next.Player.Motion.XRaw);
         Assert.Equal(927 << 8, next.Player.Motion.YRaw);
         Assert.Equal(dash.Motion.VelocityY, next.Player.Motion.VelocityY);
+
+        // Release with and without a fresh jump edge. The direction
+        // timer, facing and palette clocks vary independently.
+        int baseWork = (right, time) switch
+        {
+            (true, 1) => 22634,
+            (true, 2) => 22738,
+            (true, 12) => 22714,
+            (false, 1) => 22644,
+            (false, 2) => 22748,
+            (false, 12) => 22724,
+            _ => throw new InvalidOperationException()
+        };
+        foreach (bool edge in new[] { true, false })
+        foreach (var (countdown, selector, work) in new (byte, byte, int)[] { (2, 4, 0), (1, 4, 5502), (1, 6, 5500) })
+        {
+            var stored = new X2BusterChargeControl();
+            stored.Restore(new(200, 10, 1, countdown, selector, 2, 2));
+            var release = input with { Held = (ushort)(direction | 0x8000), Pressed = (ushort)(edge ? 0x8000 : 0) };
+            var result = X2PlayerDispatchWorkPlanner.MeasureCharging(next.Player, release, Air, stored,
+                new X2GraphicsTransferQueue(), true);
+            Assert.Equal(baseWork + work + (edge ? 0 : 128), result.IntrinsicMasterCycles);
+            Assert.Equal(next.Player.Motion.XRaw, result.Player.Motion.XRaw);
+            Assert.Equal(next.Player.Motion.YRaw, result.Player.Motion.YRaw);
+            Assert.Equal(speed, result.Player.Motion.VelocityX);
+            Assert.Equal(edge ? 0x553 : 0, result.Player.Motion.VelocityY);
+            Assert.Equal(376, result.Player.Motion.AirSpeed);
+            Assert.Equal(0x4E, result.Player.Mode);
+            Assert.Equal(0, result.Player.Substate);
+            Assert.Equal(0xA3F3, result.Player.Animation.ScriptAddress);
+            Assert.Equal(0x52, result.Player.CachedFrame);
+            Assert.Equal(2, result.Player.Arm.Stock8E);
+            Assert.Equal(2, result.Player.Arm.Stock8F);
+            Assert.Equal(3 - countdown, result.Player.Arm.PaletteCountdown5A);
+            Assert.Equal(countdown == 1 ? selector ^ 2 : selector, result.Player.Arm.PaletteSelector82);
+            Assert.Equal(0, stored.Snapshot.Phase);
+            Assert.Null(result.ArmRequest);
+        }
     }
 
     [Theory]

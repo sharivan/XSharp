@@ -14,6 +14,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         X2BusterChargeControl charge, X2GraphicsTransferQueue queue, bool armUpgrade)
     {
         var before = charge.Snapshot;
+        if (armUpgrade && (input.Held & FireButton) == 0 && player.Mode == 0x54)
+            return ReleaseDashArm(player, input, readTile, charge, queue);
         if (before.Phase is not (4 or 6 or 8 or 10) || before.PaletteTimer == 0 ||
             (!armUpgrade && (before.Phase >= 8 || before.FirstStored != 0 || before.SecondStored != 0)) ||
             (input.Held & FireButton) == 0 || (input.Pressed & FireButton) != 0 ||
@@ -42,5 +44,65 @@ public static partial class X2PlayerDispatchWorkPlanner
         queue.Append(movement.Transfers);
         // Replace the ordinary $BBD1 slot, including the call instruction.
         return movement with { IntrinsicMasterCycles = movement.IntrinsicMasterCycles + work - 900 };
+    }
+
+    // $08:BD19 calls $BAA4 while the air dash is still current. Its
+    // new action $4A runs in this dispatch. $A7E7 tests a new jump edge.
+    // $BAB2 selects $4E for the next visit. Neither action moves X yet.
+    private static X2PlayerDispatchWork ReleaseDashArm(X2PlayerDispatchState player,
+        X2PlayerDispatchInput input, Func<ushort, ushort, byte> readTile,
+        X2BusterChargeControl charge, X2GraphicsTransferQueue queue)
+    {
+        var before = charge.Snapshot;
+        var motion = player.Motion;
+        bool right = (player.Flags11 & 0x40) != 0;
+        int direction = input.Held & (Left | Right);
+        if (player is not { Mode: 0x54, Substate: 1, Contacts2B: 0, Descriptor20: 0xB045 } ||
+            before is not { Phase: 10, FirstStored: 2, SecondStored: 2, PaletteLevel: 1, PaletteTimer: 1 or 2 } ||
+            input.Pressed is not (0 or JumpButton) || input.Held != (direction | JumpButton) ||
+            direction != (right ? Right : Left) || player.Shot != default || player.Arm != default ||
+            motion.SurfaceDrift != 0 || player.Wall.DashWindow56 != 0)
+            throw new NotSupportedException("Expected a fully stored X2 buster release during an unobstructed air dash jump.");
+        if ((uint)motion.XRaw > 0xFFFFFF || (uint)motion.YRaw > 0xFFFFFF || input.SmallSlots >> 40 != 0)
+            throw new ArgumentOutOfRangeException(nameof(player));
+        if (readTile((ushort)(motion.XRaw >> 8), unchecked((ushort)((motion.YRaw >> 8) + 8))) == 0x0E)
+            throw new NotSupportedException("Water entry requires bubble and splash work.");
+
+        var timers = player.Timers;
+        // $CEA4..946D, $BECC with a vacant buster, $9470..95CB and
+        // direction timers. $BBD1 includes the ordinary palette restore.
+        int clocks = 4340 + Facing(motion.VelocityX, player.Slope2E, right) + 740 + 560;
+        clocks += 204 + DirectionTimers(ref timers, direction, right, input.Pressed) + 658;
+        clocks += 7906 + (before.PaletteTimer == 1 ? 5502 - (before.PaletteIndex & 2) : 0);
+
+        // $9611..9631 and $A7BA..A7DF including the $C65A script load.
+        var animation = new X2PlayerAnimationClock();
+        animation.Set(0x29);
+        clocks += 128 + 310 + 1328;
+        // $AD75, $BAB2 and $947E..94C5. There is no $C65F decrement.
+        bool jumpEdge = (input.Pressed & JumpButton) != 0;
+        clocks += 80 + 492 + 200 + 996 + 148 + 500 + 116;
+        // With no edge the dash has already cleared the airborne jump
+        // bit. $A7ED..A7FA also clears the two velocity bytes after $AD75.
+        if (!jumpEdge) clocks += 128;
+        clocks += LoadFrame(animation, player.CachedFrame, out var transfers);
+        charge.Step(false, false, frozen: false, canFire: true, arms: true);
+        var after = charge.Snapshot;
+        var arm = new X2ArmDispatchState(1, after.SecondStored, 1, (byte)(player.Flags11 & 0x40),
+            PaletteTimer5B: after.PaletteLevel)
+        {
+            PaletteCountdown5A = after.PaletteTimer, PaletteSelector82 = after.PaletteIndex,
+            Stock8E = after.FirstStored
+        };
+        queue.RequestChargePalette();
+        queue.Append(transfers);
+        player = player with
+        {
+            Mode = 0x4E, Substate = 0, Timers = timers, Animation = animation.State,
+            CachedFrame = (byte)(animation.State.FrameFlags & 127),
+            Motion = motion with { VelocityY = (short)(jumpEdge ? 0x0553 : 0), AirSpeed = 0x0178, GravityY = 0x40 },
+            Arm = arm, Shot = new(0, after.Counter, after.Phase, 0)
+        };
+        return new(clocks, player, input.SmallSlots, null, null, transfers);
     }
 }

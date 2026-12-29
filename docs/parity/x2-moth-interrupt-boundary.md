@@ -868,6 +868,33 @@ complete actor timing and draw order still need their own comparisons.
 The player clock excludes actor work and remains separate from the
 uninterrupted display clock required for the column return.
 
+## Releasing fire with two arm shots stored during the air dash, 29 December
+
+On the first release after the held-fire prefix, $08:BD19 replaces
+action $54 with $4A before the current action dispatch. $08:A7CF loads
+the initial image, $08:AD75 restores air speed, and $08:BAB2 selects
+action $4E for the next update. Neither X nor Y moves on the release
+itself. The animation has already changed. No projectile has spawned.
+
+The [CPU controls](../../tools/parity/test_x2_spawn_dispatch.py) vary
+both directions, three tap counts, three palette states and whether
+jump is newly pressed. Holding jump from the preceding visit takes
+$08:A7ED through $08:A7FA, clears the vertical velocity and costs
+128 more master clocks than a fresh press. The fresh press keeps
+$0553. The palette update is independent, including the two-clock
+difference between the alternating reloads. The
+[managed controls](../../XSharp.Tests/X2GroundEntryTests.cs) check all
+36 combinations. Before separating the two branches, all six tap and
+facing cases failed on held jump.
+
+On Neons, player visit 240 takes 22,634 clocks before the late
+12,044-clock contact pass. X remains at (159011, 223521) in 1/256
+units. The next action starts at image $52, with both stocks intact.
+This extends only the player and contact checks. The actor digest
+through 239 and the Burner prefix through 152 remain separate.
+The $4E continuation and its first arm marker must precede any claim
+about the game-generated return on display 484.
+
 ## Limits and reproduction
 
 The approach still starts from a controlled encounter and the measured
