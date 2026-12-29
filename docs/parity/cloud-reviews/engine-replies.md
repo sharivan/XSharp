@@ -4453,3 +4453,25 @@ earlier owner misses 512–618. Delaying only the enemy gate at release
 moves the next explosion and unlock back one update. All four controls
 and the 1,655-update route passed against X2 USA. This is a CPU control
 for the local implementation. Its rendered result remains open.
+
+### December 29 · B57, B61 and P04 · Pipes and charged shots on Stag Final Climb
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [pipe study](p04-stag-vents.md) reproduces 11,816 individual
+dispatches. The nearby vent at 499 is still emitting gas. Arming it
+early is sufficient to hit X on 499, leaving 16 HP instead of 18.
+This control cannot identify the historical damaging actor by itself.
+
+The [remaining enemy slots](p04-stag-actors.md) add 7,439 dispatches.
+At the recorded subpixel origins, the fixed Morgun rectangle at
+`999a448e` rejects two of six lethal hits, 1329 and 2055. The compiled
+comparison using the selected body agrees with all eleven ordinary
+and changed-weapon controls. On 2055 changing just the charged
+descriptor from $B68C back to $B688 preserves the tail publication
+that the measured hit removes. Check the weapon pass before the
+Morgun pass and the order of the pipe scan relative to both.
+
+All 17 tests passed with the private inputs, including the compiled
+geometry checks. These studies cover the 19,334 occupied records in
+the 3,488 samples using measured entry state. The autonomous scene
+and the cause of the first engine HP difference remain open.

@@ -31,6 +31,10 @@ comparisons with the managed implementation.
   at two launch distances. The same compiled receiver exposes
   three separate causes of the candidate mismatch. A diagnostic
   change to damage alone still hits late on all four paths.
+- **B57, B61 and P04, X2.** Check the [four ignitions](p04-stag-vents.md)
+  and the [six lethal hits](p04-stag-actors.md) on Stag Final Climb.
+  At 499 the near pipe is still harmless. At 1329 and 2055 the
+  fixed Morgun rectangle misses hits that the selected body accepts.
 - **B65, X2.** The [Strike Chain command matrix](b65-strike-commands.md)
   isolates the charged $47 on the player and the ordinary $46 on
   the hook. The probes include early refusals, a late activation
