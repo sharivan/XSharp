@@ -48,6 +48,8 @@ public sealed class CrystalSnailControl
         public Request Requests;
         public byte Cue, SecondCue;
         public Burst? Shots;
+        // $07:C038 copies the center before $07:B696 sweeps the body.
+        public Motion? TrailSource;
     }
 
     public Phase State { get; private set; }
@@ -605,6 +607,7 @@ public sealed class CrystalSnailControl
             return;
         if ((input.Frame & 31) == 0)
             Cue(0x0B);
+        output.TrailSource = Position;
         output.Requests |= Request.ShellTrail;
     }
 

@@ -34,7 +34,12 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         ? 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32)
         : -100 + (slot.Address == 0 ? 0 : (slot.Address - 0x1318) / 64);
     protected override int? ObjectSubmissionIndex => slot.Address != 0 ? slot.Address : null;
-    protected override byte? OriginalObjectQueue => role == Role.Crystal ? (byte)0 : base.OriginalObjectQueue;
+    protected override byte? OriginalObjectQueue => role switch
+    {
+        Role.Crystal => 0,
+        Role.Trail => 6,
+        _ => base.OriginalObjectQueue
+    };
     public void OnWeaponDisplacement(Vector delta)
     {
         Projectile?.Displace(delta.X.Floor(), delta.Y.Floor());
@@ -48,7 +53,8 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
     [Precache]
     internal static void Precache() { }
 
-    private static CrystalSnailShot? Allocate(CrystalSnail boss, Role kind)
+    private static CrystalSnailShot? Allocate(CrystalSnail boss, Role kind,
+        CrystalSnailControl.Motion? source = null)
     {
         var pool = kind is Role.Eject or Role.Trail or Role.Shard
             ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
@@ -61,7 +67,7 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         actor.role = kind;
         actor.alternateSlot = ((actor.slot.Address - 0x1818) & 32) != 0;
         actor.owner = Engine.Entities.GetReferenceTo(boss);
-        var motion = boss.Control.Position;
+        var motion = source ?? boss.Control.Position;
         actor.Origin = actor.slot.ApplyFractions(CrystalSnail.FromQ8(motion.X, motion.Y));
         return actor;
     }
@@ -88,7 +94,7 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         }
         if ((flags & Request.EjectionEffect) != 0)
             Allocate(boss, Role.Eject)?.Spawn();
-        if ((flags & Request.ShellTrail) != 0 && Allocate(boss, Role.Trail) is { } trail)
+        if ((flags & Request.ShellTrail) != 0 && Allocate(boss, Role.Trail, actions.TrailSource) is { } trail)
         {
             var body = boss.Control;
             int index = ((body.Angle + body.SpinRate) & 511) >> 4;
@@ -124,7 +130,12 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = KillOnOffscreen = false;
         CanGoOutOfMapBounds = true;
         Visible = Animating = false;
-        if (role == Role.Trail) Velocity = trailVelocity;
+        if (role == Role.Trail)
+        {
+            Velocity = trailVelocity;
+            SetCurrentAnimationByName("Body", CrystalSnailAnimation.Pose(false, 19, 0));
+            Animating = false;
+        }
         Direction = (Projectile?.Right ?? Owner!.Control.Right) ? Direction.RIGHT : Direction.LEFT;
     }
 
