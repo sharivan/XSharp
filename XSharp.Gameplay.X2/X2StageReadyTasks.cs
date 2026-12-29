@@ -69,7 +69,7 @@ internal sealed class X2StageReadyTasks
             {
                 // $01:F1C6..F1F9. Forty visits, one self and two other
                 // occupied slots. Both other keys differ from this one.
-                handlers[i] = 76 + 46 + 40 * 180 - 6 + 110 + 2 * 210 + 172;
+                handlers[i] = X2SmallObjectWorkPlanner.StartPalette(i, 0b111).IntrinsicMasterCycles;
             }
             else
             {

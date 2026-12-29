@@ -345,6 +345,33 @@ class MothApproach(unittest.TestCase):
         path = ROOT / "x2-moth-stored-work.csv"
         self.assertEqual(path.read_text().splitlines(), list(stored_work(self.image)))
 
+    def test_palette_startup_uses_both_header_bytes_and_releases_duplicate_links(self):
+        for slot, occupied, matches, linked, expected in (
+                (0, 1, 0, True, 7598), (1, 3, 2, True, 7808), (1, 7, 2, True, 8018),
+                (39, (1 << 40) - 1, 0, False, 15788),
+                (1, 3, 1, False, 732), (1, 3, 1, True, 880), (0, 3, 2, True, 1170),
+                (0, 0x8D, 0x80, True, 2670), (0, 1 << 39 | 1, 1 << 39, False, 7862),
+                (0, 1 << 39 | 13, 1 << 39, True, 8430), (0, 1 << 39 | 3, 1 << 39 | 2, True, 1170)):
+            with self.subTest(slot=slot, occupied=occupied, matches=matches, linked=linked):
+                owner = 0x1818 + slot * 32
+                p = Probe(self.image, db=6, d=owner)
+                p.trace = PlayerTrace(p)
+                for i in range(40):
+                    if occupied & (1 << i):
+                        a = 0x1818 + i * 32
+                        p.put(a, 0x100, 2)
+                        p.put(a + 10, 0x2033 if matches & (1 << i) else 0x2133, 2)
+                p.put(owner, 1, 2)
+                p.put(owner + 10, 0x2033, 2)
+                if linked:
+                    p.put(owner + 12, 0xFA07, 2)
+                    p.put(0x7EFA07, 1)
+                p.run(0x01F1BB, limit=3000)
+                self.assertEqual(expected, sum(clocks(p)))
+                duplicate = bool(matches & ~(1 << slot))
+                self.assertEqual(0 if duplicate else 0x281, p.word(owner))
+                self.assertEqual(int(linked and not duplicate), p.byte(0x7EFA07))
+
     def test_camera_lock_and_palette_use_separate_pools_during_teleport(self):
         for busy in (0, 1, 7, 39, 40):
             with self.subTest(busy=busy):

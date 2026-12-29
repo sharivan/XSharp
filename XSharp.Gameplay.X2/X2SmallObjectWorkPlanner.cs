@@ -13,6 +13,36 @@ public readonly record struct X2WeatherWork(int IntrinsicMasterCycles, ushort Ne
 public static class X2SmallObjectWorkPlanner
 {
     /// <summary>
+    /// $01:F1BB..F1F9. Occupied includes both header bytes and the
+    /// calling slot. Matching contains slots with the same $33 selector.
+    /// The first matching peer retires the caller and clears its link.
+    /// </summary>
+    internal static (int IntrinsicMasterCycles, bool Retired) StartPalette(
+        int slot, ulong occupied, ulong matching = 0, bool linked = false)
+    {
+        if ((uint)slot >= 40) throw new ArgumentOutOfRangeException(nameof(slot));
+        ulong self = 1UL << slot;
+        if (occupied >= (1UL << 40) || (occupied & self) == 0)
+            throw new ArgumentOutOfRangeException(nameof(occupied));
+        if ((matching & ~occupied) != 0)
+            throw new ArgumentOutOfRangeException(nameof(matching));
+
+        int clocks = 76 + 46;
+        for (int i = 0; i < 40; i++)
+        {
+            ulong bit = 1UL << i;
+            if (bit == self)
+                clocks += 110;
+            else if ((matching & bit) != 0)
+                return (clocks + 304 + (linked ? 454 : 306), true);
+            else if ((occupied & bit) != 0)
+                clocks += 210;
+            clocks += 180;
+        }
+        return (clocks - 6 + 172, false);
+    }
+
+    /// <summary>
     /// $CF39 JSR $D008 through $D02C RTS. Supply one intrinsic interval per
     /// active JSL/RTS trampoline, starting at the handler entry through RTL.
     /// Do not include the scan, trampoline or hardware waits in those intervals.

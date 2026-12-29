@@ -16,6 +16,34 @@ public sealed class X2ActorPlacementTests
 
     private static byte[] Image() => File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
 
+    [Theory]
+    [InlineData(0, 1, 0, true, 7598, false)]
+    [InlineData(1, 3, 2, true, 7808, false)]
+    [InlineData(1, 7, 2, true, 8018, false)]
+    [InlineData(39, 0xFFFFFFFFFFL, 0, false, 15788, false)]
+    [InlineData(1, 3, 1, false, 732, true)]
+    [InlineData(1, 3, 1, true, 880, true)]
+    [InlineData(0, 3, 2, true, 1170, true)]
+    [InlineData(0, 0x8D, 0x80, true, 2670, true)]
+    [InlineData(0, 0x8000000001L, 0x8000000000L, false, 7862, true)]
+    [InlineData(0, 0x800000000DL, 0x8000000000L, true, 8430, true)]
+    [InlineData(0, 0x8000000003L, 0x8000000002L, true, 1170, true)]
+    public void PaletteStartupSearchStopsAtTheFirstMatchingPeer(int slot, long occupied, long same,
+        bool linked, int clocks, bool retired)
+    {
+        Assert.Equal((clocks, retired), X2SmallObjectWorkPlanner.StartPalette(
+            slot, (ulong)occupied, (ulong)same, linked));
+    }
+
+    [Fact]
+    public void PaletteStartupRequiresAnActiveOwnerAndValidPeerMask()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => X2SmallObjectWorkPlanner.StartPalette(40, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => X2SmallObjectWorkPlanner.StartPalette(1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => X2SmallObjectWorkPlanner.StartPalette(0, 1, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => X2SmallObjectWorkPlanner.StartPalette(0, 1UL << 40 | 1));
+    }
+
     [StageFact]
     public void AnEarlyVerticalSearchPlacesThePaletteAfterTheCameraLock()
     {
