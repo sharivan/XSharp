@@ -88,6 +88,9 @@ public sealed partial class DemoController
             return false;
         PresentedX3PauseReturnBrightness = x3PauseReturn.Brightness;
         x3PauseReturn.Advance();
+        // $00:CB35..CB45 restores the saved draw gates before the fade.
+        if (x3PauseReturn.Snapshot.Frame == x3PauseReturn.Timing.ClosingFadeInFirst - 1)
+            player.X3Followers?.RestoreGates();
         if (x3PauseReturn.Phase == NativePauseMenuPhase.Gameplay)
         {
             x3PauseReturn = null;

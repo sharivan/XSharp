@@ -393,6 +393,7 @@ namespace XSharp.Engine
                 player.RestoreX2ArmorFollowers(start.PlayerInitialized && !start.LoadingCheckpoint ? ram : default, PlayerArmorEquipment);
             if (start.Game == OriginalGame.X3)
             {
+                player.RestoreX3ArmorFollowers(start.PlayerInitialized && !start.LoadingCheckpoint ? ram : default, PlayerArmorEquipment);
                 player.AlignX3TaskClock(ram[0x9CB]);
                 player.AlignX3LogicClock(ram[0x9CC]);
                 SnesObjectPoolController.X3EnemyProjectiles(this)?.Pool.RestoreVacantRecords(ram);
@@ -669,6 +670,7 @@ namespace XSharp.Engine.Entities
 
         internal void BeginImportedTeleport()
         {
+            SeedX3ArmorFollowers();
             Direction = Direction.RIGHT;
             spawning = true;
             spawnSoundPlayed = false;

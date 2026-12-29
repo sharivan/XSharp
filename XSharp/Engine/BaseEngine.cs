@@ -3625,6 +3625,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // visits, before the ordinary world and camera loop resumes.
         if (nextFrame || Demo.ImportingX2Ready && Demo.ReadyRemaining is -1 or -2)
             Player?.AdvanceX2ArmorFollowers();
+        if (nextFrame || Demo.ImportingX3Ready && Demo.ReadyRemaining is -1 or -2)
+            Player?.AdvanceX3ArmorFollowers(reloadArrival: Demo.ImportingX3Ready && Demo.ReadyRemaining == -2);
         CompleteDemoFrame();
     }
 

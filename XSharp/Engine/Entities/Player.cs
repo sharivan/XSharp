@@ -1775,6 +1775,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         pendingX3ProjectileRecoil = null;
         CapturePhysics(Engine.PlayerPhysics);
         SeedX2ArmorFollowers();
+        SeedX3ArmorFollowers();
         base.OnSpawn();
         iceSlopeSpeed = iceFloorSpeed = 0;
 

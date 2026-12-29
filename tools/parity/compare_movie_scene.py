@@ -804,6 +804,9 @@ def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=
                 if identity['game'] == 'x2':
                     from movie_scene_armor_x2 import include_followers
                     actors = include_followers(actors, row['player'])
+                elif identity['game'] == 'x3':
+                    from movie_scene_armor_x3 import include_followers
+                    actors = include_followers(actors, row['player'])
                 player = row['player'] if row['other']['timing'].get('dispatched') is not False else None
                 actor_comparison.observe(frame, actors, data, player)
             if observer is not None:

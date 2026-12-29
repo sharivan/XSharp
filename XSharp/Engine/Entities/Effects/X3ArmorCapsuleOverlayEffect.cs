@@ -119,6 +119,7 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
             if (CapsuleOwner is { } capsule) capsule.GrantConfiguredReward();
             else if (control.HyperChip) Engine.TryAcquireX3HyperChip();
             else Engine.TryAcquireX3ArmorCapsule(control.Part, control.Enhanced);
+            if (!control.HyperChip && !control.Enhanced) player.X3ArmorReward(control.Part);
         }
         if (step.Remove) Kill();
     }
