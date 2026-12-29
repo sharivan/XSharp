@@ -772,3 +772,57 @@ under the altered history. Those are controlled CPU and projection
 observations with two supplied inputs at 5032. The focused regression
 does not replay those later owners, establish continuous interrupt
 timing at 733–734 or compare every actor and layer in the movie.
+
+## Ordinary camera work before the event scan
+
+The ordinary task now isolates both camera calls from the measured
+prefix. [The exporter](../../tools/parity/x3_task_work.py) saves the
+two camera records and the current and prior player coordinates before
+`$00:DFC6`. The [C# model](../../XSharpShared/Engine/Parity/X3CameraVisitClock.cs)
+predicts follow, clamping, the corresponding player correction,
+secondary scroll, page handling and both strip builders. Each interval
+ends at its own RTS. The caller still pays for the JSRs and the
+intervening `$00:DD27` call. Transfer payload and CPU work are distinct.
+
+The [synthetic calls](../../tools/parity/test_x3_camera_visit_work.py)
+cover 76 inputs against the original program. In one control the strip
+builders alone account for 61,258 master clocks. The primary and
+secondary paths contribute another 3,842 and 1,510, giving 66,610.
+The same pair of uploads can follow different camera paths. Unsupported
+camera modes, forced rows and the fall into the player death service
+are outside this model.
+
+The private checks compare all 128 output bytes of the two camera
+records, the player's corrected X and the recombined CPU prefix. The
+final words and expected duration only enter the assertions. All 25
+Frost Shield, eight Catfish Begin and eight Catfish Climb projections
+agree with the prior visits. The table shows representative CPU master
+clocks, excluding hardware stalls.
+
+| Input | Camera | Other measured work | Prefix |
+| --- | ---: | ---: | ---: |
+| Frost 722 | 64,470 | 189,074 | 253,544 |
+| Frost 732 | 8,638 | 202,162 | 210,800 |
+| Frost 733 | 64,470 | 213,836 | 278,306 |
+| Frost 735 | 8,638 | 202,228 | 210,866 |
+| Frost 789 | 8,638 | 249,778 | 258,416 |
+| Frost 827 | 64,470 | 212,414 | 276,884 |
+| Catfish Begin 537 | 132,798 | 144,442 | 277,240 |
+| Catfish Climb 154 | 63,976 | 212,842 | 276,818 |
+
+The same camera cost occurs on both sides of the Frost boundary. A
+controller return still depends on the incoming CPU phase, all the
+other walkers and the interrupt path. In the packaged replay X and the
+logic counter agree through 733 at the walk boundary. The original
+holds X at 483,469 subpixels and counter 234 at 734. The host advances
+to 483,845 and 235. This projection leaves the live scheduler open.
+Older private inputs without a camera projection retain their measured
+prefix. They cannot validate these two calls independently.
+
+The existing private commands above also exercise this projection.
+For the standalone camera inputs run
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_camera_visit_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3CameraVisitClock|FullyQualifiedName~X3CameraStripClock|FullyQualifiedName~X3TaskClockCapture'
+```

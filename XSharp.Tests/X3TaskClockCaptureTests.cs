@@ -25,9 +25,12 @@ public sealed class X3TaskClockCaptureTests
         }
     }
 
+    private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
+        byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected);
+
     private sealed record TaskInput(int Sample, long Start, int H, int V, bool Odd, int Front, byte[] Memory,
         byte[] Links, ushort? First, ushort? Second, long Camera, int Pages, int Reads, long Poll,
-        int Pc, int Stack, bool Held, long Vector, long Next, ushort[]? Joy);
+        int Pc, int Stack, bool Held, long Vector, long Next, ushort[]? Joy, CameraInput? CameraVisit = null);
 
     private static IEnumerable<TaskInput> Read(string movie, string file) =>
         File.ReadLines(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")!, movie, file))
@@ -49,10 +52,33 @@ public sealed class X3TaskClockCaptureTests
         return markers;
     }
 
+    // The optional projection splits $DFC6 and $E0C6 out of the
+    // instruction count. Neither final plane nor the expected total
+    // participates in the prediction.
+    private static int FrontWork(TaskInput input)
+    {
+        if (input.CameraVisit is not { } visit) return input.Front;
+        var ram = new byte[8192];
+        void Put(int at, ushort value) => System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(at), value);
+        Put(0x9DD, visit.X);
+        Put(0x9E0, visit.Y);
+        Put(0x9FA, visit.PreviousX);
+        Put(0x9FC, visit.PreviousY);
+        ram[0x9FF] = visit.Health;
+        Assert.Equal(128, visit.Planes.Length);
+        visit.Planes.CopyTo(ram, 0x1E58);
+        var camera = X3CameraVisitClock.Advance(ram);
+        int predicted = visit.Other + camera.CpuMasterCycles;
+        Assert.Equal(visit.Expected, ram[0x1E58..0x1ED8]);
+        Assert.Equal(visit.NextX, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0x9DD)));
+        Assert.Equal(input.Front, predicted);
+        return predicted;
+    }
+
     private static X3SpriteTaskResume Run(TaskInput input, SnesNtscCpuClock clock, byte[] image,
         bool resident = true)
     {
-        Assert.Equal(0, clock.AdvanceCpuWork(input.Front).VBlankEdges);
+        Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input)).VBlankEdges);
         if (input.Camera != 0)
             Assert.Equal(input.Camera, clock.MasterCycles);
         Assert.Equal(8192, input.Memory.Length);
@@ -210,7 +236,7 @@ public sealed class X3TaskClockCaptureTests
         var inputs = Read("Frost Shield", "visits.jsonl").ToDictionary(row => row.Sample);
         X3TaskReturn Stop(TaskInput input, SnesNtscCpuClock clock)
         {
-            Assert.Equal(0, clock.AdvanceCpuWork(input.Front).VBlankEdges);
+            Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input)).VBlankEdges);
             return X3TaskReturnClock.AcknowledgeFromCameraEvents(clock, input.Memory, Markers(input), new(image));
         }
 

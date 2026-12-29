@@ -44,19 +44,52 @@ def memory(p, start, count):
     return bytes(p._ram.get(0x7E0000 + i, 0) for i in range(start, start + count))
 
 
-def prefix(p, first, second):
+class CameraTrace(PlayerTrace):
+    """Separate ordinary camera work from the remaining actor prefix."""
+
+    def __init__(self, cpu):
+        super().__init__(cpu)
+        self.camera = None
+
+    def append(self, address):
+        p = self.cpu
+        if address == 0xDFC6:
+            require(self.camera is None and not p.byte(0x1F2B), "Repeated or gated primary camera")
+            self.camera = dict(X=p.word(0x9DD), Y=p.word(0x9E0), PreviousX=p.word(0x9FA),
+                               PreviousY=p.word(0x9FC), Health=p.byte(0x9FF),
+                               Planes=b64encode(memory(p, 0x1E58, 128)).decode("ascii"))
+        elif address == 0xE0F2:
+            require(self.camera is not None, "Secondary camera without ordinary primary")
+            self.camera.update(NextX=p.word(0x9DD),
+                               Expected=b64encode(memory(p, 0x1E58, 128)).decode("ascii"))
+        super().append(address)
+
+    def other_work(self, clocks):
+        require(self.camera is not None and "Expected" in self.camera, "Missing camera visits")
+        first, end, second, finish = [self.index(pc) for pc in (0xDFC6, 0xDFFD, 0xE0C6, 0xE0F2)]
+        require(first < end < second < finish, "Unexpected camera dispatch order")
+        # Retain the three caller JSRs and $DD27 between the planes.
+        return sum(clocks[:first]) + sum(clocks[end+1:second]) + sum(clocks[finish+1:])
+
+
+def prefix(p, first, second, *, project_camera=False):
     require(p.s == 0x13D and p.d == 0 and p.db == 6 and p.p & 0x34 == 0x34 and
             p.word(0x30) == 3 and p.byte(0x9CE) == 255 and not p.calls, "Expected the active main task")
     p.entries.clear()
-    p.trace = PlayerTrace(p)
+    p.trace = CameraTrace(p) if project_camera else PlayerTrace(p)
     p.run(0x9987, stop=(0x9C54,), limit=45000)
-    clocks = sum(cost(*op, dest) for op, dest in zip(p.trace.operations, p.trace[1:] + [p.pc]))
+    costs = (cost(*op, dest) for op, dest in zip(p.trace.operations, p.trace[1:] + [p.pc]))
+    extra = {}
+    if project_camera:
+        costs = list(costs)
+        extra["CameraVisit"] = dict(p.trace.camera, Other=p.trace.other_work(costs))
+    clocks = sum(costs)
     require(p.pc == 0x9C54 and p.s == 0x13B and p.word(0x13C) == 0x998B and
             not any((a & 0xFFFF) == 0x420B for a, _ in p.writes), "Unsupported main task work")
     p.trace = []
     linked = bytes(p.byte(0x7EFA02 + 5 * i) for i in range(151))
     return dict(Front=clocks, Memory=b64encode(memory(p, 0, 8192)).decode("ascii"),
-                Links=b64encode(linked).decode("ascii"), First=first, Second=second)
+                Links=b64encode(linked).decode("ascii"), First=first, Second=second, **extra)
 
 
 def visits(folder, ref, events, beam, image, pad):
@@ -72,7 +105,7 @@ def visits(folder, ref, events, beam, image, pad):
             p.s, p.p, p.a, p.x, p.y, p.d, p.db = start.sp, start.p, start.a, start.x, start.y, start.d, start.b
             require((p.byte(0x9CB), p.byte(0x9CC), p.byte(0x9CF)) == (start.task, start.logic, start.nmi),
                     "Unexpected task snapshot")
-            state = prefix(p, pad[n+1], pad[n+2])
+            state = prefix(p, pad[n+1], pad[n+2], project_camera=True)
             following = starts[index+1]
             require(following.frame == n + 1 + bool(vector.post), "Incomplete return interval")
             joy = unpack_from("<HHH", stream.read(RAM), 0xA8)
