@@ -61,12 +61,38 @@ internal static class X2CapsuleDialoguePresentation
         }
     }
 
+    private static Stream OpenRematchProgram() =>
+        typeof(X2CapsuleDialoguePresentation).Assembly.GetManifestResourceStream("Levels/X2/RematchExit.bin");
+
+    internal static bool HasRematchProgram
+    {
+        get
+        {
+            using var stream = OpenRematchProgram();
+            return stream != null;
+        }
+    }
+
+    internal static void AddRematchProgram(Data data)
+    {
+        using var source = OpenRematchProgram();
+        if (source == null) return;
+        byte[] program = new byte[244];
+        source.ReadExactly(program);
+        if (source.ReadByte() >= 0 || Convert.ToHexString(SHA256.HashData(program)) !=
+            "BCBC757D193D0BB7FE3844100E4E4F70EDA8FBFABC505A243F0BA56DC70A278B")
+            throw new InvalidDataException("Invalid X2 rematch dialogue.");
+        _ = new X3CapsuleDialogueTextControl(program);
+        data.Programs.Add(0x30, program);
+    }
+
     internal static void Precache(BaseEngine engine)
     {
         static byte[] Bytes(BaseEngine engine, string path)
         { using var source = engine.OpenAssetForPrecache(path); using var buffer = new MemoryStream(); source.CopyTo(buffer); return buffer.ToArray(); }
         using var manifest = engine.OpenAssetForPrecache("Capsules/X2/ArmorCapsuleDialogueX2.json");
         var data = Read(manifest, Bytes(engine, "Capsules/X2/ArmorCapsuleFontX2.bin"), Bytes(engine, "Capsules/X2/ArmorCapsuleTextPaletteX2.bin"));
+        AddRematchProgram(data);
         if (engine.AssetExistsForPrecache(FortressPrograms))
         {
             using var messages = engine.OpenAssetForPrecache(FortressPrograms);

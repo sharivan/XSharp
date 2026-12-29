@@ -4,6 +4,7 @@
     <ParameterGroup>
       <Source ParameterType="System.String" Required="true" />
       <Destination ParameterType="System.String" Required="true" />
+      <Message ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
       <Using Namespace="System.IO" />
@@ -31,7 +32,19 @@
                 "5FC0E1CEAB7DB9E06C021B954BE4552CB16671DE9A27319E0EB392B332CD2F7D")
                 throw new InvalidDataException("Unsupported X2 rematch checkpoint data.");
         Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        // $02:E7B4, message $30 uses two consecutive directory entries.
+        const int messages = 0x27D800;
+        int start = word(messages + 0x30 * 2), length = word(messages + 0x31 * 2) - start;
+        if (start != 0xF5F1 || length != 244)
+            throw new InvalidDataException("Unsupported X2 rematch exit program.");
+        var program = new byte[length];
+        Array.Copy(rom, offset(0x270000 | start), program, 0, length);
+        using (var sha = SHA256.Create())
+            if (BitConverter.ToString(sha.ComputeHash(program)).Replace("-", "") !=
+                "BCBC757D193D0BB7FE3844100E4E4F70EDA8FBFABC505A243F0BA56DC70A278B")
+                throw new InvalidDataException("Invalid X2 rematch exit program.");
         File.WriteAllBytes(Destination, rows);
+        File.WriteAllBytes(Message, program);
       ]]></Code>
     </Task>
   </UsingTask>
@@ -42,10 +55,13 @@
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)X2RematchRooms.bin" LogicalName="Levels/X2/RematchRooms.bin" />
       <FileWrites Include="$(IntermediateOutputPath)X2RematchRooms.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)X2RematchExit.bin" LogicalName="Levels/X2/RematchExit.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X2RematchExit.bin" />
     </ItemGroup>
   </Target>
   <Target Name="ReadX2RematchRooms" Inputs="$(X2RematchSource);$(MSBuildThisFileFullPath)"
-          Outputs="$(IntermediateOutputPath)X2RematchRooms.bin">
-    <ExtractX2RematchRooms Source="$(X2RematchSource)" Destination="$(IntermediateOutputPath)X2RematchRooms.bin" />
+          Outputs="$(IntermediateOutputPath)X2RematchRooms.bin;$(IntermediateOutputPath)X2RematchExit.bin">
+    <ExtractX2RematchRooms Source="$(X2RematchSource)" Destination="$(IntermediateOutputPath)X2RematchRooms.bin"
+                          Message="$(IntermediateOutputPath)X2RematchExit.bin" />
   </Target>
 </Project>

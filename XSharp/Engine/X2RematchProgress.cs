@@ -2,6 +2,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Games;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
@@ -39,6 +40,25 @@ public abstract partial class BaseEngine
         // $00:99BD even returns an entrance death to the hub. An old
         // package without the additional checkpoint must still load.
         return checkpoints is { Count: > 1 } ? (ushort)1 : point;
+    }
+
+    internal void PlaceX2RematchExit(Vector origin)
+    {
+        if (CurrentGame != OriginalGame.X2 || CurrentStage != 12 || checkpoints is not { Count: > 1 }) return;
+        var exit = Entities.Create<X2RematchExit>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+        exit.Place(respawnable: false);
+    }
+
+    internal void FinishX2Rematches(Player player)
+    {
+        if (CurrentGame != OriginalGame.X2 || CurrentStage != 12 || player != Player || player.StageExitActive ||
+            !player.Alive || player.Dying || player.Health <= 0) return;
+        // $2A:EFF2 increments $1F36 and writes $1FAE, leaving the
+        // checkpoint selector alone. $00:9938 then starts the room timer.
+        if (GameManager?.Context is CampaignContext campaign) campaign.NativeStageVariant = 4;
+        if (CurrentLevelDefinition != null) GameManager?.CompleteStage(CurrentLevelDefinition.Id);
+        player.X2VictoryBypass = SkipX2VictoryPose();
+        player.BeginX2Victory();
     }
 
     internal void PlaceX2RematchPad(byte selector, Vector origin)

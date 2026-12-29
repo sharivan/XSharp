@@ -30,6 +30,31 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
     [NotSerializable] private int[] row;
     public static bool HasPreparedMessage(BaseEngine engine, byte id) =>
         X2CapsuleDialoguePresentation.HasProgram(engine, id);
+    // $02:E7B4 uses the same scene pool for the hub and three fortress
+    // defeat messages. The request does not preempt an active window.
+    public static EntityReference<X2CapsuleDialogueHUD> RequestFortressMessage(BaseEngine engine, byte message)
+    {
+        if (message != 0x30 && message is < 0x38 or > 0x3A) throw new ArgumentOutOfRangeException(nameof(message));
+        if (!X2CapsuleDialogueHUD.HasPreparedMessage(engine, message)) return null;
+        // The text task and its previous palette are global. Retain a
+        // live window when the caller would otherwise poll its busy bit.
+        foreach (var active in engine.Entities.OfType<X2CapsuleDialogueHUD>())
+            if (!active.MarkedToRemove && (active.Alive || active.Spawning))
+                return engine.Entities.GetReferenceTo(active);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40);
+        if (!pool.Pool.HasFree || !engine.Entities.TryCreate<X2CapsuleDialogueHUD>(out var hud,
+            new { InitialMessageId = message, Layer = 0 })) return null;
+        if (!pool.TryReserveUntilDeath(hud.Target, out _))
+            throw new InvalidOperationException("The checked X2 dialogue slot became unavailable.");
+        hud.Target.Spawn();
+        return hud;
+    }
+
+    // $02:E642 clears the busy bit one visit before freeing the slot.
+    public static bool FortressMessageOpen(EntityReference<X2CapsuleDialogueHUD> reference) =>
+        reference?.Target is { MarkedToRemove: false } hud &&
+        (hud.Spawning || hud.Alive && hud.DialogueSignals.Printing);
+
     public byte InitialMessageId { get; set; } = 0x0B;
     public Keys? InputOverride { get; set; }
     public bool TextTaskRunsFirst { get; set; }
@@ -80,7 +105,7 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
         var step = text.Advance(input); canvas.Apply(step.Commands);
         mouth = text.Snapshot.Mouth; visible = text.Snapshot.Visible;
         if (step.SoundCommand is { } sound) Engine.PlayNativeSound(OriginalGame.X2, sound,
-            InitialMessageId is >= 0x38 and <= 0x3A ? "Fortress dialogue" : "Armor capsule text", GetType().FullName);
+            InitialMessageId is 0x30 or >= 0x38 and <= 0x3A ? "Fortress dialogue" : "Armor capsule text", GetType().FullName);
     }
     public override void Render(IRenderTarget target)
     {

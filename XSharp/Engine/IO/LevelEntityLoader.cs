@@ -195,6 +195,13 @@ internal static class LevelEntityLoader
                     result.Add(engine => engine.Content.TryCreateEntity("logic_x2_assembly_marker", engine, marker, out _));
                     continue;
                 }
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 12 && type == 0 &&
+                    record.GetProperty("id").GetInt32() == 0x0E && record.GetProperty("subtype").GetInt32() == 0)
+                {
+                    var target = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.PlaceX2RematchExit(target));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 12 && type == 1 &&
                     record.GetProperty("id").GetInt32() == 0x40 && record.GetProperty("subtype").TryGetByte(out byte pad) &&
                     Entities.Objects.X2RematchPad.IsSelector(pad))
