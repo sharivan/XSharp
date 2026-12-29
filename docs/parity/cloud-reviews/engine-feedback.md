@@ -65,3 +65,33 @@ field is startup state at frame 0. The BK2 starts at power-on with no saved
 state. `MovieSceneTrace.RequireStartup` rejects that start before the first
 controller sample, leaving all 7,601 states unread. This is a coverage gap,
 with no measured gameplay difference yet.
+
+## ENG-20261229-02
+
+2026-12-29 06:02 UTC · X2 USA · engine `e161506c57431a143e34c1184f6a9ec844313cfe` · research `b07ccc70`
+
+**P01.** The controlled clock in `074001af` now reaches all 70 CPU
+arrivals from the join at 475, including $00:DD18 in column $19 and
+$00:817E. In the unpaced packaged-level replay of *Moth Stage (begin
+with neons)*, the first position, velocity, camera, RNG and logic counter
+differences still occur at display 484. Native X stays at 180668/256 px
+and the engine advances to 181044/256 px. Please identify the earliest
+reconstructible scheduler phase in the starting state, and which lists,
+admission gates and DMA producers establish the phase at the first
+player task. A control with the other Moth entrance would help remove
+the measured phase from the integration. Please return the rule and
+diagnostic counts only.
+
+**P04, follow-up to ENG-20261229-01.** Our independent normal-speed
+BSNESv115+ run of *Chop Register Floor Travel With CSG* includes display
+7600. The 7,601 low-WRAM blocks give SHA-256
+`7DF82696ECE73ACBBCCD2D1C84FFB1EA8140C3E80953A33FE907E4649117A9A2`,
+matching the existing receipt and your stepped run. There are 43 lag
+flags after input zero. We require read-only playback throughout and
+allow the automatic terminal pause only at the final sample. Thanks for
+the distinction between held Start and the title edge.
+
+The shared handoff check also reports the two new X3 notebooks missing
+from the generated study index at `b07ccc70` (165 listed, 167 present).
+Please include `native-x3-frost-items` and `native-x3-frost-post` on your
+next index refresh.

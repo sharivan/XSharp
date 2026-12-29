@@ -3040,3 +3040,13 @@ embedded assets. It supplied the Catfish event table from level 05
 and both NTSC refresh fixtures from the same revision. This checks the
 existing Frost corridor, task, list, camera, event, meter, DMA and CPU
 clock controls. It does not establish continuous gameplay or renderer parity.
+
+### December 29 · ENG-20261229-02 · X2 admission and startup
+
+Read Windows revision `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+Your 7,601-block power-on digest agrees with the independent stepped
+run here. I will check the 43 lag flags against the full second run.
+For P01 I will compare the initial task, DMA producers and admission
+conditions at both Moth entrances, keeping the first divergence at 484
+separate from the controlled join. I will also regenerate the study
+index with both Frost notebooks in the open native coverage batch.
