@@ -4,10 +4,12 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
+using static XSharp.Tests.DopplerStageRoute;
 
 namespace XSharp.Tests;
 
@@ -26,7 +28,7 @@ public sealed class DoctorDopplerStageTests
         Assert.False(doctor.Flash.Active);
         Assert.True(engine.Content.TryCreate(OriginalGame.X3, 0x48, engine, 2, doctor.Origin, out var unsupported));
         Assert.Null(unsupported);
-        WaitForFloor(stage);
+        ReachFloor(stage);
         Assert.True(engine.TryEnterDopplerRoom(8));
         for (int i = 0; i < 120 && !engine.BossBattle; i++) stage.Tick();
         var refight = Assert.IsType<CrushCrawfish>(engine.Boss);
@@ -36,37 +38,24 @@ public sealed class DoctorDopplerStageTests
         Assert.True(refight.Alive);
     }
 
-    private static void WaitForFloor(PackagedStage stage)
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void TheDoorRunsTheDoctorSceneAndOnlyTheReplyEndsTheBattle(bool originalSlots, bool levelTest)
     {
-        for (int i = 0; i < 360 && stage.Game.Player is not
-            { Alive: true, PlayerSpawning: false, State: PlayerState.STAND }; i++) stage.Tick();
-        Assert.Equal(PlayerState.STAND, stage.Game.Player.State);
-    }
-
-    [Fact]
-    public void TheDoorRunsTheDoctorSceneAndOnlyTheReplyEndsTheBattle()
-    {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true);
-        stage.LoadX3(12, 2);
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        stage.LoadX3(12, 2, levelTest);
         var engine = stage.Game;
+        if (levelTest)
+        {
+            var manager = Assert.IsType<LevelTestGameManager>(engine.GameManager);
+            Assert.Equal((ushort)2, manager.InitialCheckpoint);
+        }
+        else Assert.IsType<CampaignGameManager>(engine.GameManager);
         var doctor = Assert.IsType<DoctorDoppler>(engine.Boss);
-        WaitForFloor(stage);
-        // Supply the door handoff. Let the camera column admit the helper
-        // before the locked camera and second door start the encounter.
-        engine.Camera.FocusOn = null;
-        // Actor $48/01 is at x=2512. Scan its entering 32-pixel column
-        // before entering the room. A camera jump past it skips the marker.
-        engine.Player.Origin = (2336, 1207);
-        engine.Camera.SetOrigin(2336, 1152, false);
-        stage.Tick();
-        engine.Player.Origin = (2368, 1207);
-        engine.Camera.SetOrigin(2368, 1152, false);
-        for (int i = 0; i < 10 && !doctor.Flash.Active; i++) stage.Tick();
-        Assert.Equal(new StagePaletteFlashStep(0, StagePaletteDirection.FromBlack), doctor.Flash);
-        engine.Player.Origin = (2624, 1207);
-        engine.Camera.SetOrigin(2688, 1152, false);
-        engine.StartBossBattle();
-        Assert.True(engine.BossBattle);
+        ReachFloor(stage);
+        EnterChamber(stage);
         var seen = new HashSet<DopplerScene>();
         bool lens = false;
         int openings = 0, replies = 0;
