@@ -10,7 +10,8 @@ public readonly record struct X2ArmFlightActor(ushort Address, byte Variant, ush
     byte Flags, int HandlerMasterCycles, bool Submitted)
 {
     public int Priority => Submitted ? (Selector >> 1) + 1 : -1;
-    public X2Cx4SpriteRecord Sprite => new(0x54, Image, Flags, (ushort)(YRaw >> 8));
+    public byte Group { get; init; } = 0x54;
+    public X2Cx4SpriteRecord Sprite => new(Group, Image, Flags, (ushort)(YRaw >> 8));
 }
 
 /// <summary>One admitted visit. Slot order is retained within each priority queue.</summary>
@@ -24,8 +25,8 @@ public sealed class X2ArmFlightWork
     public ReadOnlySpan<int> WeaponHandlers => costs.AsSpan(0, weapons);
     public ReadOnlySpan<int> EffectHandlers => costs.AsSpan(weapons);
     public ReadOnlySpan<byte> PriorityCounts => counts;
-    public ReadOnlySpan<X2Cx4SpriteRecord> BeforePlayer => records.AsSpan(0, counts[2]);
-    public ReadOnlySpan<X2Cx4SpriteRecord> AfterPlayer => records.AsSpan(counts[2]);
+    public ReadOnlySpan<X2Cx4SpriteRecord> BeforePlayer => records.AsSpan(0, counts[1] + counts[2]);
+    public ReadOnlySpan<X2Cx4SpriteRecord> AfterPlayer => records.AsSpan(counts[1] + counts[2]);
 
     private readonly X2ArmFlightActor[] actors;
     private readonly int weapons;
@@ -44,14 +45,14 @@ public sealed class X2ArmFlightWork
         {
             costs[i] = actors[i].HandlerMasterCycles;
             if (!actors[i].Submitted) continue;
-            if (actors[i].Priority is < 2 or > 4)
+            if (actors[i].Priority is < 1 or > 4)
                 throw new NotSupportedException("Unexpected X2 arm shot priority.");
             counts[actors[i].Priority]++;
             queued++;
         }
         records = new X2Cx4SpriteRecord[queued];
         int cursor = 0;
-        for (int q = 2; q <= 4; q++)
+        for (int q = 1; q <= 4; q++)
             foreach (var actor in actors)
                 if (actor.Priority == q)
                     records[cursor++] = actor.Sprite;
@@ -59,13 +60,13 @@ public sealed class X2ArmFlightWork
 }
 
 /// <summary>
-/// X2 USA $00:F9DB and $00:FA19 during an uninterrupted second shot.
+/// X2 USA $00:F968 for the first stored shot, or $00:F9DB and $00:FA19 for the second.
 /// The two input pools are initial reservations. Other owners keep their
 /// slots and their handlers remain the host's responsibility. Start before
-/// $08:B078. Impact, detachment and retirement need other handler work.
+/// $08:B05F or $08:B078. Impact and second-shot retirement remain separate.
 /// </summary>
 [Serializable]
-public sealed class X2AirborneBusterTask
+public sealed partial class X2AirborneBusterTask
 {
     [Serializable]
     private readonly record struct Follower(SnesObjectSlot Slot, int Parent, byte Ordinal);
@@ -102,8 +103,11 @@ public sealed class X2AirborneBusterTask
         X2GraphicsTransferQueue queue, ReadOnlySpan<byte> bank05, ushort resourceBase = 0)
     {
         var player = dispatch.Player;
-        if (player.Mode != 0x50 || player.Substate != 2 || player.Arm.Charged7D != partCount ||
-            dispatch.ArmRequest is { First: true })
+        if (firstShot != null || dispatch.ArmRequest is { First: true })
+            return VisitFirst(dispatch, cameraX, cameraY, queue, bank05, resourceBase);
+        if (player.Mode == 0x4E && dispatch.ArmRequest == null && partCount == 0 && player.Arm.Charged7D == 0)
+            return new(player, [], 0) { Display = dispatch.ArmDisplay };
+        if (player.Mode != 0x50 || player.Substate != 2 || player.Arm.Charged7D != partCount)
             throw new NotSupportedException("Expected the airborne arm action with its live charged parts.");
         if (partCount == 0 && !dispatch.ArmRequest.HasValue)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };

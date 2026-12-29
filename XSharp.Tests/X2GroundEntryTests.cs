@@ -162,12 +162,13 @@ public sealed class X2GroundEntryTests
             : [23786, 17200, 19090, 13588, 19088, 13588, 22702, 15690, 22396, 13284, 18786,
                13284, 18784, 13284, 18786, 13106, 18612, 13136, 19212, 13172, 19246, 11902];
         int sign = direction == 0x100 ? 1 : -1;
+        var task = new X2AirborneBusterTask(new byte[8192]);
         player = player with { Arm = player.Arm with { PaletteSelector82 = 6 } };
         for (int tick = 1; tick <= expected.Length; tick++)
         {
             int horizontal = tick is >= 16 and < 22 ? 0 : direction;
             var input = new X2PlayerDispatchInput((ushort)(0x8000 | horizontal),
-                tick == 22 ? direction : (ushort)0, (byte)(109 + tick), 0, WeaponSlots: 0);
+                tick == 22 ? direction : (ushort)0, (byte)(109 + tick), 0, WeaponSlots: task.WeaponMask);
             player = player with { Arm = player.Arm with { TriggerA5 = (byte)(player.Arm.TriggerA5 & ~1) } };
             var work = X2PlayerDispatchWorkPlanner.MeasureNormal(player, input, Air);
             Assert.Equal(expected[tick - 1], work.IntrinsicMasterCycles);
@@ -205,10 +206,17 @@ public sealed class X2GroundEntryTests
                 }
                 Assert.Throws<NotSupportedException>(() =>
                     X2PlayerDispatchWorkPlanner.MeasureNormal(player, input with { WeaponSlots = null }, Air));
-                next = next with { Arm = next.Arm with { Charged7D = 1 } };
             }
             else Assert.Null(work.ArmRequest);
-            player = next;
+
+            // $00:F968 updates the actual projectile after the player,
+            // even on the dispatch that leaves the arm action.
+            var flight = task.Visit(work, unchecked((ushort)((next.Motion.XRaw >> 8) - 120)),
+                unchecked((ushort)((next.Motion.YRaw >> 8) - 100)), new(), X2PlayerGraphicsData.Bank05);
+            player = flight.Player;
+            Assert.Equal(tick < 8 ? 0 : 1, player.Arm.Charged7D);
+            Assert.Equal(player.Arm.Charged7D, flight.Weapons.Length);
+            if (tick > 8) Assert.True(flight.Weapons[0].Submitted);
         }
     }
 

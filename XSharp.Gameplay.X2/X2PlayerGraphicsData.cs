@@ -1,5 +1,5 @@
 // Generated metadata only from X2 USA; no tiles or complete ROM bank are embedded.
-// Player frame-transfer table $05:9609 and the airborne arm lists at $05:9C58.
+// Player frame-transfer table $05:9609 and the airborne arm lists at $05:9C58 / $05:9CC1.
 namespace XSharp.Gameplay.X2;
 
 internal static class X2PlayerGraphicsData
@@ -101,6 +101,14 @@ internal static class X2PlayerGraphicsData
         Convert.FromHexString("08C08B2F806208408C2F80E3").CopyTo(bank, 0x1C7E);
         Convert.FromHexString("08C08C2F806208408D2F80E3").CopyTo(bank, 0x1C8A);
         Convert.FromHexString("08C08D2F806208408E2F80E3").CopyTo(bank, 0x1C96);
+        // $01:8AF3, first stored shot. Only the five frame pointers
+        // and transfer descriptors for preparation and flight are used.
+        Convert.FromHexString("18002400360042002A00").CopyTo(bank, 0x1CC1);
+        Convert.FromHexString("0A80912F80620820922F80E3").CopyTo(bank, 0x1CD9);
+        Convert.FromHexString("0620912F80E2").CopyTo(bank, 0x1CE5);
+        Convert.FromHexString("0CA0922F80620C40932F80E3").CopyTo(bank, 0x1CEB);
+        Convert.FromHexString("0AE0932F80620C80942F80E3").CopyTo(bank, 0x1CF7);
+        Convert.FromHexString("0C40952F80620C00962F80E3").CopyTo(bank, 0x1D03);
         return bank;
     }
 }
