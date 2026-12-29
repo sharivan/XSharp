@@ -46,4 +46,96 @@
           Outputs="$(IntermediateOutputPath)X2HunterRooms.bin">
     <ExtractX2HunterRooms Source="$(X2HunterSource)" Destination="$(IntermediateOutputPath)X2HunterRooms.bin" />
   </Target>
+  <UsingTask TaskName="ExtractX2HunterScene" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Scene ParameterType="System.String" Required="true" />
+      <Messages ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        byte[] rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int, int> word = a => rom[offset(a)] | rom[offset(a + 1)] << 8;
+        Action<string, byte[], string> save = (path, bytes, digest) =>
+        {
+            using (var sha = SHA256.Create())
+                if (BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "") != digest)
+                    throw new InvalidDataException("Unsupported X2 Hunter scene data.");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, bytes);
+        };
+
+        using (var output = new MemoryStream())
+        using (var writer = new BinaryWriter(output))
+        {
+            for (int stage = 1; stage <= 8; stage++)
+            {
+                writer.Write(rom, offset(0x06CF99 + stage * 4), 4);
+                writer.Write(rom, offset(0x06CFBD + stage * 4), 4);
+            }
+            // $04:BDFE chooses the exit for each stage. $29:D34F requests
+            // a separate entrance in the Crab room. Both use $2A:A800 with
+            // a zero anchor, as in Mmx2MapRecipes.ReadForeground.
+            for (int i = 1; i <= 9; i++)
+            {
+                int stage = i == 9 ? 3 : i;
+                int selector = i == 9 ? 11 : rom[offset(0x06D007 + stage)];
+                int directory = 0x04DE24 + word(0x04DE24 + stage * 2);
+                int recipe = 0x040000 | word(directory + selector * 2);
+                if (rom[offset(recipe)] != 1) throw new InvalidDataException("Expected an X2 foreground program.");
+                long count = output.Position;
+                writer.Write((byte)0);
+                for (int strip = recipe + 1; (rom[offset(strip)] & 127) != 0; strip += 7)
+                {
+                    int control = rom[offset(strip)] & 127;
+                    int x = word(strip + 1), y = word(strip + 3);
+                    int maps = 0x040000 | ((recipe + word(strip + 5)) & 65535);
+                    int dx = (control & 1) == 0 ? 16 : 0;
+                    for (int cell = 0; cell < (control >> 1); cell++, x += dx, y += 16 - dx)
+                    {
+                        writer.Write((ushort)x);
+                        writer.Write((ushort)y);
+                        writer.Write((ushort)word(maps + 2 * cell));
+                    }
+                }
+                long end = output.Position;
+                output.Position = count;
+                writer.Write(checked((byte)((end - count - 1) / 6)));
+                output.Position = end;
+            }
+            save(Scene, output.ToArray(), "3FC7F0B7A1D616BB89A7537DFBCD50B9D981D70BC152E0A2AEDDB4FF6B2D7EED");
+        }
+        using (var output = new MemoryStream())
+        {
+            // $02:E7B4. Opening and departure lines, then three part awards.
+            foreach (int id in new[] { 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x2D, 0x2E, 0x2F })
+            {
+                int start = word(0x27D800 + id * 2);
+                int length = word(0x27D802 + id * 2) - start;
+                output.WriteByte((byte)id);
+                output.WriteByte(checked((byte)length));
+                output.Write(rom, offset(0x270000 | start), length);
+            }
+            save(Messages, output.ToArray(), "49BB3B486A597D68E70107F1E9EF630E0679B59B255495590097E182A5DF05C2");
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="IncludeX2HunterScene" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX2HunterScene">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X2HunterScene.bin" LogicalName="Levels/X2/HunterScene.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)X2HunterMessages.bin" LogicalName="Levels/X2/HunterMessages.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X2HunterScene.bin;$(IntermediateOutputPath)X2HunterMessages.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadX2HunterScene" Inputs="$(X2HunterSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)X2HunterScene.bin;$(IntermediateOutputPath)X2HunterMessages.bin">
+    <ExtractX2HunterScene Source="$(X2HunterSource)" Scene="$(IntermediateOutputPath)X2HunterScene.bin"
+                          Messages="$(IntermediateOutputPath)X2HunterMessages.bin" />
+  </Target>
 </Project>

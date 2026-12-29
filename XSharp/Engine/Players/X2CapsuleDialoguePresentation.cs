@@ -61,6 +61,27 @@ internal static class X2CapsuleDialoguePresentation
         }
     }
 
+    internal static bool IsHunterMessage(byte id) => id is >= 0x1A and <= 0x1F or >= 0x2D and <= 0x2F;
+
+    internal static void AddHunterMessages(Data data)
+    {
+        using var source = typeof(X2CapsuleDialoguePresentation).Assembly.GetManifestResourceStream("Levels/X2/HunterMessages.bin");
+        if (source == null) return;
+        Span<byte> bank = stackalloc byte[613];
+        source.ReadExactly(bank);
+        if (source.ReadByte() >= 0 || Convert.ToHexString(SHA256.HashData(bank)) !=
+            "49BB3B486A597D68E70107F1E9EF630E0679B59B255495590097E182A5DF05C2")
+            throw new InvalidDataException("Invalid X2 Hunter dialogue bank.");
+        for (int offset = 0; offset < bank.Length;)
+        {
+            byte id = bank[offset++], length = bank[offset++];
+            var program = bank.Slice(offset, length).ToArray();
+            _ = new X3CapsuleDialogueTextControl(program);
+            data.Programs.Add(id, program);
+            offset += length;
+        }
+    }
+
     private static Stream OpenRematchProgram() =>
         typeof(X2CapsuleDialoguePresentation).Assembly.GetManifestResourceStream("Levels/X2/RematchExit.bin");
 
@@ -92,6 +113,7 @@ internal static class X2CapsuleDialoguePresentation
         { using var source = engine.OpenAssetForPrecache(path); using var buffer = new MemoryStream(); source.CopyTo(buffer); return buffer.ToArray(); }
         using var manifest = engine.OpenAssetForPrecache("Capsules/X2/ArmorCapsuleDialogueX2.json");
         var data = Read(manifest, Bytes(engine, "Capsules/X2/ArmorCapsuleFontX2.bin"), Bytes(engine, "Capsules/X2/ArmorCapsuleTextPaletteX2.bin"));
+        AddHunterMessages(data);
         AddRematchProgram(data);
         if (engine.AssetExistsForPrecache(FortressPrograms))
         {
