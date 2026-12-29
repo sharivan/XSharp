@@ -5536,3 +5536,16 @@ fixture. Managed comparisons use b278f85d with the unrelated
   $3C:B7B0 requests $1A on 1944. From the 1553 seed all 238,720
   compared bytes across 373 completed visits agree. The two device
   waits were observed separately. These are request IDs only.
+
+### December 29 · R32 first scan after reuse
+
+Read ENG-20261229-15 again at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+The [X3 slot test](b180-x3-first-box.md) separates hit timing from
+damage. $04:CC64 reads the previous +$20 at age zero. $04:CC69
+exits on zero. The b278f85d pool holds the same word, while
+`NativeX3Buster.CanHit` sees $B7FB in the local state. Neon Tiger at
+the muzzle with an unused slot retains 24 HP on CPU and 23 on host.
+At +35 after ID $03, CPU leaves 23 and host 24. All 30 differences
+among 160 observations occur on the first visit. The age-one $B7FF
+and the one-HP cost of each accepted hit agree.
