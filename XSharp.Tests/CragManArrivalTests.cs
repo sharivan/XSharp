@@ -69,9 +69,11 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void CragManUsesTheReloadGateAndThrowsOnlyAfterReceivingTheFallingRock(bool saturated)
+    [InlineData(false, true, 61)]
+    [InlineData(false, false, 62)]
+    [InlineData(true, true, 0)]
+    public void CragManUsesTheReloadGateAndThrowsOnlyAfterReceivingTheFallingRock(
+        bool saturated, bool rockFirst, int throwDelay)
     {
         Prepare(typeof(CragMan));
         Floor();
@@ -93,7 +95,19 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i < 80 && !crag.Landed; i++)
             Tick(crag);
         Assert.True(crag.Landed);
-        Assert.Equal("Idle", crag.CurrentAnimationName);
+        Assert.Equal(35, crag.ControllerAge);
+        void Clock(int cursor, int ticks) => Assert.Equal(((ushort)cursor, (byte)ticks), crag.ScriptClock);
+        Clock(0xA984, 25);
+        while (crag.ControllerAge < 76) Tick(crag);
+        Clock(0xA993, 1);
+        Tick(crag);
+        Clock(0xA967, 20);
+        while (crag.ControllerAge < 122) Tick(crag);
+        Clock(0xA97C, 1);
+        Assert.Equal(0, crag.ReloadRemaining);
+        Tick(crag);
+        Clock(0xA9DE, 255);
+        Assert.Equal(30, crag.ReloadRemaining);
         engine.RNG.UpdateSeed(0x0109); // Next value is 0x030C, which passes the gate.
         for (int i = 1; i < 30; i++)
             Tick(crag);
@@ -117,11 +131,13 @@ public partial class CommonEnemyIntegrationTests
         if (saturated)
         {
             Assert.Empty(Rocks());
-            Assert.Equal("Idle", crag.CurrentAnimationName);
+            Clock(0xA9DE, 255);
             return;
         }
 
+        Clock(0xA99B, 1);
         var incoming = Assert.Single(Rocks());
+        Assert.True(incoming.ControllerPriority < crag.ControllerPriority);
         Assert.Equal((ushort) 0, incoming.Subtype);
         Assert.Equal(crag.Origin.X.Floor(), incoming.Origin.X);
         Assert.Equal(engine.Camera.Top.Floor() + 8, incoming.Origin.Y);
@@ -136,20 +152,30 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(initialHeight + (FixedSingle) 0.25, incoming.Origin.Y);
         for (int i = 0; i < 80 && !incoming.MarkedToRemove; i++)
         {
+            if (rockFirst) Tick(incoming);
             Tick(crag);
-            Tick(incoming);
+            if (!rockFirst) Tick(incoming);
         }
         Assert.True(incoming.MarkedToRemove);
+        if (rockFirst)
+            Clock(0xA99E, 4);
+        else
+            Clock(0xA99B, 1);
         Assert.Equal(HitResponse.ACCEPT, crag.HitResponse);
-        for (int i = 1; i < 37; i++)
+        for (int i = 1; i < throwDelay; i++)
             Tick(crag);
         Assert.Single(Rocks());
         Tick(crag);
+        Clock(0xA9AD, 1);
         var shot = Assert.Single(Rocks(), enemy => enemy.Subtype == 0x17);
         Assert.Equal(crag.PixelOrigin + (22, -8), shot.Origin); // $83:DA68 copies the integer words.
 
-        for (int i = 0; i < 26; i++)
+        for (int i = 0; i < 24; i++)
             Tick(crag);
+        Clock(0xA9B3, 1);
+        Tick(crag);
+        Clock(0xA9DE, 255);
+        Assert.Equal(30, crag.ReloadRemaining);
         Assert.Single(Rocks(), enemy => enemy.Subtype == 0x17);
         Assert.Equal(HitResponse.REFLECT, crag.HitResponse);
     }
@@ -203,6 +229,7 @@ public partial class CommonEnemyIntegrationTests
             Tick();
         Assert.Single(requests);
         Assert.True(crag.Landed);
-        Assert.Equal("Idle", crag.CurrentAnimationName);
+        Assert.Equal("Original", crag.CurrentAnimationName);
+        Assert.Equal(0, crag.ReloadRemaining);
     }
 }

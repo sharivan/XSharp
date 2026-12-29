@@ -15,7 +15,7 @@ public sealed class CragMan : ContentEnemy
 {
     private enum Arrival
     {
-        Waiting, Triggered, Falling, Rebound, Ready, WaitingForRock, Throwing
+        Waiting, Triggered, Falling, Rebound, Ready, WaitingForRock, Throwing, Settling, Rising
     }
 
     private const int ReloadUpdates = 30;
@@ -26,7 +26,11 @@ public sealed class CragMan : ContentEnemy
     private static readonly X1TerrainCollider Terrain = new(0, 0, 14, 16, 0);
     protected override Box GetHitbox() => new(-15, -16, 30, 32);
     protected override Box GetCollisionBox() => new(-14, -16, 28, 32);
-    public override bool Landed => !lostSupport && arrival is Arrival.Ready or Arrival.WaitingForRock or Arrival.Throwing;
+    private bool OnSupport => arrival is Arrival.Settling or Arrival.Rising or Arrival.Ready or Arrival.WaitingForRock or Arrival.Throwing;
+    public override bool Landed => !lostSupport && OnSupport;
+
+    internal (ushort Cursor, byte Ticks) ScriptClock => (attackAnimation.ScriptAddress, attackAnimation.Remaining);
+    internal int ReloadRemaining => reloadUpdates;
 
     public static EnemyDefinition Data { get; } = new(typeof(CragMan), new(EnemyMotion.Stationary, EnemyAttack.Aimed, EnemyDefense.ClosedUntilNear, Health: 8, Damage: 2, Speed: 0, Range: 176, Period: 104, Active: 32, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -82,6 +86,24 @@ public sealed class CragMan : ContentEnemy
             Engine.Player is { Alive: true, Dying: false } target)
             Direction = target.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
 
+        // $83:D94F advances selector six throughout the rebound. The
+        // second contact latches support but neither restarts the sequence
+        // nor arms the reload. Selector five must finish as well.
+        if (arrival is Arrival.Rebound or Arrival.Settling or Arrival.Rising)
+        {
+            AdvanceAttackAnimation();
+            if ((attackAnimation.Flags & 0x80) != 0)
+            {
+                if (arrival == Arrival.Settling)
+                {
+                    arrival = Arrival.Rising;
+                    SetAttackAnimation(5);
+                }
+                else if (arrival == Arrival.Rising)
+                    BeginReload();
+            }
+            return;
+        }
         if (arrival == Arrival.Ready)
         {
             if (Engine.Player is { Alive: true, Dying: false })
@@ -140,7 +162,7 @@ public sealed class CragMan : ContentEnemy
             upward, Acceleration, airborne ? (byte) 0xFF : (byte) 0, false, Terrain, ReadTerrain);
         Origin = result.Origin;
         bool floor = (result.Contact & 4) != 0;
-        if (arrival is Arrival.Ready or Arrival.WaitingForRock or Arrival.Throwing)
+        if (OnSupport)
         {
             // $83:DB67..DB9B probes support independently of the rock cycle.
             // Its first miss clears velocity. Gravity starts on the next update.
@@ -158,13 +180,20 @@ public sealed class CragMan : ContentEnemy
         if (arrival == Arrival.Falling)
         {
             arrival = Arrival.Rebound;
+            SetAttackAnimation(6);
             Velocity = (0, FixedSingle.FromSubpixels(upward / 4));
             PlayNativeSound(0x20, "Crag Man first landing"); // $83:D928, before the rebound.
         }
         else if (arrival == Arrival.Rebound)
         {
             Velocity = Vector.NULL_VECTOR;
-            BeginReload();
+            if ((attackAnimation.Flags & 0x80) == 0)
+                arrival = Arrival.Settling;
+            else
+            {
+                arrival = Arrival.Rising;
+                SetAttackAnimation(5);
+            }
         }
     }
 
@@ -174,8 +203,7 @@ public sealed class CragMan : ContentEnemy
         reloadUpdates = ReloadUpdates;
         fallingRock = null;
         HitResponse = HitResponse.REFLECT;
-        CurrentAnimationName = "Idle";
-        Animating = true;
+        SetAttackAnimation(16);
     }
 
     private void RequestFallingRock()
@@ -199,7 +227,8 @@ public sealed class CragMan : ContentEnemy
 
         fallingRock = null;
         arrival = Arrival.Throwing;
-        SetAttackAnimation(8);
+        // $83:A7DA sets the catch signal only. $83:DA1E advances
+        // the held selector seven once when the parent next runs.
         released = false;
         HitResponse = HitResponse.ACCEPT;
         return true;
@@ -213,11 +242,16 @@ public sealed class CragMan : ContentEnemy
         Animating = false;
     }
 
-    private void UpdateThrowAnimation()
+    private void AdvanceAttackAnimation()
     {
         var data = Definition.Art.OriginalAnimation;
         attackAnimation.Advance(data.Table & 0xFF0000, data.Read);
         SetCurrentAnimationByName("Original", attackAnimation.Frame);
+    }
+
+    private void UpdateThrowAnimation()
+    {
+        AdvanceAttackAnimation();
         if (!released && attackAnimation.ConsumeEventFlags(0x0F) != 0)
         {
             released = true;
@@ -249,6 +283,9 @@ internal sealed class CragManRock : OriginalAnimatedEnemy
     public CragManRock()
     {
     }
+    // The $1428 projectile bank runs before the $0E68 enemy bank.
+    // A catch can reach the parent in this same pass.
+    public override int ControllerPriority => -2;
     public override EnemyDefinition Definition => CragMan.Data;
     public Vector AimTarget
     {

@@ -64,6 +64,9 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i < 80 && !crag.Landed; i++)
             TickCragManActor(crag);
         Assert.True(crag.Landed);
+        while (crag.ControllerAge < 123)
+            TickCragManActor(crag);
+        Assert.Equal(30, crag.ReloadRemaining);
         engine.RNG.UpdateSeed(0x0109);
         for (int i = 0; i < 30; i++)
             TickCragManActor(crag);
@@ -90,7 +93,7 @@ public partial class CommonEnemyIntegrationTests
         player.Origin = crag.Origin + (-40, 0);
         TickCragManActor(crag);
         Assert.Equal(Direction.LEFT, crag.Direction);
-        for (int i = 1; i < 36; i++)
+        for (int i = 1; i < 61; i++)
             TickCragManActor(crag);
         Assert.DoesNotContain(engine.Entities.OfType<ContentEnemy>(), e => e.Subtype == 0x17);
         TickCragManActor(crag);
@@ -134,7 +137,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(ground, crag.Origin);
         Assert.Equal(Vector.NULL_VECTOR, crag.Velocity);
         Assert.Equal(FixedSingle.ZERO, crag.GetGravity());
-        Assert.Equal("Idle", crag.CurrentAnimationName);
+        Assert.Equal("Original", crag.CurrentAnimationName);
         Assert.Single(sounds);
     }
 }
