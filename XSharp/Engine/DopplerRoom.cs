@@ -11,6 +11,14 @@ public abstract partial class BaseEngine
 {
     private byte localDopplerPad, localDopplerCompletion;
 
+    // $39:A2D0 samples the completion mask once. The room keeps its decision
+    // even after the dispenser retires and the last pad leaves the camera.
+    public bool DopplerHubLocked { get; private set; }
+
+    public void InitializeDopplerHubDoors() =>
+        DopplerHubLocked = CurrentGame == OriginalGame.X3 && CurrentStage == 12 &&
+            DopplerCompletionMask != byte.MaxValue;
+
     public byte DopplerCompletionMask
     {
         get => GameManager?.Context.DopplerCompletionMask ?? localDopplerCompletion;
@@ -34,6 +42,7 @@ public abstract partial class BaseEngine
 
     internal ushort PrepareDopplerProgress(ushort level, ushort point)
     {
+        DopplerHubLocked = false;
         if (ReloadingRoom) return point;
         ActiveDopplerRematch = null;
         if (CurrentGame != OriginalGame.X3 || level != 12 || !respawning || gameOver)
@@ -120,13 +129,14 @@ public abstract partial class BaseEngine
         if (SelectedDopplerRoom() is not { } route || route.Pad != actor.RematchPad ||
             player != Player || player.Dying || player.Health <= 0 || !RequestRoomTransfer(new HubReturn(this)))
             return;
+        // $04:D8E1 issues the stage command with the old checkpoint and mask.
+        ResumeStageMusic(OriginalGame.X3, 0x29);
         DopplerCompletionMask |= route.Mask;
         ActiveDopplerRematch = null;
     }
 
     private sealed class HubReturn(BaseEngine engine) : IRoomTransferSource
     {
-        // $04:D8E1 posts a short reload to checkpoint 1.
         public void Complete() => engine.TryReloadRoom(1);
     }
 }

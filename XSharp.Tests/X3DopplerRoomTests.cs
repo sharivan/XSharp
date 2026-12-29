@@ -226,6 +226,49 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void EveryDopplerRetryRebuildsThePanelStateFromTheArrivingRoom()
+    {
+        PrepareDopplerHub();
+        Set("respawning", true);
+        for (ushort point = 0; point <= 8; point++)
+        foreach (bool gameOver in new[] { false, true })
+        {
+            Set("gameOver", gameOver);
+            engine.DopplerCompletionMask = 0x7F;
+            engine.InitializeDopplerHubDoors();
+            Assert.True(engine.DopplerHubLocked);
+            Assert.Equal(gameOver || point == 0 ? point : (ushort)1, engine.PrepareDopplerProgress(12, point));
+            Assert.Equal(gameOver ? 0 : 0x7F, engine.DopplerCompletionMask);
+            Assert.False(engine.DopplerHubLocked);
+        }
+    }
+
+    [Fact]
+    public void ARejectedHubReturnKeepsTheRematchAndItsTrack()
+    {
+        PrepareDopplerHub();
+        var route = DopplerRoute.Select(8)!.Value;
+        Set("customCheckpoint", (ushort)route.Checkpoint);
+        engine.ActiveDopplerRematch = route;
+        engine.DopplerCompletionMask = 0x7F;
+        PrepareFacingSprite<Boss>("X3.CrushCrawfish", "Body", 1);
+        Get<Dictionary<string, int>>("precachedPalettesByName")["X3.CrushCrawfish"] = 0;
+        Assert.True(engine.Content.TryCreate(OriginalGame.X3, route.Actor, engine, 0, (2944, 1152), out var placed));
+        var actor = Assert.IsType<CrushCrawfish>(placed);
+        var player = Target();
+        int commands = 0;
+        engine.NativeMusicRequested += (_, _) => commands++;
+        var pending = new RoomTransferProbe(() => Assert.Fail());
+        Assert.True(engine.RequestRoomTransfer(pending));
+        typeof(BaseEngine).GetMethod("FinishDopplerRematch", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(engine, [actor, player]);
+        Assert.Same(pending, Get<IRoomTransferSource>("pendingTransport"));
+        Assert.Equal(0, commands);
+        Assert.Equal(0x7F, engine.DopplerCompletionMask);
+        Assert.Equal(route, engine.ActiveDopplerRematch);
+    }
+
+    [Fact]
     public void RespawnKeepsCompletedRoomsButNewSessionsAndLevelChangesDoNot()
     {
         PrepareDopplerHub();
@@ -330,8 +373,13 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.True(pads[0].MarkedToRemove);
         Assert.False(pads[1].MarkedToRemove);
+        // The pad alone cannot set the room bit. The dispenser samples it once.
+        Assert.False(((IX3RoomDoorLock)pads[1]).BlocksRoomDoor);
+        engine.InitializeDopplerHubDoors();
         Assert.True(((IX3RoomDoorLock)pads[1]).BlocksRoomDoor);
         engine.DopplerCompletionMask = 0xFF;
+        Assert.True(((IX3RoomDoorLock)pads[1]).BlocksRoomDoor);
+        engine.InitializeDopplerHubDoors();
         Assert.False(((IX3RoomDoorLock)pads[1]).BlocksRoomDoor);
     }
 }

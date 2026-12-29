@@ -70,7 +70,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     }
     #endregion
 
-    internal bool RoomPanel => Style == BossDoorStyle.Room && IsVerticalDoor && Engine.CurrentGame == OriginalGame.X3;
+    private bool X3VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X3;
+    internal bool RoomPanel => Style == BossDoorStyle.Room && X3VerticalPass;
     internal bool FloorPanel => !IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0;
     internal bool SinglePanel => RoomPanel || FloorPanel;
     private bool X2VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2;
@@ -432,11 +433,20 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         base.OnStartTouch(entity);
     }
 
+    // X3 items $07 and $11 both test $1F5F bit zero at $01:E0AE.
+    // In Doppler III the dispenser sets it for every incomplete rematch mask.
+    private bool BlockedByRoom(Entity entity) => X3VerticalPass && entity is Player &&
+        (Engine.DopplerHubLocked || Engine.Entities.Any(e =>
+            e is { Alive: true, MarkedToRemove: false } and IX3RoomDoorLock { BlocksRoomDoor: true }));
+
+    protected override bool Activate(Entity entity) => !BlockedByRoom(entity) && base.Activate(entity);
+
     protected override void OnTrigger(Entity entity)
     {
         base.OnTrigger(entity);
-        // A player can enter above the admission threshold, then fall into it.
-        if (SinglePanel && AutoCross && entity is Player && !crossing && CanContinueTrigger(entity, requireContact: true))
+        // Keep checking a held contact when a room unlocks or X lands at the threshold.
+        if ((SinglePanel || X3VerticalPass) && AutoCross && entity is Player && !crossing &&
+            CanContinueTrigger(entity, requireContact: true))
             OnStartTrigger(entity);
     }
 
@@ -444,10 +454,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     {
         if (State != BossDoorState.READY || crossing || entity is Player { StageExitActive: true })
             return;
-        // $1F5F bit zero suppresses this contact before any door output. A
-        // stationary player can try again on the next contact after cleanup.
-        if (RoomPanel && entity is Player && Engine.Entities.Any(e =>
-            e is { Alive: true, MarkedToRemove: false } and IX3RoomDoorLock { BlocksRoomDoor: true }))
+        if (BlockedByRoom(entity))
             return;
         if (SinglePanel && entity is Player x && (x.CrossingBossDoor || x.Dying || x.PlayerSpawning ||
             x.IsCaptured || (x.TakingDamage && !x.Blinking) ||

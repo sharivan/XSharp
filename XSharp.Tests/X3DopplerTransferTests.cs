@@ -7,24 +7,97 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Enemies.X3;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
+using static XSharp.Tests.DopplerStageRoute;
 
 namespace XSharp.Tests;
 
 [Collection("Engine singleton")]
 public sealed class X3DopplerTransferTests
 {
-    private static void ReachFloor(PackagedStage stage)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StandardHubExitRequiresEveryRematchEvenWithAllStageClears(bool originalSlots)
     {
-        for (int i = 0; i < 360 && stage.Game.Player is not
-            { Alive: true, PlayerSpawning: false, State: PlayerState.STAND }; i++) stage.Tick();
-        var player = stage.Game.Player;
-        Assert.NotNull(player);
-        Assert.True(player.Alive);
-        Assert.False(player.PlayerSpawning);
-        Assert.Equal(PlayerState.STAND, player.State);
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        stage.LoadX3(12, 1);
+        var engine = stage.Game;
+        var campaign = Assert.IsType<CampaignGameManager>(engine.GameManager);
+        for (int clear = 1; clear <= 8; clear++)
+            Assert.True(campaign.RecordMaverickDefeat(OriginalGame.X3, clear));
+        ReachFloor(stage);
+        Assert.True(engine.DopplerHubLocked);
+        var exit = ApproachPanel(stage, 1272);
+        Assert.Equal(BossDoorStyle.Standard, exit.Style);
+        Assert.False(exit.StartBossBattle);
+        int starts = 0;
+        exit.StartTriggerEvent += (_, _) => starts++;
+        for (int i = 0; i < 60 && !exit.IsTouching(engine.Player); i++) stage.Tick(Keys.RIGHT | Keys.DASH);
+        Assert.True(exit.IsTouching(engine.Player));
+        for (int mask = 0; mask < 255; mask++)
+        {
+            engine.DopplerCompletionMask = (byte)mask;
+            engine.InitializeDopplerHubDoors();
+            // A later mask write cannot release a door while the room remains loaded.
+            engine.DopplerCompletionMask = (byte)(255 - mask);
+            stage.Tick(Keys.RIGHT);
+            Assert.True(exit.IsTouching(engine.Player), $"Lost contact at mask {mask:X2}.");
+            Assert.Equal(BossDoorState.READY, exit.State);
+            Assert.False(engine.Player.CrossingBossDoor || engine.Player.InputLocked || engine.BossBattle);
+            Assert.Equal(0, starts);
+        }
+        engine.DopplerCompletionMask = 255;
+        engine.InitializeDopplerHubDoors();
+        engine.DopplerCompletionMask = 0x7F;
+        CrossPanel(stage, exit);
+        Assert.Equal(1, starts);
+        Assert.False(engine.BossBattle);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheHubStaysLockedAfterTheDispenserIsSpentWithTheLastPadOffscreen(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        stage.LoadX3(12, 1);
+        var engine = stage.Game;
+        ReachFloor(stage);
+        engine.DopplerCompletionMask = 0xFE;
+        Assert.True(engine.TryReloadRoom(1));
+        ReachFloor(stage);
+        var dispenser = Assert.Single(engine.Entities.OfType<WeaponDispenser>(), w => w.Alive);
+        // Start at the last debit and let the dispenser finish its own release sequence.
+        typeof(WeaponDispenser).GetField("small", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(dispenser, (byte)0);
+        for (int i = 0; i < 60 && dispenser.Alive; i++) stage.Tick();
+        Assert.False(dispenser.Alive);
+        Assert.True(engine.DopplerHubLocked);
+        engine.DopplerCompletionMask = 0xFF;
+
+        var exit = ApproachPanel(stage, 1272);
+        for (int i = 0; i < 60; i++) stage.Tick(Keys.RIGHT);
+        Assert.DoesNotContain(engine.Entities, e => e is { Alive: true } and IX3RoomDoorLock { BlocksRoomDoor: true });
+        Assert.True(exit.IsTouching(engine.Player));
+        Assert.Equal(BossDoorState.READY, exit.State);
+        Assert.False(engine.Player.CrossingBossDoor || engine.Player.InputLocked);
+    }
+
+    [Fact]
+    public void TheFirstPanelLetsXEnterBeforeTheHubTakesControl()
+    {
+        using var stage = new PackagedStage(false, nativeCameraBounds: true);
+        stage.LoadX3(12, 0);
+        ReachFloor(stage);
+        var entrance = ApproachPanel(stage, 504);
+        Assert.False(entrance.StartBossBattle);
+        CrossPanel(stage, entrance);
+        Assert.False(stage.Game.BossBattle);
+        Assert.Equal(0, stage.Game.DopplerCompletionMask);
     }
 
     [Fact]
@@ -74,6 +147,34 @@ public sealed class X3DopplerTransferTests
         Assert.Equal((FixedSingle)9, engine.Player.Health);
         Assert.Equal(1024, engine.GetWeaponEnergy("frost_shield"));
         Assert.Equal(0x80, engine.DopplerCompletionMask);
+    }
+
+    [Fact]
+    public void RematchDefeatRequestsTheStageTrackBeforeTheHubReload()
+    {
+        using var stage = new PackagedStage(false, nativeCameraBounds: true);
+        stage.LoadX3(12, 1);
+        var engine = stage.Game;
+        ReachFloor(stage);
+        var music = new List<(OriginalGame, byte, int, byte)>();
+        engine.NativeMusicRequested += (game, command) =>
+            music.Add((game, command, engine.CurrentCheckpoint.Point, engine.DopplerCompletionMask));
+
+        Assert.True(engine.TryEnterDopplerRoom(8));
+        for (int i = 0; i < 900 && (!engine.BossBattle || engine.BossIntroducing); i++) stage.Tick();
+        var boss = Assert.IsType<CrushCrawfish>(engine.Boss);
+        Assert.True(engine.BossBattle && !engine.BossIntroducing);
+        Assert.Equal([(OriginalGame.X3, (byte)0x27, 6, (byte)0), (OriginalGame.X3, (byte)0x1A, 6, (byte)0)], music);
+
+        music.Clear();
+        boss.Break();
+        for (int i = 0; i < 900 && engine.CurrentCheckpoint.Point != 1; i++)
+            stage.Tick();
+        Assert.Equal(1, engine.CurrentCheckpoint.Point);
+        ReachFloor(stage);
+        Assert.Equal((OriginalGame.X3, (byte)0x29, 6, (byte)0), Assert.Single(music));
+        Assert.Equal(0x80, engine.DopplerCompletionMask);
+        Assert.False(engine.BossBattle || engine.Player.StageExitActive);
     }
 
     [Theory]
@@ -138,6 +239,13 @@ public sealed class X3DopplerTransferTests
         var final = Assert.IsType<DoctorDoppler>(Assert.Single(engine.Entities.OfType<Boss>()));
         Assert.Same(final, engine.Boss);
         Assert.False(final.Alive || final.Spawning || engine.BossBattle || final.Flash.Active);
+        ReachFloor(stage);
+        Assert.True(engine.DopplerHubLocked);
+        var exit = ApproachPanel(stage, 1272);
+        for (int i = 0; i < 60; i++) stage.Tick(Keys.RIGHT);
+        Assert.True(exit.IsTouching(engine.Player));
+        Assert.False(engine.Player.CrossingBossDoor);
+        Assert.Equal(BossDoorState.READY, exit.State);
     }
 
     [Fact]
@@ -156,6 +264,9 @@ public sealed class X3DopplerTransferTests
             (typeof(VoltCatfish), 5, 0x0D18), (typeof(GravityBeetle), 6, 0x0D58),
             (typeof(TunnelRhino), 8, 0x0D18), (typeof(CrushCrawfish), 6, 0x0D98)
         ];
+        var music = new List<(OriginalGame, byte, int, byte)>();
+        engine.NativeMusicRequested += (game, command) =>
+            music.Add((game, command, engine.CurrentCheckpoint.Point, engine.DopplerCompletionMask));
         MethodInfo signal = typeof(Boss).GetMethod("NotifyDefeated", BindingFlags.Instance | BindingFlags.NonPublic)!;
         for (byte pad = 1; pad <= 8; pad++)
         {
@@ -175,16 +286,24 @@ public sealed class X3DopplerTransferTests
             for (int i = 0; i < 12; i++) stage.Tick();
             Assert.True(boss.Alive && !boss.MarkedToRemove, $"Rejected pad {pad}.");
             Assert.Same(boss, engine.Boss);
+            music.Clear();
             signal.Invoke(boss, null);
+            Assert.Equal((OriginalGame.X3, (byte)0x29, route.Point, (byte)((1 << (pad - 1)) - 1)), Assert.Single(music));
             Assert.False(engine.BossBattle);
             Assert.Equal((1 << pad) - 1, engine.DopplerCompletionMask);
             stage.Tick();
             Assert.Equal(1, engine.CurrentCheckpoint.Point);
+            Assert.Single(music);
             Assert.False(engine.TryEnterDopplerRoom(pad));
             Assert.True(campaign.HasDefeatedAllMavericks(OriginalGame.X3));
         }
         Assert.Equal(255, engine.DopplerCompletionMask);
         Assert.Empty(campaign.Context.CompletedStages);
+        ReachFloor(stage);
+        Assert.False(engine.DopplerHubLocked);
+        CrossPanel(stage, ApproachPanel(stage, 1272));
+        Assert.False(engine.BossBattle);
+        EnterChamber(stage);
     }
 
     [Fact]

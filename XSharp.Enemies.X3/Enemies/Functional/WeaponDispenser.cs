@@ -33,7 +33,7 @@ public sealed class WeaponDispenser : Enemy, IX3WeaponTarget, IX3RoomDoorLock
     protected override bool AutomaticallyRetireOffscreen => false;
     bool IX3WeaponTarget.Submitted => Visible;
     bool IX3WeaponTarget.ActiveForTargeting => phase == Phase.Watching && Visible && Health > 0 && stun == 0;
-    bool IX3RoomDoorLock.BlocksRoomDoor => phase != Phase.Start && Engine.DopplerCompletionMask != 255;
+    bool IX3RoomDoorLock.BlocksRoomDoor => phase != Phase.Start && Engine.DopplerHubLocked;
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics() { }
     protected override Box GetHitbox() => new(-16, -32, 32, 64);
@@ -88,6 +88,7 @@ public sealed class WeaponDispenser : Enemy, IX3WeaponTarget, IX3RoomDoorLock
         }
         if (phase == Phase.Start)
         {
+            Engine.InitializeDopplerHubDoors();
             // $39:A2F5 replaces the placement's integer components.
             Origin += (880 - Origin.X.Floor(), 1151 - Origin.Y.Floor());
             Visible = X3ProjectileSlots.InDrawWindow(Origin);

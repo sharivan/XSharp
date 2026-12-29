@@ -17,7 +17,7 @@ public sealed class DopplerPad : Entity, IRoomTransferSource, IX3RoomDoorLock
     public byte Pad { get; internal set; }
     protected override bool ContactsEnabledByDefault => false;
     protected override Box GetHitbox() => new(-2, -20, 4, 40);
-    bool IX3RoomDoorLock.BlocksRoomDoor => step != Step.Start && Engine.DopplerCompletionMask != 255;
+    bool IX3RoomDoorLock.BlocksRoomDoor => step != Step.Start && Engine.DopplerHubLocked;
 
     internal static bool Touches(Vector origin, Box hitbox) =>
         hitbox.Left <= origin.X + 2 && hitbox.Right >= origin.X - 2 &&

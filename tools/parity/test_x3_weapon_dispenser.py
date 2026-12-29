@@ -8,7 +8,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
 from native_placements import decode_directory, DIRECTORIES
-from test_x3_bank01_pickups import foreground
+from native_probe import Probe
+from test_x3_bank01_pickups import foreground, place
 from test_x3_doppler_terrain import SLOT, step, maps
 
 
@@ -38,6 +39,7 @@ class WeaponDispenserTests(unittest.TestCase):
         stage = foreground(image, 12, 12)
         entries = decode_directory(image, DIRECTORIES["X3"])[12][2]
         cls.marker, = [e for e in entries if e.kind == 3 and e.selector == 0x65]
+        cls.doors = [e for e in entries if e.kind == 0 and e.selector == 7]
         stage.put(SLOT, 1)
         stage.put(SLOT+10, 0x65, 2)
         for a, value in ((SLOT+5, cls.marker.x), (SLOT+8, cls.marker.y), (0x1E5D, 752), (0x1E60, 1039),
@@ -67,6 +69,49 @@ class WeaponDispenserTests(unittest.TestCase):
             self.assertEqual((0x47, 880, 0x85, 1151), (p.byte(SLOT+4), p.word(SLOT+5),
                                                       p.byte(SLOT+7), p.word(SLOT+8)))
             self.assertEqual((2, 6, 64, 2, 1, 8, 2, 0), tuple(p.byte(SLOT+i) for i in (1, 18, 39, 40, 53, 54, 55, 56)))
+
+    def test_hub_bit_gates_the_standard_panels_before_any_player_request(self):
+        self.assertEqual([(12, 7), (29, 7), (54, 0x87)], [(d.index, d.parameter) for d in self.doors])
+        for door in self.doors:
+            # Every mask at the hub exit. Check the same latch at the entrance
+            # and the final door separately, without claiming the hub owns it there.
+            for mask in range(256) if door.index == 29 else (0, 255):
+                with self.subTest(door=door.index, mask=mask):
+                    p = Probe(self.stage.image, db=6, d=SLOT)
+                    p.put(0x1FAE, 12)
+                    p.put(0x1FDA, mask)
+                    p.put(0x1F5F, 0xF2 | int(mask == 255))
+                    for offset, value in ((0, 1), (5, self.marker.x), (8, self.marker.y), (10, self.marker.selector)):
+                        p.put(SLOT + offset, value, 2)
+                    # Stop just after the bit write. No map or weapon scan is needed.
+                    p.run(DISPENSER, stop=(0x39A2E3,))
+                    self.assertEqual(0xF2 | int(mask != 255), p.byte(0x1F5F))
+                    # Contact uses the stored bit, even if the mask has since changed.
+                    p.put(0x1FDA, mask ^ 0xFF)
+                    place(p, door)
+                    p.d = ITEM
+                    p.run(0x01E037, limit=5000)
+                    for addr, value in ((0x09F8, 0xB404), (0x09DA, 0x0208), (0x09DD, door.x - 8),
+                                        (0x09E0, door.y - 3), (0x09F2, 376)):
+                        p.put(addr, value, 2)
+                    p.run(0x01E037, limit=5000)
+                    self.assertIn(0x01E0AE, p.trace)
+                    self.assertEqual(mask == 255, 0x04CC5C in p.trace)
+                    self.assertEqual((0x04FF, 0x98, 1) if mask == 255 else (0x0201, 0, 0),
+                                     (p.word(ITEM), p.byte(0x0A7B), p.byte(0x1F2A)))
+
+    def test_release_leaves_the_hub_latch_untouched(self):
+        for mask in (0xFE, 0xFF):
+            p = deepcopy(self.stage)
+            p.put(0x1FDA, mask)
+            p.put(0x1F5F, 0xF2 | int(mask == 0xFF))
+            step(p, DISPENSER)
+            shoot(p, 2)
+            p.put(SHOT, 0, 2)
+            for _ in range(41):
+                step(p, DISPENSER)
+            self.assertEqual(0, p.byte(SLOT))
+            self.assertEqual(0xF2 | int(mask != 0xFF), p.byte(0x1F5F))
 
     def test_damage_columns_reserves_and_rng_boundaries(self):
         base = self.prepare()
