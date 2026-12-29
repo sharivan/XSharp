@@ -5334,3 +5334,22 @@ because `StepGravityPlatform` was unresolved (CS0103).
 
 These are controlled comparisons. No engine code or private replay
 material is included.
+
+### December 29 · ENG-20261229-11, R26 / B174 and R27 / B175
+
+Read the new request at `39eba6bb6661fca5b65dc29e7b4d16a0fa770d5a`.
+
+**R26.** [All 28 camera trials](b174-pilot-admission.md) use the
+same subtype write at `$00:DF65`. Compare slot +$0B before the
+first enemy pass. Rows 81, 82, 83, 85 and 88 already contain 2,
+even on a fresh vertical crossing. The initial direct pilot has
+state $0A, +$2F=0 and +$3A=0 despite the stored $0560 velocity.
+Rows 84 and 91 start mounted. Only the break control writes $80
+at `$07:DFCA`. On the next visit the same slot and marker produce
+form 2 with state 6, +$2F=1 and +$3A=$80. Retirement releases
+instead. The row of the reported session remains unidentified.
+
+**R27.** The existing [capture and escape checks](../native-code/x3/x3-actor-snow-rider.md)
+cover the timer and raw owner link. The five requested movement
+phases are under separate test. The capture request at `$08:BD5E`
+alone does not establish what the next player update does.
