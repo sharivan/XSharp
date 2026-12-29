@@ -119,10 +119,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 548 | 86,085 | 194,685 | 11,337 | 11,427 | 1,874 | 2 |
-| X2 | 729 | 102,184 | 232,245 | 13,698 | 12,620 | 1,876 | 1 |
+| X1 | 550 | 86,085 | 194,685 | 11,338 | 11,448 | 1,874 | 2 |
+| X2 | 730 | 102,184 | 232,245 | 13,701 | 12,633 | 1,876 | 1 |
 | X3 | 593 | 103,511 | 233,250 | 13,981 | 11,520 | 2,246 | 0 |
-| Total | 1,870 | 291,780 | 660,180 | 39,016 | 35,567 | 5,996 | 3 |
+| Total | 1,873 | 291,780 | 660,180 | 39,020 | 35,601 | 5,996 | 3 |
 
 ### Isolated behavior and whole-scene parity
 

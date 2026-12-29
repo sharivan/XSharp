@@ -1,6 +1,6 @@
 # X2 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 729 fichas · 2.708 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 730 fichas · 2.710 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -30,10 +30,10 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:8036`](../native-code/x2/x2-actor-crash-roader.md) | `000036` | Crash Roader wall kicks, dust and fragment attempts | 0 | 255/480 | 24/47 | [4](../native-code/x2/x2-actor-crash-roader.md#open-questions) |
 | [`00:8036`](../native-code/x2/x2-actor-sabottein.md) | `000036` | Sabottein growth, collision and delayed population release | 0 | 256/474 | 23/51 | [3](../native-code/x2/x2-actor-sabottein.md#open-questions) |
 | [`00:8036`](../native-code/x2/x2-actor-scrambler.md) | `000036` | Scrambler admission, rotor release and Crystal Hunter reflection | 4 | 672/839 | 40/79 | [6](../native-code/x2/x2-actor-scrambler.md#open-questions) |
-| [`00:8036`](../native-code/x2/x2-dynamic-trigger.md) | `000036` | Palette crossings and ordered partial row updates | 0 | 167/170 | 8/9 | [3](../native-code/x2/x2-dynamic-trigger.md#open-questions) |
+| [`00:8036`](../native-code/x2/x2-dynamic-trigger.md) | `000036` | Palette crossings and ordered partial row updates | 0 | 170/170 | 9/9 | [3](../native-code/x2/x2-dynamic-trigger.md#open-questions) |
 | [`00:8036`](../native-code/x2/x2-event-11.md) | `000036` | Crystal Snail ice block initialization and shared state | 0 | 258/401 | 19/37 | [3](../native-code/x2/x2-event-11.md#open-questions) |
 | [`00:8036`](../native-code/x2/x2-magna-centipede.md) | `000036` | Magna Centipede event routing and attack selection | 1 | 346/413 | 29/52 | [4](../native-code/x2/x2-magna-centipede.md#open-questions) |
-| [`00:8036`](../native-code/x2/x2-player-states.md) | `000036` | Player dispatch, walk startup and ground speed selection | 16 | 359/373 | 44/55 | [3](../native-code/x2/x2-player-states.md#open-questions) |
+| [`00:8036`](../native-code/x2/x2-player-states.md) | `000036` | Player dispatch, walk startup and ground speed selection | 24 | 359/373 | 44/55 | [3](../native-code/x2/x2-player-states.md#open-questions) |
 | [`00:8036`](../native-code/x2/x2-pool-f90d-14.md) | `000036` | Charged selection $0A and the five-way shot in pool $F90D | 0 | 500/617 | 48/78 | [3](../native-code/x2/x2-pool-f90d-14.md#open-questions) |
 | [`00:8036`](../native-code/x2/x2-pool-fa37-16.md) | `000036` | Magna Centipede tail volley, approach coordinates and return masks | 0 | 161/828 | 12/67 | [3](../native-code/x2/x2-pool-fa37-16.md#open-questions) |
 | [`00:8036`](../native-code/x2/x2-service-00da22.md) | `000036` | Type 3 defaults, resource lookup and slot reuse | 4 | 385/391 | 14/16 | [4](../native-code/x2/x2-service-00da22.md#open-questions) |
@@ -75,7 +75,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:8B4D`](../native-code/x2/x2-shared-008bb0.md) | `000B4D` | First opening screen, Start gate and register handoff | 3 | 36/36 | n/a | [3](../native-code/x2/x2-shared-008bb0.md#open-questions) |
 | [`00:8B92`](../native-code/x2/x2-shared-008c80.md) | `000B92` | Opening scroll pair, staggered starts and four palette passes | 1 | 277/277 | 14/14 | [3](../native-code/x2/x2-shared-008c80.md#open-questions) |
 | [`00:8BE5`](../native-code/x2/x2-shared-008df8.md) | `000BE5` | Opening scroll shadows and their six ordered register pairs | 2 | 19/19 | n/a | [3](../native-code/x2/x2-shared-008df8.md#open-questions) |
-| [`00:8E57`](../native-code/x2/x2-proximity.md) | `000E57` | Camera admission, event indexing and retirement | 3 | 474/498 | 38/42 | [3](../native-code/x2/x2-proximity.md#open-questions) |
+| [`00:8E57`](../native-code/x2/x2-proximity.md) | `000E57` | Camera admission, event indexing and retirement | 10 | 474/498 | 38/42 | [3](../native-code/x2/x2-proximity.md#open-questions) |
 | [`00:8E57`](../native-code/x2/x2-shared-008ef9.md) | `000E57` | Playback READY slot, suppression and phase release on visit 164 | 2 | 55/55 | 4/4 | [3](../native-code/x2/x2-shared-008ef9.md#open-questions) |
 | [`00:8E57`](../native-code/x2/x2-shared-008fdb.md) | `000E57` | Playback admission, packed controller words and the shared return | 9 | 129/129 | 12/12 | [3](../native-code/x2/x2-shared-008fdb.md#open-questions) |
 | [`00:8E68`](../native-code/x2/x2-shared-008e68.md) | `000E68` | Demo load order, initial seed and ninth camera sample | 4 | 25/25 | n/a | [7](../native-code/x2/x2-shared-008e68.md#open-questions) |
@@ -129,7 +129,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:BD62`](../native-code/x2/x2-shared-00bd62.md) | `003D62` | Stage Select conditionally appends two base and three independent template groups | 7 | 52/52 | 7/7 | [3](../native-code/x2/x2-shared-00bd62.md#open-questions) |
 | [`00:BDDE`](../native-code/x2/x2-shared-00bdfd.md) | `003DDE` | Stage Select raises brightness after the marker call and resets a separate page | 3 | 35/35 | 2/2 | [2](../native-code/x2/x2-shared-00bdfd.md#open-questions) |
 | [`00:BF11`](../native-code/x2/x2-shared-2aaf38.md) | `003F11` | Stage Select preview motion, cursor changes and three-part projection | 1 | 309/320 | 18/20 | [4](../native-code/x2/x2-shared-2aaf38.md#open-questions) |
-| [`00:C373`](../native-code/x2/x2-service-00d25a.md) | `004373` | Ordered sprite packing, C4 submission and conditional OAM staging | 3 | 321/332 | 18/18 | [6](../native-code/x2/x2-service-00d25a.md#open-questions) |
+| [`00:C373`](../native-code/x2/x2-service-00d25a.md) | `004373` | Ordered sprite packing, C4 submission and conditional OAM staging | 64 | 321/332 | 18/18 | [6](../native-code/x2/x2-service-00d25a.md#open-questions) |
 | [`00:C38F`](../native-code/x2/x2-shared-00c46e.md) | `00438F` | Pause close restores the window, reloads the foreground and waits on three bytes | 1 | 91/91 | 3/3 | [3](../native-code/x2/x2-shared-00c46e.md#open-questions) |
 | [`00:C3D2`](../native-code/x2/x2-shared-00cb05.md) | `0043D2` | Saving and restoring a VRAM window through DMA channel zero | 1 | 55/55 | n/a | [3](../native-code/x2/x2-shared-00cb05.md#open-questions) |
 | [`00:C446`](../native-code/x2/x2-shared-00c838.md) | `004446` | Direct pause bars, ownership and quarter-cell energy | 1 | 67/67 | 9/9 | [3](../native-code/x2/x2-shared-00c838.md#open-questions) |
@@ -146,7 +146,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:CEB0`](../native-code/x2/x2-spin-wheel.md) | `004EB0` | Spin Wheel ground probes and the reference height at a ledge | 0 | 384/408 | 39/42 | [4](../native-code/x2/x2-spin-wheel.md#open-questions) |
 | [`00:CECA`](../native-code/x2/x2-actor-barite-laser.md) | `004ECA` | Barite Laser mounts, firing delays and beam release | 6 | 602/636 | 42/63 | [10](../native-code/x2/x2-actor-barite-laser.md#open-questions) |
 | [`00:CECA`](../native-code/x2/x2-actor-disk-boy08.md) | `004ECA` | Disk Boy 08, shield handoff and the remaining flight budget | 1 | 728/1.287 | 67/118 | [5](../native-code/x2/x2-actor-disk-boy08.md#open-questions) |
-| [`00:CECA`](../native-code/x2/x2-actor-pararoid-s38.md) | `004ECA` | Pararoid S-38 magnetic field, chassis jumps and scrap launch | 0 | 749/897 | 52/71 | [4](../native-code/x2/x2-actor-pararoid-s38.md#open-questions) |
+| [`00:CECA`](../native-code/x2/x2-actor-pararoid-s38.md) | `004ECA` | Pararoid S-38 magnetic field, chassis jumps and scrap launch | 20 | 749/897 | 52/71 | [4](../native-code/x2/x2-actor-pararoid-s38.md#open-questions) |
 | [`00:CECA`](../native-code/x2/x2-pool-fa37-22.md) | `004ECA` | Morph Moth cocoon scrap projectiles, loose launch and returning spin | 0 | 672/908 | 81/106 | [5](../native-code/x2/x2-pool-fa37-22.md#open-questions) |
 | [`00:CEE4`](../native-code/x2/x2-actor-jelly-seeker.md) | `004EE4` | Jelly Seeker companion, alternating visibility and death sequence | 0 | 192/537 | 18/46 | [3](../native-code/x2/x2-actor-jelly-seeker.md#open-questions) |
 | [`00:CEE4`](../native-code/x2/x2-pool-f653-3c.md) | `004EE4` | Stage 05 floor-block bursts and missed allocations | 0 | 126/201 | 13/19 | [3](../native-code/x2/x2-pool-f653-3c.md#open-questions) |
@@ -155,7 +155,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:CF3C`](../native-code/x2/x2-event-07.md) | `004F3C` | Opening marker admission and deferred controller allocation | 0 | 231/243 | 12/18 | [3](../native-code/x2/x2-event-07.md#open-questions) |
 | [`00:CF3C`](../native-code/x2/x2-event-14.md) | `004F3C` | Unplaced Wire Sponge constructor and enemy pool reset | 0 | 243/282 | 25/30 | [4](../native-code/x2/x2-event-14.md#open-questions) |
 | [`00:CFA1`](../native-code/x2/x2-gator-scroll.md) | `004FA1` | Wheel Gator scenery object and horizontal camera shake | 0 | 187/191 | 13/16 | [3](../native-code/x2/x2-gator-scroll.md#open-questions) |
-| [`00:CFA1`](../native-code/x2/x2-intro-door.md) | `004FA1` | Intro horizontal hatch, item scheduling and player action handoff | 12 | 181/322 | 22/30 | [3](../native-code/x2/x2-intro-door.md#open-questions) |
+| [`00:CFA1`](../native-code/x2/x2-intro-door.md) | `004FA1` | Intro horizontal hatch, item scheduling and player action handoff | 14 | 181/322 | 22/30 | [3](../native-code/x2/x2-intro-door.md#open-questions) |
 | [`00:CFC3`](../native-code/x2/x2-service-00d834.md) | `004FC3` | Camera admission, six slot queues and restored-list displacement | 0 | 183/296 | 18/42 | [3](../native-code/x2/x2-service-00d834.md#open-questions) |
 | [`00:CFFD`](../native-code/x2/x2-shared-01d784.md) | `004FFD` | Slidame prior field range changes the lethal ladder visit | 9 | 45/45 | 3/3 | [5](../native-code/x2/x2-shared-01d784.md#open-questions) |
 | [`00:D008`](../native-code/x2/x2-actor-rightod.md) | `005008` | Rightod attachment and lightning selection | 0 | 258/623 | 17/78 | [4](../native-code/x2/x2-actor-rightod.md#open-questions) |
@@ -266,6 +266,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`01:C8B1`](../native-code/x2/x2-shared-01ca3a.md) | `00C8B1` | Pararoid S-38 component cleanup and 16-word staging call | 2 | 46/46 | 5/5 | [2](../native-code/x2/x2-shared-01ca3a.md#open-questions) |
 | [`01:C981`](../native-code/x2/x2-shared-01c9b1.md) | `00C981` | Pararoid S-38 final item, bounds release and 180-visit defeat clock | 4 | 22/22 | 1/1 | [3](../native-code/x2/x2-shared-01c9b1.md#open-questions) |
 | [`01:CC30`](../native-code/x2/x2-shared-01cc61.md) | `00CC30` | Overdrive Rocket white transition, masked explosions and arena transfer | 8 | 99/99 | 4/4 | [3](../native-code/x2/x2-shared-01cc61.md#open-questions) |
+| [`01:CC61`](../native-code/x2/x2-shared-01cc88.md) | `00CC61` | Ostrich transfer and restart load the same base before selector two | 79 | 177/177 | 6/6 | [2](../native-code/x2/x2-shared-01cc88.md#open-questions) |
 | [`01:D1AC`](../native-code/x2/x2-shared-01d205.md) | `00D1AC` | Two recovery items, launch, post-motion clamp and animation on a miss | 10 | 98/98 | 14/14 | [4](../native-code/x2/x2-shared-01d205.md#open-questions) |
 | [`01:D3ED`](../native-code/x2/x2-shared-01d3ed.md) | `00D3ED` | Pickup contact boxes before and after Strike Chain attachment | 0 | 513/568 | 59/75 | [3](../native-code/x2/x2-shared-01d3ed.md#open-questions) |
 | [`01:DA9E`](../native-code/x2/x2-shared-01dc7e.md) | `00DA9E` | Sub-tank descriptor selected after every outer phase | 1 | 51/51 | 3/3 | [3](../native-code/x2/x2-shared-01dc7e.md#open-questions) |
@@ -352,7 +353,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`04:89FD`](../native-code/x2/x2-shared-048a58.md) | `0209FD` | Pararoid S-38 ordinary Buster center and competing reflectors | 15 | 136/136 | 16/16 | [5](../native-code/x2/x2-shared-048a58.md#open-questions) |
 | [`04:8A5E`](../native-code/x2/x2-shared-0485de.md) | `020A5E` | Pararoid S-38 live gate and ordered detachment requests | 16 | 137/137 | 10/10 | [5](../native-code/x2/x2-shared-0485de.md#open-questions) |
 | [`04:8AD7`](../native-code/x2/x2-shared-048ad7.md) | `020AD7` | Pararoid subtype six follows the chassis then plays a separate one-shot animation | 3 | 42/42 | 3/3 | [3](../native-code/x2/x2-shared-048ad7.md#open-questions) |
-| [`04:8B5F`](../native-code/x2/x2-shared-048f7b.md) | `020B5F` | Pararoid S-38 falling pieces and the last center submissions | 14 | 132/132 | 11/11 | [5](../native-code/x2/x2-shared-048f7b.md#open-questions) |
+| [`04:8B5F`](../native-code/x2/x2-shared-048f7b.md) | `020B5F` | Pararoid S-38 falling pieces and the last center submissions | 30 | 132/132 | 11/11 | [5](../native-code/x2/x2-shared-048f7b.md#open-questions) |
 | [`04:98C5`](../native-code/x2/x2-shared-0498c5.md) | `0218C5` | B90. Weather orb camera admission, weapon feedback and placement reuse | 48 | 301/307 | 16/20 | [5](../native-code/x2/x2-shared-0498c5.md#open-questions) |
 | [`04:992C`](../native-code/x2/x2-service-07fe93.md) | `02192C` | Alternating weather rows, attenuation, weapon input and HDMA publication | 1 | 133/133 | 8/8 | [4](../native-code/x2/x2-service-07fe93.md#open-questions) |
 | [`04:9A35`](../native-code/x2/x2-shared-049a56.md) | `021A35` | Wire Sponge entry, hook acknowledgement and health release | 19 | 202/202 | 20/20 | [6](../native-code/x2/x2-shared-049a56.md#open-questions) |
@@ -502,7 +503,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`08:B711`](../native-code/x2/x2-pool-f90d-13.md) | `043711` | Charged Spin Wheel root, burst allocation and fragment retirement | 0 | 390/483 | 34/59 | [3](../native-code/x2/x2-pool-f90d-13.md#open-questions) |
 | [`08:B79A`](../native-code/x2/x2-shared-08b7a1.md) | `04379A` | Pararoid S-38 center from thirty HP through Buster slot reuse | 15 | 62/62 | 8/12 | [5](../native-code/x2/x2-shared-08b7a1.md#open-questions) |
 | [`08:B8C9`](../native-code/x2/x2-pool-f90d-0b.md) | `0438C9` | Paired bouncing shots and delayed position readers | 0 | 195/395 | 5/30 | [3](../native-code/x2/x2-pool-f90d-0b.md#open-questions) |
-| [`08:B930`](../native-code/x2/x2-service-08b957.md) | `043930` | Shot-pose expiry, animation phase and ladder movement | 0 | 213/224 | 24/32 | [4](../native-code/x2/x2-service-08b957.md#open-questions) |
+| [`08:B930`](../native-code/x2/x2-service-08b957.md) | `043930` | Shot-pose expiry, animation phase and ladder movement | 2 | 213/224 | 24/32 | [4](../native-code/x2/x2-service-08b957.md#open-questions) |
 | [`08:B97C`](../native-code/x2/x2-service-08b97c.md) | `04397C` | Helmet sheet selection and the three fixed armor slots | 0 | 126/222 | 7/19 | [3](../native-code/x2/x2-service-08b97c.md#open-questions) |
 | [`08:BBD4`](../native-code/x2/x2-shared-08be18.md) | `043BD4` | Charge palette requests, next selector and stored-shot event | 3 | 41/41 | 7/7 | [3](../native-code/x2/x2-shared-08be18.md#open-questions) |
 | [`08:BC8C`](../native-code/x2/x2-shared-08bc92.md) | `043C8C` | Pararoid S-38 release shot from a continuous charge | 24 | 167/167 | 20/25 | [5](../native-code/x2/x2-shared-08bc92.md#open-questions) |
@@ -527,7 +528,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`08:D79A`](../native-code/x2/x2-crystal-hunter.md) | `04579A` | Crystal Hunter hit admission, retained enemy and frozen platform | 0 | 251/360 | 23/42 | [4](../native-code/x2/x2-crystal-hunter.md#open-questions) |
 | [`08:DAEC`](../native-code/x2/x2-service-00851e.md) | `045AEC` | Spatial request entry and signed horizontal displacement | 0 | 49/49 | 8/8 | [3](../native-code/x2/x2-service-00851e.md#open-questions) |
 | [`08:DB54`](../native-code/x2/x2-shared-08e191.md) | `045B54` | Weapon contact point, independent overlap fallbacks and signed offsets | 1 | 130/130 | 10/10 | [3](../native-code/x2/x2-shared-08e191.md#open-questions) |
-| [`08:DC3C`](../native-code/x2/x2-service-08dc3c.md) | `045C3C` | Player release requests and Flame Stag impact ordering | 0 | 343/385 | 34/40 | [3](../native-code/x2/x2-service-08dc3c.md#open-questions) |
+| [`08:DC3C`](../native-code/x2/x2-service-08dc3c.md) | `045C3C` | Player release requests and Flame Stag impact ordering | 11 | 343/385 | 34/40 | [3](../native-code/x2/x2-service-08dc3c.md#open-questions) |
 | [`08:DD6A`](../native-code/x2/x2-shared-08dd85.md) | `045D6A` | Two entry points for 32-way aim and three uses of a supplied target | 0 | 269/346 | 21/29 | [3](../native-code/x2/x2-shared-08dd85.md#open-questions) |
 | [`08:DF21`](../native-code/x2/x2-shared-08df21.md) | `045F21` | Weapon and effect reset with an ID $01 exception | 0 | 383/595 | 36/73 | [5](../native-code/x2/x2-shared-08df21.md#open-questions) |
 | [`08:DF87`](../native-code/x2/x2-shared-08df87.md) | `045F87` | Horizontal camera shake requests and expiration | 0 | 226/484 | 19/42 | [5](../native-code/x2/x2-shared-08df87.md#open-questions) |
@@ -806,8 +807,8 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`80:F8BB`](../native-code/x2/x2-event-0d.md) | `0078BB` | Unplaced BG2 controller with two rising pages | 0 | 215/307 | 18/29 | [5](../native-code/x2/x2-event-0d.md#open-questions) |
 | [`80:F8C0`](../native-code/x2/x2-event-0e.md) | `0078C0` | Overdrive Ostrich lower-route background switch | 0 | 273/305 | 19/28 | [5](../native-code/x2/x2-event-0e.md#open-questions) |
 | [`80:F8C5`](../native-code/x2/x2-event-0f.md) | `0078C5` | Stage 07 vertical BG2 switch and two-page rise | 0 | 188/219 | 16/23 | [4](../native-code/x2/x2-event-0f.md#open-questions) |
-| [`80:F8D0`](../native-code/x2/x2-event-12.md) | `0078D0` | Wheel Gator sunset timer and duplicate retirement | 9 | 439/449 | 33/38 | [6](../native-code/x2/x2-event-12.md#open-questions) |
-| [`80:F8DF`](../native-code/x2/x2-event-15.md) | `0078DF` | Crossing direction and resource selection | 19 | 233/261 | 7/8 | [6](../native-code/x2/x2-event-15.md#open-questions) |
+| [`80:F8D0`](../native-code/x2/x2-event-12.md) | `0078D0` | Wheel Gator sunset timer and duplicate retirement | 51 | 439/449 | 33/38 | [6](../native-code/x2/x2-event-12.md#open-questions) |
+| [`80:F8DF`](../native-code/x2/x2-event-15.md) | `0078DF` | Crossing direction and resource selection | 19 | 236/261 | 8/8 | [6](../native-code/x2/x2-event-15.md#open-questions) |
 | [`80:F986`](../native-code/x2/x2-pool-f90d-09.md) | `007986` | Ordinary Silk Shot, material-dependent dispatch and fragment lifetimes | 0 | 281/630 | 14/57 | [5](../native-code/x2/x2-pool-f90d-09.md#open-questions) |
 | [`80:FB60`](../native-code/x2/x2-pool-fa37-28.md) | `007B60` | Violen projectile volleys and the eight-slot allocation limit | 0 | 366/546 | 35/58 | [3](../native-code/x2/x2-pool-fa37-28.md#open-questions) |
 | [`80:FB6F`](../native-code/x2/x2-pool-fa37-2b.md) | `007B6F` | Six shared projectile forms and the alternating four-way split | 0 | 290/829 | 28/59 | [5](../native-code/x2/x2-pool-fa37-2b.md#open-questions) |

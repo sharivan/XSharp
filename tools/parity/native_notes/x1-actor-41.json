@@ -12,7 +12,8 @@
     "XSharp.Enemies.X1/Module.cs",
     "XSharp.Enemies.X1/Roster.cs",
     "docs/levels/x1-chameleon-arena.md",
-    "docs/bosses/review/X1-StingChameleon.md"
+    "docs/bosses/review/X1-StingChameleon.md",
+    "tools/parity/test_x1_airport_glass.py"
   ],
   "blocks": [
     {
@@ -227,7 +228,16 @@
       "x": 8,
       "role": "Attempt one regular child in the 15-slot pool.",
       "notes": {
-        "87B675": "Scan $0E68 through $1227 at stride $40. Success returns X16 pointing to a free slot.",
+        "87B675": "Scan $0E68 through $1227 at stride $40. Both outcomes return with M8 and X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "87B679",
+      "m": 8,
+      "x": 16,
+      "role": "Set up a linked guard with a 16-bit slot index.",
+      "notes": {
         "87B679": "No slot skips all writes including the link store.",
         "87B67B": "Activate the allocated child.",
         "87B680": "Assign ID $29, mapped by XSharp to GunVolt.",
@@ -237,19 +247,28 @@
         "87B691": "Set child Y to parent Y minus six.",
         "87B696": "Copy the parent X integer word.",
         "87B699": "Clear child +$0C as a word. This path stores the link on the parent only.",
-        "87B69C": "Normalize both widths after success or failure."
+        "87B69C": "Restore byte registers. The allocation failure enters with M8 and X16. Success enters with M16 and X16."
       },
-      "count": 17
+      "count": 16
     },
     {
       "at": "87B69F",
       "m": 8,
       "x": 8,
-      "role": "Allocate an endpoint effect. The second branch uses the saved origin that replaced the initial side.",
+      "role": "Request a small record for one endpoint.",
       "notes": {
         "87B69F": "Write the requested side into the low scratch byte.",
         "87B6A2": "Zero the high scratch byte.",
-        "87B6A5": "Request a small effect. Both results return M8/X16.",
+        "87B6A5": "Request a small effect. Both results return M8/X16."
+      },
+      "count": 3
+    },
+    {
+      "at": "87B6A9",
+      "m": 8,
+      "x": 16,
+      "role": "On success use the full 16-bit slot index. The second side test reads the saved origin.",
+      "notes": {
         "87B6A9": "On failure skip effect creation without undoing the event.",
         "87B6AB": "Activate the allocated record.",
         "87B6B0": "Use effect class $10.",
@@ -268,10 +287,10 @@
         "87B6DF": "Write effect Y=$025C.",
         "87B6E2": "Temporarily change the caller Y too.",
         "87B6E4": "Submit the positional request and restore the origin.",
-        "87B6E7": "Return to byte mode.",
+        "87B6E7": "Restore byte registers. The allocation failure enters with M8 and X16. Success enters with M16 and X16.",
         "87B6E9": "The step-seven path can also branch directly to this RTS."
       },
-      "count": 29
+      "count": 26
     },
     {
       "at": "87B6EA",
@@ -1080,8 +1099,8 @@
     }
   ],
   "gaps": [
-    "The stage package has three original_object rows matching the source positions, IDs and subtypes. LevelEntityLoader routes these to AddObjectEvent. The inspected X1 roster, module and BaseEngine fallback show no dedicated $41 implementation. BaseEngine does expose $29 as GunVolt and honors its subtype bit 7 in placement. A Gun Volt factory alone does not implement the parent, per-end flags, damage gate or two timed tracks.",
-    "This is static control flow. No live child scheduling, pool exhaustion, damage collision, stage mutation or visible effect was tested. Timing is counted in consecutive parent dispatches, not rendered frames. The flag reset policy across checkpoints and reloads remains open.",
+    "The stage package has three original_object rows matching the source positions, IDs and subtypes. LevelEntityLoader routes these to AddObjectEvent. The listed research checkout roster, module and BaseEngine fallback show no dedicated $41 implementation. BaseEngine does expose $29 as GunVolt and honors its subtype bit 7 in placement. A Gun Volt factory alone does not implement the parent, per-end flags, damage gate or two timed tracks. Revision 999a448e642383ac27becbd99b747a622864db12 has a separate XSharp.Objects.X1/X1AirportGlass.cs implementation.",
+    "The A15 checks run selected visits with real slot allocation, projectile contact, guard defeat and map changes. Both allocators return with X16 even on failure. The timing counts controller calls. Complete stage scheduling, visible effects and reset policy across checkpoints and reloads remain open.",
     "The allocation failure path never retries or clears the parent pointer. A clean zero link leaves the controller idle and bypasses its camera check. Whether any stale +$33 word can survive actual slot reuse is unverified. The parent tests ID and HP marker rather than a generation number.",
     "The endpoint effect's second side test reads saved X. All three placed callers have nonzero X, so successful endpoint requests calculate (1912,604) even for side zero. This concerns the temporary effect coordinate. The left map change still targets X=1408. Confirm the on-screen result and any later child adjustment separately."
   ]

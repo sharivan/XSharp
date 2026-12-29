@@ -1,0 +1,1297 @@
+{
+  "schema": 1,
+  "revision": "ec8ed7b1f05dcf0276c00523dfdbc5686c5e08a7",
+  "blob": "28b71573b615bd2b0d9dd2905b0f7f25a1b9c350",
+  "path": "docs/parity/cloud-reviews/field-reports-2026-12-27.md",
+  "rows": [
+    {
+      "id": "P01",
+      "line": 47,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Moth worker returns",
+      "basis": "Playback",
+      "evidence": [
+        "p01-moth-full.md",
+        "p01-moth-entry.md",
+        "p01-moth-workers.md"
+      ],
+      "finding": "The original admits 727 Neons and 609 Burner player calls. Neons holds 484 and 491.",
+      "next": "Check continuous actor, graphics and display timing through the first enemy slot reuse after both openings."
+    },
+    {
+      "id": "P02",
+      "line": 48,
+      "status": "Partial",
+      "game": "X3",
+      "topic": "Frost Shield",
+      "basis": "Playback",
+      "evidence": [
+        "p02-frost-origin.md",
+        "p02-frost-complete.md",
+        "p02-frost-engine.md",
+        "p02-frost-clock.md",
+        "../native-x3-catfish-arm-exit/README.md"
+      ],
+      "finding": "The 5,515-input CPU run has 5,482 player updates. The last orbiter still blocks a fresh L edge on 1205.",
+      "next": "Isolate actor work before the free X difference at 734. Compare damage, charge, pickup holds and later task returns."
+    },
+    {
+      "id": "P03",
+      "line": 49,
+      "status": "Covered"
+    },
+    {
+      "id": "P04",
+      "line": 50,
+      "status": "Partial",
+      "game": "All",
+      "topic": "Remaining recordings",
+      "basis": "Playback",
+      "evidence": [
+        "p04-power-on.md",
+        "p04-stag-actors.md",
+        "p04-moth-replays.md",
+        "p04-moth-capsule-replays.md",
+        "p04-catfish-heart.md",
+        "../native-x3-catfish-drill-full/README.md"
+      ],
+      "finding": "Stag has 19,334 occupied slot observations. The two Moth recordings separate player and stage returns.",
+      "next": "Check all slots and their order at the later observation points. Retain the 18 cave-route order differences."
+    },
+    {
+      "id": "G01",
+      "line": 56,
+      "status": "Covered"
+    },
+    {
+      "id": "G02",
+      "line": 57,
+      "status": "Covered"
+    },
+    {
+      "id": "G03",
+      "line": 58,
+      "status": "Covered"
+    },
+    {
+      "id": "G04",
+      "line": 59,
+      "status": "Covered"
+    },
+    {
+      "id": "G05",
+      "line": 60,
+      "status": "Covered"
+    },
+    {
+      "id": "G06",
+      "line": 61,
+      "status": "Covered"
+    },
+    {
+      "id": "G07",
+      "line": 62,
+      "status": "Covered"
+    },
+    {
+      "id": "G08",
+      "line": 63,
+      "status": "Covered"
+    },
+    {
+      "id": "G09",
+      "line": 64,
+      "status": "Covered"
+    },
+    {
+      "id": "A01",
+      "line": 70,
+      "status": "Covered"
+    },
+    {
+      "id": "A02",
+      "line": 71,
+      "status": "Covered"
+    },
+    {
+      "id": "A03",
+      "line": 72,
+      "status": "Covered"
+    },
+    {
+      "id": "A04",
+      "line": 73,
+      "status": "Covered"
+    },
+    {
+      "id": "A05",
+      "line": 74,
+      "status": "Covered"
+    },
+    {
+      "id": "A06",
+      "line": 75,
+      "status": "Covered"
+    },
+    {
+      "id": "A07",
+      "line": 76,
+      "status": "Covered"
+    },
+    {
+      "id": "A08",
+      "line": 77,
+      "status": "Covered"
+    },
+    {
+      "id": "A09",
+      "line": 78,
+      "status": "Covered"
+    },
+    {
+      "id": "A10",
+      "line": 79,
+      "status": "Covered"
+    },
+    {
+      "id": "A11",
+      "line": 80,
+      "status": "Covered"
+    },
+    {
+      "id": "A12",
+      "line": 81,
+      "status": "Covered"
+    },
+    {
+      "id": "A13",
+      "line": 82,
+      "status": "Covered"
+    },
+    {
+      "id": "A14",
+      "line": 83,
+      "status": "Covered"
+    },
+    {
+      "id": "A15",
+      "line": 84,
+      "status": "Covered"
+    },
+    {
+      "id": "A16",
+      "line": 85,
+      "status": "Covered"
+    },
+    {
+      "id": "A17",
+      "line": 86,
+      "status": "Covered"
+    },
+    {
+      "id": "B01",
+      "line": 92,
+      "status": "Covered"
+    },
+    {
+      "id": "B02",
+      "line": 93,
+      "status": "Covered"
+    },
+    {
+      "id": "B03",
+      "line": 94,
+      "status": "Covered"
+    },
+    {
+      "id": "B04",
+      "line": 95,
+      "status": "Covered"
+    },
+    {
+      "id": "B05",
+      "line": 96,
+      "status": "Covered"
+    },
+    {
+      "id": "B06",
+      "line": 97,
+      "status": "Covered"
+    },
+    {
+      "id": "B07",
+      "line": 98,
+      "status": "Covered"
+    },
+    {
+      "id": "B08",
+      "line": 99,
+      "status": "Covered"
+    },
+    {
+      "id": "B09",
+      "line": 100,
+      "status": "Covered"
+    },
+    {
+      "id": "B10",
+      "line": 101,
+      "status": "Covered"
+    },
+    {
+      "id": "B11",
+      "line": 102,
+      "status": "Covered"
+    },
+    {
+      "id": "B12",
+      "line": 103,
+      "status": "Covered"
+    },
+    {
+      "id": "B13",
+      "line": 104,
+      "status": "Covered"
+    },
+    {
+      "id": "B14",
+      "line": 105,
+      "status": "Covered"
+    },
+    {
+      "id": "B15",
+      "line": 106,
+      "status": "Covered"
+    },
+    {
+      "id": "B16",
+      "line": 107,
+      "status": "Covered"
+    },
+    {
+      "id": "B17",
+      "line": 108,
+      "status": "Covered"
+    },
+    {
+      "id": "B18",
+      "line": 109,
+      "status": "Covered"
+    },
+    {
+      "id": "B19",
+      "line": 110,
+      "status": "Covered"
+    },
+    {
+      "id": "B20",
+      "line": 111,
+      "status": "Covered"
+    },
+    {
+      "id": "B21",
+      "line": 112,
+      "status": "Covered"
+    },
+    {
+      "id": "B22",
+      "line": 113,
+      "status": "Covered"
+    },
+    {
+      "id": "B23",
+      "line": 114,
+      "status": "Covered"
+    },
+    {
+      "id": "B24",
+      "line": 115,
+      "status": "Covered"
+    },
+    {
+      "id": "B25",
+      "line": 116,
+      "status": "Covered"
+    },
+    {
+      "id": "B26",
+      "line": 117,
+      "status": "Covered"
+    },
+    {
+      "id": "B27",
+      "line": 118,
+      "status": "Covered"
+    },
+    {
+      "id": "B28",
+      "line": 119,
+      "status": "Covered"
+    },
+    {
+      "id": "B29",
+      "line": 120,
+      "status": "Covered"
+    },
+    {
+      "id": "B30",
+      "line": 121,
+      "status": "Covered"
+    },
+    {
+      "id": "B31",
+      "line": 122,
+      "status": "Covered"
+    },
+    {
+      "id": "B32",
+      "line": 123,
+      "status": "Covered"
+    },
+    {
+      "id": "B33",
+      "line": 124,
+      "status": "Covered"
+    },
+    {
+      "id": "B34",
+      "line": 125,
+      "status": "Covered"
+    },
+    {
+      "id": "B35",
+      "line": 126,
+      "status": "Covered"
+    },
+    {
+      "id": "B36",
+      "line": 127,
+      "status": "Covered"
+    },
+    {
+      "id": "B37",
+      "line": 128,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Slidame walls",
+      "basis": "Compiled",
+      "evidence": [
+        "../native-x2-slidame-closure/README.md",
+        "../native-x2-slidame-order/README.md",
+        "../native-x2-slidame-pieces/README.md"
+      ],
+      "finding": "Event 21 reaches a 64/0 opening on +170. The upper two bands at 40 still read 32/0 on +202.",
+      "next": "Check admissions, joints and both sides through closure and defeat. Keep the later drop and fragment allocations separate."
+    },
+    {
+      "id": "B38",
+      "line": 129,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Trapped jump",
+      "basis": "Compiled",
+      "evidence": [
+        "../native-x2-slidame-order/README.md",
+        "../native-x2-slidame-landing/README.md",
+        "@docs/parity/x2-slidame-closed-fields.md"
+      ],
+      "finding": "Four wall jumps expose a three-visit delay in crushing. The lower floor admits the second Jump at +72 after parking.",
+      "next": "Compare alternate ladder entries at 56, 55 and 40 with the camera and current field order. Check the seam independently of contact."
+    },
+    {
+      "id": "B39",
+      "line": 130,
+      "status": "Covered"
+    },
+    {
+      "id": "B40",
+      "line": 131,
+      "status": "Covered"
+    },
+    {
+      "id": "B41",
+      "line": 132,
+      "status": "Covered"
+    },
+    {
+      "id": "B42",
+      "line": 133,
+      "status": "Covered"
+    },
+    {
+      "id": "B43",
+      "line": 134,
+      "status": "Covered"
+    },
+    {
+      "id": "B44",
+      "line": 135,
+      "status": "Covered"
+    },
+    {
+      "id": "B45",
+      "line": 136,
+      "status": "Covered"
+    },
+    {
+      "id": "B46",
+      "line": 137,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Violen loop click",
+      "basis": "Report",
+      "evidence": [
+        "@docs/native-audio-loops.md"
+      ],
+      "finding": "Stage 09 maps to command $29. The field report records a discontinuity in two decoders.",
+      "next": "Check the existing decoder and playback boundary privately. Preserve the package and report metadata only."
+    },
+    {
+      "id": "B47",
+      "line": 138,
+      "status": "Covered"
+    },
+    {
+      "id": "B48",
+      "line": 139,
+      "status": "Testing",
+      "game": "All",
+      "topic": "Export names",
+      "basis": "Report",
+      "evidence": [
+        "@docs/native-audio-context-aliases.md"
+      ],
+      "finding": "The report requires stable game and command identities even when one scene name has aliases.",
+      "next": "Test unambiguous names, shared contexts and legacy numeric lookups against metadata. Leave media outside the branch."
+    },
+    {
+      "id": "B49",
+      "line": 140,
+      "status": "Covered"
+    },
+    {
+      "id": "B50",
+      "line": 141,
+      "status": "Testing",
+      "game": "All",
+      "topic": "LevelSandbox load time",
+      "basis": "Source",
+      "evidence": [
+        "@XSharp.LevelSandbox/SandboxLevelCatalog.cs"
+      ],
+      "finding": "The level catalog is a starting point for timing. The field report gives no breakdown for this Windows host.",
+      "next": "Measure launch, selection, first and repeat load separately. Check allocations, invalidation and retained resources before choosing a cache."
+    },
+    {
+      "id": "B51",
+      "line": 142,
+      "status": "Covered"
+    },
+    {
+      "id": "B52",
+      "line": 143,
+      "status": "Partial",
+      "game": "X2+X3",
+      "topic": "Defeat colors",
+      "basis": "CPU",
+      "evidence": [
+        "../native-x3-defeat-priority/README.md",
+        "@docs/parity/cloud-reviews/room-defeat.md",
+        "../native-x3-defeat-managed/README.md"
+      ],
+      "finding": "X3 burst $02 and smoke $09 select OBJ 2. Bit zero of $1F5D forces priority three on a new burst.",
+      "next": "Check the live Sigma transition and color and priority per boss in both games, including retained bursts."
+    },
+    {
+      "id": "B53",
+      "line": 144,
+      "status": "Covered"
+    },
+    {
+      "id": "B54",
+      "line": 145,
+      "status": "Covered"
+    },
+    {
+      "id": "B55",
+      "line": 146,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Stag opening sky",
+      "basis": "Source",
+      "evidence": [
+        "@XSharp/Engine/X2StagScenery.cs",
+        "@docs/levels/x2-stag-shaft.md"
+      ],
+      "finding": "The field report confirms a module-only scenery path. It leaves visible scrolling open.",
+      "next": "Compare READY and play with both resource routes, including sky, cloud split and camera movement."
+    },
+    {
+      "id": "B56",
+      "line": 147,
+      "status": "Covered"
+    },
+    {
+      "id": "B57",
+      "line": 148,
+      "status": "Covered"
+    },
+    {
+      "id": "B58",
+      "line": 149,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Sinking pillars",
+      "basis": "Source",
+      "evidence": [
+        "@docs/levels/x2-stag-lava.md",
+        "../native-code/x2/x2-pool-f59a-12.md"
+      ],
+      "finding": "The pillars and lava run in separate pools. The report covers the 80 motion steps.",
+      "next": "Check occlusion, contact and cue requests against the live background throughout sinking."
+    },
+    {
+      "id": "B59",
+      "line": 150,
+      "status": "Covered"
+    },
+    {
+      "id": "B60",
+      "line": 151,
+      "status": "Covered"
+    },
+    {
+      "id": "B61",
+      "line": 152,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Morgun and gas vents",
+      "basis": "Compiled",
+      "evidence": [
+        "p04-stag-actors.md",
+        "p04-stag-vents.md",
+        "../native-morgun/contacts.md",
+        "@docs/parity/cloud-reviews/x2-morgun-stage.md"
+      ],
+      "finding": "The isolated pipe calls recover four ignitions. The fixed 999a448e body misses two of six lethal hits.",
+      "next": "Retest the revised body, simultaneous hits, live pipe order and displayed layers on both approaches."
+    },
+    {
+      "id": "B62",
+      "line": 153,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Centipede alarm slowdown",
+      "basis": "Report",
+      "evidence": [
+        "@docs/levels/x2-centipede-alarm.md"
+      ],
+      "finding": "The reported 56.11 ms frame includes drawing and simulation. The screenshot cannot partition their costs.",
+      "next": "Profile both alarm states on the same host and route. Record palette work, allocations, simulation and presentation separately."
+    },
+    {
+      "id": "B63",
+      "line": 154,
+      "status": "Testing",
+      "game": "All",
+      "topic": "Native shader passes",
+      "basis": "Source",
+      "evidence": [
+        "@docs/development/shader-portability.md",
+        "@docs/levels/x2-centipede-alarm.md"
+      ],
+      "finding": "The portability rules and the alarm calculation give a bounded first comparison.",
+      "next": "Audit each desktop path for readbacks and host pixel loops. Compare native color arithmetic and layer selection independently."
+    },
+    {
+      "id": "B64",
+      "line": 155,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Skull block colors",
+      "basis": "Compiled",
+      "evidence": [
+        "b64-centipede-palettes.md",
+        "@docs/parity/x2-centipede-blocks.md"
+      ],
+      "finding": "Breakable Installers emit OBJ 5 and solid ones emit 4. The compiled actors use a single base key on 591 observations.",
+      "next": "Compare the four differing indices on replacements and installed receivers before the red pass. Identify the exact shaft in the screenshot."
+    },
+    {
+      "id": "B65",
+      "line": 156,
+      "status": "Covered"
+    },
+    {
+      "id": "B66",
+      "line": 157,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Scanner and falling blocks",
+      "basis": "Compiled",
+      "evidence": [
+        "b66-scanner-admission.md",
+        "b66-scanner-blocks.md"
+      ],
+      "finding": "Marker 59 owns the 108 observed drops. The owner misses 512–618 and the later blocks miss 511–617.",
+      "next": "Repeat admission with the latest loader. Check first capture, map commits, draw commands and the late release on one continuous route."
+    },
+    {
+      "id": "B67",
+      "line": 158,
+      "status": "Covered"
+    },
+    {
+      "id": "B68",
+      "line": 159,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Rabbit cockpit",
+      "basis": "Source",
+      "evidence": [
+        "@docs/parity/x2-rabbit-ride-armor.md",
+        "../native-code/x2/x2-actor-rideroid-g.md"
+      ],
+      "finding": "The player vehicle uses $0CC8. The Rideroid G has its own pilot.",
+      "next": "Check facing, helmet, palette and cockpit occlusion during boarding, idle and motion with both armor states."
+    },
+    {
+      "id": "B69",
+      "line": 160,
+      "status": "Covered"
+    },
+    {
+      "id": "B70",
+      "line": 161,
+      "status": "Covered"
+    },
+    {
+      "id": "B71",
+      "line": 162,
+      "status": "Covered"
+    },
+    {
+      "id": "B72",
+      "line": 163,
+      "status": "Testing",
+      "game": "All",
+      "topic": "Snail ledge and camera",
+      "basis": "Compiled",
+      "evidence": [
+        "b72-snail-passage.md",
+        "b72-snail-cliff.md",
+        "b72-snail-impact.md",
+        "b72-snail-door.md"
+      ],
+      "finding": "At 5093 the CPU accepts the right-hand door. The two 999a448e approaches are one visit late.",
+      "next": "Retest the door, crossing direction and command order after the scroll change. Extend the same camera checks to X1 and X3."
+    },
+    {
+      "id": "B73",
+      "line": 164,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Empty crystal shell",
+      "basis": "CPU",
+      "evidence": [
+        "../native-snail-capture/README.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "finding": "X still submits a display record after the crystal grows at the left wall.",
+      "next": "Check shell palette, transparency and the held player in the composed stage and rematch."
+    },
+    {
+      "id": "B74",
+      "line": 165,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Snail shell landing",
+      "basis": "CPU",
+      "evidence": [
+        "../native-snail-shell/README.md",
+        "../native-snail-shell/detached.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "finding": "The last three requests use angle zero. The next rotation stores 504. The detached body keeps its facing through floor responses.",
+      "next": "Compare the published angle and centered pivot in both rendered landing sequences."
+    },
+    {
+      "id": "B75",
+      "line": 166,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Shell propulsor",
+      "basis": "CPU",
+      "evidence": [
+        "../native-snail-shell/trail.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "finding": "The propulsion trail moves independently of three shell requests.",
+      "next": "Inspect the final plume, shell, layer order and offsets on the same completed page in both rooms."
+    },
+    {
+      "id": "B76",
+      "line": 167,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Crystal shot crossings",
+      "basis": "CPU",
+      "evidence": [
+        "../native-snail-capture/crossings.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "finding": "Three crossings agree with isolated shots. The first wall-script coordinate differs by 16 pixels in either direction.",
+      "next": "Repeat the six crossings with competing actors, effects and adjacent wall contacts in a full fight."
+    },
+    {
+      "id": "B77",
+      "line": 168,
+      "status": "Covered"
+    },
+    {
+      "id": "B78",
+      "line": 169,
+      "status": "Covered"
+    },
+    {
+      "id": "B79",
+      "line": 170,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Ride Chaser armor",
+      "basis": "Source",
+      "evidence": [
+        "@docs/levels/x2-ride-chaser.md",
+        "../native-code/x2/x2-pool-f653-35.md"
+      ],
+      "finding": "Two type 1 markers request the vehicle. These controls cover admission separately from rider appearance.",
+      "next": "Check stock, mixed and full equipment on every rider pose, both directions and dismount."
+    },
+    {
+      "id": "B80",
+      "line": 171,
+      "status": "Covered"
+    },
+    {
+      "id": "B81",
+      "line": 172,
+      "status": "Covered"
+    },
+    {
+      "id": "B82",
+      "line": 173,
+      "status": "Covered"
+    },
+    {
+      "id": "B83",
+      "line": 174,
+      "status": "Covered"
+    },
+    {
+      "id": "B84",
+      "line": 175,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Rocket background",
+      "basis": "Source",
+      "evidence": [
+        "@docs/bosses/review/X2-OverdriveRocket.md",
+        "../native-ostrich-runner/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "finding": "Stage 07 marker 122 is the rocket. Marker 123 is a separate trigger at the same X.",
+      "next": "Check the fixed addition, upper OBJ coverage and boss flash precedence on the rendered launch."
+    },
+    {
+      "id": "B85",
+      "line": 176,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Arena sky corruption",
+      "basis": "CPU",
+      "evidence": [
+        "../native-ostrich-transfer/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "finding": "Both paths load eight lower rows before replacing rows one and six. Applying only the replacement leaves a different bank.",
+      "next": "Compare the two admission gates, overlays and palette in the rendered first arrival and retry."
+    },
+    {
+      "id": "B86",
+      "line": 177,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Ostrich weakness",
+      "basis": "Source",
+      "evidence": [
+        "@docs/bosses/review/X2-OverdriveOstrich.md",
+        "../native-ostrich-battle/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "finding": "The reviewed Crystal Hunter branch has a recoil and ground interval independent of the battle entry.",
+      "next": "Check the assembled weakness poses, fragment ordering and cue requests in the stage and rematch."
+    },
+    {
+      "id": "B87",
+      "line": 178,
+      "status": "Covered"
+    },
+    {
+      "id": "B88",
+      "line": 179,
+      "status": "Covered"
+    },
+    {
+      "id": "B89",
+      "line": 180,
+      "status": "Partial",
+      "game": "All",
+      "topic": "Transfer versus retry",
+      "basis": "CPU",
+      "evidence": [
+        "../native-checkpoint-colors/README.md",
+        "../native-ostrich-transfer/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "finding": "A checkpoint base copy changes the input to the later selector. A marker crossing can inherit a different bank.",
+      "next": "Trace a live death between checkpoint writes. Extend the first-entry versus retry comparison to the remaining games."
+    },
+    {
+      "id": "B90",
+      "line": 181,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Weather orb creation",
+      "basis": "Compiled",
+      "evidence": [
+        "../native-weather/admission.md",
+        "../native-weather/README.md",
+        "../native-weather/commands.md"
+      ],
+      "finding": "All four X2/$20 actions reach lookup. Eight module and option combinations create zero receivers.",
+      "next": "Verify the actor factory, visible sheet, hit selection, manual queue, automatic selector and actual effect on nearby actors."
+    },
+    {
+      "id": "B91",
+      "line": 182,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Sole Solar stem",
+      "basis": "CPU",
+      "evidence": [
+        "../native-sole-solar/README.md"
+      ],
+      "finding": "Event 11 reserves the stem at $1818 on visit 1 and submits it on visit 2. The managed source skips the reservation.",
+      "next": "Compare both records, palette and stem origin at every height on all seven placements."
+    },
+    {
+      "id": "B92",
+      "line": 183,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Riding Sole Solar",
+      "basis": "CPU",
+      "evidence": [
+        "../native-sole-solar/support.md"
+      ],
+      "finding": "A phase-specific solid probe carries X and permits a side kick. The source profile has damage 2 and defaults to nonsolid.",
+      "next": "Check top, side and underside contacts at every phase. Keep the stem and body tests separate."
+    },
+    {
+      "id": "B93",
+      "line": 184,
+      "status": "Covered"
+    },
+    {
+      "id": "B94",
+      "line": 185,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Central tube",
+      "basis": "Playback",
+      "evidence": [
+        "b94-moth-approach.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+      ],
+      "finding": "Eight foreground words change on +284 and remain changed through release on +403.",
+      "next": "Check the first rendered break and the second deployment after all eight cell replacements."
+    },
+    {
+      "id": "B95",
+      "line": 186,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Missing lower parts",
+      "basis": "Playback",
+      "evidence": [
+        "b95-moth-parts.md",
+        "b95-moth-underground.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+      ],
+      "finding": "The lower attachment has a separate receiver. In the second fixture 36 requests precede the first cursor advance.",
+      "next": "Compare lower attachments in both directions including clipping and overlap with the chassis."
+    },
+    {
+      "id": "B96",
+      "line": 187,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Disappearing torso",
+      "basis": "Playback",
+      "evidence": [
+        "b96-moth-finish.md",
+        "b96-moth-fall.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+      ],
+      "finding": "The center still submits for 423 updates after zero HP. The first detached limb has a camera-sensitive lifetime.",
+      "next": "Check auxiliary effects, moving torso and final layer order through the full fight."
+    },
+    {
+      "id": "B97",
+      "line": 188,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Miniboss weak spot",
+      "basis": "Playback",
+      "evidence": [
+        "b96-moth-finish.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+      ],
+      "finding": "Two shots can hit different parts on +601. The upper shot deflects while the center takes three HP.",
+      "next": "Compare simultaneous hits on multiple receivers and the remaining attack columns in dispatch order."
+    },
+    {
+      "id": "B98",
+      "line": 189,
+      "status": "Partial",
+      "game": "X2",
+      "topic": "Miniboss final blink",
+      "basis": "Playback",
+      "evidence": [
+        "b96-moth-finish.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+      ],
+      "finding": "The defeated parasite occupies its slot for 180 passes and submits on 90 of them.",
+      "next": "Check the alternating final blink, explosions, handoff and actual room exit in the assembled stage."
+    },
+    {
+      "id": "B99",
+      "line": 190,
+      "status": "Partial",
+      "game": "All",
+      "topic": "Health refill animation",
+      "basis": "CPU",
+      "evidence": [
+        "../native-x1-pickup-walk/README.md",
+        "../native-x1-pickup-actions/README.md",
+        "p01-moth-workers.md",
+        "@docs/parity/cloud-reviews/ordinary-health-recovery.md"
+      ],
+      "finding": "X1 keeps the walk cell and remaining ticks on two- and eight-HP refills. Moth's scripted hold is a different case.",
+      "next": "Check moving platforms and airborne pickups through the first free input. Retain action, fractions and rendered pose."
+    },
+    {
+      "id": "B100",
+      "line": 191,
+      "status": "Covered"
+    },
+    {
+      "id": "B101",
+      "line": 192,
+      "status": "Covered"
+    },
+    {
+      "id": "B102",
+      "line": 193,
+      "status": "Covered"
+    },
+    {
+      "id": "B103",
+      "line": 194,
+      "status": "Covered"
+    },
+    {
+      "id": "B104",
+      "line": 195,
+      "status": "Covered"
+    },
+    {
+      "id": "B105",
+      "line": 196,
+      "status": "Covered"
+    },
+    {
+      "id": "B106",
+      "line": 197,
+      "status": "Covered"
+    },
+    {
+      "id": "B107",
+      "line": 198,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Intro riders",
+      "basis": "CPU",
+      "evidence": [
+        "../native-intro-arrival/README.md",
+        "@docs/parity/cloud-reviews/x2-intro-arrival.md"
+      ],
+      "finding": "At the checkpoint-zero release the CPU already has player X 660 and camera X 652. Copying initial origins gives 128 and 0.",
+      "next": "Compare the full composition, offscreen actors, random draws, cues and handoff to live input after release."
+    },
+    {
+      "id": "B108",
+      "line": 199,
+      "status": "Covered"
+    },
+    {
+      "id": "B109",
+      "line": 200,
+      "status": "Covered"
+    },
+    {
+      "id": "B110",
+      "line": 201,
+      "status": "Covered"
+    },
+    {
+      "id": "B111",
+      "line": 202,
+      "status": "Covered"
+    },
+    {
+      "id": "B112",
+      "line": 203,
+      "status": "Covered"
+    },
+    {
+      "id": "B113",
+      "line": 204,
+      "status": "Covered"
+    },
+    {
+      "id": "B114",
+      "line": 205,
+      "status": "Covered"
+    },
+    {
+      "id": "B115",
+      "line": 206,
+      "status": "Covered"
+    },
+    {
+      "id": "B116",
+      "line": 207,
+      "status": "Covered"
+    },
+    {
+      "id": "B117",
+      "line": 208,
+      "status": "Covered"
+    },
+    {
+      "id": "B118",
+      "line": 209,
+      "status": "Covered"
+    },
+    {
+      "id": "B119",
+      "line": 210,
+      "status": "Covered"
+    },
+    {
+      "id": "B120",
+      "line": 211,
+      "status": "Covered"
+    },
+    {
+      "id": "B121",
+      "line": 212,
+      "status": "Covered"
+    },
+    {
+      "id": "B122",
+      "line": 213,
+      "status": "Covered"
+    },
+    {
+      "id": "B123",
+      "line": 214,
+      "status": "Covered"
+    },
+    {
+      "id": "B124",
+      "line": 215,
+      "status": "Covered"
+    },
+    {
+      "id": "B125",
+      "line": 216,
+      "status": "Covered"
+    },
+    {
+      "id": "B126",
+      "line": 217,
+      "status": "Covered"
+    },
+    {
+      "id": "B127",
+      "line": 218,
+      "status": "Covered"
+    },
+    {
+      "id": "B128",
+      "line": 219,
+      "status": "Unlabelled",
+      "game": "X3",
+      "topic": "Hornet miniboss room",
+      "basis": "Source",
+      "evidence": [
+        "@docs/parity/cloud-reviews/x3-genjibo.md"
+      ],
+      "finding": "The handoff describes shared entry and exit bits, a beam and CX4 projection. The source row has no status prefix.",
+      "next": "Replay the full stage from before entry through the last explosion and room exit."
+    },
+    {
+      "id": "B129",
+      "line": 220,
+      "status": "Covered"
+    },
+    {
+      "id": "B130",
+      "line": 221,
+      "status": "Covered"
+    },
+    {
+      "id": "B131",
+      "line": 222,
+      "status": "Covered"
+    },
+    {
+      "id": "B132",
+      "line": 223,
+      "status": "Covered"
+    },
+    {
+      "id": "B133",
+      "line": 224,
+      "status": "Covered"
+    },
+    {
+      "id": "B134",
+      "line": 225,
+      "status": "Covered"
+    },
+    {
+      "id": "B135",
+      "line": 226,
+      "status": "Covered"
+    },
+    {
+      "id": "B136",
+      "line": 227,
+      "status": "Covered"
+    },
+    {
+      "id": "B137",
+      "line": 228,
+      "status": "Covered"
+    },
+    {
+      "id": "B138",
+      "line": 229,
+      "status": "Covered"
+    },
+    {
+      "id": "B139",
+      "line": 230,
+      "status": "Covered"
+    },
+    {
+      "id": "B140",
+      "line": 231,
+      "status": "Covered"
+    },
+    {
+      "id": "B141",
+      "line": 232,
+      "status": "Covered"
+    },
+    {
+      "id": "B142",
+      "line": 233,
+      "status": "Covered"
+    },
+    {
+      "id": "B143",
+      "line": 234,
+      "status": "Covered"
+    },
+    {
+      "id": "B144",
+      "line": 235,
+      "status": "Covered"
+    },
+    {
+      "id": "B145",
+      "line": 236,
+      "status": "Covered"
+    },
+    {
+      "id": "B146",
+      "line": 237,
+      "status": "Covered"
+    },
+    {
+      "id": "B147",
+      "line": 238,
+      "status": "Covered"
+    },
+    {
+      "id": "B148",
+      "line": 239,
+      "status": "Covered"
+    },
+    {
+      "id": "B149",
+      "line": 240,
+      "status": "Covered"
+    },
+    {
+      "id": "B150",
+      "line": 241,
+      "status": "Covered"
+    },
+    {
+      "id": "B151",
+      "line": 242,
+      "status": "Covered"
+    },
+    {
+      "id": "B152",
+      "line": 243,
+      "status": "Covered"
+    },
+    {
+      "id": "B153",
+      "line": 244,
+      "status": "Covered"
+    },
+    {
+      "id": "B154",
+      "line": 245,
+      "status": "Covered"
+    },
+    {
+      "id": "B155",
+      "line": 246,
+      "status": "Covered"
+    },
+    {
+      "id": "B156",
+      "line": 247,
+      "status": "Covered"
+    }
+  ]
+}

@@ -17,7 +17,9 @@ before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
-For the December 27 field reports, retain the case IDs across checkouts.
+Use the [field report index](field-evidence.md) to find evidence and a
+specific next check for each of the 38 pending or unlabelled cases
+at `ec8ed7b1`. Keep the December 27 case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
@@ -27,6 +29,8 @@ comparisons with the managed implementation.
   isolate an early ceiling correction and a missing head flag.
   [Below the shaft](../native-x2-slidame-landing/README.md), check the
   vertical focus band before treating the death as a blocked jump.
+  Compare the [five drawing queues and shaft joins](../native-x2-slidame-pieces/README.md)
+  separately. Events 21 and 82 have different layouts.
 - **B51, X2.** Compare [the stage 09 laser and two hook forms](b51-strike-laser.md)
   at two launch distances. The same compiled receiver exposes
   three separate causes of the candidate mismatch. A diagnostic

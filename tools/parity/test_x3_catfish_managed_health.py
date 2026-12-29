@@ -102,6 +102,10 @@ string? line;
 while ((line = Console.ReadLine()) != null)
 {
     int[] v = Array.ConvertAll(line.Split(' '), int.Parse);
+#if X3_PICKUP_WALK
+    int reset = v[0];
+    v = v[1..];
+#endif
     using var suite = (IDisposable)Activator.CreateInstance(type)!;
     var player = (Player)type.GetMethod("PrepareEquippedX3Arms", instance)!.Invoke(
         suite, new object[] { "x3" })!;
@@ -185,6 +189,14 @@ while ((line = Console.ReadLine()) != null)
         {
             player.AlignX3LogicClock((byte)++clock);
             screen.Invoke(engine, null);
+#if X3_PICKUP_WALK
+            // Private control after ResumeX3PickupMotion and before the first free player tick.
+            if (engine.ResumingX3Pickup && player.WalkingOnly)
+            {
+                if ((reset & 1) != 0) Restore("x1WalkGunFrame", 0);
+                if ((reset & 2) != 0) Restore("x1WalkGunRemaining", 0);
+            }
+#endif
             if (engine.Freezing || engine.IsPlayerUpdateHeld(player))
                 player.PushKeys((Keys)v[i]);
             else

@@ -16,7 +16,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X1
 
-[Call index](x1-calls.md). 86,085 distinct instruction addresses covering 194,685 bytes, 11,337 pointer locations and 11,427 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x1-calls.md). 86,085 distinct instruction addresses covering 194,685 bytes, 11,338 pointer locations and 11,448 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -77,6 +77,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Bee Blader wreck fragments and alternating display](x1/x1-pool-f3cf-25.md) | 318 | 28 | 30 |
 | [Bee Blader wreck scatter, downward crush and landing order](x1/x1-shared-82bca9.md) | 138 | 15 | 17 |
 | [Bee Blader's two-pass foreground edits](x1/x1-event-1b.md) | 393 | 21 | 36 |
+| [Boarding the stage 05 deck, clipping on the moving right edge](x1/x1-shared-80e115.md) | 75 | 12 | 5 |
 | [Body contact, Ride Armor routing and capture damage](x1/x1-service-849b03.md) | 385 | 36 | 21 |
 | [Bomb Been carrier decisions, salvo and bomb fuse](x1/x1-actor-19.md) | 414 | 35 | 27 |
 | [Boomer Kuwanger dash effect $34, owner linkage and alternating offsets](x1/x1-pool-f3cf-34.md) | 407 | 30 | 34 |
@@ -532,6 +533,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Two bomb trigger paths with the same player](x1/x1-shared-87c95c.md) | 61 | 5 | 8 |
 | [Two capsule pulse directions and the delayed period change](x1/x1-shared-87cef3.md) | 197 | 13 | 27 |
 | [Two cave rocks settle at different floor heights in one approach](x1/x1-shared-83bce4.md) | 67 | 4 | 9 |
+| [Two clocks retire the airport panes before the last map change](x1/x1-shared-87b6f5.md) | 167 | 9 | 18 |
 | [Two controller commands against the moving RT-55J guard and body](x1/x1-shared-81a0d9.md) | 158 | 6 | 15 |
 | [Two grid bolts, two proximity bolts and live damage on the fourth](x1/x1-shared-81b500.md) | 113 | 10 | 9 |
 | [Two page requests and the return to the shell slope](x1/x1-shared-80e01a.md) | 136 | 5 | 12 |
@@ -571,7 +573,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 102,184 distinct instruction addresses covering 232,245 bytes, 13,698 pointer locations and 12,620 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 102,184 distinct instruction addresses covering 232,245 bytes, 13,701 pointer locations and 12,633 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -908,6 +910,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Ordinary Silk Shot, material-dependent dispatch and fragment lifetimes](x2/x2-pool-f90d-09.md) | 630 | 37 | 88 |
 | [Ordinary Sonic Slicer history followers, pool $0B48 ID $02](x2/x2-pool-f9ea-02.md) | 475 | 29 | 29 |
 | [Ordinary Strike Chain creates a five-pixel hook and changes the scheduler gate](x2/x2-shared-019858.md) | 42 | 8 | 15 |
+| [Ostrich transfer and restart load the same base before selector two](x2/x2-shared-01cc88.md) | 177 | 13 | 9 |
 | [Ostrich wall conversion, map changes and ramp contact](x2/x2-actor-52.md) | 398 | 34 | 40 |
 | [Overdrive Ostrich acceleration clocks shared by Run and Hop](x2/x2-shared-08eb87.md) | 60 | 6 | 18 |
 | [Overdrive Ostrich alternating hop and landing-before-brake order](x2/x2-shared-08ecd7.md) | 102 | 13 | 23 |

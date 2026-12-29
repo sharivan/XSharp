@@ -4504,3 +4504,32 @@ framebuffer and exact screenshot coordinates remain unverified.
 For [B66](b66-scanner-admission.md), a third build with the original
 scanner resource in both test and enemy assemblies also passed.
 All 24 cases agree on the actor and controller counts at `999a448e`.
+
+### December 29 · Field register, B37 and the trilogy audit
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [field index](field-evidence.md) checks the line, ID and label of
+all 186 rows at `ec8ed7b1`. It links the 38 rows still requiring
+follow-up under the register's labels to evidence and a specific next
+check. Since `999a448e`, B51, B57, B59, B60 and B65 moved to Covered.
+Fourteen moved from Testing to Partial. The index does not change
+the field report or the Windows feedback file.
+
+For [B37](../native-x2-slidame-pieces/README.md), separate event 21
+from the other Slidame closures. It reaches a 64-pixel gap at the
+head and zero immediately below on +170. Event 40 reaches 32 and
+zero on +202. Event 82 uses five left and six right sections. Compare
+the screen placements before using a single width for both sides.
+These are original X2 CPU and HG51B command observations. A remaining
+gap in a bounding box cannot establish exposed pixels or a jump path.
+
+The [trilogy handoff](research-handoff.md) now includes 1,873
+review records across the approved revisions. The 435-module
+execution checked all 41 original assignments and 11,711 follow-up
+entries. These counts describe bounded checks. No movie has been
+registered on this evidence. For B99, compare the [saved walk pose](../native-x1-pickup-walk/README.md)
+against its [neighboring actions](../native-x1-pickup-actions/README.md)
+and [X2 airborne pickups](../native-x2-health/airborne.md). On P04,
+use the [charged drill return](../native-x3-catfish-drill-return/README.md)
+before the first position difference and compare the
+[Crablaster jump](../native-x3-catfish-crablaster/README.md) at 1422 and 1423.

@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 205 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 227 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -10,6 +10,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | --- | --- |
 | `native-actor-comparison` | [X2 defeat timing and X3 Snow Rider movement](../native-actor-comparison/README.md) |
 | `native-actor-headers` | [Which actor headers does the CPU actually read?](../native-actor-headers/README.md) |
+| `native-airport-route` | [Airport platforms, gate and alternate boarding route](../native-airport-route/README.md) |
 | `native-animation-graph` | [Timed actor scripts and relative branches](../native-animation-graph/README.md) |
 | `native-arm-kick` | [X2 jumping during an airborne stored shot](../native-arm-kick/README.md) |
 | `native-arm-secondary` | [X3 airborne second shot](../native-arm-secondary/README.md) |
@@ -33,6 +34,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-cartridge` | [Cartridge metadata and the first scheduler boundary](../native-cartridge/README.md) |
 | `native-charge-switch` | [X2 held charge through weapon selection](../native-charge-switch/README.md) |
 | `native-chassis-detach` | [X2 Pararoid S-38 armor release](../native-chassis-detach/README.md) |
+| `native-checkpoint-colors` | [Checkpoint base copies and selector histories](../native-checkpoint-colors/README.md) |
 | `native-checkpoints` | [Checkpoint pointers and camera initialization](../native-checkpoints/README.md) |
 | `native-code` | [Annotated ROM routines](../native-code/README.md) |
 | `native-column-contacts` | [X3 Blast Hornet stage · Columns and Hangerter](../native-column-contacts/README.md) |
@@ -62,6 +64,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-event-gates` | [Event timing and resource availability in X1 and X2](../native-event-gates/README.md) |
 | `native-events` | [Type 2 event directory and stage placements](../native-events/README.md) |
 | `native-fang-ricochet` | [X3 charged Tornado Fang against Hanging Rock](../native-fang-ricochet/README.md) |
+| `native-field-controls` | [Replaying the managed field controls](../native-field-controls/README.md) |
 | `native-floor-gun` | [X2 buster on a vertical landing](../native-floor-gun/README.md) |
 | `native-frog-swim` | [X3 Frog swim renewal and surface crossing](../native-frog-swim/README.md) |
 | `native-frost-float` | [X3 wet Frost Shield against Earth Commander](../native-frost-float/README.md) |
@@ -100,6 +103,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-ostrich-battle` | [X2 Overdrive Ostrich battle entry](../native-ostrich-battle/README.md) |
 | `native-ostrich-motion` | [X2 Overdrive Ostrich on the stage-seven floor](../native-ostrich-motion/README.md) |
 | `native-ostrich-runner` | [X2 Overdrive Ostrich opening order](../native-ostrich-runner/README.md) |
+| `native-ostrich-transfer` | [Overdrive Ostrich, arena transfer and retry](../native-ostrich-transfer/README.md) |
 | `native-palette-cycles` | [Palette cycles in small effect $33](../native-palette-cycles/README.md) |
 | `native-pararoid-choice` | [X2 Pararoid S-38 detached jump selection](../native-pararoid-choice/README.md) |
 | `native-pararoid-surfaces` | [X2 Pararoid S-38 surface probes](../native-pararoid-surfaces/README.md) |
@@ -157,7 +161,11 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x1-chameleon-tables` | [X1 Sting Chameleon data consumers](../native-x1-chameleon-tables/README.md) |
 | `native-x1-contact-boxes` | [X1 contact descriptors with observed producers](../native-x1-contact-boxes/README.md) |
 | `native-x1-effects` | [X1 recoil, small-slot pulse and Spark Mandrill thaw](../native-x1-effects/README.md) |
+| `native-x1-elevator-follow` | [B72 • X1 stage 07 elevator and foreground camera](../native-x1-elevator-follow/README.md) |
 | `native-x1-flooded-pools` | [X1 flooded pools and the fortress blend](../native-x1-flooded-pools/README.md) |
+| `native-x1-managed-recovery` | [B99 • Separating recovery timing from X1 walk phase](../native-x1-managed-recovery/README.md) |
+| `native-x1-pickup-actions` | [B99 • Adjacent actions and blinking in X1](../native-x1-pickup-actions/README.md) |
+| `native-x1-pickup-walk` | [B99 • X1 walking through an ordinary health refill](../native-x1-pickup-walk/README.md) |
 | `native-x1-pickups` | [X1 placed pickups and sub-tank acquisition](../native-x1-pickups/README.md) |
 | `native-x1-platform-tables` | [X1 Hover Platform and Turn Cannon table reads](../native-x1-platform-tables/README.md) |
 | `native-x1-platforms` | [X1 moving platforms and the mounted Flamer](../native-x1-platforms/README.md) |
@@ -167,12 +175,23 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x1-terrain-boxes` | [X1 terrain shapes behind actor contact pointers](../native-x1-terrain-boxes/README.md) |
 | `native-x2-health` | [B99 • X2 ordinary health refills and the first resumed pose](../native-x2-health/README.md) |
 | `native-x2-palette-requests` | [X2 palette updates that share an upload](../native-x2-palette-requests/README.md) |
+| `native-x2-slidame-closure` | [B37 and B38 • X2 Slidame, the two moving banks and the jump window](../native-x2-slidame-closure/README.md) |
+| `native-x2-slidame-ladder` | [B37–B38 • X2 Slidame, the ladder under the closed shaft](../native-x2-slidame-ladder/README.md) |
+| `native-x2-slidame-landing` | [B38 • A second Jump below the closed shaft](../native-x2-slidame-landing/README.md) |
+| `native-x2-slidame-order` | [B37 and B38 • Wall jumps under the moving ledge](../native-x2-slidame-order/README.md) |
+| `native-x2-slidame-pieces` | [B37 Slidame submissions in the opening and closing shaft](../native-x2-slidame-pieces/README.md) |
 | `native-x23-contact-boxes` | [Which rectangle did the CPU read?](../native-x23-contact-boxes/README.md) |
 | `native-x3-barrier-order` | [X3 body barrier on a charged Frost Shield release](../native-x3-barrier-order/README.md) |
 | `native-x3-buffalo-grab` | [X3 Blizzard Buffalo, release and contact damage](../native-x3-buffalo-grab/README.md) |
 | `native-x3-capsule-contact` | [X3 body chip capsule and first contact](../native-x3-capsule-contact/README.md) |
+| `native-x3-catfish-arm-exit` | [P04 • X3 stored shot, delayed release and the first accepted L edge](../native-x3-catfish-arm-exit/README.md) |
 | `native-x3-catfish-camera` | [B72 • X3 camera follow and the two horizontal player limits](../native-x3-catfish-camera/README.md) |
 | `native-x3-catfish-complete` | [P02 and P04 • X3 Catfish across the six recordings](../native-x3-catfish-complete/README.md) |
+| `native-x3-catfish-crablaster` | [P04 • Tornado Fang through both Crablaster encounters](../native-x3-catfish-crablaster/README.md) |
+| `native-x3-catfish-drill-admission` | [P04 • The last split request for Tornado Fang](../native-x3-catfish-drill-admission/README.md) |
+| `native-x3-catfish-drill-full` | [P04 • One continuous player and weapon run through Tornado Fang](../native-x3-catfish-drill-full/README.md) |
+| `native-x3-catfish-drill-return` | [P04 • Tornado Fang, from the two charged starts through release](../native-x3-catfish-drill-return/README.md) |
+| `native-x3-catfish-entry` | [P04 • X3 Catfish from READY to the first landing](../native-x3-catfish-entry/README.md) |
 | `native-x3-catfish-fall-row` | [P04 • X3 firing pose after horizontal recovery](../native-x3-catfish-fall-row/README.md) |
 | `native-x3-catfish-followers` | [P02 and P04 • Who owns the two unbound Catfish banks](../native-x3-catfish-followers/README.md) |
 | `native-x3-catfish-interlude` | [P04 • One Begin task across 36 interrupt reentries](../native-x3-catfish-interlude/README.md) |
@@ -191,12 +210,15 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x3-catfish-slots` | [P02 and P04 • Ground dash dust in the Catfish effect bank](../native-x3-catfish-slots/README.md) |
 | `native-x3-catfish-sparks` | [P04 • Four sources of X3 player effect $0B](../native-x3-catfish-sparks/README.md) |
 | `native-x3-catfish-wait` | [P04 • Begin from the first interrupted wait through the return to task zero](../native-x3-catfish-wait/README.md) |
+| `native-x3-catfish-walk` | [B99 and P04 • Resuming an X3 walk after an HP drop](../native-x3-catfish-walk/README.md) |
 | `native-x3-catfish-wall-effects` | [P04 • Who owns small effect $10 in Catfish](../native-x3-catfish-wall-effects/README.md) |
 | `native-x3-catfish-workers` | [P04 • Catfish's staging worker across 32 NMIs](../native-x3-catfish-workers/README.md) |
 | `native-x3-contact-mirror` | [X3 contact offsets and Earth Commander arcs](../native-x3-contact-mirror/README.md) |
 | `native-x3-current-motors` | [X3 stage 04 current motor contacts](../native-x3-current-motors/README.md) |
+| `native-x3-defeat-managed` | [B52 • X3 defeat layers and the two Sigma schedules](../native-x3-defeat-managed/README.md) |
 | `native-x3-defeat-priority` | [B52 • X3 defeat effects and the final-stage priority override](../native-x3-defeat-priority/README.md) |
 | `native-x3-drill-release` | [X3 Drill Waying after a lethal hit](../native-x3-drill-release/README.md) |
+| `native-x3-frog-managed` | [B141 • X3 Frog touchdown and Hotareeca's release test](../native-x3-frog-managed/README.md) |
 | `native-x3-frog-room` | [B141 • X3 Frog and Hotareeca's entrance](../native-x3-frog-room/README.md) |
 | `native-x3-frost-items` | [P02 • Frost Shield HP items and the player hold](../native-x3-frost-items/README.md) |
 | `native-x3-frost-post` | [P02 • X3 Frost Shield CPU work across a held post](../native-x3-frost-post/README.md) |

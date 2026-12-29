@@ -1,0 +1,289 @@
+{
+  "id": "x1-shared-80e115",
+  "game": "X1",
+  "title": "Boarding the stage 05 deck, clipping on the moving right edge",
+  "summary": "X1 USA v1.0, $80:E115 at headerless file offset $006115. A17. Controlled upper and lower approaches share one vertical transition. On the lower route X is at 6249 when both requested edges become 5984. The camera still follows the previous pair on this visit. On the next 63 calls the right edge closes by two pixels per visit. Three of these calls also push the rider left before the deck has any horizontal speed.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-shared-87c242.md",
+    "tools/parity/test_x1_boarding_overlap.py",
+    "tools/parity/test_x1_boarding_camera.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C11D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "In the regular actor, the final folding marker launches the camera change.",
+      "notes": {
+        "87C11D": "Refresh the marker for this held pose.",
+        "87C123": "The drop path still runs on visit 15. Visit 16 takes the negative case.",
+        "87C12E": "Next visit uses $86:D2A0 and corrects the one-pixel overlap.",
+        "87C133": "Request a minimum of 5984 in place of 5584.",
+        "87C139": "Request the same maximum in place of 6400.",
+        "87C140": "Prepare motion with zero displacement on this call."
+      }
+    },
+    {
+      "at": "87C157",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The actor and rider move before the camera does.",
+      "notes": {
+        "87C157": "The first row expires on visit 80.",
+        "87C15B": "The second row moves left on the very same call.",
+        "87C15E": "The terminal row on 228 suppresses further displacement."
+      }
+    },
+    {
+      "at": "87C16C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move the deck first.",
+      "notes": {
+        "87C16C": "The horizontal rate is still zero on visits 77 through 79."
+      }
+    },
+    {
+      "at": "80DE12",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "After the phase and pulse, advance the limits for the next follow.",
+      "notes": {
+        "80DE12": "Use the actor request and current clipped origin.",
+        "80DE17": "The independent check leaves optional processing disabled."
+      }
+    },
+    {
+      "at": "80E0F4",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "During phase two, cap the tentative origin first, then test the player.",
+      "notes": {
+        "80E0F8": "The original maximum is still 6400 during visit 16. On 17 it has already moved inside the tentative view.",
+        "80E0FA": "On the lower route the first three values that move the player are 5999, 5997 and 5995.",
+        "80E100": "Store the exclusive right edge.",
+        "80E10D": "Equality also performs the store. Visit 76 rewrites 6249 unchanged.",
+        "80E115": "The next three stores replace only integer X with 6247, 6245 and 6243. The $8C fraction survives."
+      }
+    },
+    {
+      "at": "80E1CB",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "The two requested edges advance independently.",
+      "notes": {
+        "80E1CF": "The existing minimum already matches on every call after 16.",
+        "80E1D3": "The request lies left of the current scroll on 16."
+      }
+    },
+    {
+      "at": "80E1E0",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In both samples the rider is centered when the release test runs.",
+      "notes": {
+        "80E1E7": "Integer X minus scroll is 128. Subtracting the focus distance gives zero with carry set.",
+        "80E1E9": "Adding two with that carry yields three.",
+        "80E1EF": "Take the requested minimum immediately."
+      }
+    },
+    {
+      "at": "80E207",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Close the opposite edge from the current left coordinate.",
+      "notes": {
+        "80E209": "This changes only the effective minimum.",
+        "80E20F": "Once the effective maximum reaches 5984, the next call skips this calculation.",
+        "80E213": "The moving right edge is still beyond its request.",
+        "80E218": "Subtract the two-pixel step after moving and clipping.",
+        "80E21C": "An even distance can land exactly on 5984.",
+        "80E21E": "An odd distance ends with a single-pixel change."
+      }
+    },
+    {
+      "at": "80E247",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Use the new maximum on the next visit.",
+      "notes": {
+        "80E247": "Clamp the last odd step at the request.",
+        "80E249": "After 16 the first effective maxima are 6082 and 6119."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Rectangle input for the next deck visit.",
+      "refs": [
+        "87C12E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining movement calls including the transition.",
+      "refs": [
+        "87C157"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X in pixels.",
+      "refs": [
+        "80E103",
+        "80E115",
+        "80E1E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested minimum left coordinate.",
+      "refs": [
+        "87C133"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested maximum left coordinate.",
+      "refs": [
+        "87C139"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current camera left coordinate.",
+      "refs": [
+        "80E0FA",
+        "80E1E4",
+        "80E215"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Two-pixel convergence step.",
+      "refs": [
+        "80E218"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Effective minimum left coordinate.",
+      "refs": [
+        "80E1CD",
+        "80E209"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Effective maximum left coordinate.",
+      "refs": [
+        "80E0F4",
+        "80E20D",
+        "80E249"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Requested minimum.",
+      "refs": [
+        "80E1CB",
+        "80E207"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Requested maximum.",
+      "refs": [
+        "80E20B",
+        "80E21A",
+        "80E247"
+      ]
+    },
+    {
+      "base": "Foreground camera DP $1E48",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Left focus threshold of 128.",
+      "refs": [
+        "80E1E7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C11E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C11D",
+      "meaning": "Advance the folding pose before reading its marker."
+    },
+    {
+      "at": "87C141",
+      "width": 2,
+      "bank": "87",
+      "target": "87C215",
+      "use": "87C140",
+      "meaning": "Enter the movement loader without moving yet."
+    },
+    {
+      "at": "87C15C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C215",
+      "use": "87C15B",
+      "meaning": "Reload on expiry during active motion."
+    },
+    {
+      "at": "87C16D",
+      "width": 3,
+      "target": "82820A",
+      "use": "87C16C",
+      "meaning": "Apply the selected movement."
+    },
+    {
+      "at": "80DE13",
+      "width": 2,
+      "bank": "80",
+      "target": "80E1CB",
+      "use": "80DE12",
+      "meaning": "Advance all four limits after the follow pass."
+    }
+  ],
+  "gaps": [
+    "The focused checks run the actor and foreground camera from selected contact conditions. No input, terrain, region updates, interrupts, jobs or presentation. The optional replay checks the two real approaches in separate scheduler windows.",
+    "With starting X 6232 the moving edge never changes the rider position. At 6233 it pushes once by a pixel. At 6237 the three changes total five. From 6238 through the tested rightmost contact at 6262 the maximum adjustment is six. The deck starts moving left at the same speed as the camera one visit later, on 80."
+  ]
+}
