@@ -45,6 +45,19 @@ paths. The remaining 182 stayed equal. The 80 focused tests and the
 342 tests of the wider managed suite passed independently. This is
 separate from which frame first exposes a weak point.
 
+A separate control checks when that hit can occur. On the first
+X3 scan $01:89AC frees the contact gate and leaves the previous
+descriptor at +$20. A previously unused record gives no contact.
+A reused one keeps its former reach in the new firing direction.
+$01:8A49 later installs the new descriptor. With an exposed Neon Tiger
+the following check accepts 29 pixels and rejects 30 in either direction.
+[The 25 first-scan cases](../../../XSharp.Tests/X3BusterFirstScanTests.cs)
+also check both signs of the offset. In 160 comparisons the change in
+`99c453e5` affected 30 contacts, all on that first scan. The empty
+record accounts for 10, the green predecessor for 12 and the full
+charge for eight. The ordinary pellet predecessor is unchanged.
+The independent and integrated builds agreed in all 160 cases.
+
 ## Escanail (R37)
 
 At the [right and left walls](https://github.com/sharivan/XSharp/blob/af338172/docs/parity/cloud-reviews/b185-escanail-order.md),

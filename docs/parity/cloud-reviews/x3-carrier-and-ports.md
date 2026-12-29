@@ -42,4 +42,39 @@ compare all six origins through the 48 stationary updates and retain the
 steering and missile controls. Seven previously failing assertions now
 pass within a 24-case suite. The [independent review](https://github.com/sharivan/XSharp/blob/2e80c0b5/docs/parity/cloud-reviews/b187-volt-upper.md)
 also distinguishes a submitted pose on closing from a post-update frame.
-This origin test makes no claim about that closing pose.
+The two closing checks failed independently. On update 331 the
+controller had selected frame 10 while the screen still showed 11.
+Each port now exposes the last position and frame it actually
+submitted. Its logic may already be on the next image. The closing
+view through 392 and the omission at 393 are covered alongside both
+launch directions. All 30 port and attack checks passed.
+
+## Volt Kurageil entrance, R38
+
+The [original trace](https://github.com/sharivan/XSharp/blob/2e80c0b5/docs/parity/cloud-reviews/b186-volt-entry.md)
+separates the door, two transitions and two track requests. The
+door delegates its introduction to this boss. That delegation used to
+leave the stage track active. On admission the boss now requests
+$27. After the first transition it starts the scripted walk.
+
+The player consumes the last terrain result on the following update.
+The first unsupported call holds the walking image and X position.
+The next one selects the falling pose before applying any velocity.
+Horizontal motion stays stopped until the first step after support
+and the walking pose have both returned. The
+[gap controls](../../../XSharp.Tests/VoltKurageilEntryTests.cs)
+check the pose changes, facing and motion on both sides of the gap.
+
+After the crossing the five attachments appear. A second 32-visit
+transition completes before the gauge becomes active. With a starting
+timer of two the 32 increments happen on alternating calls. The
+following expiry requests $1A and releases player control. The
+[checkpoint 2 test](../../../XSharp.Tests/VoltKurageilStageTests.cs)
+walks through the second door with both allocation modes. It checks
+one opening and one closing, both track commands in order, stationary
+X while falling, the resumed walk, the complete meter and the transition
+to combat. Both variants failed before the change and passed after it.
+
+This checks the commands emitted by the muted host. The measured waits
+for the original audio device are separate from the game update timers.
+The sandbox does not insert artificial waits for that device.
