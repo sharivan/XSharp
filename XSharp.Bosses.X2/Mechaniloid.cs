@@ -149,8 +149,10 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         player.SetSceneLayer(SpriteLayerMode.AboveHighTiles);
         player.StopMoving();
         player.Invincible = player.InputLocked = true;
+        Engine.NotifyX2ObjectGraphicsRequest(0x0A);
         if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x26);
-        Control.RequestEntry();
+        Engine.NotifyX2StagePaletteRequest(5);
+        Control.RequestEntry(Engine.X2ObjectGraphicsBusy);
     }
 
     private bool Assemble()
@@ -215,7 +217,8 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         int gauge = Control.Gauge;
         bool inReach = player.IntersectsHitbox(new Box(Control.X + 79, Control.Y - 128, 96, 96));
         Control.Advance(player.PixelOrigin.X.Floor(), inReach, Engine.Camera.Left.Floor(),
-            (ILogicClockSource.GetTick(this) & 1) != 0, static () => (byte)Engine.RNG.NextValue(), Engine.Camera.Top.Floor());
+            (ILogicClockSource.GetTick(this) & 1) != 0, static () => (byte)Engine.RNG.NextValue(), Engine.Camera.Top.Floor(),
+            state == Phase.Loading && Engine.X2ObjectGraphicsBusy);
         if (eyeActive && Control.EyePose == 0) RefreshObjectOrder();
         if (Control.Cue != 0) PlayCue((byte)Control.Cue);
         if (Control.Shake > 0) shake.Begin((byte)Control.Shake, 3, 1);

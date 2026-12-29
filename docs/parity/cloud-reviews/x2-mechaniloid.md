@@ -54,10 +54,95 @@ wrong answer.
 | Walk chosen | 5851 | 7298 |
 | Input and new arm order | 5852 | 7299 |
 
-Both landings precede assembly. The engine's 46-visit loading interval agrees
-with the first pass and the isolated Mercury measurement below. The continuous
-retry takes 47 visits. Reconstructing the last transfer phase on retry remains
-open. Do not apply a checkpoint-specific extra tick.
+Both landings precede assembly. The graphics task owns the wait. On the
+first entry, 46 visits separate the first falling update from admission.
+The continuous retry takes 47. X is sampled only after the task releases
+its slot. See [the transfer boundary](#the-transfer-boundary) for the
+controlled checks and the open timing question.
+
+### The transfer boundary
+
+The hatch at `$01:DDCF` posts the player command and clears `$1F27`.
+The owner at `$07:934F` requests OBJ set `$0A` through `$00:AD18` and stage
+palette 5 through `$00:B1A8`. The latter increments `$A1` at `$00:B236`.
+On subsequent visits `$07:937B` polls `$0040` before the ordinary slot-one
+service runs. It reads X and starts the 33-visit wait on the first free
+visit. The slot-six latch `$F5` can clear several visits earlier.
+
+I repeated the input-only route in muted Linux BizHawk 2.11, BSNESv115+
+at 100%, 256 × 224 (8:7) with zero skipped frames. This probe observes
+the end of each displayed field, with the five domain hashes and low
+WRAM. It makes no new screenshot comparison. On first entry the request
+appears at 5391. The scheduling and gameplay bytes at `$09CB/$09CC`
+remain `F8/26` through 5418. There are 27 samples with `$0040=1` and
+`$09CE=FF`. The next one has `$0040=2` and a running decoder. X first
+enters `$1E/02` on 5419.
+
+| First entry | Slot observation |
+| --- | --- |
+| 5418–5437 | Resource 6, 8,512 output bytes, 8,178 down to 40 remaining |
+| 5438–5439 | Decoder released, destination `$8000` suppresses the upload, then a yield |
+| 5440–5455 | Resource 5, 6,656 output bytes, 6,185 down to 278 remaining |
+| 5456 | `$F5=0`, `$0040=2`, no general upload |
+| 5457–5462 | Six batches of 32 units, 1,024 bytes each |
+| 5463 | Last 16 units, 512 bytes |
+| 5464–5465 | Slot one releases, then the owner changes state from 2 to 4 |
+
+On the continuous retry, slot one has the same 27 pending samples from
+6837 through 6863. The two counters now hold `F2/D0` through 6864. Using
+the first falling visit as zero, both passes show resource 6 running
+from −1 through 18 inclusive. The retry has 7,906 down to 98 bytes
+remaining. Both passes first show resource 5 at +21. The extra sample
+belongs to this second decode.
+
+| Visit | First entry | Retry |
+| --- | --- | --- |
+| +36 | 278 bytes left | 582 bytes left |
+| +37 | Decoder released | 315 bytes left |
+| +38 | First upload | Decoder released |
+| +39…+44 | Five full batches and a half batch | Six full batches |
+| +45 | Slot one released | Half batch |
+| +46 | Owner admitted | Slot one released |
+| +47 | Wait counting down | Owner admitted |
+
+X enters the first fall with charge level and display timer both zero.
+On retry the level is 2 and the timer stays at 1 during the held visits.
+[The charge display](../native-code/x2/x2-shared-08be18.md) at `$08:BE18`
+decrements the timer on each gameplay visit. At zero it copies a row,
+reloads 2, toggles the selector between 0 and 2 and posts `$A2`.
+The private recording test follows these bytes during both requests.
+
+During resource 5 this yields eight copies on retry, +22 through +36
+on alternate visits. The full request `$A1` also appears at +26, +28
+and +36 and takes precedence over the partial request. Including the
+full request at +33, that makes four full and five partial transfers.
+First entry has three full and no partial transfers. These are different
+amounts of concurrent work. The counts alone do not place the interrupt
+or explain the lost time. The test checks both counters, the decoder's
+remaining count, the palette flags and the upload sequence.
+
+The CPU test in `test_x2_mechaniloid.py` runs both original jobs.
+It posts a synthetic display signal either at the last `BIT $09CE` at
+`$00:8186` or after the same final two bytes at `$00:B342`, separately
+for each resource. Only the earlier post suspends slot six for another
+visit. The seven uploads are identical and the owner keeps polling
+through the post-upload yield. These are controlled boundaries. A field
+sample with `$0090=3` can fall inside a literal group between polls and
+cannot establish the exact interrupt instruction.
+
+`X2MechaniloidPollsSlotOneBeforeItsVisitAndSamplesXAfterRelease` uses a
+live `X2ObjectGraphicsLoader` with a pending older request and 2, 41, 42,
+43 or 44 literal groups. Before the change, groups 2 and 41 stayed in
+loading too long, groups 43 and 44 entered too soon and the 42-group
+control lacked the graphics and palette requests. The five cases now
+enter on visits 6, 45, 46, 47 and 48. Later requests leave the running
+33-visit timer alone. Hosts with preloaded art and no active timing task
+keep the measured 46-visit fallback, including unlimited slots.
+
+The actor now follows a supplied task. A continuous gameplay clock that
+derives both entries from power-on, including the actual display edges and
+other work during each decoder pass, remains to be checked. The tests do
+not add a retry-specific delay or certify whole-scene parity.
 
 ### Screen-left arm
 

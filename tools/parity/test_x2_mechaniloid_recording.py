@@ -141,6 +141,45 @@ class ControllerReference(unittest.TestCase):
             self.assertFalse({"BG2L", "BG2H"} & plane.keys())
             self.assertEqual(count, plane.get("OBJ2", 0))
 
+    def check_loader(self, folder, gates):
+        # Field-end observations can be between decoder polls. The clock starts
+        # at X's first falling visit, not at the beginning of the request.
+        for path, ticks, last, flags, digest in (
+            ("first", 46, (278,), (3, 0), "fee6a8a96d253c9bbb711c3dca8442d0a79798c6ac478662d66167ec7da3a884"),
+            ("retry", 47, (582, 315), (4, 5), "44c66245c96be458f90f1d09d0b864d23c4d0c0a3381e38f70ac0297a1889326"),
+        ):
+            gate = gates[path]
+            ram = {n - gate["fall"]: live.read(folder, n) for n in range(gate["load"], gate["wait"] + 1)}
+            self.assertEqual(list(range(-28, ticks + 1)), list(ram))
+            self.assertEqual([1] * 27 + [2] * ticks + [0, 0], [r[0x40] for r in ram.values()])
+            self.assertEqual([0xFF] * 27 + [0] * (ticks + 2), [r[0x9CE] for r in ram.values()])
+            # $08:BE18 consumes X's display timer only on gameplay visits.
+            # Its copy clears both request bytes, then reasserts $A2. A
+            # later stage palette command can still raise $A1 before NMI.
+            timer, level, selector = (0, 0, 0) if path == "first" else (1, 2, 0)
+            for t, r in ram.items():
+                copy = False
+                if t >= 0 and level:
+                    timer -= 1
+                    if timer == 0:
+                        copy = True
+                        timer = 2
+                        selector ^= 2
+                self.assertEqual((timer, level, selector, int(copy)), (r[0xA32], r[0xA33], r[0xA5A], r[0xA2]),
+                                 (path, t))
+            running = [(t, r[0x98]) for t, r in ram.items() if r[0xF5]]
+            self.assertEqual([(t, 6) for t in range(-1, 19)] + [(t, 5) for t in range(21, ticks - 9)], running)
+            self.assertEqual(last, tuple(live.u16(ram[t], 0xFB) for t in range(36, ticks - 9)))
+            key5 = [ram[t] for t, key in running if key == 5]
+            self.assertEqual(flags, (sum(bool(r[0xA1]) for r in key5),
+                                     sum(not r[0xA1] and bool(r[0xA2]) for r in key5)))
+            self.assertEqual([32] * 6 + [16], [ram[t][0x1F38] for t in range(ticks - 8, ticks - 1)])
+            self.assertEqual(2, ram[ticks - 1][0xD19])
+            self.assertEqual((4, 33), (ram[ticks][0xD19], ram[ticks][0xD4B]))
+            fields = (0x40, 0x90, 0x98, 0xF5, 0xFB, 0xFC, 0xA1, 0xA2, 0xA4, 0x1F38,
+                      0x9CB, 0x9CC, 0x9CE, 0xD19, 0xD4B, 0x9DA, 0x9DB)
+            self.assertEqual(digest, sha256(bytes(r[i] for r in ram.values() for i in fields)).hexdigest())
+
     def test_private_replay_when_available(self):
         directory = os.environ.get("XSHARP_TEST_X2_CF0")
         if not directory:
@@ -150,6 +189,8 @@ class ControllerReference(unittest.TestCase):
         self.assertEqual(reviewed.keys(), actual.keys())
         for key in actual.keys() - {"warnings"}:
             self.assertEqual(reviewed[key], actual[key])
+        for mode in ppu.MODES:
+            self.check_loader(Path(directory)/mode, reviewed)
 
 
 if __name__ == "__main__":

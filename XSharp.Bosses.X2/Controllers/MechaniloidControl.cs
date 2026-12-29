@@ -39,13 +39,14 @@ public sealed partial class MechaniloidControl
     private int motion, eyes, headAction, headClock, headOffset, headSpeed, spacing, growth;
     private bool respond;
 
-    // $07:9362 requests set $0A. The hatch still owns X during the first
-    // transfer. From the first $1E player update, the remaining transfers
-    // occupy $0040 for 45 more visits. $07:937B then samples the live X.
-    public void RequestEntry()
+    public void RequestEntry() => RequestEntry(false);
+
+    // $07:9362 posts set $0A. A live loader owns the whole wait. Keep
+    // the measured first-entry duration only for hosts with preloaded art.
+    internal void RequestEntry(bool streamed)
     {
         State = Phase.Loading;
-        Timer = 46;
+        Timer = streamed ? 0 : 46;
     }
 
     public void Enter(int playerX)
@@ -57,6 +58,10 @@ public sealed partial class MechaniloidControl
     }
 
     public void Advance(int playerX, bool inReach, int cameraX, bool odd, Func<byte> random, int cameraY = 0)
+        => Advance(playerX, inReach, cameraX, odd, random, cameraY, false);
+
+    internal void Advance(int playerX, bool inReach, int cameraX, bool odd, Func<byte> random,
+        int cameraY, bool graphicsBusy)
     {
         Cue = Shake = 0;
         int oldX = X, oldY = Y;
@@ -71,7 +76,11 @@ public sealed partial class MechaniloidControl
         {
             case Phase.Entry: Enter(playerX); return;
             case Phase.Loading:
-                if (--Timer == 0) Enter(playerX);
+                // $07:937B reads $0040 before slot one runs. The last
+                // decoder poll and even the last upload can precede its
+                // release. Read X only on the first free actor visit.
+                if (Timer > 0) Timer--;
+                if (Timer == 0 && !graphicsBusy) Enter(playerX);
                 return;
             case Phase.Wait:
                 if (--Timer == 0) State = Phase.Assemble;

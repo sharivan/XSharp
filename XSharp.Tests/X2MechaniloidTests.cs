@@ -1,6 +1,7 @@
 using Moq;
 using Moq.Protected;
 using XSharp.Bosses.X2;
+using XSharp.Gameplay.X2;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.HUD;
@@ -178,12 +179,14 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void X2MechaniloidLetsTheHatchFallFinishBeforeTheFirstPieces(bool limited)
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void X2MechaniloidLetsTheHatchFallFinishBeforeTheFirstPieces(bool limited, bool attached)
     {
         using var graphics = new StageGraphics(engine);
         var boss = PrepareMechaniloid(limited);
+        if (attached) engine.X2ObjectGraphicsTask = new X2ObjectGraphicsLoader();
         var player = Assert.IsType<LadderGapPhysicsTests.Probe>(engine.Player);
         FallAtX2Encounter(player, (7304, FixedSingle.FromSubpixels(811 * 256 + 192)), Direction.RIGHT);
         engine.Camera.LeftTop = (7168, 767);
@@ -208,6 +211,70 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((76, 81), (landing, assembled));
         Assert.Equal((7304, 1183), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
         Assert.True(player.Landed && player.InputLocked && boss.Visible);
+    }
+
+    [Theory]
+    [InlineData(2, 6)]
+    [InlineData(41, 45)]
+    [InlineData(42, 46)]
+    [InlineData(43, 47)]
+    [InlineData(44, 48)]
+    public void X2MechaniloidPollsSlotOneBeforeItsVisitAndSamplesXAfterRelease(int groups, int admission)
+    {
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(true);
+        var loader = new X2ObjectGraphicsLoader();
+        engine.X2ObjectGraphicsTask = loader;
+        List<(int Stage, int Set, bool Palette)> requests = [];
+        engine.X2ObjectGraphicsRequested += (stage, set) => requests.Add((stage, set, false));
+        engine.X2StagePaletteRequested += (stage, set) => requests.Add((stage, set, true));
+        var player = engine.Player;
+        loader.Request(0, 1); // An older stage request must be replaced on admission.
+        player.InputLocked = true;
+        VisitMechaniloid(boss);
+        Assert.Empty(requests);
+        player.InputLocked = false;
+        VisitMechaniloid(boss);
+
+        // Synthetic literal groups with a display post at each $8186 poll.
+        // After $F5 clears, slot one still owns the $FF marker, a short
+        // upload and the final yield. The owner runs before both tasks.
+        var job = new X2ObjectGraphicsJob(new(5, 0x1000, 0, 0x48), new(0x018000, (ushort)(groups * 8)),
+            new byte[groups * 9], new byte[] { 255, 1, 128 }, default);
+        for (int visit = 1; visit <= admission; visit++)
+        {
+            Assert.True(engine.X2ObjectGraphicsBusy);
+            if (!loader.DisplaySignalPending) loader.PostDisplaySignal();
+            loader.VisitPrepared([job], 0);
+            loader.DispatchDecoder();
+            while (loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
+            {
+                if (loader.DecoderBoundary == X2GraphicsDispatchBoundary.ReadSignal) loader.PostDisplaySignal();
+                loader.AdvanceDecoder();
+            }
+            Assert.Equal(visit <= groups, loader.DecoderBusy);
+            Assert.Equal(visit < admission, engine.X2ObjectGraphicsBusy);
+            Assert.Equal(Phase.Loading, boss.Control.State);
+            player.Origin += (1, 0);
+            VisitMechaniloid(boss);
+            if (visit < admission)
+            {
+                Assert.True(player.InputLocked && player.Invincible);
+                Assert.False(boss.Visible || boss.HealthHUD.Visible);
+            }
+        }
+        Assert.Equal((Phase.Wait, 33, player.Origin.X.Floor() + 120, 688),
+            (boss.Control.State, boss.Control.Timer, boss.Control.X, boss.Control.Y));
+
+        Assert.Equal([(0, 0x0A, false), (0, 5, true)], requests);
+        Assert.Equal((0, 0x0A), (loader.Stage, loader.LoadSet));
+
+        // A later request cannot stop the 33-visit counter in mode four.
+        loader.Request(0, 1);
+        VisitMechaniloid(boss, 32);
+        Assert.Equal((Phase.Wait, 1), (boss.Control.State, boss.Control.Timer));
+        VisitMechaniloid(boss);
+        Assert.Equal(Phase.Assemble, boss.Control.State);
     }
 
     [Fact]
