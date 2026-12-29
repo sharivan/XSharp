@@ -4558,3 +4558,20 @@ An armed $0D98 can reproduce the historical HP difference on 499.
 Its invincibility timer starts three displays late. Keep that
 experiment separate from the actual cause of damage and the
 remaining layer comparisons.
+
+### December 29 · B62 and B63 · The spotlight red register and the composition gate
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [alarm control](b62-centipede-alarm.md) corrects my earlier
+interpretation at $29:9A8F. The taken BNE at $29:9A84 skips the
+full timer reload. For t = $10..$8F use u = t & 31. Store
+`abs((u == 1 ? t : u) - 16)` in $CB. The three stores to $2132
+leave red at its low five bits. Green and blue finish at zero.
+
+Please check recovery visits 17–19, 32, 33 and each later peak.
+After 16 and 17, the original goes back to 14 then down to 1.
+The pinned desktop source reaches 31. This affects 56 of the 128
+visits, leaving the same 124 nonzero calls. Update the ramp assertion
+in `X2AlarmRoomTests` and the level note when correcting the actor.
+Keep the performance investigation open. The register correction
+preserves the set of active passes.

@@ -6,18 +6,24 @@ from annotated_routines import ROOT
 
 
 REVISION = "999a448e642383ac27becbd99b747a622864db12"
+DEC29 = "ec8ed7b1f05dcf0276c00523dfdbc5686c5e08a7"
 
 
-def source_bytes(path):
-    return subprocess.check_output(["git", "show", REVISION + ":" + path], cwd=ROOT)
+def source_bytes(path, *, revision=None):
+    """Pin each comparison independently, including controls of the older field build."""
+    if revision is None:
+        revision = REVISION
+    if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
+        raise ValueError("Use a full source revision")
+    return subprocess.check_output(["git", "show", revision + ":" + path], cwd=ROOT)
 
 
-def documents(build, paths):
+def documents(build, paths, *, revision=None):
     """Write the build and one expected source hash per document to the C# preamble."""
     yield str(build)
     yield str(len(paths))
     for path in paths:
-        yield path + " " + sha256(source_bytes(path)).hexdigest()
+        yield path + " " + sha256(source_bytes(path, revision=revision)).hexdigest()
 
 
 SYMBOL_CHECK = r"""
@@ -66,12 +72,12 @@ var tests = Assembly.LoadFile(Path.Combine(directory, "XSharp.Tests.dll"));
 """
 
 
-def sandbox_documents(build, paths):
+def sandbox_documents(build, paths, *, revision=None):
     """Include the linked module factory in addition to the test project's own sources."""
     if not any(path.startswith("XSharp.Tests/") for path in paths):
         raise ValueError("Verify the assembly and symbols for XSharp.Tests first")
-    yield from documents(build, paths)
-    yield sha256(source_bytes("XSharp.LevelSandbox/SandboxContent.cs")).hexdigest()
+    yield from documents(build, paths, revision=revision)
+    yield sha256(source_bytes("XSharp.LevelSandbox/SandboxContent.cs", revision=revision)).hexdigest()
 
 
 SANDBOX_CHECK = SYMBOL_CHECK + r"""

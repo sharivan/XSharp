@@ -585,12 +585,13 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Centipede alarm slowdown",
-      "basis": "Report",
+      "basis": "CPU",
       "evidence": [
+        "b62-centipede-alarm.md",
         "@docs/levels/x2-centipede-alarm.md"
       ],
-      "finding": "The reported 56.11 ms frame includes drawing and simulation. The screenshot cannot partition their costs.",
-      "next": "Profile both alarm states on the same host and route. Record palette work, allocations, simulation and presentation separately."
+      "finding": "After 17 the original red falls to 14. The desktop ramp to 31 differs on 56 of 128 visits. Both pass selections are nonzero on the same 124 visits.",
+      "next": "Keep the gate and correct the four peaks. Profile CPU simulation, palette work, allocations, readbacks and presentation on matched frames."
     },
     {
       "id": "B63",
@@ -598,13 +599,14 @@
       "status": "Testing",
       "game": "All",
       "topic": "Native shader passes",
-      "basis": "Source",
+      "basis": "CPU",
       "evidence": [
+        "b62-centipede-alarm.md",
         "@docs/development/shader-portability.md",
         "@docs/levels/x2-centipede-alarm.md"
       ],
-      "finding": "The portability rules and the alarm calculation give a bounded first comparison.",
-      "next": "Audit each desktop path for readbacks and host pixel loops. Compare native color arithmetic and layer selection independently."
+      "finding": "For the X2 alarm, $2131 selects BG1, BG2 and upper OBJ palettes. Process three $2132 writes in order and preserve the player and backdrop.",
+      "next": "Audit desktop readbacks and host pixel loops, then verify a shader against the actual four peaks and the source masks."
     },
     {
       "id": "B64",
