@@ -19,8 +19,11 @@ $09CE disagree. The control has already returned to idle. At 734 it
 advances X and reaches 493632 in the second shot instead of 492592.
 
 The [managed clock](../../XSharp.Tests/X3TaskClockCaptureTests.cs)
-starts at the first player update, $00:9987 at tick 6,691,283,446
-(display 13, V234 H650 in master clocks). The CPU probe supplies the work
+has two starting conditions. The isolated control takes the first player
+update at $00:9987 as its origin. The [saved-state test](../../XSharp.Tests/X3PauseReturnTests.cs)
+predicts that same entry at tick 6,691,283,446 (display 13, V234 H650 in
+master clocks), then passes the running clock to the same 802 tasks.
+The CPU probe supplies the work
 through the actor and camera passes, live slot contents and event links.
 The clock then computes incoming events, meters, list order, CX4 work,
 polling, interrupts, DMA and the next task fetch. No measured poll count,
@@ -75,6 +78,66 @@ past the STZ. The next task starts on 828.
 This is a timing regression. The managed engine still needs its own
 actor work and complete room state before applying this clock to
 ordinary playback. The experiment supplies no pacing or state corrections.
+
+### From the saved branch to the active scheduler
+
+The [Waterbox reader](../../XSharp/Engine/Demos/BsnesCx4Waterbox.cs)
+checks the saved $00:8106 fetch against the CPU registers, trailing
+read on the thread stack and the relative CPU and secondary clocks.
+The first pending branch has 16 master clocks left at tick 6,686,982,128.
+A second admissible substep would leave 14. Missing pages, another
+instruction, an incompatible stack or an inconsistent clock leave this
+observation unset. Five other X3 recordings retain their independent
+absolute clock without claiming this pending branch.
+
+The [CPU exporter](../../tools/parity/x3_pause_work.py) uses the initial
+WRAM, controller inputs and the suspended calls. It emits instructions,
+transfer requests, sprite parameters and direct line counts. It records
+a zero-distance branch using its condition flags because both paths
+fetch the same next opcode. It never supplies a measured vector time,
+HDMA stall length or retry count. The [pause clock](../../XSharpShared/Engine/Parity/X3PauseReturnClock.cs)
+uses the bus steps to place refresh, channel zero DMA, channel seven
+HDMA and CX4 status reads. An instruction without reviewed bus steps
+cannot cross a line request.
+
+The first vector at $7E:2000 arrives 110 clocks after H0. Channel seven
+remains latched during the third task even when the owner is cleared.
+Its 678 requests stall the three displays for 6,102, 6,216 and 6,196
+clocks. Omitting the second line table changes the third stacked PC
+and vector from $00:8103 at +108 to $00:8106 at +134. The three sprite
+commands cost 3,180 device cycles each. Their respective page and
+command reads are 14/49, 11/49 and 2/50 including the successful polls.
+All 13 service, RTI and admission edges agree with the [independent
+origin study](https://github.com/sharivan/XSharp/blob/a4860906f47ea5a27aed4ffcde4d1ad8818b205e/docs/parity/cloud-reviews/p02-frost-origin.md).
+The [later independent carry](https://github.com/sharivan/XSharp/blob/b159815454fc8024287e7957277b9e14dc3d8a28/docs/parity/cloud-reviews/p02-frost-carry.md)
+also obtains the 14 lost posts and the successful store at 827.
+The independent predictor does not take suspended PCs from the capture.
+Our CPU comparison still uses the observed interrupt positions for
+the later actor inputs as described above.
+
+The [completed independent run](https://github.com/sharivan/XSharp/blob/48c3816ec92a4112b237ead7a7f55c678edf65b3/docs/parity/cloud-reviews/p02-frost-complete.md)
+counts 5,515 interrupts, 5,494 admissions and 5,482 player calls.
+The 12 early admissions cover the pause, and 21 later displays lose
+their post. All 37 HP recovery visits are genuine player calls.
+Selecting them with the previous sample's flags at $1F25–2B includes
+the release but excludes the contact. The two active blink sequences
+at 764–768 and 4364–4368 start in opposite phases. They continue
+while charge is held. The [shield-mode control](https://github.com/sharivan/XSharp/blob/e2e9a266b98cfa75fb1ecf68079dde4bacb8de6e/docs/parity/cloud-reviews/engine-replies.md)
+preserves eight contacts but changes the stacked PC at 2911 and 3985.
+The first altered window agrees again at 3166. A stack difference
+remains after the second. Equal contacts or hold counts alone cannot
+certify the shield mode.
+
+Run the existing private export with `--work` in a fresh directory.
+Set `XSHARP_TEST_X3_CLOCK` to that directory, `XSHARP_TEST_ROM_X3` to
+the authorized image and `XSHARP_TEST_MOVIES` to the movie folder.
+The saved-state test additionally reads the private `pause.jsonl` and
+the embedded startup state. Older exports still support the isolated
+control. With local resources present the combined X2/X3 clock and
+corridor tests passed 58 of 58, including both origins and all three
+HDMA displays. The Python pause and task controls passed nine of nine.
+The second export reproduced the private pause workload byte for byte.
+No emulator resources or raw observations are bundled here.
 
 ### Independent research cross-check
 

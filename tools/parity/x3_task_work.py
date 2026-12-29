@@ -178,6 +178,16 @@ def continuation(p, stream, events, pad, cameras):
         yield dict(Sample=n, **prefix(p, pad[n+1], pad[n+2]), Camera=cameras.get(n, 0))
 
 
+def suspended_pause(folder, image):
+    p = setup(image, (folder / "initial.bin").read_bytes())
+    require(p.word(0x30) == 0x302 and p.word(0x34) == 0x12B and not p.byte(0x9CE) and
+            [p.word(i) for i in (0x12F, 0x135, 0x137, 0x13C)] == [0xCCDE, 0xCB2A, 0xC5DA, 0x998B],
+            "Expected a suspended pause close")
+    p.calls = [("RTS", s) for s in (0x13B, 0x136, 0x134, 0x12E)]
+    p.s, p.x, p.y, p.a, p.p = 0x2FF, 0xFF, 6, 0x100, 0x36
+    return p
+
+
 def continuous(folder, events, beam, image, pad):
     """Use only the startup state and pad log up to the first missed post.
 
@@ -185,12 +195,7 @@ def continuous(folder, events, beam, image, pad):
     scheduler with its four short-call frames, including the menu dispatch.
     One ordinary post per input should first disagree at the command boundary.
     """
-    p = setup(image, (folder / "initial.bin").read_bytes())
-    require(p.word(0x30) == 0x302 and p.word(0x34) == 0x12B and
-            [p.word(i) for i in (0x12F, 0x135, 0x137, 0x13C)] == [0xCCDE, 0xCB2A, 0xC5DA, 0x998B],
-            "Expected a suspended pause close")
-    p.calls = [("RTS", s) for s in (0x13B, 0x136, 0x134, 0x12E)]
-    p.s, p.x, p.y, p.a, p.p = 0x2FF, 0xFF, 6, 0x100, 0x36
+    p = suspended_pause(folder, image)
     starts = {r.frame: r for r in events if r.pc == 0x9987}
     cameras = {r.frame: r.tick for r in events if r.pc == 0x9C54}
     with (folder / "scene-memory.bin").open("rb") as stream:
@@ -206,7 +211,7 @@ def continuous(folder, events, beam, image, pad):
                 else:
                     state = prefix(p, pad[n+1], pad[n+2])
                     if n <= 733:
-                        # The measured phase is used once. Later hooks are checks only.
+                        # The isolated control starts here. The saved-state test checks the phase.
                         initial = entry(starts[n], beam[n]) if n == 13 else {}
                         yield dict(Sample=n, **initial, **state, Camera=cameras.get(n, 0))
                     if n == 733:
@@ -246,4 +251,6 @@ def export(folder, ref, events, beam, target):
     write("visits.jsonl", visits(folder, ref, events, beam, image, pad))
     write("handlers.jsonl", handlers(folder, ref, events, beam))
     if ref["movie"] == "Frost Shield.bk2":
+        from x3_pause_work import pending_pause
+        write("pause.jsonl", pending_pause(suspended_pause(folder, image), pad, post))
         write("continuous.jsonl", continuous(folder, events, beam, image, pad))

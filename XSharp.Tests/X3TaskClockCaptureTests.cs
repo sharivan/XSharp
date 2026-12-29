@@ -137,13 +137,21 @@ public sealed class X3TaskClockCaptureTests
     public void OneEntryPhaseCarriesFromTheFirstPlayerUpdateThroughTheAcknowledgementBoundary()
     {
         byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
-        SnesNtscCpuClock? clock = null;
+        CheckAcknowledgement(image, null);
+    }
+
+    internal static void CheckAcknowledgement(byte[] image, SnesNtscCpuClock? clock)
+    {
         int next = 13, visits = 0;
         foreach (var input in Read("Frost Shield", "continuous.jsonl"))
         {
             Assert.Equal(next, input.Sample);
             visits++;
-            clock ??= FromCounter(input.Start, input.H, input.V, input.Odd);
+            if (clock == null)
+                clock = FromCounter(input.Start, input.H, input.V, input.Odd);
+            else if (visits == 1)
+                Assert.Equal((input.Start, input.Odd, input.V, input.H),
+                    (clock.MasterCycles, clock.OddField, clock.Scanline, clock.HorizontalMasterCycles));
             var sprites = Run(input, clock, image);
             var task = sprites.Task;
             next += task.DiscardedPost.HasValue ? 2 : 1;

@@ -18,6 +18,9 @@ public sealed class BizHawkStart
     /// <summary>Absolute master clocks at the initial VBlank, when preserved
     /// by a verified core layout. Missing timing is distinct from power-on.</summary>
     public long? InitialMasterCycles { get; private init; }
+    /// <summary>Remaining clocks of the saved X3 scheduler branch when
+    /// the suspended instruction and CPU substep can both be verified.</summary>
+    internal X3SchedulerWait? InitialX3Wait { get; private init; }
     public X2PortState? InitialX2Port { get; private init; }
     public int? InitialX2ReceiverPulse { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
@@ -148,6 +151,8 @@ public sealed class BizHawkStart
         return new BizHawkStart(game.Value, state.Slice(offset, 8192))
         {
             InitialMasterCycles = master,
+            InitialX3Wait = game == OriginalGame.X3 && master.HasValue
+                ? BsnesCx4Waterbox.PendingX3Branch(state, master.Value) : null,
             InitialX2Port = port,
             InitialX2ReceiverPulse = port.HasValue ? BsnesCx4Waterbox.FirstReceiverPulse(state) : null,
             X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000

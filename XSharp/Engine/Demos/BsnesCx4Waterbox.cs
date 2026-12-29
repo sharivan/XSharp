@@ -5,8 +5,10 @@ using XSharp.Engine.Parity;
 
 namespace XSharp.Engine.Demos;
 
+internal readonly record struct X3SchedulerWait(int Clocks, ushort A, ushort X, ushort Y);
+
 /// <summary>BizHawk 2.11 BSNESv115+ NTSC CX4, US X2 and X3. Only the
-/// timing and pending port handshake are decoded here. Both are optional
+/// timing, scheduler wait and pending port handshake are decoded here. All are optional
 /// for input playback. The receiver memory and transferred data stay opaque.</summary>
 internal static class BsnesCx4Waterbox
 {
@@ -66,6 +68,58 @@ internal static class BsnesCx4Waterbox
         }
         if (preceding >= (state.Length - Data - Footer) / PageSize) return default;
         return state.Slice(Data + preceding * PageSize, PageSize);
+    }
+
+    /// <summary>Remaining clocks for X3's taken $00:8106 BEQ. The CPU
+    /// exposes PC after the opcode fetch and MAR on that fetch. Verify
+    /// which half of the bus access is suspended before using either.</summary>
+    internal static X3SchedulerWait? PendingX3Branch(ReadOnlySpan<byte> state, long master)
+    {
+        var cpu = Page(state, 0x5AE);
+        var receiver = Page(state, 0x22D);
+        if (master < 0 || cpu.IsEmpty || receiver.IsEmpty ||
+            !cpu[0x3F8..].StartsWith<byte>([7, 0x81, 0]) ||
+            !cpu[0x418..].StartsWith<byte>([6, 0x81, 0]) ||
+            BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x404..]) != 0x2FF ||
+            BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x406..]) != 0 ||
+            !cpu[0x408..].StartsWith<byte>([6, 0, 1, 1, 0, 1, 1, 0, 0, 0]) ||
+            BinaryPrimitives.ReadInt64LittleEndian(cpu[0x438..]) != X2PortState.CpuRate ||
+            BinaryPrimitives.ReadInt64LittleEndian(receiver[0x100..]) != X2PortState.ReceiverRate ||
+            !TrailingRead(state))
+            return null;
+
+        long secondary = BinaryPrimitives.ReadInt64LittleEndian(receiver[0x108..]);
+        // The S-CPU settles groups of two clocks with the secondary
+        // thread at the end of each step. The trailing half is four long.
+        for (int debt = 2; debt <= 4; debt += 2)
+            if (((master % X2PortState.CpuRate - debt) * X2PortState.ReceiverRate +
+                secondary % X2PortState.CpuRate) % X2PortState.CpuRate == 0)
+                return new(22 - 4 - debt, BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x3FC..]),
+                    BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x3FE..]),
+                    BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x400..]));
+        return null;
+    }
+
+    private static bool TrailingRead(ReadOnlySpan<byte> state)
+    {
+        // In this Waterbox build the live thread stacks are the final
+        // four written pages before GuestThreadSet. Reject other layouts.
+        ReadOnlySpan<int> expected = [0xA674, 0xA680, 0xA68C, 0xA698];
+        int active = 0;
+        for (int index = 0xA468; index < PageCount; index++)
+        {
+            if (state[Dirty + index] == 0) continue;
+            if (state[Dirty + index] != 1) return false;
+            if (active == expected.Length || expected[active] != index || state[Status + index] != 5)
+                return false;
+            active++;
+        }
+        int start = state.Length - Footer - active * PageSize;
+        if (active != expected.Length || start < Data || (start - Data) % PageSize != 0) return false;
+        var thread = state.Slice(start, PageSize);
+        const long address = 0x36F00000000;
+        return BinaryPrimitives.ReadInt64LittleEndian(thread[0xEC8..]) == address + 0x10EBB8 &&
+            BinaryPrimitives.ReadInt64LittleEndian(thread[0xF28..]) == address + 0x11EB17;
     }
 
     // The loop after an active block can use a short timer path only
