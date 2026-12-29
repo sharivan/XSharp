@@ -117,9 +117,11 @@ internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy, IX1Encount
                 dissipating = true;
                 if (outage) PlaceWithoutCollision(Origin - (0, 68));
             }
+            // $81:B508 checks the previous visibility flag and includes the descriptor edges.
+            bool wasVisible = Visible;
             mask = flags;
             Display();
-            if (!dissipating && Engine.Player is { Alive: true } target && IntersectsHitboxes(target))
+            if (!dissipating && wasVisible && Engine.Player is { Alive: true } target && IntersectsInclusiveHitboxes(target))
                 Hurt(target, 4);
             return;
         }
