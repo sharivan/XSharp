@@ -657,6 +657,19 @@ public sealed partial class LadderGapPhysicsTests
     private Probe PrepareCrablasterHost() => PrepareDrillReceiver(typeof(Crablaster), Crablaster.Data,
         typeof(CrablasterShot), typeof(CrablasterShellPiece), typeof(ExplosionEffect));
 
+    // SoundChannel creates its stream in the base constructor. Install the
+    // fake before constructing each channel. Per-channel volume remains a
+    // logical control, with no playback device even if a test changes it.
+    private static SoundChannel SilentDrillChannel()
+    {
+        var channel = new Mock<SoundChannel>(MockBehavior.Loose, 0f);
+        channel.SetupProperty(c => c.Volume, 0f);
+        channel.SetupGet(c => c.MasterVolume).Returns(0f);
+        channel.SetupGet(c => c.ConsoleMuted).Returns(true);
+        channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
+        return channel.Object;
+    }
+
     private Probe PrepareDrillReceiver(Type type, XSharp.Enemies.Common.EnemyDefinition data, params Type[] dependencies)
     {
         var player = PrepareTornadoFang();
@@ -676,12 +689,10 @@ public sealed partial class LadderGapPhysicsTests
         sheets.Add(explosion);
         typeof(BaseEngine).GetField("precachedPalettes", flags)!.SetValue(engine, new List<Palette> { null! });
         Field<Dictionary<string, int>>("precachedPalettesByName")[data.Key] = 0;
-        var channel = new Mock<SoundChannel>(1f);
-        channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
         void SetField(string name, object value) => typeof(BaseEngine).GetField(name, flags)!.SetValue(engine, value);
-        SetField("soundChannels", Enumerable.Repeat(channel.Object, 8).ToList());
+        SetField("soundChannels", Enumerable.Range(0, 8).Select(_ => SilentDrillChannel()).ToList());
         SetField("precachedSounds", new List<PrecachedSound> { new("Small Hit", "fixture") });
-        SetField("precachedSoundsByName", new Dictionary<string, int> { ["Small Hit"] = 0, ["Enemy Helmet Hit"] = 0 });
+        SetField("precachedSoundsByName", new Dictionary<string, int> { ["Small Hit"] = 0, ["Enemy Helmet Hit"] = 0, ["X Hurt"] = 0 });
 
         return player;
     }

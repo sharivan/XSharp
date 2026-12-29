@@ -23,7 +23,9 @@ public sealed class X3TornadoFangControl
         timer,admission,contacts,disabled,Image,animation.Remaining==0?(ushort)0:animation.Address,animation.Remaining);
     public bool Alive { get; private set; }
     public bool AdmissionMarker => Alive && !split && admission != 0;
-    public bool CanDamage => Alive && !reflected && !contactPending && disabled == 0;
+    // $04:CF60 queues routine $06 on a kill, leaving +$30 clear.
+    // A later receiver can still replace that pending response.
+    public bool CanDamage => Alive && !reflected && disabled == 0;
     public bool Visible { get; private set; }
     public bool ExplosionRequested { get; private set; }
     public bool DebrisRequested { get; private set; }
@@ -64,7 +66,7 @@ public sealed class X3TornadoFangControl
     public void Reflect()
     {
         if (!CanDamage) return;
-        reflected=true;phase=4;vx=(short)(vx/2);vy=768;animation.Set(0x13,3);
+        contactPending=false;reflected=true;phase=4;vx=(short)(vx/2);vy=768;animation.Set(0x13,3);
     }
     public void DrillContact(bool receiverDestroyed = false)
     {

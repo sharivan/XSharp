@@ -13,6 +13,12 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
 
+/// <summary>A receiver which can leave the ordinary drill hold early.</summary>
+public interface IX3DrillReceiver
+{
+    int DrillTicks { get; }
+}
+
 [NativeSoundGame(OriginalGame.X3)]
 public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, IPlayerFiringPoseSource
 {
@@ -22,8 +28,10 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     [XSharp.Serialization.NotSerializable]
     private Vector? sampledPlayerOrigin;
     private long initializedFrame;
-    private long reflectionDeadline;
-    // Equivalent to the receiver's16-update drilling cooldown without changing
+    private long reflectionDeadline; // legacy saves
+    [XSharp.Serialization.NamedSnapshotOnly] private bool chargedContact;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool chargedReflection;
+    // Equivalent to the receiver's 16-update drilling cooldown without changing
     // unrelated enemies' damage/blink policies. Entity references survive states.
     private readonly List<EntityReference<Enemy>> victims = [];
     private readonly List<long> victimDeadlines = [];
@@ -56,6 +64,7 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;
         Layer=PlayerOwner.Layer;KillOnOffscreen=false;CheckCollisionWithWorld=false;CheckCollisionWithSolidSprites=false;
         ReflectionSoundGame=OriginalGame.X3;victims.Clear();victimDeadlines.Clear();reflectionDeadline=0;
+        chargedContact = chargedReflection = false;
         if(Charged)
         {
             if (!TryAttachment(out var gun, out byte image))
@@ -117,6 +126,15 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         {
             if(Charged)
             {
+                // $01:BEAE releases the slot only on this late weapon
+                // pass. $01:BF1B instead frees the tip from the arm and
+                // keeps the reflected projectile outside the contact scan.
+                chargedContact = false;
+                if (chargedReflection)
+                {
+                    chargedReflection = false;
+                    charge.Detach();
+                }
                 // $01:AF4A runs before the sustain debit and gun lookup.
                 bool held = PlayerOwner.PressingShot && HoldsFiringPose(PlayerOwner) &&
                     Engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) > 0;
@@ -217,11 +235,15 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     protected override Box GetCollisionBox()=>GetHitbox();
     public override bool CanHit(Enemy enemy)
     {
+        if (Charged && (chargedContact || chargedReflection || !charge.Attached)) return false;
         if(Damage<=0 || Engine.FrameCounter<reflectionDeadline || Hitbox.Width<=0 || Hitbox.Height<=0 ||
             !X2BusterControl.Intersects(Hitbox,enemy.Hitbox))return false;
         for(int i=victims.Count-1;i>=0;i--)
         {
-            if(victimDeadlines[i]<=Engine.FrameCounter || victims[i]?.Target is not {Alive:true})
+            // $07:B709 clears +$30 early for an intact shell at 1..4 HP.
+            // A host deadline must not outlive the actual receiver hold.
+            if(victimDeadlines[i]<=Engine.FrameCounter || victims[i]?.Target is not {Alive:true}
+                || victims[i].Target is IX3DrillReceiver { DrillTicks: 0 })
             {victims.RemoveAt(i);victimDeadlines.RemoveAt(i);}
             else if(victims[i].Target==enemy)return false;
         }
@@ -234,13 +256,15 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         base.OnHit(enemy,damage);
         victims.Add(Engine.Entities.GetReferenceTo(enemy));victimDeadlines.Add(Engine.FrameCounter+16);
         // Enemy notifies the weapon before Sprite subtracts damage.
-        if (!Charged) normal.DrillContact(!enemy.Invincible && damage >= enemy.Health);
+        bool destroyed = !enemy.Invincible && damage >= enemy.Health;
+        if (!Charged) normal.DrillContact(destroyed);
+        else chargedContact = !destroyed;
         Sync();
     }
     public override void Reflect()
     {
         if(!Charged)normal.Reflect();
-        else reflectionDeadline=Engine.FrameCounter+16;
+        else chargedReflection = true;
         PlayReflectionSound();Sync();
     }
     private void PlayCue(byte command)=>Engine.PlayNativeSound(OriginalGame.X3,command,"Tornado Fang",GetType().FullName);

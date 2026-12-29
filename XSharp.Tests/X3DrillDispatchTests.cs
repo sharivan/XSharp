@@ -103,7 +103,14 @@ public sealed partial class LadderGapPhysicsTests
         {
             ["Small Hit"] = 0, ["Enemy Helmet Hit"] = 0, ["X Hurt"] = 0
         });
+        // The same visit ends with the late weapon dispatch. It
+        // releases +$30 without releasing the receiver's 16-visit hold.
+        player.PushKeys(Keys.SHOT);
+        var first = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        first.SetValue(engine, engine.FrameCounter + 1);
         drill.Hit(body);
+        AdvanceSparkActor(drill);
+        Assert.True(drill.ChargedState.Attached);
         Assert.Equal(6, body.Health.Floor());
         Assert.Equal(16, body.DrillTicks);
 

@@ -13,7 +13,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
-public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState
+public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState, IX3DrillReceiver
 {
     object IMovieActorState.DescribeMovieActor() => new
     {
