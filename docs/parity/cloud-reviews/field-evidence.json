@@ -1370,14 +1370,16 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Scrap corridor damage",
-      "basis": "Report",
+      "basis": "Compiled",
       "evidence": [
+        "b162-moth-scraps-managed.md",
+        "b162-moth-scraps.md",
         "../native-code/x2/x2-actor-pararoid-s38.md",
         "../native-code/x2/x2-pool-fa37-22.md",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "R10 identifies an orange door and green piles. The separate scrap handlers give possible controls without identifying the object that removed HP.",
-      "next": "At the first HP change pair the damaging slot and handler with the visible tiles. Compare floor piles, overhead pieces, live shots and scenery separately."
+      "finding": "Garakuta effects $2B and returning pieces $04 share poses 9–12. Only the latter scan for contact. At visit 176 the left-facing subtype 1 center in b278f85d is 16 pixels left of the CPU center.",
+      "next": "Check the direction sign and inclusive edges separately. Identify the slot that first changes HP by the orange door. R10 has no input index."
     },
     {
       "id": "B163",
@@ -1416,14 +1418,15 @@
       "topic": "S-38 arm order",
       "basis": "Compiled",
       "evidence": [
+        "b165-pararoid-draw.md",
         "b164-pararoid-stacking.md",
         "b164-b165-x1-road-order.md",
         "b164-b165-x3-object-order.md",
         "b164-b165-x3-earth-draw.md",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "The native seven-part order survives a turn. In the separate X3 control the managed order changes three predicted samples with the console geometry held fixed.",
-      "next": "Identify the winning opaque X2 part and background at actual intersections in both directions. Check alternate allocation and final drawing."
+      "finding": "In the isolated actor list the center covers the near arm, reversing the CPU order. At +727 the opposite side would cover the center with native geometry fixed. The far arm remains behind both.",
+      "next": "Check the actual stage draw and recycled slot order in both rooms. At +605 isolate E18 and E58. At +727 distinguish the lateral E98 from the far arm ED8."
     },
     {
       "id": "B166",
@@ -1460,10 +1463,12 @@
         "b167-x3-fang-managed.md",
         "b167-x3-hamma-managed.md",
         "b167-x3-blade.md",
-        "b167-x3-blade-managed.md"
+        "b167-x3-blade-managed.md",
+        "b167-x3-acid.md",
+        "b167-x3-acid-managed.md"
       ],
       "finding": "On the second Pararoid, the native wheel can hit the same armor at 2512 and 2523. The ordinary and charged-fragment amounts are 25 and 50. Both managed controls return 2. A changed launch can select a reflecting guard.",
-      "next": "Check X2 live re-entry and the first changed receiver. In X3 compare the drill after a kill, the Hamma Hamma center and the pending ordinary blade on both source revisions."
+      "next": "Check X2 live re-entry and the first changed receiver. In X3 distinguish the drill after a kill, the Hamma Hamma center, the pending ordinary blade and Acid Burst slot reuse before initialization."
     },
     {
       "id": "B168",

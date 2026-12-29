@@ -5037,3 +5037,57 @@ first failures against X3 USA.
 The new corridor and weapon suites passed 36 tests with the private
 inputs. These controls leave the Windows reports open for comparison
 in the running engine.
+
+### December 29 · Moth part order, returning pieces and Acid Burst
+
+Reread the Windows feedback through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+
+**B165 / R13.** The [seven-part insertion check](b165-pararoid-draw.md)
+found the same order on `ca446c28` and `b278f85d`, for both slot
+policies and both directions. All seven components use selector 4.
+Read the following from **front to back**. The CPU uses 00, 02, 06,
+center, 04, 08, 0A. The host uses 02, 04, center, 00, 06, 08, 0A.
+Check `GetSpawnPriority` and the fallback to controller priority
+in `SubmittedAfter`. Give each part a place relative to the center
+without changing the logic schedule.
+
+On the first-room continuation the **near arm** wins over the
+center at (221,184) on +605. The same relationship holds at
+(170,102) on +703 after the alternate turn. On primary +727,
+(153,84) contains the center, side 04 and far arm 08 in that order.
+The observed host order would put side 04 over both at fixed console
+geometry. The **far arm** itself stays behind both in this isolated
+comparison. The list check does not identify the user's screenshot.
+The detailed visibility measurements are in progress.
+
+**B162 / R10.** Keep [effect $2B and projectile $04](b162-moth-scraps.md)
+separate despite shared group $1F poses 9–12. The first is inert.
+The latter can deal one damage. The [112-point comparison](b162-moth-scraps-managed.md)
+on `b278f85d` finds two issues. A left-facing subtype 1 returner
+at (3865,1757) has local center X+8 but public center X−8.
+With X at (3873,1744) the CPU takes one HP and the host box misses.
+Moving X to (3857,1744) reverses the result. Check both the direction
+sign in `GarakutaPiece.GetHitbox` and the second mirror in `Entity.Hitbox`.
+With centers aligned, the four equality cases still hit on the
+console and miss on the host. We have no confirmed slot for R10.
+
+**B167 / X3.** [Acid Burst](b167-x3-acid.md) after a kill can still
+debit another receiver at the first impact through visit 31.
+[Both compiled revisions](b167-x3-acid-managed.md) clear damage
+on contact. Removing that gate alone would leave a separate
+lifetime issue. A charged splash hitting on visit 41 is pending
+one visit later in the CPU case and 30 visits later in the host.
+The separate slot-reuse control reaches a rejected shot at 275
+after a pre-initialization hit. It does not establish a persistent
+failure on a normal route.
+
+**B160 / R07.** The initialization path through `$08:95C8` and
+`$08:C335/$08:C339` reads `$1FD0`. In the synthetic full-equipment
+case, poses 104, 106 and 105 can all use the upgrade components.
+The fresh Game Start leaves the upgrade bits clear. The banner and
+Ride Chaser package comparisons will follow separately.
+
+The new suites passed 27 tests, plus seven field-index checks.
+The private `b278f85d` test projection still excludes the lighting
+fixture affected by CS0103.
