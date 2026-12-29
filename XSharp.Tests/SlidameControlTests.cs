@@ -7,6 +7,7 @@ using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -191,6 +192,71 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(hp, (int) player.Health);
     }
 
+    // $01:AD88 requests row two after the small allocations but before
+    // the first admitted fragment runs. The item pool is independent.
+    [Theory]
+    [InlineData(187, 38, false, 0, 5, 18205)]
+    [InlineData(188, 38, false, 1, 5, 18206)]
+    [InlineData(229, 38, false, 1, 5, 14259)]
+    [InlineData(230, 38, false, 2, 5, 14260)]
+    [InlineData(188, 0, false, 1, 0, 702)]
+    [InlineData(188, 1, false, 1, 0, 702)]
+    [InlineData(188, 2, false, 1, 1, 6880)]
+    [InlineData(188, 6, false, 1, 5, 18206)]
+    [InlineData(188, 38, true, 0, 5, 18206)]
+    public void SlidameRollsHealthBeforeFragmentMotion(int seed, int free, bool full,
+        int size, int fragments, int finalSeed)
+    {
+        engine.UseOriginalObjectSlots = true;
+        Floor();
+        SetSlidamePackage();
+        Set("customLevel", new JsonLevelLoader(engine.CurrentLevelPackage));
+        PrepareBusterSheet();
+        foreach (var type in new[] { typeof(SmallHealthRecover), typeof(BigHealthRecover) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new PrecacheAction(type) { Called = true };
+        var body = SpawnSlidame(0, (256, 688));
+        var player = Target();
+        player.Origin = (183, 688);
+        engine.Camera.LeftTop = (128, 512);
+        PrepareSlidameDestruction();
+        var small = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        // The two live attachments reserve the first two records on entry.
+        for (int i = free + 2; i < 40; i++)
+            Assert.True(small.TryAllocateAt(10000 + i, i, out _));
+        if (full)
+        {
+            var items = SnesObjectPoolController.GetOrCreate(engine, 0x1518, 48, 16).Pool;
+            for (int i = 0; i < 16; i++)
+                Assert.True(items.TryAllocateAt(20000 + i, i, out _));
+        }
+
+        for (int tick = 51; tick <= 73; tick++)
+        {
+            SetSlidameFrame(tick);
+            AdvanceSlidameEncounter(body);
+        }
+        Assert.Equal(630, body.PixelOrigin.Y.Floor());
+        Assert.Equal(free, small.FreeCount);
+        engine.RNG.UpdateSeed((ushort)seed);
+        player.Hurt(body, 1);
+        AdvanceSlidameEncounter(body);
+        Assert.Equal(fragments, engine.Entities.OfType<X2EnemyDebris>().Count());
+        Assert.Equal(free == 0 ? 0 : 1, engine.Entities.OfType<X2EnemyExplosion>().Count());
+        Assert.Equal(finalSeed, engine.RNG.Value);
+        var drops = engine.Entities.OfType<Item>();
+        if (size == 0)
+            Assert.Empty(drops);
+        else
+        {
+            var drop = Assert.Single(drops);
+            Assert.IsType(size == 1 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover), drop);
+            Assert.Equal(new Vector(256, 630), drop.PixelOrigin);
+        }
+        body.Break();
+        Assert.Equal(finalSeed, engine.RNG.Value);
+    }
+
     [Fact]
     public void SlidameHitDuringRiseSpawnsFiveNativeFragmentsAndKeepsAHiddenBody()
     {
@@ -217,9 +283,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(engine.Entities.OfType<SlidameSideDevice>());
         AssertSlidameFragments(
             [6, 6, 6, 7, 7],
-            [(256, 1024), (128, 1280), (128, 512), (512, 512), (512, 768)],
+            [(-256, 1408), (256, 1408), (512, 512), (512, 512), (-512, 1408)],
             [new(256, 630), new(256, 630), new(256, 630), new(256, 630), new(256, 630)]);
-        Assert.Equal(8624, engine.RNG.Value);
+        Assert.Equal(25877, engine.RNG.Value);
         body.Break();
         Assert.Single(requests);
     }
@@ -242,9 +308,9 @@ public partial class CommonEnemyIntegrationTests
         player.Hurt(body, 1);
         AdvanceSlidameEncounter(body);
         Assert.True(body.Alive && !body.Visible && !body.MarkedToRemove);
-        AssertSlidameFragments([6, 6, 6], [(384, 512), (128, 1152), (512, 896)],
+        AssertSlidameFragments([6, 6, 6], [(512, 1408), (-384, 512), (-640, 640)],
             [new(256, 410), new(256, 410), new(256, 410)]);
-        Assert.Equal(43560, engine.RNG.Value);
+        Assert.Equal(65062, engine.RNG.Value);
         AssertSlidameFieldX([175, 191, 191, 337, 321, 321]);
 
         for (int tick = 245; tick <= 282; tick++)
@@ -271,7 +337,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal("Common", request.Context);
         });
         AssertSlidameFragments([6, 6, 6, 7, 7],
-            [(384, 512), (128, 1152), (512, 896), (384, 1024), (-640, 1152)],
+            [(512, 1408), (-384, 512), (-640, 640), (384, 1024), (-640, 1152)],
             [new(256, 410), new(256, 410), new(256, 410), new(181, 415), new(329, 415)]);
         Assert.Equal(538, engine.RNG.Value);
     }
@@ -368,7 +434,7 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, int>>("spriteSheetsByName")["X2 Enemy Explosion"] = sheets.Count;
         sheets.Add(sheet);
 
-        var channel = new Mock<SoundChannel>(1f);
+        var channel = new Mock<SoundChannel>(new object[] { 0f });
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
         Set("soundChannels", Enumerable.Repeat(channel.Object, 8).ToList());
         Set("precachedSounds", new List<PrecachedSound> { new("Enemy Die (1)", "fixture") });

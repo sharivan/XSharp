@@ -496,7 +496,9 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
 
     internal void QueueSlidameFragments(Vector origin, Direction direction, bool device, bool anchored = false)
     {
-        pendingFragments.Add(new()
+        // Reserve while both linked attachments still own their slots.
+        // The later small-object pass can retire them before initialization.
+        ReserveFragments(new()
         {
             Origin = origin.RoundToFloor(),
             Direction = direction,
@@ -558,24 +560,30 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
             Engine.Player is { Alive: true } player && introBike.Advance(player.Origin))
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x29, "Vehicle Breakup", GetType().FullName);
         foreach (var request in pendingFragments)
-            foreach (byte subtype in request.Subtypes)
-            {
-                var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-                if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
-                    break;
-                X2EnemyDebris fragment = Engine.Entities.Create<X2EnemyDebris>(new
-                {
-                    request.Origin,
-                    request.Direction,
-                    FragmentSubtype = subtype
-                });
-                if (!small.TryAllocate(fragment.Index, out var slot))
-                    throw new InvalidOperationException("Small object allocation changed during fragment creation.");
-                fragment.AssignNativeSlot(slot);
-                fragment.InitializeNative(subtype);
-                fragment.Spawn();
-            }
+            ReserveFragments(request);
         pendingFragments.Clear();
+    }
+
+    private static void ReserveFragments(FragmentRequest request)
+    {
+        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        foreach (byte subtype in request.Subtypes)
+        {
+            if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+                break;
+            X2EnemyDebris fragment = Engine.Entities.Create<X2EnemyDebris>(new
+            {
+                request.Origin,
+                request.Direction,
+                FragmentSubtype = subtype
+            });
+            if (!small.TryAllocate(fragment.Index, out var slot))
+                throw new InvalidOperationException("Small object allocation changed during fragment creation.");
+            fragment.AssignNativeSlot(slot);
+            if (subtype is not (6 or 7))
+                fragment.InitializeNative(subtype);
+            fragment.Spawn();
+        }
     }
 
     public void OnCameraUpdated()

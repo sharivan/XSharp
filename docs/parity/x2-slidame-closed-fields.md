@@ -167,6 +167,28 @@ in a full playthrough.
   before this change and nine afterwards. This counts calls in a memory
   fixture. Hardware rendering time requires a separate measurement.
 
+## Lethal hits with active attachments
+
+The [earlier controlled hits](native-slidame-defeat/README.md) retain
+the old engine readings. The two live attachments now own their
+small-object records through the body hit. $01:AD64 reserves the
+explosion and fragments before those records can be freed. $01:AD88
+selects row two. $08:DFFA draws once even when the field pool is
+full. The later small-object pass takes two draws per admitted fragment.
+The side device has its own fragment and does not repeat the body roll.
+
+`SlidameControlTests` and `test_x2_slidame_defeat.py` cover the last
+miss at 189, small health at 190 and 231, and large health at 232.
+With seed 188 and zero or one free small record the final seed is
+702. With two free records one fragment fits and the seed is 6,880.
+Six free records admit five fragments and leave 18,206, including
+when all sixteen item records are busy. The rising and anchored
+controls now finish the first batch at 25,877 and 65,062.
+
+This changes the lethal path. The reported inability to jump after
+closure still needs a reproducible input path. The ceiling sample
+during ladder ascent is a separate check.
+
 ## Presentation and evidence
 
 The existing group $02 PNG has the correct indices and pivots for all

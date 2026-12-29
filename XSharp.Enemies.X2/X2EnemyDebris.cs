@@ -112,7 +112,7 @@ public sealed class X2EnemyDebris : Sprite
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
         DefaultDirection = Direction.LEFT;
-        if (FragmentSubtype is >= 0xA0 and <= 0xA4 or >= 0xC4 and <= 0xCC or >= 0xF7 and <= 0xF9)
+        if (FragmentSubtype is 6 or 7 or >= 0xA0 and <= 0xA4 or >= 0xC4 and <= 0xCC or >= 0xF7 and <= 0xF9)
             InitializeNative(FragmentSubtype);
         if (FragmentSubtype is >= 0x60 and <= 0x63)
             motion.InitializeLava(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);

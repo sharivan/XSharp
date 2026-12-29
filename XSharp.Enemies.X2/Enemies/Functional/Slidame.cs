@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -326,6 +327,10 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement, IX2PlayerTerrain
         if (Health != 0)
             Health = 0;
         EmitDestruction(Origin, Direction, device: false, anchored: anchored);
+        // $01:AD88 calls $08:DFF5 with row two. Roll even when the
+        // field bank is full, before the small objects draw velocities.
+        byte roll = (byte)Engine.RNG.NextValue();
+        if (roll >= 190) Item.DropX2Health(Engine, PixelOrigin, large: roll >= 232);
         return false;
     }
 
