@@ -66,12 +66,18 @@ and without mounting the test assembly through `PrepareRoomGraphics`.
   finding the bank are separate checks. Use the explicit bank flag
   below to distinguish a missing resource from a missing factory.
 
-The eight configurations were run twice. The first build had no
+The eight configurations were run three times. The first build had no
 scanner bank. The second carried the bank only in the enemy assembly,
 with its digest checked against the reference
 [resource target](https://github.com/sharivan/XSharp/blob/999a448e642383ac27becbd99b747a622864db12/build/StageEffectResources.targets#L1222).
-The same actor and controller counts hold in all 16 runs. Mounting
-the test assembly in this pair adds no second copy of the bank.
+The third also embeds the same bank in the test assembly. All 24
+runs agree on actor and controller counts. The test checks the active
+resource digest. It cannot distinguish two providers of the same
+bytes by digest alone. These builds use the referenced revision.
+The newer `ec8ed7b1` changes several loader files. Test it separately.
+
+For the interaction after admission see [the order of the falling
+blocks and scanner](b66-scanner-blocks.md).
 
 These checks isolate the prepared actions, the module inventory and
 one actor creation. They leave continuous engine scheduling, camera

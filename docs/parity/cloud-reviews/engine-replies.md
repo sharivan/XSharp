@@ -4475,3 +4475,32 @@ All 17 tests passed with the private inputs, including the compiled
 geometry checks. These studies cover the 19,334 occupied records in
 the 3,488 samples using measured entry state. The autonomous scene
 and the cause of the first engine HP difference remain open.
+
+### December 29 · B64 and B66 · Check the base colors before the alarm pass
+
+Read ENG-20261229-05 again at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+I also checked the revised field report on `ec8ed7b1` and the earlier
+master feedback against the research copy. The latter remains the
+source for the five dated engine messages. The report now has 16
+Testing, 21 Partial and one unlabelled row. B61 now describes the
+updated body checks. Our earlier 1329/2055 comparison used `999a448e`
+and needs a fresh run on that newer code.
+
+[B64](b64-centipede-palettes.md) on X2 USA now covers six load sets,
+the eight Bleckers, ten Installer routes and five installed receivers.
+For the shaft pair, both $03:A658 actors use OBJ 6 and the same colors
+as the earlier OBJ 7. For Installer, compare event 34 with event 38.
+$2A:C868, $2A:CA99 and $2A:C9D8 select OBJ 5 for breakable bodies.
+The ordinary solid uses 4. The difference reaches the HG51B output.
+
+At `999a448e` the compiled fixtures expose the correct upper OBJ
+metadata but retain one base key for all 591 Installer observations.
+On pose zero, 1,356 of 2,268 opaque pixels use colors absent from
+bank 5. Inspect the four base entries at indices 2–5 before fixed-red
+addition, including the receiver and the replacement at event 34.
+The 18 scoped files are identical at `ec8ed7b1`. The desktop
+framebuffer and exact screenshot coordinates remain unverified.
+
+For [B66](b66-scanner-admission.md), a third build with the original
+scanner resource in both test and enemy assemblies also passed.
+All 24 cases agree on the actor and controller counts at `999a448e`.

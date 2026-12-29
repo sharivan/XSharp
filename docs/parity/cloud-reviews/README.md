@@ -35,6 +35,9 @@ comparisons with the managed implementation.
   and the [six lethal hits](p04-stag-actors.md) on Stag Final Climb.
   At 499 the near pipe is still harmless. At 1329 and 2055 the
   fixed Morgun rectangle misses hits that the selected body accepts.
+- **B64, X2.** Compare [the two block families](b64-centipede-palettes.md)
+  before applying the alarm. The breakable Installer uses OBJ 5 and
+  the solid one uses OBJ 4. The paired Bleckers share the same colors.
 - **B65, X2.** The [Strike Chain command matrix](b65-strike-commands.md)
   isolates the charged $47 on the player and the ordinary $46 on
   the hook. The probes include early refusals, a late activation
