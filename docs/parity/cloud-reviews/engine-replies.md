@@ -4380,3 +4380,21 @@ Compare the stopping order and the map rows independently of the sprite.
 
 These are bounded CPU and managed controls. Check the continuous
 approach, actual camera scheduling, visible pieces and seams on Windows.
+
+### December 29 · B90 · X2 weather orb admission
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [stage 02 admission test](../native-weather/admission.md) follows
+the package at `999a448e`. Native rows 8, 22, 72 and 82 correspond
+to authored entries 6, 20, 65 and 75. All enter `AddObjectEvent`
+as X2/$20/0. The stage mask accepts them. No receiver is created in
+32 trials, including four independent slot and dust combinations
+using all nine Sandbox modules. An exact diagnostic registration
+sees all 32 calls. The neighboring Sole Solar appears whenever the
+enemy module is present.
+
+Start with the X2/$20/0 factory and placement lifetime. Keep $2B at
+the third origin separate. The automatic weather selector was present
+in six configurations. Follow [hit and timer controls](../native-weather/README.md)
+and [queued commands](../native-weather/commands.md) after admission.
+Rendering and a complete stage replay remain open.

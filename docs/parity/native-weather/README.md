@@ -89,6 +89,10 @@ Hunter and the camera held in place it is still 60 on 63.
 
 ## XSharp comparison
 
+The [compiled admission test](admission.md) follows all four prepared
+actions. The X2/$20 lookup fails in eight module and option combinations,
+including all four runs with the full Sandbox module set.
+
 This is a source comparison at `999a448e`. The X2 enemy roster registers
 actors by their event IDs. I found no corresponding orb in
 `XSharp.Enemies.X2/Roster.cs` lines 9–73. The explicit `$20` fallback

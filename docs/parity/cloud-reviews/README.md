@@ -45,6 +45,10 @@ comparisons with the managed implementation.
   The [first vertical door](b72-snail-door.md) tests the two
   horizontal edge pixels and the last extra camera step. They
   account for independent differences in two of three entries.
+- **B90, X2.** The [packaged orb admission test](../native-weather/admission.md)
+  reaches all four X2/$20 actions but creates no receiver in eight
+  configurations. Start with the actor lookup before checking the
+  [manual weather requests](../native-weather/commands.md).
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
