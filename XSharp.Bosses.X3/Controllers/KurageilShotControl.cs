@@ -36,10 +36,14 @@ public sealed class KurageilShotControl
                 break;
             case KurageilShot.Spiral:
                 ReadOnlySpan<int> angles = [14, 3, 24, 3, 14, 24];
-                ReadOnlySpan<int> offsets = [12, 20, 16];
-                Origin = origin + ((right ? 1 : -1) * offsets[index], index == 2 ? right ? -8 : -7 : -15);
+                // $3C:BD19..BD4B. Both tables use the same half. The
+                // right cannon has bit 6 set and opens toward the center.
+                ReadOnlySpan<(int X, int Y)> offsets =
+                    [(-12, -15), (-20, -15), (-16, -7), (12, -15), (20, -15), (16, -8)];
+                int muzzle = index + (right ? 0 : 3);
+                Origin = origin + offsets[muzzle];
                 startX = Origin.X;
-                Angle = angles[index + (right ? 0 : 3)];
+                Angle = angles[muzzle];
                 flight = aim;
                 Pose = 18; // $3F:AD9A, selector 6 of assembly $A0.
                 Timer = 48;

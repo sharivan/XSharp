@@ -189,15 +189,40 @@ public sealed class VoltKurageilTests
         Assert.Equal(start + (right ? -30 : 30, -10), shot.Origin);
     }
 
+    // $3C:BD19 and $3C:BD2F use the same facing bit. The upper
+    // muzzles point inward, with a one-pixel asymmetry on the third shot.
+    [Theory]
+    [InlineData(false, 0, -25, -34, 3)]
+    [InlineData(false, 1, -17, -34, 14)]
+    [InlineData(false, 2, -21, -27, 24)]
+    [InlineData(true, 0, 25, -34, 14)]
+    [InlineData(true, 1, 17, -34, 3)]
+    [InlineData(true, 2, 21, -26, 24)]
+    public void SpiralStaysAtTheOpenMuzzleUntilArmed(bool right, int index, int dx, int dy, int sector)
+    {
+        var boss = new VoltKurageilControl();
+        var center = boss.Position(KurageilPort.None);
+        var port = right ? KurageilPort.UpperRight : KurageilPort.UpperLeft;
+        var shot = new KurageilShotControl();
+        shot.Start(KurageilShot.Spiral, right, boss.Position(port), index, 8);
+        Assert.Equal(sector, shot.Angle);
+        Assert.Equal(center + (dx, dy), shot.Origin);
+        for (int i = 0; i < 48; i++)
+        {
+            shot.Advance(default, 0, _ => false);
+            Assert.Equal(center + (dx, dy), shot.Origin);
+        }
+    }
+
     [Fact]
     public void SpiralDelaysAndMissileSteersOneSectorEveryFourthUpdate()
     {
         var shot = new KurageilShotControl();
         shot.Start(KurageilShot.Spiral, true, new(293, 261), 2, 8);
         for (int i = 0; i < 48; i++) shot.Advance(default, 0, _ => false);
-        Assert.Equal(new Vector(309, 253), shot.Origin);
+        Assert.Equal(new Vector(277, 254), shot.Origin);
         shot.Advance(default, 0, _ => false);
-        Assert.Equal(new Vector(310, 253), shot.Origin);
+        Assert.Equal(new Vector(278, 254), shot.Origin);
         Assert.Equal(25, shot.Angle);
         shot = new();
         shot.Start(KurageilShot.Homing, false, new(256, 354), 5, 0);

@@ -24,6 +24,39 @@ class KurageilPorts(unittest.TestCase):
         self.assertEqual(case["centerX"], 4608)
         return case
 
+    def test_upper_shots_point_inward_and_lower_claws_leave_the_body(self):
+        # $3C:BD19 and $3C:BD2F select the same half of both tables.
+        # The lower pair uses its own, outward-facing table at $3C:BD91.
+        expected = {
+            1: [(-25, -34, 3), (-17, -34, 14), (-21, -27, 24)],
+            2: [(25, -34, 14), (17, -34, 3), (21, -26, 24)],
+            4: [(-92, 12, 0)],
+            5: [(94, 12, 0)],
+        }
+        for role, shots in expected.items():
+            with self.subTest(role=role):
+                p = deepcopy(self.actor)
+                port = ports.BODY + role * 64
+                dx, dy = ports.ROLE[role]
+                p.put(0x09DD, p.word(ports.BODY + 5) + dx, 2)
+                p.put(0x09E0, p.word(ports.BODY + 8) + dy, 2)
+                launch = 165 if role < 3 else 171
+                for t in range(ports.CHOICE, launch + 1):
+                    ports.visit(p, t)
+                    if p.byte(0xA5):
+                        packet = ports.inspect_queue(p, role, ports.OPEN[role], False)
+                        ports.consume(p, packet, self.base.copy())
+                    if t < launch:
+                        self.assertEqual(0, p.byte(0x1318))
+                self.assertEqual(role in (2, 5), bool(p.byte(port + 17) & 64))
+                for i, (x, y, sector) in enumerate(shots):
+                    a = 0x1318 + 64 * i
+                    self.assertEqual((1, 0x1A, 2 if role < 3 else 4, port),
+                                     (p.byte(a), p.byte(a + 10), p.byte(a + 11), p.word(a + 62)))
+                    self.assertEqual((x, y, sector), (p.word(a + 5) - p.word(ports.BODY + 5),
+                                                     p.word(a + 8) - p.word(ports.BODY + 8),
+                                                     p.byte(a + 0x34)))
+
     def test_normal_closures(self):
         for role, opening in enumerate([0, 1, 4, 2, 3], 1):
             with self.subTest(role=role):
