@@ -161,6 +161,11 @@ class X2Bank02Actors(unittest.TestCase):
         digest = sha256()
         for tick in range(665):
             intro_visit(p, tick, None, None)
+            # The middle item alone queues the belt program on the shared 8-update clock.
+            queue = [p.byte(0x09A2 + i) for i in range(0, p.byte(0x09D3) & 30, 2)]
+            self.assertEqual(queue.count(0x72), int(8 <= tick <= 656 and tick % 8 == 0), tick)
+            if tick in (400, 408, 472, 488):
+                self.assertEqual(point(p, BODY), (6145, 945))
             for piece in range(5):
                 a = 0x1518 + 48 * piece
                 digest.update(pack("<12i", p.byte(a + 1), p.byte(a + 2),

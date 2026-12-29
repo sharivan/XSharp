@@ -222,29 +222,33 @@ Actor/object command routing and semantic asset naming are documented in [native
 
 ## Native effect mix compatibility
 
-Extracted effects retain the unnormalized native PCM level, whereas legacy effects
-were already louder. Six X1 reference pairs showed a median active-sample RMS gap
-of 8.68 dB (measurement threshold abs(sample)>0.001, not integrated loudness).
-`BaseEngine.NativeSoundGain` defaults to 2.75 (+8.79 dB) for paths under
-`Native/<game>/Sfx/`. Set it to 1 for unmodified capture-level playback, or 0 to mute
-that category. Legacy sounds and `Native/<game>/Music/` keep unity gain.
+Schema-3 effects with the `canonical-apu-v1` capture profile already include
+the per-voice mix from the original driver. They play at capture level by
+default. The normal 0.25 effect channel therefore applies a multiplier of
+0.25. A simultaneous request for the same finite program in the shared pool
+uses one output. A later request retriggers it on that output. Distinct
+contexts, dedicated channels and loops keep their own scheduling.
 
-NAudio applies this multiplier in each stream, separately from the logical
-channel volume: the normal 0.25 effect channel produces 0.6875 output volume.
-The effective software level is bounded to [0,1]; WaveOut hardware volume stays at unity.
-A real-device regression showed that this driver shares hardware volume between
-WaveOut handles, so device-level amplification would also change the music.
-Software PCM attenuation keeps channels independent and supports PCM8/16/24/32
-and float32/64 output without editing the shared decoded cache. The adjustment is set before playback, resets
-when a channel is reused for legacy audio and survives format/device replacement
-without multiplying twice. Save-state channel volume retains its original layout;
-source gain is derived again on restore using the current mix setting.
-PCM caches, encoded files, manifest hashes, frame counts and loop positions remain
-unchanged. This balances the existing mixed asset collection; it is not an SPC mixer
-or a per-effect loudness normalization pass.
-
-[Measurements](native-audio-mix-validation.json) are reproducible with
+`BaseEngine.NativeSoundGain` defaults to 1. Explicit values override playback
+gain for all `Native/<game>/Sfx/` files. Zero mutes this category. With no
+override, files lacking a recognized profile retain the previous 2.75
+compensation (+8.79 dB). This historical value came from a median active-sample
+RMS difference of 8.68 dB across six X1 legacy/native pairs. The
+[original comparison](native-audio-mix-validation.json) used an absolute
+sample threshold of 0.001. It can be repeated with
 `python tools/Measure-NativeEffectLevels.py --ffmpeg <ffmpeg.exe>`.
+Legacy files and native music retain unity source gain.
+
+NAudio applies source gain in software alongside channel, master and transition
+levels. Their product is bounded to [0,1] before cue attenuation. The hardware
+volume stays at unity because some drivers share it across WaveOut handles.
+Mute remains an independent output control. Channel reuse, format replacement
+and save restoration preserve logical volume and re-evaluate the current
+source gain without multiplying twice.
+
+The [X2 Intro measurements](parity/x2-intro-effect-levels.md) cover the
+factory belt, the neighboring field commands and Buster charging. No audio,
+loop points, manifest hashes or saved channel layouts change.
 
 Declared non-Common native banks are rebuilt during save-state loading alongside Common banks.
 Unavailable optional contexts retain their declaration too; restoration must not turn a silent

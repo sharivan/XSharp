@@ -103,7 +103,7 @@ public abstract class SoundChannel : IDisposable, ISerializable
             StopPlayer();
             PlaybackRevision++;
             CueGain = gain;
-            PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(sound.RelativePath) ?? 1;
+            PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(sound) ?? 1;
             if (stopTime < 0 && loopTime < 0 && sound.Metadata != null)
             {
                 var range = sound.Metadata.GetByteRange(sound.Stream);
@@ -183,7 +183,7 @@ public abstract class SoundChannel : IDisposable, ISerializable
             Stream.Deserialize(serializer);
             PlaybackRevision++;
             CueGain = 1;
-            PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(Stream.Source?.RelativePath) ?? 1;
+            PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(Stream.Source) ?? 1;
             Volume = serializer.ReadFloat();
             SavedVolume = serializer.ReadFloat();
 

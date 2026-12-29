@@ -8,24 +8,28 @@ public abstract partial class BaseEngine
 {
     private NativeSoundPlayback nativeSoundPlayback;
 
-    /// <summary>Playback-only gain for extracted native effects. Set to 1 for the original capture level.
-    /// Legacy effects and native music retain their existing mix levels.</summary>
+    private float? nativeSoundGainOverride;
+
+    /// <summary>Explicit playback multiplier for native effects. Canonical captures already
+    /// include driver levels. Unidentified effect banks keep the old compensation until set.</summary>
     public float NativeSoundGain
     {
-        get;
+        get => nativeSoundGainOverride ?? 1;
         set
         {
             if (!float.IsFinite(value) || value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value));
-            field = value;
+            nativeSoundGainOverride = value;
         }
-    } = 2.75f;
+    }
 
-    internal float GetSoundPlaybackGain(string relativePath)
+    internal float GetSoundPlaybackGain(PrecachedSound sound)
     {
-        var parts = relativePath?.Replace('\\', '/').Split('/');
-        return parts is { Length: >= 4 } && parts[0].Equals("Native", StringComparison.OrdinalIgnoreCase)
-            && parts[2].Equals("Sfx", StringComparison.OrdinalIgnoreCase) ? NativeSoundGain : 1;
+        var parts = sound?.RelativePath?.Replace('\\', '/').Split('/');
+        if (parts is not { Length: >= 4 } || !parts[0].Equals("Native", StringComparison.OrdinalIgnoreCase)
+            || !parts[2].Equals("Sfx", StringComparison.OrdinalIgnoreCase))
+            return 1;
+        return nativeSoundGainOverride ?? (sound.Metadata?.PreservesApuMix == true ? 1 : 2.75f);
     }
 
     /// <summary>Simulation-side audit hook, including device-free hosts and absent optional assets.</summary>

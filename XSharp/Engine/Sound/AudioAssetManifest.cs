@@ -14,6 +14,9 @@ public sealed record SoundLoop(long StartFrame, long EndFrameExclusive, int Prec
 public sealed record AudioAssetMetadata(int Id, string FilePath, int SampleRate, long AudioFrames,
     SoundLoop Loop, bool Lossless, string PcmSha256, string Sha256)
 {
+    /// <summary>The effect capture retains the original driver mix without loudness normalization.</summary>
+    public bool PreservesApuMix { get; init; }
+
     public void Validate(IWaveStream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -79,6 +82,8 @@ public sealed class AudioAssetManifest
         var root = document.RootElement;
         if (root.GetProperty("schema").GetInt32() != 3)
             throw new InvalidDataException("Unsupported audio manifest schema; regenerate with AudioExtractor schema 3.");
+        bool preservesMix = root.TryGetProperty("captureProfile", out var profile)
+            && profile.ValueKind == JsonValueKind.String && profile.ValueEquals("canonical-apu-v1");
         var result = new Dictionary<int, AudioAssetMetadata>();
         var ids = new HashSet<int>();
         foreach (var entry in root.GetProperty("entries").EnumerateArray())
@@ -110,7 +115,7 @@ public sealed class AudioAssetManifest
             }
             var metadata = new AudioAssetMetadata(id, file, rate, frames, loop,
                 entry.GetProperty("lossless").GetBoolean(), entry.GetProperty("pcmSha256").GetString(),
-                entry.GetProperty("sha256").GetString());
+                entry.GetProperty("sha256").GetString()) { PreservesApuMix = preservesMix };
             var alias = result.Values.FirstOrDefault(e => string.Equals(e.FilePath, file, StringComparison.OrdinalIgnoreCase));
             if (alias != null && alias with
             {

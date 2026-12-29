@@ -27,7 +27,7 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
 {
     private readonly Dictionary<string, Dictionary<int, string>> contexts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, long> lastCommands = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<int, long> channelAges = new();
+    private readonly Dictionary<int, (long Age, long Revision, string Key)> channelUse = new();
     private readonly Dictionary<OriginalGame, Dictionary<string, string>> contextAliases = new();
     private long age;
 
@@ -137,7 +137,7 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
 
     internal void ResetEffectPlaybackHistory()
     {
-        lastCommands.Clear(); channelAges.Clear(); age = 0;
+        lastCommands.Clear(); channelUse.Clear(); age = 0;
     }
 
     internal bool Play(NativeSoundRequest request)
@@ -152,11 +152,13 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         string key = $"{request.Game}:{request.Context}:{request.Command}:{request.ChannelIndex?.ToString() ?? "shared"}:{request.Loop}";
         if (request.Deduplicate && lastCommands.TryGetValue(key, out long frame) && frame == request.Frame)
             return true;
-        // Existing enemy/spare channels preserve the save-state channel count.
-        // Reuse drained outputs first, protecting queued finite tails.
+        // Each canonical effect addresses fixed SPC voice slots. A repeated command
+        // retriggers that program instead of adding another copy of its entire mix.
+        // The audit hook still receives every request, including simultaneous emitters.
         int chosen = request.ChannelIndex ?? -1;
         if (request.ChannelIndex == null)
         {
+            int free = -1, oldest = -1;
             foreach (int index in new[] { 4, 6, 7 })
             {
                 var channel = engine.GetSoundChannelByIndex(index);
@@ -164,17 +166,34 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
                     continue;
                 if (!channel.OutputPending)
                 {
-                    chosen = index;
-                    break;
+                    if (free < 0) free = index;
+                    continue;
                 }
-                if (chosen < 0 || channelAges.GetValueOrDefault(index) < channelAges.GetValueOrDefault(chosen))
-                    chosen = index;
+                var use = channelUse.GetValueOrDefault(index);
+                if (!request.Loop && channel.Stream.Source is { Metadata.PreservesApuMix: true } active)
+                {
+                    // A restored stream gets a new revision. Its cache alias identifies
+                    // the finite program without persisting host-side scheduling data.
+                    bool current = use.Revision == channel.PlaybackRevision;
+                    bool match = current ? StringComparer.OrdinalIgnoreCase.Equals(use.Key, key)
+                        : channel.Stream.LoopPoint < 0 && active.Names.Contains(name);
+                    if (match)
+                    {
+                        if (current && lastCommands.TryGetValue(key, out long previous) && previous == request.Frame)
+                            return true;
+                        chosen = index;
+                        break;
+                    }
+                }
+                if (oldest < 0 || use.Age < channelUse.GetValueOrDefault(oldest).Age)
+                    oldest = index;
             }
+            if (chosen < 0) chosen = free >= 0 ? free : oldest;
         }
-        if (chosen < 0 || engine.GetSoundChannelByIndex(chosen) == null)
+        if (chosen < 0 || engine.GetSoundChannelByIndex(chosen) is not { } target)
             return false;
         engine.PlayNativePreparedSound(chosen, name, request.Loop, request.CueGain);
-        channelAges[chosen] = ++age;
+        channelUse[chosen] = (++age, target.PlaybackRevision, key);
         lastCommands[key] = request.Frame;
         return true;
     }
