@@ -130,6 +130,10 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
             suspended = true;
             return;
         }
+        // A sandbox can disable the original slot pool after spawning
+        // the deck. Only the native path waits for $02:D636 submission.
+        if (!UseX3CameraEventSlot)
+            Visible = true;
         if (!initialized)
             initialized = true;
         else
