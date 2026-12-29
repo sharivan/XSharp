@@ -12,6 +12,7 @@ public sealed partial class X1ObjectsModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         RegisterOceanControllers(registry);
+        registry.Register(OriginalGame.X1, 0x64, X1VileCapsule.Create, typeof(X1VileCapsule));
         registry.RegisterSubtype(OriginalGame.X1, 0x21, 0x80, X1Anglerge.Create);
         registry.RegisterSubtype(OriginalGame.X1, 0x21, 0x82, X1Anglerge.Create);
         registry.RegisterX1VehicleImporter<RideArmor>(RideArmor.TryImport, RideArmor.SupportsMountedStart);

@@ -134,6 +134,23 @@ public sealed class X1TerrainDebrisControl
         InitializeCore(3, variant, slot, origin, velocityX, velocityY);
     }
 
+    // $87:EE1C consumes these five fields only after a successful
+    // small-slot search. The caller retains the chosen slot's fractions.
+    public static X1TerrainDebrisEmission EmitCapsuleWall(int index, Vector source)
+    {
+        if ((uint)index >= 20) throw new ArgumentOutOfRangeException(nameof(index));
+        return new(9, X1TerrainDebrisData.WallVariants[index],
+            source.RoundToFloor() + (X1TerrainDebrisData.WallDx[index], X1TerrainDebrisData.WallDy[index]),
+            X1TerrainDebrisData.WallVx[index], X1TerrainDebrisData.WallVy[index]);
+    }
+
+    public void InitializeCapsuleWall(byte variant, int slot, Vector origin, short velocityX, short velocityY)
+    {
+        if (variant is < 0x67 or > 0x6B) throw new ArgumentOutOfRangeException(nameof(variant));
+        if (slot < 0) throw new ArgumentOutOfRangeException(nameof(slot));
+        InitializeCore(9, variant, slot, origin, velocityX, velocityY);
+    }
+
     private void InitializeCore(int sourceStage, byte sub, int slot, Vector origin, short velocityX, short velocityY)
     {
         _ = X1TerrainDebrisData.Get(sub);
@@ -162,7 +179,7 @@ public sealed class X1TerrainDebrisControl
             return;
         }
         // $83:BEF3, $87:E225, $87:BFE5 and $88:9B35 supply $40. Armor fragments use $30.
-        bool heavy = Variant is >= 4 and <= 7 or >= 0x36 and <= 0x38 or >= 0x48 and <= 0x4B || stage == 3 && Variant <= 3;
+        bool heavy = Variant is >= 4 and <= 7 or >= 0x36 and <= 0x38 or >= 0x48 and <= 0x4B or >= 0x67 and <= 0x6B || stage == 3 && Variant <= 3;
         vy = unchecked((short) (vy - (heavy ? 0x40 : 0x30)));
         x = Wrap(x + vx);
         y = Wrap(y - vy);

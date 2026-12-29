@@ -1,0 +1,19 @@
+<Project>
+  <!-- X1/09 set four. The object module already imports the actor reader. -->
+  <PropertyGroup>
+    <X1PrisonSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1PrisonSource>
+  </PropertyGroup>
+  <Target Name="ExtractX1PrisonCapsule"
+          Inputs="$(X1PrisonSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Fortress.9D.bin">
+    <ReadX1ActorSprites Source="$(X1PrisonSource)" Group="157" Graphics="150" Palette="470" Count="21"
+                        Digest="2AF30091344BF3D7425E623AF34BA67891D02A38CA90B80DAB1E3D53349DAEEB"
+                        Destination="$(IntermediateOutputPath)X1Fortress.9D.bin" />
+  </Target>
+  <Target Name="IncludeX1PrisonCapsule" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1PrisonCapsule">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.9D.bin" LogicalName="X1Fortress.9D.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Fortress.9D.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

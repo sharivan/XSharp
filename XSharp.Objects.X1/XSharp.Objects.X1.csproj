@@ -10,4 +10,5 @@
   </ItemGroup>
   <Import Project="../build/X1OceanResources.targets" />
   <Import Project="../build/X1CaveResources.targets" />
+  <Import Project="../build/X1PrisonCapsule.targets" />
 </Project>

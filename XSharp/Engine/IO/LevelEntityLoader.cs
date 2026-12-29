@@ -104,7 +104,7 @@ internal static class LevelEntityLoader
         ["life_up"] = (engine, subid, origin) => Resolve(engine.AddLifeUp(origin)),
         ["miniboss_thunder_slimer"] = (engine, subid, origin) => Resolve(engine.AddThunderSlimer(subid, origin)),
         ["prop_hover_platform"] = (engine, subid, origin) => Resolve(engine.AddHoverPlatform(subid, origin)),
-        ["prop_prision_capsule"] = (engine, subid, origin) => Resolve(engine.AddPrisionCapsule(subid, origin)),
+        ["prop_prision_capsule"] = X1Boss(0x64),
         ["prop_probe8201u"] = (engine, subid, origin) => Resolve(engine.AddProbe8201U(subid, origin)),
         ["small_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallAmmoRecover(origin)),
         ["small_health_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallHealthRecover(origin)),

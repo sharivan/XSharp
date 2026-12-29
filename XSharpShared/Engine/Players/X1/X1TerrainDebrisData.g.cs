@@ -30,6 +30,11 @@ internal static class X1TerrainDebrisData
         73 => new(133, 139, 4, 0),
         74 => new(133, 139, 5, 0),
         75 => new(133, 139, 6, 0),
+        103 => new(150, 157, 2, 0),
+        104 => new(150, 157, 3, 0),
+        105 => new(150, 157, 4, 0),
+        106 => new(150, 157, 5, 0),
+        107 => new(150, 157, 6, 0),
         196 => new(18, 20, 1, 2),
         197 => new(18, 20, 2, 0),
         198 => new(18, 20, 3, 2),
@@ -61,8 +66,18 @@ internal static class X1TerrainDebrisData
         (20, 2) => new(0xAD38, 4, 128, 2),
         (20, 3) => new(0xAD3D, 4, 128, 3),
         (20, 4) => new(0xAD42, 4, 128, 4),
+        (157, 2) => new(0xE4CE, 16, 128, 16),
+        (157, 3) => new(0xE4D3, 16, 128, 17),
+        (157, 4) => new(0xE4D8, 16, 128, 18),
+        (157, 5) => new(0xE4DD, 16, 128, 19),
+        (157, 6) => new(0xE4E2, 16, 128, 20),
         _ => throw new System.ArgumentOutOfRangeException(nameof(sheet))
     };
+    internal static readonly byte[] WallVariants = [103, 103, 104, 104, 107, 105, 105, 107, 105, 105, 105, 105, 106, 106, 106, 106, 106, 106, 106, 106];
+    internal static readonly short[] WallDx = [-13, 11, -12, 12, -4, 4, -5, 2, -2, 9, -8, 9, 14, -6, 6, -10, -3, 1, 5, 0];
+    internal static readonly short[] WallDy = [-29, -29, 28, 28, -36, -41, -31, -41, -26, -33, 33, 24, -25, 22, 26, -27, -28, -34, 33, 25];
+    internal static readonly short[] WallVx = [-448, 832, -608, 848, -96, 288, -640, 704, -336, 768, -768, 384, 448, -704, 640, -576, -800, 384, 864, -512];
+    internal static readonly short[] WallVy = [1280, 512, 864, 384, 896, 1408, 704, 1472, 448, 768, 1024, 640, 480, 1152, 960, 544, 1088, 512, 1344, 576];
     internal static readonly short[] BarrierVx = [-512, -256, 128, 384, -640, -384, 256, 512];
     internal static readonly short[] BarrierVy = [768, 1024, 1408, 640, 896, 1152, 1280, 512];
     internal static readonly short[] CaveVx = [304, -320, 512, -384, 384, -384, 448, -448, 560, -480, 384, -400, 768, -256, 512, -128];
