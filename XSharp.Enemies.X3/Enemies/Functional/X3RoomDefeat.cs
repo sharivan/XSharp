@@ -22,7 +22,7 @@ internal sealed class X3RoomDefeat
     internal static int? PaletteTick(int nextVisit) =>
         nextVisit > Schedule.PaletteVisit ? nextVisit - 1 - Schedule.PaletteVisit : null;
 
-    internal void Update(Sprite owner, int visit)
+    internal void Update(Sprite owner, int visit, Sprite fixedActor = null)
     {
         // $3F:E1E5 masks the ordinary object pools and submits $F6/$03.
         // $3F:E2BA restores them after 60 visits and requests action $1E.
@@ -32,7 +32,9 @@ internal sealed class X3RoomDefeat
             fade.Submit(0xF6, 3);
             if (Engine.Player is { } player && player.TryLockSceneInput(owner))
                 lockedPlayer = Engine.Entities.GetReferenceTo(player);
-            Engine.FreezeSprites(60, owner);
+            // The active $0CC8 record stays in the fixed dispatch.
+            if (fixedActor == null) Engine.FreezeSprites(60, owner);
+            else Engine.FreezeSprites(60, owner, fixedActor);
         }
         else if (visit == Schedule.PaletteVisit - 1 && lockedPlayer?.Target != null)
         {

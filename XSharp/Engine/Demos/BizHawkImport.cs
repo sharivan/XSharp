@@ -389,6 +389,8 @@ namespace XSharp.Engine
             if (!TryRestoreMovieInventory(start))
                 PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
+            if (start.Game == OriginalGame.X3)
+                player.RestoreX3Story(ram, start.PlayerInitialized && !start.LoadingCheckpoint);
             if (start.Game == OriginalGame.X2)
                 player.RestoreX2ArmorFollowers(start.PlayerInitialized && !start.LoadingCheckpoint ? ram : default, PlayerArmorEquipment);
             if (start.Game == OriginalGame.X3)

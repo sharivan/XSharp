@@ -67,7 +67,16 @@ public abstract partial class BaseEngine
     // Imported movies own the initial progress. Explicit F8 choices are
     // applied separately by ForStageVariant and VileStageAccessible.
     internal byte? X3StoryProgress => Demo.ImportedStart is { Game: OriginalGame.X3 } ? ImportedProgress :
-        GameManager?.Context.VileDestroyed switch { true => 0x30, false => 0x20, null => null };
+        GameManager?.Context.VileDestroyed switch
+        {
+            true => 0x30,
+            false => 0x20,
+            // $00:C4E9 tests bit 4 before selecting the event stream.
+            // A direct level test has no menu outcome to substitute.
+            null when GameManager is CampaignGameManager campaign &&
+                (campaign.SourceGame ?? campaign.NativeExitGame) == OriginalGame.X3 => 0,
+            _ => null
+        };
 
     internal bool BitAndByteDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
         CurrentStageVariant == StageVariant.Automatic && (Demo.ImportedStart is { Game: OriginalGame.X3 }

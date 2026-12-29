@@ -1631,6 +1631,70 @@
                 if (captured) data.Write(rom, offset(0x3FCB64), 0x3FD1E9 - 0x3FCB64);
                 else if (!blade) data.Write(rom, offset(0x3FCC74), 0x3FD0E8 - 0x3FCC74);
             }
+            else if (Game == "Mosquitus" || Game == "MosquitusHazard")
+            {
+                // Doppler II set 3 supplies the body, its linked wings and
+                // projectile group. $ED79 holds three four-color targets.
+                int directory = 0x088623;
+                int level = directory + word(directory + 2 * 11);
+                int resource = directory + word(level + 2 * 3);
+                bool hazard = Game == "MosquitusHazard";
+                if (hazard) resource += 6;
+                int group = hazard ? 0x83 : 0x82;
+                int poses = pointer(0x0D8000 + 3 * group);
+                int row = 0x06F732 + 5 * rom[offset(resource)];
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                int tileCount = hazard ? 77 : 109;
+                if (word(row + 3) != tileCount * 32 || word(program + 1) != (hazard ? 0xED88 : 0xED68))
+                    throw new InvalidDataException("Unexpected Mosquitus object bank.");
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 32);
+                var tiles = new byte[tileCount * 32];
+                decompress(offset(pointer(row)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                for (int i = 0; i < 22; i++)
+                {
+                    int at = offset(pointer(poses + 3 * i));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + 3 * group)), hazard ? 135 : 182);
+                if (!hazard)
+                {
+                    data.Write(rom, offset(0x06ED79), 24);
+                    data.Write(rom, offset(0x06E4A5 + word(0x06E4A5 + 2 * 0x10)), 38);
+                }
+            }
+            else if (Game == "MosquitusRescue")
+            {
+                // $03:BB49 selects the wounded character. $03:BB37
+                // restores the ordinary group before the departure.
+                data.Write(rom, offset(0x0CB580), 32);
+                foreach (int image in new[] { 14, 15, 16, 17, 18, 19, 60, 61, 62, 63, 64, 65, 66 })
+                {
+                    int table = image < 60 ? 0x05DB47 : 0x05D6A8;
+                    int poses = pointer(0x0D8000 + 3 * (image < 60 ? 0x4B : 0x4A));
+                    int row = 0x050000 | ((table + word(table + image * 2)) & 0xFFFF);
+                    while (rom[offset(row)] != 0)
+                    {
+                        int size = 16 * rom[offset(row)], destination = word(row + 4);
+                        int first = ((destination & 0x7FFF) - 0x6000) / 16;
+                        if ((size & 31) != 0 || (destination & 15) != 0 || first < 0 || first + size / 32 > 64)
+                            throw new InvalidDataException("Invalid transfer for the Doppler II rescue.");
+                        data.WriteByte((byte)(size / 32));
+                        data.WriteByte((byte)first);
+                        data.Write(rom, offset(pointer(row + 1)), size);
+                        if ((destination & 0x8000) != 0) break;
+                        row += 6;
+                    }
+                    data.WriteByte(0);
+                    int at = offset(pointer(poses + image * 3));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + 3 * 0x4A)), 0x3FD248 - 0x3FCC74);
+                int line = 0x390000 | word(0x39C1BC + 2 * 0x4D);
+                if (rom[offset(line) + 388] != 0x82)
+                    throw new InvalidDataException("Missing rescue message terminator.");
+                data.Write(rom, offset(line), 389);
+            }
             else if (Game == "WormSeeker")
             {
                 // Set 03 leaves the head, shots and links 2..5 resident from
@@ -1994,6 +2058,9 @@
                 : Game == "CapturedX" ? "9EFE89B43AB03E4505EDD93A3E354629D4C4497CA269E46E389C98F0996AECDF"
                 : Game == "ZeroBody" ? "D740F39D2DCB9313DD5C4073E2B75CB28BE2D5D3518B4414EA145D8384D7C537"
                 : Game == "ZeroBlade" ? "166F39915C81602786309309485F449DC8D2F070FEF1FA3C93384B1256E07C9B"
+                : Game == "Mosquitus" ? "91CF3ECE39FE908C4819D8561B7B657FF59010356BCB36F38317D2AB67490548"
+                : Game == "MosquitusRescue" ? "782669B9A134BF61998DF7B3C7ED5F1C41C5AD6C5A0C0F325DFEF82509AFCBF7"
+                : Game == "MosquitusHazard" ? "DFCF9ACBF6032ECE40311BB91F15F661366755B91EACA0996CC0068E6E4FF245"
                 : Game == "WormSeeker" ? "C02D7BA82F053593A1866C34BA736BF09C16D3B9A299C16AE308665D8329469A"
                 : Game == "WormSeekerMotion" ? "C419DEAC4ABC6857BC98F33BB76B9530AD89EBFDD3DFB2E24561D311D5E8CE64"
                 : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
@@ -2056,7 +2123,7 @@
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
-    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPartner;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

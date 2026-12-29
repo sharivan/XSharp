@@ -181,6 +181,13 @@ public static class X3EnemyRoster
             body.Place(respawnable: false);
             return body;
         }, typeof(Rex));
+        registry.Register(OriginalGame.X3, 0x5B, (engine, subtype, origin) =>
+        {
+            if (subtype != 0 || engine.CurrentStage != 11) return null;
+            var body = engine.Entities.Create<Mosquitus>(new { Origin = origin }).Target;
+            body.Place(respawnable: false);
+            return body;
+        }, typeof(Mosquitus));
         registry.Register(OriginalGame.X3, 0x62, (engine, subtype, origin) =>
         {
             if (engine.CurrentStage != 0 || subtype != 0) return null;
