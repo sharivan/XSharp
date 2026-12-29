@@ -86,6 +86,40 @@ def visits(folder, ref, events, beam, image, pad):
                        Stack=vector.sp + 4, Held=bool(vector.post), Vector=vector.tick, Next=following.tick, Joy=joy)
 
 
+def suspended_emitter(vector, memory):
+    """A stale inner return does not identify the current list or fixed-slot record."""
+    pc, sp = vector.stackPC, vector.sp + 4
+    if not 0x038F70 <= pc < 0x038FE2:
+        return None
+    require(sp in (0x12F, 0x131), "Unexpected sprite emitter stack depth")
+    saved_x, inner, outer = unpack_from("<HHH", memory, 0x130)
+    # PHX at $8FA4 protects the live slot while TAX at $8FB0 selects
+    # a sprite directory entry. Before TAX or after PLX the register
+    # itself is authoritative, including an interrupt just after PHX.
+    if 0x038FB1 <= pc <= 0x038FBD:
+        require(sp == 0x12F, "Missing saved slot pointer during the directory lookup")
+        slot = saved_x
+    else:
+        slot = vector.x
+    require(0x09D8 <= slot < 0x1D18, "Missing live sprite slot")
+    return dict(Slot=slot, Event=memory[slot+10], EmitReturn=inner, CallerReturn=outer)
+
+
+def handlers(folder, ref, events, beam):
+    """Independent handler checks. Keep the task inputs separate from the expected results."""
+    with (folder / "scene-memory.bin").open("rb") as ram:
+        for n, _, vector, resume in collect(events, review_samples(ref)):
+            if not vector.post:
+                continue
+            probes = [e for e in events if e.pc == 0x7E25DC and vector.tick < e.tick < resume.tick]
+            require(probes and all(e.frame == vector.frame for e in probes), "Missing controller poll")
+            ram.seek(n * 8192)
+            memory = ram.read(8192)
+            require(len(memory) == 8192, "Missing pre-vector memory")
+            yield dict(Sample=n, **entry(vector, beam[vector.frame]), Retries=len(probes)-1,
+                       Rti=resume.tick, Emitter=suspended_emitter(vector, memory))
+
+
 def post(p, pad, pc):
     p.put(0x4218, pad, 2)
     p.put(0x2142, p.byte(0x7EFFFE))
@@ -210,5 +244,6 @@ def export(folder, ref, events, beam, target):
                 stream.write(json.dumps(row, separators=(",", ":")) + "\n")
 
     write("visits.jsonl", visits(folder, ref, events, beam, image, pad))
+    write("handlers.jsonl", handlers(folder, ref, events, beam))
     if ref["movie"] == "Frost Shield.bk2":
         write("continuous.jsonl", continuous(folder, events, beam, image, pad))

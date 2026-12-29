@@ -1,5 +1,6 @@
 """Offline controls for X3 beam reconstruction and direct vector observations."""
 from pathlib import Path
+from struct import pack_into
 import unittest
 
 from linux_x3_task_clock import Event, FIELD, collect, phases, review_samples, review_windows, script, wram
@@ -12,6 +13,26 @@ def edge(frame, pc, tick, v, h, **fields):
 
 
 class X3TaskClockTests(unittest.TestCase):
+    def test_completed_and_pending_calls_do_not_own_a_suspended_record(self):
+        from x3_task_work import suspended_emitter
+        memory = bytearray(8192)
+        pack_into("<HH", memory, 0x132, 0x8F22, 0x8DE2)
+        for pc, slot in ((0x038F2C, 0xD98), (0x038F67, 0xB28), (0x038F6C, 0xAE8)):
+            e = edge(1, 0x1FF3, 0, 225, 22, stackPC=pc, sp=0x12F, x=slot)
+            self.assertIsNone(suspended_emitter(e, memory))
+
+    def test_directory_index_live_in_x_is_not_a_slot_address(self):
+        from x3_task_work import suspended_emitter
+        memory = bytearray(8192)
+        pack_into("<HHH", memory, 0x130, 0xD98, 0x8F0B, 0x8DE2)
+        memory[0xDA2] = 0x26
+        expected = dict(Slot=0xD98, Event=0x26, EmitReturn=0x8F0B, CallerReturn=0x8DE2)
+        e = edge(1, 0x1FF3, 0, 225, 22, stackPC=0x038FB7, sp=0x12B, x=0x1B)
+        self.assertEqual(expected, suspended_emitter(e, memory))
+        pack_into("<H", memory, 0x130, 0xF0)
+        for pc, sp in ((0x038FA5, 0x12B), (0x038FB0, 0x12B), (0x038FBE, 0x12D), (0x038FCB, 0x12B)):
+            self.assertEqual(expected, suspended_emitter(e._replace(stackPC=pc, sp=sp, x=0xD98), memory))
+
     def test_full_scripts_retain_the_pinned_core_and_only_observe_private_windows(self):
         routes = [r for r in wram.references() if r["game"] == "x3" and review_samples(r)]
         ordinary = [r for r in wram.references() if r["game"] == "x3" and not review_samples(r)]

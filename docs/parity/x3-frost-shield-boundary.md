@@ -107,6 +107,88 @@ this run makes no claim about the display output. The focused Python
 suite passed 78 tests. The isolated .NET clock and corridor suite passed
 32 tests with the private workload present and no skips.
 
+### Current packaged run
+
+The fresh unassisted packaged trace starts from the initial state.
+X and the moving camera remain aligned through display 733. Both
+sides have X at 1888 + 141/256 there. The native game retains that
+coordinate for 734. The engine advances by 376/256 to 1890 + 5/256.
+The earlier loss of the controller reading at 350 has been resolved.
+The first nine recovery visits now all report HEALTH_HOLD, followed
+by POST_DASH on 359. The later dispatcher discrepancy begins before
+the HP values first diverge.
+
+At the second contact the missed admissions after 733, 756 and 761
+have already changed the sequence of controller inputs. The managed
+countdown also lasts five player visits, but it starts two displays
+early. HP reaches 22 on display 765 instead of 767. Altering the item's
+clock would disturb the first contact and leave the post error intact.
+These comparisons use the original display indices throughout.
+
+| HEALTH_HOLD in the original | Managed runs in chronological order |
+| --- | --- |
+| 350–358 | 350–358 |
+| 764–768 | 762–766 |
+| 3963–3971 | 4025–4033 |
+| 4036–4044 | 4335–4351 |
+| 4364–4368 | — |
+
+This lists the two sequences independently. There are five native runs
+over 37 displays and four managed runs over 40. The later actor paths
+have diverged. Matching later runs to particular item owners requires
+an independent check of their spawn, weapon hits and pickup history.
+
+Across all 5,516 observations position, RNG, task and logic counters
+each agree 734 times and differ 4,782 times. Camera first differs at
+734 and velocity at 795. The dispatcher family agrees 5,260 times,
+differs 240 times starting at 762, and lacks a reading 16 times
+starting at 1120. Image and image timer each lack three readings
+starting at 3170. Their first differences are at 736 and 734
+respectively. Unread states remain open.
+
+The [independent timing check at 4fbb7744](https://github.com/sharivan/XSharp/blob/4fbb7744ce28ce5d7c8aa76d6576c630b0d6a817/docs/parity/cloud-reviews/p02-frost-clock.md)
+also predicts the $03:8DF0 holds at 733 and 789, the advance at 827
+and the $00:817F holds at 2910 and 4011. It starts six short spans at
+separate phases and checks 39 complete low-WRAM observations. That
+covers the late returns independently of the earlier continuous test.
+
+### Determining which emitter is still active
+
+The [Catfish cross-check at 3cd30470](https://github.com/sharivan/XSharp/blob/3cd3047018fdf3f76c8bc5cf2d22927de464e26a/docs/parity/cloud-reviews/p04-catfish-interrupts.md)
+and the normal-speed observations here agree on all 16 decisions.
+The callbacks at $7E:2000 match in V/H, master clock, stacked PC
+and P, X and Y, S and $09CE. The RTI clocks also match. At all 15
+blocked posts, counting $7E:25DC fetches before RTI gives the published
+number of busy reads plus one successful read. The advance after 832
+is a normal post with the final clear already complete.
+
+The survey's inner return word at $0132–0133 is live only when the
+interrupted call still owns that stack space. At the three Catfish
+boundaries below S is already $0133 before stacking. The earlier
+observation still contains the previous emitter's return address.
+
+| Recording and task | Saved PC | X | Meaning |
+| --- | --- | --- | --- |
+| Opening 880 | $03:8F2C | $0D98 | The inner call has returned and the next list is being tested |
+| Climb 238 | $03:8F67 | $0B28 | The next fixed-slot draw test precedes loading X |
+| Climb 241 | $03:8F6C | $0AE8 | X has changed and the JSR has yet to push its return |
+
+The same distinction applies to Frost 777. Inside the emitter, X can
+also be a directory index. From the instruction after TAX at $03:8FB0
+through the PLX at $03:8FBD the actor pointer is the saved word at
+$0130. At Frost 756 and 4336 this gives $0D98 and $18F8, respectively.
+A PHX that finishes across the sample can leave the old stack bytes
+behind at the earlier observation. Before TAX the register itself
+therefore remains the source, including at Frost 783 and 3984.
+
+The [handler regression](../../XSharp.Tests/X3TaskClockCaptureTests.cs)
+checks all 36 blocked posts in Frost and both Catfish recordings. It
+compares 19 suspended calls by caller, inner return, slot and event
+and requires the other 17 to have no suspended call. It also compares
+each busy-read count and the RTI fetch after accounting for refresh.
+The focused rerun passed 20 CPU and observer tests and all 33 isolated
+managed tests with the private inputs present.
+
 ## What the existing samples show
 
 The [December 27 measurement](handoff-2026-12-27/metrics.csv) has 5,516
@@ -477,7 +559,18 @@ dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualified
 (cd tools/parity && python3 -B -m unittest test_linux_x3_task_clock test_movie_scene_controller_x3 test_x3_clock_summary test_x3_nmi_context test_x3_health_command test_x3_frame_work test_x3_task_resume test_x3_frost_task_boundary test_x3_frost_corridor test_movie_scene_actors_x3 test_x3_sprite_list_work test_x3_meter_work test_x3_event_work)
 ```
 
-Use fresh private capture and work folders outside Git. The observer
+Use fresh private capture and work folders outside Git. The optional
+handler test needs the X3 USA image and a local `handlers.jsonl`
+alongside the existing task inputs for each of the three recordings.
+To regenerate the derived inputs from verified captures, choose a
+fresh `XSHARP_TEST_X3_CLOCK` directory outside Git and run
+
+```sh
+python3 -B tools/parity/linux_x3_task_clock.py "$XSHARP_TEST_X3_CAPTURES" --all-x3 --work "$XSHARP_TEST_X3_CLOCK"
+```
+
+The handlers are expectations only. The clock receives the task
+inputs without reading the saved return or observed retry count. The observer
 runs the six recordings in Linux BizHawk 2.11, BSNESv115+, at 100% with no
 frame skip or sound. Only the three with task boundaries receive extra
 CPU hooks. With existing verified

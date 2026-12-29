@@ -9,10 +9,12 @@ public sealed class X3TaskClockCaptureTests
 {
     private sealed class PrivateClockFact : FactAttribute
     {
-        public PrivateClockFact()
+        public PrivateClockFact(bool requireHandlers = false)
         {
-            if (!Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")) ||
-                !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+            var folder = Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK");
+            if (!Directory.Exists(folder) ||
+                !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")) ||
+                requireHandlers && !File.Exists(Path.Combine(folder, "Frost Shield", "handlers.jsonl")))
                 Skip = "Run linux_x3_task_clock.py with --work and set XSHARP_TEST_X3_CLOCK and XSHARP_TEST_ROM_X3.";
         }
     }
@@ -84,6 +86,42 @@ public sealed class X3TaskClockCaptureTests
                 if (task.DiscardedPost.HasValue) discarded++;
             }
             Assert.Equal((count, holds), (visits, discarded));
+        }
+    }
+
+    private sealed record Handler(int Sample, long Start, int H, int V, bool Odd, int Retries,
+        long Rti, X3SpriteCall? Emitter);
+
+    [PrivateClockFact(requireHandlers: true)]
+    public void BlockedInterruptsMatchLiveEmittersControllerRetriesAndRti()
+    {
+        string root = Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")!;
+        byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        foreach (var (movie, count) in new[]
+        {
+            ("Frost Shield", 21), ("Catfish Stage (begin)", 7), ("Catfish Stage (climbing to body armor)", 8)
+        })
+        {
+            var held = Read(movie, "visits.jsonl").Where(i => i.Held).ToDictionary(i => i.Sample);
+            Assert.Equal(count, held.Count);
+            foreach (string line in File.ReadLines(Path.Combine(root, movie, "handlers.jsonl")))
+            {
+                var observed = JsonSerializer.Deserialize<Handler>(line)!;
+                Assert.True(held.Remove(observed.Sample, out var input));
+                var clock = new SnesNtscCpuClock(input.Start, input.H, input.V, input.Odd);
+                var sprites = Run(input, clock, image);
+                var blocked = sprites.Task.DiscardedPost!.Value;
+                Assert.Equal(input.Vector, observed.Start);
+                Assert.Equal(observed.Retries, blocked.BusyReads);
+                var handler = new SnesNtscCpuClock(observed.Start, observed.H, observed.V, observed.Odd);
+                // The vector hook is 62 clocks past acceptance. The second
+                // hook observes the RTI opcode before its 52-clock return.
+                handler.AdvanceCpuWork(blocked.CpuMasterCycles - 62 - 52);
+                Assert.Equal(observed.Rti, handler.MasterCycles);
+                X3SpriteCall? emitter = sprites.InterruptedRecord is int index ? sprites.Records[index] : null;
+                Assert.Equal(observed.Emitter, emitter);
+            }
+            Assert.Empty(held);
         }
     }
 
