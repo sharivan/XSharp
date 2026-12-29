@@ -2819,3 +2819,51 @@ including the order of the controller latch, the port transfer and
 a neighboring input that does not advance the task. P04 at engine
 `999a448e642383ac27becbd99b747a622864db12` remains a missing power-on
 fixture. No controller sample or gameplay divergence has been reported.
+
+### ENG-20261229-01 · P04 · X2 USA input order
+
+Checked the request at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+The first missing field in the Windows movie reader remains the power-on
+state. The CPU tests below supply controller words and interrupt points.
+The pass numbers are **not movie frames**.
+
+* [Reset](../native-code/x2/x2-boot-scheduler.md) leaves `$09CE=00`.
+  The [NMI](../native-code/x2/x2-interrupts.md) writes `FF` at `$7E:2034`,
+  clears `$09D0` and calls `$7E:2596` before the interrupted main loop
+  runs again. After `$4212` bit 0 clears, the first `$4218` read at
+  `$7E:259E` is replaced. With `$1F63=0`, `$7E:25AD` reads the word used
+  for port one. A nonzero low nibble invalidates it. `$AA` receives
+  the previous `$A8`. `$AC` receives the rising bits only. `$00:8100`
+  polls the post, then `$8105` counts the pass. It does not sample buttons.
+* During the first `$00:83C5` wait reached from `$824C` in slot zero, a
+  second interrupt replaces the pending `FF`. With Start pressed the
+  counters finish at `$09CF=2`, `$09CB=1`, and `$A8=$AC=1000`. The clear
+  at `$812B` consumes that post before slot six. The transfer itself
+  never cleared the input. By contrast a post **after** this clear, at
+  the first `$00:B290` loader check, takes `$8186/8189` through `$819D`.
+  The saved slot has `$0090=0102` and `$09CE=FF` survives for the next
+  scan. Only the sign bit takes this exit. The ordinary scan tail can
+  clear a later post at `$8125`.
+* The [logo](../native-code/x2/x2-shared-0084f5.md) tests **held**
+  `($A8 | $A9) & F0` at `$8368–836E` after selected waits. Holding Start
+  (`1000`) still latches `10` on its second sample. Up (`0800`) does
+  not. After the next opening handler, `$887D` needs a **new** Start
+  (`$AD & 10`) and `$39` must still be nonzero. Holding Start through
+  the logo does not also select the title. Release, then press again.
+* In a separate controlled slot-zero run, `$9154` checked Up before
+  Down or Select. `$9185` then tested a Start edge. From choice 0,
+  Down+Start (`1400`) wrote choice 1, `$09E0=00B6`, `$39=04` and
+  `$3B=3C` in that order. A fresh B (`8000`) left choice 0 active.
+  Check the post-handler edge word before looking for a display lag.
+
+The CPU runs start after the native-mode exchange. Device polling,
+display work and interrupt arrival are controlled. The transfer check
+enters the cold continuation on slot zero and resumes at each uploader
+exit, omitting payloads. The title control substitutes resource, drawing
+and device services. No timing or full replay claim follows.
+
+The [December 27 reports](https://github.com/sharivan/XSharp/blob/999a448e642383ac27becbd99b747a622864db12/docs/parity/cloud-reviews/field-reports-2026-12-27.md)
+at `999a448e` also direct the current B37/B38, B107, P01 and P02 work.
+Their Windows and manual checks remain with the engine task.
+
+Run `python -B tools/parity/test_x2_power_input.py` with the pinned X2 revision for the two post boundaries and the held versus edge controls.
