@@ -51,7 +51,7 @@ public sealed class X2ReadyAdmissionTests
         for (int i = 0; i < 24; ++i) incoming.Advance();
         Assert.True(incoming.Admitted);
         var ready = new X2ReadyAdmission(incoming, (ushort) start.CameraY, life, (byte) start.HealthCapacity);
-        Assert.Throws<InvalidOperationException>(() => ready.DispatchPlayer(default, 0, []));
+        Assert.Throws<InvalidOperationException>(() => ready.DispatchPlayer(default, 0, [], 0));
         int stale = 0, submitted = 0;
         var predictions = new List<(int Display, int Address, long Ticks, int Return)>();
         for (int display = 24; display <= 189; display++)
@@ -94,10 +94,10 @@ public sealed class X2ReadyAdmissionTests
         for (int slot = 1; slot <= 10; slot++)
             if ((ram[0x1FB9 + slot * 2] & 64) != 0)
                 available |= (ushort)(1 << slot);
-        var player = ready.DispatchPlayer(controller, available, image.AsSpan(6 * 0x8000, 0x8000));
+        var player = ready.DispatchPlayer(controller, available, image.AsSpan(6 * 0x8000, 0x8000), ram[0x1FD0]);
         Assert.Equal(weapon, player.Weapon);
         Assert.Equal(playerReturn, ready.Clock.MasterCycles);
-        Assert.Throws<InvalidOperationException>(() => ready.DispatchPlayer(controller, available, []));
+        Assert.Throws<InvalidOperationException>(() => ready.DispatchPlayer(controller, available, [], 0));
         predictions.Add((189, 0xCEA8, ready.Clock.MasterCycles, 0));
 
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;

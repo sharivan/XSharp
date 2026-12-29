@@ -11,8 +11,12 @@ namespace XSharp.Gameplay.X2;
 internal readonly record struct X2SpawnDispatch(byte Weapon, int SwitchCycles, int IntrinsicMasterCycles,
     X2PlayerAnimationState Animation, X2GraphicsTransferQueue Queue)
 {
+    // Fixed followers occupy $0AE8, $0B08 and $0B28. The helmet
+    // changes X's own sheet and never takes a fourth slot.
+    internal byte ArmorSlots { get; init; }
+
     internal static X2SpawnDispatch Measure(X2MainControllerWork input, ushort inventory,
-        ReadOnlySpan<byte> bank06, byte cooldown = 0, byte stock = 0)
+        ReadOnlySpan<byte> bank06, byte equipment, byte cooldown = 0, byte stock = 0)
     {
         var queue = new X2GraphicsTransferQueue();
         (byte weapon, int selector) = Select(input, inventory, bank06, cooldown, stock, queue);
@@ -28,8 +32,11 @@ internal readonly record struct X2SpawnDispatch(byte Weapon, int SwitchCycles, i
         // repeat timer starts at zero and wraps if fire is held.
         int fire = FireWork(weapon, input.Held);
         const int lead = 4744; // $CEA4..$08:946D
-        const int tail = 11164; // $08:9470..$CEA8 including both image transfers
-        return new(weapon, selector, lead + selector + tail + fire, animation.State, queue);
+        // $08:9470..$CEA8 includes both image transfers and the
+        // per-piece initialization paths. The upper bits are unrelated.
+        byte followers = (byte)((equipment >> 1) & 7);
+        int tail = 10668 + 40 * (equipment & 1) + 228 * System.Numerics.BitOperations.PopCount((uint)followers);
+        return new(weapon, selector, lead + selector + tail + fire, animation.State, queue) { ArmorSlots = followers };
     }
 
     internal static int FireWork(byte weapon, ushort held) => weapon switch

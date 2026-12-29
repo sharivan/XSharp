@@ -122,11 +122,11 @@ internal sealed class X2ReadyAdmission
 
     /// <summary>Run the first player request on the same hardware clock.
     /// The stage owner supplies the persistent inventory and port mapper.</summary>
-    internal X2SpawnDispatch DispatchPlayer(X2MainControllerWork input, ushort inventory, ReadOnlySpan<byte> bank06)
+    internal X2SpawnDispatch DispatchPlayer(X2MainControllerWork input, ushort inventory, ReadOnlySpan<byte> bank06, byte equipment)
     {
         if (!PlayerRequested || PlayerDispatched)
             throw new InvalidOperationException("Expected one pending entrance dispatch.");
-        var work = X2SpawnDispatch.Measure(input, inventory, bank06);
+        var work = X2SpawnDispatch.Measure(input, inventory, bank06, equipment);
         timing.CompleteCheckpoint(work.IntrinsicMasterCycles);
         PlayerDispatched = true;
         return work;

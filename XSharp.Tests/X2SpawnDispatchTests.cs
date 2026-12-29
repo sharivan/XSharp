@@ -7,6 +7,27 @@ namespace XSharp.Tests;
 public sealed class X2SpawnDispatchTests
 {
     private const ushort Inventory = 0x552;
+    private const byte Equipment = 0x6B;
+
+    [Theory]
+    [InlineData(0, 16152, 0)]
+    [InlineData(1, 16192, 0)]
+    [InlineData(2, 16380, 1)]
+    [InlineData(4, 16380, 2)]
+    [InlineData(8, 16380, 4)]
+    [InlineData(7, 16648, 3)]
+    [InlineData(10, 16608, 5)]
+    [InlineData(12, 16608, 6)]
+    [InlineData(15, 16876, 7)]
+    [InlineData(0x6B, 16648, 5)]
+    [InlineData(0xEB, 16648, 5)]
+    public void TheInitialArmorWriteCostsOnlyTheInstalledFollowers(byte equipment, int expected, byte mask)
+    {
+        var step = X2SpawnDispatch.Measure(default, Inventory, Bank(), equipment);
+        Assert.Equal(expected, step.IntrinsicMasterCycles);
+        Assert.Equal(mask, step.ArmorSlots);
+        Assert.Equal(740, step.SwitchCycles);
+    }
 
     [Theory]
     [InlineData(0x4000, 0, 0, 0, 0, 740, 16648, 2, 9, 0)]
@@ -21,7 +42,7 @@ public sealed class X2SpawnDispatchTests
     {
         var input = X2NormalPlayerAdmission.Decode(pad, mapped, 0x6EAE, [64, 128, 32, 8, 4, 1]);
         Assert.Equal(0x4CFA, input.Seed);
-        var step = X2SpawnDispatch.Measure(input, Inventory, Bank(), cooldown, stock);
+        var step = X2SpawnDispatch.Measure(input, Inventory, Bank(), Equipment, cooldown, stock);
         Assert.Equal(selected, step.Weapon);
         Assert.Equal(selectorWork, step.SwitchCycles);
         Assert.Equal(playerWork, step.IntrinsicMasterCycles);
@@ -52,7 +73,7 @@ public sealed class X2SpawnDispatchTests
         foreach (ushort pad in new ushort[] { 0x4110, 0x4120 })
         {
             var input = X2NormalPlayerAdmission.Decode(pad, 0, 0x6EAE, [64, 128, 32, 8, 4, 1]);
-            var step = X2SpawnDispatch.Measure(input, (ushort)(1 << (offset / 2)), Bank());
+            var step = X2SpawnDispatch.Measure(input, (ushort)(1 << (offset / 2)), Bank(), Equipment);
             Assert.Equal(offset, step.Weapon);
             Assert.Equal(pad == 0x4110 ? next : prior, step.SwitchCycles);
             Assert.Equal(4744 + step.SwitchCycles + tail, step.IntrinsicMasterCycles);
@@ -83,8 +104,8 @@ public sealed class X2SpawnDispatchTests
             for (int i = 0; i < payload.Length; i++)
             {
                 var mask = (ushort)(1 << i);
-                var actual = X2SpawnDispatch.Measure(input, mask, rom.Slice(0x30000, 0x8000));
-                var control = X2SpawnDispatch.Measure(input, mask, Bank());
+                var actual = X2SpawnDispatch.Measure(input, mask, rom.Slice(0x30000, 0x8000), Equipment);
+                var control = X2SpawnDispatch.Measure(input, mask, Bank(), Equipment);
                 Assert.Equal(control.SwitchCycles, actual.SwitchCycles);
                 Assert.Equal(2 * i, actual.Weapon);
                 Assert.Equal(control.Queue.UsedUnits, actual.Queue.UsedUnits);

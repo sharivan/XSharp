@@ -85,6 +85,18 @@ public sealed class X2NormalGameplayClock
         Phase = loader.DisplaySignalPending ? X2NormalGameplayPhase.Retained : X2NormalGameplayPhase.Waiting;
     }
 
+    // Enter after teleport. The first fixed pass already initialized
+    // these followers. A later sheet switch can invalidate that copy.
+    internal X2NormalGameplayClock(SnesNtscCpuClock clock, X2ObjectGraphicsLoader loader, X2CameraTileQueue tiles,
+        ReadOnlySpan<byte> bindings, ushort previousHeld, ushort seed, byte logicCounter,
+        X2PlayerDispatchState player, ushort cameraX, ushort cameraY, ushort backgroundX, ushort backgroundY,
+        X2SpawnDispatch spawn)
+        : this(clock, loader, tiles, bindings, previousHeld, seed, logicCounter,
+            player, cameraX, cameraY, backgroundX, backgroundY)
+    {
+        activeArmor = spawn.ArmorSlots;
+    }
+
     /// <summary>
     /// One-time import of the preceding player and camera state. Supply the
     /// live clock, object tasks and queues separately at the next $80F8.

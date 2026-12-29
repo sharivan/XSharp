@@ -49,6 +49,19 @@ class SpawnDispatch(unittest.TestCase):
         return (p.byte(0xA0B), sum(work[i:j]), sum(work[j:]),
                 p.byte(0xA4) // 8, p.byte(0x1F38), p.byte(0xA2))
 
+    def test_starting_equipment_creates_the_three_followers_separately(self):
+        for equipment in (*range(16), 0x6B, 0xEB, 0xFF):
+            with self.subTest(equipment=equipment):
+                p = self.prepare(0xC100, 0x552, 0, 0, 0)
+                p.put(0x1FD0, equipment)
+                p.run(0xE52E, limit=700)
+                p.trace = PlayerTrace(p)
+                p.run(0x089428, limit=16000)
+                flags = [(equipment >> i) & 1 for i in (1, 2, 3)]
+                for slot, expected in zip((0xAE8, 0xB08, 0xB28), flags, strict=True):
+                    self.assertEqual((expected, 0), (p.byte(slot), p.byte(slot + 1)))
+                self.assertEqual(16152 + 40 * (equipment & 1) + 228 * sum(flags), p.trace.clocks())
+
     def test_dash_helmet_selection_changes_only_the_entry_visit(self):
         d = 0x9D8
         for equipment in (0, 1, 4, 8, 9):

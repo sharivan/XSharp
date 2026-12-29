@@ -42,7 +42,7 @@ public sealed partial class X2TeleportPlayerTests
         var controller = X2NormalPlayerAdmission.Decode(X2NormalPlayerAdmission.Pad(inputs[188]),
             BinaryPrimitives.ReadUInt16LittleEndian(ram[0xA0E..]), BinaryPrimitives.ReadUInt16LittleEndian(ram[0x9D6..]),
             [64, 128, 32, 8, 4, 1]);
-        var first = X2SpawnDispatch.Measure(controller, inventory, bank);
+        var first = X2SpawnDispatch.Measure(controller, inventory, bank, ram[0x1FD0]);
         var particle = new X2ChargeParticleTask(ram);
         byte trigger = 0;
         bool arms = (ram[0x1FD0] & 2) != 0;
@@ -143,7 +143,8 @@ public sealed partial class X2TeleportPlayerTests
         var bounds = new X2CameraBoundsControl();
         bounds.Initialize(new(0, 2048, 512, 760), new(0, 2048, 512, 760));
         var run = new X2NormalGameplayClock(new(), new(), new(), [64, 128, 32, 8, 4, 1],
-            controller.Held, controller.Seed, 212, state, 0, 760, 0, 380);
+            controller.Held, controller.Seed, 212, state, 0, 760, 0, 380, first);
+        Assert.Equal(5, first.ArmorSlots);
         ulong occupied = 1;
         NativeAnimation? spark = null;
         int sparkSlot = -1, late = 0;
@@ -314,7 +315,7 @@ public sealed partial class X2TeleportPlayerTests
     [InlineData(80, 0, 8)]
     public void TeleportCatchesTheSurfaceAfterMotionAndChangesStepOnTheNextCall(int floor, byte skip, int requests)
     {
-        var first = X2SpawnDispatch.Measure(default, 0, []);
+        var first = X2SpawnDispatch.Measure(default, 0, [], 0);
         var player = new X2TeleportPlayer(first, 0, 64, 16 * 256 + 77, skip);
         byte Tile(ushort x, ushort y) => y >= floor ? (byte)0x33 : (byte)0;
         for (int n = 1; n <= requests; n++)
