@@ -2,6 +2,13 @@ using XSharp.Engine.Entities.Objects;
 
 namespace XSharp.Engine.Entities;
 
+/// <summary>Mounted X2 controllers own the rider clock, including
+/// repeated entries of one image. Presentation reads never advance it.</summary>
+public interface IX2PilotPresentation
+{
+    (byte Image, byte Ticks, bool Rebind)? GetPilotPose(Player player);
+}
+
 public partial class Player
 {
     internal readonly record struct X2SceneImage(byte Image, byte Ticks, bool Rebind = false);
@@ -12,6 +19,8 @@ public partial class Player
     {
         get
         {
+            if (MountedVehicle is IX2PilotPresentation vehicle && vehicle.GetPilotPose(this) is { } pilot)
+                return new X2SceneImage(pilot.Image, pilot.Ticks, pilot.Rebind);
             X2SceneImage? selected = null;
             if (InputLocked)
                 foreach (var entity in Engine.Entities)

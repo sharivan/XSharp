@@ -19,7 +19,7 @@ public interface IRideChaserEffects
 
 /// <summary>X2 $0CC8 selector 1. The Cheval visits its controller before
 /// the player, then the weapon scan reads the completed integer movement.</summary>
-public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, ICameraShakeSource, IMovieActorState
+public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, ICameraShakeSource, IMovieActorState
 {
     private enum Phase { Setup, Idle, Start, Drive, Rise, Fall, Turn, Terminal }
     private Phase phase;
@@ -36,6 +36,7 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
     public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(shake.Offset, 0);
     public override byte? OriginalObjectPalette => 7;
+    protected override byte? OriginalObjectQueue => 4;
     object IMovieActorState.DescribeMovieActor() => new
     {
         pool = "vehicle", dispatch = 1, ownedSlots = new[] { 0x0CC8 }, facingRight = Direction == Direction.RIGHT,
@@ -60,6 +61,7 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
     {
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-17");
         RideChaserVisuals.Precache(Engine);
+        RideChaserPilot.Precache(Engine);
         Engine.PrecacheEntityAssets<RideChaserAttack>();
     }
 
@@ -138,6 +140,7 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
     {
         var before = Origin;
         IntegerDisplacement = Vector.NULL_VECTOR;
+        pilotRebound = false;
         if (Rider == null) held = pressed = Keys.NONE;
         if (phase == Phase.Setup)
         {
@@ -195,6 +198,7 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
         ClampHull();
         IntegerDisplacement = PixelOrigin - before.RoundToFloor();
         Velocity = (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
+        AdvancePilot();
         Show();
     }
 
@@ -274,6 +278,7 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
     {
         if (age == 0)
         {
+            SelectPilot(PilotAction.Turn);
             shotTimer = 0;
             Cue(0x75);
         }
@@ -281,7 +286,8 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
         {
             Direction = Facing > 0 ? Direction.LEFT : Direction.RIGHT;
             Enter(Phase.Drive);
-            StartPitch(grade != 4);
+            // $02:A245 retains the final turning script on flat ground.
+            StartPitch(grade != 4, selectPilot: grade != 4);
         }
         horizontal -= Facing * 8;
         Origin += (FixedSingle.FromSubpixels(horizontal), 0);
@@ -329,6 +335,7 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
             !Overlap(Hitbox.RoundOriginToFloor(), player.Hitbox.RoundOriginToFloor()) ||
             !player.MountVehicle(this)) return;
         rider = Engine.Entities.GetReferenceTo(player);
+        SelectPilot(PilotAction.Level);
         Enter(Phase.Start);
         SynchronizeRider();
         Cue(0x75);
@@ -371,8 +378,9 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
     internal void Cue(byte id) => Engine.PlayNativeSound(OriginalGame.X2, id, "Ride Chaser",
         GetType().FullName, id >= 0x70 ? "Song-17" : "Common");
 
-    private void StartPitch(bool ascending)
+    private void StartPitch(bool ascending, bool selectPilot = true)
     {
+        if (selectPilot) SelectPilot(ascending ? PilotAction.Lean : PilotAction.Recover);
         tilt = ascending;
         pitchAge = (ascending ? pitch : 2 - pitch) * 8;
     }
@@ -385,7 +393,14 @@ public sealed class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, 
         int pose = phase == Phase.Turn && age > 0
             ? age switch { < 7 => 6, < 15 => 7, < 24 => 8, < 30 => 9, _ => 10 }
             : pitch + (shotTimer == 0 ? 0 : 3);
-        SetCurrentAnimationByName("Original", RideChaserVisuals.Image(pose, Rider != null));
+        bool combined = false;
+        if (Rider is { } player)
+        {
+            // Legacy packages can still provide only a combined stock rider.
+            combined = GetPlayerPose(player) == null;
+            player.Visible = !combined && InsideDrawWindow(player);
+        }
+        SetCurrentAnimationByName("Original", RideChaserVisuals.Image(pose, combined));
         Visible = InsideDrawWindow(this);
     }
 
