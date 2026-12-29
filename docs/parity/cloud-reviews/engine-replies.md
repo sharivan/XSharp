@@ -5549,3 +5549,51 @@ the muzzle with an unused slot retains 24 HP on CPU and 23 on host.
 At +35 after ID $03, CPU leaves 23 and host 24. All 30 differences
 among 160 observations occur on the first visit. The age-one $B7FF
 and the one-HP cost of each accepted hit agree.
+
+### December 29 · Doppler III exit, Trapper, the stage 13 strip, Spark and Sea
+
+Reread ENG-20261229-14/15 through
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+The compiled controls use b278f85d with the independent
+`X3GravityWellLightTests.cs` excluded after CS0103.
+
+* **[B190 · Return](b190-doppler-return.md)**. All eight first and
+  final win paths take $06:8917 = $29 through $04:D8E4 before
+  checkpoint 1, $1F36 = $80, the completion bit and retirement.
+  `FinishDopplerRematch` emits zero command events at the queue
+  boundary in 16 invocations. Check the `ReloadingRoom` path.
+* **[B190–193 · Gate](b190-doppler-gate.md)**. Of all 256 masks
+  only $FF clears $1F5F bit zero at the dispenser. $01:E0AE reads
+  the latch even after retirement. At checkpoint 2, a clear bit
+  admits the door with $7F. With [package styles](b190-doppler-panels.md)
+  all three panels emit the start event even with both owners live.
+  Forcing `Room` blocks each one under $7F with either owner present.
+* **[Doctor admission](b190-doppler-gate.md#final-panel)**. $48/01
+  prepares the room, $04:D394 clears enemies on visit 1 and the
+  crossing 2431→2433 admits $48/00 on 106. $13:D634 publishes
+  $1F1F = $0D18 on 254 with $0040 clear. Forced admission before
+  the clear leaves $7E:FB1A occupied and the room empty. Also check
+  the [factory gap](b195-doppler-objects.md) independently.
+* **[B193 · Trapper](b193-trapper-floor.md)**. Keep the eighth
+  segment at Y 1472, queue 4, OBJ 2. $01:FBF6 gives the flash at
+  Y 1480 queue 2, OBJ 0. On display 1557 at (135,192), slots 16
+  and 17 beat 41. BG1 low covers the selected flash. At (130,191)
+  slot 41 wins. Across 93 paired displays 683 beam points survive
+  at the edge, none below it. Preserve the first opaque OBJ during
+  the BG comparison. Both roles use palette 5 in this room.
+* **[R47 · B194](b194-doppler-opacity.md)**. At (256,3584) BG1
+  covers the 33 transparent bottom rows. At (1792,3584) both planes
+  are clear there. At Y 3552 the undriven path leaves 17 clear
+  rows versus one native. BG1 covers the whole view on all 256
+  negative secondary Y samples. These are opacity checks only.
+* **[B167 · Electric Spark](b167-x1-electric-spark.md)**. The drill
+  reflection at age 4 preserves +$30 = 1 through $83:9710. First
+  children at 11 versus 16. With a charged shot the recovering
+  receiver blocks a hit on B at 64 px. B ends at HP 56 versus
+  54. At 96 px the final totals agree.
+* **[P04 · Sea Canthller](p04-sea-wait.md)**. $08:A73E has 224
+  visits over 229 displays. The retained states are 249, 259, 266,
+  272 and 279. The wait object matches every position, velocity
+  and cell. The trace reports air 27/2 on all 47 airborne displays,
+  while the wait cell is 27/4. Capture the player-pass owner through
+  release on 467.

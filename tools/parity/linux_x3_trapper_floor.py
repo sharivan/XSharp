@@ -1,0 +1,183 @@
+"""B193. X3 USA stage 12, checkpoint two, two overlapping alarms.
+
+Keep memory, screens, the emulator and all private inputs out of Git.
+"""
+import argparse
+import csv
+from hashlib import sha256
+from pathlib import Path
+import sys
+
+import linux_movie_audit as audit
+from linux_movie_audit import require
+from linux_probe_series import check_inputs
+from linux_x2_water import private
+from linux_x3_object_order import EXTRA, EXEC, REGS
+
+FIRST, LAST = 1545, 1637
+LOG_FROM = 1520
+MODES = ("normal", "paused")
+LUA = r"""
+local out = [=[@DIR@/]=]
+local pause = @PAUSE@
+local function run()
+ client.SetSoundOn(false)
+ client.speedmode(100)
+ client.invisibleemulation(false)
+ client.setscreenshotosd(false)
+ client.pause()
+ local cfg=client.getconfig()
+ local function settings()
+  assert(not client.GetSoundOn() and cfg.ClockThrottle and not cfg.Unthrottled)
+  assert(cfg.SpeedPercent==100 and cfg.FrameSkip==0 and not cfg.AutoMinimizeSkipping)
+  assert(not client.isturbo() and not client.isseeking() and not movie.isloaded())
+ end
+ settings()
+ assert(gameinfo.getromhash():upper()=="@ROM@" and cfg.PreferredCores["SNES"]=="BSNESv115+" and emu.framecount()==0)
+ local function b(a)return memory.read_u8(a,"WRAM")end
+ local function u(a)return memory.read_u16_le(a,"WRAM")end
+ local present={OAM=544,VRAM=65536,CGRAM=512}
+ for name,size in pairs(present)do assert(memory.getmemorydomainsize(name)==size) end
+ local applied=false
+ local function pick()
+  local id=event.on_bus_exec(function()
+   if applied then return end
+   assert(emu.framecount()+1==828)
+   memory.write_u8(0x1FAE,12,"WRAM")
+   memory.write_u8(0x1FAF,1,"WRAM")
+   memory.write_u8(0x1FB5,2,"WRAM")
+   memory.write_u8(0x1FDA,255,"WRAM")
+   applied=true
+  end,0x009ABC,"Select stage 12 checkpoint 2","System Bus")
+  assert(id and #id>1)
+ end
+ @EXTRA@
+ local state=assert(io.open(out.."low.bin","wb"))
+ if not pause then client.unpause()end
+ for i=1,@LAST@ do
+  if i==828 then pick()end
+  if i==@FROM@ then register()end
+  joypad.set({Start=i==636 or i==720,Right=(i>=1230 and i<1258) or i>=1395,
+   Left=i>=1294 and i<1353,B=false,Y=false,A=false,Up=false,Down=false},1)
+  if pause then client.unpause()end
+  emu.frameadvance()
+  if pause then client.pause()end
+  assert(emu.framecount()==i and client.ispaused()==pause)
+  settings()
+  if i>=@FROM@ then
+   details(i)
+   local data=memory.read_bytes_as_array(0,8192,"WRAM")
+   local j=data[0]~=nil and 0 or 1
+   for p=j,8191+j,256 do state:write(string.char(table.unpack(data,p,p+255)))end
+   if i>=@FIRST@ then client.screenshot(out.."native-"..i..".png")end
+  end
+ end
+ assert(applied)
+ state:close()
+ low:close()
+ events:close()
+ client.pause()
+end
+local ok,err=xpcall(run,debug.traceback)
+local result=assert(io.open(out.."result.txt","w"))
+result:write(ok and "OK" or tostring(err))
+result:close()
+client.exit()
+"""
+
+
+def script(folder, mode):
+    root = private(folder)
+    require(mode in MODES and not any(s in str(root) for s in ("]=]", "\n", "\r")), "Invalid destination")
+    extra = EXTRA.replace("for _,site in", "local function register()\nfor _,site in")
+    extra = extra.replace("local function keep", "end\nlocal function keep")
+    require(extra.count("local function register()") == 1, "Check the order observer")
+    return (LUA.replace("@EXTRA@", extra).replace("@EXEC@", ",".join(map(hex, EXEC)))
+            .replace("@REGS@", ",".join(map(hex, REGS))).replace("@RANGES@", f"i>={FIRST}")
+            .replace("@ROM@", audit.REVISIONS["X3"].upper()).replace("@PAUSE@", str(mode=="paused").lower())
+            .replace("@FROM@", str(LOG_FROM)).replace("@FIRST@", str(FIRST)).replace("@LAST@", str(LAST))
+            .replace("@DIR@", root.as_posix()))
+
+
+def capture(base, emulator, rom, firmware, mode, timeout=600):
+    folder = private(private(base)/mode)
+    check_inputs("X3", rom, firmware)
+    require(sys.platform == "linux" and emulator.name == "EmuHawk.exe" and not folder.exists() and timeout>0,
+            "Use Linux BizHawk 2.11 and a new private folder")
+    folder.parent.mkdir(mode=0o700, exist_ok=True, parents=True)
+    audit.capture(folder, emulator, None, rom, firmware, "X3", "normal", timeout,
+                  script_text=script(folder, mode), x11_shm=False)
+    return audit.playback_checks(folder, mode, "X3")
+
+
+def receipt(folder, mode):
+    """Verify cold start inputs, emulator identity, observer and local outputs."""
+    from linux_x3_contact_mirror import manifest
+    root = private(folder)
+    portable = root/"emulator"
+    check_inputs("X3", root/"source.sfc", portable/"Firmware/SNES_cx4.rom")
+    identity = manifest()
+    require(not (root/"recording.bk2").exists() and
+            (root/"read.lua").read_text(encoding="utf-8") == script(root, mode),
+            "Unexpected recording or changed observer")
+    require(audit.digest(portable/"EmuHawk.exe") == identity["emuhawkSha256"] and
+            audit.digest(portable/"dll"/"bsnes.wbx.zst") == identity["waterboxFileSha256"],
+            "Unexpected BizHawk build or SNES core")
+    warnings = audit.playback_checks(root, mode, "X3")
+    require(warnings["waterboxHashMismatch"] == 0, "Waterbox hash mismatch")
+    low = (root/"low.bin").read_bytes()
+    with (root/"low.csv").open("r", encoding="utf-8", newline="") as port:
+        rows = list(csv.reader(port))
+    require(len(low) == 8192*len(rows) and len(rows) == LAST-LOG_FROM+1, "Incomplete low WRAM observations")
+    for i, (number, digest) in enumerate(rows):
+        require(int(number) == LOG_FROM+i and sha256(low[i*8192:(i+1)*8192]).hexdigest() == digest.lower(),
+                "WRAM sample out of order")
+    return low, (root/"events.csv").read_bytes(), warnings
+
+
+def paired(base):
+    from PIL import Image
+    paths = [private(private(base)/m) for m in MODES]
+    left, right = [receipt(d, m) for d, m in zip(paths, MODES, strict=True)]
+    require(left[:2] == right[:2], "Different control state or callbacks")
+    low, events = left[:2]
+    require(sha256(low).hexdigest() == "fd042449d8b253e06218bd38498229ddd5e96c58aeb9dfe215fbe3a54bc42aec"
+            and sha256(events).hexdigest() == "5d32dcd3be127de46b00c8d66e1ea0e65c4a6178efa003c082b49f728bf1ab18",
+            "Changed execution")
+    domain, picture = sha256(), sha256()
+    for t in range(FIRST, LAST+1):
+        for key, size in (("OAM", 544), ("VRAM", 65536), ("CGRAM", 512)):
+            a, b = [(path/f"{t}-{key}.bin").read_bytes() for path in paths]
+            require(len(a) == size and a == b, f"Changed {key} at {t}")
+            domain.update(a)
+        values = []
+        for path in paths:
+            with Image.open(path/f"native-{t}.png") as im:
+                require(im.size == (256, 224), f"Changed viewport at {t}")
+                values.append(im.convert("RGBA").tobytes())
+        require(values[0] == values[1], f"Different image at {t}")
+        picture.update(values[0])
+    require(domain.hexdigest() == "19f72d814553e8b2317f2684a1fd2816342189120ecbe4cf88e95ab6ad2d1c38"
+            and picture.hexdigest() == "17613c27fe11c7b6f76c2d43a6dc921d0241a1542c13b4d13fa2b7a86d8a080e",
+            "Different screen data")
+    return paths[0], low, (left[2], right[2])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", type=Path, required=True)
+    parser.add_argument("--capture", action="store_true")
+    for flag in ("emulator", "rom", "cx4"):
+        parser.add_argument("--"+flag, type=Path)
+    args = parser.parse_args()
+    if args.capture:
+        if not (args.emulator and args.rom and args.cx4):
+            parser.error("Capture requires --emulator, --rom and --cx4")
+        for mode in MODES:
+            capture(args.base, args.emulator, args.rom, args.cx4, mode)
+    _, low, warnings = paired(args.base)
+    print(f"Both runs agree on {len(low)//8192} low WRAM blocks and {LAST-FIRST+1} images. {warnings}")
+
+
+if __name__ == "__main__":
+    main()
