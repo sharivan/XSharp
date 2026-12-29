@@ -117,13 +117,7 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
 
     // $01:C772 leaves +20 untouched. $04:CC5C rejects an empty pointer.
-    protected override Box GetHitbox() => boxPointer switch
-    {
-        0xBB0A or 0xBB0E or 0xBB12 or 0xBB16 =>
-            ChimeraRideArmor.PunchBox((boxPointer - 0xBB0A) / 4, Vector.NULL_VECTOR, Direction.LEFT),
-        0xBBEA or 0xBBF2 => new(Vector.NULL_VECTOR, (-9, -5), (9, 5)),
-        _ => X3WeaponHitboxes.At(boxPointer, right: false)
-    };
+    protected override Box GetHitbox() => X3WeaponHitboxes.FromSlot(boxPointer, Direction.LEFT);
 
     public override bool CanHit(Enemy enemy) => GetHitbox().Width > 0 && base.CanHit(enemy);
     protected override void DoPhysics() { }

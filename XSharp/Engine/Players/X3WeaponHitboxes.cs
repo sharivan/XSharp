@@ -1,11 +1,27 @@
+using XSharp.Engine.Entities.Objects;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Players;
 
 internal static class X3WeaponHitboxes
 {
-    // Addresses are offsets in bank $06. The Kangaroo head can inherit
-    // any of these records from the previous occupant of a weapon slot.
+    // Both the Kangaroo head and a green shot can inherit +20. The
+    // record supplies dimensions. The new projectile supplies the facing.
+    internal static Box FromSlot(ushort address, Direction facing) => address switch
+    {
+        0xBB0A or 0xBB0E or 0xBB12 or 0xBB16 =>
+            ChimeraRideArmor.PunchBox((address - 0xBB0A) / 4, Vector.NULL_VECTOR, facing),
+        0xBBEA or 0xBBF2 => new(Vector.NULL_VECTOR, (-9, -5), (9, 5)),
+        0xB9BC or 0xBA82 => new(Vector.NULL_VECTOR, (-13, -10), (13, 10)),
+        0xB9C4 or 0xBA5A => new(Vector.NULL_VECTOR, (-8, -8), (8, 8)),
+        0xBAC6 => new(Vector.NULL_VECTOR, (-16, -8), (16, 8)),
+        0xB925 => new(Vector.NULL_VECTOR, (-13, -12), (13, 12)),
+        0xB92F => new(Vector.NULL_VECTOR, (-16, -16), (16, 16)),
+        0xBA5E => new((facing == Direction.RIGHT ? -1 : 1, -2), (-8, -9), (8, 9)),
+        _ => At(address, facing == Direction.RIGHT)
+    };
+
+    // Addresses are offsets in bank $06.
     internal static Box At(ushort address, bool right, bool flip = false)
     {
         if (address == 0xB7FB)

@@ -199,7 +199,11 @@ public sealed class NativeX3Buster : X3BusterWeapon
     }
     public override bool CanHit(Enemy enemy)
     {
-        return Damage > 0 && X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
+        if (Damage <= 0) return false;
+        var box = Hitbox;
+        // $04:CC69 rejects a missing record. A zero-width arc with a
+        // nonzero height still has inclusive endpoints.
+        return (box.Width > 0 || box.Height > 0) && X3BusterControl.Intersects(box, enemy.Hitbox);
     }
 
     public override void Reflect()
@@ -213,6 +217,12 @@ public sealed class NativeX3Buster : X3BusterWeapon
     }
     protected override Box GetHitbox()
     {
+        // $01:89AC clears contact inhibition, leaving +20 from the previous
+        // occupant until $01:8A49. Entity.Hitbox mirrors this right-facing box.
+        if (WeaponId == 1 && OriginalState.HitboxAddress == 0xB7FB &&
+            ShotSlots is { Pool.UsesNativeSlots: true } slots && slots.Pool.TryGetOwnedSlot(Index, out _))
+            return X3WeaponHitboxes.FromSlot(slots.Pool.ReadRetainedWord(Index, 0x20), Direction.RIGHT);
+
         return Direction == Direction.LEFT ? control.Hitbox.Mirror(Vector.NULL_VECTOR) : control.Hitbox;
     }
 
