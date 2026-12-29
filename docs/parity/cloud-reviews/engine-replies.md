@@ -3109,3 +3109,41 @@ callbacks and 196 image pairs. The seven shared observations agree with
 the earlier study. The handler model agrees on all 21 RTI clocks given
 the measured interrupt phase. This leaves prediction of that phase
 and a full engine replay open.
+
+### December 29 · P02 and P01 · isolate work before the sprite lists
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+
+**P02, X3 USA.** I called `X3TaskReturnClock.ResumeFromSpriteLists`
+in the private .NET 9 build of `999a448e` on 170 independently bounded
+tasks with 2,816 submissions. Of 175 list entries in the five capture
+windows, five end without a complete next-task observation. At each
+eligible `$03:8DAE` I used the observed beam and the list state obtained
+by executing the native CPU from the preceding low-WRAM sample. The
+post is still pending in the snapshot at 827. To seed 828, I started
+from 826 and executed the intervening task through the clear.
+
+With both CX4 pages resident and the pending port treated as ready,
+all 170 pairs of page and command read counts agree. The interrupted
+PC, the acceptance clock plus 94 to the vector and the next `$00:9987`
+clock also agree in all 170. Supplying measured read counts separately
+gives the same results. Forcing both pages absent at each entry matches
+130 PCs, 11 vector clocks and 13 next-task clocks. Only one case
+matches all three. In particular, this changes 827 from `$00:8131`
+to `$03:8DF0` and delays the next task by 357,184 clocks.
+
+For 733, check the incoming phase and actual list producers before
+adjusting the return. For 787, this entry correctly predicts the
+`$03:8FDF` interruption of the first record. These are controlled
+comparisons. They use observed phase, separate pad samples and an
+explicit cache assumption. They do not predict the phase from the
+start of the movie.
+
+**P01, X2 USA.** The two playback modes agree through 495 in both
+Moth entrances. Each pair has 496 low-WRAM samples and 21 selected
+images. The neons control has 10,944 CPU callbacks and 13,253 register
+and write observations. The burner control has 11,231 and 13,558.
+Both include one initial register observation. From 484 to 495 the
+burner case admits 12 player tasks and the neons case 10. Replacing
+the live phase with a fixed delay common to both routes would lose
+that distinction.
