@@ -88,6 +88,27 @@ public sealed class X2TeleportPlayerTests
         Assert.Equal(work, sum);
         Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(stream.ToArray())));
         Assert.Throws<InvalidOperationException>(() => player.Visit(default, [], Floor));
+
+        var state = player.Landed(0x3B);
+        var charge = new XSharp.Engine.Players.X2BusterChargeControl();
+        charge.Restore(player.Charge);
+        int[] costs = variant == "neons"
+            ? [30328, 17490, 48472, 23758, 18936, 18564, 18384, 20036, 18282, 13462, 18280]
+            : [30248, 42898, 22952, 19580, 23986, 12780, 18962, 19354, 18964, 12780, 18962];
+        ulong occupied = 1;
+        for (int i = 0; i < costs.Length; i++)
+        {
+            controller = X2NormalPlayerAdmission.Decode(X2NormalPlayerAdmission.Pad(inputs[257 + i]),
+                controller.Held, controller.Seed, [64, 128, 32, 8, 4, 1]);
+            var next = X2PlayerDispatchWorkPlanner.MeasureCharging(state,
+                new(controller.Held, controller.Pressed, (byte)(213 + i), occupied),
+                Floor, charge, new X2GraphicsTransferQueue());
+            Assert.Equal(costs[i], next.IntrinsicMasterCycles);
+            state = next.Player;
+            occupied = next.SmallSlots;
+        }
+        Assert.Equal(0x14, state.Mode);
+        Assert.Equal(78, charge.Snapshot.Counter);
     }
 
     [Theory]

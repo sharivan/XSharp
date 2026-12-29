@@ -49,6 +49,50 @@ class SpawnDispatch(unittest.TestCase):
         return (p.byte(0xA0B), sum(work[i:j]), sum(work[j:]),
                 p.byte(0xA4) // 8, p.byte(0x1F38), p.byte(0xA2))
 
+    def test_release_enters_a_stride_before_the_manual_dash(self):
+        # Compare two approaches to action $02 and a dash that interrupts
+        # either the first or the following step. The supplied floor result
+        # is independent of the weapon and animation clocks.
+        for recent in (True, False):
+            p = self.prepare(0x4100, 0x552, 0x4100, 0, 0)
+            d = 0x09D8
+            for offset, value in ((0, 0), (1, 2), (15, 128), (16, 255), (17, 0x62),
+                                  (19, 255), (23, 0xBE), (30, 64), (43, 4), (46, 0x3B),
+                                  (0x54, 2 if recent else 0), (0x53, int(recent)), (0x51, 7 if recent else 0),
+                                  (0x57, 67), (0x58, 4), (0x5A, 1), (0x5B, 4),
+                                  (0x7F, 2), (0x80, 15 if recent else 16), (0x5E, 4), (0x5F, 128), (0x60, 250), (0x78, 4), (0xA4, 62)):
+                p.put(d + offset, value)
+            for offset, value in ((5, 128), (8, 943), (20, 0xA4B5), (28, 0xF800), (32, 0xA153)):
+                p.put(d + offset, value, 2)
+            p.put(0x1818, 1)
+            p.put(0x09C2, 0x7EB000, 3)  # zero tile flags on both sides
+            p.put(d + 0x69, 0x40)  # facing right
+            totals = []
+            for i in range(27):
+                for a in (0xA1, 0xA2, 0xA4, 0x1F38):
+                    p.put(a, 0)
+                p.put(0x09CC, 213 + i)
+                p.put(0xA8, 0x4100 if i < (2 if recent else 1) else 0x4180, 2)
+                p.db, p.d, p.p = 6, 0, 0x30
+                p.run(0xE52E, limit=700)
+                p.trace = PlayerTrace(p)
+                p.run(0x089428, limit=16000)
+                ops = p.trace
+                cost_sum = 62 + sum(cost(*op, after) for op, after in zip(ops.operations, ops[1:] + [0]))
+                totals.append(cost_sum)
+                self.assertEqual(68 + i, p.byte(d + 0x57))
+                self.assertEqual(4 if i < 12 else 6, p.byte(d + 0x58))
+                self.assertEqual(1 - i % 2, p.byte(0xA2))
+                self.assertEqual(4, p.byte(d + 0x2B))
+                self.assertEqual(2 if i < (2 if recent else 1) else 0x14, p.byte(d + 2))
+            self.assertEqual([30328, 17490, 48472] if recent else [30248, 42898, 22952], totals[:3])
+            self.assertEqual(528056 if recent else 523530, sum(totals))
+            # No small-slot worker runs between these isolated calls.
+            # The startup spark still occupies the third slot.
+            self.assertEqual([0x31, 0x10B, 0x31, 0x31, 0x31, 0x31, 0x31, 0],
+                             [p.word(0x1822 + 32 * k) for k in range(1, 9)])
+
+
     def test_teleport_uses_prior_floor_and_charge_before_the_action(self):
         # Install a flat floor result between the early and late passes.
         # The original $08:9428 sees only the incoming result. Change the

@@ -42,6 +42,20 @@ internal sealed class X2TeleportPlayer
         animation.ImportInitialState(cell.ScriptAddress, cell.Remaining, cell.FrameFlags);
     }
 
+    // $08:A628 has cleared the action but has not yet executed the
+    // standing initializer. The last teleport pose and its speed are
+    // consumed on the next call. The material comes from the late pass.
+    internal X2PlayerDispatchState Landed(byte material)
+    {
+        if (Action != 0 || Step != 0 || (Contacts & 4) == 0)
+            throw new InvalidOperationException("Expected a completed grounded teleport.");
+        if (X2SpawnDispatch.FireWork(Weapon, 0x4000) != 0)
+            throw new NotSupportedException("Repeat and active weapon gates require their own input pass.");
+        return new(new(x << 8, YRaw, 0, -0x800, 0, -0x580, 0x40),
+            timers, Animation, (byte)(Animation.FrameFlags & 127),
+            Action, Step, 0xA153, 0x62, Contacts, material);
+    }
+
     internal X2TeleportVisit Visit(X2MainControllerWork input, ReadOnlySpan<byte> bank06,
         Func<ushort, ushort, byte> readTile)
     {

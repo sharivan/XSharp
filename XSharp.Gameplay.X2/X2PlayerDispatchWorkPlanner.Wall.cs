@@ -143,7 +143,7 @@ public static partial class X2PlayerDispatchWorkPlanner
     }
 
     private static int ProbeWall(X2PlayerDispatchMotion motion, Func<ushort, ushort, byte> readTile,
-        out byte probe, out bool right, out int tile)
+        out byte probe, out bool right, out int tile, bool allowClear = false)
     {
         // $D673 tries the right wall first. The offset for each $CB60 call
         // is signed. The stored probe number selects a different dust offset.
@@ -181,7 +181,14 @@ public static partial class X2PlayerDispatchWorkPlanner
                 return clocks + 120 + (side > 0 ? 144 : 216);
             }
         }
-        throw new NotSupportedException("No supported X2 wall was found for the kick.");
+        if (!allowClear)
+            throw new NotSupportedException("No supported X2 wall was found for the kick.");
+        // Both sides completed. The third height remains in +81 even
+        // when neither side furnished a wall. Include the $BB8D return.
+        probe = 2;
+        right = false;
+        tile = -1;
+        return clocks + 218;
     }
 
     private static int Kick(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,

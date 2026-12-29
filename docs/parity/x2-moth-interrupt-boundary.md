@@ -707,10 +707,34 @@ state, terrain delay, transfer count, work units, palette requests,
 corrected Y and contacts. Four synthetic descents vary the floor and
 delay. The CPU test in `tools/parity/test_x2_spawn_dispatch.py`
 isolates action and selection with controlled contact. These are
-separate early and late visits. Timing actors between them, the
-standing transition and uninterrupted display admission still need
-integration. A new shot, release of a visible charge or an unsupported
+separate early and late visits. Intervening actors and uninterrupted
+display admission still need integration. A new shot, release of a visible charge or an unsupported
 selector must not inherit the cost of an ordinary descent.
+
+## Charging through the first stride, 29 December
+
+The two recorded entrances now resume the ordinary player call from
+the actual outgoing teleport state. The final landing cell remains
+cached. Action zero installs the standing script before selecting
+action two. A manual dash from either substate of action two visits
+$08:D673 from $BB8D, including the probes on both sides when the way
+is clear. An ordinary running dash does not take that route. The
+charge call at $BBD1 runs before dash selection. A palette request and
+the change of charge phase at counter 80 have independent costs.
+
+| Entrance | First standing call | First stride or dash | Next call | Total of calls 70–80 |
+| --- | ---: | ---: | ---: | ---: |
+| Neons | 30,328 | 17,490 | 48,472 | 245,992 |
+| Burner | 30,248 | 42,898 | 22,952 | 241,466 |
+
+Counts are intrinsic master clocks for $00:CEA4 through $CEA8. The
+saved-state tests use the input stream and the direction timers carried
+through release. In separate flat-ground controls, 27 calls with the
+same held shot and two dash edges cost 528,056 and 523,530 clocks in
+both the CPU and managed tests. The small-object worker is deliberately
+absent in that control, so the initial spark retains a slot. The
+recorded paths require the real late terrain result on the ramp and
+the real slot retirements. Neither controlled sum is a display clock.
 
 ## Limits and reproduction
 

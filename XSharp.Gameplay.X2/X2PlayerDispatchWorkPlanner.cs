@@ -74,8 +74,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (player.Mode == 0x50)
             return MeasureAirborneArm(player, input, readTile);
         int direction = input.Held & (Left | Right);
-        bool standing = player.Mode == 0 && player.Substate == 2;
-        bool fresh = player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
+        bool standing = player.Mode == 0 && player.Substate is 0 or 2;
+        bool strideDash = player.Mode == 2 && player.Substate is 0 or 2 && input.Pressed == Dash;
+        bool fresh = strideDash || player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
         bool dash = fresh || (player.Mode == 0x14 && player.Substate == 1);
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
@@ -242,6 +243,15 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             if (fresh)
             {
+                if (strideDash)
+                {
+                    // $BB8D takes the wall test on action two. The same
+                    // button on action four jumps directly to $BB49.
+                    clocks += ProbeWall(motion, readTile, out byte probe, out _, out int tile, allowClear: true);
+                    if (tile != -1)
+                        throw new NotSupportedException("An obstructed stride dash needs the wall contact path.");
+                    player = player with { Wall = player.Wall with { Probe81 = probe } };
+                }
                 clocks += StartDash(motion, player.Descriptor20, right, readTile);
                 motion = motion with { VelocityX = (short) (right ? 0x375 : -0x375), VelocityY = 0,
                     GravityY = 0, AirSpeed = 0x375 };
@@ -459,6 +469,17 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (player.Mode == 0)
         {
             int idle = 424 + readDirection + 242;
+            if (player.Substate == 0)
+            {
+                // $969A initializes velocity and script before $B96A.
+                // $C664 reinstalls the standing image on the transition
+                // visit, so the initial countdown survives untouched.
+                motion = motion with { VelocityX = 0, VelocityY = 0, GravityY = 0, AirSpeed = 0x178 };
+                animation.Set(0x49);
+                animationEntry = 0;
+                player = player with { Substate = 2 };
+                idle += 4474;
+            }
             if (direction == 0)
                 return idle;
             int probe = CheckLeadingEdge(motion, right, readTile);
