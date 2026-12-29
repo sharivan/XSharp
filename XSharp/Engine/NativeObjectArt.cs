@@ -56,7 +56,8 @@ internal static class NativeObjectArt
                 int shift = (word & 0x4000) == 0 ? 7 - x : x;
                 int index = (tiles[pos] >> shift & 1) | (tiles[pos + 1] >> shift & 1) << 1 |
                     (tiles[pos + 16] >> shift & 1) << 2 | (tiles[pos + 17] >> shift & 1) << 3;
-                if (index != 0) pixels[((row - top) * 8 + y) * width + (col - left) * 8 + x] = colors[index];
+                int bank = colors.Length == 128 ? (word >> 10 & 7) * 16 : 0;
+                if (index != 0) pixels[((row - top) * 8 + y) * width + (col - left) * 8 + x] = colors[bank + index];
             }
         }
         return new(anchorX - left * 8, anchorY - top * 8, width, height, pixels);

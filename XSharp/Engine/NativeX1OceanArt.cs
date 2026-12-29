@@ -9,13 +9,13 @@ public abstract partial class BaseEngine
     /// Tiles and part records use the shared object compositor.</summary>
     internal static NativeObjectArt.Group ReadX1OceanGroup(Stream stream) => ReadObjectGroup(stream);
 
-    internal static NativeObjectArt.Group ReadObjectGroup(Stream stream, int maxHeight = 64)
+    internal static NativeObjectArt.Group ReadObjectGroup(Stream stream, int maxHeight = 64, int maxWidth = 96)
     {
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
         int count = reader.ReadUInt16(), size = reader.ReadUInt16();
         if (count is < 1 or > 256 || size == 0 || size % 32 != 0)
             throw new InvalidDataException("Invalid object group header.");
-        var group = NativeObjectArt.ReadGroup(reader, "Original", count, reader.ReadBytes(size), maxHeight: maxHeight);
+        var group = NativeObjectArt.ReadGroup(reader, "Original", count, reader.ReadBytes(size), maxHeight: maxHeight, maxWidth: maxWidth);
         if (stream.ReadByte() != -1)
             throw new InvalidDataException("Unexpected data after object poses.");
         return group;
@@ -27,14 +27,14 @@ public abstract partial class BaseEngine
     public void PrecacheX1ObjectGroup(Assembly assembly, string key, string path) =>
         PrecacheObjectGroup(assembly, key, path);
 
-    public void PrecacheObjectGroup(Assembly assembly, string key, string path, int maxHeight = 64)
+    public void PrecacheObjectGroup(Assembly assembly, string key, string path, int maxHeight = 64, int maxWidth = 96)
     {
         if (GetSpriteSheetByName(key) != null)
             return;
         RequireAssetPrecache(path);
         using var source = assembly.GetManifestResourceStream(path)
             ?? throw new InvalidDataException($"Missing object resource {path}.");
-        var art = ReadObjectGroup(source, maxHeight);
+        var art = ReadObjectGroup(source, maxHeight, maxWidth);
         UploadObjectGroup(CreateSpriteSheet(key, true, true), art);
     }
 }

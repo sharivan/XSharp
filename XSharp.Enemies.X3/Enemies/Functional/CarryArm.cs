@@ -9,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:B030. The scripted arena needs stage services and the private carrier pool.</summary>
-public sealed partial class CarryArm : ContentEnemy, IPlayerInputEffect
+public sealed partial class CarryArm : ContentEnemy, IPlayerInputEffect, IForegroundPageSource
 {
     public static EnemyDefinition Data { get; } = new(typeof(CarryArm),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Armored, Health: 5, Damage: 0, Speed: 0.5), nativeAnimation: true);
@@ -26,21 +26,71 @@ public sealed partial class CarryArm : ContentEnemy, IPlayerInputEffect
     public override bool UsesGenericController => Encounter == null;
     public override int ControllerAge => Encounter?.Age ?? base.ControllerAge;
 
+    internal const string Deck = "CarryArmDeck";
+    internal const string Carrier = "CarryArmCarrier";
+    private const string Hull = "CarryArmHull";
+    public override byte? OriginalObjectPriority => UsesGenericController ? base.OriginalObjectPriority : (byte)2;
+    public override byte? OriginalObjectPalette => UsesGenericController ? base.OriginalObjectPalette : (byte)6;
+    protected override byte? OriginalObjectQueue => UsesGenericController ? base.OriginalObjectQueue : (byte)8;
+
+    public bool TryGetForegroundPage(int layer, out SpriteSheet.Frame frame, out Vector origin)
+    {
+        frame = null!;
+        origin = default;
+        if (Encounter is not { Phase: >= CarryArmPhase.LoweringScreen and <= CarryArmPhase.RaisingScreen } arm ||
+            Engine.GetSpriteSheetByName(Hull) is not { } sheet)
+            return false;
+        // $07:B325. The first visible SNES scanline reads scroll Y + 1.
+        origin = (0x1400, 0x500 - (arm.ScreenY & 255) - 1);
+        frame = sheet.GetFrameSequence("Original")[layer];
+        return true;
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Idle", "Original");
+    }
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        var assembly = typeof(CarryArm).Assembly;
+        Engine.PrecacheCarryArmHull(assembly, Hull, "Objects/X3/CarryArmHull.bin");
+        Engine.PrecacheObjectGroup(assembly, Deck, "Objects/X3/CarryArmDeck.bin", maxWidth: 144);
+        Engine.PrecacheObjectGroup(assembly, Carrier, "Objects/X3/CarryArmCarrier.bin");
+        Engine.CallPrecacheAction<CarryArmLink>();
+        Engine.CallPrecacheAction<CarryArmFragment>();
+        Engine.CallPrecacheAction<CarryArmRotor>();
+        Engine.CallPrecacheAction<CarryArmTransport>();
         Engine.CallPrecacheAction<CarryArmPayload>();
         Engine.PrecacheEntityAssets<MetaCapsule>();
     }
 
+    // $3C:CE4B has a single arena placement. Keep other uses on their
+    // existing idle sheet, including imports with stage controllers off.
+    private bool AtArena => Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 1 &&
+        Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
+        Origin.X.Floor() == 0x1390 && Origin.Y.Floor() == 0x580;
+
+    protected override void OnCreateResources()
+    {
+        // Animation.Initialize caches the sequence. Choose the bank before
+        // the first animation is constructed, including a restored binding.
+        if ((Encounter != null || AtArena) && Engine.GetSpriteSheetByName(Deck) != null)
+        {
+            SpriteSheetName = Deck;
+            PaletteName = null;
+            SetAnimationNames("Original");
+            InitialAnimationName = "Original";
+        }
+        base.OnCreateResources();
+    }
+
     protected override void OnSpawn()
     {
-        // $3C:CE4B contains one X3 enemy 0F. The arena coordinates and
-        // player commands are stage-specific, so other placements stay inert.
-        if (Encounter == null && Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 1 &&
-            Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
-            Origin.X.Floor() == 0x1390 && Origin.Y.Floor() == 0x580)
+        if (Encounter == null && AtArena)
         {
             Encounter = new CarryArmEncounter();
             Arena = new CarryArmArena();
@@ -54,6 +104,22 @@ public sealed partial class CarryArm : ContentEnemy, IPlayerInputEffect
             Kill();
             return;
         }
+        SpawnFacedToPlayer = MirrorAnimationFromDirection = false;
+        if (Arena is { } arena)
+        {
+            // $07:B3AD allocates before the arena scroll, initially in
+            // queue 0C. Only the integer words of both slots are replaced.
+            var link = Engine.CreateX3SmallEffect<CarryArmLink>((CarryArmEncounter.BodyX, Encounter.LinkY));
+            Encounter.RetainFractions(Origin.Y, link?.Origin.Y ?? FixedSingle.ZERO);
+            if (link != null)
+            {
+                arena.Link = Engine.Entities.GetReferenceTo(link);
+                link.Owner = Engine.Entities.GetReferenceTo(this);
+                link.Spawn();
+            }
+        }
+        SetCurrentAnimationByName("Original", 0);
+        Animating = false;
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
         Velocity = Vector.NULL_VECTOR;
@@ -72,7 +138,7 @@ public sealed partial class CarryArm : ContentEnemy, IPlayerInputEffect
         Visible = arm.Phase is >= CarryArmPhase.Lowering and <= CarryArmPhase.Raising;
         if (Visible)
         {
-            Origin = (CarryArmEncounter.BodyX, arm.BodyY);
+            Origin = (Origin.X + (CarryArmEncounter.BodyX - Origin.X.Floor()), arm.BodyY);
             Velocity = (0, FixedSingle.FromSubpixels(-arm.VerticalSpeed));
         }
         else
@@ -145,6 +211,12 @@ public sealed class CarryArmEncounter
         linkSpeed = -0x50;
         BodyY = 0x548;
         LinkY = 0x560;
+    }
+
+    internal void RetainFractions(FixedSingle body, FixedSingle link)
+    {
+        BodyY += body - body.Floor();
+        LinkY += link - link.Floor();
     }
 
     public void Advance(int cameraLeft)

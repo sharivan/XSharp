@@ -13,6 +13,8 @@ public sealed class CarryArmArena
     internal EntityReference<Player>? Player;
     internal EntityReference<CarryArmPayload>? First, Second;
     internal EntityReference<MetaCapsule>? Capsule;
+    internal EntityReference<CarryArmLink>? Link;
+    internal List<EntityReference<CarryArmTransport>> Transports = [];
     internal Box PriorBounds, CurrentBounds;
     internal bool OwnsBounds, Scripted, OwnsLayers;
     internal SpriteLayerMode PriorPlayerLayer;
@@ -123,23 +125,7 @@ public sealed partial class CarryArm
                 arena.Scripted = false;
                 break;
             case CarryArmRequest.SpawnCarrier:
-                // $07:9FA4 chooses the transport X before $07:9F28 tries the
-                // projectile pool. A failed reservation still consumes this roll.
-                var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
-                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
-                int startX = Engine.Camera.Left.Floor() + (Engine.RNG.NextValue() & 255);
-                if (pool is { Pool.HasFree: false } || !Engine.Entities.TryCreate<CarryArmPayload>(out var payload))
-                    return;
-                var child = payload.Target;
-                child.Owner = Engine.Entities.GetReferenceTo(this);
-                child.SecondBay = encounter.FirstPayloadActive;
-                // $07:9FA4..9FFA and $07:A113/A20C. The attachment is 24
-                // pixels below the carrier. The payload adds another 42.
-                child.Origin = (startX, Engine.Camera.Top.Floor() - 96 + CarryArmPayload.Offset);
-                pool?.ReserveX3Projectile(child);
-                if (child.SecondBay) arena.Second = payload;
-                else arena.First = payload;
-                child.Spawn();
+                SpawnCarrier(arena, encounter.FirstPayloadActive);
                 break;
             case CarryArmRequest.SpawnCapsule:
                 if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
@@ -174,6 +160,53 @@ public sealed partial class CarryArm
         }
     }
 
+    private void SpawnCarrier(CarryArmArena arena, bool secondBay)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
+            !CameraEventSpawner.TryCreateX3Enemy<CarryArmTransport>(Origin, out var head))
+            return;
+
+        // $07:9FA4 chooses X before allocating the claw and projectile.
+        // Exhausting either pool must not give that random draw back.
+        int x = Engine.Camera.Left.Floor() + (Engine.RNG.NextValue() & 255);
+        var start = new Vector(x, Engine.Camera.Top.Floor() - 96);
+        head.Origin += start - head.Origin.RoundToFloor();
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
+        CarryArmRotor? rotor = null;
+        if (!CameraEventSpawner.TryCreateX3Enemy<CarryArmTransport>(start + (0, 24), out var claw) ||
+            pool is { Pool.HasFree: false } ||
+            (rotor = Engine.CreateX3SmallEffect<CarryArmRotor>(start)) == null ||
+            !Engine.Entities.TryCreate<CarryArmPayload>(out var payload))
+        {
+            // Kill releases a reserved slot only after the spawn request.
+            head.Spawn();
+            head.Kill();
+            claw?.Spawn();
+            claw?.Kill();
+            rotor?.Spawn();
+            rotor?.Kill();
+            return;
+        }
+
+        var cargo = payload.Target;
+        head.Rotor = Engine.Entities.GetReferenceTo(rotor);
+        head.Owner = claw.Owner = cargo.Owner = Engine.Entities.GetReferenceTo(this);
+        head.SecondBay = cargo.SecondBay = secondBay;
+        head.Claw = Engine.Entities.GetReferenceTo(claw);
+        head.Cargo = claw.Cargo = payload;
+        claw.Head = rotor.Owner = cargo.Transport = Engine.Entities.GetReferenceTo(head);
+        cargo.Origin = start + (0, 24 + 42);
+        pool?.ReserveX3Projectile(cargo);
+        if (secondBay) arena.Second = payload;
+        else arena.First = payload;
+        arena.Transports.RemoveAll(t => !Active(t.Target));
+        arena.Transports.Add(claw.Head);
+        head.Spawn();
+        claw.Spawn();
+        rotor.Spawn();
+        cargo.Spawn();
+    }
+
     private static void RestoreLayers(CarryArmArena arena)
     {
         // $07:B212 restores the values when the arm starts rising. The player
@@ -199,6 +232,10 @@ public sealed partial class CarryArm
             arena.Player = null;
             arena.First?.Target?.Kill();
             arena.Second?.Target?.Kill();
+            arena.Link?.Target?.Kill();
+            arena.Link = null;
+            foreach (var head in arena.Transports) head.Target?.Kill();
+            arena.Transports.Clear();
             arena.Capsule?.Target?.Kill();
             arena.First = arena.Second = null;
             arena.Capsule = null;

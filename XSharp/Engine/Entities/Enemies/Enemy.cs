@@ -275,7 +275,9 @@ public abstract partial class Enemy : Sprite
             crystal.ReflectionSoundGame=SoundGame;
             crystal.Reflect();damage=0;return false;
         }
-        if (ReflectShots)
+        int reaction = CommonX3Damage(attacker, damage);
+        if (reaction == 0) return false;
+        if (ReflectShots || reaction == 0x80)
         {
             if (attacker is Weapon weapon)
             {
@@ -462,8 +464,20 @@ public abstract partial class Enemy : Sprite
         ContactDamage = LegacyContactDamage;
     }
 
+    // X3 $04:CEDC. +$28 is the receiver, independent of the contact
+    // damage at +$26. Row zero redirects columns 07 and 0E to reflection.
+    protected virtual bool UsesX3CommonResistance => false;
+
+    private int CommonX3Damage(Sprite attacker, FixedSingle damage) =>
+        UsesX3CommonResistance && damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: < 38 } attack
+            ? X3BusterDamageData.Common(attack.NativeWeaponIndex) : -1;
+
     protected virtual FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
+        int common = CommonX3Damage(attacker, damage);
+        if (common >= 0) return common == 0x80 ? 0 : common;
+
         if (damage > 0 && UsesX1CommonResistance && attacker is INativeWeaponAttack
             { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
             return X1EnemyDamageData.Common[attack.NativeWeaponIndex];

@@ -833,6 +833,69 @@
                     data.WriteByte((byte)(color >> 8));
                 }
             }
+            else if (Game == "CarryArmHull")
+            {
+                // Stage 01 load $6C supplies the first twelve rows of BG1.
+                // Keep the priority bits, flips and CGRAM selectors. Pack only
+                // referenced characters, including blank 0 and solid color 8.
+                foreach (int address in new[] { 0x0CC426, 0x0CC11E, 0x0CC09E })
+                    data.Write(rom, offset(address), 32);
+                var map = new byte[768];
+                var tiles = new byte[0x7E00];
+                decompress(offset(pointer(0x06F732 + 5 * 0x67)), map);
+                decompress(offset(pointer(0x06F732 + 5 * 0x27)), tiles);
+                var ids = new System.Collections.Generic.List<int>();
+                for (int i = 0; i < map.Length; i += 2)
+                {
+                    int id = map[i] | (map[i + 1] & 3) << 8;
+                    if (!ids.Contains(id)) ids.Add(id);
+                }
+                ids.Sort();
+                data.WriteByte((byte)ids.Count);
+                data.WriteByte((byte)(ids.Count >> 8));
+                foreach (int id in ids)
+                {
+                    if (id == 0 || id == 8)
+                    {
+                        for (int i = 0; i < 32; i++)
+                            data.WriteByte((byte)(id == 8 && i >= 16 && (i & 1) != 0 ? 255 : 0));
+                    }
+                    else
+                        data.Write(tiles, (id - 16) * 32, 32);
+                }
+                for (int i = 0; i < map.Length; i += 2)
+                {
+                    int packed = ids.IndexOf(map[i] | (map[i + 1] & 3) << 8);
+                    data.WriteByte((byte)packed);
+                    data.WriteByte((byte)((map[i + 1] & 0xFC) | (packed >> 8)));
+                }
+            }
+            else if (Game == "CarryArmDeck" || Game == "CarryArmCarrier")
+            {
+                bool deck = Game == "CarryArmDeck";
+                int entry = 0x06F730 + 5 * (deck ? 0x2B : 0x07);
+                int count = deck ? 7 : 25;
+                var raw = new byte[word(entry + 5)];
+                decompress(offset(pointer(entry + 2)), raw);
+                var tiles = new byte[32 * (deck ? 52 : 32)];
+                // $2B is two 15-tile rows and two 4-tile rows on a 16-wide page.
+                for (int i = 0; i < raw.Length / 32; i++)
+                {
+                    int index = i + (!deck || i < 15 ? 0 : i < 30 ? 1 : i < 34 ? 2 : 14);
+                    Array.Copy(raw, i * 32, tiles, index * 32, 32);
+                }
+                data.WriteByte((byte)count);
+                data.WriteByte(0);
+                data.WriteByte((byte)tiles.Length);
+                data.WriteByte((byte)(tiles.Length >> 8));
+                data.Write(tiles, 0, tiles.Length);
+                data.Write(rom, offset(deck ? 0x0CE748 : 0x0CE548), 32);
+                for (int pose = 0; pose < count; pose++)
+                {
+                    int start = offset(pointer((deck ? 0x0D9266 : 0x0D8A05) + 3 * pose));
+                    data.Write(rom, start, 1 + 4 * rom[start]);
+                }
+            }
             else if (Game == "Genjibo")
             {
                 // Stage 01 set 04 scatters resource $5E into two nine-tile
@@ -1088,6 +1151,9 @@
                 : Game == "MagnaQuartz" ? "6D83EB3AD534EAD08CC26A75978CF9BA9DD138EAEFA0F493240ECABDFC6327D0"
                 : Game == "FortressDialogue" ? "0F5B2E20814B66DC1D62C3B599B4CD6F212953464EF2A55D06069A5AFA584427"
                 : Game == "SeaCanthllerLight" ? "67398021FE38C61BF0E79322AA9A69A10D6963F633768A06E8AE0BD6B67CD00D"
+                : Game == "CarryArmDeck" ? "6F9812C7AFBCA8B9D606860A90A703BADC8BC0C082C004C7C0B5975A51B61E9C"
+                : Game == "CarryArmCarrier" ? "A7EF930BC6926997303FE0BF323BC4DC43C707D6D1CDF13E450F0B7D4026EC35"
+                : Game == "CarryArmHull" ? "53E6DA730E06A594D236D98BE14364DBAC52BD214A6C882880D62467E0D82987"
                 : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
                 : Game == "ShurikeinGeometry" ? "5D4FD380814F85F53C30265066FBB1C87B8B828986CB1A64D106A29011BCA637"
                 : Game == "ChopRegisterGeometry" ? "EDC0A443493D3DFE49B9269ECE5B2112A85668231D6FDFE3BE445504BB3157E2"
@@ -1141,7 +1207,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

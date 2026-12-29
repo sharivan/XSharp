@@ -15,6 +15,195 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData("CarryArmHull", 3106)]
+    [InlineData("CarryArmDeck", 1819)]
+    [InlineData("CarryArmCarrier", 1577)]
+    public void CarryArmLoadsTheStageOnePagesAndMovingParts(string resource, int size)
+    {
+        using var source = typeof(CarryArm).Assembly.GetManifestResourceStream($"Objects/X3/{resource}.bin");
+        Assert.NotNull(source);
+        Assert.Equal(size, source.Length);
+    }
+
+    private void InstallCarryArmPages()
+    {
+        foreach (string key in new[] { "CarryArmHull", "CarryArmDeck", "CarryArmCarrier" })
+        {
+            using var input = typeof(CarryArm).Assembly.GetManifestResourceStream($"Objects/X3/{key}.bin")!;
+            var group = key == "CarryArmHull" ? BaseEngine.ReadCarryArmHull(input)
+                : BaseEngine.ReadObjectGroup(input, maxWidth: key == "CarryArmDeck" ? 144 : 96);
+            var sheet = new MemorySheet();
+            var sequence = sheet.AddFrameSquence("Original");
+            foreach (var f in group.Frames)
+            {
+                Assert.Contains(f.Pixels, pixel => pixel != 0);
+                sequence.AddFrame(new Box(0, 0, f.Width, f.Height), new Box(-f.X, -f.Y, f.Width, f.Height));
+            }
+            var sheets = Get<List<SpriteSheet>>("spriteSheets");
+            Get<Dictionary<string, int>>("spriteSheetsByName")[key] = sheets.Count;
+            sheets.Add(sheet);
+        }
+    }
+
+    [Fact]
+    public void CarryArmScrollUsesBothBg1PrioritiesAndHidesItsLinkUnderTheHull()
+    {
+        InstallCarryArmPages();
+        var (arm, player) = SpawnCarryArmArena();
+        engine.Camera.SetOrigin((0x1480, 0x580), false);
+        Assert.False(arm.TryGetForegroundPage(1, out _, out _));
+        TickCarryArm(arm, 4);
+        Assert.Equal(1, player.Layer);
+        Assert.False(arm.Visible);
+        Assert.True(arm.TryGetForegroundPage(1, out var high, out var start));
+        Assert.Equal(new Vector(5120, 1183), start);
+        Assert.Equal((FixedSingle)256, high.BoundingBox.Width);
+        Assert.Equal((FixedSingle)88, high.BoundingBox.Height);
+        Assert.True(arm.TryGetForegroundPage(0, out var low, out _));
+        Assert.Equal((FixedSingle)8, low.BoundingBox.Width);
+        Assert.Equal((FixedSingle)8, low.BoundingBox.Height);
+        TickCarryArm(arm, 95);
+        Assert.True(arm.TryGetForegroundPage(1, out _, out var last));
+        Assert.Equal(new Vector(5120, 1278), last);
+        Assert.False(arm.Visible);
+        TickCarryArm(arm);
+        CompleteSpawns();
+        Assert.True(arm.TryGetForegroundPage(1, out _, out var deployed));
+        Assert.Equal(new Vector(5120, 1279), deployed);
+        var link = Assert.Single(engine.Entities.OfType<CarryArmLink>());
+        Assert.Equal("CarryArmDeck", arm.SpriteSheetName);
+        Assert.Equal("Original", arm.CurrentAnimationName);
+        Assert.Equal((FixedSingle)144, arm.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal(0, arm.CurrentAnimation.CurrentFrame);
+        Assert.Equal(1, link.CurrentAnimation.CurrentFrame);
+        Assert.Equal<byte?>(8, arm.ReleasedQueue);
+        Assert.Equal<byte?>(6, link.ReleasedQueue);
+        Assert.Equal<byte?>(2, link.OriginalObjectPriority);
+        Assert.Equal<byte?>(2, arm.OriginalObjectPriority);
+        Assert.Equal<byte?>(6, arm.OriginalObjectPalette);
+        Assert.Equal<byte?>(6, link.OriginalObjectPalette);
+        Assert.Equal(0, link.Layer);
+        TickCarryArm(arm, 141);
+        link.PreThink();
+        link.DoFrame();
+        link.PostThink();
+        Assert.Equal(new Vector(5312, 1422), arm.Origin);
+        Assert.Equal(new Vector(5312, 1419.75), link.Origin);
+        arm.Kill();
+        Assert.True(link.MarkedToRemove);
+    }
+
+    [Fact]
+    public void CarryArmKeepsTheTwoIndependentSlotFractionsDuringDeployment()
+    {
+        var arm = new CarryArmEncounter();
+        arm.Reset(1280);
+        // Slot $E98 retained 80 and $1858 retained 90 in the natural entry.
+        arm.RetainFractions(1408.5, 1376.5625);
+        AdvanceCarryArm(arm, 100);
+        Assert.Equal((FixedSingle)1352.5, arm.BodyY);
+        Assert.Equal((FixedSingle)1376.5625, arm.LinkY);
+        AdvanceCarryArm(arm, 139);
+        Assert.Equal(CarryArmPhase.Lowering, arm.Phase);
+        Assert.Equal((FixedSingle)1422, arm.BodyY);
+        Assert.Equal((FixedSingle)1420, arm.LinkY);
+        AdvanceCarryArm(arm, 1);
+        Assert.Equal(CarryArmPhase.Deployed, arm.Phase);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CarryArmSixLemonsDestroyTheAttachedBlockWithoutStoppingTheCarrier(bool nativeSlots)
+    {
+        var (arm, _) = SpawnCarryArmArena();
+        PrepareEnemyExplosion();
+        var pool = nativeSlots ? EnableX3ProjectileSlots() : null;
+        engine.Camera.SetOrigin((0x1480, 0x580), false);
+        TickCarryArm(arm, 241);
+        engine.RNG.UpdateSeed(165);
+        TickCarryArm(arm, 137);
+        CompleteSpawns();
+        var block = Assert.Single(engine.Entities.OfType<CarryArmPayload>());
+        var head = Assert.IsType<CarryArmTransport>(block.Transport!.Target);
+        var claw = Assert.IsType<CarryArmTransport>(head.Claw!.Target);
+        var rotor = Assert.Single(engine.Entities.OfType<CarryArmRotor>());
+        Assert.Equal(new Vector(5286, 1184), head.Origin);
+        Assert.Equal(new Vector(0, 2), head.Velocity);
+        Assert.Equal(2, block.ContactDamage.Floor());
+        Assert.Equal(48, block.Hitbox.Width.Floor());
+        Assert.Equal(48, block.Hitbox.Height.Floor());
+        foreach (var part in new Sprite[] { head, claw, rotor, block })
+        {
+            Assert.Equal(1, part.Layer);
+            Assert.Equal<byte?>(3, part.OriginalObjectPriority);
+            Assert.Equal<byte?>(4, part.ReleasedQueue);
+            Assert.Equal<byte?>((byte)(part == block ? 6 : 5), part.OriginalObjectPalette);
+        }
+        if (nativeSlots)
+        {
+            Assert.Equal(0xD18, head.CameraEventSlotAddress);
+            Assert.Equal(0xD58, claw.CameraEventSlotAddress);
+            Assert.Equal(0x1318, block.CameraEventSlotAddress);
+            Assert.Equal(7, pool!.FreeCount);
+        }
+        TickCarryArm(block, 56);
+        Assert.Equal(new Vector(5286, 1296), head.Origin);
+        Assert.Equal(9, head.Pose);
+        TickCarryArm(block, 10);
+        Assert.Equal(new Vector(5296, 1296), head.Origin);
+        Assert.True(block.AcceptShots);
+        TickCarryArm(block, 54);
+        Assert.Equal(new Vector(5296, 1350), head.Origin);
+        Assert.Equal(new Vector(5296, 1374), claw.Origin);
+        Assert.Equal(new Vector(5296, 1416), block.Origin);
+        Assert.Equal(24, claw.Pose);
+        Assert.False(block.Released);
+        var attack = engine.Entities.Create<EscanailAttack>().Target;
+        attack.Spawn();
+        CompleteSpawns();
+        foreach (int hp in new[] { 15, 12, 9, 6, 3, 0 })
+        {
+            TickCarryArm(block);
+            attack.Hurt(block, 1);
+            Assert.Equal(hp, block.Health.Floor());
+            Assert.Equal(18, head.Health.Floor());
+            Assert.Equal(18, claw.Health.Floor());
+        }
+        Assert.True(block.MarkedToRemove);
+        Assert.Equal(6, engine.Entities.OfType<CarryArmFragment>().Count());
+        Assert.False(head.MarkedToRemove);
+        Assert.False(rotor.MarkedToRemove);
+        TickCarryArm(arm);
+        Assert.False(arm.Encounter!.FirstPayloadActive);
+        if (nativeSlots) Assert.Equal(8, pool!.FreeCount);
+        void Advance(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                TickCarryArm(head);
+                if (!claw.MarkedToRemove) TickCarryArm(claw);
+            }
+        }
+        Advance(53);
+        Assert.False(head.Open);
+        Advance(1);
+        Assert.True(head.Open);
+        Advance(3);
+        Assert.Equal(22, claw.Pose);
+        Advance(4);
+        Assert.Equal(23, claw.Pose);
+        Advance(9);
+        Assert.Equal(24, claw.Pose);
+        Assert.Equal(new Vector(5296, 1334), head.Origin);
+        Assert.Equal(new Vector(0, -2), head.Velocity);
+        Advance(62);
+        Assert.True(head.MarkedToRemove);
+        Assert.True(claw.MarkedToRemove);
+        Assert.True(rotor.MarkedToRemove);
+    }
+
     [Fact]
     public void CarryArmWithoutStageServicesPreservesTheIdleContract()
     {
@@ -292,7 +481,8 @@ public partial class CommonEnemyIntegrationTests
         Set("partition", new Partition<Entity>(new Box(0, 0, 6144, 2048), 8, 24));
         Prepare(typeof(CarryArm));
         Prepare(typeof(MetaCapsule));
-        foreach (var type in new[] { typeof(CarryArmPayload), typeof(MetaCapsuleShot) })
+        foreach (var type in new[] { typeof(CarryArmPayload), typeof(CarryArmLink), typeof(CarryArmTransport),
+            typeof(CarryArmFragment), typeof(CarryArmRotor), typeof(MetaCapsuleShot) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
                 new PrecacheAction(type) { Called = true };
 
@@ -329,6 +519,17 @@ public partial class CommonEnemyIntegrationTests
     {
         for (int i = 0; i < count; i++)
         {
+            if (actor is CarryArmPayload { Transport.Target: { Alive: true, MarkedToRemove: false } head })
+            {
+                // Pool $1318 runs first and reads the preceding claw signal.
+                actor.PreThink();
+                actor.DoFrame();
+                actor.PostThink();
+                TickCarryArm(head);
+                if (head.Claw?.Target is { Alive: true, MarkedToRemove: false } claw)
+                    TickCarryArm(claw);
+                continue;
+            }
             actor.PreThink();
             actor.DoFrame();
             actor.PostThink();
@@ -464,6 +665,8 @@ public partial class CommonEnemyIntegrationTests
         CompleteSpawns();
         var first = Assert.Single(engine.Entities.OfType<CarryArmPayload>());
         Assert.False(first.SecondBay);
+        Assert.True(first.AcceptShots);
+        Assert.True(first.CheckTouchingEntities);
         Assert.Equal(2, first.CurrentAnimation.CurrentFrame);
         Assert.Equal((FixedSingle) 48, first.CurrentAnimation.CurrentFrameBoundingBox.Width);
         Assert.Equal((FixedSingle) 18, first.Health);
@@ -473,6 +676,10 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i < 320 && first.Origin != new Vector(0x14B0, 0x588); i++)
             TickCarryArm(first);
         TickCarryArm(first, 59);
+        Assert.True(first.AcceptShots);
+        Assert.False(first.Released);
+        TickCarryArm(first);
+        Assert.True(first.Transport!.Target.Open);
         Assert.False(first.Released);
         TickCarryArm(first);
         Assert.Equal(new Vector(0x14B0, 0x588), first.Origin);

@@ -603,3 +603,9 @@ guard, destruction order and ship transfer through the whiteout. From `tools/par
 set to the local USA image to execute the original routines as well.
 See the [Crush Crawfish reference](../parity/cloud-reviews/x3-crawfish.md)
 for the instrumented intervals and the separate mounted fixture.
+
+### Blast Hornet aircraft
+
+Run `dotnet test XSharp.Tests -c Release --filter 'FullyQualifiedName~CarryArm|FullyQualifiedName~MetaCapsule'`.
+The [aircraft reference](../parity/cloud-reviews/x3-hornet-cargo.md) lists
+two additional private BSNES capture checks and their coverage limits.

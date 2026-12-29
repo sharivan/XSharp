@@ -46,14 +46,14 @@ public abstract partial class BaseEngine
         var warp=Editing ? null : ActiveCrystalWarp;
         if (scanlinePass == null || Editing || warp?.Active != true && !TryStageForegroundOffsets(crystalScrollRows))
         {
-            World.RenderForeground(layer);
+            DrawForegroundPages(layer);
             return;
         }
         var destination=GetRenderTarget(0);
         try
         {
             SetRenderTarget(0,scanlinePass.RenderTarget);Clear(Color.Transparent);
-            World.RenderForeground(layer);
+            DrawForegroundPages(layer);
             SetRenderTarget(0,destination);
             if (warp?.Active == true) warp.CopyOffsets(crystalScrollRows);
             DrawTextureWithVerticalScroll(scanlinePass,crystalScrollRows,(float)Camera.Height);
