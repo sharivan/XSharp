@@ -75,6 +75,8 @@ public sealed class X2SelectedStage
         {
             Lives = source.Lives,
             NativeStageVariant = source.Route.Variant,
+            X2HunterRooms = new((byte) (Handoff.Hunters.First & 0x7F),
+                (byte) (Handoff.Hunters.Second & 0x7F), (byte) (Handoff.Hunters.Third & 0x7F)),
             Shoryuken = (progress[0x1FB1 - Origin] & 0x80) != 0
         };
         for (int i = 0; i < 3; i++)

@@ -15,6 +15,18 @@ public sealed class X2StageCampaign : CampaignGameManager
     private int? firstSpawnLives;
     public X2SelectedStage? Selection { get; private set; }
 
+    /// <summary>Current $1FD6..$1FD8, including room changes since the
+    /// selection. The original handoff itself stays immutable.</summary>
+    public X2HunterPositions Hunters
+    {
+        get
+        {
+            byte Slot(X2Hunter hunter) => (byte) (Context.X2HunterRooms[hunter] |
+                ((Context.ZeroParts & X2HunterRooms.Part(hunter)) != 0 ? 128 : 0));
+            return new(Slot(X2Hunter.Agile), Slot(X2Hunter.Serges), Slot(X2Hunter.Violen));
+        }
+    }
+
     public X2StageCampaign(string id, IEnumerable<LevelDefinition> levels, string initialLevel)
         : base(id, levels, initialLevel)
     {

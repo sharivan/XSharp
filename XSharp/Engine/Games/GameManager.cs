@@ -259,6 +259,9 @@ public sealed class CampaignContext : SessionContext
     {
         get; set;
     }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public X2HunterRooms X2HunterRooms { get; set; }
+
     /// <summary>X2's recovered Zero parts ($1FD6/$1FD7/$1FD8 bit 7). This does not enable Zero as a playable character.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public X2ZeroParts ZeroParts
@@ -269,6 +272,8 @@ public sealed class CampaignContext : SessionContext
     public override void Validate()
     {
         base.Validate();
+        if (!X2HunterRooms.Valid)
+            throw new InvalidDataException("Invalid X2 Hunter room assignment.");
         if (DefeatedMavericks == null || DefeatedMavericks.Any(entry => !Enum.IsDefined(entry.Key) || entry.Value == null ||
             entry.Value.Any(stage => stage is < 1 or > 8)) ||
             (ZeroParts & ~X2ZeroParts.All) != 0 || CompletedStages == null || CompletedStages.Any(string.IsNullOrWhiteSpace))
