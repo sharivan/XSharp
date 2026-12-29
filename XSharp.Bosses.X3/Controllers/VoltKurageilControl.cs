@@ -4,7 +4,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
 
-public enum KurageilPhase { Approach, Fill, Tracking, Opening, Volley, Cooldown, Closing, Returning, Defeated }
+public enum KurageilPhase { Approach, Fill, Tracking, Opening, Volley, Cooldown, Closing, Returning, Defeated, Transition, Entrance }
 public enum KurageilPort { None, UpperLeft, UpperRight, Bottom, LowerLeft, LowerRight }
 public enum KurageilShot { None, Homing, Spiral, Returning }
 public readonly record struct KurageilStep(KurageilShot Shot = KurageilShot.None, int Index = 0,
@@ -24,6 +24,13 @@ public sealed class VoltKurageilControl
     public int Fill { get; private set; }
     public int Timer { get; private set; }
     public int Frame => animation.Frame;
+
+    // Upper-port closing submits the pre-advance OBJ, even on the
+    // visit that restores the idle BG2 page and clears the live port.
+    [XSharp.Serialization.NamedSnapshotOnly] private KurageilPort closingPort;
+    [XSharp.Serialization.NamedSnapshotOnly] private int closingFrame;
+    public KurageilPort SubmittedPort => closingPort != KurageilPort.None ? closingPort : Port;
+    public int SubmittedFrame => closingPort != KurageilPort.None ? closingFrame : Frame;
     public bool Fighting => Phase is >= KurageilPhase.Tracking and < KurageilPhase.Defeated;
 
     // $3C:BE48 copies runs of VRAM words. Every close must undo the
@@ -84,19 +91,35 @@ public sealed class VoltKurageilControl
     public void Defeat()
     {
         Phase = KurageilPhase.Defeated;
-        Port = KurageilPort.None;
+        closingPort = Port = KurageilPort.None;
     }
+
+    // $3C:B659 starts the room transition once the entrance cue is
+    // accepted. The SPC transfer itself is outside the gameplay clock.
+    public static VoltKurageilControl EnterChamber() => new() { Phase = KurageilPhase.Entrance, Timer = 32 };
 
     public KurageilStep Advance(Vector player, Func<int, bool, int> read, bool returned = false)
     {
+        closingPort = KurageilPort.None;
         bool bottom = Port == KurageilPort.Bottom;
         bool lower = Port is KurageilPort.LowerLeft or KurageilPort.LowerRight;
         bool end = (animation.Flags & 0x80) != 0;
         switch (Phase)
         {
+            case KurageilPhase.Entrance:
+                if (Timer > 0) Timer--;
+                else Phase = KurageilPhase.Approach;
+                break;
             case KurageilPhase.Approach:
                 // $3C:B708 waits until the forced walk crosses $11F8.
-                if (player.X.Floor() > 248) { Phase = KurageilPhase.Fill; Timer = 2; }
+                if (player.X.Floor() > 248) { Phase = KurageilPhase.Transition; Timer = 32; }
+                break;
+            case KurageilPhase.Transition:
+                // $3C:B729 installs all five attachments before the
+                // transition. $3C:B763 starts the fill on the next pass.
+                if (Timer > 0) { Timer--; break; }
+                Phase = KurageilPhase.Fill;
+                Timer = 2;
                 break;
             case KurageilPhase.Fill:
                 if (--Timer != 0) break;
@@ -146,6 +169,11 @@ public sealed class VoltKurageilControl
                 Phase = KurageilPhase.Closing;
                 break;
             case KurageilPhase.Closing:
+                if (Port is KurageilPort.UpperLeft or KurageilPort.UpperRight)
+                {
+                    closingPort = Port;
+                    closingFrame = Frame;
+                }
                 if (!end) { animation.Advance(0x3F0000, read); break; }
                 return Close();
             case KurageilPhase.Returning:

@@ -43,7 +43,7 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
         Engine.PrecacheEntityAssets<KurageilAttachment>();
         Engine.PrecacheEntityAssets<VoltKurageilShot>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
-        Engine.PrecacheNativeMusic(OriginalGame.X3, 0x1A);
+        Engine.PrecacheNativeMusic(OriginalGame.X3, 0x27, 0x1A);
     }
 
     internal static int Read(int address, bool single)
@@ -66,7 +66,7 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        Control = new();
+        Control = VoltKurageilControl.EnterChamber();
         returned = false;
         Room = new(Origin.X.Floor() & ~255, Origin.Y.Floor() & ~255);
         PlaceWithoutCollision(Room + Control.Position(KurageilPort.None));
@@ -76,7 +76,9 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
         var player = Engine.Player;
         player.InputLocked = player.Invincible = true;
         player.StopMoving();
-        player.WalkTo(new(Room.X + 249, player.Origin.Y), null);
+        // $3C:B627. This boss owns the entrance and therefore bypasses
+        // the shared door cue. $3C:B7B0 selects battle only after fill.
+        if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x27);
     }
 
     protected override void DoPhysics() { }
@@ -106,12 +108,17 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
         int fill = Control.Fill;
         if (previous == KurageilPhase.Approach && player.ScriptedWalking) return;
         var step = Control.Advance(player.Origin - Room, Read, returned);
+        if (previous == KurageilPhase.Entrance)
+        {
+            if (Control.Phase == KurageilPhase.Approach)
+                player.WalkTo(new(Room.X + 249, player.Origin.Y), null);
+            return;
+        }
         if (previous == KurageilPhase.Approach)
         {
             if (Control.Phase == previous) return;
             player.Origin = new(Room.X + 248, player.Origin.Y);
             player.StopMoving();
-            HealthHUD.Visible = true;
             foreach (var port in Enum.GetValues<KurageilPort>())
                 if (port != KurageilPort.None) KurageilAttachment.Attach(this, port);
         }
@@ -122,6 +129,8 @@ public sealed class VoltKurageil : Boss, IBackgroundScrollSource
             SetCurrentAnimationByName("Original", patch < 5 ? patch + 1 : 0);
             Animating = false;
         }
+        if (previous == KurageilPhase.Transition && Control.Phase == KurageilPhase.Fill)
+            HealthHUD.Visible = true;
         if (Control.Fill != fill) InitializeHealth(Control.Fill);
         // $3C:B792 and $3C:B932 write the requested camera minimum
         // ($1E78). Keep the room trigger's other three edges intact.
@@ -230,9 +239,9 @@ public sealed class KurageilAttachment : Sprite
         }
         PlaceWithoutCollision(boss.Room + boss.Control.Position(Port));
         Direction = Port is KurageilPort.UpperRight or KurageilPort.LowerRight ? Direction.RIGHT : Direction.LEFT;
-        Visible = boss.Control.Port == Port;
+        Visible = boss.Control.SubmittedPort == Port;
         if (!Visible) return;
-        SetCurrentAnimationByName("Original", boss.Control.Frame + (Port >= KurageilPort.LowerLeft ? 19 : 0));
+        SetCurrentAnimationByName("Original", boss.Control.SubmittedFrame + (Port >= KurageilPort.LowerLeft ? 19 : 0));
         Animating = false;
     }
 }

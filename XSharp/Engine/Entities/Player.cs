@@ -1639,7 +1639,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         jumping = false;
         baseHSpeed = Physics.WalkingSpeed;
 
-        if (CrossingBossDoor || teleporting || Dying)
+        if (CrossingBossDoor || teleporting || Dying || X3WalkAcrossGap && scriptedDrop == ScriptedDrop.Falling)
             return;
 
         if (!spawning)
@@ -2363,6 +2363,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
             return;
         }
+        if (AdvanceScriptedDrop()) return;
         // $81:8568 samples the fall gun before $856B tests the previous
         // floor contact. The first landing visit can then jump or walk.
         byte? x1FallGun = Falling ? GetX1ControllerGunPose() : null;
@@ -4695,6 +4696,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             AdvanceIceWait();
             return;
         }
+        if (X3WalkAcrossGap && scriptedDrop != ScriptedDrop.None)
+        {
+            if (scriptedDrop == ScriptedDrop.Falling && !Engine.Paused)
+            {
+                ResetExternalVelocity();
+                base.DoPhysics();
+            }
+            return;
+        }
         if (HoldDoorLanding || resumeDoorIdle) return;
         if (CrossingBossDoor)
         {
@@ -4912,8 +4922,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
-        // X3 $04:9D95 and $04:93B8 reach $02:D6F8 with +$1E = $40.
-        if (x3VictoryFallStep || iceWait == IceWait.Falling && EncounterHeld)
+        // X3 $04:9D95, $04:93B8 and $04:A15C reach $02:D6F8 with +$1E = $40.
+        if (x3VictoryFallStep || iceWait == IceWait.Falling && EncounterHeld ||
+            scriptedDrop == ScriptedDrop.Falling && X3WalkAcrossGap)
         {
             Velocity = (0, Velocity.Y + FixedSingle.FromSubpixels(0x40));
             return Velocity;
@@ -5370,6 +5381,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void WalkTo(Vector dest, Action onWalkingEnd)
     {
+        scriptedDrop = ScriptedDrop.None;
         ScriptedWalking = true;
         ScriptedWalkingLeft = dest.X < Origin.X;
         ScriptedWalkingDestination = dest;

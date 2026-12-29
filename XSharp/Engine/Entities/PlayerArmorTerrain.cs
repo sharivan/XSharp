@@ -101,7 +101,7 @@ public partial class Player
         // the standing script on the following visit without advancing it.
         bool holdIdle = (x3WalkIdlePending || x3IdleInitializing) && Standing &&
             (!Shooting || UsesX3GroundPresentation);
-        if (armorHeadMotionStopped || GigaCrushInvulnerable || holdIdle)
+        if (armorHeadMotionStopped || GigaCrushInvulnerable || holdIdle || HoldScriptedWalkFrame)
             Animating = false;
         try
         {

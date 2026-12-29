@@ -27,13 +27,52 @@ public sealed class VoltKurageilTests
         return single ? Packet[i] : Packet[i] + (Packet[i + 1] << 8);
     }
 
+    [Fact]
+    public void EntranceWaitsForTheRoomTransitionBeforeStartingTheWalk()
+    {
+        var c = VoltKurageilControl.EnterChamber();
+        Assert.Equal(32, c.Timer);
+        for (int i = 1; i <= 32; i++)
+        {
+            var step = c.Advance(new(249, 160), Read);
+            Assert.Equal(0, step.Sound);
+            Assert.False(step.Started);
+            Assert.Equal(KurageilPhase.Entrance, c.Phase);
+            Assert.Equal(32 - i, c.Timer);
+            Assert.Equal(0, c.Fill);
+            Assert.False(c.Fighting);
+        }
+        c.Advance(new(249, 160), Read);
+        Assert.Equal(KurageilPhase.Approach, c.Phase);
+        Assert.Equal(0, c.Timer);
+    }
+
     private static VoltKurageilControl Start()
     {
         var c = new VoltKurageilControl();
         c.Advance(new(248, 160), Read);
         Assert.Equal(KurageilPhase.Approach, c.Phase);
         c.Advance(new(249, 160), Read);
+        Assert.Equal(KurageilPhase.Transition, c.Phase);
+        Assert.Equal(32, c.Timer);
+        Assert.False(c.Fighting);
+        // $3C:B729 installs the five ports before the 32-visit transition.
+        for (int i = 1; i <= 32; i++)
+        {
+            var step = c.Advance(default, Read);
+            Assert.Equal(0, step.Sound);
+            Assert.False(step.Started);
+            Assert.Equal(KurageilPhase.Transition, c.Phase);
+            Assert.Equal(32 - i, c.Timer);
+            Assert.Equal(0, c.Fill);
+            Assert.False(c.Fighting);
+        }
+        var enter = c.Advance(default, Read);
+        Assert.Equal(0, enter.Sound);
+        Assert.False(enter.Started);
         Assert.Equal(KurageilPhase.Fill, c.Phase);
+        Assert.Equal(2, c.Timer);
+        Assert.Equal(0, c.Fill);
         for (int i = 1; i <= 64; i++)
         {
             var step = c.Advance(default, Read);
@@ -44,6 +83,29 @@ public sealed class VoltKurageilTests
         Assert.True(c.Advance(default, Read).Started);
         Assert.Equal(30, c.Timer);
         return c;
+    }
+
+    // Check the attachment submitted on each visit
+    // independently of the post-script state and the BG2 patch.
+    [Theory]
+    [InlineData(-8, KurageilPort.UpperLeft, 0)]
+    [InlineData(0, KurageilPort.UpperRight, 1)]
+    public void UpperPortSubmitsItsLastPoseBeforeRetiring(int dx, KurageilPort port, int patch)
+    {
+        var c = Start();
+        for (int i = 0; i < 29; i++) c.Advance(new(256, 170), Read);
+        for (int tick = 0; tick <= 295; tick++)
+        {
+            var step = c.Advance(new(256 + dx, 279), Read);
+            int? transfer = tick switch { 0 => patch, 294 => patch + 5, _ => null };
+            Assert.Equal(transfer, step.Patch);
+            Assert.Equal(tick == 67 ? KurageilShot.Spiral : KurageilShot.None, step.Shot);
+            Assert.Equal(tick < 294 ? port : KurageilPort.None, c.Port);
+            Assert.Equal(tick < 295 ? port : KurageilPort.None, c.SubmittedPort);
+            if (tick == 295) continue;
+            int image = tick < 66 ? tick / 6 : tick < 234 ? 11 : 10 - (tick - 234) / 6;
+            Assert.Equal(image, c.SubmittedFrame);
+        }
     }
 
     [Theory]
