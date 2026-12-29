@@ -29,6 +29,7 @@ internal sealed partial class FortressArmorControl
         Combat = new IntroArmorCombat(new RoadAttackerArrival(origin));
         Retired = progress is 2 or 3;
         Waiting = !Retired;
+        if (Waiting) Combat.Pose(0, 8);
         Entered = false;
         Queue = Hold = 4;
         Delay = 0;
@@ -49,6 +50,8 @@ internal sealed partial class FortressArmorControl
         {
             if (scroll != effectiveLeft) return default;
             Entered = true;
+            // $83:E929 selects the opening pose again on the dialogue path.
+            if (progress != 1) Combat.Pose(0, 8);
             return new(Talk: progress != 1);
         }
         if (windowBusy) return default;

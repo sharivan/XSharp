@@ -122,7 +122,11 @@ internal sealed partial class FortressAmbushControl
                 if (window == 3) Step = 4;
                 break;
             case 4:
-                if (window != 4) break;
+                if (window != 4)
+                {
+                    Tick();
+                    break;
+                }
                 Step = 6;
                 Select(17);
                 Tick();
