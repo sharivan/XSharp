@@ -2901,8 +2901,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                     else if (!TopLadderClimbing && !TopLadderDescending)
                                     {
-                                        Velocity = new Vector(0, -EffectiveLadderSpeed);
-                                        CurrentAnimation?.Start();
+                                        if (X2LadderAscentBlocked())
+                                        {
+                                            Velocity = Vector.NULL_VECTOR;
+                                            CurrentAnimation?.Stop();
+                                        }
+                                        else
+                                        {
+                                            Velocity = new Vector(0, -EffectiveLadderSpeed);
+                                            CurrentAnimation?.Start();
+                                        }
                                     }
                                 }
                             }
@@ -3699,6 +3707,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         mountOrigin = Origin;
         return false;
+    }
+
+    // $08:B32E..B34D samples the live map before applying upward
+    // speed. $B399 holds the pose when the step was suppressed. The
+    // top-rung transition and jump release have their own tests.
+    private bool X2LadderAscentBlocked()
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !CheckCollisionWithWorld || NoClip)
+            return false;
+        int row = (Origin.Y.Floor() - 22) >> 4;
+        var map = Engine.World.ForegroundLayout.GetMapAtCell(row, Origin.X.Floor() >> 4);
+        return map != null && (byte)map.CollisionData >= 0x33;
     }
 
     private bool IsCenteredOnTopLadder()

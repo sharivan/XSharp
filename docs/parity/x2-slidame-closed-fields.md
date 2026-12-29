@@ -223,3 +223,27 @@ restore during motion and teardown, inspection of the arm layering and
 the moving seams, and a frame-time comparison with scene meshes active.
 The closed-field tests do not establish full parity of all actor slots,
 random drops, camera movement or player states over a complete stage.
+
+## The rewritten cell above the ladder
+
+B37 and B38 include a return up the shaft after the arms have closed it.
+The original X2 ladder controller samples the live foreground at the
+previous integer player X and Y minus 22. At `$08:B337`, a tile code
+of at least `$33` skips the upward speed store. This probe uses raw
+map coordinates. Applying the world offset a second time changes the
+sample at a row boundary.
+
+The first 24 Up inputs reach the same positions. The 24th still reads
+`$13` and moves up by 376/256. On the next visit the cell is `$3B`.
+The engine used to apply another upward step. The first wrong visits
+were 340 in opening event 56, 389 in fortress event 55 and 410 in
+fortress event 40. Holding Up now keeps the ladder pose and zero vertical
+speed. Jump can release X and the next fall step is 64/256.
+
+`SlidameChecksTheRewrittenCellBeforeAscending` covers each approach with
+both 26 and 64 Up inputs. All six comparisons first failed. Each digest
+uses the uninterrupted positions, both stored velocities, action, health
+and three map cells through the two Jump inputs. All 2,416 visits now
+agree with the CPU projections. The 61 managed Slidame cases include
+these six. This check leaves moving-wall crushes and ledge approaches
+outside the sampled routes open.
