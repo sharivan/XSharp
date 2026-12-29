@@ -19,7 +19,7 @@ public sealed class X3AcidBurstWeapon : X3SpecialWeapon, INativeWeaponAttack
 {
     [Precache] internal new static void Precache() => Engine.PrecacheAcidBurstArt();
 
-    private enum State { Travel, Dissolving, Splash, Hit }
+    private enum State { Travel, Dissolving, Splash, Hit, SplashContact, Cleanup }
     private State state;
     private NativeSpriteAnimation animation = new();
     private long launched;
@@ -281,7 +281,19 @@ public sealed class X3AcidBurstWeapon : X3SpecialWeapon, INativeWeaponAttack
         }
         animation.Advance(0x3F0000, Engine.ReadAcidBurst);
         SyncPose();
-        if ((animation.Flags & 128) != 0 && animation.Remaining == 1) Kill();
+        if ((animation.Flags & 128) != 0 && animation.Remaining == 1) FinishImpact();
+    }
+
+    private void FinishImpact()
+    {
+        // $01:92BC..92C7. A lethal response can still be replaced by
+        // the enemy sweep between the cleanup request and the release.
+        if (Damage <= 0) Kill();
+        else
+        {
+            state = State.Cleanup;
+            Visible = false;
+        }
     }
 
     protected override void OnThink()
@@ -296,6 +308,8 @@ public sealed class X3AcidBurstWeapon : X3SpecialWeapon, INativeWeaponAttack
         age++;
         if (state == State.Travel) Travel();
         else if (state == State.Dissolving) Dissolve();
+        else if (state == State.Cleanup) Kill();
+        else if (state == State.SplashContact) FinishImpact();
         else AdvanceImpact();
     }
 
@@ -320,8 +334,28 @@ public sealed class X3AcidBurstWeapon : X3SpecialWeapon, INativeWeaponAttack
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        if (Part == AcidPart.Splash) Damage = 0;
-        else Impact();
+        // $04:CF3D..CF60. A surviving receiver spends this record.
+        // A kill changes its routine but leaves +$30 clear even when
+        // another record of the same volley is also available.
+        bool spent = enemy.Invincible || damage < enemy.Health;
+        if (Part == AcidPart.Splash)
+        {
+            // $01:95FC sends an initialized splash to $01:9270.
+            state = State.SplashContact;
+            if (spent) Damage = 0;
+        }
+        else if (Part == AcidPart.Droplet)
+        {
+            // $01:9453..945D keeps the current flight script on enemy
+            // contact. Only terrain ($01:944C) selects the new script.
+            state = State.Hit;
+            if (spent) Damage = 0;
+        }
+        else
+        {
+            Impact();
+            if (!spent) Damage = GetBaseDamage();
+        }
     }
     public override void Reflect()
     {
