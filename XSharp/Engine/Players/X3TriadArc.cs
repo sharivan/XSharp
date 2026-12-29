@@ -107,13 +107,13 @@ internal sealed class X3TriadArc
         Routine = 10;
     }
 
-    public void Step(X3TriadNode.Input input)
+    public void Step(X3TriadNode.Input input, bool interrupted = false)
     {
         Sound = null;
         ScatterRequested = false;
         if (Routine == 0) return;
         if (Routine == 10) { Routine = 0; Visible = false; return; }
-        if (Phase != 6 && !input.Linked)
+        if (interrupted || Phase != 6 && !input.Linked)
         {
             ScatterRequested = true;
             End();

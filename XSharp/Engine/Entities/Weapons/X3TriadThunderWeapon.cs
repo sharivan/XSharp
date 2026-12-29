@@ -26,6 +26,8 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
     private long initializedFrame;
     private int castTicks;
     private bool started;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool interrupted;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public X3TriadThunderWeapon Leader { get => leader; set => leader = Engine.Entities.GetReferenceTo(value); }
     public byte Actor { get; set; }
@@ -79,6 +81,7 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
     {
         base.OnSpawn();
         initializedFrame = Engine.FrameCounter;
+        interrupted = false;
         Layer = PlayerOwner.Layer;
         KillOnOffscreen = CheckCollisionWithSolidSprites = AutoAdjustOnTheFloor = false;
         CheckCollisionWithWorld = Actor == 0x0F;
@@ -125,16 +128,18 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
         if (initializedFrame == Engine.FrameCounter) return;
         if (PlayerOwner is not { Alive: true, Dying: false } player) { Kill(); return; }
         var camera = Engine.Camera;
+        bool response = interrupted;
+        interrupted = false;
         switch (Actor)
         {
             case 9:
-                node.Step(Sample(), Engine.RNG, Engine.DebitTriadRepeat);
+                node.Step(Sample(), Engine.RNG, Engine.DebitTriadRepeat, response);
                 if (node.Routine == 0) { Kill(); return; }
                 if (node.ArcRequested is int index)
                     Engine.SpawnTriadPart(player, 0x1B, index, this, node.Flipped);
                 break;
             case 0x1B:
-                arc.Step(Sample());
+                arc.Step(Sample(), response);
                 if (arc.ScatterRequested) Engine.ScatterTriadArc(arc, Layer);
                 if (arc.Routine == 0) { Kill(); return; }
                 break;
@@ -145,6 +150,7 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
                 else started = player.Landed;
                 var pose = CastPose;
                 bool valid = !interrupted && pose.HasValue && CanUseArm(player, BaseEngine.TriadThunderWeaponId);
+                if (response) field.Interrupt();
                 field.Step(valid, pose?.Flags == 0x20, camera.Center);
                 Play(field.Sound);
                 if (field.Routine == 0) { Kill(); return; }
@@ -152,6 +158,14 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
                 shake.Advance();
                 break;
             case 0x0F:
+                if (response)
+                {
+                    // $01:B40C handles modes 4, 6 and 8 alike. It queues
+                    // retirement without closing a lethal shot's gate.
+                    ground.End();
+                    Visible = false;
+                    return;
+                }
                 var parent = Leader;
                 bool release = parent?.CastPose?.Flags == 0x40;
                 // $01:B2E0 resolves the 4x4 probe immediately. Sweep down from
@@ -214,9 +228,32 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
     protected override Box GetHitbox() => arc?.Hitbox ?? field?.Hitbox ?? ground?.Hitbox ?? new Box((0, 0), (-13, -15), (13, 15));
     protected override Box GetCollisionBox() => Actor == 0x0F ? new((0, 0), (-2, -2), (2, 2)) : GetHitbox();
-    public override bool CanHit(Enemy enemy) => Damage > 0 &&
+    // $04:CC5C rejects a missing descriptor before any overlap.
+    // A point inside a receiver is not a valid hitbox.
+    public override bool CanHit(Enemy enemy) => Damage > 0 && arc?.HitboxAddress != 0 &&
         (Actor != 0x12 || !enemy.IgnoresTriadThunderField) && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        base.OnHit(enemy, damage);
+        // $04:CF4E closes a surviving receiver's shot immediately.
+        // $04:CF60 leaves the next receiver eligible in the same sweep.
+        if (damage > 0 && !enemy.Invincible && damage >= enemy.Health)
+        {
+            if (ground != null) interrupted = true;
+            return;
+        }
+        interrupted = true;
+        Damage = 0;
+    }
+
+    public override void Reflect()
+    {
+        interrupted = true;
+        // The $12 column bypasses $04:CFFE for the rest of this scan.
+        if (field == null) Damage = 0;
+    }
+
     protected override void DoPhysics() { }
 }

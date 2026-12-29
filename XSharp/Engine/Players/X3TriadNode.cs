@@ -103,7 +103,7 @@ internal sealed class X3TriadNode
         }
     }
 
-    public void Step(Input input, RNG rng, System.Func<bool> debitRepeat)
+    public void Step(Input input, RNG rng, System.Func<bool> debitRepeat, bool interrupted = false)
     {
         Sound = null;
         ArcRequested = null;
@@ -111,6 +111,14 @@ internal sealed class X3TriadNode
         if (Routine == 0) return;
         if (Routine == 10) { Routine = 0; Visible = false; return; }
         if (input.Cancel) { Routine = 10; return; }
+        if (interrupted)
+        {
+            // $01:9CD0 enters $9B7E without the ordinary player delta.
+            linkLost = true;
+            Discharge(rng);
+            Draw(input);
+            return;
+        }
         switch (Phase)
         {
             case 0:

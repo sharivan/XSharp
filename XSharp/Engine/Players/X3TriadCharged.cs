@@ -52,6 +52,10 @@ internal sealed class X3TriadField
         Origin = Vector.NULL_VECTOR;
     }
 
+    // $04:CF4E clears action, not the field clock. A later $20 marker
+    // must select action two before another $01:B1EC can open the gate.
+    public void Interrupt() => Released = CanDamage = false;
+
     public void Step(bool casting, bool marker, Vector cameraCenter)
     {
         Sound = null;
@@ -110,7 +114,7 @@ internal sealed class X3TriadGround
         animation.Set(11, 10);
     }
 
-    private void End()
+    public void End()
     {
         Routine = 10;
         Phase = 0;
