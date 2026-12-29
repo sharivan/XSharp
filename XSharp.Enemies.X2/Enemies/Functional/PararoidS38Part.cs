@@ -10,6 +10,7 @@ namespace XSharp.Enemies.X2;
 internal sealed class PararoidS38Part : Sprite
 {
     protected override byte? OriginalObjectQueue => 4;
+    protected override int? ObjectSubmissionIndex => PararoidS38Components.SubmissionIndex(Motion?.Subtype);
     internal static EnemyDefinition Data
     {
         get;

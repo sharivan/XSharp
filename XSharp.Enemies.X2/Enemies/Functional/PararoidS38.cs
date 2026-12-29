@@ -68,6 +68,25 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
     internal Vector ChassisOffset => Entrance == PararoidS38Entrance.Underground ? (32, 144) : (46, 92);
 
     // A separate entity preserves the body layout for older save states.
+    [NamedSnapshotOnly] private byte? objectQueue;
+    protected override byte? OriginalObjectQueue => objectQueue ?? base.OriginalObjectQueue;
+
+    // $00:D859 tests the integer anchor before packing the component.
+    // Parts can extend onto the picture while the anchor is still outside.
+    internal static bool RequestsDraw(Vector origin)
+    {
+        var scroll = Engine.Camera.EventScroll;
+        return X2ActorCulling.IsInsideDrawWindow(origin.X.Floor(), origin.Y.Floor(), scroll.X.Floor(), scroll.Y.Floor());
+    }
+
+    private void SelectQueue(byte? queue)
+    {
+        if (objectQueue == queue)
+            return;
+        objectQueue = queue;
+        RefreshObjectOrder();
+    }
+
     [NotSerializable] private PararoidS38Assembly? assembly;
     [NotSerializable] private PararoidS38Arena? arena;
     [NotSerializable] private PararoidS38Junk? junk;
@@ -108,6 +127,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Engine.PrecacheEntityAssets<PararoidS38Part>();
         Engine.PrecacheEntityAssets<PararoidS38CenterVisual>();
         Engine.PrecacheEntityAssets<PararoidS38Limb>();
+        Engine.PrecacheEntityAssets<PararoidS38Panel>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Common");
@@ -122,12 +142,14 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        SelectQueue(null);
         if (!MatchesEncounterPlacement ||
             Engine.CurrentLevelPackage is not { Game: OriginalGame.X2, Stage: 1 } package ||
             !package.Entries["level.json"].TryGetProperty("sourceSha1", out var revision) ||
             !string.Equals(revision.GetString(), Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase))
             return;
 
+        SelectQueue(0);
         if (Entrance == PararoidS38Entrance.Underground)
         {
             second = Engine.Entities.Create<PararoidS38SecondEncounter>().Target;
@@ -183,6 +205,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         {
             if (Arena is { CombatReady: false } attaching)
             {
+                SelectQueue(6);
                 attaching.AdvanceAttachment(this, Origin);
                 rebuilt.Advance(this, presentAssembledBody: false);
                 if (attaching.CombatReady)
@@ -208,6 +231,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         {
             if (Arena is { CombatReady: false } attaching)
             {
+                SelectQueue(6);
                 attaching.AdvanceAttachment(this, opening.Placement);
                 if (Junk == null)
                 {
@@ -233,6 +257,15 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
             base.UpdateController();
             return;
         }
+        // $01:C374 creates the stationary 14/00 and its children on the
+        // first visit. Only $01:C693 starts its wake timer, after landing.
+        if (Junk == null && Engine.Entities.Count < Consts.MAX_ENTITIES)
+        {
+            junk = Engine.Entities.Create<PararoidS38Junk>().Target;
+            junk.Initialize(this, opening.Placement);
+            junk.Spawn();
+        }
+        Junk?.PresentParked();
         if (opening.Phase == PararoidS38OpeningPhase.Waiting && Arena == null)
         {
             RequestArenaLock(opening.Placement);
@@ -250,7 +283,10 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Origin = opening.Origin;
         Velocity = opening.Velocity;
         Direction = Direction.RIGHT;
-        Visible = true;
+        // $01:C347 reads +$2C after the landing timer changes. Zero
+        // submits the last full-size pose even on an odd logic tick.
+        Visible = RequestsDraw(Origin) && (opening.Phase != PararoidS38OpeningPhase.Settling ||
+            (X2EnemyFactories.EnsureDispatcher(Engine).CurrentLogicCounter & 1) == 0);
         SetCurrentAnimationByName("Original", opening.Animation.Frame);
         Animating = false;
         if (cue != 0)
@@ -326,6 +362,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
 
     private void StartFreeController()
     {
+        SelectQueue(0);
         if (Free == null)
         {
             free = Engine.Entities.Create<PararoidS38Free>().Target;
@@ -381,18 +418,20 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
             // $01:C440 releases X and creates type 14/02 in this update.
             Origin = placement + ChassisOffset;
             Velocity = Vector.NULL_VECTOR;
-            Visible = true;
+            Visible = RequestsDraw(Origin);
             Animating = false;
             SetCurrentAnimationByName("Original", 50);
             Arena!.ReleasePlayer();
             junk = Engine.Entities.Create<PararoidS38Junk>().Target;
             junk.Initialize(this, placement);
             junk.Spawn();
+            junk.PresentParked();
             started = true;
             return;
         }
         if (Arena is { CombatReady: false } attaching)
         {
+            SelectQueue(6);
             attaching.AdvanceAttachment(this, placement);
             Junk!.Advance(this, presentAssembledBody: false);
             if (attaching.CombatReady)

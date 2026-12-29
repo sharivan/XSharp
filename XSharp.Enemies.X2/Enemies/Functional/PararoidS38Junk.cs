@@ -35,7 +35,7 @@ internal sealed class PararoidS38Junk : Entity
         return Box.EMPTY_BOX;
     }
 
-    internal void Advance(PararoidS38 body, bool presentAssembledBody)
+    private PararoidS38Components? EnsureComponents()
     {
         var components = Engine.Entities.OfType<PararoidS38Components>()
             .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Chassis.Target == this);
@@ -44,9 +44,36 @@ internal sealed class PararoidS38Junk : Entity
             components = Engine.Entities.Create<PararoidS38Components>().Target;
             components.Initialize(this, Motion.Origin);
             components.Spawn();
+            // $04:84AE and $04:84C9 are optional allocations, in that order.
+            for (int i = 0; i < 2 && Engine.Entities.Count < Consts.MAX_ENTITIES; i++)
+            {
+                var cover = Engine.Entities.Create<PararoidS38Panel>().Target;
+                cover.Initialize(this, latch: i == 1);
+                cover.Spawn();
+            }
         }
+        return components;
+    }
+
+    private void OpenCovers(bool opening)
+    {
+        foreach (var cover in Engine.Entities.OfType<PararoidS38Panel>()
+            .Where(actor => !actor.MarkedToRemove && actor.Chassis.Target == this))
+            cover.Advance(opening);
+    }
+
+    internal void PresentParked()
+    {
+        EnsureComponents()?.Advance(Motion.Origin, Motion.Facing, (byte)Motion.Pose);
+        OpenCovers(opening: false);
+    }
+
+    internal void Advance(PararoidS38 body, bool presentAssembledBody)
+    {
+        var components = EnsureComponents();
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var previousOrigin = Motion.Origin;
+        var previousFacing = Motion.Facing;
         bool previouslyFighting = Motion.Fighting;
         int playerX = Engine.Player?.PixelOrigin.X.Floor() ?? Motion.Origin.X.Floor();
         byte cue = Motion.Advance(playerX, Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter,
@@ -55,6 +82,7 @@ internal sealed class PararoidS38Junk : Entity
             body.PlayJunkCue(cue);
         if (!Motion.Retired)
             components?.Advance(Motion.Origin, Motion.Facing, (byte) Motion.Pose, dispatcher.CurrentLogicCounter);
+        OpenCovers(opening: true);
         if (!presentAssembledBody)
             return;
 
@@ -64,7 +92,10 @@ internal sealed class PararoidS38Junk : Entity
         body.Origin = (writesBack ? Motion.Origin : previousOrigin).RoundToFloor() +
             (body.Origin - body.PixelOrigin);
         body.Velocity = Motion.Dismantling ? Vector.NULL_VECTOR : Motion.Velocity;
-        body.Direction = Motion.Facing;
+        // The parasite ran before the chassis. All seven parts use the
+        // new direction this visit, the parasite samples it on the next.
+        body.Direction = previousFacing;
+        body.Visible = PararoidS38.RequestsDraw(body.Origin);
         UpdateBodyPose(body);
     }
 
@@ -75,6 +106,9 @@ internal sealed class PararoidS38Junk : Entity
         foreach (var components in Engine.Entities.OfType<PararoidS38Components>()
             .Where(actor => actor.Chassis?.Target == this).ToArray())
             components.Kill();
+        foreach (var cover in Engine.Entities.OfType<PararoidS38Panel>()
+            .Where(actor => actor.Chassis?.Target == this).ToArray())
+            cover.Kill();
         base.OnDeath();
     }
 

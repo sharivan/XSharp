@@ -10,6 +10,7 @@ namespace XSharp.Enemies.X2;
 internal sealed class PararoidS38CenterVisual : Sprite
 {
     protected override byte? OriginalObjectQueue => 4;
+    protected override int? ObjectSubmissionIndex => PararoidS38Components.SubmissionIndex(motion?.Subtype);
     internal static EnemyDefinition Data
     {
         get;
@@ -54,7 +55,7 @@ internal sealed class PararoidS38CenterVisual : Sprite
         previousPose = pose;
         Direction = facing;
         Sync();
-        Visible = true;
+        Visible = PararoidS38.RequestsDraw(Origin);
     }
 
     private void Sync()

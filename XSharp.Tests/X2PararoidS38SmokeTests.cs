@@ -10,9 +10,42 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private (PararoidS38Junk Chassis, PararoidS38Components Components) PreparePararoidPieces()
+    private (PararoidS38Junk Chassis, PararoidS38Components Components) PreparePararoidPieces(bool draw = false)
     {
         Prepare(typeof(PararoidS38));
+        PreparePararoidProjection();
+        var body = engine.Entities.Create<PararoidS38>().Target;
+        var chassis = engine.Entities.Create<PararoidS38Junk>().Target;
+        chassis.Initialize(body, (100, 100));
+        chassis.Spawn();
+        if (draw)
+            engine.CompleteGameplaySpawns();
+        else
+        {
+            chassis.NotifySpawn();
+            chassis.PostSpawn();
+        }
+        var components = engine.Entities.Create<PararoidS38Components>().Target;
+        components.Initialize(chassis, (100, 100));
+        components.Spawn();
+        if (draw)
+            engine.CompleteGameplaySpawns();
+        else
+        {
+            components.NotifySpawn();
+            components.PostSpawn();
+        }
+        components.Advance((100, 100), Direction.LEFT, 2);
+        if (draw)
+            engine.CompleteGameplaySpawns();
+        else
+            CompleteSpawns();
+        return (chassis, components);
+    }
+
+    private void PreparePararoidProjection()
+    {
+        PrepareFacingSprite<PararoidS38Panel>(PararoidS38Panel.Sheet, "Original", 3);
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
         foreach (var type in new[] { typeof(PararoidS38Junk), typeof(PararoidS38Components),
             typeof(PararoidS38Part), typeof(PararoidS38CenterVisual), typeof(PararoidS38Limb) })
@@ -26,20 +59,32 @@ public partial class CommonEnemyIntegrationTests
             sheets.Add(sheet);
             Get<Dictionary<string, int>>("precachedPalettesByName")[data.Key] = 0;
         }
-        var body = engine.Entities.Create<PararoidS38>().Target;
-        var chassis = engine.Entities.Create<PararoidS38Junk>().Target;
-        chassis.Initialize(body, (100, 100));
-        chassis.Spawn();
-        chassis.NotifySpawn();
-        chassis.PostSpawn();
-        var components = engine.Entities.Create<PararoidS38Components>().Target;
-        components.Initialize(chassis, (100, 100));
-        components.Spawn();
-        components.NotifySpawn();
-        components.PostSpawn();
-        components.Advance((100, 100), Direction.LEFT, 2);
-        CompleteSpawns();
-        return (chassis, components);
+    }
+
+    private (PararoidS38, X2ActorDispatcher) PreparePararoidEntry(bool limited, bool underground = false)
+    {
+        PrepareX2CameraPool(limited);
+        var definition = Prepare(typeof(PararoidS38));
+        int left = underground ? 3840 : 2816;
+        int top = underground ? 1792 : 256;
+        var package = X2EncounterTerrain("01", new Box(left, top, 256, 256));
+        var placement = package.Entries["events/native.json"][underground ? 118 : 62];
+        Assert.Equal(0x12, placement.GetProperty("id").GetInt32());
+        var origin = new Vector(placement.GetProperty("x").GetInt32(), placement.GetProperty("y").GetInt32());
+        var actor = engine.Entities.Create<PararoidS38>(
+            definition.PlacementParameters(placement.GetProperty("subtype").GetUInt16(), origin)).Target;
+        var player = Target();
+        player.Origin = (left + 74, top + 176);
+        engine.Camera.LeftTop = (left, top);
+        Set("cameraConstraints", new List<Vector>());
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        foreach (var type in new[] { typeof(PararoidS38Arena), typeof(PararoidS38Assembly),
+            typeof(PararoidS38SecondEncounter), typeof(PararoidS38Armor) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        PreparePararoidProjection();
+        actor.Spawn();
+        engine.CompleteGameplaySpawns();
+        return (actor, X2EnemyFactories.EnsureDispatcher(engine));
     }
 
     [Fact]
@@ -237,22 +282,7 @@ public partial class CommonEnemyIntegrationTests
     [Fact]
     public void PararoidS38BreaksOnlyTheCentralTubeAtTheEndOfTheCrackAnimation()
     {
-        PrepareX2CameraPool(false);
-        var definition = Prepare(typeof(PararoidS38));
-        var package = X2EncounterTerrain("01", new Box(2816, 256, 256, 256));
-        var placement = package.Entries["events/native.json"][62];
-        Assert.Equal(0x12, placement.GetProperty("id").GetInt32());
-        var origin = new Vector(placement.GetProperty("x").GetInt32(), placement.GetProperty("y").GetInt32());
-        var actor = engine.Entities.Create<PararoidS38>(definition.PlacementParameters(0, origin)).Target;
-        var player = Target();
-        player.Origin = (2890, 432);
-        engine.Camera.LeftTop = (2816, 256);
-        Set("cameraConstraints", new List<Vector>());
-        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
-        foreach (var type in new[] { typeof(PararoidS38Arena), typeof(PararoidS38Assembly) })
-            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
-        actor.Spawn();
-        engine.CompleteGameplaySpawns();
+        var (actor, _) = PreparePararoidEntry(false);
         var opening = Assert.IsType<PararoidS38Assembly>(actor.Assembly).Opening;
         var layout = engine.World.ForegroundLayout;
         void Check(bool broken)

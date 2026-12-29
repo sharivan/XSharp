@@ -9,6 +9,21 @@ namespace XSharp.Enemies.X2;
 internal sealed class PararoidS38Components : Entity
 {
     private static readonly byte[] LimbSubtypes = [0, 6, 8, 10];
+
+    // $04:83CE..84AD allocates these slots in a single pass. $14/04
+    // occupies the center between the two arm pairs. Its tag here matches
+    // the distinct center tag used by PararoidS38ComponentMotion.
+    internal static int? SubmissionIndex(byte? subtype) => subtype switch
+    {
+        0 => 0,
+        2 => 1,
+        6 => 2,
+        0x84 => 3,
+        4 => 4,
+        8 => 5,
+        10 => 6,
+        _ => null
+    };
     internal EntityReference<PararoidS38Junk> Chassis { get; private set; } = null!;
     private Vector[] history = new Vector[4];
     private int cursor;
@@ -82,6 +97,8 @@ internal sealed class PararoidS38Components : Entity
                 part.Motion.Advance(history[(cursor + 3) & 3], pose, pose != previousPose);
             part.Direction = facing;
             part.Sync();
+            if (!Dropping(part.Motion.Subtype))
+                part.Visible = PararoidS38.RequestsDraw(part.Origin);
         }
         bool active = body.Armor is not { } receiver || receiver.Health > 0;
         foreach (byte subtype in LimbSubtypes)
@@ -110,6 +127,8 @@ internal sealed class PararoidS38Components : Entity
                 limb.Direction = facing;
                 limb.SetContactEnabled(active && !falling);
                 limb.Sync();
+                if (!falling)
+                    limb.Visible = PararoidS38.RequestsDraw(limb.Origin);
             }
         }
         previousPose = pose;
