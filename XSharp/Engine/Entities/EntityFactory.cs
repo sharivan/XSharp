@@ -143,12 +143,15 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         return reference is EntityReference<EntityType> referenceT ? referenceT : new EntityProxyReference<EntityType>(reference);
     }
 
-    public EntityReference Create(Type type, dynamic initParams)
+    public EntityReference Create(Type type, dynamic initParams) => CreateCore(type, (object)initParams, optional: false);
+
+    private EntityReference CreateCore(Type type, dynamic initParams, bool optional)
     {
         if (Count >= MAX_ENTITIES)
         {
             string message = $"Cannot create '{type?.Name}': the entity list is full ({Count}/{MAX_ENTITIES}).";
             BaseEngine.Engine.LogWarning(message, "EntityFactory");
+            if (optional) return null;
             throw new EntityCapacityException(message);
         }
 
@@ -158,6 +161,7 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         if (type.IsAbstract)
             throw new ArgumentException($"Type '{type}' is abstract.");
 
+        if (optional && !BaseEngine.Engine.CanSpawnOptionalEntity(type)) return null;
         BaseEngine.Engine.CallPrecacheAction(type);
 
         int index = firstFreeEntityIndex;
@@ -219,15 +223,11 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         return Create<T>(null);
     }
 
-    /// <summary>Optional spawns can fail without exceptions when the pool is full; a warning is still logged.</summary>
+    /// <summary>Decline a full pool or an unprepared declaration before taking a slot.</summary>
     public bool TryCreate<T>(out EntityReference<T> reference, object initParams = null) where T : Entity, new()
     {
-        try
-        {
-            reference = Create<T>(initParams);
-            return true;
-        }
-        catch (EntityCapacityException) { reference = null; return false; }
+        reference = (EntityReference<T>) CreateCore(typeof(T), initParams, optional: true);
+        return reference is not null;
     }
 
     // A rewind can replace this index with a different instance. Old objects

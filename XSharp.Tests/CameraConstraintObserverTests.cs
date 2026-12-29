@@ -540,6 +540,72 @@ public sealed class CameraConstraintObserverTests : IDisposable
         }, policy.RequestedBounds);
     }
 
+    [Theory]
+    [InlineData(4864, 4864, 4608)] // Equal-edge lock in the X2 boss antechamber.
+    [InlineData(4864, 5120, 4864)] // A full viewport is already in world coordinates.
+    [InlineData(4864, 5121, 4865)] // Preserve the first scrollable pixel.
+    [InlineData(2304, 2304, 2048)]
+    public void X2FixedRoomRequestsKeepOneViewportThroughCameraPublication(int left, int right, int scrollRight)
+    {
+        var initial = new X2CameraLimits(left, left, 1792, 1792);
+        var policy = CreatePolicy(initial, initial);
+        engine.Camera.LeftTop = (left, 1792);
+        engine.Player.Origin = (left + 112, 1967);
+        var edges = CameraConstraintEdges.Left | CameraConstraintEdges.Right | CameraConstraintEdges.Top;
+        engine.SetCameraConstraints(new Vector(left + 128, 1952), Array.Empty<Vector>(),
+            new CameraConstraintRequest(left, right, 1792, 0, edges));
+        policy.OnCameraUpdated();
+        var expected = initial with { MaxX = scrollRight };
+        Assert.Equal(expected, policy.RequestedBounds);
+        Assert.Equal(left, engine.Camera.Left.Floor());
+        Assert.Equal(1792, engine.Camera.Top.Floor());
+        policy.BeforePlayerUpdate(engine.Player);
+        policy.OnCameraUpdated();
+        Assert.Equal(expected, policy.RequestedBounds);
+        Assert.Equal(left, engine.CameraConstraintsBox.Left.Floor());
+        Assert.True(engine.CameraConstraintsBox.Width >= engine.Camera.Width);
+        if (right != left) return;
+        Assert.Equal(left - 2, policy.EffectiveBounds.MaxX);
+        policy.OnCameraUpdated();
+        Assert.Equal(left, engine.Camera.Left.Floor());
+        Assert.Equal(left - 2, policy.EffectiveBounds.MaxX);
+
+        // The next door can write just the near edge. A vertical request
+        // on the same update must preserve both horizontal words.
+        engine.Player.Origin = (left + 240, 1967);
+        engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>(),
+            new CameraConstraintRequest(left + 256, 0, 0, 0, CameraConstraintEdges.Left));
+        engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>(),
+            new CameraConstraintRequest(0, 0, 1792, 0, CameraConstraintEdges.Top));
+        policy.OnCameraUpdated();
+        Assert.Equal(expected with { MinX = left + 256 }, policy.RequestedBounds);
+        policy.OnCameraUpdated();
+        Assert.Equal(left + 2, policy.EffectiveBounds.MinX);
+        Assert.Equal(left - 2, policy.EffectiveBounds.MaxX);
+        policy.OnCameraUpdated();
+        Assert.Equal(left + 2, engine.Camera.Left.Floor());
+
+        var effective = policy.EffectiveBounds;
+        var requested = policy.RequestedBounds;
+        policy.CompleteDoorScroll(horizontalScroll: false);
+        Assert.Equal(effective, policy.EffectiveBounds);
+        Assert.Equal(requested, policy.RequestedBounds);
+
+        // Whole box requests clear the directed destination.
+        policy.OnCameraConstraintsRequested(new Box(left, 1792, 512, 224));
+        policy.OnCameraUpdated();
+        Assert.Equal(initial with { MaxX = left + 256 }, policy.RequestedBounds);
+    }
+
+    [Fact]
+    public void X2CameraStillRejectsCrossedWholeBoundsAndVerticalRequests()
+    {
+        var camera = new NativeCameraBoundsControl();
+        Assert.Throws<ArgumentException>(() => camera.Request(new(512, 256, 0, 0)));
+        Assert.Throws<ArgumentException>(() => camera.Request(new(256, 512, 1, 0), allowCrossedX: true));
+        Assert.Throws<ArgumentOutOfRangeException>(() => camera.Request(new(256, -1, 0, 0), allowCrossedX: true));
+    }
+
     [Fact]
     public void AnEqualEffectiveEdgeStillReplacesOnlyThatRequestedDestination()
     {

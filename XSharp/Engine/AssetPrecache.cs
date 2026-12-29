@@ -24,9 +24,54 @@ public abstract partial class BaseEngine
         get; private set;
     }
 
+    private readonly HashSet<Type> warnedOptionalSpawns = new();
+    private bool LevelAssetCacheClosed => LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0;
+
+    private static MethodInfo PrecacheMethod(Type type)
+    {
+        foreach (var method in type.GetMethods(BindingFlags.Static | BindingFlags.Public |
+            BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+        {
+            if (method.GetCustomAttribute<Graphics.PrecacheAttribute>() == null) continue;
+            if (method.GetParameters().Length > 0)
+                throw new Exception("Precache action should have no parameters.");
+            if (method.ReturnType != typeof(void))
+                throw new Exception("Precache action should have void as return type.");
+            return method;
+        }
+        return null;
+    }
+
+    // Only TryCreate callers can already handle a missing entity. Check the
+    // declaration chain before changing the asset graph or allocating a slot.
+    internal bool CanSpawnOptionalEntity(Type type)
+    {
+        if (!LevelAssetCacheClosed) return true;
+        for (var current = type; current != null; current = current.BaseType)
+        {
+            if (precacheActions.TryGetValue(current.AssemblyQualifiedName, out var action))
+            {
+                for (; action != null; action = action.Parent)
+                    if (!action.Called && action.Method != null)
+                        return Skip(action.Type);
+                return true;
+            }
+            if (PrecacheMethod(current) != null) return Skip(current);
+        }
+        return true;
+
+        bool Skip(Type missing)
+        {
+            if (warnedOptionalSpawns.Add(type))
+                ShowInfoMessage($"Skipped {type.Name}. Missing precache for {missing.Name}.",
+                    severity: EngineLogSeverity.Warning);
+            return false;
+        }
+    }
+
     protected internal void RequireAssetPrecache(string asset)
     {
-        if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
+        if (LevelAssetCacheClosed)
             throw new InvalidOperationException($"Asset '{asset}' was not precached. Declare it in the entity's [Precache] method or the level's OnLoaded callback.");
     }
 
@@ -83,6 +128,7 @@ public abstract partial class BaseEngine
     internal void ResetLevelAssetPrecache()
     {
         preparedEntityAssets.Clear();
+        warnedOptionalSpawns.Clear();
         ResetDialogueAssets();
         ResetLevelSpriteAnimations();
         // Keep shared textures and sounds warm. Only invalidate declarations

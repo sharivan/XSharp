@@ -127,9 +127,11 @@ internal static class Program
             var graphicsStartup = DesktopGraphicsSession.Startup(args, graphicsDevices);
             string driverPreference = graphicsStartup.DriverPreference;
             string devicePreference = graphicsStartup.DevicePreference;
+            using var warnings = new Engine.Diagnostics.LocalWarningLog();
             bool initialAdapter = true;
             Action<BaseEngine> configure = engine =>
             {
+                warnings.Attach(engine);
                 engine.MuteAudioOutputOnStartup = args.Any(arg => arg.Equals("--mute", StringComparison.OrdinalIgnoreCase));
                 engine.GraphicsPreferencesResolvedAtStartup = true;
                 engine.ConfigureGraphicsPreferences(driverPreference, devicePreference, graphicsDevices,

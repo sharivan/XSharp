@@ -753,6 +753,8 @@ internal sealed partial class JsonLevelLoader
         PreparePropellerTransfers(engine);
         if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
         {
+            if (graphics.Keys.Any(state => state.ObjectTile == 11))
+                engine.PrepareOstrichSky();
             engine.PrepareOstrichSand();
             engine.PrepareOstrichBands();
         }
