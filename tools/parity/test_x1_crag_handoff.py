@@ -81,6 +81,49 @@ class CragHandoff(unittest.TestCase):
             self.assertEqual((p.word(0xBA6), p.byte(B + 53)), (0x30C, 30))
             self.assertEqual(clock(p), (10, 0xA9DE, 255) if full else (12, 0xA99B, 1))
 
+    def test_both_requests_copy_only_the_integer_words_and_full_throws_do_not_retry(self):
+        for free in (0, 1, 2, 8):
+            p = self.through_reload()
+            slot = 0x1628 - 64 * free
+            for earlier in range(SHOT, slot, 64):
+                p.put(earlier, 0x0100, 2)
+            if free:
+                put_fields(p, slot, {4: 123, 7: 45})
+            for _ in range(30):
+                parent(p)
+            self.assertEqual((p.word(0xBA6), p.byte(B + 53)), (0x30C, 30))
+            if free:
+                self.assertEqual((p.word(slot), p.word(slot + 10), p.word(slot + 12)), (1, 23, B))
+                self.assertEqual((p.byte(slot + 4), p.word(slot + 5), p.byte(slot + 7), p.word(slot + 8)),
+                                 (123, 100, 45, 24))
+            else:
+                self.assertEqual(clock(p), (10, 0xA9DE, 255))
+                continue
+
+            # Force the reply at the caller boundary. The controller test
+            # below covers a real fall and contact in both scheduler orders.
+            p.put(B + 11, 1)
+            p.put(slot, 0, 2)
+            for _ in range(61):
+                parent(p)
+            self.assertEqual(p.word(slot), 0)
+            put_fields(p, slot, {4: 99, 7: 147})
+            if free == 1:
+                p.put(slot, 0x0100, 2)
+            parent(p)
+            self.assertEqual((p.byte(B + 2), clock(p)), (1, (14, 0xA9AD, 1)))
+            if free == 1:
+                self.assertEqual(p.word(slot), 0x100)
+                p.put(slot, 0, 2)
+                for _ in range(25):
+                    parent(p)
+                    self.assertEqual(p.word(slot), 0)
+                self.assertEqual(clock(p), (10, 0xA9DE, 255))
+            else:
+                self.assertEqual((p.word(slot), p.word(slot + 10)), (1, 0x1717))
+                self.assertEqual((p.byte(slot + 4), p.word(slot + 5), p.byte(slot + 7), p.word(slot + 8)),
+                                 (99, 122, 147, 167))
+
     def test_collision_order_preserves_the_cursor_until_the_parent_uses_it(self):
         for child_first in (True, False):
             p = self.through_reload()

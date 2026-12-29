@@ -35,9 +35,18 @@ checks both orders, the script boundaries, RNG cost, saturation and release.
 [X1CragManReviewTests](../../../../XSharp.Tests/X1CragManReviewTests.cs)
 also moves X during the held animation and verifies the integer launch point.
 
-The host still supplies collision geometry, movement limits and player
-availability. The support test moves the actor above a static floor. The
-test does not cover a moving platform or compare all terrain cells. A full
-managed object budget and a full native projectile bank test the same
-failed gate through different allocation limits. Landing effects, the
-complete projectile pool and a live scene comparison remain open.
+The two requests at `$83:D9C1` and `$83:DA45` both enter
+`$82:8358`. The first available 64-byte slot at `$1428..15E8`
+supplies the fractional bytes. The actor replaces only the integer
+coordinates. A failed first search leaves a normal reload countdown.
+A failed outgoing throw does not retry when a slot becomes free later
+in the same animation.
+[X1CragManSlotsTests](../../../../XSharp.Tests/X1CragManSlotsTests.cs)
+covers zero, one, two and eight free slots, reuse after the catch and
+release on retirement. The matching cartridge checks are in
+[`test_x1_crag_handoff.py`](../../../../tools/parity/test_x1_crag_handoff.py).
+
+The host supplies collision geometry, movement limits and player
+availability. The support test moves the actor above a static floor.
+Moving platforms, all terrain cells, landing effects and a live
+whole-scene comparison remain open.

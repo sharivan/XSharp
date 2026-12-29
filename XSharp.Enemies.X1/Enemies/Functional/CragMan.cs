@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
@@ -208,14 +209,8 @@ public sealed class CragMan : ContentEnemy
 
     private void RequestFallingRock()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+        if (!LaunchRock((Origin.X.Floor(), Engine.Camera.Top.Floor() + 8), false, Vector.NULL_VECTOR))
             return;
-        fallingRock = Engine.Entities.Create<CragManRock>();
-        var rock = fallingRock.Target;
-        rock.Origin = (Origin.X.Floor(), Engine.Camera.Top.Floor() + 8);
-        rock.Facing = Direction;
-        rock.Receiver = Engine.Entities.GetReferenceTo(this);
-        rock.Spawn();
         arrival = Arrival.WaitingForRock;
         SetAttackAnimation(7);
     }
@@ -264,15 +259,39 @@ public sealed class CragMan : ContentEnemy
 
     protected override void Fire(Vector target)
     {
+        LaunchRock((Origin.X.Floor() + Direction.GetHorizontalSignal() * 22, Origin.Y.Floor() - 8), true, target);
+    }
+
+    private bool LaunchRock(Vector origin, bool aimed, Vector target)
+    {
+        // Both $83:D9C1 and $83:DA45 use $82:8358. Only the integer
+        // words are overwritten. A failed throw stays latched, while a
+        // failed request returns to the ordinary reload countdown.
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return;
-        CragManRock rock = Engine.Entities.Create<CragManRock>();
-        // $83:DA68..DA7F copies only the integer coordinate words.
-        rock.Origin = (Origin.X.Floor() + Direction.GetHorizontalSignal() * 22, Origin.Y.Floor() - 8);
-        rock.Subtype = 0x17;
+            return false;
+        var bank = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+        if (bank != null && !bank.Pool.HasFree || !Engine.Entities.TryCreate<CragManRock>(out var reference))
+            return false;
+        var rock = reference.Target;
+        rock.Origin = origin;
+        rock.Subtype = aimed ? (byte)0x17 : (byte)0;
         rock.AimTarget = target;
         rock.Facing = Direction;
+        rock.Receiver = aimed ? null : Engine.Entities.GetReferenceTo(this);
         rock.Spawn();
+        if (bank != null)
+        {
+            if (!bank.TryReserveUntilDeath(rock, out var slot))
+            {
+                rock.Kill();
+                return false;
+            }
+            rock.Origin = slot.ApplyFractions(origin);
+        }
+        if (!aimed)
+            fallingRock = reference;
+        return true;
     }
 }
 
