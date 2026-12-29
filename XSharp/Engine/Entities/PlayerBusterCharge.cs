@@ -211,11 +211,12 @@ public partial class Player
 
     // $04:84F5 consumes +$87 bit 2 and selects row $57 directly,
     // bypassing the ordinary choice of shooting row from +$6F.
+    // A selected weapon still consumes this row. Image 27 has no
+    // attachment point, even while the firing timer is active.
     private bool UsesX3DashRecoveryFallRow =>
         Falling && !armorAirDashMotionPrepared && Physics is MegaManX3PhysicsProfile &&
         armorAirDashControl is { Active: false, Upward: false, Game: OriginalGame.X3 } &&
-        Engine.PlayerProfile.SourceGame == OriginalGame.X3 && NativeChargeGame == OriginalGame.X3 &&
-        Engine.SelectedSpecialWeapon == null;
+        Engine.PlayerProfile.SourceGame == OriginalGame.X3 && NativeChargeGame == OriginalGame.X3;
 
     private void ApplyNativeChargePalette()
     {
