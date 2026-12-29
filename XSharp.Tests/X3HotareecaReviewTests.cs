@@ -185,22 +185,29 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(start.X - 0.75, 111.25), body.Origin);
     }
 
-    [Fact]
-    public void HotareecaTerrainUsesTheOuterBoxButTheBodyHitsOnlyAfterMoving()
+    // $06:C8E0 +6 is -8. After the first move $04:C1E5 samples
+    // Y = 91, 51 and 131. The actor origin (Y = 99) is not probed.
+    [Theory]
+    [InlineData(96, false)]
+    [InlineData(80, true)]
+    [InlineData(48, true)]
+    [InlineData(128, true)]
+    public void HotareecaTerrainUsesTheOuterBoxButTheBodyHitsOnlyAfterMoving(int wallY, bool hit)
     {
         Floor();
         var player = CreateX3ContactTarget();
         var body = SpawnHotareeca();
         body.Origin = (104, 100);
-        engine.World.ForegroundLayout.AddMap((48, 96), CollisionData.SOLID);
+        engine.World.ForegroundLayout.AddMap((48, wallY), CollisionData.SOLID);
         player.Origin = (104, 88);
         RunHotareeca(body, 31);
         Assert.Empty(player.Contacts);
         Assert.Equal(new Box(86, 52, 36, 72), body.Hitbox);
         Assert.Equal(new Box(64, 52, 80, 80), body.CollisionBox);
         RunHotareeca(body, 1);
-        Assert.Equal(new Vector(104.25, 99.25), body.Origin);
-        Assert.Equal(new Vector(0.75, -0.75), body.Velocity);
+        Assert.Equal(new Vector(hit ? 104.25 : 103.25, 99.25), body.Origin);
+        // A side hit skips $3D:FA66. Otherwise the upward speed drops by $10.
+        Assert.Equal(new Vector(hit ? 0.75 : -0.75, hit ? -0.75 : -0.6875), body.Velocity);
         Assert.Equal(new[] { 2 }, player.Contacts);
     }
 

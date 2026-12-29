@@ -616,3 +616,11 @@ Run `dotnet test XSharp.Tests -c Release --filter 'FullyQualifiedName~HornetCrat
 The [crate reference](../parity/cloud-reviews/x3-hornet-crates.md) covers
 slot reuse, release timing, wall contact, repeated drops and four
 private BSNES routes. It also records the missing per-piece OAM cutoff.
+
+### X3 conveyor contact
+
+Run `dotnet test XSharp.Tests -c Release --filter 'FullyQualifiedName~Conveyor|FullyQualifiedName~NotorBanger'`.
+The [Blast Hornet reference](../parity/cloud-reviews/x3-conveyors.md)
+tracks the selected floor probe, displacement, wall correction and state
+exceptions. For the 450 original updates set `XSHARP_TEST_HORNET_CONVEYORS`
+to the private capture directory and run `python -m unittest tools.parity.test_x3_conveyors`.

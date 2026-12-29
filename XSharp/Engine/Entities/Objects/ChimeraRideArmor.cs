@@ -1,3 +1,4 @@
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
@@ -360,8 +361,22 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
 
     protected override void DoPhysics()
     {
+        var start = Origin;
+        if (move) base.DoPhysics();
+
+        // $03:94F0 reaches $04:C0F7 on stationary visits too. The rider
+        // receives the corrected integer position in SynchronizeRider.
+        if (Alive && !MarkedToRemove && !Engine.Paused && !StationHeld &&
+            Phase is not (ChimeraState.Suspended or ChimeraState.Exploding) &&
+            CheckCollisionWithWorld && !NoClip && Velocity.Y >= 0)
+        {
+            // $04:C1E5 can restore the same integer X with a new fraction.
+            // Avoid invalidating the collision cache when there was no belt.
+            var corrected = X3ProjectileTerrain.ApplyConveyor(Engine.World.ForegroundLayout, start, Origin, GetCollisionBox(), 10);
+            if (corrected != Origin) Origin = corrected;
+        }
+
         if (!move) return;
-        base.DoPhysics();
         // $03:A5BC: the final zero-X kick has already been integrated.
         // Restore the stored speed only, retaining the integrated Y speed.
         if (recoil == 0 && drillRecoilX is { } resume)

@@ -144,14 +144,16 @@ public partial class Player
 
     // $84:98FA / $08:D557 / $04:C92A displace after the floor
     // correction. The quarter slopes at $84:977D use a whole pixel.
-    private static int ConveyorDisplacement(CollisionData surface) => surface switch
-    {
-        CollisionData.LEFT_CONVEYOR => -128,
-        CollisionData.RIGHT_CONVEYOR => 128,
-        >= CollisionData.LEFT_CONVEYOR_SLOPE_16_12 and <= CollisionData.LEFT_CONVEYOR_SLOPE_4_0 => -256,
-        >= CollisionData.RIGHT_CONVEYOR_SLOPE_12_16 and <= CollisionData.RIGHT_CONVEYOR_SLOPE_0_4 => 256,
-        _ => 0
-    };
+    private int ConveyorDisplacement(CollisionData surface) => Physics is MegaManX3PhysicsProfile
+        ? X3ProjectileTerrain.ConveyorDisplacement(surface)
+        : surface switch
+        {
+            CollisionData.LEFT_CONVEYOR => -128,
+            CollisionData.RIGHT_CONVEYOR => 128,
+            >= CollisionData.LEFT_CONVEYOR_SLOPE_16_12 and <= CollisionData.LEFT_CONVEYOR_SLOPE_4_0 => -256,
+            >= CollisionData.RIGHT_CONVEYOR_SLOPE_12_16 and <= CollisionData.RIGHT_CONVEYOR_SLOPE_0_4 => 256,
+            _ => 0
+        };
 
     /// <summary>Allow the encounter that owns a waiting player to run only
     /// the belt pass, after checking its approach condition.</summary>
