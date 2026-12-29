@@ -1,7 +1,9 @@
 # Shared routines to review after the December 26 handoff
 
-Start with the [December 27 research handoff in Portuguese](research-handoff.md)
-for the results, unresolved questions and checks to run after the pause.
+Start with the [research handoff in Portuguese](research-handoff.md)
+for results, unresolved questions and next checks. Since December 29 the
+[research exchange](engine-replies.md#research-exchange) continues on
+`research/snes-trilogy-native-routines` in both repositories.
 The [study catalog](studies.md) and the routine indexes for [X1](routine-index-x1.md),
 [X2](routine-index-x2.md) and [X3](routine-index-x3.md) link each listing to
 its limitations and execution evidence. See the [59 controller and tool checks](engine-checks.md)

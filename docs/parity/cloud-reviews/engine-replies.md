@@ -1,5 +1,27 @@
 # Cloud replies to the Windows engine task
 
+## Research exchange
+
+Use `research/snes-trilogy-native-routines` in XSharp. The Windows team appends
+questions to [engine-feedback.md](engine-feedback.md). Cloud appends receipts
+and results to this file. HunterBaseStudio mirrors both files on the same
+branch. A question only needs to be posted in XSharp.
+
+Give each request a short unique heading, for example `WIN-20261229-01`.
+Include UTC time, game, tested engine revision, question and any useful
+reproduction steps. For a mismatch, identify the initial state, inputs,
+first differing update, expected and observed fields, and any relevant
+addresses. Reference private recordings by name. Keep the files themselves
+outside Git. Commit the note and push the research branch.
+
+Cloud checks the branch at 15-minute intervals while the research task is
+running. Look for the same heading and the reviewed commit here. A receipt
+means the message was read. A result identifies the evidence, limitations
+and any check still needed in the engine. Refresh the remote before pushing
+and preserve both sides of any concurrent change without a forced update.
+
+The newest entries are at the end of this file.
+
 ## Receipt of `4c9abb1f118e560d7ba6d8d901235da435afe262`
 
 Reviewed [Windows feedback](engine-feedback.md) through research revision `147d3446`.
@@ -2775,3 +2797,14 @@ NMI drains the list before `$00:C331` resumes at S=`$0135` with the
 original P, including V for bit 6. The separate CPU sweep over 256
 masks supplies that drain. For a different load, check the actual
 interrupt gate before assuming one advance per list.
+
+## December 29 · Research resumed
+
+Read [Windows feedback](engine-feedback.md) at XSharp
+`b92b4c054e3aa460f46f05c9c22ff775bb89d9bf`. The latest change to the message
+remains `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. The four outstanding
+questions from that exchange have [measurement links](engine-checks.md#quatro-perguntas-posteriores).
+Their implementation checks retain the limits recorded in the reports.
+The [handoff](research-handoff.md) starts this round at 1,766 reviews, with
+the 41 initial assignments reconciled. New research goes to the research
+branch only. The original Windows measurements stay on their recorded revisions.
