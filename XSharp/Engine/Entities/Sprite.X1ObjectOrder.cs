@@ -29,6 +29,13 @@ public abstract partial class Sprite
 
     private bool SubmittedAfter(Sprite other)
     {
+        // The X3 enemy dispatch walks $0D18..$1098 in address order.
+        // Reusing a low slot can insert a new actor ahead of a surviving one.
+        if (Engine?.CurrentGame == Content.OriginalGame.X3 &&
+            CameraEventSlotAddress is >= 0x0D18 and < 0x10D8 &&
+            other.CameraEventSlotAddress is >= 0x0D18 and < 0x10D8)
+            return CameraEventSlotAddress >= other.CameraEventSlotAddress;
+
         if (Engine?.CurrentGame == Content.OriginalGame.X1)
         {
             var a = X1Submission;

@@ -103,5 +103,11 @@ public static class X3EnemyRoster
             rock.Place();
             return rock;
         }, typeof(HangingRock));
+        registry.Register(OriginalGame.X3, 0x4B, (engine, subtype, origin) =>
+        {
+            var crate = engine.Entities.Create<HornetCrate>(new { Origin = origin, Subtype = (byte)subtype }).Target;
+            crate.Place();
+            return crate;
+        }, typeof(HornetCrate));
     }
 }

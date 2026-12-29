@@ -609,3 +609,10 @@ for the instrumented intervals and the separate mounted fixture.
 Run `dotnet test XSharp.Tests -c Release --filter 'FullyQualifiedName~CarryArm|FullyQualifiedName~MetaCapsule'`.
 The [aircraft reference](../parity/cloud-reviews/x3-hornet-cargo.md) lists
 two additional private BSNES capture checks and their coverage limits.
+
+### Blast Hornet indoor crates
+
+Run `dotnet test XSharp.Tests -c Release --filter 'FullyQualifiedName~HornetCrate|FullyQualifiedName~HeadGunner'`.
+The [crate reference](../parity/cloud-reviews/x3-hornet-crates.md) covers
+slot reuse, release timing, wall contact, repeated drops and four
+private BSNES routes. It also records the missing per-piece OAM cutoff.
