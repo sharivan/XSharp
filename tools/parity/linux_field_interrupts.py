@@ -459,7 +459,7 @@ DEST = audit.ROOT/"docs/parity/cloud-reviews"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=["P01"], required=True)
+    parser.add_argument("--case", choices=MOVIES, required=True)
     for name in ("private", "wram", "emulator", "movie", "rom", "cx4"):
         parser.add_argument("--"+name, type=Path)
     parser.add_argument("--timeout", type=int, default=1800)
@@ -467,12 +467,14 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     case = args.case
-    paths = [DEST/("p01-moth-interrupt."+extension) for extension in ("json", "md")]
+    if case == "P02":
+        import native_x3_interrupts as frost
+    stem = "p01-moth-interrupt" if case == "P01" else "p02-frost-interrupt"
+    paths = [DEST/(stem+"."+extension) for extension in ("json", "md")]
     if args.private is None:
         require(not (args.capture or args.write), "Supply a private pair before writing evidence")
         data = json.loads(paths[0].read_bytes())
     else:
-        import native_x2_post as cpu
         require(args.wram is not None, "Supply the independent low-WRAM trace")
         root = args.private.resolve()
         require(not any((p/".git").exists() for p in (root, *root.parents)), "Use a private non-Git folder")
@@ -483,9 +485,13 @@ def main():
             for mode in MODES:
                 collect(root/mode, case, mode, args.emulator, args.movie, args.rom, args.cx4, args.timeout)
         traces, proof = paired(case, *(root/m for m in MODES), args.wram)
-        image = (root/MODES[0]/"source.sfc").read_bytes()
-        data = x2_summary(traces, proof, args.wram.read_bytes(), image)
-    expected = [json.dumps(data, ensure_ascii=False, indent=2)+"\n", render_x2(data)]
+        if case == "P01":
+            image = (root/MODES[0]/"source.sfc").read_bytes()
+            data = x2_summary(traces, proof, args.wram.read_bytes(), image)
+        else:
+            data = frost.summary(traces, proof, args.wram.read_bytes())
+    report = render_x2(data) if case == "P01" else frost.render(data)
+    expected = [json.dumps(data, ensure_ascii=False, indent=2)+"\n", report]
     for path, text in zip(paths, expected):
         if args.write:
             path.write_text(text, encoding="utf-8", newline="\n")

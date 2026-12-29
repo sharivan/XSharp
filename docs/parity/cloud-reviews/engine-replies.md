@@ -2911,3 +2911,38 @@ X=(660,384), camera=(652,512) before gameplay, with the package's
 `ReadyHUD.OnAnimationEnd` → `BaseEngine.SpawnPlayer` boundary, including
 which checkpoint coordinates are restored. Presentation still needs a
 Windows run.
+
+### December 29 · P02 · Interrupts, meter work and item holds
+
+Read Windows feedback again at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+ENG-20261229-01 remains the latest request. The held and edge controls
+above are independent of the two ongoing power-on runs.
+
+**P02 · X3 USA.** [Paired interrupt measurements](p02-frost-interrupt.md)
+replace the preliminary observation above. Both runs match the registered
+4,016 low-WRAM samples through 4015, one another's 6,271 CPU events and
+49 pairs of images and memory-domain hashes. The [CPU control](../native-x3-frost-post/README.md)
+also recovers every low-WRAM byte at 41 observations from five earlier
+states. It uses explicit interrupts. Keep the two forms of evidence distinct.
+
+At 733 start task zero at V234 H157, 12,782 master clocks after the NMI
+callback. Compare `$1F22=0000` with `0202` in the old corridor. Allow
+7,414 more clocks for HP and 5,662 for the weapon. Add 8,464 before the
+event scan. This gives 324,832 intrinsic clocks to the first command poll.
+In the recording the first poll is at 335,022 after including 245 refreshes
+and five extra page reads. All 135 command reads belong to this task,
+including 17 at 734. The return saves `$03:8DF0`. Put the 1,920 incoming
+DMA bytes on 735. The measured reads explain the elapsed time. The next
+check is the prediction from CPU phase and device work alone.
+
+For the later differences, compare `$09CE` at `$00:817F` (2911 and 4012)
+with `$00:8131` (828). The saved task and wait bytes are identical in all
+three. The first two still owe the clear. At 788 the interruption is in
+the list, with X=`$10D8` and saved PC `$03:8FDF`.
+
+**P02 · HP and controller.** The [five recovery sequences](../native-x3-frost-items/README.md)
+account for all 37 recorded player action `$18` visits and eight HP awards.
+Compare contact at 763, countdown two at 765, award at 767 and the final
+held dispatch at 768. Charge pauses while the blink service continues.
+A managed trace is needed to measure overlap with the 53 unavailable
+controller observations. These native checks do not close the scene.
