@@ -16,15 +16,16 @@ public readonly record struct X2ArmDispatchState(byte Active7E, byte Stock8F, by
 /// A successful second launch restores the ordinary row after this copy.</summary>
 public readonly record struct X2ArmDisplayWork(byte? CopiedSelector, bool NotifyStoredShot);
 
-/// <summary>Writes made by $08:B078 before the $10D8 pool starts. The
+/// <summary>Writes made by $08:B05F and $08:B078 before the $10D8 pool starts. The
 /// projectile handler owns its position, motion and subsequent clock.</summary>
 public readonly record struct X2ArmDispatchRequest(int Slot)
 {
     public ushort Address => (ushort)(0x10D8 + Slot * 64);
-    public byte Actor => 0x1D;
-    public byte Attribute12 => 4;
-    public byte Pose18 => 8;
-    public byte Command3C => 0x84;
+    public bool First { get; init; }
+    public byte Actor => First ? (byte)3 : (byte)0x1D;
+    public byte Attribute12 => First ? (byte)0 : (byte)4;
+    public byte Pose18 => First ? (byte)0 : (byte)8;
+    public byte Command3C => First ? (byte)0x78 : (byte)0x84;
     public byte Posted1F1E => (byte)(Actor + 1);
     public byte Sound => 6;
 }
@@ -62,6 +63,127 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool notify = (logic & 15) == 0;
         display = display with { NotifyStoredShot = notify };
         return clocks + 156 + (notify ? 538 : 0);
+    }
+
+    // $08:ADAC. The first stored shot can be fired without pressing
+    // the button again. Its allocation and palette do not finish $8F.
+    private static X2PlayerDispatchWork MeasureFirstAirborneArm(X2PlayerDispatchState player, X2PlayerDispatchInput input,
+        Func<ushort, ushort, byte> readTile)
+    {
+        var arm = player.Arm;
+        var shot = player.Shot;
+        var motion = player.Motion;
+        var timers = player.Timers;
+        int direction = input.Held & (Right | Left);
+        bool right = (player.Flags11 & 0x40) != 0;
+        if (player.Substate is not (0 or 2) || player.Contacts2B != 0 || player.Descriptor20 is not (0xA153 or 0xB045) ||
+            player.Ladder.Skip64 != 0 || (arm.Active7E & 1) == 0 || arm.Weapon33 != 0 ||
+            arm.Stock8E is not (0 or 2) || arm.Stock8F != 2 || player.Wall.DashWindow56 != 0 ||
+            shot.ChargeMode58 != 0 || direction == (Left | Right) || (input.Pressed & ~direction) != 0 ||
+            (input.Held & ~(Left | Right | JumpButton)) != 0 || (player.FallFlags87 & 2) != 0 ||
+            motion.GravityY != 64 || motion.SurfaceDrift != 0)
+            throw new NotSupportedException("Expected the dry airborne first arm shot with the second stock held.");
+        if ((uint)motion.XRaw > 0xFFFFFF || (uint)motion.YRaw > 0xFFFFFF || motion.AirSpeed < 0 ||
+            player.Animation.Remaining == 0 || input.SmallSlots >> 40 != 0 || input.WeaponSlots > 0x1FF)
+            throw new ArgumentOutOfRangeException(nameof(player));
+        if (readTile((ushort)(motion.XRaw >> 8), unchecked((ushort)((motion.YRaw >> 8) + 8))) == 0x0E)
+            throw new NotSupportedException("Water entry requires bubble and splash work.");
+
+        int clocks = 4340 + Facing(motion.VelocityX, player.Slope2E, right);
+        clocks += (shot.Active35 != 0 ? 286 : 346) + 560;
+        clocks += DirectionTimers(ref timers, direction, right, input.Pressed) - 30;
+        clocks += (arm.Charged7D != 0 ? 614 : 968) + ArmDisplay(ref arm, input.LogicCounter, out var display) + 892;
+        clocks += 128 + 340;
+        var animation = new X2PlayerAnimationClock();
+        if (player.Substate == 0)
+        {
+            // No inherited script offset on an air dash release.
+            if (arm.Stock8E == 0 || player.Animation.ScriptAddress != 0xA3F3)
+                throw new NotSupportedException("Expected the airborne release animation.");
+            animation.Set(0x3C);
+            arm = arm with { TriggerA5 = (byte)(arm.TriggerA5 & ~2) };
+            clocks += 1660;
+        }
+        else
+        {
+            if (player.Animation.ScriptAddress is < 0xA3A0 or > 0xA3AF)
+                throw new NotSupportedException("Expected a first shot animation cell.");
+            animation.ImportInitialState(player.Animation.ScriptAddress, player.Animation.Remaining, player.Animation.FrameFlags);
+            if (animation.State.Flags != player.Animation.Flags)
+                throw new ArgumentException("Player animation flags disagree with the script.", nameof(player));
+        }
+
+        // $BEB3 updates air control before clipping a released jump.
+        short vx = direction == Right ? motion.AirSpeed : direction == Left ? (short)-motion.AirSpeed : (short)0;
+        short vy = motion.VelocityY;
+        clocks += direction == Right ? 916 : direction == Left ? 894 : 724;
+        if (vy < 0)
+            clocks -= 62;
+        else if ((input.Held & JumpButton) == 0)
+        {
+            vy = 0;
+            clocks += 54;
+        }
+        byte facing = direction == 0 ? arm.Direction69 : (byte)(direction == Right ? 0x40 : 0);
+        arm = arm with { Direction69 = facing };
+        X2ArmDispatchRequest? request = null;
+        byte flags = animation.State.Flags;
+        clocks += 52;
+        if ((flags & 0x40) != 0)
+        {
+            if (input.WeaponSlots is not ushort mask || arm.Stock8E != 2)
+                throw new NotSupportedException("The first marker requires a weapon slot mask and full stock.");
+            int slot = FirstUnusedWeaponSlot(mask);
+            clocks += 174 * slot;
+            if (slot == 9)
+                clocks += 200;
+            else
+            {
+                clocks += 1528;
+                request = new(slot) { First = true };
+                arm = arm with { Stock8E = 0, TriggerA5 = (byte)(arm.TriggerA5 | 2) };
+                shot = shot with { Active35 = unchecked((byte)(shot.Active35 + 1)) };
+            }
+        }
+
+        clocks += 68 + ((flags & 0x10) != 0 ? 62 : 0);
+        byte action = 0x4E, step = 2;
+        IReadOnlyList<X2SpriteTileTransfer> transfers = [];
+        if ((flags & 0x80) != 0)
+        {
+            // $AED0..$BA25 switches to falling without movement or a
+            // script advance. The new horizontal velocity still survives.
+            clocks += 552;
+            action = 8;
+            step = 0;
+            arm = arm with { Active7E = (byte)(arm.Active7E & ~1) };
+            player = player with { FallFlags87 = (byte)(player.FallFlags87 | 4) };
+        }
+        else
+        {
+            clocks += 52 + Animate(animation, player.CachedFrame, 150, out transfers);
+            if (unchecked((short)(motion.TerminalY - vy)) >= 0)
+            {
+                vy = motion.TerminalY;
+                clocks += 32;
+            }
+            vy = unchecked((short)(vy - motion.GravityY));
+            clocks += 1822 + (vx < 0 ? 8 : 0) + (vy < 0 ? 40 : 0);
+            motion = motion with { XRaw = (motion.XRaw + vx) & 0xFFFFFF, YRaw = (motion.YRaw - vy) & 0xFFFFFF };
+        }
+        clocks += 996 + 148 + 500 + 116;
+        player = player with { Mode = action, Substate = step, Motion = motion with { VelocityX = vx, VelocityY = vy },
+            Timers = timers, Shot = shot, Arm = arm, Flags11 = (byte)((player.Flags11 & ~0x40) | facing),
+            Animation = animation.State, CachedFrame = (byte)(animation.State.FrameFlags & 127) };
+        return new(clocks, player, input.SmallSlots, null, null, transfers, ArmRequest: request)
+            { ArmDisplay = display };
+    }
+
+    private static int FirstUnusedWeaponSlot(ushort mask)
+    {
+        int slot = 0;
+        while (slot < 9 && (mask & (1 << slot)) != 0) slot++;
+        return slot;
     }
 
     // $08:AF4E..B030. The held second arm shot uses the same animation
@@ -133,8 +255,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                 throw new NotSupportedException("A live weapon slot mask and second arm stock are required at the marker.");
             // $00:DB02 checks all nine slots. The full branch leaves +8F
             // intact and still consumes the animation marker.
-            int slot = 0;
-            while (slot < 9 && (mask & (1 << slot)) != 0) slot++;
+            int slot = FirstUnusedWeaponSlot(mask);
             clocks += 144 + 174 * slot;
             if (slot == 9)
                 clocks += 206;

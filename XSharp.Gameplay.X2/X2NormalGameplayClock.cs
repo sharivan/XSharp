@@ -193,7 +193,7 @@ public sealed class X2NormalGameplayClock
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;
         if (charge == null) Loader.Queue.Append(work.Transfers);
-        Loader.Queue.ApplyArmDisplay(work.ArmDisplay, work.ArmRequest.HasValue);
+        Loader.Queue.ApplyArmDisplay(work.ArmDisplay, work.ArmRequest is { First: false });
         // $08:9C85 and $08:9D16 call $B97C once on entry to a ground
         // or air dash. Continuing the dash leaves the fixed slots alone.
         if (Player.Mode != work.Player.Mode && work.Player.Mode is 0x14 or 0x54)

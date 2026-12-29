@@ -49,7 +49,7 @@ public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2
 /// Supports the ordinary dry, healthy sprite-00 player with no status
 /// overrides, damage, external impulse or forced DMA. A single uncharged
 /// dash shot during a rising jump requires explicit weapon admission. The
-/// airborne second arm shot has a separate slot scan and charge clock.
+/// airborne arm shots have separate slot scans and charge clocks.
 /// Includes standing, the first step, flat walking, manual dash, dash jump, free fall,
 /// a supported slide and wall kick, airborne ladder entry, climbing and release.
 /// The caller owns admission, interrupts, refresh and late terrain resolution.
@@ -72,6 +72,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         Func<ushort, ushort, byte> readTile)
     {
         ArgumentNullException.ThrowIfNull(readTile);
+        if (player.Mode == 0x4E)
+            return MeasureFirstAirborneArm(player, input, readTile);
         if (player.Mode == 0x50)
             return MeasureAirborneArm(player, input, readTile);
         int direction = input.Held & (Left | Right);

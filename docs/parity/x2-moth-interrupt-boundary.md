@@ -892,8 +892,34 @@ On Neons, player visit 240 takes 22,634 clocks before the late
 units. The next action starts at image $52, with both stocks intact.
 This extends only the player and contact checks. The actor digest
 through 239 and the Burner prefix through 152 remain separate.
-The $4E continuation and its first arm marker must precede any claim
-about the game-generated return on display 484.
+
+## First stored shot in air, 29 December
+
+The next player dispatch uses $4E. The incoming flags at +0F
+drive both the launch and the exit. On the seventh visit $08:C65F
+selects the cell with flag $40. On the eighth visit $08:B05F
+scans $10D8 through $12D8 in steps of 64. The first free slot
+receives actor $03 and command $78. Each additional occupied slot
+before success costs 174 master clocks. With all nine occupied,
+the call takes 238 clocks more than first-slot success. Denial
+keeps both stocks and still advances the animation. A successful
+first launch clears +8E and leaves +8F and its palette active.
+
+The [CPU forks](../../tools/parity/test_x2_spawn_dispatch.py)
+and [managed comparisons](../../XSharp.Tests/X2GroundEntryTests.cs)
+follow 22 visits facing each way. Releasing the direction clears
+horizontal speed. Pressing it again on the terminal marker sets
+the speed without moving or changing the image. The next dispatch
+is $08/00 with +87 bit 2 set. The dry controls compare positions,
+velocities, animation, slot scans and intrinsic clocks. They give
+15,694 and 15,690 clocks on the successful launch visit for right
+and left respectively. On the air-dash route these calls correspond
+to player visits 241 through 262, with the first request at 248.
+
+These controls supply the later +7D write by the weapon owner.
+They do not measure that actor's handler, its followers, their
+graphics transfers or their collision with the stage. Those costs
+must enter the route before drawing a conclusion about display 484.
 
 ## Limits and reproduction
 
@@ -919,5 +945,5 @@ image configured. No movie file is required for the synthetic tests.
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
-(cd tools/parity && python -B -m unittest test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_moth_interrupt_reference)
+(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_moth_interrupt_reference)
 ```

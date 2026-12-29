@@ -146,6 +146,69 @@ public sealed class X2GroundEntryTests
             Assert.Equal(countdown == 1 ? selector ^ 2 : selector, result.Player.Arm.PaletteSelector82);
             Assert.Equal(0, stored.Snapshot.Phase);
             Assert.Null(result.ArmRequest);
+            if (edge && time == 1 && countdown == 2)
+                CheckPrimaryArmFlight(result.Player, direction);
+        }
+    }
+
+    // CPU forks from the same release. The marker belongs to the
+    // incoming animation cell. Its launch cannot restore the second
+    // stock's uncharged palette. +7D is reported by the later actor pass.
+    private static void CheckPrimaryArmFlight(X2PlayerDispatchState player, ushort direction)
+    {
+        int[] expected = direction == 0x100
+            ? [23790, 17204, 19094, 13592, 19092, 13592, 22706, 15694, 22400, 13288, 18790,
+               13288, 18788, 13288, 18790, 13096, 18602, 13126, 19192, 13152, 19226, 11904]
+            : [23786, 17200, 19090, 13588, 19088, 13588, 22702, 15690, 22396, 13284, 18786,
+               13284, 18784, 13284, 18786, 13106, 18612, 13136, 19212, 13172, 19246, 11902];
+        int sign = direction == 0x100 ? 1 : -1;
+        player = player with { Arm = player.Arm with { PaletteSelector82 = 6 } };
+        for (int tick = 1; tick <= expected.Length; tick++)
+        {
+            int horizontal = tick is >= 16 and < 22 ? 0 : direction;
+            var input = new X2PlayerDispatchInput((ushort)(0x8000 | horizontal),
+                tick == 22 ? direction : (ushort)0, (byte)(109 + tick), 0, WeaponSlots: 0);
+            player = player with { Arm = player.Arm with { TriggerA5 = (byte)(player.Arm.TriggerA5 & ~1) } };
+            var work = X2PlayerDispatchWorkPlanner.MeasureNormal(player, input, Air);
+            Assert.Equal(expected[tick - 1], work.IntrinsicMasterCycles);
+            var next = work.Player;
+            Assert.Equal(tick < 22 ? 0x4E : 8, next.Mode);
+            Assert.Equal(tick < 22 ? 2 : 0, next.Substate);
+            Assert.Equal(tick < 22 ? 1 : 0, next.Arm.Active7E);
+            Assert.Equal(tick < 22 ? 0 : 4, next.FallFlags87);
+            Assert.Equal(tick < 8 ? 2 : 0, next.Arm.Stock8E);
+            Assert.Equal(tick < 8 ? 0 : 1, next.Shot.Active35);
+            Assert.Equal(2, next.Arm.Stock8F);
+            Assert.Equal(1, next.Arm.PaletteTimer5B);
+            Assert.Equal(2 - (tick + 1) % 2, next.Arm.PaletteCountdown5A);
+            Assert.Equal(horizontal == 0 ? 0 : sign * 376, next.Motion.VelocityX);
+            Assert.Equal(0x553 - 64 * System.Math.Min(21, tick), next.Motion.VelocityY);
+            Assert.Equal(player.Motion.XRaw + (tick == 22 ? 0 : next.Motion.VelocityX), next.Motion.XRaw);
+            Assert.Equal(player.Motion.YRaw - (tick == 22 ? 0 : next.Motion.VelocityY), next.Motion.YRaw);
+            if (tick == 8)
+            {
+                var request = Assert.IsType<X2ArmDispatchRequest>(work.ArmRequest);
+                Assert.Equal((0x10D8, 3, 0, 0, 0x78, 4, 6), ((int)request.Address, (int)request.Actor,
+                    (int)request.Attribute12, (int)request.Pose18, (int)request.Command3C,
+                    (int)request.Posted1F1E, (int)request.Sound));
+                Assert.Equal(2, next.Arm.TriggerA5);
+                foreach (int used in new[] { 1, 2, 8, 9 })
+                {
+                    var occupied = input with { WeaponSlots = (ushort)((1 << used) - 1) };
+                    var fork = X2PlayerDispatchWorkPlanner.MeasureNormal(player, occupied, Air);
+                    Assert.Equal(work.IntrinsicMasterCycles + (used < 9 ? 174 * used : 238),
+                        fork.IntrinsicMasterCycles);
+                    Assert.Equal(used < 9 ? used : (int?)null, fork.ArmRequest?.Slot);
+                    Assert.Equal(used < 9 ? 0 : 2, fork.Player.Arm.Stock8E);
+                    Assert.Equal(used < 9 ? 1 : 0, fork.Player.Shot.Active35);
+                    Assert.Equal(next.Animation, fork.Player.Animation);
+                }
+                Assert.Throws<NotSupportedException>(() =>
+                    X2PlayerDispatchWorkPlanner.MeasureNormal(player, input with { WeaponSlots = null }, Air));
+                next = next with { Arm = next.Arm with { Charged7D = 1 } };
+            }
+            else Assert.Null(work.ArmRequest);
+            player = next;
         }
     }
 

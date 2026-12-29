@@ -102,7 +102,8 @@ public sealed class X2AirborneBusterTask
         X2GraphicsTransferQueue queue, ReadOnlySpan<byte> bank05, ushort resourceBase = 0)
     {
         var player = dispatch.Player;
-        if (player.Mode != 0x50 || player.Substate != 2 || player.Arm.Charged7D != partCount)
+        if (player.Mode != 0x50 || player.Substate != 2 || player.Arm.Charged7D != partCount ||
+            dispatch.ArmRequest is { First: true })
             throw new NotSupportedException("Expected the airborne arm action with its live charged parts.");
         if (partCount == 0 && !dispatch.ArmRequest.HasValue)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };

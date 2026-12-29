@@ -135,6 +135,66 @@ class SpawnDispatch(unittest.TestCase):
                                                (0x13, 0x17, 0x58, 0x5A, 0x5B, 0x7E, 0x82, 0x8E, 0x8F)))
                         for k in (4, 5, 6, 7, 8, 9):
                             self.assertEqual(p.byte(d + k), q.byte(d + k))
+                        if pressed and tap == 1 and countdown == 2:
+                            self.check_primary_flight(q, sign, direction)
+
+    def check_primary_flight(self, q, sign, direction):
+        # The dry air clocks include the palette handoff and the new dash
+        # edge's first $4E visit. Simulate only the external actors' writes.
+        d = 0x09D8
+        expected = ((23790, 17204, 19094, 13592, 19092, 13592, 22706, 15694, 22400, 13288, 18790,
+                     13288, 18788, 13288, 18790, 13096, 18602, 13126, 19192, 13152, 19226, 11904)
+                    if sign > 0 else
+                    (23786, 17200, 19090, 13588, 19088, 13588, 22702, 15690, 22396, 13284, 18786,
+                     13284, 18784, 13284, 18786, 13106, 18612, 13136, 19212, 13172, 19246, 11902))
+        cells = ([(0xA3A0, 0, 1, 0x5B)] + [(0xA3A3, 1, n, 0x5C) for n in range(5, 0, -1)]
+                 + [(0xA3A6, 0x42, 1, 0x5D), (0xA3A9, 3, 1, 0xDD)]
+                 + [(0xA3AC, 4, n, 0x5E) for n in range(12, 0, -1)]
+                 + [(0xA3AF, 0x95, 255, 0xDE)] * 2)
+        q.put(d + 0x5F, -1408 & 0xFFFF, 2)
+        q.put(d + 0x82, 6)
+        for t, cycles in enumerate(expected, 1):
+            q.db, q.d, q.p = 6, 0, 0x30
+            q.put(d + 0xA5, q.byte(d + 0xA5) & ~1)
+            q.put(0x9CC, 109 + t)
+            held = not (16 <= t < 22)
+            q.put(0xA8, 0x8000 | (direction if held else 0), 2)
+            before = tuple(q.word(d + i + 1) * 256 + q.byte(d + i) for i in (4, 7))
+            if t == 8:
+                self.check_primary_slots(q, cycles)
+            q.run(0xE52E, limit=700)
+            q.trace = PlayerTrace(q)
+            q.run(0x089428, limit=16000)
+            self.assertEqual(cycles, q.trace.clocks())
+            self.assertEqual(cells[t - 1], (q.word(d + 20), q.byte(d + 15), q.byte(d + 19), q.byte(d + 23)))
+            vx, vy = sign * 376 * held, 0x553 - 64 * min(t, 21)
+            self.assertEqual((0x24E if t < 22 else 8, vx & 0xFFFF, vy, 376),
+                             tuple(q.word(d + k) for k in (2, 26, 28, 0x5C)))
+            self.assertEqual((before[0] + vx, before[1] - vy) if t < 22 else before,
+                             tuple(q.word(d + i + 1) * 256 + q.byte(d + i) for i in (4, 7)))
+            self.assertEqual((int(t >= 8), int(t < 22), 4 * (t == 22), 2 * (t < 8), 2),
+                             tuple(q.byte(d + k) for k in (0x35, 0x7E, 0x87, 0x8E, 0x8F)))
+            if t == 8:
+                self.assertEqual((1, 3, 120), tuple(q.byte(0x10D8 + k) for k in (0, 10, 60)))
+                q.put(d + 0x7D, 1)
+
+    def check_primary_slots(self, state, cycles):
+        # $08:B05F searches all nine slots. Denial keeps both stocks.
+        for occupied in (1, 2, 8, 9):
+            q = Probe(self.image, db=6)
+            q._ram, q._ports = state._ram.copy(), state._ports.copy()
+            q.a, q.x, q.y, q.s = state.a, state.x, state.y, state.s
+            q.db, q.d, q.p = 6, 0, 0x30
+            for slot in range(occupied):
+                q.put(0x10D8 + slot * 64, 1)
+            q.run(0xE52E, limit=700)
+            q.trace = PlayerTrace(q)
+            q.run(0x089428, limit=16000)
+            self.assertEqual(cycles + (174 * occupied if occupied < 9 else 238), q.trace.clocks())
+            self.assertEqual((1, 0, 2) if occupied < 9 else (0, 2, 2),
+                             tuple(q.byte(0x09D8 + k) for k in (0x35, 0x8E, 0x8F)))
+            if occupied < 9:
+                self.assertEqual((1, 3, 120), tuple(q.byte(0x10D8 + occupied * 64 + k) for k in (0, 10, 60)))
 
     def test_jump_and_dash_edges_during_a_stride_at_three_speeds(self):
         # $97DB runs after $BB8D. Without a new dash the stride velocity
