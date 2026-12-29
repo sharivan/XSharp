@@ -32,6 +32,16 @@ public abstract partial class BaseEngine
         });
     }
 
+    // $04:B773 admits the cursors as one group. Stop at the first
+    // unavailable slot and retain any reservations already made.
+    internal void BeginBombBatch(Player player)
+    {
+        if (GetWeaponEnergy(ParasiticBombWeaponId) < 256 ||
+            ActivePlayerWeapons(player).Any(w => w is X3ParasiticBombWeapon)) return;
+        for (int cursor = 0; cursor < 4; cursor++)
+            if (!TryFireSelectedWeapon(player, true)) break;
+    }
+
     private bool FireBomb(Player player, bool charged)
     {
         if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null)
@@ -52,11 +62,22 @@ public abstract partial class BaseEngine
         return SpawnBomb(player, slot, null) != null;
     }
 
-    internal X3ParasiticBombWeapon SpawnBomb(Player player, int cursor, X3ParasiticBombWeapon parent)
+    // $01:AE2C commits the request before consulting the allocator. Once
+    // locked, a second cursor can still launch after the first empties the bar.
+    // $04:A556 debits on a failed allocation too and clamps fractions to zero.
+    internal X3ParasiticBombWeapon LaunchBombBee(Player player, X3ParasiticBombWeapon parent)
+    {
+        var child = SpawnBomb(player, -1, parent);
+        int energy = GetWeaponEnergy(ParasiticBombWeaponId);
+        if (energy != 0)
+            TrySetWeaponEnergy(ParasiticBombWeaponId, System.Math.Max(0,
+                energy - GetNativeWeaponEnergyCost(OriginalGame.X3, 256, 0, true)));
+        return child;
+    }
+
+    private X3ParasiticBombWeapon SpawnBomb(Player player, int cursor, X3ParasiticBombWeapon parent)
     {
         if (!CanAllocateSpinPart(player)) return null;
-        int energy = GetWeaponEnergy(ParasiticBombWeaponId);
-        if (parent != null && energy < 256) return null;
         var pool = X3WeaponPool();
         if (pool is { Pool.HasFree: false }) return null;
         var muzzle = X3WeaponMuzzle(player, parent != null, out var direction);
@@ -66,11 +87,7 @@ public abstract partial class BaseEngine
             Origin = cursor >= 0 ? player.Origin : muzzle, InventoryFamily = ParasiticBombWeaponId
         });
         if (shot == null) return null;
-        if (parent != null)
-        {
-            shot.SetLauncher(parent);
-            TrySetWeaponEnergy(ParasiticBombWeaponId, energy - GetNativeWeaponEnergyCost(OriginalGame.X3, 256, 0, true));
-        }
+        if (parent != null) shot.SetLauncher(parent);
         shot.SpawnInSlot(pool);
         return shot;
     }

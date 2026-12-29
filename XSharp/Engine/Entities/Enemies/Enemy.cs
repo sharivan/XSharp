@@ -27,7 +27,15 @@ public abstract partial class Enemy : Sprite
 {
     public virtual BombReaction ParasiticBombReaction => BombReaction.Damage;
     internal EntityReference<X3ParasiticBombWeapon> Parasite;
-    public bool IsParasitized => Parasite?.Target is { Alive: true } bomb && bomb.Captive == this;
+    // $02:DE63 follows the actor's link. Several actors can point at the
+    // same bomb even though its reverse link names only the last one.
+    public bool IsParasitized => Parasite?.Target is { Alive: true, MarkedToRemove: false };
+    internal void ReleaseParasiticBomb()
+    {
+        Parasite = null;
+        OnParasiticBombReleased();
+    }
+    protected virtual void OnParasiticBombReleased() => Break();
     internal bool WeaponHoldsActor => IsParasitized || IsCrystallized;
 
     public bool IsCrystallized => Engine?.IsCrystalHunterCaptive(this) == true;

@@ -35,7 +35,7 @@ public sealed class EarthCommander : EarthCommanderReceiver
     private int homeY, vx, vy, volley, angle, turnDelay, wait, wallDelay;
     private bool clockwise;
     [NamedSnapshotOnly] private bool unsupported;
-    private enum Exit { None, Shatter, Blast, Release, Offscreen }
+    private enum Exit { None, Shatter, Blast, Release, Offscreen, BombReleased }
     private Exit exit;
     internal override bool Retiring => exit != Exit.None;
     internal bool Flying => phase is not (Phase.Fall or Phase.Run);
@@ -63,6 +63,17 @@ public sealed class EarthCommander : EarthCommanderReceiver
     private Vector Speed() => new(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(vy));
 
     protected override void QueueDefeat() => exit = Exit.Shatter;
+
+    // A missing bomb changes mode on the body's next visit. The normal
+    // shatter and release still run on separate visits with the original HP.
+    protected override void OnParasiticBombReleased() => exit = Exit.BombReleased;
+
+    protected override void OnDeath()
+    {
+        if (rotor?.Target is { IsParasitized: true } attached) attached.Kill();
+        base.OnDeath();
+    }
+
     protected override bool OnBreak() => exit is Exit.None or Exit.Release && base.OnBreak();
 
     protected override void OnExplode()
@@ -86,7 +97,8 @@ public sealed class EarthCommander : EarthCommanderReceiver
         // silent retirement. The blast and release never share a dispatch.
         if (Retiring)
         {
-            if (exit == Exit.Offscreen) RetireForProximity();
+            if (exit == Exit.BombReleased) exit = Exit.Shatter;
+            else if (exit == Exit.Offscreen) RetireForProximity();
             else if (exit == Exit.Release) Break();
             else
             {

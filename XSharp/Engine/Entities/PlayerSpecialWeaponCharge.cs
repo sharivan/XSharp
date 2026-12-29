@@ -76,8 +76,9 @@ public partial class Player
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         // $04:B753 acquires targets on held input. Releasing never emits another bomb.
         bool bomb = Engine.SelectedSpecialWeapon?.Id == BaseEngine.ParasiticBombWeaponId;
-        if (bomb && canFire && PressingShot && NativeCharge.Snapshot.Phase >= 8 && Engine.PlayerArmorEquipment.Arms != null)
-            Engine.TryFireSelectedWeapon(this, true);
+        if (bomb && canFire && PressingShot && NativeCharge.Snapshot is { Phase: not 0, PaletteLevel: 1 } &&
+            Engine.PlayerArmorEquipment.Arms != null)
+            Engine.BeginBombBatch(this);
         // $04:B7C5 tests the blink level before $04:AB61 samples held fire.
         // A release on this visit prevents rearming, but the drill still deploys.
         var selected = Engine.SelectedSpecialWeapon;
