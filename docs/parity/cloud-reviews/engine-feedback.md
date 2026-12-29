@@ -245,3 +245,28 @@ comparisons, rather than assuming every weapon should pierce.
    bypass the shared scanner.
 
 Please return summaries and reproducible tests only, with no private files.
+
+## ENG-20261229-09
+
+2026-12-29 13:52 UTC · X2 USA · engine `18b2d013e587042bcdbec94efdbc16bf9a334398`
+
+**B168.** Please extend the weapon receiver work to the Crystal Snail
+stage's Magna Quartz miniboss. The user sees shots passing through the
+visible red nucleus and expects its satellite drones to reflect every shot.
+First affected fields are shot contact and core HP. No frame number or
+weapon was given. Please verify the core's actual world position, the
+inset at `$06:D870`, the weapon-dependent outer selector, resistance
+window, drone contact flags and order when one projectile intersects both.
+Include both sides, vertical limits, overlapping and non-overlapping drones,
+ordinary buster, charged buster and a piercing special.
+
+**B169.** The same stage's boss appears above the floor during the closed
+shell presentation. The jet position is also in question. The first view
+precedes the life meter and the second shows the shelled rise with multiple
+visible rings. No frame number is available. Please compare the spawn,
+terrain contact and the lowest opaque shell pixel against the floor, then
+trace the jet origin and detached rings on both headings. Distinguish
+a displaced body from sprite-relative cell offsets or a delayed submission.
+
+Please report the first differing fields and control visits without any
+private material. Our independent tests use the packaged stage actors.
