@@ -316,3 +316,44 @@ and the subsequent player and projectile passes during ascent, apex,
 descent, landing and standing. Distinguish accepting contact from
 following gravity, and preserve the escape and owner latch controls.
 Please return routine references and numerical findings only.
+
+## ENG-20261229-12
+
+2026-12-29 15:52 UTC · X2 and X3 USA · engine `b278f85d130287be3f85d863e2b8356148211937`
+
+**R31 / B179.** The X3 mine passage shows a circular dark rear foot in
+front of a carried rock. First affected field is the inter-sprite
+draw order on an overlapping held image. Please trace the Ganseki
+Carrier ($35), supporting projectile ($18) and both payload types,
+including selector, OAM submission and object priority. Check a
+release and both facings. Distinguish masking by the background from
+order between the sprites. No numbered frame is available.
+
+**R32 / B180.** The green buster shot appears to deal twice the
+expected damage to bosses in X2 and X3. First fields are HP and
+invulnerability at the first accepted hit. Please compare charge
+tiers with the regular pellet for the same vulnerable states in
+both games. Separate damage table selection, possible repeated
+contacts, armor and boss-specific overrides. Include common enemies
+as controls. No specific boss or frame has been supplied.
+Please return only routine references and numerical observations.
+
+## ENG-20261229-13
+
+2026-12-29 15:55 UTC · X3 USA · engine `b278f85d130287be3f85d863e2b8356148211937`
+
+**R37 / B185.** In Doppler II X stands on Escanail by the right wall
+with spikes above. The head covers X. The first affected field is
+the order of X relative to the overlapping head. No frame number
+is available. Please compare the boarding, support and departure
+passes against the opposite wall. Check whether the player group,
+individual parts or both change priority, with an overlap coordinate
+and object index as controls. R31 / B179 above is another overlap
+in X3. Please compare them for a shared ordering rule.
+
+**R36 / B184.** The player crosses the Mosquitus room with no actor.
+The first missing field is actor $5B admission. Please confirm the
+normal and skipped fight conditions for stage $0B, in particular
+what the prior Vile outcome and Zero availability change on a direct
+stage start. No number is available for the first missing frame.
+Please return only routine references and numerical observations.
