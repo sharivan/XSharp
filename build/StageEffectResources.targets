@@ -482,6 +482,86 @@
                 }
                 data.Write(rom, offset(pointer(0x3F8000 + group * 3)), rider ? 0x11B : 0xBB);
             }
+            else if (Game == "DoctorDoppler" || Game == "DopplerEscape")
+            {
+                // X3 stage $0C. Set 3 supplies actor $48 and the linked
+                // projectile. The local fade replaces it with set $11.
+                bool escape = Game == "DopplerEscape";
+                int levels = 0x088623;
+                int stage = levels + word(levels + 2 * 12);
+                int resource = levels + word(stage + 2 * (escape ? 17 : 3));
+                int gfx = rom[offset(resource)];
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), escape ? 32 : 96);
+
+                int entry = 0x06F732 + 5 * gfx;
+                var tiles = new byte[word(entry + 3)];
+                decompress(offset(pointer(entry)), tiles);
+                if (tiles.Length != (escape ? 76 : 143) * 32)
+                    throw new InvalidDataException("Invalid Doctor Doppler tile bank.");
+                var page = new byte[escape ? tiles.Length : 164 * 32];
+                Array.Copy(tiles, page, tiles.Length);
+                // Five poses reuse the same two strips beyond the fixed
+                // $40..$CE range. All remaining transfers target the first
+                // 64 tiles and are local to each pose.
+                const int transfers = 0x05F3EB;
+                if (!escape)
+                {
+                    for (int i = 0; i < 25; i++)
+                    {
+                        int row = transfers + word(transfers + 2 * i);
+                        while (rom[offset(row)] != 0)
+                        {
+                            int size = 16 * rom[offset(row)];
+                            int destination = word(row + 4);
+                            int index = ((destination & 0x7FFF) - 0x7000) / 16;
+                            if (index >= 64)
+                            {
+                                if ((index != 208 && index != 224) || size != 128)
+                                    throw new InvalidDataException("Invalid Doppler extension.");
+                                Array.Copy(rom, offset(pointer(row + 1)), page, (index - 64) * 32, size);
+                            }
+                            if ((destination & 0x8000) != 0) break;
+                            row += 6;
+                        }
+                    }
+                }
+                data.Write(page, 0, page.Length);
+                int group = escape ? 0xBA : 0x94;
+                int table = pointer(0x0D8000 + 3 * group);
+                for (int i = 0; i < (escape ? 9 : 75); i++)
+                {
+                    if (!escape)
+                    {
+                        int row = i < 25 ? transfers + word(transfers + 2 * i) : 0;
+                        while (row != 0 && rom[offset(row)] != 0)
+                        {
+                            int size = 16 * rom[offset(row)];
+                            int destination = word(row + 4);
+                            int index = ((destination & 0x7FFF) - 0x7000) / 16;
+                            if (index < 64)
+                            {
+                                if (size % 32 != 0 || index < 0 || index + size / 32 > 64)
+                                    throw new InvalidDataException("Invalid Doctor Doppler transfer.");
+                                data.WriteByte((byte)(size / 32));
+                                data.WriteByte((byte)index);
+                                data.Write(rom, offset(pointer(row + 1)), size);
+                            }
+                            if ((destination & 0x8000) != 0) break;
+                            row += 6;
+                        }
+                        data.WriteByte(0);
+                    }
+                    int at = offset(pointer(table + 3 * i));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + group * 3)), escape ? 0x4F : 0x268);
+                int line = escape ? 0x1E : 0x1D;
+                int message = 0x390000 | word(0x39C1BC + 2 * line);
+                if (message != (escape ? 0x39F8AE : 0x39F632))
+                    throw new InvalidDataException("Unexpected Doctor Doppler message.");
+                data.Write(rom, offset(message), escape ? 601 : 636);
+            }
             else if (Game == "Bit" || Game == "Byte" || Game == "Godkarmachine" || Game == "BitAndByte" || Game == "VileArmor" || Game == "VilePilot")
             {
                 // The two Doppler rooms load different stage programs before
@@ -1565,6 +1645,8 @@
                 : Game == "VilePilot" ? "69D61E652375BC5291C558073471E313D9ABD1D165C83824600AD1F0AE86A5B1"
                 : Game == "Byte" ? "8C878DD02C9F5765D1638966114D5D146149C091A79248D30A03CAC0C64FAFB4"
                 : Game == "Bit" ? "E1F70FAB666DFAD0818A3198BF37C52297290FCD35F35D2326A838249A7516DB"
+                : Game == "DoctorDoppler" ? "2CAE4073E4AB431752B6E12AF6F6559DF1A3D6553431E3962154345E84CD6955"
+                : Game == "DopplerEscape" ? "6A246AADFBBF34D79A1477B7BDD677100FCADB37F6172859762027F715805B46"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
                 : Game == "Godkarmachine" ? "F6C470A7B61FFE74CDD19DD448D0528D540253F239F359BF7083D7F250380B38"
                 : Game == "RaiderWave" ? "C67FD4646EFB10FAFC6E1275CBCE7EE7419A28551EC471B18723DF72003A46F0"
@@ -1636,7 +1718,7 @@
     <StageEffectGame Update="ThunderSlimer;ThunderSlimerPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="LaunchWhirlpool" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />

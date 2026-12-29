@@ -27,6 +27,14 @@ public sealed class X3BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage != 11) return null;
             return engine.CreateBoss<VoltKurageil>(origin)?.Target;
         }, typeof(VoltKurageil));
+        registry.Register(OriginalGame.X3, 0x48, (engine, variant, origin) =>
+        {
+            if (variant > 1 || engine.CurrentStage != 12) return null;
+            if (variant == 0) return engine.CreateBoss<DoctorDoppler>(origin)?.Target;
+            DoctorDopplerStaging actor = engine.Entities.Create<DoctorDopplerStaging>(new { Origin = origin, SpawnOnCameraColumn = true });
+            actor?.Place(respawnable: false);
+            return actor;
+        }, typeof(DoctorDoppler));
         registry.Register(OriginalGame.X3, 0x49, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage != 9) return null;

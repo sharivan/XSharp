@@ -30,8 +30,8 @@ def actor_pass(p, tick):
     p.run(0x00D9CB, stop=(0x00D9D8,), limit=30000)
 
 
-def prepare_doppler(image):
-    """Use the parameter-zero placement, then skip opening dialogue to the last HP tick."""
+def doppler_room(image):
+    """Prepare the stage before dispatching the parameter-zero placement."""
     events = placements.decode_directory(image, placements.DIRECTORIES["X3"])[12][2]
     marker, = [e for e in events if e.kind == 3 and e.selector == 0x48 and e.parameter == 0]
     if (marker.index, marker.x, marker.y) != (56, 2688, 1152):
@@ -47,6 +47,12 @@ def prepare_doppler(image):
         p.put(a, v, 2)
     for a, v in ((0x09FF, 16), (0x1FB2, 1), (0xD2, 4), (0x0A03, 4), (0x09F6, 64), (0x1F18, 6)):
         p.put(a, v)
+    return p
+
+
+def prepare_doppler(image):
+    """Use the parameter-zero placement, then skip opening dialogue to the last HP tick."""
+    p = doppler_room(image)
     actor_pass(p, 0)
     actor_pass(p, 1)
     for a, v in ((BODY + 3, 8), (BODY + 57, 1), (BODY + 39, 0xA0), (0x1F5F, 0)):

@@ -135,7 +135,9 @@ public sealed class X3DopplerTransferTests
         Assert.Equal(1, engine.CurrentCheckpoint.Point);
         Assert.Equal(0x0F, engine.DopplerCompletionMask);
         Assert.Null(engine.ActiveDopplerRematch);
-        Assert.Empty(engine.Entities.OfType<Boss>());
+        var final = Assert.IsType<DoctorDoppler>(Assert.Single(engine.Entities.OfType<Boss>()));
+        Assert.Same(final, engine.Boss);
+        Assert.False(final.Alive || final.Spawning || engine.BossBattle || final.Flash.Active);
     }
 
     [Fact]
