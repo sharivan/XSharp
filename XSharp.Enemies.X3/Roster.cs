@@ -57,6 +57,20 @@ public static class X3EnemyRoster
             (subtype & 0x80) != 0 ? HeadGunnerCustomer.Data : HeadGunner.Data, subtype, origin));
         registry.Register(OriginalGame.X3, 0x1E, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
             subtype == 1 ? VictoroidCustomer.Data : Victoroid.Data, subtype, origin));
+        registry.Register(OriginalGame.X3, 0x20, (engine, subtype, origin) =>
+        {
+            if (subtype > 1) return null;
+            var section = engine.Entities.Create<FallingCeiling>(new { Origin = origin, Scripted = subtype == 1 }).Target;
+            section.Place(respawnable: false);
+            return section;
+        }, typeof(FallingCeiling));
+        registry.Register(OriginalGame.X3, 0x21, (engine, subtype, origin) =>
+        {
+            if (subtype != 0) return null;
+            var panel = engine.Entities.Create<MineImpactWall>(new { Origin = origin }).Target;
+            panel.Place(respawnable: false);
+            return panel;
+        }, typeof(MineImpactWall));
         registry.Register(OriginalGame.X3, 0x27, (engine, _, origin) =>
         {
             var head = engine.Entities.Create<WormSeeker>(new { Origin = origin }).Target;

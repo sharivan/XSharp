@@ -50,6 +50,7 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
     bool IX3WeaponTarget.Submitted => Visible;
     bool IX3WeaponTarget.ActiveForTargeting => Visible && !pendingDeath && phase != Phase.Replace;
     private int age, remaining, spin, animationAge;
+    [XSharp.Serialization.NamedSnapshotOnly] private int impactPulse;
     private short speedX, speedY; // Signed 8.8, positive Y points up.
     private sbyte drag; // $02:D7C2 subtracts both signed acceleration bytes.
 
@@ -73,7 +74,7 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
     {
         base.OnSpawn();
         placement = Origin;
-        age = remaining = animationAge = spin = 0;
+        age = remaining = animationAge = spin = impactPulse = 0;
         speedX = speedY = 0;
         drag = 0;
         gravity = pendingDeath = floorContact = false;
@@ -182,6 +183,9 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
         animationAge++;
         ShowPose();
         if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
+        // $07:C87A includes the contact visit. A second ordinary tail
+        // clears the shared bit even if another mine set it meanwhile.
+        if (impactPulse > 0 && --impactPulse == 0) MineImpactWall.SetImpact(false);
     }
 
     private void Throw(bool right)
@@ -221,6 +225,8 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
     private void ReverseAtWall()
     {
         Engine.BeginX3ImpactShake(horizontal: true);
+        impactPulse = 2;
+        MineImpactWall.SetImpact(true);
         GansekiMineSmoke.Emit(this, spin == 1);
         // $07:C93B uses EOR, without the increment of a two's-complement negate.
         if (drag != 0) drag = (sbyte) ~drag;

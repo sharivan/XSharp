@@ -16,6 +16,7 @@
                       LogicalName="XSharp.Enemies.X3.Assets.Sprites.Enemies.X3.hell-crusher.png" />
   </ItemGroup>
   <ItemGroup>
+    <StageEffectGame Include="FallingCeiling;MineImpactWall" />
     <StageEffectGame Include="Genjibo;ShurikeinGeometry;HellCrusher;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/ZeroIsJegue.mmx')" />
