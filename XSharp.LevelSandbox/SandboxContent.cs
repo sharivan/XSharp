@@ -5,7 +5,11 @@ namespace XSharp.LevelSandbox;
 /// <summary>Full module set shared by the sandbox and its packaged level tests.</summary>
 internal static class SandboxContent
 {
-    internal static IGameContentModule[] CreateModules(bool nativePlayerAnimation = false, bool nativeCameraBounds = false, bool nativeDust = false) =>
+    // Keep the previous direct-clamp behavior available for diagnostic comparisons.
+    internal static bool UseNativeCameraBounds(string[] args) =>
+        !System.Array.Exists(args, arg => string.Equals(arg, "--legacy-camera-bounds", System.StringComparison.OrdinalIgnoreCase));
+
+    internal static IGameContentModule[] CreateModules(bool nativePlayerAnimation = false, bool nativeCameraBounds = true, bool nativeDust = false) =>
     [
         new Enemies.X1.X1EnemiesModule(),
         new Objects.X1.X1ObjectsModule(),

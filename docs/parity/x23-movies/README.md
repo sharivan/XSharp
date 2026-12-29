@@ -1243,8 +1243,10 @@ and `XSHARP_TEST_ROM_X2` to the US ROM for the optional checks in
 
 ### Optional X2 timing for imported movies
 
-The LevelSandbox and LevelSmoke accept `--native-camera-bounds` to enable
-the X2 camera limit controller. Run with the X2 player, physics and buster
+LevelSandbox and LevelSmoke enable the X2 camera limit controller by default.
+Existing `--native-camera-bounds` runs keep the controller. Use
+`--legacy-camera-bounds` to compare immediate limits in isolation.
+Run with the X2 player, physics and buster
 profiles on X2/01 and `--original-object-slots` for the Moth checks.
 From the console, supply a BK2 and its complete scene-memory stream.
 For example, the command below selects 160 inputs and includes the

@@ -178,7 +178,7 @@ internal static class Program
                 devicePreference = selectedDevicePreference;
 #if LEVEL_SANDBOX
                 var modules = LevelSandbox.SandboxContent.CreateModules(
-                    nativeCameraBounds: args.Contains("--native-camera-bounds", StringComparer.OrdinalIgnoreCase),
+                    nativeCameraBounds: LevelSandbox.SandboxContent.UseNativeCameraBounds(args),
                     nativeDust: originalSlots);
 #else
                 XSharp.Engine.Content.IGameContentModule[] modules =

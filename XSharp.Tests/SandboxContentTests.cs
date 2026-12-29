@@ -7,6 +7,16 @@ namespace XSharp.Tests;
 public class SandboxContentTests
 {
     [Fact]
+    public void X2CameraTransitionsRunByDefaultWithAnExplicitLegacyControl()
+    {
+        Assert.True(SandboxContent.UseNativeCameraBounds([]));
+        Assert.True(SandboxContent.UseNativeCameraBounds(["--native-camera-bounds"]));
+        Assert.False(SandboxContent.UseNativeCameraBounds(["--LEGACY-camera-bounds"]));
+        var modules = SandboxContent.CreateModules(nativeCameraBounds: false);
+        Assert.False(Assert.Single(modules.OfType<Gameplay.X2.X2GameplayModule>()).EnableNativeCameraBounds);
+    }
+
+    [Fact]
     public void OriginalDustCanBeEnabledIndependentlyOfPlayerAnimation()
     {
         var defaults = SandboxContent.CreateModules();
