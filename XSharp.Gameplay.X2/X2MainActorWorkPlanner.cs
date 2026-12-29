@@ -40,6 +40,14 @@ public static class X2MainActorWorkPlanner
         return checked(62 + intrinsicMasterCycles + 42);
     }
 
+    /// <summary>$00:FCA4, $07:937B. The loading actor sees the graphics
+    /// task before the scheduler resumes it. The first idle read arms its timer.</summary>
+    public static int MechaniloidGate(bool graphicsBusy) => LongHandler(graphicsBusy ? 250 : 1932);
+
+    /// <summary>$07:93D8..93E4. The transition follows the decrement.
+    /// Only the visit that reaches zero advances to the next action.</summary>
+    public static int MechaniloidDelay(byte remaining) => LongHandler(remaining == 1 ? 786 : 746);
+
     /// <summary>$1318 pool ID $19, checking its +37 link to the weather actor.</summary>
     public static int IdleWeatherLink(bool linkedActive, byte linkedId, byte linkedMode)
     {

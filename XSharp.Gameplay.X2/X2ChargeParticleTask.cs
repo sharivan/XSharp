@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
@@ -26,6 +27,41 @@ public sealed class X2ChargeParticleTask
     public X2Cx4SpriteRecord Sprite => new(Group, Image, Flags11, (ushort)Origin.Y.Floor());
 
     public X2ChargeParticleTask(ReadOnlySpan<byte> memory) => slots.ImportInitialState(memory);
+
+    private X2ChargeParticleTask() { }
+
+    /// <summary>Restore an already initialized effect. An empty pool with
+    /// the request bit still set is valid after a failed allocation.</summary>
+    public static X2ChargeParticleTask FromInitialState(ReadOnlySpan<byte> memory)
+    {
+        var task = new X2ChargeParticleTask();
+        task.slots.RestoreVacantRecords(memory);
+        for (int address = 0x0B48; address < 0x0CC8; address += 32)
+        {
+            var record = memory.Slice(address, 32);
+            int header = BinaryPrimitives.ReadUInt16LittleEndian(record);
+            if (header == 0) continue;
+            int image = record[23] & 127;
+            if (task.Active || (memory[X2SceneMemory.PlayerAddress + 0xA5] & 1) == 0 ||
+                header != 0x01FF || record[10] != 1 || record[16] is not (0 or 4 or 6) ||
+                record[18] != 2 || record[19] != 1 || record[22] is < 0x6F or > 0x71 ||
+                record[23] < 128 || image >= 22 ||
+                BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) != 0xD3A5 + 3 * image)
+                throw new NotSupportedException("Expected a single live X2 charge particle.");
+            if (!task.slots.TryRestoreOwner(0, address, record) || !task.slots.TryGetOwnedSlot(0, out task.slot))
+                throw new InvalidOperationException("Cannot restore the X2 charge particle slot.");
+
+            task.initialized = true;
+            task.Image = (byte)image;
+            task.Group = record[22];
+            task.palette = record[16];
+            task.Flags11 = record[17];
+            task.Submitted = (record[14] & 0x80) != 0;
+            task.Origin = task.slot.ApplyFractions(new(BinaryPrimitives.ReadUInt16LittleEndian(record[5..]),
+                BinaryPrimitives.ReadUInt16LittleEndian(record[8..])));
+        }
+        return task;
+    }
 
     /// <summary>$08:BC54 requests once on the change to phase four.
     /// A failed claim still sets the low bit. Only an actual owner can clear it.</summary>

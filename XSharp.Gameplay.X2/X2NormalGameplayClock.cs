@@ -35,7 +35,7 @@ public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprite
 /// dry terrain contacts. An unsupported path invalidates this run instead of estimating.
 /// </summary>
 [Serializable]
-public sealed class X2NormalGameplayClock
+public sealed partial class X2NormalGameplayClock
 {
     private byte[] bindings;
     private ushort previousX, previousY, previousCameraX, previousCameraY;
@@ -123,7 +123,7 @@ public sealed class X2NormalGameplayClock
         {
             Contact2C = p[0x2C], HelmetEquipped = (memory[0x1FD0] & 1) != 0
         };
-        if (player.Mode is 0x4E or 0x50 ||
+        if (player.Mode is 0x1E or 0x4E or 0x50 || p[0xA3] == 0x9E ||
             player.Mode is 8 or 0x54 && p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0)
             player = player with
             {
@@ -142,6 +142,7 @@ public sealed class X2NormalGameplayClock
             // from the current BG2 coordinates. Both survive a scheduler return.
             backgroundOffsetX = Signed(memory, 0x1EA2),
             backgroundOffsetY = Signed(memory, 0x1EA4),
+            lockedFall = new(p[0x6E], p[0x73], p[0xA3], p[0xA2], p[0x5E], p[0x6A]),
             activeArmor = armor.ActiveMask,
             pendingArmor = armor.PendingMask
         };
@@ -245,7 +246,12 @@ public sealed class X2NormalGameplayClock
     /// passes. The $0B48 scan includes the retiring visit on button release.</summary>
     public X2LatePlayerWork ResolveChargingPlayer(byte floorState2F, byte skip64,
         Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle,
-        SnesBusterChargeControl.State charge, byte health, bool arms)
+        SnesBusterChargeControl.State charge, byte health, bool arms) =>
+        ResolveChargingPlayer(floorState2F, skip64, readTile, particle, charge, health, arms, []);
+
+    public X2LatePlayerWork ResolveChargingPlayer(byte floorState2F, byte skip64,
+        Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle,
+        SnesBusterChargeControl.State charge, byte health, bool arms, ReadOnlySpan<int> pool0D18)
     {
         ArgumentNullException.ThrowIfNull(particle);
         if (Phase != X2NormalGameplayPhase.Terrain)
@@ -254,7 +260,8 @@ public sealed class X2NormalGameplayClock
             (ushort)(Player.Motion.XRaw >> 8), (ushort)(Player.Motion.YRaw >> 8), Player.Flags11, CameraX, CameraY);
         Player = Player with { Arm = Player.Arm with { TriggerA5 = trigger } };
         return ResolvePlayer(floorState2F, skip64, readTile,
-            pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles]);
+            pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles],
+            pool0D18: pool0D18);
     }
 
     /// <summary>
