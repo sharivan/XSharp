@@ -22,6 +22,10 @@ public partial class Player
     private Direction PreviousHorizontalContact => originalWallContact |
         (CanUseSolidContacts ? solidContactSides & Direction.BOTH_HORIZONTAL : Direction.NONE);
 
+    /// <summary>Both horizontal contacts were present at the start of this update.</summary>
+    public bool HadOpposingWallContacts =>
+        (PreviousHorizontalContact & Direction.BOTH_HORIZONTAL) == Direction.BOTH_HORIZONTAL;
+
     internal void RefreshSolidContacts()
     {
         if (Engine.Paused) return;

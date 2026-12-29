@@ -130,6 +130,20 @@ public static class X3EnemyRoster
             rock.Place();
             return rock;
         }, typeof(HangingRock));
+        registry.Register(OriginalGame.X3, 0x36, (engine, subtype, origin) =>
+        {
+            if (subtype >= 8) return null;
+            var strip = engine.Entities.Create<DopplerSpikeStrip>(new { Origin = origin, Subtype = (byte)subtype }).Target;
+            strip.Place(respawnable: false);
+            return strip;
+        }, typeof(DopplerSpikeStrip));
+        registry.Register(OriginalGame.X3, 0x38, (engine, subtype, origin) =>
+        {
+            if (subtype != 0) return null;
+            var wall = engine.Entities.Create<DopplerWall>(new { Origin = origin }).Target;
+            wall.Place();
+            return wall;
+        }, typeof(DopplerWall));
         registry.Register(OriginalGame.X3, 0x3B, (engine, subtype, origin) =>
         {
             if (subtype != 0) return null;
@@ -144,6 +158,13 @@ public static class X3EnemyRoster
             receiver.Place(respawnable: false);
             return receiver;
         }, typeof(CrawfishFieldTarget));
+        registry.Register(OriginalGame.X3, 0x41, (engine, subtype, origin) =>
+        {
+            if (subtype != 0) return null;
+            var reset = engine.Entities.Create<DopplerWallReset>(new { Origin = origin }).Target;
+            reset.Place();
+            return reset;
+        }, typeof(DopplerWallReset));
         registry.Register(OriginalGame.X3, 0x4B, (engine, subtype, origin) =>
         {
             var crate = engine.Entities.Create<HornetCrate>(new { Origin = origin, Subtype = (byte)subtype }).Target;
