@@ -1431,14 +1431,15 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Boss corridor lock",
-      "basis": "Source",
+      "basis": "Compiled",
       "evidence": [
+        "b166-moth-corridor.md",
         "../native-code/x2/x2-camera-scroll.md",
         "@XSharp/Engine/Entities/NativeCameraBoundsController.cs",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "R14 places equal requested X limits at the entrance. The native camera follows and clamps against current limits before updating effective edges.",
-      "next": "Trace the requested and effective pairs, conversion to the world box and the first failing comparison at checkpoint 3. Continue through the next door and a wider lock."
+      "finding": "At X=4976 marker 154 writes the pair 4864 / 4608 before checkpoint 4. The CPU clips the upper edge first and keeps X=4864. The host throws when the observer receives the request on both checked builds.",
+      "next": "Verify that the engine retains the directed limits while exposing a whole viewport. Check the next door replacing both edges, a wider lock and restart from checkpoint 4."
     },
     {
       "id": "B167",
@@ -1455,10 +1456,14 @@
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
         "b167-x3-fang.md",
         "b167-x3-scanner.md",
-        "b167-x3-hamma.md"
+        "b167-x3-hamma.md",
+        "b167-x3-fang-managed.md",
+        "b167-x3-hamma-managed.md",
+        "b167-x3-blade.md",
+        "b167-x3-blade-managed.md"
       ],
       "finding": "On the second Pararoid, the native wheel can hit the same armor at 2512 and 2523. The ordinary and charged-fragment amounts are 25 and 50. Both managed controls return 2. A changed launch can select a reflecting guard.",
-      "next": "Log the selected part, gate, amount and scan order before the next weapon sync. Test live re-entry and two targets. The separate X3 controls distinguish reflection, zero and blocked calls."
+      "next": "Check X2 live re-entry and the first changed receiver. In X3 compare the drill after a kill, the Hamma Hamma center and the pending ordinary blade on both source revisions."
     },
     {
       "id": "B168",

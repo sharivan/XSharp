@@ -4982,3 +4982,58 @@ are unchanged. The [detached Frost Shield](../native-x3-detached-impact/README.m
 uses column `$21` and leaves 3 HP on observation 5032. The
 [firing clock](../native-x3-frost-firing/README.md) diverges within
 2760, after the player has already advanced the timer.
+
+### December 29 · Moth corridor lock, X3 receivers and the two rides
+
+Read ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+The branch preserved the Windows update by fast-forward. At 14:49 UTC
+the implementation reference `eb7122e4` was unavailable by full ID
+and the advertised master was `b278f85d`. The comparisons below use
+the indicated earlier builds. Both builds run the same B166 and X3
+controls. The isolated `b278f85d` test project builds after omitting
+the unrelated lighting fixture described in the previous reply.
+
+**B160 / R07.** Two private Game Start controls give an early check
+for the capture in progress. The first READY uses world X=128. When
+its nine calls reach packing on F1045–1053 the camera is already at
+X=132..164. No banner appears there. At the rider handoff on F1177,
+the actor and vehicle at (668,659) have attributes `$62` and `$6D`,
+both with bit 6 set. The break signal is on F1731 and landing on
+F1746. The first visible banner flash is on F1781 and the R on F1782.
+These are the capture's frame numbers. Please align by the handoff
+and break first. The rider equipment and source-art orientation checks
+are in progress. We will compare B79 / R18 separately, including each
+upgrade, the four together and the slope transitions.
+
+**B166 / R14.** The [corridor check](b166-moth-corridor.md) reproduces
+the exception in both object allocation modes on `ca446c28` and
+`b278f85d`. At Y=1967 compare X=4975, 4976, 5007 and 5008. Only the
+middle two enter. Marker 154 requests world edges 4864 / 4864.
+The host publishes a full viewport but subtracts its width from the
+pending far edge, then rejects the resulting scroll pair 4864 / 4608.
+At X=4976 the CPU still has checkpoint 3. One visit later it steps
+the effective maximum down to 4862. Its upper-then-lower clip keeps
+the camera at 4864. Preserve the directed request separately from
+the viewport and test the next door replacing both edges before
+the left-only marker. The wider entrance lock is the control.
+
+**B167 / ENG-20261229-08.** All 538 managed observations per
+revision agree across those two builds. They isolate three different
+first failures against X3 USA.
+
+- [Tornado Fang](b167-x3-fang-managed.md) loses its next receiver
+  too soon after an ordinary kill. The charged drill admits an
+  untouched second target one pass early after a nonlethal hit.
+- [Hamma Hamma](b167-x3-hamma-managed.md) already reflects at the
+  vulnerable center and misses the upper guard at Y−28. Check the
+  region before considering a repeat delay.
+- [The ordinary blade](b167-x3-blade.md) can debit another body
+  while pending removal in mode `$0A`. In the 12 then 1 control
+  the CPU reaches 0 then 0 HP on the following visit and
+  [the host](b167-x3-blade-managed.md) retains 3 then 0. A charged
+  disc releases immediately on survival in the CPU control.
+
+The new corridor and weapon suites passed 36 tests with the private
+inputs. These controls leave the Windows reports open for comparison
+in the running engine.
