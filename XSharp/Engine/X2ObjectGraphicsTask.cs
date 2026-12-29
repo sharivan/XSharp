@@ -8,6 +8,10 @@ public interface IX2ObjectGraphicsTask
 {
     void Request(int stage, int loadSet);
     bool IsActive(int stage);
+
+    // $1F38 counts upload units independently of the slot-one owner.
+    // Hosts without a queue continue to expose slot activity alone.
+    bool HasPendingTransfers(int stage) => false;
 }
 
 public abstract partial class BaseEngine
@@ -38,7 +42,12 @@ public abstract partial class BaseEngine
             X2ObjectGraphicsTask?.Request(stage, loadSet);
     }
 
-    public bool X2ObjectGraphicsBusy => X2ObjectGraphicsTask is { } task && UseOriginalObjectSlots &&
-        CurrentGame == OriginalGame.X2 && PlayerPhysics is MegaManX2PhysicsProfile && UpdatePlayerPhysicsBeforeActors &&
+    private bool UsesX2GraphicsTask => UseOriginalObjectSlots && CurrentGame == OriginalGame.X2 &&
+        PlayerPhysics is MegaManX2PhysicsProfile && UpdatePlayerPhysicsBeforeActors;
+
+    public bool X2ObjectGraphicsBusy => X2ObjectGraphicsTask is { } task && UsesX2GraphicsTask &&
         task.IsActive(CurrentStage);
+
+    public bool X2GraphicsTransfersPending => X2ObjectGraphicsTask is { } task && UsesX2GraphicsTask &&
+        task.HasPendingTransfers(CurrentStage);
 }

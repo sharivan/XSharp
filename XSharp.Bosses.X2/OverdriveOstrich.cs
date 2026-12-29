@@ -107,6 +107,8 @@ public sealed class OverdriveOstrich : X2Maverick
         var input = new Body.Input(player.Origin.X.Floor(), player.Origin.Y.Floor(),
             camera.X.Floor(), camera.Y.Floor(), (int)Engine.FrameCounter, Grounded: player.Landed,
             PlayerBusy: player.InputLocked, MusicEnabled: Consts.ENABLE_OST, Outside: outside,
+            GraphicsBusy: Control.Mode == Body.State.AwaitRoom && Engine.X2ObjectGraphicsBusy,
+            RoomBusy: Control.Mode == Body.State.AwaitRoom && Engine.X2GraphicsTransfersPending,
             AlreadyCleared: Control.Mode == Body.State.AwaitRoom && Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var cleared) && cleared.Contains(7) ||
                  Engine.HasNativeStageExitWeapon(SoundGame, 7)));

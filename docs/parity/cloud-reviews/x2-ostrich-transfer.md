@@ -10,6 +10,11 @@ The new transfer path reloads all eight map rows from the prepared destination s
 
 Keep B85 and B89 in testing. This comparison covers map colors and the X2 rocket handoff. The displayed BG2 tile pages, persistent overlays and complete first-visit and retry images still require measurement. It does not certify unrelated X1 or X3 room transitions.
 
+The later [room admission checks](x2-ostrich-graphics-wait.md)
+depend on both the decoder slot and pending transfer units. Five
+previously early approaches now wait for release. The nine managed
+controls complement 36 CPU combinations.
+
 ## Crystal Hunter
 
 The isolated hit in `test_x2_bank08_ostrich_hop.py` takes the original recoil path. At turn 44 the source queues $20 and $21. At 45 the $24/04 follower takes the pre-move origin and the boss already moves. Previously the engine stayed still for one extra update. Landing at 62 starts the 65 grounded visits. Movement in the air does not consume them.
