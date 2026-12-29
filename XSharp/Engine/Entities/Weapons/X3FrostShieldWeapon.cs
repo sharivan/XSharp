@@ -238,7 +238,11 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     protected override Box GetHitbox() => LocalBox(Charged ? charge.Hitbox : normal.Hitbox);
     protected override Box GetCollisionBox() => Charged ? GetHitbox() : LocalBox(normal.TerrainBox);
     public override bool CanHit(Enemy enemy) => Damage > 0 &&
-        !(Charged && !Detached && charge.Phase == 4 && enemy is IEnemyProjectile) &&
+        // The rotor's own $04:EBB0 receiver runs before the owner reads
+        // its mode. Other shots are still handled by the late slot scan.
+        (!(Charged && !Detached && charge.Phase == 4 && enemy is IEnemyProjectile) ||
+            enemy is INativeProjectileContact { ProjectileGame: OriginalGame.X3, NativeProjectileId: 3 }
+                and IX3WeaponTarget { ActiveForTargeting: true }) &&
         X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
@@ -247,8 +251,9 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         base.OnHit(enemy, damage);
         if (Charged)
         {
-            charge.Contact();
-            Damage = 0;
+            charge.Contact(!enemy.Invincible && damage >= enemy.Health,
+                X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin));
+            if (!charge.CanDamage) Damage = 0;
             return;
         }
 

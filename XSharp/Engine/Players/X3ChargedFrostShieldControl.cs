@@ -26,7 +26,8 @@ public sealed class X3ChargedFrostShieldControl
     public bool Alive { get; private set; }
     public bool Right { get; private set; }
     public bool Visible { get; private set; }
-    public bool CanDamage => Alive && Routine == 2 && Phase is 4 or 8 or 10 or 12;
+    public bool CanDamage => Alive &&
+        (Routine == 2 && Phase is 4 or 8 or 10 or 12 || Routine == 6 && Phase == 4);
     public byte Routine { get; private set; }
     public byte Phase { get; private set; }
     public int Timer { get; private set; }
@@ -75,9 +76,20 @@ public sealed class X3ChargedFrostShieldControl
         animation.Set(0x10, child ? (byte)15 : (byte)10);
     }
 
-    public void Contact()
+    public void Contact() => Contact(true, Origin.RoundToFloor());
+
+    internal void Contact(bool receiverDestroyed, Vector point)
     {
-        if (CanDamage) Routine = 6;
+        if (!CanDamage) return;
+        ReflectionOrigin = point;
+        // $04:CF4E inhibits further hits when the receiver survives.
+        // $04:CF60 leaves the attached shield available to the next receiver.
+        if (Phase == 4 && !receiverDestroyed)
+        {
+            Routine = 8;
+            Phase = 0;
+        }
+        else Routine = 6;
     }
 
     public void Reflect(Vector hit)
@@ -166,7 +178,9 @@ public sealed class X3ChargedFrostShieldControl
         {
             if (child) { Remove(true); return; }
             Phase = Data(wet ? 27 : 26);
-            Routine = 2;
+            // $01:BCFE..BD11 returns the dry parent to phase four without
+            // changing +$01. The next visit still enters through mode six.
+            if (wet) Routine = 2;
         }
 
         // Stop the held shield before it can intercept a shot or release a

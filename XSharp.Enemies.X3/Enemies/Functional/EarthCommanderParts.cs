@@ -165,6 +165,8 @@ public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProject
 
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 3;
+    // $04:EB42 clears contact damage. $04:EB46 still assigns receiver three.
+    public byte? ShieldResponse => 3;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     private bool retiring, pendingExplosion;
     internal override bool Retiring => retiring || pendingExplosion;
