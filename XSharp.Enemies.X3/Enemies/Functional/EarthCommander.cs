@@ -1,10 +1,12 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X3;
 
@@ -12,7 +14,8 @@ namespace XSharp.Enemies.X3;
 public sealed class EarthCommander : EarthCommanderReceiver
 {
     // $07:9983, $07:9B18 and $07:9B46..9B51
-    public override bool IgnoresTriadThunderField => phase != Phase.Run || !Landed;
+    public override bool IgnoresTriadThunderField => phase != Phase.Run || (UsesNativeTerrain ? unsupported : !Landed);
+    private bool UsesNativeTerrain => SpawnOnCameraColumn || Engine.UseOriginalObjectSlots;
 
     public static EnemyDefinition Data { get; } = new(typeof(EarthCommander),
         new(EnemyMotion.Fly, EnemyAttack.Horizontal, Health: 5, Damage: 2), nativeAnimation: true);
@@ -31,6 +34,7 @@ public sealed class EarthCommander : EarthCommanderReceiver
     private EntityReference<EarthCommanderRotor> rotor;
     private int homeY, vx, vy, volley, angle, turnDelay, wait, wallDelay;
     private bool clockwise;
+    [NamedSnapshotOnly] private bool unsupported;
     private enum Exit { None, Shatter, Blast, Release, Offscreen }
     private Exit exit;
     internal override bool Retiring => exit != Exit.None;
@@ -46,6 +50,7 @@ public sealed class EarthCommander : EarthCommanderReceiver
         vy = -0xD0;
         volley = 8;
         clockwise = true;
+        unsupported = false;
         Velocity = Speed();
         Pose(0);
         rotor = null;
@@ -222,37 +227,75 @@ public sealed class EarthCommander : EarthCommanderReceiver
         Pose(2);
     }
 
+    private void QueueBlast()
+    {
+        if (Engine.UseOriginalObjectSlots)
+        {
+            exit = Exit.Blast;
+            CheckTouchingEntities = false;
+            HitResponse = HitResponse.IGNORE;
+        }
+        else Break();
+    }
+
+    // $07:9BA8 checks support both before applying gravity and after moving.
+    // $06:BCD3 supplies the same eight-pixel extent and four-pixel inset
+    // for both calls. A previous landing enables the extra floor reach.
+    private (bool Before, bool After, bool Wall) MoveAndProbe()
+    {
+        if (UsesNativeTerrain && CheckCollisionWithWorld)
+        {
+            var layout = Engine.World.ForegroundLayout;
+            var box = GetCollisionBox();
+            int ahead = phase == Phase.Run && !unsupported ? 4 : 0;
+            var start = X3ProjectileTerrain.Probe(layout, Origin, Origin, box, 4, vy < 0, ahead);
+            bool supported = (start.Flags & 4) != 0;
+            int vertical = vy + (supported ? 0 : 64);
+            var delta = start.Position - Origin + new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(vertical));
+            var end = X3ProjectileTerrain.ProbeBothAxes(layout, Origin, delta, box, 4, ahead);
+            if (!start.NeedsCollider && !end.NeedsCollider)
+            {
+                vy = vertical;
+                Origin = end.Position;
+                return (supported, (end.Flags & 4) != 0, (end.Flags & 3) != 0);
+            }
+        }
+
+        // Keep the world collider for custom movement and special surfaces.
+        bool before = Landed;
+        if (!before) vy += 64;
+        Velocity = Speed();
+        MoveWithTerrain();
+        return (before, Landed, vx < 0 ? BlockedLeft : BlockedRight);
+    }
+
     private void MoveOnGround()
     {
         if (phase == Phase.Run)
         {
+            if (wallDelay > 0) wallDelay--;
             if (wallDelay < 0 || --wait == 0 || homeY - Origin.Y.Floor() is < -128 or >= 128)
             {
-                if (Engine.UseOriginalObjectSlots)
-                {
-                    exit = Exit.Blast;
-                    CheckTouchingEntities = false;
-                    HitResponse = HitResponse.IGNORE;
-                }
-                else Break();
+                QueueBlast();
                 return;
             }
-            if (wallDelay > 0) wallDelay--;
             vx = System.Math.Clamp(vx + (vx < 0 ? -32 : 32), -512, 512);
         }
-        if (!Landed) vy += 64;
-        Velocity = Speed();
-        MoveWithTerrain();
-        if (Landed)
+
+        var contact = MoveAndProbe();
+        unsupported = !contact.After;
+        if (contact.After) vy = 0;
+        if (phase == Phase.Fall)
         {
-            vy = 0;
-            if (phase == Phase.Fall)
+            if (contact.After)
             {
-                vx = Engine.Player is { } player && player.Origin.X > Origin.X ? 32 : -32;
+                vx = Engine.Player is { } player && player.PixelOrigin.X > PixelOrigin.X ? 32 : -32;
                 phase = Phase.Run;
             }
+            else if (contact.Before && UsesNativeTerrain)
+                QueueBlast();
         }
-        if (phase == Phase.Run && (vx < 0 ? BlockedLeft : BlockedRight))
+        else if (contact.Wall)
         {
             if (wallDelay != 0)
                 wallDelay = -1;
