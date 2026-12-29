@@ -53,6 +53,11 @@ public sealed partial class X3SpinningBladeWeapon
         }
         if (!IsLink)
         {
+            // $01:B753 releases a lethal response. $01:B75C redirects
+            // a surviving hit or reflection into independent flight.
+            if ((response is Response.Reflected or Response.Survived) && control.Attached)
+                control.Reflect();
+            if (response == Response.Lethal) response = Response.None;
             bool held = HoldsFiringPose(player) && TrySocket(out socket);
             if (held) socket += Origin - PixelOrigin;
             // $00:E4C4 copies the current directional nibble into $0A0F.
@@ -67,6 +72,17 @@ public sealed partial class X3SpinningBladeWeapon
             if (!control.Attached)
             {
                 var camera = Engine.Camera;
+                if (response is Response.Reflected or Response.Survived)
+                {
+                    // $01:B699 reads the preceding draw flag. The
+                    // first failed submission does not free the disc.
+                    if (!Visible) response = Response.Cleanup;
+                    SyncCharge();
+                    var current = Origin.RoundToFloor() - camera.LeftTop.RoundToFloor();
+                    Visible &= response != Response.Cleanup && current.X >= -32 && current.Y >= -32 &&
+                        current.X < camera.Width + 32 && current.Y < camera.Height + 32;
+                    return;
+                }
                 var relative = Origin.RoundToFloor() - camera.LeftTop.RoundToFloor();
                 if (relative.X < -32 || relative.Y < -32 || relative.X >= camera.Width + 32 || relative.Y >= camera.Height + 32)
                 {
@@ -86,6 +102,14 @@ public sealed partial class X3SpinningBladeWeapon
             var parent = Leader;
             if (parent == null || parent.MarkedToRemove || parent.control is not { Attached: true } blade)
             {
+                // $01:B53A schedules $0A for both links during the
+                // owner's release pass. The next link visit frees them.
+                if (parent?.response is Response.Survived or Response.Reflected)
+                {
+                    response = Response.Cleanup;
+                    Visible = false;
+                    return;
+                }
                 Kill();
                 return;
             }
@@ -109,8 +133,8 @@ public sealed partial class X3SpinningBladeWeapon
     public override void Reflect()
     {
         if (IsLink) return;
-        if (Charged) control.Reflect();
-        else { Damage = 0; Kill(); }
+        response = Response.Reflected;
+        Damage = 0;
         PlayReflectionSound();
     }
 }

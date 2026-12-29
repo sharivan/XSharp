@@ -17,6 +17,11 @@ public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeap
     private long initializedFrame;
     private Vector launch;
     private int age;
+    // The routine byte and the contact gate are independent. A lethal
+    // response ($06) leaves the gate open, including in cleanup ($0A).
+    private enum Response : byte { None, Reflected = 4, Lethal = 6, Survived = 8, Cleanup = 10 }
+    [XSharp.Serialization.NamedSnapshotOnly] private Response response;
+    internal override bool DelaysWeaponPassUntilAfterItems => Charged;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public Direction InitialDirection { get; set; }
     public bool Upper { get; set; }
@@ -37,6 +42,7 @@ public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeap
         base.OnSpawn();
         initializedFrame = Engine.FrameCounter;
         age = 0;
+        response = Response.None;
         DefaultDirection = Direction.LEFT;
         Layer = PlayerOwner.Layer;
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = AutoAdjustOnTheFloor = false;
@@ -84,6 +90,19 @@ public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeap
     {
         base.OnThink();
         if (initializedFrame == Engine.FrameCounter) return;
+        if (response == Response.Cleanup)
+        {
+            Kill();
+            return;
+        }
+        if (!Charged && response != Response.None)
+        {
+            // $01:A150 does not release the slot. A later actor can
+            // replace the pending cleanup after a kill, without a draw.
+            Visible = false;
+            response = Response.Cleanup;
+            return;
+        }
         if (Charged)
         {
             StepCharge();
@@ -110,9 +129,14 @@ public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeap
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        if (Charged) return;
-        Damage = 0;
-        Kill();
+        // $04:CF3D runs before the actor commits its new HP here.
+        if (!enemy.Invincible && damage >= enemy.Health)
+            response = Response.Lethal;
+        else
+        {
+            response = Response.Survived;
+            Damage = 0;
+        }
     }
     protected override void DoPhysics() { }
 }
