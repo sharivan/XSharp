@@ -1,7 +1,11 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -13,6 +17,9 @@ public sealed class MadPecker : ContentEnemy
     public static EnemyDefinition Data { get; } = new(typeof(MadPecker), new(EnemyMotion.Stationary, EnemyAttack.Spawn, Health: 6, Damage: 2, Speed: 0, ChildType: typeof(Creeper)), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+    public override bool UsesInclusiveWeaponContact => true;
+    public override byte? X1WeaponResponseRow => 3;
     private MadPeckerControl control = new();
     private EntityReference<Creeper> heldChild;
     private int age;
@@ -48,6 +55,11 @@ public sealed class MadPecker : ContentEnemy
     protected override void UpdateController()
     {
         age++;
+        if (control.Mode == 8)
+        {
+            Break();
+            return;
+        }
         ushort x = (ushort) Origin.X.Floor(), playerX = (ushort) (Engine.Player?.Origin.X.Floor() ?? x);
         bool right = playerX >= x;
         ushort distance = right ? (ushort) (playerX - x) : (ushort) (x - playerX);
@@ -73,7 +85,32 @@ public sealed class MadPecker : ContentEnemy
             ((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 64) >= 384 ||
              (ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64) >= 352))
             Kill();
+        if (!MarkedToRemove && OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
     }
+
+    // $82:A7E2 calls $84:9B43 once after the actor state. The single
+    // descriptor accepts the first eligible slot, including an exact edge.
+    protected override bool ResolveOriginalWeapons(Weapon[] shots, bool stopAfterContact) =>
+        Health > 0 && HitFirstX1WeaponPart(shots, 0);
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack
+            ? X1EnemyDamageData.Standard[attack.NativeWeaponIndex]
+            : base.GetWeaponDamage(attacker, damage);
+
+    protected override bool OnBreak()
+    {
+        if (Health <= 0 && OwnsWeaponCollisionPass && control.Mode != 8)
+        {
+            control.BeginDestruction();
+            ContactDamage = 0;
+            return false;
+        }
+        return base.OnBreak();
+    }
+
     private void SyncAnimation()
     {
         SetCurrentAnimationByName("Original", control.Animation.Frame);

@@ -34,6 +34,9 @@ internal sealed class MadPeckerControl
         Animation.Set(MadPeckerData.AnimationTable, 0, MadPeckerData.Read);
     }
 
+    // $82:A7F4 schedules destruction after the current state and weapon pass.
+    internal void BeginDestruction() => Mode = 8;
+
     internal MadPeckerStep Step(bool playerNearInFront, int childCount, bool canAllocate, Func<ushort> nextRandom)
     {
         Animation.Advance(0xAF0000, MadPeckerData.Read);
