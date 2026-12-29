@@ -241,7 +241,7 @@
   <ItemGroup><None Include="../docs/enemies/native/spiky-art.json" Link="Fixtures/Enemies/Spiky.art.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup>
     <DashGame Include="X1;X2;X3" />
-    <StageEffectGame Include="X1;X2;X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil;ThunderSlimer;ThunderSlimerPalette" />
+    <StageEffectGame Include="X1;X2;X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;DopplerFloor;DopplerBackground;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil;ThunderSlimer;ThunderSlimerPalette" />
     <StageEffectGame Include="LaunchWhirlpool" />
     <StageEffectGame Include="StagScenery" />
     <StageEffectGame Include="StagPillar" />

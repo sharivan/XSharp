@@ -5022,9 +5022,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void UpdateX3Propellers(int page) => customLevel?.UpdatePropellerTiles(this, page);
 
-    private X3PropellerTransfer AddX3Propellers(Vector origin)
+    internal void UpdateDopplerTiles(byte program, int page) => customLevel?.UpdateDopplerTiles(this, program, page);
+
+    private X3PropellerTransfer AddX3Propellers(Vector origin, byte program = 0)
     {
-        X3PropellerTransfer transfer = Entities.Create<X3PropellerTransfer>(new { Origin = origin });
+        X3PropellerTransfer transfer = Entities.Create<X3PropellerTransfer>(new { Origin = origin, Program = program });
         transfer.Place();
         return transfer;
     }
@@ -5095,6 +5097,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 0x22 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBeeBlader(subid, origin),
                 0x02 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 4 && subid == 0
                     => AddX3Propellers(origin),
+                0x02 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 13 && subid is 5 or 6
+                    => AddX3Propellers(origin, (byte)subid),
                 0x31 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid < 2
                     => AddVileLift(origin, subid),
                 0x37 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 5 && subid == 0

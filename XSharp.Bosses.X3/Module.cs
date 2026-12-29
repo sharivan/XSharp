@@ -8,6 +8,14 @@ public sealed class X3BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X3";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterEntityFactory("logic_x3_hatch", (engine, origin) =>
+        {
+            if (engine.CurrentGame != OriginalGame.X3 || engine.CurrentStage != 13)
+                throw new InvalidOperationException("The upward hatch requires the X3 final stage.");
+            var panel = engine.Entities.Create<DopplerHatch>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            panel.Place(respawnable: false);
+            return panel;
+        });
         registry.Register(OriginalGame.X3, 0x46, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage is < 1 or > 8) return null;

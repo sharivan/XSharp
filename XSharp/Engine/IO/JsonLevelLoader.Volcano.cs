@@ -7,6 +7,7 @@ namespace XSharp.Engine.IO;
 internal sealed partial class JsonLevelLoader
 {
     private AtlasTransfer surfaceTiles, risingTiles, propellerTiles;
+    private AtlasTransfer dopplerFloorTiles, dopplerBackgroundTiles;
     private byte[] transferBuffer;
 
     // The exporter coalesces initially identical tiles. Recover the cells from
@@ -15,12 +16,13 @@ internal sealed partial class JsonLevelLoader
     private sealed class AtlasTransfer
     {
         private readonly int[] maps;
+        private readonly bool[] mask;
         private readonly byte[][] pixels;
         private readonly string tilemap;
         internal bool Background { get; }
         internal int Selected { get; private set; } = -1;
 
-        private AtlasTransfer(BinaryReader input, int count, int first, int size, int frames, bool background)
+        private AtlasTransfer(BinaryReader input, int count, int first, int size, int frames, bool background, bool sparse)
         {
             Background = background;
             tilemap = background ? "BackgroundTilemap" : "ForegroundTilemap";
@@ -32,6 +34,7 @@ internal sealed partial class JsonLevelLoader
                 for (int j = 0; j < 4; j++) words[i * 4 + j] = input.ReadUInt16();
             }
 
+            if (sparse) mask = Array.ConvertAll(words, word => word != 0);
             pixels = new byte[frames][];
             for (int page = 0; page < pixels.Length; page++)
             {
@@ -72,12 +75,12 @@ internal sealed partial class JsonLevelLoader
         }
 
         internal static AtlasTransfer Read(BaseEngine engine, string path, int count, int first, int size,
-            int frames, bool background = false)
+            int frames, bool background = false, bool sparse = false)
         {
             if (!engine.AssetExistsForPrecache(path)) return null;
             using var stream = engine.OpenAssetForPrecache(path);
             using var input = new BinaryReader(stream);
-            return new AtlasTransfer(input, count, first, size, frames, background);
+            return new AtlasTransfer(input, count, first, size, frames, background, sparse);
         }
 
         internal void Draw(ITexture texture, LevelAtlas atlas, byte[] target)
@@ -90,7 +93,19 @@ internal sealed partial class JsonLevelLoader
                 if ((uint)id >= atlas.MapCount) return;
                 int start = id / 32 * 16 * LevelAtlas.Width + id % 32 * 16;
                 for (int row = 0; row < 16; row++)
-                    Array.Copy(pixels[Selected], i * 256 + row * 16, target, start + row * LevelAtlas.Width, 16);
+                {
+                    int source = i * 256 + row * 16, destination = start + row * LevelAtlas.Width;
+                    if (mask == null)
+                        Array.Copy(pixels[Selected], source, target, destination, 16);
+                    else
+                    {
+                        // A Doppler BG2 map combines one animated and
+                        // one static column. Preserve the other tile.
+                        int cell = i * 4 + row / 8 * 2;
+                        if (mask[cell]) Array.Copy(pixels[Selected], source, target, destination, 8);
+                        if (mask[cell + 1]) Array.Copy(pixels[Selected], source + 8, target, destination + 8, 8);
+                    }
+                }
             }
             Upload(texture, target);
         }
@@ -104,14 +119,26 @@ internal sealed partial class JsonLevelLoader
 
     private void PreparePropellerTransfers(BaseEngine engine)
     {
-        if (Game == Content.OriginalGame.X3 && Stage == 4 && package.NativeControllersEnabled &&
+        if (Game == Content.OriginalGame.X3 && package.NativeControllersEnabled &&
             package.Entries["level.json"].TryGetProperty("sourceSha1", out var sha) &&
             sha.ValueKind == System.Text.Json.JsonValueKind.String && StagePaletteWriteMasks.IsSupported(Game, sha.GetString()))
-            propellerTiles ??= AtlasTransfer.Read(engine, "Objects/X3/ToxicPropellers.bin", 4, 0x10, 480, 6);
+        {
+            if (Stage == 4)
+                propellerTiles ??= AtlasTransfer.Read(engine, "Objects/X3/ToxicPropellers.bin", 4, 0x10, 480, 6);
+            else if (Stage == 13)
+            {
+                dopplerFloorTiles ??= AtlasTransfer.Read(engine, "Objects/X3/DopplerFloor.bin", 7, 0x11E, 416, 3, sparse: true);
+                dopplerBackgroundTiles ??= AtlasTransfer.Read(engine, "Objects/X3/DopplerBackground.bin", 8, 0x26A, 512, 8,
+                    background: true, sparse: true);
+            }
+        }
     }
 
     internal void UpdateVolcanoTiles(BaseEngine engine, int page, bool rising) =>
         SelectTransfer(engine, rising ? risingTiles : surfaceTiles, page);
+
+    internal void UpdateDopplerTiles(BaseEngine engine, byte program, int page) =>
+        SelectTransfer(engine, program == 5 ? dopplerFloorTiles : dopplerBackgroundTiles, page);
 
     internal void UpdatePropellerTiles(BaseEngine engine, int page) =>
         SelectTransfer(engine, propellerTiles, page);

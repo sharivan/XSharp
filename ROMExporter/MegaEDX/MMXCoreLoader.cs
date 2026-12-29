@@ -408,7 +408,10 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                 ReadWord(c.bkgX) == ReadWord(c.camX) / 2 && ReadWord(c.bkgY) == ReadWord(c.camY) / 2 ? "Half" : "Hold"));
             writer.AddEntity("env_background_follow", new { targetname = desert, CheckpointModes = modes });
         }
-        if (Type == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4))
+        // $00:E552 also installs checkpoint tracking on stages without
+        // any transition markers. The default renderer halves both axes.
+        if (Type == 2 && (eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4) ||
+            checkpointInfoTable.Any(c => rom[c.objLoad + 31] is 4 or 12 or 14 or 16)))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(c => BackgroundMode(rom[c.objLoad + 31])));
             writer.AddEntity("env_background_follow", new { CheckpointModes = modes });

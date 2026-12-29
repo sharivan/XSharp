@@ -112,6 +112,38 @@
                     data.Write(rom, offset(pointer(row + 1)), size);
                 }
             }
+            else if (Game == "DopplerFloor" || Game == "DopplerBackground")
+            {
+                // $07:8533 selects a bank-$05 descriptor table by
+                // subtype. Only keep quadrants pointing at these tiles.
+                bool floor = Game == "DopplerFloor";
+                int first = floor ? 0x11E : 0x26A;
+                int size = floor ? 13 : 16;
+                int maps = 0x14C200;
+                for (int id = 0; id < 1024; id++)
+                {
+                    ushort[] cells = new ushort[4];
+                    bool used = false;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int value = word(maps + id * 8 + 2 * i);
+                        if ((uint)((value & 1023) - first) >= size) continue;
+                        cells[i] = (ushort)value;
+                        used = true;
+                    }
+                    if (!used) continue;
+                    data.Write(BitConverter.GetBytes(id), 0, 2);
+                    foreach (ushort cell in cells) data.Write(BitConverter.GetBytes(cell), 0, 2);
+                }
+                int table = 0x050000 | word(0x06BC8E + (floor ? 10 : 12));
+                for (int page = 0; page < (floor ? 3 : 8); page++)
+                {
+                    int row = table + word(table + 2 * page);
+                    if (rom[offset(row)] != size * 2 || word(row + 4) != 0x9000 + first * 16)
+                        throw new InvalidDataException("Unexpected Doppler character transfer.");
+                    data.Write(rom, offset(pointer(row + 1)), size * 32);
+                }
+            }
             else if (Game == "ToxicPropellers")
             {
                 // $07:84EB drives shared BG1 characters, including one vertically
@@ -481,6 +513,30 @@
                     data.Write(rom, at, 1 + rom[at] * 4);
                 }
                 data.Write(rom, offset(pointer(0x3F8000 + group * 3)), rider ? 0x11B : 0xBB);
+            }
+            else if (Game == "DopplerHatch")
+            {
+                // X3 stage $0D, object set 1. The floor panel uses the
+                // second nine poses of group $1B and the same eleven tiles.
+                int directory = 0x088623;
+                int level = directory + word(directory + 2 * 13);
+                int resource = directory + word(level + 2);
+                int row = 0x06F732 + 5 * rom[offset(resource)];
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                int poses = pointer(0x0D8000 + 3 * 0x1B);
+                int scripts = pointer(0x3F8000 + 3 * 0x1B);
+                if (word(row + 3) != 11 * 32 || scripts != 0x3FAB6A || word(scripts + 6) != 0xA7)
+                    throw new InvalidDataException("Unexpected Doppler hatch program.");
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 32);
+                var tiles = new byte[11 * 32];
+                decompress(offset(pointer(row)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                for (int i = 9; i < 18; i++)
+                {
+                    int at = offset(pointer(poses + 3 * i));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(scripts), 0xDA);
             }
             else if (Game == "DoctorDoppler" || Game == "DopplerEscape")
             {
@@ -1623,6 +1679,8 @@
                 : Game == "X2DefeatEffects" ? "BDE11C2EF9748829D2046989E4DF91DC83D28DDDF5F488FF84BA5E636A3ED842"
                 : Game == "BeetleSky" ? "67E74574384233A1C82D820ED04175A6F4F1DD34E93343D277D1707B1BC0380C"
                 : Game == "CrawfishDebris" ? "3CEBE3D16B4F7887AA8ECE13E5074E5F2BA7E21E509CB946B140DE12E7361E4D"
+                : Game == "DopplerFloor" ? "71A1F18306C3795EFCFC735DD6D9FACED232C3A720A9CE274D97F549758C65CF"
+                : Game == "DopplerBackground" ? "BDA9DA01E9FC2C37E2CCDD2357BF87A85303825C6EFD554ED775F77191534989"
                 : Game == "ToxicPropellers" ? "8FB10E2BA20BD64D976FED28AA6C67CBDF22304BF8DFEFBD71A592D4F9619178"
                 : Game == "X3DefeatEffects" ? "C2FB1DE8F8BFCECEFF7E272E13CF3E2B2BE48760B7570F0B06FA892B124586B0"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
@@ -1653,6 +1711,7 @@
                 : Game == "Byte" ? "8C878DD02C9F5765D1638966114D5D146149C091A79248D30A03CAC0C64FAFB4"
                 : Game == "Bit" ? "E1F70FAB666DFAD0818A3198BF37C52297290FCD35F35D2326A838249A7516DB"
                 : Game == "DoctorDoppler" ? "2CAE4073E4AB431752B6E12AF6F6559DF1A3D6553431E3962154345E84CD6955"
+                : Game == "DopplerHatch" ? "4D9FF0E7460013CCF2C8348D505E562A53C2547F65F879DF95EA284CC79BEC6F"
                 : Game == "DopplerEscape" ? "6A246AADFBBF34D79A1477B7BDD677100FCADB37F6172859762027F715805B46"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
                 : Game == "Godkarmachine" ? "F6C470A7B61FFE74CDD19DD448D0528D540253F239F359BF7083D7F250380B38"
@@ -1726,7 +1785,7 @@
     <StageEffectGame Update="ThunderSlimer;ThunderSlimerPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="LaunchWhirlpool" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />

@@ -231,6 +231,15 @@ internal static class LevelEntityLoader
                     ostrichSand = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
                     continue;
                 }
+                // $01:DCC7 uses the stage-object pool. This horizontal
+                // panel has a different program from $07 and $11 doors.
+                if (package.Game == Content.OriginalGame.X3 && package.Stage == 13 && type == 0 &&
+                    record.GetProperty("id").GetInt32() == 6 && record.GetProperty("subtype").GetInt32() == 0x82)
+                {
+                    var panel = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("logic_x3_hatch", engine, panel, out _));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X3 && package.Stage == 12 && type == 1 &&
                     record.GetProperty("id").GetInt32() == 0x40 && record.GetProperty("subtype").GetInt32() == 0)
                 {
@@ -831,10 +840,42 @@ internal static class LevelEntityLoader
         }
         if (package.Game == Content.OriginalGame.X3 && package.NativeControllersEnabled &&
             package.Entries.ContainsKey("events/native.json"))
+        {
+            if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var followPoints) &&
+                X3CheckpointModes(package.Entries["level.json"], followPoints, entities) is string followModes)
+                result.Add(engine => engine.Entities.Create<Entities.Logical.BackgroundFollow>(
+                    new { CheckpointModes = followModes }).Target.Spawn());
             result.Add(engine => engine.Entities.Create<X3CameraBoundsController>().Target.Spawn());
+        }
         result.Add(engine => engine.EntityOutputs.Bind());
         return result;
     }
+    // $00:E552 installs the initial mode even when the map contains
+    // no type 2 / $04 scroll changes. Older exports in that case retained
+    // the complete checkpoint but omitted its background controller.
+    internal static string X3CheckpointModes(JsonElement metadata, JsonElement points, JsonElement entities)
+    {
+        if (!metadata.TryGetProperty("sourceSha1", out var source) || source.ValueKind != JsonValueKind.String ||
+            !StagePaletteWriteMasks.IsSupported(Content.OriginalGame.X3, source.GetString()) ||
+            points.ValueKind != JsonValueKind.Array || entities.EnumerateArray().Any(e =>
+                e.GetProperty("ClassName").GetString() is "env_background_follow" or "env_background_scroll"))
+            return null;
+
+        var modes = new List<string>();
+        foreach (var point in points.EnumerateArray())
+        {
+            if (!point.TryGetProperty("nativeRecord", out var record) || record.ValueKind != JsonValueKind.String ||
+                record.GetString() is not { Length: 64 } bytes || !bytes.All(Uri.IsHexDigit)) return null;
+            string mode = Convert.FromHexString(bytes)[31] switch
+            {
+                2 => "Half", 4 => "Full", 12 => "Hold", 14 => "HalfX", 16 => "HalfY", _ => null
+            };
+            if (mode == null) return null;
+            modes.Add(mode);
+        }
+        return modes.Any(mode => mode != "Half") ? string.Join(",", modes) : null;
+    }
+
     private static void ApplyMetadata(object value, JsonElement properties, string target, Guid? identity, string mapClass,
         IReadOnlyDictionary<string, object> prepared = null)
     {

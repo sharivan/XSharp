@@ -9,6 +9,9 @@ namespace XSharp.Engine.Entities;
 /// <summary>Placements sharing the X1 item and terrain object pool.</summary>
 public interface IX1StageObject { }
 
+/// <summary>Camera-placed X3 controllers sharing the item records at $1518.</summary>
+public interface IX3StageObject { }
+
 /// <summary>Optional content controllers sharing the X1 type 2 event slots.</summary>
 public interface IX1CameraEventController { }
 
@@ -297,7 +300,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             {
                 if (!pickup.TryReserveX2Health(position)) continue;
             }
-            else if (entity is (Items.Item { X3PlacedPickup: true } or DopplerPad) &&
+            else if (entity is (Items.Item { X3PlacedPickup: true } or DopplerPad or IX3StageObject) &&
                 SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
             {
                 if (!objects.TryReserveUntilDeath(entity, out var slot)) continue;

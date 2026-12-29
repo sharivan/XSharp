@@ -1,8 +1,11 @@
 namespace XSharp.Engine.Entities.Objects;
 
-/// <summary>Toxic Seahorse $02/00. One BG1 transfer animates both propellers.</summary>
+/// <summary>X3 actor $02. A single transfer serves all maps sharing the
+/// affected tile range. Duplicate suppression is local to the subtype.</summary>
 public sealed class X3PropellerTransfer : Sprite
 {
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public byte Program { get; internal set; }
     private bool initialized;
     private bool releasing;
     private X3PropellerClock clock;
@@ -31,7 +34,7 @@ public sealed class X3PropellerTransfer : Sprite
             // $07:84FB scans all occupied slots, including a pending exit.
             foreach (var entity in Engine.Entities)
                 if (entity is X3PropellerTransfer { Alive: true, MarkedToRemove: false } other &&
-                    other != this && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(other)))
+                    other != this && Program == other.Program && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(other)))
                 {
                     Kill();
                     return;
@@ -47,13 +50,29 @@ public sealed class X3PropellerTransfer : Sprite
         }
 
         int left = Engine.Camera.LeftTop.X.Floor();
-        releasing = left is < 0xE00 or >= 0x1000;
+        releasing = !InCameraWindow(Program, left);
+        if (Program is 5 or 6)
+        {
+            // $07:8567 defers subtype zero alone. An outstanding page
+            // is committed before even the exit test of the next visit.
+            int? ready = Program == 5 ? clock.Advance(releasing, 6, 3) : clock.Advance(releasing, 12, 8);
+            if (ready.HasValue) Engine.UpdateDopplerTiles(Program, ready.Value);
+            return;
+        }
         int? image = PlayerImage();
         bool bodyUpload = image.HasValue && image != previousImage;
         previousImage = image;
         int? page = clock.Advance(releasing || bodyUpload || Engine.Player is { WalkingOnly: true, Shooting: true });
         if (page.HasValue) Engine.UpdateX3Propellers(page.Value);
     }
+
+    internal static bool InCameraWindow(byte program, int x) => program switch
+    {
+        0 => x is >= 0xE00 and < 0x1000,
+        5 => x is >= 0x600 and < 0xB00,
+        6 => x is >= 0x100 and < 0x800,
+        _ => false
+    };
 
     // The player submits before $07:8567. A body change uses VRAM $6000.
     // A walking shot can also submit its arm at $6300 on a held body pose.
@@ -81,14 +100,14 @@ internal struct X3PropellerClock
     private int cursor;
     private int? pending;
 
-    internal int? Advance(bool busy)
+    internal int? Advance(bool busy, int duration = 4, int pageCount = 6)
     {
         var ready = pending;
         pending = null;
         if (busy) return ready;
         if (cursor == 0) pending = 0;
-        cursor = cursor % 24 + 1;
-        if (cursor % 4 == 0) pending = cursor / 4 % 6;
+        cursor = cursor % (duration * pageCount) + 1;
+        if (cursor % duration == 0) pending = cursor / duration % pageCount;
         return ready;
     }
 }

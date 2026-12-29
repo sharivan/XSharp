@@ -932,6 +932,8 @@ internal sealed partial class JsonLevelLoader
         UploadTransfer(engine, surfaceTiles);
         UploadTransfer(engine, risingTiles);
         UploadTransfer(engine, propellerTiles);
+        UploadTransfer(engine, dopplerFloorTiles);
+        UploadTransfer(engine, dopplerBackgroundTiles);
     }
 
     private static void Upload(ITexture texture, byte[] pixels)
