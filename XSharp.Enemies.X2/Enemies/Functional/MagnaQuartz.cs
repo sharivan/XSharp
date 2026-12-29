@@ -4,6 +4,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -23,6 +24,12 @@ internal sealed partial class MagnaQuartz : X2RoomEnemy
     private bool cracked, finished;
     private List<EntityReference<QuartzSatellite>> children = [];
     internal QuartzPhase Phase { get; private set; }
+    public override bool OwnsWeaponCollisionPass => true;
+    public override bool UsesInclusiveWeaponContact => true;
+
+    // The first wide overlap selects a row for the duration of the
+    // synchronous damage callback. Direct hits select from their own ID.
+    [XSharp.Serialization.NotSerializable] private bool? selectedOuterArea;
     internal int HitTicks => hitTicks;
     internal int NextAttack => timer;
 
@@ -117,7 +124,12 @@ internal sealed partial class MagnaQuartz : X2RoomEnemy
             Phase = QuartzPhase.Active;
         }
         pose.Advance();
-        if (hitTicks > 0)
+        var before = Health;
+        if (Visible) ScanWeapons();
+        // $2A:D07C consumes the first tick on a successful hit. OnDamaged
+        // has already stored the resulting 29 or 59. The last protected
+        // visit must still read row 5 before the old counter reaches zero.
+        if (hitTicks > 0 && Health == before)
         {
             hitTicks--;
             if (hitTicks != 0 && (Dispatcher.CurrentLogicCounter & 2) != 0 &&
@@ -125,6 +137,36 @@ internal sealed partial class MagnaQuartz : X2RoomEnemy
                 PaletteName = "flashingPalette";
             else if (Engine.GetPaletteByName(SheetName) != null) PaletteName = SheetName;
         }
+    }
+
+    private bool TouchesCore(Sprite shot)
+    {
+        var inset = PixelOrigin + new Box(-10, -16, 20, 24);
+        for (int part = 0; part < shot.HitboxPartCount; part++)
+            if (X2BusterControl.Intersects(shot.GetHitboxPart(part), inset)) return true;
+        return false;
+    }
+
+    private void ScanWeapons()
+    {
+        // $2A:D001 finds the first eligible slot in the entire crystal.
+        // $08:D79A restarts at the lowest slot with the selected area.
+        var first = SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true);
+        if (first == null) return;
+        if (first is not INativeWeaponAttack
+            { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true, NativeWeaponIndex: < 38 } attack)
+        {
+            first.Hit(this);
+            return;
+        }
+
+        bool wide = UsesOuterArea(attack.NativeWeaponIndex);
+        var contact = wide ? first : SnesObjectPoolController.FirstX2PlayerWeapon(this,
+            includeOtherWeapons: true, overlaps: shot => shot.CanHit(this) && TouchesCore(shot));
+        if (contact == null) return;
+        selectedOuterArea = wide;
+        try { contact.Hit(this); }
+        finally { selectedOuterArea = null; }
     }
 
     private void RequestSatellite()
@@ -142,15 +184,21 @@ internal sealed partial class MagnaQuartz : X2RoomEnemy
         23 or 24 or 25 or 26 or 27 or 28 or 30 or 31 or 32 or 33 or 34;
 
     // $06:F701, $06:F53A, and $06:F430 while the hit countdown runs.
-    internal static int Response(int id, bool resistant)
+    internal static int Response(int id, bool resistant) => RowResponse(id, resistant, UsesOuterArea(id));
+
+    private static int RowResponse(int id, bool resistant, bool wide)
     {
         if (id == 7) return 128;
         if (resistant) return id switch { 4 => 8, 29 => 1, _ => 0 };
-        if (UsesOuterArea(id)) return id switch
+        if (wide) return id switch
         {
-            9 or 10 or 12 or 13 => 1, 18 or 21 or >= 30 and <= 34 => 2, 25 => 3, 26 => 5, _ => 0
+            9 or 10 or 12 or 13 => 1, 18 or 20 or 21 or >= 30 and <= 34 => 2,
+            25 => 3, 26 => 5, 4 => 16, 36 => 7, 37 => 127, _ => 0
         };
-        return id switch { 3 or 5 or 6 or 29 => 2, 4 => 16, 19 => 4, 36 => 7, 37 => 127, _ => 1 };
+        return id switch
+        {
+            3 or 5 or 6 or 29 => 2, 4 => 16, 10 => 3, 19 => 4, 36 => 7, 37 => 127, _ => 1
+        };
     }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
@@ -159,9 +207,9 @@ internal sealed partial class MagnaQuartz : X2RoomEnemy
         if (attacker is INativeWeaponAttack
             { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true, NativeWeaponIndex: < 38 } shot)
         {
-            if (!UsesOuterArea(shot.NativeWeaponIndex) &&
-                !attacker.IntersectsHitbox(PixelOrigin + new Box(-10, -16, 20, 24))) return false;
-            int response = Response(shot.NativeWeaponIndex, hitTicks != 0);
+            bool wide = selectedOuterArea ?? UsesOuterArea(shot.NativeWeaponIndex);
+            if (!wide && !TouchesCore(attacker)) return false;
+            int response = RowResponse(shot.NativeWeaponIndex, hitTicks != 0, wide);
             if (response == 128)
             {
                 HitResponse = HitResponse.REFLECT;
@@ -178,7 +226,7 @@ internal sealed partial class MagnaQuartz : X2RoomEnemy
         base.OnDamaged(attacker, damage);
         if (damage <= 0) return;
         bool large = attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true } weapon &&
-            UsesOuterArea(weapon.NativeWeaponIndex);
+            (selectedOuterArea ?? UsesOuterArea(weapon.NativeWeaponIndex));
         if (large) Fragments(0x8C, 0x8D);
         hitTicks = large ? 29 : 59;
         if (Health > 0)

@@ -51,6 +51,8 @@ internal sealed class QuartzSatellite : X2RoomEnemy
         Velocity = VelocityForDirection(Heading);
     }
 
+    public override bool OwnsWeaponCollisionPass => true;
+    public override bool UsesInclusiveWeaponContact => true;
     protected override Box GetHitbox() => new(-5, -6, 12, 12);
 
     private void Orient()
@@ -111,6 +113,10 @@ internal sealed class QuartzSatellite : X2RoomEnemy
                 if (--timer == 0) ChooseWaypoint();
                 break;
         }
+        // $29:900C tests after movement. A newly allocated satellite
+        // has no previous submission and cannot intercept a shot yet.
+        if (Visible && Signal == 0)
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         if (Signal != 0) Phase = QuartzFlight.Stop;
         ShowPose(pose.Frame);
     }
