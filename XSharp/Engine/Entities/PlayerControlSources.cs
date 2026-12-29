@@ -32,9 +32,12 @@ public partial class Player
         {
             sceneControlPrepared = true;
             sceneControlMotion = Vector.NULL_VECTOR;
-            sceneControlPose = State;
+            sceneControlPose = MovementState;
             return true;
         }
+        // Restore the retained pose for the actual movement and animation
+        // transition, then commit the action selected by this player visit.
+        EndX1CapsuleAction();
         var frame = source.AdvancePlayerControl(this);
         var previous = Velocity;
         if (frame.ResetMovement)
@@ -50,6 +53,8 @@ public partial class Player
         Velocity = frame.Velocity;
         LastVelocity = previous;
         SetState(frame.Pose, frame.AnimationStart);
+        if (source is Objects.X1CapsulePlayerScene { SelectedAction: { } action })
+            SelectX1CapsuleAction(action);
         return true;
     }
 

@@ -40,7 +40,13 @@ public enum PlayerState
     TELEPORTING = 22,
     HEART_HOLD = 23,
     DOOR_HOLD = 24,
-    BOSS_HOLD = 25
+    BOSS_HOLD = 25,
+    RIDE_ARMOR = 26,
+    CAPSULE_WAIT_REQUEST = 27,
+    CAPSULE_AIR_WAIT = 28,
+    CAPSULE_WAIT = 29,
+    CAPSULE_CELEBRATION_REQUEST = 30,
+    CAPSULE_CELEBRATION = 31
 }
 
 // TODO : This class needs a huge refactor
@@ -1334,7 +1340,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected void SetState(PlayerState state, Direction direction, int startAnimationIndex = -1)
     {
-        if (state == PlayerState.NONE || IsX1ActionHold(state) || IsX1ActionHold(this.state) ||
+        if (state == PlayerState.NONE || IsX1OwnedAction(state) || IsX1ActionHold(this.state) ||
+            state is not (PlayerState.DYING or PlayerState.SPAWN) &&
+                (IsX1CapsuleAction(this.state) || this.state == PlayerState.RIDE_ARMOR && MountedVehicle != null) ||
             ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
             return;
 
@@ -1405,7 +1413,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         // X1 Rev 1 $81:9691 and X2 $08:BA54 write the kick action
         // before changing the outgoing row on the next dispatch.
-        if (IsX1ActionHold(state) ||
+        if (IsX1OwnedAction(state) ||
             state == PlayerState.WALL_JUMP && (X1WallKickRequest || X2WallKickRequest))
             return CurrentAnimation;
         if (state == PlayerState.FALL && ArmorAirDashUsesDashPose)
@@ -4062,7 +4070,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         base.OnAnimationEnd(animation);
 
-        if (X1VictoryActive || X2VictoryActive || X3VictoryActive)
+        if (state == PlayerState.RIDE_ARMOR || IsX1CapsuleAction(state) ||
+            X1VictoryActive || X2VictoryActive || X3VictoryActive)
             return;
 
         // Action 42 owns its cast clock and motion. A hidden walking/dash
@@ -5353,6 +5362,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         MakeInvincible();
         Visible = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        // X1 $83:8605 writes the pilot action ($2C) on contact. The
+        // vehicle supplies the new script. X has no locomotion row for it.
+        if (UsesX1ActionHolds && vehicle is IPlayerVehicle { UsesX1PilotAction: true })
+            state = PlayerState.RIDE_ARMOR;
         return true;
     }
 

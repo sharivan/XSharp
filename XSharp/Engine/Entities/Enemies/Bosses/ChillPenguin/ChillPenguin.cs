@@ -1,4 +1,4 @@
-using XSharp.Engine.Graphics;
+﻿using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -556,7 +556,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         Sculpture1.Kill();
         Sculpture2.Kill();
         Mist.Kill();
-        Lever.Kill();
+        // $87:F075 can retire the item before the defeat body clears.
+        Lever?.Kill();
 
         base.OnDeath();
     }
@@ -1020,6 +1021,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         {
             snowing = true;
             snowingFrameCounter = 0;
+            Lever.RequestPull(Direction);
             Mist.MistDirection = Direction;
             Mist.Play();
         }
@@ -1055,7 +1057,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
     {
         BreakSculptures();
         BreakFrozenBlock();
-        Lever.Hide();
+        if (!UseX1DefeatSequence || !Lever.Slotted)
+            Lever.Hide();
         Mist.Stop();
         Engine.Player.ResetExternalVelocity();
     }
@@ -1136,8 +1139,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         if (State == ChillPenguinState.INTRODUCING && introLandingTicks >= 0 && ++introLandingTicks == 39)
         {
             StartHealthFilling();
-            Lever.Origin = GetSceneBoundingBoxFromPos(Origin).MiddleTop + (0, 12);
-            Lever.Spawn();
+            Lever.SpawnForBoss(CameraEventSlotAddress, GetSceneBoundingBoxFromPos(Origin).MiddleTop + (0, 12));
         }
     }
 
@@ -1221,6 +1223,15 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
 
     // $81:BB4D releases the record on the award visit, before X departs.
     protected override void RetireX1DefeatBody() => Kill();
+
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        base.OnX1DefeatBody(holding, submit);
+        // The item pass has already run on the killing visit. The
+        // restricted pass next sees the owner's cleared health.
+        if (holding)
+            Lever.ObserveDefeat();
+    }
 
     protected override void OnDying()
     {

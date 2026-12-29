@@ -94,6 +94,7 @@ public sealed partial class LadderGapPhysicsTests
         var adapter = Assert.Single(engine.Content.GetX1ActorImporters(new HashSet<Type> { typeof(RideArmor) }));
         Assert.True(adapter.Import(engine, null!, ram, Spawn)); // Fixed vehicle slot, outside the enemy bank.
         Assert.Same(armor, player.MountedVehicle);
+        Assert.Equal(PlayerState.RIDE_ARMOR, player.State);
         Assert.Same(player, armor.Rider);
         Assert.True(armor.Control.Mounted && player.InputLocked && !player.Visible);
         Assert.False(player.CheckCollisionWithWorld || player.CheckCollisionWithSolidSprites || player.CheckTouchingEntities);
@@ -127,6 +128,7 @@ public sealed partial class LadderGapPhysicsTests
         player.PushKeys(held);
         ((IPlayerUpdateObserver)armor).BeforePlayerUpdate(player);
         Assert.Null(player.MountedVehicle);
+        Assert.Equal(PlayerState.JUMP, player.State);
         Assert.False(player.Invincible);
         Assert.Equal(0, player.RemainingInvincibilityFrames);
         for (int i = 141; i <= 143; ++i)
@@ -187,6 +189,27 @@ public sealed partial class LadderGapPhysicsTests
             Compare(0xE18, armor.Control.Animation);
             Compare(0xBA8, clock);
         }
+    }
+
+    [Fact]
+    public void X1RideArmorPilotRetainsTheActionAcrossAHeartHoldAndReleasesItOnExit()
+    {
+        using var trace = OpenRideTrace();
+        byte[] ram = new byte[8192];
+        trace.ReadExactly(ram);
+        var (player, armor) = ImportOccupiedRide(ram);
+        player.State = PlayerState.STAND;
+        Assert.Equal(PlayerState.RIDE_ARMOR, player.State);
+        player.BeginX1HeartHold();
+        Assert.Equal(PlayerState.HEART_HOLD, player.State);
+        Assert.Equal(PlayerState.RIDE_ARMOR, player.X1SavedController);
+        player.EndX1HeartHold();
+        Assert.Equal(PlayerState.RIDE_ARMOR, player.State);
+        Assert.Same(armor, player.MountedVehicle);
+        player.DismountVehicle(Vector.NULL_VECTOR);
+        player.State = PlayerState.RIDE_ARMOR;
+        Assert.Equal(PlayerState.JUMP, player.State);
+        Assert.Null(player.MountedVehicle);
     }
 
     [Fact]

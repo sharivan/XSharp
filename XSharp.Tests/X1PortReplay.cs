@@ -105,7 +105,7 @@ internal static class X1PortReplay
     internal static BaseEngine Begin(PackagedStage stage, byte[] capture) =>
         Begin(stage, Inputs(capture, false), capture[0x1F81], levelTest: false);
 
-    private static BaseEngine Begin(PackagedStage stage, DemoMovie demo, ushort checkpoint, bool levelTest,
+    internal static BaseEngine Begin(PackagedStage stage, DemoMovie demo, ushort checkpoint, bool levelTest,
         Action<BaseEngine, BizHawkStart>? configure = null)
     {
         var engine = stage.Game;
@@ -177,7 +177,8 @@ internal static class X1PortReplay
         int offset = 0;
         foreach (var (name, inputs) in clips)
         {
-            var path = Path.Combine(NativeLevelAnimationTests.Root, "docs", "parity", name, "native", "scene.bin.gz");
+            var path = Path.Combine(NativeLevelAnimationTests.Root, "docs", "parity", name,
+                name == "x1-collision-regression" ? "native-scene.bin.gz" : "native/scene.bin.gz");
             using var source = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
             source.ReadExactly(initial);
             if (offset == 0)

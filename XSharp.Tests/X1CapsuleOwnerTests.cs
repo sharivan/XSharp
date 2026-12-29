@@ -25,13 +25,16 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(Dispatch());
         scene.Spawn();
         Assert.Equal("Queued", Dispatch());
+        Assert.Equal(PlayerState.CAPSULE_WAIT_REQUEST, player.State);
         Assert.False(scene.ControlsPlayer(player));
         Assert.Null(MovieSceneTrace.SelectedX1CapsulePose(engine, player));
         scene.NotifySpawn();
         scene.PostSpawn();
         Assert.Equal("Pending", Dispatch());
+        Assert.Equal(PlayerState.CAPSULE_WAIT_REQUEST, player.State);
         player.Tick(Keys.NONE, true);
         Assert.Equal("Grounded", Dispatch());
+        Assert.Equal(PlayerState.CAPSULE_WAIT, player.State);
         Assert.Null(MovieSceneTrace.SelectedX1CapsulePose(engine, player));
         var before = scene.WaitState;
         player.NoClip = true;
@@ -45,6 +48,30 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(0, other.Updates);
         scene.Release();
         Assert.Null(Dispatch());
+        Assert.Equal(PlayerState.STAND, player.State);
+    }
+
+    [Fact]
+    public void X1CapsuleOwnerLosesSupportBeforeSelectingTheAirScriptAndCanLandAgain()
+    {
+        using var sheet = X2LadderSheet();
+        var (player, scene) = StartX1CapsuleWait(false);
+        player.Tick(Keys.NONE, true);
+        Assert.Equal(PlayerState.CAPSULE_WAIT, player.State);
+        var ground = player.Origin;
+        player.Origin = (ground.X, ground.Y - 64);
+        player.ClearFloorContact();
+        player.Tick(Keys.NONE, true);
+        Assert.Equal(PlayerState.CAPSULE_WAIT_REQUEST, player.State);
+        Assert.True(player.Standing);
+        player.Tick(Keys.NONE, true);
+        Assert.Equal(PlayerState.CAPSULE_AIR_WAIT, player.State);
+        Assert.True(player.Falling);
+        player.Origin = ground;
+        player.Tick(Keys.NONE, true);
+        Assert.Equal(PlayerState.CAPSULE_WAIT, player.State);
+        scene.Release();
+        Assert.Equal(PlayerState.STAND, player.State);
     }
 
     [Fact]
@@ -57,14 +84,17 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.NONE, true);
         scene.RequestCelebration();
         Assert.Equal("CelebrationRequest", MovieSceneTrace.X1CapsuleDispatch(engine, player));
+        Assert.Equal(PlayerState.CAPSULE_CELEBRATION_REQUEST, player.State);
         CheckX1CapsuleTexture(player, wait, 0);
         player.Tick(Keys.NONE, true);
         Assert.Equal("Celebration", MovieSceneTrace.X1CapsuleDispatch(engine, player));
+        Assert.Equal(PlayerState.CAPSULE_CELEBRATION, player.State);
         var animation = (X1CapsulePlayerAnimation)typeof(X1CapsulePlayerScene)
             .GetField("celebration", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene)!;
         animation.Restore(new(false, 3, 32, false));
         player.Tick(Keys.NONE, true);
         Assert.Equal("IdleInitialization", MovieSceneTrace.X1CapsuleDispatch(engine, player));
+        Assert.Equal(PlayerState.STAND, player.State);
         CheckX1CapsuleTexture(player, celebration, 0);
         player.Tick(Keys.NONE, true);
         Assert.Null(MovieSceneTrace.X1CapsuleDispatch(engine, player));

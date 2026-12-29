@@ -1164,8 +1164,8 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 143344,
-        "different": 901,
+        "equal": 144245,
+        "different": 0,
         "unavailable": 54915,
         "byField": {
           "armorMask": [
@@ -1269,8 +1269,8 @@
             128
           ],
           "rawStateFamily": [
-            2801,
-            901,
+            3702,
+            0,
             128
           ],
           "readyRemaining": [
@@ -1429,9 +1429,7 @@
             3830
           ]
         },
-        "firstDifference": {
-          "rawStateFamily": 2839
-        }
+        "firstDifference": {}
       },
       "layers": {
         "equal": 15119,
@@ -2107,8 +2105,8 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 57449,
-        "different": 1320,
+        "equal": 58769,
+        "different": 0,
         "unavailable": 24951,
         "byField": {
           "armorMask": [
@@ -2212,8 +2210,8 @@
             0
           ],
           "rawStateFamily": [
-            290,
-            1320,
+            1610,
+            0,
             0
           ],
           "readyRemaining": [
@@ -2372,9 +2370,7 @@
             1610
           ]
         },
-        "firstDifference": {
-          "rawStateFamily": 98
-        }
+        "firstDifference": {}
       },
       "layers": {
         "equal": 6884,
@@ -2851,8 +2847,8 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 202439,
-        "different": 210,
+        "equal": 202649,
+        "different": 0,
         "unavailable": 78827,
         "byField": {
           "armorMask": [
@@ -2956,8 +2952,8 @@
             0
           ],
           "rawStateFamily": [
-            3465,
-            210,
+            3675,
+            0,
             1738
           ],
           "readyRemaining": [
@@ -3116,14 +3112,12 @@
             5413
           ]
         },
-        "firstDifference": {
-          "rawStateFamily": 663
-        }
+        "firstDifference": {}
       },
       "layers": {
-        "equal": 17115,
+        "equal": 18902,
         "different": 0,
-        "unavailable": 8479,
+        "unavailable": 8480,
         "byField": {
           "child": [
             24,
@@ -3141,9 +3135,9 @@
             7428
           ],
           "item": [
-            212,
+            1999,
             0,
-            35
+            36
           ],
           "player": [
             5111,
@@ -3159,9 +3153,9 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 25887,
+        "equal": 28789,
         "different": 0,
-        "unavailable": 14950,
+        "unavailable": 16731,
         "firstUnavailable": {
           "frame": 29,
           "address": 6440,
@@ -3536,17 +3530,15 @@
         },
         "item": {
           "occupied": 4613,
-          "matched": 2825,
-          "unlinked": 1788,
+          "matched": 4613,
+          "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
           "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unlinked": 2651
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 19319,
+            "equal": 42556,
             "different": 0,
             "unavailable": 0,
             "byField": {
@@ -3555,8 +3547,23 @@
                 0,
                 0
               ],
+              "animationCursor": [
+                1787,
+                0,
+                0
+              ],
+              "animationFlags": [
+                1787,
+                0,
+                0
+              ],
               "animationFrame": [
                 213,
+                0,
+                0
+              ],
+              "bossLink": [
+                1788,
                 0,
                 0
               ],
@@ -3580,8 +3587,18 @@
                 0,
                 0
               ],
+              "image": [
+                1787,
+                0,
+                0
+              ],
+              "imageTimer": [
+                1787,
+                0,
+                0
+              ],
               "lifecycle": [
-                1015,
+                2803,
                 0,
                 0
               ],
@@ -3591,17 +3608,27 @@
                 0
               ],
               "phase": [
-                2578,
+                4366,
                 0,
                 0
               ],
               "position": [
-                2825,
+                4613,
                 0,
                 0
               ],
               "previous": [
                 2578,
+                0,
+                0
+              ],
+              "pullRequest": [
+                1787,
+                0,
+                0
+              ],
+              "queue": [
+                1788,
                 0,
                 0
               ],
@@ -3615,13 +3642,23 @@
                 0,
                 0
               ],
+              "stormDirection": [
+                1787,
+                0,
+                0
+              ],
+              "travelTicks": [
+                1787,
+                0,
+                0
+              ],
               "velocity": [
                 247,
                 0,
                 0
               ],
               "visible": [
-                104,
+                1892,
                 0,
                 0
               ]

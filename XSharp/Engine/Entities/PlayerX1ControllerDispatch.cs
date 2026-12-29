@@ -46,7 +46,32 @@ public partial class Player
     [field: XSharp.Serialization.NamedSnapshotOnly]
     internal PlayerState? X1SavedController { get; private set; }
 
-    private PlayerState MovementState => X1SavedController ?? state;
+    private PlayerState MovementState => X1SavedController ?? (IsX1CapsuleAction(state) ? sceneControlPose : state);
+
+    private static bool IsX1CapsuleAction(PlayerState action) => action is
+        PlayerState.CAPSULE_WAIT_REQUEST or PlayerState.CAPSULE_AIR_WAIT or PlayerState.CAPSULE_WAIT or
+        PlayerState.CAPSULE_CELEBRATION_REQUEST or PlayerState.CAPSULE_CELEBRATION;
+
+    private static bool IsX1OwnedAction(PlayerState action) =>
+        IsX1ActionHold(action) || IsX1CapsuleAction(action) || action == PlayerState.RIDE_ARMOR;
+
+    // $84:9FE6 and $84:A01D replace +$02/03 after the player pass.
+    // Keep the outgoing pose and its clock until the next dispatch.
+    internal void SelectX1CapsuleAction(PlayerState action)
+    {
+        if (!UsesX1ActionHolds || !IsX1CapsuleAction(action) || IsX1ActionHold(state) ||
+            MountedVehicle != null || Dying)
+            return;
+        if (!IsX1CapsuleAction(state))
+            sceneControlPose = state;
+        state = action;
+    }
+
+    internal void EndX1CapsuleAction()
+    {
+        if (IsX1CapsuleAction(state))
+            state = sceneControlPose;
+    }
 
     private static bool IsX1ActionHold(PlayerState action) =>
         action is PlayerState.HEART_HOLD or PlayerState.DOOR_HOLD or PlayerState.BOSS_HOLD;

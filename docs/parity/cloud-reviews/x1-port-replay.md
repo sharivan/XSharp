@@ -10,9 +10,9 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | --- | ---: | ---: | ---: | ---: |
 | Iceless, Heart Tank de Kuwanger | 419 | 17.011 / 0 | 1.404 / 1.404 | 8.089 / 0 |
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
-| Início de Penguin e caverna | 3.830 | 143.344 / 901 | 19.889 / 20.016 | 141.185 / 5 |
-| Cápsula de Penguin, início independente | 1.610 | 57.449 / 1.320 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.439 / 210 | 29.328 / 36.217 | 221.352 / 4.733 |
+| Início de Penguin e caverna | 3.830 | 144.245 / 0 | 19.889 / 20.016 | 141.185 / 5 |
+| Cápsula de Penguin, início independente | 1.610 | 58.769 / 0 | 9.916 / 9.916 | 65.336 / 0 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.649 / 0 | 31.116 / 36.217 | 244.589 / 4.733 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -23,9 +23,9 @@ pode coincidir sem que exista uma leitura da sua próxima animação.
 
 ## Prioridades gráficas
 
-Das 41.122 comparações com dados disponíveis, 11.992 são de X e 29.130
+Das 42.909 comparações com dados disponíveis, 11.992 são de X e 30.917
 dos outros sprites. Todas coincidiram. O campo `layers` separa essas
-medições dos demais resultados e registra as 15.867 visitas sem comparação
+medições dos demais resultados e registra as 15.868 visitas sem comparação
 possível. Entre elas há 128 amostras de preparação e 302 com X oculto.
 A visita de um objeto corresponde a uma observação em um quadro.
 
@@ -35,7 +35,7 @@ A visita de um objeto corresponde a uma observação em um quadro.
 | Paredes | 1.326 | 0 | 1.160 |
 | Início | 15.119 | 0 | 4.057 |
 | Cápsula | 6.884 | 0 | 1.323 |
-| Ride Armor | 17.115 | 0 | 8.479 |
+| Ride Armor | 18.902 | 0 | 8.480 |
 
 Antes das correções, 116 visitas de Tombot no percurso da Ride Armor
 usavam OBJ2 em vez de OBJ3, a partir do quadro 830. As pequenas explosões
@@ -60,12 +60,12 @@ ordem interna indeterminada.
 | Paredes | 176 | 0 | 88 | — |
 | Início | 25.625 | 0 | 7.618 | — |
 | Cápsula | 6.097 | 0 | 15.284 | — |
-| Ride Armor | 25.887 | 0 | 14.950 | — |
+| Ride Armor | 28.789 | 0 | 16.731 | — |
 
 A primeira medição apontava 14.617 divergências na ordem de envio. Com as
-filas e a ordem de processamento de X1, os 58.083 pares comparáveis
-coincidiram. Outros 38.160 pares continuam sem ordem comprovada. Os totais
-cresceram porque a engine passou a emitir os rastros de Batton Bone.
+filas e a ordem de processamento de X1, os 60.985 pares comparáveis
+coincidiram. Outros 39.941 pares continuam sem ordem comprovada. Os totais
+cresceram com a leitura dos rastros de Batton Bone e da alavanca de Penguin.
 Essas medidas descrevem a ordem de desenho. A sobreposição de pixels
 depende também da imagem, do recorte e da posição de cada peça.
 
@@ -106,6 +106,34 @@ usadas pelo teste. O núcleo consta como `unspecified`. Esses arquivos não
 são entradas do verificador de filmes. Mantenha os arquivos temporários fora
 do repositório. Use `--write` apenas depois de conferir as alterações.
 
+## Repetição com os botões dos nove BK2
+
+O [teste com os arquivos originais](../../../XSharp.Tests/X1PortMovieTests.cs)
+é opcional. Aponte `XSHARP_TEST_X1_PORT_MOVIES` para a pasta privada dos
+nove filmes. O comando pode ser executado sem o diretório de exportação.
+
+```bash
+export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
+dotnet test XSharp.Tests -c Release -p:EnableWindowsTargeting=true \
+  --filter 'FullyQualifiedName~X1PortMovieTests'
+```
+
+Antes de juntar as entradas, o teste confere o SHA-256 e a duração de cada
+filme, o SHA-256 de sua captura e os 8 KiB iniciais comuns aos dois arquivos.
+Cada percurso parte só do primeiro estado. A junção mantém os comandos reais
+sem recarregar os estados intermediários. O controle de movimento, câmera,
+carga e contadores inclui a visita inicial e todas as entradas do trecho.
+As últimas 15 entradas após a vitória pertencem à próxima cena.
+
+Na cápsula, a rotina de $1F48 substitui o controle recebido. O BK2 mantém
+direita nas 18 entradas de 946 a 963 e também Y de 949 a 958.
+O teste confirma a diferença entre
+esses comandos e a reconstrução das amostras de 947 a 964. Nos outros
+quatro percursos os botões lidos no BK2 e os reconstruídos coincidem.
+Esse ensaio usa as capturas históricas de X1 Rev 1 no núcleo BSNES.
+A verificação das rotinas em CPU usa a imagem USA 1.0 em casos separados.
+Nenhum estado de BSNES foi executado no Snes9x.
+
 ## O que o teste estabelece
 
 O [reprodutor de teste](../../../XSharp.Tests/X1PortReplay.cs) fornece o estado
@@ -131,13 +159,13 @@ ordem, controles e extensão dos registros.
 - Na [cápsula](../x1-penguin-end-boundary.md#the-occupied-capsule), o jogo
   sobrescreve o controle. Há 662 entradas controladas. A primeira conserva
   a direção anterior e as outras 661 são neutras. O jogo executa a caminhada.
-  As ações efetivas coincidem nas 1.610 amostras. O estado de locomoção
-  isolado diverge em 1.320 porque a cena assume o controle. A entrada pela
-  caverna também preserva essa distinção em 901 amostras.
+  O estado próprio de X e a ação efetiva coincidem nas 1.610 amostras.
+  A primeira leitura tinha 1.320 diferenças nesse estado e havia 901 no
+  percurso pela caverna.
 - No último percurso, o teste termina antes das 15 amostras da próxima
   cena. Posição, velocidade, câmera, vida e gerador aleatório coincidem em
   5.413 amostras. O desembarque em 873, a posse da arma em 4.850 e o
-  brilho em 5.382 já coincidem. Há lacunas em itens, efeitos e projéteis,
+  brilho em 5.382 já coincidem. Há lacunas em efeitos e projéteis,
   inclusive objetos sem correspondência na sala da luta. A análise do último trecho deve preservar
   as [transições já cobertas](../x1-penguin-end-boundary.md).
 
@@ -297,9 +325,20 @@ recusa restaurá-la isoladamente.
   71/256. A primeira sai em 2.146. A segunda começa a funcionar em 2.147,
   muda para a travessia em 2.310 e sai em 2.512.
 
-Os 2.825 registros identificados no grupo de itens têm 19.319 campos
-iguais. Faltam as 1.788 ocupações do controlador da alavanca de Penguin
-a partir de 2.651.
+O grupo de itens tem 4.613 ocupações identificadas e 42.556 campos iguais.
+A alavanca responde por 1.788 dessas ocupações. Em 2.651, $81:B5CC escreve
+o seletor $12 e a referência do chefe no primeiro registro livre. A posição
+e a fila ainda são as da porta anterior. $87:EF92 inicia o movimento e a
+célula fixa na visita seguinte. O [teste da fase](../../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+acompanha o endereço, o vínculo ao chefe, as duas frações, a visibilidade,
+a animação, o sentido e os contadores nas duas tempestades.
+
+O primeiro ensaio antecipou a retirada no golpe final em 4.346.
+O [teste de CPU](../../../tools/parity/test_x1_penguin_lever.py) confirmou
+que $87:F0F5 lê a vida do dono depois de atualizar a tempestade. Como o
+grupo de itens antecede o dos inimigos, a fase $08 começa em 4.347.
+O deslocamento fica suspenso durante a derrota. A primeira subida ocorre
+em 4.408 e o último deslocamento libera o endereço em 4.439.
 
 ## Vitória e escurecimento
 
@@ -320,7 +359,24 @@ relatório usam a mesma intensidade. A transição mantém a duração anterior
 e deixa de aplicar um segundo escurecimento linear. O teste compara a
 intensidade lógica, sem certificar os pixels exibidos pelo Windows.
 
-As 210 diferenças globais restantes nesse percurso correspondem às
-amostras de 663 a 872. Durante a pilotagem, o controlador ativo é o da
-Ride Armor e o estado próprio de X fica em espera. O relatório preserva
-as duas leituras. A demonstração da arma ocorre em outra cena.
+## Ações de X nas cenas e na Ride Armor
+
+A ação própria de X era informada como espera nas 210 amostras de 663 a 872.
+A [rotina da Ride Armor](../native-code/x1/x1-ride-armor.md) mantém $2C/01.
+O piloto publica essa ação enquanto o veículo recebe os comandos. O teste
+também confere o último passo a pé em 662 e a saída para o salto em 873.
+A demonstração da arma ocorre em outra cena.
+
+Na cápsula, o [teste da chamada original](../../../tools/parity/test_x1_bank03.py)
+passa por $87:CCC9 e $84:9FE6. A solicitação muda a ação mesmo quando a
+célula exibida ainda corresponde ao último movimento. O próximo despacho
+de $81:8B4D escolhe a espera no ar ou no chão. Isso ocorre na amostra 98
+do início independente e em 2.839 no percurso pela caverna. A centralização
+solicita a espera de novo em 947. $84:A01D solicita a celebração em 1.410.
+O retorno a $00 começa em 1.469. As leituras anteriores confundiam a ação
+com a locomoção preservada para a animação.
+
+O campo `rawStateFamily` ainda tem 1.738 amostras sem leitura na rota da
+Ride Armor. São 236 em $1C, 940 em $1E, 470 em $1A e 92 durante a saída
+com X oculto. As ações já observadas em testes isolados das portas não
+autorizam classificar todas as demais ocorrências desses códigos.

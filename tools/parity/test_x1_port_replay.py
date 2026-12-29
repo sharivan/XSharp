@@ -39,7 +39,7 @@ class PortReplayTests(unittest.TestCase):
         for key, player, actors, unavailable in (
             ('iceless', 419, 259, 848), ('walls', 1150, 176, 1160),
             ('opening', 3702, 11417, 3929), ('capsule', 1610, 5274, 1323),
-            ('ride', 5111, 12004, 8177),
+            ('ride', 5111, 13791, 8178),
         ):
             route = self.report['routes'][key]
             with self.subTest(route=key):
@@ -53,6 +53,7 @@ class PortReplayTests(unittest.TestCase):
         ride = self.report['routes']['ride']['layers']['byField']
         self.assertEqual(ride['enemy'], [3834, 0, 7428])
         self.assertEqual(ride['effect'], [6844, 0, 697])
+        self.assertEqual(ride['item'], [1999, 0, 36])
 
     def test_same_plane_order_counts_pairs_without_reusing_old_pointer_lists(self):
         for key, expected in {
@@ -60,7 +61,7 @@ class PortReplayTests(unittest.TestCase):
                 'walls': (176, 0, 88, None),
                 'opening': (25625, 0, 7618, None),
                 'capsule': (6097, 0, 15284, None),
-                'ride': (25887, 0, 14950, None),
+                'ride': (28789, 0, 16731, None),
         }.items():
             with self.subTest(route=key):
                 counts = self.report['routes'][key]['order']
@@ -162,7 +163,13 @@ class PortReplayTests(unittest.TestCase):
                 self.assertEqual(pools[pool]['fields']['byField'][key], [count, 0, 0], (pool, key))
         player = route['globals']['byField']
         self.assertEqual(player['controllerFamily'], [1610, 0, 0])
-        self.assertEqual(player['rawStateFamily'][1], 1320)
+
+    def test_capsule_requests_and_active_actions_preserve_raw_player_state(self):
+        for key, equal, unavailable in [('opening', 3702, 128), ('capsule', 1610, 0)]:
+            with self.subTest(route=key):
+                player = self.report['routes'][key]['globals']
+                self.assertEqual(player['byField']['rawStateFamily'], [equal, 0, unavailable])
+                self.assertEqual(player['firstDifference'], {})
 
     def test_released_capsule_hands_both_fractions_to_following_enemies_and_boss(self):
         pool = self.report['routes']['ride']['pools']['enemy']
@@ -189,12 +196,13 @@ class PortReplayTests(unittest.TestCase):
     def test_shared_item_slots_follow_the_marker_pickups_and_both_vertical_doors(self):
         pool = self.report['routes']['ride']['pools']['item']
         self.assertEqual(pool['occupied'], 4613)
-        self.assertGreaterEqual(pool['matched'], 2825)
+        self.assertEqual(pool['matched'], 4613)
         self.assertEqual(pool['emptyLinked'], 0)
         self.assertEqual(pool['fields']['different'], 0)
         self.assertEqual(pool['fields']['unavailable'], 0)
         for name, count in dict(eventLink=2578, anchor=768, entrySpeed=768, velocity=247,
-                                animationFrame=213, collected=242).items():
+                                animationFrame=213, collected=242, bossLink=1788, pullRequest=1787,
+                                travelTicks=1787, stormDirection=1787).items():
             self.assertEqual(pool['fields']['byField'][name], [count, 0, 0], name)
 
     def test_ride_release_supplies_no_extra_player_protection(self):
@@ -207,10 +215,11 @@ class PortReplayTests(unittest.TestCase):
         for key in ('weaponMask', 'brightness'):
             self.assertEqual(values['byField'][key], [5413, 0, 0], key)
         self.assertEqual(values['byField']['weaponEnergy'], [563, 0, 4850])
-        # The mount owns the active controller while the player's own
-        # state remains visible to the independent raw-state comparison.
-        self.assertEqual(values['firstDifference'], {'rawStateFamily': 663})
-        self.assertEqual(values['byField']['rawStateFamily'], [3465, 210, 1738])
+
+    def test_ride_player_action_agrees_independently_of_the_effective_controller(self):
+        values = self.report['routes']['ride']['globals']
+        self.assertEqual(values['byField']['rawStateFamily'], [3675, 0, 1738])
+        self.assertEqual(values['firstDifference'], {})
 
 
 if __name__ == '__main__':

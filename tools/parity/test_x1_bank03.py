@@ -762,6 +762,31 @@ class X1Bank03(unittest.TestCase):
                 self.assertEqual((cpu.word(0xBAA), cpu.byte(0xC16), cpu.byte(0x1F81)), (0x403, 0x12, 1))
                 self.assertNotIn(0x849FF2, cpu.trace)
 
+    def test_ccc9_capsule_capture_clears_input_but_keeps_the_old_pose_until_player_dispatch(self):
+        slots = (0xA7, 0xA9, 0xAB, 0xBDE, 0xBE0)
+        for pad in (0x0100, 0x4100, 0x8A00):
+            for floor, phase, image, ticks in ((0, 2, 0x1B, 4), (4, 4, 0, 80)):
+                with self.subTest(pad=pad, floor=floor):
+                    cpu = self.probe(d=0xE68)
+                    cpu.put(cpu.d + 5, 1789, 2)
+                    cpu.put(0xBAA, 0x0204, 2)
+                    cpu.put(0xBAC, 0xA1)
+                    cpu.put(0xBAD, 1723, 2)
+                    cpu.put(0xBBB, 3)
+                    cpu.put(0xBBF, 0x91)
+                    cpu.put(0xC06, floor)
+                    for port in slots:
+                        cpu.put(port, pad, 2)
+                    cpu.run(0x87CCC9, hooks={0x8088CD: ignore, 0x808A7B: ignore}, limit=12000)
+                    self.assertIn(0x849FE6, cpu.trace)
+                    self.assertEqual([cpu.word(port) for port in slots], [0] * len(slots))
+                    self.assertEqual((cpu.byte(0x1F48), cpu.word(0xBAD), cpu.byte(0xBAC)), (20, 1789, 0xA1))
+                    self.assertEqual((cpu.word(0xBAA), cpu.byte(0xBBF), cpu.byte(0xBBB)), (0x1E, 0x91, 3))
+                    cpu.d = 0xBA8
+                    cpu.run(0x81829C)
+                    self.assertEqual((cpu.word(0xBAA), cpu.byte(0xBBF) & 0x7F, cpu.byte(0xBBB)),
+                                     (phase << 8 | 0x1E, image, ticks))
+
     def test_9ff2_shared_wait_action_indexes_two_different_motion_records(self):
         for action, call, upward, gravity in ((0x46, 0x849FF2, 1, 0), (0x1E, 0x849FE6, 0, 64)):
             for face in (0, 0x40):

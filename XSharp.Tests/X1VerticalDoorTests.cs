@@ -44,8 +44,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(FixedSingle.FromPixelsAndSubPixels(135, 71), door.Origin.Y);
         engine.CompleteGameplaySpawns();
         Assert.False(door.AdmitsContact);
+        Assert.Equal(0, slots.Pool.ReadRetainedByte(door.Index, 0x12));
         TickRecoveryActor(door);
         Assert.True(door.AdmitsContact);
+        Assert.Equal(4, slots.Pool.ReadRetainedByte(door.Index, 0x12));
         engine.Camera.SetOrigin(504, 128, false);
         TickRecoveryActor(door);
         Assert.True(door.AdmitsContact); // exactly 64 pixels behind the camera
@@ -54,6 +56,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(door.KilledOnOffscreen);
         Assert.False(door.AdmitsContact);
         Assert.Equal(0, door.CameraEventSlotAddress);
+        Assert.Equal(4, slots.Pool.VacantRecord(1)[0x12]);
     }
 
     [Theory]

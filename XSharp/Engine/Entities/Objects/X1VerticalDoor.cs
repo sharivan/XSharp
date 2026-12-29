@@ -46,6 +46,9 @@ internal sealed class X1VerticalDoor : Entity, IX1StageObject
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16).Pool;
             pool.WriteRetainedWord(Index, 0x22, (ushort)Origin.X.Floor());
             pool.WriteRetainedWord(Index, 0x24, (ushort)Origin.Y.Floor());
+            // $81:E6E3 survives retirement. The following item may
+            // inherit this queue without making another assignment.
+            pool.WriteRetainedByte(Index, 0x12, 4);
             pool.WriteRetainedWord(Index, 0x1A, (ushort)Origin.X.Floor());
             Phase = DoorPhase.Contact;
         }

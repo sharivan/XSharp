@@ -54,6 +54,7 @@ public sealed partial class LadderGapPhysicsTests
         var idle = new X1BusterChargeControl.State(101, 0, 0, 0, 2, false);
         player.RestoreX1BusterCharge(charged ? new(101, 4, 3, 1, 2, true) : idle);
         Assert.True(player.MountVehicle(NewVehicle()));
+        Assert.NotEqual(PlayerState.RIDE_ARMOR, player.State);
         Assert.Equal(strict ? idle : default, player.X1BusterChargeState);
         player.DismountVehicle(Vector.NULL_VECTOR);
         Assert.Equal(strict ? idle : default, player.X1BusterChargeState);

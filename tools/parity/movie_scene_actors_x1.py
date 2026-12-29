@@ -26,6 +26,7 @@ LIGHT = CORE + 'Logical.HighwayLight'
 EDIT = CORE + 'Logical.X1ForegroundEdit'
 MARKER = CORE + 'Logical.X1StageSlotMarker'
 DOOR = CORE + 'Objects.X1VerticalDoor'
+PENGUIN_LEVER = ENEMY + 'Bosses.ChillPenguin.PenguinLever'
 FLASH = EFFECT + 'X1MovementFlash'
 ARMOR_TRAIL = X1 + 'IntroArmorTrail'
 ARMOR_DUST = OBJECT + 'RideArmorDust'
@@ -79,7 +80,7 @@ SELECTORS = {
         ENEMY + 'SnowShooter.SnowShooterShot': 0x23, ENEMY + 'MegaTortoise.X1MegaTortoiseBomb': 0x25
     },
     'item': {
-        MARKER: 0, DOOR: 7,
+        MARKER: 0, DOOR: 7, PENGUIN_LEVER: 0x12,
         ITEM + 'BigAmmoRecover': 1, ITEM + 'SmallAmmoRecover': 1,
         ITEM + 'BigHealthRecover': 2, ITEM + 'SmallHealthRecover': 2,
         BOSS + 'BeeBladerDeck': 8, X1 + 'HighwayCollapse': 9, ITEM + 'HeartTank': 0x0B
@@ -689,6 +690,20 @@ def measurements(pool, actor, slot):
         return {}
     if pool == 'event':
         return event_fields(actor, slot, details)
+    if pool == 'item' and name == PENGUIN_LEVER:
+        # $81:B5CC reserves an item, retaining the previous position,
+        # parameter and queue. $87:EF92 initializes the script next pass.
+        fields = {'position': position(actor, slot), 'lifecycle': lifecycle(actor, slot),
+                  'visible': (bool(slot[14] & 128), actor.get('visible')),
+                  'phase': (slot[1], details.get('phase')),
+                  'bossLink': (word(slot, 12), details.get('bossLink')),
+                  'queue': (slot[18], details.get('queue'))}
+        if slot[1] and not actor['state']['spawning']:
+            fields['travelTicks'] = slot[0x1A], details.get('travelTicks')
+            fields['pullRequest'] = bool(slot[0x1B]), details.get('pullRequested')
+            fields['stormDirection'] = bool(slot[17] & 64), details.get('stormDirection')
+            clock(fields, slot, details)
+        return fields
     if pool == 'item' and name in (MARKER, DOOR):
         # $80:F364 returns without setting a phase on selector 00.
         # $80:D329 skips the two position stores on frozen door visits.

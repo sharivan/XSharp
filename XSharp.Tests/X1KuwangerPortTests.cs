@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
@@ -21,12 +20,7 @@ public sealed class X1KuwangerPortTests
     [Fact]
     public void WallStopsWithTheThreeRetiredPlacementsFromTheSave()
     {
-        string path = Path.Combine(NativeLevelAnimationTests.Root, "docs", "parity",
-            "x1-collision-regression", "native-scene.bin.gz");
-        var capture = new byte[1150 * Size];
-        using var source = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
-        source.ReadExactly(capture);
-        Assert.Equal(-1, source.ReadByte());
+        byte[] capture = Join(("x1-collision-regression", 1149));
 
         Replay("walls", capture, (t, engine) =>
         {

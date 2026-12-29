@@ -36,6 +36,7 @@ public sealed partial class LadderGapPhysicsTests
         player.Origin = new Vector(Word(0xBAD), Word(0xBB0));
         body.Origin = new Vector(Word(0xE1D), Word(0xE20));
         Assert.True(body.TryMount(player));
+        Assert.Equal(PlayerState.RIDE_ARMOR, player.State);
         var pilot = Assert.Single(engine.Entities.OfType<Sprite>().Where(e => e.GetType().Name == "RideArmorRider"));
         Assert.True(pilot.Spawning);
         if (activateBeforeVisit)
@@ -56,6 +57,8 @@ public sealed partial class LadderGapPhysicsTests
 
             Assert.True(pilot.Alive && !pilot.Spawning, $"Pilot inactive at sample {frame}");
             Assert.Same(body, player.MountedVehicle);
+            Assert.Equal(0x2C, ram[0xBAA]);
+            Assert.Equal(PlayerState.RIDE_ARMOR, player.State);
             Assert.Equal(ram[0xE1A], (byte)body.Control.State);
             Assert.Equal(ram[0xE2B], body.Control.Animation.Remaining);
             Assert.Equal(Word(0xE2C), body.Control.Animation.Pointer);

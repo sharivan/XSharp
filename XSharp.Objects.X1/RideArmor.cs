@@ -26,6 +26,7 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         get; set;
     }
     public Player Rider => rider;
+    bool IPlayerVehicle.UsesX1PilotAction => true;
     // $83:861C clears $0C13. $83:8673..86DE supplies no new timer.
     public int DismountInvincibilityFrames => 0;
     public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X1;

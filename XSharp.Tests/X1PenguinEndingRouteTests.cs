@@ -154,6 +154,25 @@ public sealed class X1PenguinEndingRouteTests
                 follow.Top?.Floor() ?? -1, (follow.Bottom?.Floor() ?? 0) - 224));
     }
 
+    private static void CapsuleAction(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        PlayerState? expected = (row[0xBAA], row[0xBAB]) switch
+        {
+            (0x1E, 0) => PlayerState.CAPSULE_WAIT_REQUEST,
+            (0x1E, 2) => PlayerState.CAPSULE_AIR_WAIT,
+            (0x1E, 4) => PlayerState.CAPSULE_WAIT,
+            (0x38, 0) => PlayerState.CAPSULE_CELEBRATION_REQUEST,
+            (0x38, 1) => PlayerState.CAPSULE_CELEBRATION,
+            _ => null
+        };
+        if (expected.HasValue)
+            Assert.Equal((t, expected.Value), (t, engine.Player.State));
+        else
+            Assert.False(engine.Player.State is PlayerState.CAPSULE_WAIT_REQUEST or PlayerState.CAPSULE_AIR_WAIT or
+                PlayerState.CAPSULE_WAIT or PlayerState.CAPSULE_CELEBRATION_REQUEST or PlayerState.CAPSULE_CELEBRATION,
+                $"Capsule retained X at sample {t}");
+    }
+
     [Fact]
     public void OccupiedCapsuleKeepsItsSlotAndAnimationThroughTheScriptedWalkout()
     {
@@ -164,6 +183,7 @@ public sealed class X1PenguinEndingRouteTests
             body ??= Assert.Single(engine.Entities.OfType<ArmorCapsule>(), c => c.Game == OriginalGame.X1);
             var row = capture.AsSpan(t * Size, Size);
             CameraLimits(t, row, engine);
+            CapsuleAction(t, row, engine);
             CapsuleRecord(t, body, row);
         }, capsule: true);
     }
@@ -197,7 +217,12 @@ public sealed class X1PenguinEndingRouteTests
     public void OpeningAndCaveKeepBothClocksFromReady()
     {
         byte[] capture = Join(("penguin-stage-begin", 991), ("penguin-stage-cave", 2838));
-        Replay("opening", capture, (t, engine) => CameraLimits(t, capture.AsSpan(t * Size, Size), engine));
+        Replay("opening", capture, (t, engine) =>
+        {
+            var row = capture.AsSpan(t * Size, Size);
+            CameraLimits(t, row, engine);
+            CapsuleAction(t, row, engine);
+        });
     }
 
     private static void ReusedCapsuleSlot(int count, ReadOnlySpan<byte> row, BaseEngine engine)
@@ -227,6 +252,34 @@ public sealed class X1PenguinEndingRouteTests
             (count, selector, actor.Origin.X.RawValue >> 8, actor.Origin.Y.RawValue >> 8));
     }
 
+    private static void LeverRecord(int count, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        // The item can be admitted in any free slot. Its phase-zero
+        // image still belongs to the previous occupant.
+        int expected = 0;
+        for (int k = 0x1628; k < 0x1928; k += 48)
+        {
+            if (row[k] == 0 || row[k + 10] != 0x12) continue;
+            expected++;
+            var lever = Assert.Single(engine.Entities.OfType<PenguinLever>(), e => e.CameraEventSlotAddress == k);
+            Assert.Equal((count, Coordinate(row, k + 4), Coordinate(row, k + 7)),
+                (count, lever.Origin.X.RawValue >> 8, lever.Origin.Y.RawValue >> 8));
+            Assert.Equal((count, (int)row[k + 1], row[k + 1] == 0), (count, lever.ItemPhase, lever.Spawning));
+            Assert.Equal((count, row[k + 14] >= 128, (byte?)row[k + 18]), (count, lever.Visible, lever.ReleasedQueue));
+            int boss = Word(row, k + 12);
+            Assert.Single(engine.Entities.OfType<ChillPenguin>(), b => b.CameraEventSlotAddress == boss);
+            if (lever.Spawning) continue;
+            Assert.Equal((count, (int)row[k + 0x1A], row[k + 0x1B] != 0, (int)row[0x1F3F]),
+                (count, lever.TravelTicks, lever.PullRequested, lever.StormTicks));
+            Assert.Equal((count, (row[k + 0x11] & 64) != 0), (count, lever.Direction == Direction.RIGHT));
+            Assert.Equal((0x67, 23, 0xD0A1, 4),
+                ((int)row[k + 0x16], row[k + 0x17] & 127, Word(row, k + 0x14), (int)row[k + 0x13]));
+            Assert.Equal(("Lever", 0), (lever.CurrentAnimation.Name, lever.CurrentAnimation.CurrentFrame));
+        }
+        Assert.Equal((count, expected), (count, engine.Entities.OfType<PenguinLever>()
+            .Count(e => e.CameraEventSlotAddress != 0)));
+    }
+
     [Fact]
     public void RideArmorThroughTheLastFrameOfTheVictoryFade()
     {
@@ -242,6 +295,8 @@ public sealed class X1PenguinEndingRouteTests
             var row = capture.AsSpan(count * Size, Size);
             Assert.NotEqual(0, row[0x1F26]);
             ReusedCapsuleSlot(count, row, engine);
+            LeverRecord(count, row, engine);
+            Assert.Equal((count, row[0xBAA] == 0x2C), (count, engine.Player.State == PlayerState.RIDE_ARMOR));
             // $2F/01 is a one-visit enemy placement. The fixed vehicle
             // gets integer coordinates of its own on the following pass.
             if (count is >= 588 and <= 592)

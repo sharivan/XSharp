@@ -49,6 +49,23 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     public ScenePhase Phase { get; private set; } = ScenePhase.Released;
     public X1PlayerWaitControl.State? WaitState => wait?.Snapshot;
+
+    // $81:8B4D dispatches by the wait offset. $81:92E9 uses +$03 as
+    // a one-bit latch, requesting idle before the last pose changes.
+    internal PlayerState? SelectedAction => Phase switch
+    {
+        ScenePhase.Waiting or ScenePhase.AcquisitionWait => WaitState?.Phase switch
+        {
+            X1PlayerWaitControl.Phase.Pending or X1PlayerWaitControl.Phase.Reinitialize => PlayerState.CAPSULE_WAIT_REQUEST,
+            X1PlayerWaitControl.Phase.Air => PlayerState.CAPSULE_AIR_WAIT,
+            X1PlayerWaitControl.Phase.Grounded => PlayerState.CAPSULE_WAIT,
+            _ => null
+        },
+        ScenePhase.Celebration when CelebrationState is { Entry: -1 } => PlayerState.CAPSULE_CELEBRATION_REQUEST,
+        ScenePhase.Celebration when CelebrationState is { Finished: false } => PlayerState.CAPSULE_CELEBRATION,
+        _ => null
+    };
+
     public X1CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
     public X1CapsulePaletteControl.State? PaletteState => palette?.Snapshot;
     public X1ArmorCapsuleAcquisitionControl.State? AcquisitionState => acquisition?.Snapshot;
@@ -64,6 +81,14 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         palette?.PlayerResource is { } resource ? X1CapsulePalettes.PlayerKey(resource) : null;
     protected override void OnCreate()
     { base.OnCreate(); SpawnOnNear = Respawnable = KillOnOffscreen = false; }
+    public override void Spawn()
+    {
+        base.Spawn();
+        // The parent requests $1E/00 before this child reaches its first pass.
+        if (Spawning)
+            PlayerOwner?.SelectX1CapsuleAction(PlayerState.CAPSULE_WAIT_REQUEST);
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -76,6 +101,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (!pendingCaptureX.HasValue) player.SuspendX1CapsuleFiring();
         wait = new(); celebration = null; palette = new(); acquisition = null; overlay = null;
         Phase = ScenePhase.Waiting;
+        player.SelectX1CapsuleAction(PlayerState.CAPSULE_WAIT_REQUEST);
         if (pendingCaptureX is { } center) { CaptureAt(center); pendingCaptureX = null; }
         if (pendingPaletteResource is { } resource)
         {
@@ -97,6 +123,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         player.Origin = (centerX.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
         wait = new(); celebration = null; forcedHeld = forcedPressed = Keys.NONE;
         Phase = ScenePhase.AcquisitionWait;
+        player.SelectX1CapsuleAction(PlayerState.CAPSULE_WAIT_REQUEST);
     }
     public void RequestCelebration()
     {
@@ -104,6 +131,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         // Action $38 is requested after the current player pass. The
         // wait script still supplies this visit's blink and countdown.
         celebration = new(); Phase = ScenePhase.Celebration;
+        PlayerOwner.SelectX1CapsuleAction(PlayerState.CAPSULE_CELEBRATION_REQUEST);
     }
     /// <summary>The admitting body invokes this after the native inner contact.
     /// Capture retains X's fraction and vertical motion. Body position supplies
@@ -121,6 +149,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     {
         if (!owned) return;
         wait?.Cancel(); celebration = null; Phase = ScenePhase.Walkout;
+        PlayerOwner.EndX1CapsuleAction();
         PlayerOwner.InputLocked = false;
     }
     public void SetWalkoutInput(Keys held, Keys pressed)
@@ -128,6 +157,8 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public void Release()
     {
         overlay?.Target?.Kill();
+        if (owned || Spawning)
+            PlayerOwner?.EndX1CapsuleAction();
         if (owned && PlayerOwner is { } player)
         {
             if (Phase == ScenePhase.Waiting && wait?.Waiting == true)
