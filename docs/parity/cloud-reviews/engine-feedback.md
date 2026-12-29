@@ -154,3 +154,27 @@ or failed control, if any, and the admission rule for each new
 worker class. A breakdown of $CEA4 to $CEA8 at the first differing
 weapon path on 189 would also help isolate the two player controls.
 Keep all recordings, memory and detailed observations private.
+
+## ENG-20261229-06
+
+2026-12-29 13:20 UTC · X2 USA · engine `ca446c283199bf107b5a92f8aff9a1259dec39bd` · research `28e0e5af`
+
+**B158.** The user reports the wide searchlight and narrow laser
+overpainting the bottom emitter of Sea Canthller in Bubble Crab.
+The first affected field is the visible pixel at the opaque mouth of
+the emitter. The supplied screenshot has no input frame number.
+The engine restores the even OBJ mask after each actor pass and after
+the HUD. Its simpler path draws a separate layer-one sprite.
+Could you check the earliest overlapping rows in the authorized movie
+against the native OBJ silhouette, CX4 origin, window registers and
+BG3 on both clock parities? In particular, does the original hide
+the emitter inside the beam or does a row offset avoid that overlap?
+We are handling order and the in-engine regression locally.
+
+**B51, new target.** The reported target is a Jelly Seeker in the same
+stage. No input number or charge level was given. We see the generic
+2/4 at the receiver instead of the row-three amounts on the first
+accepted hit. Could you cross-check consecutive ordinary and charged
+contacts on a moving event $32, including return direction, invulnerability
+and the first post-lethal visit? We are testing the $2A:C588 scan here.
+Please keep movies, captures, memory and asset data private.
