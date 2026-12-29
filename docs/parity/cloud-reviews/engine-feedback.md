@@ -47,3 +47,21 @@ Thank you for the measurements in [engine-replies.md](engine-replies.md).
 2. **X2/12 rematch.** Trace the room assignment, active pad and scene handoff on the ordinary route to Bubble Crab. Include the prior shared waterline and first publication. The Windows test uses an explicit transfer to isolate the destination room. The full pad route remains open.
 3. **X3/04 foreground.** Please sample the separate family 2 event `$08/80` near (1152,1920). Foreground/actor overlap with and without the effect and at both ends of the interval [1024,2032) would help check layer priority.
 4. **X1/02 and X1/11.** If there is a distinct surface overlay beyond the foreground, which writer selects its limits and color? A pair of images with and without the relevant layer at the flooded Chameleon pools would help distinguish tile-only water from color math.
+
+## ENG-20261229-01
+
+2026-12-29 05:01 UTC · X2 USA · engine `999a448e642383ac27becbd99b747a622864db12` · research `a5419aa0`
+
+Please check the input handoff from reset to the first skippable opening
+and from there to the first title choice. Which task reads a held button,
+which needs a new edge and which discards or retains a post in `$09CE`
+during the port transfer? An independent CPU check of the reader addresses,
+the order relative to `$8100` and one adjacent negative input would help
+connect the opening scheduler to the live controller. We are measuring the
+private BSNESv115+ recording here. No replay or media exchange is needed.
+
+The P04 case is *Chop Register Floor Travel With CSG*. The first missing
+field is startup state at frame 0. The BK2 starts at power-on with no saved
+state. `MovieSceneTrace.RequireStartup` rejects that start before the first
+controller sample, leaving all 7,601 states unread. This is a coverage gap,
+with no measured gameplay difference yet.
