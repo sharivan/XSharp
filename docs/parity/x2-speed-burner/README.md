@@ -47,8 +47,9 @@ bytes, animation scripts, OAM, upload inheritance, palettes and their addresses.
   The ordinary sprite is25. Their animation resources must be selected before
   the runtime animation instances are created, not merely when the actor spawns.
 - Base/additional energy costs are0100/0200. The shared native armor discounts
-  apply separately. Native receiver damage columns are0E/17; authored targets
-  without a source resistance row use the adapter's2/4 base damage.
+  apply separately. The [contact controls](../cloud-reviews/x2-weapon-recontact.md)
+  distinguish ordinary dry $0E, charged $17 and submerged ordinary $23.
+  Without a native receiver row the corresponding base amounts are 2, 4 and 1.
 - Source audio commands38/39/3A are ordinary fire, underwater vapor and charged
   dash. Their names and matching manifest names regenerate from the AudioExtractor
   catalog and are recorded in `docs/native-audio-renames.json`.
@@ -168,8 +169,8 @@ player's movement/probe region in the private loaded level. This changes no
 level asset files. The fixture is reapplied before ticks after snapshot/movie
 restores; these checks do not establish persistence of arbitrary map-definition
 edits. They verify both plumes, image6 retention, independent vapor, correct
-atlas, wet damage suppression, charged scattering, finite lifetime and20-update
-continuation. Native-slot mode also fills the large pool and confirms that a
+atlas, the hidden root's damage column, charged tile-water inhibition,
+scattering, finite lifetime and 20-update continuation. Native-slot mode also fills the large pool and confirms that a
 failed scatter allocation leaves RNG unchanged. Audio stays muted and cache
 counts remain unchanged across all dry/wet checks.
 

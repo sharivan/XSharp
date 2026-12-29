@@ -35,7 +35,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     public bool GroundFlame {get;set;}
     public Direction InitialDirection {get;set;}
     public OriginalGame WeaponGame=>OriginalGame.X2;
-    public byte NativeWeaponIndex=>Charged?(byte)0x17:(byte)0x0E;
+    public byte NativeWeaponIndex => Charged ? (byte)0x17 : fire.Water ? (byte)0x23 : (byte)0x0E;
     public override WeaponAttackIdentity AttackIdentity=>new("speed_burner",Charged?"charged":"normal");
     public X2SpeedBurnerControl.State OrdinaryState=>fire.Snapshot;
     public bool Burning=>Charged&&dash.Active;
@@ -46,7 +46,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     public SpeedBurnerExit BurningExit=>dash.Exit;
     internal int IntegerHorizontalMotion=>Origin.X.Floor()-fire.ChildOrigin.X.Floor();
     public override bool InitializeInCurrentUpdate=>true;
-    protected override FixedSingle GetBaseDamage()=>Charged?4:2;
+    protected override FixedSingle GetBaseDamage() => Charged ? 4 : fire.Water ? 1 : 2;
     protected override void OnCreate(){base.OnCreate();SpriteSheetName=BaseEngine.SpeedBurnerSheet;SetAnimationNames("Original");}
     protected override void OnCreateResources()
     {SpriteSheetName=Charged?BaseEngine.SpeedBurnerAuraSheet:BaseEngine.SpeedBurnerSheet;base.OnCreateResources();}
@@ -87,7 +87,12 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
             if (!aura.Alive) { Kill(); return; }
             if (Engine.FrameCounter != initializedFrame)
             {
-                aura.Step(dash.Active, PlayerTileWater || InDynamicWater(PlayerOwner.Origin), Engine.FrameCounter);
+                bool tile = PlayerTileWater;
+                var water = DynamicWater;
+                bool submerged = tile || water?.IsSubmerged(PlayerOwner.Origin) == true;
+                byte gate = !tile && submerged && water?.GetSurfaceY(PlayerOwner.Origin) is int line
+                    ? unchecked((byte)line) : (byte)1;
+                aura.Step(dash.Active, submerged, Engine.FrameCounter, gate);
                 if (!aura.Visible) extinguished = true;
             }
             if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.Origin,Direction,Layer,scatter:true);
@@ -147,8 +152,22 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     public override bool CanHit(Enemy enemy)=>Damage>0&&X2BusterControl.Intersects(Hitbox,enemy.Hitbox);
     protected override void OnStartTouch(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
     protected override void OnTouching(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
-    protected override void OnHit(Enemy enemy,FixedSingle damage){base.OnHit(enemy,damage);if(!Charged){fire.Hit();Damage=0;}}
-    public override void Reflect(){if(!Charged){fire.Hit();Damage=0;}PlayReflectionSound();}
+    protected override bool CheckTouching(Entity entity) => entity is Enemy enemy
+        ? !enemy.OwnsWeaponCollisionPass && CanHit(enemy) : base.CheckTouching(entity);
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        base.OnHit(enemy, damage);
+        bool lethal = !enemy.Invincible && damage > 0 && damage >= enemy.Health;
+        if (!Charged) fire.Hit(lethal);
+        if (!lethal) Damage = 0;
+    }
+
+    public override void Reflect()
+    {
+        if (!Charged) fire.Hit();
+        Damage = 0;
+        PlayReflectionSound();
+    }
     protected override void DoPhysics(){}
     bool IX2SpeedBurnerTerrain.IsWater(Vector position)=>Water(position);
     // $02:B023 masks the muzzle probe. $02:AF8A compares the raw byte 24 pixels below.

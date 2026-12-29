@@ -37,7 +37,7 @@ public sealed class BariteLaser : OriginalAnimatedEnemy, IX2LegacyPlacement
     public bool CarrierMounted { get; set; }
     public override bool ReflectCrystalHunter => true; // $07:DED0 retains common initialization's row3.
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
-        X2CommonDamage.MountedBodyDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+        X2CommonDamage.ClassThreeDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     [Precache]
     internal static void Precache()

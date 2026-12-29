@@ -17,10 +17,7 @@ public sealed class JellySeeker : OriginalAnimatedEnemy
     // $2A:C52B selects row three. $2A:C588 scans the tip even
     // when the body yields this visit's drawing to its companion.
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
-        damage > 0 && attacker is INativeWeaponAttack
-            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2, NativeWeaponIndex: 0x0C or 0x15 } attack
-            ? (FixedSingle)X2CommonDamage.ClassThree[attack.NativeWeaponIndex]
-            : base.GetWeaponDamage(attacker, damage);
+        X2CommonDamage.ClassThreeDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     private JellySeekerControl control = new();
     public JellySeekerPhase Phase => control.Phase;

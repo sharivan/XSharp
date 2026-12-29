@@ -64,11 +64,20 @@ public sealed class X2ChargedSpinWheelControl
         Alive=true; CanDamage=Visible=BurstRequested=false; SoundRequested=null;
         animation.Set(0x46,selector);
     }
-    /// <summary>Collision dispatch routes routines4/6/8 to the same destructor.
-    /// Defer destruction until the next controller dispatch, like the source.</summary>
+    // The parent and fragments use $07:89CD on 6. A reflection or
+    // a surviving target closes the gate before the next receiver.
     public void Hit()
     {
-        if(Alive) routine=4;
+        if (!Alive) return;
+        routine = 4;
+        CanDamage = false;
+    }
+
+    public void Hit(bool lethal)
+    {
+        if (!CanDamage) return;
+        routine = lethal ? (byte)6 : (byte)8;
+        if (!lethal) CanDamage = false;
     }
     /// <param name="activeWeaponCount">Original global0A0D, including this parent
     /// and unrelated active weapon actors. Parent retirement waits for count&lt;2.</param>
@@ -77,7 +86,7 @@ public sealed class X2ChargedSpinWheelControl
         if(activeWeaponCount<0) throw new ArgumentOutOfRangeException(nameof(activeWeaponCount));
         BurstRequested=false; SoundRequested=null; Visible=false;
         if(!Alive) return;
-        if(routine!=2) { Alive=CanDamage=false; return; }
+        if(routine is not (2 or 6)) { Alive=CanDamage=false; return; }
         // D813 runs before moving and uses unsigned16-bit integer subtraction.
         if(unchecked((ushort)((x>>8)-cameraX+64))>=384 || unchecked((ushort)((y>>8)-cameraY+64))>=352)
         { routine=8; return; }
@@ -120,12 +129,12 @@ public sealed class X2ChargedSpinWheelControl
             if(value!=default) throw new ArgumentException("Invalid inactive charged wheel state.");
             Alive=CanDamage=Visible=BurstRequested=false; SoundRequested=null; return;
         }
-        if(value.Fragment>8 || value.Routine is not (2 or 4 or 8) || value.Phase is not (0 or 2 or 4 or 6) ||
+        if(value.Fragment>8 || value.Routine is not (2 or 4 or 6 or 8) || value.Phase is not (0 or 2 or 4 or 6) ||
             value.X!=Wrap(value.X) || value.Y!=Wrap(value.Y) || value.Remaining==0)
             throw new ArgumentException("Invalid charged wheel state.");
         if(value.Fragment==0)
         {
-            if(value.Vx!=0 || value.Vy!=0 || value.Selector!=(value.Phase==0?10:11) || value.CanDamage!=(value.Phase!=0))
+            if(value.Vx!=0 || value.Vy!=0 || value.Selector!=(value.Phase==0?10:11) || (value.Routine is 2 or 6) && value.CanDamage!=(value.Phase!=0))
                 throw new ArgumentException("Invalid charged parent state.");
         }
         else

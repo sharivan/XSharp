@@ -7,19 +7,44 @@ namespace XSharp.Gameplay.X2;
 [Serializable]
 public sealed class X2SpeedBurnerAuraControl
 {
-    private NativeAnimation animation=new();private bool inhibit;
+    private NativeAnimation animation = new();
+    private bool inhibit;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte upperInhibit;
     public bool Alive {get;private set;}
     public bool Visible {get;private set;}
-    public bool CanDamage=>Alive&&Visible&&!inhibit;
+    public bool CanDamage => Alive && !inhibit && upperInhibit == 0;
     public byte Image=>animation.Frame;
     public byte PalettePhase=>(byte)(animation.Flags&15);
     public bool BubbleRequested {get;private set;}
-    public void Begin(bool submerged){Alive=true;Visible=!submerged;inhibit=submerged;animation.Set(0x26,0);BubbleRequested=false;}
-    public void Step(bool playerBurning,bool submerged,long frame)
+    public void Begin(bool submerged)
     {
-        BubbleRequested=false;if(!Alive)return;
-        if(!playerBurning){Alive=Visible=false;return;}
-        inhibit=!inhibit;animation.Advance();Visible=!submerged;
-        if(submerged){inhibit=true;BubbleRequested=(frame&1)==0;}
+        Alive = true;
+        Visible = !submerged;
+        inhibit = submerged;
+        upperInhibit = 0;
+        animation.Set(0x26, 0);
+        BubbleRequested = false;
+    }
+
+    public void Step(bool playerBurning, bool submerged, long frame) =>
+        Step(playerBurning, submerged, frame, 1);
+
+    public void Step(bool playerBurning, bool submerged, long frame, byte waterGate)
+    {
+        BubbleRequested = false;
+        if (!Alive) return;
+        if (!playerBurning) { Alive = Visible = false; return; }
+
+        inhibit = !inhibit;
+        animation.Advance();
+        Visible = !submerged;
+        if (submerged)
+        {
+            // $02:B0F9 stores A, including the low byte of the dynamic
+            // waterline. $02:B0CD toggles only bit zero on the next visit.
+            inhibit = (waterGate & 1) != 0;
+            upperInhibit = (byte)(waterGate & 0xFE);
+            BubbleRequested = (frame & 1) == 0;
+        }
     }
 }

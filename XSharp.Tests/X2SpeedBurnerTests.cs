@@ -49,10 +49,10 @@ public sealed class X2SpeedBurnerTests
         fire.Step(world,0,0,13);Assert.False(fire.TrailRequested);Assert.True(fire.WaterPlumesRequested);
     }
     [Fact]
-    public void UnderwaterAliasIsNonDamagingAndRequestsExactlyTwoVaporChildren()
+    public void UnderwaterAliasKeepsContactAndRequestsBothVaporChildren()
     {
         var fire=new X2SpeedBurnerControl();var world=new Terrain{Water=true};fire.Begin((100,100),true,submerged:true);
-        Assert.Equal((byte)0x39,fire.SoundRequested);Assert.False(fire.CanDamage);
+        Assert.Equal((byte)0x39,fire.SoundRequested);Assert.True(fire.CanDamage);
         fire.Step(world,0,0,1);Assert.True(fire.WaterPlumesRequested);Assert.False(fire.Visible);Assert.Equal(100,fire.Origin.X.Floor());
         fire.Step(world,0,0,2);Assert.False(fire.WaterPlumesRequested);Assert.Equal(105,fire.Origin.X.Floor());
         for(int i=0;i<100&&fire.Alive;i++)fire.Step(world,0,0,i);
@@ -63,7 +63,7 @@ public sealed class X2SpeedBurnerTests
     {
         var fire=new X2SpeedBurnerControl();var world=new Terrain();fire.Begin((100,100),true);
         fire.Step(world,0,0,1);world.Water=true;fire.Step(world,0,0,2);
-        Assert.Equal((byte)14,fire.Snapshot.Routine);Assert.False(fire.CanDamage);Assert.Equal(110,fire.Origin.X.Floor());
+        Assert.Equal((byte)14,fire.Snapshot.Routine);Assert.True(fire.CanDamage);Assert.Equal(110,fire.Origin.X.Floor());
         fire.Step(world,0,0,3);Assert.True(fire.WaterPlumesRequested);Assert.False(fire.Visible);
     }
     [Fact]
@@ -131,6 +131,22 @@ public sealed class X2SpeedBurnerTests
         aura.Step(true,true,4);Assert.False(aura.Visible);Assert.False(aura.CanDamage);Assert.True(aura.BubbleRequested);
         aura.Step(false,false,5);Assert.False(aura.Alive);
     }
+    [Theory]
+    [InlineData(767, false)]
+    [InlineData(768, true)]
+    [InlineData(769, false)]
+    [InlineData(770, false)]
+    public void ChargedSubmersionWritesTheLowWaterlineByteEvenWhileHidden(int line, bool open)
+    {
+        var aura = new X2SpeedBurnerAuraControl();
+        aura.Begin(false);
+        aura.Step(true, true, 1, unchecked((byte)line));
+        Assert.False(aura.Visible);
+        Assert.Equal(open, aura.CanDamage);
+        aura.Step(true, false, 2);
+        Assert.Equal(line == 769, aura.CanDamage);
+    }
+
     [Fact]
     public void ControllerSnapshotsContinueTheSameMovementMarkersAndRequestsWithoutDevices()
     {

@@ -68,7 +68,7 @@ public sealed class Refleczer : OriginalAnimatedEnemy, IX2LegacyPlacement
     public override EnemyDefinition Definition => Data;
     public override bool ReflectCrystalHunter => true;
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
-        X2CommonDamage.MountedBodyDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+        X2CommonDamage.ClassThreeDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     private byte timer;
     private bool preparing;

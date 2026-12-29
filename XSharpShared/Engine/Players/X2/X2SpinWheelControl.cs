@@ -68,9 +68,20 @@ public sealed class X2SpinWheelControl
         // Advance once here so the first active update starts at the source age.
         animation.Advance(); Visible=true;
     }
-    /// <summary>Native routines4 and6 share contact slowdown. Repeated hits do
-    /// not restart the ten-update inhibit interval when already in that branch.</summary>
-    public void Hit() { if(Alive && routine==2) { routine=4; impactPhase=0; } }
+    public void Hit() => Contact(4);
+
+    // $08:DB02 clears +02 on a surviving hit. $08:DB28 keeps the
+    // secondary state and lets the next receiver inspect the same slot.
+    public void Hit(bool lethal) => Contact(lethal ? (byte)6 : (byte)8);
+
+    private void Contact(byte response)
+    {
+        if (!CanDamage) return;
+        routine = response;
+        if (response == 6) return;
+        inhibit = true;
+        impactPhase = 0;
+    }
     public void Retire() { if(Alive) { speed=-1; routine=8; impactPhase=0; } }
     private void ClearRequests() { SoundRequested=null; GroundEffectRequested=GroundEffectReleaseRequested=GroundEffectSyncRequested=GroundEffectAnimationRequested=false; }
     private void SetAnimation(byte id) { selector=id; animation.Set(0x46,id); }

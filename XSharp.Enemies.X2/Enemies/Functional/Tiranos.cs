@@ -40,6 +40,11 @@ public sealed class Tiranos : ContentEnemy
 
     protected override bool AutomaticallyRetireOffscreen => !UsesNativeWindow;
 
+    // $03:C87D scans the weapon pool with damage class one.
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && DiskBoy08.NativeDamage(attacker, 0x06F40A) is byte amount && amount < 0x80
+            ? (FixedSingle)amount : base.GetWeaponDamage(attacker, damage);
+
     // $06:D4F9 separates damage bounds from terrain and artwork bounds.
     protected override Box GetHitbox() => new(Vector.NULL_VECTOR, (-12, -12), (12, 12));
     protected override Box GetCollisionBox() => new(Vector.NULL_VECTOR, (-13, -16), (13, 16));

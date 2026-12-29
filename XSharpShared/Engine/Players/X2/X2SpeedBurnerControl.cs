@@ -24,7 +24,10 @@ public sealed class X2SpeedBurnerControl
     private bool ground,water,right,impactStarted;
     public bool Alive {get;private set;}
     public bool Visible {get;private set;}
-    public bool CanDamage=>Alive&&!water&&(routine is 2 or 12)&&(!ground || phase!=0);
+    public bool Water => water;
+    // $08:D79A checks the slot and inhibit byte independently of drawing.
+    // The converted $23 shot and a lethal impact keep their gate open.
+    public bool CanDamage => Alive && (routine is 2 or 6 or 12 or 14) && (!ground || phase != 0);
     public Vector Origin=>new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
     public Vector Velocity=>new(FixedSingle.FromSubpixels(vx),FixedSingle.FromSubpixels(-vy));
     public byte Image=>animation.Frame;
@@ -53,7 +56,8 @@ public sealed class X2SpeedBurnerControl
         SetAnimation(ground?(byte)1:(byte)6);
         if(!ground) SoundRequested=water?(byte)0x39:(byte)0x38;
     }
-    public void Hit() {if(CanDamage)routine=4;}
+    public void Hit() { if (CanDamage) routine = 4; }
+    public void Hit(bool lethal) { if (CanDamage) routine = lethal ? (byte)6 : (byte)8; }
     private void SetAnimation(byte id){selector=id;animation.Set(0x25,id);}
     private void ClearRequests(){GroundFlameRequested=TrailRequested=WaterPlumesRequested=false;SoundRequested=null;}
     public void Step(IX2SpeedBurnerTerrain world,int cameraX,int cameraY,long frame)
@@ -63,7 +67,8 @@ public sealed class X2SpeedBurnerControl
         if(routine==10){Alive=Visible=false;return;}
         if(routine is 4 or 6 or 8)
         {
-            if(ground){Alive=Visible=false;return;}
+            // $02:AF16 releases both the $0E water alias and ground child.
+            if (ground || water) { Alive = Visible = false; return; }
             if(!impactStarted){impactStarted=true;SetAnimation(8);}
             if(animation.Marker)routine=10;
             animation.Advance();Draw(cameraX,cameraY);return;

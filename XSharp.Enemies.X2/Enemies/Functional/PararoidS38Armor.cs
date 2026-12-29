@@ -1,6 +1,7 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -22,6 +23,9 @@ internal sealed class PararoidS38Armor : Enemy
     }
 
     public override OriginalGame SoundGame => OriginalGame.X2;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.ClassThreeDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     protected override void OnCreate()
     {

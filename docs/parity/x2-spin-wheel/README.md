@@ -139,8 +139,10 @@ indices1/13 are remapped when applying the native player palette.
 The charged fragments use the receiver's resolved damage before the HP
 debit. A lethal hit on an enemy or a breakable leaves the fragment active.
 Survivors, blocked contacts and reflections still consume it. The parent
-and ordinary wheel keep their own impact handlers. This implements the
-reported behavior. `X2ChargedContactTests` checks travel through two
+and ordinary wheel keep their own impact handlers. See the
+[repeat-contact controls](../cloud-reviews/x2-weapon-recontact.md) for
+the tenth decrement, the secondary phase retained after a kill and the
+two-slot ordering checks. `X2ChargedContactTests` checks travel through two
 successive lethal receivers and a stop at the third, surviving receiver.
 
 ```text

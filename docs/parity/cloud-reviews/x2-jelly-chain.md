@@ -26,8 +26,9 @@ The managed receiver used the hook's generic 2 and 4. The first ordinary
 contact left two HP. A charged hook killed the body on the first contact
 and skipped three debits. Both outcomes reproduced with original slot
 limits enabled and disabled. The correction selects the two native X2
-columns on Jelly Seeker. Custom attacks, other games, other columns and
-nonpositive incoming damage retain their prior policy.
+columns on Jelly Seeker. The [subsequent weapon review](x2-weapon-recontact.md)
+extends that native receiver row to the other X2 columns. Custom attacks,
+other games and nonpositive incoming damage retain their prior policy.
 
 ## Controlled approaches
 
@@ -53,7 +54,7 @@ cost.
 
 ## Checks and limits
 
-`tools/parity/test_x2_jelly_chain.py` uses the approved USA image and
+`tools/parity/test_x2_jelly_weapons.py` uses the approved USA image and
 covers placements 49 and 52, the native firing gate, repeated contacts,
 the receiver and weapon vetoes, lethal and surviving variants.
 `X2StrikeChainReceiverTests.cs` uses the packaged stage, the actual enemy

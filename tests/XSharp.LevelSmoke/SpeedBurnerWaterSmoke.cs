@@ -48,8 +48,8 @@ internal static class SpeedBurnerWaterSmoke
             ClearRoots(); WetTick();
             engine.TrySetWeaponEnergy("speed_burner", 7168);
             WetTick(Keys.SHOT); WetTick(); WetTick();
-            Require(Shots() is [{ Charged: false, Damage: var damage }] && damage == 0,
-                "Submerged ordinary root must not deal fire damage.");
+            Require(Shots() is [{ Charged: false, NativeWeaponIndex: 0x23, Damage: var damage }] && damage == 1,
+                "The submerged root must retain the vapor shot contact column.");
             Require(Plumes().Length == 2 && Plumes().Any(p => p.LowerOrbit) && Plumes().Any(p => !p.LowerOrbit),
                 "Underwater conversion did not create both opposite plume orbits.");
             Require(Plumes().All(p => p.CurrentAnimation?.CurrentFrame == 6), "Plume did not retain launch image6.");

@@ -24,6 +24,10 @@ public sealed class SoleSolar : ContentEnemy
     {
         PlacementParameters = (placement, origin) => new { Origin = origin, HomingBurst = (byte) placement != 0 }
     };
+    // $07:AE25 retains row three, including the separate ground flame.
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.ClassThreeDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
