@@ -15,7 +15,7 @@ using Phase = XSharp.Bosses.X2.OverdriveRocketControl.State;
 namespace XSharp.Bosses.X2;
 
 /// <summary>Stage 07 entrance. BG2 carries the art, two solid rectangles carry the player.</summary>
-public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource
+public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource, IX2FlashSource
 {
     public OverdriveRocketControl Control { get; private set; } = new();
     private EntityReference<OverdriveRocketNose> nose;
@@ -26,6 +26,8 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     public Vector CameraShakeOffset => new(0, shake.Offset);
     public bool ControlsBackground => Control.Mode is >= Phase.Preparing and <= Phase.Whitening;
     public bool BackgroundVisible => Control.Visible;
+    X2FlashWindow? IX2FlashSource.ActiveFlash =>
+        Control.AdditiveLight ? new(0, 255, (byte)Control.WhiteLevel) : null;
     // The rocket is high BG2. Low BG1 fills the entire shaft, including
     // the launch pad. Neither layer should cover X during the ascent.
     public bool UpperBackgroundOverTerrain => Control.Visible;
@@ -147,7 +149,7 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
                 ExplosionEffectSound.NONE, OriginalGame.X2);
         if (output.FaceRight && !output.BeginCountdown)
             player.Direction = Direction.RIGHT;
-        if (Control.WhiteLevel != 0)
+        if (Control.WhiteLevel != 0 && !Engine.UsesOstrichLaunchColor)
         {
             var level = Control.WhiteLevel / 31f;
             Engine.FadingControl.FadingColor = Color.White;

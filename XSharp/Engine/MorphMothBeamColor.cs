@@ -18,6 +18,7 @@ public abstract partial class BaseEngine
     {
         if (Boss is IX2FlashSource { ActiveFlash: { } flash })
             return ConfigureX2Flash(flash);
+        if (ConfigureOstrichLaunch()) return true;
         if (Boss is not IX2BeamSource { ActiveBeam: { } beam })
             return ConfigureCentipedeAlarm();
 

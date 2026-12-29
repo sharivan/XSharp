@@ -33,6 +33,7 @@ public sealed class OverdriveRocketControl
     public State Mode { get; private set; }
     public int Timer { get; private set; }
     public int WhiteLevel { get; private set; }
+    internal bool AdditiveLight => WhiteLevel != 0 || Mode == State.Whitening && whiteStep != 0;
     public int Upward { get; private set; }
     public bool Visible => Mode is State.WaitingForBoarding or State.Countdown
         or State.Accelerating or State.Braking or State.Whitening;
