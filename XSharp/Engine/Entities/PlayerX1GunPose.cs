@@ -21,6 +21,10 @@ public partial class Player
     {
         if (Physics is not StrictMegaManXPhysicsProfile)
             return null;
+        // $81:8950 fires from the incoming $13 animation. The
+        // first two visits select flags 0 and 1, then 2 repeats.
+        if (Dashing && !PostDashing)
+            return X1ArmBusterControl.GunPose(0x13, (byte)System.Math.Clamp(dashFrameCounter - 1, 0, 2));
         // $81:875F / $81:87A4 read the kick flags before the next
         // movement decision, including the stationary exit at $8806.
         if (UsesX1WallKickDispatch && WallJumpAge > 0 && WallJumpAge <= Physics.WallJumpDuration)

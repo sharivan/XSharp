@@ -4478,6 +4478,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (Underwater || wallSlideFrameCounter < 8 || !X1FourTickBoundary)
             return;
 
+        if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+        {
+            X1WallSlideDust.Emit(this, Origin + Velocity, stateDirection);
+            return;
+        }
+
         var dust = Engine.StartWallSlideEffect(this)?.Target;
         if (dust == null)
             return;

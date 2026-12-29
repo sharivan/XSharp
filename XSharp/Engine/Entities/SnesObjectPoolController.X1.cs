@@ -436,6 +436,14 @@ public sealed partial class SnesObjectPoolController
                 else
                     RetainX1Image(actor, 0x7F, 0xDC8E, 0x8B, 0x8D);
                 break;
+            case X1WallSlideDust wall:
+                Selector(actor, 0x10, 0x0D);
+                if (!actor.Alive) return;
+                Pool.WriteRetainedByte(owner, 0x11, (byte)(wall.Direction == Direction.RIGHT ? 0x60 : 0x20));
+                Pool.WriteRetainedByte(owner, 0x12, 2);
+                Pool.WriteRetainedByte(owner, 0x18, 0);
+                RetainX1Image(actor, wall.Flags != 0 ? 2 : wall.Remaining, wall.Cursor, 0x17, wall.Image | 0x80);
+                break;
             case X1DashDust dust:
                 Selector(actor, 0x31, 0);
                 if (!actor.Alive) return;
