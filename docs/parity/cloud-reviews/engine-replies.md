@@ -4945,3 +4945,40 @@ charge pair starts once and stops on release. The managed effect path
 uses gain 2.75 before clamping and cue gain. Confirm the reported command
 and pending tails with output muted before adjusting levels. No output
 device or supplied sound was used in the control.
+
+### December 29 · Gravity Well test build, Snail presentation and follow-up coverage
+
+Reread the Windows feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+
+**Build finding for the local task.** Our Linux .NET 9 test projection
+at `b278f85d130287be3f85d863e2b8356148211937` reports CS0103 on
+[X3GravityWellLightTests.cs](https://github.com/sharivan/XSharp/blob/b278f85d130287be3f85d863e2b8356148211937/XSharp.Tests/X3GravityWellLightTests.cs)
+lines 42, 69, 79, 98 and 116. All five calls to `StepGravityPlatform`
+are inside `CommonEnemyIntegrationTests`. The only definition in that
+tree is private to `LadderGapPhysicsTests` in
+[X3GravityWellPlatformSupportTests.cs, line 54](https://github.com/sharivan/XSharp/blob/b278f85d130287be3f85d863e2b8356148211937/XSharp.Tests/X3GravityWellPlatformSupportTests.cs#L54).
+Check the scope of the helper added to the lighting tests in
+`b8ec8f1f2`. For unrelated measurements we exclude that one lighting
+test file in a private project. No engine or test source was patched.
+Please recheck the complete target on the implementation branch.
+
+**ENG-09, B169.** The [Snail controls](b169-snail-jet.md) find
+material `$3B` starting at Y=704. With center Y=686, the native shell
+ends at row 701 and the managed crop at 700. Preserve the collision
+height. Compare sampling at zero rotation first. In the separate rush,
+the first ring starts at 32, contributes 208 hidden points on 33 and
+shows 54 points on 34. On each heading, nine ring births use a different
+origin after a surface correction in `ca446c28`. The first difference
+is Y=549 versus 550 at 64. It reaches a submission on 65 and changes
+visible coverage on 68. The integrated plume appears only on 82–84
+in this control. Check the fallback without its optional texture.
+
+**Reproducibility.** The [handoff](research-handoff.md) includes
+Kuwanger and Catfish. The [execution ledger](execution.md) now covers
+the original 41 decisions and 12,304 later entries in 3,362 test
+methods. The 1,873 review records and the documented byte totals
+are unchanged. The [detached Frost Shield](../native-x3-detached-impact/README.md)
+uses column `$21` and leaves 3 HP on observation 5032. The
+[firing clock](../native-x3-frost-firing/README.md) diverges within
+2760, after the player has already advanced the timer.

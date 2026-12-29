@@ -423,13 +423,19 @@ condição inicial de cada teste. Uma visita a uma rotina pode ocorrer
 mais de uma vez por quadro.
 
 Os controles compilados conservam a revisão indicada em cada estudo.
-O [índice do relatório em `ca446c28`](field-evidence.md)
-registra alterações posteriores a `999a448e`. Uma divergência daquela
-versão precisa ser verificada na versão em uso antes de motivar uma
-nova correção.
+O [índice do relatório em `b278f85d`](field-evidence.md) registra
+os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
+acompanhamento segundo a classificação do relatório. Confira se
+cada divergência ainda ocorre na versão em uso.
 
 ### Mega Man X
 
+- **B72, Kuwanger.** Verificar os [14 marcadores](../native-x1-kuwanger-locks/README.md)
+  da fase 07 e o [controle de câmera](../native-x1-kuwanger-focus/README.md).
+  A [entrada pela esquerda](../native-x1-kuwanger-entry/README.md) usa
+  98 e 83 comandos de duas gravações Rev 1 em um ensaio de CPU na
+  revisão 1.0. Conferir a origem, a rolagem e os limites antes de
+  comparar as trajetórias completas.
 - **Fase 05 e A17.** O [embarque no convés](../native-code/x1/x1-shared-80e115.md)
   separa a solicitação do novo limite da correção do jogador. Na
   aproximação inferior X já está em 6249 quando os dois limites
@@ -514,6 +520,18 @@ nova correção.
 
 ### Mega Man X2
 
+- **B159 e B161.** O [primeiro disparo de Morgun](b159-morgun-precache.md)
+  falha na primeira vaga disponível em `ca446c28`. Conferir a declaração
+  da chama no carregamento do checkpoint 1. Na [esteira da fábrica](b161-factory-cues.md),
+  identificar o comando antes de alterar o ganho. O pedido `$72` pode
+  ocorrer a cada oito visitas, com deslocamento horizontal.
+- **B167 e B168.** Na [blindagem do segundo Pararoid](b167-spin-assembly.md),
+  a mesma roda atinge o centro em 2512 e 2523. Trocar o instante do
+  disparo pode selecionar uma proteção que reflete. Em
+  [Magna Quartz](b168-quartz-contact.md), testar o contato tangente
+  nos quatro lados e o bloqueio do disparo por outro receptor. Os
+  [pontos vermelhos](b168-quartz-alignment.md) não explicam sozinhos
+  uma falha de contato no centro.
 - **B37 e B38, fechamento das paredes.** A [ordem de aplicação dos campos](../native-x2-slidame-order/README.md)
   e a [segunda tentativa de salto](../native-x2-slidame-landing/README.md)
   separam o teto, o piso e o sinal de esmagamento. Ainda é preciso
@@ -621,6 +639,23 @@ nova correção.
 
 ### Mega Man X3
 
+- **P02 e P04, Catfish.** Na saída do [arco de Earth Commander](../native-x3-catfish-earth/README.md),
+  comparar as frações do registro liberado. O [retorno](../native-x3-frost-arc-return/README.md)
+  exclui essas frações como causa da interrupção entre 733 e 734 no
+  ensaio. Conferir também [a ordem dos quatro atores](b164-b165-x3-earth-draw.md).
+- **Patrulha.** No [primeiro passo](../native-x3-crab-walk/README.md),
+  X passa de 2128 para 2126 em 1120. Compare o [trecho inicial](../native-x3-frost-earth/README.md),
+  as [12 mudanças de pose](../native-x3-frost-turn/README.md) e os
+  [disparos comuns até 2759](../native-x3-frost-stride/README.md).
+  Na [reutilização do registro](../native-x3-orb-timer/README.md),
+  conferir a troca de significado de `+$39` e `+$3A`.
+- **Escudo carregado.** Distinguir a [coluna do fragmento](../native-x3-detached-shield/README.md)
+  da coluna do pai. No [impacto em 5032](../native-x3-detached-impact/README.md)
+  a coluna `$21` retira 9 de 12. Retomar a [sequência até 5515](../native-x3-frost-charged/README.md)
+  comparando [recuo](../native-x3-frost-recoil/README.md), [câmera da última peça](../native-x3-frost-fragment-camera/README.md)
+  e [temporizador no disparo](../native-x3-frost-firing/README.md). Em
+  2760 a divergência aparece na passagem do escudo após a atualização
+  do jogador.
 - **B52, camadas.** A [comparação de prioridade](../native-x3-defeat-managed/README.md)
   distingue a criação de uma explosão da atualização de uma já pendente.
   Os dados da engine são de `999a448e`. Conferir a transição de Sigma

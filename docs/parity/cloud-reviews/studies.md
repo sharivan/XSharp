@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 227 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 243 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -163,6 +163,9 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x1-effects` | [X1 recoil, small-slot pulse and Spark Mandrill thaw](../native-x1-effects/README.md) |
 | `native-x1-elevator-follow` | [B72 • X1 stage 07 elevator and foreground camera](../native-x1-elevator-follow/README.md) |
 | `native-x1-flooded-pools` | [X1 flooded pools and the fortress blend](../native-x1-flooded-pools/README.md) |
+| `native-x1-kuwanger-entry` | [B72 • Entering the Kuwanger lock from the left](../native-x1-kuwanger-entry/README.md) |
+| `native-x1-kuwanger-focus` | [B72 • Isolating the Kuwanger follow controller](../native-x1-kuwanger-focus/README.md) |
+| `native-x1-kuwanger-locks` | [B72 • Kuwanger camera region boundaries](../native-x1-kuwanger-locks/README.md) |
 | `native-x1-managed-recovery` | [B99 • Separating recovery timing from X1 walk phase](../native-x1-managed-recovery/README.md) |
 | `native-x1-pickup-actions` | [B99 • Adjacent actions and blinking in X1](../native-x1-pickup-actions/README.md) |
 | `native-x1-pickup-walk` | [B99 • X1 walking through an ordinary health refill](../native-x1-pickup-walk/README.md) |
@@ -191,6 +194,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x3-catfish-drill-admission` | [P04 • The last split request for Tornado Fang](../native-x3-catfish-drill-admission/README.md) |
 | `native-x3-catfish-drill-full` | [P04 • One continuous player and weapon run through Tornado Fang](../native-x3-catfish-drill-full/README.md) |
 | `native-x3-catfish-drill-return` | [P04 • Tornado Fang, from the two charged starts through release](../native-x3-catfish-drill-return/README.md) |
+| `native-x3-catfish-earth` | [P04 • Earth Commander and the last position of a retiring arc](../native-x3-catfish-earth/README.md) |
 | `native-x3-catfish-entry` | [P04 • X3 Catfish from READY to the first landing](../native-x3-catfish-entry/README.md) |
 | `native-x3-catfish-fall-row` | [P04 • X3 firing pose after horizontal recovery](../native-x3-catfish-fall-row/README.md) |
 | `native-x3-catfish-followers` | [P02 and P04 • Who owns the two unbound Catfish banks](../native-x3-catfish-followers/README.md) |
@@ -214,19 +218,31 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x3-catfish-wall-effects` | [P04 • Who owns small effect $10 in Catfish](../native-x3-catfish-wall-effects/README.md) |
 | `native-x3-catfish-workers` | [P04 • Catfish's staging worker across 32 NMIs](../native-x3-catfish-workers/README.md) |
 | `native-x3-contact-mirror` | [X3 contact offsets and Earth Commander arcs](../native-x3-contact-mirror/README.md) |
+| `native-x3-crab-walk` | [P04 • Crablaster patrol direction in Catfish](../native-x3-crab-walk/README.md) |
 | `native-x3-current-motors` | [X3 stage 04 current motor contacts](../native-x3-current-motors/README.md) |
 | `native-x3-defeat-managed` | [B52 • X3 defeat layers and the two Sigma schedules](../native-x3-defeat-managed/README.md) |
 | `native-x3-defeat-priority` | [B52 • X3 defeat effects and the final-stage priority override](../native-x3-defeat-priority/README.md) |
+| `native-x3-detached-impact` | [P04 • The damage column at the second detached hit](../native-x3-detached-impact/README.md) |
+| `native-x3-detached-shield` | [P04 • Detached Frost Shield launch and receiver damage](../native-x3-detached-shield/README.md) |
 | `native-x3-drill-release` | [X3 Drill Waying after a lethal hit](../native-x3-drill-release/README.md) |
 | `native-x3-frog-managed` | [B141 • X3 Frog touchdown and Hotareeca's release test](../native-x3-frog-managed/README.md) |
 | `native-x3-frog-room` | [B141 • X3 Frog and Hotareeca's entrance](../native-x3-frog-room/README.md) |
+| `native-x3-frost-arc-return` | [P02 and P04 • Frost Shield after Earth Commander releases an arc](../native-x3-frost-arc-return/README.md) |
+| `native-x3-frost-charged` | [P02 and P04 • Five charged casts and two detached children](../native-x3-frost-charged/README.md) |
+| `native-x3-frost-earth` | [P02 and P04 • Frost Shield through the first Crablaster step](../native-x3-frost-earth/README.md) |
+| `native-x3-frost-firing` | [P02 and P04 • How the charged shield holds the firing pose](../native-x3-frost-firing/README.md) |
+| `native-x3-frost-fragment-camera` | [P02 and P04 • The last Frost Shield piece and the camera](../native-x3-frost-fragment-camera/README.md) |
 | `native-x3-frost-items` | [P02 • Frost Shield HP items and the player hold](../native-x3-frost-items/README.md) |
 | `native-x3-frost-post` | [P02 • X3 Frost Shield CPU work across a held post](../native-x3-frost-post/README.md) |
+| `native-x3-frost-recoil` | [P04 • Body and projectile recoil in Frost Shield](../native-x3-frost-recoil/README.md) |
 | `native-x3-frost-schedule` | [P02 • Frost Shield from the pause return through every interrupted task](../native-x3-frost-schedule/README.md) |
+| `native-x3-frost-stride` | [P04 • Frost Shield from pause through the ordinary casts](../native-x3-frost-stride/README.md) |
+| `native-x3-frost-turn` | [P04 • The Frost Shield hit after Crablaster walks](../native-x3-frost-turn/README.md) |
 | `native-x3-gauntlet` | [X3 boss admission at the eight Doppler III pads](../native-x3-gauntlet/README.md) |
 | `native-x3-gravity-deck` | [P04 • Catfish's retained Gravity Well platform](../native-x3-gravity-deck/README.md) |
 | `native-x3-heart-timing` | [X3 Heart Tank acquisition](../native-x3-heart-timing/README.md) |
 | `native-x3-hornet-cleanup` | [X3 Blast Hornet projectile retirement](../native-x3-hornet-cleanup/README.md) |
+| `native-x3-orb-timer` | [P04 • An orbiter history pointer in a reused Frost Shield slot](../native-x3-orb-timer/README.md) |
 | `native-x3-pause-clock` | [X3 equipment input at the opening boundary](../native-x3-pause-clock/README.md) |
 | `native-x3-pause-staging` | [X3 pause loading and return at stage 05](../native-x3-pause-staging/README.md) |
 | `native-x3-select-tasks` | [X3 Stage Select saves its loop on the screen's direct page](../native-x3-select-tasks/README.md) |

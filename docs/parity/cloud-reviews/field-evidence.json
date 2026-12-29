@@ -1482,14 +1482,15 @@
       "status": "Testing",
       "game": "X2",
       "topic": "Crystal Snail presentation",
-      "basis": "Report",
+      "basis": "Compiled",
       "evidence": [
+        "b169-snail-jet.md",
         "../native-code/x2/x2-crystal-snail.md",
         "@XSharp.Bosses.X2/CrystalSnail.cs",
         "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
       ],
-      "finding": "R17 reports a floor gap before the meter and a jet during the rise. The detached shell and kick controls cover a later state.",
-      "next": "Measure the floor, body, last opaque row and jet origin on successive submissions. Compare detached rings and both headings."
+      "finding": "Both controls settle at Y=686 above the same floor. The CX4 shell ends at 701 and the packaged crop at 700. Nine ring origins per heading differ after contact corrections.",
+      "next": "Preserve the contact position. Check the zero-angle sampling, the origin before the ceiling correction at +64 and the first visible ring difference at +68, then the optional plume texture on +82 through +84."
     }
   ]
 }

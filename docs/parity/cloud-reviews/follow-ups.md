@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 3247 additional test methods exercise the 11711 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 3266 additional test methods exercise the 12304 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -13889,5 +13889,628 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`01:C041`](../native-code/x3/x3-tornado-fang.md) | `01:C041` | `00C041` | 16/8 | 3 | — | Charged Tornado Fang attachment, wall probe and collision records |
 | X3 | [`01:C043`](../native-code/x3/x3-tornado-fang.md) | `01:C043` | `00C043` | 16/8 | 3 | — | Charged Tornado Fang attachment, wall probe and collision records |
 | X3 | [`01:C045`](../native-code/x3/x3-tornado-fang.md) | `01:C045` | `00C045` | 8/8 | 3 | — | Charged Tornado Fang attachment, wall probe and collision records |
+
+## X1 B72, stage 07 lock commands, fractional edges and linked release
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:D3B3`](../native-code/x1/x1-camera-lock.md) | `80:D3B3` | `0053B3` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3B6`](../native-code/x1/x1-camera-lock.md) | `80:D3B6` | `0053B6` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3B7`](../native-code/x1/x1-camera-lock.md) | `80:D3B7` | `0053B7` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3B9`](../native-code/x1/x1-camera-lock.md) | `80:D3B9` | `0053B9` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3BB`](../native-code/x1/x1-camera-lock.md) | `80:D3BB` | `0053BB` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3BD`](../native-code/x1/x1-camera-lock.md) | `80:D3BD` | `0053BD` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3BF`](../native-code/x1/x1-camera-lock.md) | `80:D3BF` | `0053BF` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3C0`](../native-code/x1/x1-camera-lock.md) | `80:D3C0` | `0053C0` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3C1`](../native-code/x1/x1-camera-lock.md) | `80:D3C1` | `0053C1` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3C6`](../native-code/x1/x1-camera-lock.md) | `80:D3C6` | `0053C6` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3C7`](../native-code/x1/x1-camera-lock.md) | `80:D3C7` | `0053C7` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3CA`](../native-code/x1/x1-camera-lock.md) | `80:D3CA` | `0053CA` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3CD`](../native-code/x1/x1-camera-lock.md) | `80:D3CD` | `0053CD` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3CF`](../native-code/x1/x1-camera-lock.md) | `80:D3CF` | `0053CF` | 16/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3D1`](../native-code/x1/x1-camera-lock.md) | `80:D3D1` | `0053D1` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3D2`](../native-code/x1/x1-camera-lock.md) | `80:D3D2` | `0053D2` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3D4`](../native-code/x1/x1-camera-lock.md) | `80:D3D4` | `0053D4` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3D7`](../native-code/x1/x1-camera-lock.md) | `80:D3D7` | `0053D7` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3D8`](../native-code/x1/x1-camera-lock.md) | `80:D3D8` | `0053D8` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3DA`](../native-code/x1/x1-camera-lock.md) | `80:D3DA` | `0053DA` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3DC`](../native-code/x1/x1-camera-lock.md) | `80:D3DC` | `0053DC` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3DE`](../native-code/x1/x1-camera-lock.md) | `80:D3DE` | `0053DE` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3E0`](../native-code/x1/x1-camera-lock.md) | `80:D3E0` | `0053E0` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3E1`](../native-code/x1/x1-camera-lock.md) | `80:D3E1` | `0053E1` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3E2`](../native-code/x1/x1-camera-lock.md) | `80:D3E2` | `0053E2` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3E5`](../native-code/x1/x1-camera-lock.md) | `80:D3E5` | `0053E5` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3E7`](../native-code/x1/x1-camera-lock.md) | `80:D3E7` | `0053E7` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3E8`](../native-code/x1/x1-camera-lock.md) | `80:D3E8` | `0053E8` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3EB`](../native-code/x1/x1-camera-lock.md) | `80:D3EB` | `0053EB` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3EE`](../native-code/x1/x1-camera-lock.md) | `80:D3EE` | `0053EE` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3F0`](../native-code/x1/x1-camera-lock.md) | `80:D3F0` | `0053F0` | 16/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:D3F2`](../native-code/x1/x1-camera-lock.md) | `80:D3F2` | `0053F2` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:F5F6`](../native-code/x1/x1-camera-lock.md) | `80:F5F6` | `0075F6` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`80:F5FA`](../native-code/x1/x1-camera-lock.md) | `80:F5FA` | `0075FA` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6A3`](../native-code/x1/x1-camera-lock.md) | `81:F6A3` | `00F6A3` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6AA`](../native-code/x1/x1-camera-lock.md) | `81:F6AA` | `00F6AA` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6AC`](../native-code/x1/x1-camera-lock.md) | `81:F6AC` | `00F6AC` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6AE`](../native-code/x1/x1-camera-lock.md) | `81:F6AE` | `00F6AE` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6B0`](../native-code/x1/x1-camera-lock.md) | `81:F6B0` | `00F6B0` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6B4`](../native-code/x1/x1-camera-lock.md) | `81:F6B4` | `00F6B4` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6B7`](../native-code/x1/x1-camera-lock.md) | `81:F6B7` | `00F6B7` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6BA`](../native-code/x1/x1-camera-lock.md) | `81:F6BA` | `00F6BA` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6BD`](../native-code/x1/x1-camera-lock.md) | `81:F6BD` | `00F6BD` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6BE`](../native-code/x1/x1-camera-lock.md) | `81:F6BE` | `00F6BE` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6C2`](../native-code/x1/x1-camera-lock.md) | `81:F6C2` | `00F6C2` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6C3`](../native-code/x1/x1-camera-lock.md) | `81:F6C3` | `00F6C3` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6C6`](../native-code/x1/x1-camera-lock.md) | `81:F6C6` | `00F6C6` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6CA`](../native-code/x1/x1-camera-lock.md) | `81:F6CA` | `00F6CA` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6CE`](../native-code/x1/x1-camera-lock.md) | `81:F6CE` | `00F6CE` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6D0`](../native-code/x1/x1-camera-lock.md) | `81:F6D0` | `00F6D0` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6D6`](../native-code/x1/x1-camera-lock.md) | `81:F6D6` | `00F6D6` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6DB`](../native-code/x1/x1-camera-lock.md) | `81:F6DB` | `00F6DB` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6DD`](../native-code/x1/x1-camera-lock.md) | `81:F6DD` | `00F6DD` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6E3`](../native-code/x1/x1-camera-lock.md) | `81:F6E3` | `00F6E3` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6E8`](../native-code/x1/x1-camera-lock.md) | `81:F6E8` | `00F6E8` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6EA`](../native-code/x1/x1-camera-lock.md) | `81:F6EA` | `00F6EA` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6F0`](../native-code/x1/x1-camera-lock.md) | `81:F6F0` | `00F6F0` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6F7`](../native-code/x1/x1-camera-lock.md) | `81:F6F7` | `00F6F7` | 8/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6F9`](../native-code/x1/x1-camera-lock.md) | `81:F6F9` | `00F6F9` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6FC`](../native-code/x1/x1-camera-lock.md) | `81:F6FC` | `00F6FC` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6FD`](../native-code/x1/x1-camera-lock.md) | `81:F6FD` | `00F6FD` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6FE`](../native-code/x1/x1-camera-lock.md) | `81:F6FE` | `00F6FE` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F6FF`](../native-code/x1/x1-camera-lock.md) | `81:F6FF` | `00F6FF` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F700`](../native-code/x1/x1-camera-lock.md) | `81:F700` | `00F700` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F704`](../native-code/x1/x1-camera-lock.md) | `81:F704` | `00F704` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F70B`](../native-code/x1/x1-camera-lock.md) | `81:F70B` | `00F70B` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F70C`](../native-code/x1/x1-camera-lock.md) | `81:F70C` | `00F70C` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F70F`](../native-code/x1/x1-camera-lock.md) | `81:F70F` | `00F70F` | 8/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F711`](../native-code/x1/x1-camera-lock.md) | `81:F711` | `00F711` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F712`](../native-code/x1/x1-camera-lock.md) | `81:F712` | `00F712` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F714`](../native-code/x1/x1-camera-lock.md) | `81:F714` | `00F714` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F717`](../native-code/x1/x1-camera-lock.md) | `81:F717` | `00F717` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F718`](../native-code/x1/x1-camera-lock.md) | `81:F718` | `00F718` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F71B`](../native-code/x1/x1-camera-lock.md) | `81:F71B` | `00F71B` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F71D`](../native-code/x1/x1-camera-lock.md) | `81:F71D` | `00F71D` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F71E`](../native-code/x1/x1-camera-lock.md) | `81:F71E` | `00F71E` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F721`](../native-code/x1/x1-camera-lock.md) | `81:F721` | `00F721` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F723`](../native-code/x1/x1-camera-lock.md) | `81:F723` | `00F723` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F725`](../native-code/x1/x1-camera-lock.md) | `81:F725` | `00F725` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F728`](../native-code/x1/x1-camera-lock.md) | `81:F728` | `00F728` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F72A`](../native-code/x1/x1-camera-lock.md) | `81:F72A` | `00F72A` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F72C`](../native-code/x1/x1-camera-lock.md) | `81:F72C` | `00F72C` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F72E`](../native-code/x1/x1-camera-lock.md) | `81:F72E` | `00F72E` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F730`](../native-code/x1/x1-camera-lock.md) | `81:F730` | `00F730` | 16/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F733`](../native-code/x1/x1-camera-lock.md) | `81:F733` | `00F733` | 16/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F735`](../native-code/x1/x1-camera-lock.md) | `81:F735` | `00F735` | 16/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F737`](../native-code/x1/x1-camera-lock.md) | `81:F737` | `00F737` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F73A`](../native-code/x1/x1-camera-lock.md) | `81:F73A` | `00F73A` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F73B`](../native-code/x1/x1-camera-lock.md) | `81:F73B` | `00F73B` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F73E`](../native-code/x1/x1-camera-lock.md) | `81:F73E` | `00F73E` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F740`](../native-code/x1/x1-camera-lock.md) | `81:F740` | `00F740` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F741`](../native-code/x1/x1-camera-lock.md) | `81:F741` | `00F741` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F744`](../native-code/x1/x1-camera-lock.md) | `81:F744` | `00F744` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F746`](../native-code/x1/x1-camera-lock.md) | `81:F746` | `00F746` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F749`](../native-code/x1/x1-camera-lock.md) | `81:F749` | `00F749` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F74B`](../native-code/x1/x1-camera-lock.md) | `81:F74B` | `00F74B` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F74D`](../native-code/x1/x1-camera-lock.md) | `81:F74D` | `00F74D` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F74F`](../native-code/x1/x1-camera-lock.md) | `81:F74F` | `00F74F` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F751`](../native-code/x1/x1-camera-lock.md) | `81:F751` | `00F751` | 16/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F754`](../native-code/x1/x1-camera-lock.md) | `81:F754` | `00F754` | 16/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F756`](../native-code/x1/x1-camera-lock.md) | `81:F756` | `00F756` | 16/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F758`](../native-code/x1/x1-camera-lock.md) | `81:F758` | `00F758` | 16/16 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F75A`](../native-code/x1/x1-camera-lock.md) | `81:F75A` | `00F75A` | 8/8 | 3 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F75B`](../native-code/x1/x1-camera-lock.md) | `81:F75B` | `00F75B` | 16/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F75D`](../native-code/x1/x1-camera-lock.md) | `81:F75D` | `00F75D` | 8/8 | 1 | — | Camera lock rectangles and directional resource crossings |
+| X1 | [`81:F761`](../native-code/x1/x1-camera-lock.md) | `81:F761` | `00F761` | 8/16 | 1 | — | Camera lock rectangles and directional resource crossings |
+
+## X1 B72, stage 07 Iceless camera follow against the Rev 1 position history
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:DDF2`](../native-code/x1/x1-camera-scroll.md) | `80:DDF2` | `005DF2` | 8/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DDF3`](../native-code/x1/x1-camera-scroll.md) | `80:DDF3` | `005DF3` | 8/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DDF5`](../native-code/x1/x1-camera-scroll.md) | `80:DDF5` | `005DF5` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DDF8`](../native-code/x1/x1-camera-scroll.md) | `80:DDF8` | `005DF8` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DDF9`](../native-code/x1/x1-camera-scroll.md) | `80:DDF9` | `005DF9` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DDFE`](../native-code/x1/x1-camera-scroll.md) | `80:DDFE` | `005DFE` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE00`](../native-code/x1/x1-camera-scroll.md) | `80:DE00` | `005E00` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE03`](../native-code/x1/x1-camera-scroll.md) | `80:DE03` | `005E03` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE08`](../native-code/x1/x1-camera-scroll.md) | `80:DE08` | `005E08` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE0A`](../native-code/x1/x1-camera-scroll.md) | `80:DE0A` | `005E0A` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE19`](../native-code/x1/x1-camera-scroll.md) | `80:DE19` | `005E19` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE21`](../native-code/x1/x1-camera-scroll.md) | `80:DE21` | `005E21` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE23`](../native-code/x1/x1-camera-scroll.md) | `80:DE23` | `005E23` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE26`](../native-code/x1/x1-camera-scroll.md) | `80:DE26` | `005E26` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE27`](../native-code/x1/x1-camera-scroll.md) | `80:DE27` | `005E27` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE28`](../native-code/x1/x1-camera-scroll.md) | `80:DE28` | `005E28` | 8/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE58`](../native-code/x1/x1-camera-scroll.md) | `80:DE58` | `005E58` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE5A`](../native-code/x1/x1-camera-scroll.md) | `80:DE5A` | `005E5A` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE5E`](../native-code/x1/x1-camera-scroll.md) | `80:DE5E` | `005E5E` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE60`](../native-code/x1/x1-camera-scroll.md) | `80:DE60` | `005E60` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE63`](../native-code/x1/x1-camera-scroll.md) | `80:DE63` | `005E63` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE64`](../native-code/x1/x1-camera-scroll.md) | `80:DE64` | `005E64` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE77`](../native-code/x1/x1-camera-scroll.md) | `80:DE77` | `005E77` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE78`](../native-code/x1/x1-camera-scroll.md) | `80:DE78` | `005E78` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE7A`](../native-code/x1/x1-camera-scroll.md) | `80:DE7A` | `005E7A` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE7C`](../native-code/x1/x1-camera-scroll.md) | `80:DE7C` | `005E7C` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE7E`](../native-code/x1/x1-camera-scroll.md) | `80:DE7E` | `005E7E` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE82`](../native-code/x1/x1-camera-scroll.md) | `80:DE82` | `005E82` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE83`](../native-code/x1/x1-camera-scroll.md) | `80:DE83` | `005E83` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE85`](../native-code/x1/x1-camera-scroll.md) | `80:DE85` | `005E85` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE87`](../native-code/x1/x1-camera-scroll.md) | `80:DE87` | `005E87` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE88`](../native-code/x1/x1-camera-scroll.md) | `80:DE88` | `005E88` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE8A`](../native-code/x1/x1-camera-scroll.md) | `80:DE8A` | `005E8A` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE8E`](../native-code/x1/x1-camera-scroll.md) | `80:DE8E` | `005E8E` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE8F`](../native-code/x1/x1-camera-scroll.md) | `80:DE8F` | `005E8F` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE91`](../native-code/x1/x1-camera-scroll.md) | `80:DE91` | `005E91` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE93`](../native-code/x1/x1-camera-scroll.md) | `80:DE93` | `005E93` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE96`](../native-code/x1/x1-camera-scroll.md) | `80:DE96` | `005E96` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE97`](../native-code/x1/x1-camera-scroll.md) | `80:DE97` | `005E97` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE99`](../native-code/x1/x1-camera-scroll.md) | `80:DE99` | `005E99` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE9B`](../native-code/x1/x1-camera-scroll.md) | `80:DE9B` | `005E9B` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE9D`](../native-code/x1/x1-camera-scroll.md) | `80:DE9D` | `005E9D` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DE9F`](../native-code/x1/x1-camera-scroll.md) | `80:DE9F` | `005E9F` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEA1`](../native-code/x1/x1-camera-scroll.md) | `80:DEA1` | `005EA1` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEA2`](../native-code/x1/x1-camera-scroll.md) | `80:DEA2` | `005EA2` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEA4`](../native-code/x1/x1-camera-scroll.md) | `80:DEA4` | `005EA4` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEA6`](../native-code/x1/x1-camera-scroll.md) | `80:DEA6` | `005EA6` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEA7`](../native-code/x1/x1-camera-scroll.md) | `80:DEA7` | `005EA7` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEA9`](../native-code/x1/x1-camera-scroll.md) | `80:DEA9` | `005EA9` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEAD`](../native-code/x1/x1-camera-scroll.md) | `80:DEAD` | `005EAD` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEAE`](../native-code/x1/x1-camera-scroll.md) | `80:DEAE` | `005EAE` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEB0`](../native-code/x1/x1-camera-scroll.md) | `80:DEB0` | `005EB0` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEB2`](../native-code/x1/x1-camera-scroll.md) | `80:DEB2` | `005EB2` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEB6`](../native-code/x1/x1-camera-scroll.md) | `80:DEB6` | `005EB6` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEB7`](../native-code/x1/x1-camera-scroll.md) | `80:DEB7` | `005EB7` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEB9`](../native-code/x1/x1-camera-scroll.md) | `80:DEB9` | `005EB9` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEBC`](../native-code/x1/x1-camera-scroll.md) | `80:DEBC` | `005EBC` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEBE`](../native-code/x1/x1-camera-scroll.md) | `80:DEBE` | `005EBE` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEC1`](../native-code/x1/x1-camera-scroll.md) | `80:DEC1` | `005EC1` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEC2`](../native-code/x1/x1-camera-scroll.md) | `80:DEC2` | `005EC2` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEC4`](../native-code/x1/x1-camera-scroll.md) | `80:DEC4` | `005EC4` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEC7`](../native-code/x1/x1-camera-scroll.md) | `80:DEC7` | `005EC7` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEC9`](../native-code/x1/x1-camera-scroll.md) | `80:DEC9` | `005EC9` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DECB`](../native-code/x1/x1-camera-scroll.md) | `80:DECB` | `005ECB` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DECC`](../native-code/x1/x1-camera-scroll.md) | `80:DECC` | `005ECC` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DECD`](../native-code/x1/x1-camera-scroll.md) | `80:DECD` | `005ECD` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DECF`](../native-code/x1/x1-camera-scroll.md) | `80:DECF` | `005ECF` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DED1`](../native-code/x1/x1-camera-scroll.md) | `80:DED1` | `005ED1` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DED5`](../native-code/x1/x1-camera-scroll.md) | `80:DED5` | `005ED5` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DED6`](../native-code/x1/x1-camera-scroll.md) | `80:DED6` | `005ED6` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DED8`](../native-code/x1/x1-camera-scroll.md) | `80:DED8` | `005ED8` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DED9`](../native-code/x1/x1-camera-scroll.md) | `80:DED9` | `005ED9` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEDB`](../native-code/x1/x1-camera-scroll.md) | `80:DEDB` | `005EDB` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEDD`](../native-code/x1/x1-camera-scroll.md) | `80:DEDD` | `005EDD` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEE0`](../native-code/x1/x1-camera-scroll.md) | `80:DEE0` | `005EE0` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEE1`](../native-code/x1/x1-camera-scroll.md) | `80:DEE1` | `005EE1` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEE3`](../native-code/x1/x1-camera-scroll.md) | `80:DEE3` | `005EE3` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEE4`](../native-code/x1/x1-camera-scroll.md) | `80:DEE4` | `005EE4` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEE6`](../native-code/x1/x1-camera-scroll.md) | `80:DEE6` | `005EE6` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEE8`](../native-code/x1/x1-camera-scroll.md) | `80:DEE8` | `005EE8` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEEA`](../native-code/x1/x1-camera-scroll.md) | `80:DEEA` | `005EEA` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEEB`](../native-code/x1/x1-camera-scroll.md) | `80:DEEB` | `005EEB` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEEC`](../native-code/x1/x1-camera-scroll.md) | `80:DEEC` | `005EEC` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEEE`](../native-code/x1/x1-camera-scroll.md) | `80:DEEE` | `005EEE` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:DEF0`](../native-code/x1/x1-camera-scroll.md) | `80:DEF0` | `005EF0` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E0F6`](../native-code/x1/x1-camera-scroll.md) | `80:E0F6` | `0060F6` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E0FC`](../native-code/x1/x1-camera-scroll.md) | `80:E0FC` | `0060FC` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E0FD`](../native-code/x1/x1-camera-scroll.md) | `80:E0FD` | `0060FD` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E106`](../native-code/x1/x1-camera-scroll.md) | `80:E106` | `006106` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E107`](../native-code/x1/x1-camera-scroll.md) | `80:E107` | `006107` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E10A`](../native-code/x1/x1-camera-scroll.md) | `80:E10A` | `00610A` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E11A`](../native-code/x1/x1-camera-scroll.md) | `80:E11A` | `00611A` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E11C`](../native-code/x1/x1-camera-scroll.md) | `80:E11C` | `00611C` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E136`](../native-code/x1/x1-camera-scroll.md) | `80:E136` | `006136` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E138`](../native-code/x1/x1-camera-scroll.md) | `80:E138` | `006138` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E162`](../native-code/x1/x1-camera-scroll.md) | `80:E162` | `006162` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E164`](../native-code/x1/x1-camera-scroll.md) | `80:E164` | `006164` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E168`](../native-code/x1/x1-camera-scroll.md) | `80:E168` | `006168` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E1CD`](../native-code/x1/x1-camera-scroll.md) | `80:E1CD` | `0061CD` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E20D`](../native-code/x1/x1-camera-scroll.md) | `80:E20D` | `00620D` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E24B`](../native-code/x1/x1-camera-scroll.md) | `80:E24B` | `00624B` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E24D`](../native-code/x1/x1-camera-scroll.md) | `80:E24D` | `00624D` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E24F`](../native-code/x1/x1-camera-scroll.md) | `80:E24F` | `00624F` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E28E`](../native-code/x1/x1-camera-scroll.md) | `80:E28E` | `00628E` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E290`](../native-code/x1/x1-camera-scroll.md) | `80:E290` | `006290` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E292`](../native-code/x1/x1-camera-scroll.md) | `80:E292` | `006292` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+| X1 | [`80:E2D1`](../native-code/x1/x1-camera-scroll.md) | `80:E2D1` | `0062D1` | 16/8 | 1 | — | Foreground camera follow, player clipping and four delayed scroll limits |
+
+## P04 X3 Earth Commander final arc projection and slot reuse
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:EC0A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC0A` | `026C0A` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC0C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC0C` | `026C0C` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC0E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC0E` | `026C0E` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC11`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC11` | `026C11` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC20`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC20` | `026C20` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC22`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC22` | `026C22` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC24`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC24` | `026C24` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC26`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC26` | `026C26` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC28`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC28` | `026C28` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC2A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC2A` | `026C2A` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC2C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC2C` | `026C2C` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC2E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC2E` | `026C2E` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC30`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC30` | `026C30` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC32`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC32` | `026C32` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC36`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC36` | `026C36` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC38`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC38` | `026C38` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC3A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC3A` | `026C3A` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC3C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC3C` | `026C3C` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC3E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC3E` | `026C3E` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC40`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC40` | `026C40` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC42`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC42` | `026C42` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC44`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC44` | `026C44` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC46`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC46` | `026C46` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC48`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC48` | `026C48` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC4A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC4A` | `026C4A` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC4C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC4C` | `026C4C` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC4E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC4E` | `026C4E` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC50`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC50` | `026C50` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC52`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC52` | `026C52` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC54`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC54` | `026C54` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC57`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC57` | `026C57` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC59`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC59` | `026C59` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC5B`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC5B` | `026C5B` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC60`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC60` | `026C60` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC7B`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC7B` | `026C7B` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC7E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC7E` | `026C7E` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC80`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC80` | `026C80` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC82`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC82` | `026C82` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC85`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC85` | `026C85` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC88`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC88` | `026C88` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC8A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC8A` | `026C8A` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC8C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC8C` | `026C8C` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:EC8F`](../native-code/x3/x3-pool-f8d8-04.md) | `04:EC8F` | `026C8F` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECA5`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECA5` | `026CA5` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECA7`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECA7` | `026CA7` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECA9`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECA9` | `026CA9` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECAB`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECAB` | `026CAB` | 8/8 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECB0`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECB0` | `026CB0` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECB3`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECB3` | `026CB3` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECB5`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECB5` | `026CB5` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECBB`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECBB` | `026CBB` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECBE`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECBE` | `026CBE` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECC0`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECC0` | `026CC0` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECC3`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECC3` | `026CC3` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECC5`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECC5` | `026CC5` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECC7`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECC7` | `026CC7` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECC9`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECC9` | `026CC9` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECCB`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECCB` | `026CCB` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECCD`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECCD` | `026CCD` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECCF`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECCF` | `026CCF` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECD1`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECD1` | `026CD1` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECD4`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECD4` | `026CD4` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECD5`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECD5` | `026CD5` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECD9`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECD9` | `026CD9` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECDB`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECDB` | `026CDB` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECDD`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECDD` | `026CDD` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECDF`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECDF` | `026CDF` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECE1`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECE1` | `026CE1` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECE3`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECE3` | `026CE3` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECE5`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECE5` | `026CE5` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECE7`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECE7` | `026CE7` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECE9`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECE9` | `026CE9` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECEB`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECEB` | `026CEB` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECED`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECED` | `026CED` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECEF`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECEF` | `026CEF` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECF1`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECF1` | `026CF1` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECF4`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECF4` | `026CF4` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECF6`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECF6` | `026CF6` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECF8`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECF8` | `026CF8` | 8/16 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECFA`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECFA` | `026CFA` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECFD`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECFD` | `026CFD` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ECFF`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ECFF` | `026CFF` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED01`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED01` | `026D01` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED02`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED02` | `026D02` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED03`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED03` | `026D03` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED04`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED04` | `026D04` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED06`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED06` | `026D06` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED08`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED08` | `026D08` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED0A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED0A` | `026D0A` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED0D`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED0D` | `026D0D` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED0F`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED0F` | `026D0F` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED11`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED11` | `026D11` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED13`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED13` | `026D13` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED15`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED15` | `026D15` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED16`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED16` | `026D16` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED18`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED18` | `026D18` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED1A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED1A` | `026D1A` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED1C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED1C` | `026D1C` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED31`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED31` | `026D31` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED32`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED32` | `026D32` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED34`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED34` | `026D34` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED36`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED36` | `026D36` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED38`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED38` | `026D38` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED3B`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED3B` | `026D3B` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED3F`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED3F` | `026D3F` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED41`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED41` | `026D41` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED43`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED43` | `026D43` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED46`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED46` | `026D46` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED47`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED47` | `026D47` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED48`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED48` | `026D48` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED4B`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED4B` | `026D4B` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED4D`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED4D` | `026D4D` | 16/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED4E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED4E` | `026D4E` | 8/8 | 2 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED50`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED50` | `026D50` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED52`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED52` | `026D52` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED55`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED55` | `026D55` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED58`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED58` | `026D58` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED5A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED5A` | `026D5A` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED5C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED5C` | `026D5C` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED5E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED5E` | `026D5E` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED61`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED61` | `026D61` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED63`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED63` | `026D63` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED64`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED64` | `026D64` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED67`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED67` | `026D67` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED69`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED69` | `026D69` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED6B`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED6B` | `026D6B` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED6C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED6C` | `026D6C` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED6F`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED6F` | `026D6F` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED72`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED72` | `026D72` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED74`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED74` | `026D74` | 16/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED76`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED76` | `026D76` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED79`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED79` | `026D79` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED7C`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED7C` | `026D7C` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED7E`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED7E` | `026D7E` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED81`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED81` | `026D81` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED84`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED84` | `026D84` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED87`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED87` | `026D87` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED89`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED89` | `026D89` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`04:ED8A`](../native-code/x3/x3-pool-f8d8-04.md) | `04:ED8A` | `026D8A` | 8/16 | 3 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9CF1`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9CF1` | `039CF1` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9CF2`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9CF2` | `039CF2` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9CF4`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9CF4` | `039CF4` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9CF7`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9CF7` | `039CF7` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9CFA`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9CFA` | `039CFA` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9CFC`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9CFC` | `039CFC` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9CFF`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9CFF` | `039CFF` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D02`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D02` | `039D02` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D03`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D03` | `039D03` | 8/8 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D1F`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D1F` | `039D1F` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D21`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D21` | `039D21` | 16/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D23`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D23` | `039D23` | 16/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D26`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D26` | `039D26` | 16/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D28`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D28` | `039D28` | 16/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D2B`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D2B` | `039D2B` | 16/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D2C`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D2C` | `039D2C` | 16/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D2F`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D2F` | `039D2F` | 16/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D31`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D31` | `039D31` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D33`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D33` | `039D33` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D36`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D36` | `039D36` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D39`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D39` | `039D39` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D3C`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D3C` | `039D3C` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D3F`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D3F` | `039D3F` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D42`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D42` | `039D42` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D45`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D45` | `039D45` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D48`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D48` | `039D48` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D4A`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D4A` | `039D4A` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D4D`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D4D` | `039D4D` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D4F`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D4F` | `039D4F` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D52`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D52` | `039D52` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D54`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D54` | `039D54` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D57`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D57` | `039D57` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D5A`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D5A` | `039D5A` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D5C`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D5C` | `039D5C` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D5E`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D5E` | `039D5E` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D60`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D60` | `039D60` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+| X3 | [`07:9D65`](../native-code/x3/x3-pool-f8d8-04.md) | `07:9D65` | `039D65` | 8/16 | 1 | — | Earth Commander paired arcs and parent-relative motion |
+
+## P04 X3 Crablaster signed stride and terrain offsets
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`07:B7B0`](../native-code/x3/x3-actor-crablaster.md) | `07:B7B0` | `03B7B0` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7B2`](../native-code/x3/x3-actor-crablaster.md) | `07:B7B2` | `03B7B2` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7B4`](../native-code/x3/x3-actor-crablaster.md) | `07:B7B4` | `03B7B4` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7B6`](../native-code/x3/x3-actor-crablaster.md) | `07:B7B6` | `03B7B6` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7B8`](../native-code/x3/x3-actor-crablaster.md) | `07:B7B8` | `03B7B8` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7BA`](../native-code/x3/x3-actor-crablaster.md) | `07:B7BA` | `03B7BA` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7BC`](../native-code/x3/x3-actor-crablaster.md) | `07:B7BC` | `03B7BC` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7BE`](../native-code/x3/x3-actor-crablaster.md) | `07:B7BE` | `03B7BE` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7C0`](../native-code/x3/x3-actor-crablaster.md) | `07:B7C0` | `03B7C0` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7C2`](../native-code/x3/x3-actor-crablaster.md) | `07:B7C2` | `03B7C2` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7C4`](../native-code/x3/x3-actor-crablaster.md) | `07:B7C4` | `03B7C4` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7C6`](../native-code/x3/x3-actor-crablaster.md) | `07:B7C6` | `03B7C6` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7C8`](../native-code/x3/x3-actor-crablaster.md) | `07:B7C8` | `03B7C8` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B7CA`](../native-code/x3/x3-actor-crablaster.md) | `07:B7CA` | `03B7CA` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8CE`](../native-code/x3/x3-actor-crablaster.md) | `07:B8CE` | `03B8CE` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8CF`](../native-code/x3/x3-actor-crablaster.md) | `07:B8CF` | `03B8CF` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8D1`](../native-code/x3/x3-actor-crablaster.md) | `07:B8D1` | `03B8D1` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8D3`](../native-code/x3/x3-actor-crablaster.md) | `07:B8D3` | `03B8D3` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8D5`](../native-code/x3/x3-actor-crablaster.md) | `07:B8D5` | `03B8D5` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8D7`](../native-code/x3/x3-actor-crablaster.md) | `07:B8D7` | `03B8D7` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8D9`](../native-code/x3/x3-actor-crablaster.md) | `07:B8D9` | `03B8D9` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8DA`](../native-code/x3/x3-actor-crablaster.md) | `07:B8DA` | `03B8DA` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8DD`](../native-code/x3/x3-actor-crablaster.md) | `07:B8DD` | `03B8DD` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8DE`](../native-code/x3/x3-actor-crablaster.md) | `07:B8DE` | `03B8DE` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8E1`](../native-code/x3/x3-actor-crablaster.md) | `07:B8E1` | `03B8E1` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8E3`](../native-code/x3/x3-actor-crablaster.md) | `07:B8E3` | `03B8E3` | 16/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8E4`](../native-code/x3/x3-actor-crablaster.md) | `07:B8E4` | `03B8E4` | 16/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8E7`](../native-code/x3/x3-actor-crablaster.md) | `07:B8E7` | `03B8E7` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8E8`](../native-code/x3/x3-actor-crablaster.md) | `07:B8E8` | `03B8E8` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8EA`](../native-code/x3/x3-actor-crablaster.md) | `07:B8EA` | `03B8EA` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8EC`](../native-code/x3/x3-actor-crablaster.md) | `07:B8EC` | `03B8EC` | 16/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8EE`](../native-code/x3/x3-actor-crablaster.md) | `07:B8EE` | `03B8EE` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8F0`](../native-code/x3/x3-actor-crablaster.md) | `07:B8F0` | `03B8F0` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8F1`](../native-code/x3/x3-actor-crablaster.md) | `07:B8F1` | `03B8F1` | 8/8 | 2 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8F3`](../native-code/x3/x3-actor-crablaster.md) | `07:B8F3` | `03B8F3` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B8FE`](../native-code/x3/x3-actor-crablaster.md) | `07:B8FE` | `03B8FE` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B90A`](../native-code/x3/x3-actor-crablaster.md) | `07:B90A` | `03B90A` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B91B`](../native-code/x3/x3-actor-crablaster.md) | `07:B91B` | `03B91B` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B92A`](../native-code/x3/x3-actor-crablaster.md) | `07:B92A` | `03B92A` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+| X3 | [`07:B92C`](../native-code/x3/x3-actor-crablaster.md) | `07:B92C` | `03B92C` | 8/8 | 1 | — | Crablaster contact and discharge routing |
+
+## P04 X3 arm history pointer retained as the next ordinary Frost Shield timer
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:A6AC`](../native-code/x3/x3-frost-shield.md) | `01:A6AC` | `00A6AC` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6AE`](../native-code/x3/x3-frost-shield.md) | `01:A6AE` | `00A6AE` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6B0`](../native-code/x3/x3-frost-shield.md) | `01:A6B0` | `00A6B0` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6B2`](../native-code/x3/x3-frost-shield.md) | `01:A6B2` | `00A6B2` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6B4`](../native-code/x3/x3-frost-shield.md) | `01:A6B4` | `00A6B4` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6B6`](../native-code/x3/x3-frost-shield.md) | `01:A6B6` | `00A6B6` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6BA`](../native-code/x3/x3-frost-shield.md) | `01:A6BA` | `00A6BA` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6BC`](../native-code/x3/x3-frost-shield.md) | `01:A6BC` | `00A6BC` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6BE`](../native-code/x3/x3-frost-shield.md) | `01:A6BE` | `00A6BE` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A6C0`](../native-code/x3/x3-frost-shield.md) | `01:A6C0` | `00A6C0` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A740`](../native-code/x3/x3-frost-shield.md) | `01:A740` | `00A740` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A742`](../native-code/x3/x3-frost-shield.md) | `01:A742` | `00A742` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A744`](../native-code/x3/x3-frost-shield.md) | `01:A744` | `00A744` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A748`](../native-code/x3/x3-frost-shield.md) | `01:A748` | `00A748` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A74B`](../native-code/x3/x3-frost-shield.md) | `01:A74B` | `00A74B` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A74D`](../native-code/x3/x3-frost-shield.md) | `01:A74D` | `00A74D` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A74F`](../native-code/x3/x3-frost-shield.md) | `01:A74F` | `00A74F` | 8/8 | 2 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A752`](../native-code/x3/x3-frost-shield.md) | `01:A752` | `00A752` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A754`](../native-code/x3/x3-frost-shield.md) | `01:A754` | `00A754` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A756`](../native-code/x3/x3-frost-shield.md) | `01:A756` | `00A756` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A758`](../native-code/x3/x3-frost-shield.md) | `01:A758` | `00A758` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A7BF`](../native-code/x3/x3-frost-shield.md) | `01:A7BF` | `00A7BF` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A7C1`](../native-code/x3/x3-frost-shield.md) | `01:A7C1` | `00A7C1` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A7C3`](../native-code/x3/x3-frost-shield.md) | `01:A7C3` | `00A7C3` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A7C5`](../native-code/x3/x3-frost-shield.md) | `01:A7C5` | `00A7C5` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A7C7`](../native-code/x3/x3-frost-shield.md) | `01:A7C7` | `00A7C7` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:A7C9`](../native-code/x3/x3-frost-shield.md) | `01:A7C9` | `00A7C9` | 8/8 | 1 | — | Ordinary Frost Shield flight, rebound and grounded break |
+| X3 | [`01:C2C3`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2C3` | `00C2C3` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2C5`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2C5` | `00C2C5` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2C8`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2C8` | `00C2C8` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2C9`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2C9` | `00C2C9` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2CA`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2CA` | `00C2CA` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2CB`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2CB` | `00C2CB` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2CE`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2CE` | `00C2CE` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2D0`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2D0` | `00C2D0` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2D2`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2D2` | `00C2D2` | 8/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C2D5`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C2D5` | `00C2D5` | 8/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C528`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C528` | `00C528` | 8/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C52A`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C52A` | `00C52A` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C52D`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C52D` | `00C52D` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C52E`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C52E` | `00C52E` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C531`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C531` | `00C531` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C534`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C534` | `00C534` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C536`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C536` | `00C536` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C537`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C537` | `00C537` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C538`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C538` | `00C538` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C53A`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C53A` | `00C53A` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C53B`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C53B` | `00C53B` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C53C`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C53C` | `00C53C` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C53F`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C53F` | `00C53F` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C541`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C541` | `00C541` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C542`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C542` | `00C542` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C543`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C543` | `00C543` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C545`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C545` | `00C545` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C546`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C546` | `00C546` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C547`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C547` | `00C547` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C549`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C549` | `00C549` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C54A`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C54A` | `00C54A` | 16/16 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`01:C54C`](../native-code/x3/x3-pool-f7a8-1d.md) | `01:C54C` | `00C54C` | 8/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`02:D933`](../native-code/x3/x3-pool-f7a8-1d.md) | `02:D933` | `015933` | 8/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`02:D935`](../native-code/x3/x3-pool-f7a8-1d.md) | `02:D935` | `015935` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`02:D937`](../native-code/x3/x3-pool-f7a8-1d.md) | `02:D937` | `015937` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`02:D939`](../native-code/x3/x3-pool-f7a8-1d.md) | `02:D939` | `015939` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`02:D93B`](../native-code/x3/x3-pool-f7a8-1d.md) | `02:D93B` | `01593B` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`02:D93D`](../native-code/x3/x3-pool-f7a8-1d.md) | `02:D93D` | `01593D` | 16/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+| X3 | [`02:D93F`](../native-code/x3/x3-pool-f7a8-1d.md) | `02:D93F` | `01593F` | 8/8 | 1 | — | Upgraded arm core, orbiters, fusion and delayed history readers |
+
+## P04 X3 detached Frost Shield anchor and receiver damage column
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:8BE4`](../native-code/x3/x3-buster-hit.md) | `01:8BE4` | `008BE4` | 16/16 | 1 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`01:8BE5`](../native-code/x3/x3-buster-hit.md) | `01:8BE5` | `008BE5` | 16/16 | 1 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`01:BB27`](../native-code/x3/x3-shared-01bad9.md) | `01:BB27` | `00BB27` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB2A`](../native-code/x3/x3-shared-01bad9.md) | `01:BB2A` | `00BB2A` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB2E`](../native-code/x3/x3-shared-01bad9.md) | `01:BB2E` | `00BB2E` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB30`](../native-code/x3/x3-shared-01bad9.md) | `01:BB30` | `00BB30` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB33`](../native-code/x3/x3-shared-01bad9.md) | `01:BB33` | `00BB33` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB35`](../native-code/x3/x3-shared-01bad9.md) | `01:BB35` | `00BB35` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB38`](../native-code/x3/x3-shared-01bad9.md) | `01:BB38` | `00BB38` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB3A`](../native-code/x3/x3-shared-01bad9.md) | `01:BB3A` | `00BB3A` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB3C`](../native-code/x3/x3-shared-01bad9.md) | `01:BB3C` | `00BB3C` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB3E`](../native-code/x3/x3-shared-01bad9.md) | `01:BB3E` | `00BB3E` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB40`](../native-code/x3/x3-shared-01bad9.md) | `01:BB40` | `00BB40` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB43`](../native-code/x3/x3-shared-01bad9.md) | `01:BB43` | `00BB43` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB45`](../native-code/x3/x3-shared-01bad9.md) | `01:BB45` | `00BB45` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB47`](../native-code/x3/x3-shared-01bad9.md) | `01:BB47` | `00BB47` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB49`](../native-code/x3/x3-shared-01bad9.md) | `01:BB49` | `00BB49` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB4B`](../native-code/x3/x3-shared-01bad9.md) | `01:BB4B` | `00BB4B` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB4D`](../native-code/x3/x3-shared-01bad9.md) | `01:BB4D` | `00BB4D` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB4F`](../native-code/x3/x3-shared-01bad9.md) | `01:BB4F` | `00BB4F` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB51`](../native-code/x3/x3-shared-01bad9.md) | `01:BB51` | `00BB51` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB53`](../native-code/x3/x3-shared-01bad9.md) | `01:BB53` | `00BB53` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BB57`](../native-code/x3/x3-shared-01bad9.md) | `01:BB57` | `00BB57` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC0B`](../native-code/x3/x3-shared-01bad9.md) | `01:BC0B` | `00BC0B` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC0D`](../native-code/x3/x3-shared-01bad9.md) | `01:BC0D` | `00BC0D` | 16/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC0F`](../native-code/x3/x3-shared-01bad9.md) | `01:BC0F` | `00BC0F` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC11`](../native-code/x3/x3-shared-01bad9.md) | `01:BC11` | `00BC11` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC13`](../native-code/x3/x3-shared-01bad9.md) | `01:BC13` | `00BC13` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC15`](../native-code/x3/x3-shared-01bad9.md) | `01:BC15` | `00BC15` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC17`](../native-code/x3/x3-shared-01bad9.md) | `01:BC17` | `00BC17` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC19`](../native-code/x3/x3-shared-01bad9.md) | `01:BC19` | `00BC19` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC1B`](../native-code/x3/x3-shared-01bad9.md) | `01:BC1B` | `00BC1B` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC1E`](../native-code/x3/x3-shared-01bad9.md) | `01:BC1E` | `00BC1E` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BC21`](../native-code/x3/x3-shared-01bad9.md) | `01:BC21` | `00BC21` | 8/8 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD49`](../native-code/x3/x3-shared-01bad9.md) | `01:BD49` | `00BD49` | 8/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD4C`](../native-code/x3/x3-shared-01bad9.md) | `01:BD4C` | `00BD4C` | 8/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD4E`](../native-code/x3/x3-shared-01bad9.md) | `01:BD4E` | `00BD4E` | 8/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD51`](../native-code/x3/x3-shared-01bad9.md) | `01:BD51` | `00BD51` | 8/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD53`](../native-code/x3/x3-shared-01bad9.md) | `01:BD53` | `00BD53` | 8/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD56`](../native-code/x3/x3-shared-01bad9.md) | `01:BD56` | `00BD56` | 8/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD58`](../native-code/x3/x3-shared-01bad9.md) | `01:BD58` | `00BD58` | 16/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD5A`](../native-code/x3/x3-shared-01bad9.md) | `01:BD5A` | `00BD5A` | 16/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD5D`](../native-code/x3/x3-shared-01bad9.md) | `01:BD5D` | `00BD5D` | 16/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD5F`](../native-code/x3/x3-shared-01bad9.md) | `01:BD5F` | `00BD5F` | 16/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD62`](../native-code/x3/x3-shared-01bad9.md) | `01:BD62` | `00BD62` | 16/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`01:BD64`](../native-code/x3/x3-shared-01bad9.md) | `01:BD64` | `00BD64` | 8/16 | 3 | — | Held Frost Shield, first scan, dry expiry and slot-sensitive child timing |
+| X3 | [`04:CEDE`](../native-code/x3/x3-buster-hit.md) | `04:CEDE` | `024EDE` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEE3`](../native-code/x3/x3-buster-hit.md) | `04:CEE3` | `024EE3` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEE6`](../native-code/x3/x3-buster-hit.md) | `04:CEE6` | `024EE6` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEE9`](../native-code/x3/x3-buster-hit.md) | `04:CEE9` | `024EE9` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEEC`](../native-code/x3/x3-buster-hit.md) | `04:CEEC` | `024EEC` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEEE`](../native-code/x3/x3-buster-hit.md) | `04:CEEE` | `024EEE` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEF1`](../native-code/x3/x3-buster-hit.md) | `04:CEF1` | `024EF1` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEF2`](../native-code/x3/x3-buster-hit.md) | `04:CEF2` | `024EF2` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEF3`](../native-code/x3/x3-buster-hit.md) | `04:CEF3` | `024EF3` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEF6`](../native-code/x3/x3-buster-hit.md) | `04:CEF6` | `024EF6` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEF7`](../native-code/x3/x3-buster-hit.md) | `04:CEF7` | `024EF7` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEFA`](../native-code/x3/x3-buster-hit.md) | `04:CEFA` | `024EFA` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEFB`](../native-code/x3/x3-buster-hit.md) | `04:CEFB` | `024EFB` | 16/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CEFD`](../native-code/x3/x3-buster-hit.md) | `04:CEFD` | `024EFD` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF00`](../native-code/x3/x3-buster-hit.md) | `04:CF00` | `024F00` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF06`](../native-code/x3/x3-buster-hit.md) | `04:CF06` | `024F06` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF08`](../native-code/x3/x3-buster-hit.md) | `04:CF08` | `024F08` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF0B`](../native-code/x3/x3-buster-hit.md) | `04:CF0B` | `024F0B` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF0D`](../native-code/x3/x3-buster-hit.md) | `04:CF0D` | `024F0D` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF0E`](../native-code/x3/x3-buster-hit.md) | `04:CF0E` | `024F0E` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF11`](../native-code/x3/x3-buster-hit.md) | `04:CF11` | `024F11` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF22`](../native-code/x3/x3-buster-hit.md) | `04:CF22` | `024F22` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF27`](../native-code/x3/x3-buster-hit.md) | `04:CF27` | `024F27` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF2A`](../native-code/x3/x3-buster-hit.md) | `04:CF2A` | `024F2A` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF2C`](../native-code/x3/x3-buster-hit.md) | `04:CF2C` | `024F2C` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF2E`](../native-code/x3/x3-buster-hit.md) | `04:CF2E` | `024F2E` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF30`](../native-code/x3/x3-buster-hit.md) | `04:CF30` | `024F30` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF38`](../native-code/x3/x3-buster-hit.md) | `04:CF38` | `024F38` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF3A`](../native-code/x3/x3-buster-hit.md) | `04:CF3A` | `024F3A` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF3C`](../native-code/x3/x3-buster-hit.md) | `04:CF3C` | `024F3C` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF40`](../native-code/x3/x3-buster-hit.md) | `04:CF40` | `024F40` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF42`](../native-code/x3/x3-buster-hit.md) | `04:CF42` | `024F42` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF44`](../native-code/x3/x3-buster-hit.md) | `04:CF44` | `024F44` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF46`](../native-code/x3/x3-buster-hit.md) | `04:CF46` | `024F46` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF48`](../native-code/x3/x3-buster-hit.md) | `04:CF48` | `024F48` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF4C`](../native-code/x3/x3-buster-hit.md) | `04:CF4C` | `024F4C` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF51`](../native-code/x3/x3-buster-hit.md) | `04:CF51` | `024F51` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF54`](../native-code/x3/x3-buster-hit.md) | `04:CF54` | `024F54` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF5A`](../native-code/x3/x3-buster-hit.md) | `04:CF5A` | `024F5A` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF5E`](../native-code/x3/x3-buster-hit.md) | `04:CF5E` | `024F5E` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF63`](../native-code/x3/x3-buster-hit.md) | `04:CF63` | `024F63` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF65`](../native-code/x3/x3-buster-hit.md) | `04:CF65` | `024F65` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF68`](../native-code/x3/x3-buster-hit.md) | `04:CF68` | `024F68` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF6A`](../native-code/x3/x3-buster-hit.md) | `04:CF6A` | `024F6A` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF6D`](../native-code/x3/x3-buster-hit.md) | `04:CF6D` | `024F6D` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF6F`](../native-code/x3/x3-buster-hit.md) | `04:CF6F` | `024F6F` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF71`](../native-code/x3/x3-buster-hit.md) | `04:CF71` | `024F71` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF73`](../native-code/x3/x3-buster-hit.md) | `04:CF73` | `024F73` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF75`](../native-code/x3/x3-buster-hit.md) | `04:CF75` | `024F75` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF77`](../native-code/x3/x3-buster-hit.md) | `04:CF77` | `024F77` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CF9F`](../native-code/x3/x3-buster-hit.md) | `04:CF9F` | `024F9F` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
+| X3 | [`04:CFA3`](../native-code/x3/x3-buster-hit.md) | `04:CFA3` | `024FA3` | 8/16 | 1 | — | Normal buster slot dispatch, launch and receiver contact |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

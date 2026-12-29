@@ -44,7 +44,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:801B`](../native-code/x1/x1-actor-flamer.md) | `00001B` | Flamer from the stage 05 crossing to the fourth link | 9 | 729/744 | 61/75 | [5](../native-code/x1/x1-actor-flamer.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-actor-ladder-yadder.md) | `00001B` | Ladder Yadder timing, mirrored offsets and contact queues | 0 | 216/409 | 12/29 | [4](../native-code/x1/x1-actor-ladder-yadder.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-actor-scrap-robo.md) | `00001B` | Passenger stun round and rescue actor allocation | 5 | 512/542 | 22/37 | [4](../native-code/x1/x1-actor-scrap-robo.md#open-questions) |
-| [`80:801B`](../native-code/x1/x1-camera-lock.md) | `00001B` | Camera lock rectangles and directional resource crossings | 1 | 217/224 | 17/19 | [3](../native-code/x1/x1-camera-lock.md#open-questions) |
+| [`80:801B`](../native-code/x1/x1-camera-lock.md) | `00001B` | Camera lock rectangles and directional resource crossings | 107 | 217/224 | 19/19 | [3](../native-code/x1/x1-camera-lock.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-event-0d.md) | `00001B` | Power-plant background bands and two-page transition | 23 | 388/389 | 33/36 | [5](../native-code/x1/x1-event-0d.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-flame-mammoth.md) | `00001B` | Flame Mammoth phase transitions, attack selection and burst resumption | 2 | 453/782 | 26/81 | [3](../native-code/x1/x1-flame-mammoth.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-pool-f336-13.md) | `00001B` | Stage 09 moving platforms, partial groups and player contact | 5 | 363/366 | 41/45 | [4](../native-code/x1/x1-pool-f336-13.md#open-questions) |
@@ -353,7 +353,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:F531`](../native-code/x1/x1-pool-f3cf-2e.md) | `007531` | Stage 05 two-channel window controller | 1 | 460/460 | 44/44 | [3](../native-code/x1/x1-pool-f3cf-2e.md#open-questions) |
 | [`80:F54F`](../native-code/x1/x1-pool-f3cf-34.md) | `00754F` | Boomer Kuwanger dash effect $34, owner linkage and alternating offsets | 0 | 265/407 | 24/57 | [3](../native-code/x1/x1-pool-f3cf-34.md#open-questions) |
 | [`80:F5A4`](../native-code/x1/x1-pool-f3cf-45.md) | `0075A4` | Text-counter display slots and camera tracking | 0 | 154/253 | 14/24 | [3](../native-code/x1/x1-pool-f3cf-45.md#open-questions) |
-| [`80:F5F6`](../native-code/x1/x1-event-00.md) | `0075F6` | Camera lock placement aliases and edge requests | 0 | 269/269 | 34/36 | [3](../native-code/x1/x1-event-00.md#open-questions) |
+| [`80:F5F6`](../native-code/x1/x1-event-00.md) | `0075F6` | Camera lock placement aliases and edge requests | 0 | 269/269 | 36/36 | [3](../native-code/x1/x1-event-00.md#open-questions) |
 | [`80:F5FB`](../native-code/x1/x1-event-01.md) | `0075FB` | Unplaced camera window event and its six-byte descriptor | 0 | — | — | [4](../native-code/x1/x1-event-01.md#open-questions) |
 | [`80:F61E`](../native-code/x1/x1-event-08.md) | `00761E` | Camera-relative BG3 window with indirect HDMA | 35 | 281/286 | 25/26 | [6](../native-code/x1/x1-event-08.md#open-questions) |
 | [`80:F632`](../native-code/x1/x1-event-0c.md) | `007632` | Fortress encounter request and right camera limit | 0 | 310/338 | 23/31 | [4](../native-code/x1/x1-event-0c.md#open-questions) |
@@ -375,7 +375,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`81:813C`](../native-code/x1/x1-shared-8184c0.md) | `00813C` | Player actions under grounded goo and the later floor correction | 23 | 80/80 | 6/8 | [7](../native-code/x1/x1-shared-8184c0.md#open-questions) |
 | [`81:8160`](../native-code/x1/x1-shared-8181d4.md) | `008160` | Player initialization, checkpoint reselection and initial request fields | 3 | 77/83 | 2/3 | [3](../native-code/x1/x1-shared-8181d4.md#open-questions) |
 | [`81:81C3`](../native-code/x1/x1-service-819c0b.md) | `0081C3` | Dash dust admission, both player call sites and the $31 effect | 0 | 209/242 | 17/26 | [3](../native-code/x1/x1-service-819c0b.md#open-questions) |
-| [`81:8208`](../native-code/x1/x1-camera-scroll.md) | `008208` | Foreground camera follow, player clipping and four delayed scroll limits | 50 | 365/369 | 49/53 | [3](../native-code/x1/x1-camera-scroll.md#open-questions) |
+| [`81:8208`](../native-code/x1/x1-camera-scroll.md) | `008208` | Foreground camera follow, player clipping and four delayed scroll limits | 157 | 365/369 | 49/53 | [3](../native-code/x1/x1-camera-scroll.md#open-questions) |
 | [`81:8258`](../native-code/x1/x1-service-8196dc.md) | `008258` | Victory exit request, centering and departure timing | 1 | 253/257 | 20/32 | [4](../native-code/x1/x1-service-8196dc.md#open-questions) |
 | [`81:8287`](../native-code/x1/x1-shared-81873c.md) | `008287` | Wall-kick preparation, ten-update Dash reservation and release | 2 | 166/185 | 13/28 | [3](../native-code/x1/x1-shared-81873c.md#open-questions) |
 | [`81:8299`](../native-code/x1/x1-service-819e45.md) | `008299` | Stage 08 tired idle triggers small effect $31/07 | 0 | 214/244 | 13/21 | [4](../native-code/x1/x1-service-819e45.md#open-questions) |
