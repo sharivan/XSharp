@@ -25,14 +25,14 @@ def compare_final(displays, rows):
     require(next(stream, None) is None, "Unexpected callback after final display")
 
 
-def ports(path, steps):
+def ports(path, steps, *, initial_pc=fp.WAIT+4):
     """Verify the two HDMA controls on each unheld visit, plus all DMA strobes."""
     with path.open(encoding="ascii", newline="") as stream:
         reader = csv.DictReader(stream)
         require(reader.fieldnames == capture.entry.WRITTEN, "Unexpected transfer columns")
         initial = next(reader, None)
         require(initial and int(initial["cycles"]) == steps[0].display.phase.origin and
-                (initial["frame"], initial["bus"], initial["pc"]) == ("0", "0", str(fp.WAIT+4)),
+                (initial["frame"], initial["bus"], initial["pc"]) == ("0", "0", str(initial_pc)),
                 "Missing transfer origin")
         last = int(initial["cycles"])
         switches = []
@@ -52,7 +52,8 @@ def ports(path, steps):
         index += len(step.transfers)
     require(expected == switches, "Missing or unexpected HDMA control")
     starts = ((s.display.phase.display, *t) for s in steps for t in s.transfers)
-    for observed, predicted in zip(carry.actual_transfers(path, len(steps)), starts, strict=True):
+    for observed, predicted in zip(carry.actual_transfers(path, len(steps), initial_pc=initial_pc),
+                                   starts, strict=True):
         require(observed == predicted, f"Changed DMA at display {predicted[0]}")
     require(reader.line_num == 2+index*3+len(switches), "Unexpected port log length")
     return reader.line_num-2

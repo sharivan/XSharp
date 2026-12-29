@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "case": "P04",
+  "game": "X3 USA",
+  "route": "HC",
+  "inputs": 481,
+  "origin": 4800089648,
+  "initial": [
+    "008106",
+    "008105",
+    2
+  ],
+  "first": [
+    "008106",
+    108
+  ],
+  "next": [
+    "008106",
+    108
+  ],
+  "lowBytes": 3948544,
+  "images": 36,
+  "pending": 0,
+  "callbacks": 9765,
+  "sites": {
+    "008108": 481,
+    "00812E": 481,
+    "008131": 481,
+    "008148": 4,
+    "008159": 512,
+    "00817F": 501,
+    "008189": 967,
+    "00819E": 11,
+    "0081A0": 11,
+    "009987": 481,
+    "00998C": 481,
+    "009C54": 481,
+    "00B1FC": 1,
+    "00B730": 3,
+    "00B816": 3,
+    "00DD59": 481,
+    "01EA26": 56,
+    "038DAE": 481,
+    "038DEC": 481,
+    "038DF0": 481,
+    "7E2000": 481,
+    "7E2027": 481,
+    "7E2034": 481,
+    "7E2042": 481,
+    "7E26C8": 481,
+    "7E26F4": 481
+  },
+  "vectors": {
+    "008103": 203,
+    "008106": 267,
+    "00818E": 1,
+    "00B77B": 1,
+    "00B7AC": 1,
+    "00B7AF": 1,
+    "00B7B0": 1,
+    "00B7BA": 1,
+    "00B7BD": 1,
+    "00B7C1": 1,
+    "00B7C6": 1,
+    "00B7E4": 1,
+    "00B7FD": 1
+  },
+  "transfers": 1359,
+  "strobeSites": {
+    "7E2076": 481,
+    "7E2096": 141,
+    "7E20B9": 172,
+    "7E2270": 183,
+    "7E249A": 382
+  },
+  "payload": 440224,
+  "loader": {
+    "00B1FC": [
+      305
+    ],
+    "00B730": [
+      305,
+      316,
+      320
+    ],
+    "00B816": [
+      311,
+      318,
+      323
+    ]
+  },
+  "meter": [
+    [
+      195,
+      7
+    ],
+    [
+      196,
+      7
+    ],
+    [
+      197,
+      7
+    ],
+    [
+      198,
+      7
+    ],
+    [
+      199,
+      7
+    ],
+    [
+      200,
+      7
+    ],
+    [
+      201,
+      7
+    ],
+    [
+      202,
+      7
+    ]
+  ],
+  "workers": [
+    {
+      "display": 306,
+      "sample": [
+        "00B779",
+        -10,
+        28
+      ],
+      "interrupt": [
+        "00B779",
+        -10,
+        20,
+        28
+      ],
+      "saved": "00B77B",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 122,
+      "returnTime": 19748,
+      "status": 39,
+      "transferBytes": 1184,
+      "player": 1,
+      "registers": [
+        2176,
+        384,
+        36043,
+        0,
+        127,
+        698
+      ],
+      "resumeToBit": 3142,
+      "toDispatch": 3614
+    },
+    {
+      "display": 307,
+      "sample": [
+        "00B7F9",
+        -42,
+        12
+      ],
+      "interrupt": [
+        "00B7FB",
+        12,
+        28,
+        34
+      ],
+      "saved": "00B7FD",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 128,
+      "returnTime": 12264,
+      "status": 36,
+      "transferBytes": 544,
+      "player": 1,
+      "registers": [
+        1999,
+        762,
+        36346,
+        0,
+        127,
+        698
+      ],
+      "resumeToBit": 280,
+      "toDispatch": 752
+    },
+    {
+      "display": 308,
+      "sample": [
+        "00B7A9",
+        -4,
+        34
+      ],
+      "interrupt": [
+        "00B7A9",
+        -4,
+        26,
+        34
+      ],
+      "saved": "00B7AC",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 128,
+      "returnTime": 13364,
+      "status": 37,
+      "transferBytes": 640,
+      "player": 1,
+      "registers": [
+        544,
+        1270,
+        724,
+        0,
+        127,
+        696
+      ],
+      "resumeToBit": 944,
+      "toDispatch": 1416
+    },
+    {
+      "display": 309,
+      "sample": [
+        "00B7AC",
+        -34,
+        4
+      ],
+      "interrupt": [
+        "00B7AF",
+        4,
+        12,
+        20
+      ],
+      "saved": "00B7B0",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 114,
+      "returnTime": 26026,
+      "status": 37,
+      "transferBytes": 1568,
+      "player": 1,
+      "registers": [
+        887,
+        1548,
+        781,
+        0,
+        127,
+        696
+      ],
+      "resumeToBit": 728,
+      "toDispatch": 1200
+    },
+    {
+      "display": 310,
+      "sample": [
+        "00B7A9",
+        -32,
+        6
+      ],
+      "interrupt": [
+        "00B7AC",
+        6,
+        36,
+        44
+      ],
+      "saved": "00B7AF",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 138,
+      "returnTime": 25542,
+      "status": 37,
+      "transferBytes": 1952,
+      "player": 1,
+      "registers": [
+        1543,
+        1947,
+        1621,
+        0,
+        127,
+        696
+      ],
+      "resumeToBit": 1398,
+      "toDispatch": 1870
+    },
+    {
+      "display": 311,
+      "sample": [
+        "00B7BD",
+        -22,
+        10
+      ],
+      "interrupt": [
+        "00B7BF",
+        10,
+        34,
+        42
+      ],
+      "saved": "00B7C1",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 136,
+      "returnTime": 12272,
+      "status": 5,
+      "transferBytes": 544,
+      "player": 1,
+      "registers": [
+        257,
+        2303,
+        37307,
+        0,
+        127,
+        698
+      ],
+      "resumeToBit": 468,
+      "toDispatch": 940
+    },
+    {
+      "display": 317,
+      "sample": [
+        "00B7B6",
+        -20,
+        4
+      ],
+      "interrupt": [
+        "00B7B8",
+        4,
+        20,
+        26
+      ],
+      "saved": "00B7BA",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 120,
+      "returnTime": 23388,
+      "status": 133,
+      "transferBytes": 1664,
+      "player": 1,
+      "registers": [
+        2816,
+        2959,
+        37767,
+        0,
+        127,
+        698
+      ],
+      "resumeToBit": 578,
+      "toDispatch": 1050
+    },
+    {
+      "display": 318,
+      "sample": [
+        "00B7C3",
+        -14,
+        0
+      ],
+      "interrupt": [
+        "00B7C4",
+        0,
+        24,
+        32
+      ],
+      "saved": "00B7C6",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 126,
+      "returnTime": 19752,
+      "status": 5,
+      "transferBytes": 1184,
+      "player": 1,
+      "registers": [
+        714,
+        3274,
+        37974,
+        0,
+        127,
+        696
+      ],
+      "resumeToBit": 378,
+      "toDispatch": 850
+    },
+    {
+      "display": 321,
+      "sample": [
+        "00B7BA",
+        -30,
+        2
+      ],
+      "interrupt": [
+        "00B7BC",
+        2,
+        10,
+        18
+      ],
+      "saved": "00B7BD",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 112,
+      "returnTime": 29648,
+      "status": 5,
+      "transferBytes": 1984,
+      "player": 1,
+      "registers": [
+        800,
+        3813,
+        42752,
+        0,
+        127,
+        698
+      ],
+      "resumeToBit": 532,
+      "toDispatch": 1004
+    },
+    {
+      "display": 322,
+      "sample": [
+        "008189",
+        -24,
+        8
+      ],
+      "interrupt": [
+        "00818C",
+        8,
+        16,
+        24
+      ],
+      "saved": "00818E",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 118,
+      "returnTime": 16770,
+      "status": 38,
+      "transferBytes": 1056,
+      "player": 1,
+      "registers": [
+        426,
+        4182,
+        42987,
+        0,
+        6,
+        694
+      ],
+      "resumeToBit": 2218,
+      "toDispatch": 2690
+    },
+    {
+      "display": 323,
+      "sample": [
+        "00B7E2",
+        -12,
+        26
+      ],
+      "interrupt": [
+        "00B7E2",
+        -12,
+        18,
+        26
+      ],
+      "saved": "00B7E4",
+      "atH0": 0,
+      "atVector": 0,
+      "waits": 0,
+      "entry": 120,
+      "returnTime": 15182,
+      "status": 36,
+      "transferBytes": 672,
+      "player": 1,
+      "registers": [
+        75,
+        4533,
+        43205,
+        0,
+        127,
+        698
+      ],
+      "resumeToBit": 3038,
+      "toDispatch": 3510
+    }
+  ]
+}

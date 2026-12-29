@@ -65,7 +65,10 @@ comparisons with the managed implementation.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
   without a starting state. For X3, check [the active stack in Catfish](p04-catfish-interrupts.md)
   before selecting an interrupted slot. The return word can survive a
-  completed call.
+  completed call. The [Heart Tank prediction](p04-catfish-heart.md)
+  follows all 481 inputs, including the 11 live worker returns and
+  three idle ones with the same owner. When comparing input 322,
+  preserve the old result of the bit test across the interrupt.
 - **X2 introduction.** The [bike and its followers](../native-intro-effects/README.md)
   signal Cannon Driver after its turn. It reads the signal on the following pass.
 

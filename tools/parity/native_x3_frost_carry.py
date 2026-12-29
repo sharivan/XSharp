@@ -25,6 +25,9 @@ def final_cycle(op, mode, cost):
         return 6, False
     if mode == "r" and cost in (16, 22):
         return (6 if cost == 22 else 8), False
+    if (op, mode, cost) in (("ASL", "d", 38), ("BIT", "w", 32)):
+        # X3 Catfish $B779 ends with the byte write. $8189 ends with the post read.
+        return 8, False
     if op in ("LDX", "LDY", "LDA", "STA", "STZ", "RTL", "AND", "CMP", "PLX", "PLY", "ADC",
               "SBC", "PHX", "PHA", "PLP", "CPX", "CPY", "ORA", "EOR", "JSL", "JSR", "INC", "DEC"):
         return 8, False
@@ -137,7 +140,7 @@ def split(rows, boundary):
     return rows[:index], rows[index:]
 
 
-def advance(p, phase, pc, offset, pad, carry):
+def advance(p, phase, pc, offset, pad, carry, *, sites=None):
     waiting = pc in IDLE
     if waiting and phase.display > 1:
         origin.idle(p, pc)
@@ -150,6 +153,8 @@ def advance(p, phase, pc, offset, pad, carry):
     entry = 0x8108 if waiting else pc
     scan = origin.Scan(p, phase, after, enabled)
     p.trace = task = Drive(p, scan)
+    if sites is not None:
+        task.sites = sites
     stop = Until(task)
     p.run(entry, stop=stop, limit=90000)
     if not task.accepted and p.pc == fp.WAIT and p.byte(0x09CE):
@@ -183,12 +188,12 @@ def replay(image, archive, last=LAST):
     return low, steps
 
 
-def actual_transfers(path, end):
+def actual_transfers(path, end, *, initial_pc=0x8107):
     with path.open(encoding="ascii", newline="") as stream:
         reader = csv.DictReader(stream)
         require(reader.fieldnames == capture.entry.WRITTEN, "Unexpected DMA columns")
         initial = next(reader)
-        require((initial["frame"], initial["bus"], initial["pc"]) == ("0", "0", str(0x8107)),
+        require((initial["frame"], initial["bus"], initial["pc"]) == ("0", "0", str(initial_pc)),
                 "Missing starting CPU")
         previous = int(initial["cycles"])
         low = size = None

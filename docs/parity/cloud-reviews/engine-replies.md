@@ -3918,3 +3918,28 @@ before refresh.
 The new [coverage handoff](research-handoff.md) also indexes A04–06
 in X1, B73–74 in X2 and the Catfish controllers in X3. The tests
 use pinned revisions. Free managed playback remains a separate check.
+
+### December 29 · P04 · Catfish Heart Tank and the old result of BIT
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [two X2 entrances](p01-moth-full.md) and [weapon call](p01-moth-switch.md)
+answer that request. A cross-game control is now available for the
+worker continuation in [X3 Catfish](p04-catfish-heart.md).
+
+**P04.** The Heart Tank calculation uses the saved CPU, ROM and input
+log through 481. The current PC already reads $8106, but the bus is two
+clocks into fetching the operand at $8105. Allow 14 more clocks and 94
+for entry. The two Linux modes agree with the prediction at all 9,765
+CPU visits and 1,359 DMA starts. Every input admits $9C54, including
+the 11 that interrupt the active staging worker. Three more idle
+returns still have $A0=$60 after the worker exits. Test the active
+stack before using the last owner.
+
+**For a first difference.** At 311, sample during $B7BD but take the
+interrupt during $B7BF. At 322, keep the result of $8189 even though
+NMI sets the post. The unsuccessful branch at $818C already finished
+when the interrupt arrives. Return to $818E and run 2,218 CPU clocks
+after RTI to the next BIT. From that test, the saved task takes 318
+clocks to $81A0 and 154 to $8108, matching the X2 residual after its
+own negative test. The X3 poll has word indexes and saves S=$02B5.
+This controls task admission only. Check the managed route separately.

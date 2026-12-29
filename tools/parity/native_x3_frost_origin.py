@@ -77,10 +77,10 @@ def restore(image, data):
     return p, phase, remain+94
 
 
-def inputs(archive):
+def inputs(archive, *, scene=scenes.FROST):
     with ZipFile(archive) as z:
         lines = z.read("Input Log.txt").decode("utf-8-sig").splitlines()
-    require(len(lines) == scenes.SCENES[scenes.FROST][0]+2 and lines[:2] == ["[Input]", scenes.KEY]
+    require(len(lines) == scenes.SCENES[scene][0]+2 and lines[:2] == ["[Input]", scenes.KEY]
             and lines[-1] == "[/Input]", "Unexpected movie controls")
     return tuple(map(scenes.buttons, lines[2:-1]))
 
@@ -241,13 +241,14 @@ class Scan:
 class Task(Transfers):
     def __init__(self, p, scan):
         self.scan = scan
+        self.sites = SITES
         self.rows, self.commands = [], []
         self.ready = self.reads = self.trigger = 0
         super().__init__(p)
 
     def append(self, pc):
         p, scan = self.p, self.scan
-        if pc in SITES:
+        if pc in self.sites:
             self.rows.append((pc, stamp(scan.phase, scan.at), *boot.state(p)))
         old = self.elapsed
         super().append(pc)
