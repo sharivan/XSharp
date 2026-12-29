@@ -38,6 +38,8 @@ comparisons with the managed implementation.
   two lost updates from the control.
 - **P02, X3.** Start with [the saved opcode and pause exit](p02-frost-origin.md)
   for channel 7, the first three vectors and the first six player calls.
+  [The continuous run through 835](p02-frost-carry.md) predicts
+  the 14 missed updates and the distinct acknowledgement on 828.
   Follow the [task costs](p02-frost-interrupt.md), [clock
   predictions](p02-frost-clock.md) and [complete list of held posts](p02-frost-list-interrupts.md)
   in that order. The [managed clock control](p02-frost-engine.md)

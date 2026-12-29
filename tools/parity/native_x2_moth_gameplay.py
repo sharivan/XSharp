@@ -53,13 +53,16 @@ def low_wram(p):
 
 def sampling(op, mode, cycles):
     """Final-cycle length and possible replacement of a two-cycle implied idle."""
-    if op in ("INX", "INY") and mode == "i" and cycles == 14:
+    if op in ("INX", "INY", "CLC", "SEC", "TXA") and mode == "i" and cycles == 14:
         return 6, True
     if op in ("SEP", "REP") and cycles == 22:
         return 6, False
     if mode == "r" and cycles in (16, 22):
         return (6 if cycles == 22 else 8), False
     if op in ("LDA", "LDY", "STA", "STZ", "SBC", "BIT", "DEC", "PLP", "PLB"):
+        return 8, False
+    if (op, mode, cycles) in (("JMP", "w", 24), ("ASL", "d", 38), ("PEA", "w", 40), ("PHA", "i", 30),
+                              ("ADC", "d", 32), ("CMP", "l", 48), ("PHP", "i", 22), ("JSR", "w", 46)):
         return 8, False
     raise ValueError(f"Unreviewed interrupt candidate {op} {mode} {cycles}")
 
@@ -276,7 +279,11 @@ def predict(image, low, phase, pc, offset, pads, *, observe=None):
     post-main armor copy, meter dispatch and first priority scan.
     """
     require(phase.display == FIRST and len(pads) == LAST-FIRST+1, "Unexpected gameplay window")
-    p = Game(image, low, observe)
+    yield from advance(Game(image, low, observe), phase, pc, offset, pads)
+
+
+def advance(p, phase, pc, offset, pads):
+    """Advance a prepared task from its first waiting or resumed vector."""
     target = cx.RETURN
     carry = []
     for pad in pads:

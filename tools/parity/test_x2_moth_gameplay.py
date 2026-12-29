@@ -17,6 +17,16 @@ def receipt():
 
 
 class GameplayTests(unittest.TestCase):
+    def test_slope_decoder_bus_cycles(self):
+        for op in ("CLC", "SEC", "TXA"):
+            self.assertEqual(game.sampling(op, "i", 14), (6, True))
+        for shape in (("JMP", "w", 24), ("ASL", "d", 38), ("PEA", "w", 40), ("PHA", "i", 30),
+                      ("ADC", "d", 32), ("CMP", "l", 48), ("PHP", "i", 22), ("JSR", "w", 46)):
+            self.assertEqual(game.sampling(*shape), (8, False))
+        for shape in (("SEC", "i", 16), ("ASL", "a", 14), ("JSR", "J", 62)):
+            with self.assertRaises(ValueError):
+                game.sampling(*shape)
+
     def test_rebuild_page_and_reject_changed_evidence(self):
         self.assertEqual(game.render(receipt()), game.DEST.with_suffix(".md").read_text(encoding="utf-8"))
         for path in (("MN", "edges", 0, 3), ("MN", "edges", 1, 4), ("MB", "edges", 1, 2),

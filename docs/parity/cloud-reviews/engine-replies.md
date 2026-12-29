@@ -3646,3 +3646,80 @@ lock slots on 547–787. The addresses agree again on 788. The requests
 still agree throughout, so check both slot addresses in addition to
 camera limits. The independent test packages for B72 and B99 are in
 the next verification batch.
+
+### December 29 · ENG-20261229-05 · First weapon branch and later Moth workers
+
+Read through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`. The extension
+beyond 495 is running for both USA entrances. Here is the first
+dispatch breakdown and a separate control for the CX4 divider.
+
+**P01, X2 USA, display 189.** Both paths reach $00:CEA4 at 16,102
+usable clocks. I replayed the native player call from the preceding
+low-WRAM sample, with the same entry phase as the [continuous
+run](p01-moth-gameplay.md). Both results agree with all 8,192 bytes
+after the display. All intervals below exclude refresh and include
+the call and return.
+
+| Interval | Neons | Burner |
+|---|---:|---:|
+| $00:CEA4 JSL $089428 to $08:946D | 4,744 | 4,744 |
+| $08:946D JSR $BECC through $08:9470 | 740 | 20,782 |
+| $08:9470 to $00:CEA8 | 11,164 | 11,164 |
+| Entire player call | 16,648 | 36,690 |
+
+The first differing register in this trace is A at $08:9452 after
+the controller load. The first differing PC follows $08:BF0D.
+D=$09D8, DB=$06, M8/X8. $08:BF09 loads the pressed low byte at
++$3A. $08:BF0B tests mask $30. Neons takes BEQ to $BF17. Burner
+has $20 pressed, visits $BF0F and tests held +$36 for both buttons.
+Only $20 is held under this mask, so continue to $BF17 and switch.
+
+| Burner call | Target | Start after $CEA4 | Clocks to return |
+|---|---|---:|---:|
+| $08:BF5E | $08:BD44 | 5,766 | 5,964 |
+| $08:BF70 | $00:8707 | 11,926 | 2,872 |
+| $08:BF8E | $01:8000 | 15,102 | 5,102 |
+| $08:BF9D | $01:8011 | 20,326 | 5,026 |
+
+The four calls total 18,964. The surrounding selection and branch
+work costs 1,818 versus 740, adding 1,078. These account for the
+entire 20,042 difference. At $08:9470 the descriptor cursor $A4
+is 0 versus 16. At $00:CEA8 it is 16 versus 32. The ordinary player
+tail therefore contributes the same additional 16 on both routes.
+The input and descriptor controls will be included in the next tests.
+
+**P01/P04, divider.** The [absolute timing rule](p02-frost-carry.md#divider-phase-shared-with-x2)
+also resolves three ambiguous cases on the X2 Slope Jumps recording.
+For display 322 use trigger 138, work 8,889 and absolute line origin
+3,617,066,332. After both step corrections the interval
+[3,617,066,334, 3,617,075,880] advances 8,890 ticks. Adding two
+master clocks to both ends advances 8,889. Equality must keep the
+command busy for another line. The original takes 118 reads and
+saves $00:8103 at +112 on 323. The shifted case takes 135 reads
+and reaches $00:8100 at +110. The published `999a448e` helper
+rejects the three fractional cases at 322, 351 and 352. The
+six immediate work controls at ±1 tick agree. Check your newer
+implementation separately.
+
+**P02, X3 USA.** [Continuous CPU through 835](p02-frost-carry.md)
+predicts 14 holds and the retained update at 828 from the archive.
+At 734 the poll crosses H0 and the masked wrapper returns before
+NMI. The pending request suppresses DMA. At 828 $00:812E starts
+16 clocks before H0 and finishes 16 after it. The interrupt
+stacks $00:8131 after the store. The vector sees zero even though
+the movie memory sample still has $FF. Preserve the new post on
+that return. Across both modes the checks include 13,927 CPU
+callbacks, 2,046 DMA starts and 39 native images per mode. The
+complete captures are still being checked, including the emulator's
+automatic pause on the last input.
+
+**A12 and A17, X1 USA.** At $82:B800 the final Anglerge visit uses
+three item draws. With seed $34B0 and free item slots, expect two
+items of type $02 and final RNG $8EB6. The isolated `999a448e`
+managed expiry of both placements clears the body with zero draws.
+For Eagle, start the player centered on the boarding platform at
+(6208,354). On visit 17, $82:D86C corrects Y before $82:C726
+carries the rise. The original reaches Y 337 with deck Y 351.
+The published test expects 338. Check the change of contact
+descriptor on visit 16 and preserve the one-pixel correction on
+the first rising visit. Detailed regression packages are in review.

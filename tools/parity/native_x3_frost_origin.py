@@ -29,26 +29,9 @@ LAST = 18
 SPIN = (8, 8, 8, 8, 8, 8, 6)
 
 
-def cpu_page(data):
-    """Use the pinned Waterbox layout. The four live thread pages end at the thread set."""
-    pos = data.index(rx.BLOCK, 0, 1024)+len(rx.BLOCK)+32+16
-    flags, dirty = data[pos:pos+rx.LIMIT], data[pos+rx.LIMIT:pos+2*rx.LIMIT]
-    visible = pos+2*rx.LIMIT
-    slots = [i for i in range(visible, len(data), rx.PAGE) if data.startswith(b"GuestThreadSet", i)]
-    require(len(slots) == 1 and slots[0] >= visible+4*rx.PAGE, "Missing guest thread records")
-    active = [i for i in range(0xA468, len(dirty)) if dirty[i]]
-    require(active == [0xA674, 0xA680, 0xA68C, 0xA698] and all(flags[i] == 5 for i in active),
-            "Unexpected guest thread stack pages")
-    return data[slots[0]-4*rx.PAGE:slots[0]-3*rx.PAGE]
-
-
 def pending(page, debt):
-    """Native slow-bus BEQ. Four clocks before the bus read, four after it."""
-    require(len(page) == rx.PAGE and debt in (2, 4), "Unreviewed CPU substep")
-    for offset, ret in ((0xEC8, 0x10EBB8), (0xF28, 0x11EB17)):
-        require(int.from_bytes(page[offset:offset+8], "little") == rx.HOST+ret,
-                "Expected the trailing half of the saved opcode fetch")
-    return 22-4-debt
+    """Clocks still needed for the taken BEQ at $00:8106."""
+    return 22-rx.trailing_fetch(page, debt)
 
 
 def restore(image, data):
@@ -87,7 +70,8 @@ def restore(image, data):
     # Check the relocated service, wrapper and comparison word reconstructed from the ROM.
     boot.check_high(data, {addr: p.byte(addr) for base, n in ((0x7E2000, 0x622), (0x7E26A0, 0x55),
                                                                (0x7FD000, 2)) for addr in range(base, base+n)})
-    remain = pending(cpu_page(data), seed.debt)
+    remain = pending(rx.cpu_page(data), seed.debt)
+    rx.device_phase(data, origin, 4-seed.debt)
     p.run(fp.WAIT+3, stop=(fp.WAIT,), limit=1)
     require(p.pc == fp.WAIT and not p.byte(0x09CE), "Expected an empty wait")
     return p, phase, remain+94
@@ -283,7 +267,7 @@ class Task(Transfers):
                 require(min(work % line, line-work % line) > 64*clk.CX4_HZ,
                         "Need a finer device phase under HDMA")
             else:
-                lines, _ = clk.retirement(self.trigger, self.device)
+                lines, _ = clk.retirement(self.trigger, self.device, origin=stamp(scan.phase, self.ready))
             self.ready += lines*clk.USABLE
             self.page, self.reads = self.reads, 0
         if pc in (0x7E26D8, 0x7E26E5):

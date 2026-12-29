@@ -43,6 +43,50 @@ def synthetic(invisible=True):
 
 
 class ReceiverTests(unittest.TestCase):
+    def test_cx4_debit_precedes_the_saved_half_step(self):
+        from unittest.mock import patch
+        at = 0x5AD978
+        page = bytearray(rx.PAGE)
+        initial = 3502136336
+        with patch.object(rx, "pages", return_value={at//rx.PAGE: page}):
+            pack_into("<Qq", page, at % rx.PAGE-8, 20000000, 4091808)
+            self.assertEqual(rx.device_phase(b"", initial, 2), 4091808)
+            for ahead in (0, 1, 4, 12):
+                with self.assertRaises(ValueError):
+                    rx.device_phase(b"", initial, ahead)
+            pack_into("<Qq", page, at % rx.PAGE-8, 20000000, 4091808-21477272)
+            self.assertEqual(rx.device_phase(b"", initial, 2), 4091808-21477272)
+            pack_into("<Qq", page, at % rx.PAGE-8, 19999999, 4091808)
+            with self.assertRaises(ValueError):
+                rx.device_phase(b"", initial, 2)
+
+    def test_movie_digest_precedes_archive_read(self):
+        from unittest.mock import Mock
+        movie = Mock()
+        movie.read_bytes.return_value = b"not an archive"
+        with self.assertRaisesRegex(ValueError, "Unexpected movie"):
+            rx.read_verified_state(movie, "0"*64)
+
+    def test_stack_pages_are_the_last_four_visible_before_the_thread_set(self):
+        prefix = rx.BLOCK+bytes(32+16)
+        flags = bytearray(rx.LIMIT)
+        dirty = bytearray(rx.LIMIT)
+        for i in (0xA674, 0xA680, 0xA68C, 0xA698):
+            flags[i], dirty[i] = 5, 1
+        page = bytearray(rx.PAGE)
+        pack_into("<Q", page, 0xEC8, rx.HOST+0x10EBB8)
+        pack_into("<Q", page, 0xF28, rx.HOST+0x11EB17)
+        tail = page+bytes(3*rx.PAGE)+b"GuestThreadSet"
+        data = prefix+flags+dirty+bytes(rx.PAGE)+tail
+        self.assertEqual(rx.cpu_page(data), page)
+        self.assertEqual(rx.trailing_fetch(rx.cpu_page(data), 2), 6)
+        dirty[0xA699] = 1
+        self.assertEqual(rx.cpu_page(data+b"x"), page)
+        for wrong in (data[:-1], data+bytes(rx.PAGE-len(b"GuestThreadSet"))+b"GuestThreadSet",
+                      prefix+flags+dirty+tail, prefix+flags+dirty+bytes(3*rx.PAGE)+b"GuestThreadSet"):
+            with self.assertRaises(ValueError):
+                rx.cpu_page(wrong)
+
     def test_visible_dirty_pages_skip_the_invisible_section_in_both_states(self):
         a = rx.decode(synthetic())
         self.assertEqual(rx.decode(synthetic(False)), a)

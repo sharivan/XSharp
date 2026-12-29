@@ -10,6 +10,29 @@ import native_x3_poll_clock as clock
 
 
 class Forecast(unittest.TestCase):
+    def test_absolute_divider_at_the_fractional_tick(self):
+        # Residual master clocks matter only where the whole-tick floor equals the command.
+        with self.assertRaises(ValueError):
+            clock.retirement(138, 8889)
+        self.assertEqual(clock.retirement(138, 8889, origin=3617066332), (7, 9546))
+        self.assertEqual(clock.retirement(138, 8889, origin=3617066334), (8, 10912))
+        self.assertEqual(clock.elapsed_ticks(3617066334, 3617075880), 8890)
+        self.assertEqual(clock.elapsed_ticks(3617066336, 3617075882), 8889)
+        self.assertEqual(clock.retirement(158, 7619, origin=0), (6, 8182))
+        self.assertEqual(clock.retirement(158, 7619, origin=2), (7, 9548))
+        for bad in (-2, 3, 2.0):
+            with self.assertRaises(ValueError):
+                clock.retirement(138, 8889, origin=bad)
+
+    def test_device_advances_only_on_negative_clock_including_alignment(self):
+        self.assertEqual(clock.elapsed_ticks(0, 0), 0)
+        self.assertEqual(clock.elapsed_ticks(0, 1), 1)
+        self.assertEqual(clock.elapsed_ticks(clock.CPU_HZ-1, clock.CPU_HZ), 0)
+        self.assertEqual(clock.elapsed_ticks(clock.CPU_HZ, clock.CPU_HZ+1), 1)
+        self.assertEqual(clock.elapsed_ticks(0, clock.CPU_HZ), clock.CX4_HZ)
+        with self.assertRaises(ValueError):
+            clock.elapsed_ticks(2, 1)
+
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads(clock.DEST.with_suffix(".json").read_bytes())

@@ -85,10 +85,46 @@ def decode(data):
     return seed
 
 
+def device_phase(data, origin, ahead):
+    """HitachiDSP::step adds CPU Hz at +0x82100. CPU::step debits before stepOnce."""
+    addr = 0x52B878+0x82100
+    page, pos = divmod(addr, PAGE)
+    source = pages(data, {page})[page]
+    rate, clock = unpack_from("<Qq", source, pos-8)
+    require(rate == 20000000 and 0 <= ahead <= 10 and not ahead % 2 and
+            not (clock+(origin+ahead)*rate) % 21477272, "Inconsistent CX4 divider")
+    return clock
+
+
+def cpu_page(data):
+    """Use the pinned Waterbox layout. The four live thread pages end at the thread set."""
+    pos = data.index(BLOCK, 0, 1024)+len(BLOCK)+32+16
+    flags, dirty = data[pos:pos+LIMIT], data[pos+LIMIT:pos+2*LIMIT]
+    visible = pos+2*LIMIT
+    slots = [i for i in range(visible, len(data), PAGE) if data.startswith(b"GuestThreadSet", i)]
+    require(len(slots) == 1 and slots[0] >= visible+4*PAGE, "Missing guest thread records")
+    active = [i for i in range(0xA468, len(dirty)) if dirty[i]]
+    require(active == [0xA674, 0xA680, 0xA68C, 0xA698] and all(flags[i] == 5 for i in active),
+            "Unexpected guest thread stack pages")
+    return data[slots[0]-4*PAGE:slots[0]-3*PAGE]
+
+
+def trailing_fetch(page, debt):
+    """Elapsed master clocks on this slow opcode fetch, saved after the bus read."""
+    require(len(page) == PAGE and debt in (2, 4), "Unreviewed CPU substep")
+    for offset, ret in ((0xEC8, 0x10EBB8), (0xF28, 0x11EB17)):
+        require(int.from_bytes(page[offset:offset+8], "little") == HOST+ret,
+                "Expected the trailing half of the saved opcode fetch")
+    return 4+debt
+
+
 def read_state(movie, key):
-    # Validate the movie *before* reading its state. Keep raw memory private.
-    require(sha256(movie.read_bytes()).hexdigest().upper() == live.reference(key)["movie_sha256"].upper(),
-            "Unexpected Moth movie")
+    return read_verified_state(movie, live.reference(key)["movie_sha256"])
+
+
+def read_verified_state(movie, digest):
+    """Verify the whole archive against the private scene catalogue before opening it."""
+    require(sha256(movie.read_bytes()).hexdigest().upper() == digest.upper(), "Unexpected movie")
     from compression import zstd
     with ZipFile(movie) as archive:
         row = archive.getinfo("Core.bin.zst")

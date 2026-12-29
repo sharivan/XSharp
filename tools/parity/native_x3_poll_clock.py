@@ -74,15 +74,27 @@ def overrun(offset):
     return (-r) % 4 if r <= 72 else RETRY-r
 
 
-def retirement(h, ticks):
+def elapsed_ticks(start, end):
+    """Synchronization advances until the signed device clock becomes nonnegative."""
+    require(0 <= start <= end, "Inverted device window")
+    return (-start*CX4_HZ)//CPU_HZ - (-end*CX4_HZ)//CPU_HZ
+
+
+def retirement(h, ticks, *, origin=None):
     """Count whole scanlines to completion of a resident command after page selection."""
     require(90 <= h <= 166 and h % 2 == 0, "Unexpected phase after page selection")
     require(ticks > 0, "Missing device work")
+    if origin is not None:
+        require(isinstance(origin, int) and origin >= 0 and origin % 2 == 0, "Invalid absolute page line")
+        start = origin + overrun(126-h)
     for lines in range(1, 32):
         debit = 1364 * lines + overrun(USABLE*lines-h) - overrun(126-h)
         available, remainder = divmod(debit * CX4_HZ, CPU_HZ)
-        # Equality still leaves the core waiting. If either rounding could
-        # change retirement, a finer divider phase is necessary.
+        # Equality still leaves the core waiting. The optional absolute
+        # line resolves the only fractional case that can change the result.
+        if origin is not None:
+            available = elapsed_ticks(start, start+debit)
+            remainder = 0
         if available > ticks:
             return lines, debit
         require(not (available == ticks and remainder), "Undetermined CX4 divider phase")
