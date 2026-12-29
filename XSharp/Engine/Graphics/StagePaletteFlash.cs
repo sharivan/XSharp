@@ -10,14 +10,15 @@ public interface IStagePaletteFlash
     StagePaletteFlashStep Flash => new(WhiteSteps);
 }
 
-public enum StagePaletteDirection { ToWhite, FromBlack, FromWhite }
+public enum StagePaletteDirection { ToWhite, FromBlack, FromWhite, ToBlack, FromBlackStage }
 
 [XSharp.Serialization.Serializable]
 public readonly record struct StagePaletteFlashStep(int Steps,
     StagePaletteDirection Direction = StagePaletteDirection.ToWhite, bool Background = true)
 {
-    public bool Active => Direction == StagePaletteDirection.ToWhite ? Steps > 0 : Steps < 31;
-    public bool IncludesObject(byte? bank) => bank == 4 || bank == 5 && Direction != StagePaletteDirection.FromBlack;
+    public bool Active => Direction is StagePaletteDirection.ToWhite or StagePaletteDirection.ToBlack ? Steps > 0 : Steps < 31;
+    public bool IncludesObject(byte? bank) => Direction != StagePaletteDirection.ToBlack &&
+        (bank == 4 || bank == 5 && Direction != StagePaletteDirection.FromBlack);
 }
 
 public static class StagePaletteFlash
@@ -61,7 +62,8 @@ public static class StagePaletteFlash
             int target = value >> 3;
             return (step.Direction switch
             {
-                StagePaletteDirection.FromBlack => System.Math.Min(target, step.Steps),
+                StagePaletteDirection.ToBlack => System.Math.Max(0, target - step.Steps),
+                StagePaletteDirection.FromBlack or StagePaletteDirection.FromBlackStage => System.Math.Min(target, step.Steps),
                 StagePaletteDirection.FromWhite => System.Math.Max(target, 31 - step.Steps),
                 _ => System.Math.Min(31, target + step.Steps)
             }) << 3;

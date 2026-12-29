@@ -389,9 +389,15 @@ public abstract partial class BaseEngine
                 lastStageFlash = null;
             }
             if (step == lastStageFlash) return Target;
-            // $13:D59F saves BG5..7. The later $13:DA8C flash
-            // includes BG1..7. OBJ banks each use their own 16 colors.
-            int first = whiteStart == 0 ? 0 : step.Direction == StagePaletteDirection.FromBlack ? 80 : 16;
+            // $13:D59F saves BG5..7. $05:97C9 darkens all eight
+            // palettes. The two later reveals start at BG1. An OBJ
+            // bank always starts at its own first color.
+            int first = whiteStart == 0 ? 0 : step.Direction switch
+            {
+                StagePaletteDirection.FromBlack => 80,
+                StagePaletteDirection.ToBlack => 0,
+                _ => 16
+            };
             Span<Color> colors = stackalloc Color[256];
             original.CopyTo(colors);
             StagePaletteFlash.Apply(colors[first..(whiteStart == 0 ? 16 : 128)], step);

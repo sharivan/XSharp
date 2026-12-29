@@ -98,4 +98,35 @@ public sealed class DopplerFlashTests
         Assert.Equal(new Color(0, 0, 0, 255), obj.ApplyFlash(source, step).GetColor(15));
         Assert.Equal(original, source.GetColor(15));
     }
+
+    [Fact]
+    public void TheFinalBlackoutIncludesTheBackdropButTheRevealPreservesBgZero()
+    {
+        var original = new Color(8, 128, 248, 255);
+        var source = new MemoryPalette(original);
+        var pass = new BaseEngine.HighwayPalette(new MemoryPalette(default), whiteStart: 16);
+        var darken = new StagePaletteFlashStep(2, StagePaletteDirection.ToBlack);
+        var reveal = new StagePaletteFlashStep(2, StagePaletteDirection.FromBlackStage);
+        var next = pass.ApplyFlash(source, darken);
+        foreach (int index in new[] { 0, 15, 16, 79, 80, 127 })
+            Assert.Equal(new Color(0, 112, 232, 255), next.GetColor(index));
+        Assert.Equal(original, next.GetColor(128));
+        Assert.False(darken.IncludesObject(4));
+        Assert.False(darken.IncludesObject(5));
+        Assert.False((darken with { Steps = 0 }).Active);
+        Assert.True((darken with { Steps = 31 }).Active);
+        next = pass.ApplyFlash(source, reveal);
+        foreach (int index in new[] { 16, 79, 80, 127 })
+            Assert.Equal(new Color(8, 16, 16, 255), next.GetColor(index));
+        Assert.Equal(original, next.GetColor(0));
+        Assert.Equal(original, next.GetColor(15));
+        Assert.Equal(original, next.GetColor(128));
+        Assert.Equal(original, source.GetColor(127));
+        Assert.True(reveal.IncludesObject(4));
+        Assert.True(reveal.IncludesObject(5));
+        Assert.True((reveal with { Steps = 0 }).Active);
+        Assert.False((reveal with { Steps = 31 }).Active);
+        Assert.Equal((0, 1, 2), ((int)StagePaletteDirection.ToWhite, (int)StagePaletteDirection.FromBlack,
+            (int)StagePaletteDirection.FromWhite));
+    }
 }
