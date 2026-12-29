@@ -58,6 +58,7 @@ public sealed class X2EnemyDebris : Sprite
                 >= 0xA0 and <= 0xA4 => (RoadRider.Data.Key, RoadRider.Data.Key),
                 >= 0xC4 and <= 0xCC => (Beetron.Data.Key, Beetron.Data.Key),
                 >= 0xF7 and <= 0xF9 => (RoadRiderPilot.Sheet, null),
+                0xB6 or 0xB7 => (X2WeatherOrb.SheetName, X2WeatherOrb.SheetName),
                 >= 0xEF and <= 0xF1 => (IceBlock.SheetName, IceBlock.SheetName),
                 >= 22 => ("Aclanda", "aclandaPalette"),
                 _ => ("Scriver", "scriverPalette")
@@ -116,6 +117,8 @@ public sealed class X2EnemyDebris : Sprite
             InitializeNative(FragmentSubtype);
         if (FragmentSubtype is >= 0x60 and <= 0x63)
             motion.InitializeLava(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
+        if (FragmentSubtype is 0xB6 or 0xB7)
+            motion.InitializeWeather(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
         if (FragmentSubtype is >= 0xEF and <= 0xF1)
             motion.InitializeIce(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
         if (fromQuartz || FragmentSubtype is >= 0x85 and <= 0x88)

@@ -5,8 +5,34 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-public sealed partial class X2ActorDispatcher : IX2WeatherHelperImporter
+public sealed partial class X2ActorDispatcher : IX2WeatherHelperImporter, IX2WeatherEffects
 {
+    void IX2WeatherEffects.StartWind(Entity owner, ushort address)
+    {
+        PrepareEarlyPools();
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        var helper = Engine.Entities.Create<X2WeatherHelper>().Target;
+        if (!projectileSlots.TryAllocate(helper.Index, out var slot))
+            throw new InvalidOperationException("Weather projectile allocation changed during initialization.");
+        helper.Origin = slot.ApplyFractions(helper.Origin);
+        helper.Bind(owner, address);
+        helper.DeathEvent += ReleaseExternalProjectile;
+        helper.Spawn();
+    }
+
+    Entity? IX2WeatherEffects.RequestStormTransfer()
+    {
+        PrepareEarlyPools();
+        if (!enemySlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return null;
+        var effect = Engine.Entities.Create<X2StormTransfer>().Target;
+        if (!enemySlots.TryAllocate(effect.Index, out var slot))
+            throw new InvalidOperationException("Storm transfer allocation changed during initialization.");
+        effect.Bind(slot);
+        effect.DeathEvent += ReleaseCameraEnemy;
+        effect.Spawn();
+        return effect;
+    }
+
     void IX2WeatherHelperImporter.RestoreWeatherHelper(ushort address, ReadOnlySpan<byte> record,
         Vector retainedOrigin, Action<Entity> spawn)
     {

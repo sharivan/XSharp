@@ -38,6 +38,7 @@
     <StageEffectGame Include="FortressDialogue" />
     <StageEffectGame Include="RematchFlash" />
     <StageEffectGame Include="AgileFlyer" />
+    <StageEffectGame Include="WeatherOrb" />
     <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>

@@ -3,12 +3,10 @@ using XSharp.Engine.Entities;
 
 namespace XSharp.Gameplay.X2;
 
-/// <summary>Stage 02's reviewed deterministic low-weather bands. The native ring
-/// collapses to a head and one pending value here. Crossing a region truncates
-/// the tail and the 600-tick refresh can only request the same code again.
-/// A different region family requires the bridge and high-weather programs.</summary>
+/// <summary>Stage 02's deterministic low-weather bands. External requests
+/// or high regions promote the owner to the full command queue.</summary>
 [XSharp.Serialization.Serializable]
-internal sealed class X2WeatherTransition
+internal sealed partial class X2WeatherTransition
 {
     internal byte Action { get; private set; }
     internal byte Phase { get; private set; }
@@ -33,7 +31,7 @@ internal sealed class X2WeatherTransition
     {
         get
         {
-            if (unavailable || !timingTracked || previousRegion == byte.MaxValue || refresh is < 1 or > 600)
+            if (commands != null || unavailable || !timingTracked || previousRegion == byte.MaxValue || refresh is < 1 or > 600)
                 return null;
             // $F887 and $F942 set the gate. $F907 and $F975 release it.
             // The head advances before the outgoing phase. A newer request
@@ -77,7 +75,7 @@ internal sealed class X2WeatherTransition
                 byte toggle = ram[slot + 15];
                 return new()
                 {
-                    published = ram[0x1F53], Action = action, next = action, Phase = 4,
+                    lowMemoryImport = true, published = ram[0x1F53], Action = action, next = action, Phase = 4,
                     Transition = ram[slot + 30], Hold = ram[slot + 31],
                     previousRegion = region, previousLogic = ram[0x9CC], refresh = 0,
                     Toggle = toggle, RowTimer = rows,
@@ -89,10 +87,16 @@ internal sealed class X2WeatherTransition
         return new() { unavailable = true };
     }
 
-    internal void Advance(byte region, byte candidate, byte logicCounter)
+    internal void Advance(byte region, byte candidate, byte logicCounter,
+        Func<bool>? acquireTransfer = null, Action? releaseTransfer = null)
     {
         if (unavailable)
             return;
+        if (commands != null || !lowMemoryImport && region is 9 or 12 or 15 or 18 or 21)
+        {
+            AdvanceCommands(region, candidate, logicCounter, acquireTransfer, releaseTransfer);
+            return;
+        }
         // $07:FF1C leaves the preceding weight in Y. Region 24 (past
         // $1380) therefore selects zero for all four low RNG outcomes.
         if (region is not (0 or 3 or 6 or 24) || candidate != (region == 6 ? 2 : 0))

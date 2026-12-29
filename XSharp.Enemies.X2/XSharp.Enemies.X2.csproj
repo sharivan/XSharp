@@ -20,6 +20,7 @@
     <StageEffectGame Include="AssemblyBelt;AssemblyCover;MechaArm" />
     <StageEffectGame Include="ChopRegisterGeometry" />
     <StageEffectGame Include="SeaCanthllerLight" />
+    <StageEffectGame Include="WeatherOrb" />
     <StageEffectGame Include="WheelGatorBarrier" />
     <StageEffectGame Include="SlidamePalette;SlidameIntro;SlidameFortress" />
     <StageEffectGame Include="StagScenery;StagPillar;StagLavaSurface;StagLavaRise;StagVent" />

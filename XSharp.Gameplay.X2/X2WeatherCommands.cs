@@ -1,0 +1,197 @@
+namespace XSharp.Gameplay.X2;
+
+internal sealed partial class X2WeatherTransition
+{
+    // The original $7F:CD90 ring has a current entry even with no successor.
+    // The compact low-weather model can be promoted on the first high region
+    // or orb hit. An import without the upper bank cannot recover this ring.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool lowMemoryImport;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte[]? commands;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte head, tail;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte brightness, interval;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal bool LightningBlocked { get; private set; }
+
+    internal ushort RefreshBudget => refresh;
+    internal byte[] Pending
+    {
+        get
+        {
+            if (commands == null) return [];
+            byte[] result = new byte[((tail - head) & 15) + 1];
+            for (int i = 0; i < result.Length; i++) result[i] = commands[(head + i) & 15];
+            return result;
+        }
+    }
+
+    private void ExpandQueue()
+    {
+        if (commands != null) return;
+        commands = new byte[16];
+        commands[head] = next;
+        // During a fade-out the successor is already the head. A region
+        // change on a previous visit can also have left one request behind.
+        if (previousRegion != byte.MaxValue)
+        {
+            byte pending = previousRegion == 6 ? (byte)2 : (byte)0;
+            if (pending != next) commands[++tail] = pending;
+        }
+    }
+
+    // $07:FD27 refreshes the 600-visit budget even on a duplicate, full
+    // ring or failure to reserve two consecutive entries across groups.
+    internal void Request(byte code)
+    {
+        if (code is not (0 or 2 or 8 or 10))
+            throw new ArgumentOutOfRangeException(nameof(code));
+        if (unavailable) return;
+        if (lowMemoryImport)
+        {
+            unavailable = true;
+            return;
+        }
+        ExpandQueue();
+        refresh = 600;
+        byte last = commands![tail];
+        if (last == code || last is 4 or 6 || ((tail + 1) & 15) == head) return;
+        if (last >= 8 || code >= 8)
+        {
+            if (((tail + 2) & 15) == head) return;
+            if (last < 8 || code < 8)
+                Append(last < 8 ? (byte)4 : (byte)6);
+        }
+        Append(code);
+    }
+
+    private void Append(byte code)
+    {
+        tail = (byte)((tail + 1) & 15);
+        commands![tail] = code;
+    }
+
+    private void AdvanceCommands(byte region, byte candidate, byte logicCounter,
+        Func<bool>? acquireTransfer, Action? releaseTransfer)
+    {
+        ExpandQueue();
+        previousLogic = logicCounter;
+        if (refresh > 0) refresh--;
+        if (region != previousRegion)
+        {
+            previousRegion = region;
+            tail = commands![head] is 4 or 6 ? (byte)((head + 1) & 15) : head;
+            Request(candidate);
+        }
+        else if (refresh == 0)
+            Request(candidate);
+
+        // $07:F7C3 advances the head before the outgoing program. The
+        // successor comparison precedes the mask, so a head of 15 reads
+        // the index itself instead of the command at index zero.
+        if (Phase == 4 && Hold == 0 && head != tail)
+        {
+            byte successor = head == 15 ? head : commands![head + 1];
+            head = (byte)((head + 1) & 15);
+            if (successor != Action) Phase = 6;
+        }
+        if (Phase == 0)
+        {
+            Action = commands![head];
+            Toggle = 0;
+            Phase = 2;
+            Hold = 20;
+            switch (Action)
+            {
+                case 0:
+                    published = 1;
+                    Phase = 4;
+                    break;
+                case 2:
+                    published = 0;
+                    RowTimer = 3;
+                    Transition = 12;
+                    break;
+                case 4:
+                case 6:
+                    published = 1;
+                    Transition = 6;
+                    Hold = 60;
+                    if (Action == 6) Phase = 4;
+                    break;
+                case 8:
+                    published = 3;
+                    LightningBlocked = true;
+                    Transition = acquireTransfer?.Invoke() == true ? (byte)1 : (byte)0;
+                    if (Transition == 0) Hold = 0;
+                    brightness = 0;
+                    interval = 1;
+                    break;
+                case 10:
+                    published = 2;
+                    RowTimer = 3;
+                    brightness = 0;
+                    interval = 1;
+                    break;
+            }
+        }
+
+        if (Phase == 6)
+        {
+            switch (Action)
+            {
+                case 0:
+                case 4:
+                    Phase = 0;
+                    break;
+                case 2:
+                    if (Transition == 12) Action = Phase = 0;
+                    else if ((logicCounter & 3) == 0) Transition++;
+                    break;
+                case 6:
+                    if (Transition == 0) Action = Phase = 0;
+                    else if ((logicCounter & 3) == 0) Transition--;
+                    break;
+                case 8:
+                case 10:
+                    if (Action == 8) LightningBlocked = true;
+                    if (!AdvancePalette(false)) break;
+                    if (Action == 8 && Transition != 0)
+                    {
+                        releaseTransfer?.Invoke();
+                        LightningBlocked = false;
+                    }
+                    Action = Action == 10 ? (byte)6 : (byte)0;
+                    Phase = 0;
+                    break;
+            }
+        }
+        else if (Phase == 2)
+        {
+            if (Action is 2 or 4)
+            {
+                if (Transition == 0) Phase = 4;
+                else if ((logicCounter & 3) == 0) Transition--;
+            }
+            else if (AdvancePalette(true))
+            {
+                if (Action == 8) LightningBlocked = false;
+                Phase = 4;
+            }
+        }
+        if (Phase == 4 && Hold != 0) Hold--;
+        if (Action is 2 or 10)
+        {
+            RowTimer = RowTimer == 1 ? (ushort)5 : unchecked((ushort)(RowTimer - 1));
+            Toggle ^= 1;
+        }
+    }
+
+    // The twelve channels change in parallel. Completion waits for the
+    // first qualified visit with no remaining changes, in both directions.
+    private bool AdvancePalette(bool entering)
+    {
+        if (--interval != 0) return false;
+        interval = 2;
+        if (brightness == (entering ? 15 : 0)) return true;
+        brightness = (byte)(brightness + (entering ? 1 : -1));
+        return false;
+    }
+}

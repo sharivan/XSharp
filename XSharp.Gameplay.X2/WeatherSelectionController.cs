@@ -5,7 +5,7 @@ namespace XSharp.Gameplay.X2;
 
 /// <summary>
 /// The per-update selector owned by Sponge's native small-pool controller 0x19.
-/// Only the reviewed low-band transitions publish applied weather.
+/// A low-memory import cannot reconstruct the upper-bank queue.
 /// </summary>
 public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource, IX2LogicClockReceiver
 {
@@ -13,7 +13,26 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     private byte initialCounter;
     private long initialFrame;
     private bool openingOwner;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool initialized;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<Entity>? storm;
     public byte? AppliedWeather => transition.AppliedWeather;
+    public bool MovesAir => transition.AppliedWeather != null && transition.Action == 8;
+    public bool LightningBlocked => transition.LightningBlocked;
+    public void RequestClimate(byte code) => transition.Request(code);
+
+    private bool AcquireStorm()
+    {
+        var actor = IX2WeatherEffects.Find(this)?.RequestStormTransfer();
+        if (actor == null) return false;
+        storm = Engine.Entities.GetReferenceTo<Entity>(actor);
+        return true;
+    }
+
+    private void ReleaseStorm()
+    {
+        if (storm?.Target is { Alive: true, MarkedToRemove: false } actor) actor.Kill();
+        storm = null;
+    }
 
     /// <summary>
     /// Supply PrepareAfterCamera or PrepareFromWeather before advancing this
@@ -37,6 +56,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     public void RestoreWeather(ReadOnlySpan<byte> lowRam, byte logicCounter)
     {
         AlignLogicClock(logicCounter);
+        initialized = true;
         transition = X2WeatherTransition.Restore(lowRam);
         // The cached region is independent of both the next PRNG draw and
         // the queue code. Do not draw a candidate while importing a state.
@@ -70,7 +90,8 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
         transition = new();
-        openingOwner = false;
+        openingOwner = initialized = false;
+        storm = null;
         initialCounter = 0;
         initialFrame = Engine.FrameCounter;
         Candidate = 0;
@@ -95,12 +116,19 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         var player = Engine.Player;
         if (player == null || !player.Alive)
             return;
+        if (!initialized)
+        {
+            if (Engine.CurrentStage == 2 && !IX2WeatherEffects.AdmitOwner(this)) return;
+            initialized = true;
+        }
+        // $07:F75D bypasses the candidate and budget during Giga Crush.
+        if (player.GigaCrushing) return;
         CandidateDefined = X2WeatherSelection.TrySelect(player.Origin.X.Floor(), player.Origin.Y.Floor(),
             Engine.RNG.NextValue, out byte candidate, out byte region);
         Candidate = candidate;
         Region = region;
         byte counter = unchecked((byte) (initialCounter + Engine.FrameCounter - initialFrame));
-        transition.Advance(region, candidate, counter);
+        transition.Advance(region, candidate, counter, AcquireStorm, ReleaseStorm);
         // $07:F6CE performs this signed test after the owner's visit. A
         // map-only selector has no imported slot lifetime to retire.
         if (CameraEventSlotAddress != 0 && unchecked((short)(player.Origin.X.Floor() - 0x1780)) >= 0)
