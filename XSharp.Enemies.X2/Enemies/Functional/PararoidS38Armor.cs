@@ -65,7 +65,9 @@ internal sealed class PararoidS38Armor : Enemy
     {
         if (detachmentRemaining != 0 || Detached)
             return false;
-        detachmentRemaining = 225;
+        // A positive value belongs to a legacy save already counting
+        // down. New hits post a signal on the next chassis dispatch.
+        detachmentRemaining = -1;
         destroyedFrame = Engine.FrameCounter;
         CheckTouchingEntities = false;
         ContactDamage = 0;
@@ -80,10 +82,17 @@ internal sealed class PararoidS38Armor : Enemy
         Origin = Body.Target.Origin;
         if (detachmentRemaining == 0 || Engine.FrameCounter == destroyedFrame)
             return;
-        // Gate E0 dispatches action 0E after 224 updates. $01:C918 releases
-        // the body on the following controller update.
-        if (--detachmentRemaining != 0)
+        if (detachmentRemaining < 0 && Body.Target.Junk is { } chassis)
+        {
+            if (!chassis.Motion.Dismantling)
+                chassis.Motion.RequestRelease();
+            // $04:89BC posts the release. The parent runs $01:C918 on
+            // its following update, ahead of the chassis and its children.
+            if (!chassis.Motion.ReleaseBody) return;
+        }
+        else if (detachmentRemaining > 0 && --detachmentRemaining != 0)
             return;
+        detachmentRemaining = 0;
         Detached = true;
         Body.Target.DetachArmor();
     }

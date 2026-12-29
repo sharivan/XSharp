@@ -303,17 +303,36 @@ internal static class PararoidS38Smoke
 
         void CheckDetachment()
         {
-            for (int i = 0; i < 224; i++)
+            int wait = 0;
+            while (Body().Invincible && wait < 512)
+            {
                 BaseEngine.RunSingleFrame();
-            Require(Body().Invincible && engine.Entities.Count(actor => actor.Alive && actor.GetType().Name is
-                "PararoidS38Part" or "PararoidS38CenterVisual" or "PararoidS38Limb") == 5,
-                "Gate E0 must retain the five linked pieces until the next update.");
+                wait++;
+                Require(engine.Entities.OfType<XSharp.Engine.Entities.Sprite>().Any(actor =>
+                    actor.Alive && actor.Visible && actor.GetType().Name == "PararoidS38CenterVisual"),
+                    "The armor center vanished before body release.");
+            }
+            Require(wait >= 132 && !Body().Invincible && Body().Health == 36,
+                "The chassis did not finish the active action before releasing the saved body.");
+            Require(engine.Entities.Count(actor => actor.Alive && actor.GetType().Name is
+                "PararoidS38CenterVisual" or "PararoidS38Limb") == 2 &&
+                !engine.Entities.Any(actor => actor.Alive && actor.GetType().Name == "PararoidS38Part"),
+                "The descending center and feet must outlive the upper guard and both arm pairs.");
+            using var releasedState = new MemoryStream();
+            using (var writer = new BinaryWriter(releasedState, Encoding.UTF8, leaveOpen: true))
+                engine.Serialize(writer);
+            for (int visit = 0; visit < 128; visit++)
+                BaseEngine.RunSingleFrame();
+            Require(engine.Entities.Any(actor => actor.Alive && actor.GetType().Name == "PararoidS38CenterVisual"),
+                "The center's final display visit was skipped.");
             BaseEngine.RunSingleFrame();
-            Require(!Body().Invincible && Body().Health == 36 &&
-                !engine.Entities.Any(actor => (actor.Alive || actor.Spawning) && actor.GetType().Name is
-                    "PararoidS38Junk" or "PararoidS38Components" or "PararoidS38Part" or
-                    "PararoidS38CenterVisual" or "PararoidS38Limb"),
-                "The E0 gate left a chassis component active or failed to expose the saved body.");
+            Require(!engine.Entities.Any(actor => (actor.Alive || actor.Spawning) && actor.GetType().Name is
+                "PararoidS38Junk" or "PararoidS38Components" or "PararoidS38Part" or
+                "PararoidS38CenterVisual" or "PararoidS38Limb"),
+                "The final armor submission left an active component.");
+            releasedState.Position = 0;
+            using var reader = new BinaryReader(releasedState, Encoding.UTF8, leaveOpen: true);
+            engine.Deserialize(reader);
         }
 
         (XSharp.Math.Fixed.Geometry.Vector[] Positions, string[] Components) ObserveSecondEncounter()
@@ -329,12 +348,17 @@ internal static class PararoidS38Smoke
                         actor.GetType().Name is "PararoidS38Part" or "PararoidS38CenterVisual" or "PararoidS38Limb")
                     .OrderBy(actor => actor.Index).ToArray();
                 if (i > 2)
-                    Require(pieces.Length == 5, "The decorative, contact and central chassis pieces were not created.");
+                {
+                    Require(pieces.Length == 7, "The chassis should retain two guards, two arms, two ornaments and the center.");
+                    var contacts = pieces.OfType<XSharp.Engine.Entities.Enemies.Enemy>().ToArray();
+                    Require(contacts.Count(part => part.ReflectShots) == 2 && contacts.Count(part => part.IgnoreShots) == 2,
+                        "Only the upper guard and feet should receive weapons.");
+                }
                 foreach (var piece in pieces)
                 {
                     bool limb = piece.GetType().Name == "PararoidS38Limb";
                     Require(piece.CurrentAnimation.CurrentFrame < 41 && (limb ?
-                        piece is XSharp.Engine.Entities.Enemies.Enemy { IgnoreShots: true } enemy && enemy.ContactDamage == 2 :
+                        piece is XSharp.Engine.Entities.Enemies.Enemy enemy && enemy.ContactDamage == 2 :
                         !piece.CheckTouchingEntities), "A component used the wrong contact policy or an unresolved native pose.");
                     components.Add($"{i}:{piece.GetType().Name}:{piece.Origin}:{piece.Direction}:{piece.CurrentAnimation.CurrentFrame}:{piece.Visible}");
                 }

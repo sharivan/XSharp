@@ -73,6 +73,86 @@ public sealed class PararoidS38JunkMotionTests
         }
     }
 
+    [Theory]
+    [InlineData(823, 14, 1)]
+    [InlineData(816, 4, 122)]
+    [InlineData(820, 6, 138)]
+    public void DestructionWaitsForTheActiveActionThenShedsEachPartSeparately(ushort draw, int action, int gate)
+    {
+        // test_x2_pararoid_release.py stages a single lethal shot on the
+        // first update after the original opener draw, not on selection.
+        string root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies");
+        var map = File.ReadAllLines(Path.Combine(root, "pararoid-s38-junk-maps.txt"))
+            .Select(Convert.FromHexString).ToArray();
+        var chassis = new PararoidS38JunkMotion((3022, 444));
+        int draws = 0;
+        void Step(int playerX, byte tick) => chassis.Advance(playerX, 256, tick, () =>
+        {
+            draws++;
+            return draw;
+        }, point => (CollisionData) map[(point.Y.Floor() - 240) >> 4][(point.X.Floor() - 2784) >> 4],
+            () => throw new InvalidOperationException("Unexpected projectile during release."));
+
+        foreach (string line in File.ReadLines(Path.Combine(root, "pararoid-s38-junk.csv")).Skip(1))
+        {
+            int[] row = line.Split(',').Select(int.Parse).ToArray();
+            Step(row[2], (byte) row[1]);
+            if (chassis.Fighting)
+                break;
+        }
+        Assert.Equal((774144, 104064), (Raw(chassis.Origin.X), Raw(chassis.Origin.Y)));
+        Step(2890, 190);
+        Assert.Equal(action, chassis.NativeAction);
+        Step(2890, 191);
+        chassis.RequestRelease();
+        Assert.False(chassis.Dismantling);
+        int origin = 0;
+        for (int turn = 1; turn <= gate + 259; turn++)
+        {
+            Step(2890, unchecked((byte) (191 + turn)));
+            int age = turn - gate;
+            Assert.Equal(age >= 0, chassis.Dismantling);
+            if (age < 0)
+                continue;
+            if (age == 0)
+            {
+                origin = Raw(chassis.Origin.Y);
+                var expected = action switch { 4 => (3001, 160), 6 => (2914, 232), _ => (3024, 128) };
+                Assert.Equal(expected, (chassis.Origin.X.Floor(), origin - 406 * 256));
+            }
+            Assert.Equal(age, chassis.ReleaseAge);
+            Assert.Equal(origin + 128 * System.Math.Clamp(age - 90, 0, 168), Raw(chassis.Origin.Y));
+            Assert.Equal(age == 130, chassis.ReleaseBody);
+            Assert.Equal(age == 259, chassis.Retired);
+        }
+        Assert.Equal(action == 6 ? 2 : 1, draws);
+    }
+
+    [Theory]
+    [InlineData(0, 406, 33)]
+    [InlineData(2, 406, 33)]
+    [InlineData(4, 406, 33)]
+    [InlineData(6, 398, 34)]
+    [InlineData(8, 398, 34)]
+    public void ReleasedPartsFlashAndFallUntilTheWideCameraCutoff(byte subtype, int start, int expiry)
+    {
+        var part = new PararoidS38ComponentMotion(subtype, (3024, start));
+        for (int visit = 1; visit <= expiry; visit++)
+        {
+            bool occupied = part.AdvanceFall((2816, 256), (byte)visit, out bool visible);
+            int y = start * 256 + 32 * visit * (visit + 1);
+            Assert.Equal((3024 * 256, y), (Raw(part.Origin.X), Raw(part.Origin.Y)));
+            Assert.Equal(64 * visit, Raw(part.FallSpeed));
+            Assert.Equal(visit < expiry, occupied);
+            Assert.Equal((visit & 1) == 0 && (y >> 8) < 496, visible);
+        }
+        // A different camera changes retirement without changing gravity.
+        var corner = new PararoidS38ComponentMotion(subtype, (3024, start));
+        Assert.True(corner.AdvanceFall((2705, 256), 0, out bool submitted));
+        Assert.False(submitted);
+        Assert.False(corner.AdvanceFall((2704, 256), 1, out _));
+    }
+
     private static int Raw(FixedSingle value)
     {
         return value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);

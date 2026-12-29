@@ -6,11 +6,13 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Type-15/06 and /08 contact-only pieces, following two history entries behind the chassis.</summary>
+/// <summary>Type-15 contact limbs, upper guard and feet linked to the chassis.</summary>
 internal sealed class PararoidS38Limb : Enemy
 {
     internal EntityReference<PararoidS38Components> Components { get; set; } = null!;
     internal PararoidS38ComponentMotion Motion { get; set; } = null!;
+    protected override byte? OriginalObjectQueue => 4;
+    private bool Guard => Motion?.Subtype is 0 or 10;
     public override OriginalGame SoundGame => OriginalGame.X2;
     public override int ControllerPriority => (Components?.Target?.Chassis?.Target?.Body?.Target?.ControllerPriority ?? 0) + 1;
 
@@ -29,8 +31,9 @@ internal sealed class PararoidS38Limb : Enemy
         base.OnSpawn();
         Health = 255;
         Invincible = true;
-        // These routines call contact helper D752, but never the weapon helper D79A.
-        HitResponse = HitResponse.IGNORE;
+        // Only $04:8BBE and $04:8FFE scan weapons after touching X.
+        // The two other arms execute contact alone.
+        HitResponse = Guard ? HitResponse.REFLECT : HitResponse.IGNORE;
         ContactDamage = 2;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
@@ -41,6 +44,7 @@ internal sealed class PararoidS38Limb : Enemy
     {
         CheckTouchingEntities = enabled;
         ContactDamage = enabled ? 2 : 0;
+        HitResponse = enabled && Guard ? HitResponse.REFLECT : HitResponse.IGNORE;
     }
 
     internal void Sync()
@@ -57,11 +61,18 @@ internal sealed class PararoidS38Limb : Enemy
             Kill();
     }
 
-    // $06:C411 and C407 are native center/half-size contact records.
+    // $06:C3FD, C411, C407 and C41B. Sprite mirrors the offsets.
     protected override Box GetHitbox()
     {
-        return Motion == null || ContactDamage <= 0 ? Box.EMPTY_BOX : Motion.Subtype == 6
-        ? new(15, -3, 14, 18) : new(-26, -11, 42, 50);
+        if (Motion == null || ContactDamage <= 0) return Box.EMPTY_BOX;
+        return Motion.Subtype switch
+        {
+            0 => new(-21, -36, 32, 16),
+            6 => new(15, -3, 14, 18),
+            8 => new(-26, -11, 42, 50),
+            10 => new(-4, 11, 18, 28),
+            _ => Box.EMPTY_BOX
+        };
     }
 
     protected override void DoPhysics()

@@ -32,10 +32,12 @@ public sealed class PararoidS38ComponentTests
     }
 
     [Theory]
+    [InlineData(0)]
     [InlineData(2)]
     [InlineData(4)]
     [InlineData(6)]
     [InlineData(8)]
+    [InlineData(10)]
     [InlineData(0x84)]
     public void AttachedActionsMatchNativeComponents(byte subtype)
     {
@@ -45,7 +47,7 @@ public sealed class PararoidS38ComponentTests
         PararoidS38ComponentMotion? motion = null;
         int previousPose = 2, previousTick = -1, previousFrame = -1, samples = 0, lifetimes = 0;
         foreach (var row in rows.Where(row => row[3] == (subtype == 0x84 ? 20 : 21) &&
-            row[4] == (subtype == 0x84 ? 4 : subtype) && row[5] == 2))
+            row[4] == (subtype == 0x84 ? 4 : subtype) && row[5] == 2 && (subtype != 10 || row[6] != 12)))
         {
             var parent = chassis[row[0]];
             int pose = parent[19];
@@ -57,11 +59,14 @@ public sealed class PararoidS38ComponentTests
                 previousTick = -1;
                 lifetimes++;
             }
-            int cursor = ((row[21] - (subtype == 0x84 ? 0 : subtype >= 6 ? 8 : 4)) & 15) / 4;
+            // The upper guard uses the previous history entry, the feet and
+            // torso follow the chassis directly. The upper guard's pending
+            // pose is the substep of its combat state.
+            int cursor = ((row[21] - (subtype is 6 or 8 ? 8 : 4)) & 15) / 4;
             if (previousTick != row[1])
-                motion.Advance(subtype == 0x84 ? (parent[8] >> 8, parent[9] >> 8) :
+                motion.Advance(subtype is 10 or 0x84 ? (parent[8] >> 8, parent[9] >> 8) :
                     (row[22 + cursor * 2], row[23 + cursor * 2]), (byte) pose, pose != previousPose);
-            int[] expected = [row[8], row[9], row[6], row[14], row[15], row[16] & 127, row[17]];
+            int[] expected = [row[8], row[9], subtype == 0 ? row[7] : row[6], row[14], row[15], row[16] & 127, row[17]];
             int[] actual = [motion.Origin.X.RawValue >> 8, motion.Origin.Y.RawValue >> 8,
                 motion.State, motion.Animation.ScriptAddress, motion.Animation.Remaining, motion.Animation.Frame, motion.Animation.Flags];
             Assert.True(expected.SequenceEqual(actual),
@@ -71,7 +76,7 @@ public sealed class PararoidS38ComponentTests
             previousFrame = row[0];
             samples++;
         }
-        Assert.Equal(subtype == 0x84 ? 776 : subtype >= 6 ? 453 : 578, samples);
+        Assert.Equal(subtype switch { 0x84 => 776, 0 or 10 => 608, 6 or 8 => 453, _ => 578 }, samples);
         Assert.Equal(2, lifetimes);
     }
 }

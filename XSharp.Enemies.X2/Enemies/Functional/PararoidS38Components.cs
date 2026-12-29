@@ -1,16 +1,18 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
+using Drop = XSharp.Enemies.X2.PararoidS38JunkMotion.Drop;
 
 namespace XSharp.Enemies.X2;
 
 /// <summary>Separate save-state owner for the native position ring and decorative pieces.</summary>
 internal sealed class PararoidS38Components : Entity
 {
-    private static readonly byte[] LimbSubtypes = [6, 8];
+    private static readonly byte[] LimbSubtypes = [0, 6, 8, 10];
     internal EntityReference<PararoidS38Junk> Chassis { get; private set; } = null!;
     private Vector[] history = new Vector[4];
     private int cursor;
+    [XSharp.Serialization.NamedSnapshotOnly] private int released;
     private byte previousPose = 2;
     private EntityReference<PararoidS38Part>[] pieces = [];
 
@@ -28,20 +30,56 @@ internal sealed class PararoidS38Components : Entity
         }).ToArray();
     }
 
-    internal void Advance(Vector origin, Direction facing, byte pose)
+    private bool Dropping(byte subtype) => (released & (1 << subtype)) != 0;
+
+    private void RequestDrop(Drop request)
+    {
+        if (request == Drop.None) return;
+        bool Present(byte subtype) => Engine.Entities.OfType<PararoidS38Limb>().Any(limb =>
+            !limb.MarkedToRemove && limb.Components.Target == this && limb.Motion.Subtype == subtype);
+        // $04:886D leaves the inner pair attached until the outer pair
+        // has vacated its slots. Scripted requests have no fallback.
+        if ((request is Drop.Sides or Drop.TrySides) && !Present(6) &&
+            pieces[0]?.Target is { MarkedToRemove: false })
+            released |= (1 << 2) | (1 << 4);
+        else if ((request is Drop.Arms or Drop.TrySides or Drop.TryArms) && Present(6))
+            released |= (1 << 6) | (1 << 8);
+        else if ((request is Drop.Guard or Drop.TrySides or Drop.TryArms) && Present(0))
+            released |= 1;
+    }
+
+    private static void Fall(Sprite actor, PararoidS38ComponentMotion motion, byte tick)
+    {
+        if (!motion.AdvanceFall(Engine.Camera.EventScroll, tick, out bool visible))
+            actor.Kill();
+        actor.Visible = visible;
+        actor.Velocity = (0, motion.FallSpeed);
+    }
+
+    internal void Advance(Vector origin, Direction facing, byte pose, byte tick = 0)
     {
         if (Chassis?.Target?.Body?.Target is not { MarkedToRemove: false } body)
         {
             Kill();
             return;
         }
-        cursor = (cursor + 1) & 3;
-        history[cursor] = origin.RoundToFloor();
+        var chassis = Chassis.Target.Motion;
+        RequestDrop(chassis.RequestedDrop);
+        // $04:84EF writes the ring on combat visits. Once its parent
+        // changes lifecycle, the remaining parts sample the last entry.
+        if (!chassis.Dismantling || chassis.ReleaseAge == 0)
+        {
+            cursor = (cursor + 1) & 3;
+            history[cursor] = origin.RoundToFloor();
+        }
         foreach (var reference in pieces)
         {
             if (reference?.Target is not { MarkedToRemove: false } part)
                 continue;
-            part.Motion.Advance(history[(cursor + 3) & 3], pose, pose != previousPose);
+            if (Dropping(part.Motion.Subtype))
+                Fall(part, part.Motion, tick);
+            else
+                part.Motion.Advance(history[(cursor + 3) & 3], pose, pose != previousPose);
             part.Direction = facing;
             part.Sync();
         }
@@ -50,7 +88,8 @@ internal sealed class PararoidS38Components : Entity
         {
             var limb = Engine.Entities.OfType<PararoidS38Limb>()
                 .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Components.Target == this && actor.Motion.Subtype == subtype);
-            if (limb == null && Engine.Entities.Count < Consts.MAX_ENTITIES)
+            bool falling = Dropping(subtype);
+            if (limb == null && !falling && Engine.Entities.Count < Consts.MAX_ENTITIES)
             {
                 limb = Engine.Entities.Create<PararoidS38Limb>().Target;
                 limb.Components = Engine.Entities.GetReferenceTo(this);
@@ -59,9 +98,17 @@ internal sealed class PararoidS38Components : Entity
             }
             if (limb != null)
             {
-                limb.Motion.Advance(history[(cursor + 2) & 3], pose, pose != previousPose);
+                // The upper guard samples the preceding entry, the two
+                // contact arms use the older pair and the feet use +$05/08.
+                int delay = subtype == 0 ? 1 : 2;
+                if (falling)
+                    Fall(limb, limb.Motion, tick);
+                else if (subtype == 10 && chassis.LoweringFeet)
+                    limb.Motion.LowerFeet(origin);
+                else
+                    limb.Motion.Advance(subtype == 10 ? origin : history[(cursor - delay) & 3], pose, pose != previousPose);
                 limb.Direction = facing;
-                limb.SetContactEnabled(active);
+                limb.SetContactEnabled(active && !falling);
                 limb.Sync();
             }
         }
@@ -74,7 +121,9 @@ internal sealed class PararoidS38Components : Entity
             center.Initialize(this, origin);
             center.Spawn();
         }
-        center?.Advance(origin, facing, pose, active);
+        // +$39 blocks contact. The center still follows and draws until
+        // the chassis header clears, long after the free body takes over.
+        center?.Advance(origin, facing, pose);
     }
 
     protected override void OnSpawn()

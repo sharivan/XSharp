@@ -100,6 +100,9 @@ internal sealed class PararoidS38Arena : Entity
         if (Engine.FrameCounter == defeatStartedFrame)
             return;
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        // $01:C347 submits the last pose on even logic ticks while
+        // the countdown is active. The final visit retires it first.
+        body.Visible = defeatRemaining > 1 && (dispatcher.CurrentLogicCounter & 1) == 0;
         var (sound, flash) = DefeatEffect(body.Origin, dispatcher.CurrentLogicCounter, Engine.RNG.NextValue);
         if (sound == 0x23 &&
             !Engine.PlayCommonSound(CommonAudioAction.EnemyExplosion, body.SoundGame, "Enemy explosion", typeof(PararoidS38).FullName))

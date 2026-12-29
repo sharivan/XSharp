@@ -9,6 +9,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Noninteractive native type-15/02 and /04 components, independently animated.</summary>
 internal sealed class PararoidS38Part : Sprite
 {
+    protected override byte? OriginalObjectQueue => 4;
     internal static EnemyDefinition Data
     {
         get;

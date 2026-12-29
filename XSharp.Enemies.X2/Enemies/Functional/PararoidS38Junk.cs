@@ -53,15 +53,17 @@ internal sealed class PararoidS38Junk : Entity
             Engine.RNG.NextValue, CollisionAt, () => dispatcher.SpawnPararoidScrap(Motion.Origin, Motion.Facing));
         if (cue != 0)
             body.PlayJunkCue(cue);
-        components?.Advance(Motion.Origin, Motion.Facing, (byte) Motion.Pose);
+        if (!Motion.Retired)
+            components?.Advance(Motion.Origin, Motion.Facing, (byte) Motion.Pose, dispatcher.CurrentLogicCounter);
         if (!presentAssembledBody)
             return;
 
-        // While emerging, the parent samples the chassis before it updates.
-        // In combat, the chassis writes the new integer coordinates back.
-        body.Origin = (previouslyFighting ? Motion.Origin : previousOrigin).RoundToFloor() +
+        // During emergence and descent the parent samples the chassis
+        // before its slot runs. Only the combat pass writes back new X/Y.
+        bool writesBack = previouslyFighting && !Motion.Dismantling;
+        body.Origin = (writesBack ? Motion.Origin : previousOrigin).RoundToFloor() +
             (body.Origin - body.PixelOrigin);
-        body.Velocity = Motion.Velocity;
+        body.Velocity = Motion.Dismantling ? Vector.NULL_VECTOR : Motion.Velocity;
         body.Direction = Motion.Facing;
         UpdateBodyPose(body);
     }

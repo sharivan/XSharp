@@ -9,6 +9,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Group-23 central chassis art. Damage remains owned by the independent armor receiver.</summary>
 internal sealed class PararoidS38CenterVisual : Sprite
 {
+    protected override byte? OriginalObjectQueue => 4;
     internal static EnemyDefinition Data
     {
         get;
@@ -47,13 +48,13 @@ internal sealed class PararoidS38CenterVisual : Sprite
         Sync();
     }
 
-    internal void Advance(Vector origin, Direction facing, byte pose, bool active)
+    internal void Advance(Vector origin, Direction facing, byte pose)
     {
         motion.Advance(origin, pose, pose != previousPose);
         previousPose = pose;
         Direction = facing;
         Sync();
-        Visible = active;
+        Visible = true;
     }
 
     private void Sync()

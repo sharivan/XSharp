@@ -56,6 +56,7 @@ public sealed partial class CommonEnemyIntegrationTests
             new(typeof(PararoidS38Arena)) { Called = true };
         var body = engine.Entities.Create<PararoidS38>().Target;
         body.Alive = true;
+        body.Visible = false;
         body.Origin = (4000.75, 1888.25);
         var arena = engine.Entities.Create<PararoidS38Arena>().Target;
         arena.Initialize(body);
@@ -99,6 +100,8 @@ public sealed partial class CommonEnemyIntegrationTests
             int effectDraws = ((firstTick + i) & 15) == 0 ? 3 : 0;
             Assert.Equal(effectDraws + (i == 179 ? 1 : 0), draws - previous);
             Assert.Equal(i < 179, arena.Defeating);
+            Assert.Equal(i < 179 && ((firstTick + i) & 1) == 0, body.Visible);
+            Assert.Equal(new Vector(4000.75, 1888.25), body.Origin);
             Assert.Equal(i == 179, body.MarkedToRemove);
         }
         Assert.Equal(37, draws);

@@ -10,10 +10,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void PararoidS38RemovalRetiresTheEntireChassisEvenAfterTheComponentPass(bool releaseFirst)
+    private (PararoidS38Junk Chassis, PararoidS38Components Components) PreparePararoidPieces()
     {
         Prepare(typeof(PararoidS38));
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
@@ -42,9 +39,136 @@ public partial class CommonEnemyIntegrationTests
         components.PostSpawn();
         components.Advance((100, 100), Direction.LEFT, 2);
         CompleteSpawns();
+        return (chassis, components);
+    }
+
+    [Fact]
+    public void PararoidS38DestructionDoesNotHideTheCenterWhileTheChassisIsFighting()
+    {
+        var (chassis, components) = PreparePararoidPieces();
+        PrepareEnemyExplosion();
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PararoidS38Armor).AssemblyQualifiedName!] =
+            new(typeof(PararoidS38Armor)) { Called = true };
+        var armor = engine.Entities.Create<PararoidS38Armor>().Target;
+        armor.Initialize(chassis.Body.Target);
+        armor.Spawn();
+        CompleteSpawns();
+        var center = Assert.Single(engine.Entities.OfType<PararoidS38CenterVisual>());
+        Assert.True(center.Visible);
+        Assert.Equal(30, armor.Health.Floor());
+        armor.Health = 0;
+        Assert.False(armor.Detached);
+        Assert.False(armor.CheckTouchingEntities);
+        components.Advance((120, 104), Direction.RIGHT, 2);
+        Assert.True(center.Visible);
+        Assert.Equal(new Vector(120, 104), center.Origin);
+    }
+
+    [Fact]
+    public void PararoidS38WaitReleasesTheBodyWhileTheCenterAndFeetRemain()
+    {
+        PrepareEventSpawning();
+        var (chassis, components) = PreparePararoidPieces();
+        PrepareEnemyExplosion();
+        var body = chassis.Body.Target;
+        body.Invincible = true;
+        body.Health = 36;
+        foreach (var type in new[] { typeof(PararoidS38Armor), typeof(PararoidS38Free) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new(type) { Called = true };
+        var armor = engine.Entities.Create<PararoidS38Armor>().Target;
+        armor.Initialize(body);
+        armor.Spawn();
+        CompleteSpawns();
+        var motion = chassis.Motion;
+        void Step(byte tick)
+        {
+            motion.Advance(0, 0, tick, () => 823, _ => XSharp.Engine.Collision.CollisionData.NONE,
+                () => throw new InvalidOperationException("Unexpected fire on the wait path."));
+            components.Advance(motion.Origin, motion.Facing, (byte) motion.Pose, tick);
+        }
+        for (int i = 0; i < 400 && !motion.Fighting; i++)
+            Step((byte) i);
+        Assert.True(motion.Fighting);
+        Step(190);
+        Assert.Equal(14, motion.NativeAction);
+        Step(191);
+        armor.Health = 0;
+        armor.Advance();
+        Assert.False(motion.Dismantling);
+        var frame = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        for (int visit = 1; visit <= 132; visit++)
+        {
+            frame.SetValue(engine, engine.FrameCounter + 1);
+            armor.Advance();
+            Step(unchecked((byte) (191 + visit)));
+            Assert.Equal(visit >= 132, armor.Detached);
+            Assert.Equal(visit < 132, body.Invincible);
+            Assert.True(Assert.Single(engine.Entities.OfType<PararoidS38CenterVisual>()).Visible);
+        }
+        Assert.NotNull(body.Free);
+        Assert.False(chassis.MarkedToRemove);
+        Assert.True(body.Armor!.Detached);
+        Assert.All(engine.Entities.OfType<PararoidS38Part>(), part => Assert.True(part.MarkedToRemove));
+        var feet = Assert.Single(engine.Entities.OfType<PararoidS38Limb>().Where(part => !part.MarkedToRemove));
+        Assert.Equal(10, feet.Motion.Subtype);
+        Assert.Equal(12, feet.Motion.State);
+        Assert.Equal(motion.Origin.RoundToFloor(), feet.Origin);
+        Assert.Equal(feet.Origin, Assert.Single(engine.Entities.OfType<PararoidS38CenterVisual>()).Origin);
+        Assert.Equal(36, body.Health.Floor());
+    }
+
+    [Theory]
+    [InlineData(Direction.LEFT)]
+    [InlineData(Direction.RIGHT)]
+    public void PararoidS38UpperGuardFollowsThePreviousPositionWhileFeetFollowTheChassis(Direction facing)
+    {
+        var (_, components) = PreparePararoidPieces();
+        var limbs = engine.Entities.OfType<PararoidS38Limb>().OrderBy(p => p.Motion.Subtype).ToArray();
+        Assert.Equal(new byte[] { 0, 6, 8, 10 }, limbs.Select(x => x.Motion.Subtype));
+        var upper = limbs[0];
+        var feet = limbs[^1];
+        Assert.Equal((0, 15), (upper.CurrentAnimation.CurrentFrame, feet.CurrentAnimation.CurrentFrame));
+        for (int turn = 1; turn <= 5; turn++)
+        {
+            components.Advance((100 + turn * 4, 100 - turn), facing, 2);
+            Assert.Equal(new Vector(96 + turn * 4, 101 - turn), upper.Origin);
+            Assert.Equal(new Vector(100 + turn * 4, 100 - turn), feet.Origin);
+            foreach (var limb in limbs)
+            {
+                Assert.Equal(facing, limb.Direction);
+                Assert.True(limb.Alive && limb.Visible);
+                Assert.Equal(2, limb.ContactDamage);
+                Assert.Equal(limb == upper || limb == feet, limb.ReflectShots);
+            }
+            int sign = facing == Direction.RIGHT ? 1 : -1;
+            Assert.Equal(upper.Origin + (5 * sign, -28), upper.Hitbox.Center);
+            Assert.Equal(feet.Origin + (-5 * sign, 25), feet.Hitbox.Center);
+            Assert.Equal((32, 16), (upper.Hitbox.Width.Floor(), upper.Hitbox.Height.Floor()));
+            Assert.Equal((18, 28), (feet.Hitbox.Width.Floor(), feet.Hitbox.Height.Floor()));
+        }
+        // Chassis action 6 posts a selector on one turn. It runs on the next.
+        components.Advance((120, 95), facing, 6);
+        Assert.Equal(15, feet.CurrentAnimation.CurrentFrame);
+        components.Advance((120, 95), facing, 6);
+        Assert.Equal(39, feet.CurrentAnimation.CurrentFrame);
+        components.Advance((120, 95), facing, 8);
+        components.Advance((120, 95), facing, 8);
+        Assert.Equal(39, feet.CurrentAnimation.CurrentFrame);
+        components.Advance((120, 95), facing, 10);
+        components.Advance((120, 95), facing, 10);
+        Assert.Equal(15, feet.CurrentAnimation.CurrentFrame);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PararoidS38RemovalRetiresTheEntireChassisEvenAfterTheComponentPass(bool releaseFirst)
+    {
+        var (chassis, components) = PreparePararoidPieces();
         var children = engine.Entities.Where(actor =>
             actor is PararoidS38Part or PararoidS38Limb or PararoidS38CenterVisual).ToArray();
-        Assert.Equal(5, children.Length);
+        Assert.Equal(7, children.Length);
         components.PreThink();
         components.DoFrame();
         Assert.False(components.MarkedToRemove);
@@ -107,5 +231,65 @@ public partial class CommonEnemyIntegrationTests
         Scan(targetX, targetY);
         Assert.True(body.Spawning);
         Assert.Equal(new Vector(eventX, eventY), body.Origin);
+    }
+
+    [Fact]
+    public void PararoidS38BreaksOnlyTheCentralTubeAtTheEndOfTheCrackAnimation()
+    {
+        PrepareX2CameraPool(false);
+        var definition = Prepare(typeof(PararoidS38));
+        var package = X2EncounterTerrain("01", new Box(2816, 256, 256, 256));
+        var placement = package.Entries["events/native.json"][62];
+        Assert.Equal(0x12, placement.GetProperty("id").GetInt32());
+        var origin = new Vector(placement.GetProperty("x").GetInt32(), placement.GetProperty("y").GetInt32());
+        var actor = engine.Entities.Create<PararoidS38>(definition.PlacementParameters(0, origin)).Target;
+        var player = Target();
+        player.Origin = (2890, 432);
+        engine.Camera.LeftTop = (2816, 256);
+        Set("cameraConstraints", new List<Vector>());
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        foreach (var type in new[] { typeof(PararoidS38Arena), typeof(PararoidS38Assembly) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        actor.Spawn();
+        engine.CompleteGameplaySpawns();
+        var opening = Assert.IsType<PararoidS38Assembly>(actor.Assembly).Opening;
+        var layout = engine.World.ForegroundLayout;
+        void Check(bool broken)
+        {
+            int[] intact = [243, 19, 20, 246, 243, 21, 22, 246];
+            for (int i = 0; i < intact.Length; i++)
+            {
+                int id = broken ? 0x17 + i : intact[i];
+                Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", id),
+                    layout.GetMapFrom((2912 + (i % 4) * 16, 336 + (i / 4) * 16)));
+            }
+            // Preserve the two smaller tubes, including their different rows.
+            Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", 257), layout.GetMapFrom((2880, 336)));
+            Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", 257), layout.GetMapFrom((2976, 352)));
+        }
+        void Advance()
+        {
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+            engine.CompleteGameplaySpawns();
+        }
+        Check(false);
+        for (int visit = 0; visit < 250 && opening.Phase != PararoidS38OpeningPhase.Rising; visit++)
+        {
+            Check(false);
+            Advance();
+        }
+        Assert.Equal(PararoidS38OpeningPhase.Rising, opening.Phase);
+        Check(true);
+        for (int i = 0; i < 120 && opening.Phase != PararoidS38OpeningPhase.Handoff; i++) Advance();
+        Assert.Equal(PararoidS38OpeningPhase.Handoff, opening.Phase);
+        Assert.False(player.InputLocked);
+        Check(true);
+        var edits = layout.CaptureMapChanges();
+        layout.ResetMapChanges();
+        Check(false);
+        layout.RestoreMapChanges(edits);
+        Check(true);
     }
 }

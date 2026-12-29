@@ -44,6 +44,48 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
     private int upward;
     private int shake = 2;
     private int emergence;
+    internal enum Drop { None, Arms, Sides, Guard, TrySides, TryArms }
+    private const int SideDelay = 60, GuardDelay = SideDelay + 30;
+    private const int FreeDelay = GuardDelay + 40, HeaderExpiry = FreeDelay + 128;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool releasePending;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal Drop RequestedDrop { get; private set; }
+    [XSharp.Serialization.NamedSnapshotOnly] private int releaseClock;
+
+    // $04:85D6 consumes the acceptance bit on each dispatch. The receiver
+    // posts its own signal later in the enemy pass, after any current jump.
+    internal void RequestRelease() => releasePending = true;
+    internal bool Dismantling => releaseClock != 0;
+    internal int ReleaseAge => releaseClock - 1;
+    internal bool LoweringFeet => ReleaseAge >= GuardDelay;
+    internal bool ReleaseBody => ReleaseAge == FreeDelay;
+    internal bool Retired => ReleaseAge > HeaderExpiry;
+
+    private void AcceptRelease()
+    {
+        if (!releasePending) return;
+        releasePending = false;
+        releaseClock = 1;
+    }
+
+    private void Dismantle()
+    {
+        if (Retired) return;
+        releaseClock++;
+        RequestedDrop = ReleaseAge switch
+        {
+            1 => Drop.Arms,
+            SideDelay => Drop.Sides,
+            GuardDelay => Drop.Guard,
+            _ => Drop.None
+        };
+        // The first descending update initializes and consumes one step
+        // of the forty-update timer. The following 128 include the step
+        // on which $00:DB5C clears the header, before the final draw.
+        if (ReleaseAge is <= GuardDelay or > HeaderExpiry) return;
+        horizontal = 0;
+        upward = -128;
+        Origin += Velocity;
+    }
 
     internal Vector Origin { get; private set; } = origin;
     internal Vector Velocity => (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
@@ -60,6 +102,12 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
     internal byte Advance(int playerX, int cameraY, byte tick, Func<ushort> draw, Func<Vector, CollisionData> collisionAt,
         Func<bool> fire, int gravity = 64)
     {
+        RequestedDrop = Drop.None;
+        if (Dismantling)
+        {
+            Dismantle();
+            return 0;
+        }
         switch (phase)
         {
             case Phase.Parked:
@@ -87,7 +135,11 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
             return 0;
         }
         if (action is Action.Wait or Action.Shoot)
-            return WaitOrFire(fire);
+        {
+            byte cue = WaitOrFire(fire);
+            AcceptRelease();
+            return cue;
+        }
         return Jump(playerX, draw, collisionAt, gravity);
     }
 
@@ -179,7 +231,15 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
                     horizontal = 0;
                 break;
             case 10 when longJump:
-                _ = draw(); // $04:8821 selects a linked scrap-part reaction independently of the jump.
+                // $04:8821 first tries the sides, arms or guard. A failed
+                // choice continues down the chain in the component pass.
+                RequestedDrop = (draw() & 15) switch
+                {
+                    0 or 1 => Drop.TrySides,
+                    2 => Drop.TryArms,
+                    3 => Drop.Guard,
+                    _ => Drop.None
+                };
                 NativeStep = 12;
                 break;
             case var value when value == fall + 2 + (longJump ? 2 : 0):
@@ -289,6 +349,7 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
     private void NextAction()
     {
         action = Actions[script + ++scriptStep];
+        AcceptRelease();
         NativeStep = 0;
     }
 

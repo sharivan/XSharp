@@ -4,6 +4,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -165,6 +166,17 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
             if (Free == null)
                 StartFreeController();
             Free!.Advance(this);
+            if (Junk is { Motion.Dismantling: true } descending)
+            {
+                // The center and feet submit once after the header clears.
+                if (descending.Motion.Retired)
+                {
+                    descending.Kill();
+                    junk = null;
+                }
+                else
+                    descending.Advance(this, presentAssembledBody: false);
+            }
             return;
         }
         if (Free != null && Junk is { } rebuilt)
@@ -226,10 +238,14 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
             RequestArenaLock(opening.Placement);
             return;
         }
+        var previous = opening.Phase;
         byte cue = opening.Advance(Engine.Player?.PixelOrigin.X, Engine.Camera.Left, CollisionAt,
             lockRequested: Arena != null);
         if (opening.Phase == PararoidS38OpeningPhase.Waiting)
             return;
+
+        if (previous == PararoidS38OpeningPhase.Assembling && opening.Phase == PararoidS38OpeningPhase.Rising)
+            BreakTube(opening.Origin);
 
         Origin = opening.Origin;
         Velocity = opening.Velocity;
@@ -251,6 +267,31 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         EnableCombat(); // Older saves can already be past the arena request.
     }
 
+    // $01:C87A applies edit four once, before the launch. Stage geometry
+    // owns the cracked glass after the actor has released the player.
+    private static void BreakTube(Vector center)
+    {
+        var layout = Engine.World?.ForegroundLayout;
+        if (layout == null || Engine.CurrentLevelPackage?.NativeControllersEnabled == false) return;
+        ReadOnlySpan<int> intact = [243, 19, 20, 246, 243, 21, 22, 246];
+        var broken = new Map[intact.Length];
+        Vector Cell(int index) => center.RoundToFloor() + ((index % 4 - 2) * 16, (index / 4 - 1) * 16);
+        try
+        {
+            // A custom arena may use different maps or omit the tube.
+            // Resolve the entire rectangle before changing the first cell.
+            for (int i = 0; i < intact.Length; i++)
+            {
+                var point = Cell(i);
+                if (!layout.BoundingBox.Contains(point) ||
+                    layout.GetMapFrom(point) != Engine.ResolveLevelMap("ForegroundTilemap", intact[i])) return;
+                broken[i] = Engine.ResolveLevelMap("ForegroundTilemap", 0x17 + i);
+            }
+        }
+        catch (ArgumentOutOfRangeException) { return; }
+        for (int i = 0; i < broken.Length; i++) layout.SetMapLocal(Cell(i), broken[i]);
+    }
+
     private void EnableCombat()
     {
         if (Armor == null)
@@ -267,8 +308,11 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
 
     internal void DetachArmor()
     {
-        Junk?.Kill();
-        junk = null;
+        if (Junk is not { Motion.Dismantling: true })
+        {
+            Junk?.Kill();
+            junk = null;
+        }
         Assembly?.Kill();
         assembly = null;
         Second?.Kill();
@@ -404,7 +448,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Invincible = true;
         CheckTouchingEntities = false;
         Velocity = Vector.NULL_VECTOR;
-        Visible = false;
+        Animating = false;
         if (Health != 0)
             Health = 0;
         return false;

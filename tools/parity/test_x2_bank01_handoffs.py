@@ -122,6 +122,18 @@ class X2Bank01Handoffs(unittest.TestCase):
 
     def test_opening_fixture_on_original_terrain_and_first_attachment(self):
         p = opening(self.image)
+
+        def cell_at(x, y):
+            scene = p.byte(0x7EE800 + (y >> 8) * 32 + (x >> 8))
+            cell = (y & 240) + ((x & 240) >> 4)
+            return p.word(0x7E2800 + 512 * scene + 2 * cell)
+
+        def tube():
+            return tuple(cell_at(x, y) for y in (336, 352) for x in range(2912, 2976, 16))
+
+        intact = (243, 19, 20, 246, 243, 21, 22, 246)
+        self.assertEqual(tube(), intact)
+        broken = tuple(range(0x17, 0x1F))
         advance(p, 2197)
         path = ROOT / "XSharp.Tests/Fixtures/Enemies/pararoid-s38-opening.csv"
         with path.open(encoding="utf-8") as source:
@@ -137,7 +149,12 @@ class X2Bank01Handoffs(unittest.TestCase):
             self.assertEqual(p.trace.count(0x01C8C9), int(frame <= 2416))
             self.assertEqual(p.trace.count(0x01C47A), 1)
             self.assertEqual(p.byte(0x0A08), int(frame < 2535))
+            self.assertEqual(tube(), intact if frame < 2416 else broken)
+            self.assertEqual((cell_at(2880, 336), cell_at(2976, 352)), (257, 257))
+            self.assertEqual(p.trace.count(0x2AA8C4), 8 if frame == 2416 else 0)
             if frame == 2416:
+                # $01:C87A posts map edit 4 before the seven pieces and the launch.
+                self.assertLess(p.trace.index(0x2AA800), p.trace.index(0x2AD034))
                 self.assertEqual(p.trace.count(0x2AD034), 7)
                 self.assertLess(p.trace.index(0x01CA3A), p.trace.index(0x01CA6B))
                 self.assertLess(p.trace.index(0x01CA6B), p.trace.index(0x01C8B7))
