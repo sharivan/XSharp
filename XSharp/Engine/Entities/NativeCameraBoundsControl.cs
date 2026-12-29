@@ -62,6 +62,11 @@ public class NativeCameraBoundsControl
     {
         minX = AdvanceMinimum(minX, requestedMinX, cameraX, playerX, previousPlayerX, LeftTarget);
         maxX = AdvanceMaximum(maxX, requestedMaxX, cameraX, playerX, previousPlayerX, RightTarget);
+        CompleteVerticalUpdate(cameraY, playerY, previousPlayerY);
+    }
+
+    internal void CompleteVerticalUpdate(int cameraY, int playerY, int previousPlayerY)
+    {
         minY = AdvanceMinimum(minY, requestedMinY, cameraY, playerY, previousPlayerY, TopTarget);
         maxY = AdvanceMaximum(maxY, requestedMaxY, cameraY, playerY, previousPlayerY, BottomTarget);
     }

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs/levels"
 ROM = Path(os.environ.get("XSHARP_TEST_ROM_X3") or ROOT / "XSharp/Assets/ROMs/ZeroIsJegue.mmx")
 ROUTES = {
-    0x05: (3, [34, 124], "Open"),
+    0x05: (3, [34, 124], "Direct"),
     0x09: (2, [49, 71], "Open"),
     0x0E: (4, [70, 71, 72, 73, 84, 85, 86, 87], "Shared"),
     0x10: (0, [94], "Shared"),

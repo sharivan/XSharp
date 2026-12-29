@@ -299,6 +299,16 @@ internal static class LevelEntityLoader
                 if (type != 2)
                     continue;
                 int eventId = record.GetProperty("id").GetInt32();
+                if (eventId == 5 && package.Game == Content.OriginalGame.X3 && package.Stage == 3)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine =>
+                    {
+                        engine.PrepareBeetleScenery();
+                        engine.Entities.Create<Entities.Logical.X3BeetleSky>(new { Origin = marker }).Target.Place();
+                    });
+                    continue;
+                }
                 if (eventId == 8 && package.Game == Content.OriginalGame.X3 && package.Stage == 4 &&
                     record.GetProperty("subtype").GetByte() == 0x80)
                 {

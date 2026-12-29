@@ -15,6 +15,7 @@ public sealed class StageEffectArtTests
     [InlineData("Objects/X1/ThunderSlimer.bin", "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838")]
     [InlineData("Objects/X1/ElectricDischarge.bin", "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E")]
     [InlineData("Objects/X2/MagneticScrap.bin", "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF")]
+    [InlineData("Objects/X3/BeetleSky.bin", "67E74574384233A1C82D820ED04175A6F4F1DD34E93343D277D1707B1BC0380C")]
     [InlineData("Objects/X3/ShaftLift.bin", "95DCC09DB9FA201558A2CA5522DF019DFE1563AC643AA2D5663BFED384235FC3")]
     [InlineData("Objects/X3/VerticalLift.bin", "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C")]
     [InlineData("Objects/X3/VileFloor.bin", "F55A4A4DB8D259993701704A23A3FEFC6700189E7D16A249BE691CBF267A5282")]
@@ -215,6 +216,19 @@ public sealed class StageEffectArtTests
         Assert.Equal(stream.Length, stream.Position);
         CheckFrame(cabin.Hornet.Frames[pose], hornet);
         CheckFrame(cabin.Beetle.Frames[pose], beetle);
+    }
+
+    [Fact]
+    public void X3BeetleSkyMatchesBothLowPriorityPagesAndIndexedColors()
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream("Objects/X3/BeetleSky.bin");
+        Assert.NotNull(stream);
+        var source = BaseEngine.ReadBeetleScenery(stream);
+        Assert.Equal(stream.Length, stream.Position);
+        Assert.Equal((512, 256), (source.Width, source.Height));
+        Assert.Equal("6DD138AE5F1E6A30F9A3AAEF4A8163360EAF7BE7C8E4A6DE85C754A93AEBD2B3",
+            Convert.ToHexString(SHA256.HashData(source.Indices)));
+        Assert.DoesNotContain(source.Indices, index => index < 17 || index > 31);
     }
 
     private static void CheckFrame(NativeObjectArt.Frame frame, string expected)

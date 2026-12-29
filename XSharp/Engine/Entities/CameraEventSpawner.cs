@@ -321,7 +321,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                         Engine.CurrentGame == Content.OriginalGame.X2 && entity is IX2CameraControllerPlacement ||
                         Engine.CurrentGame == Content.OriginalGame.X3 && entity is
                             (Logical.ScrollingOverlay { Snowfall: true, SpawnOnCameraColumn: true } or
-                             Logical.ForegroundBlend { UsesPlayerBand: true })))
+                             Logical.X3BeetleSky or Logical.ForegroundBlend { UsesPlayerBand: true })))
             {
                 // Type 2 uses a separate bank of 16 controllers in both games.
                 var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Engine.CurrentGame);

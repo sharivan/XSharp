@@ -9,7 +9,7 @@ update counts are decimal. Addresses, selector values and transfer sizes are hex
 
 | ID | Stage and native indices | Trampoline → handler | Evidence in the package |
 | --- | --- | --- | --- |
-| 05 | 03, 34 and 124 | `80:F72E` → `03:C4CF` | Checkpoint background modes only. The overlay belongs to 1E. |
+| 05 | 03, 34 and 124 | `80:F72E` → `03:C4CF` | `X3BeetleSky` controls the BG2 pages. The overlay belongs to 1E. |
 | 09 | 02, 49 and 71 | `80:F73D` → `03:C5A5` | The three snow markers belong to 03. |
 | 0E | 04, 70–73 and 84–87 | `80:F752` → `39:BB61` | Twelve push volumes and a shared current emitter. |
 | 10 | 00, 94 | `80:F757` → `39:BC7B` | One persistent parallax plane. |
@@ -61,8 +61,10 @@ Once `1F5D` bit 2 clears, `03:C56D` advances `1E9D` by camera X minus
 previous camera X minus `09CC & 1` with 16-bit wrap. The packaged
 [background follower](../../XSharp/Engine/Entities/Logical/BackgroundFollow.cs)
 has `CheckpointModes=Half,Hold,Hold`. Hold keeps its last position. The
-two admissions, transfer waits, page binding and alternating step still
-need a controller. The external condition for state 04 cleanup remains open.
+[sky controller](../../XSharp/Engine/Entities/Logical/X3BeetleSky.cs) takes over after
+admission, models the transfer waits and selects both pages with the
+alternating step. See the [stage 03 capture](../parity/cloud-reviews/x3-beetle-sky.md).
+The external condition for state 04 cleanup remains open.
 
 ## 09 Blizzard Buffalo
 

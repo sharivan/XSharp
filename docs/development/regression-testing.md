@@ -560,6 +560,15 @@ before playback. It checks live sprite state and game context immediately,
 then uses the original full input/actor audit to detect later divergences.
 This covers the active snapshot schema along this one initial world state.
 
+### X3 Gravity Beetle background
+
+Use `dotnet test XSharp.Tests --filter 'FullyQualifiedName~X3Beetle|FullyQualifiedName~StageEffectArt'`
+for both camera markers, door hold, transfer timing, duplicate retirement,
+wrapping camera changes, both shaft door approaches and the decoded low-priority map. In `tools/parity`,
+run `python3 -B -m unittest test_x3_beetle_sky test_x3_beetle_door test_x3_open_event_audit test_type2_runtime_coverage`
+with `XSHARP_TEST_ROM_X3` set for the original CPU paths. The [BG2 reference](../parity/cloud-reviews/x3-beetle-sky.md)
+documents separate pixel checks.
+
 ### X3 shaft elevators
 
 Run `dotnet test XSharp.Tests --filter 'FullyQualifiedName~X3ShaftLift|FullyQualifiedName~X3VerticalLift|FullyQualifiedName~StageEffectArt'`

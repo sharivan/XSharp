@@ -1,9 +1,9 @@
 # Runtime coverage of native type 2 events
 
 This review follows the [USA dispatch inventory](native-event-handlers-source.json)
-through the XSharp exporter, packaged maps and engine. **43 of 60 placed
+through the XSharp exporter, packaged maps and engine. **44 of 60 placed
 IDs have a direct runtime route** when counted separately by game.
-They account for 1,574 of 1,619 type 2 records. Camera locks alone
+They account for 1,576 of 1,619 type 2 records. Camera locks alone
 contribute 882 rows and resource changes contribute another 476.
 
 ## Dispatch and scope
@@ -38,8 +38,8 @@ in different games separately.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 26 (417) | 19 (400) | 0 (0) | 0 (0) | 7 (17) |
 | X2 | 17 (529) | 14 (522) | 0 (0) | 0 (0) | 3 (7) |
-| X3 | 17 (673) | 10 (652) | 3 (11) | 2 (6) | 2 (4) |
-| Total | 60 (1619) | 43 (1574) | 3 (11) | 2 (6) | 12 (28) |
+| X3 | 17 (673) | 11 (654) | 3 (11) | 2 (6) | 1 (2) |
+| Total | 60 (1619) | 44 (1576) | 3 (11) | 2 (6) | 11 (26) |
 
 - **Direct** means that a source row produces a marker, a bound crossing
   or an explicit loader action with a corresponding runtime receiver.
@@ -164,7 +164,7 @@ IDs `08`, `10`, `1E`, `1F`, `20`, `21` and `22` return immediately and have no p
 | `00` | `03:DD76` | 405 | Direct | `trigger_camera_lock` applies the bounds selected by the player position. |
 | `03` | `03:C17B` | 3 | Direct | Three `env_scrolling_overlay` snow markers share the Buffalo turbine shutdown signal. |
 | `04` | `03:C473` | 39 | Direct | `trigger_background_scroll` selects mode and offsets on `env_background_follow`. |
-| `05` | `03:C4CF` | 2 | Open | Gravity Beetle needs its BG2 transfer and alternating scroll step. The stage 03 overlay belongs to `1E`. |
+| `05` | `03:C4CF` | 2 | Direct | `X3BeetleSky` selects both BG2 pages and advances the alternating horizontal scroll. The stage 03 overlay belongs to `1E`. |
 | `08` | `39:B6C4` | 5 | Partial | One stage 04 `boss_door` models the 255-update hold linked to one marker. The window effect and other parameters remain open. |
 | `09` | `03:C5A5` | 2 | Open | Buffalo needs the additional BG3 transfers, weapon-dependent scroll and re-entry delay. |
 | `0B` | `3D:FF1D` | 28 | Direct | `trigger_checkpoint` uses the native parameter for the checkpoint and crossing direction. |

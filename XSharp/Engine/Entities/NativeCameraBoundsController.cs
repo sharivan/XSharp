@@ -125,9 +125,23 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
 
     public void OnCameraUpdated()
     {
-        if (!initialized || !CanFollow)
-            return;
+        if (!initialized) return;
         var camera = Engine.Camera;
+        if (!CanFollow)
+        {
+            // X3 $01:E19F changes only horizontal limits. While the room
+            // panel owns X, $00:E2E2 and $00:E3F9 still clamp and advance Y.
+            if (this is X3CameraBoundsController && !Engine.NoCameraConstraints &&
+                camera is { FocusOn: null } &&
+                Engine.Player is { Alive: true, CrossingBossDoor: true, DoorHoldsCameraTriggers: true } player)
+            {
+                var top = control.Clamp(camera.Left.Floor(), camera.Top.Floor()).Y;
+                if (camera.Top != top)
+                    camera.SetOrigin(camera.Origin + new Vector(0, top - camera.Top), false);
+                control.CompleteVerticalUpdate(top, player.Origin.Y.Floor(), previousPlayer.Y.Floor());
+            }
+            return;
+        }
         var position = camera.LeftTop;
         var clamped = control.Clamp(position.X.Floor(), position.Y.Floor());
         // Native following is clamped before the pending boundaries advance.
