@@ -32,6 +32,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         PlacementParameters = (variant, origin) => new { Origin = origin, CeilingMounted = (variant & 128) != 0 }
     };
     public override EnemyDefinition Definition => Data;
+    // $02:D669 packs selector 6 after the player's group and selector 4.
+    // The projectile pool precedes the body pool within either queue.
+    protected override byte? OriginalObjectQueue => 6;
+    protected override int? ObjectSubmissionIndex => 0x10000 + CameraEventSlotAddress;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)6;
     // $07:B714 calls $04:CB74 after the action, outside the drill stun dispatch.
     public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     public override bool OwnsPlayerCollisionPass =>
@@ -340,6 +346,10 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     public override bool OwnsPlayerCollisionPass => Side != 0 && SlotAddress != 0;
     public bool DefersPlayerRecoil => OwnsPlayerCollisionPass;
     public override EnemyDefinition Definition => Crablaster.Data;
+    protected override byte? OriginalObjectQueue => 4;
+    protected override int? ObjectSubmissionIndex => SlotAddress;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)6;
     public EntityReference<Crablaster> Owner { get; set; }
     public int Side { get; set; }
     // $00:DC59 visits $1318 before $00:DCC0 visits the owner.

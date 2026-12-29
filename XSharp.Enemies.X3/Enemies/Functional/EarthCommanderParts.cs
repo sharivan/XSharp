@@ -14,6 +14,13 @@ namespace XSharp.Enemies.X3;
 /// the body sheet using the selector periods at $3F:85B8.</summary>
 public abstract class EarthCommanderSprite : ContentEnemy
 {
+    // $00:DC59 submits projectile records before $00:DCC0 scans the
+    // body pool. Both walks run in ascending address order.
+    protected sealed override byte? OriginalObjectQueue => this is EarthCommander ? (byte)4 : (byte)6;
+    protected sealed override int? ObjectSubmissionIndex =>
+        this is EarthCommander ? 0x10000 + CameraEventSlotAddress : CameraEventSlotAddress;
+    public sealed override byte? OriginalObjectPriority => 2;
+    public sealed override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)5;
     public sealed override bool OwnsPlayerCollisionPass => true;
     protected override bool AutomaticallyRetireOffscreen => !Engine.UseOriginalObjectSlots;
     public sealed override EnemyDefinition Definition => EarthCommander.Data;
