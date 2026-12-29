@@ -19,6 +19,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
     internal bool Recoiling => recoil != 0;
     internal int Recoil => recoil;
     private int timer, recoil, combo;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool reverseJump;
     private readonly NativeSpriteAnimation animation = new();
     internal int Fist { get; private set; } = -1;
     internal int Sound { get; private set; }
@@ -72,12 +73,23 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
         Fist = -1;
         Sound = 0;
         int dx = System.Math.Abs(Position.X.Floor() - playerX);
+        // $83:D755 / $83:EEC3 are explicit exits of individual actions.
+        // Testing the resulting phase also catches early returns such as
+        // the retreat shot, yet misses a decision that selected a jump.
+        bool checkCapture = false;
         switch (Phase)
         {
             case 4:
-                Right = playerX >= Position.X.Floor();
-                Pose(0, 8);
+                // $83:D0DC skips facing and selector setup when the
+                // previous walk crossed the outer distance boundary.
+                if (Step == 0)
+                {
+                    Right = playerX >= Position.X.Floor();
+                    Pose(0, 8);
+                }
                 Enter(Decide(dx, health, random));
+                reverseJump = Phase == 10;
+                checkCapture = true;
                 break;
             case 6:
                 if (!Landed)
@@ -92,11 +104,14 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
                 Step = 1;
                 Move(Horizontal, 0, terrain);
                 if (Range(dx) != Range(System.Math.Abs(Position.X.Floor() - playerX)))
-                    Enter(4);
+                    Phase = 4; // $83:D18B retains the walk substep.
                 if (System.Math.Abs(Position.X.Floor() - playerX) < 32)
                     Enter(Attack(8, health));
                 else
+                {
                     Walk();
+                    checkCapture = true;
+                }
                 break;
             case 8:
                 if (Step == 0)
@@ -115,12 +130,20 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
                     if (Ended)
                         Enter(4);
                     else
+                    {
                         AdvanceShared(punch: true);
+                        checkCapture = true;
+                    }
                 }
                 break;
             case 10:
                 if (Step == 0)
                 {
+                    // The near decision sets bit 7 at $83:D10F. Only
+                    // jump entry consumes it, even after a full punch.
+                    if (reverseJump)
+                        Horizontal = -Horizontal;
+                    reverseJump = false;
                     Step = 1;
                     Upward = 1363;
                     airborne = 2;
@@ -132,10 +155,11 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
                 else
                     AirStep(terrain);
                 break;
+            case 12:
             case 14:
             case 16:
             case 0x26:
-                Dash(dx, health, random, terrain, emitDust);
+                checkCapture = Dash(dx, health, random, terrain, emitDust);
                 break;
             case 18:
                 if (Step == 0)
@@ -210,7 +234,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
                 }
                 break;
         }
-        if (captureReady && Phase is 4 or 6 or 8 or 14 or 16 or 0x26)
+        if (checkCapture && captureReady)
             Enter(0x1A);
 
         // $83:CBB2..CC45 applies a second displacement without changing
@@ -262,7 +286,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
         Enter(20);
     }
 
-    private void Dash(int dx, int health, Func<int> random, Func<X1TerrainSample, byte> terrain,
+    private bool Dash(int dx, int health, Func<int> random, Func<X1TerrainSample, byte> terrain,
         Func<Vector, bool> emitDust)
     {
         if (Phase == 0x26 && Step == 0)
@@ -270,7 +294,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
             Step = 2;
             timer = 60;
             Pose(16, 2);
-            return;
+            return false;
         }
         // $83:D301 sets selector $16. $D310 advances it on every
         // nonzero countdown tick. $AF:C79F loops all seven entries.
@@ -279,7 +303,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
             ReadOnlySpan<byte> windup = [16, 0, 13, 14, 15, 14, 13];
             int elapsed = 60 - timer;
             Pose(windup[elapsed / 2 % windup.Length], 2 - elapsed % 2);
-            return;
+            return false;
         }
         if (Step == 0 || Step == 2)
         {
@@ -296,9 +320,9 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
                 // $83:D33A advances selector $15 once before any movement.
                 combo = 1;
                 Pose(23, 1);
-                return;
+                return false;
             }
-            StartShared(Phase == 14 ? 6 : 8);
+            StartShared(Phase is 12 or 14 ? 6 : 8);
         }
         // $83:D25B and $83:D33F precede the timer and movement checks.
         // The dash punch at $83:D2C0 has no emission of its own.
@@ -309,8 +333,8 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
         else if (!Landed)
             Fall();
         else if ((contact & 3) != 0)
-            Enter(Phase == 14 ? 10 : 18);
-        else if (Phase == 14 && dx < 32)
+            Enter(Phase is 12 or 14 ? 10 : 18);
+        else if (Phase is 12 or 14 && dx < 32)
             Enter(Attack((random() & 7) == 5 ? 16 : 8, health));
         else
         {
@@ -328,7 +352,9 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
                 pose = combo / 2;
                 Pose(pose == 3 ? 24 : 23 + pose, 2 - combo % 2);
             }
+            return true;
         }
+        return false;
     }
 
     private void Retreat(Func<int> random, Func<X1TerrainSample, byte> terrain, Action<Vector, bool> shoot)
