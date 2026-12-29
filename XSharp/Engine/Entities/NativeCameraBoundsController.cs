@@ -14,6 +14,9 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
     private bool nativeInitialImported;
     private Box published;
     private Box pendingRequest;
+    // A Box represents a drawable viewport and normalizes its corners. Keep
+    // a directed scroll destination separately when it cannot fit in a Box.
+    [XSharp.Serialization.NamedSnapshotOnly] private int? pendingScrollRight;
     private bool hasPendingRequest;
     private Vector previousPlayer;
     private long observedFrame = -1;
@@ -52,6 +55,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
             {
                 var limits = ToLimits(pendingRequest, camera);
                 control.Initialize(limits, limits);
+                if (pendingScrollRight.HasValue) ApplyPendingRequest(camera);
                 hasPendingRequest = false;
                 Publish();
             }
@@ -73,6 +77,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         // A request can equal the currently published effective box, cancelling
         // an older transition. Comparing boxes alone would lose that request.
         pendingRequest = bounds;
+        pendingScrollRight = null;
         hasPendingRequest = true;
         if (initialized && CanFollow)
             Publish();
@@ -85,11 +90,20 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         // Multiple requests in one update compose against the newest pending one.
         Box previous = hasPendingRequest ? pendingRequest : initialized ? ToWorldBox(control.Requested, Engine.Camera) : request.Bounds;
         var left = (request.ChangedEdges & CameraConstraintEdges.Left) != 0 ? request.Left : previous.Left;
-        var right = (request.ChangedEdges & CameraConstraintEdges.Right) != 0 ? request.Right : previous.Right;
+        var camera = Engine.Camera;
+        var right = (request.ChangedEdges & CameraConstraintEdges.Right) != 0 ? request.Right
+            : hasPendingRequest && pendingScrollRight is int queued ? queued + camera.Width
+            : !hasPendingRequest && initialized ? control.Requested.MaxX + camera.Width
+            : previous.Right;
         var top = (request.ChangedEdges & CameraConstraintEdges.Top) != 0 ? request.Top : previous.Top;
         var bottom = (request.ChangedEdges & CameraConstraintEdges.Bottom) != 0 ? request.Bottom : previous.Bottom;
         NormalizeFarEdges(left, top, ref right, ref bottom);
-        OnCameraConstraintsRequested(new Box(left, top, right - left, bottom - top));
+        // $02:EB8F can install a far destination behind the near one.
+        // The camera can still show one screen. Do not replace the scroll
+        // word with the projected edge or lose it on a later partial lock.
+        bool crossed = camera != null && right < left + camera.Width;
+        OnCameraConstraintsRequested(new Box(left, top, crossed ? camera.Width : right - left, bottom - top));
+        if (crossed) pendingScrollRight = (right - camera.Width).Floor();
     }
 
     protected virtual void NormalizeFarEdges(FixedSingle left, FixedSingle top, ref FixedSingle right, ref FixedSingle bottom) { }
@@ -116,6 +130,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         if (incoming != published)
         {
             pendingRequest = incoming;
+            pendingScrollRight = null;
             hasPendingRequest = true;
         }
         if (observedFrame != Engine.FrameCounter)
@@ -155,10 +170,20 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         // advancement. Keep the previous requests for CompleteUpdate (Stag 189).
         if (hasPendingRequest)
         {
-            control.Request(ToLimits(pendingRequest, camera));
+            ApplyPendingRequest(camera);
             hasPendingRequest = false;
         }
         Publish();
+    }
+
+    private void ApplyPendingRequest(Camera camera)
+    {
+        var limits = ToLimits(pendingRequest, camera);
+        if (pendingScrollRight is int right)
+            control.Request(limits with { MaxX = right }, allowCrossedX: true);
+        else
+            control.Request(limits);
+        pendingScrollRight = null;
     }
 
     /// <summary>Align a comparison session once with the captured camera state.</summary>
@@ -195,6 +220,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
     {
         control = imported;
         initialized = true;
+        pendingScrollRight = null;
         hasPendingRequest = false;
         previousPlayer = Engine.Player.Origin;
         Engine.Camera.SmoothSpeed = control.FollowSpeed;
@@ -215,13 +241,9 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         if (!initialized) return;
         var camera = Engine.Camera;
         int edge = (horizontalScroll ? camera.Left : camera.Top).Floor();
-        X2CameraLimits AtDoor(X2CameraLimits limits) => horizontalScroll
-            ? limits with { MinX = edge, MaxX = edge }
-            : limits with { MinY = edge, MaxY = edge };
-
-        // Retain movement on the other axis. Pending requests (including an
-        // extended exit beyond the door) still enter through OnCameraUpdated.
-        control.Initialize(AtDoor(control.Effective), AtDoor(control.Requested));
+        // The unmodified axis can still be following a directed request.
+        // Queued locks enter separately through OnCameraUpdated.
+        control.PinDoorAxis(horizontalScroll, edge);
         Publish();
     }
 
@@ -232,6 +254,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         if (!initialized || !CanFollow) return false;
         control.Initialize(control.Effective with { MinX = left, MaxX = left },
             control.Requested with { MinX = left, MaxX = left });
+        pendingScrollRight = null;
         hasPendingRequest = false;
         Publish();
         return true;
@@ -246,6 +269,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
             return false;
         saved = ToWorldBox(control.Requested, Engine.Camera);
         control.Request(ToLimits(bounds, Engine.Camera));
+        pendingScrollRight = null;
         hasPendingRequest = false;
         return true;
     }
@@ -261,7 +285,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
 
     private static Box ToWorldBox(X2CameraLimits limits, Camera camera)
     {
-        return new(limits.MinX, limits.MinY, limits.MaxX - limits.MinX + camera.Width,
+        return new(limits.MinX, limits.MinY, System.Math.Max(0, limits.MaxX - limits.MinX) + camera.Width,
             limits.MaxY - limits.MinY + camera.Height);
     }
 

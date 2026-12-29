@@ -31,9 +31,13 @@ public class NativeCameraBoundsControl
         Request(requested);
     }
 
-    public void Request(X2CameraLimits limits)
+    public void Request(X2CameraLimits limits) => Request(limits, allowCrossedX: false);
+
+    // A native lock may update the two horizontal scroll words independently.
+    // Whole rectangles and external initial states still require ordered bounds.
+    internal void Request(X2CameraLimits limits, bool allowCrossedX)
     {
-        Validate(limits);
+        Validate(limits, allowCrossedX);
         (requestedMinX, requestedMaxX, requestedMinY, requestedMaxY) =
             (limits.MinX, limits.MaxX, limits.MinY, limits.MaxY);
     }
@@ -54,7 +58,9 @@ public class NativeCameraBoundsControl
 
     public (int X, int Y) Clamp(int x, int y)
     {
-        return (System.Math.Clamp(x, minX, maxX), System.Math.Clamp(y, minY, maxY));
+        // X2 $00:E08F checks the right limit first. $00:E0B3 then checks
+        // the left limit even if the two effective words have crossed.
+        return (System.Math.Max(minX, System.Math.Min(x, maxX)), System.Math.Clamp(y, minY, maxY));
     }
 
     /// <summary>Consume this update's completed/clamped camera and integer player motion.</summary>
@@ -63,6 +69,13 @@ public class NativeCameraBoundsControl
         minX = AdvanceMinimum(minX, requestedMinX, cameraX, playerX, previousPlayerX, LeftTarget);
         maxX = AdvanceMaximum(maxX, requestedMaxX, cameraX, playerX, previousPlayerX, RightTarget);
         CompleteVerticalUpdate(cameraY, playerY, previousPlayerY);
+    }
+
+    internal void PinDoorAxis(bool horizontal, int edge)
+    {
+        if ((uint)edge > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(edge));
+        if (horizontal) minX = maxX = requestedMinX = requestedMaxX = edge;
+        else minY = maxY = requestedMinY = requestedMaxY = edge;
     }
 
     internal void CompleteVerticalUpdate(int cameraY, int playerY, int previousPlayerY)
@@ -135,12 +148,12 @@ public class NativeCameraBoundsControl
         return unchecked((short) (left - right));
     }
 
-    private static void Validate(X2CameraLimits limits)
+    private static void Validate(X2CameraLimits limits, bool allowCrossedX = false)
     {
         foreach (int value in new[] { limits.MinX, limits.MaxX, limits.MinY, limits.MaxY })
             if ((uint) value > ushort.MaxValue)
                 throw new ArgumentOutOfRangeException(nameof(limits));
-        if (limits.MinX > limits.MaxX || limits.MinY > limits.MaxY)
+        if ((!allowCrossedX && limits.MinX > limits.MaxX) || limits.MinY > limits.MaxY)
             throw new ArgumentException("Inverted camera limits.", nameof(limits));
     }
 }
