@@ -250,6 +250,7 @@
     <StageEffectGame Include="OstrichPilot" />
     <StageEffectGame Include="OstrichSand" />
     <StageEffectGame Include="GatorOil" />
+    <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />
     <StageEffectGame Include="Violen;ViolenVolley" />
     <StageEffectGame Include="CrashRoaderPalette" />
     <StageEffectGame Include="OstrichRamp" />

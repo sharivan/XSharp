@@ -161,6 +161,67 @@
                     throw new InvalidDataException("Unexpected Crash Roader palette program.");
                 data.Write(rom, offset(0x050000 | word(program + 1)), 32);
             }
+            else if (Game == "AgileBody" || Game == "AgileBlade" || Game == "SergesBody")
+            {
+                // $04:B7DD selects the same three load sets in all eight
+                // stages. Violen already uses the corresponding $4E bank.
+                var (row, key, destination, selector, count, group, frames, clips) = Game switch
+                {
+                    "AgileBody" => (0x2ABF4D, 0x49, 0x1000, 0x005A, 224, 0x43, 18, 8),
+                    "AgileBlade" => (0x2ABF53, 0x5A, 0x0480, 0x005A, 17, 0x45, 14, 2),
+                    "SergesBody" => (0x2ABF5A, 0x7E, 0x1000, 0x0130, 174, 0x7C, 28, 14),
+                    _ => throw new InvalidDataException("Unknown Hunter group.")
+                };
+                int entry = 0x06FA01 + key * 5;
+                int colors = 0x060000 | word(0x06817A + selector);
+                int table = pointer(0x0D8000 + group * 3);
+                int scripts = pointer(0x2FA000 + group * 3);
+                if (rom[offset(row)] != key || word(row + 1) != destination || word(row + 3) != selector ||
+                    rom[offset(row + 5)] != 0x40 || word(entry + 3) != count * 32 || rom[offset(colors)] != 32 ||
+                    pointer(0x0D8000 + (group + 1) * 3) != table + 3 * frames || word(scripts) != clips * 2)
+                    throw new InvalidDataException("Unexpected X2 Hunter object transfer.");
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 64);
+                var tiles = new byte[count * 32];
+                decompress(offset(pointer(entry)), tiles);
+                if (key == 0x5A)
+                {
+                    // $2A:FE90 uploads eleven tiles, then six on the next
+                    // sixteen-tile row. The gap is unused by all fourteen poses.
+                    int upload = 0x2AFB02 + word(0x2AFB02 + key * 2);
+                    if (word(upload) != 0x6016 || word(upload + 2) != 0xE10C)
+                        throw new InvalidDataException("Unexpected Agile projectile tile rows.");
+                    data.Write(tiles, 0, 11 * 32);
+                    data.Write(new byte[5 * 32], 0, 5 * 32);
+                    data.Write(tiles, 11 * 32, 6 * 32);
+                }
+                else data.Write(tiles, 0, tiles.Length);
+                for (int i = 0; i < frames; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+                // Resolve the relative loops here. The runtime reads a list
+                // of poses and a restart index for each animation.
+                data.WriteByte((byte)clips);
+                for (int i = 0; i < clips; i++)
+                {
+                    int cell = scripts + word(scripts + i * 2);
+                    var sequence = new System.Collections.Generic.List<int>();
+                    while (!sequence.Contains(cell))
+                    {
+                        if (sequence.Count == 255 || (rom[offset(cell + 2)] & 127) >= frames)
+                            throw new InvalidDataException("Invalid X2 Hunter animation.");
+                        sequence.Add(cell);
+                        bool redirect = (rom[offset(cell + 1)] & 128) != 0;
+                        cell += 3;
+                        if (redirect) cell = 0x2F0000 | ((cell + word(cell)) & 65535);
+                    }
+                    data.WriteByte((byte)sequence.Count);
+                    data.WriteByte((byte)sequence.IndexOf(cell));
+                    foreach (int pose in sequence)
+                        data.Write(rom, offset(pose), 3);
+                }
+            }
             else if (Game == "Violen" || Game == "ViolenVolley")
             {
                 // Stage 09, object set 01. The body and its weapon use
@@ -1412,6 +1473,9 @@
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
                 : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
                 : Game == "OstrichSand" ? "91F429A2C2603AF6CC70462DDEA18A7531B21E5134C9D9EC6726FA296CE8B56B"
+                : Game == "AgileBody" ? "227DCC9D0BE609528B142544C79ECB20F1B21BAEC668BF38E89EA58286EE8953"
+                : Game == "AgileBlade" ? "C92ACD8B57FE9948B5C23364F8BA9C578F40542BEBBB8275CE48C85A3A7FADBE"
+                : Game == "SergesBody" ? "FAD6F0B30F55A481EEA190014B9C6B87F9095B5CF4A4B840DCBE6FC8AF36F535"
                 : Game == "Violen" ? "ECE0E3253773B38E20878F8E2AF33A760F563599F071401C880C6C99F33E06B6"
                 : Game == "ViolenVolley" ? "118BAF7F4092CCCE71ED5BB08AC0BF27972C99138C8488D59340C9AE8F7E11E8"
                 : Game == "GatorOil" ? "370572A9F748B83927E036692D29EBA0D90D4F9B963F846351F14A4896D4AF79"
@@ -1509,6 +1573,7 @@
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
