@@ -14,4 +14,8 @@
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Vehicles/X2/ride-chaser.png"
                       LogicalName="XSharp.Objects.X2.Assets.Objects.RideChaser.png" />
   </ItemGroup>
+  <ItemGroup>
+    <StageEffectGame Include="RideChaserPilot" />
+  </ItemGroup>
+  <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>

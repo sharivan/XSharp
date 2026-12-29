@@ -720,13 +720,14 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
-            else if (Game == "IntroXRide" || Game == "IntroXBike" || Game == "IntroGreenBike" || Game == "IntroFlyby")
+            else if (Game == "RideChaserPilot" || Game == "IntroXRide" ||
+                Game == "IntroXBike" || Game == "IntroGreenBike" || Game == "IntroFlyby")
             {
                 // $08:A89D uses X's dynamic pose table. The three small
                 // actors are separate pages in stage zero's first OBJ set.
-                bool rider = Game == "IntroXRide", bike = Game == "IntroXBike", partner = Game == "IntroGreenBike";
+                bool mounted = Game == "RideChaserPilot";
+                bool rider = mounted || Game == "IntroXRide", bike = Game == "IntroXBike", partner = Game == "IntroGreenBike";
                 int group = rider ? 0 : bike ? 0x22 : partner ? 0x27 : 0x24;
-                int table = pointer(0x0D8000 + 3 * group);
                 if (rider)
                     data.Write(rom, offset(0x05B100), 32);
                 else
@@ -763,10 +764,16 @@
                     if (cursor != tiles.Length)
                         throw new InvalidDataException("Incomplete X2 opening OBJ transfer.");
                 }
-                int[] poses = rider ? new[] { 104, 106, 105, 23, 24, 25, 0 } : null;
+                // $08:B3A4. The helmet replaces the base. Arm, leg and
+                // body followers all read the same image and transfer.
+                int[] groups = mounted ? new[] { 0, 0x18, 0x5D, 0x5F, 0x5E } : new[] { group };
+                int[] poses = mounted ? new[] { 104, 105, 106, 107, 108 } :
+                    rider ? new[] { 104, 106, 105, 23, 24, 25, 0 } : null;
                 int count = rider ? poses.Length : bike || partner ? 14 : 10;
+                foreach (int layer in groups)
                 for (int i = 0; i < count; i++)
                 {
+                    int table = pointer(0x0D8000 + 3 * layer);
                     int pose = rider ? poses[i] : i;
                     if (rider)
                     {
@@ -1655,6 +1662,7 @@
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
                 : Game == "MechaArm" ? "4D686BC6075137F07BBCC9C35A3B07723302CD53896E66BBF24A0170B3BEEC39"
+                : Game == "RideChaserPilot" ? "3181AC67AB1FB2C06A332A2E13675159E229A0C3EA4F9F56CF7265E731FF48B2"
                 : Game == "IntroXRide" ? "AAF7823EBE056074F56D9D14AC7FFDC9F2E9047992A320B1A43B7EE50FBBCAB2"
                 : Game == "IntroXBike" ? "BA4312CDBA74B032A2B7863DD551A95579697460D3C2C115E8DE0EC94EF46187"
                 : Game == "IntroGreenBike" ? "5E41151DFE6425562C21845FE223EA329B0B9BE8A102BE99EFA84F4FD87FC9E5"
@@ -1737,7 +1745,7 @@
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="IntroXRide;IntroXBike;IntroGreenBike;IntroFlyby" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="RideChaserPilot;IntroXRide;IntroXBike;IntroGreenBike;IntroFlyby" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalSnailShell" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichIce" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead;AssemblyBelt;AssemblyCover;MechaArm" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
