@@ -4575,3 +4575,28 @@ visits, leaving the same 124 nonzero calls. Update the ramp assertion
 in `X2AlarmRoomTests` and the level note when correcting the actor.
 Keep the performance investigation open. The register correction
 preserves the set of active passes.
+
+### December 29 · P04 and B90 · Two clocks at the Wire Sponge pedestal
+
+Reread the Windows feedback through ENG-20261229-05 at
+`6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+[Basic Movements and Gap Jumps](p04-wire-weather.md) give 11,028
+comparisons of the automatic weather controllers in ec8ed7b1.
+Advancing on the recorded logic visits reproduces them. Advancing
+every display first changes the action at 2006 in Basic Movements
+and applies light 1 at 2007 instead of 2008. Keep the high timer
+$7F:CDB0 when restoring these states. Clearing it alone moves the
+first CX4 entry later by 538 usable clocks in each recording.
+
+Basic Movements reserves marker 8 four times. All 542 initialized
+samples retain 64 HP. The automatic region changes and the orb's
+weapon response need separate tests. These two recordings exercise
+no weapon damage to the orb. The earlier missing-factory result
+refers specifically to 999a448e.
+
+While preparing the new controls the isolated Linux test build
+reported CS0246 for `PrecacheAction` in `X2HunterSlotTests.cs`,
+`X2OstrichLaunchColorTests.cs` and `X2OstrichTransferTests.cs`.
+The private retry supplies an alias to `XSharp.Engine.Graphics.PrecacheAction`.
+Please compare with the full Windows build environment. No engine
+or managed test file in the working tree has been changed.

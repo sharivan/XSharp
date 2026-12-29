@@ -55,7 +55,8 @@
         "p04-moth-replays.md",
         "p04-moth-capsule-replays.md",
         "p04-catfish-heart.md",
-        "../native-x3-catfish-drill-full/README.md"
+        "../native-x3-catfish-drill-full/README.md",
+        "p04-wire-weather.md"
       ],
       "finding": "Stag reproduces all 3,488 low-WRAM samples with 3,478 player calls. The two Moth recordings separate player and stage returns.",
       "next": "Measure the managed Stag hold at 216, then the first health difference near 499. Retain the 18 cave-route order differences."
@@ -869,12 +870,13 @@
       "topic": "Weather orb creation",
       "basis": "Compiled",
       "evidence": [
+        "p04-wire-weather.md",
         "../native-weather/admission.md",
         "../native-weather/README.md",
         "../native-weather/commands.md"
       ],
-      "finding": "All four X2/$20 actions reach lookup. Eight module and option combinations create zero receivers.",
-      "next": "Verify the actor factory, visible sheet, hit selection, manual queue, automatic selector and actual effect on nearby actors."
+      "finding": "Four reservations, 542 initialized orb samples and no observed weapon hit. With measured player visits the compiled weather controls match all 11,028 updates.",
+      "next": "Retest the missing actor lookup on the new build. Trace manual shot selection separately from the automatic crossings and visible effects."
     },
     {
       "id": "B91",
