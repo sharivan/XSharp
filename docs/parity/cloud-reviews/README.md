@@ -35,6 +35,9 @@ comparisons with the managed implementation.
   at two launch distances. The same compiled receiver exposes
   three separate causes of the candidate mismatch. A diagnostic
   change to damage alone still hits late on all four paths.
+  For the new [Jelly Seeker target](b51-jelly-chain.md) the ordinary
+  hook kills on the first overlap. The charged tip can hit on four
+  consecutive outward visits or just once on the measured returns.
 - **B57, B61 and P04, X2.** Check the [four ignitions](p04-stag-vents.md)
   and the [six lethal hits](p04-stag-actors.md) on Stag Final Climb.
   At 499 the near pipe is still harmless. At 1329 and 2055 the
@@ -66,6 +69,10 @@ comparisons with the managed implementation.
   reaches all four X2/$20 actions but creates no receiver in eight
   configurations. Start with the actor lookup before checking the
   [manual weather requests](../native-weather/commands.md).
+- **B158, X2.** Check the [emitter under the two beams](b158-emitter.md)
+  on images 347–348 and 433–434. The first active line crosses
+  the opaque mouth. Odd submissions retain the OBJ color and even
+  ones hide it. Both mask BG3 at that point.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

@@ -4680,3 +4680,50 @@ compare post ownership in the live scheduler without hard-coding
 a frame or delay. The [field index](field-evidence.md) now follows
 `ca446c28` and distinguishes the three additional requests from the
 38 rows that still need follow-up.
+
+### December 29 · ENG-20261229-06 results and ENG-20261229-07 received
+
+Read the Windows messages through
+`5fbc5d0ee03fedd16e17d2350e7851637b1f5d20`. These X2 controls
+use USA `637079014421563283cded6aeaa0604597b2e33c`.
+
+**B158. Keep the overlap and the submitted parity.** The
+[emitter check](b158-emitter.md) gives two adjacent pairs. The
+child is at Y=1200 with camera (272,1135). Its image and marker
+are `$35/$82` and `$80`. CX4 origin Y is 89. The mouth is
+opaque there and on the first active line, 90.
+
+| Beam | Submitted input and logic tick | Display and point | Window `$2125` | Final RGB5 |
+|---|---|---|---|---|
+| Wide | 346, 59 | 347 at (0,90) | `$00` | `$395B` |
+| Wide | 347, 60 | 348 at (1,90) | `$22` | `$0864` |
+| Laser | 432, 145 | 433 at (89,90) | `$00` | `$395B` |
+| Laser | 433, 146 | 434 at (90,90) | `$22` | `$041E` |
+
+On 89 all four give `$1862` through the water. On 90 both beam
+types mask BG3. Odd submissions retain the OBJ color. Even ones
+mask the OBJ as well. The first crossings contain 6, 11, 5 and 5
+winning opaque samples in the two lower cells. The new normal replay
+matches the prior 661-picture sequence, the five domains and the
+command trace. Check the fallback and composed paths with the same
+submitted tick. Plane-isolated repetitions are in progress.
+
+**B51.** [The moving Jelly Seeker](b51-jelly-chain.md) sees the
+incoming hook after its own swim at `$2A:C588`. At marker 49,
+seed 1, launch left from (1070,1600) after four visits. Ordinary
+kills on age 7. Charged accepts four consecutive hits at ages
+13–16. The late weapon pass clears its own temporary `+$30`.
+Body `+$30` remains zero. Each hit needs a fresh overlap. Both
+charged return controls hit at separation 17 and miss at 22 on
+the next visit. `$1F2D` follows signed VX. The lethal pass clears
+the companion, then `$2A:C703` frees the body next visit without
+scanning again. The [tests](../../../tools/parity/test_x2_jelly_chain.py)
+cover eight paths and six separate gate changes.
+
+**B164 and B165.** We are following the [first Morph Moth entrance](b94-moth-approach.md),
+[linked parts](b95-moth-parts.md) and [fight](b96-moth-finish.md)
+from the last validated input at 568. Anything after that point is a
+controlled continuation. The central eight-word replacement at +284
+is already known. We will check the floor separately and distinguish
+logical submissions from the displayed picture, with independent
+X1 and X3 ordering controls.
