@@ -6,6 +6,12 @@ manual playthrough, passing unrelated test, or generated inventory is not proof
 that the behavior has automated protection. Gaps remain explicitly open until
 an assertion exercises the actual behavior.
 
+The dispatcher self-tests bound each temporary PowerShell process to 60
+seconds by default. On a shared host the mock packaged run can exceed this
+limit while visiting all the probes. Set `XSHARP_VALIDATION_PWSH_TIMEOUT_SECONDS`
+to a positive whole number of seconds for these child processes (for example
+300). This changes neither the selected phases nor the actual engine tests.
+
 ## Choose a validation scope
 
 1. During an edit, use `-TestFilter` to reproduce the discrepancy and verify the fix.

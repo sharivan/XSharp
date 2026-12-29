@@ -57,8 +57,12 @@ class RegressionRunnerTests(unittest.TestCase):
         """
         env = {key: value for key, value in os.environ.items() if not key.startswith("XSHARP_TEST_")}
         env.update(LOCALAPPDATA=str(self.root), XSHARP_TEST_MOVIES=str(self.root))
+        # The packaged-host case dispatches hundreds of probes even with fake executables.
+        # Bound each child separately, including on shared runners with a CPU quota.
+        timeout = int(os.environ.get("XSHARP_VALIDATION_PWSH_TIMEOUT_SECONDS", "60"))
+        self.assertGreater(timeout, 0)
         run = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", script.replace("OPTIONS", options)],
-                             cwd=self.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+                             cwd=self.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
         self.assertEqual(run.returncode, int(expected_failure), run.stdout)
         return json.loads((self.root / "reports/phases.json").read_text(encoding="utf-8-sig"))
 
