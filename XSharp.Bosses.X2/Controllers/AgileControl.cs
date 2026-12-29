@@ -76,6 +76,13 @@ public sealed class AgileControl
         head = (head + 1) & 127;
     }
 
+    // $04:BB81 advances the ring on every remaining departure
+    // visit, including the one that requests the part message.
+    internal void DrainTrail()
+    {
+        if (State == Phase.Finished) head = (head + 1) & 127;
+    }
+
     // $04:BC92. The two children read eight and sixteen words behind
     // the cursor. Neither one tests the parent's current height.
     public int? Afterimage(int role)
@@ -190,7 +197,7 @@ public sealed class AgileControl
 
     public bool ReceiveAppliedDamage(int amount)
     {
-        if (State != Phase.Fight || amount <= 0 || Receiver != 7) return false;
+        if (State != Phase.Fight || amount <= 0 || Receiver is not (5 or 7)) return false;
         Health = System.Math.Max(0, Health - amount);
         if (Health == 0)
         {

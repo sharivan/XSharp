@@ -43,6 +43,8 @@ public sealed class SergesProjectileControl
         Anchor = anchor;
     }
 
+    internal void Displace(Vector delta) => Origin += delta;
+
     public static Vector VelocityFor(int angle, bool right)
     {
         var polar = X2Cx4Geometry.Velocity((angle - 128) & 511, 1536);

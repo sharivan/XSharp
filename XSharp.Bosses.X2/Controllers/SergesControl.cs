@@ -132,7 +132,9 @@ public sealed class SergesControl
                 Fight(input, bank, ref output);
                 if (Flash > 0 && --Flash == 0) Receiver = 9;
                 Resolve(oldX, oldY, input);
-                input.Scan?.Invoke();
+                // The shield runs later in the type-three scan. Its last
+                // write at $29:9FE0 inhibits this visit to the body.
+                if (Armed == 0) input.Scan?.Invoke();
                 if (State != Phase.Fight) break;
                 if (Action is Attack.Choose or Attack.Travel && input.FirePressed) Begin(Attack.Wait);
                 input.Contact?.Invoke();
@@ -186,7 +188,7 @@ public sealed class SergesControl
 
     public bool ReceiveAppliedDamage(int amount)
     {
-        if (State != Phase.Fight || amount <= 0 || Receiver != 9) return false;
+        if (State != Phase.Fight || amount <= 0 || Receiver is not (5 or 9)) return false;
         Health = System.Math.Max(0, Health - amount);
         if (Health == 0)
         {
@@ -342,8 +344,8 @@ public sealed class SergesControl
             Slice = Angle = 0;
             Timer = 30;
             Grounded = false;
-            Armed = 0;
         }
+        Armed = 0; // $29:9D60, including continuing spin visits.
         if (Grounded)
         {
             Begin(Attack.Choose);

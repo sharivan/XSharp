@@ -16,6 +16,8 @@ public sealed class X2BossesModule : IGameContentModule
 
     public void Register(EnemyContentRegistry registry)
     {
+        registry.Register(OriginalGame.X2, 0x36, X2HunterEncounter.PlaceRoom, typeof(X2HunterEncounter));
+        registry.RegisterEntityFactory("logic_x2_hunter_room", X2HunterEncounter.FromWater);
         // The horizontal hatch only posts its closing cue. CF-0 is
         // a separate camera event, also after a checkpoint-two retry.
         registry.Register(OriginalGame.X2, 0x0E, (engine, variant, origin) =>

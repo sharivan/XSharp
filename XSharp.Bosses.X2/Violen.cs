@@ -6,6 +6,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Parity;
@@ -15,12 +16,25 @@ using Phase = XSharp.Bosses.X2.ViolenControl.Phase;
 
 namespace XSharp.Bosses.X2;
 
-/// <summary>Counter Hunter I. The door admits role zero, which requests
-/// its own weapon. No roaming Hunter selector is involved in this room.</summary>
+/// <summary>Violen requests his own weapon. The fortress door and
+/// the roaming owner have separate entry and departure sequences.</summary>
 public sealed class Violen : Boss, ICameraShakeSource
 {
     // $29:A301 loads bank $60. $5A is the actor selector, not its sound bank.
     private const string Overlay = "Overlay-60";
+
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<X2HunterEncounter>? hunterOwner;
+    internal X2HunterEncounter? HunterOwner => hunterOwner?.Target;
+    public override bool InitializeInCurrentUpdate =>
+        HunterOwner is { } parent && (NativeSlot == 0 || NativeSlot > parent.NativeSlot);
+
+    internal bool BindHunter(X2HunterEncounter parent)
+    {
+        if (!X2FortressSlots.ReserveActor(Engine, this, out var slot)) return false;
+        hunterOwner = Engine.Entities.GetReferenceTo(parent);
+        NativeSlot = slot.Address;
+        return true;
+    }
 
     private EntityReference<ViolenWeapon>? weapon;
     private EntityReference<X2CapsuleDialogueHUD>? dialogue;
@@ -67,7 +81,7 @@ public sealed class Violen : Boss, ICameraShakeSource
         base.OnSpawn();
         Control = new();
         shake = new();
-        NativeSlot = 0;
+        if (hunterOwner is null) NativeSlot = 0;
         weapon = null;
         dialogue = null;
         room = new Vector(PixelOrigin.X.Floor() & ~255, PixelOrigin.Y.Floor() & ~255);
@@ -76,6 +90,7 @@ public sealed class Violen : Boss, ICameraShakeSource
         Visible = Animating = HealthHUD.Visible = false;
         HitResponse = HitResponse.IGNORE;
         ContactDamage = 0;
+        if (InitializeInCurrentUpdate && Engine.Player is { Alive: true } player) Enter(player);
     }
 
     protected override void DoPhysics() { }
@@ -124,7 +139,7 @@ public sealed class Violen : Boss, ICameraShakeSource
 
     private void Enter(Player player)
     {
-        if (NativeSlot == 0)
+        if (NativeSlot == 0 && hunterOwner is null)
         {
             if (!X2FortressSlots.ReserveActor(Engine, this, out var slot)) return;
             NativeSlot = slot.Address;
@@ -136,6 +151,13 @@ public sealed class Violen : Boss, ICameraShakeSource
             weapon.Target.Spawn();
         }
         if (!weapon.Target.Attach(this)) return;
+
+        if (HunterOwner is { } source)
+        {
+            Control.EnterHunterRoom(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(), source.FirstMeeting(X2Hunter.Violen));
+            Publish();
+            return;
+        }
 
         player.StopMoving();
         player.InputLocked = player.Invincible = true;
@@ -176,6 +198,11 @@ public sealed class Violen : Boss, ICameraShakeSource
             return;
         }
 
+        if (hunterOwner is not null && HunterOwner is not { Alive: true, MarkedToRemove: false })
+        {
+            Kill();
+            return;
+        }
         if (Engine.Player is not { Alive: true } player) return;
         var previous = Control.State;
         if (previous == Phase.Entry)
@@ -190,9 +217,34 @@ public sealed class Violen : Boss, ICameraShakeSource
             EditMaps = Edit,
             PlayerDead = player.Dying || player.Health <= 0,
             PlayerGrounded = player.Landed,
-            MessageOpen = X2FortressDialogue.Open(dialogue)
+            WasVisible = HunterOwner == null ||
+                X2HunterBody.WithinCamera(PixelOrigin - Engine.Camera.LeftTop.RoundToFloor()),
+            MessageOpen = HunterOwner?.Printing ?? X2FortressDialogue.Open(dialogue)
         });
-        if (previous >= Phase.Lethal)
+        if (HunterOwner is { } source)
+        {
+            if (output.HunterMessage is byte id) source.Say(id);
+            if (output.Freeze)
+            {
+                source.HoldPlayer();
+                FreezeX2Defeat();
+            }
+            if (output.Release) source.ResumeWait();
+            if (output.Recovered) source.Recover(X2Hunter.Violen);
+            if (output.RetireWeapon)
+            {
+                WeaponPart?.Retire();
+                weapon = null;
+            }
+            if (output.RetireBody)
+            {
+                Visible = HealthHUD.Visible = false;
+                Kill();
+                return;
+            }
+            if (previous is Phase.Lethal or Phase.Frozen && !output.Release) return;
+        }
+        else if (previous >= Phase.Lethal)
         {
             if (output.Freeze) FreezeX2Defeat();
             if (output.Release)
@@ -215,7 +267,11 @@ public sealed class Violen : Boss, ICameraShakeSource
                 InitializeHealth(Control.Health);
                 PlayCue(0x15);
             }
-            if (output.StartFight) OnStartBattle();
+            if (output.StartFight)
+            {
+                if (HunterOwner is { } parent) parent.StartFight();
+                else OnStartBattle();
+            }
         }
         if (output.ChangeBlocks) PlayCue(0x70);
         if (output.Shot is int variant && ViolenVolley.Launch(this, variant)) PlayCue(0x71);

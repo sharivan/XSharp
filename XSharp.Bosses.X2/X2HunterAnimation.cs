@@ -64,6 +64,9 @@ internal static class X2HunterArt
 
     internal static X2HunterAnimation Get(BaseEngine engine, string sheet) => banks.GetOrCreateValue(engine)[sheet];
 
+    internal static bool Available(BaseEngine engine) =>
+        banks.TryGetValue(engine, out var bank) && bank.ContainsKey(Agile) && bank.ContainsKey(Blade) && bank.ContainsKey(Serges);
+
     public static void Precache(BaseEngine engine)
     {
         var graphics = banks.GetOrCreateValue(engine);
