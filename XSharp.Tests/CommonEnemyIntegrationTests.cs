@@ -893,6 +893,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     [InlineData(0x18, 0x80, 0, typeof(XSharp.Enemies.X3.HeadGunnerCustomer))]
     [InlineData(0x18, 0, 0, typeof(XSharp.Enemies.X3.HeadGunner))]
     [InlineData(0x1E, 1, 0, typeof(XSharp.Enemies.X3.VictoroidCustomer))]
+    [InlineData(0x23, 0, 2, typeof(XSharp.Enemies.X3.SnowRider))]
+    [InlineData(0x23, 2, 2, typeof(XSharp.Enemies.X3.SnowRiderPilot))]
     [InlineData(0x29, 0, 1, typeof(XSharp.Enemies.X3.IceDeVoux))]
     [InlineData(0x29, 0, 6, typeof(XSharp.Enemies.X3.IwanDeVoux))]
     public void X3ModuleSelectsOriginalSubtypeAndStageVariants(int id, int subtype, int level, Type expected)

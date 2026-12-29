@@ -71,6 +71,9 @@ public static class X3EnemyRoster
             panel.Place(respawnable: false);
             return panel;
         }, typeof(MineImpactWall));
+        // $07:DEAF dispatches by byte offset. The on-foot placement skips the vehicle and its ejection.
+        registry.RegisterSubtype(OriginalGame.X3, 0x23, 2, (engine, subtype, origin) =>
+            ContentEnemyRegistration.Create(engine, SnowRiderPilot.Data, subtype, origin));
         registry.Register(OriginalGame.X3, 0x25, (engine, subtype, origin) =>
         {
             if (subtype > byte.MaxValue) return null;
