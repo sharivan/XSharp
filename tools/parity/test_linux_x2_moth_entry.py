@@ -14,6 +14,27 @@ def receipt():
 
 
 class MothEntry(unittest.TestCase):
+    def test_initial_counter_needs_no_later_events(self):
+        for n in range(6):
+            origin = 225*1364 + n*262*1364 - 4*(n//2)
+            for h in (0, 2, 108, 136, 1362):
+                phase = entry.vblank_phase(1, origin+h)
+                self.assertEqual((phase.odd, phase.origin), (bool(n % 2), origin))
+        for counter in (0, 225*1364+1, 226*1364, 226*1364+entry.NTSC):
+            with self.assertRaises(ValueError):
+                entry.vblank_phase(1, counter)
+
+    def test_unrelated_x3_calibrations_from_four_callbacks(self):
+        import native_x3_catfish_interrupts as cat
+        import native_x3_frost_interrupts as frost
+        cases = json.loads(cat.DEST.with_suffix(".json").read_bytes())
+        third = json.loads(frost.DEST.with_suffix(".json").read_bytes())
+        for case in (cases["CB"], cases["CC"], third["frost"]):
+            first = case["anchors"][0]
+            cold = entry.vblank_phase(first["frame"], first["cycles"])
+            self.assertEqual(cold, cat.calibration(case["anchors"]))
+            self.assertTrue(all(cold.matches(r) for r in case["anchors"]))
+
     def test_routes_share_admission_until_the_first_player_dispatch(self):
         data = receipt()
         self.assertEqual(entry.DEST.with_suffix(".md").read_text(encoding="utf-8"), entry.render(data))

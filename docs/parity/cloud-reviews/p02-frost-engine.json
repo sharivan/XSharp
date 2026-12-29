@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "rom": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "movie": "C27E5E86DA25DFAA072368F04FFC2FA726844B8B5B878F1A61A3C78E7611F71C",
+  "memory": "685901FC2DD07054A381FDEE2260039C13EE5246DEFDCA05A6296598FA93AC5C",
+  "windows": 5,
+  "pads": 196,
+  "cases": 170,
+  "censored": [
+    835,
+    2922,
+    3989,
+    4016,
+    4362
+  ],
+  "totals": {
+    "pageReads": 1540,
+    "commandReads": 21038,
+    "submissions": 2816,
+    "transfers": 505,
+    "payloadBytes": 180096,
+    "held": 21,
+    "saved": 1,
+    "interruptedRecords": 10
+  },
+  "matches": {
+    "warm": {
+      "firstPc": 170,
+      "stack": 170,
+      "vector": 170,
+      "nextTask": 170,
+      "taken": 170,
+      "post": 170,
+      "beam": 170,
+      "task": 170,
+      "pad": 170,
+      "dma": 170,
+      "records": 170,
+      "reads": 170,
+      "three": 170
+    },
+    "reads": {
+      "firstPc": 170,
+      "stack": 170,
+      "vector": 170,
+      "nextTask": 170,
+      "taken": 170,
+      "post": 170,
+      "beam": 170,
+      "task": 170,
+      "pad": 170,
+      "dma": 170,
+      "records": 170,
+      "three": 170
+    },
+    "cold": {
+      "firstPc": 130,
+      "stack": 163,
+      "vector": 11,
+      "nextTask": 13,
+      "taken": 2,
+      "post": 167,
+      "beam": 13,
+      "task": 170,
+      "pad": 170,
+      "dma": 170,
+      "records": 170,
+      "reads": 0,
+      "three": 1
+    }
+  },
+  "examples": {
+    "733": {
+      "pc": 232944,
+      "coldPc": 232944,
+      "coldDelay": 38,
+      "held": true,
+      "index": null,
+      "reads": [
+        6,
+        135
+      ],
+      "submissions": 14,
+      "transfers": 8,
+      "payloadBytes": 1920
+    },
+    "787": {
+      "pc": 233439,
+      "coldPc": 233439,
+      "coldDelay": -2,
+      "held": true,
+      "index": 0,
+      "reads": [
+        7,
+        152
+      ],
+      "submissions": 24,
+      "transfers": 4,
+      "payloadBytes": 768
+    },
+    "827": {
+      "pc": 33073,
+      "coldPc": 232944,
+      "coldDelay": 357184,
+      "held": false,
+      "index": null,
+      "reads": [
+        7,
+        101
+      ],
+      "submissions": 14,
+      "transfers": 9,
+      "payloadBytes": 2144
+    },
+    "828": {
+      "pc": 33030,
+      "coldPc": 33030,
+      "coldDelay": 8,
+      "held": false,
+      "index": null,
+      "reads": [
+        5,
+        118
+      ],
+      "submissions": 14,
+      "transfers": 4,
+      "payloadBytes": 1792
+    }
+  }
+}

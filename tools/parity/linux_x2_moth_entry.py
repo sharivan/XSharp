@@ -6,7 +6,7 @@ from pathlib import Path
 
 import annotated_routines as asm
 from native_probe import Probe
-from native_x3_poll_clock import Phase
+from native_x3_poll_clock import NTSC, Phase
 import linux_field_interrupts as live
 from linux_movie_audit import require
 
@@ -103,14 +103,22 @@ def writes(path):
     return rows
 
 
+def vblank_phase(display, cycles):
+    """Recover phase at V225 from an absolute BSNESv115+ NTSC counter with a cold even origin."""
+    elapsed = cycles-225*1364
+    require(display > 0 and elapsed >= 0 and not elapsed % 2, "Expected an integral VBlank half-dot")
+    _, within = divmod(elapsed, 2*NTSC-4)
+    odd = within >= NTSC
+    h = within-NTSC*int(odd)
+    require(h < 1364, "Expected V225")
+    return Phase(display, cycles-h, odd)
+
+
 def clock(initial, events, ports):
     require(initial["pc"] == 0x83FA and initial["v"] == 225 and initial["h"] == 0 and
             initial["p"] == 0x65 and initial["sp"] == 0x135 and
             initial["db"] == 6 and initial["d"] == 0 and initial["x"] > 0, "Unexpected power or loop state")
-    candidates = [Phase(1, initial["cycles"]-half, odd) for half in (0, 2) for odd in (False, True)]
-    good = [p for p in candidates if all(p.matches(r) for r in events[:60])]
-    require(len(good) == 1, "Unresolved phase in the first callbacks")
-    phase = good[0]
+    phase = vblank_phase(1, initial["cycles"])
     require(phase.odd and phase.origin == initial["cycles"] and
             all(phase.matches(r) for r in events) and all(phase.matches(r) for r in ports),
             "Clock drift in a CPU or transfer callback")
@@ -365,10 +373,20 @@ difference between the entrances.
   from `$0135` to `$0131` on entry. The first vector callback follows
   after 114 master clocks and stacks `$00:83DF`. The [port loop](../native-code/x2/x2-service-008457.md)
   owns this interval. Its contents are immaterial here.
-- The initial CPU counter and first 60 callbacks identify an odd field
-  and the half-dot. The resulting NTSC clock agrees with every measured
-  CPU and port callback on both routes. A low-WRAM block by itself
-  does not give that beam phase.
+- Recover the field **from the initial master counter alone**. In
+  this BSNESv115+ NTSC mode take the even field at power-on as zero.
+  Subtract 225 × 1,364 from the counter and divide by 714,732,
+  the length of two non-interlaced fields. A remainder below 357,368
+  selects the even field. Otherwise subtract 357,368 and select the
+  odd field. The residual is H in master clocks at V225. Both starts
+  give odd parity and zero residual. This uses the counter preserved
+  in the state. A low-WRAM block or a newly zeroed clock cannot
+  establish the same phase.
+- All later CPU and port callbacks are independent checks of that
+  choice. Three X3 controls at V225 also agree with the parity and
+  half-dot inferred from their callbacks. This predicts the beam
+  grid. The arrival of an instruction on that grid still depends
+  on the interrupted work and the handler.
 - The first **23** vectors find `$09CE=FF`. The return PCs fall at
   `$83DF` once, `$83EB` eleven times, `$83EE` ten times and `$83CA`
   once. None admits a new pass. On display 23 the task yields, the

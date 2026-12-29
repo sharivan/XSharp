@@ -26,8 +26,10 @@ comparisons with the managed implementation.
   two lost updates from the control.
 - **P02, X3.** Follow the [task costs](p02-frost-interrupt.md), [clock
   predictions](p02-frost-clock.md) and [complete list of held posts](p02-frost-list-interrupts.md)
-  in that order. The [pickup controls](../native-x3-frost-items/README.md)
-  cover health requests and the hold on the player.
+  in that order. The [managed clock control](p02-frost-engine.md)
+  compares 170 returns under three CX4 configurations. The
+  [pickup controls](../native-x3-frost-items/README.md) cover health
+  requests and the hold on the player.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
   without a starting state. For X3, check [the active stack in Catfish](p04-catfish-interrupts.md)
   before selecting an interrupted slot. The return word can survive a

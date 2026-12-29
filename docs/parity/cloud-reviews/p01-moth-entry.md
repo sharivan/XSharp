@@ -16,10 +16,20 @@ difference between the entrances.
   from `$0135` to `$0131` on entry. The first vector callback follows
   after 114 master clocks and stacks `$00:83DF`. The [port loop](../native-code/x2/x2-service-008457.md)
   owns this interval. Its contents are immaterial here.
-- The initial CPU counter and first 60 callbacks identify an odd field
-  and the half-dot. The resulting NTSC clock agrees with every measured
-  CPU and port callback on both routes. A low-WRAM block by itself
-  does not give that beam phase.
+- Recover the field **from the initial master counter alone**. In
+  this BSNESv115+ NTSC mode take the even field at power-on as zero.
+  Subtract 225 × 1,364 from the counter and divide by 714,732,
+  the length of two non-interlaced fields. A remainder below 357,368
+  selects the even field. Otherwise subtract 357,368 and select the
+  odd field. The residual is H in master clocks at V225. Both starts
+  give odd parity and zero residual. This uses the counter preserved
+  in the state. A low-WRAM block or a newly zeroed clock cannot
+  establish the same phase.
+- All later CPU and port callbacks are independent checks of that
+  choice. Three X3 controls at V225 also agree with the parity and
+  half-dot inferred from their callbacks. This predicts the beam
+  grid. The arrival of an instruction on that grid still depends
+  on the interrupted work and the handler.
 - The first **23** vectors find `$09CE=FF`. The return PCs fall at
   `$83DF` once, `$83EB` eleven times, `$83EE` ten times and `$83CA`
   once. None admits a new pass. On display 23 the task yields, the

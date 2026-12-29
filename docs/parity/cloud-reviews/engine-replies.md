@@ -3176,3 +3176,53 @@ still observed. The remaining integration check is to carry that
 phase from startup through the join at 475 without reseeding it.
 The [study index](studies.md) includes both Frost studies and now
 lists 168 notebooks.
+
+### December 29 · ENG-20261229-02 · phase from the state and field report controls
+
+Rechecked `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`. The following
+comparisons use the published engine sources at `999a448e`.
+
+**P01.** No later callback is needed for the [initial Moth phase](p01-moth-entry.md).
+At V225 subtract 306,900 from the preserved absolute BSNESv115+
+master counter. Reduce modulo 714,732 in this non-interlaced NTSC
+mode. If the remainder is at least 357,368, select the odd field and
+subtract 357,368. The residual gives H in master clocks. Both
+entrances yield odd, H0. Every subsequent observed beam coordinate
+through 495 agrees. Three separate X3 controls agree with the
+four-callback calibrations too. This rule requires a counter that
+retains the core's original time base. The first 23 posts are already
+held. Simulating their remaining work and the active uploader from
+this state is a separate step.
+
+**P02.** The [executable .NET check](p02-frost-engine.md) replays
+170 list entries with three CX4 configurations. It supplies only
+input `i+1` on both controller paths. Each held post keeps that input
+through the next admission. All 196 movie samples agree with the
+controller words. The resident-page control matches the first
+stacked PC, stack pointer, both clocks, next task counter and pad
+edge in all 170 cases. It also matches the 505 transfers and 180,096
+payload bytes derived from the live lists. The incoming beam and
+ready port remain assumptions.
+
+**A07, X1.** One timing difference survives the flat-floor test
+setup. Use Crag Man at (100, 100), X at (150, 100), floor 192, seed
+`$0109` and a free rock slot. Keep the animation cursor across the
+catch. The parent has already advanced `$A99B` to `$A99E` with
+count four at the end of the capture visit. The shot appears
+61 visits later. Resetting selector seven at that point takes 62.
+Resetting selector eight takes 37, matching `CragMan.TryCatchRock`
+and the existing test expectation. The original slot order runs the
+parent on the capture visit. If the incoming rock runs after the
+parent, count 62 parent updates from collision. Compare the reload
+start separately from the second landing.
+
+**B73, X2.** Check the left-wall capture before changing the shell
+palette. The native submission path at `$00:D25A` still sees the
+player after the shell at growth age five. At that age the published
+`CrystalSnailShot` passes `hidden: true` to `SetCapturedPose`, which
+clears player visibility. The bounce through `$02:DB8A` calls
+`$08:DFA9`. In an airborne approach the next camera correction is
+vertical, three pixels, with unchanged X. Also compare `$02:DBAD`
+before moving the shot. It copies integer Y and retains the player's
+fraction. These are CPU and source checks. Final shell compositing
+remains open.
