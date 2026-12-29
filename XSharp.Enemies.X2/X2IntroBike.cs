@@ -6,6 +6,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X2;
 
 namespace XSharp.Enemies.X2;
 
@@ -39,6 +40,7 @@ internal sealed class X2IntroBike : Sprite
     [Precache]
     internal static void Precache()
     {
+        RideChaserPilot.Precache(Engine);
         var fallback = typeof(X2IntroBike).Assembly;
         // The rider cells face left in the bank, but are drawn by Player
         // (default right), independently of the left-facing bike sprite.

@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X2;
 
 namespace XSharp.Enemies.X2;
 
@@ -96,6 +97,14 @@ public sealed partial class X2ActorDispatcher : IStageArrival, IPlayerControlSou
     PlayerPoseOverlay? IPlayerPoseEffect.GetPlayerPose(Player player)
     {
         if (!controlling || player != Engine.Player || ride == null) return null;
+        // After the jump the introductory sequence uses its own rider images.
+        var gear = Engine.PlayerArmorEquipment;
+        if (ride.Pose is 104 or 105 or 106 &&
+            (gear.Helmet?.Game == OriginalGame.X2 || gear.Arms?.Game == OriginalGame.X2 ||
+             gear.Legs?.Game == OriginalGame.X2 || gear.Body?.Game == OriginalGame.X2) &&
+            RideChaserPilot.Select(Engine, ride.Pose) is { } mounted)
+            return mounted;
+
         int index = ride.Pose switch { 104 => 0, 106 => 1, 105 => 2, 23 => 3, 24 => 4, 25 => 5, 0 => 6, _ => -1 };
         return index >= 0 ? new(X2IntroBike.RiderSheet, index) : null;
     }

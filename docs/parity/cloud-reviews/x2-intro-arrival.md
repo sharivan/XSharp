@@ -52,3 +52,18 @@ removal, seven pivots and the 692-visit trajectory. Game Start begins
 without upgrades. Equipment controls use a separate supplied loadout.
 The tests do not certify every composited scene, leg fragment or
 camera shake offset on Windows.
+
+### Equipped opening rider, 29 December
+
+The opening previously chose the plain rider even when the X2 helmet
+was equipped. The first check also caught that the mounted equipment
+bank was never loaded for this path. The dispatcher now shares the
+vehicle's pilot selection for images 104, 105 and 106 while mounted.
+The opening's original unarmored cells and jump sequence remain in use
+when appropriate. Missing optional pilot art retains the plain rider.
+
+[The equipment test](../../../XSharp.Tests/X2IntroArmorTests.cs) supplies
+all 15 nonempty X2 loadouts at each of those three images, then checks
+the transition to image 23. The equipped-bank check and the eight
+existing opening controls passed. This test uses a supplied loadout.
+A fresh game still starts without armor.
