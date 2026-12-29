@@ -17,6 +17,10 @@ public sealed class MagneticScrap : SpriteEffect
     public MagneticDebris Kind { get; private set; }
     public bool IsSmallEffect => Kind != MagneticDebris.Heavy;
     public int TargetSpeed => motion.Target;
+    // $02:D96E submits the projectile ahead of X. $04:D8A3 puts both
+    // small-slot poses behind X, even the one with the larger picture.
+    protected override byte? OriginalObjectQueue => IsSmallEffect ? (byte)4 : (byte)2;
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress == 0 ? null : CameraEventSlotAddress;
     public override bool UpdateAfterCamera => IsSmallEffect;
     public override int ControllerPriority => IsSmallEffect ? 201 : -100;
 

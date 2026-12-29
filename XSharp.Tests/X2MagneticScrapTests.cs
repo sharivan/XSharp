@@ -76,4 +76,49 @@ public partial class CommonEnemyIntegrationTests
             Assert.False(player.Invincible);
         }
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MagneticScrapDrawsOnlyTheIndividualHeavyPieceAheadOfX(bool limited)
+    {
+        PrepareX2CameraPool(limited);
+        PrepareFacingSprite<MagneticScrap>(MagneticScrap.Sheet, "Original", 3);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(MagneticField).AssemblyQualifiedName!] =
+            new(typeof(MagneticField)) { Called = true };
+        var owner = engine.Entities.Create<MagneticField>().Target;
+        owner.FieldBounds = new Box(928, 792, 800, 168);
+        var player = Target();
+        // Keep one existing player entry in the same world pass while
+        // all three kinds cross its position. No player update is needed.
+        Get<List<Sprite>[]>("sprites")[0].Add(player);
+        engine.Camera.LeftTop = (960, 760);
+        player.Origin = (1088, 872);
+        var pieces = new Dictionary<MagneticDebris, MagneticScrap>();
+        foreach (var kind in new[] { MagneticDebris.Small, MagneticDebris.Heavy, MagneticDebris.Large })
+        {
+            var piece = engine.Entities.Create<MagneticScrap>().Target;
+            pieces.Add(kind, piece);
+            if (limited)
+                piece.CameraEventSlotAddress = kind switch
+                {
+                    MagneticDebris.Heavy => 0x1318,
+                    MagneticDebris.Small => 0x18B8,
+                    _ => 0x18D8
+                };
+            piece.Begin(owner, kind, player.Origin, true);
+            piece.Spawn();
+            engine.CompleteGameplaySpawns();
+        }
+        var drawn = new Dictionary<Sprite, BaseEngine.MovieDraw>();
+        engine.ObserveMovieDrawQueues(drawn);
+        foreach (var (kind, piece) in pieces)
+        {
+            bool heavy = kind == MagneticDebris.Heavy;
+            Assert.Equal((byte)(heavy ? 2 : 4), piece.ReleasedQueue);
+            Assert.Equal(0, drawn[piece].Layer);
+            Assert.Equal(heavy, drawn[piece].Order > drawn[player].Order);
+        }
+        Assert.True(drawn[pieces[MagneticDebris.Small]].Order > drawn[pieces[MagneticDebris.Large]].Order);
+    }
 }
