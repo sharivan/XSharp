@@ -47,6 +47,12 @@ public sealed partial class RoadAttacker
             car.Origin = control.Origin;
             car.SpawnOnNear = car.Respawnable = false;
             car.SpawnOnCameraColumn = true;
+            // Preserve both submitted lists. Address and restoration order
+            // do not say which vehicle was admitted first.
+            car.wheelQueue = record[0x12];
+            car.mapPriority = (byte)(record[0x11] >> 4 & 3);
+            upper.DisplayQueue = shell[0x12];
+            upper.MapPriority = (byte)(shell[0x11] >> 4 & 3);
             car.importedMotion = control;
             car.body = engine.Entities.GetReferenceTo(upper);
             upper.Owner = engine.Entities.GetReferenceTo(car);

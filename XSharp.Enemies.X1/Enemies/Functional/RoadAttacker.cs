@@ -43,6 +43,10 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
     }
     private RoadAttackerMotion motion;
+    private byte? wheelQueue;
+    private byte mapPriority = 2;
+    protected override byte? OriginalObjectQueue => wheelQueue;
+    public override byte? OriginalObjectPriority => mapPriority;
     private EntityReference<RoadAttackerBody> body;
     private bool coasting;
     private EntityReference<RoadAttackerClamp> deliveryClamp;
@@ -87,6 +91,8 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
         OriginalAnimation = motion.Wheels;
         body = null;
         deliveryClamp = null;
+        wheelQueue = null;
+        mapPriority = 2;
         // $81:D5E1 runs after the camera allocator, before the shell exists.
         if (!motion.InDelivery && DeferRoadAdmission && !CanEnterRoad())
         {
@@ -96,6 +102,15 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
             RetireForProximity();
             return;
         }
+        // $81:D5F1..D621. A surviving chassis on queue 6 moves this
+        // pair ahead of X. A peer on 2 leaves the back pair available.
+        wheelQueue = 6;
+        foreach (var entity in Engine.Entities)
+            if (entity is RoadAttacker { wheelQueue: 6 } other && IsRoadPeer(other))
+            {
+                wheelQueue = 2;
+                break;
+            }
         // $81:D6A5 cancels the delivery if either companion cannot be allocated.
         var slots = RoadAttackerCarrier.EnemySlots(Engine);
         if (motion.InDelivery && (Engine.Entities.Count > Consts.MAX_ENTITIES - 2 ||
@@ -109,6 +124,7 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
             body = Engine.Entities.Create<RoadAttackerBody>();
             body.Target.Owner = Engine.Entities.GetReferenceTo(this);
             body.Target.Origin = Origin;
+            body.Target.DisplayQueue = (byte)(wheelQueue.Value - 2);
             body.Target.Spawn();
             if (slots != null && !slots.TryReserveUntilDeath(body.Target, out body.Target.Slot))
             {
@@ -138,6 +154,9 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
     public override bool CanSpawnFromProximity() =>
         base.CanSpawnFromProximity() && (DeferRoadAdmission || CanEnterRoad());
 
+    private bool IsRoadPeer(RoadAttacker car) =>
+        car != this && !car.MarkedToRemove && (car.Alive || car.Spawning);
+
     private bool CanEnterRoad()
     {
         if (Engine.Player is not { } player)
@@ -151,8 +170,7 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
         // already own a slot, and the upper shells (type 12) do not count.
         int others = 0;
         foreach (var entity in Engine.Entities)
-            if (entity is RoadAttacker car && car != this && !car.MarkedToRemove &&
-                (car.Alive || car.Spawning) && ++others == 2)
+            if (entity is RoadAttacker car && IsRoadPeer(car) && ++others == 2)
                 return false;
         return true;
     }
@@ -464,6 +482,10 @@ internal sealed class RoadAttackerBody : Sprite
         set => base.Palette = value;
     }
 
+    internal byte? DisplayQueue;
+    internal byte MapPriority = 2;
+    protected override byte? OriginalObjectQueue => DisplayQueue;
+    public override byte? OriginalObjectPriority => MapPriority;
     internal EntityReference<RoadAttacker> Owner;
     internal XSharp.Engine.Parity.SnesObjectSlot Slot;
     public override int ControllerPriority => 200;
