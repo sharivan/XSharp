@@ -13,15 +13,14 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record ShieldInput(ShieldCall[] Calls, int Skipped, int Other);
 
-    private static int ShieldWork(SweepInput pass, int other)
+    private static int ShieldWork(SweepInput pass, int other, int clocks)
     {
-        if (pass.Shields is not { } input) return other;
+        if (pass.Shields is not { } input) return clocks;
         Assert.NotNull(pass.Wrappers);
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
         Assert.Equal(pass.Wrappers.Calls.Count(w => w.Pool == 0 && w.Entry == 0x01A672),
             input.Calls.Length + input.Skipped);
-        int clocks = input.Other;
         foreach (var call in input.Calls)
         {
             byte[] before = call.Before, after = call.After;

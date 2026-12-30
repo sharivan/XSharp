@@ -65,7 +65,7 @@ public sealed partial class X3TaskClockCaptureTests
         DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null,
         CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null,
         ulong[]? Repeated = null, ControllerInput? Input = null, ArmorInput? Armor = null,
-        ChargeParticleInput? Particles = null, ShieldInput? Shields = null);
+        ChargeParticleInput? Particles = null, ShieldInput? Shields = null, EnvironmentInput? Environment = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -313,7 +313,9 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeInput = pass.Fragments?.Other ?? beforeFragments;
         int beforeArmor = pass.Input?.Other ?? beforeInput;
         int beforeParticles = pass.Armor?.Other ?? beforeArmor;
-        int actors = ShieldWork(pass, pass.Particles?.Other ?? beforeParticles);
+        int beforeShields = pass.Particles?.Other ?? beforeParticles;
+        int actors = EnvironmentWork(pass, pass.Shields?.Other ?? beforeShields, image);
+        actors = ShieldWork(pass, beforeShields, actors);
         actors = ParticleWork(pass, beforeParticles, actors);
         actors = ArmorWork(pass, beforeArmor, actors);
         actors = ControllerWork(pass.Input, beforeInput, actors);

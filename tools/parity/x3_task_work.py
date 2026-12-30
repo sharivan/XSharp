@@ -587,6 +587,72 @@ class FrostTrace:
         return None
 
 
+class EnvironmentTrace:
+    """Pair idle platforms and palette programs with the same sweep's nested calls."""
+
+    PLATFORM = 0x01CBA9
+    PALETTE = 0x02FE6C
+    BODIES = (PLATFORM, PALETTE)
+
+    def __init__(self):
+        self.active = None
+        self.calls = []
+
+    def observe(self, p, index, address):
+        if self.calls is None:
+            return
+        if address in self.BODIES:
+            length = 64 if address == self.PLATFORM else 32
+            if self.active or not 0 <= p.d <= 8192 - length:
+                self.calls = None
+                return
+            owner = memory(p, p.d, length)
+            player = dict(X=p.word(0x09DD), Y=p.word(0x09E0), Health=p.byte(0x09FF))
+            self.active = index, address, p.d, owner, player
+        elif self.active and address < 0x10000:
+            start, entry, page, before, player = self.active
+            self.calls.append((start, index, entry, page, before, memory(p, page, len(before)), player))
+            self.active = None
+
+    def project(self, trace, result, clocks, other):
+        if not self.calls or self.active or "Wrappers" not in result:
+            return None
+        wrappers = result["Wrappers"]["Calls"]
+        if len(self.calls) != sum(w["Entry"] in self.BODIES for w in wrappers):
+            return None
+        services = {}
+        if "Visibility" in result:
+            services["Window"] = trace.visibility.calls
+        if "Display" in result:
+            services["Ticks"] = [row for row in trace.display.calls if row[2] == "Ticks"]
+        if "Collisions" in result:
+            services["Pair"] = [row for row in trace.collisions.calls if row[2] == "Pairs"]
+
+        records = []
+        for start, end, entry, page, before, after, player in self.calls:
+            if entry == self.PALETTE:
+                if before[10] != 0x33 or before[1] != 4:
+                    continue
+                required = set()
+            else:
+                if before[10] != 0x37 or before[1] != 2 or before[2]:
+                    continue
+                required = {"Window", "Ticks"}
+                if player["Health"] & 127:
+                    required.add("Pair")
+            spans = [(key, i, a, b) for key, group in services.items()
+                     for i, (a, b, *_) in enumerate(group) if start <= a and b <= end]
+            links = {key: i for key, i, _, _ in spans}
+            if len(links) != len(spans) or links.keys() != required:
+                continue
+            other -= sum(clocks[start:end]) - sum(sum(clocks[a:b]) for _, _, a, b in spans)
+            records.append(dict(Page=page, Before=b64encode(before).decode("ascii"),
+                                After=b64encode(after).decode("ascii"), **player, **links))
+        if records:
+            return dict(Calls=records, Skipped=len(self.calls) - len(records), Other=other)
+        return None
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -601,6 +667,7 @@ class CameraTrace(PlayerTrace):
         self.armor = ArmorTrace()
         self.charge = ChargeTrace()
         self.frost = FrostTrace()
+        self.environment = EnvironmentTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -609,6 +676,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address in EnvironmentTrace.BODIES or self.environment.active:
+            self.environment.observe(p, len(self), address)
         if address == 0x01A672 or self.frost.active:
             self.frost.observe(p, len(self), address)
         if address == 0x0184C1 or self.charge.active:
@@ -795,6 +864,10 @@ class CameraTrace(PlayerTrace):
         shields = self.frost.project(self, result, clocks, residual)
         if shields:
             result["Shields"] = shields
+            residual = shields["Other"]
+        environment = self.environment.project(self, result, clocks, residual)
+        if environment:
+            result["Environment"] = environment
         return result
 
     def actor_windows(self):

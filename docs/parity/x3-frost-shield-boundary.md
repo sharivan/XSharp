@@ -1604,3 +1604,47 @@ retain measured body work.
 (cd tools/parity && python3 -B -m unittest test_x3_frost_body_work test_x3_frost_burst_work)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3FrostBodyClockTests|FullyQualifiedName~X3FrostBurstClockTests|FullyQualifiedName~X3TaskClockCaptureTests'
 ```
+
+## Palette programs and the retained platform
+
+The two effect slots `$1818` and `$1838` run `$02:FE6C`. After the
+health check, the gate compares both player coordinates with a
+half-open rectangle from `$06:DBE1`. A closed gate freezes the
+countdown and cursor even with one tick left. An admitted step
+uses the next three-byte cell in bank `$05` and reads a signed
+relative jump at a terminator. The number of color words affects
+the copy time. The test checks that the rest of each effect record
+stays unchanged. It does not compare the resulting colors.
+
+At 733 the first program fails the upper X bound after 718 clocks
+and the second decrements its timer in 1,066. The retained platform
+adds 1,130. It still runs when outside the window. The window, light
+script and actor pair belong to earlier services. The new timing
+excludes them and checks their ordinals and owner against the same
+sweep. Side, top and bottom contacts have different direct-page
+costs. The [platform controls](x3-gravity-well-light.md) cover these
+cases separately from the offscreen miss.
+
+The 41 controls include 82 palette calls and 25 idle platform calls.
+Together they account for 127,388 clocks. Before this split the
+first Catfish control lost 3,816 clocks if its measured remainder
+was removed. The adjacent 732, 733 and 735 tasks each account for
+2,914 more clocks. There is no ordinary task at 734. Player work,
+other actors and any unsupported modes remain measured.
+
+| Input | Palette and platform | Remaining |
+| --- | ---: | ---: |
+| Catfish begin 537 | 3,816 | 29,932 |
+| Catfish begin 832 | 6,962 | 34,920 |
+| Catfish climb 241 | 3,816 | 22,258 |
+| Frost 722 | 2,914 | 23,604 |
+| Frost 732 | 2,914 | 18,576 |
+| Frost 733 | 2,914 | 18,576 |
+| Frost 735 | 2,914 | 18,576 |
+| Frost 761 | 4,598 | 24,058 |
+| Frost 787 | 2,914 | 89,000 |
+| Frost 789 | 2,914 | 34,042 |
+| Frost 827 | 2,914 | 26,602 |
+| Frost 2910 | 4,598 | 31,544 |
+| Frost 3984 | 4,598 | 39,512 |
+| Frost 4354 | 2,914 | 30,744 |
