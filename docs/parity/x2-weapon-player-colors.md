@@ -52,3 +52,26 @@ screenshot arose from a stale selection. The selected row was already
 present on all four submissions. The exact pixel comparison covers the
 first standing image. Additional poses, mixed equipment, the other
 capture states and the final Windows render still need comparison.
+
+## Airborne second shot
+
+The X2 USA table at `$2F:A222` points selector `$42` to `$2F:A3C8`
+and buffered selector `$36` to `$2F:A3B4`. Both scripts visit images
+95, 96, 97 and 98. After the deferred entry the successive images last
+2, 5, 2 and 12 ticks. The attack flag is on the first tick of image 97.
+The terminal marker retains image 98.
+
+For these four poses [the X2 native layers](armor-poses/x2-native-layers.json)
+supply the blue player and the arm. The three remaining parts still use
+the authored RGB panel. Across those twelve crops, the ordinary conversion
+dropped 180 brown pixels and assigned 230 whites to the brown slot. The
+X2 mapper now also indexes shared layers for the firing sheets. The
+already indexed layers keep their original loader and pivots.
+
+`X2AirShotArmorTests` loads stage 08 of X3 with the X2 profile. It checks
+both scripts and the actual padded textures against the source pixels
+and palette program `$100` at `$05:B100`. It also checks the native arm
+and all four native parts of image 94 against their indexed artwork.
+The image and palette checks use the packaged assets. They do not certify
+the geometry of those twelve fallback crops against a full-armor PPU
+capture or compare the final DX9 image.

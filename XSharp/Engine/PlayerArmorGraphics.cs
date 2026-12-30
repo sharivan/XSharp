@@ -86,8 +86,21 @@ public abstract partial class BaseEngine
         return true;
     }
 
+    // Shared RGB layers also fill gaps in the native firing sheets. Index each
+    // layer by its equipment family, including when the player uses a mixed set.
+    private SpriteSheet.Frame AddArmorAtlasLayer(SpriteSheet armor, OriginalGame game, Box crop,
+        Box hitbox, Dictionary<int, byte> x2Colors)
+    {
+        var frame = game == OriginalGame.X2 && x2Colors != null
+            ? AddX2AtlasFrame(armor, armor.CurrentTexture, crop, hitbox, x2Colors)
+            : armor.AddFrame(crop, hitbox);
+        frame.SourceBox = crop;
+        return frame;
+    }
+
     internal void BuildNativePlayerArmorGraphics(SpriteSheet armor)
     {
+        var x2Colors = armor.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8 ? PrepareX2AtlasColors() : null;
         foreach (var (pose, box) in NativeArmorPoseAtlas.Poses)
         {
             var blue = armor.AddFrame(box, Consts.HITBOX);
@@ -105,11 +118,7 @@ public abstract partial class BaseEngine
                     continue;
                 foreach (var part in PlayerArmorSlots)
                     if (ArmorSpriteAtlas.TrySource(source, part, game, out var crop, source))
-                    {
-                        var frame = armor.AddFrame(crop, Consts.HITBOX);
-                        frame.SourceBox = crop;
-                        layers.Add((part, game), frame);
-                    }
+                        layers.Add((part, game), AddArmorAtlasLayer(armor, game, crop, Consts.HITBOX, x2Colors));
             }
             nativePlayerArmorFrames[pose] = layers;
         }
@@ -183,13 +192,7 @@ public abstract partial class BaseEngine
             foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body })
                 foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
                     if (ArmorSpriteAtlas.TrySource(frame.SourceBox, part, game, out var box, cell))
-                    {
-                        var image = game == OriginalGame.X2 && x2Colors != null
-                            ? AddX2AtlasFrame(armor, armor.CurrentTexture, box, frame.Hitbox, x2Colors)
-                            : armor.AddFrame(box, frame.Hitbox);
-                        image.SourceBox = box;
-                        layers.Add((part, game), image);
-                    }
+                        layers.Add((part, game), AddArmorAtlasLayer(armor, game, box, frame.Hitbox, x2Colors));
             if (layers.Count == 0)
                 continue;
             playerArmorFrames[frame] = layers;
