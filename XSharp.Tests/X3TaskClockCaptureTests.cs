@@ -30,7 +30,15 @@ public sealed class X3TaskClockCaptureTests
     private sealed record TerrainInput(X3TerrainLookupClock[] Queries, int Other,
         ContactInput[]? Contacts = null, int? Residual = null);
 
-    private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null);
+    private sealed record ChargeCall(X3ChargePaletteClock Before, byte Timer, byte Next, byte? Copied, bool Notify);
+
+    private sealed record FrameCall(X3AnimationTick Before, X3AnimationTick After);
+
+    private sealed record TransferCall(X3PoseTransfer Before, X3PoseTransfer After);
+
+    private sealed record DisplayInput(ChargeCall[] Palette, FrameCall[] Ticks, TransferCall[] Transfers, int Other);
+
+    private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null, DisplayInput? Display = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -66,18 +74,43 @@ public sealed class X3TaskClockCaptureTests
         return (x, y) => (byte)lookup(x, y);
     });
 
-    private static int TerrainWork(TerrainInput terrain, byte[] image)
+    private static int DisplayWork(DisplayInput display, byte[] image)
+    {
+        int clocks = display.Other;
+        foreach (var call in display.Palette)
+        {
+            var visit = call.Before.Advance();
+            Assert.Equal((call.Timer, call.Next, call.Copied, call.Notify),
+                (visit.Timer, visit.Next, visit.Copied, visit.Notify));
+            clocks += visit.CpuMasterCycles;
+        }
+        foreach (var call in display.Ticks)
+        {
+            Assert.Equal(call.After, call.Before.Advance(image.AsSpan(0x3F * 0x8000, 0x8000), out int work));
+            clocks += work;
+        }
+        foreach (var call in display.Transfers)
+        {
+            Assert.Equal(call.After, call.Before.Advance(image.AsSpan(5 * 0x8000, 0x8000), out int work));
+            clocks += work;
+        }
+        return clocks;
+    }
+
+    private static int TerrainWork(TerrainInput terrain, byte[] image, int other)
     {
         int previous = terrain.Other + terrain.Queries.Sum(query => query.CpuMasterCycles);
         if (terrain.Contacts is not { } contacts)
         {
             Assert.Null(terrain.Residual);
-            return previous;
+            Assert.Equal(terrain.Other, other);
+            return other + terrain.Queries.Sum(query => query.CpuMasterCycles);
         }
 
         Assert.NotEmpty(contacts);
         Assert.NotNull(terrain.Residual);
-        int clocks = terrain.Residual.Value + terrain.Queries.Where(q => q.Direct).Sum(q => q.CpuMasterCycles);
+        Assert.Equal(terrain.Residual.Value, other);
+        int clocks = other + terrain.Queries.Where(q => q.Direct).Sum(q => q.CpuMasterCycles);
         var generated = new List<X3TerrainLookupClock>();
         foreach (var call in contacts)
         {
@@ -110,13 +143,15 @@ public sealed class X3TaskClockCaptureTests
         int other = visit.Other;
         if (visit.Sweep is { } pass)
         {
-            int actors = pass.Measured;
+            int actors = pass.Display is { } display
+                ? DisplayWork(display, image)
+                : pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
             if (pass.Terrain is { } terrain)
             {
                 Assert.NotEmpty(terrain.Queries);
-                actors = TerrainWork(terrain, image);
-                Assert.Equal(pass.Measured, actors);
+                actors = TerrainWork(terrain, image, actors);
             }
+            Assert.Equal(pass.Measured, actors);
             other = actors + X3ActorSweepClock.CpuMasterCycles(pass.Visits);
             Assert.Equal(visit.Other, other);
         }

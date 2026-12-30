@@ -44,18 +44,91 @@ def memory(p, start, count):
     return bytes(p._ram.get(0x7E0000 + i, 0) for i in range(start, start + count))
 
 
+class DisplayTrace:
+    """Measure independent script ticks, pose uploads and the player's charge palette."""
+
+    def __init__(self):
+        self.calls = []
+        self.active = None
+
+    @staticmethod
+    def tick(p):
+        d = p.d
+        return dict(Page=d, Timer=p.byte(d+0x13), Pointer=p.word(d+0x14),
+                    Flags=p.byte(d+0x0F), Pose=p.byte(d+0x17))
+
+    @staticmethod
+    def transfer(p, alternate):
+        return dict(Page=p.d, Alternate=alternate, Pose=p.byte(p.d+0x17), Table=p.word(p.d+0x31),
+                    Cursor=p.byte(0xA4), Units=p.byte(0x1F38))
+
+    def observe(self, p, index, pc):
+        if self.calls is None:
+            return
+        if pc in (0x04AF13, 0x04B94A, 0x04BCA2, 0x04BC95):
+            if self.active or p.d > 0x1FCD:
+                self.calls = None
+                return
+            if pc == 0x04AF13:
+                if p.d != 0x09D8 or p.db != 6 or p.p & 0x30 != 0x30:
+                    self.calls = None
+                    return
+                before = dict(Level=p.byte(0xA33), Timer=p.byte(0xA32), Next=p.byte(0xA5A),
+                              Weapon=p.byte(0xA0B), Zero=bool(p.byte(0xA8E)), Chips=p.byte(0x1FD7),
+                              First=p.byte(0xA66), Second=p.byte(0xA67), Saber=p.byte(0xA8F),
+                              Health=p.byte(0x9FF), Logic=p.byte(0x9CC))
+                self.active = index, "Palette", dict(Before=before, Copied=None, Notify=False)
+            elif pc == 0x04B94A:
+                self.active = index, "Ticks", dict(Before=self.tick(p))
+            else:
+                self.active = index, "Transfers", dict(Before=self.transfer(p, pc == 0x04BC95))
+        elif self.active:
+            start, kind, call = self.active
+            if kind == "Palette":
+                if pc == 0x04AF23:
+                    call["Copied"] = p.x
+                if pc == 0x01802B:
+                    call["Notify"] = True
+                if pc != 0x04AF66:
+                    return
+                call.update(Timer=p.byte(0xA32), Next=p.byte(0xA5A))
+            elif kind == "Ticks" and pc == 0x04B9B1:
+                call.update(After=self.tick(p))
+            elif kind == "Transfers" and pc in (0x04BC94, 0x04BD4E):
+                call.update(After=self.transfer(p, call["Before"]["Alternate"]))
+            else:
+                return
+            self.calls.append((start, index+1, kind, call))
+            self.active = None
+
+    def project(self, windows, clocks, other):
+        if not self.calls or self.active:
+            return None
+        result = dict(Palette=[], Ticks=[], Transfers=[])
+        for start, stop, kind, call in self.calls:
+            if not any(a <= start and stop <= b for a, b in windows):
+                return None
+            result[kind].append(call)
+            other -= sum(clocks[start:stop])
+        return dict(result, Other=other)
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
     def __init__(self, cpu):
         super().__init__(cpu)
         self.camera = None
+        self.display = DisplayTrace()
         self.terrain = []
         self.contacts = []
         self.contact = None
 
     def append(self, address):
         p = self.cpu
+        if address in (0x04AF13, 0x04B94A, 0x04BCA2, 0x04BC95, 0x04AF23, 0x01802B,
+                       0x04AF66, 0x04B9B1, 0x04BC94, 0x04BD4E):
+            self.display.observe(p, len(self), address)
         if address == 0xDFC6:
             require(self.camera is None and not p.byte(0x1F2B), "Repeated or gated primary camera")
             self.camera = dict(X=p.word(0x9DD), Y=p.word(0x9E0), PreviousX=p.word(0x9FA),
@@ -160,6 +233,11 @@ class CameraTrace(PlayerTrace):
                     if direct:
                         residual -= sum(clocks[i:self.index(0x04BEBF, i+1)+1])
                 terrain.update(Contacts=[call for _, _, call in self.contacts], Residual=residual)
+        terrain = result.get("Terrain", {})
+        residual = terrain.get("Residual", terrain.get("Other", measured))
+        display = self.display.project(windows, clocks, residual)
+        if display:
+            result["Display"] = display
         return result
 
     def other_work(self, clocks):

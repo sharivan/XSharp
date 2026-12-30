@@ -952,3 +952,53 @@ uses measured prefixes.
 (cd tools/parity && python3 -B -m unittest test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TerrainContactClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Charge palette, animation ticks and pose transfers
+
+The 41 selected visits include 41 calls to `$04:AF13`, 716 animation
+ticks at `$04:B94A` and nine visits to the pose-transfer service. The
+clock uses the saved fields on entry, script records in bank `$3F`
+and transfer tables in bank `$05`. Its inputs contain no expected
+timing or frame index. The comparisons check the timer, script pointer,
+flags, pending pose, transfer cursor, upload budget and palette selector.
+
+The charge timer decrements before testing. A highlighted program
+loads sixteen words through the biased copy at `$01:804A`. Its zero
+companion restores the ordinary program via `$04:B6D6`. Buster and
+Hyper Charge alone check the all-chip override. The stock and health
+gates at `$04:AF42` can also enqueue a notification. These controls
+measure WRAM work with no sound output.
+
+| Input | Ticks | Transfer calls | Palette, ticks and transfers | Still measured |
+| --- | ---: | ---: | ---: | ---: |
+| Frost 722 | 15 | 0 | 4,850 | 85,756 |
+| Frost 732 | 15 | 0 | 4,276 | 88,458 |
+| Frost 733 | 15 | 1 | 15,686 | 88,722 |
+| Frost 735 | 15 | 0 | 4,276 | 88,458 |
+| Frost 789 | 32 | 0 | 12,238 | 154,142 |
+| Frost 827 | 15 | 1 | 15,306 | 103,120 |
+| Frost 2904 | 15 | 0 | 6,046 | 148,740 |
+| Frost 3984 | 19 | 0 | 8,014 | 140,420 |
+| Frost 4354 | 17 | 0 | 11,544 | 111,610 |
+| Catfish Begin 537 | 10 | 0 | 3,630 | 75,510 |
+| Catfish Climb 154 | 7 | 0 | 3,244 | 127,310 |
+
+On 733 the active blink countdown is one, with selector two and
+weapon `$0E`. Restoring the ordinary palette costs 6,102 clocks versus
+222 on 732 and 735. Four additional script advances cost 2,404. One
+of them follows a relative word before the next pose. Two transfer
+records for the player add 3,126 and advance the queue cursor by 16.
+Without these services, all four focused task controls failed.
+
+Together these changes explain 11,410 of the 11,674 additional clocks
+outside camera work. The remaining 264 break down into 56 for the
+call at `$04:809E`, 120 for the eighth steering check at `$01:A7BF`
+and 88 across four pairs of alternating effect slots at `$02:FDE1`.
+Those caller paths remain measured here. The pose service counts
+records and updates queue accounting without reproducing VRAM
+contents. The long control still uses the measured prefix.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ChargePaletteClock|FullyQualifiedName~X3ActorDisplayClock|FullyQualifiedName~X3TaskClockCapture'
+```
