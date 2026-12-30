@@ -79,7 +79,7 @@ public sealed class X2BubbleCrabControlTests
         crab.Advance(room, host);
         crab.Advance(room, host);
         Assert.Equal(Phase.Waiting, crab.State);
-        Assert.DoesNotContain(Event.StageEntry, host.Events);
+        Assert.Equal([Event.LockPlayer, Event.StageEntry], host.Events.TakeLast(2));
         crab.Advance(room with { Waiting = false }, host);
         Assert.Equal(Phase.Drop, crab.State);
         Assert.Equal(0x3D080, crab.X);

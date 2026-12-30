@@ -31,7 +31,7 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
         Engine.PrecacheEntityAssets<OverdriveIce>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
-        Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A, 0x2C);
+        Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A);
     }
 
     public Body Control { get; private set; } = new();
@@ -97,9 +97,7 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
         {
             // $08:F08D steps the hurt animation before $2A:BFCB, including
             // the opening wait. Group $49 script 21 changes image at tick 5.
-            var end = Control.Advance(default(Body.Input) with { DefeatComplete = !X2Dying }, Terrain, NextRandom);
-            if (end.Room == Body.Request.FinishRematch)
-                Engine.PlayNativeMusic(SoundGame, 0x2C);
+            Control.Advance(default(Body.Input) with { DefeatComplete = !X2Dying }, Terrain, NextRandom);
             if (X2Dying) SyncBody();
             else KillOnNextFrame();
             return;

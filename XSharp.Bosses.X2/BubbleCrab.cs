@@ -32,18 +32,24 @@ public sealed class BubbleCrab : X2Maverick, Body.IHost, IDynamicWaterSource, IX
     public bool Rematch { get; set; }
     public override bool ControlsDoorIntroduction => !Rematch;
 
+    // Task $06 continues the enemy and water passes during the death
+    // burst. The player slot has already retired by then. Do not use it
+    // to revoke a room which this live boss already owns.
+    private bool HoldingDeathScene => Engine.Boss == this && Engine.Player is { Dying: true } &&
+        Engine.IsX2RematchRoom(RematchCheckpoint);
+
     // $06:AC44 points to this one camera page. Adjacent rooms can expose
     // the same event column before the player has entered the Crab arena.
     private bool InRematchRoom => Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 12 &&
-        Engine.Camera.LeftTop == new Vector(256, 1024) && Engine.Player is { Alive: true } player &&
-        player.Origin.X >= 256 && player.Origin.X < 512 && player.Origin.Y >= 1024 && player.Origin.Y < 1248;
+        Engine.Camera.LeftTop == new Vector(256, 1024) && (HoldingDeathScene || Engine.Player is { Alive: true } player &&
+        player.Origin.X >= 256 && player.Origin.X < 512 && player.Origin.Y >= 1024 && player.Origin.Y < 1248);
 
     // Admission uses the selected checkpoint and can start while X
     // descends. The previously installed water writer still has its own
     // camera page and lifetime, including after a saved-room restore.
     private bool InRematchEncounter => Engine.IsX2RematchRoom(RematchCheckpoint) &&
         Engine.CurrentCheckpoint is { } point && Engine.Camera.LeftTop == point.CameraPos &&
-        Engine.Player is { Alive: true } player && (player.PlayerSpawning || point.Hitbox.Contains(player.Origin));
+        (HoldingDeathScene || Engine.Player is { Alive: true } player && (player.PlayerSpawning || point.Hitbox.Contains(player.Origin)));
 
     public override bool CanSpawnFromProximity() => base.CanSpawnFromProximity() &&
         (!Rematch || InRematchEncounter && !Engine.BossBattle);
@@ -60,7 +66,6 @@ public sealed class BubbleCrab : X2Maverick, Body.IHost, IDynamicWaterSource, IX
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A);
-        if (Engine.CurrentStage == 12) Engine.PrecacheNativeMusic(OriginalGame.X2, 0x2C);
     }
 
     protected override void OnCreate()
@@ -245,11 +250,6 @@ public sealed class BubbleCrab : X2Maverick, Body.IHost, IDynamicWaterSource, IX
             case Event.ReleasePlayer:
                 if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1A);
                 OnStartBattle();
-                break;
-            case Event.FinishRematch:
-                // $07:CA51 calls $08:E2F1. The placed encounter handler owns
-                // battle release. The fortress track replaces the fading $1A.
-                Engine.PlayNativeMusic(SoundGame, 0x2C);
                 break;
             case Event.ClearSummons: ClearSummons = true; break;
             case Event.CancelClear: ClearSummons = false; break;

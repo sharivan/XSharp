@@ -91,7 +91,10 @@ public abstract partial class BaseEngine
             if (!engine.IsX2RematchRoom(point)) return;
             byte previous = engine.X2RematchMask;
             engine.X2RematchMask |= X2RematchPad.Mask(point);
-            if (!engine.TryReloadRoom(1)) engine.X2RematchMask = previous;
+            if (!engine.TryReloadRoom(1))
+                engine.X2RematchMask = previous;
+            else if (Consts.ENABLE_OST)
+                engine.ResumeStageMusic(OriginalGame.X2, 0x2C);
         }
     }
 }

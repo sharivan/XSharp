@@ -121,8 +121,9 @@ public sealed class BubbleCrabControl
                 }
                 State = Phase.Waiting;
                 host.Notify(Event.LockPlayer);
-                if (!Rematch)
-                    host.Notify(Event.StageEntry);
+                // $07:C0E6 tests the room announcement flag, set in both
+                // the main stage and the fortress after the short reload.
+                host.Notify(Event.StageEntry);
                 return;
             case Phase.Waiting:
                 if (input.Waiting)

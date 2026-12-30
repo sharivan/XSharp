@@ -303,8 +303,10 @@ class X2BossVictory(unittest.TestCase):
                 p.put(BODY + 8, 663, 2)
             p.d = BODY
             p.p |= M | X
-            p.run(0xD211, hooks={0x8457: lambda c: None}, limit=8000)
+            commands = []
+            p.run(0xD211, hooks={0x8457: lambda c: commands.append(c.a & 255)}, limit=8000)
             self.assertIn(0x08E2F1, p.trace)
+            self.assertEqual(commands, [0x2C])
             self.assertIsNone(submission(deepcopy(p)))
             self.assertEqual((p.byte(BODY), p.byte(0x1F36), p.byte(0x1FB4), p.byte(0x1FD9)),
                              (0, 128, 1, 1 << (stage - 1)))
