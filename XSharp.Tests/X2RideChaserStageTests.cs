@@ -1,0 +1,171 @@
+using System.Security.Cryptography;
+using Moq;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Graphics;
+using XSharp.Objects.X2;
+using Xunit;
+
+namespace XSharp.Tests;
+
+[Collection("Engine singleton")]
+public sealed class X2RideChaserStageTests
+{
+    // Index planes for the five pilot images, in mask order 0..15. The bank
+    // contains the rider, helmet variant, arms, legs and torso, in that order.
+    private static readonly string[] PilotHashes =
+    [
+        "0F48ABF20B6DB51D3C6D96A520A826618B0408C02772A27E85C72730CC4532A3",
+        "1286F97921694D130D98055F828DAB46830748D44C2EFA16D32CA4C74999A9FD",
+        "E278CC8E10B2CB3038495D15F53D5760178C93D3E689C624CD1CAD97E6009467",
+        "CE1E6684C4FB0C2B0A47ED3C16A143B69BE7D28CA46E7CC302E9B1FD081A20A5",
+        "C3AE09FFF8377DB9026F745A404ACA1EBEA43859403B507ED9A88D8015155915"
+    ];
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MountedArmorCoversTheHullAndReleasesWhenXJumpsOff(bool turn)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(7, 1);
+        var game = stage.Game;
+        // A legacy package has just the combined vehicle and stock rider.
+        // A missing sheet in a package that declares the bank is a failure.
+        if (typeof(RideChaserPilot).Assembly.GetManifestResourceInfo("Objects/X2/RideChaserPilot.bin") == null)
+        {
+            Assert.Null(RideChaserPilot.Select(game, 104));
+            return;
+        }
+        var pilot = game.GetSpriteSheetByName("X2.RideChaserPilot");
+        Assert.NotNull(pilot);
+        Assert.Equal(25, pilot.FrameCount);
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        game.EquipArmor(ArmorLoadout.FromParts((ArmorParts)15, OriginalGame.X2));
+        for (int tick = 0; tick < 720 && game.Player?.MountedVehicle == null; tick++)
+            stage.Tick(Keys.RIGHT);
+        var x = game.Player;
+        Assert.NotNull(x);
+        var machine = Assert.IsType<RideChaser>(x.MountedVehicle);
+        var frames = Enumerable.Range(0, 25).Select(i => pilot.GetFrame(i).Texture).ToArray();
+        int stop = turn ? 77 : 154;
+        for (int t = 2; t <= stop; t++)
+        {
+            if (t != 2) stage.Tick(turn ? t >= 20 ? Keys.LEFT : Keys.NONE : Keys.RIGHT);
+            Assert.Same(machine, x.MountedVehicle);
+            Assert.True(x.Visible && machine.Visible);
+            if (turn)
+            {
+                Assert.Equal(t < 46 ? Direction.RIGHT : Direction.LEFT, x.Direction);
+                Assert.Equal(t < 70 ? Direction.RIGHT : Direction.LEFT, machine.Direction);
+                if (t is 30 or 53) CheckLayers(game, machine, pilot, frames, 107, t == 30 ? 7 : 10);
+                if (t is 43 or 48) CheckLayers(game, machine, pilot, frames, 108, t == 43 ? 8 : 9);
+            }
+            else
+            {
+                if (t is 2 or 78 or 148) CheckLayers(game, machine, pilot, frames, 104, t == 78 ? 1 : 0);
+                if (t is 53 or 70 or 121) CheckLayers(game, machine, pilot, frames, 106, t == 70 ? 2 : 1);
+                if (t is 61 or 129) CheckLayers(game, machine, pilot, frames, 105, 2);
+            }
+        }
+
+        stage.Tick(Keys.UP | Keys.JUMP);
+        Assert.Null(x.MountedVehicle);
+        Assert.Null(game.SelectPlayerPoseEffect(x));
+        Assert.True(x.Visible);
+        var free = Draw(game);
+        Assert.DoesNotContain(free, draw => frames.Contains(draw.Arguments[0]));
+        Assert.Equal("X", x.SpriteSheetName);
+        Assert.Equal(4, free.Count(draw => ReferenceEquals(draw.Arguments[1], x.Palette)));
+    }
+
+    private static IInvocation[] Draw(BaseEngine game)
+    {
+        var mock = Mock.Get(game);
+        mock.Invocations.Clear();
+        game.DrawWorldActors(0);
+        game.DrawWorldActors(1);
+        return mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+    }
+
+    private static void CheckLayers(BaseEngine game, RideChaser machine, SpriteSheet pilot, ITexture[] frames, int image, int hullFrame)
+    {
+        var x = game.Player;
+        Assert.NotNull(x);
+        var clock = x.X2ScenePresentation;
+        Assert.True(clock.HasValue);
+        Assert.Equal(image, (int)clock.Value.Image);
+        Assert.Equal(machine.PixelOrigin, x.PixelOrigin);
+        var palette = Enumerable.Range(1, 15).ToDictionary(i => pilot.CurrentPalette.GetColor(i).ToBgra(), i => (byte)i);
+        palette[0] = 0;
+        Assert.Equal(hullFrame, machine.CurrentAnimation.CurrentFrame);
+        var hull = machine.SpriteSheet.GetFrameSequence("Original")[hullFrame].Texture;
+        var strip = new byte[16 * 64 * 80];
+        for (int mask = 0; mask < 16; mask++)
+        {
+            game.EquipArmor(ArmorLoadout.FromParts((ArmorParts)mask, OriginalGame.X2));
+            var draws = Draw(game);
+            var chassis = Assert.Single(draws, call => ReferenceEquals(call.Arguments[0], hull));
+            var layers = draws.Where(call => frames.Contains(call.Arguments[0])).ToArray();
+            int n = image - 104;
+            var expected = new List<ITexture> { frames[n + ((mask & 1) != 0 ? 5 : 0)] };
+            if ((mask & 4) != 0) expected.Add(frames[10 + n]);
+            if ((mask & 8) != 0) expected.Add(frames[15 + n]);
+            if ((mask & 2) != 0) expected.Add(frames[20 + n]);
+            Assert.Equal(expected, layers.Select(c => (ITexture)c.Arguments[0]));
+            Assert.True(Array.IndexOf(draws, chassis) < Array.IndexOf(draws, layers[0]));
+            Assert.All(layers, call => Assert.Same(x.Palette, call.Arguments[1]));
+            if (mask == 15) CheckDepth(game, chassis, layers, image);
+            var plane = X2IndexedActorPlane.Compose(game, layers);
+            int left = (x.PixelOrigin.X - game.Camera.Left).Floor();
+            int top = (x.PixelOrigin.Y - game.Camera.Top).Floor();
+            for (int y = 0; y < 80; y++)
+            for (int u = 0; u < 64; u++)
+            {
+                int screenX = left + (x.Direction == Direction.RIGHT ? u - 32 : 31 - u);
+                strip[(mask * 80 + y) * 64 + u] = palette[plane[(top + y - 64) * 256 + screenX]];
+            }
+        }
+        Assert.Equal(clock, x.X2ScenePresentation);
+        Assert.Equal(PilotHashes[image - 104], Convert.ToHexString(SHA256.HashData(strip)));
+    }
+
+    // Visible contributions from front to back (body, legs, arms, pilot).
+    // The central turn pose still submits its completely transparent legs.
+    private static readonly int[][] VisibleBySlot =
+    [
+        [102, 109, 44, 158],
+        [125, 110, 32, 139],
+        [121, 110, 48, 137],
+        [30, 43, 74, 174],
+        [56, 0, 74, 165]
+    ];
+
+    private static void CheckDepth(BaseEngine game, IInvocation hull, IInvocation[] layers, int image)
+    {
+        var plane = X2IndexedActorPlane.Compose(game, [hull, ..layers]);
+        var occupied = new bool[plane.Length];
+        int rank = 0;
+        foreach (var layer in layers.Reverse().Append(hull))
+        {
+            var samples = X2IndexedActorPlane.Compose(game, layer);
+            int visible = 0;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                if (samples[i] == 0 || occupied[i]) continue;
+                Assert.Equal(samples[i], plane[i]);
+                occupied[i] = true;
+                visible++;
+            }
+            if (rank < 4)
+                Assert.Equal(VisibleBySlot[image - 104][rank++], visible);
+            else
+                Assert.True(visible > 0);
+        }
+    }
+}
