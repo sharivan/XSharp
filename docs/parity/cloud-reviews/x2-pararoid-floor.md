@@ -54,6 +54,26 @@ arm in 56. Across the selection there are 994 points with distinguishable
 colors in that order. The separate [assembly order checks](x2-pararoid-presentation.md)
 also exercise a turn and both facings.
 
+## Draws in the packaged stage
+
+The [stage test](../../../XSharp.Tests/X2PararoidStageCompositionTests.cs)
+enters the first room from checkpoint 1 under ordinary input. On landing
+the submitted image has 401 opaque pixels and the upper foreground hides
+18. It then checks both actor passes and the foreground atlas after a turn.
+The clock below starts when input resumes. It is local to XSharp.
+
+| Update | Facing | Seven parts, opaque | Plate over rear arm, different inks | Still visible | Sample point, plate / arm |
+|---:|---|---:|---:|---:|---|
+| 0 | Left | 2,981 | 50 | 4 | (183,188), 14 / 15 |
+| 264 | Right | 3,199 | 33 | 33 | (230,151), 2 / 15 |
+
+The expected masks combine separately decoded cells at the measured
+displacements in a 128 × 128 window centered on the chassis. The test
+compares palette indices across that window before the floor, then
+counts visible overlaps after the foreground and upper actors. This
+checks the two sampled combinations in the host, including the turn.
+It does not equate elapsed input ticks with the original producer numbers.
+
 ## An earlier chassis slot
 
 The type-three pass at $00:D1C1 walks increasing addresses. A recycled
