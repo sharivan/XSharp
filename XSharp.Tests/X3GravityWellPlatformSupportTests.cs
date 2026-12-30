@@ -106,22 +106,67 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(38, 0, true, 0)]   // Shared X and Y edges.
-    [InlineData(39, 0, false, 0)]
-    [InlineData(0, -1, false, 0)]
-    [InlineData(0, 1, true, -1)]
-    [InlineData(0, 6, true, -2)]   // $04:C034 caps depth at three before decrement.
-    [InlineData(0, 7, false, 0)]   // Depth eight leaves the support path.
-    [InlineData(0, 58, false, 0)]  // Underside.
-    public void X3GravityWellPlatformSupportUsesOnlyTheTopFace(int dx, int dy, bool supported, int correction)
+    [InlineData(-39, 0, 0, 0, Direction.NONE)]
+    [InlineData(-38, 0, 0, 0, Direction.RIGHT)]
+    [InlineData(-37, 0, -1, 0, Direction.RIGHT)]
+    [InlineData(-32, 0, -6, 0, Direction.RIGHT)]
+    [InlineData(38, -29, 0, 0, Direction.DOWN)]
+    [InlineData(39, -29, 0, 0, Direction.NONE)]
+    [InlineData(0, -28, 0, -1, Direction.DOWN)]
+    [InlineData(0, -30, 0, 0, Direction.NONE)]
+    [InlineData(0, -29, 0, 0, Direction.DOWN)]
+    [InlineData(0, -23, 0, -2, Direction.DOWN)]
+    [InlineData(0, -22, -6, 0, Direction.RIGHT)]
+    [InlineData(0, 0, -6, 0, Direction.RIGHT)]
+    [InlineData(0, 24, -6, 0, Direction.RIGHT)]
+    [InlineData(0, 25, 0, 3, Direction.UP)]
+    [InlineData(0, 29, 0, 3, Direction.UP)]
+    [InlineData(0, 30, 0, 2, Direction.UP)]
+    [InlineData(0, 31, 0, 1, Direction.UP)]
+    [InlineData(0, 32, 0, 0, Direction.NONE)]
+    [InlineData(1, 0, 6, 0, Direction.LEFT)]
+    [InlineData(32, 0, 6, 0, Direction.LEFT)]
+    [InlineData(37, 0, 1, 0, Direction.LEFT)]
+    [InlineData(38, 0, 0, 0, Direction.LEFT)]
+    [InlineData(39, 0, 0, 0, Direction.NONE)]
+    public void X3GravityWellPlatformSupportUsesOnlyTheTopFace(int x, int y,
+        int dx, int dy, Direction blocked)
     {
         var (player, platform) = PrepareStationaryGravitySupport();
         StepGravityPlatform(platform);
-        var origin = new Vector(120.875 + dx, 99.25 + dy);
-        player.Origin = origin;
+        // $04:BFAE floors both origins. The upper seven depths ride.
+        // At depth eight the center uses the left displacement branch.
+        foreach (double vy in new[] { -1.25, 0, 0.75 })
+        {
+            player.Origin = platform.Origin + new Vector(x + 0.875, y + 0.25);
+            player.Velocity = (1.25, vy);
+            var expected = player.Origin + new Vector(dx, dy);
+            StepGravityPlatform(platform);
+            Assert.Equal(expected, player.Origin);
+            Assert.Equal(new Vector(1.25, vy), player.Velocity);
+            Assert.Equal(blocked, GravityPlatformContact(player));
+            Assert.Equal(Direction.NONE, platform.GetPlayerSolidContact(player).WallJumpSide);
+        }
+
+        player.Origin = (40, 80);
         StepGravityPlatform(platform);
-        Assert.Equal(supported ? Direction.DOWN : Direction.NONE, GravityPlatformContact(player));
-        Assert.Equal(origin + new Vector(0, correction), player.Origin);
+        Assert.Equal(Direction.NONE, GravityPlatformContact(player));
+    }
+
+    [Theory]
+    [InlineData(-32, 0, Direction.RIGHT)]
+    [InlineData(32, 0, Direction.LEFT)]
+    [InlineData(0, 31, Direction.UP)]
+    public void X3GravityPlatformClearsObstructionsOnNoClip(int dx, int dy, Direction side)
+    {
+        var (player, platform) = PrepareStationaryGravitySupport();
+        StepGravityPlatform(platform);
+        player.Origin = platform.Origin + new Vector(dx, dy);
+        StepGravityPlatform(platform);
+        Assert.Equal(side, GravityPlatformContact(player));
+        player.NoClip = true;
+        StepGravityPlatform(platform);
+        Assert.Equal(Direction.NONE, GravityPlatformContact(player));
     }
 
     [Fact]

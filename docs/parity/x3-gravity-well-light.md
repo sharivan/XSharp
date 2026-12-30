@@ -43,3 +43,30 @@ reader can compare the draw bit and the three script fields on a
 hidden slot. The test deliberately leaves other work separate,
 including charged motion, ride contact, native pass admission and
 the order of overlapping pieces on the Windows renderer.
+
+## Blocking faces and rider selection
+
+The idle collision at `$01:CC73` calls `$04:BFAE` with the platform
+rectangle at `$06:C5D4`. The ride bit and blocking faces serve different
+purposes. With the standing player box `$06:B404`, the shared horizontal
+edge at 38 pixels blocks movement even with zero correction. At 39 it
+does nothing. Seven pixels of penetration at the top still allow a ride
+and correct Y by up to two pixels. At depth eight the same overlap
+pushes sideways, up to six pixels. The center tie pushes left.
+The lower face pushes down one to three pixels. Preserve the fractional
+positions and velocity on all paths.
+
+The former top-only response lost those side and ceiling contacts.
+Only a rider receives the platform displacement. A blocked side does
+not grant a wall jump. Clear stale contacts before the next visit,
+including after an exit or when the player disables collision. The
+named snapshot field defaults to no obstruction for older snapshots.
+
+Run `python3 -B -m unittest test_x3_gravity_platform_edges` from
+`tools/parity` with the private X3 image. The controls save the
+platform's previous position as the dispatcher does. Vary that position
+to check carry separately, and repeat the edges at three signed
+vertical speeds. The managed `X3GravityWellPlatformSupportTests`
+also exercise the order of contact and motion during a charged rise,
+hold and descent. These synthetic contacts do not establish a new
+visible discrepancy in the retained offscreen owner.

@@ -21,6 +21,7 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
     [NamedSnapshotOnly] private bool initialized;
     [NamedSnapshotOnly] private bool suspended;
     [NamedSnapshotOnly] private EntityReference<Player> rider;
+    [NamedSnapshotOnly] private Direction blockedFace;
     [NamedSnapshotOnly] private EntityReference<X3GravityWellWeapon> field;
     [NamedSnapshotOnly] private Motion motion;
     [NamedSnapshotOnly] private int hold;
@@ -61,6 +62,7 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
         restingVelocity = Vector.NULL_VECTOR;
         initialized = suspended = false;
         rider = null;
+        blockedFace = Direction.NONE;
         field = null;
         hold = 0;
         motion = Motion.Rest;
@@ -101,8 +103,12 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
         Animating = false;
     }
 
-    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
-        new(player != null && rider?.Target == player ? Direction.DOWN : Direction.NONE);
+    public PlayerSolidContact GetPlayerSolidContact(Player player)
+    {
+        if (player == null) return default;
+        if (rider?.Target == player) return new(Direction.DOWN);
+        return ReferenceEquals(Engine.Player, player) ? new(blockedFace) : default;
+    }
 
     internal void BindGravityWell(X3GravityWellWeapon source)
     {
@@ -124,6 +130,7 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
         base.OnThink();
         if (Engine.Paused) return;
         rider = null;
+        blockedFace = Direction.NONE;
         if (suspended || UseX3CameraEventSlot && CameraEventSlotAddress == 0) return;
         if (motion == Motion.Rest && (Origin != restingOrigin || Velocity != restingVelocity))
         {
@@ -231,8 +238,15 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
             unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()), new(0, 0, 32, 16),
             unchecked((ushort)x), unchecked((ushort)y), target);
         var step = X3CapsuleCollisionControl.Resolve(overlap, suppressCrush: true);
-        if (!step.Rider) return;
-        if (step.DeltaY != 0) player.Origin += (0, step.DeltaY);
-        rider = Engine.Entities.GetReferenceTo(player);
+        // $04:BFAE also corrects the sides and underside. These contacts
+        // block movement without granting wall jumps or a ride on the next
+        // lift step. Preserve both fractional bytes and the player's speed.
+        if (step.DeltaX != 0 || step.DeltaY != 0)
+            player.Origin += (step.DeltaX, step.DeltaY);
+        if (step.Rider) rider = Engine.Entities.GetReferenceTo(player);
+        else blockedFace = step.PlayerFlags switch
+        {
+            1 => Direction.RIGHT, 2 => Direction.LEFT, 8 => Direction.UP, _ => Direction.NONE
+        };
     }
 }
