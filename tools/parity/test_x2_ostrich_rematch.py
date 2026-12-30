@@ -109,9 +109,14 @@ class X2OstrichRematch(unittest.TestCase):
 
     def check_opening(self, p):
         changes, samples, gains = [], {}, []
+        first_visible = {}
         for t in range(490):
             route.play(p)
             self.assertEqual(p.byte(0x09CC), (142 + t) & 255)
+            for d in (0x0D18, 0x0D58, 0x0D98):
+                if p.byte(d) and p.byte(d + 14) & 128:
+                    first_visible.setdefault(d, t)
+                    self.assertEqual((0x35, 4), (p.byte(d + 10), p.byte(d + 18)), (t, d))
             state = tuple(p.byte(a) for a in (0xD19, 0xD1A, 0xD1B))
             if not changes or state != changes[-1][1]:
                 changes.append((t, state, p.word(0xD1D), p.word(0xD20)))
@@ -127,6 +132,7 @@ class X2OstrichRematch(unittest.TestCase):
                                   0x08E851, 0x08E91A, 0x08DD02, 0x08EB15, 0xE166, 0xD25A, 0xD708)),
                               tuple(v for a, v in p.writes if a & 65535 == 0xD3F),
                               tuple(v for a, v in p.writes if a & 65535 == 0x6626))
+        self.assertEqual({0x0D58: 34, 0x0D98: 125, 0x0D18: 207}, first_visible)
         self.assertEqual(changes[:11], [
             (0, (0, 0, 0), 1576, 1932), (32, (0, 2, 0), 1576, 1932),
             (33, (0, 6, 2), 1408, 1936), (206, (0, 6, 4), 1714, 1791),

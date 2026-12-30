@@ -39,6 +39,23 @@ public abstract partial class Sprite
         if (ObjectSubmissionIndex is int slot && other.ObjectSubmissionIndex is int previous)
             return slot >= previous;
 
+        // X2 $00:CFA1..D20C scans each pool in ascending address order.
+        // A newly allocated low slot can be submitted before an older high
+        // one. Across pools the order can change (notably for Strike Chain).
+        if (Engine?.CurrentGame == Content.OriginalGame.X2 &&
+            CameraEventSlotAddress >= 0x0D18 && other.CameraEventSlotAddress >= 0x0D18)
+        {
+            foreach (var pool in Parity.X2SceneMemory.Pools)
+            {
+                if (CameraEventSlotAddress < pool.Start || CameraEventSlotAddress >= pool.End) continue;
+                if (other.CameraEventSlotAddress >= pool.Start && other.CameraEventSlotAddress < pool.End &&
+                    (CameraEventSlotAddress - pool.Start) % pool.Stride == 0 &&
+                    (other.CameraEventSlotAddress - pool.Start) % pool.Stride == 0)
+                    return CameraEventSlotAddress >= other.CameraEventSlotAddress;
+                break;
+            }
+        }
+
         // The X3 enemy dispatch walks $0D18..$1098 in address order.
         // Reusing a low slot can insert a new actor ahead of a surviving one.
         if (Engine?.CurrentGame == Content.OriginalGame.X3 &&

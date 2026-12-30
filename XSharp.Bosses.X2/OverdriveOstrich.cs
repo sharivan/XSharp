@@ -16,6 +16,9 @@ namespace XSharp.Bosses.X2;
 public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
 {
     public override byte RematchCheckpoint => 8;
+    // $08:E818, $F160 and $F2C9 all submit through list 4. This
+    // orders both projections and the body behind X in either room.
+    protected override byte? OriginalObjectQueue => 4;
     // $08:E7F1 selects mode two on admission. The approach passes
     // above BG2 and behind BG1 until the primary body takes over.
     bool IX2OstrichArena.InterleaveMaps => !Rematch && Control.Mode >= Body.State.Approach;

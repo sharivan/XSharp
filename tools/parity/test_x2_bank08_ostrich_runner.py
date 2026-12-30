@@ -196,6 +196,22 @@ class X2Bank08OstrichRunner(unittest.TestCase):
             else:
                 self.assertEqual(SETUP, rows[0]["mode"])
 
+    def test_each_visible_projection_uses_the_queue_behind_x(self):
+        for returning in (None, 6000, 6368):
+            with self.subTest(returning=returning):
+                p = runner_start(self.image, returning=returning)
+                runner, jumper = BODY + 64, BODY + 128
+                seen = set()
+                for t in range(330):
+                    commands = runner_turn(p, t)
+                    for d in (runner, jumper):
+                        if p.byte(d) and p.byte(d + 14) & 128:
+                            self.assertEqual(4, p.byte(d + 18), (t, d))
+                            seen.add(d)
+                    if runner_row(p, t, BODY, runner, jumper, commands)["consumed"]:
+                        break
+                self.assertEqual({runner, jumper}, seen)
+
     def test_return_runner_uses_directional_crossing_and_reloads_current_player_x(self):
         for x, right, transfer, crossing, projection in ((6000, 1, 179, 6176, 6168), (6368, 0, 180, 6174, 6182)):
             rows = runner_samples(self.image, returning=x)
