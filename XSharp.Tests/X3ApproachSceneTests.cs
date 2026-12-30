@@ -98,6 +98,21 @@ public sealed class X3ApproachSceneTests
         for (int t = 0; t < 4; t++) stage.Tick();
         stage.Tick(Keys.SHOT);
         Assert.True(player.Shooting);
+        var normal = body.Palette;
+        for (int t = 0; t < 25 && body.Health == 32; t++) stage.Tick();
+        Assert.InRange(body.Health.Floor(), 1, 31);
+        Assert.Equal(60, body.Control.Flash);
+        Assert.NotSame(normal, body.Palette);
+        for (int t = 1; t <= 60; t++)
+        {
+            stage.Tick();
+            Assert.Equal(60 - t, body.Control.Flash);
+            bool flash = t < 60 && (player.X3LogicCounter & 2) == 0;
+            Assert.Equal(flash, body.OriginalObjectPalette == 0);
+            Assert.Equal(flash, body.Palette != normal);
+        }
+        stage.Tick(Keys.SHOT);
+        Assert.True(player.Shooting);
         player.Hurt(body, 32);
         bool walked = false;
         for (int i = 0; i < 600 && Window() == null; i++)

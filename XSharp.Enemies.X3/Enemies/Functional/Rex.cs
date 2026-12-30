@@ -28,7 +28,18 @@ public sealed class Rex : ProjectionActor, IX3WeaponTarget
         actor.Control.RestrictEnemies;
     public override OriginalGame SoundGame => OriginalGame.X3;
     public override byte? OriginalObjectPriority => 2;
-    public override byte? OriginalObjectPalette => (Control.Flash & 1) != 0 || received ? (byte)0 : (byte)4;
+    // $3C:CB25 uses $02:DF64. $CB68 forces the hit palette on contact.
+    private bool Flashing => Health > 0 && (received || Control.Flash > 0 &&
+        ((Engine.Player?.X3LogicCounter ?? (byte)Engine.FrameCounter) & 2) == 0);
+
+    public override byte? OriginalObjectPalette => Flashing ? (byte)0 : (byte)4;
+
+    public override Palette Palette
+    {
+        get => Flashing ? Engine.GetPaletteByName("flashingPalette") ?? base.Palette : base.Palette;
+        set => base.Palette = value;
+    }
+
     protected override byte? OriginalObjectQueue => 6;
     protected override bool UsesSingleHitFlash => false;
     bool IX3WeaponTarget.ActiveForTargeting => CheckTouchingEntities;
