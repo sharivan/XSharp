@@ -91,12 +91,7 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
             case X2RightodLightning lightning when ownedSlots != null:
                 pool = "enemy";
                 dispatch = 0x2B;
-                controller = new
-                {
-                    step = lightning.WaitKnown ? lightning.Step : (byte?)null,
-                    remaining = lightning.WaitKnown && lightning.Step == 2 ? lightning.Remaining : (byte?)null,
-                    lightning.Skipped
-                };
+                controller = lightning.DescribeLightning();
                 break;
             case X2WeatherHelper helper when ownedSlots != null:
                 controller = new { owner = helper.OwnerSlot, helper.Response };
@@ -186,6 +181,9 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
 
         switch (actor)
         {
+            case Rightod receiver:
+                var marker = receiver.Marker;
+                return new { marker.Marked, marker.Block, marker.Reload, marker.Divider };
             case GasPipe pipe:
                 return new
                 {

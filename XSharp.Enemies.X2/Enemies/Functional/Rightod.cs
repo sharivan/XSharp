@@ -21,6 +21,22 @@ public sealed class Rightod : ContentEnemy
     private RightodMotion motion = new();
     private bool sweepFloor;
     private Keys previousDirections;
+    [XSharp.Serialization.NamedSnapshotOnly] private RightodMarker marker;
+    internal RightodMarker Marker => marker;
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort nativeAddress;
+    public override bool UpdateAfterCamera => nativeAddress != 0;
+    public override int ControllerPriority => nativeAddress == 0 ? base.ControllerPriority : (nativeAddress - 0xD18) / 64;
+    protected override byte? OriginalObjectQueue => nativeAddress == 0 ? base.OriginalObjectQueue : (byte)4;
+    protected override int? ObjectSubmissionIndex => nativeAddress == 0 ? null : nativeAddress;
+    internal void MarkForLightning()
+    {
+        // Pre-marker named snapshots do not include the three counters.
+        if (marker.Block == 0) marker.Start();
+        marker.Marked = true;
+    }
+    public override byte? OriginalObjectPriority => nativeAddress == 0 ? base.OriginalObjectPriority : (byte)2;
+    public override byte? OriginalObjectPalette => marker.Masked || PaletteName == "flashingPalette"
+        ? (byte)0 : nativeAddress == 0 ? base.OriginalObjectPalette : (byte)7;
 
     [Precache]
     internal static void Precache()
@@ -39,6 +55,9 @@ public sealed class Rightod : ContentEnemy
     protected override void OnSpawn()
     {
         motion = new();
+        marker.Start();
+        var dispatcher = Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault();
+        nativeAddress = dispatcher?.WeatherSlot(this) ?? 0;
         base.OnSpawn();
         previousDirections = Keys.NONE;
         sweepFloor = false;
@@ -101,6 +120,11 @@ public sealed class Rightod : ContentEnemy
         previousDirections = directions;
         CheckCollisionWithWorld = sweepFloor;
         Velocity = motion.Moving ? motion.Velocity : Vector.NULL_VECTOR;
+        if (marker.Masked && PaletteName == "flashingPalette")
+            PaletteName = Data.Key;
+        marker.Visit();
+        if (marker.Masked && Engine.GetPaletteByName("flashingPalette") != null)
+            PaletteName = "flashingPalette";
         DisplayPose();
     }
 

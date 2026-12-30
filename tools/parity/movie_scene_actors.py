@@ -115,6 +115,7 @@ class ActorComparison:
         self.x3 = game == 'x3'
         self.order = SubmissionOrder(game)
         self.related = getattr(self.layout, 'related_measurements', None)
+        self.link_images = getattr(self.layout, 'linked_images', None)
         self.observer = observer
         self.managed = Counter()
         self.states = 0
@@ -135,6 +136,7 @@ class ActorComparison:
     def observe(self, frame, actors, memory, player=None):
         require(frame == self.states and len(memory) == 8192, 'Expected the next complete actor state')
         self.order.begin(frame, memory, player)
+        images = self.link_images(actors, claims) if self.link_images else {}
         links = defaultdict(list)
         for key, actor in actors.items():
             state = actor['state']
@@ -160,10 +162,10 @@ class ActorComparison:
         for address, (name, size) in self.slots.items():
             owners = links.get(address, ())
             if memory[address] or owners:
-                self._observe_slot(frame, name, address, memory[address:address+size], owners, memory, links)
+                self._observe_slot(frame, name, address, memory[address:address+size], owners, memory, links, images)
         self.states += 1
 
-    def _observe_slot(self, frame, name, address, slot, owners, memory, links):
+    def _observe_slot(self, frame, name, address, slot, owners, memory, links, images):
         pool = self.pools[name]
         context = dict(frame=frame, pool=name, address=address,
                        nativeSelector=slot[10] if slot[0] else None)
@@ -199,10 +201,16 @@ class ActorComparison:
                     # Only ordinary object slots carry the common +$11 attributes.
                     # Exclude event records and the specialized early X2/X3 pools.
                     # Preserve older actor reports without drawing metadata.
-                    if 'draw' in actor and actor['visible'] is not None and name in (
+                    # A linked visual supplies drawing metadata only. The slot,
+                    # selector, simulation fields and census stay with the owner.
+                    visual = actor
+                    if key in images:
+                        visual = images[key]
+                        fields.update(self.layout.image_measurements(visual, slot))
+                    if visual and 'draw' in visual and visual['visible'] is not None and name in (
                             'enemy', 'shot', 'child', 'item', 'weapon', 'projectile', 'stage', 'effect'):
-                        fields['objPriority'] = obj_priority(actor, slot, x3=self.x3)
-                        self.order.add(frame, memory, address, actor, fields['objPriority'])
+                        fields['objPriority'] = obj_priority(visual, slot, x3=self.x3)
+                        self.order.add(frame, memory, address, visual, fields['objPriority'])
                     # Some controllers retain a reference to another pool. Resolve it only
                     # after the current row's active claims and selector have been checked.
                     if self.related is not None:

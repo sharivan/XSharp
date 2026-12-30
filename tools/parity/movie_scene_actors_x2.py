@@ -49,6 +49,8 @@ WEATHER = GAMEPLAY + 'WeatherSelectionController'
 WIND = X2 + 'X2WeatherHelper'
 OBSERVER = X2 + 'X2RightodObserver'
 LIGHTNING = X2 + 'X2RightodLightning'
+RIGHTOD = X2 + 'Rightod'
+LIGHTNING_TAIL = X2 + 'X2RightodTrail'
 VOLCANO_TRANSFER = X2 + 'X2VolcanoTransfer'
 BEETRON = X2 + 'Beetron'
 BEETRON_LINK = X2 + 'X2BeetronCompanion'
@@ -84,6 +86,46 @@ STATIC = {
 }
 
 
+def linked_images(actors, claims):
+    """Join a logical $2B to one live image without transferring slot ownership."""
+    owners = {}
+    for key, actor in actors.items():
+        if actor['type'] != LIGHTNING:
+            continue
+        control = (actor.get('nativeActor') or {}).get('controller') or {}
+        if 'imageIndex' in control and (control['imageIndex'] is not None or control.get('drawRequested') is True):
+            owners[key] = control['imageIndex']
+    if not owners:
+        return {}
+
+    candidates = {}
+    for actor in actors.values():
+        index = actor.get('index')
+        if type(index) is int and index >= 0:
+            candidates[index] = None if index in candidates else actor
+
+    links = dict.fromkeys(owners)
+    unique = {}
+    for key, index in owners.items():
+        if type(index) is int:
+            unique[index] = None if index in unique else key
+    for index, key in unique.items():
+        image = candidates.get(index)
+        if key is None or image is None or image['type'] != X2 + 'X2RightodBoltImage' or claims(image):
+            continue
+        state = image['state']
+        if state['alive'] and not state['spawning'] and not state.get('removing'):
+            links[key] = image
+    return links
+
+
+def image_measurements(image, slot):
+    if image is None:
+        return dict(lightningImage=(bool(slot[14] & 128), None), lightningImagePosition=(None, None))
+    return dict(lightningImage=(bool(slot[14] & 128), image['visible']),
+                lightningImagePosition=position(image, slot))
+
+
 def dispatch(pool, actor):
     """Use a reviewed adapter or the original X2 roster ID. Do not infer IDs from slot contents."""
     kind = actor['type']
@@ -97,6 +139,9 @@ def dispatch(pool, actor):
         expected = ('weapon', 0x1D) if kind == PURPLE else ('pool0B48', 5)
         selector = details.get('dispatch')
         return selector if type(selector) is int and (pool, selector) == expected else None
+    if pool == 'stage' and kind == LIGHTNING_TAIL:
+        selector = details.get('dispatch')
+        return 0x0A if details.get('pool') == pool and type(selector) is int and selector == 0x0A else None
     if pool == 'stage' and kind == LIFE_UP:
         # A dropped extra life has a different creator. Only the placement
         # adapter can establish that this is the family-zero $04 path.
@@ -389,11 +434,42 @@ def measurements(pool, actor, slot):
     # lightning share a placement but have independent gates and lifetimes.
     if kind == OBSERVER:
         return dict(initialized=(slot[1] != 0, actor['state']['alive'] and not actor['state']['spawning']))
+    if pool == 'stage' and kind == LIGHTNING_TAIL:
+        fields = dict(position=position(actor, slot), ordinal=(slot[11], control.get('ordinal')),
+                      initialized=(slot[1] == 2, control.get('started')))
+        if slot[1] == 2:
+            fields.update(velocity=velocity(actor, slot), animationFrame=(slot[23] & 127, control.get('pose')),
+                          animationRemaining=(slot[19], control.get('duration')),
+                          drawRequested=(bool(slot[14] & 128), actor['visible']))
+        return fields
     if kind == LIGHTNING:
-        waiting = slot[1] == 2 and slot[2] == 0 and slot[3] in (0, 2)
-        return dict(lightningSkip=(slot[0x37], flag_byte(control.get('skipped'))),
-                    lightningStep=(slot[3] if waiting else None, control.get('step')),
-                    lightningWait=(slot[0x33] if waiting and slot[3] == 2 else None, control.get('remaining')))
+        waiting = slot[1] == 2 and slot[2] == 0 and slot[3] in (0, 2, 4)
+        fields = dict(lightningSkip=(slot[0x37], flag_byte(control.get('skipped'))),
+                      lightningStep=(slot[3] if waiting else None, control.get('step')),
+                      lightningWait=(slot[0x33] if waiting and slot[3] == 2 else None, control.get('remaining')))
+        # Older wait-only traces did not publish the attack or the distance.
+        if 'phase' in control:
+            active = slot[1] == 2
+            attack = active and slot[2] in (2, 4, 6)
+            chosen = attack and (slot[2] != 4 or slot[3] >= 2)
+            distance = word(slot, 0x38) if chosen else None
+            target = word(slot, 0x3A) if chosen and distance < 0x7FFF else None
+            hold = attack and slot[2] in (2, 6) and slot[3] == 4
+            fields.update(lightningPhase=(slot[2] if active else None, control.get('phase')),
+                          lightningAttackStep=(slot[3] if attack else None, control.get('attackStep')),
+                          lightningDistance=(distance, control.get('distance')),
+                          lightningTarget=(target, control.get('target')),
+                          lightningHold=(slot[0x35] if hold else None, control.get('hold')))
+            # $02:C938 still submits the newly entered impact marker.
+            # On the next visit +$14 and +$17 hold the old script only.
+            if ('animationFrame' in control and active and not slot[0x37] and
+                    (slot[2] == 4 and slot[3] in (4, 6) or slot[2:4] == bytes((6, 0)))):
+                fields.update(animation(slot, control))
+                fields.update(position=position(actor, slot),
+                              lightningVelocity=(int.from_bytes(slot[28:30], 'little', signed=True),
+                                                 control.get('verticalSpeed')),
+                              drawRequested=(bool(slot[14] & 128), control.get('drawRequested')))
+        return fields
     # X2 US $07:F6C9 and $08:FD4C. Both logical actors use selector
     # $19 in different pools. Neither uses its recycled position for motion.
     if kind == WEATHER:
@@ -419,6 +495,14 @@ def measurements(pool, actor, slot):
     if kind == PALETTE:
         return palette(actor, slot, compare_phase=True)
     fields = dict(position=position(actor, slot))
+    if pool == 'enemy' and kind == RIGHTOD and 'marked' in control:
+        # $02:C5FF can run even when the hatchling isn't the current target.
+        # The four bytes become meaningful only after $02:C16E setup.
+        live = slot[1] == 2
+        fields.update(lightningMarked=(slot[0x3B] if live else None, flag_byte(control.get('marked'))),
+                      lightningBlock=(slot[0x3C] if live else None, control.get('block')),
+                      lightningReload=(slot[0x3D] if live else None, control.get('reload')),
+                      lightningDivider=(slot[0x3E] if live else None, control.get('divider')))
     if pool == 'enemy' and kind == TUBAMAIL:
         # Before $08:FA16 the countdown can still belong to the launch.
         # Historical traces never published the fall controller.

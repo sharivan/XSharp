@@ -41,7 +41,7 @@ public sealed class X2RightodObserver : Entity, IX2CameraEffectPlacement
 }
 
 /// <summary>X2 USA $02:C866. The non-drawing wait precedes targeting and strike movement.</summary>
-public sealed class X2RightodLightning : Entity, ICameraEnemyMarker
+public sealed partial class X2RightodLightning : Entity, ICameraEnemyMarker
 {
     private ushort nativeSlot;
     [XSharp.Serialization.NamedSnapshotOnly] private bool pendingSetup;
@@ -85,7 +85,13 @@ public sealed class X2RightodLightning : Entity, ICameraEnemyMarker
     protected override void OnDeath()
     {
         base.OnDeath();
+        RetireImage();
         nativeSlot = 0;
+        phase = brightness = hold = 0;
+        verticalSpeed = 0;
+        animation = null;
+        grounded = drawRequested = false;
+        distance = target = 0;
     }
 
     protected override bool ContactsEnabledByDefault => false;
@@ -109,7 +115,12 @@ public sealed class X2RightodLightning : Entity, ICameraEnemyMarker
             return;
         }
         Skipped = x >= 0x1500;
-        if (Skipped) return;
+        if (Skipped)
+        {
+            drawRequested = false;
+            if (animation != null) image?.Target?.Show(Origin, animation.Frame, false);
+            return;
+        }
         if (pendingSetup)
         {
             // $02:C87F only selects the main handler. $C8BA owns the
@@ -119,22 +130,46 @@ public sealed class X2RightodLightning : Entity, ICameraEnemyMarker
             WaitKnown = true;
             return;
         }
+        if (phase is 2 or 6)
+        {
+            AdvanceFlash();
+            return;
+        }
+        if (phase == 4)
+        {
+            SelectOrFollow(x);
+            return;
+        }
         if (!WaitKnown) return;
+        if (Step == 4)
+        {
+            // $02:C8E1 consumes the draw even though $C8E5 overrides
+            // the choice. The search itself belongs to the next visit.
+            Engine.RNG.NextValue();
+            StartPhase(4);
+            return;
+        }
 
         if (Step == 0)
         {
             // $02:C8BA. Timer setup itself consumes a visit.
+            grounded = false;
+            animation = null;
             Remaining = 120;
             Step = 2;
             return;
         }
         if (--Remaining != 0) return;
-        // $02:C8CA consults the applied weather only on expiry. Value 3
-        // needs the secondary gate and the unported targeting/strike path.
-        // Keep tracking slot lifetime but leave the wait fields unavailable.
-        if (IX2WeatherSource.Read(this) is null or 3)
+        // $02:C8CA reads both gates on expiry. Neither a later
+        // weather change nor a skipped visit cancels an admitted draw.
+        var source = IX2WeatherSource.Find(this);
+        if (source?.AppliedWeather is not byte applied)
             WaitKnown = false;
-        else
+        else if (applied != 3 || source.LightningBlocked)
             Step = 0;
+        else if (nativeSlot != 0)
+            Step = 4;
+        else
+            WaitKnown = false;
     }
 }
