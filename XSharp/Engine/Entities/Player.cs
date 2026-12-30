@@ -1251,6 +1251,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (WallJumping || state != PlayerState.FALL)
         {
             RefreshX2ChainOnCeilingRequest();
+            // $08:9832..985C enters the rise row and samples +$5C before
+            // reading the previous head bit. An unguarded Land/PostDash
+            // jump can reach this branch without moving up even once.
+            bool x2Takeoff = Physics is MegaManX2PhysicsProfile && jumping && NormalJumping &&
+                !WallJumping && JumpScriptAge == 0;
+            if (x2Takeoff)
+            {
+                jumpingFrames++;
+                Velocity = (PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, Velocity.Y);
+                if (!Engine.TryPlayPlayerJumpSound(wallJump: false))
+                    PlaySound("X Jump");
+            }
             // X1 $81:8295 advances charge before the movement dispatch.
             // $81:84BE (rise) and $81:87A6 (kick) fire before testing the
             // ceiling, but the $9662 fall request skips the +$50 tail.
@@ -1286,6 +1298,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             SetState(PlayerState.FALL, 0);
             if (heldImage.HasValue && Falling)
                 x1RequestImage = heldImage;
+            // A head correction may have pushed the feet into the floor.
+            // $08:BA25 keeps +$2F nonzero. Clear the previous floor latch
+            // so $08:98B5 runs gravity and publishes a *new* floor bit.
+            if (x2Takeoff)
+                WasLanded = false;
             if (field)
             {
                 initializeFallAfterTransition = true;
@@ -2396,12 +2413,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // X1 Rev 1 $81:896E checks the Jump edge before testing contact bit
         // $5E:04. Only the outgoing ground controller can accept this request.
         bool lostSupport = HasLostGroundSupport;
+        // $08:96F2, $977B, $97E1 and $9CC3 use the incoming controller
+        // before updating facing, support or the dash descriptor. Land
+        // ($99B9) and dash recovery ($9DC1) go directly to $B9C8.
+        bool roofBlocksJump = PressedJump && Physics is MegaManX2PhysicsProfile &&
+            (Standing || Walking || Dashing) && X2GroundJumpHitsRoof();
         // X2 startup ($08:9775), walk ($97DB) and dash ($9CBD) test Jump
         // before support. Idle checks support first ($96D1) unless a fresh
         // dash has already selected the dash controller ($BBB8..BBC1).
         // X3 checks Jump before support while walking or dashing, but
         // its idle controller checks the floor first ($04:82F8).
-        bool jumpBeforeSupportLoss = lostSupport && PressedJump && !BlockedUp &&
+        bool jumpBeforeSupportLoss = lostSupport && PressedJump && !roofBlocksJump && !BlockedUp &&
             (Physics is StrictMegaManXPhysicsProfile ||
                 Physics is MegaManX2PhysicsProfile && (!Standing || PressedUnblockedDash) ||
                 Physics is MegaManX3PhysicsProfile && !Standing);
@@ -2568,7 +2590,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // turns X. $9834 reads direction on the first moving ascent.
             bool jumpBeforeIdleTurn = (Physics is StrictMegaManXPhysicsProfile ||
                 Physics is MegaManX2PhysicsProfile { UseOriginalDashStopTiming: true } && !commandDashStarted) &&
-                Standing && PressedJump && Landed && !BlockedUp;
+                Standing && PressedJump && Landed && !roofBlocksJump && !BlockedUp;
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0 &&
                 !x3IdleInitializing && !jumpBeforeIdleTurn && !(Physics is StrictMegaManXPhysicsProfile && dashPreemptsWalkingJump))
                 WalkingResumeUpdatesRemaining--;
@@ -3021,7 +3043,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (!originalLandingComplete && PressedJump && !TopLadderClimbing && !TopLadderDescending)
+                    if (!originalLandingComplete && PressedJump && !roofBlocksJump && !TopLadderClimbing && !TopLadderDescending)
                     {
                         SpriteCollider worldCollider = WorldCollider;
                         SpriteCollider spriteCollider = SpriteCollider;
@@ -3923,6 +3945,27 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         Engine.ShootCharged(this, shotOrigin,
             Engine.PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile ? X1ArmGunPose : (byte?)null);
+    }
+
+    private bool X2GroundJumpHitsRoof()
+    {
+        if (!CheckCollisionWithWorld || NoClip)
+            return false;
+
+        // $08:D5B5..D60B reads the first blocking cell at Y-20 for both
+        // $A153 and $B045. The shorter dash collider and the deferred
+        // ceiling latch describe movement, not clearance for takeoff.
+        var layout = Engine.World.ForegroundLayout;
+        int x = PixelOrigin.X.Floor();
+        int row = (PixelOrigin.Y.Floor() - 20) >> 4;
+        foreach (int dx in (System.ReadOnlySpan<int>)[0, 6, -6])
+        {
+            var tile = layout.GetMapAtCell(row, (x + dx) >> 4);
+            if (tile == null || (int)tile.CollisionData is < 0x33 or > 0x3F)
+                continue;
+            return tile.CollisionData != CollisionData.BREAKABLE || Engine.PlayerArmorEquipment.Helmet == null;
+        }
+        return false;
     }
 
     private bool HasWallJumpHeadroom()

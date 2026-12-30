@@ -97,8 +97,30 @@ public sealed class X2DashJumpWorkTests
         var jump = X2PlayerDispatchWorkPlanner.MeasureNormal(Dashing, pad, Dry).Player;
         Assert.Throws<NotSupportedException>(() =>
             X2PlayerDispatchWorkPlanner.MeasureNormal(jump, new(0x8180, 0, 47, 0), Dry));
-        Assert.Throws<NotSupportedException>(() =>
-            X2PlayerDispatchWorkPlanner.MeasureNormal(jump with { Contacts2B = 0, FallFlags87 = 4 },
-                new(0x180, 0, 47, 0), Dry));
+    }
+
+    [Theory]
+    [InlineData(0, -64, 25)]
+    [InlineData(4, 1299, 27)]
+    [InlineData(12, 1299, 27)]
+    public void ReleaseAfterLateClearanceConsumesOnlyTheFallCarry(byte flags, int speed, int frame)
+    {
+        var launch = X2PlayerDispatchWorkPlanner.MeasureNormal(Dashing, new(0x8180, 0x8000, 46, 0), Dry).Player;
+        var player = launch with { Contacts2B = 0, Slope2E = 0, FallFlags87 = flags };
+        // $9878 -> $BA25 -> $98AB. Bit 2 selects $98BA instead of $BE74.
+        for (byte t = 47; t <= 48; t++)
+        {
+            var next = X2PlayerDispatchWorkPlanner.MeasureNormal(player, new(0x180, 0, t, 0), Dry).Player;
+            Assert.Equal(8, next.Mode);
+            Assert.Equal(2, next.Substate);
+            Assert.Equal(flags & ~4, next.FallFlags87);
+            Assert.Equal(frame, next.Animation.FrameFlags & 0x7F);
+            Assert.Equal(885, next.Motion.VelocityX);
+            Assert.Equal(speed, next.Motion.VelocityY);
+            Assert.Equal(player.Motion.XRaw + 885, next.Motion.XRaw);
+            Assert.Equal(player.Motion.YRaw - speed, next.Motion.YRaw);
+            speed -= 64;
+            player = next;
+        }
     }
 }
