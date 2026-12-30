@@ -1883,3 +1883,327 @@ Received at 20:06 on 30 December UTC. The shaft below the final room remains vis
 > Estranhamente X não morre por queda de abismo. Quando eu desabilito a trava de câmera, consigo vê-lo, porém ele continua imóvel, sem que eu possa controla-lo, afinal isso é consequência da travessia de portas.
 
 Trace the door motion before changing pit detection. Check whether there is still a floor below the trigger, and confirm X is in the upper room when the lock passes to the encounter.
+
+## R206. X1 final encounter, B353
+
+Received at 20:07 on 30 December UTC. Complete the partial Jedi Sigma controller and the dog and final form together with their handoffs.
+
+> Eu cheguei a começar a implementação da lógica do Jedi Sigma, mas estava incompleta. Se você ainda não a implementou, termine de implementar sua lógica, assim como de seu cachorro (Velguarder) e de sua forma final (Wolf Sigma).
+
+Reuse the native controller work for actors 65, 26 and 6B, the effect slots and the stage 12 map. Exercise all three phases and transitions, including damage and the final defeat.
+
+## R207. X3 opening READY, B354
+
+Received at 20:09 on 30 December UTC. The first READY appears against the empty sky. It should follow both landings and the X and Zero conversation.
+
+> Na Intro Stage do X3, o `READY` não deveria aparecer logo no início mas sim após o diálogo entre X e Zero após eles pousarem.
+
+Inspect the opening stage scene and READY dispatches in the sandbox and campaign. Check the dialogue gate and retain normal respawns.
+
+## R208. X3 opening aircraft shots, B355
+
+Received at 20:09 on 30 December UTC. Shots aimed at the bee aircraft and other opening effects are missing.
+
+> Ainda nessa cutscene, eram esperado mais alguns efeitos aqui, como os dos tiros disparados contra essas naves abelhas.
+
+Compare the opening aircraft and bullet slots, projectile lifetimes, layer and renderer queue at the time of the first hit.
+
+## R209. X3 opening rider orientation and eyes, B356
+
+Received at 20:10 on 30 December UTC. Two screenshots show X facing left while riding the aircraft, including the shot pose next to Zero.
+
+> Nessa parte da cutscene, X além de aparecer com orientação inversa (deveria estar virado para o outro lado), há um problema aparentemente com o desenho de seus olhos.
+
+Review the flight rider object assembly, eye tile upload, palette and facing on the carry and firing poses.
+
+## R210. X3 opening saber, B357
+
+Received at 20:12 on 30 December UTC. Zero's opening slash uses a pink color row instead of the green sequence.
+
+> A paleta da cor do sabre do Zero está incorreta, deveria ser verde.
+
+Check the native saber object palette, any simultaneous uploads and the emitted sheet. Keep the carrier flash distinct.
+
+## R211. X3 dialogue rider orientation and eyes, B358
+
+Received at 20:12 on 30 December UTC. X should face Zero with the correct eye layer in the opening conversation.
+
+> Após X e Zero pousarem, X se mantem virado para o lado errado e com seu problema aparentemente no desenho dos olhos.
+
+Follow the flight pose transition to standing, including player assembly, eye overlay and direction during the text window.
+
+## R212. X3 speaking animation, B359
+
+Received at 20:14 on 30 December UTC. The mouth should move as speech advances, including Zero in the opening conversation.
+
+> Enquanto diálogo corre, Zero aparece sempre com a boca aberta. O esperado era ela se mexer, já que no X3 os personagens que possuem diálogos também possuem animação da boca se mexendo enquanto o diálogo corre.
+
+Trace the X3 window's mouth clock, the partner pose and the actual tile selection between characters, pages and waits.
+
+## R213. Mac capture and Zero handoff, B360
+
+Received at 20:15 on 30 December UTC. At the indoor crossing Mac should capture X. Zero should enter from the ceiling and become the controlled pilot.
+
+> Aqui deveria haver uma cutscene onde aparece Mac, que por sua vez captura X e logo em seguida aparece Zero a partir do teto, assumindo a missão e sendo controlado pelo jogador.
+
+Compare normal and mixed pilot profiles in the packaged stage, including the opening, the interior gate, capture and the transition back to X.
+
+## R214. Mac room background and combat, B361
+
+Received at 20:16 on 30 December UTC. The next chamber contains unrelated tile strips and blank areas. Mac is absent.
+
+> A sala da luta contra Mac está toda bagunçada, além do próprio Mac não estar implementado aqui também.
+
+Check the room background page, the source tile and palette transfer and the paired rescue actors. Test after crossing the door in the active pilot profile.
+
+## R215. Maoh the Giant, B362
+
+Received at 20:17 on 30 December UTC. The four screenshots show the entrance, the crossing and two heights of the rising boss. The encounter is incomplete.
+
+> A luta contra Maoh The Giant não foi devidamente implementada.
+
+Compare the stage-00 door, camera, palette, body components, damage, attacks and exit against the original controllers and available captures.
+
+## R216. Buffalo rooftop updraft, B363
+
+Received at 20:24 on 30 December UTC. The rooftop gap propels the player above the visible area and prevents a normal exit.
+
+> Nessa parte do stage do Buffalo, esse redemoinho me empurrou muito pra cima e não consigo sair do local de onde ele me empurrou.
+
+> Quando desativo a trava de câmera, esse foi o local pra onde eu fui empurrado.
+>
+> X não deveria poder chegar ali, no jogo original isso jamais aconteceria.
+
+The second screenshot shows a separate indoor area above the roof after unlocking the camera.
+
+Identify the placed actor and check vertical reach, ejection, steerability and camera retention against the original updates.
+
+## R217. Buffalo horn carry, B364
+
+Received at 20:27 on 30 December UTC. The player is obscured by Buffalo while carried on his horns.
+
+> Quando Buffalo carrega o X com seus chifres, X fica atrás do sprite do Buffalo ao invés de aparecer na frente.
+
+Compare actor submission and the attached player layer through the catch, carry, wall impact, throw and interruption.
+
+## R218. Buffalo carried pose, B365
+
+Received at 20:27 on 30 December UTC. The held animation also appears incorrect.
+
+> Além disso, a pose do X parece não ser a esperada enquanto ele está sendo carregado pelo Buffalo.
+
+Compare the active player request, direction, armor overlays and release against the horn attachment in the original.
+
+## R219. Buffalo airborne freeze, B366
+
+Received at 20:28 on 30 December UTC. The desperation beam suspends an airborne target.
+
+> Quando Buffalo usa seu desperate (um raio que congela o X), se X está no ar, ele fica parado no ar enquanto congelado, o que não deveria ocorrer.
+
+Review the X3 freeze request, movement, gravity and floor handling separately from the carry.
+
+## R220. Buffalo wall ice, B367
+
+Received at 20:29 on 30 December UTC. The image shows an inverted left wall spike beside a normal floor spike.
+
+> Uma das estacas de gelo lançadas pelo Buffalo ficou com a orientação incorreta ao atingir a parede.
+
+Check terrain side, motion and drawing direction at the sticking update and all later cells.
+
+## R221. Beetle duplicate arrival, B368
+
+Received at 20:30 on 30 December UTC. The sandbox spawns X before and after READY on a stage selection after defeat.
+
+> Ocorreu um bug no sandbox, após morrer contra Buffao, troque para a fase do Beatle pelo seletor de fases, isso resultou no X spawnando duas vezes, uma antes do `READY`e outra depois do `READY`.
+
+Reproduce a sandbox selection across the X3 death and retry timers. Track active bodies and the READY gate separately.
+
+## R222. Hotareeca Shoryuken aftermath, B369
+
+Received at 20:36 on 30 December UTC. The screenshot shows X standing with lingering red pixels during the X3 miniboss explosion.
+
+> Após derrotar Hotareca com um Shoryuken, durante sua explosão, X ficou incorretamente com essa animação.
+
+Examine the lethal technique, update holds, partial sprite effects, release and player animation at ground contact in the Beetle encounter.
+
+## R223. Toxic Seahorse splash, B370
+
+Received at 20:38 on 30 December UTC. The reported impact image sits above the visible floor.
+
+> O respingo do ácido (desperate move) do Toxic Seahorse não ocorre no chão, mas um pouco acima dele, o que é incorreto.
+
+Compare the falling shot, collision probe, split request and effect origin with the original terrain and graphics.
+
+## R224. Vile shaft rocks, B371
+
+Received at 20:39 on 30 December UTC. The screenshot shows the shaft with two hanging cables and a small platform on the right.
+
+> Na fase secreta do Vile, era esperado que pedras caíssem nessa seção do stage.
+
+Identify the shaft events and compare the original conditions, spawn slots, collision, and retirement.
+
+## R225. Vile arena music and text, B372
+
+Received at 20:41 on 30 December UTC. On reaching the Vile secret arena, the stage track continues through dialogue and the generic white text overlay replaces the X3 characters.
+
+> Ao chegar na sala em que se enfrenta Vile (stage secreto), a música do stage não para de tocar (nem ocorre fadeout), ela continua tocando normalmente.
+
+O diálogo está usando fontes genéricas ao invés da fonte do próprio jogo.
+
+Trace door, message requests and audio handoff, exercise the sandbox and native X3 profiles.
+
+## R226. Vile armor destruction, B373
+
+Received at 20:42 on 30 December UTC. The screenshot shows Vile on foot on the left at the end of the faulty Ride Armor destruction.
+
+> A sequencia de destrução da ride armor do Vile está incorreta.
+
+Check the breakup, pilot, part lifetimes, position, health meter and control on the transition that starts the unmounted fight.
+
+## R227. Boss impact sound, B374
+
+Received at 20:43 on 30 December UTC. Some boss impacts use the regular enemy impact sound.
+
+> Algo que tenho notado em alguns bosses, o som de hit está incorreto, tocando o mesmo som de hit em inimigos comuns incorretamente ao invés do som próprio de boss hit.
+
+Trace accepted and blocked hits, special reactions, last HP and damage redirectors. Keep genuine game-specific or boss overrides.
+
+## R228. Vile escape lift priority, B375
+
+Received at 20:44 on 30 December UTC. During the timed return the opaque lift covers X in the lower part of the shaft.
+
+> X está sendo renderizado com prioridade incorreta nessa parte do stage do Vile.
+
+Compare lift, rider and player submission queues alongside high and low tile passes, including the active countdown.
+
+## R229. Vile countdown palette, B376
+
+Received at 20:45 on 30 December UTC. The number 34 appears in beige against the red escape tint.
+
+> A paleta usada no timer está incorreta.
+
+Trace the BG3 digit graphics, their palette row and the red escape effect separately from the lift.
+
+## R230. Catfish charge orbs, B377
+
+Received at 20:49 on 30 December UTC. While the electric disks are active the two bright orbs overlap on the same side of the head.
+
+> As duas bolas de energia que aparecem acima do Catfish estão posicionadas incorretamente.
+>
+> Acredito que seja um problema de orientação, pois quando ele está apontando para a esquerda, elas ficam posicionadas corretamente.
+>
+> Ao contrário de quando ele está apontando pra direita.
+
+Trace both child slots, facing and sprite anchors during charging and firing.
+
+## R231. Crawfish submarine core shot, B378
+
+Received at 20:53 on 30 December UTC. X continues to show a firing pose while the core is exploding in the Crawfish submarine.
+
+> Na fase do Crawfish, após destruir o núcleo do submarino, X fica travado na animação de tiro, o que não deveria ocorrer.
+
+Check the core damage route, incoming wait request and authoritative shot and movement timers for the equipped profile.
+
+## R232. Crawfish core explosion performance, B379
+
+Received at 20:53 on 30 December UTC. The attached frame during the flash reads 34.55 FPS and 28.94 ms.
+
+> Além disso, ocorreu uma queda de fps considerável durante a cutscene da explosão do núcleo.
+
+Compare equivalent idle and explosion draws at the same camera, including texture uploads, room changes and effect count.
+
+## R233. Crawfish claw carry, B380
+
+Received at 20:55 on 30 December UTC. The screenshot shows X standing upright on the raised claw instead of reacting to the grab.
+
+> Quando Crawfish agarra o X, X fica em uma animação incorreta.
+
+Trace the incoming player action, the claw lift, repeated attacks and release for both profiles.
+
+## R234. Rhino mud tiles, B381
+
+Received at 20:57 on 30 December UTC. The falling column ends in two solid dark rectangles above the spikes.
+
+> Essa lama na fase do Rhino está tendo alguns de seus tiles sendo desenhado de forma estranha enquanto ela atinge o chão.
+
+Trace the falling and impact images, tile source and room-layer overwrite in the shaft.
+
+## R235. Rhino drill shot deflection, B382
+
+Received at 21:00 on 30 December UTC. The launched drills can be destroyed by shots instead of deflecting them.
+
+> As furadeiras disparadas por esse inimigo deveriam sempre repetir tiros, mas no XSharp elas podem ser destruídas.
+
+Check projectile collision responses separately from carrier health.
+
+## R236. Hell Crusher arm on defeat, B383
+
+Received at 21:00 on 30 December UTC. An extended punch retracts into X during the explosion sequence and still deals contact damage.
+
+> Hell Crusher havia esticado um de seus braços antes de morrer, porém seu braço voltou até ele mesmo enquanto ele explodia, o que fez com que X tomasse dano durante essa cutscene.
+
+Check parent defeat and child update order with an extended arm and X in its return path.
+
+## R237. Work Seeker silhouette, B384
+
+Received at 21:02 on 30 December UTC. The screen turns white, yet the machine retains all its colors beneath the explosions.
+
+> Work Seeker não teve o efeito de fadeout para preto aplicado nele próprio durante sua sequencia de explosão.
+
+Check the transferred artwork of Worm Seeker and all five independently drawn links against the room palette job.
+
+## R238. Ceiling enemy priority, B385
+
+Received at 21:03 on 30 December UTC. A ceiling-mounted enemy overlaps solid roof art in the outdoor forest section.
+
+> Esse inimigo no teto está sendo renderizado sobre os tiles do próprio teto, o que não deveria ocorrer. Problema de prioridade de renderização.
+
+Inspect the body of Meta Capsule (event $16), the separate mounting effect and the priority bits of the roof tiles.
+
+## R239. Floor enemy priority, B386
+
+Received at 21:04 on 30 December UTC. The floor-mounted version of the recessed emitter is also drawn over the terrain.
+
+> O mesmo vale para quando ele está no chão.
+
+Use the two screenshots and assembly of event $16 to check both directions of its body and its cover.
+
+## R240. Double buster player palette, B387
+
+Received at 21:06 on 30 December UTC. The arm, helmet and leg colors change while X fires the second charge in the air, on the X3 forest stage.
+
+> A paleta do X disparando o segundo tiro carregado da buster está incorreto (armadura completa do X2).
+
+Compare the pose-specific player palettes with the X2 release for full armor and check gameplay on a different stage bank.
+
+## R241. Neon Tiger desperate attack, B388
+
+Received at 21:07 on 30 December UTC. The supplied frame shows the claws and body at the right wall in the late attack.
+
+> Verifique se a paleta e os efeitos usados pelo Tiger durante seu desperate move está correto.
+
+Compare both orientations, palette changes, afterimages and claw trails to the original routines.
+
+## R242. Doppler I Rex entrance, B389
+
+Received at 21:09 on 30 December UTC. The introduction and colors during the Zero dialogue appear wrong in the first Doppler stage.
+
+> A cutscene de introdução desse miniboss da Doppler Stage I está incorreta, além das paletas usadas parecerem incorretas também.
+
+Follow the body, gate and partner scripts and the palette jobs from room admission through the end of the dialogue.
+
+## R243. Rex dialogue input, B390
+
+Received at 21:09 on 30 December UTC. Player input can still move X while the dialogue is visible.
+
+> X também consegue se mover durante esse diálogo, o que não deveria ocorrer.
+
+Check the dialogue owner, player state and transfer to the battle in both profiles.
+
+## R244. Rex hit flash, B391
+
+Received at 21:09 on 30 December UTC. The Doppler I miniboss stays in its normal colors after damage.
+
+> Esse miniboss ao ser atingido, não exibe iframes.
+
+Check damage acceptance and draw-time palette changes on all the linked objects.
