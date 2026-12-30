@@ -119,17 +119,21 @@ public sealed partial class X2TeleportPlayerTests
                 occupiedSlots, paletteLink == 0 ? [] : [paletteLink]);
 
         // Consecutive pre-instruction arrivals at $CF49, $D25A, $812B.
-        // Stop on the last held input of each route.
+        // Retain both original held-input endpoints and extend the first
+        // route through the lethal charged contact on the released body.
         using var arrivals = new MemoryStream();
         using var arrival = new BinaryWriter(arrivals);
         void RecordTiming(int pass, X2NormalDisplayResult end)
         {
-            int limit = variant == "neons" ? 239 : 152;
+            int limit = variant == "neons" ? 254 : 152;
             if (pass > limit) return;
             arrival.Write(end.ArmorEntry);
             arrival.Write(end.HudEntry);
             arrival.Write(end.SlotAcknowledgement);
-            if (pass == limit)
+            if (variant == "neons" && pass == 254)
+                Assert.Equal("030F9C1084433D3816EE7A945AC4832DEB1B368D5DE26EB7C5BE6E4CA4D5E37F",
+                    Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
+            if (pass == (variant == "neons" ? 239 : 152))
                 Assert.Equal(variant == "neons"
                     ? "9935B484EFA4FC3195A7CACA66924F3EC7FBC57195822D457FE7BDFC805F8D09"
                     : "138E54472CEEBA2A609325B5D0C1CA5CFF4900C2FDFE0D511BC8C1DA6B849628",
@@ -373,9 +377,9 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Null(next.ArmRequest);
             entrants.RestartDigest();
             entrants.Small = next.SmallSlots;
-            entrants.Visit(run, 8);
+            entrants.Visit(run, 8, game: image);
             occupied = entrants.Small;
-            var contact = run.ResolveChargingPlayer(8, 0, terrain, particle, charge.Snapshot, 16, arms);
+            var contact = run.ResolveChargingPlayer(8, 0, terrain, particle, charge.Snapshot, 16, arms, [.. entrants.EnemyWork]);
             RecordEffect(run.Player.Arm.TriggerA5);
             Assert.False(particle.Active);
             Assert.Equal(580, particle.HandlerMasterCycles);
@@ -384,7 +388,7 @@ public sealed partial class X2TeleportPlayerTests
             for (int slot = 0; slot < 40; slot++)
                 if (entrants.Effects[slot]?.Id == 0x0B && run.Player.Mode is not (0x14 or 0x54))
                     occupied &= ~(1UL << slot);
-            CheckReleasedShot(run, bounds, image, inputs, cursor, ram, entrants, occupied, terrain, items, RecordCamera, palette);
+            CheckReleasedShot(run, bounds, image, inputs, cursor, ram, entrants, occupied, terrain, items, RecordCamera, palette, RecordTiming);
         }
 
         Assert.Equal(neons

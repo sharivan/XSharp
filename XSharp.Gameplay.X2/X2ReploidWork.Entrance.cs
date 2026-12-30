@@ -52,7 +52,7 @@ public readonly partial record struct X2ReploidWork
     // and the old timer. There are four weapon searches before $BF1A.
     internal static X2ReploidWork Hanging(ushort x, ushort y, ushort cameraX, ushort cameraY, bool visible,
         X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, X2PlayerDispatchState player,
-        ref X2ReploidSupport support, ref bool alerted)
+        ref X2ReploidSupport support, ref bool alerted, ReadOnlySpan<X2ArmFlightActor> weapons = default)
     {
         if (support.Timer is 0 or > 8)
             throw new ArgumentOutOfRangeException(nameof(support));
@@ -78,8 +78,24 @@ public readonly partial record struct X2ReploidWork
                     alerted = true;
                 }
             }
-            var contact = new X2ContactBox(x, y, 0, 0, 5, 16, false);
-            clocks += 1418 + 3 * (visible ? 2186 : 356) + contact.FlightMisses(visible, player, []);
+            var supportBox = new X2ContactBox(x, y, 0, -34, 6, 15, false);
+            clocks += supportBox.WeaponScan(visible, weapons, out bool detached, receiverHealth: 1);
+            if (detached)
+            {
+                // $BEED takes the first hit to $BF1F before any of
+                // the head, body or player checks. The link survives.
+                clocks += 274 + 86 + 38 + 62;
+                pose = X2ActorAnimationWork.Set(bank2F, 0x0D, 2, ref clocks);
+                clocks += 76 + 42;
+            }
+            else
+            {
+                var head = new X2ContactBox(x, y, 0, -13, 5, 5, false);
+                var trunk = new X2ContactBox(x, y, 0, 4, 5, 12, false);
+                var contact = new X2ContactBox(x, y, 0, 0, 5, 16, false);
+                clocks += 1418 + head.WeaponScan(visible, weapons, out _)
+                    + trunk.WeaponScan(visible, weapons, out _) + contact.FlightMisses(visible, player, weapons);
+            }
         }
         return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks);
     }
@@ -87,12 +103,12 @@ public readonly partial record struct X2ReploidWork
     // $01:BF7E clears the linked small slot before testing the body.
     internal static X2ReploidWork Unlink(ushort x, ushort y, ushort cameraX, ushort cameraY, bool visible,
         X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, X2PlayerDispatchState player,
-        X2ReploidSupport support, ref ulong occupied)
+        X2ReploidSupport support, ref ulong occupied, ReadOnlySpan<X2ArmFlightActor> weapons = default)
     {
         if ((occupied & support.Mask) == 0)
             throw new InvalidOperationException("The Reploid lost its support before release.");
         occupied &= ~support.Mask;
-        return Released(1356, x, y, false, visible, cameraX, cameraY, pose, bank2F, player, []);
+        return Released(1356, x, y, false, visible, cameraX, cameraY, pose, bank2F, player, weapons);
     }
 
     // $C270/C294 and $00:DB4B. A placement link adds the DB switch
@@ -104,7 +120,8 @@ public readonly partial record struct X2ReploidWork
     // integer Y is still the value copied by this slot's early scan.
     internal static X2ReploidWork Fall(ushort x, int yRaw, short velocityY, ushort cameraX, ushort cameraY,
         bool visible, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, X2PlayerDispatchState player,
-        Func<ushort, ushort, byte> readTile, out int nextYRaw, out short nextVelocity, out bool landed)
+        Func<ushort, ushort, byte> readTile, out int nextYRaw, out short nextVelocity, out bool landed,
+        ReadOnlySpan<X2ArmFlightActor> weapons = default)
     {
         if ((uint)yRaw > 0xFFFFFF || velocityY is > 0 or < -1472)
             throw new NotSupportedException("Expected the ordinary vertical Reploid fall.");
@@ -125,17 +142,18 @@ public readonly partial record struct X2ReploidWork
             nextVelocity = (short)(velocityY - 64);
             nextYRaw = (yRaw - nextVelocity) & 0xFFFFFF;
         }
-        return Released(clocks, x, (ushort)(nextYRaw >> 8), false, visible, cameraX, cameraY, pose, bank2F, player, []);
+        return Released(clocks, x, (ushort)(nextYRaw >> 8), false, visible, cameraX, cameraY, pose, bank2F, player, weapons);
     }
 
     // $01:BF41 and $BF5E both use $06:C2FE. The player call runs
-    // only if no weapon has already hit this actor.
+    // also after $BF50 queues the destruction of this actor.
     private static X2ReploidWork Released(int clocks, ushort x, ushort y, bool right, bool visible,
         ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F,
         X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons)
     {
         var contact = new X2ContactBox(x, y, 0, 0, 5, 16, right);
-        clocks += 62 + 166 + contact.FlightMisses(visible, player, weapons) + 178 + 42;
+        clocks += 62 + 166 + contact.WeaponScan(visible, weapons, out bool depleted, receiverHealth: 8)
+            + 178 + (depleted ? 92 : 0) + contact.PlayerMiss(visible, player) + 42;
         return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, right, released: true);
     }
 

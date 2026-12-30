@@ -78,7 +78,7 @@ public sealed partial class X2TeleportPlayerTests
             (CollisionData)terrain((ushort)at.X.Floor(), (ushort)at.Y.Floor());
 
         public void Visit(X2NormalGameplayClock run, byte floor, X2AirborneBusterTask? shot = null,
-            Box? box = null, byte[]? game = null)
+            Box? box = null, byte[]? game = null, ReadOnlySpan<X2ArmFlightActor> weapons = default)
         {
             EnemyWork.Clear();
             Behind.Clear();
@@ -120,7 +120,7 @@ public sealed partial class X2TeleportPlayerTests
             for (int i = 0; i < 15; i++)
             {
                 if (bodies.TryGetValue(i, out var body))
-                    VisitBody(run, i, body, shot, box, game);
+                    VisitBody(run, i, body, shot, box, game, weapons);
                 else if (disk != null && i == diskSlot)
                 {
                     byte timer = disk.Timer;
@@ -141,7 +141,7 @@ public sealed partial class X2TeleportPlayerTests
                             Assert.Equal((2, 2), ((int)disk.State, (int)disk.Step));
                             work = X2DiskBoyGuardWork.Guard((ushort)disk.Origin.X.Floor(), (ushort)disk.Origin.Y.Floor(),
                                 disk.Facing == XSharp.Engine.Direction.RIGHT, diskDrawn, run.CameraX, run.CameraY,
-                                timer, diskPose, bank, run.Player, []);
+                                timer, diskPose, bank, run.Player, weapons);
                         }
                         EnemyWork.Add(work.HandlerMasterCycles);
                         DiskSprite = work.Sprite;
@@ -161,7 +161,7 @@ public sealed partial class X2TeleportPlayerTests
                             ? X2DiskBoyGuardWork.InitializeShield(game.AsSpan(0x2F * 32768, 32768))
                             : X2DiskBoyGuardWork.Follow((ushort)shield.Origin.X.Floor(), (ushort)shield.Origin.Y.Floor(),
                                 disk.Facing == XSharp.Engine.Direction.RIGHT, shieldDrawn, run.CameraX, run.CameraY,
-                                shieldPose, run.Player, []);
+                                shieldPose, run.Player, weapons);
                         EnemyWork.Add(work.HandlerMasterCycles);
                         ShieldSprite = work.Sprite;
                         shieldPose = work.Animation;
@@ -178,7 +178,7 @@ public sealed partial class X2TeleportPlayerTests
             new(anim.Remaining, anim.Flags, (byte)(anim.Frame | 128), (ushort)anim.ScriptAddress);
 
         private void VisitBody(X2NormalGameplayClock run, int slot, HangedReploidMotion body,
-            X2AirborneBusterTask? shot, Box? box, byte[]? game)
+            X2AirborneBusterTask? shot, Box? box, byte[]? game, ReadOnlySpan<X2ArmFlightActor> weapons)
         {
             // $01:C27B and $01:C291 keep the last pose and location.
             // This digest observes the original body slot, excluding the
@@ -232,20 +232,20 @@ public sealed partial class X2TeleportPlayerTests
                 {
                     var support = info.Support!.Value;
                     cost = X2ReploidWork.Hanging(x, y, run.CameraX, run.CameraY, info.Visible, previous,
-                        bank, run.Player, ref support, ref info.Alerted);
+                        bank, run.Player, ref support, ref info.Alerted, weapons);
                     info.Support = support;
                 }
                 else if (state == 4 && step == 0)
                 {
                     cost = X2ReploidWork.Unlink(x, y, run.CameraX, run.CameraY, info.Visible, previous,
-                        bank, run.Player, info.Support!.Value, ref Small);
+                        bank, run.Player, info.Support!.Value, ref Small, weapons);
                     info.Support = null;
                 }
                 else if (state == 4 && step == 2)
                 {
                     cost = X2ReploidWork.Fall(x, priorY, priorVelocity, run.CameraX, run.CameraY,
                         info.Visible, previous, bank, run.Player, terrain, out int expectedY,
-                        out short expectedVelocity, out bool landed);
+                        out short expectedVelocity, out bool landed, weapons);
                     Assert.Equal(expectedY, body.Origin.Y.RawValue >> 8);
                     Assert.Equal(expectedVelocity, -(body.Velocity.Y.RawValue >> 8));
                     Assert.Equal(landed, body.Step == 4);
@@ -253,7 +253,7 @@ public sealed partial class X2TeleportPlayerTests
                 else if (state == 4 && step == 4)
                 {
                     cost = X2ReploidWork.Landing(x, y, false, info.Visible,
-                        run.CameraX, run.CameraY, previous, bank, run.Player, []);
+                        run.CameraX, run.CameraY, previous, bank, run.Player, weapons);
                 }
                 else
                     throw new InvalidOperationException("Unreviewed Reploid action in the entrance.");

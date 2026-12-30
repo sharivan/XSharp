@@ -1163,6 +1163,37 @@ XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --fi
 This check stops before the charged release and the later jump selected
 by the guard. Continue through the remaining visits to the interrupt.
 
+## Charged release and two lethal contacts, 30 December
+
+The first new discrepancy was on visit 248. A single live but masked
+weapon still costs 54 extra cycles on each of seven scans. At $08:D79A the receiver's previous visibility controls entry.
+The projectile's own $30 mask controls participation independently of
+sprite submission. On a hit, $08:E191 checks the geometry again, then
+$08:DB40 chooses the recoil branch by horizontal speed. At zero speed
+the raw X coordinates break the tie.
+
+The $11 hanging actor tests its support first ($06:C2E0). The narrow
+$06:B688 shot on visit 249 depletes the one-point support and bypasses
+the other boxes. The support survives as an occupied slot until the
+next visit. The wide $06:B68C shot on visit 254 depletes the eight-point
+falling body ($06:C2FE). In both cases the weapon remains available.
+A separate native control gives the receiver nine points. One point
+remains and the shot changes to routine 8 instead of 6. This measurement covers
+only the first charged buster projectile.
+
+The two entrance checks now cover 1,218 arrivals. They keep both prior
+digests and extend the Neons digest from the initial display through
+visit 254. The final times at $CF49, $D25A and $812B are 2386265714,
+2386281250 and 2386323718. The SHA-256 is
+`030f9c1084433d3816ee7a945ac4832deb1b368d5de26eb7c5be6e4ca4d5e37f`.
+The first additional enemy work is the death routine on visit 255.
+Counting that routine and its later allocations is still pending.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_charged_reploid_clock test_x2_airborne_search test_x2_bank01_reploid test_x2_disk_boy_guard)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2ChargedReploidContactTests|FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
