@@ -1,5 +1,6 @@
 using System;
 using System.Buffers.Binary;
+using XSharp.Gameplay;
 
 namespace XSharp.Engine.Players;
 
@@ -28,17 +29,15 @@ internal readonly record struct X3ChargeParticleState(byte Stage, byte Flags, by
     internal X3ChargeParticleState Advance(int health, byte selection, byte counter, byte phase,
         bool upgraded, bool saber)
     {
-        if (!Active || (health & 127) == 0 || selection == 0x12 || phase is < 4 or 12)
-            return this with { Stage = 0 };
-
-        // $01:84F3 compares +1F, not the spill at +33. Matching weapons
-        // subtract one, including the wrap at zero. A change caps at $8C.
-        byte sample = selection == Selection
-            ? unchecked((byte)(counter - 1))
-            : (byte)System.Math.Min((int)counter, 0x8C);
-        if (sample == 0x50) return new(2, 4, sample, selection);
-        if (upgraded && sample == 0x8C) return new(3, 4, sample, selection);
-        if (upgraded && sample == 0xC8 && saber) return new(Stage, 0, sample, selection);
-        return new(Stage, Flags, sample, selection);
+        if (!Active) return this;
+        var sample = X3ParticleSample.Read(health, selection, Selection, counter, phase, upgraded, saber);
+        if (!sample.Alive) return this with { Stage = 0 };
+        return sample.Action switch
+        {
+            X3ParticleAction.Second => new(2, 4, sample.Value, selection),
+            X3ParticleAction.Third => new(3, 4, sample.Value, selection),
+            X3ParticleAction.ClearFlags => new(Stage, 0, sample.Value, selection),
+            _ => new(Stage, Flags, sample.Value, selection)
+        };
     }
 }
