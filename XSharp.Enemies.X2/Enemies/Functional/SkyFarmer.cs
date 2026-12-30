@@ -21,7 +21,7 @@ public sealed class SkyFarmer : ContentEnemy
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
 
-    /// <summary>Sampled when the capsule is allocated.</summary>
+    /// <summary>Capsule selection for hosts without applied X2 weather.</summary>
     public bool Rainy { get; set; }
     /// <summary>Drop within 72 pixels in front of the player instead of directly overhead.</summary>
     public bool DropAhead { get; set; }
@@ -50,6 +50,14 @@ public sealed class SkyFarmer : ContentEnemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        // $02:BCCA rejects this placement before the capsule allocation.
+        // The carrier does not repeat this test after initialization.
+        byte? climate = IX2WeatherSource.Read(this);
+        if (climate == 2)
+        {
+            Kill();
+            return;
+        }
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         flight = Flight.Begin;
         patrolInWeatherZone = InsideWeatherZone();
@@ -61,7 +69,8 @@ public sealed class SkyFarmer : ContentEnemy
         if (SpawnChild(typeof(WeatherSeed), PixelOrigin + (0, 16)) is WeatherSeed seed)
         {
             seed.Carried = true;
-            seed.Rainy = Rainy;
+            // $02:BD18 selects subtype zero only for weather three.
+            seed.Rainy = climate.HasValue ? climate == 3 : Rainy;
             capsule = Engine.Entities.GetReferenceTo(seed);
         }
     }

@@ -1,13 +1,14 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>X2 weather-seed leech. The scene host can update Weather after the seed hatches.</summary>
+/// <summary>X2 weather-seed leech. Weather supplies the fallback for a map without an active source.</summary>
 public sealed class Rightod : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Rightod),
@@ -86,7 +87,16 @@ public sealed class Rightod : ContentEnemy
             Origin = player.PixelOrigin + (Direction.GetHorizontalSignal() * 4, -25);
         }
         sweepFloor = motion.SweepsFloor || motion.Phase == RightodPhase.Releasing;
-        motion.Step(Origin, live ? player.PixelOrigin : null, Weather, contact,
+        // $02:C2BF and $02:C42F sample the applied byte again. This is
+        // independent of the earlier capsule choice at $02:BD18.
+        var climate = IX2WeatherSource.Read(this) switch
+        {
+            2 => RightodWeather.Dormant,
+            3 => RightodWeather.Rain,
+            null => Weather,
+            _ => RightodWeather.Clear
+        };
+        motion.Step(Origin, live ? player.PixelOrigin : null, climate, contact,
             (directions & ~previousDirections) != 0, Direction == Direction.RIGHT);
         previousDirections = directions;
         CheckCollisionWithWorld = sweepFloor;
