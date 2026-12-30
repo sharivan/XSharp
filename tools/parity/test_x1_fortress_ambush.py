@@ -33,6 +33,8 @@ class FortressAmbush(unittest.TestCase):
             self.assertEqual((2, 6, 2176 * 256 + 125, 1280 * 256 + 231),
                              (p.byte(B + 1), p.byte(B + 2), *motion(p, B)[:2]))
             _actors(p, 1)
+            self.assertEqual(0x88D379 in p.trace, progress == 0)
+            self.assertEqual(asm.read(self.image, 0x88D375, 4), bytes.fromhex("A0 02 A9 F6"))
             if progress:
                 self.assertEqual(4, p.byte(B + 1))
                 _actors(p, 2)

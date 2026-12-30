@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.NPCs;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X1;
 
@@ -14,11 +15,32 @@ namespace XSharp.Enemies.X1;
 
 /// <summary>Stage-nine placement $66/06. The marker starts the ambush
 /// unless the broken armor has already selected the equipment handoff.</summary>
-public sealed class FortressAmbush : NPC, IMovieActorState
+public sealed class FortressAmbush : NPC, IMovieActorState, IStageMusicEffect
 {
     internal FortressAmbushControl Control { get; private set; }
     private EntityReference<IntroDialoguePortrait> portrait;
     private EntityReference<X1CapsuleDialogueHUD> panel;
+    private NativeMusicFadeControl fade;
+    private string fadingTrack;
+
+    public float StageMusicGain => fade != null && Engine.GetSoundChannelByIndex(3)?.Stream.Source?.RelativePath == fadingTrack
+        ? fade.Gain : 1;
+
+    public void AdvanceAudioFrame()
+    {
+        if (fade == null) return;
+        var channel = Engine.GetSoundChannelByIndex(3);
+        if (channel?.Stream.Source?.RelativePath != fadingTrack)
+        {
+            fade = null;
+            return;
+        }
+        fade.Advance();
+        // The command stream and the hold both outlive the music. Leaving
+        // the music source running would bring it back when the marker dies.
+        if (fade.EffectiveLevel == 0 && channel?.Stream.Source != null)
+            channel.Stop();
+    }
     protected override byte? OriginalObjectQueue => 6;
     public override byte? OriginalObjectPriority => 2;
     protected override bool ContactsEnabledByDefault => false;
@@ -33,7 +55,11 @@ public sealed class FortressAmbush : NPC, IMovieActorState
     }
 
     [Precache]
-    internal static void Precache() => Engine.PrecacheEntityAssets<FortressZero>();
+    internal static void Precache()
+    {
+        Engine.PrecacheEntityAssets<FortressZero>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X1);
+    }
 
     protected override void OnCreate()
     {
@@ -51,6 +77,8 @@ public sealed class FortressAmbush : NPC, IMovieActorState
         Visible = Animating = false;
         portrait = null;
         panel = null;
+        fade = null;
+        fadingTrack = null;
         Control = new();
     }
 
@@ -73,7 +101,17 @@ public sealed class FortressAmbush : NPC, IMovieActorState
         if (Control.Action == 6)
         {
             var request = Control.AdvanceAmbush(state.Progress, player.Origin.X.Floor(), Material);
-            if (request.Hold) player.BeginEncounterHold(this);
+            if (request.Hold)
+            {
+                // $88:D375..D379 sends F6/02 before waiting for X.
+                fadingTrack = Engine.GetSoundChannelByIndex(3)?.Stream.Source?.RelativePath;
+                fade = new();
+                fade.Submit(0xF6, 2, delay: 2);
+                player.BeginEncounterHold(this);
+            }
+            // $88:D3B9 reads all ten pairs, including four after release.
+            if (request.Command is int command)
+                Engine.PlayNativeSound(OriginalGame.X1, (byte)command, "Fortress hallway battle", GetType().FullName);
             if (request.Release) player.EndEncounterHold(this);
         }
         else

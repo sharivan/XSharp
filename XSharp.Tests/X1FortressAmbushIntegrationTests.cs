@@ -1,6 +1,7 @@
 using XSharp.Enemies.X1;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X1;
 using Xunit;
@@ -56,16 +57,37 @@ public sealed class X1FortressAmbushIntegrationTests
         }
         Assert.True(started && entered);
         var x = game.Player.Origin.X;
+        var commands = new List<(int Visit, byte Id)>();
+        int elapsed = 0;
+        game.NativeSoundRequested += request =>
+        {
+            if (request.Source == typeof(FortressAmbush).FullName)
+            {
+                Assert.Equal(OriginalGame.X1, request.Game);
+                Assert.Equal("Common", request.Context);
+                commands.Add((elapsed, request.Command));
+            }
+        };
+        var gains = new List<float>();
         int[] events = [1, 81, 111, 141, 171, 179, 209, 229, 249, 289];
         for (int visit = 1; visit <= 290; visit++)
         {
+            elapsed = visit;
             stage.Tick(Keys.RIGHT);
+            if ((object)marker is IStageMusicEffect effect) gains.Add(effect.StageMusicGain);
             Assert.Equal(visit < 180, game.Player.IsEncounterHeldBy(marker));
             if (visit <= 180) Assert.Equal(x, game.Player.Origin.X);
             Assert.Equal(System.Math.Max(0, 180 - visit), marker.Control.HoldTime);
             Assert.Equal(events.Count(v => v <= visit), marker.Control.EventIndex);
             Assert.Equal(visit < 290 ? 2 : 4, marker.Control.Phase);
         }
+        Assert.Equal(new (int, byte)[] {
+            (1, 3), (81, 2), (111, 19), (141, 59), (171, 60),
+            (179, 9), (209, 57), (229, 58), (249, 57), (289, 42)
+        }, commands);
+        Assert.Equal(290, gains.Count);
+        Assert.True(gains[0] > gains[60] && gains[60] > 0);
+        Assert.Equal(0f, gains[130]);
         Assert.True(game.Player.Origin.X > x);
         stage.Tick(Keys.RIGHT);
         Assert.False(marker.Alive && !marker.MarkedToRemove);
