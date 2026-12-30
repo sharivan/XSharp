@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
@@ -8,6 +9,38 @@ namespace XSharp.Enemies.X2;
 
 public sealed partial class X2ActorDispatcher : IX2RightodControllerImporter
 {
+    // Both $02:BD0A and $02:C0CF call $00:DAE5. The seed still
+    // occupies its own record when checking for a free hatchling slot.
+    internal static ContentEnemy SpawnWeatherChild(Func<Type, Vector, ContentEnemy> spawn,
+        Type type, Vector origin, int? population = null)
+    {
+        if (!SharesCameraScan(Engine))
+            return population >= 4 ? null : spawn(type, origin);
+
+        // $1F5D is compared for equality, including on a recovered count
+        // above the normal cap. Only a successful spawn adds a new occupant.
+        if (population == 4) return null;
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        dispatcher.PrepareEarlyPools();
+        if (!dispatcher.enemySlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return null;
+        // A static Origin initializer would restore the earlier anchor in
+        // OnPostSpawn, overwriting the just-recovered record.
+        var actor = (ContentEnemy)Engine.Entities.Create(type, new { }).Target;
+        if (!((IX2CameraActorSlotSource)dispatcher).TryReserveCameraActorUntilDeath(actor, out var slot))
+            throw new InvalidOperationException("Weather child slot changed during allocation.");
+
+        // $02:BD18 writes just the subtype and link. Even the whole
+        // coordinates survive through the capsule's initial visit.
+        // $02:C0F1 copies whole words for both kinds of hatchling.
+        if (actor is WeatherSeed)
+            origin = new Vector(unchecked((short)dispatcher.enemySlots.ReadRetainedWord(actor.Index, 5)),
+                unchecked((short)dispatcher.enemySlots.ReadRetainedWord(actor.Index, 8)));
+        actor.Origin = slot.ApplyFractions(origin);
+        actor.Spawn();
+        return actor;
+    }
+
     // Stage 02 has one type-1 $21 and one type-3 $2B at $29:DCE7 and
     // $29:DCF5. A dynamically hatched Rightod uses type-3 $27 instead.
     void IX2RightodControllerImporter.RestoreRightodControllers(ReadOnlySpan<byte> ram, Action<Entity> spawn)

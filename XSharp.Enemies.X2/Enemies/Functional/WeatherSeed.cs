@@ -77,8 +77,8 @@ public sealed class WeatherSeed : ContentEnemy
         // earlier seed updates, even before the engine dispatches their spawn.
         int count = Engine.Entities.OfType<ContentEnemy>().Count(child =>
             (child is Rightod or Sabottein) && !child.MarkedToRemove && (child.Alive || child.Spawning));
-        if (count < 4)
-            SpawnChild(Rainy ? typeof(Rightod) : typeof(Sabottein), Origin.RoundToFloor());
+        X2ActorDispatcher.SpawnWeatherChild(SpawnChild, Rainy ? typeof(Rightod) : typeof(Sabottein),
+            Origin.RoundToFloor(), count);
         Kill();
     }
 

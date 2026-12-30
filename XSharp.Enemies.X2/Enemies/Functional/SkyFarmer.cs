@@ -66,7 +66,7 @@ public sealed class SkyFarmer : ContentEnemy
         Velocity = Vector.NULL_VECTOR;
         ShowFrame(1);
         capsule = null;
-        if (SpawnChild(typeof(WeatherSeed), PixelOrigin + (0, 16)) is WeatherSeed seed)
+        if (X2ActorDispatcher.SpawnWeatherChild(SpawnChild, typeof(WeatherSeed), PixelOrigin + (0, 16)) is WeatherSeed seed)
         {
             seed.Carried = true;
             // $02:BD18 selects subtype zero only for weather three.
@@ -162,7 +162,7 @@ public sealed class SkyFarmer : ContentEnemy
         }
 
         if (capsule?.Target is { } held)
-            held.Origin = PixelOrigin + (0, anchor);
+            held.Origin = PixelOrigin + (0, anchor) + (held.Origin - held.Origin.RoundToFloor());
     }
 
     private bool ShouldDrop(int playerX, bool facesRight)
