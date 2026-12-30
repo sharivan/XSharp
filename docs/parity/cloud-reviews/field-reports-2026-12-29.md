@@ -1403,3 +1403,383 @@ Received at 18:06 on 30 December UTC. X is inside a stage whirlpool near the sur
 > Esse redemoinho dágua deveria emitir som.
 
 Trace the event 16 owner and the water contact routines, logging start, repeat and stop commands independently of music.
+
+## R147. Missing surface ship, B294
+
+Received at 18:07 on 30 December UTC. In the vicinity of the previous water-column screenshot, the surface vessel is missing.
+
+> O barco situado na superficie dagua nessa região do mapa está invisível.
+
+Inspect ship placement, the trigger on the surface, its foreground and background submission and the interaction with the submerged room.
+
+## R148. Launch Octopus deck support, B295
+
+Received at 18:07 on 30 December UTC. As X reaches the sea surface from the column, there is no deck support beneath him. A bomb and another enemy remain visible.
+
+> X não consegue ficar em pé em cima desse barco.
+
+Check ship admission and terrain as separate outcomes, from the ascent past the waterline through landing and the subsequent ride.
+
+## R149. Sea dragon segment priority, B296
+
+Received at 18:09 on 30 December UTC. The image shows X on the right-facing dragon with the tail on the lower left. At each overlap a piece nearer the tail seems to cover the one nearer the head.
+
+> A ordem de renderização das partes desse miniboss dragão parecem estar sendo renderizadas na ordem inversa. O clássico problema da prioridade de renderização.
+
+Inspect both the original actor queues and OAM layout at contact, including occupied or reused slots, changes of direction and X above the body.
+
+## R150. Sunken ship tiles, B297
+
+Received at 18:10 on 30 December UTC. In the screenshot near the floor spikes and metal wall, multiple strips of the ship are missing or displaced under water.
+
+> O barco após afundar, ficou com partes faltando.
+
+Compare the ship at sea level and at rest, its collision and scroll bands, and map changes during and after destruction.
+
+## R151. Cannot leave the wreck, B298
+
+Received at 18:10 on 30 December UTC. After reaching the sunken ship the player cannot leave the position shown in the preceding image near the spikes. The follow-up shows the player over the aft edge only after bypassing collision.
+
+> Além disso, X não consegue sair dali, parece que algo o prende.
+>
+> Precisei usar noclip para sair de lá.
+
+Reproduce movement past the wreck and distinguish collision, camera limits, water-column ownership and a stale input lock at the encounter handoff.
+
+## R152. Upper Utuboros sand, B299
+
+Received at 18:11 on 30 December UTC. The upper Utuboros emerges through a sandy slope. The player identifies the missing effect as churned sand beneath the dragon.
+
+> Quando o miniboss dragão da parte de cima sai, deveria haver efeitos de poeira/fumaça logo abaixo.
+>
+> Efeito de areia sendo revirada.
+
+Trace the emergence and active boundary in both routes, including the effect type, surface probe, coordinates and slot exhaustion.
+
+## R153. Upper Utuboros slope occlusion, B300
+
+Received at 18:12 on 30 December UTC. In the second upper encounter image the tail is above the slope and the intervening link is missing. The report suspects opaque pixels in the nominally transparent area.
+
+> Outro problema identificado, parte do dragão nao é renderizada quando ele está saindo ou entrando no chão. Parece ser aquele mesmo problema dos slopes que tinham partes que deveriam ser transparentes, mas na verdade estão opacas.
+
+Trace link submission, transparent indices and priority against the actual slope artwork on both crossings before choosing a fix.
+
+## R154. Ceiling ambush falling pose, B301
+
+Received at 18:15 on 30 December UTC. The screenshot shows the stone-covered attacker descending in a cave beside falling stones. Its upright fighting pose appears well above the floor.
+
+> Esse inimigo está caindo do teto usando a animação incorreta, ele só deveria ficar nessa pose após já estar no chão.
+
+Match the actor by its art and ceiling event. Trace release, free fall and the first floor contact and include the displayed animation in the regression.
+
+## R155. Crag Man grounded vulnerability, B302
+
+Received at 18:16 on 30 December UTC. The reported defect leaves Crag Man vulnerable only with a falling rock in his hands just before throwing it. The earlier pose report concerns the same actor.
+
+> Além disso, os tiros sempre se refletem nele mesmo quando ele já está nessa pose no chão, os tiros só o atingem quando ele está segurando uma pedra que cai do teto e está prestes a jogar em você.
+
+Trace the defense row and actual weapon response from the fall through first support, opening, catch, release and reload. Keep shield, weapon and contact decisions independent where required.
+
+## R156. X1 lethal hit and explosion onset, B303
+
+Received at 18:18 on 30 December UTC. The user noticed an early start on Launch Octopus and Sting Chameleon. They requested original-game confirmation before generalizing the observation.
+
+> Quando X derrota um boss do X1, a sequencia de explosão se inicia muito rápida, ao menos foi o que eu percebi com Octupus e Chamaleon. O esperado era uma pequena pausa enquanto o som do boss tomando hit ainda toca ressoa para só então começar a sequencia de explosão. Verifique isso no jogo original para confirmação.
+
+Measure lethal scan, sound commands, first visible explosion and first explosion command in the two X1 arenas. Distinguish hold state from a sprite and compare the remaining X1 owners.
+
+## R157. First Armadillo cart wall rebound, B304
+
+Received at 18:20 on 30 December UTC. X is standing on the cart between the first pit and the facing column in the Armored Armadillo stage.
+
+> Era esperado que o primeiro minicart na fase do Armadillo, ao chegar nessa parte, caisse no primeiro buraco após rebater na parede da frente, porém no XSharp isso não ocorre. Isso é um indicio que a física desse minicart não está totalmente pareada com o original.
+
+Compare the original cart step, wall and floor probes, post-contact velocity and rider carry on the actual track, including adjacent carts.
+
+## R158. Minecart height at rest and boarding, B305
+
+Received at 18:22 on 30 December UTC. Two views of the same Armadillo rail show the idle wheel inside the track. It moves up when X lands on the deck.
+
+> Há um problema no posicionamento do minicart em relação aos slopes, veja a diferença que o mesmo veículo demonstra quando está em repouso (sem X estar em cima) e quando X pousa em cima dele.
+
+Compare the marker, idle, rider admission and first moving visits with the common X1 object, including slope fractions and the top support of the cart.
+
+## R159. Armadillo charged shot absorption, B306
+
+Received at 18:24 on 30 December UTC. The image shows Armadillo in the armored battle phase and X shooting across the room. The suspected missing response is the radial counterattack.
+
+> Aparentemente Armadilo não tem a capacidade de absorver tiros médios e carregados para realizar seu ataque que dispara vários projéteis para todos os lados.
+
+Probe both charge columns and ordinary shots against the original facing, shield, moving and armorless states. Check the real weapon path through the actor and the emitted counter volley.
+
+## R160. Factory ceiling chute actors, B307
+
+Received at 18:25 on 30 December UTC. Two actors should come out above the conveyor near the mechanical claws. One can attack. The other is harmless and X can climb and stand on it.
+
+> Os inimigos que são lançados por essa saída no teto ainda não foram implementados. São dois tipos de inimigos, um que ataca e outro que não tem hitbox de dano, no qual X pode usar pra escalar e subir em cima.
+
+Locate the emitter event in the X1 factory and trace both outputs from the original spawn table through carried motion and cleanup. Check the non-damaging climbing and top surfaces independently of enemy attacks.
+
+## R161. Factory press alignment, B308
+
+Received at 18:26 on 30 December UTC. Two views of the factory chute show a press extending through the left belt into the lava and the next press at the right of the raised belt.
+
+> Essa prensa está posicionada incorretamente.
+
+Identify both placements and verify their shaft anchor, body, active span and solid surface against the X1 terrain and object data.
+
+## R162. Factory pipe crawler palette, B309
+
+Received at 18:27 on 30 December UTC. The screenshot shows a small white and grey sprite next to the ladder, with another extended one below the lower gold pipe in the Mammoth factory.
+
+> A paleta usada por esses inimigos está incorreta.
+
+Match each body, extension and projectile to the factory events. Compare the sprite palette selection and actual colors throughout the attack.
+
+## R163. Storm Eagle moving deck bounds, B310
+
+Received at 18:29 on 30 December UTC. One view shows X standing entirely beside the right deck on the paired vertical rails, and another shows side contact below its edge.
+
+> Aparentemente a caixa de colisão dessa plataforma móvel da fase do Storm Eagle está incorreta.
+
+Check the original moving-deck top, horizontal support tests and side response at the two edges. Compare positions before and after the carry step and distinguish deck collision from scenery.
+
+## R164. Airport glass breaking cue, B311
+
+Received at 18:29 on 30 December UTC. X is at the left edge of the tower after the blue glass pane has shattered.
+
+> Ao quebrar esse vidr, não foi emitido nenhum som.
+
+Check the shatter visit, command and bank selection against the X1 object. Follow the actual sample request to a muted channel and check duplicate and unrelated hits.
+
+## R165. Airport platform passengers, B312
+
+Received at 18:30 on 30 December UTC. The report shows the yellow and pink decks above the green lattice, distinct from the small paired rail platforms.
+
+> Algumas dessas plataformas móveis deveriam carregar inimigos.
+
+Identify the route and payload selector in the source event list. Exercise carrying, occupant defeat, replacement, full slots and empty platforms in the packaged stage.
+
+## R166. Airport claw carry pose, B313
+
+Received at 18:32 on 30 December UTC. The screenshot shows X held above a runway in his standing animation.
+
+> Quando esse inimigo agarra o X ele deveria ficar no estado de falling (ou algo semelhante), como se estivesse pendurado.
+
+Trace the grab, lift, release and interruption. Compare player pose, movement ownership, input and recovery on the ground and in the air.
+
+## R167. Airport boss lift facing, B314
+
+Received at 18:32 on 30 December UTC. The last approach to the aircraft shows the cylinder on the right of the deck.
+
+> A orientação desse elevador que dá acesso à fight contra Eagle está orientado para o lado errado.
+
+Check the native facing flag, asymmetric deck and tile flip at the first, moving and final poses. Keep the collision surface aligned with the art.
+
+## R168. Airport gate visibility in transit, B315
+
+Received at 18:33 on 30 December UTC. The screenshot identifies the door to the right of the lift inside the aircraft.
+
+> Ao passar por essa porta, ela ficou invisível durante a travessia do X.
+
+Trace the open, scroll and close updates. Compare the displayed gate parts, source cell edits, priority and collision across camera motion and transfer.
+
+## R169. Airport lift grounding, B316
+
+Received at 18:34 on 30 December UTC. In the first screenshot X retains an airborne pose on arrival.
+
+> Quando X pisa no elevador que leva ao Storm Eagle, ao invés de estar no estado landed ele fica no estado falling. Durante a apresentação de Eagle, aqueles canhões que ficam logo acima não deveriam mais estarem ali. Salvo engano, esses inimigos nem deveriam ser respawnaveis, mas recomendo que confirme isso no jogo original.
+
+Separate physical support, animation and scripted motion. Test first contact, the rise, exit and transfer to the fight.
+
+## R170. Airport cannons during the entrance, B317
+
+Received at 18:34 on 30 December UTC. The second image shows both turrets and a round behind the boss. The reporter asks for original-game confirmation of the respawn rule.
+
+> Quando X pisa no elevador que leva ao Storm Eagle, ao invés de estar no estado landed ele fica no estado falling. Durante a apresentação de Eagle, aqueles canhões que ficam logo acima não deveriam mais estarem ali. Salvo engano, esses inimigos nem deveriam ser respawnaveis, mas recomendo que confirme isso no jogo original.
+
+Test destroyed and untouched placements, column exit and re-entry, checkpoint reload and boarding cleanup against the original spawn and retirement routines. Distinguish permanent removal from room suppression.
+
+## R171. Thunder Slimer protective bubble, B318
+
+Received at 18:35 on 30 December UTC. The attached frame shows the red body, blue arcs and two outgoing pairs of bubbles but no surrounding shell.
+
+> Thuner Slimer continua sem a bolha protetora em volta dele.
+
+Identify the shield owner and display path independently of the projectile pairs. Check shielding, damage, phase changes, priority and layout on the packaged stage.
+
+## R172. Ground glue jump pose, B319
+
+Received at 18:36 on 30 December UTC. X is caught in a pool at floor height and visible below the waterline of the glue.
+
+> Quando X é pego por uma das colas que Thunder Slimer solta no chão, se ele tenta pular fica nessa pose. Isso não deveria ocorrer conforme o jogo original.
+
+Compare actor and player position and pose between a fresh jump, held input, repeated presses and escape. Separate floor glue from sky capture.
+
+## R173. Thunder Slimer defeat, B320
+
+Received at 18:37 on 30 December UTC. The supplied frame shows Thunder Slimer in the powered room at the end of the fight.
+
+> Quando Thunder Slimer é derrotado, sua sequencia de explosão parece estar incorreta.
+
+Trace the lethal visit, body and shell visibility, offsets, individual effect lifetimes, sound calls and unlock in the original before changing this encounter.
+
+## R174. Mandrill entrance fade color, B321
+
+Received at 18:39 on 30 December UTC. Three frames show the room and HUD brightening, a completely white viewport and the boss becoming visible.
+
+> Ao entrar na fight contra Mandril, durante sua apresentação a tela deveria escurecer (fade para preto) e não clarear (faed para branco).
+
+Check the fight entrance brightness registers independently of the stage power state and genuine lightning flashes. Test both endpoints, intermediate frames and recovery.
+
+## R175. Mandrill spark palette, B322
+
+Received at 18:40 on 30 December UTC. Two travelling arcs have pink centers with yellow, green and blue edges.
+
+> A paleta das centelhas lançadas pelo Mandril parecem estar incorreta.
+
+Read the original OBJ palette selectors and resident colors across the relevant animations, floors and walls. Separate actor colors from the entrance effect.
+
+## R176. Mandrill defeat pose, B323
+
+Received at 18:40 on 30 December UTC. The boss is at zero HP, still upright at the left edge of the room and partly covered by explosions.
+
+> Mandril fica numa pose incorreta após ser derrotado.
+
+Read the lethal selector, mapped pose and animation hold during the restricted boss clock. Test defeat from distinct motions and the post-hit delay.
+
+## R177. Kuwanger lift camera regression, B324
+
+Received at 18:42 on 30 December UTC. Two screenshots show identical background anchors. The elevator disappears above the frame and X is visible at the lower right. The reporter remembers working behavior on older builds.
+
+> A câmera não acompanha a subida desse elevador na fase do Kuwanger. Em alguns commits anteriores ela estava funcionando, provavelmente ocorreu alguma regressao aqui.
+
+Run the loaded tower lift and vertical camera constraints through entry, ascent and exit. Compare earlier repository behavior to the current and original camera owner for the same events.
+
+## R178. Kuwanger wall platform artwork, B325
+
+Received at 18:43 on 30 December UTC. Two frames show the same red platform with the green cannon emerging through the tower wall and white or yellow fragments in the assembly.
+
+> Esse inimigo que sai de dentro da parede, além de estar sendo renderizado de forma incorreta (prioridade incorreta), exibe alguns tiles não esperados em seu corpo.
+
+Compare the native assembly, tile page, palette, clipping and BG priority while the platform slides in and out. Check the cannon separately from the deck.
+
+## R179. Kuwanger wall gun tracking, B326
+
+Received at 18:45 on 30 December UTC. The shot shows the red wall-mounted enemy above X at the right ladder, alongside two floating green platforms.
+
+> Esse inimigo que está na parede direita, deveria descer ao invés de subir, já que X está abaixo dele.
+
+Identify the wall placement and confirm the native signed vertical pursuit at admission, retarget and near equality. Check both walls and the collision limits.
+
+## R180. X1 Ride Armor pilot appearance, B327
+
+Received at 18:47 on 30 December UTC. The image shows blue unarmored pilot art inside the green suit in the snowy area. X already had equipment before boarding.
+
+> X quando pilota a ride armor do X1 fica sem armadura, mesmo que ele já tivesse armadura antes.
+
+Track the equipped components through boarding, rendering, piloting and exit. Check the pilot sheet, visible helmet, body and arms separately from the vehicle and test partial sets.
+
+## R181. First fortress greeting facing, B328
+
+Received at 18:48 on 30 December UTC. In the provided frame Zero stands to the right of X and looks to the right while the first conversation is on screen.
+
+> No diálogo da Sigma Stage I do X1, Zero aparece de costas pro X, deveria aparecer de frente para ele.
+
+Compare the native direction bit and the presentation of the greeting and departure. Keep the portrait independent of the actor.
+
+## R182. First fortress dash facing, B329
+
+Received at 18:50 on 30 December UTC. The follow-up shows both the character and the dash wake reversed as Zero leaves the opening conversation.
+
+> Além disso, quando ele sai com um dash, a animação do dash fica invertida.
+
+Test the actual horizontal rendering transform of the body and the wake across the turn and movement.
+
+## R183. First fortress moving platform graphics, B330
+
+Received at 18:50 on 30 December UTC. Several hovering platforms at the start of X1 stage nine show the airport deck with a large round flare.
+
+> O sprite usado por essas plataformas móveis no início da Sigma I estão incorretas.
+
+Compare the stage graphics loads, the platform events, body shape, animation and exhaust with the original.
+
+## R184. Fortress hallway pursuit, B331
+
+Received at 18:51 on 30 December UTC. X reaches the hallway from the ladder and the door is shut. Neither the expected conversation nor the pursuit starts.
+
+> Aqui deveria ter um diálogo em que Vile aparce e Zero o persegue.
+
+Check route flags, event dispatch, dialogue and the exit through the door against the original actors.
+
+## R185. First fortress offscreen battle audio, B332
+
+Received at 18:52 on 30 December UTC. After the door, X stands in the corridor and the stage music continues. The effects of the offscreen fight are missing.
+
+> Aqui a música do stage deveria sofrer fadeout e um som característico de Zero e Vile lutando deveria ser emitido.
+
+Check music fade, command delivery and audio routing at the threshold and through the whole encounter.
+
+## R186. First fortress corridor camera, B333
+
+Received at 18:52 on 30 December UTC. In the following view X has reached the right edge of the purple corridor and the camera no longer advances.
+
+> A câmera não vai além desse ponto.
+
+Check the intended camera windows and progression events, both before and after the offscreen encounter.
+
+## R187. First fortress rematch, B334
+
+Received at 18:53 on 30 December UTC. X has made it into the closed rematch room and there is no boss or health bar.
+
+> Kuwanger não surgiu na refight.
+
+Compare rematch events and their entrance conditions in the original room, package, checkpoint and ordinary route.
+
+## R188. First fortress spider room background, B335
+
+Received at 18:54 on 30 December UTC. The supplied encounter view shows the four vertical rails, room edges and both HUD bars. All space behind the rails is black.
+
+> Salvo engano, deveria haver um background na fight contra Bospider.
+
+Verify the actual map and the layer masks selected during the original encounter.
+
+## R189. Spider body rendering, B336
+
+Received at 18:55 on 30 December UTC. The capture shows the spider near the top of the leftmost rail with its horizontal threads visible.
+
+> A renderização do Bospider está incorreta.
+
+Check component positions, mirroring, ordering, palette and image selection for the spider itself.
+
+## R190. Spider animation, B337
+
+Received at 18:55 on 30 December UTC. Follow-up to the previous rendering report.
+
+> Sua animação também.
+
+Compare the pose clocks while waiting, moving, changing rails and exposing the eye.
+
+## R191. Complete Bosspider animation review, B338
+
+Received at 18:55 on 30 December UTC. The requested scope includes the full animation controller, beyond the single reported frame.
+
+> Reanalize novamente toda a lógica de animação desse boss no jogo original e corrija no XSharp.
+
+Audit every state, transition and image source against the original execution, then apply and test the general fixes.
+
+## R192. Second fortress black screen, B339
+
+Received at 18:56 on 30 December UTC. After selecting the stage the XSharp window continues to display a black image.
+
+> Tentei carregar o stage do Rangda Banga, mas a tela ficou preta e não saiu esse estado.
+
+Check stage selection, checkpoint setup, spawn, fade and the first visible and controllable frame.
+
+## R193. Two LevelSandbox log reviews, B340
+
+Received at 18:57 on 30 December UTC. The first log records a demo build mismatch and failure to restore MechaniloidControl. The other records a missing slot and an active demo load guard. Neither contains a level load exception.
+
+> Esses são os logs de hoje do XSharp. Verifique se ocorreram erros e os corrija.
+
+Reproduce save and restore through the X2 opening. Handle missing slots and incompatible demos without violating the deterministic playback boundary. Keep local paths private.
