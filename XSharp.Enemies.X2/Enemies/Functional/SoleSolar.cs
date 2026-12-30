@@ -16,10 +16,10 @@ public enum SoleSolarPhase
 }
 
 /// <summary>X2 $07:AE25. The placement selects a straight beam or a volley of seekers.</summary>
-public sealed class SoleSolar : ContentEnemy
+public sealed class SoleSolar : ContentEnemy, IPlayerSolidContactSource
 {
     public static EnemyDefinition Data { get; } = new(typeof(SoleSolar),
-        new(EnemyMotion.Wave, EnemyAttack.Horizontal, Health: 8, Damage: 2, Speed: 1, Range: 128, ShotSpeed: 4),
+        new(EnemyMotion.Wave, EnemyAttack.Horizontal, Health: 8, Damage: 0, Speed: 1, Range: 128, ShotSpeed: 4),
         nativeAnimation: true)
     {
         PlacementParameters = (placement, origin) => new { Origin = origin, HomingBurst = (byte) placement != 0 }
@@ -30,12 +30,38 @@ public sealed class SoleSolar : ContentEnemy
 
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    public override bool OwnsPlayerCollisionPass => true;
+
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Direction contact;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool riderAscending;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool lifted;
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        new(contact, contact & Direction.BOTH_HORIZONTAL) { CarriesUp = lifted };
+
     public override int ControllerAge => age;
     public SoleSolarPhase Phase { get; private set; }
     public bool HomingBurst { get; set; }
 
     // The stage can update this independently of the strength saved for the next attack.
     public SoleSolarLight Light { get; set; }
+
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private EntityReference<SoleSolarLink>? stem;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private EntityReference<SoleSolarLink>? spark;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte bank;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool chargingFlash;
+
+    protected override byte? OriginalObjectQueue => 2;
+    public override byte? OriginalObjectPalette =>
+        chargingFlash || PaletteName == "flashingPalette" ? (byte) 0 : bank;
+    internal static byte AttachmentPalette => Engine.ObjectTile == 5 ? (byte) 4 : (byte) 6;
 
     private int age, baseY, remaining, charge;
     private SoleSolarLight strength;
@@ -63,7 +89,12 @@ public sealed class SoleSolar : ContentEnemy
         Velocity = Vector.NULL_VECTOR;
         Direction = Direction.LEFT;
         baseY = Origin.Y.Floor();
+        bank = AttachmentPalette;
+        chargingFlash = false;
+        stem = spark = null;
         age = remaining = charge = 0;
+        contact = Direction.NONE;
+        lifted = riderAscending = false;
         strength = Light;
         Phase = SoleSolarPhase.Initializing;
         Select(Pose.Idle);
@@ -78,15 +109,37 @@ public sealed class SoleSolar : ContentEnemy
     protected override void UpdateController()
     {
         age++;
+        if (IX2WeatherSource.Read(this) is byte scene && scene <= (byte) SoleSolarLight.Dark)
+            Light = (SoleSolarLight) scene;
         var player = Engine.Player;
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
+
+        // $07:B3AE. The body becomes a platform on the first rising step.
+        // The stem is a separate draw request and never participates.
+        contact = Direction.NONE;
+        if (Phase >= SoleSolarPhase.Rising && player != null && player.Health > 0)
+        {
+            var center = Origin + (Direction == Direction.RIGHT ? -1 : 1, -3);
+            contact = X2MovingSolid.Probe(player, center, 11, 13, out var correction, out _);
+            if (contact != Direction.NONE)
+                player.Origin += correction;
+        }
+
+        // $07:AE77 restores the body's own palette before the phase code.
+        if (chargingFlash && PaletteName == "flashingPalette")
+            PaletteName = Data.Key;
+        chargingFlash = Phase == SoleSolarPhase.Charging && !TooDark && (ILogicClockSource.GetTick(this) & 1) != 0;
+        if (chargingFlash && Engine.GetPaletteByName("flashingPalette") != null)
+            PaletteName = "flashingPalette";
+
         int targetX = player?.Origin.X.Floor() ?? x;
         bool end = poseIndex == Poses[(int) pose].Length - 1;
         switch (Phase)
         {
             case SoleSolarPhase.Initializing:
                 // $07:AEAF spends the first update setting up the stem.
-                if (HasSpace)
+                stem = SoleSolarLink.Create(this, false);
+                if (stem is not null)
                     Phase = SoleSolarPhase.Dormant;
                 break;
 
@@ -123,7 +176,8 @@ public sealed class SoleSolar : ContentEnemy
                 {
                     strength = Light;
                     Face(targetX);
-                    if (HasSpace)
+                    spark = SoleSolarLink.Create(this, true);
+                    if (spark is not null)
                     {
                         charge = 0;
                         Select(Pose.Charge);
@@ -140,7 +194,10 @@ public sealed class SoleSolar : ContentEnemy
                     // $06:C533 is indexed by current light. Carry skips that update's motion.
                     charge += Light switch { SoleSolarLight.Bright => 6, SoleSolarLight.Partial => 3, _ => 1 };
                     if (charge >= 256)
+                    {
+                        StopCharge();
                         Phase = SoleSolarPhase.Aligning;
+                    }
                     else
                         Track(player?.Origin.Y.Floor() ?? y);
                 }
@@ -212,6 +269,7 @@ public sealed class SoleSolar : ContentEnemy
                 break;
 
             case SoleSolarPhase.Retracting:
+                StopCharge();
                 Select(Pose.Close);
                 Phase = SoleSolarPhase.Closing;
                 break;
@@ -220,6 +278,7 @@ public sealed class SoleSolar : ContentEnemy
                 if (end)
                 {
                     Velocity = (0, 1);
+                    riderAscending = false;
                     Phase = SoleSolarPhase.Lowering;
                 }
                 break;
@@ -231,8 +290,36 @@ public sealed class SoleSolar : ContentEnemy
                     Phase = SoleSolarPhase.Dormant;
                 break;
         }
+
+        // $07:B3B7 transfers whole position words only, after the correction.
+        lifted = contact == Direction.DOWN && Origin.Y.Floor() < y;
+        if (contact == Direction.DOWN)
+            player.Origin += (0, Origin.Y.Floor() - y);
+        stem?.Target?.Follow(this);
+        spark?.Target?.Follow(this);
         AdvancePose();
         Display();
+    }
+
+    private void StopCharge()
+    {
+        spark?.Target?.Kill();
+        spark = null;
+    }
+
+    protected override void OnDeath()
+    {
+        if (Broke)
+        {
+            stem?.Target?.Detach();
+            spark?.Target?.Detach();
+        }
+        else
+        {
+            stem?.Target?.Kill();
+            StopCharge();
+        }
+        base.OnDeath();
     }
 
     private void Face(int targetX) => Direction = targetX < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
@@ -240,9 +327,25 @@ public sealed class SoleSolar : ContentEnemy
     private void Track(int targetY)
     {
         int y = Origin.Y.Floor();
-        int sign = System.Math.Sign(targetY - y);
-        if ((sign < 0 && y <= baseY - 64) || (sign > 0 && y > baseY))
-            sign = 0;
+        int sign;
+        if (contact == Direction.DOWN)
+        {
+            // $07:B311. Crossing the lower bound is allowed. Reversing
+            // at either end costs one visit with no displacement.
+            sign = riderAscending ? -1 : 1;
+            if (riderAscending ? y <= baseY - 64 : y > baseY)
+            {
+                riderAscending = !riderAscending;
+                sign = 0;
+            }
+        }
+        else
+        {
+            sign = System.Math.Sign(targetY - y);
+            if ((sign < 0 && y <= baseY - 64) || (sign > 0 && y > baseY))
+                sign = 0;
+        }
+
         int speed = Light == SoleSolarLight.Bright ? 256 : 128;
         Velocity = (0, FixedSingle.FromSubpixels((short) (sign * speed)));
         Origin += Velocity;
@@ -328,5 +431,8 @@ public sealed class SoleSolar : ContentEnemy
     {
         SetCurrentAnimationByName("Original", Poses[(int) pose][poseIndex].Frame);
         Animating = false;
+        var camera = Engine.Camera.EventScroll;
+        Visible = X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
+            camera.X.Floor(), camera.Y.Floor());
     }
 }
