@@ -61,6 +61,9 @@ public sealed partial class X2TeleportPlayerTests
         private DiskBoyMotion? disk;
         private DiskBoyShieldMotion? shield;
         private int diskSlot, shieldSlot;
+        private X2PlayerAnimationState diskPose, shieldPose;
+        public X2Cx4SpriteRecord? DiskSprite { get; private set; }
+        public X2Cx4SpriteRecord? ShieldSprite { get; private set; }
         public ushort Occupied { get; private set; }
         public ushort[] Links => links.Values.ToArray();
 
@@ -79,6 +82,8 @@ public sealed partial class X2TeleportPlayerTests
         {
             EnemyWork.Clear();
             Behind.Clear();
+            bool diskDrawn = DiskSprite.HasValue, shieldDrawn = ShieldSprite.HasValue;
+            DiskSprite = ShieldSprite = null;
             int x = run.Player.Motion.XRaw >> 8;
             foreach (int slot in retiring)
             {
@@ -118,9 +123,31 @@ public sealed partial class X2TeleportPlayerTests
                     VisitBody(run, i, body, shot, box, game);
                 else if (disk != null && i == diskSlot)
                 {
+                    byte timer = disk.Timer;
                     if (!entering)
                         disk.Advance(x, 0, floor, run.NextRandom, Material);
                     Assert.False(disk.RequestsDisk);
+                    if (game != null)
+                    {
+                        var bank = game.AsSpan(0x2F * 32768, 32768);
+                        X2DiskBoyGuardWork work;
+                        if (entering)
+                        {
+                            work = X2DiskBoyGuardWork.Initialize(bank, (ushort)(Occupied & ~(1 << shieldSlot)), out int child);
+                            Assert.Equal(shieldSlot, child);
+                        }
+                        else
+                        {
+                            Assert.Equal((2, 2), ((int)disk.State, (int)disk.Step));
+                            work = X2DiskBoyGuardWork.Guard((ushort)disk.Origin.X.Floor(), (ushort)disk.Origin.Y.Floor(),
+                                disk.Facing == XSharp.Engine.Direction.RIGHT, diskDrawn, run.CameraX, run.CameraY,
+                                timer, diskPose, bank, run.Player, []);
+                        }
+                        EnemyWork.Add(work.HandlerMasterCycles);
+                        DiskSprite = work.Sprite;
+                        diskPose = work.Animation;
+                        Assert.Equal(Pose(disk.Animation), diskPose);
+                    }
                     Record(i, 0x49, disk.State, disk.Step, disk.Origin, disk.Animation);
                 }
                 else if (disk != null && shield != null && i == shieldSlot)
@@ -128,12 +155,27 @@ public sealed partial class X2TeleportPlayerTests
                     if (!entering)
                         shield.Advance(new(disk.Origin, disk.Facing, disk.Animation.Flags,
                             disk.ShieldCondition, disk.ShieldVisible, true));
+                    if (game != null)
+                    {
+                        var work = entering
+                            ? X2DiskBoyGuardWork.InitializeShield(game.AsSpan(0x2F * 32768, 32768))
+                            : X2DiskBoyGuardWork.Follow((ushort)shield.Origin.X.Floor(), (ushort)shield.Origin.Y.Floor(),
+                                disk.Facing == XSharp.Engine.Direction.RIGHT, shieldDrawn, run.CameraX, run.CameraY,
+                                shieldPose, run.Player, []);
+                        EnemyWork.Add(work.HandlerMasterCycles);
+                        ShieldSprite = work.Sprite;
+                        shieldPose = work.Animation;
+                        Assert.Equal(Pose(shield.Animation), shieldPose);
+                    }
                     Record(i, 0x4A, shield.State, shield.Step, shield.Origin, shield.Animation);
                 }
             }
             visits.WriteByte(0xFF);
             queued.Clear();
         }
+
+        private static X2PlayerAnimationState Pose(NativeSpriteAnimation anim) =>
+            new(anim.Remaining, anim.Flags, (byte)(anim.Frame | 128), (ushort)anim.ScriptAddress);
 
         private void VisitBody(X2NormalGameplayClock run, int slot, HangedReploidMotion body,
             X2AirborneBusterTask? shot, Box? box, byte[]? game)
@@ -155,8 +197,6 @@ public sealed partial class X2TeleportPlayerTests
             int playerX = run.Player.Motion.XRaw >> 8;
             byte state = body.State, step = body.Step;
             bool initial = queued.Any(placement => placement.Slot == slot);
-            static X2PlayerAnimationState Pose(NativeSpriteAnimation anim) =>
-                new(anim.Remaining, anim.Flags, (byte)(anim.Frame | 128), (ushort)anim.ScriptAddress);
             var previous = Pose(body.Animation);
             int priorY = body.Origin.Y.RawValue >> 8;
             short priorVelocity = (short)-(body.Velocity.Y.RawValue >> 8);

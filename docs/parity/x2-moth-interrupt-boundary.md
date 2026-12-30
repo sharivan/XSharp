@@ -1116,6 +1116,53 @@ shield on visit 209. The three arrivals are 7,566, 7,526 and 8,190
 clocks early there. This result does not close the later two residuals
 or establish whole-scene agreement.
 
+## The shield and sound request during a stride, 30 December
+
+The longer route admits Disk Boy, then runs the owner in the next
+type 3 scan. At $05:8C53 the first empty two-byte header wins. The
+initial call takes 4,038 master clocks plus 174 per occupied slot.
+A full pool takes 4,240 and changes the body to deletion without a pose.
+A newly allocated shield in a later slot takes 1,966 more on that pass.
+An earlier slot waits for the next scan.
+
+At a horizontal distance of at least 128, $05:8CBF starts the guard
+and consumes the first of sixty ticks immediately. The first two
+left-facing visits take 4,728 and 6,954 for the body, 2,916 and 7,242
+for the shield. The active rectangles differ even though both images
+use the owner's origin. Offscreen rejection changes the contact path
+of the next visit. In the visible case the shield joins $E9. The
+charge particle, body and small effects in $EA follow in that order.
+
+After restoring both calls the three arrivals first disagreed by 386
+clocks at visit 212. During a jump from the stride, $08:97DB reaches
+$08:9827 immediately and posts sound command 8. A dash posts 10.
+The next admission must see that request. The button controls exercise
+both directions and three speeds. Only the request and the work it
+causes are measured here.
+
+The two entrances now match 1,173 consecutive values. Each check packs
+the three original pre-instruction times as little-endian signed 64-bit
+words in visit order, starting on display 189. The hash is compared
+against the live calculation without reloading the intermediate states.
+
+| Entrance | Last visit | $CF49 | $D25A | $812B |
+| --- | ---: | ---: | ---: | ---: |
+| Neons | 239 | 2380881314 | 2380884822 | 2380933204 |
+| Burner | 152 | 2349752172 | 2349755640 | 2349791920 |
+
+`X2AirborneSearchTests` checks queue eligibility, both facing directions,
+both culling axes, 59 guard visits, and allocation on either side of the
+owner. The short native checks and the longer entrance tests can be run
+with the local X2 image and the existing private movie directory.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_disk_boy_guard test_x2_spawn_dispatch test_x2_disk_boy_ascent test_x2_moth_approach)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
+This check stops before the charged release and the later jump selected
+by the guard. Continue through the remaining visits to the interrupt.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and

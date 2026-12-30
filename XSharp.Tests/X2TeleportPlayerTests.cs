@@ -119,20 +119,19 @@ public sealed partial class X2TeleportPlayerTests
                 occupiedSlots, paletteLink == 0 ? [] : [paletteLink]);
 
         // Consecutive pre-instruction arrivals at $CF49, $D25A, $812B.
-        // Stop at the end of the held Burner comparison or immediately
-        // before Disk Boy needs a timed owner and shield dispatch.
+        // Stop on the last held input of each route.
         using var arrivals = new MemoryStream();
         using var arrival = new BinaryWriter(arrivals);
         void RecordTiming(int pass, X2NormalDisplayResult end)
         {
-            int limit = variant == "neons" ? 208 : 152;
+            int limit = variant == "neons" ? 239 : 152;
             if (pass > limit) return;
             arrival.Write(end.ArmorEntry);
             arrival.Write(end.HudEntry);
             arrival.Write(end.SlotAcknowledgement);
             if (pass == limit)
                 Assert.Equal(variant == "neons"
-                    ? "D3E9FFA9AA8007988983408D1239553B62A3075330685F472FBC8FC5D1120D29"
+                    ? "9935B484EFA4FC3195A7CACA66924F3EC7FBC57195822D457FE7BDFC805F8D09"
                     : "138E54472CEEBA2A609325B5D0C1CA5CFF4900C2FDFE0D511BC8C1DA6B849628",
                     Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
         }
@@ -251,8 +250,8 @@ public sealed partial class X2TeleportPlayerTests
             entrants.FractionsY[slot] = ram[0x1818 + 32 * slot + 7];
         var sprites = new X2Cx4SpriteRecord[64];
         var handlers = new int[40];
-        // End on the held shot before release in each route. The same
-        // placement mask drives the dash effects and Reploid supports.
+        // Retain the same placement mask for the dash effects, supports
+        // and newly admitted guard through the following jump.
         int last = variant == "neons" ? 239 : 152;
         for (int i = 0; i <= last - 70; i++)
         {
@@ -261,7 +260,9 @@ public sealed partial class X2TeleportPlayerTests
             var next = run.DispatchChargingPlayer(occupied, terrain, charge, arms);
             X2NormalStageTasks.AllocateEffects(prior, next, entrants.Effects, entrants.FractionsY);
             audio = next.RefreshArmor && next.Player.Mode is 0x14 or 0x54 or 6 ? new(true, true, 10) :
-                prior.Mode == 6 && prior.Substate == 0 ? new(true, true, 8) :
+                // $97DB from a stride executes $9827 in this same player call.
+                (prior.Mode == 4 && next.Player.Mode == 6 && next.Player.Substate == 2 ||
+                 prior.Mode == 6 && prior.Substate == 0) ? new(true, true, 8) :
                 prior.Mode == 8 && prior.Contacts2B == 4 ? new(true, true, 9) : default;
             byte floorState = run.Player.Mode is 6 or 8 or 0x54 ? (byte)8 : (byte)0;
             entrants.Small = next.SmallSlots;
@@ -291,15 +292,24 @@ public sealed partial class X2TeleportPlayerTests
             var supports = entrants.VisitSupports(run, image.AsSpan(0x2F * 32768, 32768));
             occupied = entrants.Small;
             int count = 0;
-            if (particle.Submitted) sprites[count++] = particle.Sprite;
+            if (entrants.ShieldSprite is { } shield) sprites[count++] = shield;
             int visited = X2NormalStageTasks.VisitEffects(run, entrants.Effects, entrants.FractionsY, ref occupied,
                 handlers, sprites, ref count, out int sparks);
+            // Charge and body are in $EA, ahead of small-object sparks.
+            // The shield is on $E9, before small-object dust.
+            int front = count - sparks;
+            int extra = (particle.Submitted ? 1 : 0) + (entrants.DiskSprite.HasValue ? 1 : 0);
+            sprites.AsSpan(front, sparks).CopyTo(sprites.AsSpan(front + extra));
+            count = front;
+            if (particle.Submitted) sprites[count++] = particle.Sprite;
+            if (entrants.DiskSprite is { } disk) sprites[count++] = disk;
+            count += sparks;
             var placements = Search(entrants.Occupied, occupied);
             var end = run.CompleteDisplay(image, 1, [.. PaletteWork(), .. supports, .. handlers.AsSpan(0, visited)],
                 locks, 26, 26, true, sprites.AsSpan(0, count), [.. entrants.Behind],
                 previousResident: true, commandResident: true, placements: placements,
                 enemyLinks: entrants.Links, itemSlots: items,
-                priorityCounts: [0, (byte)(count - sparks), (byte)sparks, (byte)entrants.Behind.Count, 0, 0]);
+                priorityCounts: [0, (byte)front, (byte)(count - front), (byte)entrants.Behind.Count, 0, 0]);
             Accept(placements, end);
             RecordTiming(i + 70, end);
             foreach (var entry in placements.PendingEnemies)

@@ -242,6 +242,7 @@ class SpawnDispatch(unittest.TestCase):
                                       0x553 if dash else upward, 0x375 if dash else speed),
                                      tuple(p.word(d + k) for k in (2, 26, 28, 0x5C)))
                     self.assertEqual(16 if dash else 0, p.byte(d + 0x55))
+                    self.assertEqual(10 if dash else 8, p.byte(0x09A2))
 
     def test_release_enters_a_stride_before_the_manual_dash(self):
         # Compare two approaches to action $02 and a dash that interrupts
