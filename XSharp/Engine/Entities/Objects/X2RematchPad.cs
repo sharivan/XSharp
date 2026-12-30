@@ -16,6 +16,7 @@ internal sealed class X2RematchMarker : Entity, IX2CameraEffectPlacement, IMovie
     [Precache]
     internal static void Precache()
     {
+        Players.X2PlayerWaitAdapter.Precache(Engine);
         Engine.PrecacheEntityAssets<X2RematchPad>();
         Engine.PrecacheEntityAssets<X2RematchFlash>();
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();

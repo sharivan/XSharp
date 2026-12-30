@@ -168,6 +168,55 @@ class GatorWave(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    def test_oil_wait_starts_before_the_visible_gator_jump(self):
+        # Use the stock short reload with selector nine. No player, boss,
+        # oil controller, camera or floor state is supplied to gameplay.
+        from test_x2_crab_rematch import buttons, select, transfer
+
+        p = select(self.image)
+        start(p)
+        for t in range(450):
+            play(p, buttons(0, t))
+            if p.byte(0xD2) != 4:
+                break
+        self.assertEqual((p.byte(0xD2), p.byte(0x1FB4)), (14, 1))
+        room = WaveRam(self.image, db=6)
+        room._ram = p._ram
+        room.keys, room.requests = [], []
+        p = room
+        p.put(0x1FB4, 9)
+        p.put(0x7F5E, 0)
+        # Empty CX4 scratch on entry. WaveRam persists the live $6B00 ring.
+        for a in range(0x6000, 0x7000):
+            p.put(a, 0)
+        self.assertEqual(transfer(p)[2], (816, 1280, 768, 1280))
+        for t in range(180):
+            play(p)
+            self.assertEqual((p.byte(0xD22), p.byte(0xD62)), (0x45, 0x3C))
+            self.assertEqual(p.byte(0xA46), 128 if t < 179 else 0)
+            if t == 0:
+                self.assertIn(0x03B6A1, p.trace)
+                self.assertEqual((p.word(0x9DA), p.word(0x9F4)), (0x0022, 0))
+            if t == 1:
+                self.assertIn(0x08A73E, p.trace)
+                self.assertEqual((p.word(0x9E0), p.word(0x9F4), p.byte(0xA3C)), (1280, 0, 0))
+                self.assertEqual((p.word(0xD5A), p.word(0xD60)), (0x204, 1512))
+            if 1 <= t < 179:
+                self.assertEqual(p.word(0x9DA), 0x021E if t < 46 else 0x041E)
+            if t == 44:
+                self.assertEqual((p.word(0x9E0), p.byte(0x9DF), p.word(0x9F4)), (1464, 0, 0xFA80))
+            if 45 <= t < 179:
+                cursor = p.byte(0x1F57)
+                sample = p.byte(0x6B00 + ((cursor + 24) & 127))
+                surface = 1280 + ((sample + 208) & 255)
+                self.assertEqual((p.word(0x9E0), p.byte(0x9DF), p.word(0x9F4)), (surface - 16, 192, 0xFA80))
+                if t == 45:
+                    self.assertEqual((cursor, sample, p.word(0x9E0)), (38, 255, 1471))
+                self.assertEqual(p.byte(0xA36) & 4, 4 if t >= 46 else 0)
+        self.assertIn(0x03B7D3, p.trace)
+        self.assertEqual((p.byte(0xD7F), p.byte(0x9FF)), (32, 16))
+
+
     def test_oil_support_outlives_the_defeated_boss(self):
         from test_x2_bank01_buster import SHOT, buster, visit
         from test_x2_boss_victory import STATUS

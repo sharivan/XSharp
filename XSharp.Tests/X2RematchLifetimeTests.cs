@@ -12,6 +12,56 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2RematchLifetimeTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GatorTakesOverTheDescentAndXStandsOnTheMovingOilBeforeRelease(bool limited)
+    {
+        using var stage = new PackagedStage(limited, nativeCameraBounds: true);
+        var game = stage.Game;
+        stage.LoadX2(12, 1, levelTest: true);
+        for (int i = 0; i < 330; i++) stage.Tick();
+        Assert.True(game.TryReloadRoom(9));
+        stage.Tick();
+        var player = game.Player;
+        Assert.True(player.PlayerSpawning);
+        Assert.Equal(new Vector(816, 1280), player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        // t=0 is the first $03:B6A1 dispatch after the room reload.
+        for (int t = 0; t <= 179; t++)
+        {
+            stage.Tick();
+            var boss = Assert.IsType<WheelGator>(game.Boss);
+            Assert.False(player.Dying || player.DeadByAbiss);
+            Assert.Equal(t < 179, player.InputLocked);
+            Assert.Equal(t > 0, boss.Visible);
+            if (t == 0)
+            {
+                Assert.True(player.PlayerSpawning);
+                Assert.Equal(PlayerState.SPAWN, player.State);
+                Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+            }
+            else
+            {
+                Assert.False(player.PlayerSpawning);
+                Assert.Equal(t < 46 ? PlayerState.FALL : PlayerState.STAND, player.State);
+            }
+            if (t == 1)
+            {
+                Assert.Equal(new Vector(816, 1280), player.Origin);
+                Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+                Assert.Equal(new Vector(952, 1512), boss.PixelOrigin);
+            }
+            if (t == 44) Assert.Equal(new Vector(816, 1464), player.Origin);
+            if (t >= 44) Assert.Equal(new Vector(0, 5.5), player.Velocity);
+            if (t is 45 or 46) Assert.Equal(new Vector(816, 1471.75), player.Origin);
+            if (t == 52) Assert.Equal(new Vector(816, 1470.75), player.Origin);
+            if (t >= 46) Assert.True(player.Landed);
+        }
+        Assert.Equal(new Vector(816, 1473.75), player.Origin);
+        Assert.True(game.BossBattle && game.Boss.Health == 32);
+    }
+
     private static X2Maverick ReachBattle(PackagedStage stage, ushort point, List<byte> music)
     {
         var game = stage.Game;
@@ -40,6 +90,7 @@ public sealed class X2RematchLifetimeTests
     [InlineData(6)]
     [InlineData(7)]
     [InlineData(8)]
+    [InlineData(9)]
     public void DeathLeavesTheEncounterInPlaceUntilTheHubIsRestored(ushort point)
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);

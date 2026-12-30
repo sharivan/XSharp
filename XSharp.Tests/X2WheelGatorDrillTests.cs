@@ -54,6 +54,9 @@ public partial class CommonEnemyIntegrationTests
         boss.CheckTouchingEntities = boss.KillOnOffscreen = false;
         boss.Alive = true;
         boss.Health = body.Health;
+        // The test starts in combat, past the rematch placement gate.
+        // The actor pass only advances the owner of that room.
+        if (stage == 12) Assert.True(engine.TryBeginPlacedBoss(boss, rematch: true));
         input = input with { PlayerX = left + (right ? 232 : 24), PlayerY = top + alignY, Sensors = boss };
         for (int i = 0; i < 120 && body.Current != Body.Phase.Grind; i++)
             body.Advance(input, () => throw new InvalidOperationException());

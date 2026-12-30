@@ -1490,7 +1490,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // $08:DCDD). The beam still needs its animation-end callback to
         // restore input processing and gravity after the scripted lock.
         if (spawning)
+        {
+            // The rematch lock posts $1E after X's dispatch. Drop the
+            // beam speed immediately but keep $22 until his next turn.
+            if (X2RematchTakesOverBeam) Velocity = Vector.NULL_VECTOR;
             return;
+        }
         // X2 $1E/04 has already parked X. Starting the encounter on
         // the same pass as $01:E150 must not erase its speed registers.
         if (Physics is MegaManX2PhysicsProfile && resumeDoorIdle && HoldDoorLanding)
@@ -2287,7 +2292,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (UpdateTriadCast() || UpdateRayCast() || UpdateGigaCrush())
             return;
-        if (UpdateSceneControl())
+        if (PrepareX2RematchArrival() || UpdateSceneControl())
             return;
         if (UpdateFightingTechnique())
             return;

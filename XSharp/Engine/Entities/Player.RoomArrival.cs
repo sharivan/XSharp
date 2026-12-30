@@ -1,5 +1,6 @@
 using XSharp.Engine.Content;
 using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
 namespace XSharp.Engine.Entities;
@@ -13,6 +14,7 @@ public partial class Player
 {
     [NamedSnapshotOnly] private FixedSingle roomArrivalHealth;
     [NamedSnapshotOnly] private int roomArrivalLives;
+    [NamedSnapshotOnly] private byte x2ArrivalSteps;
 
     internal X3RoomStock CaptureRoomStock()
     {
@@ -30,6 +32,10 @@ public partial class Player
     {
         roomArrivalHealth = health;
         roomArrivalLives = lives;
+        // $00:9D6E starts a fresh player slot. Initialization ($22/00)
+        // and the first beam dispatch ($22/02) do not integrate position.
+        x2ArrivalSteps = Engine.CurrentCheckpoint is { Point: >= 2 and <= 9 } point &&
+            Engine.IsX2RematchRoom((byte)point.Point) ? (byte)2 : (byte)0;
         if (stock.Active && Engine.CurrentGame == OriginalGame.X3 && Engine.NativeHyperChargeSelected)
         {
             RestoreNativeBusterCharge(new(0, 0, 0, 0, 0, stock.First, stock.Second, stock.Saber));
@@ -37,9 +43,44 @@ public partial class Player
         }
     }
 
+    private bool X2RematchTakesOverBeam => inputLocked && Engine.BossIntroducing && state == PlayerState.SPAWN &&
+        Engine.Boss is IX2RematchBoss room && Engine.IsX2RematchRoom(room.RematchCheckpoint);
+
+    private bool PrepareX2RematchArrival()
+    {
+        if (!spawning || NoClip)
+        {
+            x2ArrivalSteps = 0;
+            return false;
+        }
+        // A rematch which posts $1E before the end of the beam hands
+        // the descent to the scene on the next player visit. The oil
+        // surface supports that action, but cannot stop a teleport.
+        if (X2RematchTakesOverBeam)
+        {
+            if (Engine.Paused) return true;
+            spawning = false;
+            x2ArrivalSteps = spawnCollisionUpdatesRemaining = 0;
+            CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
+            Velocity = Vector.NULL_VECTOR;
+            return false;
+        }
+        if (x2ArrivalSteps == 0) return false;
+        if (!Engine.Paused) x2ArrivalSteps--;
+        Velocity = x2ArrivalSteps == 0 ? Physics.TeleportSpeed * Vector.DOWN_VECTOR : Vector.NULL_VECTOR;
+        sceneControlPrepared = true;
+        sceneControlMotion = Vector.NULL_VECTOR;
+        sceneControlPose = PlayerState.SPAWN;
+        return true;
+    }
+
     internal FixedSingle ConsumeRoomArrivalHealth()
     {
-        if (roomArrivalHealth <= 0) return Engine.HealthCapacity;
+        if (roomArrivalHealth <= 0)
+        {
+            x2ArrivalSteps = 0;
+            return Engine.HealthCapacity;
+        }
         var health = roomArrivalHealth;
         Lives = roomArrivalLives;
         roomArrivalHealth = 0;
