@@ -197,9 +197,41 @@ class X2CrabRematch(unittest.TestCase):
                       self.pretransfer_equal_low_byte_does_not_survive_work_clear,
                       self.captured_room_drop_and_release_clock,
                       self.fifth_pad_clears_the_weapon_and_stag_waits_through_both_beam_steps,
+                      self.charged_burner_releases_on_the_first_wait_visit,
                       self.water_and_fight_survive_the_start_of_the_player_death_task):
             with self.subTest(check=check.__name__):
                 check()
+
+    def charged_burner_releases_on_the_first_wait_visit(self):
+        # Keep the player, height, original pad and collision scan from the hub.
+        # Supply only an armed $10 release at $08:98CD on either side of landing.
+        player, shot = 0x09D8, 0x10D8
+        for launch, touch, action, y in ((71, 76, 0x5E, 922), (78, 81, 0x5C, 927)):
+            p = deepcopy(self.forks[40])
+            for t in range(40, touch + 3):
+                if t == launch:
+                    p.put(player + 0x33, 0x10)
+                    p.put(player + 0x67, 2)
+                    p.put(0x1FC8, 0xDC00, 2)
+                    p.put(player + 0x59, 4)
+                    p.put(player + 0x3B, 0)
+                    p.d = player
+                    p.run(0x0898CD, stop={0x0898DC}, limit=5700)
+                    self.assertEqual(0x17, p.word(shot + 10))
+                    p.d = 0
+                play(p, 0x0200 | (0x8000 if 57 <= t < 63 else 0))
+                if t == touch:
+                    self.assertLess(p.trace.index(0x02B0B9), p.trace.index(0x2AF06E))
+                    self.assertEqual((action, 0x9E, 0x0201, 440, 922),
+                                     (p.byte(0x09DA), p.byte(0x0A7B), p.word(shot), *world(p)[:2]))
+                elif t == touch + 1:
+                    self.assertLess(p.trace.index(0x08A757), p.trace.index(0x02B0BE))
+                    self.assertEqual((0x021E, 0x0A01, 10, 1, 440, y),
+                                     (p.word(0x09DA), p.word(shot), p.byte(shot + 48), p.byte(0x0A0D), *world(p)[:2]))
+                elif t == touch + 2:
+                    self.assertIn(0x02B102, p.trace)
+                    self.assertEqual((0x041E if y == 927 else 0x021E, 0, 0),
+                                     (p.word(0x09DA), p.word(shot), p.byte(0x0A0D)))
 
     def fifth_pad_clears_the_weapon_and_stag_waits_through_both_beam_steps(self):
         p = deepcopy(self.forks[40])

@@ -87,6 +87,9 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
             if (!aura.Alive) { Kill(); return; }
             if (Engine.FrameCounter != initializedFrame)
             {
+                // $02:B0B9 follows the player action, even when the scene
+                // owner has replaced us and AdvancePlayerControl is skipped.
+                if (dash.Active && PlayerOwner.InputLocked) dash.Cancel();
                 bool tile = PlayerTileWater;
                 var water = DynamicWater;
                 bool submerged = tile || water?.IsSubmerged(PlayerOwner.Origin) == true;

@@ -102,6 +102,7 @@ internal sealed class X2RematchPad : Entity, IRoomTransferSource, IMovieActorSta
     private byte timer;
     private Box savedBounds;
     private bool savedVisibility;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool checkSupport;
 
     public byte Selector { get; set; }
     public override bool UpdateAfterCamera => true;
@@ -164,12 +165,25 @@ internal sealed class X2RematchPad : Entity, IRoomTransferSource, IMovieActorSta
                     !player.TryLockSceneInput(this)) return;
                 // $2A:F04A copies just the two integer words. Normal
                 // vertical integration remains active until floor contact.
+                checkSupport = player.HasFloorContact;
                 player.Origin += PixelOrigin - player.PixelOrigin;
                 player.Velocity = (0, player.Velocity.Y);
                 savedVisibility = player.Visible;
                 phase = Phase.Floor;
                 return;
             case Phase.Floor:
+                // $08:CDE4..CDF9 retains the six-pixel support probe for
+                // grounded entries. $08:D261 corrects Y after the wait
+                // selects its air pose. The pad sees contact next visit.
+                if (checkSupport)
+                {
+                    checkSupport = false;
+                    if (!player.HasFloorContact)
+                    {
+                        player.TryMoveContactFloor(6, sprite: false);
+                        return;
+                    }
+                }
                 if (!player.HasFloorContact) return;
                 player.BeginEncounterHold(this);
                 if (!player.IsEncounterHeldBy(this))
