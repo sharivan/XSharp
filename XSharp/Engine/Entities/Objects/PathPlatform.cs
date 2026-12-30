@@ -71,6 +71,7 @@ public sealed class PathPlatform : Sprite
     [Precache]
     internal static void Precache()
     {
+        HoverPlatform.PrecacheDeck();
         if (Engine.AssetExistsForPrecache(X1AirportPrograms.Resource))
         {
             Engine.PrecacheX1Airport(0x5B);
@@ -130,7 +131,15 @@ public sealed class PathPlatform : Sprite
         // The package encodes the original deck shapes. The elevated
         // circuit deck uses $5B in both $0E and $14. The low $0F lift
         // shares $5C with $10. Preserve other authored platforms.
-        if (Engine.CurrentGame != Content.OriginalGame.X1 || Engine.AirportPrograms == null || DeckHalfHeight != 5)
+        if (Engine.CurrentGame != Content.OriginalGame.X1) return;
+        // $83:F28C selects $9C through key $93, like the tower hover
+        // platform. The $13 controller keeps its own route and contacts.
+        if (Engine.CurrentStage == 9 && DeckOffset == 0 && DeckHalfHeight == 11)
+        {
+            SpriteSheetName = HoverPlatform.Sheet;
+            return;
+        }
+        if (Engine.AirportPrograms == null || DeckHalfHeight != 5)
             return;
         SpriteSheetName = DeckOffset switch
         {
@@ -158,7 +167,7 @@ public sealed class PathPlatform : Sprite
             elapsed = 0;
             SelectPose(Steps[segment].Velocity);
         }
-        else if (CurrentAnimation != null)
+        else if (SpriteSheetName == Sheet && CurrentAnimation != null)
             CurrentAnimation.Offset = (0, DeckOffset - DeckHalfHeight + DeckPivot);
     }
 

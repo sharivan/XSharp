@@ -185,6 +185,15 @@ class PlatformTriggerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X1")
 
+    def test_first_fortress_decks_use_the_hover_sequence(self):
+        p = enter_group(self.image, 0x13)
+        slots = occupied(p, 0x13)
+        self.assertEqual(len(slots), 7)
+        for frame in [0x80, 0x80, 0x81, 0x82, 0x82, 0x83] * 2:
+            p.run(ITEM_PASS, limit=5000)
+            for d in slots:
+                self.assertEqual((0x9C, frame), (p.byte(d + 0x16), p.byte(d + 0x17)))
+
     def test_every_mirrored_gate_and_equality_boundary(self):
         seen = []
         for selector, group in GROUPS.items():

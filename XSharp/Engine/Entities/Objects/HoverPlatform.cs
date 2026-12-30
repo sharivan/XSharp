@@ -26,8 +26,15 @@ public class HoverPlatform : Sprite, IFSMEntity<HoverPlatformState>, IControllab
     internal static void Precache()
     {
         Engine.CallPrecacheAction<TurnCannon>();
+        PrecacheDeck();
+    }
 
-        var spriteSheet = Engine.CreateSpriteSheet("HoverPlatform", true, true);
+    internal const string Sheet = "HoverPlatform";
+
+    internal static void PrecacheDeck()
+    {
+        if (Engine.GetSpriteSheetByName(Sheet) != null) return;
+        var spriteSheet = Engine.CreateSpriteSheet(Sheet, true, true);
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.Hover Platform.png");
 
         var sequence = spriteSheet.AddFrameSquence("Moving");
@@ -91,7 +98,7 @@ public class HoverPlatform : Sprite, IFSMEntity<HoverPlatformState>, IControllab
     {
         base.OnCreate();
 
-        SpriteSheetName = "HoverPlatform";
+        SpriteSheetName = Sheet;
         KillOnOffscreen = true;
         MirrorAnimationFromDirection = false;
 
