@@ -55,8 +55,18 @@ public partial class Player
     internal static readonly Box X3ZeroStandingBox = ((0, 3), (-6, -18), (6, 18));
     internal static readonly Box X3ZeroDashBox = ((0, 10), (-6, -11), (6, 11));
 
-    public bool CanPlayX3Intro => Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 0 &&
-        Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.SourceGame == OriginalGame.X3;
+    // Mac belongs to the opening stage. The selected pilot can carry
+    // another game's equipment and movement rules into the sandbox.
+    public bool CanPlayX3Intro => Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 0;
+
+    private void SetOpeningPilot(bool zero)
+    {
+        PlayingX3Zero = zero;
+        var profile = Engine.PlayerPhysics;
+        if (zero && profile is not MegaManX3PhysicsProfile)
+            profile = Players.PlayerProfile.X3.Physics;
+        if (Physics != profile) CapturePhysics(profile);
+    }
 
     private bool OwnsX3Intro(Entity owner) =>
         Engine.Player == this && CanPlayX3Intro && owner is { Alive: true, MarkedToRemove: false } &&
@@ -72,7 +82,7 @@ public partial class Player
         x3IntroPreviousHealth = Health;
         CancelSaberAction();
         CancelBusterCharge();
-        PlayingX3Zero = true;
+        SetOpeningPilot(true);
         PaletteName = Engine.NormalPlayerPalette;
         Engine.HealthCapacity = 28;
         Health = 28;
@@ -104,7 +114,7 @@ public partial class Player
         var pilot = Origin;
         Origin = captive.RoundToFloor() + (pilot - pilot.RoundToFloor());
         captive = pilot.RoundToFloor() + (captive - captive.RoundToFloor());
-        PlayingX3Zero = false;
+        SetOpeningPilot(false);
         PaletteName = Engine.NormalPlayerPalette;
         Direction = Direction.LEFT;
         return true;
@@ -128,7 +138,7 @@ public partial class Player
     private void EndX3Intro(bool refill, bool retiring)
     {
         if (x3IntroPreviousCapacity <= 0) return;
-        PlayingX3Zero = false;
+        SetOpeningPilot(false);
         var context = Engine.GameManager?.Context;
         Engine.HealthCapacity = !refill || context == null ? x3IntroPreviousCapacity :
             context.PlayerMaxHealthOverride > 0 ? context.PlayerMaxHealthOverride :

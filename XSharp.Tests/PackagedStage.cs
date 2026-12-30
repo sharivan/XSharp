@@ -143,6 +143,8 @@ internal sealed class PackagedStage : IDisposable
     {
         string root = NativeLevelAnimationTests.Root;
         MountData(game);
+        if (ProfileOverride?.SourceGame is { } pilot && pilot != game)
+            MountData(pilot);
         Game.PlayerProfile = ProfileOverride ?? game switch
         {
             OriginalGame.X1 => Engine.Players.PlayerProfile.X1Strict,

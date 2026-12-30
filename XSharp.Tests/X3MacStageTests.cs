@@ -155,9 +155,14 @@ public sealed class X3MacStageTests
     }
 
     [MacRoomFact]
-    public void TheCaptureUsesTheRealProjectileSlotAndReleasesAPlayablePilot()
+    public void TheCaptureUsesTheRealProjectileSlotAndReleasesAPlayablePilot() => Capture(null);
+
+    [MacRoomFact]
+    public void MacAlsoCapturesAnX1PilotInTheSandbox() => Capture(PlayerProfile.X1Strict);
+
+    private static void Capture(PlayerProfile? profile)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        using var stage = new PackagedStage(true, nativeCameraBounds: true) { ProfileOverride = profile };
         Arrival(stage);
         var engine = stage.Game;
         var player = engine.Player;
@@ -220,5 +225,16 @@ public sealed class X3MacStageTests
         Assert.True(player.Landed);
         Assert.True(player.Visible);
         Assert.Single(engine.Entities.OfType<X3ZeroPresentation>());
+        Assert.IsType<MegaManX3PhysicsProfile>(player.Physics);
+        Assert.True(player.UsesNativeCharge);
+        Assert.False(player.UsesX1Charge);
+        if (profile != null)
+        {
+            Assert.Same(profile, engine.PlayerProfile);
+            Assert.Equal(profile.Physics, engine.PlayerPhysics);
+        }
+        var start = player.Origin.X;
+        for (int i = 0; i < 10; i++) stage.Tick(Keys.RIGHT);
+        Assert.True(player.Origin.X > start);
     }
 }

@@ -13,11 +13,19 @@ public sealed class X3MacRoomTests
 {
     [MacRoomFact]
     public void OnlyTheReleasedHangerStartsTheSwapAfterTheDoorAndLinkedFight()
+        => FightAndRescue(null);
+
+    [MacRoomFact]
+    public void AVisitingX1PilotRecoversHisOwnMovementAndWeaponsAfterTheRescue()
+        => FightAndRescue(Engine.Players.PlayerProfile.X1Strict);
+
+    private static void FightAndRescue(Engine.Players.PlayerProfile? profile)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        using var stage = new PackagedStage(true, nativeCameraBounds: true) { ProfileOverride = profile };
         X3MacStageTests.Arrival(stage);
         var engine = stage.Game;
         var player = engine.Player;
+        var previous = player.Physics;
         var scene = Assert.Single(engine.Entities.OfType<X3RescueScene>());
         Assert.False(scene.BlocksRoomDoor);
         var camera = Assert.Single(engine.Entities.OfType<X3CameraBoundsController>());
@@ -110,5 +118,11 @@ public sealed class X3MacRoomTests
         Assert.False(player.PlayingX3Zero);
         Assert.False(player.InputLocked);
         Assert.Equal(16, (int)player.Health);
+        Assert.Same(previous, player.Physics);
+        if (profile != null)
+        {
+            Assert.Same(profile, engine.PlayerProfile);
+            Assert.True(player.UsesX1Charge);
+        }
     }
 }
