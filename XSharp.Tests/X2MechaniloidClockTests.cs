@@ -1,0 +1,258 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using XSharp.Bosses.X2;
+using XSharp.Engine.Parity;
+using XSharp.Gameplay.X2;
+using XSharp.Serialization;
+using Xunit;
+using Phase = XSharp.Bosses.X2.MechaniloidControl.Phase;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    private sealed class MechaniloidCaptureTheoryAttribute : TheoryAttribute
+    {
+        public MechaniloidCaptureTheoryAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")) ||
+                !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_INTERRUPTS")))
+                Skip = "Requires local X2 USA and the private output of linux_x2_mechaniloid_clock.py.";
+        }
+    }
+
+    // Cross the initial height/history or the charge/pose/effect and pad between
+    // the two starts. Only rows with both switches off are BSNES comparisons.
+    [MechaniloidCaptureTheory]
+    [InlineData(5418, false, false, 46, 614, 278, 0)]
+    [InlineData(6864, false, false, 47, 943, 582, 312)]
+    [InlineData(5418, true, false, 47, 654, 303, 36)]
+    [InlineData(6864, true, false, 47, 864, 563, 170)]
+    [InlineData(5418, false, true, 47, 864, 558, 159)]
+    [InlineData(6864, false, true, 45, 226, 0, 0)]
+    public void X2MechaniloidTracksTheDecoderThroughBothLockedFalls(int first, bool crossHeight,
+        bool crossCharge, int admission, int at35, int at36, int at37)
+    {
+        string root = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_INTERRUPTS")!;
+        byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(image)));
+        string[] pads = File.ReadAllLines(Path.Combine(root, "pad.tsv"));
+        byte[] Sample(int n) => File.ReadAllBytes(Path.Combine(root, $"{n}-WRAM.bin"));
+        static ushort Word(ReadOnlySpan<byte> b, int i) => BinaryPrimitives.ReadUInt16LittleEndian(b[i..]);
+        static short Signed(ReadOnlySpan<byte> b, int i) => BinaryPrimitives.ReadInt16LittleEndian(b[i..]);
+        static int Raw(ReadOnlySpan<byte> b, int i) => b[i] + 256 * Word(b, i + 1);
+        var hooks = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
+            .ToLookup(r => (int.Parse(r[0]), int.Parse(r[1])));
+        long Arrival(int field, int pc) => long.Parse(Assert.Single(hooks[(field, pc)])[2]);
+
+        using var graphics = new StageGraphics(engine);
+        var boss = PrepareMechaniloid(true);
+        var loader = new X2ObjectGraphicsLoader();
+        engine.X2ObjectGraphicsTask = loader;
+        VisitMechaniloid(boss);
+        Assert.Equal(Phase.Loading, boss.Control.State);
+        Assert.True(engine.X2ObjectGraphicsBusy);
+        Assert.Equal((0, 10), (loader.Stage, loader.LoadSet));
+        loader.PostDisplaySignal();
+        loader.Visit(image);
+
+        // One synchronization only, after the control-port wait and before the
+        // first slot-six dispatch. The actor has already submitted its request.
+        byte[] start = Sample(first);
+        bool observed = !crossHeight && !crossCharge;
+        if (!observed)
+        {
+            byte[] other = Sample(first == 5418 ? 6864 : 5418);
+            var p = start.AsSpan(0x9D8);
+            var a = other.AsSpan(0x9D8);
+            if (crossHeight)
+            {
+                a.Slice(7, 3).CopyTo(p[7..]);
+                a.Slice(0x24, 2).CopyTo(p[0x24..]);
+            }
+            if (crossCharge)
+            {
+                foreach (int i in new[] { 15, 19, 20, 21, 23, 0x37, 0x39, 0x50, 0x57, 0x58, 0x5A, 0x5B, 0x7E, 0xA4, 0xA5 })
+                    p[i] = a[i];
+                other.AsSpan(0xB48, 0x180).CopyTo(start.AsSpan(0xB48));
+                other.AsSpan(0xA8, 2).CopyTo(start.AsSpan(0xA8));
+            }
+        }
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(Arrival(first, 0x812B));
+        var tick = new X2GraphicsDecodeClock(clock, loader);
+        if (start[0xA1] != 0) loader.Queue.RequestPalette();
+        var lengths = new List<byte>();
+        int cursor = 0;
+        while (cursor < Word(start, 0xA6))
+        {
+            byte size = start[0xF003 + cursor];
+            lengths.Add(size);
+            cursor += 4 + size;
+        }
+        Assert.Equal(Word(start, 0xA6), cursor);
+        tick.SetNextNmi(lengths.ToArray());
+        tick.Dispatch();
+        while (loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
+            tick.Advance();
+
+        void CheckSuspend(int field, long? nmi)
+        {
+            Assert.Equal(Arrival(field, 0x7E2000), nmi);
+            var signal = Assert.Single(hooks[(field, 0x819D)]);
+            Assert.Equal(int.Parse(signal[26]), loader.RemainingBytes);
+            // $819D to the outer loop includes a refresh if the return crosses one.
+            var resume = SnesNtscCpuClock.FromNonInterlacedPowerOn(long.Parse(signal[2]));
+            resume.AdvanceCpuWork(24);
+            Assert.Equal(resume.MasterCycles, clock.MasterCycles);
+        }
+        if (observed) CheckSuspend(first + 1, tick.LastNmiEntry);
+        var memory = start[..8192];
+        var gameplay = X2NormalGameplayClock.FromInitialState(clock, loader, new(), memory,
+            [0x40, 0x80, 0x20, 8, 4, 1]);
+        var tasks = new X2LockedFallStageTasks(gameplay, memory);
+        var slots = Enumerable.Range(0, 40).Select(i => 0x1818 + 32 * i).Where(a => memory[a] != 0).ToArray();
+        Assert.Equal(tasks.Palettes.Length, slots.Length);
+        memory[0xD22] ^= 1;
+        Assert.Throws<NotSupportedException>(() => new X2LockedFallStageTasks(gameplay, memory));
+        Array.Clear(memory);
+
+        int ownerCalls = 0;
+        X2LockedFallVisit VisitOwner(X2LockedFallOwner input)
+        {
+            ownerCalls++;
+            var before = boss.Control.State;
+            int timer = boss.Control.Timer;
+            engine.Player.Origin = (input.X, input.Y);
+            Assert.Equal(engine.X2ObjectGraphicsBusy, input.GraphicsBusy);
+            VisitMechaniloid(boss);
+            if (before == Phase.Loading)
+                return new(X2MainActorWorkPlanner.MechaniloidGate(input.GraphicsBusy),
+                    input.GraphicsBusy ? null : input.UnregisteredBackground);
+            Assert.Equal(Phase.Wait, before);
+            return new(X2MainActorWorkPlanner.MechaniloidDelay((byte) timer),
+                X2BackgroundAnchor.Follow((ushort) boss.Control.X, (ushort) boss.Control.Y, 0x670, 0x758));
+        }
+
+        int uploaded = 0;
+        for (int t = 0; t <= admission + 1; t++)
+        {
+            int n = first + 1 + t;
+            ushort pad = pads[n - 1].Split('\t')[1] switch { "" => 0, "Y" => 0x4000, _ => throw new InvalidDataException() };
+            if (crossCharge) pad ^= 0x4000;
+            var pass = tasks.Advance(image, pad, static (_, _) => 0, VisitOwner,
+                previousResident: true, commandResident: true);
+            Assert.True(pass.HasValue);
+            var result = pass.Value;
+            Assert.False(tasks.Faulted);
+            Assert.Equal(t + 1, ownerCalls);
+            Assert.Equal(t < admission - 1, engine.X2ObjectGraphicsBusy);
+            Assert.Equal(t < admission ? Phase.Loading : Phase.Wait, boss.Control.State);
+            if (t >= admission)
+                Assert.Equal((33 - (t - admission), (gameplay.Player.Motion.XRaw >> 8) + 120, 688),
+                    (boss.Control.Timer, boss.Control.X, boss.Control.Y));
+            if (t is >= 21 and <= 36) uploaded += result.TileQueueBytes;
+            if (t is >= 35 and <= 37)
+                Assert.Equal(t == 35 ? at35 : t == 36 ? at36 : at37, loader.RemainingBytes);
+            if (t == 36)
+            {
+                // Resume with the active resource and its interrupted group
+                // still owned by the same slot. No external alignment.
+                using var stream = new MemoryStream();
+                using var serializer = new BinarySerializer(stream) { MemberMetadata = true };
+                serializer.WriteObject(tasks);
+                stream.Position = 0;
+                tasks = (X2LockedFallStageTasks) serializer.ReadObject();
+                gameplay = tasks.Gameplay;
+                clock = gameplay.Clock;
+                engine.X2ObjectGraphicsTask = loader = gameplay.Loader;
+                Assert.Equal(at36, loader.RemainingBytes);
+            }
+            if (!observed) continue;
+
+            var display = result.Stage.Display;
+            Assert.Equal(Arrival(n, 0xCE75), result.Stage.MainEntry);
+            Assert.Equal(Arrival(n, 0xCF26), result.CameraEntry);
+            Assert.Equal(Arrival(n, 0xCF2F), result.CameraReturn);
+            Assert.Equal(Arrival(n, 0xCF49), display.ArmorEntry);
+            Assert.Equal(Arrival(n, 0xDC50), display.EventScanEntry);
+            Assert.Equal(Arrival(n, 0xD25A), display.HudEntry);
+            Assert.Equal(Arrival(n, 0x812B), display.SlotAcknowledgement);
+            if (display.NmiEntry is not null) CheckSuspend(n + 1, display.NmiEntry);
+            else Assert.Empty(hooks[(n + 1, 0x819D)]);
+            if (result.Stage.Admission.NmiEntry is long nmi) Assert.Equal(Arrival(n, 0x7E2000), nmi);
+
+            // No later state is read until after the visit. Never feed it back.
+            byte[] sample = Sample(n);
+            var x = sample.AsSpan(0x9D8);
+            var player = gameplay.Player;
+            var motion = new X2PlayerDispatchMotion(Raw(x, 4), Raw(x, 7), Signed(x, 26), Signed(x, 28),
+                Signed(x, 0x5C), Signed(x, 0x5F), x[30], Signed(x, 0x79));
+            var timers = new X2PlayerDispatchTimers(x[127], x[128], x[84], x[81], x[82], x[117], x[78], x[79], x[83]);
+            var animation = new X2PlayerAnimationState(x[19], x[15], x[23], Word(x, 20));
+            var wall = new X2PlayerWallState(x[0x77], x[0x81], Signed(x, 0x61), x[0x56], Word(sample, 0x1F40),
+                (x[0x70] & 1) != 0);
+            byte equipment = sample[0x1FD0];
+            var arm = new X2ArmDispatchState(x[0x7E], x[0x8F], x[0xA5], x[0x69], x[0x33], x[0x5B])
+            {
+                Charged7D = x[0x7D], PaletteCountdown5A = x[0x5A], PaletteSelector82 = x[0x82], Stock8E = x[0x8E]
+            };
+            Assert.Equal(new X2PlayerDispatchState(motion, timers, animation, x[0xA4], x[2], x[3],
+                Word(x, 0x20), x[17], x[0x2B], x[0x2E], x[0x55], x[0x87], x[0x2D], wall, (equipment & 8) != 0,
+                new(x[0x86], x[0x64], (equipment & 10) == 10), new(x[0x50], x[0x57], x[0x58], x[0x35]))
+            {
+                Arm = arm, Contact2C = x[0x2C], HelmetEquipped = (equipment & 1) != 0
+            }, player);
+            Assert.Equal((Word(x, 0x36), Word(x, 0x3A)), (gameplay.Held, gameplay.Pressed));
+            Assert.Equal(x[0x73], gameplay.LowHealthTimer);
+            var charge = tasks.Charge;
+            Assert.Equal((x[0x57], x[0x58], x[0x5A], x[0x5B], x[0x82]),
+                (charge.Counter, charge.Phase, charge.PaletteTimer, charge.PaletteLevel, charge.PaletteIndex));
+            Assert.Equal((Word(sample, 0x1E5D), Word(sample, 0x1E60), Word(sample, 0x1E9D), Word(sample, 0x1EA0)),
+                (gameplay.CameraX, gameplay.CameraY, gameplay.BackgroundX, gameplay.BackgroundY));
+            Assert.Equal((sample[0x9CC], Word(sample, 0x9D6)), (gameplay.LogicCounter, gameplay.Seed));
+            Assert.Equal(sample[0xD19], boss.Control.State == Phase.Wait ? 4 : 2);
+            if (boss.Control.State == Phase.Wait)
+                Assert.Equal(((int) sample[0xD4B], (int) Word(sample, 0xD1D), (int) Word(sample, 0xD20)),
+                    (boss.Control.Timer, boss.Control.X, boss.Control.Y));
+            // A completed upload can post an extra palette in slot one,
+            // between the HUD and the slot-six acknowledgement.
+            Assert.Equal(Assert.Single(hooks[(n, 0xD25A)])[27] != "0", result.PalettePending);
+            Assert.Equal(Assert.Single(hooks[(n, 0x812B)])[27] != "0", sample[0xA1] != 0);
+            if (display.NmiEntry is null)
+            {
+                Assert.Equal(sample[0xA1] != 0, loader.Queue.PalettePending);
+                Assert.Equal(sample[0x1F38], loader.Queue.UsedUnits);
+            }
+            Assert.Equal(sample[0xA2], result.PlayerPaletteRequests);
+            Assert.Equal(Word(sample, 0xA6), result.TileQueueBytes);
+            for (int a = 0xB48; a < 0xCC8; a += 32)
+            {
+                Assert.Equal(sample[a] != 0, tasks.Particle.Address == a);
+                if (sample[a] == 0) continue;
+                var fx = tasks.Particle;
+                Assert.Equal((sample[a + 22], sample[a + 23] & 127, sample[a + 17]), (fx.Group, (int) fx.Image, fx.Flags11));
+                Assert.Equal(((int) Word(sample, a + 5), (int) Word(sample, a + 8)),
+                    (fx.Origin.X.Floor(), fx.Origin.Y.Floor()));
+            }
+            int active = 0;
+            for (int a = 0x1D18; a < 0x1E18; a += 16)
+            {
+                if (sample[a] == 0) continue;
+                ushort link = Word(sample, a + 12);
+                Assert.Equal(new X2GraphicsTrigger(sample[a + 10], sample[a + 11], sample[a + 1], sample[a + 2],
+                    Word(sample, a + 5), Word(sample, a + 8), link != 0, link, (byte) ((a - 0x1D18) / 16)),
+                    tasks.Triggers[active++]);
+            }
+            Assert.Equal(active, tasks.Triggers.Length);
+            Assert.Equal(sample[0x40] != 0, engine.X2ObjectGraphicsBusy);
+            Assert.Equal(sample[0xF5] != 0, loader.DecoderBusy);
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var task = tasks.Palettes[i];
+                Assert.Equal((Word(sample, slots[i] + 20), sample[slots[i] + 19]),
+                    (task.Instruction, task.Remaining));
+            }
+        }
+        Assert.Equal(1600, uploaded);
+    }
+}

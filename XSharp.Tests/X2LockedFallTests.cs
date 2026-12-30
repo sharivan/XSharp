@@ -346,4 +346,63 @@ public sealed class X2LockedFallTests
         Assert.Equal(13576, late.IntrinsicMasterCycles);
         Assert.Equal(X2NormalGameplayPhase.Camera, clock.Phase);
     }
+
+    private static byte[] LockedGateMemory()
+    {
+        var memory = Initial(false);
+        memory[0xD0] = memory[0x30] = 2;
+        memory[0xD1] = memory[0xD2] = memory[0x1F23] = 4;
+        memory[0x31] = 1;
+        memory[0x1F18] = 10;
+        memory[0x1FD1] = memory[0x9D8 + 39] = 16;
+        memory[0xD18] = 1;
+        memory[0xD19] = 2;
+        memory[0xD22] = 14;
+        return memory;
+    }
+
+    [Theory]
+    [InlineData(0xD18, 0)] // Owner missing, stale routine.
+    [InlineData(0xD19, 4)] // Already admitted.
+    [InlineData(0xD22, 13)] // Wrong kind.
+    [InlineData(0x1318, 1)] // Unhandled projectile.
+    [InlineData(0x1518, 1)] // Live pickup.
+    [InlineData(0x1818, 1)] // Unhandled small actor.
+    [InlineData(0x1FD0, 2)] // Upgraded arm.
+    [InlineData(0xA46, 0)] // Input lock lifted.
+    [InlineData(0x9FF, 0)] // Death.
+    public void LockedGateRejectsOtherTasksInsteadOfDroppingTheirWork(int address, byte value)
+    {
+        var memory = LockedGateMemory();
+        var clock = Import(memory);
+        clock.Loader.Request(0, 10);
+        memory[address] = value;
+        Assert.Throws<NotSupportedException>(() => new X2LockedFallStageTasks(clock, memory));
+        Assert.Equal(X2NormalGameplayPhase.Waiting, clock.Phase);
+        Assert.Equal(0, clock.Clock.MasterCycles);
+    }
+
+    [Fact]
+    public void LockedGateSharesTheCallerClockOnlyWithTheMatchingTaskAndPlayer()
+    {
+        var memory = LockedGateMemory();
+        var clock = Import(memory);
+        Assert.Throws<ArgumentException>(() => new X2LockedFallStageTasks(clock, memory));
+        clock.Loader.Request(0, 9);
+        Assert.Throws<ArgumentException>(() => new X2LockedFallStageTasks(clock, memory));
+        clock.Loader.Request(0, 10);
+        memory[0x9D8 + 0x57]++;
+        Assert.Throws<ArgumentException>(() => new X2LockedFallStageTasks(clock, memory));
+        memory[0x9D8 + 0x57]--;
+        var tasks = new X2LockedFallStageTasks(clock, memory);
+        Assert.Same(clock, tasks.Gameplay);
+        Assert.Equal(69, tasks.Charge.Counter);
+        Assert.False(tasks.Particle.Active);
+        Assert.Equal(0, tasks.Palettes.Length);
+        Assert.Equal(0, tasks.Triggers.Length);
+        Assert.Throws<ArgumentException>(() =>
+            tasks.Advance([], 0, static (_, _) => 0, static _ => throw new InvalidOperationException(), true, true));
+        Assert.False(tasks.Faulted);
+        Assert.Equal(X2NormalGameplayPhase.Waiting, clock.Phase);
+    }
 }

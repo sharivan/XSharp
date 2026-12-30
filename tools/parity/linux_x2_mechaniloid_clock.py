@@ -1,0 +1,141 @@
+"""Read the X2 USA CF-0 scheduler at both admissions in BizHawk 2.11."""
+
+import argparse
+from hashlib import sha256
+from itertools import groupby, islice
+from pathlib import Path
+import sys
+
+from linux_movie_audit import require
+from linux_x2_mechaniloid import audit, check_inputs, pad_lines, ppu, private, read_pad
+
+
+LENGTH = 6920
+SAMPLES = (*range(5388, 5470), *range(6834, 6917))
+DOMAINS = "242575a8842af81c4ea1a013b89fb1f29e886002d360aad142cee36fe94e9b21"
+INTERRUPTS = "64d03dfe35fa28116ab489c91af55843a82f9eef7821b7953174ab8238c0ba0b"
+OPEN = r""" local f=assert(io.open(out.."pad.tsv","w"))
+ local irqs=assert(io.open(out.."interrupts.csv","w"))
+ local field=0
+ irqs:write("field,site,cycles,v,h,pc,sp,p,d,db,a,x,y,ps,ret,frame,logic,latch,video,busy,owner,ownerStack,decoder,slotStack,active,key,remaining,tile,palette,graphics,units,state,wait,player,sub,charge,delay,select,task,taskStack,ownerDelay,decoderDelay,strip,fx,arm,stored,held,pressed,random,default5,attributes5,actor11,fg,playerFlags,floor,request,low,lock\n")
+ local function mark(pc)
+   local r=emu.getregisters()
+   local s=r.S or r.SP
+   local line={field,pc,emu.totalexecutedcycles(),r.V,r.H,r.PC,s,r.P,r.D,r.B,r.A,r.X,r.Y,
+      b(s+1),memory.read_u24_le(s+2,"WRAM"),b(0x9CB),b(0x9CC),b(0x9CE),b(0x9CF),b(0x9D0),
+      b(0x40),w(0x44),b(0x90),w(0x94),b(0xF5),b(0x98),w(0xFB),b(0xA1),b(0xA2),b(0xA4),
+      b(0x1F38),b(0xD19),b(0xD4B),b(0x9DA),b(0x9DB),b(0xA33),b(0xA32),b(0xA5A),
+      b(0xA0),w(0x34),b(0x41),b(0x91),w(0xA6),b(0x9D5),b(0xA58),b(0xA57),w(0xA8),w(0xAC),w(0x9D6),
+      b(0x18205),b(0x18305),b(0xD29),b(0x1F2E),b(0x9E9),b(0xA07),b(0xA7B),b(0xA4B),b(0xA46)}
+   irqs:write(table.concat(line,","),"\n")
+ end
+ local sites={0x7E2000,0x7E2027,0x7E2034,0x7E2042,0x7E2079,0x7E2096,0x7E209A,0x7E20B9,0x7E20BB,0x7E23C3,
+    0x7E2407,0x7E226D,0x7E2303,0x008105,0x00810A,0x008118,0x00812B,0x008148,0x008156,0x008157,0x008175,0x00817E,
+    0x008184,0x008186,0x00819D,0x0098FB,0x00CE75,0x00CEA4,0x00CEA8,0x00CEAB,0x00CECA,0x00CED7,0x00CEE4,
+    0x00CEF1,0x00CF1A,0x00CF1E,0x00CF26,0x00CF2F,0x00CF49,0x00CF4E,0x00D25A,0x00D36D,0x00DC50,0x00DD18,0x009F3E,0x08BE18,0x08BE58,
+    0x07934F,0x07937B,0x079380,0x0793D7,0x0793D8,0x0793E4,0x01DDCF,0x00AD18,0x00AD38,0x00AD6F,0x00ADBC,0x00B1A8,0x00B236,
+    0x00B25E,0x00B33A,0x00B342}
+ local handles={}
+ local function observe(pc,mirror)
+    local id=event.on_bus_exec(function() mark(pc) end,pc+mirror,"CF-0 timing","System Bus")
+    assert(id and #id>1)
+    table.insert(handles,id)
+ end
+ local function observe_window(n)
+   field=n
+   local watch=(n>=5388 and n<=5469 or n>=6834 and n<=6916)
+   if watch and #handles==0 then
+      for _,pc in ipairs(sites) do
+        observe(pc,0)
+        if pc<0x7E0000 then observe(pc,0x800000) end
+      end
+   elseif not watch and #handles~=0 then
+      for _,id in ipairs(handles) do event.unregisterbyid(id) end
+      handles={}
+   end
+ end
+"""
+OBSERVE = r"""   f:write(n,'\t',token=='-' and '' or token,'\n')
+   if #handles~=0 then
+    mark(-1)
+    dump(n,'WRAM',131072)
+    irqs:flush()
+   end
+   if n%100==0 then hashes:flush();f:flush() end"""
+
+
+def pads():
+    return list(islice(pad_lines(read_pad()), LENGTH))
+
+
+def script(folder):
+    tokens = (line.split("\t")[1].strip() for line in pads())
+    commands = " ".join(str(len(list(group))) + (button or "-") for button, group in groupby(tokens))
+    lua = ppu.controller_script(folder, "normal", "X2", LENGTH, commands, OPEN, OBSERVE)
+    # The existing graphical comparator owns the images. This run only needs
+    # the five independent domain digests, observer events and WRAM.
+    lua = lua.replace("   client.screenshot(out..n..'.png')\n", "")
+    lua = lua.replace("   joypad.set(keys,1)", "   observe_window(n)\n   joypad.set(keys,1)")
+    lua = lua.replace(" hashes:close()", " irqs:close()\n hashes:close()")
+    require("client.screenshot(" not in lua and lua.count("observe_window(n)") == 2 and
+            lua.count(" irqs:close()") == 1, "Unexpected controller template")
+    return lua
+
+
+def capture(folder, emulator, rom, firmware, timeout):
+    folder = private(folder)
+    require(not folder.exists() and sys.platform == "linux" and emulator.name == "EmuHawk.exe" and timeout > 0,
+            "Choose a fresh private directory and BizHawk 2.11 on Linux")
+    installed = emulator.parent / "Firmware/SNES_cx4.rom"
+    if installed.is_file():
+        firmware = installed
+    require(firmware is not None, "Missing CX4 in the active installation and no private fallback supplied")
+    check_inputs("X2", rom, firmware)
+    audit.capture(folder, emulator, None, rom, firmware, "X2", "normal", timeout,
+                  script_text=script(folder), x11_shm=False)
+
+
+def verify(folder, compare=None):
+    folder = private(folder)
+    check_inputs("X2", folder / "source.sfc", folder / "emulator/Firmware/SNES_cx4.rom")
+    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder), "Unexpected observer")
+    warnings = audit.playback_checks(folder, "normal", "X2")
+    require((folder / "pad.tsv").read_text(encoding="ascii") == "".join(pads()), "Controller input differs")
+    hashes = (folder / "domains.csv").read_bytes()
+    require(sha256(hashes).hexdigest() == DOMAINS, "Domain history differs from the normal run")
+    require(sha256((folder / "interrupts.csv").read_bytes()).hexdigest() == INTERRUPTS,
+            "Different scheduler trace")
+    rows = hashes.decode("ascii").splitlines()
+    if compare is not None:
+        compare = private(compare)
+        require(folder != compare and rows == (compare / "domains.csv").read_text().splitlines()[:LENGTH + 1],
+                "Expected independent matching domain histories")
+    for n in SAMPLES:
+        name = f"{n}-WRAM.bin"
+        ram = (folder / name).read_bytes()
+        require(len(ram) == 131072 and sha256(ram).hexdigest().upper() == rows[n].split(",")[1],
+                f"WRAM disagrees with the digest on field {n}")
+        if compare is not None:
+            require(ram[:8192] == (compare / name).read_bytes(), f"Low WRAM differs on field {n}")
+    return dict(fields=LENGTH, samples=len(SAMPLES), warnings=warnings)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="Private run outside Git. Verify an existing run by default.")
+    parser.add_argument("--compare", type=Path, help="Normal run of linux_x2_mechaniloid.py")
+    parser.add_argument("--capture", action="store_true", help="Request a fresh controller-only replay")
+    parser.add_argument("--emulator", type=Path)
+    parser.add_argument("--rom", type=Path)
+    parser.add_argument("--firmware", type=Path, help="Private fallback if the active CX4 is missing")
+    parser.add_argument("--timeout", type=int, default=42000)
+    args = parser.parse_args()
+    if args.capture:
+        if not args.emulator or not args.rom:
+            parser.error("Capture requires --emulator and --rom")
+        capture(args.output, args.emulator, args.rom, args.firmware, args.timeout)
+    print(verify(args.output, args.compare))
+
+
+if __name__ == "__main__":
+    main()

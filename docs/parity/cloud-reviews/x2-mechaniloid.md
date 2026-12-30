@@ -146,10 +146,11 @@ enter on visits 6, 45, 46, 47 and 48. Later requests leave the running
 33-visit timer alone. Hosts with preloaded art and no active timing task
 keep the measured 46-visit fallback, including unlimited slots.
 
-The actor now follows a supplied task. A continuous gameplay clock that
-derives both entries from power-on, including the actual display edges and
-other work during each decoder pass, remains to be checked. The tests do
-not add a retry-specific delay or certify whole-scene parity.
+The [continuous decoder control](x2-mechaniloid-clock.md) checks both
+entries from their first slot-six dispatch through the next wait visit.
+One running clock per entry reproduces the extra suspension, the seven
+uploads and the owner transition without a retry delay. The path from
+power-on to that first dispatch and whole-scene parity remain open.
 
 ### Screen-left arm
 
