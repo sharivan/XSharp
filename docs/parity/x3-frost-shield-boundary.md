@@ -1406,3 +1406,49 @@ live hold at 734 or the visual order of the whole scene.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorSweepClockTests|FullyQualifiedName~X3TaskClockCaptureTests'
 ```
+
+## Mapping the controller before actor dispatch
+
+The X3 USA path from `$00:9987` to `$00:D957` spends 530 CPU master
+clocks outside the two services, 2,004 mapping all six active bindings,
+and 376 advancing the seed. Each disabled binding saves 34 clocks. The
+inhibit at `$1F24` skips mapping, saves another 40 and retains the
+held, previous and newly pressed words. The seed still advances.
+Substituting the complete X2 admission charged 3,524 clocks instead of
+2,910 and incorrectly remapped inhibited input. Both games now use
+the same mask comparison and seed arithmetic with separate callers.
+
+The 41 observed entries all used the ordinary 2,910-clock path. The
+managed projection compares all three words and the seed before
+the first actor runs. Removing this interval from the supplied work
+without adding the decoder left the previous model short by 2,910.
+
+| Input | Previously measured | Remaining |
+| --- | ---: | ---: |
+| Frost 722 | 33,702 | 30,792 |
+| Frost 732 | 28,636 | 25,726 |
+| Frost 733 | 28,636 | 25,726 |
+| Frost 735 | 28,636 | 25,726 |
+| Frost 789 | 43,976 | 41,066 |
+| Frost 827 | 35,928 | 33,018 |
+| Catfish Begin 537 | 37,746 | 34,836 |
+| Catfish Climb 154 | 49,444 | 46,534 |
+
+The long Frost test starts the mapped history at the first active
+prefix and then uses the raw word from each predicted normal handler.
+All 5,481 transitions through the last input agree for current,
+previous and newly pressed JOY, and for all three mapped words.
+Twenty-one take two posts. Ignoring the previous raw word written
+by a discarded post fails at 797, 4013 and 4338. In each, a release
+changed the first sample and the second kept that released state.
+
+This comparison retains the observed seed after actor updates. The
+input step alone matches that seed in 5,452 transitions. The other 29
+also have actor work between the input and the comparison. Their
+extra draws still need independent scheduling. The residual includes
+other player and actor services. The live return at 734 remains open.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_main_input_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3MainInputClockTests|FullyQualifiedName~X2NormalPlayerAdmissionTests|FullyQualifiedName~RngObservationTests|FullyQualifiedName~X3TaskClockCapture'
+```

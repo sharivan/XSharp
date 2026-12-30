@@ -52,10 +52,13 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record FragmentInput(FragmentCall[] Calls, int Other);
 
+    private sealed record ControllerInput(X3MainInputClock Entry, byte[] Bindings, X3MainInput Before,
+        X3MainInput After, int Other);
+
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null,
         DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null,
         CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null,
-        ulong[]? Repeated = null);
+        ulong[]? Repeated = null, ControllerInput? Input = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -67,10 +70,18 @@ public sealed partial class X3TaskClockCaptureTests
         return (x, y) => (byte)lookup(x, y);
     });
 
-    private static int FragmentWork(FragmentInput? input, int other)
+    private static int ControllerWork(ControllerInput? input, int other)
     {
         if (input is null) return other;
-        int clocks = input.Other;
+        Assert.Equal(input.After, input.Entry.Advance(input.Before, input.Bindings, out int work));
+        int clocks = input.Other + work;
+        Assert.Equal(other, clocks);
+        return clocks;
+    }
+
+    private static int FragmentWork(FragmentInput? input, int other, int clocks)
+    {
+        if (input is null) return clocks;
         foreach (var call in input.Calls)
         {
             Assert.Equal((call.After, call.Moves), call.Entry.Advance(call.Before, out int work));
@@ -266,7 +277,9 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeMotion = pass.Motion?.Other ?? otherWork;
         int beforeContacts = pass.Visibility?.Other ?? beforeMotion;
         int beforeWrappers = pass.Collisions?.Other ?? beforeContacts;
-        int actors = FragmentWork(pass.Fragments, pass.Wrappers?.Other ?? beforeWrappers);
+        int beforeFragments = pass.Wrappers?.Other ?? beforeWrappers;
+        int actors = ControllerWork(pass.Input, pass.Fragments?.Other ?? beforeFragments);
+        actors = FragmentWork(pass.Fragments, beforeFragments, actors);
         actors = WrapperWork(pass, image, beforeWrappers, actors);
         actors = CollisionWork(pass.Collisions, image, beforeContacts, actors);
         actors = VisibilityWork(pass.Visibility, ram, expected, beforeMotion, actors);

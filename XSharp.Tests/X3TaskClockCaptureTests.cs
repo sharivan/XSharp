@@ -229,6 +229,37 @@ public sealed partial class X3TaskClockCaptureTests
         }
     }
 
+    // The first active prefix supplies the initial mapped words. Carry
+    // them between admissions, independently of the raw JOY edge history.
+    private sealed class InputHistory
+    {
+        private X3MainInput? state;
+        private byte gate;
+
+        public void Check(TaskInput row, X3Pad pad)
+        {
+            ushort ReadWord(int at) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(row.Memory.AsSpan(at));
+            var observed = new X3MainInput(ReadWord(0xA0E), ReadWord(0xA10), ReadWord(0xA12), ReadWord(0x9D6));
+            if (state is { } before)
+            {
+                Assert.Equal(new X3Pad(ReadWord(0xA8), ReadWord(0xAA), ReadWord(0xAC)), pad);
+                var decoder = new X3MainInputClock(pad.Current, gate);
+                var next = decoder.Advance(before, [0x40, 0x80, 0x20, 8, 4, 1], out _);
+                var sweep = row.CameraVisit?.Sweep ?? row.Restricted;
+                if (sweep?.Input is { } input)
+                {
+                    Assert.Equal(before, input.Before);
+                    Assert.Equal(next, input.After);
+                }
+                // Nested actors can draw again before the camera events.
+                state = next with { Seed = observed.Seed };
+                Assert.Equal(observed, state.Value);
+            }
+            else state = observed;
+            gate = row.Memory[0x1F24];
+        }
+    }
+
     [PrivateClockFact(requireContinuation: true)]
     public void TheSameInitialPhasePredictsAllFrostPostsThroughTheLastInput()
     {
@@ -241,12 +272,16 @@ public sealed partial class X3TaskClockCaptureTests
         var inputs = Read("Frost Shield", "continuous.jsonl")
             .Concat(Read("Frost Shield", "continuation.jsonl"));
         X3TaskInterrupt last = default;
+        var history = new InputHistory();
+        X3Pad admittedPad = default;
         foreach (var row in inputs)
         {
             Assert.Equal(next, row.Sample);
+            history.Check(row, admittedPad);
             long start = clock.MasterCycles;
             var sprites = Run(row, clock, image);
             var task = sprites.Task;
+            admittedPad = task.NormalHandler.First;
             last = task.NormalInterrupt;
             saved[last.ResumePc] = saved.GetValueOrDefault(last.ResumePc) + 1;
             if (task.DiscardedPost is { } discarded)
@@ -283,6 +318,7 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(next, terminal.Sample);
         Assert.Null(terminal.First);
         Assert.Null(terminal.Second);
+        history.Check(terminal, admittedPad);
         const long edge = 8_657_498_252L;
         // The vector fetch starts 62 clocks after acceptance. Its JML
         // consumes another 32 before the first instruction at $7E:2000.

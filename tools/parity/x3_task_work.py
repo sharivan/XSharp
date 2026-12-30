@@ -410,12 +410,17 @@ class FragmentTrace:
         return dict(Calls=calls, Other=other)
 
 
+def main_input(p):
+    return dict(Held=p.word(0x0A0E), Previous=p.word(0x0A10), Pressed=p.word(0x0A12), Seed=p.word(0x09D6))
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
     def __init__(self, cpu):
         super().__init__(cpu)
         self.camera = None
+        self.controls = None
         self.display = DisplayTrace()
         self.motion = MotionTrace()
         self.visibility = WindowTrace()
@@ -428,6 +433,12 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address == 0x9987 and not self:
+            self.controls = dict(Entry=dict(Pad=p.word(0xA8), Gate=p.byte(0x1F24)),
+                                 Bindings=b64encode(memory(p, 0xFFC0, 6)).decode("ascii"),
+                                 Before=main_input(p))
+        elif address == 0xD957 and self.controls:
+            self.controls["After"] = main_input(p)
         if address in (0x02FD23, 0x02FD2B, 0x02FDC6, 0x02FDCA, 0x02FDD5, 0x02FDD9, 0x02FDDD):
             self.fragments.observe(p, len(self), address)
         elif address in WrapperTrace.CALLS:
@@ -519,7 +530,7 @@ class CameraTrace(PlayerTrace):
             jobs.extend(entries)
 
         # Count only the calls' contents. $DFC6 and $E0C6 have their own
-        # model. The wrapper before $D957 remains measured independently.
+        # model. The input pass before $D957 is independent of each pool.
         windows = [(0, head), (end + 1, len(self))]
         for i in jobs:
             after = self[i] + len(self.operations[i][0].raw)
@@ -582,6 +593,14 @@ class CameraTrace(PlayerTrace):
         fragments = self.fragments.project(windows, clocks, residual)
         if fragments:
             result["Fragments"] = fragments
+            residual = fragments["Other"]
+        if self.controls and "After" in self.controls:
+            # A synthetic entry directly at $D957 has no input pass.
+            stop = self.index(0xD957)
+            prefix = self[:stop]
+            mapped = not self.controls["Entry"]["Gate"]
+            if prefix.count(0xE49E) == int(mapped) and prefix.count(0x04BE35) == 1:
+                result["Input"] = dict(self.controls, Other=residual - sum(clocks[:stop]))
         return result
 
     def actor_windows(self):
