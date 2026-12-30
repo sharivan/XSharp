@@ -84,6 +84,35 @@ class SnailWestWall(unittest.TestCase):
             self.assertEqual((5398, 687), (word(memory, 0x09DD), word(memory, 0x09E0)))
             self.assertEqual(16, memory[0x09FF])
 
+    def test_outer_shots_stick_to_the_wall_and_retire_while_x_remains_trapped(self):
+        # The wall transition and the eight-pixel snap happen on separate visits.
+        for shot, start, y, moving_pose, vx, vy in (
+            (0x1358, 2679, 659, 6, -768, -272),
+            (0x1398, 2703, 630, 1, -512, -400),
+        ):
+            for age in range(-1, 28):
+                frame = start + age
+                with self.subTest(shot=shot, frame=frame):
+                    memory = self.paired(f"{frame}-WRAM.bin")
+                    self.assertEqual((5394 if age > 0 else 5402, y),
+                                     (word(memory, shot+5), word(memory, shot+8)))
+                    self.assertEqual((vx & 0xFFFF, vy & 0xFFFF),
+                                     (word(memory, shot+26), word(memory, shot+28)))
+                    if age == 27:
+                        self.assertEqual(bytes(4), memory[shot:shot+4])
+                        continue
+                    expected = (1, 4 if age == 26 else 2, 6 if age >= 0 else 0, int(age > 0))
+                    self.assertEqual(expected, tuple(memory[shot:shot+4]))
+                    pose = moving_pose if age <= 0 else 17 if age < 4 else 18 if age < 9 else 19
+                    self.assertEqual(pose, memory[shot+23] & 127)
+
+        # Raw slices end at 2820. The paired actor log continues to frame 2880.
+        records = self.paired("state.tsv").decode().splitlines()[2729:]
+        self.assertEqual(151, len(records))
+        for frame, line in enumerate(records, 2730):
+            fields = line.split("\t")
+            self.assertEqual((frame, 1, 0x1318), (int(fields[0]), int(fields[26]), int(fields[27].split(",")[0])))
+
     def locate(self, image, actor, camera, entries):
         # Other objects change X's slot even while both poses stay still.
         rows = tuple(p.entry for p in project("X2", image, [actor], camera, 0))

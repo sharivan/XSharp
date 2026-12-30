@@ -23,6 +23,20 @@ the first shot has reached (5412,677) while X is at (5398,687). It switches
 to phase 8 before the player changes state. On 2657 it moves to X and
 the player enters state `$16` with 16 HP. The camera is at (5376,512).
 
+The other two shots fly past X. The actor log and paired WRAM slices
+show the same two-step encounter with the wall for each shot. Both stop at
+X coordinate 5402, switch to phase 6, then move to 5394 on the next visit.
+They keep their signed velocity words while stationary.
+
+| Slot | Phase 6 | Snap | Wall Y | Poses 17, 18, 19 start | Retirement | Free |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| `$1358` | 2679 | 2680 | 659 | 2680, 2683, 2688 | 2705 | 2706 |
+| `$1398` | 2703 | 2704 | 630 | 2704, 2707, 2712 | 2729 | 2730 |
+
+The actor log shows only `$1318` for all 151 observations from 2730 to
+2880. An extra shot on the player in this interval would obscure the
+comparison even if the central trap and X both used the right pose.
+
 ## Which object wins
 
 The display uses the preceding WRAM sample. The test projects the assembly
