@@ -32,6 +32,42 @@ public sealed class X2SigmaVirusControlTests
         Assert.Equal((Phase.Fight, 4, 0, 64, 28), (body.State, body.Action, body.Step, body.Health, body.Receiver));
     }
 
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    [InlineData(3, true)]
+    public void DamagePulsesOnlyTheBackgroundOnTheSchedulerClock(int phase, bool lethal)
+    {
+        var body = Active();
+        Assert.False(body.ReceiveAppliedDamage(0));
+        body.AdvanceBackground(0);
+        Assert.Equal(1, body.BackgroundMosaicSize);
+        Assert.Equal(lethal, body.ReceiveAppliedDamage(lethal ? 64 : 1));
+        int[] sizes = [1, 2, 3, 4, 5, 4, 3, 2, 1];
+        for (int n = 0, index = 0; n < 40; n++)
+        {
+            int clock = (252 + phase + n) & 255;
+            body.AdvanceBackground(clock);
+            if ((clock & 3) == 0 && index < 8) index++;
+            Assert.Equal(sizes[index], body.BackgroundMosaicSize);
+        }
+    }
+
+    [Fact]
+    public void ASecondAcceptedHitRestartsTheTableWithoutResettingTheClock()
+    {
+        var body = Active();
+        Assert.False(body.ReceiveAppliedDamage(1));
+        for (int clock = 0; clock <= 12; clock++) body.AdvanceBackground(clock);
+        Assert.Equal(5, body.BackgroundMosaicSize);
+        Assert.False(body.ReceiveAppliedDamage(1));
+        body.AdvanceBackground(13);
+        Assert.Equal(5, body.BackgroundMosaicSize);
+        body.AdvanceBackground(16);
+        Assert.Equal(2, body.BackgroundMosaicSize);
+    }
+
     private static Virus Active()
     {
         var body = new Virus();

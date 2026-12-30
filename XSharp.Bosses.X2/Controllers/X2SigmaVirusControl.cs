@@ -55,6 +55,8 @@ public sealed partial class X2SigmaVirusControl
     public int Receiver => recovery > 0 ? 5 : 28;
     public int Colors => Health switch { >= 53 => 0, >= 45 => 1, >= 33 => 2, >= 25 => 3, >= 17 => 4, >= 9 => 5, _ => 6 };
     public int? PaletteTick { get; private set; }
+    public int BackgroundMosaicSize { get; private set; } = 1;
+    private int mosaic;
     private int[] rotation = new int[3], ticks = new int[3], delta = new int[3];
     private bool sway, alternate, fromRight;
     private int dx, dy, recovery, wait, burst;
@@ -75,12 +77,22 @@ public sealed partial class X2SigmaVirusControl
     {
         if (!Contact || amount <= 0) return false;
         recovery = 30;
+        mosaic = 8;
         Health = System.Math.Max(0, Health - amount);
         if (Health != 0) return false;
         Contact = false;
         State = Phase.Defeat;
         SetAction(0);
         return true;
+    }
+
+    // $2A:DCC7 runs after the receiver, including on the lethal hit.
+    // $09CB is the free-running frame counter, not the actor's $09CC.
+    public void AdvanceBackground(long frame)
+    {
+        if (mosaic == 0 || (frame & 3) != 0) return;
+        ReadOnlySpan<byte> sizes = [1, 2, 3, 4, 5, 4, 3, 2]; // $06:DB1B, $2106 high nibble + 1
+        BackgroundMosaicSize = sizes[--mosaic];
     }
 
     public void FinishScan()

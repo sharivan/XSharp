@@ -79,7 +79,7 @@ public abstract partial class BaseEngine
             !GameplayLayerVisible("background") || !grid.Visible || grid.Tilemap == null || grid.Palette == null)
             return source.BlackPalette;
 
-        bool native = blendPass != null && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height;
+        bool native = UseLogicalBlend && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height;
         var pass = native ? blendPass : snesPass;
         var background = native ? blendPixels : snesPixels;
         var body = objectPixels.Length == background.Length ? objectPixels : fullSizeObjects ??= new int[background.Length];

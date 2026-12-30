@@ -399,6 +399,36 @@ public sealed class X2FinalRouteTests
 
     // Start from the actual replacement, reduce HP through its collision
     // pass and force the low-health branch to target X rather than a corner.
+    private static void CheckVirusMosaic(BaseEngine game, int size)
+    {
+        using var capture = new SnesPassCapture(game, 1019, 887, logicalTarget: true);
+        int reads = 0, draws = 0;
+        capture.Read = (texture, pixels) =>
+        {
+            reads++;
+            Assert.Equal((256, 224), (texture.Width, texture.Height));
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = i == 0 ? 0 : unchecked((int)0xFF000000) | i;
+        };
+        capture.Upload = texture =>
+        {
+            draws++;
+            var image = Assert.IsType<LevelReaderTests.MemoryTexture>(texture);
+            for (int y = 0; y < 224; y++)
+            for (int x = 0; x < 256; x++)
+            {
+                int first = y / size * size * 256 + x / size * size;
+                int expected = first == 0 ? 0 : first | unchecked((int)0xFF000000);
+                Assert.Equal(expected, BitConverter.ToInt32(image.Bytes, y * image.Pitch + x * 4));
+            }
+        };
+        game.RenderLowerWorld(true, true, true, false, null, XSharp.Graphics.Color.Transparent);
+        Assert.Equal(size > 1 ? 1 : 0, reads);
+        Assert.Equal(reads, draws);
+        game.RenderLowerWorld(false, true, false, false, null, XSharp.Graphics.Color.Transparent);
+        Assert.Equal(reads, draws);
+        Assert.Equal(size > 1 ? 1 : 0, reads);
+    }
+
     private static void EscapeRedVirus(PackagedStage stage, X2SigmaVirus virus)
     {
         var game = stage.Game;
@@ -417,6 +447,10 @@ public sealed class X2FinalRouteTests
             if (control.Action == 6 && control.Step == 6) player.GodMode = false;
             game.RNG.UpdateSeed(1);
             stage.Tick();
+            // Any span of 16 visits includes four writes to $2106,
+            // independent of the scheduler phase when the hit arrived.
+            if (t == 15) CheckVirusMosaic(game, 5);
+            if (t == 31) CheckVirusMosaic(game, 1);
         }
         Assert.Equal((14, 0, 30), (control.Action, control.Step, player.Health.Floor()));
         Assert.Equal(new byte[] { 0x73, 0x74 }, cues);

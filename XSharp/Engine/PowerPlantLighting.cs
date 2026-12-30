@@ -40,14 +40,10 @@ public abstract partial class BaseEngine
     {
         void DrawPlanes()
         {
-            if (lowerBackground)
-            {
-                RenderParallaxPlanes();
-                World.RenderBackground(0, scroll);
-            }
-            if (upperBackground && !backgroundOverTerrain) World.RenderBackground(1, scroll);
+            if (lowerBackground) RenderParallaxPlanes();
+            RenderBackgroundPlanes(lowerBackground, upperBackground && !backgroundOverTerrain, scroll);
             if (terrain) RenderScrolledForeground(layer);
-            if (backgroundOverTerrain) World.RenderBackground(1, scroll);
+            if (backgroundOverTerrain) RenderBackgroundPlanes(false, true, scroll);
         }
 
         if (visibleMapBandCount != 0)

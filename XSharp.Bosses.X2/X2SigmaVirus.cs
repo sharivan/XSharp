@@ -25,6 +25,7 @@ public sealed partial class X2SigmaVirus : X2HunterBody, IPlayerControlSource, I
     protected override int Receiver => Control.Receiver;
     protected override int BodyHealth => Control.Health;
     protected override int? X2FinalPaletteTick => Control.PaletteTick;
+    protected override int BackgroundMosaicSize => Control.BackgroundMosaicSize;
     protected override byte ResolveResponse(int row, int column) => X2SigmaVirusControl.Response(row, column);
     protected override bool ApplyDamage(int amount) => Control.ReceiveAppliedDamage(amount);
     protected override Box GetHitbox() => new(Vector.NULL_VECTOR, new Vector(-24, -24), new Vector(24, 24));
@@ -125,6 +126,7 @@ public sealed partial class X2SigmaVirus : X2HunterBody, IPlayerControlSource, I
             ScanWeapons();
             Control.FinishScan();
         }
+        Control.AdvanceBackground(Engine.FrameCounter);
         if (result.Hold)
         {
             BeginDefeatMusicFade();

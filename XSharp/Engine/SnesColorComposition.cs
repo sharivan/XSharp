@@ -43,19 +43,19 @@ public abstract partial class BaseEngine
         snesPixels = new int[checked(width * height)];
         snesColor.Prepare(width);
         PrepareSnesColorReadback(width, height);
-        // The two layers are pixel art. Avoid two full-size readbacks and a
-        // full-size upload per frame when the viewport scales exactly.
-        if (width % Consts.SCREEN_WIDTH == 0 && height % Consts.SCREEN_HEIGHT == 0)
+        // BG2 mosaic always samples the console grid. Composite other
+        // passes at logical size only when the viewport scales exactly.
+        blendPass = CreateBlendTarget(Consts.SCREEN_WIDTH, Consts.SCREEN_HEIGHT);
+        if (blendPass != null)
         {
-            blendPass = CreateBlendTarget(Consts.SCREEN_WIDTH, Consts.SCREEN_HEIGHT);
-            if (blendPass != null)
-            {
-                blendUpload = CreateEmptyTexture(blendPass.Width, blendPass.Height, Format.A8R8G8B8);
-                blendPixels = new int[blendPass.Width * blendPass.Height];
-            }
+            blendUpload = CreateEmptyTexture(blendPass.Width, blendPass.Height, Format.A8R8G8B8);
+            blendPixels = new int[blendPass.Width * blendPass.Height];
         }
-        objectPixels = new int[blendPixels?.Length ?? snesPixels.Length];
+        objectPixels = new int[UseLogicalBlend ? blendPixels.Length : snesPixels.Length];
     }
+
+    private bool UseLogicalBlend => blendPass != null && stageTexture.Width % blendPass.Width == 0 &&
+        stageTexture.Height % blendPass.Height == 0;
 
     private void DisposeSnesColorComposition()
     {
@@ -77,6 +77,12 @@ public abstract partial class BaseEngine
 
     private void UploadSnesPixels(ITexture upload, int[] pixels)
     {
+        SetRenderTarget(0, stageTexture.RenderTarget);
+        DrawSnesPixels(upload, pixels);
+    }
+
+    private void DrawSnesPixels(ITexture upload, int[] pixels)
+    {
         int width = upload.Width, height = upload.Height;
         var locked = upload.LockRectangle();
         try
@@ -85,9 +91,49 @@ public abstract partial class BaseEngine
                 Marshal.Copy(pixels, y * width, IntPtr.Add(locked.DataPointer, y * locked.Pitch), width);
         }
         finally { upload.UnlockRectangle(); }
-        SetRenderTarget(0, stageTexture.RenderTarget);
         // Source passes already used the ordinary fade. Do not apply it twice.
         DrawSnesComposedTexture(upload);
+    }
+
+    // $2106 expands the top-left sample of each cell, including its
+    // transparent index. Apply it to BG2 before terrain, objects and
+    // window math. The lattice is fixed to the screen, not the camera.
+    private void RenderBackgroundPlanes(bool low, bool high, IBackgroundScrollSource scroll)
+    {
+        if (!low && !high) return;
+        void Draw()
+        {
+            if (low) World.RenderBackground(0, scroll);
+            if (high) World.RenderBackground(1, scroll);
+        }
+
+        if (Editing || blendPass == null ||
+            Boss is not { Alive: true, MarkedToRemove: false, BackgroundMosaicSize: > 1 } owner)
+        {
+            Draw();
+            return;
+        }
+
+        var output = GetRenderTarget(0);
+        try
+        {
+            SetRenderTarget(0, blendPass.RenderTarget);
+            Clear(Color.Transparent);
+            Draw();
+            ReadSnesColorPixels(blendPass, blendPixels);
+        }
+        finally { SetRenderTarget(0, output); }
+
+        int width = blendPass.Width, height = blendPass.Height, size = owner.BackgroundMosaicSize;
+        for (int y = 0; y < height; y += size)
+        {
+            var row = blendPixels.AsSpan(y * width, width);
+            for (int x = 0; x < width; x += size)
+                row.Slice(x, System.Math.Min(size, width - x)).Fill(row[x]);
+            for (int j = 1; j < size && y + j < height; j++)
+                row.CopyTo(blendPixels.AsSpan((y + j) * width, width));
+        }
+        DrawSnesPixels(blendUpload, blendPixels);
     }
 
     private void BeginSnesPass()
@@ -177,7 +223,7 @@ public abstract partial class BaseEngine
 
     private void DrawBlendedLayers(bool background, bool lower, bool actors)
     {
-        bool native = blendPass != null && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height
+        bool native = UseLogicalBlend && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height
             && ActiveCrystalWarp?.Active != true;
         var pass = native ? blendPass : snesPass;
         var pixels = native ? blendPixels : snesPixels;
@@ -250,8 +296,7 @@ public abstract partial class BaseEngine
             {
                 RenderParallaxPlanes();
                 BeginSnesPass();
-                World.RenderBackground(0);
-                World.RenderBackground(1);
+                RenderBackgroundPlanes(true, true, BackgroundLayout.FindScroll());
                 FinishSnesPass(SnesColorLayer.Bg2);
             }
             if (drawDownLayer)
