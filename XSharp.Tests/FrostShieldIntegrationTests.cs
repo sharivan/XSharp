@@ -448,6 +448,60 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false, 0)] [InlineData(true, 0)]
+    [InlineData(false, 255)] [InlineData(true, 255)]
+    [InlineData(false, 256)] [InlineData(true, 256)]
+    [InlineData(false, 257)] [InlineData(true, 257)]
+    public void WeaponFragmentsReadTheReusedSlotLimitBeforeGravity(bool ray, ushort limit)
+    {
+        PrepareFrostShield();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(X3FrostFragment), typeof(X3RayFragment), typeof(SnesObjectPoolController) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
+        names[BaseEngine.RaySplasherSheet] = names[BaseEngine.FrostShieldSheet];
+        engine.UseOriginalObjectSlots = true;
+        engine.Camera.Size = (256, 224);
+        engine.Camera.LeftTop = (128, 128);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(0));
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        Assert.True(pool.TryAllocate(1000, out _));
+        pool.WriteRetainedWord(1000, 0x0C, limit);
+        pool.Release(1000, (87.25, 88.75));
+        if (ray) engine.EmitWeaponFragments<X3RayFragment>((256, 256), Direction.RIGHT, 0, 8, 1);
+        else engine.EmitWeaponFragments<X3FrostFragment>((256, 256), Direction.RIGHT, 0, 4, 1);
+        var piece = Assert.Single(engine.Entities.OfType<X3WeaponFragment>());
+        piece.CreateResources();
+        piece.NotifySpawn();
+        piece.PostSpawn();
+        Assert.Equal(0x1818, piece.NativeSlot.Address);
+        Assert.Equal(new Vector(256.25, 256.75), piece.Origin);
+        Assert.Equal(limit, pool.ReadRetainedWord(piece.Index, 0x0C));
+        int vy = -(piece.Velocity.Y.RawValue >> 8);
+        var frame = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        int y = 256 * 256 + 192;
+        for (int i = 1; i <= 2; i++)
+        {
+            if (limit != 0 && limit < (y >> 8))
+            {
+                y = limit * 256 + (y & 255);
+                limit = 0;
+                vy = unchecked((ushort)(-vy)) >> 1;
+            }
+            vy -= 48;
+            y -= vy;
+            frame.SetValue(engine, (long)i);
+            piece.PreThink();
+            piece.DoFrame();
+            piece.PostThink();
+            Assert.Equal(limit, pool.ReadRetainedWord(piece.Index, 0x0C));
+            Assert.Equal(y, piece.Origin.Y.RawValue >> 8);
+            Assert.Equal(vy, -(piece.Velocity.Y.RawValue >> 8));
+        }
+    }
+
+    [Theory]
     [InlineData(291, 6, 0xE7C3, 277)]
     [InlineData(3166, 1, 0x1503, 267)]
     public void FrostFragmentsReplayToRetirement(int start, int priorDraws, int afterDraws, int count)

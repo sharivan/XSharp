@@ -1216,3 +1216,28 @@ These timings alone do not determine the complete playfield.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_collision_work test_x3_actor_window_work test_x3_frost_recoil test_x3_actor_motion_work test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorCollisionClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Retained limits on reused effect records
+
+The release at `$02:D928` leaves `+0C` in the effect pool. Both
+`$02:D9A8` and `$02:D9C0` clear scratch `$000C` during allocation.
+The new fragment therefore inherits the slot's previous word and its
+position fractions. Frost Shield and Ray Splasher now consume that
+limit at the same point as the ride armor pieces.
+
+At `$02:FDAD`, compare the nonzero limit with the integer part of Y.
+When Y exceeds the limit, replace its integer part, clear the word
+and halve the wrapped 16-bit negation of vertical speed with a logical
+shift. Gravity runs afterwards. At Y = 256.75 and speed `$0300`, limit
+255 leads to Y values 33136 and 848 in raw 8.8 units on the first two
+updates. Limits 0, 256 and 257 give 65008 and 64336 and remain intact.
+The pre-change Frost and Ray controls both retained 255 after crossing.
+
+These are synthetic reuse controls, separate from the two recorded
+Frost fragment tracks starting at 291 and 3166. They do not establish
+that an old limit was consumed on either recorded path.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_fragment_limit)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~WeaponFragmentsReadTheReusedSlotLimit|FullyQualifiedName~FrostFragmentsReplayToRetirement'
+```

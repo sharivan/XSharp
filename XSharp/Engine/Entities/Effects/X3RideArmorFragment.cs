@@ -1,5 +1,4 @@
 using XSharp.Engine.Entities.Objects;
-using XSharp.Gameplay.X2;
 
 namespace XSharp.Engine.Entities.Effects;
 
@@ -35,13 +34,5 @@ internal sealed class X3RideArmorFragment : X3WeaponFragment
             piece.SetAnimationNames(armor.Model.ToString());
             piece.Spawn();
         }
-    }
-
-    protected override void BeforeMotion(X2CrystalHunterFragmentControl control)
-    {
-        if (NativeSlot.Address == 0) return;
-        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-        if (control.TryApplyVerticalLimit(pool.ReadRetainedWord(Index, 0x0C)))
-            pool.WriteRetainedWord(Index, 0x0C, 0);
     }
 }

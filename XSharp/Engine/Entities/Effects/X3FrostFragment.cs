@@ -92,7 +92,15 @@ public abstract class X3WeaponFragment : SpriteEffect
         Sync();
     }
 
-    protected virtual void BeforeMotion(X2CrystalHunterFragmentControl control) { }
+    // $02:D9A8 and $D9C0 clear scratch $000C, leaving each slot's
+    // +0C intact. $FDAD consumes that limit only when Y exceeds it.
+    protected virtual void BeforeMotion(X2CrystalHunterFragmentControl control)
+    {
+        if (NativeSlot.Address == 0) return;
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (control.TryApplyVerticalLimit(pool.ReadRetainedWord(Index, 0x0C)))
+            pool.WriteRetainedWord(Index, 0x0C, 0);
+    }
 
     private void Sync()
     {
