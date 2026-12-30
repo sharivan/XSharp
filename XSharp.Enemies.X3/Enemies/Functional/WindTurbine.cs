@@ -108,7 +108,7 @@ public sealed class WindTurbine : OriginalAnimatedEnemy
         bool lifting = player.Origin.Y.Floor() <= Origin.Y.Floor() && distanceX < 32;
         player.SetUpdraft(this, lifting);
         if (lifting)
-            player.Origin += new Vector(0, -6);
+            player.ApplyX3TurbineLift();
     }
 
     // $06:C1B4 and the event $24 initializer at $06:E33D.
