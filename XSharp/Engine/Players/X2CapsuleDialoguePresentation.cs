@@ -61,6 +61,27 @@ internal static class X2CapsuleDialoguePresentation
         }
     }
 
+    internal const string FinalPrograms = "Objects/X2/X2FinalDialogue.bin";
+
+    // The final sequence requests $14 separately, then indexes the
+    // two paths and the underground chamber in $31..37.
+    internal static void AddFinalMessages(Data data, Stream source)
+    {
+        Span<byte> bank = stackalloc byte[2134];
+        source.ReadExactly(bank);
+        if (source.ReadByte() >= 0 || Convert.ToHexString(SHA256.HashData(bank)) !=
+            "694E303412831618EF37B22FDD191C391FA41E1B2FD38ACC44EBC2ECEA7ED48A")
+            throw new InvalidDataException("Unexpected X2 final dialogue bank.");
+        ReadOnlySpan<int> lengths = [63, 262, 364, 266, 408, 133, 336, 302];
+        for (int i = 0, offset = 0; i < lengths.Length; i++)
+        {
+            var program = bank.Slice(offset, lengths[i]).ToArray();
+            _ = new X3CapsuleDialogueTextControl(program);
+            data.Programs.Add((byte)(i == 0 ? 0x14 : 0x30 + i), program);
+            offset += lengths[i];
+        }
+    }
+
     internal static bool IsHunterMessage(byte id) => id is >= 0x1A and <= 0x1F or >= 0x2D and <= 0x2F;
 
     internal static void AddHunterMessages(Data data)
@@ -115,6 +136,11 @@ internal static class X2CapsuleDialoguePresentation
         var data = Read(manifest, Bytes(engine, "Capsules/X2/ArmorCapsuleFontX2.bin"), Bytes(engine, "Capsules/X2/ArmorCapsuleTextPaletteX2.bin"));
         AddHunterMessages(data);
         AddRematchProgram(data);
+        if (engine.AssetExistsForPrecache(FinalPrograms))
+        {
+            using var messages = engine.OpenAssetForPrecache(FinalPrograms);
+            AddFinalMessages(data, messages);
+        }
         if (engine.AssetExistsForPrecache(FortressPrograms))
         {
             using var messages = engine.OpenAssetForPrecache(FortressPrograms);

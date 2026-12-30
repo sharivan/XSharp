@@ -34,7 +34,7 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
     // defeat messages. The request does not preempt an active window.
     public static EntityReference<X2CapsuleDialogueHUD> RequestFortressMessage(BaseEngine engine, byte message)
     {
-        if (!X2CapsuleDialoguePresentation.IsHunterMessage(message) && message is not (0x30 or >= 0x38 and <= 0x3A))
+        if (!X2CapsuleDialoguePresentation.IsHunterMessage(message) && message is not (0x14 or >= 0x30 and <= 0x3A))
             throw new ArgumentOutOfRangeException(nameof(message));
         if (!X2CapsuleDialogueHUD.HasPreparedMessage(engine, message)) return null;
         // The text task and its previous palette are global. Retain a
@@ -107,7 +107,7 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
         mouth = text.Snapshot.Mouth; visible = text.Snapshot.Visible;
         if (step.SoundCommand is { } sound) Engine.PlayNativeSound(OriginalGame.X2, sound,
             X2CapsuleDialoguePresentation.IsHunterMessage(InitialMessageId) ? "Hunter dialogue" :
-            InitialMessageId is 0x30 or >= 0x38 and <= 0x3A ? "Fortress dialogue" : "Armor capsule text", GetType().FullName);
+            InitialMessageId is 0x14 or >= 0x30 and <= 0x3A ? "Fortress dialogue" : "Armor capsule text", GetType().FullName);
     }
     public override void Render(IRenderTarget target)
     {

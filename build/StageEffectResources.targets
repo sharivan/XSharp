@@ -193,7 +193,8 @@
                     throw new InvalidDataException("Unexpected Crash Roader palette program.");
                 data.Write(rom, offset(0x050000 | word(program + 1)), 32);
             }
-            else if (Game == "AgileBody" || Game == "AgileBlade" || Game == "SergesBody")
+            else if (Game == "AgileBody" || Game == "AgileBlade" || Game == "SergesBody" ||
+                     Game == "X2FinalZero" || Game == "X2NeoSigma")
             {
                 // $04:B7DD selects the same three load sets in all eight
                 // stages. Violen already uses the corresponding $4E bank.
@@ -202,17 +203,23 @@
                     "AgileBody" => (0x2ABF4D, 0x49, 0x1000, 0x005A, 224, 0x43, 18, 8),
                     "AgileBlade" => (0x2ABF53, 0x5A, 0x0480, 0x005A, 17, 0x45, 14, 2),
                     "SergesBody" => (0x2ABF5A, 0x7E, 0x1000, 0x0130, 174, 0x7C, 28, 14),
+                    // Stage 05 set 04 loads both bodies. Set 0F reloads
+                    // only the latter actor during the descent.
+                    "X2FinalZero" => (0x2AB8E2, 0x39, 0x1800, 0x015C, 128, 0x3A, 54, 26),
+                    "X2NeoSigma" => (0x2AB96D, 0x9B, 0x1000, 0x0154, 208, 0x94, 36, 18),
                     _ => throw new InvalidDataException("Unknown Hunter group.")
                 };
                 int entry = 0x06FA01 + key * 5;
                 int colors = 0x060000 | word(0x06817A + selector);
                 int table = pointer(0x0D8000 + group * 3);
                 int scripts = pointer(0x2FA000 + group * 3);
+                int paletteCount = Game == "X2FinalZero" ? 3 : 2;
                 if (rom[offset(row)] != key || word(row + 1) != destination || word(row + 3) != selector ||
-                    rom[offset(row + 5)] != 0x40 || word(entry + 3) != count * 32 || rom[offset(colors)] != 32 ||
+                    rom[offset(row + 5)] != (Game == "X2FinalZero" ? 0x50 : 0x40) || word(entry + 3) != count * 32 ||
+                    rom[offset(colors)] != paletteCount * 16 ||
                     pointer(0x0D8000 + (group + 1) * 3) != table + 3 * frames || word(scripts) != clips * 2)
                     throw new InvalidDataException("Unexpected X2 Hunter object transfer.");
-                data.Write(rom, offset(0x050000 | word(colors + 1)), 64);
+                data.Write(rom, offset(0x050000 | word(colors + 1)), paletteCount * 32);
                 var tiles = new byte[count * 32];
                 decompress(offset(pointer(entry)), tiles);
                 if (key == 0x5A)
@@ -1282,6 +1289,16 @@
                 }
                 data.Write(rom, offset(animations + word(animations)), 42);
             }
+            else if (Game == "X2FinalDialogue")
+            {
+                // $02:E7B4. Keep the separate short line $14 followed by
+                // the final room and lower chamber programs $31..37.
+                foreach (int id in new[] { 0x14, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37 })
+                {
+                    int start = word(0x27D800 + id * 2);
+                    data.Write(rom, offset(0x270000 | start), word(0x27D802 + id * 2) - start);
+                }
+            }
             else if (Game == "FortressDialogue")
             {
                 // $02:E7B4 requests messages $38..3A. Only the text
@@ -2032,6 +2049,9 @@
                 : Game == "OstrichSand" ? "91F429A2C2603AF6CC70462DDEA18A7531B21E5134C9D9EC6726FA296CE8B56B"
                 : Game == "AgileBody" ? "227DCC9D0BE609528B142544C79ECB20F1B21BAEC668BF38E89EA58286EE8953"
                 : Game == "AgileBlade" ? "C92ACD8B57FE9948B5C23364F8BA9C578F40542BEBBB8275CE48C85A3A7FADBE"
+                : Game == "X2FinalZero" ? "07BF644279DCE912BEC5A055AAC650A78B2027300028759C5B171FF1FCBE995F"
+                : Game == "X2NeoSigma" ? "6F0495E1183C41F749D6C4BBCE351CC51F79C68997194179AD26B254A736647C"
+                : Game == "X2FinalDialogue" ? "694E303412831618EF37B22FDD191C391FA41E1B2FD38ACC44EBC2ECEA7ED48A"
                 : Game == "SergesBody" ? "FAD6F0B30F55A481EEA190014B9C6B87F9095B5CF4A4B840DCBE6FC8AF36F535"
                 : Game == "Violen" ? "ECE0E3253773B38E20878F8E2AF33A760F563599F071401C880C6C99F33E06B6"
                 : Game == "ViolenVolley" ? "118BAF7F4092CCCE71ED5BB08AC0BF27972C99138C8488D59340C9AE8F7E11E8"
@@ -2156,7 +2176,7 @@
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2NeoSigma;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

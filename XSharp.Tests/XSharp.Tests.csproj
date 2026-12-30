@@ -252,6 +252,7 @@
     <StageEffectGame Include="OstrichSand" />
     <StageEffectGame Include="GatorOil" />
     <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />
+    <StageEffectGame Include="X2FinalZero;X2NeoSigma;X2FinalDialogue" />
     <StageEffectGame Include="Violen;ViolenVolley" />
     <StageEffectGame Include="CrashRoaderPalette" />
     <StageEffectGame Include="OstrichRamp" />

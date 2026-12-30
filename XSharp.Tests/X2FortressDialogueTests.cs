@@ -79,6 +79,30 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X2FinalRoomMessagesCoexistWithCapsulesAndFortressDefeats()
+    {
+        using var source = GetType().Assembly.GetManifestResourceStream("Objects/X2/X2FinalDialogue.bin");
+        if (source == null && !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2"))) return;
+        Assert.NotNull(source);
+        var data = FortressText();
+        using var fortress = FortressBank();
+        X2CapsuleDialoguePresentation.AddFortressMessages(data, fortress);
+        int before = data.Programs.Count;
+        X2CapsuleDialoguePresentation.AddFinalMessages(data, source);
+        Assert.Equal(before + 8, data.Programs.Count);
+        Assert.Equal(63, data.Programs[0x14].Length);
+        Assert.Equal(new[] { 262, 364, 266, 408, 133, 336, 302 },
+            Enumerable.Range(0x31, 7).Select(id => data.Programs[(byte)id].Length));
+        Assert.Equal(64, data.Programs[0x38].Length);
+        source.Position = 0;
+        var bank = new byte[source.Length];
+        source.ReadExactly(bank);
+        bank[63] ^= 1;
+        using var corrupt = new MemoryStream(bank);
+        Assert.Throws<InvalidDataException>(() => X2CapsuleDialoguePresentation.AddFinalMessages(data, corrupt));
+    }
+
+    [Fact]
     public void X2FortressDialogueRejectsWrongProgramsAndOutOfRangeRequests()
     {
         using var source = FortressBank();
