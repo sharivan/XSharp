@@ -98,7 +98,15 @@ public sealed class RangdaPart : Enemy
     {
         attack = next;
         shots = repeats;
-        color = next switch { RangdaAttack.Chase => 3, RangdaAttack.Split or RangdaAttack.Volley => 5, _ => 1 };
+        // $88:AF87 keeps OBJ row 4 (green). $AECA selects row 5
+        // (blue) and both $AFFC and $B0C6 select row 6 (red).
+        color = next switch
+        {
+            RangdaAttack.Single => 5,
+            RangdaAttack.Chase => 1,
+            RangdaAttack.Split or RangdaAttack.Volley => 3,
+            _ => throw new ArgumentOutOfRangeException(nameof(next))
+        };
         step = Step.Opening;
         timer = 28;
         Show(color);

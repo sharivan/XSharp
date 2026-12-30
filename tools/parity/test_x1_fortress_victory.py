@@ -79,7 +79,7 @@ def _room(image, stage, *, owner=B):
     return p
 
 
-def _scan(p, t, *, end=STOP):
+def _scan(p, t, *, end=STOP, with_multiplier=False):
     """Regular scan, camera services when enabled, small scan. No weapon pass here."""
     commands = []
     select(p, 0)
@@ -87,7 +87,8 @@ def _scan(p, t, *, end=STOP):
     for addr in (0xA3, 0xA5, 0xA6, 0x1F25, 0xBD4, *range(0xE8, 0xEE)):
         p.put(addr, 0)
     # The wrapper restores status and D. Record only the low selector at its JSR.
-    p.run(0x80D267, stop=(end, *FRONTIERS, STOP), limit=30000,
+    limits = tuple(edge for edge in FRONTIERS if edge != 0x80CF02) if with_multiplier else FRONTIERS
+    p.run(0x80D267, stop=(end, *limits, STOP), limit=30000,
           hooks={0x8087B0: lambda q: commands.append(q.a & 255)})
     _require(p.pc == end, f"Unexpected stop {p.pc:06X} at {t}")
     if p.pc == STOP:
@@ -246,6 +247,38 @@ class FortressVictory(unittest.TestCase):
             self.assertIn(0x88BC6C, p.trace)
             self.assertEqual((p.byte(RIGHT + 51), p.byte(RIGHT + 61)), (736 - t, 1 + (t - 544) // 2))
             self.assertEqual(0x88BC83 in p.trace, t == 561)
+
+    def test_eye_obj_rows_correspond_to_the_fired_and_moving_lanes(self):
+        import native_object_programs as programs
+        from native_x1_torpedo_contacts import multiplier
+
+        sets = programs.catalogue("X1", self.image)
+        obj, _ = programs.probe_set("X1", self.image, sets, 10, 8)
+        self.assertEqual(asm.read(self.image, 0x86A5E4 + 2 * 0x5D, 2), bytes((0x9B, 0x8F)))
+        flags = obj.byte(0x7F838F)
+        self.assertEqual(flags, 0x29)
+        # Darkest iris color in the green, blue and red rows, BGR555.
+        self.assertEqual([obj.word(0x402 + row * 32) for row in (4, 5, 6)], [0x0DA3, 0x3526, 0x0492])
+
+        for command, row, shots, moving in ((2, 4, 1, False), (4, 5, 0, True),
+                                             (6, 6, 2, True), (8, 6, 3, False)):
+            # Start from the two live eyes after the gauge. Override the
+            # command producer only. The selected eye and all bullets run.
+            p = deepcopy(self.room_states[101])
+            p.put(B, 0, 2)
+            p.put(RIGHT + 2, command)
+            p.put(RIGHT + 3, 0)
+            p.put(RIGHT + 0x3A, 2)
+            p.put(RIGHT + 0x3B, flags & 0xEF)
+            multiplier(p)
+            start = p.word(RIGHT + 5), p.word(RIGHT + 8)
+            for t in range(49):
+                _scan(p, 102 + t, with_multiplier=True)
+                self.assertEqual((p.byte(RIGHT + 17) >> 1) & 7, row)
+                self.assertEqual(p.byte(RIGHT + 23) & 127, 1 if t < 8 else 2)
+                slots = sum(bool(p.byte(s)) and p.byte(s + 10) == 0x26 for s in range(0x1428, 0x1628, 64))
+                self.assertEqual(slots, 0 if t < 44 else shots)
+            self.assertEqual((p.word(RIGHT + 5), p.word(RIGHT + 8)) != start, moving)
 
     def test_rangda_opening_exposure_and_nose_overshoot(self):
         rows = self.rangda

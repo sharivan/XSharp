@@ -24,10 +24,15 @@ screen at (5120,0). No live ROM lookup or level patch is required.
 * `88:AAC1` selects one to three eye activations. With two eyes the
   pair and side are separate random draws. A single survivor draws from
   the last two entries at `86:D524`. Commands 02, 04, 06 and 08 select
-  one shot, a chase, a split attack and repeated volleys respectively.
+  the stationary green shot, blue chase, red split and stationary red
+  volleys respectively. Stage 0A object list 08 places resource 8F in
+  row 4. The single shot keeps that row. The chase selects row 5 and
+  the two red attacks select row 6, including the closing poses.
   The volley counter decrements before firing. The split assigns two
   offsets to projectiles and one to the moving eye. The chase halves
-  the integer distance at `80:CEB0`.
+  the integer distance at `80:CEB0` and fires no projectile.
+  [Command tests](../../../XSharp.Tests/X1RangdaEyeTests.cs) verify
+  all four choices against the [original slot and palette checks](../../../tools/parity/test_x1_fortress_victory.py).
 * Projectile 26 at `88:8000` advances at two pixels per update along
   one of 32 headings, uses a radius of two, deals two damage and retires
   offscreen. Projectile slots start at $1428. The room, eyes, nose and
