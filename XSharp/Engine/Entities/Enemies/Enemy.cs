@@ -291,7 +291,7 @@ public abstract partial class Enemy : Sprite
             if (attacker is Weapon weapon)
             {
                 weapon.ReflectionSoundGame = SoundGame;
-                if (weapon is BusterLemon lemon && Engine.CurrentGame == OriginalGame.X1)
+                if (weapon is BusterLemon lemon && Engine?.CurrentGame == OriginalGame.X1)
                     lemon.ReflectFrom(this);
                 else
                     weapon.Reflect();
