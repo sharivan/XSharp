@@ -199,7 +199,9 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
         animation.Mirrored = Ice.Frame switch
         {
             15 or 16 => false,
-            17 or 18 => !Ice.Right,
+            // Wall contact on the right sets +$11 bit 6. The atlas
+            // points right by default, into the room from the left wall.
+            17 or 18 => Ice.Right,
             _ => Ice.Right ^ (Ice.Frame is 6 or 7)
         };
         animation.Rotation = Ice.Frame is 15 or 16 ? NinetyRotation.ANGLE_270.ToRadians() : FixedSingle.ZERO;

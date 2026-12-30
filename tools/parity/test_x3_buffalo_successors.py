@@ -304,6 +304,15 @@ class BlizzardBuffaloTests(unittest.TestCase):
         checks = []
 
         def inspect(p, t, pulses):
+            if t == 451:
+                # First visit after $03:CC5F captured the target. The owner
+                # draws behind the player and posts the held action for
+                # the next player pass, with one initial and one loop cell.
+                self.assertEqual(p.byte(BODY + 0x12), 6)
+                self.assertEqual(p.byte(0x0A7B), 0x96)
+                script = 0x3FCB64 + p.word(0x3FCB64 + 2 * 0x7B)
+                self.assertEqual(bytes(p.byte(script + i) for i in range(8)),
+                                 bytes.fromhex("08 00 33 08 80 34 fd ff"))
             if pulses or t not in (575, 578, 579, 599, 628, 629):
                 return
             # Isolated single-visit forks. Keep the actual held player coordinates.

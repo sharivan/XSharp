@@ -19,6 +19,14 @@ public partial class Player
         pendingCaptiveAction = hurt ? CaptiveAction.Hurt : CaptiveAction.Held;
     }
 
+    // X3 $04:D034 posts $96. On the next player visit $04:9353
+    // selects $7B at $3F:CF1C, the same two held cells as X2.
+    public void RequestX3CapturePose(Entity owner)
+    {
+        if (owner != null && owner == CaptureOwner)
+            pendingCaptiveAction = CaptiveAction.Held;
+    }
+
     internal X1AirPose? X2CapturePresentation => captiveAction switch
     {
         // $08:A726 loads script $6D. $2F:A528 loops just the second record.

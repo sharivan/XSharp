@@ -20,6 +20,9 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
 {
     private const string Overlay = "Overlay-5F";
 
+    // The $52 body keeps +$12 = 6 through $03:CC5F and the horn carry.
+    protected override byte? OriginalObjectQueue => 6;
+
     // $03:CD87 returns from $02:E0BA into $02:E0E6 on the same visit.
     protected override X3DefeatSchedule X3Defeat => new(60 + 1);
 

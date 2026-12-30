@@ -140,13 +140,14 @@ public sealed class BlizzardFreeze : Sprite
     {
         base.OnPostSpawn();
         var player = target?.Target;
-        // BeginEncounterHold requires a live owner. Spawning entities are not eligible yet.
+        // $01:D082 requests $04:D1CA after the player pass. The ice wait
+        // needs a live owner and continues gravity until the floor probe.
         if (!BlizzardProjectile.Fighting(owner?.Target) || !Eligible(player, this))
         {
             Kill();
             return;
         }
-        player.BeginEncounterHold(this);
+        player.BeginIceWait(this);
         if (!player.EncounterHeld)
         {
             Kill();
@@ -171,7 +172,7 @@ public sealed class BlizzardFreeze : Sprite
         bool alive = player.Alive && !player.MarkedToRemove && !player.Dying && player.Health > 0;
         bool holding = player.IsEncounterHeldBy(this) && !player.TakingDamage && !player.IsCaptured;
         bool pressed = (player.Keys & ~player.LastKeys) != 0;
-        Control.Advance(player.Origin, holding, alive, pressed);
+        Control.Advance(player.IceAttachmentOrigin(this), holding, alive, pressed);
         PlaceWithoutCollision(Control.Origin);
         if (Control.Release)
         {

@@ -60,6 +60,7 @@ public partial class Player
     {
         // Match the prepared player pose. Looking up a follower never runs
         // the selected animation, a renderer or a second player dispatcher.
+        if (X2CapturePresentation is { } held) return (held.Image, held.Ticks, false);
         if (saberMotionPrepared) return (saberImage, null, true);
         if (TryGetNativeArmorPose(out var armor, out var ticks) && armor.Game == OriginalGame.X3)
             return (armor.Image, nativeArmFiring?.Active == true ? NativeArmFiringState.Remaining : ticks, armor.Upward);

@@ -41,7 +41,10 @@ internal sealed class BlizzardBuffaloGrab
     public void Apply(Entity owner, Player? player, Control control, Control.Result result)
     {
         if (result.Capture && player is not null && Available(owner, player) && player.TryCapture(owner))
+        {
             held = owner.Factory.GetReferenceTo(player);
+            player.RequestX3CapturePose(owner);
+        }
 
         if (held is null)
             return;
