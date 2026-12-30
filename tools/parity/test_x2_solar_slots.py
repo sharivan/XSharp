@@ -184,6 +184,25 @@ class SolarSlotTests(unittest.TestCase):
                                      (1, max(0, slots-1)))
                     self.assertEqual((rows[stop-1][1], rows[stop][1]), (11, 12))
 
+    def test_beam_replaces_only_the_integer_position_of_the_reserved_slot(self):
+        _, _, _, states = scenario(pair(self.image), 39, 7, keep=True)
+        for index in (1, 2, 4, 7):
+            for fx, fy in ((0, 0), (0x41, 0xD6), (255, 255)):
+                with self.subTest(slot=index, x=fx, y=fy):
+                    p = fork(states[205])
+                    slot = BULLETS[index]
+                    for address in BULLETS[1:]:
+                        p.put(address, int(address != slot), 2)
+                    p.put(slot+4, fx)
+                    p.put(slot+7, fy)
+                    p.put(LINK+4, 0xBA)
+                    p.put(LINK+7, 0x6F)
+                    # Stop before the projectile dispatcher can integrate.
+                    _, _, births = one(p, 206)
+                    self.assertEqual([(LINK, slot, 7, 1024, 835, 0xFC00, 0)], births)
+                    self.assertEqual((fx, fy), (p.byte(slot+4), p.byte(slot+7)))
+                    self.assertEqual(0, p.word(slot+28))
+
     def test_actual_launch_fields_then_block_at_five_even_with_a_free_slot(self):
         rows, _, births, s = scenario(pair(self.image), 39, 7, keep=True)
         self.assertEqual(births, {
