@@ -19,6 +19,32 @@ public sealed partial class X2TeleportPlayerTests
     {
         private readonly MemoryStream visits = new();
         private readonly Dictionary<int, HangedReploidMotion> bodies = [];
+        private sealed class Hanging
+        {
+            internal bool Visible, Alerted;
+            internal X2ReploidSupport? Support;
+        }
+
+        private readonly Dictionary<int, Hanging> hanging = [];
+        public List<int> EnemyWork { get; } = [];
+        public List<X2Cx4SpriteRecord> Behind { get; } = [];
+        public ulong Small;
+
+        public int[] VisitSupports(X2NormalGameplayClock run, ReadOnlySpan<byte> bank)
+        {
+            var costs = new List<int>();
+            foreach (var owner in hanging.Values.OrderBy(h => h.Support?.Slot))
+            {
+                if (owner.Support is not X2ReploidSupport child) continue;
+                var work = X2ReploidWork.VisitSupport(ref child, run.CameraX, run.CameraY, bank);
+                owner.Support = child;
+                costs.Add(work.HandlerMasterCycles);
+                if (work.Sprite is { } sprite)
+                    Behind.Add(sprite);
+            }
+            return costs.ToArray();
+        }
+
         private readonly List<X2PendingEnemy> queued = [];
         private readonly Dictionary<int, ushort> links = [];
         private readonly List<int> retiring = [];
@@ -49,11 +75,19 @@ public sealed partial class X2TeleportPlayerTests
             (CollisionData)terrain((ushort)at.X.Floor(), (ushort)at.Y.Floor());
 
         public void Visit(X2NormalGameplayClock run, byte floor, X2AirborneBusterTask? shot = null,
-            Box? box = null)
+            Box? box = null, byte[]? game = null)
         {
+            EnemyWork.Clear();
+            Behind.Clear();
             int x = run.Player.Motion.XRaw >> 8;
             foreach (int slot in retiring)
             {
+                if (game != null)
+                {
+                    EnemyWork.Add(X2ReploidWork.Retire(links.ContainsKey(slot)));
+                    Assert.Null(hanging[slot].Support);
+                    hanging.Remove(slot);
+                }
                 bodies.Remove(slot);
                 links.Remove(slot);
                 Occupied &= (ushort)~(1 << slot);
@@ -81,7 +115,7 @@ public sealed partial class X2TeleportPlayerTests
             for (int i = 0; i < 15; i++)
             {
                 if (bodies.TryGetValue(i, out var body))
-                    VisitBody(run, i, body, shot, box);
+                    VisitBody(run, i, body, shot, box, game);
                 else if (disk != null && i == diskSlot)
                 {
                     if (!entering)
@@ -102,7 +136,7 @@ public sealed partial class X2TeleportPlayerTests
         }
 
         private void VisitBody(X2NormalGameplayClock run, int slot, HangedReploidMotion body,
-            X2AirborneBusterTask? shot, Box? box)
+            X2AirborneBusterTask? shot, Box? box, byte[]? game)
         {
             // $01:C27B and $01:C291 keep the last pose and location.
             // This digest observes the original body slot, excluding the
@@ -119,7 +153,14 @@ public sealed partial class X2TeleportPlayerTests
             }
 
             int playerX = run.Player.Motion.XRaw >> 8;
-            if (!queued.Any(placement => placement.Slot == slot))
+            byte state = body.State, step = body.Step;
+            bool initial = queued.Any(placement => placement.Slot == slot);
+            static X2PlayerAnimationState Pose(NativeSpriteAnimation anim) =>
+                new(anim.Remaining, anim.Flags, (byte)(anim.Frame | 128), (ushort)anim.ScriptAddress);
+            var previous = Pose(body.Animation);
+            int priorY = body.Origin.Y.RawValue >> 8;
+            short priorVelocity = (short)-(body.Velocity.Y.RawValue >> 8);
+            if (!initial)
                 body.Advance(playerX, Material, checkHangingShots: position =>
                 {
                     if (box is not Box weapon) return;
@@ -130,6 +171,65 @@ public sealed partial class X2TeleportPlayerTests
                     Assert.True(shot!.ConfirmPrimaryDepletion(position + HangedReploid.SupportBox));
                     SupportsReleased++;
                 });
+
+            if (game != null)
+            {
+                var bank = game.AsSpan(0x2F * 32768, 32768);
+                if (initial) hanging.Add(slot, new());
+                var info = hanging[slot];
+                var x = (ushort)body.Origin.X.Floor();
+                var y = (ushort)body.Origin.Y.Floor();
+                X2ReploidWork cost;
+                if (initial)
+                    cost = X2ReploidWork.Initialize(bank);
+                else if (state == 0)
+                {
+                    cost = X2ReploidWork.RequestSupport(x, y, run.CameraX, run.CameraY,
+                        previous, bank, ref Small, out info.Support);
+                    Assert.NotNull(info.Support);
+                }
+                else if (state == 2)
+                {
+                    var support = info.Support!.Value;
+                    cost = X2ReploidWork.Hanging(x, y, run.CameraX, run.CameraY, info.Visible, previous,
+                        bank, run.Player, ref support, ref info.Alerted);
+                    info.Support = support;
+                }
+                else if (state == 4 && step == 0)
+                {
+                    cost = X2ReploidWork.Unlink(x, y, run.CameraX, run.CameraY, info.Visible, previous,
+                        bank, run.Player, info.Support!.Value, ref Small);
+                    info.Support = null;
+                }
+                else if (state == 4 && step == 2)
+                {
+                    cost = X2ReploidWork.Fall(x, priorY, priorVelocity, run.CameraX, run.CameraY,
+                        info.Visible, previous, bank, run.Player, terrain, out int expectedY,
+                        out short expectedVelocity, out bool landed);
+                    Assert.Equal(expectedY, body.Origin.Y.RawValue >> 8);
+                    Assert.Equal(expectedVelocity, -(body.Velocity.Y.RawValue >> 8));
+                    Assert.Equal(landed, body.Step == 4);
+                }
+                else if (state == 4 && step == 4)
+                {
+                    cost = X2ReploidWork.Landing(x, y, false, info.Visible,
+                        run.CameraX, run.CameraY, previous, bank, run.Player, []);
+                }
+                else
+                    throw new InvalidOperationException("Unreviewed Reploid action in the entrance.");
+
+                Assert.Equal(Pose(body.Animation), cost.Animation);
+                EnemyWork.Add(cost.HandlerMasterCycles);
+                info.Visible = cost.Sprite.HasValue;
+                if (cost.Sprite is { } sprite)
+                    Behind.Add(sprite);
+            }
+            else if (hanging.TryGetValue(slot, out var owner) && owner.Support is { } link && !body.HoldsSupport)
+            {
+                Assert.NotEqual(0UL, Small & link.Mask);
+                Small &= ~link.Mask;
+                owner.Support = null;
+            }
 
             if (body.Released && body.Step != 0 && box is Box active)
             {

@@ -119,20 +119,21 @@ public sealed partial class X2TeleportPlayerTests
                 occupiedSlots, paletteLink == 0 ? [] : [paletteLink]);
 
         // Consecutive pre-instruction arrivals at $CF49, $D25A, $812B.
-        // Stop the absolute timing check before the first live enemy visit.
+        // Stop at the end of the held Burner comparison or immediately
+        // before Disk Boy needs a timed owner and shield dispatch.
         using var arrivals = new MemoryStream();
         using var arrival = new BinaryWriter(arrivals);
         void RecordTiming(int pass, X2NormalDisplayResult end)
         {
-            int limit = variant == "neons" ? 100 : 99;
+            int limit = variant == "neons" ? 208 : 152;
             if (pass > limit) return;
             arrival.Write(end.ArmorEntry);
             arrival.Write(end.HudEntry);
             arrival.Write(end.SlotAcknowledgement);
             if (pass == limit)
                 Assert.Equal(variant == "neons"
-                    ? "FD8405755C239D2BC5F02531DB65402AC6D4B5F94ECB8A576305FE2E547B63A2"
-                    : "E799488EC54254D6E991979BB08D22B584E8C42A1EB91406F849AD9B369519F6",
+                    ? "D3E9FFA9AA8007988983408D1239553B62A3075330685F472FBC8FC5D1120D29"
+                    : "138E54472CEEBA2A609325B5D0C1CA5CFF4900C2FDFE0D511BC8C1DA6B849628",
                     Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
         }
         void Accept(X2TriggerPlacementBuffer pool, X2NormalDisplayResult end)
@@ -250,9 +251,8 @@ public sealed partial class X2TeleportPlayerTests
             entrants.FractionsY[slot] = ram[0x1818 + 32 * slot + 7];
         var sprites = new X2Cx4SpriteRecord[64];
         var handlers = new int[40];
-        // End on the held shot before release in each route. The actors
-        // supply their own lifecycle and link occupancy, without adding
-        // handler or list work to this player-only timing control.
+        // End on the held shot before release in each route. The same
+        // placement mask drives the dash effects and Reploid supports.
         int last = variant == "neons" ? 239 : 152;
         for (int i = 0; i <= last - 70; i++)
         {
@@ -264,8 +264,10 @@ public sealed partial class X2TeleportPlayerTests
                 prior.Mode == 6 && prior.Substate == 0 ? new(true, true, 8) :
                 prior.Mode == 8 && prior.Contacts2B == 4 ? new(true, true, 9) : default;
             byte floorState = run.Player.Mode is 6 or 8 or 0x54 ? (byte)8 : (byte)0;
-            entrants.Visit(run, floorState);
-            var result = run.ResolveChargingPlayer(floorState, 0, terrain, particle, charge.Snapshot, 16, arms);
+            entrants.Small = next.SmallSlots;
+            entrants.Visit(run, floorState, game: image);
+            var result = run.ResolveChargingPlayer(floorState, 0, terrain, particle, charge.Snapshot, 16, arms,
+                [.. entrants.EnemyWork]);
             RecordEffect(run.Player.Arm.TriggerA5);
             fields.Write(next.IntrinsicMasterCycles);
             fields.Write(result.IntrinsicMasterCycles);
@@ -286,16 +288,18 @@ public sealed partial class X2TeleportPlayerTests
             }
             run.TrackCamera(bounds);
             RecordCamera(run);
-            occupied = next.SmallSlots;
+            var supports = entrants.VisitSupports(run, image.AsSpan(0x2F * 32768, 32768));
+            occupied = entrants.Small;
             int count = 0;
             if (particle.Submitted) sprites[count++] = particle.Sprite;
             int visited = X2NormalStageTasks.VisitEffects(run, entrants.Effects, entrants.FractionsY, ref occupied,
                 handlers, sprites, ref count, out int sparks);
             var placements = Search(entrants.Occupied, occupied);
-            var end = run.CompleteDisplay(image, 1, [.. PaletteWork(), .. handlers.AsSpan(0, visited)], locks, 26, 26, true, sprites.AsSpan(0, count), [],
+            var end = run.CompleteDisplay(image, 1, [.. PaletteWork(), .. supports, .. handlers.AsSpan(0, visited)],
+                locks, 26, 26, true, sprites.AsSpan(0, count), [.. entrants.Behind],
                 previousResident: true, commandResident: true, placements: placements,
                 enemyLinks: entrants.Links, itemSlots: items,
-                priorityCounts: [0, (byte)(count - sparks), (byte)sparks, 0, 0, 0]);
+                priorityCounts: [0, (byte)(count - sparks), (byte)sparks, (byte)entrants.Behind.Count, 0, 0]);
             Accept(placements, end);
             RecordTiming(i + 70, end);
             foreach (var entry in placements.PendingEnemies)
@@ -358,7 +362,9 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Equal(2, run.Player.Arm.Stock8F);
             Assert.Null(next.ArmRequest);
             entrants.RestartDigest();
+            entrants.Small = next.SmallSlots;
             entrants.Visit(run, 8);
+            occupied = entrants.Small;
             var contact = run.ResolveChargingPlayer(8, 0, terrain, particle, charge.Snapshot, 16, arms);
             RecordEffect(run.Player.Arm.TriggerA5);
             Assert.False(particle.Active);

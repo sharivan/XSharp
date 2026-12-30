@@ -39,7 +39,9 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         }
         else
         {
-            clocks += 156 + Floor(x, y, y == previousY, right, floorState2F, readTile);
+            var floor = X2ActorFloorWork.Measure(x, y, 11, 18, right, y == previousY, false, floorState2F, readTile);
+            if (floor.Landed) throw new NotSupportedException("Disk Boy needs a terrain response.");
+            clocks += 156 + 62 + floor.IntrinsicMasterCycles;
         }
 
         // $06:D5D7 has separate combat and terrain dimensions.
@@ -53,23 +55,5 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         clocks += 22 + 32 + (outsideX ? 294 : outsideY ? 458 : 842);
         return new(X2MainActorWorkPlanner.LongHandler(clocks), X2MainActorWorkPlanner.LongHandler(694),
             outsideX || outsideY ? null : new(0x7D, 4, (byte)(right ? 0x40 : 0), y));
-    }
-
-    private static int Floor(ushort x, ushort y, bool sameY, bool right, byte floorState,
-        Func<ushort, ushort, byte> readTile)
-    {
-        // $08:CD5E. No horizontal displacement. $CDE2 adds four
-        // pixels of reach at +$2F = 0. Each probe mirrors +5 separately.
-        int clocks = 62 + 526 + 252 + (sameY ? 190 : 114) + (floorState == 0 ? 530 : 548) + 64;
-        ushort foot = unchecked((ushort)(y + 18 + (floorState == 0 ? 4 : 0)));
-        for (int probe = 0; probe < 3; probe++)
-        {
-            int dx = probe == 0 ? 0 : probe == 1 ? -11 : 11;
-            if ((readTile(unchecked((ushort)(x + dx)), foot) & 63) is not (0 or 0x0F or 0x10))
-                throw new NotSupportedException("Disk Boy needs a terrain response.");
-            clocks += (right ? 24 : 0) + 3238 + (probe == 0 ? 0 : probe == 1 ? 352 : 256);
-            clocks += 254 + (probe == 2 ? 0 : 16);
-        }
-        return clocks;
     }
 }

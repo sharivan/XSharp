@@ -84,9 +84,10 @@ public sealed partial class X2TeleportPlayerTests
         {
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[cursor++])));
             var flight = run.DispatchAirborneBuster(task, occupied, terrain, out var dispatch);
-            occupied = dispatch.SmallSlots;
+            entrants.Small = dispatch.SmallSlots;
             Assert.InRange(flight.Weapons.Length, 0, 1);
             entrants.Visit(run, 8, task, flight.Weapons.IsEmpty ? null : flight.Weapons[0].PrimaryHitbox);
+            occupied = entrants.Small;
             run.ResolvePlayer(8, 0, terrain, flight.WeaponHandlers);
             RecordPlayer(visit);
             if (task.WeaponMask != 0)

@@ -1073,6 +1073,49 @@ HUD, palette and sprite tests passed (406 total). To repeat the join
 include `FullyQualifiedName~X2TeleportPlayerTests` in the managed
 filter below with the private movie directory and X2 image configured.
 
+## Hanging bodies and the support scan, 30 December
+
+Both entrance checks first disagreed on the hanging actor. Run its
+three passes in order. The body owns the link, the small object draws
+later and the next body pass can free the slot before that scan.
+
+* $01:BDE2 takes 2,732 master clocks without drawing or ticking a pose.
+  $01:BE4F searches the small slots in increasing order using $00:DA97.
+  It takes 4,688 clocks for the first vacancy and 174 more per occupied
+  slot. With all forty occupied the 9,566-clock path retries next time.
+  Only the integer coordinates change when anchoring at body Y minus 20.
+* The support follows the body's X while the timer is at least five.
+  At four or below it uses the anchor. $01:BF1F retains the link for
+  the remainder of the visit. $01:BF7E removes it before the next scan.
+  Releasing it one pass too early gives a different occupancy mask.
+* $08:CD5E distinguishes a stopped body from a moving body whose
+  integer Y has not changed. The paths differ by 22 clocks. Probe
+  before adding gravity. The approach lands at Y 943 on visit 166
+  of the neon entrance, culls the draw at 196 and reaches $BE3B and
+  $DB4B on visits 205 and 206. Scriver and Disk Boy use the same
+  three-probe calculation for the reviewed floor types.
+
+The [CPU cases](../../tools/parity/test_x2_reploid_entrance_work.py)
+cover vacancies, exhaustion, retry and the ordered motion receipt.
+The [managed controls](../../XSharp.Tests/X2AirborneSearchTests.Reploid.cs)
+compare the same work and state. All 21 CPU and 412 managed checks in
+the affected suites passed. Include `test_x2_reploid_entrance_work`,
+`test_x2_bank01_reploid`, `test_x2_disk_boy_ascent` and
+`test_x2_moth_approach` in the CPU selection below.
+
+The continuous comparison above now covers 1,080 consecutive arrival
+values, including overlapping supports. The final triples are
+
+| Entrance | Player visit | $CF49 | $D25A | $812B |
+| --- | ---: | ---: | ---: | ---: |
+| Neons | 208 | 2369851018 | 2369857810 | 2369898522 |
+| Burner | 152 | 2349752172 | 2349755640 | 2349791920 |
+
+The first missing dispatch in the longer run is Disk Boy and his
+shield on visit 209. The three arrivals are 7,566, 7,526 and 8,190
+clocks early there. This result does not close the later two residuals
+or establish whole-scene agreement.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and

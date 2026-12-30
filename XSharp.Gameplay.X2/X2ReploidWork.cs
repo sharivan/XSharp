@@ -1,8 +1,9 @@
 namespace XSharp.Gameplay.X2;
 
-/// <summary>Timing for Hanged Reploid's landing wait and the fragments
-/// of a separate, defeated body. Both use the original group $0D scripts.</summary>
-public readonly record struct X2ReploidWork(int HandlerMasterCycles, X2PlayerAnimationState Animation,
+/// <summary>Group $0D scripts and CPU work for Hanged Reploid and
+/// its small slots. Body times include the trampoline. Small handlers
+/// exclude it so that ScanNormal charges it only once.</summary>
+public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2PlayerAnimationState Animation,
     X2Cx4SpriteRecord? Sprite)
 {
     /// <summary>
@@ -15,16 +16,7 @@ public readonly record struct X2ReploidWork(int HandlerMasterCycles, X2PlayerAni
     {
         if ((pose.Flags & 128) != 0)
             throw new NotSupportedException("A finished landing selects Hanged Reploid's next action.");
-        // $01:BF3C..BF62 selects $C2FE for both tests. $C298 scans
-        // weapons first. Only the no-hit path continues to player contact.
-        var body = new X2ContactBox(x, y, 0, 0, 5, 16, right);
-        int clocks = 982 + body.FlightMisses(wasVisible, player, weapons) + 178 + 42;
-        clocks += 62;
-        pose = X2ActorAnimationWork.Advance(pose, bank2F, ref clocks);
-        CheckLifetime(x, y, cameraX, cameraY);
-        clocks += 474 + 16; // $BE31..BE37 after the animation tick.
-        var sprite = Submit(x, y, right, cameraX, cameraY, pose, ref clocks);
-        return new(X2MainActorWorkPlanner.LongHandler(clocks), pose, sprite);
+        return Released(754, x, y, right, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons);
     }
 
     /// <summary>

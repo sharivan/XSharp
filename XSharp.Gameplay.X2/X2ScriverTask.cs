@@ -230,29 +230,13 @@ public sealed class X2ScriverTask
         int oldY = Y;
         VelocityY -= 64;
         YRaw = (YRaw - VelocityY) & 0xFFFFFF;
-        int reach = FloorState == 0 ? 4 : 0;
-        int clocks = 1002 + 526 + 252 + (Y == oldY ? 190 : 114) + (reach == 4 ? 530 : 548) + 64;
-        ushort sampleY = unchecked((ushort) (Y + 12 + reach));
-        Contacts = 0;
-        for (int probe = 0; probe < 3; probe++)
+        var floor = X2ActorFloorWork.Measure(X, Y, 9, 12, false, Y == oldY, false, FloorState, readTile);
+        Contacts = floor.Landed ? (byte)4 : (byte)0;
+        if (floor.Landed)
         {
-            // $06:C16B. Center, left, right. Negative X costs 32 more
-            // clocks in $CB6F. $1F2E is zero for this actor pool.
-            int dx = probe == 0 ? 0 : probe == 1 ? -9 : 9;
-            int tile = readTile(unchecked((ushort) (X + dx)), sampleY) & 63;
-            clocks += 3238 + (probe == 0 ? 0 : probe == 1 ? 352 : 256);
-            if (tile is 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D)
-            {
-                clocks += 884 + (probe == 2 ? 0 : 22);
-                YRaw = (YRaw + ((reach - (sampleY & 15) - 1) << 8)) & 0xFFFFFF;
-                Contacts = 4;
-                FloorState = 0;
-                break;
-            }
-            if (tile is not (0 or 0x0F or 0x10))
-                throw new NotSupportedException("Unreviewed Scriver floor handler.");
-            clocks += 254 + (probe == 2 ? 0 : 16);
+            YRaw = (floor.Y << 8) | (YRaw & 255);
+            FloorState = 0;
         }
-        return clocks;
+        return 1002 + floor.IntrinsicMasterCycles;
     }
 }
