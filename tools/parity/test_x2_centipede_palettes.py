@@ -223,6 +223,30 @@ class Palettes(unittest.TestCase):
                     self.check_packet(p, attr >> 1 & 7)
 
 
+    def test_completed_assembly_leaves_the_marker_consumed_and_the_last_receiver_visible(self):
+        p = initialize(self.sources[5][0], self.entries[34])
+        # Supply a placement entry as in the camera scanner. $00:DB4B
+        # would clear its first byte. $00:DB5C must leave that byte set.
+        p.put(D + 12, 0xFB00, 2)
+        p.put(0x7EFB00, 1)
+        p.put(0x09DD, 1761, 2)
+        p.put(0x09E0, 40, 2)
+        for tick in range(294):
+            visit(p, False)
+            self.assertEqual(p.byte(0x7EFB00), 1)
+            self.assertEqual(0x00DB5C in p.trace, tick == 293)
+        self.assertEqual(p.word(D), 0)
+        p.d = D + 64
+        for tick in range(3):
+            visit(p, False)
+            self.assertEqual(point(p, p.d), (2024, 376))
+            self.assertEqual(p.byte(p.d + 17), 0x2B)
+            self.assertIn(0x00D859, p.trace)
+            self.check_packet(p, 5, 18)
+        normal, breakable = (colors(p, row) for row in (4, 5))
+        self.assertEqual([(i + 1, b) for i, (a, b) in enumerate(zip(normal, breakable)) if a != b],
+                         [(2, 0x66F7), (3, 0x5A33), (4, 0x4D6F), (5, 0x40AC)])
+
     def test_installer_routes_and_all_installed_children(self):
         for i, key, origin, gate, last, first, receivers in ROUTES:
             with self.subTest(marker=i):

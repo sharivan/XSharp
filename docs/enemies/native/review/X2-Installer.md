@@ -34,3 +34,22 @@ rider fractions, all five placements of the entrance stack, slot pressure
 and distinct receiver death and departure paths. Exact mixed contact
 between multiple solids, weapon-specific resistance, native debris and
 effect timing remain open. No scene or movie parity is claimed.
+
+## Breakable color and a completed route
+
+The object palette index also selects an image palette. In sets 5 and 6,
+rows 4 and 5 differ only at indices 2 through 5. The four purple entries
+affect 1,088 opaque pixels of pose 0. The scan through the first stack
+in `test_x2_centipede_palettes.py` observes the change on visit 252
+(counting from zero). The mover exits through `$00:DB5C` on visit 293
+with its event marker still consumed. The installed receiver continues
+to send an 18-piece row-5 packet at (2024, 376) over the nine collidable
+foreground cells. Removing the receiver and reopening a route are separate
+operations.
+
+`X2InstallerPlacementTests` checks both object-limit policies in the
+packaged stage. It visits the route directly, checks all 16 entries of
+the installed palette, then leaves and rescans the source. Previously
+the installed actor was invisible, its image palette remained gray and
+another mover appeared at the initial position. This is a placement and
+submission check, without a full rendered frame comparison.

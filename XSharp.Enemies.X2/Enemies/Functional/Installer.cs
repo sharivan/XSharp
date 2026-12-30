@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -26,6 +27,8 @@ public sealed partial class Installer : ContentEnemy
         }
     };
 
+    internal static readonly string BreakablePalette = Data.Key + " Breakable";
+
     public override EnemyDefinition Definition => Data;
     // $2A:B8E9, B8FC and B91C select upper OBJ row 4. Breakable
     // receivers replace the palette bits at $2A:C868 and $2A:C9D6.
@@ -43,6 +46,17 @@ public sealed partial class Installer : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        // Object sets 5 and 6 differ between rows 4 and 5 only in these
+        // four BGR555 entries. Reuse the indexed frames for both rows.
+        var colors = Data.Art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
+        colors[0] = Color.Transparent;
+        ReadOnlySpan<ushort> accents = [0x66F7, 0x5A33, 0x4D6F, 0x40AC];
+        for (int i = 0; i < accents.Length; i++)
+        {
+            int word = accents[i];
+            colors[2 + i] = new Color((word & 31) << 3, (word >> 5 & 31) << 3, (word >> 10 & 31) << 3);
+        }
+        Engine.PrecachePalette(BreakablePalette, colors);
     }
 
     protected override void OnCreate()
@@ -71,8 +85,9 @@ public sealed partial class Installer : ContentEnemy
             WriteFootprint(PixelOrigin, false);
         if (usesTerrain && motion.Phase == InstallerPhase.Installed)
         {
-            // The foreground provides the installed image and collision.
-            Visible = false;
+            // $2A:C9EC still submits the breakable receiver over the solid
+            // terrain. The nine foreground cells own the collision.
+            Visible = motion.Breakable;
             CollisionData = CollisionData.NONE;
         }
     }
@@ -114,6 +129,9 @@ public sealed partial class Installer : ContentEnemy
         PlaceWithoutCollision(motion.Origin);
         Velocity = motion.Velocity;
         HitResponse = motion.Breakable ? HitResponse.ACCEPT : HitResponse.IGNORE;
+        string palette = motion.Breakable ? BreakablePalette : Data.Key;
+        if (PaletteName != palette && PaletteName != "flashingPalette")
+            PaletteName = palette;
         if (motion.Phase == InstallerPhase.Inactive)
             return;
         KillOnOffscreen = motion.Phase == InstallerPhase.Installed && motion.RetireAtX == int.MaxValue;

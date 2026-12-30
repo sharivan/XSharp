@@ -117,6 +117,10 @@ public sealed partial class Installer : IPlayerSolidContactSource
 
     protected override void OnDeath()
     {
+        // $2A:C9BF closes a completed route via $00:DB5C. Keep its
+        // camera placement consumed, even when the last block was shot.
+        if (usesTerrain && SpawnOnCameraColumn && !KilledOnOffscreen)
+            Respawnable = false;
         if (linkedReceiver)
         {
             Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault()?.ReleaseEnemySlot(this);
