@@ -98,6 +98,9 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
                 phase = Phase.Rest;
                 break;
             default:
+                // The mine keeps its unflipped pose while carried. $07:CA3A
+                // applies the flip only when the rightward throw begins.
+                Direction = Direction.LEFT;
                 phase = Phase.Held;
                 break;
         }

@@ -20,8 +20,25 @@ failed on the unmodified assembly. Each now advances the actors, reads the
 engine draw list and checks the plane and order for three consecutive
 visits. Both facings, both payloads and both allocation modes are covered.
 The native controls use the rock in stage 7 and a mine on the introductory
-dive. The managed trial covers the carried poses. It does not establish
-pixel parity for the whole level or after every possible drop.
+dive.
+
+The [packaged stage test](../../../XSharp.Tests/X3GansekiCarrierLayerTests.cs)
+also runs the two carriers with a fixed target on each side. It collects
+the real actor submissions when all four parts first appear and at
+R−1, R, R+1, R+6 and R+12. Here R is the release visit. The last five
+poses match the [twenty original overlaps](b179-carrier-order.md)
+for both cargo types. Each opaque support and payload intersection
+shows the payload unless the body covers it. The four points sampled
+at R−1 also match the two distinct palette entries.
+
+In the rightward dive the default enemy spawn turned the mine towards
+X while it was still held. That gave 223 exposed payload pixels one
+visit early and changed the ink at (101,100). The held pose now stays
+unflipped. The rightward release at `$07:CA3A` changes it from 221 to
+223 pixels while the body keeps the other 88 covered. The separate
+throw and drop deployments retain their own initialization. This
+comparison excludes unrelated sprites, background priority and
+terrain after the sampled release.
 
 ## Volt Kurageil upper ports, R39
 
