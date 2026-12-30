@@ -2207,25 +2207,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 if (newLayer < 0 || newLayer >= sprites.Length)
                     throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
 
-                var layer = sprites[newLayer];
-
-                if (sprite.priority < 0)
-                    sprite.priority = sprite.GetSpawnPriority(layer);
-                if (sprite.priority >= 0)
-                {
-                    layer.Insert(sprite.priority, sprite);
-
-                    for (int i = sprite.priority + 1; i < layer.Count; i++)
-                    {
-                        var otherSprite = layer[i];
-                        otherSprite.priority = i;
-                    }
-                }
-                else
-                {
-                    sprite.priority = layer.Count;
-                    layer.Add(sprite);
-                }
+                InsertIntoSpriteLayer(sprites[newLayer], sprite);
             }
         }
 
@@ -6483,6 +6465,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         Player.Lives = lastLives;
     }
 
+    // +$11 changes a sprite's relationship to the map. It does not
+    // change its place in the +$12 object queue. On either insertion
+    // use the destination's live peers, including composite overrides.
+    private static void InsertIntoSpriteLayer(List<Sprite> layer, Sprite sprite)
+    {
+        int index = sprite.priority >= 0 ? sprite.priority : sprite.GetSpawnPriority(layer);
+        if (index < 0) index = layer.Count;
+        layer.Insert(index, sprite);
+        for (int i = index; i < layer.Count; i++)
+            layer[i].priority = i;
+    }
+
     private static void RemoveFromRenderLayer<T>(List<T> layer, T sprite) where T : Sprite
     {
         int index = layer.IndexOf(sprite);
@@ -7514,19 +7508,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             var layer = huds[newLayer];
             layer.Add(hud);
             hud.priority = layer.Count - 1;
-        }
-        else
-        {
-            if (newLayer < 0 || newLayer >= sprites.Length)
-                throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
-
-            RemoveFromRenderLayer(sprites[sprite.Layer], sprite);
-            var layer = sprites[newLayer];
-            layer.Add(sprite);
-            sprite.priority = layer.Count - 1;
+            hud.layer = newLayer;
+            return;
         }
 
+        if (newLayer < 0 || newLayer >= sprites.Length)
+            throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
+
+        RemoveFromRenderLayer(sprites[sprite.Layer], sprite);
         sprite.layer = newLayer;
+        InsertIntoSpriteLayer(sprites[newLayer], sprite);
     }
 
     // Only reinsert the actor that switched submission lists. A scripted
