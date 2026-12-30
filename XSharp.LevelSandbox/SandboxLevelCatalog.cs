@@ -7,6 +7,10 @@ namespace XSharp.LevelSandbox;
 
 internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int CheckpointCount, string Label, StageVariant Variant = StageVariant.Automatic)
 {
+    // $00:BFB8 returns to stage 05 for the last fortress visit. Only
+    // its menu position follows 12. File and native stage IDs stay at 05.
+    public int MenuNumber => Variant == StageVariant.X2Final ? 13 : Stage;
+
     // The two doors in Doppler I are one screen apart vertically. Keep the
     // original checkpoint IDs even when the list skips the lower corridor.
     public bool HasCheckpoint(int point) => point >= 0 && point < CheckpointCount &&
@@ -35,6 +39,7 @@ internal sealed class SandboxLevelCatalog
         using var catalog = JsonDocument.Parse(input);
         if (catalog.RootElement.GetProperty("schema").GetInt32() != 1)
             throw new InvalidDataException("Unsupported level catalog schema.");
+        SandboxLevel? finale = null;
         foreach (var entry in catalog.RootElement.GetProperty("levels").EnumerateArray())
         {
             var game = Enum.Parse<OriginalGame>(entry.GetProperty("game").GetString()!, ignoreCase: true);
@@ -57,6 +62,14 @@ internal sealed class SandboxLevelCatalog
             bool hasAlternate = entry.TryGetProperty("alternate", out var alternate);
             var level = new SandboxLevel(game, stage, path, System.Math.Max(1, checkpoints), DisplayName(entry, stage),
                 hasAlternate ? StageVariant.Original : StageVariant.Automatic);
+            if (!hasAlternate && game == OriginalGame.X2 && stage == 5 &&
+                entry.TryGetProperty("id", out var id) && id.GetString() == "X2/05" && finale == null)
+            {
+                level = level with { Variant = StageVariant.Original };
+                // The other three checkpoints belong to the corridor
+                // beyond Chop Register. The final route opens the floor.
+                finale = level with { Variant = StageVariant.X2Final, Label = "13: Final Stage (Sigma)", CheckpointCount = 1 };
+            }
             levels.Add(level);
             if (hasAlternate)
             {
@@ -66,6 +79,8 @@ internal sealed class SandboxLevelCatalog
                 levels.Add(level with { Variant = variant, Label = DisplayName(entry, stage, alternate) });
             }
         }
+        if (finale != null)
+            levels.Insert(levels.FindLastIndex(l => l.Game == OriginalGame.X2 && l.Stage <= 12) + 1, finale);
     }
 
     private static string DisplayName(JsonElement entry, ushort stage, JsonElement? alternate = null)

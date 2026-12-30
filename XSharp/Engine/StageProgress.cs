@@ -9,6 +9,14 @@ public abstract partial class BaseEngine
 {
     public StageVariant CurrentStageVariant => CurrentLevelDefinition?.Variant ?? StageVariant.Automatic;
 
+    // $00:BFB8 selects 05 again. $00:9833 and $29:8000 distinguish
+    // the return visit by $1FAE, independently of the weapon mask.
+    public bool X2FinalStage => CurrentGame == OriginalGame.X2 && CurrentStage == 5 &&
+        (CurrentStageVariant == StageVariant.X2Final || CurrentStageVariant == StageVariant.Automatic &&
+            (Demo.ImportedStart is { Game: OriginalGame.X2 } start
+                ? start.LowRam.Span[0x1FAE] == 4
+                : GameManager?.Context is CampaignContext { NativeStageVariant: 4 }));
+
     // Override only the dependency of the selected map. Other weapons and
     // the player's actual ammunition remain available to gameplay.
     internal bool HasStageWeapon(string weapon)

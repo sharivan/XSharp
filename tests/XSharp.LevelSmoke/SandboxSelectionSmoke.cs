@@ -16,8 +16,8 @@ internal static class SandboxSelectionSmoke
     internal static int Run(Form owner, BaseEngine engine, string assetDirectory)
     {
         var catalog = new SandboxLevelCatalog(assetDirectory);
-        Require(catalog.Levels.Count == 51 && catalog.Levels.Select(l => l.Path).Distinct().Count() == 40,
-            "The selector must expose eleven additional choices over the 40 installed packages.");
+        Require(catalog.Levels.Count == 52 && catalog.Levels.Select(l => l.Path).Distinct().Count() == 40,
+            "The selector must expose twelve additional choices over the 40 installed packages.");
         foreach (var pair in catalog.Levels.GroupBy(l => l.Path).Where(p => p.Count() > 1))
             Require(pair.Count() == 2 && pair.First().Variant == StageVariant.Original &&
                 pair.Last().Variant != StageVariant.Original && pair.Last().Label != pair.First().Label &&
@@ -29,7 +29,7 @@ internal static class SandboxSelectionSmoke
                 Require(level.Label == "12: X-Hunter Stage 4 - Boss Rush", "Boss Rush must omit the boss suffix.");
                 continue;
             }
-            Require(level.Label.StartsWith($"{level.Stage:D2}: ", StringComparison.Ordinal) &&
+            Require(level.Label.StartsWith($"{level.MenuNumber:D2}: ", StringComparison.Ordinal) &&
                 level.Label.Contains(" (") && level.Label.EndsWith(')'), $"Missing title or boss in {level.Label}.");
         }
         Require(catalog.Levels.Single(l => l.Game == OriginalGame.X1 && l.Stage == 8).ToString() ==
@@ -59,6 +59,12 @@ internal static class SandboxSelectionSmoke
             foreach (var game in Enum.GetValues<OriginalGame>())
             {
                 Control<ComboBox>(dialog, "gameBox").SelectedItem = game;
+                if (game == OriginalGame.X2)
+                {
+                    var choices = levels.Items.OfType<SandboxLevel>().ToArray();
+                    Require(choices[^2].Stage == 12 && choices[^1] is { Stage: 5, Variant: StageVariant.X2Final },
+                        "The final computer visit must follow Boss Rush.");
+                }
                 foreach (var level in levels.Items.OfType<SandboxLevel>())
                     Require(TextRenderer.MeasureText(level.ToString(), levels.Font).Width +
                         SystemInformation.VerticalScrollBarWidth + 8 <= levels.Width, $"Truncated label {level}.");
@@ -156,6 +162,12 @@ internal static class SandboxSelectionSmoke
         themes.Clear();
         SelectStage(owner, OriginalGame.X1, 12, 0);
         CheckTheme(OriginalGame.X1, 0x1D);
+        SelectStage(owner, OriginalGame.X2, 5, 0, StageVariant.X2Final);
+        Require(engine.CurrentStage == 5 && engine.X2FinalStage, "Missing final route.");
+        CheckTheme(OriginalGame.X2, 0x2B);
+        SelectStage(owner, OriginalGame.X2, 5, 0, StageVariant.Original);
+        Require(!engine.X2FinalStage, "The final route leaked into Central Computer.");
+        CheckTheme(OriginalGame.X2, 0x13);
         SelectStage(owner, OriginalGame.X2, 2, 1);
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 2 && engine.CurrentCheckpoint?.Point == 1,
             "The X2 stage and checkpoint did not load.");

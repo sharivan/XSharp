@@ -13,5 +13,6 @@ public enum StageVariant
     CatfishDefeated,
     VileAccessible,
     BitAndByteDestroyed,
-    VileAlive
+    VileAlive,
+    X2Final
 }

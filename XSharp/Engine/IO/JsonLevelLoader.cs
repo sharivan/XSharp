@@ -37,7 +37,7 @@ internal sealed partial class JsonLevelLoader
         if (nativeMusic is byte command)
         {
             // X2 $00:9833 reuses the computer stage for the final route.
-            if (HasFinalRouteMusic && engine.GameManager?.Context is Games.CampaignContext { NativeStageVariant: 4 })
+            if (HasFinalRouteMusic && engine.X2FinalStage)
                 command = 0x2B;
             engine.PlayNativeMusic(Game, command);
         }
