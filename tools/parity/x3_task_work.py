@@ -233,6 +233,75 @@ class WindowTrace:
         return dict(Checks=checks, Other=other)
 
 
+class CollisionTrace:
+    """$04:CB74 owns its nested pair checks. Other callers use $CC5C directly."""
+
+    def __init__(self):
+        self.calls = []
+        self.scan = None
+        self.pair = None
+
+    @staticmethod
+    def box(p, page):
+        return dict(X=p.word(page+5), Y=p.word(page+8), Flags=p.byte(page+17),
+                    Descriptor=p.word(page+32))
+
+    def shot(self, p, page):
+        if not p.byte(page):
+            return None
+        return dict(Family=p.byte(page+10), Disabled=p.byte(page+48), Collider=self.box(p, page))
+
+    def observe(self, p, index, pc):
+        if self.calls is None:
+            return
+        if pc == 0x04CB74:
+            if self.scan or self.pair or p.db != 6 or not (p.p & 0x20) or p.d > 0x1FCF:
+                self.calls = None
+                return
+            d = p.d
+            receiver = dict(Page=d, Health=p.byte(d+39), Disabled=p.byte(d+48),
+                            Visible=p.byte(d+14), Exclusion=p.byte(d+47), Collider=self.box(p, d))
+            shots = [self.shot(p, page) for page in range(0x10D8, 0x1318, 64)]
+            self.scan = index, dict(Before=receiver, Shots=shots, Checks=[])
+        elif pc == 0x04CC5C:
+            if self.pair or p.db != 6 or p.p & 0x30 != 0x20 or max(p.d, p.x) > 0x1FDE:
+                self.calls = None
+                return
+            first, second = self.box(p, p.d), self.box(p, p.x)
+            if any(box["Descriptor"] and not 0x8000 <= box["Descriptor"] <= 0xFFFC for box in (first, second)):
+                self.calls = None
+                return
+            self.pair = index, p.x, dict(Page=p.d, First=first, Second=second)
+        elif self.pair and pc in (0x04CC63, 0x04CC6B, 0x04CD64):
+            start, page, pair = self.pair
+            require((p.d, p.x) == (pair["Page"], page), "Contact changed an actor base")
+            x, y = unpack_from("<hh", memory(p, 0, 4)) if pc == 0x04CD64 else (None, None)
+            check = dict(Hit=bool(p.p & 1), OverlapX=x, OverlapY=y)
+            if self.scan:
+                self.scan[1]["Checks"].append(dict(Slot=page, Result=check))
+            else:
+                self.calls.append((start, index+1, "Pairs", dict(Before=pair, Result=check)))
+            self.pair = None
+        elif self.scan and pc in (0x04CBC3, 0x04CBB0):
+            start, call = self.scan
+            require(call["Before"]["Page"] == p.d and not self.pair, "Unclosed receiver pair")
+            # Include the jump to $CEDC, leaving damage to its own service.
+            call.update(Slot=p.x if pc == 0x04CBB0 else 0, Health=p.byte(p.d+39))
+            self.calls.append((start, index+1, "Scans", call))
+            self.scan = None
+
+    def project(self, windows, clocks, other):
+        if not self.calls or self.scan or self.pair:
+            return None
+        result = dict(Pairs=[], Scans=[])
+        for start, stop, key, call in self.calls:
+            if not any(a <= start and stop <= b for a, b in windows):
+                return None
+            result[key].append(call)
+            other -= sum(clocks[start:stop])
+        return dict(result, Other=other)
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -242,13 +311,16 @@ class CameraTrace(PlayerTrace):
         self.display = DisplayTrace()
         self.motion = MotionTrace()
         self.visibility = WindowTrace()
+        self.collisions = CollisionTrace()
         self.terrain = []
         self.contacts = []
         self.contact = None
 
     def append(self, address):
         p = self.cpu
-        if 0x02D58A <= address <= 0x02D6F7:
+        if address in (0x04CB74, 0x04CC5C, 0x04CC63, 0x04CC6B, 0x04CD64, 0x04CBC3, 0x04CBB0):
+            self.collisions.observe(p, len(self), address)
+        elif 0x02D58A <= address <= 0x02D6F7:
             self.visibility.observe(p, len(self), address)
         elif 0x02D6F8 <= address <= 0x02D831:
             self.motion.observe(p, len(self), address)
@@ -373,6 +445,10 @@ class CameraTrace(PlayerTrace):
         visibility = self.visibility.project(self.cpu, windows, clocks, residual)
         if visibility:
             result["Visibility"] = visibility
+            residual = visibility["Other"]
+        collisions = self.collisions.project(windows, clocks, residual)
+        if collisions:
+            result["Collisions"] = collisions
         return result
 
     def other_work(self, clocks):

@@ -1167,3 +1167,52 @@ full-scene pixel agreement still require their own evidence.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_window_work test_x3_frost_recoil test_x3_actor_motion_work test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorWindowClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Actor comparisons and receiver scans
+
+The 41 task projections exercise 355 calls to
+[`$04:CC5C`](native-code/x3/x3-buster-hit.md) and 160 receiver scans at
+`$04:CB74`. Of those comparisons, 140 are nested in the weapon scan.
+Their 849,532 clocks are counted only once. The remaining scan work
+costs 372,532. The focused clock checks all failed when these intervals
+were omitted. A separate negative-X miss control caught a 54-clock
+double count of the sign branch.
+
+* Sign-extend each descriptor offset, then negate it for X or Y if the
+  corresponding actor flag is set. The word difference wraps before
+  taking its magnitude. The two radius sums occupy one byte each.
+  Horizontal separation leaves the Y radius sum in scratch. An absent
+  descriptor leaves both prior scratch words unchanged.
+* The receiver clears the high bit of its health, then checks zero life,
+  the damage gate and visibility. It scans nine weapon records in
+  ascending slot order. A disabled record is skipped. Families `$0C`
+  and `$15` end the scan, while `$12` skips a receiver with nonzero
+  `+2F`. Stop at the jump to damage handling on a hit.
+* The 4011 control includes one successful weapon scan and a second
+  pair check from the contact-point routine. Check the selected slot,
+  inclusive overlap and comparison order separately from the response.
+  The synthetic edge controls also exercise the live buster predicate
+  with fractional actor origins.
+
+| Input | Pairs | Scans | Contact clocks | Still measured |
+| --- | ---: | ---: | ---: | ---: |
+| Frost 722 | 4 | 2 | 13,918 | 44,264 |
+| Frost 732 | 7 | 2 | 21,050 | 38,270 |
+| Frost 733 | 7 | 2 | 21,050 | 38,270 |
+| Frost 735 | 7 | 2 | 21,050 | 38,270 |
+| Frost 789 | 11 | 4 | 36,350 | 61,542 |
+| Frost 827 | 8 | 4 | 27,656 | 46,044 |
+| Frost 2904 | 13 | 4 | 43,438 | 80,398 |
+| Frost 3984 | 17 | 4 | 52,572 | 57,004 |
+| Frost 4011 | 19 | 5 | 59,284 | 52,870 |
+| Frost 4354 | 8 | 4 | 27,388 | 52,022 |
+| Catfish Begin 537 | 4 | 3 | 16,276 | 41,210 |
+| Catfish Climb 154 | 13 | 7 | 51,652 | 55,228 |
+
+Actor dispatch and damage responses remain within the measured work.
+These timings alone do not determine the complete playfield.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_collision_work test_x3_actor_window_work test_x3_frost_recoil test_x3_actor_motion_work test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorCollisionClock|FullyQualifiedName~X3TaskClockCapture'
+```
