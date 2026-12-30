@@ -56,3 +56,44 @@ been copied. With no packed source the legacy cuts and ordinary
 rotation remain available. These are local actor and image checks.
 Full stage pixels, other actors and an exact match to the reported
 screen still need a separate comparison.
+
+## First emergence on the cold checkpoint route (30 December)
+
+The two local X2 USA captures use BizHawk with BSNES and the CX4 firmware.
+Both start cold and muted at 100%, with clock throttle on and no frame
+skipping, turbo or seeking. Each update records the 256×224 video buffer
+and hashes WRAM, VRAM, CGRAM, OAM and APURAM. One run pauses immediately
+after each advance before reading that update. The other runs normally.
+The comparison passed for all **2,570 consecutive frames**, both event logs,
+the actor observations, the tile change log and the same 152 memory slices.
+
+To reproduce the route, count from 1. Press Start for one frame every
+44 frames from 281 through 1029. Hold Right and Y on 1051–1150, then
+Right on 1420–1594. Leave other inputs clear. At the first execution of
+`$00:9761` set WRAM `$1FAD` to 6 (902), and at `$00:9779` set `$1FB4` to
+3 (936). Make each write only once. This selects a level and checkpoint
+for a controlled comparison. It does not qualify as a movie replay.
+
+| Sample | Result |
+| --- | --- |
+| 631 | The 32 bytes at VRAM byte address `$FEC0` acquire their final digest. |
+| 2291 | Boss slot `$0D18` still uses group 47, pose 2 at (5584,686). |
+| 2292 | The body changes to group 46, pose 19 at (5584,681). Camera (5376,512). OAM still shows the previous pose. |
+| 2293 | The 21 projected parts agree with OAM slots 24–44 in order. At most 15 objects and 19 eight-pixel columns are active on a sampled row. |
+
+The resource worker for `$21` produces the resident tile at offset `$0400`.
+That region of VRAM already had its final value before the level selector
+ran. The body upload stops at `$FEC0`. At (188,169) OAM slot 41 uses tile
+`$F6` behind the earlier `$08` in slot 25 at (186,167). Respecting that
+order gives 1,149 opaque actor pixels. Clearing only `$F6` leaves 1,138.
+At body-relative (−20,+3) there is no ink and at (−20,+5) the palette
+index is 195. These counts isolate the actor from the background.
+
+The [paired check](../../../tools/parity/test_x2_snail_emergence.py)
+takes `XSHARP_TEST_X2_SNAIL_ENTRY` pointing at the private parent of
+`normal/` and `paused/`, and `XSHARP_TEST_ROM_X2` for the worker and OAM
+checks. Use `python3 -B -m unittest test_x2_snail_emergence test_native_obj_order`
+in `tools/parity`. The test pins the video and domain digests. This is
+evidence for this route only. A different preceding stage or a rematch
+may have another last transfer at that address. The initial selector alone
+cannot prove the history of the tile.
