@@ -6,7 +6,11 @@ namespace XSharp.Engine.Sound;
 
 public class NAudioSoundStream : WaveStream, ISoundStream
 {
+    private readonly SoundStreamHelper.OutputSegment transition = new NativeMusicTransition().Process;
     private SoundStreamHelper helper;
+
+    internal int ReadForOutput(byte[] buffer, int offset, int count) =>
+        helper.Read(buffer, offset, count, transition);
 
     public PrecachedSound Source
     {

@@ -21,7 +21,9 @@ public sealed class ChannelVolumeProvider(IWaveProvider source) : IWaveProvider
     }
     public int Read(byte[] buffer, int offset, int count)
     {
-        int read = source.Read(buffer, offset, count);
+        int read = source is NAudioSoundStream channel
+            ? channel.ReadForOutput(buffer, offset, count)
+            : source.Read(buffer, offset, count);
         float gain = Volume;
         if (gain == 1 || read == 0)
             return read;

@@ -13,6 +13,7 @@
     <ProjectReference Include="../AudioExtractor/AudioExtractor.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../docs/parity/x2-native-music-22-boundary.json" Link="x2-native-music-22-boundary.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x2-native-music-29-boundary.json" Link="x2-native-music-29-boundary.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

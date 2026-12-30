@@ -317,9 +317,49 @@ $env:XSHARP_TEST_AUDIO_CORE = Join-Path $env:LOCALAPPDATA 'XSharp/AudioExtractor
 $env:XSHARP_TEST_ROM_X2 = (Resolve-Path XSharp/Assets/ROMs/BestGame.mmx).Path
 dotnet test AudioExtractor.Tests -c Release
 dotnet AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll --rom $env:XSHARP_TEST_ROM_X2 --core $env:XSHARP_TEST_AUDIO_CORE --probe-music 41 --probe-frames 1750 --report x2-boundary.json
+dotnet AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll --rom $env:XSHARP_TEST_ROM_X2 --core $env:XSHARP_TEST_AUDIO_CORE --probe-music 34 --probe-frames 1500 --report x2-boundary-22.json
 ```
 
 The probe returns a null boundary when it cannot observe the full loop plus
 the next frame. The native test requires the reviewed ROM and core. Synthetic
 tests exercise both stereo channels, offset trimming, missing continuation,
 finite music and full-scale differences without any external assets.
+
+### X2 fortress playback at a loop boundary
+
+The stage command at $00:9849 reads the table at $06:883A. The first
+two Counter Hunter stages request $29. Stage $0B requests $22. The
+[second capture](parity/x2-native-music-22-boundary.json) records the
+latter separately. The extractor test accepts only the two recorded
+Snes9x binaries and compares the initialization, sequence, cursor events
+and PCM boundary for **both** commands on each run. The Linux run matched
+the existing $29 reference, including the PCM hash.
+
+A local muted check read one frame before the end and another 100 ms
+after it, on the same NAudio path as the channel. The numbers below are
+peak absolute differences between neighboring PCM16 samples on either
+channel. The 2 ms column covers the first 64 or 88 frames after the wrap.
+
+| Command | Input | Rate (Hz) | Step before | Step after | Peak over 2 ms after |
+| --- | --- | ---: | ---: | ---: | ---: |
+| $29 | Original PCM | 32,040 | 15,379 | 0 | 1,132 |
+| $29 | MP3, NLayer | 44,100 | 18,928 | 0 | 871 |
+| $22 | Original PCM | 32,040 | 5 | 5 | 2,299 |
+| $22 | MP3, NLayer | 44,100 | 231 | 231 | 1,649 |
+
+For the native $29 cue only, a jump of at least 8,192 units at the
+declared loop triggers a short interpolation from the actual decoded
+tail. This quarter-scale threshold and the 2 ms window are playback
+choices in XSharp. They do not describe the original DSP. The channel
+applies the blend before gain and output mute. Raw reads, altered ranges,
+other cues, the cache, all frames after the window and the saved byte
+cursor are unchanged. A seek or track change discards the previous tail.
+The measured $22 output was byte-identical to its raw reads.
+
+Run `NativeMusicTransitionTests` without a device. To include the installed
+files, set `XSHARP_TEST_NATIVE_AUDIO` to the Native directory. For the
+distributed MP3 check, set `XSHARP_TEST_NATIVE_DISTRIBUTION_HOST` to the
+Sandbox build directory and run `NativeDistributionPackageTests` too.
+The measurements above used local PCM and MP3 with temporary manifests.
+They isolate a loop click. They do not establish audible equivalence
+during the rest of a stage or identify a separate defect in $22.

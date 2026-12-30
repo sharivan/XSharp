@@ -1,0 +1,188 @@
+{
+  "game": "x2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "preset": 34,
+  "coreName": "Snes9x",
+  "coreVersion": "1.63 af870e0",
+  "coreSha256": "AD83043F394DF66D635B5E44C8038B2906FFBE737C8D0CEF19FDF5D8C8EDFCAE",
+  "fps": 60.098811862348406,
+  "renderFrames": 1500,
+  "canonicalStateSha256": "0B0096A9D674FA4D230161D4DC3AF821B323ADB5EFDF2D14447DAE29F4F7BB7C",
+  "controlStable": true,
+  "sequence": {
+    "sequence": 34,
+    "silent": false,
+    "introTicks": 0,
+    "periodTicks": 2304,
+    "endTicks": 2304,
+    "firstNoteTick": 0,
+    "voices": [
+      {
+        "voice": 0,
+        "introTicks": 0,
+        "periodTicks": 2304,
+        "endTicks": 2304,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 0
+          }
+        ]
+      },
+      {
+        "voice": 1,
+        "introTicks": 0,
+        "periodTicks": 2304,
+        "endTicks": 2304,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 2,
+        "introTicks": 0,
+        "periodTicks": 2304,
+        "endTicks": 2304,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 3,
+        "introTicks": 0,
+        "periodTicks": 2304,
+        "endTicks": 2304,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 4,
+        "introTicks": 0,
+        "periodTicks": 2304,
+        "endTicks": 2304,
+        "firstNoteTick": 816,
+        "tempos": []
+      },
+      {
+        "voice": 5,
+        "introTicks": 0,
+        "periodTicks": 2304,
+        "endTicks": 2304,
+        "firstNoteTick": 768,
+        "tempos": []
+      },
+      {
+        "voice": 6,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      },
+      {
+        "voice": 7,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      }
+    ],
+    "tempos": [
+      {
+        "tick": 0,
+        "value": 409,
+        "voice": 0
+      }
+    ],
+    "status": "looping"
+  },
+  "observedGotos": [
+    {
+      "headerEntry": 0,
+      "channel": 7,
+      "sourceAddress": 3795,
+      "frames": [
+        1385
+      ],
+      "destinationCursors": [
+        3565
+      ],
+      "volumes": [
+        122
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 2,
+      "channel": 5,
+      "sourceAddress": 4138,
+      "frames": [
+        1386
+      ],
+      "destinationCursors": [
+        3916
+      ],
+      "volumes": [
+        122
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 3,
+      "channel": 4,
+      "sourceAddress": 4375,
+      "frames": [
+        1386
+      ],
+      "destinationCursors": [
+        4165
+      ],
+      "volumes": [
+        58
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 4,
+      "channel": 3,
+      "sourceAddress": 4599,
+      "frames": [
+        1386
+      ],
+      "destinationCursors": [
+        4383
+      ],
+      "volumes": [
+        10
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 5,
+      "channel": 2,
+      "sourceAddress": 4722,
+      "frames": [
+        1387
+      ],
+      "destinationCursors": [
+        4608
+      ],
+      "volumes": [
+        16
+      ],
+      "frameIntervals": []
+    }
+  ],
+  "scope": "Muted original SPC driver; two captures from the same quiet resource-overlaid state. One snapshot per SNES frame, changed cursors only. Header entries0..7 map to channels7..0. Only observed backward GOTO transitions are listed; short/intermediate events may be missed. Intervals are frame-quantized, not exact sequence ticks, audible equivalence or gameplay parity. Boundary is available only for a captured full loop plus its next stereo frame. Steps are peak absolute PCM16 channel differences.",
+  "boundary": {
+    "sampleRate": 32040,
+    "leadingTrimFrames": 673,
+    "loopStart": 0,
+    "endExclusive": 738816,
+    "pcmSha256": "4763F49671267BCF5CDF7E076441215D7DE71293216251C4D308D4F4DAA0A544",
+    "wrappedStep": 5,
+    "uninterruptedStep": 0,
+    "restartError": 5
+  }
+}

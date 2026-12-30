@@ -24,18 +24,33 @@ public sealed class NativeMusicLoopProbeTests
     public void OriginalDriverReplaysTheReviewedX2BoundaryFromTheSameState()
     {
         var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        var sample = JsonSerializer.Deserialize<NativeMusicLoopReport>(
-            File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "x2-native-music-29-boundary.json")), json)!;
-        Assert.Equal(sample.CoreSha256, AudioExport.Hash(LocalCore));
+        NativeMusicLoopReport Load(int preset) => JsonSerializer.Deserialize<NativeMusicLoopReport>(
+            File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, $"x2-native-music-{preset:X2}-boundary.json")), json)!;
+        var shared = Load(0x29);
+        var third = Load(0x22);
+        Assert.Equal(0x29, shared.Preset);
+        Assert.Equal(0x22, third.Preset);
+
+        // The Windows and Linux cores have different binary hashes. Both must
+        // reproduce the same input state, cursors and unmodified PCM.
+        string hash = AudioExport.Hash(LocalCore);
+        var driver = Assert.Single(new[] { shared, third }, item => item.CoreSha256 == hash);
         var rom = AudioRom.Read(File.ReadAllBytes(LocalRom!));
-        Assert.Equal(sample.RomSha1, rom.Sha1);
-        var result = NativeMusicLoopProbe.Run(rom, LocalCore, checked((byte)sample.Preset), sample.RenderFrames);
-        Assert.True(result.ControlStable);
-        Assert.Equal(sample.CanonicalStateSha256, result.CanonicalStateSha256);
-        Assert.NotNull(result.Boundary);
-        Assert.Equal(sample.Boundary, result.Boundary);
-        Assert.Equal(JsonSerializer.Serialize(sample.ObservedGotos),
-            JsonSerializer.Serialize(result.ObservedGotos));
+        foreach (var sample in new[] { shared, third })
+        {
+            Assert.Equal(sample.RomSha1, rom.Sha1);
+            var result = NativeMusicLoopProbe.Run(rom, LocalCore, checked((byte)sample.Preset), sample.RenderFrames);
+            Assert.True(result.ControlStable);
+            Assert.Equal(hash, result.CoreSha256);
+            Assert.Equal(driver.CoreVersion, result.CoreVersion);
+            Assert.Equal(sample.CoreName, result.CoreName);
+            Assert.Equal(sample.Fps, result.Fps);
+            Assert.Equal(JsonSerializer.Serialize(sample.Sequence), JsonSerializer.Serialize(result.Sequence));
+            Assert.Equal(sample.CanonicalStateSha256, result.CanonicalStateSha256);
+            Assert.NotNull(result.Boundary);
+            Assert.Equal(sample.Boundary, result.Boundary);
+            Assert.Equal(JsonSerializer.Serialize(sample.ObservedGotos), JsonSerializer.Serialize(result.ObservedGotos));
+        }
     }
 
     [Fact]

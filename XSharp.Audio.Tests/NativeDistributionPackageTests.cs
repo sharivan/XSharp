@@ -45,6 +45,13 @@ public sealed class NativeDistributionPackageTests
     }
 
     [Distribution]
+    public void DistributedFortressMusicUsesTheDecodedMp3TailWhenWrapping()
+    {
+        string host = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")!;
+        NativeMusicTransitionTests.CheckFortressMusic(Path.Combine(host, "Assets", "Sounds", "Native"));
+    }
+
+    [Distribution]
     public void DistributedMusicWrapsOnTheExactDecodedPcmFrames()
     {
         string host = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")!;

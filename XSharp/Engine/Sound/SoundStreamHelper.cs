@@ -15,6 +15,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
     private long stopPoint;
     private long loopPoint = -1;
     private bool playing;
+    private OutputSegment lastOutput;
 
     public bool IgnoreUpdatesUntilPlayed
     {
@@ -52,6 +53,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
             {
                 if (value < 0 || value > Length || value % (source?.Stream.BlockAlign ?? 1) != 0)
                     throw new ArgumentOutOfRangeException(nameof(value));
+                lastOutput = null;
                 position = value;
             }
         }
@@ -71,6 +73,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
                 long end = value == -1 ? Length : value;
                 if (source != null)
                     ValidateRange(source.Stream, end, loopPoint);
+                lastOutput = null;
                 stopPoint = end;
             }
         }
@@ -89,6 +92,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
             {
                 if (source != null)
                     ValidateRange(source.Stream, stopPoint, value);
+                lastOutput = null;
                 loopPoint = value;
             }
         }
@@ -127,7 +131,17 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 
     public SoundStreamHelper(PrecachedSound source) : this(source, -1, -1) { }
 
-    public int Read(byte[] buffer, int offset, int count)
+    public int Read(byte[] buffer, int offset, int count) => Read(buffer, offset, count, null);
+
+    public enum OutputBoundary { Start, Continue, Loop }
+
+    /// <summary>Each call receives a contiguous PCM segment under the channel
+    /// lock, after the shared reader is released. A seek, track change or raw
+    /// read starts a new run, even when the byte position happens to match.</summary>
+    public delegate void OutputSegment(PrecachedSound sound, long start, long end, long loop,
+        OutputBoundary boundary, Span<byte> samples);
+
+    public int Read(byte[] buffer, int offset, int count, OutputSegment process)
     {
         ArgumentNullException.ThrowIfNull(buffer);
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
@@ -145,7 +159,8 @@ public class SoundStreamHelper : ISoundStream, ISerializable
             while (total < count)
             {
                 long end = System.Math.Min(stopPoint, Length);
-                if (position >= end)
+                bool wrapped = position >= end;
+                if (wrapped)
                 {
                     if (loopPoint < 0)
                     {
@@ -175,10 +190,16 @@ public class SoundStreamHelper : ISoundStream, ISerializable
                         break;
                     }
                     position = loopPoint;
+                    lastOutput = null;
                     retried = true;
                     continue;
                 }
                 retried = false;
+                process?.Invoke(source, position, end, loopPoint,
+                    !ReferenceEquals(lastOutput, process) ? OutputBoundary.Start :
+                    wrapped ? OutputBoundary.Loop : OutputBoundary.Continue,
+                    buffer.AsSpan(offset + total, read));
+                lastOutput = process;
                 position += read;
                 total += read;
                 if (position == end && loopPoint < 0)
@@ -193,6 +214,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 
     private void Finish()
     {
+        lastOutput = null;
         playing = false;
         ignoreUpdatesUntilPlayed = false;
     }
@@ -205,11 +227,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
             throw new ArgumentOutOfRangeException(nameof(loop), "Invalid decoded PCM playback range.");
     }
 
-    public void Reset()
-    {
-        lock (sync)
-            position = 0;
-    }
+    public void Reset() => Position = 0;
 
     public void Play()
     {
@@ -232,6 +250,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
             ArgumentNullException.ThrowIfNull(source);
             long end = stopPoint >= 0 ? stopPoint : source.Stream.Length;
             ValidateRange(source.Stream, end, loopPoint);
+            lastOutput = null;
             this.source = source;
             this.stopPoint = end;
             this.loopPoint = loopPoint;
@@ -280,6 +299,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
                     restoredPosition % restored.Stream.BlockAlign != 0)
                     throw new System.IO.InvalidDataException("Invalid saved audio position.");
             }
+            lastOutput = null;
             source = restored;
             position = restoredPosition;
             stopPoint = restoredStop;
