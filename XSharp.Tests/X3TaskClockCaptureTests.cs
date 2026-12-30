@@ -235,6 +235,8 @@ public sealed partial class X3TaskClockCaptureTests
     {
         private X3MainInput? state;
         private byte gate;
+        private byte[]? previous;
+        public EffectDraws Draws { get; } = new();
 
         public void Check(TaskInput row, X3Pad pad)
         {
@@ -251,12 +253,13 @@ public sealed partial class X3TaskClockCaptureTests
                     Assert.Equal(before, input.Before);
                     Assert.Equal(next, input.After);
                 }
-                // Nested actors can draw again before the camera events.
-                state = next with { Seed = observed.Seed };
+                Assert.NotNull(previous);
+                state = next with { Seed = Draws.Advance(next.Seed, previous, row.Memory) };
                 Assert.Equal(observed, state.Value);
             }
             else state = observed;
             gate = row.Memory[0x1F24];
+            previous = row.Memory;
         }
     }
 
@@ -319,6 +322,7 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Null(terminal.First);
         Assert.Null(terminal.Second);
         history.Check(terminal, admittedPad);
+        history.Draws.CheckCoverage();
         const long edge = 8_657_498_252L;
         // The vector fetch starts 62 clocks after acceptance. Its JML
         // consumes another 32 before the first instruction at $7E:2000.

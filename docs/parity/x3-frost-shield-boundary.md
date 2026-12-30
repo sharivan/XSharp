@@ -1442,13 +1442,39 @@ Twenty-one take two posts. Ignoring the previous raw word written
 by a discarded post fails at 797, 4013 and 4338. In each, a release
 changed the first sample and the second kept that released state.
 
-This comparison retains the observed seed after actor updates. The
-input step alone matches that seed in 5,452 transitions. The other 29
-also have actor work between the input and the comparison. Their
-extra draws still need independent scheduling. The residual includes
+The residual includes
 other player and actor services. The live return at 734 remains open.
 
 ```sh
 (cd tools/parity && python3 -B -m unittest test_x3_main_input_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3MainInputClockTests|FullyQualifiedName~X2NormalPlayerAdmissionTests|FullyQualifiedName~RngObservationTests|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Carrying the seed across the full Frost input history
+
+The first active prefix supplies the initial seed. From there the
+test carries it through 5,481 input transitions, advancing once at
+each admission. Before accounting for later actor draws the first
+error was `$B37D` instead of `$505D` at 291.
+
+The `$1818` pool supplies the observed admissions. Each new fragment
+draws twice for motion. A surviving shell break uses four pieces and
+does not roll a drop. When a Crablaster dies, `$02:D96D` draws four
+orientation values before checking vacancies. One more draw selects
+the item. All 13 such volleys in this input contain all four pieces.
+The test rejects a partial group, where the occupied slots alone would
+not tell how many orientations were attempted.
+
+| Newly occupied fragments | Count | Motion draws |
+| --- | ---: | ---: |
+| Frost Shield | 72 | 144 |
+| Crablaster shell | 56 | 112 |
+| Earth Commander and rotor | 20 | 40 |
+
+The 296 motion draws and 65 death draws account for 361 calls over
+29 updates. The other 5,452 use only the input draw. With these events,
+the seed and controls match on every transition including the 21
+display holds. Only the seed at the first active prefix is loaded into
+the running calculation. The later seeds are comparisons. This checks
+the cumulative number of draws. The ordering among consumers and the
+cause of each admission still need separate controls.
