@@ -684,3 +684,19 @@ Received at 10:51 on 30 December UTC. Two additional weather states are missing 
 > Na fase do Sponge, resta implementar outros dois tipos de climas que podem surgir ali: o de sol e o de névoa.
 
 Check triggers, duration, transition, gameplay and drawing for both effects against the supplied original, together with the existing weather.
+
+## R61. Stage music through the final boss door, B208
+
+Received at 11:12 on 30 December UTC. The request concerns the door on the right of the entrance corridor.
+
+> Quando X termina de atravessar uma porta que dá acesso ao boss do stage (a porta da ponta direita do corredor), era esperado que durante a travessia, ocorresse um fadeout do volume da trilha do stage.
+
+Check each game's trigger, fade rate, channel handoff and completion. Compare the first door, final door and any encounter with its own introduction.
+
+## R62. Wire Sponge whip tip and cable, B209
+
+Received at 11:14 on 30 December UTC. The screenshot shows a leftward horizontal throw. The metal tip is several pixels beyond the green cable.
+
+> Parece que a ponta do chicote do Sponge está desacoplada do cabo.
+
+Check the tip, every link and the hand against the original on both sides. Include extension, contact and retraction.
