@@ -29,9 +29,9 @@ public partial class CommonEnemyIntegrationTests
         var root = PalettePackage("X2", 7);
         LoadStageGraphics(root, root.DefaultResources);
         var planes = Get<Dictionary<(string, bool), BaseEngine.ScenerySource>>("scenerySources");
-        var plane = Assert.Single(planes);
-        Assert.False(plane.Key.Item2);
-        var page = plane.Value;
+        Assert.Equal(2, planes.Count);
+        Assert.Contains(("Objects/X2/StagScenery.bin", true), planes.Keys);
+        Assert.True(planes.TryGetValue(("Objects/X2/OstrichSand.bin", false), out var page));
         Assert.Equal((256, 256), (page.Width, page.Height));
         Assert.Equal("B0FE5BEACFF521A0261F87579C32BCB308B8D3206D197A61DFAD3B46BF4E18EC",
             Convert.ToHexString(SHA256.HashData(page.Indices)));
