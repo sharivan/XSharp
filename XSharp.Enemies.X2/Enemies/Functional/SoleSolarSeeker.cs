@@ -9,8 +9,19 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Projectile $08, $02:D81B. Heading is measured clockwise from up, in 32 steps.</summary>
-internal sealed class SoleSolarSeeker : Enemy, IEnemyProjectile
+internal sealed class SoleSolarSeeker : Enemy, INativeProjectileContact
 {
+    public OriginalGame ProjectileGame => OriginalGame.X2;
+    public byte NativeProjectileId => 0x08;
+    // $02:D8E7 temporarily selects row three during this shot's own
+    // contact check. $02:D909 clears it before the next weapon pass.
+    public byte? ShieldResponse => 0;
+    public bool ExcludeFromShieldScan => SlotAddress == 0;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    internal ushort SlotAddress;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    internal ushort ParentAddress;
+    public override int ControllerPriority => SlotAddress == 0 ? 0 : -100 + (SlotAddress - 0x1318) / 64;
     internal EntityReference<SoleSolar> Source { get; set; } = null!;
     internal bool LaunchRight { get; set; }
     public override OriginalGame SoundGame => OriginalGame.X2;

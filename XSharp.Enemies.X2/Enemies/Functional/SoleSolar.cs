@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -97,6 +98,7 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
         chargingFlash = false;
         stem = spark = null;
         ResetDefeat();
+        SolarDispatcher?.ResetSolarCount(this);
         age = remaining = charge = 0;
         contact = Direction.NONE;
         lifted = riderAscending = false;
@@ -357,14 +359,36 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
         Origin += Velocity;
     }
 
+    private static X2ActorDispatcher? SolarDispatcher =>
+        Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2
+            ? X2EnemyFactories.EnsureDispatcher(Engine) : null;
+
+    private static IX2ProjectileSlotSource? ProjectileBank => SolarDispatcher;
+
+    private static ushort ReserveShot(Sprite shot, IX2ProjectileSlotSource bank)
+    {
+        if (!bank.ReserveProjectile(shot, out var slot))
+            throw new InvalidOperationException("Sole Solar projectile slot changed during allocation.");
+        shot.Origin = slot.ApplyFractions(shot.Origin);
+        return slot.Address;
+    }
+
+    protected override EnemyShot CreateShot(object settings) =>
+        ProjectileBank != null ? Engine.Entities.Create<SoleSolarBeam>(settings).Target : base.CreateShot(settings);
+
     protected override void Fire(Vector target)
     {
+        // $07:B05D. A failed beam request still consumes its marker.
+        if (ProjectileBank is { HasFreeProjectileSlot: false })
+            return;
         int facing = Direction.GetHorizontalSignal();
         Emit(Origin.RoundToFloor() + (8 * facing, -5), (4 * facing, 0), 0);
     }
 
     protected override void OnProjectileCreated(EnemyShot projectile)
     {
+        if (projectile is SoleSolarBeam beam)
+            beam.SlotAddress = ReserveShot(beam, ProjectileBank!);
         projectile.ContactDamage = strength switch { SoleSolarLight.Bright => 5, SoleSolarLight.Partial => 3, _ => 2 };
         projectile.PostThinkEvent += RetireBeam;
         PlayNativeSound(0x5E, "Sole Solar primary beam");
@@ -377,20 +401,25 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
     }
 
     private bool HasSpace => Engine.Entities.Count < Consts.MAX_ENTITIES - 8;
-    private int SeekerCount => Engine.Entities.OfType<SoleSolarSeeker>()
-        .Count(child => !child.MarkedToRemove && child.Source.Target == this);
+    private int SeekerCount => SolarDispatcher?.SolarCount(this) ??
+        Engine.Entities.OfType<SoleSolarSeeker>().Count(child => !child.MarkedToRemove && child.Source.Target == this);
 
     private bool LaunchSeeker()
     {
-        if (!HasSpace)
+        // $07:B12A. Failure shortens this burst before the next end marker.
+        var bank = ProjectileBank;
+        if (!HasSpace || bank is { HasFreeProjectileSlot: false })
             return false;
         int facing = Direction.GetHorizontalSignal();
         SoleSolarSeeker shot = Engine.Entities.Create<SoleSolarSeeker>();
         shot.Source = Engine.Entities.GetReferenceTo(this);
         shot.Origin = Origin.RoundToFloor() + (12 * facing, -5);
+        if (bank != null)
+            shot.SlotAddress = ReserveShot(shot, bank);
         shot.LaunchRight = facing > 0;
         shot.Spawn();
         PlayNativeSound(0x13, "Sole Solar homing shot");
+        SolarDispatcher?.TrackSolarShot(this, shot);
         return true;
     }
 
