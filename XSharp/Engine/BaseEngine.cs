@@ -2371,8 +2371,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         bool CanUpdate(Entity entity) => !(FreezingSprites != initialFreeze ? FreezingSprites : spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         // X3 runs the player before either shot pool. Ordinary drills move before
         // receivers check them, even when a receiver owns an earlier entity slot.
-        if (!DispatchPlayerBeforeActors || !CanUpdate(Player))
+        bool playerFirst = DispatchPlayerBeforeActors;
+        if (!playerFirst || !CanUpdate(Player))
         {
+            // $00:CE9F precedes $00:CEE4. When X has missed his pass,
+            // a boss releasing the freeze later in this visit must not let
+            // PostThink integrate the last prepared displacement again.
+            if (playerFirst)
+                HoldPlayerForCurrentUpdate();
             foreach (var entity in aliveEntities.OrderBy(Priority))
                 if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
                     entity.DoFrame();

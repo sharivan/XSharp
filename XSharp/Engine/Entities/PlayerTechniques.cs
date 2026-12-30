@@ -62,8 +62,16 @@ public partial class Player
     private bool UpdateFightingTechnique()
     {
         if (Engine.Paused) return false;
-        bool inhibited = InputLocked || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null || IsCaptured || ForcedState != PlayerState.NONE || SaberSlashing;
-        if (inhibited) { hadoukenAction = null; shoryukenAction = null; hadoukenIdlePending = false; return false; }
+        bool inhibited = (InputLocked && !(finishingShoryuken && Shoryukening)) ||
+            NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor ||
+            MountedVehicle != null || IsCaptured || ForcedState != PlayerState.NONE || SaberSlashing;
+        if (inhibited)
+        {
+            hadoukenAction = null;
+            shoryukenAction = null;
+            finishingShoryuken = hadoukenIdlePending = false;
+            return false;
+        }
         if (hadoukenIdlePending)
         {
             // 81:95CC requests idle without changing speed. On the next player

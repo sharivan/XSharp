@@ -11,9 +11,22 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private Vector shoryukenMotion;
     [XSharp.Serialization.NotSerializable] private bool shoryukenMotionPrepared;
     [XSharp.Serialization.NotSerializable] private byte shoryukenImage;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool finishingShoryuken;
     public bool Shoryukening => shoryukenAction?.Active == true;
     internal bool ShoryukenDamaging => Shoryukening && shoryukenAction.Snapshot.Vy >= 0 && shoryukenAction.Snapshot.Phase is
         X2ShoryukenActionControl.Phase.Diagonal or X2ShoryukenActionControl.Phase.Rise;
+    // $08:DC64 saves action $42. $DC9C restores that action even though
+    // $DCDD locks out commands. Other locks still interrupt the technique.
+    internal bool ContinueShoryukenOnDefeat()
+    {
+        if (!Shoryukening || Health <= 0 || Dying)
+            return false;
+
+        finishingShoryuken = true;
+        InputLocked = Invincible = true;
+        return true;
+    }
+
     private bool UpdateShoryuken()
     {
         if (shoryukenAction == null)
@@ -28,9 +41,19 @@ public partial class Player
         }
         if (PressedStart) Engine.PauseGame();
         short terminal=unchecked((short)(-((Underwater?Physics.WaterMaximumFallSpeed:Physics.MaximumFallSpeed).RawValue>>8)));
-        var step = shoryukenAction.Advance(Landed,terminal);
+        // $08:B489 initializes +$1E, but the late field pass ($D0D0)
+        // replaces it before the first movement and on subsequent visits.
+        var step = Physics is MegaManX2PhysicsProfile
+            ? shoryukenAction.Advance(Landed, terminal, MovementGravity(FieldGravity).RawValue >> 8)
+            : shoryukenAction.Advance(Landed, terminal);
         shoryukenImage = step.Image; shoryukenMotion = step.Motion; shoryukenMotionPrepared = true; Velocity = step.Velocity;
-        if (step.Complete) { shoryukenAction = null; SetState(PlayerState.STAND, Direction, 0); return true; }
+        if (step.Complete)
+        {
+            finishingShoryuken = false;
+            shoryukenAction = null;
+            SetState(PlayerState.STAND, Direction, 0);
+            return true;
+        }
         if (step.EmitWeapon)
         {
             jumping = WallJumping = false; SetState(PlayerState.FALL, Direction, -1);

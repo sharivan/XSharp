@@ -697,13 +697,16 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
                 player.Invincible = true;
                 player.InputLocked = true;
                 player.Blinking = false;
-                if (UseX1DefeatSequence && player.Landed && player.ForcedState == PlayerState.NONE)
+                if (!player.ContinueShoryukenOnDefeat())
                 {
-                    holdingDefeatedPlayer = true;
-                    player.ForcedState = PlayerState.STAND;
+                    if (UseX1DefeatSequence && player.Landed && player.ForcedState == PlayerState.NONE)
+                    {
+                        holdingDefeatedPlayer = true;
+                        player.ForcedState = PlayerState.STAND;
+                    }
+                    else
+                        player.StopMoving();
                 }
-                else
-                    player.StopMoving();
             }
 
             Exploding = true;

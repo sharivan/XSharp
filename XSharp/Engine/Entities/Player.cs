@@ -1788,6 +1788,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         hadoukenAction = null;
         saberAction=null;saberMotionPrepared=false;
         shoryukenAction=null;shoryukenCommand=null;shoryukenMotionPrepared=false;
+        finishingShoryuken = false;
         hadoukenCommand = null;
         hadoukenMotionPrepared = false;
         hadoukenIdlePending = false;

@@ -71,6 +71,11 @@ public partial class Player
         // clearing the charge registers at +$57/58.
         CancelBusterCharge(preserveIdleX1: UsesStrictX1BusterControl, preserveX2Clock: x2Defeat && UsesX2CampaignBuster);
         ResetExternalVelocity();
+        if (ContinueShoryukenOnDefeat())
+        {
+            defeatControllerSpeed = null;
+            return;
+        }
         bool supported = HasFloorContact;
         // The native wait retains the landing impulse for the exit controller.
         // Never feed that impulse back into regular motion during the freeze.

@@ -43,8 +43,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(before, (player.State, player.Velocity, player.Direction));
     }
 
-    [Theory, MemberData(nameof(TechniqueRecoveryInputs))]
-    public void ShoryukenReturnsControlWithoutSlidingAfterCommandsDuringItsAnimation(bool right, Keys command)
+    private Probe StartShoryuken(bool right)
     {
         var player = PrepareHadoukenRegressionHost();
         engine.PlayerHasHadouken = false; engine.PlayerHasShoryuken = true;
@@ -69,6 +68,62 @@ public sealed partial class LadderGapPhysicsTests
         void Tick(Keys keys) => player.Tick(keys, animate: true);
         Tick(forward); Tick(Keys.DOWN); Tick(Keys.DOWN | forward); Tick(Keys.SHOT);
         Assert.True(player.Shoryukening, $"state={player.State}, hp={player.Health}, owned={engine.PlayerHasShoryuken}, prepared={engine.ShoryukenPrepared}, command={player.TechniqueSnapshot.ShoryukenCommand}, floor={player.Landed}");
+        return player;
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void ShoryukenRetainsTheControllerAcrossBossDefeatUntilTheLandingEnds(bool x1, bool x2)
+    {
+        var player = StartShoryuken(false);
+        if (!x2)
+            player.CapturePhysics(x1 ? PlayerPhysicsProfile.MegaManX : PlayerPhysicsProfile.MegaManX3);
+        for (int t = 0; t < 7; t++) player.Tick(Keys.NONE, animate: true);
+        Assert.True(player.ShoryukenDamaging);
+        var speed = player.Velocity;
+        var point = player.Origin;
+        player.BeginBossDefeatHold(x1, x2);
+        Assert.True(player.InputLocked && player.Invincible);
+        Assert.Equal(speed, player.Velocity);
+        var saved = player.TechniqueSnapshot;
+        player.RestoreTechniques(saved);
+        player.Tick(Keys.RIGHT | Keys.SHOT | Keys.JUMP, animate: true);
+        Assert.True(player.Shoryukening && player.Origin.X < point.X && player.Origin.Y < point.Y);
+        Assert.Equal(109, player.TechniqueSnapshot.ShoryukenImage);
+        bool falling = false, landing = false;
+        for (int tick = 0; player.Shoryukening && tick < 180; tick++)
+        {
+            player.Tick(Keys.RIGHT | Keys.JUMP, animate: true);
+            falling |= player.TechniqueSnapshot.ShoryukenImage == 110;
+            landing |= player.TechniqueSnapshot.ShoryukenImage == 111;
+            Assert.True(player.InputLocked);
+        }
+        Assert.True(falling && landing && player.Landed && player.Standing);
+        Assert.False(player.Shoryukening);
+        var stopped = player.Origin;
+        player.Tick(Keys.RIGHT | Keys.SHOT | Keys.JUMP, animate: true);
+        Assert.True(player.Standing && player.InputLocked);
+        Assert.Equal(stopped.X, player.Origin.X);
+    }
+
+    [Fact]
+    public void UnrelatedInputLockStillInterruptsShoryuken()
+    {
+        var player = StartShoryuken(true);
+        for (int t = 0; t < 7; t++) player.Tick(Keys.NONE, animate: true);
+        Assert.True(player.ShoryukenDamaging);
+        player.InputLocked = true;
+        player.Tick(Keys.NONE, animate: true);
+        Assert.False(player.Shoryukening);
+    }
+
+    [Theory, MemberData(nameof(TechniqueRecoveryInputs))]
+    public void ShoryukenReturnsControlWithoutSlidingAfterCommandsDuringItsAnimation(bool right, Keys command)
+    {
+        var player = StartShoryuken(right);
+        void Tick(Keys keys) => player.Tick(keys, animate: true);
         for (int tick = 0; player.Shoryukening && tick < 200; tick++) Tick(tick < 15 ? command : Keys.NONE);
         Assert.False(player.Shoryukening);
         Assert.True(player.Landed);

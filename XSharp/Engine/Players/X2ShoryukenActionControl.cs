@@ -31,7 +31,10 @@ public sealed class X2ShoryukenActionControl
             unchecked((short)(-retainedVelocity.Y.RawValue >> 8)), 0, 0);
     }
 
-    public Update Advance(bool landed, short terminalUpwardVelocity = -1536)
+    public Update Advance(bool landed, short terminalUpwardVelocity = -1536) =>
+        Advance(landed, terminalUpwardVelocity, X2ShoryukenData.VerticalDeceleration);
+
+    internal Update Advance(bool landed, short terminalUpwardVelocity, int gravity)
     {
         bool emit = false; Vector motion = default;
         switch (Snapshot.Phase)
@@ -46,19 +49,19 @@ public sealed class X2ShoryukenActionControl
                 }
                 break;
             case Phase.Diagonal:
-                Accelerate(true); motion = Velocity;
+                Accelerate(true, gravity); motion = Velocity;
                 if (Snapshot.Right ? Snapshot.Vx < 0 : Snapshot.Vx >= 0)
                     Snapshot = Snapshot with { Phase = Phase.Rise, Vx = 0 };
                 break;
             case Phase.Rise:
-                Accelerate(false); motion = Velocity;
+                Accelerate(false, gravity); motion = Velocity;
                 if (Snapshot.Vy < 0) Select(Phase.Fall);
                 break;
             case Phase.Fall:
                 if (landed) Select(Phase.Land);
                 else
                 {
-                    Accelerate(false); motion = Velocity;
+                    Accelerate(false, gravity); motion = Velocity;
                     // Native clamp follows integration and writes only +1D.
                     // Retaining +1C produces a bounded fractional speed cycle.
                     int terminalHigh = terminalUpwardVelocity >> 8;
@@ -76,11 +79,11 @@ public sealed class X2ShoryukenActionControl
         return new(Image, Velocity, motion, emit);
     }
     private Vector Velocity => new(FixedSingle.FromSubpixels(Snapshot.Vx), FixedSingle.FromSubpixels(-Snapshot.Vy));
-    private void Accelerate(bool horizontal)
+    private void Accelerate(bool horizontal, int gravity)
     {
         Snapshot = Snapshot with
         {
-            Vy = unchecked((short)(Snapshot.Vy - X2ShoryukenData.VerticalDeceleration)),
+            Vy = unchecked((short)(Snapshot.Vy - gravity)),
             Vx = horizontal ? unchecked((short)(Snapshot.Vx + (Snapshot.Right ? -X2ShoryukenData.HorizontalDeceleration : X2ShoryukenData.HorizontalDeceleration))) : Snapshot.Vx
         };
     }
