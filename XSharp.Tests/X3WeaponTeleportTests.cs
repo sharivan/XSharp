@@ -230,7 +230,8 @@ public sealed partial class LadderGapPhysicsTests
         player.Origin = (128, 976);
         var (shield, advance) = StartHeldShield(player);
         for (int i = 0; i < 43; i++) advance();
-        Assert.True(shield.Damage > 0);
+        Assert.Equal(8, shield.TraceController!.Value.Phase);
+        Assert.Equal(0, shield.Damage.Floor());
         Assert.False(engine.HasPlayerFiringPoseSource(player));
         Assert.False(shield.Detached);
         var pool = engine.X3WeaponPool().Pool;
@@ -238,7 +239,9 @@ public sealed partial class LadderGapPhysicsTests
 
         player.StartTeleporting(true);
         advance();
-        Assert.True(shield.Visible && shield.Damage > 0);
+        Assert.True(shield.Visible);
+        Assert.Equal(10, shield.TraceController!.Value.Phase);
+        Assert.Equal(0, shield.Damage.Floor());
         Assert.True(pool.TryGetOwnedSlot(shield.Index, out _));
         Assert.Equal(240, pool.ReadRetainedByte(shield.Index, 0x3A));
     }

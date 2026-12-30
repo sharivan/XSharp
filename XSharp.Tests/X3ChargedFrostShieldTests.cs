@@ -25,7 +25,7 @@ public sealed class X3ChargedFrostShieldTests
         for (int i = 0; i < 32; i++) control.Step(input, Air);
         Assert.False(control.CanDamage);
         control.Step(input, Air);
-        Assert.True(control.CanDamage);
+        Assert.Equal(control.Phase == 4, control.CanDamage);
         return control;
     }
 
@@ -172,7 +172,7 @@ public sealed class X3ChargedFrostShieldTests
     }
 
     [Fact]
-    public void ContactResumesHeldOrRisingPhaseButBreaksTheDetachedChild()
+    public void ContactResumesHeldIceAndBreaksDetachedIceButCannotActivateTheBubble()
     {
         var shield = Start();
         shield.Contact();
@@ -183,9 +183,12 @@ public sealed class X3ChargedFrostShieldTests
 
         var wet = Start(94);
         wet.Contact();
+        Assert.Equal(2, wet.Routine);
+        Assert.False(wet.CanDamage);
         wet.Step(Dry with { WaterY = 94 }, Air);
         Assert.Equal(10, wet.Phase);
         Assert.Equal(240, wet.Timer);
+        Assert.False(wet.CanDamage);
 
         var child = new X3ChargedFrostShieldControl();
         child.Begin((100, 100), true, true);

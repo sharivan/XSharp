@@ -26,8 +26,9 @@ public sealed class X3ChargedFrostShieldControl
     public bool Alive { get; private set; }
     public bool Right { get; private set; }
     public bool Visible { get; private set; }
-    public bool CanDamage => Alive &&
-        (Routine == 2 && Phase is 4 or 8 or 10 or 12 || Routine == 6 && Phase == 4);
+    // The rising and floating bubble keeps the lock set at $01:BAE3.
+    // Dry ice clears it on formation or on entering the detached phase.
+    public bool CanDamage => Alive && Routine is 2 or 6 && Phase is 4 or 12;
     public byte Routine { get; private set; }
     public byte Phase { get; private set; }
     public int Timer { get; private set; }
@@ -83,8 +84,8 @@ public sealed class X3ChargedFrostShieldControl
         if (!CanDamage) return;
         ReflectionOrigin = point;
         // $04:CF4E inhibits further hits when the receiver survives.
-        // $04:CF60 leaves the attached shield available to the next receiver.
-        if (Phase == 4 && !receiverDestroyed)
+        // $04:CF60 leaves either dry form available to the next receiver.
+        if (!receiverDestroyed)
         {
             Routine = 8;
             Phase = 0;

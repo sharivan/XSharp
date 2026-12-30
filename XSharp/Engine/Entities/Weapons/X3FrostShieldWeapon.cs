@@ -40,7 +40,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     internal override bool DelaysWeaponPassUntilAfterItems => Charged && !Detached;
     public Direction InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
-    public byte NativeWeaponIndex => Charged ? (byte)0x16 : (byte)0x0D;
+    public byte NativeWeaponIndex => !Charged ? (byte)0x0D : Detached ? (byte)0x21 : (byte)0x16;
     public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.FrostShieldWeaponId, Charged ? "charged" : "normal");
     public override bool InitializeInCurrentUpdate => true;
     public bool HoldsFiringPose(Player player) => Charged && !Detached && charge.Alive && charge.Routine != 10 &&
@@ -156,7 +156,14 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
                 Intercept(input);
             else charge.Step(input, Resolve);
             if (charge.ChildRequested)
-                Engine.SpawnFrostShield(player, true, true, Direction, charge.Origin);
+            {
+                // $01:BD43 copies the parent pixels. $01:8B99 replaces them
+                // when the current pose has a gun. SpawnInSlot supplies the
+                // child's own fractions in both cases.
+                var launch = X3BusterControl.TryGunOrigin(input.Player, input.Image, input.Right, out var gun)
+                    ? gun : charge.Origin.RoundToFloor();
+                Engine.SpawnFrostShield(player, true, true, input.Right ? Direction.RIGHT : Direction.LEFT, launch);
+            }
         }
         else
         {
