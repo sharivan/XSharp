@@ -121,6 +121,42 @@ def check_chest(w, n, entries, owners, points, plane):
                 "Same-ink overlap lost the arm or chest row")
 
 
+def check_glass(w, image, camera, entries, vram, plane, sheet):
+    """Type $37 uses the parasite's sheet and facing before the palette slot retires."""
+    counts = Counter()
+    available = Counter(map(cells, entries))
+    for s in range(0x1818, 0x1D18, 32):
+        if not w[s] or w[s+10] != 0x37:
+            continue
+        pose = w[s+23] & 127
+        require(pose in (53, 55, 56) and w[s+22] == 12 and w[s+17] == 0x6D, "Glass art")
+        counts["poses"] += 1
+        if not w[s+14] & 128:
+            continue
+        counts["submitted"] += 1
+        item = Submission(s, w[s+18], u16(w, s+5), u16(w, s+8),
+                          w[s+17], w[s+22], w[s+23], w[s+24])
+        result = list(project("X2", image, [item], camera, 0))
+        if not result:
+            counts["outside"] += 1
+            continue
+        cell = result[0].entry
+        available[cells(cell)] -= 1
+        require(len(result) == 1 and available[cells(cell)] >= 0, "Missing glass submission")
+        # Eight columns of 38 by 53. The facing bit mirrors the source cell.
+        u, v = pose % 8 * 38, pose // 8 * 53
+        inks = {(x, y): plane.palette[index] for x, y, _, index in inked(cell, vram)}
+        for y in range(cell.side):
+            for x in range(cell.side):
+                point = (cell.x+x, (cell.y+y) & 255)
+                if not (0 <= point[0] < 256 and point[1] < 224):
+                    continue
+                pixel = sheet.getpixel((u+cell.side-1-x, v+y))
+                require((rgb5(pixel[:3]) if pixel[3] else None) == inks.get(point), "Glass texel")
+        counts["pixels"] += len(inks)
+    return counts
+
+
 def check_dust(w, image, camera, entries, vram, plane, sheet):
     """Compare the existing six poses before OBJ arbitration and row limits."""
     counts = Counter()
@@ -144,6 +180,7 @@ def check_dust(w, image, camera, entries, vram, plane, sheet):
         # The sheet has eight columns of 48 by 55. The 16px poses
         # have transparent lower rows beneath the opaque floor.
         u, v = pose % 8 * 48, pose // 8 * 55
+        exposed = []
         for x, y, _, index in inked(cell, vram):
             if not (0 <= x < 256 and 0 <= y < 224):
                 continue
@@ -156,10 +193,18 @@ def check_dust(w, image, camera, entries, vram, plane, sheet):
             else:
                 require(rgb5(pixel[:3]) == obj, "Wrong dust color")
                 counts[win] += 1
+                if win == "OBJ2":
+                    exposed.append(y)
+        # Independent of earlier objects on that scanline. The stage test
+        # measures these three quantities on each actual foreground pass.
+        shapes = ((21, 186, 190), (32, 185, 190), (14, 185, 190),
+                  (1, 190, 190), (3, 188, 190), (1, 188, 188))
+        require(exposed and (len(exposed), min(exposed), max(exposed)) == shapes[pose-41],
+                "Dust crossing the foreground")
     return counts
 
 
-def observe(folder, image, n, *, dust=None):
+def observe(folder, image, n, *, dust=None, glass=None):
     from PIL import Image
     w = (folder/f"{n}-WRAM.bin").read_bytes()
     camera = u16(w, 0x1E5D), u16(w, 0x1E60)
@@ -167,6 +212,9 @@ def observe(folder, image, n, *, dust=None):
     entries = unpack((folder/f"{frame}-OAM.bin").read_bytes())
     vram = (folder/f"{frame}-VRAM.bin").read_bytes()
     plane = Plane(w, vram, (folder/f"{frame}-CGRAM.bin").read_bytes())
+    if glass is not None and 1656 <= n <= 1740:
+        sheet, counts = glass
+        counts.update(check_glass(w, image, camera, entries, vram, plane, sheet))
     actors = list(submissions(w))
     projected = [(s.owner, tuple(cells(p.entry) for p in project("X2", image, [s], camera, 0)))
                  for s in actors]
@@ -228,19 +276,56 @@ def shot_trace(folder, start, end):
     return digest.hexdigest().upper()
 
 
+def small_records(w):
+    """Active effects in $00:D008 order, including hidden visits and retained fraction bytes."""
+    live = [s for s in range(0x1818, 0x1D18, 32) if w[s] and w[s+10] in (0x16, 0x2B, 0x37)]
+    yield struct.pack("<HB", u16(w, 0x9D6), len(live))
+    for s in live:
+        yield struct.pack("<HBiiBBBB", s, w[s+10], int.from_bytes(w[s+4:s+7], "little"),
+                          int.from_bytes(w[s+7:s+10], "little"), w[s+23] & 127,
+                          int(bool(w[s+14] & 128)), int(bool(w[s+17] & 64)), w[s+18])
+
+
+def effect_trace(folder):
+    ready = (folder/"1243-WRAM.bin").read_bytes()
+    require((u16(ready, 0x9D6), ready[0x9CC]) == (0xC236, 33), "Checkpoint counters")
+    for n in range(1081, 1656):
+        w = (folder/f"{n}-WRAM.bin").read_bytes()
+        ticks = n-1081
+        expected = (0x8112 if ticks % 16 < 8 else 0x8115, 8-ticks % 8)
+        require((u16(w, 0x182C), w[0x182B]) == expected, "Glass timer before retirement")
+    digest, retained = sha256(), None
+    for n in range(1277, LAST+1):
+        w = (folder/f"{n}-WRAM.bin").read_bytes()
+        if 1390 <= n <= 1437:
+            require(u16(w, 0x1E5D) == 2722 + 2*(n-1390), "Actor lock did not advance")
+        if n == 1655:
+            require(w[0x1818] and u16(w, 0x1822) == 0x1E33 and u16(w, 0x182C) == 0x8115,
+                    "Active glass program")
+            retained = w[0x38E:0x39C]
+        if 1656 <= n <= 1775:
+            require(u16(w, 0x1818) == 0 and w[0x38E:0x39C] == retained, "Glass retirement")
+        for record in small_records(w):
+            digest.update(record)
+    return digest.hexdigest().upper()
+
+
 def verify(root):
     from PIL import Image
     confirm_pair(root)
     assets = Path(__file__).resolve().parents[2]/"XSharp.Enemies.X2"/"Assets"/"Enemies"
     with Image.open(assets/"PararoidS38Part.png") as atlas:
         sheet = atlas.convert("RGBA")
-    dust = Counter()
+    with Image.open(assets/"PararoidS38.png") as atlas:
+        shards = atlas.convert("RGBA")
+    dust, glass = Counter(), Counter()
     image = load_game("X2")
     totals, first, maxima = Counter(), {}, (0, 0)
     parent, trace, player = {}, sha256(), sha256()
     stage, relative, scroll = sha256(), sha256(), []
     for n in range(FIRST, LAST+1):
-        values, witnesses, objects, columns, parts = observe(root/"normal", image, n, dust=(sheet, dust))
+        values, witnesses, objects, columns, parts = observe(
+            root/"normal", image, n, dust=(sheet, dust), glass=(shards, glass))
         totals.update(values)
         maxima = max(objects, maxima[0]), max(columns, maxima[1])
         for pair, item in witnesses.items():
@@ -271,6 +356,7 @@ def verify(root):
             if n == 2039:
                 require(u16(w, 0x9D6) == 0x8D7B, "Unexpected initial attack seed")
     return dict(totals=totals, first=first, maximum=maxima, parent=parent, dust=dust,
+                glass=glass, effects=effect_trace(root/"normal"),
                 approach=shot_trace(root/"normal", 1277, 1445), combat=shot_trace(root/"normal", 1776, LAST),
                 assembly=trace.hexdigest().upper(), player=player.hexdigest().upper(),
                 stage=stage.hexdigest().upper(), relative=relative.hexdigest().upper(), scroll=scroll)

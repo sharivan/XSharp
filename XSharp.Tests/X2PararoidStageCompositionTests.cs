@@ -20,7 +20,8 @@ public sealed class X2PararoidStageCompositionTests
     public void TheOppositePlateStaysInFrontOfTheRearArmWhenTheChassisTurns()
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
-        EnterRoom(stage);
+        // Wait one color interval to break the glass on the other frame.
+        EnterRoom(stage, delay: 8);
         for (int age = 0; age <= 264; age++)
         {
             stage.Tick(age switch
@@ -86,7 +87,7 @@ public sealed class X2PararoidStageCompositionTests
         }
     }
 
-    private static void EnterRoom(PackagedStage stage, BinaryWriter? approach = null, BinaryWriter? effects = null)
+    private static void EnterRoom(PackagedStage stage, BinaryWriter? approach = null, BinaryWriter? effects = null, int delay = 0)
     {
         stage.LoadX2(1, 1);
         var game = stage.Game;
@@ -105,13 +106,13 @@ public sealed class X2PararoidStageCompositionTests
             // The first controllable update after the checkpoint is
             // producer 1277. It accepts the first shot one tick into the
             // ten-on, twelve-off cycle. Carry the spent slots into the room.
-            var input = Keys.RIGHT;
+            var input = delay > 0 && tick < 305 + delay ? Keys.NONE : Keys.RIGHT;
             if (approach != null && tick >= 305 && (tick - 304) % 22 < 10)
                 input |= Keys.SHOT;
             stage.Tick(input);
             if (approach != null && tick is >= 305 and <= 473)
                 RecordShots(game, approach);
-            int producer = tick + 972;
+            int producer = tick + 972 - delay;
             if (effects != null && producer >= 1277)
                 RecordEffects(game, effects);
             if (producer is >= 1390 and <= 1437)
@@ -121,7 +122,9 @@ public sealed class X2PararoidStageCompositionTests
                 var palette = Assert.Single(game.Entities.OfType<PaletteAnimation>(),
                     p => p.Alive && p.Program == "animations/palette-1E.json");
                 Assert.Equal(0x1818, (int)palette.CameraEventSlotAddress);
+                Assert.Equal(delay == 0 ? 1 : 0, palette.AnimationFrame);
                 retained = GlassColors();
+                Assert.Equal(delay == 0 ? 0xFFC8D8C0u : 0xFFE0E8E0u, unchecked((uint)retained[0]));
             }
             if (producer >= 1656)
             {
@@ -172,6 +175,7 @@ public sealed class X2PararoidStageCompositionTests
         using var player = new MemoryStream();
         using var bodyWriter = new BinaryWriter(parts);
         using var playerWriter = new BinaryWriter(player);
+        var dustPoses = new HashSet<int>();
         // linux_x2_pararoid_floor.py. Producers 1776..2269 after control returns.
         for (int age = 0; age < 494; age++)
         {
@@ -189,7 +193,9 @@ public sealed class X2PararoidStageCompositionTests
             Assert.Equal(shake, (game.Camera.EventScroll.Y - start.Y).Floor());
             Assert.Equal(shake / 2, game.BackgroundShakeOffset.Y.Floor());
             var center = Center(game);
-            var (actors, draws, _, _, layer, inks) = Observe(game, center, Direction.LEFT);
+            var (actors, draws, calls, _, layer, inks) = Observe(game, center, Direction.LEFT);
+            if (dustPoses.Count < 6)
+                CheckDust(game, calls, dustPoses);
             bodyWriter.Write((center.PixelOrigin.X - start.X).Floor());
             bodyWriter.Write((center.PixelOrigin.Y - start.Y).Floor());
             var image = Indices(center, game, inks);
@@ -245,6 +251,7 @@ public sealed class X2PararoidStageCompositionTests
         }
         Assert.Equal("935728FEA68E9EB2B8E0DBF75536E3D535F0C62F6BD746EA003C8A46E663616E",
             Convert.ToHexString(SHA256.HashData(combat.ToArray())));
+        Assert.Equal(6, dustPoses.Count);
         Assert.Equal("8557C5FB785B9171043B0D09C7A4F1F0AB66C503A38658C443A946F07C605164",
             Convert.ToHexString(SHA256.HashData(effects.ToArray())));
         Assert.Equal("6499246C7E4E514220360AA72560ACA9AB3A2467655ED92EE51ADEE366ECC276",
@@ -261,6 +268,30 @@ public sealed class X2PararoidStageCompositionTests
     {
         var animation = actor.CurrentAnimation;
         return actor.SpriteSheet.GetFrameSequence(animation.FrameSequenceName)[animation.CurrentFrame].Texture;
+    }
+
+    private static void CheckDust(BaseEngine game, IInvocation[] calls, HashSet<int> checkedPoses)
+    {
+        // Compare one actual draw of each pose against the same upper maps
+        // used for the chassis and the original OBJ2/BG1 priority split.
+        foreach (var dust in game.Entities.OfType<PararoidS38Dust>())
+        {
+            if (!dust.Alive || dust.MarkedToRemove || !dust.Visible) continue;
+            int pose = dust.CurrentAnimation.CurrentFrame;
+            if (!checkedPoses.Add(pose)) continue;
+            var texture = Cell(dust);
+            int left = dust.Origin.X.Floor() - (pose < 44 ? 8 : 3);
+            var call = calls.First(c => ReferenceEquals(c.Arguments[0], texture) &&
+                ((Box)c.Arguments[3]).Left.Floor() == left);
+            var pixels = X2IndexedActorPlane.Compose(game, call);
+            var high = Foreground(game, pixels);
+            int[] exposed = Enumerable.Range(0, pixels.Length).Where(i => pixels[i] != 0 && high[i] == 0).ToArray();
+            (int Count, int Top, int Bottom)[] expected =
+                [(21, 186, 190), (32, 185, 190), (14, 185, 190), (1, 190, 190), (3, 188, 190), (1, 188, 188)];
+            Assert.InRange(pose, 41, 46);
+            Assert.NotEmpty(exposed);
+            Assert.Equal(expected[pose - 41], (exposed.Length, exposed[0] / 256, exposed[^1] / 256));
+        }
     }
 
     private static void CheckLanding(BaseEngine game, PararoidS38 insect)

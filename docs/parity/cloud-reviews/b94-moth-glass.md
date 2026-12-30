@@ -6,6 +6,17 @@ native glass palette program. The corresponding isolated host
 program stays alive and changes color one visit later. Check these
 separately before changing the map IDs.
 
+## Packaged follow-up
+
+At [`e81b5074`](x2-pararoid-floor.md#checkpoint-counters-and-tube-effects)
+the room now allocates seven glass fragments before retiring the
+small palette program. The paired control here and the later entry
+have different colors on the last intact update. The stage test keeps
+each last row through the handoff, with eight extra movement-free
+updates on its second approach. A separate READY timer difference
+remains under investigation. The observations below are pinned to
+the earlier build.
+
 ## First changed picture
 
 Use the [four private primary views](b164-pararoid-display.md).

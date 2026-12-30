@@ -139,19 +139,17 @@ It verifies 494 consecutive submissions (producers 1776–2269).
 
 ### What the comparison isolates
 
-The first 264 submissions use the engine's own state. For the attack
-branch only, the test supplies the generator word `$8D7B` from the end
-of producer 2039. The two sequences match through 2269 in stage-relative
-coordinates. Without this setup the first difference in the combined
-image occurs at 2050. The center position diverges at 2058. Starting
-the generator at `$1921` before 1776 still gives three missing advances
-at 1778, when the upper guard creates the first two effects.
+The [checkpoint comparison](#checkpoint-counters-and-tube-effects)
+now includes the entire approach and attack without resetting the
+generator during play. Before the effect update, the picture changed
+at 2050 and the center position changed at 2058. The earlier test
+had supplied `$8D7B` just before the attack to isolate the seven parts.
 
 Three observations are tracked separately from the seven-part ordering.
 
 * The upper guard calls `$04:9096` on even ticks and `$04:90D7` for the
   intermittent debris. The reference allocates small records 16 and
-  2B. The observed seed diverges again at 2154 after the landing.
+  2B. The landing adds six generator calls at 2154.
 * The [one-update center flash](#contacts-at-the-edge-and-the-center-flash)
   now distinguishes the near arm and chest even with the same local
   color at (221,174) on producer 1998.
@@ -278,8 +276,8 @@ requests. All stay at Y 192 relative to the view and use attribute
 updates). The others use AC–AE (7, 8 and 7 updates).
 
 The existing `PararoidS38Part.png` sheet contains these six poses in
-columns 1–6 of strip 5, starting at (48,275), outside the 41 poses
-currently listed in the actor metadata. Count each opaque OBJ sample
+columns 1–6 of strip 5, starting at (48,275), following the original
+41 poses in the actor metadata. Count each opaque OBJ sample
 independently of other objects and of the scanline budget. Compare
 against BG1 using the effective vertical offset on the submitted frame.
 
@@ -290,6 +288,83 @@ against BG1 using the effective vertical offset on the submitted frame.
 | Transparent | BG1 high | 43,920 |
 
 The last exposed row is 190. The high foreground hides the absent
-lower halves of the larger poses in this room. These counts establish
-which art is usable. Spawning the requests at the correct time and
-checking reuse of the 40 small slots are separate tasks.
+lower halves of the larger poses in this room. The checks below cover
+creation and reuse across all 40 small slots.
+
+## Checkpoint counters and tube effects
+
+`e81b5074` uses the room request during the actor pass. At producer
+1390 the parasite writes the four camera targets at `$01:C395`. On
+that update the scroll reaches 2722. From 1391 through 1437 it
+advances two pixels per update to 2816. The previous implementation
+held 2722 for a second update. This delayed assembly and shifted
+every subsequent event relative to the gameplay clock.
+
+The [packaged stage](../../../XSharp.Tests/X2PararoidStageCompositionTests.cs)
+starts with the generator word `C236` and clock byte 33 from the end
+of READY at 1243 in the [paired trace](../../../tools/parity/linux_x2_pararoid_floor.py).
+It retains the controller input on approach, the Buster tests and both
+arm witnesses. The generator advances continuously through the fight.
+The old correction just before the first attack has been removed.
+
+On 1656 the tube releases seven fragments before `$01:CA3A` frees
+the palette slot. The first fragment therefore uses `$1838`. The
+seven use group 0C poses 53, 55 and 56 on the existing parasite
+sheet, flipped horizontally. Out of 518 live records, 233 request
+display and four are outside the view. All 229 remaining placements
+match packed OAM. Before other objects and map priority, all 9,531
+on-screen opaque samples match in RGB555. Each admitted piece takes two
+random draws. Its fractional coordinates remain in the vacant slot.
+The first floor fragment at 1778 reuses `$1838` with half a pixel on
+each axis.
+
+### What the trace compares
+
+For each of 993 consecutive updates (1277–2269), hash the generator
+word (little endian), one count byte, then the live effects in slot
+order. Each entry has its address (two bytes), type, X and Y
+(four bytes each, in 1/256 pixel units), pose without the flag bit,
+draw request, horizontal flip and queue. The digest starts with
+`8557C5FB785B9171`. Both sides include visits with no active effects.
+The 4,060 records comprise 518 glass, 2,943 stationary clouds and
+599 airborne fragment records. The queues are 0, 0 and 2 respectively.
+The stage test also checks that each of these effects ignores gameplay
+contacts. It does not disable collisions on the robot or its projectiles.
+
+At the floor, `$04:9096` reserves a small slot before the horizontal
+offset draw. `$04:90D7` consumes a delay on even ticks and advances
+the part index only on success. The first volley has nine launches.
+The landing at 2154 adds three more. The clouds stop at the foreground
+in the reference. Measure each sample against BG1 in isolation. In
+the host, each of the six distinct poses is taken from a real render
+call before applying the same high cells.
+
+| Pose | Exposed texels | First Y | Last Y |
+| --- | ---: | ---: | ---: |
+| 41 | 21 | 186 | 190 |
+| 42 | 32 | 185 | 190 |
+| 43 | 14 | 185 | 190 |
+| 44 | 1 | 190 | 190 |
+| 45 | 3 | 188 | 190 |
+| 46 | 1 | 188 | 188 |
+
+### Palette at the break
+
+The paired route above retires palette program 1E on frame 1
+(cursor `8115`). [The earlier fixture](b94-moth-glass.md) retired
+it on frame 0 (`8112`). Preserve the seven colors at 71–77. The row
+restored by `$01:CA6B` starts at 112 and is disjoint. The managed test
+waits eight extra updates in a second approach to exercise the other
+color. Both paths check the last published colors through handoff.
+
+Before the break the timer phase still differs. At this checkpoint
+the original starts the small slot at 1080 and writes frame 0 at 1081.
+The reader checks all 575 cursor and timer values from 1081 through
+1655. The program updates 163 times through 1243 and twice during the
+stationary teleport steps. The generic sandbox banner allows 128
+updates through those two steps. Aligning the first controllable
+update at 1277 leaves a gap of 37 updates (five modulo the 16-update
+period). Immediately before retirement the original timer reads 2
+and the packaged test reads 7. They show the same color on this path.
+An arrival at another point of the cycle can still freeze a different
+color. Retirement leaves the stage clock and the palette row intact.
