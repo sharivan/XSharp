@@ -189,7 +189,8 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         if (Armor is { Detached: false, Alive: true } shell && shell.Health > 0)
         {
             if (!ReflectShots || ContactDamage != 4) ProtectBody(); // Older saves.
-            ScanProtectedBody();
+            if (Junk is not { RunsBeforeBody: true } || Arena is not { CombatReady: true })
+                ScanProtectedBody();
         }
         if (Armor is { Detached: true })
         {
@@ -366,7 +367,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
     public override bool OwnsWeaponCollisionPass => ReflectShots;
     public override bool OwnsPlayerCollisionPass => ReflectShots;
 
-    private void ScanProtectedBody()
+    internal void ScanProtectedBody()
     {
         if (Arena is { CombatReady: true } && Junk is { } chassis)
         {
@@ -376,7 +377,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
             Origin = chassis.Motion.Origin.RoundToFloor() + (Origin - PixelOrigin);
         }
         ScanAssemblyWeapon(this);
-        // $01:C343 calls $08:D752 before the chassis moves or submits.
+        // $01:C343 calls $08:D752 on the same parent visit as the weapon check.
         // Both ends of the integer player and receiver bounds count.
         const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
         if (Visible && Engine.Player is { Alive: true, Dying: false, CheckTouchingEntities: true,

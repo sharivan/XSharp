@@ -39,6 +39,8 @@ internal sealed class PararoidS38Junk : Entity
         return Box.EMPTY_BOX;
     }
 
+    internal bool RunsBeforeBody => runsBeforeBody;
+
     private PararoidS38Components? EnsureComponents(out X2ActorDispatcher? slots)
     {
         slots = null;
@@ -105,8 +107,15 @@ internal sealed class PararoidS38Junk : Entity
         Origin = Motion.Origin;
         if (cue != 0)
             body.PlayJunkCue(cue);
-        if (!Motion.Retired)
-            components?.Advance(Motion.Origin, Motion.Facing, (byte) Motion.Pose, dispatcher.CurrentLogicCounter);
+        // A reused lower slot moves the chassis before the parasite.
+        // Its armor and either guard can straddle the parent's address.
+        bool scanParent = runsBeforeBody && presentAssembledBody && body.Arena is { CombatReady: true }
+            && body.Armor is { Detached: false, Alive: true } shell && shell.Health > 0;
+        if (!Motion.Retired && components != null)
+            components.Advance(Motion.Origin, Motion.Facing, (byte) Motion.Pose, dispatcher.CurrentLogicCounter,
+                scanParent ? dispatcher : null);
+        else if (scanParent)
+            body.ScanProtectedBody();
         if (components != null)
             slots?.ReservePararoidParts(this, components);
         OpenCovers(opening: true);

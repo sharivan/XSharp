@@ -73,7 +73,7 @@ def eligible_alone(p):
     return LOOKUP in q.trace
 
 
-def attack(p, request):
+def attack(p, request, slots=SLOTS):
     for tick in range(request.launch-request.walk, request.launch):
         visit(p, tick, RIGHT)
     p.put(PLAYER+51, 12)
@@ -87,7 +87,7 @@ def attack(p, request):
         energy = p.word(0x1FC4)
 
         def observe(pc):
-            if pc == SCAN and p.d in SLOTS:
+            if pc == SCAN and p.d in slots:
                 d = p.d
                 if not parts:
                     projectile.extend((*point(p,W), p.byte(W+2)))
@@ -96,7 +96,7 @@ def attack(p, request):
                 if 0 < p.byte(W+48) and hits and eligible_alone(p):
                     eligible.append(d)
             elif pc == LOOKUP:
-                if (p.d not in SLOTS or p.x != W or (p.m,p.ix,p.db) != (8,16,6) or
+                if (p.d not in slots or p.x != W or (p.m,p.ix,p.db) != (8,16,6) or
                         p.y != p.word(0x06F3A4+2*p.byte(p.d+40)) + p.byte(W+10)):
                     raise AssertionError("Unexpected response owner or column")
                 at = 0x06F3A4+p.y
@@ -123,10 +123,23 @@ def attack(p, request):
     raise AssertionError("Incomplete hook")
 
 
-def routes(image, requests):
+def routes(image, requests, *, parent_index=0):
     p = begin(image, 118)
+    slots = SLOTS
+    if parent_index:
+        # As in test_x2_pararoid_return.py, move only the initial marker.
+        # The actual allocator chooses the chassis and all seven children.
+        parent = BODY + parent_index * 64
+        records = tuple(range(BODY, 0x10D8, 64))
+        if parent not in records or p.byte(parent):
+            raise AssertionError("Expected a vacant parent slot")
+        for i in range(64):
+            a, b = p.byte(BODY+i), p.byte(parent+i)
+            p.put(BODY+i, b)
+            p.put(parent+i, a)
+        slots = records
     for tick in range(START, max(r.launch-r.walk for r in requests)+1):
         for r in requests:
             if tick == r.launch-r.walk:
-                yield r, tuple(attack(fork(p),r))
-        visit(p,tick)
+                yield r, tuple(attack(fork(p), r, slots))
+        visit(p, tick)

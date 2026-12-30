@@ -109,11 +109,49 @@ little-endian signed 32-bit integers per visit, in this order.
 * Total energy spent on that visit and armor HP before the first response.
 * Integer X and Y for the body, upper guard, armor and feet in scan order.
 
-The host samples the four final positions during emergence. A retired
-hook reports routine and phase zero. The tests separately check the
-weapon lifetime, final armor HP and energy cost. These trials leave the
-charge buildup, moving camera, later combat and recycled parent slots
-for separate controls. They do not verify a whole movie.
+A retired hook reports routine and phase zero. The tests separately
+check the weapon lifetime, final armor HP and energy cost. They do not
+verify a whole movie.
+
+## Recycled chassis and receiver order
+
+The [second approach](b164-pararoid-return.md) can allocate the
+parasite at `$0DD8` before debris frees `$0D18` for the chassis. To
+isolate allocation from player movement the CPU comparison starts
+marker 118 in each of five slots, then lets the game allocate all the
+children. Only the initial parent slot changes. The controls cover
+five positions of the body relative to the chassis and guards.
+The table gives the result of the charged release at visit 2475.
+
+| Parent | Chassis | Receiver order | Armor HP at retirement |
+| --- | --- | --- | ---: |
+| $0D18 | $0D58 | Body, upper, armor, feet | 25 |
+| $0D58 | $0D18 | Body, upper, armor, feet | 27 |
+| $0DD8 | $0D18 | Upper, body, armor, feet | 27 |
+| $0E98 | $0D18 | Upper, armor, body, feet | 23 |
+| $0F98 | $0D18 | Upper, armor, feet, body | 23 |
+
+With the parent at `$0DD8` on visit 2506, the upper guard scans at
+(4034,1973). The body has to read (4032,1973) from the chassis that
+already moved. Reading the previous position allowed one extra hit
+through and left 26 HP. With the parent at `$0E98` or `$0F98`, the armor
+at `$0E18` scans before the body and can claim the same tip. The ordinary
+shot at 2505 without a lead-in walk also changes. It misses the armor
+in the first layout, but reaches it at 2524 and retires at 2525 with
+the parent at `$0DD8`.
+
+The dispatcher now interleaves the body scan with the three linked
+receivers when the chassis runs first. It uses the center visual's
+allocated slot for the armor. This only orders weapon checks.
+The [fixture](../../../XSharp.Tests/Fixtures/Enemies/pararoid-s38-strike-chain.csv)
+covers all eight openings at `$0D18` and `$0DD8` plus three charged
+openings at each other address. That makes 25 trajectories and 908
+visits including the original 243. The engine test observes each scan
+without claiming the tip. It checks the identity and order of all four
+slots even when the same coordinates or final HP could mask a swap.
+The first and third layouts model observed allocations. The remaining
+three are controlled substitutions. Charge buildup, a moving camera
+and the later rebuild cycle remain separate checks.
 
 ## Compiled comparison
 

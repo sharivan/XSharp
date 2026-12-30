@@ -5,6 +5,7 @@ using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
@@ -19,24 +20,55 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    // Observe the queries in their actual order without consuming the tip
+    // or introducing any additional native weapon records.
+    private sealed class PararoidScanObserver : Weapon
+    {
+        public override bool BlocksWeaponSwitch => false;
+        internal List<(Enemy Target, Vector Position)> Visits { get; } = [];
+
+        internal void Observe(Player player)
+        {
+            Shooter = player;
+            Alive = true;
+        }
+
+        public override bool CanHit(Enemy enemy)
+        {
+            Visits.Add((enemy, enemy.PixelOrigin));
+            return false;
+        }
+
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
+    public static IEnumerable<object[]> PararoidChainLaunches()
+    {
+        var file = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies", "pararoid-s38-strike-chain.csv");
+        foreach (var line in File.ReadLines(file).Skip(1))
+        {
+            string[] fields = line.Split(',');
+            yield return [int.Parse(fields[0]), int.Parse(fields[1]), fields[2] == "1", int.Parse(fields[3]),
+                int.Parse(fields[4]), int.Parse(fields[5]), int.Parse(fields[6]), fields[7]];
+        }
+    }
+
     // test_x2_chain_assembly.py. One visit includes player position, gun pose, tip,
-    // routine, phase, energy debit, armor HP before damage and all four XY pairs.
+    // routine, phase, energy debit, armor HP before damage and four XY pairs in scan order.
     [Theory]
-    [InlineData(2452, true, 0, 48, 288, 30, "1BA0BCECDBACC5EFBC7E5BAE9CC0C98B921541F9789BCE9C9C831DD042AACB28")]
-    [InlineData(2475, true, 0, 48, 272, 25, "15A5C8FA72989F5A794CE653F9A6212EDBA865E0BFCA935D86041ACD4A65A3B1")]
-    [InlineData(2475, false, 0, 20, 256, 30, "7272BBC729539D2C2B8C8C45FD4ED35ED720B38ECE64447589C02D704E28D941")]
-    [InlineData(2505, false, 12, 15, 256, 25, "20AD334324B550914DBBBDE5EA4E15A9AB808E0270B3E381856A5E76F7A10C0E")]
-    [InlineData(2505, false, 6, 17, 256, 25, "9E7F40CD7707BA7752EF167D967B546C8DF63A8DD9C4C470C36A7D9C265BE50C")]
-    [InlineData(2505, false, 0, 32, 128, 30, "A0E1A9C189B551E2F19D483221AB68F35403679FA1CCA7501B9E1B3115335E4E")]
-    [InlineData(2530, true, 0, 48, 224, 28, "4992AF8CF398C31FF8E119C24D6D9E54BE7792AFDA13F6236805B057D9B5F429")]
-    [InlineData(2550, false, 18, 15, 256, 30, "393B48A1DC69A80B33B00B821C9AAE9F2AE8F470F63197F99307C2B1BEF541C6")]
-    public void PararoidScansTheMovingBodyBeforeTheArmorDuringAnEntireStrikeChain(
-        int launch, bool charged, int walk, int length, int totalCost, int finalHP, string expected)
+    [MemberData(nameof(PararoidChainLaunches))]
+    public void PararoidScansLinkedPartsInSlotOrderThroughoutTheStrikeChain(
+        int parent, int launch, bool charged, int walk, int length, int totalCost, int finalHP, string expected)
     {
         PrepareX2EncounterPlayer();
         var (body, dispatcher) = PreparePararoidEntry(true, underground: true, usePlayerPhysics: true);
         engine.CompleteGameplaySpawns();
         dispatcher.AlignLogicClock(99); // $00:CE8C increments before the first actor visit.
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        typeof(X2ActorDispatcher).GetMethod("PrepareEarlyPools", flags)!.Invoke(dispatcher, null);
+        var slots = (XSharp.Engine.Parity.ContentObjectSlotPool)typeof(X2ActorDispatcher)
+            .GetField("enemySlots", flags)!.GetValue(dispatcher)!;
+        Assert.True(slots.TryAllocateAt(body.Index, parent, out _));
         var player = engine.Player;
         engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2;
         engine.PlayerBuster = BusterProfile.X2;
@@ -62,13 +94,16 @@ public partial class CommonEnemyIntegrationTests
         }, new(p => fire(p, false)) { ChargedFire = p => fire(p, true) });
         Assert.True(engine.TryUnlockWeapon(id));
         Assert.True(engine.TrySelectWeapon(id));
+        actions[typeof(PararoidScanObserver).AssemblyQualifiedName!] = new(typeof(PararoidScanObserver)) { Called = true };
+        var observer = engine.Entities.Create<PararoidScanObserver>().Target;
+        observer.Observe(player);
 
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
-        void Position(Entity actor)
+        void Position(Vector point)
         {
-            writer.Write(actor.PixelOrigin.X.Floor());
-            writer.Write(actor.PixelOrigin.Y.Floor());
+            writer.Write(point.X.Floor());
+            writer.Write(point.Y.Floor());
         }
 
         var frame = typeof(BaseEngine).GetProperty(nameof(engine.FrameCounter))!;
@@ -89,6 +124,7 @@ public partial class CommonEnemyIntegrationTests
             int energy = engine.GetWeaponEnergy(id);
             int hp = body.Armor?.Health.Floor() ?? -1;
             byte? pose = player.CaptureX2GunPose();
+            observer.Visits.Clear();
             engine.AdvanceEntityControllers(false);
             foreach (var actor in alive) engine.CompleteEntityPostThink(actor);
             engine.AdvanceAfterCameraControllers(false);
@@ -99,18 +135,24 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(charged, tip.Charged);
             Assert.Equal(t == launch + length - 1, tip.MarkedToRemove);
             Assert.Equal(36, body.Health.Floor());
-            var limbs = engine.Entities.OfType<PararoidS38Limb>().ToDictionary(l => l.Motion.Subtype);
-            Position(player);
+            Position(player.PixelOrigin);
             writer.Write((int)pose!.Value);
-            Position(tip);
+            Position(tip.PixelOrigin);
             writer.Write(tip.MarkedToRemove ? 0 : (int)tip.Control.Snapshot.Routine);
             writer.Write(tip.MarkedToRemove ? 0 : (int)tip.Control.Snapshot.Phase);
             writer.Write(energy - engine.GetWeaponEnergy(id));
             writer.Write(hp);
-            Position(body);
-            Position(limbs[0]);
-            Position(body.Armor!);
-            Position(limbs[10]);
+            Assert.Equal(4, observer.Visits.Count);
+            var center = Assert.Single(engine.Entities.OfType<PararoidS38CenterVisual>());
+            int previous = 0;
+            foreach (var (target, position) in observer.Visits)
+            {
+                int rank = dispatcher.LinkedEnemyPriority(target == body.Armor ? center : target);
+                Assert.True(rank > previous, $"At visit {t}, priority {rank} followed {previous} out of order.");
+                previous = rank;
+                Assert.Equal(position, target.PixelOrigin);
+                Position(position);
+            }
         }
         Assert.Equal(finalHP, body.Armor!.Health.Floor());
         Assert.Equal(totalCost, initial - engine.GetWeaponEnergy(id));

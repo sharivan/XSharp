@@ -1,4 +1,5 @@
 """B167. Elective X2 USA Strike Chain visits against Pararoid-S38 marker 118."""
+import csv
 import hashlib
 import os
 import struct
@@ -21,12 +22,17 @@ INNER, EDGE, FOOT = n.Attack(2505, False, 6), n.Attack(2505, False, 12), n.Attac
 REQUESTS = UPPER, MIDDLE, LOWER, CAP, MISS, INNER, EDGE, FOOT
 
 
+def armor_health(row):
+    armor, = (p for p in row.parts if p.descriptor == 0xC3C5)
+    return armor.health & 127
+
+
 def run_signature(rows):
     """Integer states at the scan and at the end of the weapon pass, in visit order."""
     digest = hashlib.sha256()
     for row in rows:
         sample = (*row.player, row.pose, *row.tip, row.routine, row.phase, row.debit,
-                  row.parts[2].health & 127, *(v for p in row.parts for v in (p.x, p.y)))
+                  armor_health(row), *(v for p in row.parts for v in (p.x, p.y)))
         digest.update(struct.pack("<17i", *sample))
     return digest.hexdigest().upper()
 
@@ -95,25 +101,56 @@ class ChainAssembly(unittest.TestCase):
             self.assertEqual(rows[-1].routine, 0)
 
     def test_engine_controller_signatures_and_middle_return(self):
-        # X2PararoidWeaponPassTests exercises the same route with physics,
-        # attachments and projectile control running together.
-        expected = {
-            n.Attack(2452, True, 0): "1BA0BCECDBACC5EFBC7E5BAE9CC0C98B921541F9789BCE9C9C831DD042AACB28",
-            n.Attack(2475, True, 0): "15A5C8FA72989F5A794CE653F9A6212EDBA865E0BFCA935D86041ACD4A65A3B1",
-            n.Attack(2475, False, 0): "7272BBC729539D2C2B8C8C45FD4ED35ED720B38ECE64447589C02D704E28D941",
-            n.Attack(2505, False, 12): "20AD334324B550914DBBBDE5EA4E15A9AB808E0270B3E381856A5E76F7A10C0E",
-            n.Attack(2505, False, 6): "9E7F40CD7707BA7752EF167D967B546C8DF63A8DD9C4C470C36A7D9C265BE50C",
-            n.Attack(2505, False, 0): "A0E1A9C189B551E2F19D483221AB68F35403679FA1CCA7501B9E1B3115335E4E",
-            n.Attack(2530, True, 0): "4992AF8CF398C31FF8E119C24D6D9E54BE7792AFDA13F6236805B057D9B5F429",
-            n.Attack(2550, False, 18): "393B48A1DC69A80B33B00B821C9AAE9F2AE8F470F63197F99307C2B1BEF541C6",
+        # The host reads this same fixture. No actor coordinates or saved
+        # states from a reference pass are supplied to either controller.
+        root = Path(__file__).resolve().parents[2]
+        fixture = root / "XSharp.Tests/Fixtures/Enemies/pararoid-s38-strike-chain.csv"
+        with fixture.open(encoding="ascii", newline="") as stream:
+            readings = list(csv.DictReader(stream))
+        expected = {}
+        for row in readings:
+            req = n.Attack(int(row["launch"]), bool(int(row["charged"])), int(row["walk"]))
+            key = int(row["parentIndex"]), req
+            self.assertNotIn(key, expected)
+            expected[key] = (int(row["length"]), int(row["energy"]), int(row["armor"]), row["sha256"])
+        self.assertEqual(len(expected), 25)
+
+        # Different first-free records put the body before, between or after
+        # the upper guard, center and feet. The first order is the old setup.
+        indices = {
+            0: (0x0D18, 0x0D98, 0x0E58, 0x0F18),
+            1: (0x0D58, 0x0D98, 0x0E58, 0x0F18),
+            3: (0x0D58, 0x0DD8, 0x0E58, 0x0F18),
+            6: (0x0D58, 0x0E18, 0x0E98, 0x0F18),
+            10: (0x0D58, 0x0E18, 0x0ED8, 0x0F98),
         }
-        self.assertEqual({k: run_signature(v) for k, v in self.data.items()}, expected)
-        turn = next(r for r in self.data[MIDDLE] if r.tick == 2506)
-        self.assertEqual(turn.incoming, (4026, 1964))
-        self.assertEqual([(p.x, p.y) for p in turn.parts],
-                         [(4032, 1973)] * 2 + [(4034, 1972)] * 2)
-        self.assertEqual(turn.eligible, (n.BODY, n.CENTER))
-        self.assertEqual(turn.hits[0].slot, n.BODY)
+        self.assertEqual(len(self.data), len(REQUESTS))
+        for parent, order in indices.items():
+            requests = REQUESTS if parent in (0, 3) else (UPPER, MIDDLE, LOWER)
+            data = self.data if not parent else dict(n.routes(load_game("X2"), requests, parent_index=parent))
+            for req in requests:
+                rows = data[req]
+                self.assertEqual((len(rows), sum(r.debit for r in rows), armor_health(rows[-1]),
+                                  run_signature(rows)), expected[parent, req], (parent, req))
+                for r in rows:
+                    self.assertEqual(tuple(p.slot for p in r.parts), order)
+                    self.assertEqual(next(p.slot for p in r.parts if p.descriptor == 0xC33E),
+                                     0x0D18 + 64 * parent)
+                    self.assertEqual(tuple(h.slot for h in r.hits), r.eligible[:1])
+            turn = next(r for r in data[MIDDLE] if r.tick == 2506)
+            self.assertEqual(turn.incoming, (4026, 1964))
+            if parent == 0:
+                self.assertEqual([(p.x, p.y) for p in turn.parts],
+                                 [(4032, 1973)] * 2 + [(4034, 1972)] * 2)
+                self.assertEqual(turn.eligible, (n.BODY, n.CENTER))
+            elif parent == 3:
+                self.assertEqual([(p.x, p.y) for p in turn.parts],
+                                 [(4034, 1973)] + [(4032, 1973)] * 3)
+                self.assertEqual(turn.eligible, (0x0DD8, n.CENTER))
+                self.assertEqual(data[MISS][-2].hits[0].slot, n.CENTER)
+                self.assertEqual(armor_health(data[MISS][-1]), 25)
+            elif parent >= 6:
+                self.assertEqual(turn.eligible, (0x0E18, 0x0D18 + 64 * parent))
 
     def test_normal_stroke_walk_and_miss(self):
         for req, length, first, hit in (

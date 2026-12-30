@@ -71,7 +71,10 @@ internal sealed class PararoidS38Components : Entity
         actor.Velocity = (0, motion.FallSpeed);
     }
 
-    internal void Advance(Vector origin, Direction facing, byte pose, byte tick = 0)
+    internal void Advance(Vector origin, Direction facing, byte pose, byte tick = 0) =>
+        Advance(origin, facing, pose, tick, null);
+
+    internal void Advance(Vector origin, Direction facing, byte pose, byte tick, X2ActorDispatcher? pendingParent)
     {
         if (Chassis?.Target?.Body?.Target is not { MarkedToRemove: false } body)
         {
@@ -135,19 +138,34 @@ internal sealed class PararoidS38Components : Entity
                     limb.Visible = PararoidS38.RequestsDraw(limb.Origin);
             }
         }
-        // $0D98, $0E58, $0F18. The upper guard reads history, while
-        // the center and feet use the position reached on this visit.
+        var center = Engine.Entities.OfType<PararoidS38CenterVisual>()
+            .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Components.Target == this);
+        // $00:D1C1 visits ascending slots. The seven children were
+        // allocated in order, but a recycled chassis can leave the body
+        // between them. The armor uses the center visual's slot.
+        int bodyPriority = pendingParent?.LinkedEnemyPriority(body) ?? 0;
+        void ScanParentBefore(Sprite? part)
+        {
+            if (pendingParent == null || part == null || pendingParent.LinkedEnemyPriority(part) < bodyPriority)
+                return;
+            body.ScanProtectedBody();
+            pendingParent = null;
+        }
+
+        ScanParentBefore(upper);
         PararoidS38.ScanAssemblyWeapon(upper);
+        ScanParentBefore(center);
         if (active && receiver is { Detached: false })
         {
             receiver.Origin = origin;
             receiver.Direction = facing;
             PararoidS38.ScanAssemblyWeapon(receiver);
         }
+        ScanParentBefore(feet);
         PararoidS38.ScanAssemblyWeapon(feet);
+        if (pendingParent != null)
+            body.ScanProtectedBody();
         previousPose = pose;
-        var center = Engine.Entities.OfType<PararoidS38CenterVisual>()
-            .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Components.Target == this);
         if (center == null && Engine.Entities.Count < Consts.MAX_ENTITIES)
         {
             center = Engine.Entities.Create<PararoidS38CenterVisual>().Target;
