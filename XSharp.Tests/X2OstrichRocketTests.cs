@@ -226,7 +226,7 @@ public sealed partial class LadderGapPhysicsTests
         // $08:CC7F preserves the low byte and initially resolves at most
         // the downward speed. Subsequent support visits finish the snap.
         Assert.Equal(4987.5 + System.Math.Max(0, penetration - velocity), (double)player.Hitbox.Bottom);
-        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        Assert.Equal(new Vector(0, velocity), player.Velocity);
         Assert.Equal(dx < 0 ? Direction.RIGHT : Direction.LEFT, player.Direction);
         var contact = Assert.IsAssignableFrom<IPlayerSolidContactSource>(rocket);
         Assert.Equal(Direction.DOWN, contact.GetPlayerSolidContact(player).BlockingSides);
@@ -244,7 +244,8 @@ public sealed partial class LadderGapPhysicsTests
             int x = player.PixelOrigin.X.Floor() - engine.Camera.Left.Floor();
             for (int i = 8; i < 511 + 64; i++) Step();
             Assert.Equal(OverdriveRocketControl.State.Falling, rocket.Control.Mode);
-            Assert.Equal(new Vector(5984 + x, 96), player.Origin);
+            Assert.Equal(new Vector(5984 + x, 96.5), player.Origin);
+            Assert.Equal(new Vector(0, velocity), player.Velocity);
             Assert.Same(player, engine.Camera.FocusOn);
         }
         else
@@ -254,8 +255,21 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(Direction.NONE, contact.GetPlayerSolidContact(player).BlockingSides);
         if (dx < 0)
         {
+            // This fixture dispatches individual actors. Complete the new
+            // control source in the object pass, just as for the rocket.
+            var descent = Assert.Single(engine.spawnedEntities, actor => actor is IPlayerControlSource && actor != rocket);
+            descent.NotifySpawn();
+            descent.PostSpawn();
+            Assert.Same(descent, engine.GetPlayerControlSource(player));
+            for (int i = 0; i < 2; i++)
+            {
+                player.Tick(Keys.NONE, true);
+                Assert.True(player.Standing);
+                Assert.Equal(new Vector(0, velocity), player.Velocity);
+            }
             player.Tick(Keys.NONE, true);
             Assert.True(player.Falling);
+            Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         }
     }
 }

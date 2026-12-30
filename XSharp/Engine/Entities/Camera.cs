@@ -556,6 +556,12 @@ public class Camera : Entity
         // X2 $00:DE41 saves the preceding published scroll. The next
         // $00:E104 pulse follows clamping, before $00:DC59 scans columns.
         PreviousScroll = EventScroll;
+        // X2 $00:DE45 saves the Y already written by $00:E135..E15C.
+        // Both the focus window and the speed cap start at that scroll.
+        // Consume the preceding pulse once, before sampling the new one.
+        if (x2EventPulse.Y != 0 && Engine.CurrentGame == Content.OriginalGame.X2 &&
+            FocusOn is Player { Physics: MegaManX2PhysicsProfile, NoClip: false, CrossingBossDoor: false })
+            SetOrigin(Origin + x2EventPulse.YVector, false);
         x2EventPulse = Engine.X2EventCameraPulse();
         if (Engine.CurrentGame == Content.OriginalGame.X1)
         {

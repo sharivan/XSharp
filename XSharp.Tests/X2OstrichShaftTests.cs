@@ -1,3 +1,5 @@
+using System.IO;
+using System.Security.Cryptography;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
@@ -111,11 +113,34 @@ public sealed class X2OstrichShaftTests
         Assert.True(engine.TrySelectWeapon(BaseEngine.CrystalHunterWeaponId));
         var tip = Assert.Single(engine.Entities.OfType<OverdriveRocketNose>());
         int offset = player.Origin.X.Floor() - camera.Left.Floor();
+        var fractions = player.Origin - player.PixelOrigin;
+        var impact = player.Velocity.YVector;
+        Assert.True(impact.Y > 0);
+        // $09CC at boarding on the checkpoint-two reference route.
+        X2EnemyFactories.EnsureDispatcher(engine).AlignLogicClock(80);
+        using var samples = new MemoryStream();
+        using var capture = new BinaryWriter(samples);
         for (int tick = 1; tick < 695; tick++)
         {
             var before = player.PixelOrigin;
             stage.Tick();
             Assert.False(boss.Alive);
+            Assert.Equal(impact, player.Velocity);
+            if (tick == 1)
+                Assert.True(player.Standing);
+            if (tick >= 120)
+            {
+                // The two shoulder offsets share a vertical program. Compare
+                // $09E0, $1E60, $1E7C and the live $00:E135 pulse every visit.
+                var scroll = engine.ObserveForegroundScroll();
+                Assert.Equal(scroll, camera.EventScroll);
+                capture.Write((ushort)player.PixelOrigin.Y.Floor());
+                capture.Write((ushort)scroll.Y.Floor());
+                capture.Write((ushort)camera.PreviousScroll.Y.Floor());
+                capture.Write((byte)rocket.CameraShakeOffset.Y.Floor());
+                if (tick == 299)
+                    Assert.Equal(-3, (player.PixelOrigin.Y - scroll.Y).Floor());
+            }
             if (tick == 120)
                 Assert.Equal(BaseEngine.CrystalHunterWeaponId, engine.SelectedSpecialWeapon?.Id);
             if (tick == 121)
@@ -139,13 +164,17 @@ public sealed class X2OstrichShaftTests
                 }
             }
         }
+        Assert.Equal("FA984D3AFD755B5DECB483218A86EC7149543B7E469B3B0C4838C688BBE154B7",
+            Convert.ToHexString(SHA256.HashData(samples.ToArray())));
         Assert.Equal(Flight.Whitening, control.Mode);
         Assert.Equal(2, engine.CurrentCheckpoint.Point);
         stage.Tick();
         Assert.Equal(Flight.Falling, control.Mode);
         Assert.Equal(1, engine.CurrentCheckpoint.Point);
         Assert.Equal(2, engine.Palette);
-        Assert.Equal(new Vector(5984 + offset, 96), player.Origin);
+        var arrival = new Vector(5984 + offset, 96) + fractions;
+        Assert.Equal(arrival, player.Origin);
+        Assert.Equal(impact, player.Velocity);
         Assert.False(player.Static);
         Assert.False(player.InputLocked);
         var bounds = Assert.Single(engine.Entities.OfType<NativeCameraBoundsController>());
@@ -153,12 +182,50 @@ public sealed class X2OstrichShaftTests
         Assert.InRange(bounds.EffectiveBounds.MinX, 0, 6048);
         Assert.InRange(camera.Left.Floor(), 5976, 5992);
 
-        // The next player pass used to clamp X back into the silo at 7688.
-        stage.Tick();
-        Assert.Equal(5984 + offset, player.Origin.X.Floor());
-        Drive(stage, Keys.NONE, 180, () => boss.Alive);
-        Assert.False(player.Landed);
-        Assert.Equal(Ostrich.AwaitPlayer, boss.Control.Mode);
+        // A held pad used to let X jump and shoot behind the white screen,
+        // overshoot the arena and miss the checkpoint-three encounter.
+        var held = limited ? Keys.RIGHT | Keys.JUMP | Keys.DASH | Keys.SHOT : Keys.NONE;
+        bool sawBoss = false;
+        int distance = 0;
+        for (int tick = 696; tick <= 861; tick++)
+        {
+            stage.Tick(held);
+            Assert.Equal(arrival.X, player.Origin.X);
+            Assert.Equal(0, player.shots);
+            Assert.False(player.Shooting);
+            if (tick <= 697)
+            {
+                Assert.True(player.Standing);
+                Assert.Equal(impact, player.Velocity);
+                Assert.Equal(arrival, player.Origin);
+            }
+            else if (!player.Landed)
+            {
+                int speed = (tick - 698) * 64;
+                distance += System.Math.Min(1472, speed);
+                Assert.Equal(arrival.Y + XSharp.Math.Fixed.FixedSingle.FromSubpixels(distance), player.Origin.Y);
+                Assert.Equal(System.Math.Min(1408, speed), player.Velocity.Y.RawValue >> 8);
+                Assert.True(player.Falling);
+            }
+            if (tick < 861)
+                Assert.False(player.Landed);
+            if (boss.Alive)
+            {
+                sawBoss = true;
+                Assert.Equal(Ostrich.AwaitPlayer, boss.Control.Mode);
+                Assert.Equal(1, engine.CurrentCheckpoint.Point);
+            }
+        }
+        Assert.True(sawBoss);
+        Assert.True(player.Landed);
+        Assert.True(player.Falling);
+        Assert.Equal(975 + fractions.Y, player.Origin.Y);
+        Assert.Equal(1408, player.Velocity.Y.RawValue >> 8);
+        Assert.Equal(11, engine.ObjectTile);
+        stage.Tick(held);
+        Assert.True(player.Standing);
+        Assert.True(player.InputLocked);
+        Assert.Equal(0, engine.ObjectTile);
         Assert.Equal(1, engine.CurrentCheckpoint.Point);
         Drive(stage, Keys.NONE, 120, () => boss.Control.Mode == Ostrich.Approach);
         Assert.True(player.Landed);
@@ -166,6 +233,8 @@ public sealed class X2OstrichShaftTests
         Assert.Equal(new Vector(6048, 792), camera.LeftTop);
         Assert.Contains(engine.Entities.OfType<X2OstrichBands>(), b => b.Alive && b.ControlsBackground);
         Assert.Equal(3, engine.CurrentCheckpoint.Point);
+        Assert.Equal(0, engine.ObjectTile);
+        Assert.Equal(2, engine.Palette);
         Drive(stage, Keys.NONE, 600, () => !player.InputLocked);
         Assert.True(engine.BossBattle);
         Assert.Equal(Flight.Finished, control.Mode);

@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -58,6 +59,40 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(source.Frame.Velocity, player.Velocity);
         Assert.Equal(previous, player.LastVelocity);
         Assert.Equal(PlayerState.FALL, player.State);
+    }
+
+    [Theory]
+    [InlineData(true, 5, true)]
+    [InlineData(true, 6, false)]
+    [InlineData(false, 5, false)]
+    [InlineData(false, 1, false)]
+    public void X2WaitKeepsTheFootProbeWhenItsSupportDisappears(bool hadSupport, int gap, bool lands)
+    {
+        var player = SolidPlayer("x2");
+        for (int x = 240; x <= 272; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 272), CollisionData.SOLID);
+        player.Origin = (256.25, 255.375 - gap - 5);
+        player.Velocity = (0, 4.75);
+        var wait = new X2PlayerWaitControl();
+        if (hadSupport)
+        {
+            wait.Advance(new(true, 0, 0, 1408));
+            wait.Advance(new(false, 0, 0, 1408));
+        }
+        wait.Advance(new(false, 0, 0, 1408));
+        var restored = new X2PlayerWaitControl();
+        restored.Restore(wait.Snapshot);
+        var source = SceneSource(X2PlayerWaitAdapter.Advance(player, restored));
+        Assert.Equal(new Vector(0, 5), source.Frame.Motion);
+
+        player.Tick(Keys.RIGHT | Keys.JUMP);
+        Assert.Equal(new Vector(256.25, lands ? 255.375 : 255.375 - gap), player.Origin);
+        Assert.Equal(lands, player.Landed);
+        Assert.True(player.Falling);
+        Assert.Equal(new Vector(0, 5), player.Velocity);
+        source.Frame = X2PlayerWaitAdapter.Advance(player, restored);
+        player.Tick(Keys.NONE);
+        Assert.Equal(lands, player.Standing);
     }
 
     [Fact]

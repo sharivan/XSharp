@@ -26,7 +26,10 @@ public static class X2PlayerWaitAdapter
             player.EndFiringPose();
         return new(new(FixedSingle.FromSubpixels(step.VelocityX), FixedSingle.FromSubpixels(step.VelocityY)),
             new(FixedSingle.FromSubpixels(step.MotionX), FixedSingle.FromSubpixels(step.MotionY)),
-            step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement, step.ResetMovement ? 0 : -1);
+            step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement, step.ResetMovement ? 0 : -1)
+        {
+            ProbeFromSupport = wait.Snapshot.FellFromSupport
+        };
     }
 
     public static void Precache(BaseEngine engine)

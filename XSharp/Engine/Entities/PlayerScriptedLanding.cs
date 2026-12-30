@@ -5,13 +5,16 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     /// <summary>A moving support has resolved X's feet after the player pass
-    /// and taken over movement. Let normal landing select and time the pose.</summary>
+    /// and taken over movement. Action $1E holds the incoming vertical
+    /// speed separately from the stationary ground displacement.</summary>
     public void BeginScriptedLanding(Direction facing)
     {
+        var stored = Velocity.YVector;
         Direction = facing;
         Velocity = Vector.NULL_VECTOR;
         WasLanded = true;
         OnLanded();
+        Velocity = stored;
     }
 
     /// <summary>$08:B3C1 discards the weapon selection, queued shots

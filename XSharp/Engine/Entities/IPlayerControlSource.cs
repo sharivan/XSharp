@@ -18,4 +18,7 @@ public interface IPlayerControlSource
 /// <param name="AnimationStart">Zero restarts the pose; minus one retains the
 /// player's animation clock for a continuing action.</param>
 public readonly record struct PlayerControlFrame(Vector Velocity, Vector Motion,
-    PlayerState Pose, bool ResetMovement = false, int AnimationStart = 0);
+    PlayerState Pose, bool ResetMovement = false, int AnimationStart = 0)
+{
+    internal bool ProbeFromSupport { get; init; }
+}

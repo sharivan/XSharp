@@ -1,6 +1,8 @@
 """X2 USA Overdrive Rocket probes."""
 
+import hashlib
 import os
+import struct
 from pathlib import Path
 import sys
 import unittest
@@ -60,7 +62,7 @@ def rocket_whiten_samples(image, first_tick=1):
     return rows
 
 
-def rocket_player_samples(image, count=331, *, shoulder=None):
+def rocket_player_samples(image, count=331, *, shoulder=None, descent_pad=None):
     """Stage 7 terrain and ordinary $00:CE73 calls after an isolated boarding visit.
 
     Start with no other level records. Player and camera bounds are fixture inputs.
@@ -85,16 +87,36 @@ def rocket_player_samples(image, count=331, *, shoulder=None):
     update(p, 35)
     for address, value in ((0x1E66, 7680), (0x1E68, 7680), (0x1E6C, 4864)):
         p.put(address, value, 2)
+    if descent_pad is not None:
+        # Checkpoint two, left shoulder. The scheduler advances $09CC
+        # itself. Leave the shaft's upper limit open for this isolated
+        # camera pass. The comparison starts after the countdown.
+        for address, value in ((0x1E60, 4858), (0x1E62, 2), (0x1E64, 8), (0x1E6A, 0),
+                               (0x1E6E, 7680), (0x1E70, 7680), (0x1E78, 0), (0x1E7E, 4864),
+                               (0x1E80, 96), (0x1E82, 128), (0x1E84, 128), (0x1E86, 128),
+                               (0x09F4, 0xFCC0)):
+            p.put(address, value, 2)
+        for address, value in ((0x09DC, 54), (0x09DF, 47), (0x1E8A, 119), (0x1E95, 128), (0x09CC, 80)):
+            p.put(address, value)
+        p.d = 0
+        p.run(0x82A7, stop={0x82B4})  # default bindings
     for visit in range(1, count + 1):
         for address in (0x09D3, 0xE9, 0xEA, 0xA4, 0x1F38):
             p.put(address, 0)
         p.p = M | X
-        p.run(0x00CE73, limit=18000)
+        if descent_pad is not None and visit >= 696:
+            p.put(0xA8, descent_pad, 2)
+            p.run(0x98EE, stop={0x98F6})
+        p.run(0x00CE73, limit=25000)
         if shoulder is not None and visit == 119:
             p.put(0xA0B, 4)
             p.put(0xA66, 0x0404, 2)
         active = next((s for s in range(0x10D8, 0x1318, 64) if p.byte(s)), 0x10D8)
-        yield dict(visit=visit, hitPhase=p.byte(active + 1), hitX=p.word(active + 5), hitY=p.word(active + 8),
+        pulse = p.byte(0x1E93) if p.byte(0x1E8A) and not p.byte(0x1E95) & 128 else 0
+        yield dict(previousY=p.word(0x1E7C), pulse=pulse, logic=p.byte(0x09CC),
+                   lowY=p.byte(0x09DF), lowX=p.byte(0x09DC), upward=p.word(0x09F4),
+                   white=p.byte(0xCB) & 31, shake=p.byte(0x1E8A),
+                   visit=visit, hitPhase=p.byte(active + 1), hitX=p.word(active + 5), hitY=p.word(active + 8),
                    selection=p.byte(0xA0B), stock=p.word(0xA66), noseHP=p.byte(D + 39) & 127,
                    image=p.byte(0x9EF) & 127, poseTimer=p.byte(0xA28), rocket=p.byte(D + 2), player=p.word(0x09DA), command=p.byte(0x0A7B),
                    timer=p.byte(0x0A63), held=p.word(0x0A0E), pressed=p.word(0x0A12),
@@ -288,6 +310,51 @@ class X2Bank01Rocket(unittest.TestCase):
                 self.assertEqual(row["noseHP"], 127 - 3 * remaining)
                 self.assertEqual(row["hitPhase"], 8 if remaining else 6, (x, i))
             self.assertEqual((rows[331]["live"], rows[331]["image"], rows[332]["image"]), (0, 49, 0))
+
+    def test_cde2_wait_keeps_the_six_pixel_probe_after_losing_support(self):
+        # $00:CF12 enables the player probe. $08:A761 cleared +$2F
+        # on the pad. The subsequent air setup does not set it again.
+        p = foreground(self.image, 7)
+        p.d = 0x09D8
+        for offset, value in ((5, 6088), (34, 6088), (32, 0xA153), (28, -1408 & 0xFFFF)):
+            p.put(p.d + offset, value, 2)
+        for active, air, gap, lands in ((128, 0, 6, False), (128, 0, 5, True),
+                                        (128, 8, 5, False), (0, 0, 5, False), (0, 0, 3, True)):
+            y = 975 - gap
+            p.put(0x1F2E, active)
+            p.put(p.d + 47, air)
+            p.put(p.d + 7, 47)
+            p.put(p.d + 8, y, 2)
+            p.put(p.d + 36, y - 5, 2)
+            p.run(0x08CD5E)
+            self.assertEqual((p.word(p.d + 8), p.byte(p.d + 7), p.byte(p.d + 43) & 4),
+                             (975 if lands else y, 47, 4 if lands else 0), (active, air, gap))
+            self.assertEqual(0x08D261 in p.trace, lands)
+
+    def test_de41_tracks_from_last_pulse_and_a73e_survives_transfer(self):
+        # The paired BSNES recordings had no input after boarding. Deliberately
+        # hold Right+B+A+Y from the first player visit in the new sector.
+        flight = hashlib.sha256()
+        arrival = hashlib.sha256()
+        for r in rocket_player_samples(self.image, 862, shoulder=7784, descent_pad=0xC180):
+            t = r["visit"]
+            if t < 120:
+                continue
+            camera = struct.pack("<HHHB", r["playerY"], r["cameraY"], r["previousY"], r["pulse"])
+            if t < 695:
+                flight.update(camera)
+            arrival.update(camera)
+            arrival.update(struct.pack("<BBHHBBBHB", r["logic"], r["lowY"], r["upward"], r["player"],
+                                       r["white"], r["shake"], r["image"], r["playerX"], r["lowX"]))
+            if t == 299:
+                self.assertEqual(r["playerY"] - r["cameraY"], -3)
+            if t >= 696:
+                self.assertEqual((r["held"], r["pressed"]), (0xC180, 0xC180 if t == 696 else 0), t)
+                self.assertEqual((r["request"], r["live"], r["playerX"]), (0, 0, 6088), t)
+                action = 0x001E if t == 697 else 0x021E if 698 <= t <= 861 else 0x041E
+                self.assertEqual(r["player"], action, t)
+        self.assertEqual(flight.hexdigest(), "fa984d3afd755b5decb483218a86ec7149543b7e469b3b0c4838c688bbe154b7")
+        self.assertEqual(arrival.hexdigest(), "cdd7e311be23759463ebb6311f2265335f3f1b9f2c8ccc1a8a3f7299a442b5f8")
 
     def test_cbad_launch_flight_current_contact_transfer_and_cleanup(self):
         p = self.prepare()

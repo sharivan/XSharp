@@ -7,6 +7,7 @@ public partial class Player
     private bool sceneControlPrepared;
     private Vector sceneControlMotion;
     private PlayerState sceneControlPose;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool sceneProbeFromSupport;
     private Vector? capsuleFloorPosition;
 
     internal bool HasFloorContact => doorLanding && doorFloorReached || HasSolidContact(Direction.DOWN) ||
@@ -28,6 +29,7 @@ public partial class Player
     {
         if (NoClip || spawning || teleporting || Dying || TakingDamage ||
             Engine.GetPlayerControlSource(this) is not { } source) return false;
+        sceneProbeFromSupport = false;
         if (Engine.Paused)
         {
             sceneControlPrepared = true;
@@ -48,6 +50,7 @@ public partial class Player
         sceneControlPrepared = true;
         sceneControlMotion = frame.Motion;
         sceneControlPose = frame.Pose;
+        sceneProbeFromSupport = frame.ProbeFromSupport;
         capsuleFloorPosition = source is Objects.X1CapsulePlayerScene { Phase: Objects.X1CapsulePlayerScene.ScenePhase.Waiting }
             && frame.Pose == PlayerState.STAND && frame.Motion == Vector.NULL_VECTOR ? Origin : null;
         Velocity = frame.Velocity;
@@ -64,6 +67,13 @@ public partial class Player
         var previous = LastVelocity;
         var before = Origin;
         base.DoPhysics();
+        // $00:CF12 marks the player sweep. With +$2F clear, $08:CDE4
+        // adds six to the foot offset. The down collider already includes
+        // the first pixel. A fresh wait entered in mid-jump has no extension.
+        if (sceneProbeFromSupport && sceneControlPose == PlayerState.FALL &&
+            Physics is MegaManX2PhysicsProfile && !HasSolidContact(Direction.DOWN) &&
+            !(CheckCollisionWithSolidSprites && SpriteCollider.Landed))
+            ResolveExtendedFloorSnap(Physics.WallSlideFloorSnapDistance - 1);
         // X2 $08:9499 still visits the water controller after a scripted
         // player dispatch, including a stationary gate wait.
         if (Physics is MegaManX2PhysicsProfile && Engine.CurrentGame == Content.OriginalGame.X2)

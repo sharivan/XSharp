@@ -1,3 +1,4 @@
+using System.Linq;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
@@ -121,7 +122,9 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
 
         if (Control.Mode == Body.State.AwaitPlayer)
         {
-            if (!player.Landed || player.NoClip || player.InputLocked || player.PlayerSpawning ||
+            // $08:E722 reads the previous contact. During the rocket
+            // fall X first touches down in $1E/02, then stands in $1E/04.
+            if (!player.Landed || player.Falling || player.NoClip || player.InputLocked || player.PlayerSpawning ||
                 player.CrossingBossDoor || !TryBeginPlacedEncounter(Rematch))
                 return;
         }
@@ -135,6 +138,11 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
         switch (result.Room)
         {
             case Body.Request.LockPlayer:
+                // $08:E740 requests group zero before the room-ready checks.
+                // The rematch keeps its own load set.
+                if (!Rematch && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 7 &&
+                    Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(Engine.CurrentResourceState with { ObjectTile = 0 }) == true)
+                    Engine.ObjectTile = 0;
                 player.InputLocked = true;
                 player.Invincible = true;
                 player.StopMoving();

@@ -4902,9 +4902,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         PlaySound("X Land");
     }
 
-    private void ResolveWallSlideFloorSnap()
+    private void ResolveWallSlideFloorSnap() => ResolveExtendedFloorSnap(Physics.WallSlideFloorSnapDistance);
+
+    private void ResolveExtendedFloorSnap(int distance)
     {
-        if (Physics.WallSlideFloorSnapDistance == 0 || !UsesOriginalFloorTiming ||
+        if (distance <= 0 || !UsesOriginalFloorTiming ||
             !CheckCollisionWithWorld || Static || NoClip || TakingDamage || Dying)
             return;
         // $08:BA57 clears $2F on slide entry. During the player collision phase,
@@ -4921,7 +4923,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 WasLanded = true;
             return;
         }
-        collider.Translate((0, Physics.WallSlideFloorSnapDistance));
+        collider.Translate((0, distance));
         if ((collider.LandedOnBlock && Physics.DeferFlatFloorContact ||
             collider.LandedOnTopLadder && Physics.DeferTopLadderContact) && collider.AdjustOnTheFloor(MAP_SIZE))
         {

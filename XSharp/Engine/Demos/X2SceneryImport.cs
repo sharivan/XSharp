@@ -92,9 +92,9 @@ public abstract partial class BaseEngine
         if (visit == 2) AdvanceX2OpeningScenery();
     }
 
-    // $00:E104 updates the foreground before the column scan. Gator's
-    // $16 scenery, crystal impacts and chassis landings write it. Visual effects
-    // must not admit an event or advance the logical tracking camera.
+    // $00:E104/E135 update the foreground before the column scan. Gator's
+    // $16 scenery, crystal impacts, chassis landings and the rocket use the
+    // native scroll registers. Ordinary visual effects stay out of this pass.
     internal Vector X2EventCameraPulse()
     {
         if (CurrentGame != OriginalGame.X2 || Editing || aliveEntities is null)

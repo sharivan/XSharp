@@ -11,7 +11,7 @@ public sealed class X2PlayerWaitControl
 {
     public enum Phase { Pending, Air, Grounded, Reinitialize, Done }
     [Serializable]
-    public readonly record struct State(Phase Phase, int Entry, byte Remaining);
+    public readonly record struct State(Phase Phase, int Entry, byte Remaining, bool FellFromSupport = false);
     public readonly record struct Input(bool Floor, short VelocityX, short VelocityY, short TerminalSpeed, byte HorizontalDeceleration = 0);
     public readonly record struct Update(short VelocityX, short VelocityY, short MotionX, short MotionY,
         bool GroundPose, byte Image, bool ResetMovement = false);
@@ -32,8 +32,11 @@ public sealed class X2PlayerWaitControl
             case Phase.Done: return default;
             case Phase.Pending:
             case Phase.Reinitialize:
+                // $08:A765 clears +$2F on support. Re-entering $1E in air
+                // after support loss keeps it clear for the final map probe.
                 state = new(input.Floor ? Phase.Grounded : Phase.Air, 0,
-                    (input.Floor ? X2CapsulePlayerData.Ground : X2CapsulePlayerData.Air)[0].Duration);
+                    (input.Floor ? X2CapsulePlayerData.Ground : X2CapsulePlayerData.Air)[0].Duration,
+                    !input.Floor && state.Phase == Phase.Reinitialize);
                 return new(input.Floor ? input.VelocityX : (short)0, input.Floor ? input.VelocityY : (short)0,
                     0, 0, input.Floor, Image, ResetMovement: true);
             case Phase.Air:
@@ -74,7 +77,8 @@ public sealed class X2PlayerWaitControl
                 value.Remaining >= 1 && value.Remaining <= script[value.Entry].Duration,
             _ => false
         };
-        if (!valid) throw new ArgumentException("Invalid X2 player wait state.", nameof(value));
+        if (!valid || value.FellFromSupport && value.Phase != Phase.Air)
+            throw new ArgumentException("Invalid X2 player wait state.", nameof(value));
         state = value;
     }
 }

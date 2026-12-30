@@ -10,6 +10,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Math.Geometry;
@@ -26,12 +27,15 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     [XSharp.Serialization.NamedSnapshotOnly] private byte actionTimer;
 
     bool IPlayerControlSource.ControlsPlayer(Player player) =>
-        attached && action != LaunchAction.None && player == Engine.Player;
+        attached && player == Engine.Player;
 
     PlayerControlFrame IPlayerControlSource.AdvancePlayerControl(Player player)
     {
         // $08:DD43 posts $C0 during the object pass. The player starts
         // $40 next update, before weapon allocation and rocket movement.
+        // The muzzle pose uses the ordinary standing animation, which
+        // normally stops the player. $40 retains the landing speed.
+        var stored = player.Velocity;
         switch (action)
         {
             case LaunchAction.Start:
@@ -55,7 +59,7 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
                 action = LaunchAction.None;
                 break;
         }
-        return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, AnimationStart: -1);
+        return new(stored, Vector.NULL_VECTOR, PlayerState.STAND, AnimationStart: -1);
     }
 
     private EntityReference<OverdriveRocketNose> nose;
@@ -63,6 +67,7 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     private bool attached, wasInvincible, wasStatic, fixedLeft;
     [XSharp.Serialization.NamedSnapshotOnly] private Direction contact, wall;
     // $01:CB86, CBF8 and CC26 call $08:DFA9, which sets bit 1 of $1E88.
+    public bool PublishesEventScroll => true;
     public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(0, shake.Offset);
     public bool ControlsBackground => Control.Mode is >= Phase.Preparing and <= Phase.Whitening;
@@ -79,6 +84,7 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     internal static void Precache()
     {
         Engine.PrecacheEntityAssets<OverdriveRocketNose>();
+        X2PlayerWaitAdapter.Precache(Engine);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Overlay-5E");
     }
@@ -193,8 +199,11 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             // rows one and six. Restore all map rows, leaving both tile sets in place.
             if (Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(Engine.CurrentResourceState with { Palette = 2 }) == true)
                 Engine.ReloadStageMapPalette(2);
-            player.Origin = output.PlayerDestination;
-            player.Velocity = Vector.NULL_VECTOR;
+            // $01:CC95 writes only the integer words. The low bytes and
+            // the wait action survive the discontinuity in world space.
+            player.Origin = output.PlayerDestination + (player.Origin - player.PixelOrigin);
+            if (attached)
+                Engine.Entities.Create<OverdriveRocketDescent>().Target.Spawn();
             Detach(player);
             camera.SetOrigin(output.CameraDestination + (camera.Width / 2, camera.Width / 2), false);
             var min = OverdriveRocketControl.CameraMinimum;
@@ -258,6 +267,51 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
         nose = null;
         if (Control.WhiteLevel != 0) Engine.FadingControl.Reset();
         base.OnDeath();
+    }
+}
+
+// The rocket's $3E slot retires four visits before X reaches the arena
+// floor. The player's $1E continues independently until support returns.
+internal sealed class OverdriveRocketDescent : Entity, IPlayerControlSource, IPlayerPoseEffect
+{
+    private X2PlayerWaitControl wait = new();
+
+    public override bool InitializeInCurrentUpdate => true;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        wait = new();
+        CheckTouchingEntities = false;
+    }
+
+    public bool ControlsPlayer(Player player) =>
+        player == Engine.Player && player.Alive && !player.Dying && !player.NoClip && !player.Teleporting;
+
+    public PlayerControlFrame AdvancePlayerControl(Player player)
+    {
+        // $08:A73E reads the previous support before the current sweep.
+        // The transfer writes coordinates after the last contact on the pad.
+        if (wait.Snapshot.Phase == X2PlayerWaitControl.Phase.Pending)
+        {
+            wait.Advance(new(true, 0, 0, 0));
+            return new(player.Velocity, Vector.NULL_VECTOR, PlayerState.STAND, AnimationStart: -1);
+        }
+
+        var before = wait.Snapshot.Phase;
+        var frame = X2PlayerWaitAdapter.Advance(player, wait);
+        if (before == X2PlayerWaitControl.Phase.Air && wait.Snapshot.Phase == X2PlayerWaitControl.Phase.Grounded)
+            Kill();
+        return frame;
+    }
+
+    public PlayerPoseOverlay? GetPlayerPose(Player player) =>
+        ControlsPlayer(player) ? X2PlayerWaitAdapter.SelectPose(Engine, wait) : null;
+
+    protected override void OnThink()
+    {
+        if (Engine.Player is not { } player || !ControlsPlayer(player)) Kill();
     }
 }
 
