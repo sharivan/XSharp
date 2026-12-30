@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Enemies.X3;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -21,16 +22,31 @@ public sealed class X3IntroStageTests
         var hits = new List<int>();
         var launches = new List<int>();
         var slashes = new List<int>();
-        int turn = -1;
+        int turn = -1, admission = -1;
+        var bannerVisits = new List<int>();
         bool released = false;
         for (int visit = 0; visit < 2300; visit++)
         {
             var prior = engine.Entities.OfType<X3IntroScene>().SingleOrDefault();
             stage.Tick(prior?.Flight?.Partner.State == X3IntroPartner.Phase.Talk ? Keys.SHOT : Keys.NONE);
-            if (engine.Player?.Alive != true) continue;
+            if (engine.Player?.Alive != true)
+            {
+                Assert.False(engine.ReadyHUD is { Alive: true, Visible: true });
+                continue;
+            }
             turn++;
             var data = Assert.Single(engine.Entities.OfType<X3IntroScene>()).Flight;
             Assert.NotNull(data);
+            if (admission < 0 && data.State == X3IntroControl.Phase.Reload) admission = turn;
+            var banner = engine.Entities.OfType<X3IntroReady>().SingleOrDefault(a => a.Alive && !a.MarkedToRemove);
+            if (banner != null)
+            {
+                Assert.Equal(X3IntroControl.Phase.Reload, data.State);
+                Assert.False(data.Partner.Active);
+                Assert.True(engine.Player.Landed);
+                Assert.Equal(ReadyHUD.StageSequenceLength - 1 - (turn - admission), banner.Remaining);
+                if (banner.Visible) bannerVisits.Add(turn);
+            }
             if (data.LaunchShot) launches.Add(turn);
             if (data.Partner.Slash) slashes.Add(turn);
             var carrier = engine.Entities.OfType<X3IntroActor>()
@@ -67,6 +83,8 @@ public sealed class X3IntroStageTests
             break;
         }
         Assert.True(released);
+        Assert.True(admission > 0);
+        Assert.Equal(Enumerable.Range(admission + 33, 130), bannerVisits);
         Assert.Equal(Enumerable.Range(0, 14).Select(i => 879 + 8 * i), launches);
         Assert.Equal(new[] { 978 }, slashes);
         Assert.Equal(Enumerable.Range(0, 13).Select(i => 879 + 8 * i).Concat(Enumerable.Range(983, 8)), hits);

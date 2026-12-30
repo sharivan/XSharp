@@ -72,6 +72,8 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
         return claimed = true;
     }
 
+    bool IStageArrival.ShowOpeningReady => false;
+
     bool IStageArrival.TryBeginReady()
     {
         if (!claimed || Engine.CurrentCheckpoint is not { Point: 0 } start ||
@@ -125,6 +127,8 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
         var frame = scene.Advance(player.Origin, player.Landed, signals.Printing ||
             dialogue is { Spawning: true }, Engine.RNG, Floor);
         player.Visible = scene.Visible;
+        if (before == X3IntroControl.Phase.Clear && scene.State == X3IntroControl.Phase.Reload)
+            X3IntroReady.Request();
         if (scene.LaunchPlanes)
             for (int index = scene.Planes.Length - 1; index >= 0; index--)
                 X3IntroActor.TrySpawn(this, X3IntroActor.Role.Plane, index);
