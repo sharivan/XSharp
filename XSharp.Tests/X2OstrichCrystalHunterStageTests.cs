@@ -45,6 +45,8 @@ public sealed class X2OstrichCrystalHunterStageTests
         for (int i = 0; i < 12; i++) stage.Tick();
         Assert.Equal((Mode.Recoil, 0, 29, 59), (control.Mode, control.Step, boss.Health.Floor(), control.HitTimer));
         Assert.Equal(new byte[] { 0x20, 0x21 }, cues.Select(c => c.Command));
+        Assert.Equal((byte)0x21, cues[0].SupersededBy);
+        Assert.Null(cues[1].SupersededBy);
         Assert.All(cues, cue =>
         {
             Assert.Equal(OriginalGame.X2, cue.Game);

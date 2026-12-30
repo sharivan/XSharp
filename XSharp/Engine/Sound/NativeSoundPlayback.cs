@@ -21,6 +21,9 @@ public sealed record NativeSoundRequest(OriginalGame Game, byte Command, string 
     public bool Loop { get; init; }
     internal bool IgnoreUpdatesUntilPlayed { get; init; }
     public float CueGain { get; init; } = 1;
+    /// <summary>Higher-priority command taking the same SPC voice on this visit.
+    /// The superseded request is reported to observers only.</summary>
+    public byte? SupersededBy { get; init; }
 }
 
 /// <summary>Prepares extracted banks while loading; playback performs no asset IO or decoding.</summary>

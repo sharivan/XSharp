@@ -340,6 +340,10 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
     {
         if (damage <= 0) return;
         Control.AcceptHit(new(Health.Floor(), X2HitFacesRight(attacker), attacker is X2CrystalHunterWeapon));
+        // $08:DB0B followed by $08:E9EF. Both target SPC voice 6.
+        // The boss command has priority $28 over the weapon's $24.
+        if (attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true })
+            Engine.ReportSupersededNativeSound(SoundGame, 0x20, 0x21, "Weapon impact", GetType().FullName);
         PlayCue(0x21);
     }
 

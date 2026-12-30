@@ -35,6 +35,13 @@ public abstract partial class BaseEngine
     /// <summary>Simulation-side audit hook, including device-free hosts and absent optional assets.</summary>
     public event Action<NativeSoundRequest> NativeSoundRequested;
 
+    /// <summary>Keep the original command order in a trace without allocating
+    /// a second mixer channel for a sound immediately replaced on the SPC.</summary>
+    public void ReportSupersededNativeSound(OriginalGame game, byte command, byte replacement,
+        string action, string source, string context = "Common") =>
+        NativeSoundRequested?.Invoke(new NativeSoundRequest(game, command, action, context, source, FrameCounter)
+            { SupersededBy = replacement });
+
     public bool HasNativeSoundAssets(OriginalGame game, string context = "Common")
     {
         return nativeSoundPlayback?.HasContext(game, context) == true;
