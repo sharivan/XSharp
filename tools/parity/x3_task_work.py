@@ -302,6 +302,51 @@ class CollisionTrace:
         return dict(result, Other=other)
 
 
+class WrapperTrace:
+    """Collect the native family before an admitted record can replace itself."""
+
+    CALLS = (0xDBAB, 0xDC12, 0xDC65, 0xDAAC, 0xDCCC, 0xDB1B, 0xDB6D, 0xDA8F)
+    JUMPS = (0xDC03, 0xDC56, 0xDCBD, 0xDB04, 0xDD24)
+
+    def __init__(self):
+        self.entries = {}
+
+    def observe(self, p, index, pc):
+        group = self.CALLS.index(pc)
+        self.entries[index + 1] = group, p.byte(p.d+10)
+
+    def project(self, trace, windows, clocks, other):
+        if not self.entries:
+            return None
+        bodies = dict(windows)
+        calls = []
+        for start, (group, family) in self.entries.items():
+            stop = bodies.get(start, start)
+            # Five wrappers tail-jump through their family table. The
+            # last three walkers have already indexed it in the JSR.
+            if group < len(self.JUMPS):
+                try:
+                    dispatch = trace.index(self.JUMPS[group], start, stop) + 1
+                except ValueError:
+                    return None
+            else:
+                dispatch = start
+            if dispatch >= stop or trace.operations[stop-1][0].raw[0] != 0x60:
+                return None
+            stub = trace[dispatch]
+            if dispatch == stop - 1:
+                entry = 0
+            else:
+                op = trace.operations[dispatch][0].raw
+                if op[0] != 0x22 or trace[stop-1] != stub + 4:
+                    return None
+                entry = int.from_bytes(op[1:], "little")
+                other -= clocks[dispatch]
+            other -= sum(clocks[start:dispatch]) + clocks[stop-1]
+            calls.append(dict(Pool=group, Family=family, Stub=stub, Entry=entry))
+        return dict(Calls=calls, Other=other)
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -311,6 +356,7 @@ class CameraTrace(PlayerTrace):
         self.display = DisplayTrace()
         self.motion = MotionTrace()
         self.visibility = WindowTrace()
+        self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
         self.contacts = []
@@ -318,7 +364,9 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
-        if address in (0x04CB74, 0x04CC5C, 0x04CC63, 0x04CC6B, 0x04CD64, 0x04CBC3, 0x04CBB0):
+        if address in WrapperTrace.CALLS:
+            self.wrappers.observe(p, len(self), address)
+        elif address in (0x04CB74, 0x04CC5C, 0x04CC63, 0x04CC6B, 0x04CD64, 0x04CBC3, 0x04CBB0):
             self.collisions.observe(p, len(self), address)
         elif 0x02D58A <= address <= 0x02D6F7:
             self.visibility.observe(p, len(self), address)
@@ -449,6 +497,10 @@ class CameraTrace(PlayerTrace):
         collisions = self.collisions.project(windows, clocks, residual)
         if collisions:
             result["Collisions"] = collisions
+            residual = collisions["Other"]
+        wrappers = self.wrappers.project(self, windows, clocks, residual)
+        if wrappers:
+            result["Wrappers"] = wrappers
         return result
 
     def other_work(self, clocks):

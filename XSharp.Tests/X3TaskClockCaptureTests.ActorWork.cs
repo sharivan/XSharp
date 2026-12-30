@@ -43,9 +43,13 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record CollisionInput(PairCall[] Pairs, ScanCall[] Scans, int Other);
 
+    private sealed record WrapperCall(byte Pool, byte Family, ushort Stub, int Entry);
+
+    private sealed record WrapperInput(WrapperCall[] Calls, int Other);
+
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null,
         DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null,
-        CollisionInput? Collisions = null);
+        CollisionInput? Collisions = null, WrapperInput? Wrappers = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -57,10 +61,27 @@ public sealed partial class X3TaskClockCaptureTests
         return (x, y) => (byte)lookup(x, y);
     });
 
-    private static int CollisionWork(CollisionInput? input, byte[] image, int other)
+    private static int WrapperWork(WrapperInput? input, ulong[] visits, byte[] image, int other)
     {
         if (input is null) return other;
         int clocks = input.Other;
+        var remaining = (ulong[])visits.Clone();
+        foreach (var call in input.Calls)
+        {
+            Assert.NotEqual(0UL, remaining[call.Pool]);
+            remaining[call.Pool] &= remaining[call.Pool] - 1;
+            var route = new X3ActorWrapperClock(call.Pool, call.Family);
+            Assert.Equal((call.Stub, call.Entry), route.Dispatch(image.AsSpan(0, 0x8000), out int work));
+            clocks += work;
+        }
+        Assert.All(remaining, mask => Assert.Equal(0UL, mask));
+        Assert.Equal(other, clocks);
+        return clocks;
+    }
+
+    private static int CollisionWork(CollisionInput? input, byte[] image, int other, int clocks)
+    {
+        if (input is null) return clocks;
         var bank = image.AsSpan(6 * 0x8000, 0x8000);
         foreach (var pair in input.Pairs)
         {
@@ -199,7 +220,9 @@ public sealed partial class X3TaskClockCaptureTests
         {
             int otherWork = pass.Display?.Other ?? pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
             int beforeMotion = pass.Motion?.Other ?? otherWork;
-            int actors = CollisionWork(pass.Collisions, image, pass.Visibility?.Other ?? beforeMotion);
+            int beforeContacts = pass.Visibility?.Other ?? beforeMotion;
+            int actors = WrapperWork(pass.Wrappers, pass.Visits, image, pass.Collisions?.Other ?? beforeContacts);
+            actors = CollisionWork(pass.Collisions, image, beforeContacts, actors);
             actors = VisibilityWork(pass.Visibility, ram, input.Memory, beforeMotion, actors);
             actors = MotionWork(pass.Motion, otherWork, actors);
             if (pass.Display is { } display)

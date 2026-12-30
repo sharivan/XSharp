@@ -1241,3 +1241,44 @@ that an old limit was consumed on either recorded path.
 (cd tools/parity && python3 -B -m unittest test_x3_fragment_limit)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~WeaponFragmentsReadTheReusedSlotLimit|FullyQualifiedName~FrostFragmentsReplayToRetirement'
 ```
+
+## From an admitted slot to its actor routine
+
+The original family byte is sampled at the call, before the actor can
+replace itself. For the first five pools the wrapper clears bit 7 of
+`+0E`. Four save integer X and Y at `+22` and `+24` before dispatch
+(360 clocks). The `$0B48` wrapper skips those copies (186 clocks).
+The last three pools enter the family stub directly. Their indexed
+call and the `$1818` bit clear belong to the existing sweep.
+
+The wrapped eight-bit family index selects a bank-zero pointer.
+A return alone takes 42 clocks. A long call followed by that return
+takes 104, excluding the nested body. Both orders of the weapon pass
+and both values of the high family bit were checked in synthetic CPU
+controls. All 957 admissions in the 41 captured visits took the long
+call. The managed test checks both the stub and the destination,
+then accounts for 216,648 clocks across those visits. The earlier
+projection failed when this work was removed from its measured input.
+
+| Input | Admissions | Wrapper clocks | Still measured |
+| --- | ---: | ---: | ---: |
+| Frost 722 | 22 | 5,354 | 38,910 |
+| Frost 732 | 20 | 4,426 | 33,844 |
+| Frost 733 | 20 | 4,426 | 33,844 |
+| Frost 735 | 20 | 4,426 | 33,844 |
+| Frost 789 | 38 | 8,458 | 53,084 |
+| Frost 827 | 20 | 4,786 | 41,258 |
+| Frost 2904 | 25 | 5,840 | 74,558 |
+| Frost 3984 | 24 | 6,096 | 50,908 |
+| Frost 4011 | 22 | 6,248 | 46,622 |
+| Frost 4354 | 24 | 6,642 | 45,380 |
+| Catfish Begin 537 | 16 | 3,464 | 37,746 |
+| Catfish Climb 154 | 21 | 5,784 | 49,444 |
+
+The family inputs are still observed. Actor bodies and work outside
+the eight walks retain separate measured intervals.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_wrapper_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorWrapperClock|FullyQualifiedName~X3TaskClockCapture'
+```
