@@ -27,9 +27,9 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(OriginalGame.X2, 2, 0x0E, true, false)]
     [InlineData(OriginalGame.X2, 2, 0x0F, true, false)]
     [InlineData(OriginalGame.X2, 3, 0x0F, false, true)]
-    [InlineData(OriginalGame.X1, 2, 0x0F, false, false)]
+    [InlineData(OriginalGame.X1, 2, 0x0F, false, true)]
     [InlineData(OriginalGame.X3, 2, 0x0C, false, false)]
-    public void X2CentipedeOpeningLegacyExcludesScriptedBackgroundsAndOtherGames(
+    public void X2CentipedeOpeningLegacyRespectsScriptedBackgroundsAndPerGameTracking(
         OriginalGame game, byte family, byte id, bool scripted, bool tracking)
     {
         using var source = new BackgroundEventProbe();
@@ -61,7 +61,19 @@ public partial class CommonEnemyIntegrationTests
         }
         var follow = Assert.Single(follows);
         Assert.Equal(new Vector(-32, 48), follow.Offset);
-        AdvanceX2Background(follow, new());
+        Assert.Equal(game == OriginalGame.X2, follow.X2CheckpointTracking);
+        if (game == OriginalGame.X2)
+            AdvanceX2Background(follow, new());
+        else
+        {
+            // X1 shares the displaced page follow after the camera pass.
+            // Its READY visits must not advance the X2 tile queue.
+            Assert.Equal(OriginalGame.X1, game);
+            follow.AdvanceX2ReadyCamera();
+            Assert.Equal(new Vector(64, 80), follow.BackgroundCameraPosition);
+            follow.PreThink();
+            engine.AdvanceAfterCameraControllers(false);
+        }
         Assert.Equal(new Vector(48, 96), follow.BackgroundCameraPosition);
     }
 }
