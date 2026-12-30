@@ -58,6 +58,8 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
             if (pendingImpact is { } point)
             {
                 pendingImpact = null;
+                control.Retire();
+                Damage = 0;
                 foreach (var actor in Engine.Entities)
                 {
                     if (actor is IX2WeaponImpactEmitter emitter && actor.Alive && !actor.MarkedToRemove &&
@@ -126,27 +128,44 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
     public override bool CanHit(Enemy enemy)=>!enemy.IsCrystallized&&control.CanDamage&&X2BusterControl.Intersects(Hitbox,enemy.Hitbox);
     protected override void OnStartTouch(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
     protected override void OnTouching(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
-    protected override void OnHit(Enemy enemy,FixedSingle damage)
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
-        if(!control.CanDamage)return;
-        if(enemy.Invincible){Reflect();return;}
-        if(enemy.CanBeCrystallized&&enemy.Health>damage)
+        if (!control.CanDamage) return;
+        if (enemy.Invincible)
         {
-            base.OnHit(enemy,damage); // $08:DB0D queues the accepted-hit cue before capture/formation.
-            captured=Engine.Entities.GetReferenceTo(enemy);enemy.BindCrystal(this);
-            control.Capture(enemy.Origin,LimitedCrystalLifetime);Damage=0;
+            Reflect();
+            return;
+        }
+
+        base.OnHit(enemy, damage);
+        // $08:DAAF replaces the receiver, even if an earlier body was
+        // defeated. $08:DB28 leaves the weapon available for another hit.
+        pendingImpact = null;
+        if (enemy.CanBeCrystallized && enemy.Health > damage)
+        {
+            captured = Engine.Entities.GetReferenceTo(enemy);
+            enemy.BindCrystal(this);
+            control.Capture(enemy.Origin, LimitedCrystalLifetime);
+        }
+        else if (damage > 0 && enemy.Health <= damage)
+        {
+            pendingImpact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+            control.ScheduleImpact();
+            return;
         }
         else
-        {
-            base.OnHit(enemy,damage);
-            // Routine 06 reads the integer contact stored by $08:DB67/$08:DB6D.
-            if (damage > 0 && enemy.Health <= damage)
-                pendingImpact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
             control.Retire();
-            Damage=0;
-        }
+        Damage = 0;
     }
-    public override void Reflect(){control.Reflect();Damage=0;PlayReflectionSound();}
+
+    public override void Reflect()
+    {
+        pendingImpact = null;
+        control.Reflect();
+        Damage = 0;
+        PlayReflectionSound();
+    }
+
     protected override Box GetHitbox()=>control.Hitbox;
     protected override Box GetCollisionBox()=>control.Hitbox;
     protected override void DoPhysics() { }

@@ -28,11 +28,14 @@ public sealed class X2CrystalHunterControl
     public byte? SoundRequested { get; private set; }
     public bool ExplosionRequested { get; private set; }
     public byte Image => animation.Frame;
-    public bool CanDamage => Alive && Phase==CrystalHunterPhase.Flight && reflectionCooldown==0;
+    // Routine 6 is still occupied until the next weapon visit. Only
+    // the last accepted receiver determines the outgoing response.
+    private bool FlightBox => Phase == CrystalHunterPhase.Flight || Alive && Phase == CrystalHunterPhase.Retired;
+    public bool CanDamage => Alive && FlightBox && reflectionCooldown == 0;
     public bool Solid => Alive && Phase is CrystalHunterPhase.Falling or CrystalHunterPhase.Bounce or CrystalHunterPhase.Settled;
     public Vector Origin => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx),FixedSingle.FromSubpixels(-vy));
-    public Box Hitbox => Phase==CrystalHunterPhase.Flight ? new(Vector.NULL_VECTOR,(-8,-8),(8,8)) :
+    public Box Hitbox => FlightBox ? new(Vector.NULL_VECTOR,(-8,-8),(8,8)) :
         new(Vector.NULL_VECTOR,(-16,-21),(16,21));
     public readonly record struct State(CrystalHunterPhase Phase,bool Alive,bool Visible,int X,int Y,short Vx,short NativeVy,
         byte Contact,byte Expiry,byte ReflectionCooldown,byte Image,ushort Script,byte Remaining);
@@ -46,21 +49,32 @@ public sealed class X2CrystalHunterControl
     }
     public void Reflect()
     {
-        if(Phase!=CrystalHunterPhase.Flight)return;
+        if (!FlightBox) return;
+        Phase = CrystalHunterPhase.Flight;
         vx=unchecked((short)-vx);reflectionCooldown=30;
     }
     public void Capture(Vector targetOrigin,bool expires=false)
     {
-        if(Phase!=CrystalHunterPhase.Flight)return;
+        if (!FlightBox) return;
         // Native writes integer XY, retaining the weapon slot's fractions.
         x=Wrap((targetOrigin.X.Floor()<<8)|(x&255));y=Wrap((targetOrigin.Y.Floor()<<8)|(y&255));
         vy=0;expiry=expires?(byte)240:(byte)0;Phase=CrystalHunterPhase.Capture;captureStarted=false;
     }
     public void Shatter(){if(Alive)Phase=CrystalHunterPhase.Shatter;}
+    public void ScheduleImpact()
+    {
+        if (CanDamage) Phase = CrystalHunterPhase.Retired;
+    }
+
     public void Retire(){Alive=Visible=false;Phase=CrystalHunterPhase.Retired;}
     public void Step(IX2CrystalHunterTerrain terrain,int cameraX,int cameraY,bool dashContact=false)
     {
         SoundRequested=null;ExplosionRequested=false;if(!Alive)return;
+        if (Phase == CrystalHunterPhase.Retired)
+        {
+            Retire();
+            return;
+        }
         if(Phase==CrystalHunterPhase.Shatter)
         {
             if(!shatterStarted){shatterStarted=true;ExplosionRequested=true;SoundRequested=0x2C;Visible=false;}
