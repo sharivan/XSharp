@@ -44,6 +44,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Null(engine.Boss);
         VisitRematchActor(boss);
         Assert.Same(boss, engine.Boss);
+        if (boss is MorphMoth)
+            Assert.Equal(new Box(1024, 1280, 256, 224), engine.CameraConstraintsBox);
         Assert.True(engine.BossBattle);
         Assert.Equal(point, engine.CurrentCheckpoint!.Point);
         Assert.Equal(0, engine.X2RematchMask);

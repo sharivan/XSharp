@@ -17,6 +17,7 @@ public partial class CommonEnemyIntegrationTests
     private void PrepareX2RematchEncounter(Type body)
     {
         PrepareX2CameraPool(true);
+        Set("cameraConstraints", new List<Vector>());
         Set("<CurrentStage>k__BackingField", (ushort)12);
         Set("checkpoints", new List<EntityReference<Checkpoint>>());
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
