@@ -414,6 +414,40 @@ def main_input(p):
     return dict(Held=p.word(0x0A0E), Previous=p.word(0x0A10), Pressed=p.word(0x0A12), Seed=p.word(0x09D6))
 
 
+class ArmorTrace:
+    """Follow the fixed armor records from their long call until they return to bank zero."""
+
+    def __init__(self):
+        self.active = None
+        self.calls = []
+
+    def observe(self, p, index, address):
+        if self.calls is None:
+            return
+        if address == 0x01836B:
+            if (self.active or p.db != 6 or p.d not in (0x0AE8, 0x0B08, 0x0B28) or
+                    not p.byte(p.d) or p.byte(p.d+10) != 0 or p.byte(p.d+16) not in (0x35, 0x5D) or
+                    p.d != 0x0AE8 + 32 * p.byte(p.d+11)):
+                self.calls = None
+                return
+            self.active = index, dict(Page=p.d, Player=b64encode(memory(p, 0x09D8, 32)).decode("ascii"),
+                                      Before=b64encode(memory(p, p.d, 32)).decode("ascii"))
+        elif self.active and address < 0x10000:
+            start, call = self.active
+            call["After"] = b64encode(memory(p, call["Page"], 32)).decode("ascii")
+            self.calls.append((start, index, call))
+            self.active = None
+
+    def project(self, wrappers, clocks, other):
+        if not self.calls or self.active or not wrappers:
+            return None
+        admitted = [w for w in wrappers["Calls"] if w["Pool"] == 7 and w["Entry"] == 0x01836B]
+        if len(admitted) != len(self.calls):
+            return None
+        return dict(Calls=[call for _, _, call in self.calls],
+                    Other=other - sum(sum(clocks[a:b]) for a, b, _ in self.calls))
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -425,6 +459,7 @@ class CameraTrace(PlayerTrace):
         self.motion = MotionTrace()
         self.visibility = WindowTrace()
         self.fragments = FragmentTrace()
+        self.armor = ArmorTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -433,6 +468,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address == 0x01836B or self.armor.active:
+            self.armor.observe(p, len(self), address)
         if address == 0x9987 and not self:
             self.controls = dict(Entry=dict(Pad=p.word(0xA8), Gate=p.byte(0x1F24)),
                                  Bindings=b64encode(memory(p, 0xFFC0, 6)).decode("ascii"),
@@ -600,7 +637,11 @@ class CameraTrace(PlayerTrace):
             prefix = self[:stop]
             mapped = not self.controls["Entry"]["Gate"]
             if prefix.count(0xE49E) == int(mapped) and prefix.count(0x04BE35) == 1:
-                result["Input"] = dict(self.controls, Other=residual - sum(clocks[:stop]))
+                residual -= sum(clocks[:stop])
+                result["Input"] = dict(self.controls, Other=residual)
+        armor = self.armor.project(wrappers, clocks, residual)
+        if armor:
+            result["Armor"] = armor
         return result
 
     def actor_windows(self):

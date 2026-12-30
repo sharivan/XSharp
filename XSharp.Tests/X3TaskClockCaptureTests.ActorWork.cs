@@ -1,4 +1,6 @@
+using XSharp.Engine.Content;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using XSharp.Gameplay;
 using Xunit;
 
@@ -55,10 +57,14 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record ControllerInput(X3MainInputClock Entry, byte[] Bindings, X3MainInput Before,
         X3MainInput After, int Other);
 
+    private sealed record ArmorCall(ushort Page, byte[] Player, byte[] Before, byte[] After);
+
+    private sealed record ArmorInput(ArmorCall[] Calls, int Other);
+
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null,
         DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null,
         CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null,
-        ulong[]? Repeated = null, ControllerInput? Input = null);
+        ulong[]? Repeated = null, ControllerInput? Input = null, ArmorInput? Armor = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -70,11 +76,37 @@ public sealed partial class X3TaskClockCaptureTests
         return (x, y) => (byte)lookup(x, y);
     });
 
-    private static int ControllerWork(ControllerInput? input, int other)
+    private static int ArmorWork(SweepInput pass, int other)
     {
-        if (input is null) return other;
+        if (pass.Armor is not { } input) return other;
+        Assert.NotNull(pass.Wrappers);
+        Assert.Equal(pass.Wrappers.Calls.Count(w => w.Pool == 7 && w.Entry == 0x01836B), input.Calls.Length);
+        var ram = new byte[8192];
+        int clocks = input.Other;
+        foreach (var call in input.Calls)
+        {
+            Assert.Equal(32, call.Before.Length);
+            Assert.Equal(32, call.After.Length);
+            Assert.Equal(32, call.Player.Length);
+            var part = new X3ArmorFollower(call.Before[11]);
+            Assert.Equal(part.Address, call.Page);
+            call.Before.CopyTo(ram, call.Page);
+            part.Import(ram, new(OriginalGame.X3));
+            Assert.True(part.Active);
+            clocks += new X3ArmorFollowerClock(call.Page, part.Initialization).CpuMasterCycles;
+            part.Visit(X3ArmorPose.Read(call.Player));
+            Assert.Equal(call.After[0], part.Activation);
+            X3ArmorFollowerTests.CheckActive(part, call.After);
+        }
+        Assert.Equal(other, clocks);
+        return clocks;
+    }
+
+    private static int ControllerWork(ControllerInput? input, int other, int clocks)
+    {
+        if (input is null) return clocks;
         Assert.Equal(input.After, input.Entry.Advance(input.Before, input.Bindings, out int work));
-        int clocks = input.Other + work;
+        clocks += work;
         Assert.Equal(other, clocks);
         return clocks;
     }
@@ -278,7 +310,9 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeContacts = pass.Visibility?.Other ?? beforeMotion;
         int beforeWrappers = pass.Collisions?.Other ?? beforeContacts;
         int beforeFragments = pass.Wrappers?.Other ?? beforeWrappers;
-        int actors = ControllerWork(pass.Input, pass.Fragments?.Other ?? beforeFragments);
+        int beforeInput = pass.Fragments?.Other ?? beforeFragments;
+        int actors = ArmorWork(pass, pass.Input?.Other ?? beforeInput);
+        actors = ControllerWork(pass.Input, beforeInput, actors);
         actors = FragmentWork(pass.Fragments, beforeFragments, actors);
         actors = WrapperWork(pass, image, beforeWrappers, actors);
         actors = CollisionWork(pass.Collisions, image, beforeContacts, actors);

@@ -1478,3 +1478,46 @@ display holds. Only the seed at the first active prefix is loaded into
 the running calculation. The later seeds are comparisons. This checks
 the cumulative number of draws. The ordering among consumers and the
 cause of each admission still need separate controls.
+
+## Rebinding the fixed armor pieces
+
+At `$01:836B`, the sign of `+01` suppresses drawing while preserving
+the prior pose. Zero initializes the sheet from `+10` and the component
+number at `+0B`, clears `+18`, then copies X's integer position and pose.
+A positive value skips the rebind. Neither fraction comes from X.
+Changing Y to a different component number left this selection intact.
+
+For an admitted record the three paths take 120, 716 and 544 CPU
+master clocks respectively on the three fixed pages. Aligned controls
+take 108, 644 and 502. Applying 544 uniformly failed both sign-set
+controls and the initial entry. All six private component replays
+still agree across the menu and assembly changes.
+
+The 41 timing visits contain 82 armor calls. The arms and legs both
+rebind in Catfish Climb 160 and Frost 756, 827 and 2916. The other 74
+calls reuse the sheet. The caller checks the dispatch table, then
+the managed follower compares the resulting slot with the observation.
+Those calls account for 45,984 clocks. Omitting them left the first
+Frost control short by 1,088.
+
+| Input | Armor clocks | Remaining |
+| --- | ---: | ---: |
+| Frost 722 | 1,088 | 29,704 |
+| Frost 732 | 1,088 | 24,638 |
+| Frost 733 | 1,088 | 24,638 |
+| Frost 735 | 1,088 | 24,638 |
+| Frost 756 | 1,432 | 37,714 |
+| Frost 789 | 1,088 | 39,978 |
+| Frost 827 | 1,432 | 31,586 |
+| Frost 2916 | 1,432 | 37,440 |
+| Catfish Begin 537 | 1,088 | 33,748 |
+| Catfish Climb 160 | 1,432 | 53,090 |
+
+The timing accounts for complete calls within a projected wrapper.
+The earlier player work supplying the pose and the choice to rebind
+are still observed at the call boundary.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_armor_follower_work test_x3_scene_services)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ArmorFollower|FullyQualifiedName~X3TaskClockCapture'
+```

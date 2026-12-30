@@ -178,19 +178,24 @@ public sealed class X3ArmorFollowerTests
                 var row = ram.AsSpan(part.Address, 32);
                 Assert.Equal(row[0], part.Activation);
                 if (!part.Active) continue;
-                Assert.Equal(row[1], part.Initialization);
-                Assert.Equal(row[10], part.Dispatch);
-                Assert.Equal(row[11], part.Ordinal);
-                Assert.Equal(row[16], part.BaseSheet);
-                Assert.Equal(row[22], part.Sheet);
-                Assert.Equal(row[24], part.Scratch18);
-                Assert.Equal(BinaryPrimitives.ReadInt32LittleEndian(row[3..]) & ~255, part.X);
-                Assert.Equal(BinaryPrimitives.ReadInt32LittleEndian(row[6..]) & ~255, part.Y);
-                Assert.Equal(X3ArmorPose.Read(row), part.Pose);
+                CheckActive(part, row);
                 checkedRows++;
             }
         }
         Assert.Equal((occupied, sweeps, alternate, gateRestores), (checkedRows, visits, changedSheet, restored));
         Assert.Equal(file.Length, file.Position);
+    }
+
+    internal static void CheckActive(X3ArmorFollower part, ReadOnlySpan<byte> row)
+    {
+        Assert.Equal(row[1], part.Initialization);
+        Assert.Equal(row[10], part.Dispatch);
+        Assert.Equal(row[11], part.Ordinal);
+        Assert.Equal(row[16], part.BaseSheet);
+        Assert.Equal(row[22], part.Sheet);
+        Assert.Equal(row[24], part.Scratch18);
+        Assert.Equal(BinaryPrimitives.ReadInt32LittleEndian(row[3..]) & ~255, part.X);
+        Assert.Equal(BinaryPrimitives.ReadInt32LittleEndian(row[6..]) & ~255, part.Y);
+        Assert.Equal(X3ArmorPose.Read(row), part.Pose);
     }
 }
