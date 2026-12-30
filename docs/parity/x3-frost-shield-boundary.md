@@ -1773,3 +1773,33 @@ The supported paths exclude placed items, lifetime rejection, ceiling
 collision, support loss, terminal blink, interrupted awards, exact
 reserve fill and subsequent tanks. This accounts for item timing
 within the projected inputs. It cannot establish full scene parity.
+
+## Earth Commander in the task sweep
+
+The [trace](../../tools/parity/x3_task_work.py) now links the calls to
+`$07:995D` with the corresponding motion, terrain, animation, weapon scan,
+player contact and visibility intervals. The [managed check](../../XSharp.Tests/X3TaskClockCaptureTests.Commanders.cs)
+replays the [body work](../../XSharpShared/Engine/Parity/X3EarthCommanderClock.cs)
+using the actual 64-byte slot before each visit. It verifies the next
+state, coordinates, allocation mask and owner pointer. A busy projectile
+slot can have a zero low byte. Test the whole header when building the
+input mask. Replacing a rotor with an unrelated object invalidates the
+link even when the address still matches.
+
+The isolated controller and the continuous export answer different
+questions. For the latter, exclude the intervals already charged for
+nested services. Apply the remaining body clocks after the health item
+subtraction and reconstruct both totals in reverse. The first pilot check
+failed by 2,550 master clocks when the body was omitted. The 25 pilot inputs include 44 calls worth 123,516 master clocks.
+The residual is 12,866 at 732, 733 and 735, then 24,094 at 789, 17,664 at
+827, 22,484 at 2910 and 32,394 at 3984.
+
+Across all 5,482 projected task inputs, 3,338 calls account for 9,381,626
+master clocks. These include 14 initializations, 3,206 airborne visits,
+104 ground visits and 14 releases. There are 139 volley requests and 11
+rotor loss transitions. Six calls use a direct entry list on partial
+sweeps. The ten damage or destruction calls still belong to the residual.
+The [synthetic tests](../../tools/parity/test_x3_commander_work.py) cover
+an unavailable rotor, a recycled owner, reordered services, a nonzero
+second header byte and allocation failure. This projection is limited
+to the reviewed branches and cannot certify the complete movie.

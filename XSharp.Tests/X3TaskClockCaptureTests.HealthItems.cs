@@ -13,9 +13,9 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record HealthItemInput(HealthItemCall[] Calls, int Skipped, int Other, int[]? DirectEntries = null);
 
-    private static int HealthItemWork(SweepInput pass, int other)
+    private static int HealthItemWork(SweepInput pass, int other, int clocks)
     {
-        if (pass.HealthItems is not { } input) return other;
+        if (pass.HealthItems is not { } input) return clocks;
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
         if (pass.Wrappers is { } wrappers)
@@ -31,7 +31,6 @@ public sealed partial class X3TaskClockCaptureTests
             Assert.Equal(0, input.Skipped);
             Assert.Equal(Enumerable.Repeat(0x01D6BD, input.Calls.Length), input.DirectEntries);
         }
-        int clocks = input.Other;
         foreach (var call in input.Calls)
         {
             byte[] before = call.Before, after = call.After;

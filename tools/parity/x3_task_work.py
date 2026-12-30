@@ -910,6 +910,145 @@ class HealthItemTrace:
         return None
 
 
+class EarthCommanderTrace:
+    """Direct $07:995D bodies including the first-fit projectile requests."""
+
+    ENTRY = 0x07995D
+    SLOTS = range(0x1318, 0x1518, 64)
+
+    def __init__(self):
+        self.active = None
+        self.calls = []
+
+    def occupied(self, p):
+        return sum(int(p.word(slot) != 0) << i for i, slot in enumerate(self.SLOTS))
+
+    def observe(self, p, index, address, previous):
+        if self.calls is None:
+            return
+        if address == self.ENTRY:
+            if self.active or previous is None or previous >= 0x10000 or p.d not in range(0x0D18, 0x10D8, 64):
+                self.calls = None
+                return
+            before = memory(p, p.d, 64)
+            rotor = None
+            if before[1] == 2 and before[2] in (0, 2):
+                owner = p.word(p.d+60)
+                if (owner in self.SLOTS and p.byte(owner) == 1 and p.byte(owner+10) == 3 and
+                        p.word(owner+62) == p.d):
+                    rotor = p.byte(owner+1)
+            reserve = before[1] == 0 or before[1] == 2 and (before[57] == 0 or rotor == 4)
+            mask = self.occupied(p) if reserve else None
+            self.active = previous+4, index, p.d, before, p.word(0x09DD), rotor, mask
+        elif self.active and address == self.active[0]:
+            _, start, page, before, x, rotor, mask = self.active
+            added = None
+            if mask is not None:
+                added = self.occupied(p) & ~mask
+                for i, slot in enumerate(self.SLOTS):
+                    if added & (1 << i):
+                        if p.word(slot+62) != page or p.byte(slot+10) != (3 if before[1] == 0 else 4):
+                            added = None
+                            break
+            self.calls.append((start, index, page, before, memory(p, page, 64), x, rotor, mask, added))
+            self.active = None
+
+    @staticmethod
+    def links(result, before, x, rotor, mask, added, spans):
+        active, routine, phase, side = before[:4]
+        if active != 1 or before[10:12] != bytes((6, 0)) or side > 1:
+            return None
+        if mask is not None and added is None:
+            return None
+        if routine == 0 and not phase and mask is not None and not spans:
+            return {}
+        if routine == 4 and phase == 4 and not spans:
+            return {}
+        if routine != 2 or before[39] != 5 or before[57] > 23:
+            return None
+
+        links = {}
+        for _, _, key, ordinal in spans:
+            if key == "Contact":
+                key = "Last" if "First" in links else "First"
+            if key in links:
+                return None
+            links[key] = ordinal
+        order = list(links)
+        if phase in (0, 2):
+            if rotor not in (2, 4) or rotor == 4 and not before[57]:
+                return None
+            if phase == 2 and (before[53] > 3 or not before[53] and (before[54] > 31 or before[55] > 6)):
+                return None
+            expected = [] if phase == 2 and before[53] == 2 else ["Move"]
+        elif phase in (4, 6):
+            if phase == 6 and not before[56]:
+                return None
+            expected = [] if phase == 6 and before[56] == 1 else ["First", "Move", "Last"]
+            if expected:
+                if "First" not in links or "Last" not in links:
+                    return None
+                contacts = result["Terrain"]["Contacts"]
+                first, last = contacts[links["First"]], contacts[links["Last"]]
+                if phase == 4:
+                    if first["Flags"] or last["Flags"] not in (0, 4) or last["Flags"] and x >= last["X"]:
+                        return None
+                elif first["Flags"] != 4 or last["Flags"] != 4 or not -512 <= int.from_bytes(
+                        before[26:28], "little", signed=True) < 0:
+                    return None
+        else:
+            return None
+        expected.extend(("Tick", "Scan"))
+        if "Pair" in links:
+            if not before[14] or result["Collisions"]["Pairs"][links["Pair"]]["Result"]["Hit"]:
+                return None
+            expected.append("Pair")
+        expected.append("Window")
+        if order != expected or result["Collisions"]["Scans"][links["Scan"]]["Slot"]:
+            return None
+        return links
+
+    def project(self, trace, result, clocks, other):
+        if not self.calls or self.active:
+            return None
+        direct = {}
+        if "Wrappers" in result:
+            entries = [w["Entry"] for w in result["Wrappers"]["Calls"] if w["Entry"] == self.ENTRY]
+        else:
+            if result["Visits"] or any(not a or trace[a-1] >= 0x10000 for a, *_ in self.calls):
+                return None
+            entries = [pc for pc in trace if pc == self.ENTRY]
+            direct["DirectEntries"] = entries
+        if len(entries) != len(self.calls):
+            return None
+        groups = {}
+        if "Display" in result:
+            groups["Tick"] = [r for r in trace.display.calls if r[2] == "Ticks"]
+        if "Visibility" in result:
+            groups["Window"] = trace.visibility.calls
+        if "Collisions" in result:
+            groups["Pair"] = [r for r in trace.collisions.calls if r[2] == "Pairs"]
+            groups["Scan"] = [r for r in trace.collisions.calls if r[2] == "Scans"]
+        if "Motion" in result:
+            groups["Move"] = trace.motion.calls
+        if "Contacts" in result.get("Terrain", {}):
+            groups["Contact"] = trace.contacts
+        records = []
+        for start, end, page, before, after, x, rotor, mask, added in self.calls:
+            spans = sorted((a, b, key, i) for key, group in groups.items()
+                           for i, (a, b, *_) in enumerate(group) if start <= a and b <= end)
+            links = self.links(result, before, x, rotor, mask, added, spans)
+            if links is None:
+                continue
+            other -= sum(clocks[start:end]) - sum(sum(clocks[a:b]) for a, b, _, _ in spans)
+            records.append(dict(Page=page, Before=b64encode(before).decode("ascii"),
+                                After=b64encode(after).decode("ascii"), X=x, Rotor=rotor,
+                                Occupied=mask, Allocated=added, **links))
+        if records and (not direct or len(records) == len(self.calls)):
+            return dict(Calls=records, Skipped=len(self.calls)-len(records), Other=other, **direct)
+        return None
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -927,6 +1066,7 @@ class CameraTrace(PlayerTrace):
         self.environment = EnvironmentTrace()
         self.rotor = RotorTrace()
         self.health_item = HealthItemTrace()
+        self.commander = EarthCommanderTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -935,6 +1075,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address == EarthCommanderTrace.ENTRY or self.commander.active:
+            self.commander.observe(p, len(self), address, self[-1] if self else None)
         if address == HealthItemTrace.ENTRY or self.health_item.active:
             self.health_item.observe(p, len(self), address, self[-1] if self else None)
         if address in RotorTrace.BODIES or self.rotor.active:
@@ -1143,6 +1285,10 @@ class CameraTrace(PlayerTrace):
         items = self.health_item.project(self, result, clocks, residual)
         if items:
             result["HealthItems"] = items
+            residual = items["Other"]
+        commanders = self.commander.project(self, result, clocks, residual)
+        if commanders:
+            result["Commanders"] = commanders
         return result
 
     def player_post(self, result, clocks, other):

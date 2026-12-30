@@ -66,7 +66,8 @@ public sealed partial class X3TaskClockCaptureTests
         CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null,
         ulong[]? Repeated = null, ControllerInput? Input = null, ArmorInput? Armor = null,
         ChargeParticleInput? Particles = null, ShieldInput? Shields = null, EnvironmentInput? Environment = null,
-        PlayerPostInput? PlayerPost = null, RotorInput? Rotor = null, HealthItemInput? HealthItems = null);
+        PlayerPostInput? PlayerPost = null, RotorInput? Rotor = null, HealthItemInput? HealthItems = null,
+        CommanderInput? Commanders = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -319,7 +320,9 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeEnvironment = pass.Shields?.Other ?? beforeShields;
         int beforePost = pass.Environment?.Other ?? beforeEnvironment;
         int beforeRotor = pass.PlayerPost?.Other ?? beforePost;
-        int actors = HealthItemWork(pass, pass.Rotor?.Other ?? beforeRotor);
+        int beforeItems = pass.Rotor?.Other ?? beforeRotor;
+        int actors = CommanderWork(pass, pass.HealthItems?.Other ?? beforeItems);
+        actors = HealthItemWork(pass, beforeItems, actors);
         actors = RotorWork(pass, beforeRotor, actors);
         actors = PlayerPostWork(pass, beforePost, camera, actors);
         actors = EnvironmentWork(pass, beforeEnvironment, image, actors);
