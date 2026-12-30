@@ -1215,3 +1215,191 @@ Received at 12:59 on 30 December UTC. The stock X2 list stops at stage twelve, w
 > A Final Stage de Mega Man X2 deveria estar disponível no seletor do sandbox, ficando logo após o Boss Rush. Esse stage nada mais do que é a fase do Centipede, com algumas modificações que ocorrem em tempo de execução. Vide o jogo original para saber quais modificações ocorrem.
 
 Trace the native final campaign route through stage selection, effective stage and variant, events, graphics, exits, checkpoints and encounters. Share supported level data and keep the ordinary Centipede entry separate.
+
+## R124. Sigma remains on screen when the Zero battle opens, B271
+
+Received at 17:42 on 30 December UTC. The first final-stage arena shows X with Zero on the left and the standing Sigma on the right after the boss gauge fills.
+
+> A luta contra Zero na Final Stage começa com o Sigma ainda em campo. No jogo original deveria haver um diálogo ali, Sigma ir embora e só então a luta contra Zero começar.
+
+Review both native meeting branches. Check presentation, dialogue completion, Sigma's last visible piece, Zero's admission to combat, the player lock and the boss gauge through the loaded stage.
+
+## R125. Color of the third Zero projectile, B272
+
+Received at 17:43 on 30 December UTC. The last projectile in the three-shot attack appears as a red and green arc.
+
+> A paleta usada pelo terceiro projetil lançado pelo Zero está incorreta.
+
+Compare the original attributes, palette loads, sequence and all visible pieces for the two shots and the arc in both final-stage branches.
+
+## R126. Sound for the Zero volley, B273
+
+Received at 17:43 on 30 December UTC. The same attack has no audible firing cues.
+
+> Os tiros lançados pelo Zero não emitem som.
+
+Identify where the original issues each sound command. Check the event order, sound contexts and resource slots with the output device muted.
+
+## R127. Overlapping music when Zero opens the floor, B274
+
+Received at 17:45 on 30 December UTC. The player is left by the hole in the first final room with the two tracks audible together.
+
+> Quando Zero libera a passagem no chão, tocam duas músicas ao mesmo tempo, a da Final Stage (que é a mesma da Intro Stage) e a da cena do Zero recuperando o controle (que é a mesma das cápsulas do X2). O esperado era tocar apenas o tema do Zero se recuperando, haver um diálogo, trocar a música pela da Final Stage e então o Zero abrir o buraco no chão.
+
+Trace command dispatch and the physical channel transitions from defeat through recovery, text completion and the first floor change. Check both inventory routes.
+
+## R128. Screen effect on the way down to Sigma, B275
+
+Received at 17:47 on 30 December UTC. The descent to the lower encounters is missing its screen treatment.
+
+> Quando X desce pelo buraco e cai em direção à luta contra Sigma, deveria haver um efeito de tela ali.
+
+Check the event map, player and camera gates, display registers and effects during the drop, including the end of the effect and the start of the first lower encounter.
+
+## R129. Capsule theme overlaps the lower Sigma music, B276
+
+Received at 17:49 on 30 December UTC. Both cues can be heard while Sigma appears.
+
+> Quando X se encontra com Sigma na parte inferior do Stage, a música da cápsula continua tocando enquanto Sigma aparece e o tema dele começa a tocar.
+
+At 17:49 the report also identifies the first transition where it stops.
+
+> A música da capsula finalmente para quando Sigma Virus está prestes a aparecer, substituindo pela música dele.
+
+Carry the music-channel checks from the upper room down to the start of the Sigma music and the second form.
+
+## R130. Wall and ceiling rebound in the first Sigma battle, B277
+
+Received at 17:49 on 30 December UTC. X never follows the wall and ceiling trajectory during the lower fight.
+
+> O ataque do Sigma que deveria jogar X contra a parede e faze-lo ricochetear até o teto não ocorre no XSharp.
+
+Check the native collision descriptor and player handler for the launch, wall response, ceiling response, damage and recovery on both sides.
+
+## R131. Charge color before Neo Sigma's special attack, B278
+
+Received at 17:49 on 30 December UTC. The first Sigma form prepares to fire in its regular colors.
+
+> Quando Sigma está prestes a disparar seu desperate atack, ele deveria ficar com um efeito de carga de cor amarelada, porém no XSharp esse efeito não ocorre.
+
+Compare the native preparation steps, palette selection and layer changes with the emitted sprite and its restoration during the attack.
+
+## R132. First Sigma Virus beam sound, B279
+
+Received at 17:50 on 30 December UTC. The lower fight reaches the first laser but it is silent.
+
+> Quando Sigma Virus dispara seu laser primeiro, nenhum som é emitido.
+
+Identify the original first laser call, the effect bank in force and any preceding charge or stop requests. Compare subsequent attacks.
+
+## R133. Smoke where the red Sigma Virus beam sweeps the floor, B280
+
+Received at 17:50 on 30 December UTC. The red column extends from the mouth to the floor without a contact effect.
+
+> Além disso, o laser vermelho de Sigma Virus ao varrer o chão, deveria emitir um efeito de fumaça.
+
+Trace the scene-pool requests during the sweep and the following cooldown. Verify the contact position, frequency, movement, fade, capacity and removal.
+
+## R134. Stage distortion on damage to Sigma Virus, B281
+
+Received at 17:51 on 30 December UTC. The wireframe changes color but the surrounding scene appears unchanged while a shot lands.
+
+> Quando Sigma Virus é atingido, deveria haver um efeito de distorçam no stage, porém no XSharp nada disso ocorre.
+
+Trace writes on accepted and ignored hits. Check which layer changes and its restoration, including overlapping attacks and the final hit.
+
+## R135. Low health Sigma Virus teleport sounds, B282
+
+Received at 17:53 on 30 December UTC. At low health Sigma Virus moves by vanishing and returning silently.
+
+> Quando Sigma Virus fica vermelho e começa a se teleportar, nenhum som é emitido no XSharp, diferente do original.
+
+Inspect the original vanish and return commands with the active final-stage sound bank and compare successive teleports.
+
+## R136. Red Virus hold length, B283
+
+Received at 17:56 on 30 December UTC. Once the red form catches X, the attack stops after one hit.
+
+> Quando Sigma Virus (vermelho) agarra o X, ele deveria continuar atacando ele por mais tempo, no XSharp ele só ataca uma vez e desaparece novamente.
+
+Measure contact, repeats, interruption and release in the original and compare the player and boss together.
+
+## R137. Sigma Virus defeat audio, B284
+
+Received at 17:56 on 30 December UTC. The defeat sequence lacks several distinct sounds during movement.
+
+> Quando Sigma Virus é derrotado e começa a se debater pela sala, deveria ser emitido vários outros sons próprios.
+
+Compare all sound requests from the first hold through disappearance and the final message, including the active sound bank.
+
+## R138. Sigma Virus wireframe, B285
+
+Received at 17:57 on 30 December UTC. The supplied image shows the face at the centre of the room, with the background visible through its wireframe.
+
+> Verifique se a forma como Sigma Virus sendo renderizada aqui está realmente correta, parece estar diferente do original.
+
+Verify projection, edge order, palettes, visibility and the background against the original at the same animation phase.
+
+## R139. Blue boss explosions, B286
+
+Received at 17:57 on 30 December UTC. In the final Sigma Virus sequence the player sees an orange palette instead of the expected cool blue one. The report also covers ordinary boss deaths in both sequels.
+
+> A paleta usada nas explosões deveria ser azulada. O mesmo problema ocorre com as explosões de bosses do X2 e X3.
+
+Inspect palette upload timing and the separate paths for boss defeat, ordinary enemy bursts, laser impacts and X1.
+
+## R140. CF-0 music exception, B287
+
+Received at 18:00 on 30 December UTC. The first X2 encounter should retain its battle track instead of automatically fading every boss on defeat.
+
+> Na Intro Stage do X2, quando CF-0 é derrotado, a música da boss fight contra ele deveria continuar tocando. Nem todos os bosses a música entre em fadeout após a derrota deles, esse caso é uma exceção a esse tipo de regra.
+
+Verify the encounter's actual audio commands during the clear and the following transition. Protect existing fades where the original requests one.
+
+## R141. Breakable column explosion, B288
+
+Received at 18:02 on 30 December UTC. The two frames show a vertical green segmented obstruction immediately in front of X disappearing with a single short burst. The walking gunner behind the ledge remains alive.
+
+> Esse inimigo (que está de frente para o X) deveria exibir uma animação de explosão longa quando é destruído e não uma explosão curta.
+
+Identify the stage event from the supplied geometry, then trace the original lethal dispatch, delay, emitted effects, sound and cleanup.
+
+## R142. Octopus underwater scenery, B289
+
+Received at 18:03 on 30 December UTC. The screenshot shows dark rows interrupted by sandy rectangles between the tall seaweed and the floor near two coral plants.
+
+> No stage do Octupus, essa parte do background é renderizada incorretamente.
+
+Locate the pictured foreground and inspect the matching background selector, tile residency, scrolling and water composition in the original.
+
+## R143. Octopus background movement, B290
+
+Received at 18:04 on 30 December UTC. The second picture locates the camera between the spike pit and the flat coral platform. The player asks to check whether a distortion is missing.
+
+> Além disso, salvo engano, aqui deveria existir um efeito animado de distorção no fundo.
+
+Inspect the stage's original per-line scroll and tile animation, and separate any distortion from water tint and ordinary movement of the camera.
+
+## R144. Octopus submarine attacks, B291
+
+Received at 18:04 on 30 December UTC. The image shows the right-side purple submarine firing several long spindle-shaped objects horizontally through the water.
+
+> Os ataques lançados por esse miniboss estão incorretos.
+
+Identify the active encounter and compare its body, projectile allocation, hitboxes, movement, timing and graphics with original dispatches.
+
+## R145. Anglerge defeat performance, B292
+
+Received at 18:06 on 30 December UTC. A second screenshot shows the arena with floor pillars and spikes. The user observes a frame-rate drop during destruction.
+
+> Quando esse miniboss é derrotado, sua sequencia de explosões faz o fps cair.
+
+Profile the defeat workload and the rendering path with multiple simultaneous effects. Separate managed allocation and frame times from device-specific display performance.
+
+## R146. Whirlpool sound, B293
+
+Received at 18:06 on 30 December UTC. X is inside a stage whirlpool near the surface. The player hears no corresponding sound.
+
+> Esse redemoinho dágua deveria emitir som.
+
+Trace the event 16 owner and the water contact routines, logging start, repeat and stop commands independently of music.
