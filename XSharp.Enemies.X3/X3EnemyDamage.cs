@@ -72,8 +72,11 @@ internal static class X3EnemyDamage
             reflect = X3EnemyDamageData.Receiver0D[column] == 0x80;
             return true;
         }
-        reflect = false;
-        return false;
+        // $06:E667 guards against every standard buster strength. A
+        // visiting buster uses its own bank's column numbers, so it
+        // must not fall through to ordinary damage or index that row.
+        reflect = damage > 0 && attacker is IBusterAttack;
+        return reflect;
     }
 
     // $04:CEDE uses the receiver's +28 and the attack's +0A, regardless of the active player profile.

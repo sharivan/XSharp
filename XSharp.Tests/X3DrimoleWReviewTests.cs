@@ -260,6 +260,32 @@ public partial class CommonEnemyIntegrationTests
         protected override void OnHit(Enemy enemy, FixedSingle damage) => ImpactDamage = damage;
     }
 
+    private sealed class VisitingBuster(OriginalGame game, byte column) : Weapon, IBusterAttack
+    {
+        public OriginalGame WeaponGame => game;
+        public byte NativeWeaponIndex => column;
+        public bool UsesOriginalWeaponDamage => true;
+        public bool Reflected { get; private set; }
+        public override void Reflect() => Reflected = true;
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    public void DrimoleWDrillsReflectVisitingBustersWithoutLosingHealth(OriginalGame game)
+    {
+        var drill = FireDrimoleShot(false);
+        for (byte column = 0; column <= 3; column++)
+        {
+            var buster = new VisitingBuster(game, column) { Alive = true };
+            Assert.Equal((FixedSingle) 0, drill.ResolvePersistentWeaponDamage(buster, 4));
+            buster.Hurt(drill, 4);
+            Assert.True(buster.Reflected);
+            Assert.Equal((FixedSingle) 8, drill.Health);
+            Assert.False(drill.MarkedToRemove);
+        }
+    }
+
     [Fact]
     public void DrimoleWUsesReceiver02ForBodyAnd0DForDrills()
     {
