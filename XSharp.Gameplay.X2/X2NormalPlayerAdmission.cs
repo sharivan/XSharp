@@ -32,34 +32,14 @@ public static class X2NormalPlayerAdmission
     /// </summary>
     public static X2MainControllerWork Decode(ushort pad, ushort previous, ushort seed, ReadOnlySpan<byte> bindings)
     {
-        if (bindings.Length != 6)
-            throw new ArgumentException("Expected the six X2 control masks.", nameof(bindings));
-        // $E52E assembles B,Y,A,X,L,R,Select,Start in descending bits and
-        // copies the four direction bits unchanged. $E56B tests full masks.
-        int buttons = ((pad >> 8) & 0xC0) | ((pad >> 2) & 0x3C) | ((pad >> 12) & 3);
-        int held = pad & 0x0F00;
-        ReadOnlySpan<ushort> actions = [0x4000, 0x8000, 0x80, 0x20, 0x10, 0x1000];
-        int mapping = 2004;
-        for (int i = 0; i < bindings.Length; i++)
-        {
-            int mask = bindings[i];
-            if (mask == 0)
-                mapping -= 34; // Untaken BNE, CLC and BRA instead of AND/CMP.
-            else if ((buttons & mask) == mask)
-                held |= actions[i];
-        }
-
+        var mapped = SnesControllerClock.Decode(pad, previous, bindings);
         // $8100..810A, resume through $8156, $9641/$96AE/$9785,
         // $98D6..98FF and $CE73/$CE74, then the two called routines.
-        int clocks = 110 + 430 + 248 + 356 + mapping + 376;
-        return new((ushort) held, (ushort) (held & ~previous), NextSeed(seed), clocks);
+        int clocks = 110 + 430 + 248 + 356 + mapped.CpuMasterCycles + 376;
+        return new(mapped.Held, mapped.Pressed, NextSeed(seed), clocks);
     }
 
-    internal static ushort NextSeed(ushort seed)
-    {
-        byte high = unchecked((byte) ((seed * 3) >> 8));
-        return (ushort) ((high << 8) | ((seed + high) & 255));
-    }
+    internal static ushort NextSeed(ushort seed) => SnesRandom.NextSeed(seed);
 
     /// <summary>
     /// Run from $80F8 up to $CE75 on the supplied clock. A post retained

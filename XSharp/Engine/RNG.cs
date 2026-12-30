@@ -38,10 +38,7 @@ public class RNG : ISerializable
     public ushort NextValue()
     {
         ushort previous = Value;
-        // Verified against X2 USA $08:CB42..CB5B. Call scheduling belongs to the game/actors, not this generator.
-        byte next_rng_H = (byte)(((3 * Value) >> 8) & 0xff);
-        byte next_rng_L = (byte)((next_rng_H + Value) & 0xff);
-        Value = (ushort)((next_rng_H << 8) | next_rng_L);
+        Value = SnesRandom.NextSeed(previous);
         Advanced?.Invoke(previous, Value);
         return Value;
     }
