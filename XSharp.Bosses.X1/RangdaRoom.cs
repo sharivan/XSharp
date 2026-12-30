@@ -42,7 +42,9 @@ public sealed class RangdaRoom : RangdaBangda
         sheet.AddFrameSquence("Flex").AddFrame(1002, 264, 38, 32, 1, true);
         sheet.AddFrameSquence("Turn").AddFrame(1043, 264, 34, 32, 1, true);
         sheet.AddFrameSquence("Attack").AddFrame(1080, 264, 32, 32, 1, true);
-        sheet.AddFrameSquence("West").AddFrame(910, 229, 16, 176, 1, true);
+        // Pose $1C is the edge on both sides. The adjacent strip in the
+        // atlas is the filler behind it. The east actor flips the edge.
+        sheet.AddFrameSquence("West").AddFrame(929, 229, 16, 176, 1, true);
         sheet.AddFrameSquence("East").AddFrame(929, 229, 16, 176, 1, true);
         var shot = sheet.AddFrameSquence("Shot");
         shot.AddFrame(956, 301, 6, 8, 3, true);

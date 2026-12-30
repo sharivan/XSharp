@@ -47,6 +47,17 @@ columns to 0259 and 0257. During the 64-tick return, commands 4 through
 level keeps each change local to this scene. The scripts start at
 `84:BA50` and the stage command directory at `84:B953`.
 
+Both moving edges use group 9B image 1C, eleven copies of tile 02.
+The east edge mirrors the west edge. The first column raises the edge
+above the high tiles at `88:B604`. Restoration command seven lowers it
+at `88:B684`. The adjacent strip on the sheet is filler.
+`88:B610` clamps the integer player X at equality, keeping the existing
+fraction. Airborne X overlaps the wall by one pixel. The second probe
+at `88:B5A9` uses the 22 × 88 half extents and tests both axes for
+wall kicks. [Wall tests](../../../XSharp.Tests/X1RangdaWallTests.cs)
+check both sides, the repeated edge texture, two draw calls, the map
+priority change, contact, sliding and a kick during closure.
+
 The nose descends to (128,144), then chooses horizontal speed ±1.5 and
 vertical speed -1.5. The radius-12 damage box differs from the terrain
 descriptor at `86:D560` (16,16, inset 4). `84:91BE` resolves the
@@ -72,6 +83,6 @@ contacts finish the encounter. This does not certify a controller-only
 clear or complete parity with an original movie.
 
 The existing project sheet supplies the visuals. Remaining work includes
-exact OAM poses and palettes, debris and trails, the auxiliary wall
-contact flags, all destruction orders and original HDMA flash geometry.
+exact OAM poses and palettes, debris and trails, the full
+set of destruction orders and original HDMA flash geometry.
 The current defeat effect applies a uniform fade to both layouts.

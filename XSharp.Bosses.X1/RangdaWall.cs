@@ -8,11 +8,62 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X1;
 
-public sealed class RangdaWall : Sprite
+public sealed class RangdaWall : Sprite, IPlayerSolidContactSource
 {
     private EntityReference<RangdaRoom> owner;
-    private bool east, closing;
+    private bool east, closing, front;
     private int remaining, column;
+
+    private Direction blocking, wallJump;
+    protected override byte? OriginalObjectQueue => 4;
+    public override byte? OriginalObjectPriority => front ? (byte)3 : (byte)2;
+    public override byte? OriginalObjectPalette => 7;
+
+    // $88:B604 raises the edge as soon as the first filler column
+    // is stamped. $B684 lowers it on the final restoration.
+    private void SetFront(bool value)
+    {
+        if (value == front) return;
+        front = value;
+        Layer = front ? 1 : 0;
+    }
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) => player == Engine.Player
+        ? new(blocking, wallJump) : default;
+
+    // $88:B610 clamps the integer coordinate only. An airborne player
+    // keeps a one-pixel overlap. $88:B5A9 then tests the wider $D579
+    // descriptor with both axes, independently of that correction.
+    private void ResolvePlayer()
+    {
+        blocking = wallJump = Direction.NONE;
+        if (Engine.Player is not { Alive: true, Dying: false, NoClip: false } player) return;
+        var correction = Contact(Origin, east, player.Origin.X.Floor(), player.Landed, player.Hitbox);
+        if (correction.Offset != 0) player.Origin += new Vector(correction.Offset, 0);
+        blocking = correction.Contact.BlockingSides;
+        wallJump = correction.Contact.WallJumpSide;
+    }
+
+    internal static (int Offset, PlayerSolidContact Contact) Contact(
+        Vector origin, bool east, int playerX, bool landed, Box box)
+    {
+        int x = origin.X.Floor(), y = origin.Y.Floor();
+        int edge = x + (east ? -16 : 16);
+        var blocked = Direction.NONE;
+        int offset = 0;
+        if (east ? playerX >= edge : playerX <= edge)
+        {
+            if (!landed) edge += east ? 1 : -1;
+            offset = edge - playerX;
+            blocked = east ? Direction.RIGHT : Direction.LEFT;
+            box += new Vector(offset, 0);
+        }
+        var jump = Direction.NONE;
+        if (box.Left.Floor() <= x + 22 && box.Right.Floor() >= x - 22 &&
+            box.Top.Floor() <= y + 88 && box.Bottom.Floor() >= y - 88)
+            jump = box.Center.X.Floor() > x ? Direction.LEFT : Direction.RIGHT;
+        return (offset, new(blocked, jump));
+    }
 
     internal static EntityReference<RangdaWall> Start(RangdaRoom room, SnesObjectPoolController pool, bool east, bool closing)
     {
@@ -22,6 +73,7 @@ public sealed class RangdaWall : Sprite
         wall.owner = Engine.Entities.GetReferenceTo(room);
         wall.east = east;
         wall.closing = closing;
+        wall.SetFront(!closing);
         wall.Origin = room.At(closing ? (east ? 246 : 8) : (east ? 183 : 72), 103);
         wall.Spawn();
         return reference;
@@ -39,7 +91,12 @@ public sealed class RangdaWall : Sprite
         base.OnSpawn();
         SetCurrentAnimationByName(east ? "East" : "West", 0);
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        CollisionData = CollisionData.SOLID;
+        // The wall already resolves the player's position and side flags.
+        // Ordinary platform transport would move the player a second time.
+        CollisionData = CollisionData.NONE;
+        blocking = wallJump = Direction.NONE;
+        MirrorAnimationFromDirection = false;
+        CurrentAnimation.Mirrored = east;
         Velocity = (east == closing ? -1 : 1, 0);
         remaining = closing ? (east ? 63 : 65) : 64;
         column = closing ? 1 : 4;
@@ -55,17 +112,17 @@ public sealed class RangdaWall : Sprite
         if (owner?.Target is not { Alive: true, MarkedToRemove: false } room) { Kill(); return; }
         // $88:B668 restores a column immediately before moving away from it.
         if (!closing && column > 0 && (remaining & 15) == (east ? 0 : 15))
+        {
             WriteColumn(room, column--, null);
+            if (column == 0) SetFront(false);
+        }
         Origin += Velocity;
         if (closing && column <= 4 && ((Origin.X.Floor() - room.RoomLeft) & 15) == (east ? 7 : 8))
-            WriteColumn(room, column++, 600);
-        var player = Engine.Player;
-        if (!player.NoClip)
         {
-            var edge = Origin.X + (east ? -16 : 16);
-            if (east ? player.Origin.X > edge : player.Origin.X < edge)
-                player.Origin = (edge, player.Origin.Y);
+            SetFront(true);
+            WriteColumn(room, column++, 600);
         }
+        ResolvePlayer();
         if (--remaining != 0) return;
         if (closing) WriteColumn(room, 4, east ? 599 : 601);
         Kill();
