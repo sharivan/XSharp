@@ -826,3 +826,42 @@ For the standalone camera inputs run
 (cd tools/parity && python3 -B -m unittest test_x3_camera_visit_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3CameraVisitClock|FullyQualifiedName~X3CameraStripClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Charging the ordinary actor dispatcher
+
+From `$00:D957` to `$00:DA3A`, the ordinary unfrozen path spends
+2,070 CPU master clocks on its fixed work and 26,222 on the eight
+empty walks. A nonempty slot adds 40 at the first five pools, 174 in
+`$1818` and 114 in `$1D18` and `$0AE8`. The actor called by that
+slot has its own cost. The projection records the activity test at each
+visit since an earlier actor can change a later record in the same pass.
+
+When `$1F35` is set, the calls at `$D9E7` and `$D9F4` replace the
+earlier pair. The total is unchanged for the same eight masks. Frost
+2904, 2910, 2916, 3984 and 4011 use this order. A skip, repeated walk
+or stop on the last record leaves the projection uncomputed. The
+ordinary mode, both orders and all eight mask widths have independent
+controls from the X3 USA program and the managed clock.
+
+| Input | Actor dispatcher | Camera | Still measured | Prefix |
+| --- | ---: | ---: | ---: | ---: |
+| Frost 722 | 30,794 | 64,470 | 158,280 | 253,544 |
+| Frost 732 | 30,714 | 8,638 | 171,448 | 210,800 |
+| Frost 733 | 30,714 | 64,470 | 183,122 | 278,306 |
+| Frost 735 | 30,714 | 8,638 | 171,514 | 210,866 |
+| Frost 789 | 33,042 | 8,638 | 216,736 | 258,416 |
+| Frost 827 | 30,580 | 64,470 | 181,834 | 276,884 |
+| Frost 2904 | 31,316 | 64,256 | 177,976 | 273,548 |
+| Catfish Begin 537 | 30,166 | 132,798 | 114,276 | 277,240 |
+| Catfish Climb 154 | 30,486 | 63,976 | 182,356 | 276,818 |
+
+The wrapper, fixed actor, player, nested jobs and post-pass work still
+depend on measured execution. The three private inputs provide 41
+visits. Their pre-existing totals are checked before comparing the
+interrupt and resume. Inputs without masks keep their earlier path.
+This accounting does not yet schedule the live return at 734.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorSweepClock|FullyQualifiedName~X3TaskClockCapture'
+```

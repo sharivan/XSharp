@@ -25,8 +25,10 @@ public sealed class X3TaskClockCaptureTests
         }
     }
 
+    private sealed record SweepInput(ulong[] Visits, int Measured);
+
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
-        byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected);
+        byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
 
     private sealed record TaskInput(int Sample, long Start, int H, int V, bool Odd, int Front, byte[] Memory,
         byte[] Links, ushort? First, ushort? Second, long Camera, int Pages, int Reads, long Poll,
@@ -68,7 +70,13 @@ public sealed class X3TaskClockCaptureTests
         Assert.Equal(128, visit.Planes.Length);
         visit.Planes.CopyTo(ram, 0x1E58);
         var camera = X3CameraVisitClock.Advance(ram);
-        int predicted = visit.Other + camera.CpuMasterCycles;
+        int other = visit.Other;
+        if (visit.Sweep is { } pass)
+        {
+            other = pass.Measured + X3ActorSweepClock.CpuMasterCycles(pass.Visits);
+            Assert.Equal(visit.Other, other);
+        }
+        int predicted = other + camera.CpuMasterCycles;
         Assert.Equal(visit.Expected, ram[0x1E58..0x1ED8]);
         Assert.Equal(visit.NextX, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0x9DD)));
         Assert.Equal(input.Front, predicted);

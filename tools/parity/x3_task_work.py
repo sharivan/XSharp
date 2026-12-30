@@ -64,6 +64,52 @@ class CameraTrace(PlayerTrace):
                                Expected=b64encode(memory(p, 0x1E58, 128)).decode("ascii"))
         super().append(address)
 
+    def sweep(self, clocks):
+        """Split out the ordinary $D957 walker without guessing actor costs."""
+        # $1F35 can move the weapon and $0B48 passes after the item
+        # dispatcher. Both paths take the same number of clocks. Reject
+        # a skipped or repeated traversal if the flag changed mid-pass.
+        early = self.count(0xD9A1), self.count(0xD9AE)
+        late = self.count(0xD9E7), self.count(0xD9F4)
+        if (early, late) not in (((1, 1), (0, 0)), ((0, 0), (1, 1))):
+            return None
+        calls = (0xD980, 0xD98B, 0xDA01, 0xDA10)
+        ordinary = (0xD957, 0xD962, 0xD9BB, 0xD9C8, 0xD9D5,
+                    0xD9F7, 0xDA0D, 0xDA13, 0xDA20, 0xDA2D, 0xDA30, 0xDA3A)
+        if any(self.count(pc) != 1 for pc in ordinary + calls):
+            return None
+        head, end = self.index(0xD957), self.index(0xDA3A)
+        # A stop flag can also be set on the final record.
+        gates = (0xDBB1, 0xDC6B, 0xDAB2, 0xDCD2)
+        if any(self[i] in gates and self[i+1] != self[i] + 2 for i in range(head, end)):
+            return None
+
+        # Read visits in dispatch order. An earlier record can allocate
+        # or remove a later one, so an initial or final slot count fails.
+        masks = []
+        jobs = [self.index(pc) for pc in calls]
+        for branch, count, call in ((0xDBA9, 9, 0xDBAB), (0xDC10, 12, 0xDC12),
+                                    (0xDC63, 8, 0xDC65), (0xDAAA, 16, 0xDAAC),
+                                    (0xDCCA, 15, 0xDCCC), (0xDB11, 40, 0xDB1B),
+                                    (0xDB67, 16, 0xDB6D), (0xDA89, 3, 0xDA8F)):
+            tests = [i for i in range(head, end) if self[i] == branch]
+            if len(tests) != count:
+                return None
+            mask = sum(1 << j for j, i in enumerate(tests) if self[i+1] == branch + 2)
+            entries = [i for i in range(head, end) if self[i] == call]
+            if mask.bit_count() != len(entries):
+                return None
+            masks.append(mask)
+            jobs.extend(entries)
+
+        # Count only the calls' contents. $DFC6 and $E0C6 have their own
+        # model. The wrapper before $D957 remains measured independently.
+        measured = sum(clocks[:head]) + sum(clocks[end+1:])
+        for i in jobs:
+            after = self[i] + len(self.operations[i][0].raw)
+            measured += sum(clocks[i+1:self.index(after, i+1, end)])
+        return dict(Visits=masks, Measured=measured)
+
     def other_work(self, clocks):
         require(self.camera is not None and "Expected" in self.camera, "Missing camera visits")
         first, end, second, finish = [self.index(pc) for pc in (0xDFC6, 0xDFFD, 0xE0C6, 0xE0F2)]
@@ -82,7 +128,8 @@ def prefix(p, first, second, *, project_camera=False):
     extra = {}
     if project_camera:
         costs = list(costs)
-        extra["CameraVisit"] = dict(p.trace.camera, Other=p.trace.other_work(costs))
+        extra["CameraVisit"] = dict(p.trace.camera, Other=p.trace.other_work(costs),
+                                    Sweep=p.trace.sweep(costs))
     clocks = sum(costs)
     require(p.pc == 0x9C54 and p.s == 0x13B and p.word(0x13C) == 0x998B and
             not any((a & 0xFFFF) == 0x420B for a, _ in p.writes), "Unsupported main task work")
