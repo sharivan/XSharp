@@ -347,6 +347,69 @@ class WrapperTrace:
         return dict(Calls=calls, Other=other)
 
 
+class FragmentTrace:
+    """$02:FD23/FD2B updates before integration. Keep the four nested services separate."""
+
+    def __init__(self):
+        self.active = None
+        self.calls = []
+
+    @staticmethod
+    def state(p):
+        d = p.d
+        return dict(Active=p.byte(d), Age=p.byte(d+16), Y=p.word(d+8), Limit=p.word(d+12),
+                    Vy=unpack_from("<h", memory(p, d+28, 2))[0], Count=p.byte(0x0A82))
+
+    def observe(self, p, index, pc):
+        if self.calls is None:
+            return
+        if pc in (0x02FD23, 0x02FD2B):
+            if self.active and pc == 0x02FD2B and self.active[1]["Entry"]["Checked"]:
+                return
+            checked = pc == 0x02FD23
+            d = p.d
+            if self.active or d > 0x1FE0 or p.p & 0x30 != 0x30:
+                self.calls = None
+                return
+            if not p.byte(d+1) and not (checked and p.byte(0x1F5F) & 64):
+                return  # The creation path uses different services.
+            entry = dict(Page=d, Checked=checked, Family=p.byte(d+10), Flags=p.byte(0x1F5F),
+                         X=p.word(d+5), CameraX=p.word(0x1E5D), CameraY=p.word(0x1E60), Gravity=p.byte(d+30))
+            self.active = [(index, None)], dict(Entry=entry, Before=self.state(p))
+        elif self.active:
+            spans, call = self.active
+            require(p.d == call["Entry"]["Page"], "Fragment changed its direct page")
+            if pc == 0x02FDCA:
+                spans.append((index, None))
+                return
+            if pc == 0x02FDDD:
+                spans.append((index, index+1))
+                self.calls.append(self.active)
+                self.active = None
+                return
+            start, stop = spans[-1]
+            require(stop is None, "Unexpected fragment return")
+            spans[-1] = (start, index+1)
+            if pc == 0x02FDC6:
+                return
+            # FDD9 precedes integration. FDD5 precedes retirement.
+            call.update(After=self.state(p), Moves=pc == 0x02FDD9)
+            if not call["Moves"]:
+                self.calls.append(self.active)
+                self.active = None
+
+    def project(self, windows, clocks, other):
+        if not self.calls or self.active:
+            return None
+        calls = []
+        for spans, call in self.calls:
+            if not any(a <= spans[0][0] and spans[-1][1] <= b for a, b in windows):
+                return None
+            other -= sum(sum(clocks[start:stop]) for start, stop in spans)
+            calls.append(call)
+        return dict(Calls=calls, Other=other)
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -356,6 +419,7 @@ class CameraTrace(PlayerTrace):
         self.display = DisplayTrace()
         self.motion = MotionTrace()
         self.visibility = WindowTrace()
+        self.fragments = FragmentTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -364,7 +428,9 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
-        if address in WrapperTrace.CALLS:
+        if address in (0x02FD23, 0x02FD2B, 0x02FDC6, 0x02FDCA, 0x02FDD5, 0x02FDD9, 0x02FDDD):
+            self.fragments.observe(p, len(self), address)
+        elif address in WrapperTrace.CALLS:
             self.wrappers.observe(p, len(self), address)
         elif address in (0x04CB74, 0x04CC5C, 0x04CC63, 0x04CC6B, 0x04CD64, 0x04CBC3, 0x04CBB0):
             self.collisions.observe(p, len(self), address)
@@ -501,6 +567,10 @@ class CameraTrace(PlayerTrace):
         wrappers = self.wrappers.project(self, windows, clocks, residual)
         if wrappers:
             result["Wrappers"] = wrappers
+            residual = wrappers["Other"]
+        fragments = self.fragments.project(windows, clocks, residual)
+        if fragments:
+            result["Fragments"] = fragments
         return result
 
     def other_work(self, clocks):

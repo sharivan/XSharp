@@ -24,9 +24,17 @@ public sealed class X2CrystalHunterFragmentControl
     // slot limit compares the unsigned integer words, retaining the Y fraction.
     public bool TryApplyVerticalLimit(ushort limit)
     {
-        if (limit == 0 || limit >= unchecked((ushort)(y >> 8))) return false;
-        y = Wrap((limit << 8) | (y & 255));
-        vy = (short)(unchecked((ushort)(-vy)) >> 1);
+        ushort height = unchecked((ushort)(y >> 8));
+        if (!TryApplyVerticalLimit(limit, ref height, ref vy)) return false;
+        y = Wrap((height << 8) | (y & 255));
+        return true;
+    }
+
+    internal static bool TryApplyVerticalLimit(ushort limit, ref ushort height, ref short velocity)
+    {
+        if (limit == 0 || limit >= height) return false;
+        height = limit;
+        velocity = (short)(unchecked((ushort)(-velocity)) >> 1);
         return true;
     }
 

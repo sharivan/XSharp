@@ -1309,3 +1309,46 @@ synthetic control.
 (cd tools/parity && python3 -B -m unittest test_x3_fragment_limit)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~FrostTrailLinksOnlyAnAdmittedNativeWeapon|FullyQualifiedName~X3ArmOrbHistory|FullyQualifiedName~FrostFragmentsReplayToRetirement'
 ```
+
+## Counting moving fragments before integration
+
+`$02:FD23` first tests the global release bit. The ordinary entry at
+`$02:FD2B` skips that check. After setup, only a nonzero low gravity
+byte and positive vertical speed bypass the family check. In the
+other cases a non-ice piece gains bit 6 of its live byte. Then
+`$FDAD` tests the retained word and the lifetime check sees the
+corrected integer height. An off-screen ice piece decrements its
+counter before releasing the slot, without reaching the motion call.
+
+The clock includes the JSL instructions, excluding the nested window,
+motion and animation work and the subsequent flicker decision. Creation
+and the body of the release helper remain measured. The private projection
+checks the pre-motion or pre-release state, including the Y word, vertical
+speed, active bits, age, retained limit and shared count.
+
+Of the 41 visits, 31 contain moving or retiring fragments. The 250 calls
+include 87 ice and 163 common pieces. Of those, 180 read nonzero retained
+limits and five retire before motion. The caller accounts for 163,910
+master clocks. At 733 each of the four ice pieces costs 678 and each
+of the four common pieces 624. Clearing the retained limits prematurely
+would remove 432 clocks before the list work.
+
+| Input | Calls | Nonzero limit | Caller clocks | Still measured |
+| --- | ---: | ---: | ---: | ---: |
+| Frost 722 | 8 | 8 | 5,208 | 33,702 |
+| Frost 732 | 8 | 8 | 5,208 | 28,636 |
+| Frost 733 | 8 | 8 | 5,208 | 28,636 |
+| Frost 735 | 8 | 8 | 5,208 | 28,636 |
+| Frost 789 | 14 | 9 | 9,108 | 43,976 |
+| Frost 827 | 8 | 3 | 5,330 | 35,928 |
+| Frost 2904 | 2 | 2 | 1,400 | 73,158 |
+| Frost 3984 | 4 | 4 | 2,800 | 48,108 |
+| Frost 4011 | 1 | 1 | 700 | 45,922 |
+| Frost 4354 | 8 | 8 | 5,600 | 39,780 |
+| Catfish Begin 537 | 0 | 0 | 0 | 37,746 |
+| Catfish Climb 244 | 9 | 4 | 5,696 | 35,362 |
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_fragment_work test_x3_fragment_limit)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3FragmentClock|FullyQualifiedName~X3TaskClockCapture|FullyQualifiedName~FragmentUsesSourceVelocityRows'
+```
