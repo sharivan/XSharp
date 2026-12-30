@@ -448,6 +448,52 @@ class ArmorTrace:
                     Other=other - sum(sum(clocks[a:b]) for a, b, _ in self.calls))
 
 
+class ChargeTrace:
+    """Isolate the charge effect between its wrapper and the separate drawing services."""
+
+    def __init__(self):
+        self.calls = []
+        self.active = None
+
+    def observe(self, p, index, address):
+        if self.calls is None:
+            return
+        if address == 0x0184C1:
+            page = p.d
+            if (self.active or page not in range(0x0B48, 0x0CC8, 32) or p.byte(page+10) != 1 or
+                    p.byte(page) != 255 or p.byte(page+1) not in (0, 1)):
+                self.calls = None
+                return
+            entry = dict(Page=page, Initializing=not p.byte(page+1), Health=p.byte(0x9FF),
+                         Selection=p.byte(0xA0B), Counter=p.byte(0xA2F), Phase=p.byte(0xA30),
+                         Zero=bool(p.byte(0xA8E)), Arms=bool(p.byte(0x1FD1) & 2), Saber=bool(p.byte(0xA8F)))
+            self.active = index, dict(Entry=entry, Before=b64encode(memory(p, page, 32)).decode("ascii"))
+        elif self.active and address < 0x10000:
+            start, call = self.active
+            page = call["Entry"]["Page"]
+            call["After"] = b64encode(memory(p, page, 32)).decode("ascii")
+            self.calls.append((start, index, call))
+            self.active = None
+
+    def project(self, trace, result, clocks, other):
+        if not self.calls or self.active or "Wrappers" not in result:
+            return None
+        calls = result["Wrappers"]["Calls"]
+        if len(self.calls) != sum(w["Pool"] == 1 and w["Entry"] == 0x0184C1 for w in calls):
+            return None
+        if "Display" not in result or "Visibility" not in result:
+            return None
+        for a, b, _ in self.calls:
+            # A continuing effect has a script tick, then a window check.
+            # A retiring one has neither. Leave partial intervals measured.
+            ticks = [(i, j) for i, j, kind, _ in trace.display.calls if a <= i and j <= b and kind == "Ticks"]
+            checks = [(i, j) for i, j, _ in trace.visibility.calls if a <= i and j <= b]
+            if len(ticks) != len(checks) or len(ticks) > 1 or ticks and ticks[0][1] > checks[0][0]:
+                return None
+            other -= sum(clocks[a:b]) - sum(sum(clocks[i:j]) for i, j in ticks + checks)
+        return dict(Calls=[call for _, _, call in self.calls], Other=other)
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -460,6 +506,7 @@ class CameraTrace(PlayerTrace):
         self.visibility = WindowTrace()
         self.fragments = FragmentTrace()
         self.armor = ArmorTrace()
+        self.charge = ChargeTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -468,6 +515,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address == 0x0184C1 or self.charge.active:
+            self.charge.observe(p, len(self), address)
         if address == 0x01836B or self.armor.active:
             self.armor.observe(p, len(self), address)
         if address == 0x9987 and not self:
@@ -642,6 +691,10 @@ class CameraTrace(PlayerTrace):
         armor = self.armor.project(wrappers, clocks, residual)
         if armor:
             result["Armor"] = armor
+            residual = armor["Other"]
+        particles = self.charge.project(self, result, clocks, residual)
+        if particles:
+            result["Particles"] = particles
         return result
 
     def actor_windows(self):

@@ -64,7 +64,8 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null,
         DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null,
         CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null,
-        ulong[]? Repeated = null, ControllerInput? Input = null, ArmorInput? Armor = null);
+        ulong[]? Repeated = null, ControllerInput? Input = null, ArmorInput? Armor = null,
+        ChargeParticleInput? Particles = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -76,13 +77,12 @@ public sealed partial class X3TaskClockCaptureTests
         return (x, y) => (byte)lookup(x, y);
     });
 
-    private static int ArmorWork(SweepInput pass, int other)
+    private static int ArmorWork(SweepInput pass, int other, int clocks)
     {
-        if (pass.Armor is not { } input) return other;
+        if (pass.Armor is not { } input) return clocks;
         Assert.NotNull(pass.Wrappers);
         Assert.Equal(pass.Wrappers.Calls.Count(w => w.Pool == 7 && w.Entry == 0x01836B), input.Calls.Length);
         var ram = new byte[8192];
-        int clocks = input.Other;
         foreach (var call in input.Calls)
         {
             Assert.Equal(32, call.Before.Length);
@@ -311,7 +311,9 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeWrappers = pass.Collisions?.Other ?? beforeContacts;
         int beforeFragments = pass.Wrappers?.Other ?? beforeWrappers;
         int beforeInput = pass.Fragments?.Other ?? beforeFragments;
-        int actors = ArmorWork(pass, pass.Input?.Other ?? beforeInput);
+        int beforeArmor = pass.Input?.Other ?? beforeInput;
+        int actors = ParticleWork(pass, pass.Armor?.Other ?? beforeArmor);
+        actors = ArmorWork(pass, beforeArmor, actors);
         actors = ControllerWork(pass.Input, beforeInput, actors);
         actors = FragmentWork(pass.Fragments, beforeFragments, actors);
         actors = WrapperWork(pass, image, beforeWrappers, actors);

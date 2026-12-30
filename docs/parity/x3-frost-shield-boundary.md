@@ -1521,3 +1521,34 @@ are still observed at the call boundary.
 (cd tools/parity && python3 -B -m unittest test_x3_armor_follower_work test_x3_scene_services)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ArmorFollower|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Timing the charge particles separately
+
+An admitted charge effect at `$01:84C1` checks its own previous
+selection. When that selection still matches, subtract one from the
+counter with byte wraparound. A changed selection uses the current
+counter capped at `$8C`. The effect writes the transient value to
+`+1E` even on the final visit. Compare that byte separately from the
+retained inactive state. A live effect then runs its animation and
+visibility check. Both services already have independent clocks.
+
+The entry, initialization, health, family and release paths agree
+on 988 synthetic calls with both direct page alignments. For the 41
+timing controls, 20 charge effects pass the wrapper. Nineteen use
+1,216 clocks. Crossing the third threshold adds 54 at Frost 4354.
+Together they replace 24,374 measured clocks. Ignoring the effect
+left the first occupied control short by 1,216.
+
+| Input | Charge clocks | Remaining |
+| --- | ---: | ---: |
+| Frost 722 | 1,216 | 28,488 |
+| Frost 732 | 1,216 | 23,422 |
+| Frost 733 | 1,216 | 23,422 |
+| Frost 735 | 1,216 | 23,422 |
+| Frost 789 | 1,216 | 38,762 |
+| Frost 827 | 1,216 | 30,370 |
+| Frost 2916 | 0 | 37,440 |
+| Frost 4354 | 1,270 | 34,512 |
+
+The remaining interval still contains body updates, weapon handlers
+and their unmodeled services. This check does not change live pacing.
