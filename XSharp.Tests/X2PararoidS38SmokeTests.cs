@@ -46,8 +46,9 @@ public partial class CommonEnemyIntegrationTests
     private void PreparePararoidProjection()
     {
         PrepareFacingSprite<PararoidS38Panel>(PararoidS38Panel.Sheet, "Original", 3);
+        PrepareFacingSprite<PararoidS38Debris>(PararoidS38Debris.Sheet, "Original", 3);
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
-        foreach (var type in new[] { typeof(PararoidS38Junk), typeof(PararoidS38Components),
+        foreach (var type in new[] { typeof(PararoidS38Junk), typeof(PararoidS38Components), typeof(PararoidS38Dust),
             typeof(PararoidS38Part), typeof(PararoidS38CenterVisual), typeof(PararoidS38Limb) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         foreach (var data in new[] { PararoidS38Part.Data, PararoidS38CenterVisual.Data })

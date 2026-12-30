@@ -175,6 +175,19 @@ public sealed partial class PaletteAnimation : LogicalEntity
             Kill();
     }
 
+    /// <summary>Retire matching small effects without changing the last colors they published.</summary>
+    public static void StopSmallProgram(Entity receiver, string program)
+    {
+        if (string.IsNullOrEmpty(program)) return;
+        foreach (var effect in Engine.Entities.OfType<PaletteAnimation>())
+            if (effect.Alive && !effect.MarkedToRemove && !effect.UseControllerSlot && effect.Program == program &&
+                ReferenceEquals(Engine.EntityLayout(receiver), Engine.EntityLayout(effect)))
+            {
+                effect.Respawnable = false;
+                effect.Kill();
+            }
+    }
+
     private bool HasDuplicate(bool smallSlotOnly) => Engine.Entities.OfType<PaletteAnimation>().Any(e =>
         e != this && e.Alive && !e.MarkedToRemove && e.Program == Program &&
         (!smallSlotOnly || e.CameraEventSlotAddress is >= 0x1818 and < 0x1D18) &&

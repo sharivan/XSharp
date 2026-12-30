@@ -15,6 +15,9 @@ internal sealed class PararoidS38Junk : Entity
     private int previousPose = 2;
     [XSharp.Serialization.NamedSnapshotOnly] private bool runsBeforeBody;
     [XSharp.Serialization.NamedSnapshotOnly] private bool skippedFirstVisit;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte fragmentIndex;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte fragmentDelay;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte landingFragments;
 
     internal void Initialize(PararoidS38 body, Vector placement, bool rebuilding = false)
     {
@@ -89,6 +92,36 @@ internal sealed class PararoidS38Junk : Entity
         OpenCovers(opening: false);
     }
 
+    // $04:8BD6..8C0F arms the sequence on the first active visit.
+    // On the final visit the upper guard can still emit both effects.
+    private void EmitFloorEffects(X2ActorDispatcher dispatcher, int state, int pose, Vector upper)
+    {
+        int y = Engine.Camera.EventScroll.Y.Floor() + 192;
+        if (state == 0)
+            fragmentDelay = 1;
+        else if (state is 2 or 4 && (dispatcher.CurrentLogicCounter & 1) == 0)
+        {
+            Vector origin = (upper.X.Floor(), y);
+            dispatcher.SpawnPararoidDust(origin);
+            ReadOnlySpan<byte> delays = [28, 16, 7, 5, 3, 3, 5, 7, 16];
+            if (fragmentIndex < delays.Length && --fragmentDelay == 0)
+            {
+                fragmentDelay = delays[fragmentIndex];
+                if (dispatcher.SpawnPararoidDebris(origin))
+                    fragmentIndex++;
+            }
+        }
+        if (landingFragments != 0)
+        {
+            for (int i = 0; i < landingFragments; i++)
+                dispatcher.SpawnPararoidDebris((Motion.Origin.X.Floor(), y));
+            landingFragments = 0;
+        }
+        // $04:904D runs on the next feet visit after selecting pose 0A.
+        if (pose != 10 && Motion.Pose == 10)
+            landingFragments = Motion.NativeAction == 6 ? (byte)5 : (byte)3;
+    }
+
     internal void Advance(PararoidS38 body, bool presentAssembledBody)
     {
         if (skippedFirstVisit)
@@ -101,6 +134,7 @@ internal sealed class PararoidS38Junk : Entity
         var previousOrigin = Motion.Origin;
         var previousFacing = Motion.Facing;
         bool previouslyFighting = Motion.Fighting;
+        int state = Motion.NativeState, pose = Motion.Pose;
         int playerX = Engine.Player?.PixelOrigin.X.Floor() ?? Motion.Origin.X.Floor();
         byte cue = Motion.Advance(playerX, Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter,
             Engine.RNG.NextValue, CollisionAt, () => dispatcher.SpawnPararoidScrap(Motion.Origin, Motion.Facing));
@@ -120,6 +154,8 @@ internal sealed class PararoidS38Junk : Entity
             body.ScanProtectedBody();
         if (components != null)
             slots?.ReservePararoidParts(this, components);
+        if (components != null && !Motion.Dismantling)
+            EmitFloorEffects(dispatcher, state, pose, previousOrigin);
         OpenCovers(opening: true);
         if (!presentAssembledBody)
             return;

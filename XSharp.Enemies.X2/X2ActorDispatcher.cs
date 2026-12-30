@@ -416,12 +416,45 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         return true;
     }
 
+    internal void SpawnPararoidGlass(Vector center)
+    {
+        // $01:C87A requests the seven $37 fragments before releasing $33/1E.
+        // The later $01:F068 pass chooses the velocities of admitted pieces.
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        ReadOnlySpan<byte> selectors = [0x34, 0x35, 0x35, 0x35, 0x36, 0x36, 0x36];
+        foreach (byte selector in selectors)
+        {
+            if (!pool.HasFree || !Engine.Entities.TryCreate<PararoidS38Debris>(out var created)) break;
+            var fragment = created.Target;
+            if (!pool.TryAllocate(fragment.Index, out var slot))
+                throw new InvalidOperationException("Small object allocation changed during Pararoid glass creation.");
+            fragment.InitializeGlass(slot, center, selector);
+            fragment.Spawn();
+        }
+    }
+
+    internal bool SpawnPararoidDust(Vector origin)
+    {
+        var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+        if (!slots.Pool.HasFree || !Engine.Entities.TryCreate<PararoidS38Dust>(out var created))
+            return false;
+        var dust = created.Target;
+        if (!slots.TryReserveUntilDeath(dust, out var slot))
+            throw new InvalidOperationException("Small object allocation changed during Pararoid dust creation.");
+        // $04:9096 only advances the generator after reserving a slot.
+        ReadOnlySpan<int> offsets = [-28, -21, -12, 0, 0, 12, 21, 28];
+        int choice = Engine.RNG.NextValue() & 7;
+        dust.Initialize(slot, origin.RoundToFloor() + (offsets[choice], 0), choice);
+        dust.Spawn();
+        return true;
+    }
+
     internal bool SpawnPararoidDebris(Vector origin)
     {
         var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-        if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+        if (!small.HasFree || !Engine.Entities.TryCreate<PararoidS38Debris>(out var created))
             return false;
-        var fragment = Engine.Entities.Create<PararoidS38Debris>().Target;
+        var fragment = created.Target;
         if (!small.TryAllocate(fragment.Index, out var slot))
             throw new InvalidOperationException("Small object allocation changed during Pararoid debris creation.");
         // $06:C437 has eight records of velocity X/Y, origin X offset and render flags.

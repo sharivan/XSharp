@@ -40,9 +40,13 @@ internal sealed class PararoidS38Arena : Entity
         return Box.EMPTY_BOX;
     }
 
+    private static NativeCameraBoundsController? CameraControl =>
+        Engine.Entities.OfType<NativeCameraBoundsController>().FirstOrDefault(c =>
+            c is not X3CameraBoundsController && c.Alive && !c.MarkedToRemove);
+
     internal void RequestLock(Player player, Vector placement)
     {
-        previousBounds = Engine.CameraConstraintsBox;
+        previousBounds = CameraControl?.RequestedSceneBounds ?? Engine.CameraConstraintsBox;
         var camera = Engine.Camera;
         var topLeft = placement - (160, 96);
         arenaBounds = new(topLeft.X, topLeft.Y, camera.Width, camera.Height);
@@ -158,9 +162,12 @@ internal sealed class PararoidS38Arena : Entity
     internal void RestoreBounds(bool cleared)
     {
         ReleasePlayer();
-        if (arenaBounds == Box.EMPTY_BOX ||
-            Engine.CameraConstraintsOrigin != arenaBounds.Center ||
-            !Engine.CameraConstraints.SequenceEqual(Extensions(arenaBounds)))
+        if (arenaBounds == Box.EMPTY_BOX)
+            return;
+        if (CameraControl?.RequestedSceneBounds is { } requested
+            ? requested != arenaBounds
+            : Engine.CameraConstraintsOrigin != arenaBounds.Center ||
+                !Engine.CameraConstraints.SequenceEqual(Extensions(arenaBounds)))
             return;
         // $01:C9B7 restores max X and both Y limits, retaining the new min X.
         Box result = cleared
@@ -179,6 +186,9 @@ internal sealed class PararoidS38Arena : Entity
 
     private static void RequestBounds(Box bounds)
     {
-        Engine.SetCameraConstraints(bounds.Center, Extensions(bounds));
+        // $01:C395 writes the four destinations before the camera pass.
+        // A streamed level trigger would wait one more visit to start panning.
+        if (CameraControl?.TrySetSceneBounds(bounds, out _) != true)
+            Engine.SetCameraConstraints(bounds.Center, Extensions(bounds));
     }
 }

@@ -4,6 +4,7 @@ using Moq;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
@@ -56,13 +57,49 @@ public sealed class X2PararoidStageCompositionTests
         }
     }
 
-    private static void EnterRoom(PackagedStage stage, BinaryWriter? approach = null)
+    private static void RecordEffects(BaseEngine game, BinaryWriter writer)
+    {
+        // linux_x2_pararoid_floor.small_records includes hidden visits and
+        // subpixel residue from the previous owner of each small slot.
+        var effects = game.Entities.OfType<Sprite>()
+            .Where(s => s.Alive && !s.MarkedToRemove && s is PararoidS38Debris or PararoidS38Dust)
+            .Select(s => (Actor: s, Slot: s is PararoidS38Debris piece
+                ? piece.NativeSlotAddress : ((PararoidS38Dust)s).NativeSlotAddress))
+            .OrderBy(e => e.Slot).ToArray();
+        writer.Write(game.RNG.Value);
+        writer.Write((byte)effects.Length);
+        foreach (var (actor, slot) in effects)
+        {
+            byte kind = actor is PararoidS38Dust ? (byte)0x16 :
+                actor.SpriteSheetName == PararoidS38Debris.Sheet ? (byte)0x2B : (byte)0x37;
+            writer.Write(slot);
+            writer.Write(kind);
+            writer.Write(actor.Origin.X.RawValue >> 8);
+            writer.Write(actor.Origin.Y.RawValue >> 8);
+            writer.Write((byte)(actor.CurrentAnimation.CurrentFrame + (kind == 0x2B ? 47 : 0)));
+            writer.Write(actor.Visible);
+            writer.Write(actor.Direction == Direction.RIGHT);
+            writer.Write(actor.ReleasedQueue ?? byte.MaxValue);
+            Assert.Equal(0, actor.ObjectPlane);
+            Assert.False(actor.CheckTouchingEntities);
+            Assert.False(actor.CheckCollisionWithWorld);
+        }
+    }
+
+    private static void EnterRoom(PackagedStage stage, BinaryWriter? approach = null, BinaryWriter? effects = null)
     {
         stage.LoadX2(1, 1);
         var game = stage.Game;
         game.StageSize = (256, 224);
         game.DrawScale = 1;
+        // The checkpoint capture carries the two counters from the previous
+        // stage visit. From READY onward the engine owns every advance.
+        game.Camera.X2RetryClock = 33;
+        game.RNG.UpdateSeed(0xC236);
         bool settled = false;
+        int[]? retained = null;
+        int[] GlassColors() => Enumerable.Range(71, 7)
+            .Select(i => game.World.ForegroundLayout.Palette.GetColor(i).ToBgra()).ToArray();
         for (int tick = 0; tick < 1700; tick++)
         {
             // The first controllable update after the checkpoint is
@@ -74,6 +111,24 @@ public sealed class X2PararoidStageCompositionTests
             stage.Tick(input);
             if (approach != null && tick is >= 305 and <= 473)
                 RecordShots(game, approach);
+            int producer = tick + 972;
+            if (effects != null && producer >= 1277)
+                RecordEffects(game, effects);
+            if (producer is >= 1390 and <= 1437)
+                Assert.Equal(2722 + 2 * (producer - 1390), game.Camera.Left.Floor());
+            if (producer == 1655)
+            {
+                var palette = Assert.Single(game.Entities.OfType<PaletteAnimation>(),
+                    p => p.Alive && p.Program == "animations/palette-1E.json");
+                Assert.Equal(0x1818, (int)palette.CameraEventSlotAddress);
+                retained = GlassColors();
+            }
+            if (producer >= 1656)
+            {
+                Assert.DoesNotContain(game.Entities.OfType<PaletteAnimation>(),
+                    p => p.Alive && !p.MarkedToRemove && p.Program == "animations/palette-1E.json");
+                Assert.Equal(retained, GlassColors());
+            }
             var insect = game.Entities.OfType<PararoidS38>().FirstOrDefault(s => s.Alive);
             if (!settled && insect is { Visible: true } &&
                 insect.Assembly?.Opening.Phase == PararoidS38OpeningPhase.Settling)
@@ -83,7 +138,10 @@ public sealed class X2PararoidStageCompositionTests
             }
             // All seven parts are already present during the camera pan.
             if (settled && !game.Player.InputLocked && game.Entities.OfType<PararoidS38CenterVisual>().Any(s => s.Alive && s.Visible))
+            {
+                Assert.Equal(1775, producer);
                 return;
+            }
         }
         Assert.Fail("The first S-38 encounter did not release control.");
     }
@@ -94,7 +152,9 @@ public sealed class X2PararoidStageCompositionTests
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
         using var approach = new MemoryStream();
         using var approachWriter = new BinaryWriter(approach);
-        EnterRoom(stage, approachWriter);
+        using var effects = new MemoryStream();
+        using var effectWriter = new BinaryWriter(effects);
+        EnterRoom(stage, approachWriter, effectWriter);
         Assert.Equal("4326AE10567C3A242F614B8C84327C36FF688BC8C5B164B16BD1E1E63E2B5D3B",
             Convert.ToHexString(SHA256.HashData(approach.ToArray())));
         var game = stage.Game;
@@ -115,15 +175,12 @@ public sealed class X2PararoidStageCompositionTests
         // linux_x2_pararoid_floor.py. Producers 1776..2269 after control returns.
         for (int age = 0; age < 494; age++)
         {
-            // Start the attack comparison with the observed generator word
-            // from the end of emergence. The small debris draws are separate.
-            if (age == 264)
-                game.RNG.UpdateSeed(0x8D7B);
             var buttons = (game.Player.PixelOrigin.X - game.Camera.Left).Floor() < 74 ? Keys.RIGHT : Keys.NONE;
             if ((age + 16) % 22 < 10)
                 buttons |= Keys.SHOT;
             stage.Tick(buttons);
             RecordShots(game, shotWriter);
+            RecordEffects(game, effectWriter);
             int shake = age is >= 377 and <= 405 && (age & 1) != 0 ? 2 : 0;
             Assert.Equal(start, game.Camera.LeftTop);
             // A headless update defers sampling until the first effect or draw.
@@ -188,6 +245,8 @@ public sealed class X2PararoidStageCompositionTests
         }
         Assert.Equal("935728FEA68E9EB2B8E0DBF75536E3D535F0C62F6BD746EA003C8A46E663616E",
             Convert.ToHexString(SHA256.HashData(combat.ToArray())));
+        Assert.Equal("8557C5FB785B9171043B0D09C7A4F1F0AB66C503A38658C443A946F07C605164",
+            Convert.ToHexString(SHA256.HashData(effects.ToArray())));
         Assert.Equal("6499246C7E4E514220360AA72560ACA9AB3A2467655ED92EE51ADEE366ECC276",
             Convert.ToHexString(SHA256.HashData(projected.ToArray())));
         Assert.Equal("65853F109EEF2D0F613875B1A58683FF83F672B1A334C12312079BD2EC88F6BC",

@@ -4,6 +4,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
@@ -124,6 +125,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Engine.PrecacheEntityAssets<PararoidS38Free>();
         Engine.PrecacheEntityAssets<PararoidS38Scrap>();
         Engine.PrecacheEntityAssets<PararoidS38Debris>();
+        Engine.PrecacheEntityAssets<PararoidS38Dust>();
         Engine.PrecacheEntityAssets<CrystalImpact>();
         Engine.PrecacheEntityAssets<PararoidS38Components>();
         Engine.PrecacheEntityAssets<PararoidS38Part>();
@@ -318,7 +320,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
 
     // $01:C87A applies edit four once, before the launch. Stage geometry
     // owns the cracked glass after the actor has released the player.
-    private static void BreakTube(Vector center)
+    private void BreakTube(Vector center)
     {
         var layout = Engine.World?.ForegroundLayout;
         if (layout == null || Engine.CurrentLevelPackage?.NativeControllersEnabled == false) return;
@@ -339,6 +341,8 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         }
         catch (ArgumentOutOfRangeException) { return; }
         for (int i = 0; i < broken.Length; i++) layout.SetMapLocal(Cell(i), broken[i]);
+        X2EnemyFactories.EnsureDispatcher(Engine).SpawnPararoidGlass(center);
+        PaletteAnimation.StopSmallProgram(this, "animations/palette-1E.json");
     }
 
     private void EnableCombat()

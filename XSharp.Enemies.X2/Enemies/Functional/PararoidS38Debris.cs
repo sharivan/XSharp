@@ -7,11 +7,15 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Silent type-2B fragments emitted by $01:C9D9 with supplied velocities.</summary>
+/// <summary>Silent glass ($37) and floor fragments ($2B) from the S-38.</summary>
 internal sealed class PararoidS38Debris : Sprite
 {
     internal const string Sheet = "Pararoid S-38 Debris";
     private SnesObjectSlot slot;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte glassSelector;
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction facing;
+    protected override byte? OriginalObjectQueue => glassSelector == 0 ? (byte)2 : (byte)0;
+    protected override int? ObjectSubmissionIndex => slot.Address == 0 ? null : slot.Address;
     internal ushort NativeSlotAddress => slot.Address;
     internal X2DebrisMotion Motion { get; } = new();
     public override bool InitializeInCurrentUpdate => true;
@@ -32,11 +36,20 @@ internal sealed class PararoidS38Debris : Sprite
         sheet.ReleaseCurrentTexture();
     }
 
+    internal void InitializeGlass(SnesObjectSlot nativeSlot, Vector center, byte selector)
+    {
+        slot = nativeSlot;
+        Origin = slot.ApplyFractions(center.RoundToFloor());
+        glassSelector = selector;
+        facing = Direction.RIGHT;
+        SpriteSheetName = PaletteName = PararoidS38.Data.Key;
+    }
+
     internal void Initialize(SnesObjectSlot nativeSlot, Vector origin, byte subtype, short horizontal, short upward,
         Direction facing)
     {
         slot = nativeSlot;
-        Direction = facing;
+        this.facing = facing;
         Motion.InitializePararoid(slot.ApplyFractions(origin), subtype, horizontal, upward);
     }
 
@@ -52,6 +65,9 @@ internal sealed class PararoidS38Debris : Sprite
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        Direction = facing;
+        if (glassSelector != 0)
+            Motion.InitializePararoidGlass(Origin, glassSelector, Engine.RNG.NextValue);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         KillOnOffscreen = false;
         Sync();
@@ -67,7 +83,7 @@ internal sealed class PararoidS38Debris : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), gravity: 64))
+        if (!Motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), gravity: glassSelector == 0 ? 64 : 48))
         {
             Kill();
             return;
@@ -80,7 +96,7 @@ internal sealed class PararoidS38Debris : Sprite
     {
         Origin = Motion.Origin;
         Velocity = (FixedSingle.FromSubpixels(Motion.VelocityX), FixedSingle.FromSubpixels(-Motion.VelocityY));
-        SetCurrentAnimationByName("Original", Motion.Animation.Frame - 47);
+        SetCurrentAnimationByName("Original", Motion.Animation.Frame - (glassSelector == 0 ? 47 : 0));
         Animating = false;
     }
 

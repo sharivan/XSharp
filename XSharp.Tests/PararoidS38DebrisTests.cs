@@ -79,6 +79,8 @@ public partial class CommonEnemyIntegrationTests
         ushort seed = engine.RNG.Value;
         int entities = engine.Entities.Count;
         Assert.False(dispatcher.SpawnPararoidDebris((100, 100)));
+        Assert.False(dispatcher.SpawnPararoidDust((100, 100)));
+        dispatcher.SpawnPararoidGlass((100, 100));
         Assert.Equal(seed, engine.RNG.Value);
         Assert.Equal(entities, engine.Entities.Count);
 

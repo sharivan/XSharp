@@ -329,6 +329,28 @@ internal sealed class X2DebrisMotion
         protected override X2AnimationScript Script(byte id) => Poses[id - 13];
     }
 
+    // $37/$34..36 use the alternate directory at $06:EE04.
+    internal void InitializePararoidGlass(Vector origin, byte selector, Func<ushort> draw)
+    {
+        if (selector is < 0x34 or > 0x36)
+            throw new ArgumentOutOfRangeException(nameof(selector));
+        Origin = origin;
+        Counter = 0;
+        VelocityX = Horizontal[(draw() & 14) >> 1];
+        VelocityY = Vertical[(draw() & 14) >> 1];
+        Animation = new PararoidGlassAnimation();
+        Animation.Set(selector switch { 0x34 => 15, 0x35 => 17, _ => 18 });
+    }
+
+    [Serializable]
+    private sealed class PararoidGlassAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript[] Parts = Enumerable.Range(15, 4)
+            .Select(i => new X2AnimationScript((ushort)(0xAC96 + 5 * (i - 15)),
+                [new(16, 0x80, (byte)(i + 38))], 0)).ToArray();
+        protected override X2AnimationScript Script(byte id) => Parts[id - 15];
+    }
+
     internal void InitializePararoid(Vector origin, byte subtype, short horizontal, short upward)
     {
         if (subtype is < 3 or > 5)
