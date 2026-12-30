@@ -18,6 +18,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
     // a directed scroll destination separately when it cannot fit in a Box.
     [XSharp.Serialization.NamedSnapshotOnly] private int? pendingScrollRight;
     private bool hasPendingRequest;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool requestedWhileUnlocked;
     private Vector previousPlayer;
     private long observedFrame = -1;
     public override int ControllerPriority => int.MaxValue;
@@ -48,13 +49,18 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
     {
         // A teleport or a door can move the viewport with follow suspended.
         // The destination room must own the first player step after handoff.
-        if (hasPendingRequest && initialized && CanFollow)
+        if (hasPendingRequest && CanFollow)
         {
             var camera = Engine.Camera;
-            if (!ContainsViewport(published, camera) && ContainsViewport(pendingRequest, camera))
+            bool enteredRoom = initialized && !ContainsViewport(published, camera) && ContainsViewport(pendingRequest, camera);
+            // camera_unlocked can leave the viewport a few pixels past
+            // the destination. It may also have been on since level load.
+            bool relock = requestedWhileUnlocked && (!initialized || !published.Contains(player.PixelOrigin)) &&
+                pendingRequest.Width >= camera.Width && pendingRequest.Height >= camera.Height &&
+                pendingRequest.Contains(player.PixelOrigin);
+            if (enteredRoom || relock)
             {
-                var limits = ToLimits(pendingRequest, camera);
-                control.Initialize(limits, limits);
+                EnterRoom(pendingRequest, camera);
                 if (pendingScrollRight.HasValue) ApplyPendingRequest(camera);
                 hasPendingRequest = false;
                 Publish();
@@ -62,6 +68,15 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         }
         previousPlayer = player.Origin;
         observedFrame = Engine.FrameCounter;
+    }
+
+    private void EnterRoom(Box bounds, Camera camera)
+    {
+        var limits = ToLimits(bounds, camera);
+        control.Initialize(limits, limits);
+        if (initialized) return;
+        initialized = true;
+        ConfigureFocus();
     }
 
     private static bool ContainsViewport(Box bounds, Camera camera) =>
@@ -79,6 +94,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         pendingRequest = bounds;
         pendingScrollRight = null;
         hasPendingRequest = true;
+        requestedWhileUnlocked = Engine.NoCameraConstraints;
         if (initialized && CanFollow)
             Publish();
     }
@@ -96,8 +112,20 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
             : !hasPendingRequest && initialized ? control.Requested.MaxX + camera.Width
             : previous.Right;
         var top = (request.ChangedEdges & CameraConstraintEdges.Top) != 0 ? request.Top : previous.Top;
-        var bottom = (request.ChangedEdges & CameraConstraintEdges.Bottom) != 0 ? request.Bottom : previous.Bottom;
+        // A first request can have a directed bottom above the new
+        // top. Box has already normalized it, so keep the incoming edge.
+        bool keepBottom = (request.ChangedEdges & CameraConstraintEdges.Bottom) == 0 && (hasPendingRequest || initialized);
+        var bottom = keepBottom ? previous.Bottom : request.Bottom;
         NormalizeFarEdges(left, top, ref right, ref bottom);
+        // Relocating past a lower lock can leave the previous bottom
+        // above the new top. Keep the directed horizontal word intact.
+        const CameraConstraintEdges vertical = CameraConstraintEdges.Top | CameraConstraintEdges.Bottom;
+        if (camera != null && (request.ChangedEdges & vertical) == CameraConstraintEdges.Top && bottom < top + camera.Height)
+        {
+            Engine.LogWarning($"Camera top {top} cannot use the previous bottom {bottom}. " +
+                $"Using bottom {top + camera.Height} to fit one viewport.", GetType().Name);
+            bottom = top + camera.Height;
+        }
         // $02:EB8F can install a far destination behind the near one.
         // The camera can still show one screen. Do not replace the scroll
         // word with the projected edge or lose it on a later partial lock.
@@ -119,10 +147,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
             return;
         if (!initialized)
         {
-            var limits = ToLimits(incoming, camera);
-            control.Initialize(limits, limits);
-            initialized = true;
-            ConfigureFocus();
+            EnterRoom(incoming, camera);
             published = incoming;
         }
         // Player.PostThink may already have triggered a level camera lock. Treat
@@ -131,6 +156,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         {
             pendingRequest = incoming;
             pendingScrollRight = null;
+            requestedWhileUnlocked = false;
             hasPendingRequest = true;
         }
         if (observedFrame != Engine.FrameCounter)

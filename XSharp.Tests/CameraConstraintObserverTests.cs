@@ -268,7 +268,8 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Assert.Empty(precise.CreateLevelControllers(OriginalGame.X3, 4, engine));
     }
 
-    private NativeCameraBoundsController CreatePolicy(X2CameraLimits effective, X2CameraLimits requested, bool x3 = false)
+    private NativeCameraBoundsController CreatePolicy(X2CameraLimits effective, X2CameraLimits requested, bool x3 = false,
+        bool initialize = true)
     {
         void Set(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(engine, value);
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(32, 16));
@@ -293,6 +294,12 @@ public sealed class CameraConstraintObserverTests : IDisposable
             ? engine.Entities.Create<X3CameraBoundsController>().Target
             : engine.Entities.Create<CameraBoundsController>().Target;
         active.Add(policy);
+        if (!initialize)
+        {
+            engine.CameraConstraintsBox = new Box(effective.MinX, effective.MinY,
+                effective.MaxX - effective.MinX + camera.Width, effective.MaxY - effective.MinY + camera.Height);
+            return policy;
+        }
         var memory = new byte[X2SceneMemory.BytesPerFrame];
         void Word(int address, int value) => BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(address), (ushort) value);
         Word(0x1E62, 2);
@@ -444,6 +451,77 @@ public sealed class CameraConstraintObserverTests : IDisposable
         controller.OnCameraUpdated();
         Assert.True(controller.EffectiveBounds.MaxY > 767);
         Assert.Equal(767, controller.EffectiveBounds.MinY);
+    }
+
+    [Theory]
+    [InlineData(true, true, 784)]
+    [InlineData(true, false, 768)]
+    [InlineData(false, true, 784)]
+    [InlineData(false, false, 768)]
+    public void RelockingBelowTheIntroDropRetainsTheRoomEvenIfTheEarlierLockWasMissed(
+        bool initialized, bool crossedFirst, int maximum)
+    {
+        // X2 Intro, checkpoint 1. The first trigger expands the lower
+        // limit. A manual relocation can skip it and reach only the second.
+        var start = new X2CameraLimits(4160, 7936, 512, 512);
+        var policy = CreatePolicy(start, start, initialize: initialized);
+        var entries = new List<EngineLogEntry>();
+        engine.ConsoleAutoConfig = false;
+        engine.Logged += entries.Add;
+        engine.NoCameraConstraints = true;
+        engine.Camera.SetOrigin((5915, 930), false);
+        Assert.Equal(new Vector(5787, 802), engine.Camera.LeftTop);
+        engine.Player.Origin = (5915, 911);
+        void Request(CameraConstraintRequest request) =>
+            engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>(), request);
+
+        if (crossedFirst)
+            Request(new CameraConstraintRequest(0, 0, 0, 1008, CameraConstraintEdges.Bottom));
+        var next = new CameraConstraintRequest(0, 6656, 768, 0, CameraConstraintEdges.Top | CameraConstraintEdges.Right);
+        Request(next);
+        Request(next); // The overlapping trigger repeats.
+        policy.OnCameraUpdated();
+        engine.NoCameraConstraints = false;
+        policy.BeforePlayerUpdate(engine.Player);
+        policy.OnCameraUpdated();
+
+        var destination = new X2CameraLimits(4160, 6400, 768, maximum);
+        Assert.Equal(destination, policy.RequestedBounds);
+        Assert.Equal(destination, policy.EffectiveBounds);
+        Assert.Equal(new Vector(5787, maximum), engine.Camera.LeftTop);
+        Assert.True(engine.CameraConstraintsBox.Contains(engine.Player.PixelOrigin));
+        Assert.False(policy.HasPendingBoundsRequest);
+
+        typeof(BaseEngine).GetMethod("DrainEngineLogs", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null);
+        if (crossedFirst)
+            Assert.Empty(entries);
+        else
+        {
+            var warning = Assert.Single(entries);
+            Assert.Equal(EngineLogSeverity.Warning, warning.Severity);
+            Assert.Equal(nameof(CameraBoundsController), warning.Source);
+            Assert.Contains("768", warning.Message);
+            Assert.Contains("736", warning.Message);
+            Assert.Contains("992", warning.Message);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, 911)] // Ordinary follow uses the normal request schedule.
+    [InlineData(true, 655)]  // X is still in the old room.
+    [InlineData(true, 1030)] // X is outside both rooms.
+    public void RelockingOnlyAdoptsTheDestinationWhenItOwnsThePlayer(bool unlocked, int playerY)
+    {
+        var start = new X2CameraLimits(4160, 7936, 512, 512);
+        var policy = CreatePolicy(start, start);
+        engine.NoCameraConstraints = unlocked;
+        engine.Camera.SetOrigin((5915, 930), false);
+        engine.Player.Origin = (5915, playerY);
+        policy.OnCameraConstraintsRequested(new Box(4160, 768, 2496, 240));
+        engine.NoCameraConstraints = false;
+        policy.BeforePlayerUpdate(engine.Player);
+        Assert.Equal(start, policy.EffectiveBounds);
+        Assert.True(policy.HasPendingBoundsRequest);
     }
 
     [Fact]
