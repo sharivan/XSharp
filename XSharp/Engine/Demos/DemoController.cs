@@ -147,6 +147,11 @@ public sealed partial class DemoController
         AlignX1TaskClock(movie.BizHawk);
     }
 
+    internal const string IncompatibleBuildMessage =
+        "The demo snapshot belongs to a different engine build. Use the matching build or align the starting state and use playinputs <movie.bk2>.";
+    internal bool IsBuildMismatch(DemoMovie movie) =>
+        movie.Source != DemoSource.BizHawk && movie.HasInitialState && movie.EngineBuild != host.BuildId;
+
     public void StartPlayback(string path)
     {
         StartPlayback(Bk2MovieFile.Read(path));
@@ -162,8 +167,8 @@ public sealed partial class DemoController
                 "For controller input only, align the scene and use playinputs <movie.bk2> [startFrame].");
         if (!movie.HasInitialState)
             throw new InvalidDataException("This movie contains inputs only. Align the starting state and use playinputs <movie.bk2> [startFrame].");
-        if (movie.EngineBuild != host.BuildId)
-            throw new InvalidDataException("The demo snapshot belongs to a different engine build. Use input-only playback from an aligned state.");
+        if (IsBuildMismatch(movie))
+            throw new InvalidDataException(IncompatibleBuildMessage);
         var metadata = host.DemoMetadata;
         foreach (string key in new[] { "SHA1", "XSharpEngine", "XSharpPhysics", "XSharpOriginalObjectSlots", "XSharpX1TransferTiming" })
             if (metadata.TryGetValue(key, out string current) &&

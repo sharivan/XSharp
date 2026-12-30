@@ -175,6 +175,7 @@ public class DemoControllerTests
     }
 
     [Theory]
+    [InlineData("build", "playinputs")]
     [InlineData("foreign", "partial")]
     [InlineData("inputs", "playinputs")]
     [InlineData("missing-header", "header")]
@@ -184,8 +185,10 @@ public class DemoControllerTests
         string path = Path.Combine(directory.FullName, "shortcut.bk2");
         try
         {
-            Bk2MovieFile.Save(path, new DemoMovie([Keys.LEFT]));
-            if (kind != "inputs")
+            Bk2MovieFile.Save(path, kind == "build"
+                ? Movie(new Host())
+                : new DemoMovie([Keys.LEFT]));
+            if (kind is not ("inputs" or "build"))
             {
                 using var archive = ZipFile.Open(path, ZipArchiveMode.Update);
                 archive.GetEntry("Header.txt")!.Delete();
@@ -212,7 +215,9 @@ public class DemoControllerTests
             shortcut(false, true);
             shortcut(false, true); // Holding F10 must not retry the bad file.
             drain();
-            var error = Assert.Single(log, e => e.Severity == EngineLogSeverity.Error);
+            var error = Assert.Single(log, e => e.Severity is EngineLogSeverity.Error or EngineLogSeverity.Warning);
+            Assert.Equal(kind == "build" ? EngineLogSeverity.Warning : EngineLogSeverity.Error, error.Severity);
+            if (kind == "build") Assert.Contains("different engine build", error.Message);
             Assert.Contains(diagnostic, error.Message, StringComparison.OrdinalIgnoreCase);
             Assert.Equal(DemoMode.Idle, engine.Demo.Mode);
             Assert.False(engine.Demo.RestoringState);

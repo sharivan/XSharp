@@ -63,6 +63,31 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void StateLoadReportsAnEmptySlotOnlyWhenTheDemoIsIdle()
+    {
+        var c = ConsoleForTest();
+        Execute(c, "sv_cheats 1");
+        int slot = Random.Shared.Next(100000, int.MaxValue);
+        var messages = new List<EngineLogEntry>();
+        engine.Logged += messages.Add;
+        long frame = engine.FrameCounter;
+        engine.Demo.StartInputPlayback(new DemoMovie([Keys.JUMP]));
+        engine.LoadState(slot);
+        DrainLogs();
+        Assert.Equal(DemoMode.Playback, engine.Demo.Mode);
+        Assert.Equal(0, engine.Demo.Position);
+        Assert.Contains(messages, e => e.Severity == EngineLogSeverity.Warning &&
+            e.Message == "Stop the active demo before loading a state.");
+        engine.Demo.StopPlayback();
+        engine.LoadState(slot);
+        DrainLogs();
+        Assert.Contains(messages, e => e.Severity == EngineLogSeverity.Warning &&
+            e.Message == $"Save slot #{slot} is empty.");
+        Assert.DoesNotContain(messages, e => e.Severity == EngineLogSeverity.Error);
+        Assert.Equal(frame, engine.FrameCounter);
+    }
+
+    [Fact]
     public void StateLoadShortcutRespectsCheatsAndWarnsOnlyOncePerKeyPress()
     {
         var c = ConsoleForTest();

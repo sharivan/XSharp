@@ -4936,9 +4936,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         try
         {
-            string fileName = @"sstates\state." + slot;
-            Directory.CreateDirectory(Path.GetDirectoryName(fileName));
-            byte[] state = File.ReadAllBytes(fileName);
+            byte[] state;
+            try
+            {
+                state = File.ReadAllBytes(Path.Combine("sstates", $"state.{slot}"));
+            }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+            {
+                ShowInfoMessage($"Save slot #{slot} is empty.", severity: EngineLogSeverity.Warning);
+                return;
+            }
             var stateHost = (IDemoStateHost)this;
             XSharp.Serialization.SnapshotIO.Restore(state, stateHost.CaptureDemoState, stateHost.RestoreDemoState);
             // A demo rewind and a rollback must resume the exact saved deadlines.
@@ -4959,7 +4966,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         try
         {
-            string fileName = @"sstates\state." + slot;
+            string fileName = Path.Combine("sstates", $"state.{slot}");
             Directory.CreateDirectory(Path.GetDirectoryName(fileName));
             XSharp.Serialization.SnapshotIO.Save(fileName, stream =>
             {
@@ -7891,7 +7898,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
                 else
                 {
-                    Demo.StartPlayback(DemoPath);
+                    var movie = Bk2MovieFile.Read(DemoPath);
+                    if (!Demo.Active && Demo.IsBuildMismatch(movie))
+                    {
+                        ShowInfoMessage(DemoController.IncompatibleBuildMessage, severity: EngineLogSeverity.Warning);
+                        return;
+                    }
+                    Demo.StartPlayback(movie);
                     playbacking = true;
                     ShowInfoMessage("Playing demo. Press F10 to stop; EOF holds the final frame.");
                 }
