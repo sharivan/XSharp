@@ -1,3 +1,6 @@
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
@@ -9,10 +12,20 @@ public abstract partial class BaseEngine
         OnFreezeComplete == SecondX2HeartTankTick ||
         OnFreezeComplete == ReleaseX2HeartTank;
 
+    private void ObserveX2HeartWeather(bool restricted)
+    {
+        if (CurrentGame != OriginalGame.X2 || CurrentStage != 2 || Player == null)
+            return;
+        IX2WeatherSource.Find(Player)?.ObserveHeartTankPass(restricted);
+    }
+
     private void StartNativeX2HeartTankAcquiring()
     {
         // X2 USA $01:E47F..E4CA. 80 setup updates followed by a four-count.
         if (Player == null || Player.Health <= 0 || HealthCapacity >= 32) return;
+        // $00:CF2F tests the small pool gate before the item sets it.
+        // Freezing this visit will suppress the usual post-camera update.
+        ObserveX2HeartWeather(restricted: false);
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);
         FreezeForUpdates(84, FirstX2HeartTankTick);
     }
@@ -39,8 +52,8 @@ public abstract partial class BaseEngine
 
     private void ReleaseX2HeartTank()
     {
-        // $01:E502 clears the flags after the player and weapon passes,
-        // but before small effects. The saved action resumes next update.
+        // $01:E502 clears the gates after the player, weapon and positive
+        // small-slot passes. The saved action resumes next update.
         holdPlayerForCurrentUpdate = holdPlayerWeaponsForCurrentUpdate = true;
     }
 }

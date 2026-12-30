@@ -14,6 +14,10 @@ public interface IX2WeatherSource
     // During READY the small pool runs without an ordinary world update.
     void AdvanceOpeningWeather() { }
 
+    // The positive small slot runs on pickup and skips every restricted
+    // pass including release. The shared logic counter continues.
+    void ObserveHeartTankPass(bool restricted) { }
+
     static byte? Read(Entity consumer) => Find(consumer)?.AppliedWeather;
 
     static Entity AtAddress(ushort address)

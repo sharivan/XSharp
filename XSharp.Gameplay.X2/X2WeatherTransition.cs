@@ -87,6 +87,17 @@ internal sealed partial class X2WeatherTransition
         return new() { unavailable = true };
     }
 
+    private void ObserveLogic(byte logicCounter)
+    {
+        if (refresh != 0 && previousRegion != byte.MaxValue && logicCounter != unchecked((byte) (previousLogic + 1)))
+            timingTracked = false;
+        previousLogic = logicCounter;
+    }
+
+    // $00:D039 skips the positive weather owner before $07:F771.
+    // Keep the counter continuous without touching RNG, queue or animation.
+    internal void OmitVisit(byte logicCounter) => ObserveLogic(logicCounter);
+
     internal void Advance(byte region, byte candidate, byte logicCounter,
         Func<bool>? acquireTransfer = null, Action? releaseTransfer = null)
     {
@@ -108,14 +119,12 @@ internal sealed partial class X2WeatherTransition
         // $F771..F7BD. A changed band always edits the queue. Even a
         // duplicate request reloads 600 at $FD9B. An unknown import stays
         // unknown until that first definite write.
-        if (refresh != 0 && previousRegion != byte.MaxValue && logicCounter != unchecked((byte) (previousLogic + 1)))
-            timingTracked = false;
+        ObserveLogic(logicCounter);
         if (region != previousRegion || refresh == 1)
             refresh = 600;
         else if (refresh > 1)
             refresh--;
         previousRegion = region;
-        previousLogic = logicCounter;
 
         AdvancePhase(candidate, logicCounter);
         // Every low action-two path reaching $F927 visits $FE93 once.

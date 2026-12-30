@@ -12,6 +12,8 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     private X2WeatherTransition transition = new();
     private byte initialCounter;
     private long initialFrame;
+    [XSharp.Serialization.NotSerializable] private long? pickupFrame;
+    private byte LogicCounter => unchecked((byte) (initialCounter + Engine.FrameCounter - initialFrame));
     private bool openingOwner;
     [XSharp.Serialization.NamedSnapshotOnly] private bool initialized;
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<Entity>? storm;
@@ -91,6 +93,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         CheckTouchingEntities = false;
         transition = new();
         openingOwner = initialized = false;
+        pickupFrame = null;
         storm = null;
         initialCounter = 0;
         initialFrame = Engine.FrameCounter;
@@ -111,8 +114,20 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
             SelectWeather();
     }
 
+    void IX2WeatherSource.ObserveHeartTankPass(bool restricted)
+    {
+        if (pickupFrame == Engine.FrameCounter) return;
+        if (restricted)
+            transition.OmitVisit(LogicCounter);
+        else
+            SelectWeather();
+        // Release can reach the ordinary caller in this same update.
+        pickupFrame = Engine.FrameCounter;
+    }
+
     private void SelectWeather()
     {
+        if (pickupFrame == Engine.FrameCounter) return;
         var player = Engine.Player;
         if (player == null || !player.Alive)
             return;
@@ -127,8 +142,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
             Engine.RNG.NextValue, out byte candidate, out byte region);
         Candidate = candidate;
         Region = region;
-        byte counter = unchecked((byte) (initialCounter + Engine.FrameCounter - initialFrame));
-        transition.Advance(region, candidate, counter, AcquireStorm, ReleaseStorm);
+        transition.Advance(region, candidate, LogicCounter, AcquireStorm, ReleaseStorm);
         // $07:F6CE performs this signed test after the owner's visit. A
         // map-only selector has no imported slot lifetime to retire.
         if (CameraEventSlotAddress != 0 && unchecked((short)(player.Origin.X.Floor() - 0x1780)) >= 0)
