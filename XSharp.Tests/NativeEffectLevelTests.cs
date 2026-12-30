@@ -10,7 +10,7 @@ using Xunit;
 namespace XSharp.Tests;
 
 [Collection("Engine singleton")]
-public sealed class NativeEffectLevelTests : IDisposable
+public sealed partial class NativeEffectLevelTests : IDisposable
 {
     private readonly BaseEngine? previous = BaseEngine.Engine;
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
@@ -261,7 +261,11 @@ public sealed class NativeEffectLevelTests : IDisposable
     }
 
     private NativeSoundPlayback Prepare(string context, byte command, string? profile = "canonical-apu-v1",
-        OriginalGame game = OriginalGame.X2)
+        OriginalGame game = OriginalGame.X2) =>
+        Prepare(game, profile, context == "Song-19"
+            ? [(context, command), ("Song-29", command)] : [(context, command)]);
+
+    private NativeSoundPlayback Prepare(OriginalGame game, string? profile, params (string Bank, byte Command)[] effects)
     {
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.WaveStreamUtil))!
             .SetValue(engine, new Mock<WaveStreamFactory>(MockBehavior.Strict).Object);
@@ -270,12 +274,14 @@ public sealed class NativeEffectLevelTests : IDisposable
         var banks = (Dictionary<string, Dictionary<int, string>>)typeof(NativeSoundPlayback)
             .GetField("contexts", Private)!.GetValue(playback)!;
         var names = new Dictionary<string, int>();
-        foreach (string bank in context == "Song-19" ? new[] { context, "Song-29" } : new[] { context })
+        foreach (var (bank, command) in effects)
         {
             string label = $"Native/{game}/{bank}/{command:X2}";
-            banks[$"{game}/{bank}"] = new() { [command] = label };
+            if (!banks.TryGetValue($"{game}/{bank}", out var commands))
+                banks[$"{game}/{bank}"] = commands = new();
+            commands.Add(command, label);
             names.Add(label, prepared.Count);
-            prepared.Add(Source(label, $"Native/{game}/Sfx/Clips/{bank}.flac", profile));
+            prepared.Add(Source(label, $"Native/{game}/Sfx/Clips/{bank}-{command:X2}.flac", profile));
         }
         typeof(BaseEngine).GetField("precachedSounds", Private)!.SetValue(engine, prepared);
         typeof(BaseEngine).GetField("precachedSoundsByName", Private)!.SetValue(engine, names);

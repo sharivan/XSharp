@@ -119,6 +119,8 @@ class TrilogyEffectLevels(unittest.TestCase):
         self.assertEqual(initial_levels("X2", 0x19, 0x71), movement)
         self.assertEqual(initial_levels("X2", 0x19, 0x72), {2: (15, 24)})
         self.assertEqual(initial_levels("X2", 0x29, 0x72), movement)
+        for bank in (0x19, 0x29):
+            self.assertEqual(initial_levels("X2", bank, 0x73), {1: (90, 144)})
 
 
 if __name__ == "__main__":

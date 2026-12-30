@@ -26,6 +26,45 @@ capture has drained. A second source of duplication occurs in the neighboring
 Slidame encounter, where both field devices request movement on the same
 update. The individual gameplay requests remain visible in the audit hook.
 
+## Charging above the conveyor
+
+[The playback test](../../XSharp.Tests/X2FactoryPlaybackTests.cs) starts
+the packaged Intro at checkpoint 1 in each roster mode. Its input clears
+the Bar Wayings, takes damage, descends into the factory and makes a wall
+jump onto the platform. X and the camera follow the normal controllers.
+The test neither sets their positions nor grants invulnerability. X stands
+at (6136,879) with the camera at (6008,768). One Scrambler on a conveyor
+passes through pixel (6145,945) under the platform.
+
+The observation starts at the first belt request in the selected window.
+The offsets below are logical updates in this XSharp input route. They
+do not date the user's screenshot or measure the SPC sample phase.
+
+| Offset | Audited action |
+| ---: | --- |
+| 0 | Two conveyors request X2 Song-19 $72. |
+| 20 | Holding fire starts the lemon on host channel 1. |
+| 23, 24 | Only in the unrestricted roster, the lemon hits a Scrambler and two $23 requests follow. |
+| 40 | X2 Common $02 starts on host channel 2. In the same update there are two belt requests with the original slots and three without the limit. |
+| 146 | The carried robot is beneath the player. |
+| 152 | In the original slot mode X enters the damage state. The stationary sample ends just before this update. |
+
+Across 152 updates, the belts request the same program 44 times on
+19 updates spaced eight apart. Six of the updates have three requests.
+With original slot limits the triples begin at offset 56. With the
+unrestricted roster they begin at 32. Both expose the same bank and
+gain. The movement program from Song-29 and the Mecha Arm grip do not
+appear during this observation.
+
+The test replays the actual requests on silent synthetic canonical
+streams. Only one shared output carries the belt, with 19 starts. The
+charge starts once on its own channel. With the hardware output muted
+and the harness channel volume set to 0.25, the measured gain products
+are 0.25 for the belt and 0.125 for the charge. Those values multiply
+the mix of each clip. They are independent of the SPC track numbers.
+This is a scheduling and gain check. It cannot establish which sound the
+listener heard or evaluate their installed bank, decoder or output level.
+
 ## The original effect mixer
 
 Each program selects a fixed set of SPC voice tracks. Its $07 command
@@ -46,6 +85,7 @@ intermediate integers in the driver, before those later operations.
 | X2 Song-19 | $72 belt | 2 | 15 | 24 |
 | X2 Song-19 | $71 movement | 0, 2 | 85, 105 | 136, 185 |
 | X2 Song-29 | $72 movement | 0, 2 | 85, 105 | 136, 185 |
+| X2 Song-19 and Song-29 | $73 Mecha Arm grip | 1 | 90 | 144 |
 | X2 Common | $5D closure | 1, 2 | 100, 115 | 169, 216 |
 | X1 Common | $03 charge | 0 | 36 | 59 |
 | X2 and X3 Common | $02 charge | 0 | 30 | 49 |
