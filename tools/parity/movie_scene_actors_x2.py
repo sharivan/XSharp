@@ -36,6 +36,9 @@ LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
 CHECKPOINT = ENTITIES + 'Triggers.CheckpointTriggerOnce'
 CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
 X2 = 'XSharp.Enemies.X2.'
+SOLAR = X2 + 'SoleSolar'
+SOLAR_LINK = X2 + 'SoleSolarLink'
+SOLAR_SLOTS = range(0x1818, 0x1D18, 32)
 DEBRIS = X2 + 'X2EnemyDebris'
 DISK_BOY = X2 + 'DiskBoy08'
 SHIELD = X2 + 'DiskBoyShield'
@@ -139,6 +142,14 @@ def dispatch(pool, actor):
         expected = ('weapon', 0x1D) if kind == PURPLE else ('pool0B48', 5)
         selector = details.get('dispatch')
         return selector if type(selector) is int and (pool, selector) == expected else None
+    if kind == SOLAR and 'stemIndex' in (details.get('controller') or {}):
+        selector = details.get('dispatch')
+        return 0x1A if (pool == details.get('pool') == 'enemy' and type(selector) is int
+                        and selector == 0x1A) else None
+    if kind == SOLAR_LINK:
+        selector = details.get('dispatch')
+        return 0x10 if (pool == details.get('pool') == 'effect' and type(selector) is int
+                        and selector == 0x10) else None
     if pool == 'stage' and kind == LIGHTNING_TAIL:
         selector = details.get('dispatch')
         return 0x0A if details.get('pool') == pool and type(selector) is int and selector == 0x0A else None
@@ -184,7 +195,39 @@ def animation(slot, control):
                 animationScript=(word(slot, 20), control.get('animationScript')))
 
 
+def solar_link(actor, links, charge):
+    """Resolve a live reference independently of $07:B225's retained slot address."""
+    control = actor['nativeActor']['controller']
+    index = control.get('chargeIndex' if charge else 'stemIndex')
+    released = control.get('releasedChargeAddress', 0) if charge else 0
+    if type(index) is not int or type(released) is not int:
+        return None
+    if released:
+        # No live effect is required here. During descent this slot can
+        # hold a different actor, be empty, or change owners again.
+        if (type(control.get('routine')) is not int or control['routine'] != 4 or index != -1
+                or released not in SOLAR_SLOTS):
+            return None
+        return released
+    if index == -1:
+        return 0
+    if index == actor.get('index'):
+        return None
+    address = linked_slot(links, index, links, (SOLAR_LINK,))
+    if address not in SOLAR_SLOTS:
+        return None
+    linked = links[address][0][1]
+    role = ((linked.get('nativeActor') or {}).get('controller') or {}).get('charge')
+    return address if role is charge and dispatch('effect', linked) == 0x10 else None
+
+
 def related_measurements(pool, actor, address, memory, links):
+    if pool == 'enemy' and actor['type'] == SOLAR and memory[address+1]:
+        control = (actor.get('nativeActor') or {}).get('controller') or {}
+        if 'stemIndex' not in control:
+            return {}
+        return dict(solarStem=(word(memory, address+0x33), solar_link(actor, links, False)),
+                    solarCharge=(word(memory, address+0x35), solar_link(actor, links, True)))
     if actor['type'] in (PURPLE, ARM_TRAIL) and memory[address+1]:
         satellite = actor['type'] == ARM_TRAIL
         # Body +$0C is only a live core reference while the satellite
@@ -501,6 +544,29 @@ def measurements(pool, actor, slot):
     if kind == PALETTE:
         return palette(actor, slot, compare_phase=True)
     fields = dict(position=position(actor, slot))
+    if (pool == 'enemy' and kind == SOLAR and 'stemIndex' in control) or kind == SOLAR_LINK:
+        state = actor['state']
+        fields['initialized'] = (bool(slot[1]), state['alive'] and not state['spawning'])
+        if not slot[1]:
+            return fields
+        fields.update(drawRequested=(bool(slot[14] & 128), actor['visible']),
+                      facingRight=(bool(slot[17] & 64), details.get('facingRight')))
+        fields.update(animation(slot, control))
+        if kind == SOLAR:
+            fields.update(routine=(slot[1], control.get('routine')),
+                          homingBurst=(bool(slot[11]), control.get('homingBurst')))
+        else:
+            # After initialization $10 has consumed its subtype. The
+            # assembly and its live cursor distinguish both attachments.
+            cursor = word(slot, 20)
+            role = None
+            if slot[22] == 0x15:
+                if cursor in (0xB168, 0xB187):
+                    role = False
+                elif cursor in range(0xB16D, 0xB183, 3):
+                    role = True
+            fields['solarChargeRole'] = (role, control.get('charge'))
+        return fields
     if pool == 'enemy' and kind == RIGHTOD and 'marked' in control:
         # $02:C5FF can run even when the hatchling isn't the current target.
         # The four bytes become meaningful only after $02:C16E setup.

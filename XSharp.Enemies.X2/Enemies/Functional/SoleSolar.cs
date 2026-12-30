@@ -101,7 +101,8 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
         strength = Light;
         Phase = SoleSolarPhase.Initializing;
         Select(Pose.Idle);
-        Display();
+        // Initialization installs the first entry without submitting the head.
+        Display(submit: false);
     }
 
     // $00:DA02 runs only on rise, tracking and lowering updates.
@@ -428,12 +429,12 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
         poseTicks = sequence[poseIndex].Duration;
     }
 
-    private void Display()
+    private void Display(bool submit = true)
     {
         SetCurrentAnimationByName("Original", Poses[(int) pose][poseIndex].Frame);
         Animating = false;
         var camera = Engine.Camera.EventScroll;
-        Visible = X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
+        Visible = submit && X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
             camera.X.Floor(), camera.Y.Floor());
     }
 }

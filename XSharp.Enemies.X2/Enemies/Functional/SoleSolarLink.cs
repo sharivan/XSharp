@@ -6,7 +6,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>$03:EB98. Independent small effects for Sole Solar's stem and charging light.</summary>
-internal sealed class SoleSolarLink : Sprite
+internal sealed partial class SoleSolarLink : Sprite
 {
     private SnesObjectSlot slot;
     internal ushort NativeSlotAddress => slot.Address;

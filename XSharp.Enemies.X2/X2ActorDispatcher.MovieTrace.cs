@@ -96,6 +96,12 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
             case X2WeatherHelper helper when ownedSlots != null:
                 controller = new { owner = helper.OwnerSlot, helper.Response };
                 break;
+            case SoleSolarLink link:
+                // Frame.OwnedSlots already observes this shared effect bank.
+                pool = "effect";
+                dispatch = 0x10;
+                controller = link.DescribeSolarLink();
+                break;
             case X2EnemyDebris debris:
                 // Hanged Reploid uses the first fragment table even though
                 // its high bit requests randomized velocity ($01:C2D9/01:F085).
@@ -103,6 +109,7 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                 {
                     >= 6 and <= 10 or >= 0x94 and <= 0x99 => 0x2B,
                     >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9 => 0x2B,
+                    >= 0xAE and <= 0xB3 => 0x2B,
                     // Sea Canthller $03:974A..9754 sets $2B before $01:F12A repurposes +0B.
                     >= 0x64 and <= 0x66 => 0x2B,
                     >= 22 and <= 28 or >= 39 and <= 42 => 0x37,
@@ -243,6 +250,8 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                         box.Width.RawValue, box.Height.RawValue }
                 };
             }
+            case SoleSolar solar:
+                return solar.DescribeSolar();
             case HangedReploid { Spawning: true }:
             case GarakutaRobot { Spawning: true }:
                 return new { mode = 0 };
