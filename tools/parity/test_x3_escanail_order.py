@@ -16,7 +16,7 @@ from native_object_programs import catalogue
 from native_placements import decode_directory, DIRECTORIES
 from native_probe import M, X
 from native_x3_object_order import repack
-from native_x3_object_pixels import object_page, opaque_points
+from native_object_pixels import object_page, opaque_points
 from test_x23_buster_contact import for_boss
 from test_x3_bank01_pickups import foreground
 from test_x3_player_actions import D, player, available
@@ -122,7 +122,7 @@ class EscanailOrder(unittest.TestCase):
         cls.image = load_game("X3")
         cls.events = decode_directory(cls.image, DIRECTORIES["X3"])[STAGE][2]
         cls.base = foreground(cls.image, STAGE, STAGE)
-        cls.vram, cls.valid, metadata = object_page(cls.image, catalogue("X3", cls.image),
+        cls.vram, cls.valid, metadata = object_page("X3", cls.image, catalogue("X3", cls.image),
                                                    STAGE, 5, (6,))
         for a, value in metadata:
             cls.base.put(a, value)

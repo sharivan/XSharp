@@ -229,6 +229,12 @@ class X2Bank03Moth(unittest.TestCase):
             p.p |= M | X
             p.run(0x298820)
             self.assertEqual((p.byte(BODY + 1), p.word(0x1F1F), p.word(0x1822)), (2, BODY, 0x2110))
+            # $29:8820 and the first small-slot pass submit body and
+            # wings behind the player, with both in color math palette 4.
+            self.assertEqual((p.byte(BODY + 17), p.byte(BODY + 18)), (0x29, 4))
+            p.d = 0x1818
+            p.run(0x03EAC9)
+            self.assertEqual((p.byte(0x1818 + 17), p.byte(0x1818 + 18)), (0x29, 6))
 
     def test_release_projection_uses_coast_angle_then_transformation_side_priority(self):
         for transform in (False, True):

@@ -14,7 +14,7 @@ from native_obj_order import Submission, ink, mode1_winner, row_budget, unpack
 from native_resource_streams import probe
 from native_x3_bg_coverage import initial_tiles, occupied
 from native_x3_object_order import check_queues, execute, match, read_events, repack, timeline, word
-from native_x3_object_pixels import object_page, opaque_points
+from native_object_pixels import object_page, opaque_points
 from test_x3_carrier_order import fixture, visit
 
 
@@ -88,7 +88,7 @@ class TrapFloor(unittest.TestCase):
         cls.image = image = load_game("X3")
         cls.markers = [e for e in decode_directory(image, DIRECTORIES["X3"])[STAGE][2]
                        if e.kind == 3 and e.selector == 0x3D]
-        cls.page = object_page(image, catalogue("X3", image), STAGE, 2, (0xC6,))
+        cls.page = object_page("X3", image, catalogue("X3", image), STAGE, 2, (0xC6,))
         spec = layouts.GAMES["X3"]
         row = layouts.pointer_rows(image, spec)[STAGE]
         cls.fg = layouts.read_layer(layouts.Footprint(image), spec, row, False)

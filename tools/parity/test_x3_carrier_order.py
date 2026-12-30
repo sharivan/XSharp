@@ -15,7 +15,7 @@ from native_obj_order import Submission, mode1_winner
 from native_object_programs import catalogue
 from native_placements import decode_directory, DIRECTORIES
 from native_x3_object_order import repack
-from native_x3_object_pixels import object_page, opaque_points
+from native_object_pixels import object_page, opaque_points
 from test_x3_bank01_pickups import foreground
 from test_x3_player_actions import available
 
@@ -97,8 +97,8 @@ class Carrier(unittest.TestCase):
         cls.image = load_game("X3")
         cls.events = decode_directory(cls.image, DIRECTORIES["X3"])
         data = catalogue("X3", cls.image)
-        cls.pages = {7: object_page(cls.image, data, 7, 0, (0x8A, 0xAC)),
-                     0: object_page(cls.image, data, 0, 4, (0x8A, 0x31))}
+        cls.pages = {7: object_page("X3", cls.image, data, 7, 0, (0x8A, 0xAC)),
+                     0: object_page("X3", cls.image, data, 0, 4, (0x8A, 0x31))}
 
     def test_placements_and_graphics_scope(self):
         self.assertEqual([(stage, e.index, e.parameter, e.x, e.y)

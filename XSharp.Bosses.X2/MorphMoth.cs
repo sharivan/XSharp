@@ -36,6 +36,13 @@ public sealed class MorphMoth : X2Maverick, ICameraShakeSource, IX2BeamSource, X
     public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool UsesSingleHitFlash => false;
+
+    // $29:8820 and $03:EAC9 select palette 4 for both adult parts.
+    // Queue 6 (wings) draws behind 4 (body) in this composite sprite.
+    // $29:8F74 applies the beam to their pixels inside window one.
+    public override byte? OriginalObjectPalette => Control is { Adult: true } ? (byte)4 : base.OriginalObjectPalette;
+    public override byte? OriginalObjectPriority => Control is { Adult: true } ? (byte)2 : base.OriginalObjectPriority;
+    protected override byte? OriginalObjectQueue => Control is { Adult: true } ? (byte)4 : base.OriginalObjectQueue;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
     // Older named saves counted elapsed visits on this actor. Keep the
@@ -148,7 +155,9 @@ public sealed class MorphMoth : X2Maverick, ICameraShakeSource, IX2BeamSource, X
             DeathMotionEnabled = X2MotionReleased,
             DeathBurst = Exploding && X2DefeatStatus >= 5
         });
+        bool wasAdult = Control.Adult;
         Control.Advance(input, Handle);
+        if (wasAdult != Control.Adult) RefreshObjectOrder();
         if (Control.State == Phase.Inactive) return;
         if (!Control.Adult)
         {

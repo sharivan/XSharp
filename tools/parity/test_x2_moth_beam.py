@@ -1,4 +1,5 @@
 """Trace the X2 adult beam through the 65C816 and both Cx4 commands."""
+from hashlib import sha256
 import os
 import sys
 import unittest
@@ -10,6 +11,9 @@ from native_cx4_bridge import cpu
 from native_cx4_windows import Window, Tangent, pair
 from native_cx4_preview import SquareRoot
 from annotated_routines import load_game
+from native_object_pixels import object_page, opaque_points
+from native_object_programs import catalogue
+from native_obj_order import Submission, project
 
 BODY = 0x0D18
 
@@ -57,6 +61,37 @@ class MorphMothBeam(unittest.TestCase):
                              (0x1400, 0x700, 0x1486 if right else 0x146C, 0x736, angle, angle, 0xF00))
             self.assertEqual([pair(p, 0x7FE200, r) for r in (54, 55, 86, 223)],
                              [(255, 0), (first, first + 15), (later, later + 15), (255, 0)])
+
+    def test_vertical_window_covers_the_near_leg_on_both_sides(self):
+        tables = catalogue("X2", self.image)
+        for stage, request in ((1, 15), (12, 1)):
+            vram, valid, _ = object_page("X2", self.image, tables, stage, request, {0x4B})
+            for right, total, digest in (
+                    (False, 207, "d59cdfcc16065f7d4f23c1eb591e612e09751f7e548420f35b04baedbacc1c4a"),
+                    (True, 198, "02fd980d38120da4a9fa6ef018bb58427382d8a7dd31d80d1c23854a8eef94c6")):
+                # Cross over while aiming to obtain a vertical ray. Use the
+                # actual window rows, including the empty row at the muzzle.
+                p = aim_beam(self.image, -80 if right else 80, 80, right)
+                p.put(BODY + 17, 0x69 if right else 0x29)
+                with Window(self.image, BeamTerms()).attach(p):
+                    p.run(0x298BB1, limit=5000, hooks={0x08C690: lambda _: None, 0x00851E: lambda _: None})
+                self.assertEqual(p.word(BODY + 60), 128)
+                actor = Submission(0, 0, 128, 48, p.byte(BODY + 17), 0x50, 11, 0)
+                parts = project("X2", self.image, [actor], (0, 0), 0)
+                self.assertEqual(len(parts), 22)
+                self.assertEqual({part.entry.attr & 0x3E for part in parts}, {0x28})
+                ink = opaque_points(parts, vram, valid)
+                self.assertEqual(len(ink), 961)
+                indices = bytearray(80 * 80)
+                covered = []
+                for (x, y), hits in ink.items():
+                    indices[(y - 8) * 80 + x - 88] = hits[0][1] & 15
+                    left, right_edge = pair(p, 0x7FE200, y)
+                    if left <= x <= right_edge:
+                        covered.append(y)
+                self.assertEqual(sha256(indices).hexdigest(), digest)
+                self.assertEqual(len(covered), total)
+                self.assertEqual(sum(y >= 64 for y in covered), 135)
 
     def test_original_fixed_color_damage_and_shutdown(self):
         p = aim_beam(self.image, -80, 80, False)

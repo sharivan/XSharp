@@ -131,7 +131,7 @@ Windows framebuffer or establish the exact camera in the field report.
   runs `$03:8DA0` (`$018DA0`) through command setup and checks the
   CX4 output against projected entries. A counterfactual selector 6
   for the support makes it first in its tied list by sweep order.
-* [Pixel checks](../../../tools/parity/native_x3_object_pixels.py)
+* [Pixel checks](../../../tools/parity/native_object_pixels.py)
   rerun the private resource workers and require each referenced tile
   to have been transferred. At R−1 raising only the support to OBJ3
   preserves the earlier winners. In mode 9 a synthetic opaque low BG1

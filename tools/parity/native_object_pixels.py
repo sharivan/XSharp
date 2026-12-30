@@ -1,4 +1,4 @@
-"""X3 USA. Check which opaque OBJ wins in a controlled group before BG selection.
+"""X2 and X3 USA. Check which opaque OBJ wins in a controlled group before BG selection.
 
 Rebuild the requested tiles in memory from the private revision. Missing tiles,
 out-of-order slots and unsupported scanline loads are errors, never transparency.
@@ -11,11 +11,13 @@ from native_obj_order import ink, row_budget
 import native_resource_streams as streams
 
 
-def object_page(image, data, stage, selector, resources):
+def object_page(game, image, data, stage, selector, resources):
     """Replay one set and its selected workers. Return only in-memory inputs."""
+    if game not in ("X2", "X3"):
+        raise ValueError("Expected an X2 or X3 object table")
     path = data["stages"][stage]["selectors"][selector]
     listing, = [item for item in data["loadSets"] if item["address"] == path]
-    task, publications = programs.probe_set("X3", image, data, stage, selector)
+    task, publications = programs.probe_set(game, image, data, stage, selector)
     dispatches = [part for _, batch in publications for part in batch]
     staging = bytearray(32768)
     selected = set()
@@ -25,7 +27,7 @@ def object_page(image, data, stage, selector, resources):
             continue
         selected.add(key)
         base = row["stagingOffset"]
-        worker, _ = streams.probe("X3", image, key, base=base)
+        worker, _ = streams.probe(game, image, key, base=base)
         end = base + row["outputBytes"]
         if end != worker.x:
             raise ValueError("Worker size changed")
