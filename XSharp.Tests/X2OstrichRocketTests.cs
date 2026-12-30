@@ -223,7 +223,9 @@ public sealed partial class LadderGapPhysicsTests
         }
         Assert.True(player.Landing);
         Assert.Equal("Landing", player.CurrentAnimationName);
-        Assert.Equal(4986.5, (double)player.Hitbox.Bottom);
+        // $08:CC7F preserves the low byte and initially resolves at most
+        // the downward speed. Subsequent support visits finish the snap.
+        Assert.Equal(4987.5 + System.Math.Max(0, penetration - velocity), (double)player.Hitbox.Bottom);
         Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         Assert.Equal(dx < 0 ? Direction.RIGHT : Direction.LEFT, player.Direction);
         var contact = Assert.IsAssignableFrom<IPlayerSolidContactSource>(rocket);
@@ -236,7 +238,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(player.Standing);
         Assert.True(player.InputLocked);
         for (int i = 0; i < 8; i++) Step();
-        Assert.Equal(rocket.PixelOrigin.Y.Floor() - 6, player.Hitbox.Bottom.Floor());
+        Assert.Equal(rocket.PixelOrigin.Y.Floor() - 5, player.Hitbox.Bottom.Floor());
         if (dx < 0)
         {
             int x = player.PixelOrigin.X.Floor() - engine.Camera.Left.Floor();

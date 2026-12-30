@@ -60,7 +60,7 @@ def rocket_whiten_samples(image, first_tick=1):
     return rows
 
 
-def rocket_player_samples(image, count=331):
+def rocket_player_samples(image, count=331, *, shoulder=None):
     """Stage 7 terrain and ordinary $00:CE73 calls after an isolated boarding visit.
 
     Start with no other level records. Player and camera bounds are fixture inputs.
@@ -76,8 +76,11 @@ def rocket_player_samples(image, count=331):
         p.put(address, value, 2)
     for tick in range(34):
         update(p, tick)
-    for address, value in ((0x09D8, 0x0201), (0x09DA, 0), (0x09DD, 7784), (0x09E0, 4995),
-                           (0x09FA, 7784), (0x09FC, 4995), (0x09FF, 16), (0x09F8, 0xE647)):
+    # The synthetic descriptor isolates capacity. At the actual standing
+    # height the shots enter the nose, so their slots empty much earlier.
+    x, y, hitbox = (7784, 4995, 0xE647) if shoulder is None else (shoulder, 4974, 0xA153)
+    for address, value in ((0x09D8, 0x0201), (0x09DA, 0), (0x09DD, x), (0x09E0, y),
+                           (0x09FA, x), (0x09FC, y), (0x09FF, 16), (0x09F8, hitbox)):
         p.put(address, value, 2)
     update(p, 35)
     for address, value in ((0x1E66, 7680), (0x1E68, 7680), (0x1E6C, 4864)):
@@ -87,7 +90,13 @@ def rocket_player_samples(image, count=331):
             p.put(address, 0)
         p.p = M | X
         p.run(0x00CE73, limit=18000)
-        yield dict(visit=visit, rocket=p.byte(D + 2), player=p.word(0x09DA), command=p.byte(0x0A7B),
+        if shoulder is not None and visit == 119:
+            p.put(0xA0B, 4)
+            p.put(0xA66, 0x0404, 2)
+        active = next((s for s in range(0x10D8, 0x1318, 64) if p.byte(s)), 0x10D8)
+        yield dict(visit=visit, hitPhase=p.byte(active + 1), hitX=p.word(active + 5), hitY=p.word(active + 8),
+                   selection=p.byte(0xA0B), stock=p.word(0xA66), noseHP=p.byte(D + 39) & 127,
+                   image=p.byte(0x9EF) & 127, poseTimer=p.byte(0xA28), rocket=p.byte(D + 2), player=p.word(0x09DA), command=p.byte(0x0A7B),
                    timer=p.byte(0x0A63), held=p.word(0x0A0E), pressed=p.word(0x0A12),
                    request=p.trace.count(0x08B79A), admitted=p.trace.count(0x08B7EA),
                    live=p.byte(0x0A0D), firstID=p.byte(0x10E2), firstPhase=p.byte(0x10D9),
@@ -262,6 +271,23 @@ class X2Bank01Rocket(unittest.TestCase):
         self.assertEqual(admitted, [start + i for start in starts for i in range(3)] + list(range(252, 331)))
         self.assertTrue(all(rows[i]["gates"] == (10, 10) for i in range(121, 331)))
         self.assertEqual((rows[331]["player"], rows[331]["timer"], rows[331]["gates"]), (0x001E, 0, (0, 0)))
+
+    def test_b430_shoulder_fire_contacts_the_nose_before_the_ascent_step(self):
+        for x, offset in ((7784, 16), (7832, -16)):
+            rows = {r["visit"]: r for r in rocket_player_samples(self.image, 332, shoulder=x)}
+            self.assertEqual((rows[120]["selection"], rows[121]["selection"]), (4, 0))
+            self.assertEqual((rows[120]["stock"], rows[121]["stock"]), (0x0404, 0))
+            self.assertEqual([i for i, r in rows.items() if r["request"]], list(range(132, 331)))
+            for i in range(132, 331):
+                row = rows[i]
+                self.assertEqual((row["live"], row["admitted"], row["image"], row["poseTimer"]),
+                                 (1, 1, 49, 15), (x, i))
+                self.assertEqual(row["hitX"] - x, offset, (x, i))
+                self.assertEqual(row["hitY"], rows[i - 1]["playerY"] - 3, (x, i))
+                remaining = (i - 131) % 43
+                self.assertEqual(row["noseHP"], 127 - 3 * remaining)
+                self.assertEqual(row["hitPhase"], 8 if remaining else 6, (x, i))
+            self.assertEqual((rows[331]["live"], rows[331]["image"], rows[332]["image"]), (0, 49, 0))
 
     def test_cbad_launch_flight_current_contact_transfer_and_cleanup(self):
         p = self.prepare()

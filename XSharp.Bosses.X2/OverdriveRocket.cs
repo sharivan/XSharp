@@ -5,7 +5,10 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Engine.Levels;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -15,9 +18,46 @@ using Phase = XSharp.Bosses.X2.OverdriveRocketControl.State;
 namespace XSharp.Bosses.X2;
 
 /// <summary>Stage 07 entrance. BG2 carries the art, two solid rectangles carry the player.</summary>
-public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource, IX2FlashSource
+public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource, IPlayerControlSource, IX2FlashSource
 {
     public OverdriveRocketControl Control { get; private set; } = new();
+    private enum LaunchAction : byte { None, Start, Aim, Fire, Return }
+    [XSharp.Serialization.NamedSnapshotOnly] private LaunchAction action;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte actionTimer;
+
+    bool IPlayerControlSource.ControlsPlayer(Player player) =>
+        attached && action != LaunchAction.None && player == Engine.Player;
+
+    PlayerControlFrame IPlayerControlSource.AdvancePlayerControl(Player player)
+    {
+        // $08:DD43 posts $C0 during the object pass. The player starts
+        // $40 next update, before weapon allocation and rocket movement.
+        switch (action)
+        {
+            case LaunchAction.Start:
+                player.BeginRocketBuster();
+                actionTimer = 10;
+                action = LaunchAction.Aim;
+                break;
+            case LaunchAction.Aim:
+                if (--actionTimer == 0)
+                {
+                    actionTimer = 200;
+                    action = LaunchAction.Fire;
+                }
+                break;
+            case LaunchAction.Fire:
+                if (--actionTimer != 0) player.AdvanceRocketBuster();
+                else action = LaunchAction.Return;
+                break;
+            case LaunchAction.Return:
+                player.EndRocketBuster();
+                action = LaunchAction.None;
+                break;
+        }
+        return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, AnimationStart: -1);
+    }
+
     private EntityReference<OverdriveRocketNose> nose;
     private SteppedShakeControl shake = new();
     private bool attached, wasInvincible, wasStatic, fixedLeft;
@@ -49,6 +89,8 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
         Visible = Animating = KillOnOffscreen = CheckTouchingEntities = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         attached = fixedLeft = false;
+        action = LaunchAction.None;
+        actionTimer = 0;
         contact = wall = Direction.NONE;
         shake = new();
         Control.Initialize(Origin);
@@ -79,9 +121,8 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
         var camera = Engine.Camera;
         var wasVisible = Control.Visible;
         contact = wall = Direction.NONE;
-        bool pad = attached, onNose = false;
-        int top = Origin.Y.Floor() - 5;
-        if (wasVisible && !attached && !player.InputLocked)
+        bool pad = false, onNose = false;
+        if (wasVisible && (attached || !player.InputLocked))
         {
             // $01:CB15 probes $06:D4F5 then $06:D4F1. The second test
             // sees the first correction and can change the boarding facing.
@@ -89,6 +130,8 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             pad = shoulder == Direction.DOWN && player.Velocity.Y >= 0;
             onNose = ResolveSolid(player, Origin - (0, 60), 16, 48) == Direction.DOWN;
         }
+        if (wasVisible && nose?.Target is { Alive: true } receiver)
+            receiver.ScanWeapons();
         int tick = Control.Mode is Phase.Accelerating or Phase.Braking or Phase.Whitening
             ? (int)ILogicClockSource.GetTick(this) : 0;
         var output = Control.Advance(new(player.Origin.X.Floor(), player.Origin.Y.Floor(),
@@ -123,11 +166,10 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             wasStatic = player.Static;
             attached = true;
             player.InputLocked = player.Invincible = player.Static = true;
-            // $08:CC7F resolves a one-based foot sample. The correction
-            // writes the integer word and leaves the vertical fraction.
-            player.Origin += (0, top - 1 - player.Hitbox.Bottom.Floor());
             player.BeginScriptedLanding(output.FaceRight ? Direction.RIGHT : Direction.LEFT);
         }
+        if (attached && output.Launch)
+            action = LaunchAction.Start;
         if (output.CarryY != 0)
             player.Origin += (0, output.CarryY);
         if (output.Shake)
@@ -198,6 +240,12 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     {
         if (!attached) return;
         attached = false;
+        if (action != LaunchAction.None)
+        {
+            action = LaunchAction.None;
+            player.EndRocketBuster();
+        }
+        contact = wall = Direction.NONE;
         player.Static = wasStatic;
         player.InputLocked = false;
         player.Invincible = wasInvincible;
@@ -213,11 +261,34 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     }
 }
 
-public sealed class OverdriveRocketNose : Sprite
+public sealed class OverdriveRocketNose : Enemy
 {
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    public override bool UsesInclusiveWeaponContact => true;
+    protected override bool UsesSingleHitFlash => false;
+
+    // $01:CB41 scans once after the two solid tests, with $06:D4F1
+    // still selected. The wider base is not a weapon target.
+    internal void ScanWeapons() =>
+        SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true } shot
+            ? WireSpongeProjectile.Response(shot.NativeWeaponIndex) : base.GetWeaponDamage(attacker, damage);
+
+    protected override bool OnBreak()
+    {
+        // $01:CB4C restores the receiver without retiring the platform.
+        InitializeHealth(127);
+        return false;
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        InitializeHealth(127);
+        ContactDamage = 0;
         Visible = Animating = KillOnOffscreen = CheckTouchingEntities = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         CollisionData = CollisionData.SOLID;

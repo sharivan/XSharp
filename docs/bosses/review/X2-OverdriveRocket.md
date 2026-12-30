@@ -103,6 +103,31 @@ lands at (6120, 975), without repeating the rocket. This is a logical
 stage test with muted channels and memory textures. It does not
 compare GPU output or certify an uninterrupted movie.
 
+## B248. Ascent control and weapon contact
+
+The fire request is a player action. The rocket posts it on launch,
+then the next player pass discards the selection and arm stock.
+$08:B430 attempts an ordinary shot when the decremented timer is
+nonzero. For a 120-update launch wait, the attempts are 132 through
+330 inclusive, followed by one visit in the firing pose and a return
+to standing. The standing descriptor at $06:A153 matters. The earlier
+$06:E647 synthetic control with three shots in flight is retained as
+a separate allocation case.
+
+With X at either shoulder, the muzzle is 16 pixels toward the nose
+and three above the previous anchor. $01:CB41 tests the second solid
+before moving the rocket. Its row 3 takes three damage per ordinary
+shot. Each 43rd hit restores 127 HP and leaves projectile routine 6
+instead of 8. The body and the platform keep moving. The contact
+resolves in integer pixels and retains the vertical fraction.
+
+The [CPU control](../../../tools/parity/test_x2_bank01_rocket.py) and
+[packaged stage](../../../XSharp.Tests/X2OstrichShaftTests.cs) check
+both sides with an initially selected special weapon, without holding
+fire. The stage checks the contact coordinates, pose, remaining health,
+shot routine and return to control. The independent support tests cover
+the end pixels and legal initial penetration.
+
 ## Evidence boundary
 
-Static review of the supplied X2 USA source image. X2OverdriveRocketControlTests pins the revision and reviewed slices via the optional XSHARP_TEST_ROM_X2 fixture, tests boundary updates and uses BossSnapshot for positional and named serialization. See the [encounter regression](X2-OverdriveOstrich.md) for the host checks. The host currently attaches the player to the launch pad through transfer, compensating for the one-pixel gap of the engine contact convention. The second solid protects the nose. The [BG3 review](../../parity/cloud-reviews/x2-ostrich-sky.md) describes its independent scroll and retry lifetime. The scripted launch firing action remains separate.
+Static review of the supplied X2 USA source image. X2OverdriveRocketControlTests pins the revision and reviewed slices via the optional XSHARP_TEST_ROM_X2 fixture, tests boundary updates and uses BossSnapshot for positional and named serialization. See the [encounter regression](X2-OverdriveOstrich.md) for the host checks. The [BG3 review](../../parity/cloud-reviews/x2-ostrich-sky.md) describes its independent scroll and retry lifetime.

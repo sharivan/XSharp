@@ -1,6 +1,7 @@
 using XSharp.Bosses.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 using Flight = XSharp.Bosses.X2.OverdriveRocketControl.State;
@@ -106,11 +107,37 @@ public sealed class X2OstrichShaftTests
         Assert.Equal(limited ? Direction.RIGHT : Direction.LEFT, player.Direction);
         Assert.True(player.InputLocked);
         Assert.Equal(120, control.Timer);
+        Assert.True(engine.TryUnlockWeapon(BaseEngine.CrystalHunterWeaponId));
+        Assert.True(engine.TrySelectWeapon(BaseEngine.CrystalHunterWeaponId));
+        var tip = Assert.Single(engine.Entities.OfType<OverdriveRocketNose>());
         int offset = player.Origin.X.Floor() - camera.Left.Floor();
         for (int tick = 1; tick < 695; tick++)
         {
+            var before = player.PixelOrigin;
             stage.Tick();
             Assert.False(boss.Alive);
+            if (tick == 120)
+                Assert.Equal(BaseEngine.CrystalHunterWeaponId, engine.SelectedSpecialWeapon?.Id);
+            if (tick == 121)
+                Assert.Null(engine.SelectedSpecialWeapon);
+            if (tick is >= 120 and <= 332)
+            {
+                bool firing = tick is >= 132 and <= 330;
+                Assert.Equal(firing ? 1 : 0, player.shots);
+                Assert.Equal(firing || tick == 331, player.Shooting);
+                Assert.Equal(rocket.PixelOrigin.Y.Floor() - 18, player.PixelOrigin.Y.Floor());
+                if (firing)
+                {
+                    // The standing muzzle hits the nose. A new slot is
+                    // admitted before the previous impact is removed.
+                    var shot = Assert.Single(engine.Entities.OfType<BusterLemon>(), s => s.Alive && !s.MarkedToRemove);
+                    Assert.Equal(before + (limited ? 16 : -16, -3), shot.PixelOrigin);
+                    int hits = (tick - 131) % 43;
+                    Assert.Equal(127 - 3 * hits, tip.Health.Floor());
+                    Assert.Equal(hits == 0 ? 6 : 8, (int)shot.X2OriginalState!.Value.Routine);
+                    Assert.Equal("Shooting", player.CurrentAnimationName);
+                }
+            }
         }
         Assert.Equal(Flight.Whitening, control.Mode);
         Assert.Equal(2, engine.CurrentCheckpoint.Point);
