@@ -278,10 +278,14 @@ public sealed class RollingRock : Enemy, IX3WeaponTarget
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (!Embedded) return base.OnTakeDamage(attacker, ref damage);
-        if (X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect) && reflect && attacker is Weapon shot)
+        if (X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect) && attacker is Weapon shot)
         {
-            shot.ReflectionSoundGame = OriginalGame.X3;
-            shot.Reflect();
+            if (reflect)
+            {
+                shot.ReflectionSoundGame = SoundGame;
+                shot.Reflect();
+            }
+            else NotifyBlockedWeapon(shot);
         }
         damage = 0;
         return false;

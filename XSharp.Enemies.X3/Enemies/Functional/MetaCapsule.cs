@@ -220,6 +220,7 @@ public sealed class MetaCapsule : ContentEnemy
     {
         if (ReflectShots && X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect) && !reflect)
         {
+            if (attacker is Weapon shot) NotifyBlockedWeapon(shot);
             damage = 0;
             return false;
         }

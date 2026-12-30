@@ -161,11 +161,14 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (AcceptShots && X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect) &&
-            reflect && attacker is Weapon shot)
+        if (AcceptShots && X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect) && attacker is Weapon shot)
         {
-            shot.ReflectionSoundGame = SoundGame;
-            shot.Reflect();
+            if (reflect)
+            {
+                shot.ReflectionSoundGame = SoundGame;
+                shot.Reflect();
+            }
+            else NotifyBlockedWeapon(shot);
         }
         damage = 0;
         return false;

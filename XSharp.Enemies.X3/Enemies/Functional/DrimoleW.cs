@@ -418,10 +418,14 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact, IX3We
         if (Lobbed || !X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect))
             return base.OnTakeDamage(attacker, ref damage);
 
-        if (reflect && attacker is Weapon weapon)
+        if (attacker is Weapon weapon)
         {
-            weapon.ReflectionSoundGame = OriginalGame.X3;
-            weapon.Reflect();
+            if (reflect)
+            {
+                weapon.ReflectionSoundGame = OriginalGame.X3;
+                weapon.Reflect();
+            }
+            else NotifyBlockedWeapon(weapon);
         }
         damage = 0;
         return false;

@@ -16,12 +16,13 @@ public partial class CommonEnemyIntegrationTests
 {
     // $06:BA32 and $06:BAEE. Keep the shot already in flight. Only
     // the receiver owns a turn in this controlled overlap.
-    private sealed class HammaProbe : Weapon, INativeWeaponAttack
+    private sealed class X3ReceiverProbe : Weapon, INativeWeaponAttack
     {
         public OriginalGame WeaponGame => OriginalGame.X3;
         public byte NativeWeaponIndex { get; private set; }
         internal bool Reflected { get; private set; }
         internal int Hits { get; private set; }
+        internal FixedSingle? ImpactDamage { get; private set; }
 
         internal void Arm(Player player, byte column, Vector origin)
         {
@@ -44,15 +45,15 @@ public partial class CommonEnemyIntegrationTests
             Damage > 0 && X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
 
         public override void Reflect() { Reflected = true; Damage = 0; }
-        protected override void OnHit(Enemy enemy, FixedSingle damage) { Hits++; Damage = 0; }
+        protected override void OnHit(Enemy enemy, FixedSingle damage) { Hits++; ImpactDamage = damage; Damage = 0; }
     }
 
-    private HammaProbe HammaAttack(HammaHamma receiver, int column, int dx, int dy)
+    private X3ReceiverProbe AimAtX3Receiver(Enemy receiver, int column, int dx, int dy)
     {
-        var type = typeof(HammaProbe);
+        var type = typeof(X3ReceiverProbe);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
             new(type) { Called = true };
-        var shot = engine.Entities.Create<HammaProbe>().Target;
+        var shot = engine.Entities.Create<X3ReceiverProbe>().Target;
         shot.Arm(engine.Player, (byte)column, receiver.Origin + (dx, dy));
         return shot;
     }
@@ -115,7 +116,7 @@ public partial class CommonEnemyIntegrationTests
         bool left, bool floor, int column, int dx, int dy, int damage, bool reflect)
     {
         var actor = HammaReceiver(left, floor);
-        var shot = HammaAttack(actor, column, dx, dy);
+        var shot = AimAtX3Receiver(actor, column, dx, dy);
         AdvanceHammaHamma(actor, 1);
         Assert.Equal(reflect, shot.Reflected);
         Assert.Equal(damage > 0 ? 1 : 0, shot.Hits);
@@ -134,9 +135,9 @@ public partial class CommonEnemyIntegrationTests
         int column, bool upperFirst, int damage, bool reflected, int upperHits)
     {
         var actor = HammaReceiver(left: false, floor: false);
-        HammaProbe Upper() => HammaAttack(actor, column == 10 ? 8 : 10, 0, -30);
+        X3ReceiverProbe Upper() => AimAtX3Receiver(actor, column == 10 ? 8 : 10, 0, -30);
         var upper = upperFirst ? Upper() : null;
-        var center = HammaAttack(actor, column, 0, 0);
+        var center = AimAtX3Receiver(actor, column, 0, 0);
         upper ??= Upper();
         AdvanceHammaHamma(actor, 1);
         Assert.Equal(1, center.Hits);
@@ -150,7 +151,7 @@ public partial class CommonEnemyIntegrationTests
     {
         var actor = HammaReceiver(left: false, floor: false);
         AdvanceHammaHamma(actor, 100);
-        var top = HammaAttack(actor, 14, 0, -28);
+        var top = AimAtX3Receiver(actor, 14, 0, -28);
         AdvanceHammaHamma(actor, 1);
         Assert.False(top.Reflected);
         Assert.Equal(0, top.Hits);
@@ -175,7 +176,7 @@ public partial class CommonEnemyIntegrationTests
         AdvanceHammaHamma(actor, 108);
         CompleteSpawns();
         var mace = Assert.Single(engine.Entities.OfType<HammaHammaMace>());
-        var shot = HammaAttack(actor, column, 0, dy);
+        var shot = AimAtX3Receiver(actor, column, 0, dy);
         // $08:C761 initializes the newly assigned slot before the
         // first active $08:C803 pass. Setup never reflects the shot.
         AdvanceHammaHamma(mace, 1);

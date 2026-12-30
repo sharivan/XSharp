@@ -6,6 +6,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
@@ -254,7 +255,9 @@ public partial class CommonEnemyIntegrationTests
         public byte NativeWeaponIndex => column;
         public bool UsesOriginalWeaponDamage => true;
         public bool Reflected { get; private set; }
+        public FixedSingle? ImpactDamage { get; private set; }
         public override void Reflect() => Reflected = true;
+        protected override void OnHit(Enemy enemy, FixedSingle damage) => ImpactDamage = damage;
     }
 
     [Fact]
@@ -273,6 +276,7 @@ public partial class CommonEnemyIntegrationTests
             typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(attack, true);
             Assert.Equal((FixedSingle) 0, drill.ResolvePersistentWeaponDamage(attack, 1));
             attack.Hurt(drill, 1);
+            if (col is 8 or 30) Assert.Equal((FixedSingle)0, attack.ImpactDamage);
             Assert.Equal(col is not (8 or 12 or 21 or 30), attack.Reflected);
             Assert.Equal((FixedSingle) 8, drill.Health);
         }

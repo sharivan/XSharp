@@ -4,6 +4,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -71,6 +72,18 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
 
     protected override Box GetHitbox() => Vertical ? new(-11, -23, 22, 44) : new(-23, -13, 38, 26);
     protected override void DoPhysics() { }
+
+    // $39:B3A2 uses row $0D. Zero still consumes the weapon via $04:CF4E.
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (ReflectShots && X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect) && !reflect)
+        {
+            if (attacker is Weapon shot) NotifyBlockedWeapon(shot);
+            damage = 0;
+            return false;
+        }
+        return base.OnTakeDamage(attacker, ref damage);
+    }
 
     private void Return()
     {
