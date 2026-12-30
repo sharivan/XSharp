@@ -174,6 +174,21 @@ class X2Bank29Reunion(unittest.TestCase):
                 self.assertEqual(p.word(0x09DA), 0x043A)
             if t == 16:
                 self.assertEqual((p.word(0x09DA), p.word(0x09DD)), (0x083A, 3633))
+            # Sigma's $2E/$08 slot stays on the floor until the scene
+            # pool has cleared the text flag. Its rise begins 11 visits later.
+            departure = 1321 if complete else 696
+            actor = 0x1318
+            if 385 <= t < departure + 39:
+                self.assertEqual((p.byte(actor), p.word(actor + 10)), (1, 0x082E))
+            if departure - 1 <= t <= departure + 10:
+                self.assertEqual(p.word(actor + 8), 431)
+                self.assertEqual(p.byte(0x1F3F), 0)
+            if t == departure:
+                self.assertEqual((p.byte(actor + 2), p.word(actor + 28)), (8, 1024))
+            if t == departure + 11:
+                self.assertEqual((p.word(actor + 8), p.word(actor + 28)), (427, 1088))
+            if t == departure + 39:
+                self.assertEqual((p.byte(actor), p.word(actor + 8)), (0, 206))
             if t == 921 and not complete:
                 # Isolate the last point of damage, using a real weapon launch on visit 922.
                 center_buster(p, d, 2)

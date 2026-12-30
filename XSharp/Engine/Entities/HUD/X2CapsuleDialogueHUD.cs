@@ -52,7 +52,10 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
             new { InitialMessageId = message, Layer = 0 })) return null;
         if (!pool.TryReserveUntilDeath(hud.Target, out var slot))
             throw new InvalidOperationException("The checked X2 dialogue slot became unavailable.");
-        hud.Target.sceneSlot = slot.Address;
+        // In the unlimited pool a successful reservation has no address.
+        // Give it the first scene priority. Zero still denotes a capsule
+        // HUD outside this pool, including in existing binary saves.
+        hud.Target.sceneSlot = slot.Address == 0 ? (ushort)0x1818 : slot.Address;
         hud.Target.Spawn();
         return hud;
     }

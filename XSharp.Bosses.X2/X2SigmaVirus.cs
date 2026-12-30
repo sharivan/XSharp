@@ -36,6 +36,7 @@ public sealed partial class X2SigmaVirus : X2HunterBody, IPlayerControlSource, I
         X2HunterArt.PrecacheFinal(Engine);
         Engine.PrecacheEntityAssets<X2VirusShot>();
         Engine.PrecacheEntityAssets<X2CapsuleDialogueHUD>();
+        X2FinalAudio.Precache(Engine);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x2E);
     }
 
@@ -80,7 +81,7 @@ public sealed partial class X2SigmaVirus : X2HunterBody, IPlayerControlSource, I
         var input = new X2SigmaVirusControl.Input(player.PixelOrigin.X.Floor(), player.PixelOrigin.Y.Floor(), player.Landed)
         {
             PlayerReady = walk == 8,
-            PlayerInvincible = player.Invincible || player.Blinking,
+            ButtonPressed = (player.Keys & ~player.LastKeys) != Keys.NONE,
             MessageOpen = X2CapsuleDialogueHUD.FortressMessageOpen(dialogue),
             PaletteDone = Control.PaletteTick is int tick && FinalPaletteStatus(tick) == 4,
             Random = static () => (byte)Engine.RNG.NextValue()
@@ -101,13 +102,23 @@ public sealed partial class X2SigmaVirus : X2HunterBody, IPlayerControlSource, I
         }
         if (result.Projectiles) X2VirusShot.LaunchPair(this);
         if (result.StartBeam) beam = X2VirusShot.Column(this);
-        if (result.Sweep) beam?.Target?.Follow(Control.X);
+        if (result.Sound is byte cue) X2FinalAudio.Play(Engine, cue, "Sigma", GetType().FullName);
+        if (result.Sweep && beam?.Target is { Alive: true, MarkedToRemove: false } column)
+        {
+            column.Follow(Control.X);
+            // $2A:D5D1 runs $08:E0F0 even on the last sweep. A missing
+            // column skips the burst. A full effect pool still gets its cue.
+            if (result.FloorBurstX is int x)
+            {
+                X2FinalAudio.Play(Engine, 0x23, "Sigma", GetType().FullName);
+                Engine.SpawnSilentX2Explosion((x, (Control.Y & ~255) | 0xC0));
+            }
+        }
         if (result.EndBeam)
         {
             beam?.Target?.Kill();
             beam = null;
         }
-        if (result.Sound is byte cue) Engine.PlayNativeSound(SoundGame, cue, "Sigma", GetType().FullName, "Common");
         if (Control.Contact)
         {
             ScanPlayer(player, 2);

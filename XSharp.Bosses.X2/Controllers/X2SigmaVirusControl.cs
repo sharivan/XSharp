@@ -11,7 +11,7 @@ public sealed partial class X2SigmaVirusControl
     public readonly record struct Input(int PlayerX, int PlayerY, bool Grounded)
     {
         public bool PlayerReady { get; init; }
-        public bool PlayerInvincible { get; init; }
+        public bool ButtonPressed { get; init; }
         public bool MessageOpen { get; init; }
         public bool PaletteDone { get; init; }
         public Func<byte>? Random { get; init; }
@@ -22,6 +22,7 @@ public sealed partial class X2SigmaVirusControl
         public bool Align, Release, StartBeam, Sweep, EndBeam, Projectiles;
         public bool Hold, Resume, Face, Message, Particles, Clear;
         public byte? Music, Sound;
+        public int? FloorBurstX;
     }
 
     public Phase State { get; private set; }
@@ -56,7 +57,7 @@ public sealed partial class X2SigmaVirusControl
     public int? PaletteTick { get; private set; }
     private int[] rotation = new int[3], ticks = new int[3], delta = new int[3];
     private bool sway, alternate, fromRight;
-    private int dx, dy, recovery, wait;
+    private int dx, dy, recovery, wait, burst;
 
     public static byte Response(int row, int column)
     {
@@ -195,7 +196,9 @@ public sealed partial class X2SigmaVirusControl
                 }
                 rotation[1] = (Yaw + 3) & 255;
                 MoveTo(input.PlayerX, input.PlayerY);
-                if (input.PlayerInvincible && --wait == 0) SetAction(2);
+                // $2A:D65F reads the entire newly pressed word at $0A12.
+                // Holding a key and the grace period after damage cost no presses.
+                if (input.ButtonPressed && --wait == 0) SetAction(2);
                 break;
         }
     }
@@ -419,7 +422,7 @@ public sealed partial class X2SigmaVirusControl
                 Step = 12;
                 break;
             case 12 when --Jaw < -8:
-                wait = 0;
+                wait = burst = 0;
                 result.StartBeam = true;
                 Step = 14;
                 break;
@@ -431,6 +434,13 @@ public sealed partial class X2SigmaVirusControl
                 }
                 X256 += fromRight ? -448 : 448;
                 result.Sweep = true;
+                // $2A:D5B6 uses a second clock, after the move. The impact
+                // leads the column by 16 pixels in either direction.
+                if (--burst < 0)
+                {
+                    burst = 7;
+                    result.FloorBurstX = X + (fromRight ? -16 : 16);
+                }
                 if (--Timer != 0) break;
                 result.EndBeam = true;
                 Step = 16;

@@ -47,7 +47,7 @@ public sealed class X2FinalZero : X2HunterBody, IPlayerControlSource, IMovieActo
         Engine.PrecacheEntityAssets<X2FinalShot>();
         Engine.PrecacheEntityAssets<X2FinalEffect>();
         Engine.PrecacheEntityAssets<X2CapsuleDialogueHUD>();
-        Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        X2FinalAudio.Precache(Engine);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x21, 0x19);
     }
 
@@ -119,10 +119,15 @@ public sealed class X2FinalZero : X2HunterBody, IPlayerControlSource, IMovieActo
         if (result.Project) X2FinalProjection.Launch(this);
         if (result.Message is byte message)
             dialogue = X2CapsuleDialogueHUD.RequestFortressMessage(Engine, message);
-        if (result.Music is byte music && Consts.ENABLE_OST)
-            Engine.PlayNativeMusic(SoundGame, music);
-        if (result.Sound is byte sound)
-            Engine.PlayNativeSound(SoundGame, sound, "Zero", GetType().FullName, "Common");
+        if (result.Music is byte music)
+        {
+            X2FinalAudio.StopRecovery(Engine);
+            if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, music);
+        }
+        if (result.Sound == 0x5B)
+            X2FinalAudio.StartRecovery(Engine);
+        else if (result.Sound is byte sound)
+            X2FinalAudio.Play(Engine, sound, "Zero", GetType().FullName);
 
         if (result.Shot is int shot) X2FinalShot.Launch(this, shot, result.Low);
         if (result.Incoming is int selector) X2FinalEffect.Incoming(selector);
@@ -210,6 +215,7 @@ public sealed class X2FinalZero : X2HunterBody, IPlayerControlSource, IMovieActo
         if (Engine.Boss == this && Engine.Player is { Alive: true, Dying: false })
             Engine.FinishBossEncounter(this);
         if (Engine.Player is { } player && player.CaptureOwner == this) player.ReleaseCapture(this);
+        X2FinalAudio.StopRecovery(Engine);
         dialogue?.Target?.Kill();
         base.OnDeath();
     }

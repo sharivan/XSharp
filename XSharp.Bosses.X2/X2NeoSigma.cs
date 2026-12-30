@@ -38,7 +38,7 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
         Engine.PrecacheEntityAssets<X2NeoSigmaShot>();
         Engine.PrecacheEntityAssets<X2NeoSigmaWeapon>();
         Engine.PrecacheEntityAssets<X2CapsuleDialogueHUD>();
-        Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        X2FinalAudio.Precache(Engine);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x2D);
         if (palettes.TryGetValue(Engine, out _)) return;
         using var stream = Engine.AssetExistsForPrecache(SceneColors) ? Engine.OpenAssetForPrecache(SceneColors)
@@ -156,7 +156,7 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
         if (result.Message is byte message)
             dialogue = X2CapsuleDialogueHUD.RequestFortressMessage(Engine, message);
         if (result.Sound is byte sound)
-            Engine.PlayNativeSound(SoundGame, sound, "Sigma", GetType().FullName, "Common");
+            X2FinalAudio.Play(Engine, sound, "Sigma", GetType().FullName);
         if (result.Music is byte music && Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, music);
         if (previous == Phase.Gauge && Control.Health > 0) DisplayHealth();
         if (result.Release)

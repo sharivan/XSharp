@@ -34,6 +34,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- LevelSandbox can load the gameplay module independently of the optional audio/profile package. -->
+    <StageEffectGame Include="FortressDialogue;X2FinalDialogue" />
     <StageEffectGame Include="CrystalSnailShell" />
     <StageEffectGame Include="OstrichIce" />
     <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />

@@ -113,7 +113,7 @@ public sealed class X2NeoSigmaWeapon : Sprite, INativeProjectileContact, IMovieA
                 body.Signal();
                 Aim(CrystalSnailControl.Aim(player.PixelOrigin.X.Floor() - PixelOrigin.X.Floor(),
                     PixelOrigin.Y.Floor() - player.PixelOrigin.Y.Floor()));
-                Engine.PlayNativeSound(ProjectileGame, 0x71, "Sigma", GetType().FullName, "Common");
+                X2FinalAudio.Play(Engine, 0x71, "Sigma", GetType().FullName);
                 step = 4;
                 break;
             case 4:

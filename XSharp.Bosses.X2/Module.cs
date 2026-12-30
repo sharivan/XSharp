@@ -16,6 +16,9 @@ public sealed class X2BossesModule : IGameContentModule
 
     public void Register(EnemyContentRegistry registry)
     {
+        // A sandbox can load the boss module without a matching asset
+        // package. Dialogue and actors must see the same final-room banks.
+        registry.RegisterObjectAssets(typeof(X2BossesModule).Assembly);
         registry.Register(OriginalGame.X2, 0x67, X2NeoSigma.PlaceRoom, typeof(X2NeoSigma));
         registry.Register(OriginalGame.X2, 0x68, X2FinalZero.PlaceRoom, typeof(X2FinalZero));
         registry.Register(OriginalGame.X2, 0x36, X2HunterEncounter.PlaceRoom, typeof(X2HunterEncounter));

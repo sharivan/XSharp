@@ -114,7 +114,7 @@ public sealed partial class X2NeoSigmaControl
                 break;
             case Phase.Assemble:
                 Cursor = bank.Select(0);
-                result.Sound = 0x63;
+                // $2A:E06E selects the prepared effect bank through $00:849D.
                 result.Music = 0x2D;
                 State = Phase.Project;
                 break;

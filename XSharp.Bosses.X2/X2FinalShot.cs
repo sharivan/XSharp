@@ -62,7 +62,9 @@ public sealed class X2FinalShot : Sprite, INativeProjectileContact, IMovieActorS
             bolt.speed = sign * (0x580 + mode * 64);
             bolt.upward = 0;
             bolt.SpriteSheetName = X2HunterArt.Zero;
-            bolt.PaletteName = mode == 4 ? X2HunterArt.Zero : X2HunterArt.Zero + ".Shadow";
+            // $2A:E744, E7C3 and E819 all add four to the base
+            // attribute, selecting the same third palette for the arc.
+            bolt.PaletteName = X2HunterArt.Zero + ".Shadow";
         }
         bolt.SetAnimationNames(X2HunterArt.Original);
         bolt.InitialAnimationName = X2HunterArt.Original;
@@ -84,8 +86,8 @@ public sealed class X2FinalShot : Sprite, INativeProjectileContact, IMovieActorS
         Direction = right ? Direction.RIGHT : Direction.LEFT;
         cursor = X2HunterArt.Get(Engine, SpriteSheetName).Select(variant == 6 ? 0 : 15 + variant / 2);
         if (variant == 6) return;
-        Engine.PlayNativeSound(ProjectileGame, variant switch { 0 => (byte)4, 2 => (byte)0x75, _ => (byte)0x76 },
-            "Zero", GetType().FullName, "Common");
+        X2FinalAudio.Play(Engine, variant switch { 0 => (byte)4, 2 => (byte)0x75, _ => (byte)0x76 },
+            "Zero", GetType().FullName);
     }
 
     protected override Box GetHitbox() => variant switch

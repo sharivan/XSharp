@@ -84,7 +84,7 @@ public sealed class X2SigmaVirusControlTests
     public void AChaseAlternatesTheBeamAndThePair()
     {
         var body = Active();
-        int beam = 0, shots = 0, sounds = 0;
+        int beam = 0, shots = 0, sounds = 0, impacts = 0;
         for (int t = 0; t < 1000; t++)
         {
             var result = body.Advance(Ready);
@@ -94,8 +94,19 @@ public sealed class X2SigmaVirusControlTests
                 Assert.Equal(0, shots);
             }
             if (result.Sound == 0x77) sounds++;
-            if (result.Sweep) beam++;
-            if (result.EndBeam) Assert.Equal((105, 12), (beam, sounds));
+            if (result.Sweep)
+            {
+                Assert.Equal(beam % 9 == 0, result.Sound == 0x77);
+                Assert.Equal(beam % 8 == 0, result.FloorBurstX.HasValue);
+                if (result.FloorBurstX is int x)
+                {
+                    Assert.Equal(body.X + 16, x);
+                    impacts++;
+                }
+                beam++;
+            }
+            else Assert.Null(result.FloorBurstX);
+            if (result.EndBeam) Assert.Equal((105, 12, 14), (beam, sounds, impacts));
             if (result.Projectiles)
             {
                 Assert.Equal((10, 10, 31, -9), (body.Action, body.Step, body.Timer, body.Jaw));
@@ -132,9 +143,16 @@ public sealed class X2SigmaVirusControlTests
         for (int t = 0; t < 80 && body.Action != 14; t++) body.Advance(input);
         Assert.Equal((14, 114, Ready.PlayerX, Ready.PlayerY), (body.Action, body.Segments, body.X, body.Y));
         body.Advance(input);
+        for (int t = 1; t <= 120; t++)
+        {
+            body.Advance(input with { PlayerX = Ready.PlayerX + t / 3 });
+            Assert.Equal((14, Ready.PlayerX + t / 3, 3 * t & 255), (body.Action, body.X, body.Yaw));
+        }
         for (int t = 1; t <= 30; t++)
         {
-            body.Advance(input with { PlayerInvincible = true });
+            body.Advance(input);
+            Assert.Equal(14, body.Action);
+            body.Advance(input with { ButtonPressed = true });
             Assert.Equal(t < 30 ? 14 : 2, body.Action);
         }
     }
@@ -154,6 +172,12 @@ public sealed class X2SigmaVirusControlTests
             Assert.Equal(Phase.Defeat, body.State);
             int index = transitions.Count(v => v <= t);
             Assert.Equal(index < 10 ? 2 * index : index < 31 ? 14 + 2 * ((index - 10) % 3) : (index - 21) * 2, body.Action);
+            Assert.Equal(t switch
+            {
+                123 or 312 or 501 or 608 => (byte?)0x7B,
+                996 => 0x7C,
+                _ => null
+            }, result.Sound);
             Assert.Equal(t == 1, result.Hold);
             Assert.Equal(t == 121, result.Resume);
             Assert.Equal(t == 1237, result.Message);

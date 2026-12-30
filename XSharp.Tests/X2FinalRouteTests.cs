@@ -1,3 +1,5 @@
+using Moq;
+using XSharp.Engine.Sound;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -16,6 +18,103 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2FinalRouteTests
 {
+
+    // Keep the real channels and their stop/loop semantics. Supply silence
+    // under the manifest names so this also runs without an audio package.
+    private static void MountAudio(BaseEngine game)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var playback = (NativeSoundPlayback)typeof(BaseEngine).GetField("nativeSoundPlayback", flags)!.GetValue(game)!;
+        var contexts = (Dictionary<string, Dictionary<int, string>>)typeof(NativeSoundPlayback).GetField("contexts", flags)!.GetValue(playback)!;
+        contexts["X2/Common"] = new();
+        contexts["X2/Overlay-63"] = new();
+        foreach (byte id in new byte[] { 0x04, 0x5B, 0x71, 0x73, 0x74, 0x75, 0x76, 0x77, 0x7A, 0x7B, 0x7C })
+        {
+            string context = id < 0x70 ? "Common" : "Overlay-63";
+            contexts["X2/" + context].Add(id, Cache($"Native/X2/{context}/{id:X2}"));
+        }
+        foreach (byte id in new byte[] { 0x19, 0x21, 0x2D, 0x2E }) Cache($"Native/X2/Music/{id:X2}");
+
+        string Cache(string name)
+        {
+            if (!game.precachedSoundsByName.ContainsKey(name))
+            {
+                var stream = Mock.Of<IWaveStream>(s => s.SampleRate == 32000 && s.BlockAlign == 4 && s.Length == 8192);
+                game.precachedSoundsByName.Add(name, game.precachedSounds.Count);
+                game.precachedSounds.Add(new PrecachedSound(name, name, stream));
+            }
+            return name;
+        }
+    }
+
+    private static void OnlyTrack(BaseEngine game, string expected)
+    {
+        var music = game.GetSoundChannelByIndex(3);
+        Assert.True(music.Playing);
+        Assert.Contains("Native/X2/" + expected, music.Stream.Source.Names);
+        for (int i = 0; i < 8; i++)
+        {
+            var channel = game.GetSoundChannelByIndex(i);
+            if (i != 3 && channel.Playing) Assert.DoesNotContain("Native/X2/Common/5B", channel.Stream.Source.Names);
+        }
+    }
+
+    [Fact]
+    public void TheStandaloneSandboxWaitsForTheFirstDialogueAndForSigmaToLeave()
+    {
+        // The boss assembly is present even without the optional stage
+        // banks. Keep the sandbox's unlimited pool and ordinary pad input.
+        using var stage = new PackagedStage(false, keepFrames: true) { IncludeStageObject = _ => false };
+        var game = stage.Game;
+        stage.LoadX2(5, 0, levelTest: true, variant: StageVariant.X2Final);
+        foreach (byte id in new byte[] { 0x14, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x38, 0x39, 0x3A })
+            Assert.True(X2CapsuleDialogueHUD.HasPreparedMessage(game, id), $"Message {id:X2}");
+        var actor = Assert.Single(game.Entities.OfType<X2FinalZero>());
+        for (int t = 0; t < 370; t++) stage.Tick();
+        var player = game.Player;
+        player.Origin = (3410, 440);
+        game.Camera.LeftTop = (3282, 272);
+        for (int t = 0; t < 450; t++) stage.Tick();
+        for (int t = 0; t < 450 && actor.Control.State != Phase.Projection; t++)
+            stage.Tick(actor.Control.State == Phase.Waiting ? Keys.RIGHT : Keys.NONE);
+        Assert.Equal(Phase.Projection, actor.Control.State);
+        for (int t = 5; t <= 921; t++)
+        {
+            var input = t >= 385 ? Keys.START : Keys.NONE;
+            if (t == 480) stage.TickAndRender(input);
+            else stage.Tick(input);
+            if (t < 384) continue;
+            var projection = game.Entities.OfType<X2FinalProjection>().SingleOrDefault(s => s.Alive && !s.MarkedToRemove);
+            Assert.Equal(t < 735, projection != null);
+            if (t < 707) Assert.Equal(431, projection!.PixelOrigin.Y.Floor());
+            if (t == 707) Assert.Equal(427, projection!.PixelOrigin.Y.Floor());
+            if (t == 734) Assert.Equal(218, projection!.PixelOrigin.Y.Floor());
+            Assert.Equal(t < 921, player.InputLocked);
+            if (t < 696)
+            {
+                var hud = Assert.Single(game.Entities.OfType<X2CapsuleDialogueHUD>());
+                Assert.Equal(0x31, hud.InitialMessageId);
+                Assert.Equal(t < 695, hud.DialogueSignals.Printing);
+                if (t == 480)
+                {
+                    var page = Assert.IsType<LevelReaderTests.MemoryTexture>(hud.SpriteSheet.GetFrame(0).Texture);
+                    Assert.Single(Mock.Get(game).Invocations, call =>
+                        call.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(call.Arguments[0], page));
+                    int ink = 0;
+                    for (int y = 0; y < 224; y++)
+                    for (int x = 0; x < 256; x++)
+                        if (BitConverter.ToUInt32(page.Bytes, y * page.Pitch + x * 4) == 0xFFF7EFCE) ink++;
+                    Assert.Equal(175, ink);
+                }
+            }
+            Assert.Equal(t < 696 ? Phase.Speech : t < 797 ? Phase.Withdrawal :
+                t < 921 ? Phase.Gauge : Phase.Fight, actor.Control.State);
+            if (t < 857) Assert.Equal(0, actor.Control.Health);
+            if (t == 857) Assert.Equal(1, actor.Control.Health);
+        }
+        Assert.Equal(32, actor.Control.Health);
+    }
+
     [Fact]
     public void OrdinaryStageStillPlacesTheSwordAndCentipede()
     {
@@ -29,15 +128,19 @@ public sealed class X2FinalRouteTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void BothRoutesResolveTheTwoLowerEncounters(bool recovered)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void BothRoutesResolveTheTwoLowerEncounters(bool recovered, bool escape)
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
         var game = stage.Game;
         var commands = new List<byte>();
         game.NativeMusicRequested += (g, command) => { if (g == OriginalGame.X2) commands.Add(command); };
         stage.LoadX2(5, 0, levelTest: !recovered, variant: StageVariant.X2Final);
+        MountAudio(game);
+        var requests = new List<NativeSoundRequest>();
+        game.NativeSoundRequested += requests.Add;
         if (recovered) ((CampaignContext)game.GameManager.Context).ZeroParts = X2ZeroParts.All;
         Assert.Equal(recovered, game.X2RecoveredZero);
         Assert.Empty(game.Entities.OfType<ChopRegister>());
@@ -68,7 +171,15 @@ public sealed class X2FinalRouteTests
             stage.Tick(actor.Control.State == Phase.Waiting ? Keys.RIGHT : Keys.NONE);
             if (actor.Control.State is Phase.Draw or Phase.Turn)
                 foreach (var shot in game.Entities.OfType<X2FinalShot>())
-                    if (shot.Spawning) volley.Add(shot.Mode);
+                    if (shot.Spawning)
+                    {
+                        volley.Add(shot.Mode);
+                        Assert.Equal("X2.Final.Zero.Shadow", shot.PaletteName);
+                    }
+            if (actor.Control.State is Phase.Apology or Phase.Cross or Phase.Aim && !recovered)
+                OnlyTrack(game, "Common/5B");
+            if (actor.Control.State is Phase.Strike or Phase.Debris or Phase.Farewell)
+                OnlyTrack(game, "Music/19");
             if (!seen.TryAdd(actor.Control.State, t)) continue;
             switch (actor.Control.State)
             {
@@ -83,7 +194,13 @@ public sealed class X2FinalRouteTests
                     // $29:BA44 visits the actor before $02:E642 clears $1F3F.
                     Assert.Equal(312, t - seen[Phase.Speech]);
                     break;
+                case Phase.Gauge:
+                    Assert.Empty(game.Entities.OfType<X2FinalProjection>());
+                    Assert.True(player.InputLocked);
+                    break;
                 case Phase.Fight:
+                    Assert.Empty(game.Entities.OfType<X2FinalProjection>());
+                    OnlyTrack(game, "Music/21");
                     Assert.False(recovered);
                     Assert.False(player.InputLocked);
                     Assert.Equal(32, actor.Health.Floor());
@@ -120,10 +237,22 @@ public sealed class X2FinalRouteTests
         Assert.Null(game.Boss);
         player.GodMode = false;
         for (int i = 0; i < 54; i++) stage.Tick(Keys.RIGHT);
-        ReachLowerRoom(stage, recovered, commands);
+        var virus = ReachLowerRoom(stage, recovered, commands);
+        RunVirus(stage, virus, recovered, commands, escape);
+        Assert.DoesNotContain(requests, r => r.Command == 0x63 && r.Source == typeof(X2NeoSigma).FullName);
+        if (recovered)
+            Assert.Equal(new byte[] { 0x75, 0x75, 0x76 }, requests.Where(r => r.Source == typeof(X2FinalShot).FullName).Select(r => r.Command));
+        else
+        {
+            var theme = Assert.Single(requests, r => r.Command == 0x5B);
+            Assert.Equal(3, theme.ChannelIndex);
+            Assert.True(theme.Loop);
+        }
+        Assert.All(requests.Where(r => r.Command >= 0x70 && r.Action is "Zero" or "Sigma"),
+            r => Assert.Equal("Overlay-63", r.Context));
     }
 
-    private static void ReachLowerRoom(PackagedStage stage, bool recovered, List<byte> commands)
+    private static X2SigmaVirus ReachLowerRoom(PackagedStage stage, bool recovered, List<byte> commands)
     {
         var game = stage.Game;
         var player = game.Player;
@@ -169,6 +298,7 @@ public sealed class X2FinalRouteTests
                     Assert.InRange(player.PixelOrigin.X.Floor(), 3631, 3633);
                     break;
                 case Neo.Speak:
+                    OnlyTrack(game, "Music/2D");
                     Assert.True(sigma.Visible);
                     Assert.True(player.InputLocked);
                     Assert.Equal(185, t - arrival[Neo.Project]);
@@ -194,10 +324,10 @@ public sealed class X2FinalRouteTests
         Assert.Same(sigma, game.Boss);
         Assert.False(player.InputLocked);
         Assert.Equal(32, sigma.Health.Floor());
-        DefeatFirstForm(stage, sigma, recovered, commands, loads);
+        return DefeatFirstForm(stage, sigma, recovered, commands, loads);
     }
 
-    private static void DefeatFirstForm(PackagedStage stage, X2NeoSigma sigma, bool recovered,
+    private static X2SigmaVirus DefeatFirstForm(PackagedStage stage, X2NeoSigma sigma, bool recovered,
         List<byte> commands, List<int> loads)
     {
         var game = stage.Game;
@@ -264,10 +394,55 @@ public sealed class X2FinalRouteTests
         Assert.False(sigma.Alive);
         Assert.True(player.InputLocked);
         var virus = Assert.IsType<X2SigmaVirus>(game.Boss);
-        RunVirus(stage, virus, recovered, commands);
+        return virus;
     }
 
-    private static void RunVirus(PackagedStage stage, X2SigmaVirus virus, bool recovered, List<byte> commands)
+    // Start from the actual replacement, reduce HP through its collision
+    // pass and force the low-health branch to target X rather than a corner.
+    private static void EscapeRedVirus(PackagedStage stage, X2SigmaVirus virus)
+    {
+        var game = stage.Game;
+        var player = game.Player;
+        var control = virus.Control;
+        var cues = new List<byte>();
+        game.NativeSoundRequested += r =>
+        {
+            if (r.Source == typeof(X2SigmaVirus).FullName && r.Command is 0x73 or 0x74)
+                cues.Add(r.Command);
+        };
+        player.Health = 32;
+        virus.Health = 8;
+        for (int t = 0; t < 420 && control.Action != 14; t++)
+        {
+            if (control.Action == 6 && control.Step == 6) player.GodMode = false;
+            game.RNG.UpdateSeed(1);
+            stage.Tick();
+        }
+        Assert.Equal((14, 0, 30), (control.Action, control.Step, player.Health.Floor()));
+        Assert.Equal(new byte[] { 0x73, 0x74 }, cues);
+        for (int i = 0; i < 197; i++)
+        {
+            stage.Tick();
+            Assert.Equal(14, control.Action);
+            Assert.Equal(player.PixelOrigin, virus.PixelOrigin);
+        }
+        Assert.Equal(26, player.Health.Floor());
+
+        // One press for the entire hold, then 29 pairs of simultaneous
+        // edges. The grace periods between hits must not release X.
+        for (int i = 0; i < 50; i++) stage.Tick(Keys.DOWN);
+        for (int i = 1; i <= 29; i++)
+        {
+            stage.Tick();
+            Assert.Equal(14, control.Action);
+            stage.Tick(Keys.UP | Keys.DOWN);
+            Assert.Equal(i == 29 ? 2 : 14, control.Action);
+        }
+        Assert.Equal(24, player.Health.Floor());
+        Assert.Equal(new byte[] { 0x73, 0x74 }, cues);
+    }
+
+    private static void RunVirus(PackagedStage stage, X2SigmaVirus virus, bool recovered, List<byte> commands, bool escape)
     {
         var game = stage.Game;
         var player = game.Player;
@@ -283,9 +458,28 @@ public sealed class X2FinalRouteTests
         Assert.True(control.Contact);
         Assert.Equal(new byte[] { 0x2B, 0x21, 0x19, 0x2D, 0x2E }, commands);
 
+        OnlyTrack(game, "Music/2E");
+        if (escape)
+        {
+            EscapeRedVirus(stage, virus);
+            return;
+        }
+
+        var pulses = new List<int>();
+        var smoke = new List<int>();
+        var deathSounds = new List<byte>();
+        int tick = 0;
+        game.NativeSoundRequested += request =>
+        {
+            if (request.Source != typeof(X2SigmaVirus).FullName) return;
+            if (request.Command == 0x77) pulses.Add(tick);
+            if (request.Command == 0x23 && tick <= 633) smoke.Add(tick);
+            if (request.Command is 0x7B or 0x7C) deathSounds.Add(request.Command);
+        };
         var children = new HashSet<string>();
         for (int t = 428; t < 780; t++)
         {
+            tick = t;
             // Drive both entries of $06:E1FE on each route. The two
             // projectiles reach different edges and free distinct slots.
             if (t > 724)
@@ -300,7 +494,17 @@ public sealed class X2FinalRouteTests
                 Assert.Equal(0x2D, column.NativeProjectileId);
                 Assert.Equal(control.Y + 64, column.PixelOrigin.Y.Floor());
             }
-            if (t == 633) Assert.Empty(game.Entities.OfType<X2VirusShot>());
+            if (t == 529)
+                Assert.Contains(Enumerable.Range(4, 4), c => game.GetSoundChannelByIndex(c).Stream.Source?.Names.Contains("Native/X2/Overlay-63/77") == true);
+            if (t == 633)
+            {
+                Assert.Empty(game.Entities.OfType<X2VirusShot>());
+                Assert.Equal(Enumerable.Range(0, 12).Select(i => 529 + 9 * i), pulses);
+                Assert.Equal(Enumerable.Range(0, 14).Select(i => 529 + 8 * i), smoke);
+            }
+            if (t is >= 529 and <= 633 && (t - 529) % 8 == 0)
+                Assert.Contains(game.Entities.OfType<X2EnemyExplosion>(), effect =>
+                    effect.Alive && effect.PixelOrigin == new Vector(control.X + 16, 3520));
             if (t == 724)
             {
                 var pair = game.Entities.OfType<X2VirusShot>().ToArray();
@@ -357,6 +561,7 @@ public sealed class X2FinalRouteTests
         }
         Assert.True(lastMessage && player.StageExitActive);
         Assert.Equal(246, control.PaletteTick);
+        Assert.Equal(new byte[] { 0x7B, 0x7B, 0x7B, 0x7B, 0x7C }, deathSounds);
         Assert.Equal(X2SigmaVirusControl.Phase.Done, control.State);
         Assert.Empty(game.Entities.OfType<X2VirusShot>());
         if (recovered)
