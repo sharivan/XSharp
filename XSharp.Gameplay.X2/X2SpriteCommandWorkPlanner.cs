@@ -57,7 +57,8 @@ public static class X2SpriteCommandWorkPlanner
         byte life, byte maximumLife, out int scan, out bool visitedRecords, ReadOnlySpan<byte> bank29, byte stage,
         ReadOnlySpan<ushort> linkedPlacements = default, X2TriggerPlacementBuffer? placements = null,
         Span<X2CameraEventScan.ColumnTiming> columns = default,
-        X2PauseGate pause = X2PauseGate.NoStart, ReadOnlySpan<byte> itemSlots = default)
+        X2PauseGate pause = X2PauseGate.NoStart, ReadOnlySpan<byte> itemSlots = default,
+        byte? selectedEnergy = null)
     {
         int health = life & 127;
         if (health == 0 || maximumLife is 0 or > 127)
@@ -67,10 +68,10 @@ public static class X2SpriteCommandWorkPlanner
         scan = X2CameraEventScan.Measure(previousX, previousY, x, y, out visitedRecords,
             bank29, stage, linkedPlacements, placements, columns, itemSlots);
         int clocks = 42 + 46 + scan + 46 + pauseClocks + 46;
-        return clocks + HudToLists(health, maximumLife);
+        return clocks + HudToLists(health, maximumLife, selectedEnergy);
     }
 
-    internal static int HudToLists(int health, int maximumLife)
+    internal static int HudToLists(int health, int maximumLife, byte? selectedEnergy = null)
     {
         // $D25A..D523 dispatch, sixteen initial entries and a conditional clamp.
         int clocks = 112 + 128 + 5686 + (health >= maximumLife ? 128 : 70);
@@ -79,8 +80,16 @@ public static class X2SpriteCommandWorkPlanner
         // always draws the final empty segment, even at zero remaining.
         clocks += 88 + (health / 8) * 358 + (health % 8 == 0 ? 46 : 418);
         clocks += 264 + ((maximumLife - health) / 8) * 342 + 418 + 42;
-        // $D262..D36D clears the second bar and sets up sprite registers.
-        clocks += 46 + 128 + 1164 + 46 + 104 + 550;
+        // $D262..D36D selects the second bar and sets up sprite registers.
+        clocks += 46 + 128 + 46 + 104 + 550;
+        if (selectedEnergy is not byte stored)
+            return clocks + 1164; // $D6D1
+        // $D5E3 forces a redraw even when the dirty bit was clear.
+        int raw = stored & 63, energy = System.Math.Min(28, raw);
+        clocks += 184 + 2856 + 202 + (raw >= 28 ? 118 : 54);
+        clocks += 88 + 226 + 402 + 158; // Setup, stock write, final empty portion, cap and RTS.
+        clocks += (energy / 8) * 358 + (energy % 8 == 0 ? 46 : 418);
+        clocks += ((28 - energy) / 8) * 342;
         return clocks;
     }
 

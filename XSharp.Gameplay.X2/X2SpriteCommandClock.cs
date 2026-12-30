@@ -174,7 +174,11 @@ public static partial class X2SpriteCommandClock
         bool afterSmall = origin == X2SpriteHdma.Origin.PostSmall || pool.HasValue;
         if (afterSmall)
             X2SpritePreparationClock.ValidatePostSmall(memory);
-        if (memory[0x1F22] != 0 || memory[0x1F23] != 4 || Word(memory, 0x1F1F) != 0)
+        byte? selectedEnergy = null;
+        byte weapon = memory[0xA0B];
+        if (memory[0x1F23] == 0 && weapon is >= 2 and <= 20 && (weapon & 1) == 0)
+            selectedEnergy = memory[0x1FB9 + weapon];
+        if (memory[0x1F22] != 0 || (memory[0x1F23] != 4 && !selectedEnergy.HasValue) || Word(memory, 0x1F1F) != 0)
             throw new NotSupportedException("Expected the ordinary X2 player HUD.");
         var pause = X2SpriteCommandWorkPlanner.PauseGate(memory[0x1F4F], memory[0xA56], memory[0x9FF], memory[0xA13]);
         if (hdma != null && pause != X2PauseGate.NoStart)
@@ -188,7 +192,8 @@ public static partial class X2SpriteCommandClock
         var (postMain, events, hud, lists) = preparation.BeforeLists(
             Word(memory, 0x1E7A), Word(memory, 0x1E7C), Word(memory, 0x1E5D), Word(memory, 0x1E60),
             memory[0x9FF], memory[0x1FD1], bank29, memory[0x1FAD], afterSmall: afterSmall, pool: pool,
-            afterTriggers: afterTriggers, pause: pause, itemSlots: memory[0x1518..0x1818], placements: placements);
+            afterTriggers: afterTriggers, pause: pause, itemSlots: memory[0x1518..0x1818], placements: placements,
+            selectedEnergy: selectedEnergy);
         preparation.Run(before, playerVisible, after, priorityCounts);
         return new(events, hud, lists, Report(timing, hdma, armor))
         {

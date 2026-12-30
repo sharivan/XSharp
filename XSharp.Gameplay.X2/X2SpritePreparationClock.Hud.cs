@@ -8,11 +8,12 @@ internal sealed partial class X2SpritePreparationClock
         ushort previousX, ushort previousY, ushort x, ushort y, byte life, byte maximumLife,
         ReadOnlySpan<byte> bank29, byte stage, ReadOnlySpan<ushort> linkedPlacements = default,
         X2TriggerPlacementBuffer? placements = null, bool afterSmall = false, X2SmallPoolPlan? pool = null,
-        bool afterTriggers = false, X2PauseGate pause = X2PauseGate.NoStart, ReadOnlySpan<byte> itemSlots = default)
+        bool afterTriggers = false, X2PauseGate pause = X2PauseGate.NoStart, ReadOnlySpan<byte> itemSlots = default,
+        byte? selectedEnergy = null)
     {
         Span<X2CameraEventScan.ColumnTiming> columns = stackalloc X2CameraEventScan.ColumnTiming[11];
         int expected = X2SpriteCommandWorkPlanner.BeforeLists(previousX, previousY, x, y, life, maximumLife,
-            out _, out bool visitedRecords, bank29, stage, linkedPlacements, placements, columns, pause, itemSlots);
+            out _, out bool visitedRecords, bank29, stage, linkedPlacements, placements, columns, pause, itemSlots, selectedEnergy);
         if (visitedRecords && (hdma != null || afterSmall))
             throw new NotSupportedException("This X2 clock needs empty camera columns.");
 
@@ -33,7 +34,7 @@ internal sealed partial class X2SpritePreparationClock
         RejectPause(pause);
         Call(); // $9908 JSR $D25A
         long hud = timing.Clock.MasterCycles;
-        Hud(life & 127, maximumLife);
+        Hud(life & 127, maximumLife, selectedEnergy);
         if (timing.Intrinsic - start != expected)
             throw new InvalidOperationException("Instruction work disagrees with the X2 post-main interval.");
         return (postMain, events, hud, timing.Clock.MasterCycles);
@@ -222,7 +223,7 @@ internal sealed partial class X2SpritePreparationClock
         }
     }
 
-    private void Hud(int health, int maximum)
+    private void Hud(int health, int maximum, byte? selectedEnergy)
     {
         PushByte(); // $D25A
         Step(8, 8, 6);
@@ -266,17 +267,22 @@ internal sealed partial class X2SpritePreparationClock
         StoreByte();
         Return();
 
-        DispatchHud(); // $D262 -> $D5D1 -> $D6D1
-        Bus(24);
-        for (int i = 0; i < 8; i++)
+        DispatchHud(); // $D262 -> $D5D1
+        if (selectedEnergy is byte stored)
+            DrawWeaponBar(stored & 63);
+        else
         {
-            Bus(16);
-            StoreByte();
-            Implied(4);
-            Branch(i != 7);
+            Bus(24); // $D6D1
+            for (int i = 0; i < 8; i++)
+            {
+                Bus(16);
+                StoreByte();
+                Implied(4);
+                Branch(i != 7);
+            }
+            Bus(16, 32);
+            Return();
         }
-        Bus(16, 32);
-        Return();
         Call(); // $D265 JSR $D6E5 with $1F1F clear
         Bus(40);
         Branch(true);
@@ -290,6 +296,57 @@ internal sealed partial class X2SpritePreparationClock
         Step(8, 8, 6);
         Bus(24, 32, 32);
         Call(); // $D291 JSR $D36D
+    }
+
+    // $D5E3 with a nonzero weapon selector. The second bar uses nine
+    // initial entries and the same segment loops as the life bar.
+    private void DrawWeaponBar(int energy)
+    {
+        Bus(32);
+        Branch(true);
+        Implied();
+        StoreByte(); // LDA abs,Y has the same bus shape as STA abs,X here.
+        Bus(16);
+        StoreByte();
+        Bus(24);
+        for (int i = 0; i < 9; i++)
+        {
+            for (int field = 0; field < 4; field++)
+            {
+                Bus(16);
+                StoreByte();
+            }
+            Implied(4);
+            Bus(24);
+            Branch(i != 8);
+        }
+        Bus(16, 32, 16, 32, 32);
+        Implied();
+        StoreByte();
+        Branch(true);
+        Bus(16, 16);
+        Branch(energy < 28);
+        if (energy >= 28)
+        {
+            Bus(16);
+            StoreByte();
+            Bus(16);
+            energy = 28;
+        }
+        Bus(24, 16, 24, 24);
+        Segments(energy, filled: true);
+        StoreByte();
+        Bus(16, 16);
+        StoreByte();
+        Bus(16, 24, 16);
+        Implied();
+        Bus(24, 24);
+        Segments(28 - energy, filled: false);
+        Bus(24);
+        StoreByte();
+        Bus(16);
+        StoreByte();
+        Return();
     }
 
     private void DispatchHud()
