@@ -1023,3 +1023,195 @@ The base used to block movement. Compare the earlier revision with
 the actual loaded shaft. Check lower and upper boundaries separately,
 including top and side contacts, lifting, release and nearby architecture.
 Keep a regression at the placement as well as the contact routine.
+
+## R101. Rocket shoulder and launch sequence, B248
+
+Received at 12:11 on 30 December UTC. X was able to land to the right of the narrow section. The screenshot corresponds to the shoulder of the wider lower shape.
+
+> Por algum motivo consegui pousar ali.
+
+> A cutscene do foguete também não está totalmente correta, sugiro analisar no jogo original como ela ocorre de fato.
+
+Check the original two-rectangle pass, the first frame of control loss, pose, camera, shake, light, attacks, transfer and fall.
+
+## R102. Clouds after the rocket flight, B249
+
+Received at 12:12 on 30 December UTC. The capture shows black and white clouds over dark blue rectangles. The HUD is visible and the title bar reads 37.40 FPS, 26.74 ms. The intended dunes and bright sky appear only when X later moves left.
+
+> Após tal cutscene, quando X atinge a arena do Ostrich, isso ocorre.
+
+> Quando andei um pouco para a esquerda, o background finalmente apareceu da forma correta.
+
+Compare the actual shaft transfer with direct entry. Inspect palette and tile updates, transparent pixels, camera and timing at the first visible arena frame.
+
+## R103. Ostrich not admitted after shaft drop, B250
+
+Received at 12:12 on 30 December UTC. X remains standing near the base of the first arena slope. The landing position was suggested as a possible cause. In the next capture, X is farther right on the slope and the boss is now in view. The same sky artifact persists.
+
+> O boss não aparece, talvez porque X pousou no local errado, sendo que o boss só é acionado quando X atinge o local correto dessa arena.
+
+> Quando cheguei aqui o boss finalmente apareceu.
+
+Trace the event 99 camera scan, prior phase, height and horizontal condition, grounding and the first rendering of the boss. Cover each shoulder of the rocket.
+
+## R104. Arena restart after reaching Ostrich, B251
+
+Received at 12:15 on 30 December UTC. The request follows a late boss activation after the rocket landed far to the right.
+
+> Deveria haver um checkpoint na arena do Ostrich.
+
+Verify the checkpoint-one write on transfer and the later checkpoint-three write. Test the actual restart from the shaft and again after the boss becomes active.
+
+## R105. Violen covered during the raised fist pose, B252
+
+Received at 12:30 on 30 December UTC. The arena has a mountain monitor. The raised gloves are clear while something obscures Violen near the head and upper torso.
+
+> Violen não está sendo renderizado corretamente, ou talvez aqueles gráficos que aprecem na frente dele na verdade deveriam estar atrás. O clássico problema da prioridade de renderização?
+
+Identify the specific body pose, attachments and tile plane. Compare the original drawing order and sprite attributes with both facing directions before changing the composition.
+
+## R106. Fortress Hunter dialogue before explosions, B253
+
+Received at 12:34 on 30 December UTC. Violen proceeds to the explosion sequence with an empty life gauge in the fortress.
+
+> Violen após ser derrotado deveria exibir um diálogo, pra só então começar a explodir. O mesmo deve ocorrer com Serges Tank e Agile Flyer.
+
+Trace the dialogue selection, player wait, text availability, final acknowledgement and first explosion. Exercise the packaged version independently of the HUD fixtures.
+
+## R107. Serges battle music during the fortress explosion, B254
+
+Received at 12:39 on 30 December UTC. The second fortress room enters the white flash with the battle music still audible. The player also reports the missed dialogue.
+
+> Serges ao explodir, continuou tocando a música de boss durante a sequencia de explosão, o que não deveria ocorrer (além da falta do diálogo antes).
+
+Trace the native command and its position relative to the hold, message, fall, explosions and victory. Observe the logical channel with output muted.
+
+## R108. Counter Hunter stages one through three music, B255
+
+Received at 12:40 on 30 December UTC. The user suspects the shared track itself was extracted incorrectly. This is separate from the volume command on boss defeat.
+
+> A trilha das CH1, 2 e 3 ainda está com problemas. Aparentemente ela não foi extraída corretamente do original.
+
+Audit the existing user-supplied files, identifiers, decoder output, loop interval and selection for stages 09 to 0B with B46. Keep playback muted.
+
+## R109. Counter Hunter III freezes during checkpoint entry, B256
+
+Received at 12:41 on 30 December UTC. The beam stops under the short hanging pipes with spikes on the right and a ladder below.
+
+> X ao spawnar no checkpoint número 1 da CH3, fica congelado nessa parte do mapa.
+
+Check native checkpoint and collision activation against the spawn beam on stage 0B, including retry and control on landing.
+
+## R110. Boss Rush sandbox checkpoint selector, B257
+
+Received at 12:43 on 30 December UTC. The LevelSandbox screenshot shows a single option for X-Hunter Stage 4, level 12.
+
+> Boss Rush do X2 deveriam possuir dois checkpoints, mas no seletor do sandbox aparece apenas um.
+
+Compare the stage 0C checkpoint directory, runtime rematch transfer and package metadata. Exercise direct selection, arena startup and retry.
+
+## R111. Speed Burner on the Boss Rush pad, B258
+
+Received at 12:43 on 30 December UTC. The right capsule shows the fire dash and a second pose while the light columns close. A second view shows the fire still visible on the central pad as X moves to its left.
+
+> Quando X entra nessa cápsula de teleport durante o Speed Burner carregado, ocorre uma animação diferente do original.
+
+Follow the capture request between the pad and the player action. Compare the pose, child fire, trail retirement and next-room arrival across normal and charged entries.
+
+## R112. Reset selection after Boss Rush transfer, B259
+
+Received at 12:44 on 30 December UTC. The transfer should clear the selected weapon after entering a capsule, even if a special weapon was active.
+
+> No Boss Rush do X2, mesmo que X entre numa cápsula de teleport com uma arma selecionada, ao chegar no local de destino ele deveria ter a arma selecionada resetada para o X-Buster.
+>
+> Apenas no boss rush do X3 esse comportamento é esperado, de conservar a arma selecionada entre os teleports.
+
+Trace the selector, weapon reserves, player action and HUD around both transfer directions, including the charged dash. Keep unlocks and earned progress.
+
+## R113. Flame Stag missing in Boss Rush, B260
+
+Received at 12:45 on 30 December UTC. X reaches the left side of the arena with Speed Burner still selected and no boss or gauge.
+
+> Ao entrar na boss fight contra o Stag no Boss Rush, ele não aparece para lutar.
+
+Exercise selector five from the playable hub, through transfer and boss admission. Compare all eight destinations and repeat after recovery.
+
+## R114. Continue the Shoryuken after a lethal hit, B261
+
+Received at 12:46 on 30 December UTC. The requested behavior applies to X2 and, when supported, to bosses of the other games.
+
+> Ao finalizar um boss do X2 com Shoryuken, é esperado que mesmo após a derrota do boss, a animação do Shoryuken continue. Tal comportamento poderia ser estendido para todos os bosses, não apenas os do X2.
+
+Trace the action state, freeze exceptions, motion and landing after a lethal uppercut. Exercise a shared player transition and check the normal nonlethal action.
+
+## R115. Boss music retained in the X2 rematch hub, B262
+
+Received at 12:48 on 30 December UTC. The screenshot shows the selection room after a victory, with X no longer in a fight.
+
+> Após derrotar um boss no Boss Rush do X2, quando X volta a sala de seleção de bosses, a música de boss fight continua tocando.
+
+Check the native music request on entry, transfer, victory and checkpoint-one return. Keep the stage track independent of each outgoing encounter and avoid restarting it on every pad.
+
+## R116. Camera follows X out of the cocoon room in Boss Rush, B263
+
+Received at 12:48 on 30 December UTC. A wall slide moves the view up into the ceiling and exposes the area above the fight.
+
+> Na refight contra Moth, a câmera deveria estar travada na região da sala enquanto ele ainda estiver na forma casulo.
+
+Check requested and effective bounds on entrance, during the cocoon, at transformation and on the return to the hub.
+
+## R117. Diagonal scroll during the Morph Moth rematch, B264
+
+Received at 12:49 on 30 December UTC. The view drifts left and down until the playfield leaves the screen during the transition to the winged form.
+
+> Quando a forma evoluída de Moth vai aparecer nas refights, a câmera começa a se deslocar sozinha diagonalmente para à esquerda e para baixo.
+
+Trace both the normal stage and stage 0C roof openings, including the minimum Y change and the effective limits one update later.
+
+## R118. Stage music persists during the Bubble Crab rematch introduction, B265
+
+Received at 12:50 on 30 December UTC. The stage track continues after the capsule transports X to the refight during the intro before health fills.
+
+> Quando X acessa a refight contra Crab, a música do stage continua tocando durante a apresentação do boss.
+
+Measure the original command and its position relative to the reader, water controller, player and gauge. Check the ordinary stage separately.
+
+## R119. Crab disappears and the water jumps to the ceiling on player death, B266
+
+Received at 12:52 on 30 December UTC. Three images show the last contact, the first burst and a ring over a room that abruptly becomes all water.
+
+> Quando X morre na refight contra Crab, o boss simplesmente desaparece. Além disso, toda a sala fica totalmente inundada do nada. Verifique se tal problema não ocorre com outros bosses também, pode ser alguma regressão genérica.
+
+Measure boss lifetime, water surface and the draw lists before the burst, through the fade and on retry in all eight rooms. Check what is shared with ordinary stages.
+
+## R120. Crystal Snail shell clearance in the rematch introduction, B267
+
+Received at 12:53 on 30 December UTC. The image shows the shell, including its foot, with a narrow strip of dark pixels just above the common floor.
+
+> Snail ainda parece não tocar o chão durante sua apresentação.
+
+Compare the actual foot row and the floor in the ordinary and rematch rooms, from landing through emergence, against the source.
+
+## R121. Ostrich background silhouette covers the player and an engine sprite order audit, B268
+
+Received at 12:56 on 30 December UTC. The dark runner overlaps the helmet in the rematch. This is a request to examine the engine's general ordering, as well as the specific case.
+
+> Ostrich quando surge ao fundo como uma sombra, é renderizado na frente do X. Novamente o clássico problema da prioridade de renderização de sprites que merece uma análise e correção ampla e aprofundada em toda a engine.
+
+Measure original OAM submission versus BG priority. Exercise overlap with player parts, composite enemies, mounts, relative layers, reordering on slot reuse, every backend and renderer, and both allocation modes. Relate to B221, B240 and B252.
+
+## R122. Wheel Gator beam drops through the liquid during rematch entry, B269
+
+Received at 12:58 on 30 December UTC. X stays in beam form below the liquid, dies by abyss and the presentation plays over the death sequence.
+
+> X ao teleportar na refight contra Gator no boss rush, atravessa o liquido ali presente e morre por queda em abismo ainda durante a apresentação do boss (que só deveria ocorrer após o spawn de X terminar).
+
+Compare the order of the original body, liquid plane and floor checks with the packaged transfer to selector nine. Separate the music request, waiting action and visible jump.
+
+## R123. Final Stage in the X2 sandbox after Boss Rush, B270
+
+Received at 12:59 on 30 December UTC. The stock X2 list stops at stage twelve, while the final campaign visit reuses stage five.
+
+> A Final Stage de Mega Man X2 deveria estar disponível no seletor do sandbox, ficando logo após o Boss Rush. Esse stage nada mais do que é a fase do Centipede, com algumas modificações que ocorrem em tempo de execução. Vide o jogo original para saber quais modificações ocorrem.
+
+Trace the native final campaign route through stage selection, effective stage and variant, events, graphics, exits, checkpoints and encounters. Share supported level data and keep the ordinary Centipede entry separate.
