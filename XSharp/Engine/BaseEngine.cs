@@ -1516,7 +1516,25 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         freezingSpriteExceptions.Clear();
     }
 
-    private void OnSpawningBlackScreenComplete()
+    private const int SpawnFadeFrames = 26;
+
+    // Keep the first moving player update fixed. The ordinary banner
+    // follows the host fade. In X2 the allocation starts its own fade,
+    // followed by 164 READY visits and two stationary player visits.
+    private bool ShouldStartX2CheckpointReady()
+    {
+        if (CurrentGame != XSharp.Engine.Content.OriginalGame.X2 || CurrentStage is < 1 or > 8 ||
+            CurrentLevelPackage?.NativeControllersEnabled != true || Editing ||
+            GetSpriteSheetByName("Ready")?.GetFrameSequence("Ready") is not { } banner)
+            return false;
+
+        int pending = SPAWNING_BLACK_SCREEN_FRAMES - SpawningBlackScreenFrameCounter + SpawnFadeFrames + banner.Count;
+        return pending == StageReadySequence.Allocated + ReadyHUD.StationaryVisits &&
+            !Entities.Any(e => e is XSharp.Engine.Entities.Logical.CameraIntro &&
+                e.Alive && !e.MarkedToRemove && !IsInterfaceEntity(e));
+    }
+
+    private void OnSpawningBlackScreenComplete(bool x2Checkpoint = false)
     {
         foreach (var channel in soundChannels)
             channel.Stop();
@@ -1546,7 +1564,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         CurrentLevelDefinition?.OnReady(this);
         DispatchLevelScriptEvent("OnReady");
         FadingControl.Reset();
-        FadingControl.Start(Color.Black, 26, FadingFlags.COLORS, FadingFlags.COLORS, StartReadyHUD);
+        if (x2Checkpoint)
+        {
+            ShowReadyHUD();
+            ReadyHUD.BeginX2Checkpoint();
+        }
+        else
+            FadingControl.Start(Color.Black, SpawnFadeFrames, FadingFlags.COLORS, FadingFlags.COLORS, StartReadyHUD);
     }
 
     private Keys HandleInput(out bool nextFrame)
@@ -1963,10 +1987,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (SpawningBlackScreen)
         {
             SpawningBlackScreenFrameCounter++;
-            if (SpawningBlackScreenFrameCounter >= SPAWNING_BLACK_SCREEN_FRAMES)
+            bool x2Checkpoint = ShouldStartX2CheckpointReady();
+            if (x2Checkpoint || SpawningBlackScreenFrameCounter >= SPAWNING_BLACK_SCREEN_FRAMES)
             {
                 SpawningBlackScreen = false;
-                OnSpawningBlackScreenComplete();
+                OnSpawningBlackScreenComplete(x2Checkpoint);
             }
         }
 

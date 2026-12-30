@@ -79,13 +79,17 @@ public abstract partial class BaseEngine
 
     internal void FinishX2Ready()
     {
-        // A queued spawn first moves on teleport visit three. The first
-        // two draws are stationary. Only visit two advances the scenery.
-        // An imported opening executes those visits individually.
+        // The legacy banner queues the player on its last update.
+        // The ordinary X2 opening calls these visits separately.
         RNG.NextValue();
+        AdvanceX2StationaryVisit(2);
+    }
+
+    internal void AdvanceX2StationaryVisit(int visit)
+    {
         RNG.NextValue();
-        AlignX2LogicClock(unchecked((byte)(Camera.X2RetryClock + 2)));
-        AdvanceX2OpeningScenery();
+        AlignX2LogicClock(unchecked((byte)(Camera.X2RetryClock + visit)));
+        if (visit == 2) AdvanceX2OpeningScenery();
     }
 
     // $00:E104 updates the foreground before the column scan. Gator's

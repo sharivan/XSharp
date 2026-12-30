@@ -113,6 +113,16 @@ public sealed class X2PararoidStageCompositionTests
             if (approach != null && tick is >= 305 and <= 473)
                 RecordShots(game, approach);
             int producer = tick + 972 - delay;
+            // Delaying the first movement changes the arrival, not the
+            // color clock. $00:D008 writes $8112 one visit after setup.
+            int elapsed = tick + 972 - 1081;
+            if (elapsed >= 0 && producer <= 1655)
+            {
+                var glass = Assert.Single(game.Entities.OfType<PaletteAnimation>(),
+                    p => p.Alive && p.Program == "animations/palette-1E.json");
+                Assert.Equal(elapsed / 8 % 2, glass.AnimationFrame);
+                Assert.Equal(8 - elapsed % 8, glass.Remaining);
+            }
             if (effects != null && producer >= 1277)
                 RecordEffects(game, effects);
             if (producer is >= 1390 and <= 1437)

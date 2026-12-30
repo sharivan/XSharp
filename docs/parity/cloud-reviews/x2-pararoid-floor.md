@@ -357,14 +357,50 @@ restored by `$01:CA6B` starts at 112 and is disjoint. The managed test
 waits eight extra updates in a second approach to exercise the other
 color. Both paths check the last published colors through handoff.
 
-Before the break the timer phase still differs. At this checkpoint
-the original starts the small slot at 1080 and writes frame 0 at 1081.
-The reader checks all 575 cursor and timer values from 1081 through
-1655. The program updates 163 times through 1243 and twice during the
-stationary teleport steps. The generic sandbox banner allows 128
-updates through those two steps. Aligning the first controllable
-update at 1277 leaves a gap of 37 updates (five modulo the 16-update
-period). Immediately before retirement the original timer reads 2
-and the packaged test reads 7. They show the same color on this path.
-An arrival at another point of the cycle can still freeze a different
-color. Retirement leaves the stage clock and the palette row intact.
+The old banner omitted 37 small-effect visits before movement. The
+first test went red at 1081 with zero ticks left instead of eight.
+With the normal opening, the managed test checks all 575 frames and
+timers from 1081 through 1655, plus eight further visits on the
+delayed approach. The last timer is now 2 on both paths. The second
+path checks the other color using the same periodic rule.
+
+### Checkpoint READY
+
+The X2 USA dispatch at `$00:984F` installs the task at `$1CF8`.
+Allocation at `$00:9868` precedes the first call to `$00:D008`.
+While `$D2=2`, each subsequent `$00:98B7` visit dispatches the small
+effects, the HUD and the camera. The first two player visits after
+release are stationary. `$00:98FB` starts the ordinary draw and clock
+sequence. The paired checkpoint observations give the following
+boundaries in producer time.
+
+| Producer | Task | Glass timer | Clock byte | Generator |
+| ---: | --- | ---: | ---: | --- |
+| 1079 | Allocate READY, brightness 1 | 0 | 33 | `C236` |
+| 1080 | Initialize the small record | 0 | 33 | `C236` |
+| 1081 | First color write | 8 | 33 | `C236` |
+| 1113 | First enabled READY cell | 8 | 33 | `C236` |
+| 1242 | Last enabled cell | 7 | 33 | `C236` |
+| 1243 | Release READY | 6 | 33 | `C236` |
+| 1244 | First stationary visit | 5 | 34 | `467C` |
+| 1245 | Second stationary visit | 4 | 35 | `D34F` |
+| 1246 | First moving visit | 3 | 36 | `79C8` |
+| 1277 | First controllable visit | 4 | 67 | `8043` |
+
+The [reader](../../../tools/parity/linux_x2_pararoid_floor.py) and
+[packaged tests](../../../XSharp.Tests/X2CheckpointReadyTests.cs)
+compare 167 records for producers 1079–1245. Each record contains
+brightness, generator word, READY script, ticks, delay, image and
+enable flag, glass timer and seven RGB555 words. The comparison
+uses a zeroed task after release and checks the clock separately
+when the original dispatcher exists. The unlimited profile has no
+fixed small-slot address. It must honor the same checkpoint gate.
+
+Normal packaged X2 stages 1–8 with native controllers start their
+own fade at allocation. The host starts the level's music and
+`OnReady` callback twelve updates earlier, leaving the first moving
+player visit unchanged. The tests follow the eight first checkpoints
+through that visit. The intro, imported openings, camera introductions
+and other games have their own presentation paths. This comparison
+covers logical records. It leaves the device output and the full
+movie timelines open.

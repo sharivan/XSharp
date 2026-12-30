@@ -236,7 +236,7 @@ public sealed partial class PaletteAnimation : LogicalEntity
         // The original $33 gate sees a living checkpoint record before X's
         // first dispatch. Sandbox creates X early but positions him at teleport.
         bool waitingForSpawn = SpawnOnCameraColumn && !UseControllerSlot &&
-            player is { Alive: false, Dead: false } && Engine.ReadyHUD is { Alive: true };
+            player is { Alive: false, Dead: false } && Engine.ReadyHUD is { Alive: true, AllowsCheckpointPaletteUpdate: true };
         bool lifeGate = !RequireLivingPlayer || waitingForSpawn || player is { Alive: true } && player.Health > 0;
         var point = GateByCamera ? Engine.Camera.LeftTop :
             waitingForSpawn ? Engine.PlayerSpawnOrigin : player?.Origin ?? Vector.NULL_VECTOR;

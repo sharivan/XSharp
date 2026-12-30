@@ -35,6 +35,7 @@ class Composition(unittest.TestCase):
         self.assertEqual(summary["dust"], {
             "starts": 131, "poses": 2943, "OBJ2": 35173, "BG1H": 19866, "covered": 43920})
         self.assertEqual(summary["glass"], {"poses": 518, "submitted": 233, "outside": 4, "pixels": 9531})
+        self.assertEqual(summary["opening"], "CDD244738AB4CBFE5A446D78800050FB9C95874D42A9195ABBBB6E79E78A7EFF")
         self.assertEqual(summary["effects"], "8557C5FB785B9171043B0D09C7A4F1F0AB66C503A38658C443A946F07C605164")
         self.assertEqual(summary["approach"], "4326AE10567C3A242F614B8C84327C36FF688BC8C5B164B16BD1E1E63E2B5D3B")
         self.assertEqual(summary["combat"], "935728FEA68E9EB2B8E0DBF75536E3D535F0C62F6BD746EA003C8A46E663616E")

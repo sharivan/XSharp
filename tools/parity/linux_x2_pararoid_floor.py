@@ -286,6 +286,25 @@ def small_records(w):
                           int(bool(w[s+14] & 128)), int(bool(w[s+17] & 64)), w[s+18])
 
 
+def opening_trace(folder):
+    """$00:9868 through the second stationary player visit."""
+    digest = sha256()
+    for n in range(1079, 1246):
+        w = (folder/f"{n}-WRAM.bin").read_bytes()
+        require(w[0xD0:0xD4] == (b"\x02\x04\x02\x01" if n <= 1242 else b"\x02\x04\x04\0"),
+                f"Unexpected opening task at {n}")
+        require(w[0x1CF8] == int(n <= 1242), f"Unexpected READY lifetime at {n}")
+        row = w[0x1CF8:0x1D18]
+        require(w[0x9CC] == 33 + max(0, n - 1243), f"Unexpected logic clock at {n}")
+        digest.update(bytes((w[0xB4],)))
+        digest.update(w[0x9D6:0x9D8])
+        digest.update(struct.pack("<HBBBB", u16(row, 20), row[19], row[12], row[23] & 127,
+                                  int(bool(row[14] & 128))) if row[0] else bytes(6))
+        digest.update(bytes((w[0x182B],)))
+        digest.update(w[0x38E:0x39C])
+    return digest.hexdigest().upper()
+
+
 def effect_trace(folder):
     ready = (folder/"1243-WRAM.bin").read_bytes()
     require((u16(ready, 0x9D6), ready[0x9CC]) == (0xC236, 33), "Checkpoint counters")
@@ -356,7 +375,7 @@ def verify(root):
             if n == 2039:
                 require(u16(w, 0x9D6) == 0x8D7B, "Unexpected initial attack seed")
     return dict(totals=totals, first=first, maximum=maxima, parent=parent, dust=dust,
-                glass=glass, effects=effect_trace(root/"normal"),
+                glass=glass, opening=opening_trace(root/"normal"), effects=effect_trace(root/"normal"),
                 approach=shot_trace(root/"normal", 1277, 1445), combat=shot_trace(root/"normal", 1776, LAST),
                 assembly=trace.hexdigest().upper(), player=player.hexdigest().upper(),
                 stage=stage.hexdigest().upper(), relative=relative.hexdigest().upper(), scroll=scroll)

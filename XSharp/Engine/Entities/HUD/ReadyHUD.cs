@@ -110,6 +110,8 @@ public class ReadyHUD : HUD
         CurrentAnimationIndex = 0;
         CurrentAnimation.StartFromBegin();
         BeginArrival();
+        if (x2Checkpoint)
+            Animating = Visible = false;
     }
 
     /// <summary>Opening $0A and the second banner after X2's dismount
@@ -127,6 +129,41 @@ public class ReadyHUD : HUD
     [XSharp.Serialization.NamedSnapshotOnly] private int remaining;
     internal Entity Arrival => arrival?.Target is { Alive: true, MarkedToRemove: false } owner ? owner : null;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x2Checkpoint;
+    internal const int StationaryVisits = 2;
+
+    // $00:9868 allocates the HUD. $00:98B7 first initializes $33 and
+    // only its next visit can write colors. Use the spawn stamp so both
+    // the early and the after-camera effect passes see the same gate.
+    internal bool AllowsCheckpointPaletteUpdate => !x2Checkpoint || LifecycleFrame - SpawnFrame >= 2;
+
+    internal X2StageOpening? X2Opening => x2Checkpoint && remaining >= 0
+        ? new X2StageOpening(remaining) : null;
+
+    internal void BeginX2Checkpoint()
+    {
+        x2Checkpoint = true;
+        remaining = StageReadySequence.Allocated;
+    }
+
+    private void AdvanceX2Checkpoint()
+    {
+        // The first frame allocates the task without dispatching it.
+        if (FrameCounter != 0) remaining--;
+        if (X2Opening is { } ready)
+        {
+            Engine.LimitFrameBrightness(ready.Brightness);
+            Visible = ready.Enabled;
+            Engine.AlignX2LogicClock(Engine.Camera.X2RetryClock);
+            return;
+        }
+        // SpawnPlayer resets the camera. As on the scripted path, apply
+        // the last scenery visit after the reset.
+        if (remaining == -StationaryVisits)
+            OnAnimationEnd(CurrentAnimation);
+        Engine.AdvanceX2StationaryVisit(-remaining);
+    }
+
     private void BeginArrival()
     {
         arrival = null;
@@ -136,6 +173,7 @@ public class ReadyHUD : HUD
         {
             if (!entity.Alive || entity.MarkedToRemove || entity is not IStageArrival scene ||
                 !scene.TryBeginReady()) continue;
+            x2Checkpoint = false;
             arrival = Engine.Entities.GetReferenceTo(entity);
             remaining = StageReadySequence.Allocated;
             Visible = scene.ShowOpeningReady;
@@ -147,6 +185,11 @@ public class ReadyHUD : HUD
     protected override void OnThink()
     {
         base.OnThink();
+        if (x2Checkpoint)
+        {
+            AdvanceX2Checkpoint();
+            return;
+        }
         if (arrival is null) return;
         if (Arrival is not IStageArrival scene)
         {
@@ -167,14 +210,18 @@ public class ReadyHUD : HUD
 
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        if (arrival is null) base.RenderAnimation(target, animation);
+        if (x2Checkpoint)
+        {
+            if (X2Opening is { Enabled: true } ready) RenderOpening(Engine, ready.Image);
+        }
+        else if (arrival is null) base.RenderAnimation(target, animation);
         else RenderStageSequence(Engine, remaining);
     }
 
     protected override void OnAnimationEnd(Animation animation)
     {
         Engine.SpawnPlayer();
-        if (arrival is null && Engine.CurrentGame == Content.OriginalGame.X2)
+        if (!x2Checkpoint && arrival is null && Engine.CurrentGame == Content.OriginalGame.X2)
             Engine.FinishX2Ready();
         KillOnNextFrame();
     }
