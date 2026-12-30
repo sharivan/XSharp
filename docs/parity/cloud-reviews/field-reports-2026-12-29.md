@@ -1,4 +1,4 @@
-# Field reports received on 29 December 2026
+# Field reports starting on 29 December 2026
 
 [Working queue](field-reports-2026-12-27.md) · [Movie evidence](../packaged-replay-2026-12-29.md)
 
@@ -582,3 +582,11 @@ Received at 16:07 UTC. X stands in the purple room at the horizontal opening in 
 > Nem Sigma e nem Kaiser Sigma no X3 foram implementados. A porta horizontal que dá acesso à essa sala também não foi implementada.
 
 Track three separate checks. Test activation and closure of the horizontal door, the first battle and its handoff to Kaiser Sigma. Verify the transition from a normal approach and a fresh checkpoint.
+
+## R49. New LevelSandbox session and crash, B196
+
+Received on 30 December at 01:55 UTC. The report refers to two logs and a dump from the same process. The attachments remain private.
+
+> Segue em anexo os logs e crashes mais recentes do sandbox.
+
+Correlate the session sequence with the fatal call, assembly revision and dump. Separate recoverable warnings from the error that terminated play. Check both the failing path and the next playable action.
