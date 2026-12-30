@@ -6,7 +6,7 @@ namespace XSharp.Engine;
 internal static class NativeObjectArt
 {
     internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels);
-    internal sealed record Group(string Name, Frame[] Frames);
+    internal sealed record Group(string Name, Frame[] Frames, int[] Palette = null);
 
     internal static Frame ExcludeMask(Frame body, Frame mask)
     {
@@ -115,7 +115,9 @@ internal static class NativeObjectArt
         }
         if (stream.ReadByte() != -1)
             throw new InvalidDataException("Unexpected data after object frames.");
-        return new("Original", frames);
+        // Keep the resident and hit rows together so the sheet can be
+        // indexed without converting the alternate poses to the normal row.
+        return new("Original", frames, alternate == null ? null : [.. colors, .. alternate]);
     }
 
     internal static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors, int maxWidth = 96, int maxHeight = 64, bool[] resident = null)

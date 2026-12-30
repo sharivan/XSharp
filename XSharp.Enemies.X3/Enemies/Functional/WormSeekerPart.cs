@@ -34,7 +34,7 @@ public abstract class WormSeekerPart : Enemy, IX3WeaponTarget
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
-        SpriteSheetName = nameof(WormSeeker);
+        SpriteSheetName = PaletteName = nameof(WormSeeker);
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
     }

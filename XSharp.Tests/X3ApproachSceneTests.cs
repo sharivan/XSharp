@@ -1,3 +1,6 @@
+using Moq;
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
@@ -11,7 +14,7 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X3ApproachSceneTests
 {
-    private static void Enter(PackagedStage stage, int level, int left, int top, int x, int y)
+    private static void Enter(PackagedStage stage, int level, int left, int top, int x, int y, int scanDistance = 9)
     {
         stage.LoadX3(level, 0, levelTest: true);
         var game = stage.Game;
@@ -24,7 +27,7 @@ public sealed class X3ApproachSceneTests
         player.Origin = (x, y);
         var scanner = Assert.Single(game.Entities.OfType<CameraEventSpawner>());
         var viewport = game.Camera;
-        for (int cx = left - 9; cx <= left; cx++)
+        for (int cx = left - scanDistance; cx <= left; cx++)
         {
             viewport.SetOrigin(viewport.Origin + new Vector(cx, top) - viewport.LeftTop, false);
             scanner.OnCameraUpdated();
@@ -137,5 +140,52 @@ public sealed class X3ApproachSceneTests
         }
         Assert.False(zero.Alive);
         Assert.False(player.InputLocked);
+    }
+
+    [Fact]
+    public void WormSeekerTintsTheHeadAndLinksThroughTheirSharedIndexedSheet()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        Enter(stage, 8, 2560, 768, 2590, 944, scanDistance: 80);
+        var game = stage.Game;
+        var head = Assert.Single(game.Entities.OfType<WormSeeker>());
+        var player = game.Player;
+        game.ObjectTile = 1; // The entry door selects this set before the worm loads set 3.
+        for (int i = 0; i < 300 && (!head.Alive || !head.Visible || !head.CheckTouchingEntities ||
+                game.Entities.OfType<WormSeekerLink>().Count(s => s.Visible) < 2); i++)
+            stage.Tick();
+        Assert.True(head.CheckTouchingEntities);
+        var links = game.Entities.OfType<WormSeekerLink>().Where(s => s.Visible).ToArray();
+        Assert.NotEmpty(links);
+        Assert.NotNull(head.Palette);
+        Assert.All(links, link => Assert.Same(head.Palette, link.Palette));
+        var source = head.Palette.GetColor(1);
+        var frames = game.GetSpriteSheetByName(nameof(WormSeeker)).GetFrameSequence("Original");
+        void Check(WormSeekerPart part, Color expected)
+        {
+            var texture = frames[part.CurrentAnimation.CurrentFrame].Texture;
+            Assert.Equal(Format.L8, texture.Format);
+            // Capture the submitted palette. Render restores the normal one on return.
+            var calls = Mock.Get(game).Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)
+                && ReferenceEquals(i.Arguments[0], texture)).ToArray();
+            Assert.NotEmpty(calls);
+            Assert.All(calls, i => Assert.Equal(expected, Assert.IsAssignableFrom<Palette>(i.Arguments[1]).GetColor(1)));
+        }
+        Assert.True(head.Visible);
+        game.DrawWorldActors(head.ObjectPlane);
+        Check(head, source);
+        player.Hurt(head, 64);
+        Assert.Equal(WormSeeker.Phase.Defeat, head.Action);
+        foreach (int visit in new[] { 163, 339 })
+        {
+            for (int i = 0; i < 360 && head.DefeatVisit < visit - 1; i++) stage.Tick();
+            stage.TickAndRender(default);
+            Assert.Equal(visit, head.DefeatVisit);
+            Assert.True(head.Visible);
+            var target = visit == 163 ? new Color(248, 248, 248, 255) : new Color(0, 0, 0, 255);
+            Check(head, target);
+            Assert.All(links, link => Check(link, target));
+            Assert.Equal(source, head.Palette.GetColor(1));
+        }
     }
 }

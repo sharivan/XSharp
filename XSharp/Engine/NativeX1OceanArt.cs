@@ -41,6 +41,8 @@ public abstract partial class BaseEngine
         using var source = assembly.GetManifestResourceStream(path)
             ?? throw new InvalidDataException($"Missing object resource {path}.");
         var art = read(source);
-        UploadObjectGroup(CreateSpriteSheet(key, true, true), art);
+        var sheet = CreateSpriteSheet(key, true, true);
+        if (art.Palette != null) sheet.CurrentPalette = PrecacheObjectPalette(key, art.Palette);
+        UploadObjectGroup(sheet, art);
     }
 }
