@@ -87,6 +87,21 @@ public sealed class SnesObjectSlotPool
         return true;
     }
 
+    /// <summary>Resolve the current managed owner at the start of a native slot.
+    /// A reserved record without a live owner cannot be resolved.</summary>
+    internal bool TryGetOwner(ushort address, out int owner)
+    {
+        int offset = address - startAddress;
+        if ((uint)offset < (uint)memory.Length && offset % stride == 0 && owners[offset / stride] >= 0)
+        {
+            owner = owners[offset / stride];
+            return true;
+        }
+
+        owner = -1;
+        return false;
+    }
+
     internal bool TryGetOwnedSlot(int owner, out SnesObjectSlot slot)
     {
         int index = owner >= 0 ? Array.IndexOf(owners, owner) : -1;

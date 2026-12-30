@@ -8,6 +8,54 @@ namespace XSharp.Tests;
 public sealed class SnesObjectSlotPoolTests
 {
     [Fact]
+    public void UnrestrictedContentNeverResolvesARecycledRecord()
+    {
+        var pool = new ContentObjectSlotPool(0x1818, 32, 40, false);
+        Assert.True(pool.TryAllocate(0, out var slot));
+        Assert.False(pool.TryGetOwner(slot.Address, out int missing));
+        Assert.Equal(-1, missing);
+        Assert.False(pool.TryGetOwner(0x1818, out _));
+        pool.Release(0, (11, 12));
+        Assert.False(pool.TryGetOwner(0, out _));
+    }
+
+    [Theory]
+    [InlineData(0x1928, 32, 31)]
+    [InlineData(0x1818, 32, 40)]
+    [InlineData(0x1518, 48, 16)]
+    [InlineData(0x0D18, 64, 24)]
+    public void OwnerLookupFollowsTransferReleaseAndReuseAtExactSlotStarts(int start, int stride, int count)
+    {
+        var pool = new ContentObjectSlotPool(start, stride, count, true);
+        var memory = new byte[8192];
+        memory[start + 1] = 2; // Occupied in the imported snapshot, without a live owner.
+        pool.ImportInitialState(memory);
+        Assert.True(pool.TryAllocate(0, out var first));
+        Assert.True(pool.TryAllocateAt(1, count - 1, out var last));
+        Assert.True(pool.TryGetOwner(first.Address, out int firstOwner));
+        Assert.Equal(0, firstOwner);
+        Assert.True(pool.TryGetOwner(last.Address, out int lastOwner));
+        Assert.Equal(1, lastOwner);
+        foreach (int invalid in new[] { 0, start - stride, start, start + 2 * stride, first.Address - 1,
+            first.Address + 1, last.Address + 1, start + count * stride, ushort.MaxValue })
+        {
+            Assert.False(pool.TryGetOwner((ushort)invalid, out int missing));
+            Assert.Equal(-1, missing);
+        }
+
+        Assert.True(pool.TryTransferOwner(0, 2));
+        Assert.True(pool.TryGetOwner(first.Address, out var successor));
+        Assert.Equal(2, successor);
+        pool.Release(2, (47, 19));
+        Assert.False(pool.TryGetOwner(first.Address, out _));
+        Assert.True(pool.TryAllocate(3, out var reused));
+        Assert.Equal(first.Address, reused.Address);
+        Assert.True(pool.TryGetOwner(first.Address, out var current));
+        Assert.Equal(3, current);
+        Assert.Equal(count - 3, pool.FreeCount);
+    }
+
+    [Fact]
     public void AllocationPreservesFractionsAndRejectsOccupiedRoutineWords()
     {
         var pool = new SnesObjectSlotPool(0x10D8, 64, 8);

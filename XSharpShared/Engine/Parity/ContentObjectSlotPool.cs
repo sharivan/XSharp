@@ -27,6 +27,14 @@ public sealed class ContentObjectSlotPool
             native = pool;
     }
 
+    /// <summary>Resolve a native link after a slot may have changed hands.
+    /// Unrestricted content has no native slot addresses.</summary>
+    public bool TryGetOwner(ushort address, out int owner)
+    {
+        owner = -1;
+        return native != null && native.TryGetOwner(address, out owner);
+    }
+
     public bool TryGetOwnedSlot(int owner, out SnesObjectSlot slot)
     {
         slot = default;
