@@ -50,6 +50,11 @@ class FortressZeroVisits(unittest.TestCase):
                 def w(offset):
                     return p.word(slot + offset)
 
+                # Group $53 is drawn unmirrored during the conversation.
+                # Only the ordinary departure sets bit six on the turn.
+                if b(1) == 2 and b(2) == 14:
+                    self.assertEqual(b(0x33) & 0x40, 0x40 if point == 0 and b(3) == 8 else 0)
+
                 digest.update(ROW.pack(
                     t, b(0), b(1), b(2), b(3), w(5), b(4), w(8), b(7), w(26), w(28),
                     b(14), b(15), b(19), w(20), b(22), b(23), b(43), b(52), b(59),

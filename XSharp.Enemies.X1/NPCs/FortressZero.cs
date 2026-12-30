@@ -49,7 +49,9 @@ public sealed class FortressZero : NPC, IMovieActorState
     protected override void OnCreate()
     {
         base.OnCreate();
-        DefaultDirection = Direction.RIGHT;
+        // The transferred poses face left. $88:A53A clears the horizontal
+        // flip and $88:A4CF sets it for the run to the right.
+        DefaultDirection = Direction.LEFT;
         SpriteSheetName = PaletteName = Sheet;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";

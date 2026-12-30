@@ -26,6 +26,8 @@ public sealed class X1FortressZeroIntegrationTests
         Assert.False(markers.Single(actor => actor != placed).Alive);
         Assert.Null(FortressZero.Create(game, 1, Vector.NULL_VECTOR));
         bool active = false, reserved = false, positioned = false, held = false, portrait = false, opened = false;
+        int talking = 0, departing = 0;
+        var previous = placed.Origin;
         for (int n = 0; n < 850; n++)
         {
             if (placed.Alive && !placed.MarkedToRemove)
@@ -57,8 +59,29 @@ public sealed class X1FortressZeroIntegrationTests
                 Assert.Equal(message, panel.InitialMessageId);
                 opened = true;
             }
+            if (placed.Alive && placed.Visible && placed.Control.Action == 14 && !placed.MarkedToRemove)
+            {
+                // $88:A53A clears $33. Only the ordinary exit sets bit six
+                // at $88:A4CF. Group $53 includes the wake in the run pose.
+                bool dash = placed.Control.Step == 8;
+                if (dash)
+                {
+                    Assert.Equal(0, point);
+                    Assert.Equal(4, placed.Velocity.X.Floor());
+                    if (departing++ > 0)
+                        Assert.Equal(4, (placed.Origin.X - previous.X).Floor());
+                }
+                else if (panel != null)
+                    talking++;
+                Assert.Equal(dash ? Direction.RIGHT : Direction.LEFT, placed.Direction);
+                Assert.Equal(dash, placed.CurrentAnimation.Mirrored ||
+                    placed.MirrorAnimationFromDirection && placed.Direction != placed.DefaultDirection);
+            }
+            previous = placed.Origin;
             stage.Tick(panel != null ? Keys.START : Keys.NONE);
         }
+        Assert.True(talking > 0);
+        Assert.Equal(point == 0, departing > 1);
         Assert.True(active && reserved && positioned);
         Assert.True(held);
         Assert.True(portrait && opened);
