@@ -665,6 +665,113 @@ class EnvironmentTrace:
         return None
 
 
+class RotorTrace:
+    """Direct Earth Commander rotor and small explosion bodies."""
+
+    ROTOR = 0x04EB26
+    EXPLOSION = 0x01F31C
+    BODIES = (ROTOR, EXPLOSION)
+
+    def __init__(self):
+        self.active = None
+        self.calls = []
+
+    def observe(self, p, index, address):
+        if self.calls is None:
+            return
+        if address in self.BODIES:
+            rotor = address == self.ROTOR
+            size = 64 if rotor else 32
+            if self.active or not 0 <= p.d <= 8192 - size:
+                self.calls = None
+                return
+            before = memory(p, p.d, size)
+            owner = None
+            if rotor and before[1] != 4:
+                target = p.word(p.d+62)
+                if target in range(0x0D18, 0x10D8, 64) and p.byte(target) == 1 and p.byte(target+10) == 6:
+                    owner = p.byte(target+1)
+            self.active = index, address, p.d, before, owner
+        elif self.active and address < 0x10000:
+            start, entry, page, before, owner = self.active
+            self.calls.append((start, index, entry, page, before, memory(p, page, len(before)), owner))
+            self.active = None
+
+    def links(self, result, entry, page, before, owner, spans):
+        names = [name for _, _, name, _ in spans]
+        if before[0] != 1 or before[3]:
+            return None
+        routine, phase = before[1:3]
+        if entry == self.EXPLOSION:
+            if (page not in range(0x1818, 0x1D18, 32) or phase or
+                    (before[10], before[11], before[22]) != (2, 5, 8)):
+                return None
+            if routine == 0 and names == ["Window"]:
+                return dict(Window=spans[0][3])
+            if routine == 1 and names and names[0] == "Ticks":
+                tick = spans[0][3]
+                last = result["Display"]["Ticks"][tick]["After"]["Flags"] & 128
+                if last and names == ["Ticks"]:
+                    return dict(Ticks=tick)
+                if not last and names == ["Ticks", "Window"]:
+                    return dict(Ticks=tick, Window=spans[1][3])
+            return None
+
+        if page not in range(0x1318, 0x1518, 64) or before[10] != 3 or before[11] > 1:
+            return None
+        if routine == 0 and not phase and owner == 2 and not names:
+            return {}
+        if routine == 4 and phase in (1, 4) and not names:
+            return {}
+        if routine != 2 or phase or before[39] != 12 or names[:2] != ["Ticks", "Window"]:
+            return None
+        lifetime = spans[1][3]
+        if not result["Visibility"]["Checks"][lifetime]["Inside"]:
+            return None
+        if owner == 4 and len(names) == 2:
+            return dict(Ticks=spans[0][3], Lifetime=lifetime)
+        if owner == 2 and names[2:] == ["Scans", "Window"]:
+            scan = spans[2][3]
+            if result["Collisions"]["Scans"][scan]["Slot"] == 0:
+                return dict(Ticks=spans[0][3], Lifetime=lifetime, Scan=scan, Window=spans[3][3])
+        return None
+
+    def project(self, trace, result, clocks, other):
+        if not self.calls or self.active:
+            return None
+        direct = {}
+        if "Wrappers" in result:
+            entries = [w["Entry"] for w in result["Wrappers"]["Calls"] if w["Entry"] in self.BODIES]
+        else:
+            if result["Visits"] or any(not a or trace[a-1] >= 0x10000 for a, *_ in self.calls):
+                return None
+            entries = [pc for pc in trace if pc in self.BODIES]
+            direct["DirectEntries"] = entries
+        if entries != [entry for _, _, entry, *_ in self.calls]:
+            return None
+        groups = {}
+        if "Display" in result:
+            groups["Ticks"] = [r for r in trace.display.calls if r[2] == "Ticks"]
+        if "Visibility" in result:
+            groups["Window"] = trace.visibility.calls
+        if "Collisions" in result:
+            for kind in ("Scans", "Pairs"):
+                groups[kind] = [r for r in trace.collisions.calls if r[2] == kind]
+        records = []
+        for start, end, entry, page, before, after, owner in self.calls:
+            spans = sorted((a, b, key, i) for key, group in groups.items()
+                           for i, (a, b, *_) in enumerate(group) if start <= a and b <= end)
+            links = self.links(result, entry, page, before, owner, spans)
+            if links is None:
+                continue
+            other -= sum(clocks[start:end]) - sum(sum(clocks[a:b]) for a, b, _, _ in spans)
+            records.append(dict(Page=page, Before=b64encode(before).decode("ascii"),
+                                After=b64encode(after).decode("ascii"), Owner=owner, **links))
+        if records and (not direct or len(records) == len(self.calls)):
+            return dict(Calls=records, Skipped=len(self.calls) - len(records), Other=other, **direct)
+        return None
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -680,6 +787,7 @@ class CameraTrace(PlayerTrace):
         self.charge = ChargeTrace()
         self.frost = FrostTrace()
         self.environment = EnvironmentTrace()
+        self.rotor = RotorTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -688,6 +796,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address in RotorTrace.BODIES or self.rotor.active:
+            self.rotor.observe(p, len(self), address)
         if address in EnvironmentTrace.BODIES or self.environment.active:
             self.environment.observe(p, len(self), address)
         if address == 0x01A672 or self.frost.active:
@@ -884,6 +994,10 @@ class CameraTrace(PlayerTrace):
         post = self.player_post(result, clocks, residual)
         if post:
             result["PlayerPost"] = post
+            residual = post["Other"]
+        parts = self.rotor.project(self, result, clocks, residual)
+        if parts:
+            result["Rotor"] = parts
         return result
 
     def player_post(self, result, clocks, other):

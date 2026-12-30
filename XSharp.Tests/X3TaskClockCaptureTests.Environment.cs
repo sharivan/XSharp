@@ -14,9 +14,9 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record PlayerPostInput(int Contact, int Other);
 
-    private static int PlayerPostWork(SweepInput pass, int other, CameraInput? camera)
+    private static int PlayerPostWork(SweepInput pass, int other, CameraInput? camera, int clocks)
     {
-        if (pass.PlayerPost is not { } post) return other;
+        if (pass.PlayerPost is not { } post) return clocks;
         Assert.NotNull(camera);
         Assert.NotNull(pass.Terrain?.Contacts);
         var contact = pass.Terrain.Contacts[post.Contact];
@@ -26,8 +26,8 @@ public sealed partial class X3TaskClockCaptureTests
         ushort limit = BinaryPrimitives.ReadUInt16LittleEndian(camera.Planes.AsSpan(0x12));
         ushort y = X3SweepServiceClock.FinishPlayer(0, contact.Y, limit, out int work);
         Assert.Equal((camera.X, camera.Y), (contact.X, y));
-        Assert.Equal(other, post.Other + work);
-        return post.Other + work;
+        Assert.Equal(other, clocks + work);
+        return clocks + work;
     }
 
     private static int EnvironmentWork(SweepInput pass, int other, byte[] image, int clocks)

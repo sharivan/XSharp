@@ -1703,3 +1703,34 @@ then the routine clears the pointer. An empty pointer after this
 step does not establish an empty pointer at entry. Both gates remain
 measured in this projection. Occupied vehicle work and target pointers
 outside low WRAM are outside the scope of the isolated clock.
+
+## Earth Commander rotor and small explosion
+
+At `$04:EB26` keep the two rectangles separate. In an ordinary
+undamaged pass, test lifetime before checking the weapon slots.
+When the parent is already in its death routine the rotor bypasses
+the scan and schedules release, costing 634 clocks. A live parent
+and empty hit result still require a second test for submission.
+An accepted draw costs 750 outside the nested services, a rejected
+draw 820. The 395 exit takes that longer branch. The 2034 exit
+bypasses the scan. The next release visit costs 554.
+
+Read the parent pointer from the rotor at entry. The private
+recomposition used the preceding projected memory and checked the
+parent's active byte and routine against its next dispatch when
+available. It did not use that later state as input. A reused
+parent slot with another family does not validate the link.
+
+For the small explosion at `$01:F31C` use the flag from the completed
+animation tick. A high marker ends the effect without submitting the
+last image again. The rotor instead continues its loop on a high
+marker. The first 722 control lost 988 clocks when the two body
+intervals were omitted. Across the 25 controls, 44 rotors and 16
+small explosions account for 39,712 clocks.
+
+The continuous projection covers 3,222 rotor visits and 460 explosion
+visits, totaling 2,573,468 clocks. Three weapon hits and two calls
+which issue fragments still use measured work. Remaining measured
+work is 17,120 at 732, 733 and 735, then 31,836 at 789, 24,634 at 827,
+29,338 at 2910 and 37,544 at 3984. Timing these calls does not
+verify ownership of every drawn piece, layer or palette.
