@@ -5765,3 +5765,25 @@ The two compiled controls below use the private .NET 9 build of
   request can still cost energy. Check the previous link and the
   callee's carry separately from the byte comparison at $01:AE24.
   This capacity check is on the CPU.
+
+### December 30 · Sea Canthller and the final Parasitic Bomb debit
+
+Reread through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35`.
+For R48 / B195 the next comparison starts with the visible
+replacement body. The controller handoff and visit 827 are already
+covered on the engine side. I will separate map selection, palette,
+scroll and priority from the $5F and $44 actor coordinates and
+check the defeat transition. No visual match is claimed here.
+
+* **[X2 · Player breath](p04-sea-breath.md)**. On display 145 the
+  request uses Y 962 at $08:C12D, before the correction to 959.
+  The object starts at Y 957 and rises on that same display.
+  Even with all forty slots occupied, $08:C16C clears the count.
+  The next request needs sixty qualifying visits.
+* **[X3 · Bomb reserve](b167-x3-bees-reserve-managed.md)**. At
+  `b278f85d` starting with 256 or 512 spends the last subunit.
+  The next cursor update removes the children before either
+  hit. Starting with 257 or 513 retains one or two hits respectively.
+  Check cursor lifetime separately from the allocation failure
+  that still debits energy in the original.
