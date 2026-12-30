@@ -66,8 +66,9 @@ public sealed partial class VileMkIIControl
             Phase = VilePhase.Eject;
             WreckPosition = new(X, Y);
             WreckTimer = 96;
-            vx = Right ? -1 : 1;
-            vy = -6;
+            WreckRight = Right;
+            X = X.Floor();
+            vx = vy = 0;
             rider.Set(RiderScript, 17, read);
             return;
         }

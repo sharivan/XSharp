@@ -173,11 +173,19 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
             if (previous == VilePhase.Pursue && Control.Phase == VilePhase.Idle) player.ReleaseCaptureIntoFall(this);
         }
         PlaceWithoutCollision(Room + (Control.X, Control.Y));
+        // $07:96D2 decrements the wreck's own timer before the smoke
+        // test. $04:D6FB takes its sound clock from the room, but the
+        // coordinates are relative to the stationary armor, not the rider.
+        if (Control.WreckTimer > 0 && (Control.WreckTimer & 7) == 0)
+        {
+            var delta = Room + Control.WreckPosition - Origin;
+            EmitX3DestructionBurst(delta.X.Floor() - 7, delta.Y.Floor(), 31, 0);
+        }
         Direction = Control.Right ? Direction.RIGHT : Direction.LEFT;
-        Visible = Control.Pilot && !(Control.Destroyed && Control.Phase == VilePhase.Departure && Control.Timer > 0);
+        Visible = Control.StandingPilot || Control.Pilot && !(Control.Destroyed && Control.Phase == VilePhase.Departure && Control.Timer > 0);
         if (Visible)
         {
-            bool idle = Control.Phase == VilePhase.Departure || Control.Phase == VilePhase.Retreat && Control.Timer != 0;
+            bool idle = Control.StandingPilot || Control.Phase == VilePhase.Departure || Control.Phase == VilePhase.Retreat && Control.Timer != 0;
             SetCurrentAnimationByName("Original", idle ? 0 : Control.Pose);
             Animating = false;
         }
@@ -365,9 +373,9 @@ public sealed class VileArmorPart : Sprite
         }
         var c = boss.Control;
         bool wreck = !rider && c.Fortress && c.Phase is VilePhase.Eject or VilePhase.Land or VilePhase.Reload;
-        if (wreck && c.WreckTimer == 0) { Kill(); return; }
+        if (wreck && c.WreckTimer == 0 || rider && c.StandingPilot) { Kill(); return; }
         PlaceWithoutCollision(wreck ? boss.Room + c.WreckPosition : boss.Origin);
-        Direction = boss.Direction;
+        Direction = wreck ? (c.WreckRight ? Direction.RIGHT : Direction.LEFT) : boss.Direction;
         int pose = rider ? c.Rider : c.Pose;
         SetCurrentAnimationByName("Original", c.Fortress ? VileMkIIControl.VehicleFrame(pose) : pose);
         Visible = c.Phase != VilePhase.Arrival || c.Timer == 0;

@@ -244,6 +244,39 @@ public sealed class VileMkIITests
     }
 
     [Theory]
+    [InlineData(50, 1)]
+    [InlineData(192, -1)]
+    [InlineData(195, -1)]
+    public void FortressRiderLoadsVelocityThenMovesUntilLandingAndHandsOffAfterReload(int playerX, int sign)
+    {
+        var c = VileMkIIControl.InFortress();
+        void Tick() => c.Advance(new Vector(playerX, 175), () => throw new InvalidOperationException(), Read);
+        for (int i = 0; i < 160 && c.Phase != VilePhase.Idle; i++) Tick();
+        bool wreckRight = c.Right;
+        c.BreakArmor(Read);
+        Assert.Equal(Vector.NULL_VECTOR, c.Velocity);
+        Assert.Equal(47, c.Rider);
+        for (int t = 1; t <= 189; t++)
+        {
+            Tick();
+            Assert.Equal(new Vector(192, 160), c.WreckPosition);
+            Assert.Equal(wreckRight, c.WreckRight);
+            Assert.Equal(System.Math.Max(96 - t, 0), c.WreckTimer);
+            int k = t - 1;
+            Assert.Equal(System.Math.Min(221, 192 + sign * System.Math.Min(k, 48)), c.X.Floor());
+            Assert.Equal(XSharp.Math.Fixed.FixedSingle.FromSubpixels(
+                t < 49 ? 160 * 256 - 1536 * k + 32 * k * (k + 1) : 167 * 256), c.Y);
+            if (t < 49)
+                Assert.Equal(new Vector(sign, XSharp.Math.Fixed.FixedSingle.FromSubpixels(-1536 + 64 * k)), c.Velocity);
+            if (t < 54) Assert.Equal(t switch { < 49 => 47, 49 => 48, < 52 => 49, _ => 50 }, c.Rider);
+            Assert.Equal(t is >= 54 and < 123, c.StandingPilot);
+            Assert.Equal(t >= 123, c.Pilot);
+            Assert.Equal(System.Math.Clamp((t - 123) / 2, 0, 32), c.Fill);
+        }
+        Assert.Equal(VilePhase.Jump, c.Phase);
+    }
+
+    [Theory]
     [InlineData(0, false)]
     [InlineData(9, false)]
     [InlineData(10, true)]
@@ -260,7 +293,7 @@ public sealed class VileMkIITests
         c.BreakArmor(Read);
         Tick();
         Assert.Equal(new Vector(192, 160), c.WreckPosition);
-        Assert.Equal(193, c.X.Floor());
+        Assert.Equal(192, c.X.Floor());
         Assert.Equal(95, c.WreckTimer);
         Assert.Equal(47, c.Rider);
         for (int i = 0; i < 220 && !c.Fighting; i++) Tick();

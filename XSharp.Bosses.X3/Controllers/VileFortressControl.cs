@@ -9,7 +9,11 @@ public sealed partial class VileMkIIControl
     public bool Fortress { get; private set; }
     public bool Destroyed { get; private set; }
     public Vector WreckPosition { get; private set; }
+    private const int ReloadDuration = 1 + 60 + 8 + 1;
     public int WreckTimer { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool WreckRight { get; private set; }
+    public bool StandingPilot => Fortress && Phase == VilePhase.Reload && Timer < ReloadDuration;
 
     public static VileMkIIControl InFortress() => new() { Fortress = true, Y = -80 };
 
@@ -111,20 +115,37 @@ public sealed partial class VileMkIIControl
                 }
                 break;
             case VilePhase.Eject:
-                // The $61 child leaves the wreck while $49 continues flashing in place.
-                X += vx;
+                // $05:A398 faces the player and loads the launch speeds
+                // without moving. $05:A3C3 starts integration one visit later.
+                if (WreckTimer == 95)
+                {
+                    Right = delta >= 0;
+                    vx = Right ? -1 : 1;
+                    vy = -6;
+                    break;
+                }
+                // $04:C0F7 resolves the ejected rider against the two inner
+                // wall faces and the floor, retaining horizontal velocity.
+                X = FixedSingle.Max(34, FixedSingle.Min(221, X + vx));
                 vy += FixedSingle.FromSubpixels(64);
                 Y += vy;
-                if (Y >= 168)
+                if (Y >= 166 && vy >= 0)
                 {
-                    Y = 168;
+                    Y = 167;
                     vx = vy = 0;
                     Phase = VilePhase.Land;
                     rider.Set(RiderScript, 18, read);
                 }
                 break;
             case VilePhase.Land:
-                if ((rider.Flags & 128) != 0) { Phase = VilePhase.Reload; Timer = 60; }
+                // The final landing cell is submitted before the switch
+                // to the standing pilot. A 60-visit wait precedes the
+                // eight visits of resource job $07 and the slot handoff.
+                if ((rider.Flags & 128) != 0)
+                {
+                    Phase = VilePhase.Reload;
+                    Timer = ReloadDuration;
+                }
                 break;
             case VilePhase.Reload:
                 if (--Timer == 0)
