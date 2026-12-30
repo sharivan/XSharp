@@ -381,6 +381,9 @@ public partial class CommonEnemyIntegrationTests
         new MechaniloidProbe(4) { Alive = true }.Hurt(boss, 9);
         for (int i = 0; i < 500 && boss.Control.State != Phase.Window; i++) VisitMechaniloid(boss);
         Assert.Equal(Phase.Window, boss.Control.State);
+        // The $07:98B8 owner freezes the actors, but never submits $F6.
+        boss.AdvanceAudioFrame();
+        AssertFortressFade(boss, started: false);
         // The controller-only replay enters the linked scan with $39BB, after the stage draw.
         engine.Camera.LeftTop = (7140, 1055);
         engine.RNG.UpdateSeed(0x39BB);
@@ -415,6 +418,8 @@ public partial class CommonEnemyIntegrationTests
         VisitMechaniloid(boss, 255 - 86);
         Assert.Equal(Phase.Victory, boss.Control.State);
         Assert.True(engine.Player.X2VictoryActive);
+        boss.AdvanceAudioFrame();
+        AssertFortressFade(boss, started: false);
         Assert.True(links[10].Alive && !links[10].MarkedToRemove);
         int y = links[10].Origin.Y.Floor();
         VisitMechaniloid(boss, 6);

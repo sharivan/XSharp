@@ -125,6 +125,10 @@ def cf0_samples(image, *, full=False):
     for t in range(769):
         group = full or t in (0, 1, 2, 82, 364, 365, 366, 367)
         tr = cf0_visit(p, t, group=group)
+        # $07:98B8 locks actor motion. Unlike $2A:BFE7 this path never
+        # posts a music change or a fade, even on the clear visit.
+        if 0x0084FB in tr or 0x008457 in tr:
+            raise ValueError(f"Unexpected CF-0 music command on visit {t}")
         if any(pc in tr for pc in (0x00DA97, 0x15F9E3, 0x2AC0E3, 0x2AC016)):
             raise ValueError("Unexpected common effect request")
         for pc, label in ((0x079FC1, "hit"), (0x07944D, "mode"), (0x0798B8, "hold"),

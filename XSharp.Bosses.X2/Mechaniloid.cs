@@ -238,7 +238,9 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
             if (Control.Gauge != gauge) InitializeHealth(Control.Gauge);
         }
         if (state == Phase.Fill && Control.State == Phase.Battle) OnStartBattle();
-        if (Control.Freeze) FreezeX2Defeat();
+        // $07:98B8 freezes motion through $08:DC64 while $1B keeps
+        // playing. CF-0 never enters the common $2A:BFE7 music fade.
+        if (Control.Freeze) FreezeX2DefeatMotion();
         if (Control.Release) Engine.UnfreezeSprites();
         if (Control.State >= Phase.Intro) Publish(player);
         if (Control.State == Phase.Victory)

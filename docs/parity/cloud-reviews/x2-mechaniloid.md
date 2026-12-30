@@ -288,6 +288,14 @@ bypass addition. No common explosion sprite is requested.
 
 ## Leaving the arena
 
+At $07:98B8 CF-0 calls $08:DC64 to hold the actors. The battle cue
+$1B continues through the hold and the clear. The shared $2A:BFE7
+fade belongs to other encounters. In both pool configurations
+`test_x2_boss_exceptions.py` checks the owner's 769 visits for a call
+to $00:84FB or $00:8457. `X2MechaniloidTests` advances the muted
+music channel at the hold and after the victory signal. Before this
+change the first check detected a fade in both configurations.
+
 CF-0 raises $1F36 and $1FD2 after scattering its parts. The 480-visit
 room timeout and the player's departure sequence use different counters.
 [Stage setup](../native-code/x2/x2-stage-route.md) at $00:9700 sets $1FD4
