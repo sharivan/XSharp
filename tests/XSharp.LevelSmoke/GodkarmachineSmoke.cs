@@ -28,16 +28,17 @@ internal static class GodkarmachineSmoke
         int start = frame;
         int ticks = sounds.Count(c => c == 0x15);
         Until(() => boss.Control.Phase == FusionPhase.Dialogue, 60, "arrival");
-        Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 8, "speaker");
+        Until(() => engine.Entities.OfType<X3CapsuleDialogueHUD>().Any(d => d.Alive && d.InitialMessageId == 0x4C), 8, "speaker");
         Require(engine.Entities.OfType<GodkarmachinePart>().Count(p => p.Alive) == 2, "pair");
-        for (int i = 0; i < 18 && boss.Control.Phase == FusionPhase.Dialogue; i++)
+        for (int i = 0; i < 1350 && boss.Control.Phase == FusionPhase.Dialogue; i++)
         {
             input((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
             BaseEngine.RunSingleFrame();
             frame++;
         }
         input(Keys.NONE);
-        Until(() => boss.Control.Phase == FusionPhase.Filling, 450, "merge");
+        Require(boss.Control.Phase != FusionPhase.Dialogue, "message close");
+        Until(() => boss.Control.Phase == FusionPhase.Filling, 460, "merge");
         Require(boss.Visible && boss.Palette != null &&
             boss.BackgroundCameraPosition == new Vector(3840, 1536), "indexed body");
         Until(() => !engine.BossIntroducing, 80, "intro");

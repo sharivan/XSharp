@@ -22,8 +22,9 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     internal const string Bit = Sheet + ".Bit", Byte = Sheet + ".Byte";
     internal const int Intro = 0x3FE0C5;
     private static byte[] scripts, intro;
-    private static readonly string[] lines = new string[3];
-    private EntityReference<Dialogue> dialogue;
+    // English messages $4A-$4C follow the 64-byte introduction script table.
+    private const int BitOnly = 0x40, ByteOnly = BitOnly + 139, Both = ByteOnly + 145;
+    private EntityReference<X3CapsuleDialogueHUD> dialogue;
     private EntityReference<GodkarmachineShot> left, right;
     private EntityReference<GodkarmachinePart> hook, fist;
     private int message;
@@ -47,20 +48,14 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     internal static void Precache()
     {
         intro = Engine.PrecacheObjectBank("Objects/X3/BitAndByte.bin", [Sheet + ".0", Sheet + ".1", Bit, Byte],
-            157, 9, 0x40 + 139 + 145 + 200, maxHeight: 88);
+            157, 9, Both + 200, maxHeight: 88);
         scripts = Engine.PrecacheObjectBank("Objects/X3/Godkarmachine.bin", [Sheet, ShotSheet],
             169, 44, 0xFE, 64, maxHeight: 64, indexedSheetCount: 1);
-        Engine.PrecacheEntityAssets<Dialogue>();
+        Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
         Engine.PrecacheEntityAssets<GodkarmachinePart>();
         Engine.PrecacheEntityAssets<GodkarmachineShot>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
         Engine.PrecacheNativeMusic(OriginalGame.X3, 0x22);
-        int cursor = 0x40;
-        for (int i = 0; i < lines.Length; i++)
-        {
-            lines[i] = DopplerDialogue.Decode(intro, ref cursor);
-            Engine.PrecacheDialogue(lines[i]);
-        }
     }
 
     internal static int Read(int address, bool single)
@@ -127,19 +122,18 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         var previous = Control.Phase;
         int fill = Control.Fill;
         var step = Control.Advance(player.Origin - Room, static () => (byte)Engine.RNG.NextValue(), Read,
-            speaking: dialogue?.Target is { Spawning: true } or { Active: true },
+            speaking: dialogue?.Target is { Spawning: true } or { Alive: true, MarkedToRemove: false },
             tracking: Active(left?.Target) || Active(right?.Target),
             firstReady: hook?.Target is { Ready: true },
             returned: !Active(hook?.Target) && !Active(fist?.Target));
         if (previous != Control.Phase)
         {
-            if (Control.Phase == FusionPhase.Dialogue && Engine.Entities.TryCreate<Dialogue>(out dialogue))
+            if (Control.Phase == FusionPhase.Dialogue && Engine.Entities.TryCreate<X3CapsuleDialogueHUD>(out dialogue))
             {
                 var d = dialogue.Target;
-                d.Text = lines[message];
-                d.StartSilent = false;
-                d.UseCameraCoordinates = true;
-                d.PanelBounds = new Box(24, 12, 208, 100);
+                d.InitialMessageId = (byte)(0x4A + message);
+                d.SetSceneMessage(message == 0 ? intro.AsSpan(BitOnly, ByteOnly - BitOnly) :
+                    message == 1 ? intro.AsSpan(ByteOnly, Both - ByteOnly) : intro.AsSpan(Both));
                 d.Spawn();
             }
             if (previous == FusionPhase.Dialogue) { dialogue?.Target?.Kill(); dialogue = null; }
