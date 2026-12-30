@@ -136,7 +136,9 @@ public sealed class GansekiCarrierAttachment : ContentEnemy, INativeProjectileCo
 
     protected override void UpdateController()
     {
-        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        // $08:CA3F only initializes the support. Even without a reserved
+        // projectile slot, the first draw is on the next projectile pass.
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring) || FrameCounter == 0) return;
         if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Defeated: false })
         {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);

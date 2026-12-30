@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Moq;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
@@ -12,14 +13,29 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X3GansekiCarrierLayerTests
 {
-    [Theory]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(false, false)]
-    public void TheRearSupportStaysBehindTheCargoThroughRelease(bool rock, bool right)
+    private readonly record struct Sample(int Age, int SupportPose, int CargoX, int CargoY, int Payload, int Body, string MaskSha256);
+
+    private static Sample[] LoadSamples(bool rock, bool right)
     {
-        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "b179-carrier-overlap.csv");
+        return File.ReadLines(path).Skip(1).Select(line => line.Split(','))
+            .Where(row => row[0] == (rock ? "7" : "0") && row[1] == (right ? "1" : "0"))
+            .Select(row => new Sample(int.Parse(row[2]), int.Parse(row[3]), int.Parse(row[4]), int.Parse(row[5]),
+                int.Parse(row[6]), int.Parse(row[7]), row[8])).ToArray();
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, true)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(false, false, false)]
+    public void TheRearSupportStaysBehindTheCargoThroughRelease(bool rock, bool right, bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, keepFrames: true, nativeCameraBounds: true);
         stage.LoadX3(rock ? 7 : 0, 0);
         var game = stage.Game;
         game.StageSize = (256, 224);
@@ -49,8 +65,10 @@ public sealed class X3GansekiCarrierLayerTests
         Sprite? cargo = null;
         GansekiCarrierAttachment? rear = null;
         GansekiCarrierExhaust? exhaust = null;
-        int first = -1, samples = 0;
-        for (int visit = 0; visit <= release + 12; visit++)
+        var samples = LoadSamples(rock, right);
+        int first = rock ? 2 : 6;
+        Assert.Equal(Enumerable.Range(first - release, release + 31 - first), samples.Select(s => s.Age));
+        for (int visit = 0; visit <= release + 30; visit++)
         {
             // The projectile consumes a release request one visit after
             // the cargo. The draw pass reads the parts after all updates.
@@ -66,20 +84,25 @@ public sealed class X3GansekiCarrierLayerTests
             exhaust ??= game.Entities.OfType<GansekiCarrierExhaust>().SingleOrDefault(s => !earlierExhaust.Contains(s));
             if (cargo != null) Step(cargo);
             if (exhaust != null) Step(exhaust);
-            if (rear is not { Visible: true } || cargo is not { Visible: true } ||
-                exhaust is not { Visible: true } || !carrier.Visible) continue;
+            if (visit < first)
+            {
+                Assert.False(rear is { Visible: true } && cargo is { Visible: true } &&
+                    exhaust is { Visible: true } && carrier.Visible);
+                continue;
+            }
 
-            if (first < 0) first = visit;
-            int age = visit - release;
-            if (visit != first && age is not (-1 or 0 or 1 or 6 or 12)) continue;
+            var sample = samples[visit - first];
+            Assert.True(carrier.Visible);
+            Assert.True(rear is { Visible: true });
+            Assert.True(cargo is { Visible: true });
+            Assert.True(exhaust is { Visible: true });
+            Assert.Equal(sample.SupportPose, rear.CurrentAnimation.CurrentFrame);
+            Assert.Equal((sample.CargoX, sample.CargoY), (cargo.PixelOrigin.X.Floor(), cargo.PixelOrigin.Y.Floor()));
             Assert.Equal(right ? Direction.RIGHT : Direction.LEFT, carrier.Direction);
             Assert.Equal(carrier.Direction, rear.Direction);
-            if (!rock) Assert.Equal(right && age >= 0 ? Direction.RIGHT : Direction.LEFT, cargo.Direction);
-            CheckOverlap(game, [rear, exhaust, cargo, carrier], rock, right, age);
-            samples++;
+            if (!rock) Assert.Equal(right && sample.Age >= 0 ? Direction.RIGHT : Direction.LEFT, cargo.Direction);
+            CheckOverlap(game, [rear, exhaust, cargo, carrier], rock, right, sample);
         }
-        Assert.InRange(first, 0, release - 2);
-        Assert.Equal(6, samples);
     }
 
     private static void Step(Sprite actor)
@@ -92,7 +115,7 @@ public sealed class X3GansekiCarrierLayerTests
     private static ITexture Texture(Sprite actor) =>
         actor.SpriteSheet.GetFrameSequence(actor.CurrentAnimation.FrameSequenceName)[actor.CurrentAnimation.CurrentFrame].Texture;
 
-    private static void CheckOverlap(BaseEngine game, Sprite[] parts, bool rock, bool right, int age)
+    private static void CheckOverlap(BaseEngine game, Sprite[] parts, bool rock, bool right, Sample sample)
     {
         var queue = new Dictionary<Sprite, BaseEngine.MovieDraw>();
         game.ObserveMovieDrawQueues(queue);
@@ -110,28 +133,19 @@ public sealed class X3GansekiCarrierLayerTests
         var cargo = X2IndexedActorPlane.Compose(game, draws[2]);
         var body = X2IndexedActorPlane.Compose(game, draws[3]);
         var all = X2IndexedActorPlane.Compose(game, draws);
+        var winners = new byte[all.Length];
         int payload = 0, cover = 0;
         for (int i = 0; i < all.Length; i++)
         {
             if (rear[i] == 0 || cargo[i] == 0) continue;
             Assert.Equal(body[i] != 0 ? body[i] : cargo[i], all[i]);
+            winners[i] = body[i] == 0 ? (byte)1 : (byte)2;
             if (body[i] != 0) cover++;
             else payload++;
         }
-        if (age < -1) return;
-        var expected = (rock, age) switch
-        {
-            (true, <= 1) => (324, 24),
-            (true, 6) => (201, 11),
-            (false, -1) when right => (221, 88),
-            (false, -1 or 0) => (223, 88),
-            (false, 1) => (right ? 245 : 248, 88),
-            (false, 6) => (246, right ? 8 : 10),
-            (false, 12) when !right => (8, 0),
-            _ => (0, 0)
-        };
-        Assert.Equal(expected, (payload, cover));
-        if (age != -1) return;
+        Assert.Equal((sample.Payload, sample.Body), (payload, cover));
+        Assert.Equal(sample.MaskSha256, Convert.ToHexStringLower(SHA256.HashData(winners)));
+        if (sample.Age != -1) return;
         var (x, color, back) = (rock, right) switch
         {
             (true, true) => (133, 5, 15),

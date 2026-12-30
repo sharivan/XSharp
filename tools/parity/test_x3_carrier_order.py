@@ -2,6 +2,8 @@
 
 from collections import Counter
 from dataclasses import replace
+import csv
+import hashlib
 import os
 from pathlib import Path
 import sys
@@ -20,14 +22,25 @@ from test_x3_player_actions import available
 
 BODY, CARGO, MOUNT, EXHAUST = 0x0D18, 0x0D58, 0x1318, 0x1818
 CAM = (0x1E5D, 0x1E60)
-# (stage, facing right) -> overlap winners at R-1, R, R+1, R+6, R+12.
-# Pairs count payload then carrier. R is the pair of release writes.
-COUNTS = {
-    (7, True): ((324, 24), (324, 24), (324, 24), (201, 11), (0, 0)),
-    (7, False): ((324, 24), (324, 24), (324, 24), (201, 11), (0, 0)),
-    (0, True): ((221, 88), (223, 88), (245, 88), (246, 8), (0, 0)),
-    (0, False): ((223, 88), (223, 88), (248, 88), (246, 10), (8, 0)),
-}
+
+
+# Age zero is the pair of release writes. The managed renderer consumes
+# the same contact coordinates, attachment pose and per-pixel winners.
+def overlap_samples(stage, right):
+    source = Path(__file__).resolve().parents[2] / "docs/parity/cloud-reviews/b179-carrier-overlap.csv"
+    with source.open(encoding="ascii", newline="") as stream:
+        return [row for row in csv.DictReader(stream)
+                if (int(row["stage"]), int(row["right"])) == (stage, int(right))]
+
+
+def winner_mask(overlap):
+    mask = bytearray(256 * 224)
+    for (x, y), entries in overlap.items():
+        # Only the body and cargo may cover this part of the rear support.
+        mask[256 * y + x] = {CARGO: 1, BODY: 2}[entries[0][0].owner]
+    return hashlib.sha256(mask).hexdigest()
+
+
 HELD = {
     (7, True): ((133, 100), [(53, 212), (62, 207)]),
     (7, False): ((108, 100), [(54, 209), (63, 207)]),
@@ -107,32 +120,40 @@ class Carrier(unittest.TestCase):
         p = fixture(self.image, event, stage, page[2], right)
         camera = tuple(p.word(addr) for addr in CAM)
         expected_writes = (0x3CAD49, 0x3CAD52) if rock else (0x3CAEC6, 0x3CAECD)
-        for t in range(hit + 13):
+        samples = overlap_samples(stage, right)
+        first = (2 if rock else 6) - hit
+        self.assertEqual([int(row["age"]) for row in samples], list(range(first, 31)))
+        for t in range(hit + 31):
             enemy = visit(p, t)
             self.assertEqual([pc in enemy for pc in expected_writes], [t == hit] * 2)
-            if t < hit - 1:
+            age = t - hit
+            rows = records(p)
+            if age < first:
+                self.assertNotIn(MOUNT, [part.owner for part in rows])
                 continue
             self.assertEqual((p.word(BODY + 57), p.word(BODY + 60)), (CARGO, MOUNT))
             self.assertEqual((p.byte(CARGO + 10), p.byte(MOUNT + 10), p.byte(MOUNT + 11)),
                              (0x33 if rock else 0x1B, 0x18, 1))
             self.assertEqual((p.byte(CARGO + 59), p.byte(MOUNT + 53)), (int(t >= hit),) * 2)
-            self.assertEqual(p.byte(MOUNT + 3), 2 if t > hit else 0)
+            # The mount runs in the projectile sweep before the carrier writes
+            # release. It enters the final state one visit after pose 15.
+            done = 19 if rock else 25
+            self.assertEqual(p.byte(MOUNT + 3), 4 if age >= done else 2 if age > 0 else 0)
+            sample = samples[age - first]
+            self.assertEqual(p.byte(MOUNT + 23) & 127, int(sample["supportPose"]))
+            self.assertEqual((p.word(CARGO + 5), p.word(CARGO + 8)),
+                             (int(sample["cargoX"]), int(sample["cargoY"])))
             self.assertEqual(tuple(p.byte(a) for a in range(0xEB, 0xEE)), (1, 2, 1))
             self.assertEqual(tuple(p.word(a) for a in (0x7C0, 0x800, 0x802, 0x840)),
                              (BODY, CARGO, EXHAUST, MOUNT))
-            age = t - hit
-            samples = (-1, 0, 1, 6, 12)
-            if age not in samples:
-                continue
-            rows = records(p)
             order, placed, both = collect(self.image, rows, camera, page)
             self.assertEqual([(o.owner, o.queue) for o in order],
                              [(BODY, 4), (CARGO, 6), (EXHAUST, 6), (MOUNT, 8)])
             self.assertEqual({v.entry.priority for v in placed}, {2})
             self.assertEqual((order[0].attr & 64 != 0, order[-1].attr & 64 != 0), (right, right))
             count = Counter(seq[0][0].owner for seq in both.values())
-            payload, body = COUNTS[stage, right][samples.index(age)]
-            self.assertEqual(count, Counter({CARGO: payload, BODY: body}))
+            self.assertEqual(count, Counter({CARGO: int(sample["payload"]), BODY: int(sample["body"])}))
+            self.assertEqual(winner_mask(both), sample["maskSha256"], (stage, right, age))
             if age != -1:
                 continue
             xy, witness = HELD[stage, right]

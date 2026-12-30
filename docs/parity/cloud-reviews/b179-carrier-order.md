@@ -65,6 +65,52 @@ exhaust and support each win zero in this intersection.
 | Mine right | 221/88 | 223/88 | 245/88 | 246/8 | 0/0 |
 | Mine left | 223/88 | 223/88 | 248/88 | 246/10 | 8/0 |
 
+## Consecutive support and cargo visits
+
+The [shared measurements](b179-carrier-overlap.csv) cover each visit
+from the first draw with all four components through R+30. A row
+identifies the stage, facing bit, age relative to release, support
+pose and integer cargo position. The last three fields count winners
+and check their exact screen positions. The checksum covers a 256×224
+byte array in row order. A zero means the cargo or support was clear,
+one identifies a cargo win and two a body win.
+
+| Facing | First joint draw | Visits | Cargo wins | Body wins |
+| --- | ---: | ---: | ---: | ---: |
+| Rock left | R−7 | 38 | 5,266 | 341 |
+| Rock right | R−8 | 39 | 5,591 | 364 |
+| Mine left | R−44 | 75 | 10,318 | 3,834 |
+| Mine right | R−44 | 75 | 10,326 | 3,818 |
+
+The 227 visits contain 143 nonempty intersections. The rock clears
+the support on R+12. A left-facing mine clears it on R+11 but covers
+eight pixels again on R+12. A right-facing mine still covers 17 on
+R+11 and clears it on R+12. Earlier sparse checks did not distinguish
+these two sequences.
+
+The first experiment extending the previous R+12 endpoint expected
+phase 2 throughout and failed for both rocks. In the original,
+`$08:CAF4` checks the animation end flag before advancing. The last
+pose (15) appears at R+18 for a rock and R+24 for a mine. The following
+projectile pass sets phase 4 at `$08:CB00`. The pose stays at 15.
+
+The [managed test](../../../XSharp.Tests/X3GansekiCarrierLayerTests.cs)
+uses the packaged art, observes the engine's draw queues and composes
+the four parts from the indexed draw calls. Both allocation modes
+must respect the same boundaries. Without slot limits the rock
+support used to appear on visit 1, one visit before the original.
+The [attachment](../../../XSharp.Enemies.X3/Enemies/Functional/GansekiCarrierShot.cs)
+now keeps the initialization visit hidden in both modes. The original
+`$08:CA35..4F` initializes its selector, queue and owner-dependent
+state before the first visible update. The first joint draw occurs on
+visit 2 with the rock and visit 6 with the diving mine. The dive begins
+above the camera.
+
+The comparison checks which component won each overlap. Separate checks cover
+the palette witnesses at R−1, the ordering of all four draw calls and
+the native priority changes. This test does not compare the entire
+Windows framebuffer or establish the exact camera in the field report.
+
 ## CPU and device checks
 
 * [Carrier](../native-code/x3/x3-actor-ganseki-carrier.md) `$3C:AB5B`
@@ -96,7 +142,7 @@ exhaust and support each win zero in this intersection.
 Run `python -B tools/parity/test_x3_carrier_order.py` with
 `XSHARP_TEST_ROM_X3` set to the pinned image. The
 [tests](../../../tools/parity/test_x3_carrier_order.py) cover
-20 natural compositions and eight isolated order or priority changes.
+227 natural compositions and eight isolated order or priority changes.
 They exclude HUD ink, unrelated actors, rotating priority, color math,
 and full engine rendering. No observed frame establishes which
 component the field report calls the dark rear foot.
