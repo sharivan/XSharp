@@ -197,7 +197,8 @@ internal sealed partial class JsonLevelLoader
                 var force = checkpoint.TryGetProperty("forceBackground", out value) ? Position(value) : Vector.NULL_VECTOR;
                 uint scroll = checkpoint.TryGetProperty("scroll", out value) ? value.GetUInt32() : 0;
                 byte delay = ReadTeleportCollisionDelay(Game, package.Entries["level.json"], checkpoint);
-                checkpoints.Add(engine => engine.AddCheckpoint(point, bounds, spawn, camera, background, force, scroll, delay));
+                bool facesLeft = ReadCheckpointFacesLeft(Game, package.Entries["level.json"], checkpoint);
+                checkpoints.Add(engine => engine.AddCheckpoint(point, bounds, spawn, camera, background, force, scroll, delay, facesLeft));
                 checkpointResources.Add(LevelResourceState.Read(checkpoint));
             }
         // Earlier X1 exports enumerated ordinary markers and missed the
@@ -347,6 +348,22 @@ internal sealed partial class JsonLevelLoader
     }
 
     internal Vector Spawn => ReadPosition("spawn", new Vector(SCREEN_WIDTH / 2, 0));
+
+    // $00:E66B (X2) and $00:E5DC (X3) load player +$69 from the
+    // checkpoint. The following X3 byte is a separate selector.
+    internal static bool ReadCheckpointFacesLeft(Content.OriginalGame game, JsonElement level, JsonElement checkpoint)
+    {
+        if (game is not (Content.OriginalGame.X2 or Content.OriginalGame.X3) ||
+            !level.TryGetProperty("sourceSha1", out var source) || source.ValueKind != JsonValueKind.String ||
+            !StagePaletteWriteMasks.IsSupported(game, source.GetString()) ||
+            !checkpoint.TryGetProperty("nativeRecord", out var value) || value.ValueKind != JsonValueKind.String)
+            return false;
+
+        string record = value.GetString();
+        int bytes = game == Content.OriginalGame.X2 ? 31 : 32;
+        return record?.Length == bytes * 2 && record.All(Uri.IsHexDigit) &&
+            (Convert.FromHexString(record)[0x1E] & 0x40) == 0;
+    }
 
     /// <summary>Older pinned X3 imports retained the complete native record but
     /// wrote zero for the reviewed +64 timer. Read it without requiring a ROM or

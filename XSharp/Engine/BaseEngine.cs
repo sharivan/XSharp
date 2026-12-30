@@ -2116,6 +2116,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void CompleteGameplaySpawns()
     {
+        // $00:98B7 runs small effects only. $00:98FF dispatches enemies
+        // alongside the two stationary player visits, before descent.
+        bool waitForX2Player = CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
+            CurrentStage is >= 1 and <= 8 && Player is { Alive: false, Dead: false, State: PlayerState.NONE };
+        if (waitForX2Player && ReadyHUD is { Alive: true, AdmitsX2Enemies: true } ready)
+        {
+            waitForX2Player = false;
+            if (ready.X2Opening is { Remaining: 0 })
+            {
+                Player.Origin = PlayerSpawnOrigin;
+                Player.Direction = CheckpointFacesLeft ? Direction.LEFT : Direction.RIGHT;
+            }
+        }
+
         // OnSpawn may queue a child in a recycled slot below the current
         // cursor. Finish the current pass in slot order, then drain any
         // missed births. Menu layouts own their pending entries.
@@ -2139,11 +2153,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank ||
                     HoldsX1DoorEvent(added))
                     continue;
-                // X2 $00:98B7 updates the small object pool during READY. The
-                // enemy and projectile passes start at $00:98FF with X. Keep the
-                // camera reservation pending so the placement is admitted once.
-                if (added.UseX2CameraEventSlot && CurrentStage is >= 1 and <= 8 &&
-                    Player is { Alive: false, Dead: false, State: PlayerState.NONE })
+                // A larger pool does not change the first enemy update.
+                if (waitForX2Player && added.IsX2CameraEnemy)
                     continue;
                 CompleteEntitySpawn(added);
                 spawnedEntities.Remove(added);
@@ -2906,6 +2917,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal Vector PlayerSpawnOrigin => romLoaded ? mmx.CharacterPos :
         CurrentCheckpoint?.CharacterPos ?? customLevel?.Spawn ?? new Vector(SCREEN_WIDTH * 0.5f, 0);
+
+    private bool CheckpointFacesLeft => romLoaded ? mmx.CheckpointFacesLeft : CurrentCheckpoint?.FacesLeft == true;
 
     public void SpawnPlayer()
     {
@@ -4998,7 +5011,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return Entities.GetReferenceTo(trigger);
     }
 
-    public EntityReference<Checkpoint> AddCheckpoint(ushort index, Box boundingBox, Vector characterPos, Vector cameraPos, Vector backgroundPos, Vector forceBackground, uint scroll, byte teleportCollisionDelay = 0)
+    public EntityReference<Checkpoint> AddCheckpoint(ushort index, Box boundingBox, Vector characterPos, Vector cameraPos, Vector backgroundPos, Vector forceBackground, uint scroll, byte teleportCollisionDelay = 0) =>
+        AddCheckpoint(index, boundingBox, characterPos, cameraPos, backgroundPos, forceBackground, scroll, teleportCollisionDelay, false);
+
+    public EntityReference<Checkpoint> AddCheckpoint(ushort index, Box boundingBox, Vector characterPos, Vector cameraPos, Vector backgroundPos, Vector forceBackground, uint scroll, byte teleportCollisionDelay, bool facesLeft)
     {
         Checkpoint checkpoint = Entities.Create<Checkpoint>(new
         {
@@ -5010,7 +5026,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             BackgroundPos = backgroundPos,
             ForceBackground = forceBackground,
             Scroll = scroll,
-            TeleportCollisionDelay = teleportCollisionDelay
+            TeleportCollisionDelay = teleportCollisionDelay,
+            FacesLeft = facesLeft
         });
 
         checkpoints.Add(checkpoint);
@@ -6454,6 +6471,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         Player.Origin = origin;
         Player.SpawnCollisionDelay = collisionDelay;
         Player.Spawn();
+        // Entity.Spawn resets Direction to the unmirrored art direction.
+        if (CheckpointFacesLeft)
+            Player.Direction = Direction.LEFT;
         Player.Lives = lastLives;
     }
 

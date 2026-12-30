@@ -43,6 +43,8 @@ public interface IRomLevelRuntime : IDisposable
     {
         get;
     }
+    bool CheckpointFacesLeft => false;
+
     /// <summary>True when the event directory owns scripted background page changes.</summary>
     bool HasBackgroundTransitions => false;
     bool LoadNewRom(string path);

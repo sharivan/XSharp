@@ -334,6 +334,10 @@ public partial class MMXCore : SNESCore
     public byte TeleportCollisionDelay => checkpointInfoTable.Count == 0
         ? (byte) 0 : ReadByte(checkpointInfoTable[Point].telDwn);
 
+    // X2/X3 player +$69 contributes the horizontal flip to the OBJ flags.
+    public bool CheckpointFacesLeft => Type is 1 or 2 && checkpointInfoTable.Count != 0 &&
+        (ReadByte(checkpointInfoTable[Point].byte1) & 0x40) == 0;
+
     public Point MinCharacterPos
     {
         get

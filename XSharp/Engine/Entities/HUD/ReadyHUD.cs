@@ -137,6 +137,8 @@ public class ReadyHUD : HUD
     // the early and the after-camera effect passes see the same gate.
     internal bool AllowsCheckpointPaletteUpdate => !x2Checkpoint || LifecycleFrame - SpawnFrame >= 2;
 
+    internal bool AdmitsX2Enemies => x2Checkpoint && remaining <= 0;
+
     internal X2StageOpening? X2Opening => x2Checkpoint && remaining >= 0
         ? new X2StageOpening(remaining) : null;
 

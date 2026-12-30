@@ -12,7 +12,7 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData(2, true, false, true)]
     [InlineData(8, true, false, true)]
-    [InlineData(2, false, false, false)]
+    [InlineData(2, false, false, true)]
     [InlineData(2, true, true, false)]
     [InlineData(0, true, false, false)]
     public void X2ReadyDefersCameraEnemiesUntilPlayerActivation(int stage, bool limited, bool dead, bool defer)
@@ -54,8 +54,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, births);
         Assert.False(engine.spawnedEntities.Contains(body));
         TickCroaker(body);
-        Assert.Equal(defer, body.UsesCameraDispatch);
-        if (defer)
+        Assert.Equal(limited && defer, body.UsesCameraDispatch);
+        if (body.UsesCameraDispatch)
         {
             // Camera admission retains the $07:A65E initializer. It returns
             // before action zero can reserve the companion on the next pass.

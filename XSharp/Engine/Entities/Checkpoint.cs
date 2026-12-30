@@ -55,6 +55,9 @@ public class Checkpoint : Entity
         get; set;
     }
 
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool FacesLeft { get; set; }
+
     public Checkpoint()
     {
         Respawnable = true;

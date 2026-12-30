@@ -279,7 +279,8 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                 new Vector(ReadWord(info.bkgX), ReadWord(info.bkgY)),
                 new Vector(ReadShort(info.forceX), ReadShort(info.forceY)),
                 ReadByte(info.scroll),
-                Type == 0 ? ReadByte(info.telDwn) : (byte) 0
+                ReadByte(info.telDwn),
+                Type is 1 or 2 && (ReadByte(info.byte1) & 0x40) == 0
             );
         }
 

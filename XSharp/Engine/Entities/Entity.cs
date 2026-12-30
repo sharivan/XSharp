@@ -341,7 +341,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         Engine.CurrentGame == Content.OriginalGame.X1 &&
         (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule or
             Items.PlacedTankItem { NativeTiming: true } or Items.Item { X1PlacedAmmo: true });
-    internal bool UseX2CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
+    internal bool UseX2CameraEventSlot => Engine.UseOriginalObjectSlots && IsX2CameraEnemy;
+    internal bool IsX2CameraEnemy => SpawnOnCameraColumn &&
         Engine.CurrentGame == Content.OriginalGame.X2 &&
         this is (Enemies.Enemy or ICameraEnemyMarker { HasPendingEnemySlot: true }) &&
         Engine.Content.HasCameraEnemyAdmission(Content.OriginalGame.X2);
