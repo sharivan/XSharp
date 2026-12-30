@@ -7,6 +7,10 @@ namespace XSharp.Engine;
 public interface IX2ObjectGraphicsTask
 {
     void Request(int stage, int loadSet);
+
+    // $00:B236 posts the independent palette flag. A host that only
+    // implements slot-one activity has no palette queue to update.
+    void RequestStagePalette(int stage, int selector) { }
     bool IsActive(int stage);
 
     // $1F38 counts upload units independently of the slot-one owner.
@@ -29,10 +33,16 @@ public abstract partial class BaseEngine
             if (ReferenceEquals(field, value))
                 return;
             if (field != null)
+            {
                 X2ObjectGraphicsRequested -= QueueX2ObjectGraphics;
+                X2StagePaletteRequested -= QueueX2StagePalette;
+            }
             field = value;
             if (value != null)
+            {
                 X2ObjectGraphicsRequested += QueueX2ObjectGraphics;
+                X2StagePaletteRequested += QueueX2StagePalette;
+            }
         }
     }
 
@@ -40,6 +50,12 @@ public abstract partial class BaseEngine
     {
         if (UseOriginalObjectSlots)
             X2ObjectGraphicsTask?.Request(stage, loadSet);
+    }
+
+    private void QueueX2StagePalette(int stage, int selector)
+    {
+        if (UseOriginalObjectSlots)
+            X2ObjectGraphicsTask?.RequestStagePalette(stage, selector);
     }
 
     private bool UsesX2GraphicsTask => UseOriginalObjectSlots && CurrentGame == OriginalGame.X2 &&

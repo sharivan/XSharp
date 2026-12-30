@@ -34,6 +34,15 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
     bool XSharp.Engine.IX2ObjectGraphicsTask.HasPendingTransfers(int stage) =>
         Stage == stage && Queue.UsedUnits != 0;
 
+    void XSharp.Engine.IX2ObjectGraphicsTask.RequestStagePalette(int stage, int selector)
+    {
+        // The streaming trigger and the timing pass can share this loader.
+        // The NMI reads only the nonzero flag. The palette can precede the
+        // first object load and does not acquire or replace slot one.
+        if ((Phase == X2ObjectGraphicsPhase.Inactive || Stage == stage) && !Queue.PalettePending)
+            Queue.RequestPalette();
+    }
+
     // $810A through the $8145 indirect jump, or through the $8156 RTS with
     // 16-bit saved indices. $ADC9..$817E saves the same widths on suspension.
     private const int StartTask = 278;
