@@ -11,6 +11,7 @@ public sealed partial class X1ObjectsModule : IGameContentModule
 
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterObjectAssets(typeof(X1ObjectsModule).Assembly);
         RegisterOceanControllers(registry);
         registry.Register(OriginalGame.X1, 0x64, X1VileCapsule.Create, typeof(X1VileCapsule));
         registry.RegisterSubtype(OriginalGame.X1, 0x21, 0x80, X1Anglerge.Create);

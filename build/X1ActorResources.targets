@@ -1,4 +1,7 @@
 <Project>
+  <PropertyGroup>
+    <X1ActorResourcesImported>true</X1ActorResourcesImported>
+  </PropertyGroup>
   <!-- Keep original media in the existing X1 source. Only the tile groups,
        palettes and part geometry used by these actors enter the intermediate
        build directory. The runtime uses the shared NativeObjectArt reader. -->

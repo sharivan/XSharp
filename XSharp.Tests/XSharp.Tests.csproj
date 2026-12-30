@@ -241,8 +241,7 @@
   <ItemGroup><None Include="../docs/enemies/native/spiky-art.json" Link="Fixtures/Enemies/Spiky.art.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup>
     <DashGame Include="X1;X2;X3" />
-    <StageEffectGame Include="X1;X2;X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil;ThunderSlimer;ThunderSlimerPalette" />
-    <StageEffectGame Include="LaunchWhirlpool" />
+    <StageEffectGame Include="X2" />
     <StageEffectGame Include="StagScenery" />
     <StageEffectGame Include="StagPillar" />
     <StageEffectGame Include="StagLavaSurface;StagLavaRise" />
@@ -266,8 +265,10 @@
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
   <ItemGroup>
-    <StageEffectGame Include="X2DefeatEffects;X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky" />
+    <StageEffectGame Include="X2DefeatEffects" />
   </ItemGroup>
+  <Import Project="../build/X1StageObjects.props" />
+  <Import Project="../build/X3StageObjects.props" />
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/NativeSpecialWeaponResources.targets" />
   <Import Project="../build/TriadCastResources.targets" />

@@ -20,10 +20,9 @@
   </PropertyGroup>
   <ItemGroup>
     <DashGame Include="X1" />
-    <StageEffectGame Include="X1;ThunderSlimer;ThunderSlimerPalette" />
-    <StageEffectGame Include="LaunchWhirlpool" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
+  <Import Project="../build/X1StageObjects.props" />
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/NativeSpecialWeaponResources.targets" />
   <Import Project="../build/NativeAudioAssets.targets" />

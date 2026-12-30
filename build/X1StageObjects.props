@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep the optional profile, the host module and the test fixture in sync. -->
+  <ItemGroup>
+    <StageEffectGame Include="X1;ThunderSlimer;ThunderSlimerPalette" />
+    <StageEffectGame Include="LaunchWhirlpool" />
+  </ItemGroup>
+</Project>

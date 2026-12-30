@@ -11,12 +11,29 @@ public abstract partial class BaseEngine
     /// the controller resumes. Also available to hosts without audio.</summary>
     public event Action<OriginalGame, byte> NativeMusicRequested;
 
+    private const string X1VictoryCue = "Boss Defeated";
+    private const string X1VictoryFile = "21 - Boss Defeated.mp3";
+    private bool warnedMissingX1Victory;
+
     internal void PrecacheVictorySound()
     {
         if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
+        {
             PrecacheNativeMusic(CurrentGame, 0x24);
-        else
-            PrecacheSound("Boss Defeated", @"OST\X1\21 - Boss Defeated.mp3");
+            return;
+        }
+
+        try
+        {
+            PrecacheSound(X1VictoryCue, @"OST\X1\" + X1VictoryFile);
+            warnedMissingX1Victory = false;
+        }
+        catch (FileNotFoundException missing) when (
+            string.Equals(Path.GetFileName(missing.FileName?.Replace('\\', '/')), X1VictoryFile, StringComparison.OrdinalIgnoreCase))
+        {
+            // A missing decoder, malformed metadata or invalid audio must still reach the loader.
+            WarnMissingX1Victory();
+        }
     }
 
     public void PlayVictorySound()
@@ -25,8 +42,17 @@ public abstract partial class BaseEngine
         // independent banks. A missing optional bank stays silent.
         if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
             PlayNativeMusic(CurrentGame, 0x24);
+        else if (precachedSoundsByName.ContainsKey(X1VictoryCue))
+            PlayOST(X1VictoryCue);
         else
-            PlayOST("Boss Defeated");
+            WarnMissingX1Victory();
+    }
+
+    private void WarnMissingX1Victory()
+    {
+        if (warnedMissingX1Victory) return;
+        warnedMissingX1Victory = true;
+        LogWarning($"Missing X1 victory cue '{X1VictoryCue}'. Stage exit will continue without it.", "Audio");
     }
 
     private static string MusicName(OriginalGame game, byte command) => $"Native/{game}/Music/{command:X2}";

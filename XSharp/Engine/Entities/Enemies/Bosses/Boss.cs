@@ -124,7 +124,9 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     #endregion
 
     #region Precache
-    [Precache]
+    // The victory bank depends on the incoming game. A host can change games
+    // without rebuilding its sound cache or its derived boss actions.
+    [Precache(PerLevel = true)]
     new internal static void Precache()
     {
         Engine.PrecacheSound("Boss Intro", @"OST\X1\19 - Boss Intro.mp3");

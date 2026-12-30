@@ -67,11 +67,13 @@ public sealed class HammaHamma : ContentEnemy, IPlayerControlSource, ICameraShak
     [Precache]
     internal static void Precache()
     {
+        // Resolve the independent stage bank before registering the owner palette.
+        // A failed load can then retry in this same engine.
+        Engine.CallPrecacheAction<X3CrawfishFloorFragment>();
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<HammaHammaFragment>();
         Engine.CallPrecacheAction<HammaHammaMace>();
         Engine.CallPrecacheAction<HammaHammaLink>();
-        Engine.CallPrecacheAction<X3CrawfishFloorFragment>();
     }
 
     protected override void OnCreate()

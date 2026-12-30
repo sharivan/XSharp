@@ -77,20 +77,29 @@ internal sealed class PackagedStage : IDisposable
     public void LoadX1(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X1, stage, checkpoint, levelTest);
     public void LoadX2(int stage, ushort checkpoint) => Load(OriginalGame.X2, stage, checkpoint);
 
-    public void LoadX3(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X3, stage, checkpoint, levelTest);
+    public void LoadX3(int stage, ushort checkpoint, bool levelTest = false, StageVariant variant = StageVariant.Automatic) =>
+        Load(OriginalGame.X3, stage, checkpoint, levelTest, variant: variant);
 
     public void LoadMovie(BizHawkStart start) =>
         Load(start.Game, start.Stage, checked((ushort)MovieSceneTrace.StartupCheckpoint(start)), true, start);
 
-    private void Load(OriginalGame game, int stage, ushort checkpoint, bool levelTest = false, BizHawkStart? movie = null)
+    private readonly HashSet<OriginalGame> mountedGames = [];
+    internal Func<string, bool>? IncludeStageObject { get; init; }
+
+    internal void MountData(OriginalGame game)
     {
+        if (mountedGames.Contains(game)) return;
         // Use the data files under the same logical names as the optional
         // package. A silent stream satisfies the legacy shot sound lookup.
         var data = new Mock<Assembly>();
         data.Setup(a => a.GetName()).Returns(new AssemblyName("StageData"));
         const string shot = "Sounds/X2/X Semi Charged Shot.wav";
-        var names = new List<string> { shot };
-        data.Setup(a => a.GetManifestResourceStream(shot)).Returns(() => Stream.Null);
+        var names = new List<string>();
+        if (mountedGames.Count == 0)
+        {
+            names.Add(shot);
+            data.Setup(a => a.GetManifestResourceStream(shot)).Returns(() => Stream.Null);
+        }
         string root = NativeLevelAnimationTests.Root;
         string[] folders = game == OriginalGame.X1
             ? ["Capsules", "HUD", "Menus", "Profiles", "Techniques", "Weapons"]
@@ -106,6 +115,7 @@ internal sealed class PackagedStage : IDisposable
         foreach (string resource in GetType().Assembly.GetManifestResourceNames())
         {
             bool stageObject = resource.StartsWith($"Objects/{game}/", StringComparison.Ordinal);
+            if (stageObject && IncludeStageObject?.Invoke(resource) == false) continue;
             bool weaponBank = resource.StartsWith($"Weapons/{game}/", StringComparison.Ordinal)
                 && resource.EndsWith(".bin", StringComparison.Ordinal);
             if ((!stageObject && !weaponBank) || names.Contains(resource)) continue;
@@ -114,6 +124,14 @@ internal sealed class PackagedStage : IDisposable
         }
         data.Setup(a => a.GetManifestResourceNames()).Returns(names.ToArray());
         Game.RegisterAssetAssembly(data.Object);
+        mountedGames.Add(game);
+    }
+
+    private void Load(OriginalGame game, int stage, ushort checkpoint, bool levelTest = false, BizHawkStart? movie = null,
+        StageVariant variant = StageVariant.Automatic)
+    {
+        string root = NativeLevelAnimationTests.Root;
+        MountData(game);
         Game.PlayerProfile = game switch
         {
             OriginalGame.X1 => Engine.Players.PlayerProfile.X1Strict,
@@ -124,7 +142,7 @@ internal sealed class PackagedStage : IDisposable
             Game.PlayerPhysics = Game.PlayerPhysics with { AllowHeldDashGroundJumps = false };
 
         var file = NativeStageFiles.Resolve(Path.Combine(root, "XSharp.LevelSandbox", "Assets", "Levels", game.ToString(), $"{stage:00}.xlevel"));
-        var level = LevelDefinition.FromFile(file);
+        var level = LevelDefinition.FromFile(file, variant);
         // Partial playback can import the movie inventory in an isolated
         // level. A real campaign keeps ownership of its progression.
         GameManager manager = levelTest

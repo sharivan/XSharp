@@ -19,5 +19,6 @@
     <StageEffectGame Include="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" />
     <StageEffectGame Include="Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" />
   </ItemGroup>
+  <Import Project="../build/X3StageObjects.props" />
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/ZeroIsJegue.mmx')" />
 </Project>

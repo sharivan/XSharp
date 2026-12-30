@@ -7,6 +7,7 @@ public sealed class X3EnemiesModule : IGameContentModule
     public string Id => "XSharp.Enemies.X3";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterObjectAssets(typeof(X3EnemiesModule).Assembly);
         X3EnemyRoster.Register(registry);
         registry.RegisterEntityFactory("logic_x3_rescue", (engine, origin) =>
         {

@@ -1,5 +1,5 @@
 <Project>
-  <Import Project="X1ActorResources.targets" />
+  <Import Project="X1ActorResources.targets" Condition="'$(X1ActorResourcesImported)' != 'true'" />
   <UsingTask TaskName="ReadX1AirportPrograms" TaskFactory="RoslynCodeTaskFactory"
              AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
