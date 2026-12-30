@@ -50,7 +50,7 @@ public sealed partial class ChopRegister
         lockedPlayer = null;
     }
 
-    protected override void OnDeath()
+    private void ReleaseRoom()
     {
         ReleaseInput();
         if (room != Box.EMPTY_BOX)
@@ -67,6 +67,11 @@ public sealed partial class ChopRegister
             }
             room = Box.EMPTY_BOX;
         }
+    }
+
+    protected override void OnDeath()
+    {
+        ReleaseRoom();
         base.OnDeath();
     }
 }

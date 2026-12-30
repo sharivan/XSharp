@@ -192,6 +192,27 @@ class CentipedeBlocks(unittest.TestCase):
         self.assertEqual(positions.hexdigest().upper(), "865D224CA011FA70AB9254055A12BB8A53E73110E4DEFB34598FE3E9000CA751")
         self.assertEqual(states.hexdigest().upper(), "5DAE048F4D4F165026F61B22AC697411C91D5BFEBF8866C3F489718A3B00E717")
 
+    def test_barrier_attackers_force_high_priority_before_the_first_draw(self):
+        # The loader supplies palette bits. $03:A86A then unconditionally
+        # sets $30 independently of palette and placement direction.
+        for index in (5, 8, 9, 12, 22):
+            event = self.entries[index]
+            self.assertEqual(event.selector, 0x3A)
+            for direction in (0, 0x40):
+                p = fork(self.stage)
+                place(p, BODY, event)
+                p.put(BODY + 11, direction)
+                p.put(0x1E5D, event.x - 128, 2)
+                p.put(0x1E60, event.y - 112, 2)
+                p.put(0x09DD, event.x - 40, 2)
+                p.put(0x09E0, event.y + 40, 2)
+                p.put(0x09FF, 16)
+                for tick in range(4):
+                    p.d = BODY
+                    p.run(0x00D211, limit=12000)
+                    self.assertEqual(0x03A86E in p.trace, tick == 0)
+                    self.assertEqual(p.byte(BODY + 0x11) & 0x70, 0x30 | direction)
+
     def test_installer_sides_do_not_extend_to_an_extra_sprite_probe(self):
         stage = self.actor(34, 1688, 312, 0x2AB8E9)
         self.assertEqual(point(stage, BODY), (1816, 424))

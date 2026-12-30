@@ -46,6 +46,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((ushort) 0, body.Subtype);
         Assert.Equal(right, body.StartsRight);
         Assert.Equal(distance, body.PatrolDistance);
+        Assert.Equal(1, body.Layer);
         Assert.False(body.UsesGenericController);
         Assert.Equal(EnemyAttack.None, body.Definition.Profile.Attack);
         Assert.Equal(2, body.Health.Floor());

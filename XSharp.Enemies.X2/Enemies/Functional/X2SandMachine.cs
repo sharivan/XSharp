@@ -2,7 +2,6 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
-using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
@@ -33,11 +32,7 @@ internal sealed class X2SandMachine : X2RoomEnemy, ICameraShakeSource
     {
         Engine.PrecacheEntityAssets<X2ActorDispatcher>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
-        Engine.PrecacheEntityAssets<SmallHealthRecover>();
-        Engine.PrecacheEntityAssets<BigHealthRecover>();
-        Engine.PrecacheEntityAssets<SmallAmmoRecover>();
-        Engine.PrecacheEntityAssets<BigAmmoRecover>();
-        Engine.PrecacheEntityAssets<LifeUp>();
+        X2RowOneDrop.Precache(Engine);
     }
 
     internal static Sprite Create(BaseEngine engine, ushort subtype, Vector origin)
@@ -93,7 +88,7 @@ internal sealed class X2SandMachine : X2RoomEnemy, ICameraShakeSource
             if (command == 7)
             {
                 phase = Phase.Complete;
-                for (int i = 0; i < 3; i++) RollPickup();
+                for (int i = 0; i < 3; i++) X2RowOneDrop.Spawn(Engine, PixelOrigin);
             }
         }
         int clock = Dispatcher.CurrentLogicCounter;
@@ -135,15 +130,6 @@ internal sealed class X2SandMachine : X2RoomEnemy, ICameraShakeSource
         int x = (Engine.RNG.NextValue() & 63) - 32;
         int y = (Engine.RNG.NextValue() & 63) - 32;
         Dispatcher.SpawnSilentExplosion(PixelOrigin + (x, y));
-    }
-
-    private void RollPickup()
-    {
-        // Row one at $06:B09E. The draw precedes the allocation attempt.
-        byte roll = (byte)Engine.RNG.NextValue();
-        if (roll < 145) Item.DropX2Health(Engine, PixelOrigin, large: roll >= 60);
-        else if (roll < 240) Item.DropX2Ammo(Engine, PixelOrigin, large: roll >= 195);
-        else X2RowZeroDrop.SpawnItem(Engine, PixelOrigin, 5);
     }
 
     private static void ApplyStrip(int index)

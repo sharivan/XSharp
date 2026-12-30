@@ -51,6 +51,7 @@ public sealed class BarrierAttacker : ContentEnemy
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
+        Layer = 1; // $03:A86E sets both OBJ priority bits before the first turn.
         SetAnimationNames("Original", "Idle");
         InitialAnimationName = "Original";
     }

@@ -27,12 +27,15 @@ public sealed partial class ChopRegister : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         ChopWireframe.Prepare();
+        X2RowOneDrop.Precache(Engine);
     }
 
     protected override void OnCreate()
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
+        // $29:85F1 enables the CX4 BG3 surface above the room tiles.
+        Layer = 1;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
     }
@@ -176,7 +179,10 @@ public sealed partial class ChopRegister : ContentEnemy
                 Engine.SpawnExplosion(Motion.Center + offset, ExplosionEffectSound.NONE, SoundGame);
         }
         if (Motion.Timer == 0)
+        {
+            ReleaseRoom();
             Break();
+        }
     }
 
     protected override void OnExplode()
@@ -187,7 +193,11 @@ public sealed partial class ChopRegister : ContentEnemy
 
     protected override void DropItems()
     {
-        if (Motion?.Phase != ChopPhase.Dying)
+        // $29:83F5 rolls only after the last effect and room restoration.
+        // +$05/+$08 hold the projected center, not the pivot at +$37/+$3A.
+        if (Motion?.Phase == ChopPhase.Dying)
+            X2RowOneDrop.Spawn(Engine, Motion.Center);
+        else
             base.DropItems();
     }
 

@@ -4,6 +4,7 @@ using Moq;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Graphics.Snes;
@@ -83,10 +84,25 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(controller.HasPendingBoundsRequest);
     }
 
-    [Fact]
-    public void ChopRegisterRetainsTheRoomUntilTheLastDestructionTick()
+    [Theory]
+    [InlineData(0x0000, typeof(SmallHealthRecover), false)]
+    [InlineData(0x1400, typeof(BigHealthRecover), false)]
+    [InlineData(0xDB00, typeof(SmallAmmoRecover), false)]
+    [InlineData(0x4100, typeof(BigAmmoRecover), false)]
+    [InlineData(0x5000, typeof(LifeUp), false)]
+    [InlineData(0x0000, typeof(SmallHealthRecover), true)]
+    [InlineData(0x5000, typeof(LifeUp), true)]
+    public void ChopRegisterRetainsTheRoomUntilTheLastDestructionTick(ushort seed, Type expected, bool full)
     {
         var actor = EnterChopRoom();
+        PrepareDropSheet(expected);
+        if (full)
+        {
+            engine.UseOriginalObjectSlots = true;
+            var items = SnesObjectPoolController.GetOrCreate(engine, 0x1518, 48, 16).Pool;
+            for (int i = 0; i < 16; i++) Assert.True(items.TryAllocate(2000 + i, out _));
+        }
+        Assert.Equal(1, actor.Layer);
         Assert.Equal(ChopRoom, engine.CameraConstraintsBox);
         Assert.True(engine.Player.InputLocked);
         for (int i = 0; i < 470 && actor.Motion.Phase != ChopPhase.Resting; i++)
@@ -99,9 +115,31 @@ public partial class CommonEnemyIntegrationTests
         actor.Break();
         for (int i = 0; i < 254; i++) TickChop(actor);
         Assert.Equal(ChopRoom, engine.CameraConstraintsBox);
+        Assert.Empty(engine.Entities.OfType<Item>());
+        var position = actor.Motion.Center.RoundToFloor();
+        // The next clock has no random burst. Only the terminal draw remains.
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, 514L);
+        var restored = new Box(3584, 256, 768, 512);
+        int draws = 0;
+        engine.RNG.UpdateSeed(seed);
+        engine.RNG.Advanced += (_, _) =>
+        {
+            draws++;
+            Assert.False(actor.MarkedToRemove);
+            Assert.Equal(restored, engine.CameraConstraintsBox);
+        };
         TickChop(actor);
         Assert.True(actor.MarkedToRemove);
-        Assert.Equal(new Box(3584, 256, 768, 512), engine.CameraConstraintsBox);
+        Assert.Equal(restored, engine.CameraConstraintsBox);
+        Assert.Equal(1, draws);
+        if (full)
+            Assert.Empty(engine.Entities.OfType<Item>());
+        else
+        {
+            var item = Assert.Single(engine.Entities.OfType<Item>());
+            Assert.IsType(expected, item);
+            Assert.Equal(position, item.Origin);
+        }
     }
 
     [Theory]

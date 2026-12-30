@@ -137,6 +137,64 @@ class X2Bank29Chop(unittest.TestCase):
             self.assertEqual(0x298083 in p.trace, t == 1)
             self.assertEqual(0x008707 in p.trace, t <= 2)
 
+    def test_projection_enables_bg3_over_the_room_until_the_last_death_visit(self):
+        p = self.probe()
+        visit(p)
+        p.put(0x1E5D, 3584, 2)
+        p.put(0x1E60, 280, 2)
+        for x, expected in ((3704, 0x17), (4000, 0x13), (3800, 0x17)):
+            p.d = SLOT
+            p.put(SLOT + 5, x, 2)
+            p.put(SLOT + 8, 460, 2)
+            p.run(0x2985F1)
+            self.assertEqual(p.byte(0xC1), expected)
+            if expected == 0x17:
+                self.assertEqual((p.word(0xBD), p.word(0xBF)), ((3584 - x + 48) & 65535, (280 - 460 + 48) & 65535))
+        p.put(SLOT + 1, 4)
+        p.put(SLOT + 0x12, 1)
+        p.run(0xD211, stop={0x00DB5C})
+        self.assertEqual(p.byte(0xC1), 0x13)
+
+    def test_last_explosion_selects_row_one_before_item_allocation(self):
+        # The final effect has no random offsets on clock 3. Exercise all
+        # rolls at $29:83F5, including a full $1518 item bank.
+        for value in range(256):
+            for full in (False, True):
+                p = self.probe()
+                visit(p)
+                p.put(0x1E5D, 3584, 2)
+                p.put(0x1E60, 280, 2)
+                p.put(SLOT + 1, 4)
+                p.put(SLOT + 0x12, 1)
+                p.put(SLOT + 5, 3661, 2)
+                p.put(SLOT + 8, 421, 2)
+                p.put(0x09CC, 3)
+                p.put(0x151C, 55)
+                p.put(0x151F, 199)
+                p.put(0x1523, 0xE1)
+                if full:
+                    for slot in range(0x1518, 0x1818, 48):
+                        p.put(slot, 1)
+                before = span(p, 0x1518, 0x300)
+                draws = []
+
+                def roll(cpu):
+                    draws.append(cpu.byte(SLOT + 0x12))
+                    cpu.a = (cpu.a & 0xFF00) | value
+
+                p.run(0xD211, stop={0x00DB5C}, hooks={0x08CB42: roll})
+                self.assertEqual((p.pc, draws), (0x00DB5C, [0]))
+                self.assertLess(p.trace.index(0x2983F5), p.trace.index(0x00DA7D))
+                if full:
+                    self.assertEqual(span(p, 0x1518, 0x300), before)
+                    continue
+                item = ((2, 2) if value < 60 else (2, 0) if value < 145 else (1, 1) if value < 195
+                        else (1, 0) if value < 240 else (4, 0xE1))
+                self.assertEqual((p.byte(0x1518), p.byte(0x1522), p.byte(0x1523)), (1, *item))
+                self.assertEqual((p.word(0x151D), p.byte(0x151C), p.word(0x1520), p.byte(0x151F)),
+                                 (3661, 55, 421, 199))
+                self.assertEqual(span(p, 0x1548, 0x2D0), before[48:])
+
     def test_final_death_visit_restores_three_limits_without_undoing_colors(self):
         p = self.probe()
         visit(p)

@@ -35,12 +35,39 @@ opening. $29:8160..816C releases input. Victory releases both Y bounds and
 the far X bound at $29:83DF..83EE after all 255 destruction visits. An
 abandoned encounter restores the approach unless a later owner replaced it.
 
+## Display and final item
+
+The camera test at `$29:85F1` sets the main screen to `$17` while the
+projected center is in range. Out of range and on the final death update
+the same screen is `$13`. The extra bit enables the CX4 background.
+The automatic world layer draws the projection above the room tiles.
+Barrier Attacker uses a separate mechanism. Its initializer at
+`$03:A86E` sets OBJ priority 3 in both directions.
+
+On the last of the 255 destruction visits, the shared effect runs before
+the room bounds are restored. `$29:83F5` then uses row one of `$08:DFF5`.
+It draws once even with a full item bank. The successful allocation takes
+the integer coordinates of the projected center and the two fractions
+already in the chosen slot.
+
+| Low byte | Item |
+| --- | --- |
+| 0–59 | Small health |
+| 60–144 | Large health |
+| 145–194 | Small weapon energy |
+| 195–239 | Large weapon energy |
+| 240–255 | Extra life |
+
+`test_x2_bank29_chop.py` exercises the original dispatcher for all 256
+values with a free and a full bank. `X2ChopRegisterRoomTests` checks the
+order of the restored bounds, final draw, item and actor removal.
+
 `X2ChopRegisterReviewTests` checks entry, adjacent opening transitions,
 collision regions, weapon responses, all three attacks and RNG consumption.
 `ChopRegisterControlsOwnPoseDamageAndDelayedRemoval` checks the actor bridge,
 pose, effect count, absence of shots and delayed removal. `X2ChopRegisterRoomTests` compares four
 projected poses against the independent CPU model, checks the runtime color
 runs and exercises both room-control paths. The collision samples still use
-the existing floating-point projection. Native object allocation, layer
-priority, exact hit feedback and event substitution after a clear require
+the existing floating-point projection. Exact CX4 overlap with individual sprites,
+hit feedback and event substitution after a clear require
 further comparison. No live scene or frame parity was measured.
