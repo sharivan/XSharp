@@ -10,12 +10,11 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record ChargeParticleInput(ChargeParticleCall[] Calls, int Other);
 
-    private static int ParticleWork(SweepInput pass, int other)
+    private static int ParticleWork(SweepInput pass, int other, int clocks)
     {
-        if (pass.Particles is not { } input) return other;
+        if (pass.Particles is not { } input) return clocks;
         Assert.NotNull(pass.Wrappers);
         Assert.Equal(pass.Wrappers.Calls.Count(w => w.Pool == 1 && w.Entry == 0x0184C1), input.Calls.Length);
-        int clocks = input.Other;
         foreach (var call in input.Calls)
         {
             var entry = call.Entry;

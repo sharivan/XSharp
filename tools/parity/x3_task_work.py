@@ -494,6 +494,99 @@ class ChargeTrace:
         return dict(Calls=[call for _, _, call in self.calls], Other=other)
 
 
+class FrostTrace:
+    """Pair each shield body with the services already charged in the same sweep."""
+
+    def __init__(self):
+        self.active = None
+        self.calls = []
+
+    @staticmethod
+    def effects(p):
+        return sum(1 << i for i in range(40) if p.byte(0x1818+32*i))
+
+    def observe(self, p, index, address):
+        if self.calls is None:
+            return
+        if address == 0x01A672:
+            if self.active or p.d not in range(0x10D8, 0x1318, 64) or p.byte(p.d+10) != 13:
+                self.calls = None
+                return
+            before = memory(p, p.d, 64)
+            burst = None
+            if before[1] in (4, 6) and not before[59]:
+                burst = dict(Occupied=self.effects(p), Count=p.byte(0xA82))
+            self.active = index, p.d, before, burst
+        elif self.active and address < 0x10000:
+            start, page, before, burst = self.active
+            if burst:
+                burst.update(Next=self.effects(p), Total=p.byte(0xA82))
+            self.calls.append((start, index, page, before, memory(p, page, 64), burst))
+            self.active = None
+
+    def project(self, trace, result, clocks, other):
+        if not self.calls or self.active or "Wrappers" not in result:
+            return None
+        calls = result["Wrappers"]["Calls"]
+        if len(self.calls) != sum(w["Pool"] == 0 and w["Entry"] == 0x01A672 for w in calls):
+            return None
+
+        # Link by interval and ordinal. A second traversal can revisit a
+        # page, so the page number alone cannot identify its nested calls.
+        services = {}
+        if "Contacts" in result.get("Terrain", {}):
+            services["Contact"] = trace.contacts
+        if "Motion" in result:
+            services["Move"] = trace.motion.calls
+        if "Visibility" in result:
+            services["Window"] = trace.visibility.calls
+        if "Display" in result:
+            for kind in ("Ticks", "Steering"):
+                services[kind] = [r for r in trace.display.calls if r[2] == kind]
+
+        records = []
+        for start, end, page, before, after, burst in self.calls:
+            routine, phase = before[1:3]
+            needed = set()
+            if routine == 2:
+                if before[3] or before[56] < 128 or phase not in (2, 4, 6, 8, 10, 12):
+                    continue
+                if phase in (2, 4, 6, 8, 10):
+                    needed.add("Contact")
+                if phase != 12 or before[58] != 1:
+                    needed.add("Window")
+                    if phase in (2, 4, 12):
+                        needed.add("Move")
+                    if phase in (2, 6, 8, 12):
+                        needed.add("Ticks")
+                    if phase == 2:
+                        needed.add("Steering")
+            elif routine in (4, 6):
+                if burst:
+                    needed.add("Window")
+            else:
+                continue
+            spans = [(name, k, a, b) for name, group in services.items()
+                     for k, (a, b, *_) in enumerate(group) if start <= a and b <= end]
+            links = {name: k for name, k, _, _ in spans}
+            if len(links) != len(spans) or links.keys() != needed:
+                continue
+            if "Contact" in links:
+                contact = services["Contact"][links["Contact"]][2]["Flags"]
+                if phase == 2 and contact & 3 or phase in (6, 8, 10) and not contact & 4:
+                    continue
+            if routine == 2 and phase in (6, 8):
+                flags = services["Ticks"][links["Ticks"]][3]["After"]["Flags"]
+                if flags & 127 > 3:
+                    continue
+            other -= sum(clocks[start:end]) - sum(sum(clocks[a:b]) for _, _, a, b in spans)
+            records.append(dict(Page=page, Before=b64encode(before).decode("ascii"),
+                                After=b64encode(after).decode("ascii"), Burst=burst, **links))
+        if records:
+            return dict(Calls=records, Skipped=len(self.calls) - len(records), Other=other)
+        return None
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -507,6 +600,7 @@ class CameraTrace(PlayerTrace):
         self.fragments = FragmentTrace()
         self.armor = ArmorTrace()
         self.charge = ChargeTrace()
+        self.frost = FrostTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -515,6 +609,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address == 0x01A672 or self.frost.active:
+            self.frost.observe(p, len(self), address)
         if address == 0x0184C1 or self.charge.active:
             self.charge.observe(p, len(self), address)
         if address == 0x01836B or self.armor.active:
@@ -695,6 +791,10 @@ class CameraTrace(PlayerTrace):
         particles = self.charge.project(self, result, clocks, residual)
         if particles:
             result["Particles"] = particles
+            residual = particles["Other"]
+        shields = self.frost.project(self, result, clocks, residual)
+        if shields:
+            result["Shields"] = shields
         return result
 
     def actor_windows(self):

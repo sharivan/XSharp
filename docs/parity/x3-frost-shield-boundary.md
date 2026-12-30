@@ -1552,3 +1552,55 @@ left the first occupied control short by 1,216.
 
 The remaining interval still contains body updates, weapon handlers
 and their unmodeled services. This check does not change live pacing.
+
+## Ordinary shield flight and first impact
+
+The body at `$01:A672` compares the accelerated speed with its cap.
+A rightward shot already at the cap after acceleration skips the
+store. The leftward shot at equality pays for the store. The falling
+branch subtracts the unsigned acceleration before checking its
+vertical limit. A hit on the floor adds 82 clocks on an ordinary
+weapon page. Lift the flags from the completed animation tick before
+a growth marker replaces the sequence.
+
+At 733 the falling shot uses 854 clocks and the flying one uses
+1,078 outside their nested services. Steering, script, motion,
+terrain and visibility retain independent checks. The steering
+pulse resets the second timer from 7 to 0. The next admitted input
+at 735 sees 0 and increments it to 1. Omitting the body work at 722
+lost 1,970 clocks including a 38-clock decrement on the falling shot.
+
+At 787 the second actor enters `$01:A80E` via routine 6. The four
+searches start at `$1818` each time and find slots 4, 15, 16 and 17.
+Those 52 occupied iterations cost 174 clocks each. With the initial
+path and four successful starts, the call takes 18,376 clocks before
+adding visibility. The fragment counter changes from two to six.
+The seed stays put until the fragments run. When all 40 slots are
+busy, stopping after the first miss undercounts by 20,880 clocks.
+The CPU makes all four attempts. The object count is unchanged.
+
+The 41 controls cover 36 ordinary calls totaling 52,456 clocks.
+The flight and growth tests cover 876 synthetic inputs. Another 124
+checks isolate the queued first impact, including holes in the pool,
+full occupancy and count rollover. The remaining interval includes
+the player, enemy and projectile handlers. Unrecognized shield paths
+retain measured body work.
+
+| Input | Ordinary shields | Remaining |
+| --- | ---: | ---: |
+| Frost 722 | 1,970 | 26,518 |
+| Frost 732 | 1,932 | 21,490 |
+| Frost 733 | 1,932 | 21,490 |
+| Frost 735 | 1,932 | 21,490 |
+| Frost 783 | 1,992 | 28,692 |
+| Frost 787 | 19,290 | 91,914 |
+| Frost 789 | 1,806 | 36,956 |
+| Frost 800 | 3,232 | 26,406 |
+| Frost 804 | 1,808 | 26,172 |
+| Frost 827 | 854 | 29,516 |
+| Frost 4354 | 854 | 33,658 |
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_frost_body_work test_x3_frost_burst_work)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3FrostBodyClockTests|FullyQualifiedName~X3FrostBurstClockTests|FullyQualifiedName~X3TaskClockCaptureTests'
+```
