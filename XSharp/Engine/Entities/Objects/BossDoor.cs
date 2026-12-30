@@ -4,6 +4,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
 using XSharp.Engine.World;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -64,7 +65,7 @@ public interface IBossRoomPreparation
 
 public delegate void BossDoorEvent(BossDoor source);
 
-public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
+public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement, IStageMusicEffect
 {
     #region Precache
     [Precache(PerLevel = true)]
@@ -549,8 +550,40 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         }
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private NativeMusicFadeControl doorFade;
+    [XSharp.Serialization.NamedSnapshotOnly] private string fadingTrack;
+
+    float IStageMusicEffect.StageMusicGain => doorFade != null &&
+        Engine.GetSoundChannelByIndex(3)?.Stream.Source?.RelativePath == fadingTrack ? doorFade.Gain : 1;
+
+    void IStageMusicEffect.AdvanceAudioFrame()
+    {
+        if (doorFade == null) return;
+        var channel = Engine.GetSoundChannelByIndex(3);
+        if (channel?.Stream.Source?.RelativePath != fadingTrack)
+        {
+            doorFade = null;
+            return;
+        }
+        doorFade.Advance();
+        if (doorFade.EffectiveLevel == 0 && channel?.Stream.Source != null)
+        {
+            channel.Stop();
+            doorFade = null;
+        }
+    }
+
     internal void OnStartOpening()
     {
+        // X3 $01:E14E checks the high parameter bit. $F6/01 fades
+        // only the old track. $F1 clears effects before the door cue.
+        if (Engine.CurrentGame == OriginalGame.X3 && StartBossBattle)
+        {
+            fadingTrack = Engine.GetSoundChannelByIndex(3)?.Stream.Source?.RelativePath;
+            doorFade = new();
+            doorFade.Submit(0xF6, 1, delay: 2);
+            Engine.StopNativeEffectVoices();
+        }
         x1StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING, entryVelocity.X.RawValue >> 8);
         x2StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING);
         if (!passageOpen) RevealPanels();

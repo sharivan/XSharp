@@ -1,3 +1,4 @@
+using System;
 using System.Buffers.Binary;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -21,11 +22,12 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
     internal const string Armor = "X3.Vile.Armor", Rider = "X3.Vile.Rider", Pilot = "X3.Vile.Pilot";
     internal const string Kangaroo = "X3.Vile.Kangaroo", FortressRider = "X3.Vile.FortressRider";
     private static byte[] armor, pilot, kangaroo, fortressRider;
-    private static string challenge, farewell;
+    // $07:956A, $05:A92D and $05:AC19 request $1A, $1B and $1C.
+    // Keep each terminator and the native page, speaker and delay commands.
+    private const int Challenge = 0x2F8, Farewell = Challenge + 244, Introduction = Farewell + 101;
     private int lastColumn;
     private EntityReference<BossDoor> exitDoor;
-    private static string introduction;
-    private EntityReference<Dialogue> dialogue;
+    private EntityReference<X3CapsuleDialogueHUD> dialogue;
     public VileMkIIControl Control { get; private set; } = new();
     public int WhiteSteps => Control.WhiteSteps;
     // After the message clears, $05:A953 handles flags before $A978 can
@@ -40,31 +42,24 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
     internal static void Precache()
     {
         armor = Engine.PrecacheObjectBank("Objects/X3/VileArmor.bin",
-            [Armor, Rider, Armor + ".Shot"], 175, 43 + 45, 0x2F8 + 244 + 101 + 166,
+            [Armor, Rider, Armor + ".Shot"], 175, 43 + 45, Introduction + 166,
             dynamicTileCount: 64, maxHeight: 64, indexedSheetCount: 2);
         pilot = Engine.PrecacheObjectBank("Objects/X3/VilePilot.bin",
             [Pilot, Pilot + ".Shot"], 169, 16 + 29, 0x191,
             dynamicTileCount: 64, maxHeight: 64, indexedSheetCount: 1);
-        Engine.PrecacheEntityAssets<Dialogue>();
+        Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
         Engine.PrecacheEntityAssets<VileArmorPart>();
         Engine.PrecacheEntityAssets<VileMkIIShot>();
         Engine.PrecacheEntityAssets<VileFlameTrail>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
         Engine.PrecacheNativeMusic(OriginalGame.X3, 0x22);
-        int cursor = 0x2F8;
-        challenge = DopplerDialogue.Decode(armor, ref cursor);
-        farewell = DopplerDialogue.Decode(armor, ref cursor);
-        introduction = DopplerDialogue.Decode(armor, ref cursor);
-        Engine.PrecacheDialogue(farewell);
         if (Engine.CurrentStage == 9)
         {
             kangaroo = Engine.PrecacheObjectBank("Objects/X3/VileKangaroo.bin", [Kangaroo], 128, 6, 0xBB);
             fortressRider = Engine.PrecacheObjectBank("Objects/X3/VileRider.bin", [FortressRider], 112, 10, 0x11B);
-            Engine.PrecacheDialogue(challenge);
             Engine.PrecacheNativeMusic(OriginalGame.X3, 0x1A);
             Engine.PrecacheNativeMusic(OriginalGame.X3, 0x2C);
         }
-        Engine.PrecacheDialogue(introduction);
     }
 
     internal static int Read(int address, bool single)
@@ -147,19 +142,18 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
             EmitX3DestructionBurst(-16, -16, 0x24, 7);
         int fill = Control.Fill;
         var step = Control.Advance(player.Origin - Room, static () => (byte)Engine.RNG.NextValue(), Read,
-            speaking: dialogue?.Target is { Spawning: true } or { Active: true },
+            speaking: dialogue?.Target is { Spawning: true } or { Alive: true, MarkedToRemove: false },
             snared: player.CaptureOwner == this, canGrab: player.CaptureOwner == this || player.CanBeCapturedBy(this),
             taskClock: player.X3TaskCounter, logicClock: player.X3LogicCounter);
         if (previous != Control.Phase)
         {
             if ((Control.Phase == VilePhase.Dialogue || Control.Phase == VilePhase.Departure && Control.Destroyed)
-                && Engine.Entities.TryCreate<Dialogue>(out dialogue))
+                && Engine.Entities.TryCreate<X3CapsuleDialogueHUD>(out dialogue))
             {
                 var d = dialogue.Target;
-                d.Text = Control.Destroyed ? farewell : Control.Fortress ? challenge : introduction;
-                d.StartSilent = false;
-                d.UseCameraCoordinates = true;
-                d.PanelBounds = new Box(24, 12, 208, 110);
+                d.InitialMessageId = Control.Destroyed ? (byte)0x1B : Control.Fortress ? (byte)0x1A : (byte)0x1C;
+                d.SetSceneMessage(Control.Destroyed ? armor.AsSpan(Farewell, Introduction - Farewell) :
+                    Control.Fortress ? armor.AsSpan(Challenge, Farewell - Challenge) : armor.AsSpan(Introduction));
                 d.Spawn();
             }
             if (Control.Phase == VilePhase.Explosion)

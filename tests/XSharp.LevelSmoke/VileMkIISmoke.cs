@@ -28,9 +28,9 @@ internal static class VileMkIISmoke
         int start = frame;
         int ticks = sounds.Count(c => c == 0x15);
         Until(() => boss.Control.Phase == VilePhase.Dialogue, 70, "arrival");
-        Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 8, "speaker");
+        Until(() => engine.Entities.OfType<X3CapsuleDialogueHUD>().Any(d => d.Alive && !d.MarkedToRemove), 8, "speaker");
         Require(engine.Entities.OfType<VileArmorPart>().Count(p => p.Alive) == 2, "pair");
-        for (int i = 0; i < 18 && boss.Control.Phase == VilePhase.Dialogue; i++)
+        for (int i = 0; i < 1350 && boss.Control.Phase == VilePhase.Dialogue; i++)
         {
             input((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
             BaseEngine.RunSingleFrame();
@@ -74,6 +74,8 @@ internal static class VileMkIISmoke
             sounds.Count(c => c == 0x15) == ticks + 64 &&
             !engine.Entities.OfType<VileArmorPart>().Any(p => p.Alive), "second HP fill");
         Until(() => engine.Entities.OfType<VileMkIIShot>().Any(p => p.Alive), 70, "fireball");
+        // Give the aimed fireball enough runway for its first trail segment on either ejection side.
+        player.Origin = new Vector(boss.Room.X + 128, player.Origin.Y);
         Until(() => boss.Control.Phase == VilePhase.Idle, 120, "pilot landing");
         Until(() => engine.Entities.OfType<VileFlameTrail>().Any(p => p.Alive), 30, "fire trail");
         Until(() => boss.Control.Phase == VilePhase.Climb, 32, "climb");
@@ -82,9 +84,9 @@ internal static class VileMkIISmoke
         player.Hurt(boss, 32);
         Require(!boss.Exploding && !boss.Blinking && boss.Health == 0 && boss.Control.Phase == VilePhase.Retreat &&
             boss.Control.Destroyed && player.InputLocked, "pilot defeat");
-        Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 100, "farewell");
+        Until(() => engine.Entities.OfType<X3CapsuleDialogueHUD>().Any(d => d.Alive && !d.MarkedToRemove), 100, "farewell");
         Require(!boss.Exploding && boss.Control.Phase == VilePhase.Departure, "premature explosion");
-        for (int i = 0; i < 100 && !boss.Exploding; i++)
+        for (int i = 0; i < 1350 && !boss.Exploding; i++)
         {
             input((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
             BaseEngine.RunSingleFrame();

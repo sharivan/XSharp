@@ -36,8 +36,8 @@ internal static class VileFortressSmoke
         finally { input(Keys.NONE); }
         Until(() => boss.Alive && engine.BossBattle, 500, "admission");
         Require(boss.Room == new Vector(2048, 512) && boss.Control.Fortress && exit.Locked, "room");
-        Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 120, "challenge");
-        for (int i = 0; i < 100 && boss.Control.Phase == VilePhase.Dialogue; i++)
+        Until(() => engine.Entities.OfType<X3CapsuleDialogueHUD>().Any(d => d.Alive && !d.MarkedToRemove), 120, "challenge");
+        for (int i = 0; i < 1350 && boss.Control.Phase == VilePhase.Dialogue; i++)
         {
             input((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
             Tick();
@@ -68,8 +68,8 @@ internal static class VileFortressSmoke
             boss.Control.Phase == VilePhase.Retreat && player.InputLocked, "retreat");
         if (destroy)
         {
-            Until(() => engine.Entities.OfType<Dialogue>().Any(d => d.Active), 100, "farewell");
-            for (int i = 0; i < 100 && !boss.Exploding; i++)
+            Until(() => engine.Entities.OfType<X3CapsuleDialogueHUD>().Any(d => d.Alive && !d.MarkedToRemove), 100, "farewell");
+            for (int i = 0; i < 1350 && !boss.Exploding; i++)
             {
                 input((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
                 Tick();
