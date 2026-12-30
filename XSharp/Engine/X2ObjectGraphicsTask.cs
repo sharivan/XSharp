@@ -16,6 +16,11 @@ public interface IX2ObjectGraphicsTask
     // $1F38 counts upload units independently of the slot-one owner.
     // Hosts without a queue continue to expose slot activity alone.
     bool HasPendingTransfers(int stage) => false;
+
+    // A host that tracks completed writes can identify the last source
+    // of a nine-bit OBJ tile. Offset is in bytes in the decoded resource.
+    // A requested page or a partial overwrite cannot establish ownership.
+    (byte Resource, int Offset)? ResidentTile(int stage, int tile) => null;
 }
 
 public abstract partial class BaseEngine

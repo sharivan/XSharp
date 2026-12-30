@@ -34,6 +34,9 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
     bool XSharp.Engine.IX2ObjectGraphicsTask.HasPendingTransfers(int stage) =>
         Stage == stage && Queue.UsedUnits != 0;
 
+    (byte Resource, int Offset)? XSharp.Engine.IX2ObjectGraphicsTask.ResidentTile(int stage, int tile) =>
+        Stage == stage ? Queue.ResidentTile(tile) : null;
+
     void XSharp.Engine.IX2ObjectGraphicsTask.RequestStagePalette(int stage, int selector)
     {
         // The streaming trigger and the timing pass can share this loader.
@@ -89,6 +92,7 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
             throw new ArgumentOutOfRangeException(nameof(loadSet));
         if (visited || DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
             throw new InvalidOperationException("Register an object load before the slot-one visit.");
+        if (Stage != stage) Queue.ForgetObjectSources();
         Stage = stage;
         LoadSet = loadSet;
         Phase = X2ObjectGraphicsPhase.Requested;
@@ -227,7 +231,7 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
         {
             var batch = task.Resume(Queue.UsedUnits);
             work += TransferClocks(Phase, batch);
-            Queue.Append(batch.Transfers);
+            Queue.AppendObject(batch.Transfers, Resource, LoadedBase, decoder.Output.Length);
             if (!task.Completed)
             {
                 Phase = batch.Boundary == X2ObjectGraphicsYield.UploadBudget

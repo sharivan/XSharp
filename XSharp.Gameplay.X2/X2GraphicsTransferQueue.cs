@@ -109,9 +109,70 @@ public sealed class X2GraphicsTransferQueue
         return result;
     }
 
+    // Object tiles are 32 bytes, at VRAM words $6000..$7FFF. Keep
+    // source offsets alongside the actual queue entries until the host
+    // acknowledges them. Zero means that the writer is unknown.
+    [XSharp.Serialization.NamedSnapshotOnly] private int[]? pendingSources;
+    [XSharp.Serialization.NamedSnapshotOnly] private int[]? residentSources;
+
+    internal (byte Resource, int Offset)? ResidentTile(int tile)
+    {
+        if (residentSources == null || (uint)tile >= 512) return null;
+        int source = residentSources[tile];
+        return source == 0 ? null : ((byte)((source >> 16) - 1), source & 0xFFFF);
+    }
+
+    internal void ForgetObjectSources() => residentSources = pendingSources = null;
+
+    internal void AppendObject(IReadOnlyList<X2SpriteTileTransfer> transfers,
+        byte resource, ushort decodedBase, int decodedLength)
+    {
+        int first = entries.Length;
+        Append(transfers);
+        for (int i = first; i < entries.Length; i++)
+        {
+            int offset = (entries[i].SourceAddress - decodedBase) & 0xFFFF;
+            if (offset + entries[i].ByteCount <= decodedLength)
+                (pendingSources ??= new int[31])[i] = ((resource + 1) << 16) | offset;
+        }
+    }
+
+    private void CommitObjectSources()
+    {
+        for (int i = 0; i < entries.Length; i++)
+        {
+            var transfer = entries[i];
+            // A host can append transfers outside the ordinary word stream.
+            // Their destination pattern cannot be inferred from length alone.
+            if (transfer.VramIncrement != 0x80)
+            {
+                residentSources = null;
+                continue;
+            }
+            int source = pendingSources?[i] ?? 0;
+            if (source == 0 && residentSources == null) continue;
+            for (int offset = 0; offset < transfer.ByteCount;)
+            {
+                int address = (transfer.DestinationWord * 2 + offset) & 0xFFFF;
+                int length = System.Math.Min(32 - (address & 31), transfer.ByteCount - offset);
+                if (address >= 0xC000)
+                {
+                    int tile = (address - 0xC000) >> 5;
+                    if (source != 0 && length == 32)
+                        (residentSources ??= new int[512])[tile] = source + offset;
+                    else if (residentSources != null)
+                        residentSources[tile] = 0;
+                }
+                offset += length;
+            }
+        }
+        pendingSources = null;
+    }
+
     // The caller may already have serviced an NMI using a shared clock.
     internal void Acknowledge()
     {
+        if (pendingSources != null || residentSources != null) CommitObjectSources();
         // $7E:227A..227C clears the general upload pointer and budget.
         entries = [];
         UsedUnits = 0;
