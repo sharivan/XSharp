@@ -279,21 +279,30 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(false, CollisionData.NONE, CollisionData.SOLID, true)]
-    [InlineData(true, CollisionData.NONE, CollisionData.SOLID, true)]
-    [InlineData(false, CollisionData.SOLID2, CollisionData.SOLID, true)]
-    [InlineData(true, CollisionData.NONE, CollisionData.RIGHT_CONVEYOR, false)]
-    [InlineData(false, CollisionData.SOLID, CollisionData.SOLID, false)]
-    [InlineData(true, CollisionData.NONE, CollisionData.NONE, false)]
-    public void CrablasterProbesTerrainBeforeStartingItsStride(bool ceiling, CollisionData near, CollisionData far, bool walk)
+    [InlineData(false, Direction.LEFT, CollisionData.NONE, CollisionData.SOLID, true)]
+    [InlineData(false, Direction.RIGHT, CollisionData.NONE, CollisionData.SOLID, true)]
+    [InlineData(true, Direction.LEFT, CollisionData.NONE, CollisionData.SOLID, true)]
+    [InlineData(true, Direction.RIGHT, CollisionData.NONE, CollisionData.SOLID, true)]
+    [InlineData(false, Direction.LEFT, CollisionData.SOLID2, CollisionData.SOLID, true)]
+    [InlineData(false, Direction.RIGHT, CollisionData.SOLID2, CollisionData.SOLID, true)]
+    [InlineData(true, Direction.LEFT, CollisionData.NONE, CollisionData.RIGHT_CONVEYOR, false)]
+    [InlineData(true, Direction.RIGHT, CollisionData.NONE, CollisionData.RIGHT_CONVEYOR, false)]
+    [InlineData(false, Direction.LEFT, CollisionData.SOLID, CollisionData.SOLID, false)]
+    [InlineData(false, Direction.RIGHT, CollisionData.SOLID, CollisionData.SOLID, false)]
+    [InlineData(true, Direction.LEFT, CollisionData.NONE, CollisionData.NONE, false)]
+    [InlineData(true, Direction.RIGHT, CollisionData.NONE, CollisionData.NONE, false)]
+    public void CrablasterProbesTerrainBeforeStartingItsStride(
+        bool ceiling, Direction facing, CollisionData near, CollisionData far, bool walk)
     {
         PrepareCrablasterHost();
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
-        var body = SpawnCrablaster((160, ceiling ? 111 : 96), ceiling);
-        body.Direction = ceiling ? Direction.RIGHT : Direction.LEFT;
-        var facing = body.Direction;
-        int dx = ceiling ? 1 : -1;
-        int tileX = ceiling ? 176 : 128;
+        // $07:B8C4 and both forward probes use a negative shift when
+        // bit 6 is set. The integer addition leaves the X fraction intact.
+        var origin = new Vector(160.8046875, ceiling ? 111 : 96);
+        var body = SpawnCrablaster(origin, ceiling);
+        body.Direction = facing;
+        int dx = facing == Direction.LEFT ? 1 : -1;
+        int tileX = dx > 0 ? 176 : 128;
         if (near != CollisionData.NONE) engine.World.ForegroundLayout.AddMap((tileX, 96), near);
         if (far != CollisionData.NONE) engine.World.ForegroundLayout.AddMap((tileX, ceiling ? 80 : 112), far);
         for (int tick = 1; tick <= 146; tick++)
@@ -310,8 +319,7 @@ public sealed partial class LadderGapPhysicsTests
                 if (!walk) return;
             }
             int distance = tick < 126 ? 0 : tick < 131 ? 2 : 4;
-            Assert.Equal(160 + dx * distance, body.Origin.X.Floor());
-            Assert.Equal(ceiling ? 111 : 96, body.Origin.Y.Floor());
+            Assert.Equal(origin + (dx * distance, 0), body.Origin);
         }
         Assert.Equal(2, body.ActionCode);
     }
@@ -463,7 +471,7 @@ public sealed partial class LadderGapPhysicsTests
             {
                 Assert.Equal(4, body.ActionCode);
                 Assert.Equal(1, body.AttackTicks);
-                Assert.Equal(tick == 753 ? 160 : 136, body.Origin.X.Floor());
+                Assert.Equal(tick == 753 ? 160 : 184, body.Origin.X.Floor());
             }
             if (tick is 48 or 401 or 754 or 1107)
                 Assert.Equal(2 * (turns + 1), engine.Entities.OfType<CrablasterShot>().Count());

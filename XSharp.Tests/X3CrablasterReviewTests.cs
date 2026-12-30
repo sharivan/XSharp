@@ -82,6 +82,46 @@ public partial class CommonEnemyIntegrationTests
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(false, Direction.LEFT)]
+    [InlineData(false, Direction.RIGHT)]
+    [InlineData(true, Direction.LEFT)]
+    [InlineData(true, Direction.RIGHT)]
+    public void CrablasterSparksRetainTheOrientationAtAllocation(bool ceiling, Direction facing)
+    {
+        PrepareCrablasterHost();
+        var body = SpawnCrablaster((160, 112), ceiling);
+        body.Direction = facing;
+        for (int tick = 0; tick < 48; tick++)
+        {
+            body.PreThink();
+            body.DoFrame();
+            body.PostThink();
+        }
+        // $07:B951 writes the orientation before the first spark visit.
+        // The muzzle selector gives independent velocity signs to the pair.
+        var shots = engine.Entities.OfType<CrablasterShot>().OrderBy(s => s.Side).ToArray();
+        Assert.Equal(2, shots.Length);
+        body.Direction = facing.Oposite();
+        body.UpsideDown = !ceiling;
+        for (int i = 0; i < shots.Length; i++)
+        {
+            int side = i == 0 ? -1 : 1;
+            var shot = shots[i];
+            Assert.Equal(side, shot.Side);
+            Assert.Equal(facing, shot.Direction);
+            Assert.Equal(ceiling, shot.UpsideDown);
+            shot.CreateResources();
+            shot.NotifySpawn();
+            shot.PostSpawn();
+            Assert.Equal(facing, shot.Direction);
+            Assert.Equal(ceiling, shot.UpsideDown);
+            Assert.Equal(body.Origin + (side * 16, ceiling ? 10 : -10), shot.Origin);
+            Assert.Equal(side * 361, shot.Velocity.X.RawValue >> 8);
+            Assert.Equal(ceiling ? 361 : -361, shot.Velocity.Y.RawValue >> 8);
+        }
+    }
+
+    [Theory]
     [InlineData(false, false, 74)]
     [InlineData(true, false, 74)]
     [InlineData(false, true, 368)]
@@ -138,9 +178,11 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(ring.Alive);
             Assert.Equal(body.Origin, ring.Origin);
             Assert.Equal(Vector.NULL_VECTOR, ring.Velocity);
+            Assert.Equal(Direction.LEFT, ring.Direction);
+            Assert.Equal(ceiling, ring.UpsideDown);
             Assert.Equal(tick < turn ? Direction.LEFT : Direction.RIGHT, body.Direction);
             if (tick < turn) continue;
-            Assert.Equal(supported ? 184 : 208, body.Origin.X.Floor());
+            Assert.Equal(supported ? 232 : 208, body.Origin.X.Floor());
             Assert.Equal(ceiling ? 111 : 96, body.Origin.Y.Floor());
             int elapsed = tick - hold;
             Assert.Equal(elapsed < 173 ? 6 : elapsed == 173 ? 0 : 2, body.ActionCode);

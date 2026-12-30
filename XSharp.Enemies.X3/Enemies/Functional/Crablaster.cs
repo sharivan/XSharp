@@ -44,6 +44,10 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         Engine.UpdatePlayerPhysicsBeforeActors && Engine.PlayerProfile.SourceGame == OriginalGame.X3;
     public bool CeilingMounted { get; set; }
 
+    // $07:B8D3, $07:B8F6 and $07:B913 all subtract X when bit 6 is
+    // set. The walking displacement and both terrain probes share a sign.
+    private int PatrolSign => -Direction.GetHorizontalSignal();
+
     private enum Phase { Walk, Rest, Volley, Discharge, BreakShell }
     private Phase phase;
     private int timer, stage, steps, rest, releaseTicks;
@@ -189,14 +193,14 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
                 }
                 else if (!shifted && (OriginalAnimation.Flags & 15) != 0)
                 {
-                    Origin += (Direction.GetHorizontalSignal() * (OriginalAnimation.Flags & 15), 0);
+                    Origin += (PatrolSign * (OriginalAnimation.Flags & 15), 0);
                     shifted = true;
                 }
                 if (OriginalAnimation.Remaining == 1) shifted = false;
                 break;
             case Phase.Rest:
                 if (--rest != 0) break;
-                int x = 24 * Direction.GetHorizontalSignal(), y = UpsideDown ? -1 : 1;
+                int x = 24 * PatrolSign, y = UpsideDown ? -1 : 1;
                 // $07:B786 reads raw map bytes via $04:BE4F, with different
                 // masks for clearance and support, even for solid tiles.
                 if (steps < 7 && (CollisionAt(Origin + (x, 9 * y)) & 3) == 0 &&
@@ -355,6 +359,17 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     // $00:DC59 visits $1318 before $00:DCC0 visits the owner.
     internal ushort SlotAddress { get; set; }
 
+    public override void Spawn()
+    {
+        base.Spawn();
+        // $07:B951 and $07:B9AA copy both orientation bits on allocation.
+        // The next projectile pass may run after the owner has turned.
+        if (Owner?.Target is not { } body) return;
+        SpawnFacedToPlayer = false;
+        Direction = body.Direction;
+        UpsideDown = body.UpsideDown;
+    }
+
     internal void ReserveSlot(SnesObjectPoolController pool)
     {
         pool.ReserveX3Projectile(this);
@@ -394,7 +409,6 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         // the lateral spark, leaving +0E clear until the first move.
         if (Side != 0 && SlotAddress != 0) Visible = false;
         lifetime = 144;
-        UpsideDown = Owner.Target?.UpsideDown == true;
         Velocity = Side == 0 ? Vector.NULL_VECTOR :
             new Vector(FixedSingle.FromSubpixels(Side * 361), FixedSingle.FromSubpixels(UpsideDown ? 361 : -361));
         SetOriginalAnimation(Side == 0 ? 14 : 3);
