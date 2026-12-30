@@ -9,6 +9,7 @@ import unittest
 
 from annotated_routines import load_game
 from native_probe import Probe
+from test_x2_bank01_pickups import foreground
 from test_x2_airborne_buster_work import PlayerTrace, cost
 
 
@@ -287,6 +288,35 @@ class SpawnDispatch(unittest.TestCase):
             self.assertEqual([0x31, 0x10B, 0x31, 0x31, 0x31, 0x31, 0x31, 0],
                              [p.word(0x1822 + 32 * k) for k in range(1, 9)])
 
+
+    def test_counter_hunter_three_side_of_the_beam_clears_the_pipe_at_the_probe(self):
+        p = foreground(self.image, 11)
+        p.run(0x82A7, stop={0x82B4})
+        p.run(0xCE41, limit=1400)
+        for a, v in ((0x7F5E, 0), (0x6620, 0), (0x1F18, 9), (0x1FAE, 2),
+                     (0x1FB4, 1), (0x1FD1, 16), (0x09D8, 1), (0x09FF, 16)):
+            p.put(a, v)
+        for a, v in ((0x1E5D, 1280), (0x1E60, 2048), (0x1E66, 1280), (0x1E68, 1280), (0x1E6C, 3072)):
+            p.put(a, v, 2)
+        d = 0x09D8
+        for step in range(-1, 24):
+            for a in (0x09D3, 0xA4, *range(0xE8, 0xEE)):
+                p.put(a, 0)
+            p.p |= 0x30
+            p.run(0xCE73, limit=23000)
+            if step == -1:
+                self.assertIn(0x00E65B, p.trace)
+                self.assertEqual(p.byte(d + 0x64), 8)
+                continue
+            self.assertEqual((p.word(d + 5), p.word(d + 8)), (1344, min(2223, 2048 + step * 8)))
+            self.assertEqual((p.word(d + 28), p.byte(d + 2), p.byte(d + 3)),
+                             (0xF800, 0x22, 4 if step == 23 else 2))
+            self.assertEqual(p.byte(d + 0x64), max(0, 8 - step))
+            self.assertEqual(0x08CD5E in p.trace, step >= 8)
+            self.assertEqual(bool(p.byte(d + 0x2B) & 4), step >= 22)
+            self.assertEqual(bool(p.byte(d + 0x5E) & 4), step >= 23)
+            if step == 8:
+                self.assertLess(p.trace.index(0x08C61F), p.trace.index(0x08CD5E))
 
     def test_teleport_uses_prior_floor_and_charge_before_the_action(self):
         # Install a flat floor result between the early and late passes.

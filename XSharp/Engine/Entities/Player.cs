@@ -4754,8 +4754,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             var foot = Origin.RoundToFloor() + (0, 16) + WORLD_OFFSET;
             var layout = Engine.World.ForegroundLayout;
-            if (layout.GetMapFrom(foot)?.CollisionData.IsSolidBlock() == true &&
-                layout.GetMapFrom(foot + Velocity)?.CollisionData.IsSolid() == false)
+            // $06:A158 spans both feet. A pipe can cover only the left
+            // or right foot on the last countdown step. $08:CD5E samples
+            // the new position, so keep any real support under either end.
+            bool BlockAt(Vector point) => layout.GetMapFrom(point)?.CollisionData.IsSolidBlock() == true;
+            var next = foot + Velocity;
+            bool exitsCeiling = BlockAt(foot);
+            if (Physics is MegaManX2PhysicsProfile)
+            {
+                var edge = new Vector(6, 0);
+                exitsCeiling = (exitsCeiling || BlockAt(foot - edge) || BlockAt(foot + edge)) &&
+                    layout.GetMapFrom(next - edge)?.CollisionData.IsSolid() != true &&
+                    layout.GetMapFrom(next + edge)?.CollisionData.IsSolid() != true;
+            }
+            if (exitsCeiling && layout.GetMapFrom(next)?.CollisionData.IsSolid() == false)
             {
                 PlaceWithoutCollision(Origin + Velocity);
                 WasLanded = false;
