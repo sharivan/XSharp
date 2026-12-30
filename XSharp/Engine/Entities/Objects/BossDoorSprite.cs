@@ -2,6 +2,7 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -11,16 +12,18 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
 {
     #region Precache
     private const string StandardSheet = "BoosDoor";
+    private const string SingleStandardSheet = "StandardDoorPanel";
     private const string RoomSheet = "RoomDoor";
     private const string FloorSheet = "HorizontalDoor";
 
-    // $2F:C87F/$C8B4 and $2F:C8E9/$C91E. Family $1B uses the same
-    // durations in both orientations, with poses 0..8 and 9..17.
-    private static readonly (int Pose, int Ticks)[] X2Opening = [
+    // X2 $2F:C87F/$C8B4 and X3 $3F:AB72/$ABA7 are identical.
+    // The horizontal X2 script at $2F:C8E9/$C91E uses poses 9..17.
+    private static System.ReadOnlySpan<int> StandardColumns => [2, 5, 6, 7, 3, 4, 8, 9, 0];
+    private static readonly (int Pose, int Ticks)[] StandardOpening = [
         (0, 4), (4, 2), (5, 4), (4, 2), (1, 4), (2, 4), (3, 4), (0, 4),
         (1, 2), (2, 4), (3, 2), (4, 2), (5, 4), (4, 2), (6, 4), (7, 4)
     ];
-    private static readonly (int Pose, int Ticks)[] X2Closing = [
+    private static readonly (int Pose, int Ticks)[] StandardClosing = [
         (8, 16), (7, 4), (6, 4), (4, 2), (5, 4), (4, 2), (0, 16), (1, 4),
         (2, 4), (3, 4), (0, 4), (1, 4), (2, 4), (3, 4), (4, 2), (5, 4)
     ];
@@ -99,12 +102,12 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         if (game == OriginalGame.X2)
         {
             // The standard atlas groups the lit cells before the turns.
-            System.ReadOnlySpan<int> column = [2, 5, 6, 7, 3, 4, 8, 9, 0];
-            opening.Add(poses[column[X2Opening[0].Pose]]);
-            closing.Add(poses[column[X2Closing[0].Pose]]);
-            foreach (var (pose, ticks) in X2Opening)
+            var column = StandardColumns;
+            opening.Add(poses[column[StandardOpening[0].Pose]]);
+            closing.Add(poses[column[StandardClosing[0].Pose]]);
+            foreach (var (pose, ticks) in StandardOpening)
                 opening.AddRepeated(poses[column[pose]], ticks);
-            foreach (var (pose, ticks) in X2Closing)
+            foreach (var (pose, ticks) in StandardClosing)
                 closing.AddRepeated(poses[column[pose]], ticks);
             return;
         }
@@ -140,19 +143,25 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
             ];
             var closing = opening.Reverse().ToArray();
             closing[0] = (9, 6);
-            PrecachePanels(RoomSheet, "Objects/X3/RoomDoor.png", 16, 48, opening, closing);
+            PrecachePanels(RoomSheet, Engine.CreateImageTextureFromAsset("Objects/X3/RoomDoor.png"), 16, 48, opening, closing);
+        }
+        if (Engine.CurrentGame == OriginalGame.X3 && Engine.GetSpriteSheetByName(SingleStandardSheet) == null)
+        {
+            // The standard atlas contains two copies of each 16-pixel panel.
+            var texture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.BossDoor.png");
+            PrecachePanels(SingleStandardSheet, texture, 16, 48, StandardOpening, StandardClosing);
         }
         else if (Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0 && Engine.GetSpriteSheetByName(FloorSheet) == null)
         {
-            PrecachePanels(FloorSheet, "Objects/X2/HorizontalDoor.png", 48, 16, X2Opening, X2Closing);
+            PrecachePanels(FloorSheet, Engine.CreateImageTextureFromAsset("Objects/X2/HorizontalDoor.png"), 48, 16, StandardOpening, StandardClosing);
         }
     }
 
-    private static void PrecachePanels(string name, string path, int width, int height,
+    private static void PrecachePanels(string name, ITexture texture, int width, int height,
         (int Pose, int Ticks)[] opening, (int Pose, int Ticks)[] closing)
     {
         var sheet = Engine.CreateSpriteSheet(name, true, true);
-        sheet.CurrentTexture = Engine.CreateImageTextureFromAsset(path);
+        sheet.CurrentTexture = texture;
         Add("Closed", [(0, 1)]);
         Add("Opening", opening);
         Add("PlayerCrossing", [(opening[^1].Pose, 1)]);
@@ -170,7 +179,8 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
             {
                 var (pose, ticks) = poses[i];
                 int entry = i == 0 && poses.Length > 1 ? 1 : 0;
-                sequence.AddFrame(0, 0, pose * width, 0, width, height, ticks + entry, poses.Length == 1);
+                int column = name == SingleStandardSheet ? StandardColumns[pose] * 2 : pose;
+                sequence.AddFrame(0, 0, column * width, 0, width, height, ticks + entry, poses.Length == 1);
             }
         }
     }
@@ -214,7 +224,8 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     protected override void OnCreateResources()
     {
         if (!ResourcesCreated && Door != null)
-            SpriteSheetName = Door.RoomPanel ? RoomSheet : Door.FloorPanel ? FloorSheet : StandardSheet;
+            SpriteSheetName = Door.RoomPanel ? (Door.Style == BossDoorStyle.Room ? RoomSheet : SingleStandardSheet) :
+                Door.FloorPanel ? FloorSheet : StandardSheet;
         base.OnCreateResources();
     }
 
@@ -292,12 +303,18 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         Door?.OnStartClosing();
     }
 
-    internal void FinishX2PanelBeforeActors()
+    internal void FinishPanelBeforeActors()
     {
+        if (Engine.CurrentGame != OriginalGame.X2 && Door?.OpenAtEntry != true) return;
         if (State == BossDoorState.CLOSING && Door is { Orientation: BossDoorOrientation.VERTICAL, Style: BossDoorStyle.Standard } &&
             CurrentAnimation is { Name: "Closing", Animating: true } panel &&
             panel.CurrentFrame == panel.SequenceLength - 1)
+        {
+            // X3 finishes the item pass after X's last locked visit. Keep
+            // the new request pending for the following player pass.
+            if (Door.OpenAtEntry) Engine.HoldPlayerForCurrentUpdate();
             panel.NextFrame();
+        }
     }
 
     private void OnEndClosing(EntityState state)

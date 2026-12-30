@@ -1,4 +1,5 @@
 using Moq;
+using XSharp.Engine.Entities.Objects;
 using Moq.Protected;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
@@ -35,6 +36,103 @@ public sealed class X3ApproachSceneTests
         }
         camera.CompleteDoorScroll(true);
         camera.CompleteDoorScroll(false);
+    }
+
+    [Fact]
+    public void RexDoorIsAlreadyOpenBeforeTheCrossingAndUsesTheLongClosingScript()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = PlayerProfile.X3 };
+        Enter(stage, 10, 2304, 512, 2512, 575);
+        var game = stage.Game;
+        var player = game.Player;
+        var door = game.Entities.OfType<BossDoor>().Single(d => d.Origin == new Vector(2552, 567));
+        for (int i = 0; i < 30 && !player.CrossingBossDoor; i++) stage.Tick(Keys.RIGHT);
+        var panel = game.Entities.OfType<BossDoorSprite>().Single(p => p.Door == door);
+
+        // BSNES $1518, $09DC, $1E5D. Enter $04, post $06, then integrate $74.
+        void Check(BossDoorState state, int left, int x, int fraction)
+        {
+            Assert.Equal(state, door.State);
+            Assert.Equal(left, game.Camera.Left.Floor());
+            Assert.Equal(x, player.Origin.X.Floor());
+            Assert.Equal(fraction, (player.Origin.X.RawValue >> 8) & 255);
+            Assert.True(player.InputLocked);
+        }
+        Check(BossDoorState.OPENING, 2304, 2533, 160);
+        Assert.False(panel.Visible);
+        stage.Tick(Keys.RIGHT);
+        Check(BossDoorState.OPEN, 2304, 2533, 160);
+        Assert.Equal(116, player.Velocity.X.RawValue >> 8);
+        stage.Tick(Keys.RIGHT);
+        Check(BossDoorState.OPEN, 2306, 2534, 20);
+        stage.Tick(Keys.RIGHT);
+        Check(BossDoorState.OPEN, 2309, 2534, 136);
+        for (int i = 0; i < 115; i++) stage.Tick(Keys.RIGHT);
+        Check(BossDoorState.OPEN, 2560, 2586, 164);
+        stage.Tick();
+        Check(BossDoorState.CLOSING, 2560, 2587, 24);
+        Assert.True(panel.Visible);
+        Assert.Equal(575, player.Origin.Y.Floor());
+        var closing = game.GetSpriteSheetByName(panel.SpriteSheetName).GetFrameSequence("Closing");
+        (int Column, int Visits)[] cells = [
+            (0, 16), (9, 4), (8, 4), (3, 2), (4, 4), (3, 2), (2, 16), (5, 4),
+            (6, 4), (7, 4), (2, 4), (5, 4), (6, 4), (7, 4), (3, 2), (4, 4)
+        ];
+        foreach (var (column, visits) in cells)
+        for (int i = 0; i < visits; i++)
+        {
+            Check(BossDoorState.CLOSING, 2560, 2587, 24);
+            var source = closing[panel.CurrentAnimation.CurrentFrame].SourceBox;
+            Assert.Equal(column * 32, source.Left.Floor());
+            Assert.Equal(16, source.Width.Floor());
+            Assert.Equal(new Vector(2568, 567), panel.Origin);
+            stage.Tick();
+        }
+        Assert.Equal(687, player.Origin.Y.Floor());
+        Assert.Equal(BossDoorState.READY, door.State);
+        Assert.False(player.CrossingBossDoor);
+        Assert.True(player.InputLocked);
+        var rex = Assert.Single(game.Entities.OfType<Rex>());
+        Assert.True(rex.Alive);
+        Assert.Equal(2848, rex.Origin.X.Floor());
+        Assert.Equal(2, rex.Control.Action);
+        Assert.Equal(8, rex.Control.Remaining);
+        var held = player.Origin;
+        // $01:E248 restores the pre-door VX without permitting movement
+        // during $1E. Count enemy dispatches, not video presentations.
+        void Waiting()
+        {
+            Assert.True(player.InputLocked);
+            Assert.Equal(held, player.Origin);
+            Assert.Equal(376, player.Velocity.X.RawValue >> 8);
+        }
+        Waiting();
+        stage.Tick(Keys.LEFT);
+        Assert.Equal(2847, rex.Origin.X.Floor());
+        Assert.Equal(7, rex.Control.Remaining);
+        for (int i = 1; i < 319; i++)
+        {
+            Waiting();
+            Assert.Equal(2, rex.Control.Action);
+            stage.Tick(Keys.LEFT);
+        }
+        Waiting();
+        Assert.Equal(4, rex.Control.Action);
+        Assert.Equal(2688, rex.Origin.X.Floor());
+        Assert.Equal(8, rex.Control.Image);
+        stage.Tick();
+        Assert.Equal(RexPhase.Combat, rex.Control.Phase);
+        stage.Tick();
+        var zero = Assert.Single(game.Entities.OfType<RexPartner>());
+        Assert.Equal(RexPartnerControl.Step.Fall, zero.Control.Phase);
+        Assert.Equal(new Vector(2752, 512), zero.Origin);
+        for (int i = 0; i < 16; i++) stage.Tick();
+        Assert.Equal(RexPartnerControl.Step.Land, zero.Control.Phase);
+        Assert.Equal(679, zero.Origin.Y.Floor());
+        for (int i = 0; i < 8; i++) stage.Tick();
+        Waiting();
+        Assert.Equal(RexPartnerControl.Step.FirstMessage, zero.Control.Phase);
+        Assert.Equal(0x48, Assert.Single(game.Entities.OfType<X3CapsuleDialogueHUD>()).InitialMessageId);
     }
 
     [Theory]

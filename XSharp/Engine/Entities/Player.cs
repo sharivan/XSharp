@@ -2193,7 +2193,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!HoldDoorLanding && resumeDoorIdle && !Engine.Paused)
         {
             resumeDoorIdle = false;
-            Velocity = Vector.NULL_VECTOR;
+            // An intervening room controller replaces the pending idle.
+            // Grounded $1E keeps the restored VX without integrating it.
+            if (waterIdlePending || sceneInputOwner?.Target is not { Alive: true, MarkedToRemove: false })
+                Velocity = Vector.NULL_VECTOR;
             if (waterIdlePending)
             {
                 // $04:D1EF was called after the previous player pass.

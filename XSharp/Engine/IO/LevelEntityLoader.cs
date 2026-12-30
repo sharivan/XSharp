@@ -194,6 +194,7 @@ internal static class LevelEntityLoader
         var x1Regions = new Dictionary<Vector, Queue<byte>>();
         var x1Doors = new Dictionary<(Vector Position, bool Second), (byte Parameter, ushort Link)>();
         var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
+        var openX3Doors = new HashSet<(Vector Position, bool Second)>();
         var x2CapsuleMarkers = new List<Vector>();
         var volcanoTransfers = new HashSet<Vector>();
         var spongeLightning = new HashSet<Vector>();
@@ -358,6 +359,14 @@ internal static class LevelEntityLoader
                         var origin = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
                         result.Add(engine => Entities.Objects.X2VerticalDoor.PlaceHunter(engine, origin, parameter));
                     }
+                    continue;
+                }
+                if (type == 0 && package.Game == Content.OriginalGame.X3 &&
+                    record.GetProperty("id").GetInt32() is 7 or 0x11 &&
+                    (record.GetProperty("subtype").GetByte() & 0x40) != 0)
+                {
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    openX3Doors.Add((position, (record.GetProperty("subtype").GetByte() & 0x80) != 0));
                     continue;
                 }
                 if (type == 0 && package.Game == Content.OriginalGame.X2 && record.GetProperty("id").GetInt32() == 7)
@@ -664,6 +673,7 @@ internal static class LevelEntityLoader
                 bool second = properties.GetProperty("secondDoor").GetBoolean();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
                 bool x1Door = x1Doors.Remove((position, second), out var placement);
+                bool openAtEntry = openX3Doors.Remove((position, second));
                 bool nativeDoor = x2Doors.Remove((position, second), out bool keepsSlotOffscreen);
                 bool introPanel = !second && package.Entries.TryGetValue("events/native.json", out var panelRows) &&
                     UsesLegacyX3IntroPanel(package.Game, package.Stage, package.NativeControllersEnabled, panelRows, position, properties);
@@ -671,6 +681,7 @@ internal static class LevelEntityLoader
                 {
                     var door = engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position).Target;
                     ApplyMetadata(door, properties, editorTarget, outputIdentity, mapClass);
+                    door.OpenAtEntry = openAtEntry;
                     if (introPanel) door.Style = Entities.Objects.BossDoorStyle.Room;
                     if (x1Door) door.BindX1StageDoor(placement.Parameter, placement.Link);
                     if (nativeDoor) door.BindX2StageDoor(keepsSlotOffscreen);

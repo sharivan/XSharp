@@ -32,6 +32,52 @@ the body program. They have no independent placement aliases.
   latter path also submits the four small explosions. Neither path
   treats the remaining writer records as a replacement body.
 
+## Door, first conversation and pilot color
+
+The USA event at (2552, 567) is item $07 with parameter $43. At $01:E13B
+and $01:E169, bit 6 suppresses the initial panel and the opening wait.
+$01:E182 still posts the crossing on the following item visit. There is
+one closing panel with assembly $1B. Its $3F:ABA7 script matches the X2
+$2F:C8B4 clock. The two panels in the standard atlas occupy separate
+16-pixel columns. Only the destination column is visible in this room.
+
+The original reference uses BizHawk 2.11, BSNESv115+ and the supplied
+USA revision. The setup selects the first Doppler stage at load, then
+places the camera and airborne player before the entrance. It selects
+object set 3 and palette set 1, as on the approach through the resource
+trigger. At the end of setup, only the recorded controller changes.
+This isolates the room from the preceding route.
+
+| Presentation | Result |
+| --- | --- |
+| 1246–1248 | X advances from 2532 + 40/256 to 2533 + 160/256. Item $1518 switches from $02 to $04 to $06. Stored VX changes from 376 to 116 on $06. |
+| 1249–1250 | Scroll 2306, then 2309. X reaches 2534 + 20/256, then 2534 + 136/256. |
+| 1365–1366 | The scroll reaches 2560 before the last step to 2587 + 24/256. Closing starts. |
+| 1397–1398 | Ground contact at Y 687 precedes the grounded wait substate. |
+| 1447–1448 | The 82nd closing image is followed by release, restored VX and the first $3C:CA25 visit. X remains at rest. REX starts at (2848, 672). |
+| 1749 | There is an attachment visit and no body visit. The 319th half-pixel step occurs at 1768. |
+| 1770, 1786, 1794 | Zero falls at (2752, 512), lands at Y 679, then requests the first message. |
+| 2226–2227, 2293 | Zero turns, starts running, then leaves the input hold. |
+| 2315–2375 | A shot brings HP from 32 to 29. The flash counter starts at 60 and reaches zero. |
+
+At $01:D3B2 the pilot copies the body's attribute. Two increments
+advance the OBJ selector one row. Body and pilot use rows 4 and 5
+($0C:EE08 and $0C:EE28), switching to 0 and 1 on a damage flash
+($0C:B100 and $0C:A400). Zero uses 6 ($0C:B580). The packaged tests
+inspect the palette submitted for the pilot as well as the selectors.
+
+Run `tools/parity/linux_x3_rex.py` once each in `normal` and `paused`
+mode with a new output folder named for the mode, `--emulator` pointing
+to EmuHawk.exe, `--rom` to the supplied image and `--cx4` to firmware.
+Keep the inputs and dumps private. Run `compare normal --paused paused`
+from their parent folder or set `XSHARP_TEST_X3_REX` to that parent
+and run `tools/parity/test_linux_x3_rex.py`. The pair covers all 1281
+presentations from 1180 to 2460 at normal speed without audio output or
+frame skipping. The two runs agreed on RGBA, WRAM, VRAM, CGRAM, OAM,
+APURAM, raw records and hook visits. The optional test pins their
+digests. XSharp regression tests compare controller visits. This does
+not assert a complete movie match or reproduce BSNES scheduling stalls.
+
 ## Reproduction and limits
 
 The managed controls are RexControlTests, RexStageTests and
@@ -52,6 +98,6 @@ and release on 2222. The independent helper and camera studies do not
 certify a complete raster, captured controller inputs or all player
 and entity states from level start.
 
-StageEffectResources.targets builds the three optional object banks in
+StageEffectResources.targets builds three optional object banks and the two pilot rows in
 XSharp.Enemies.X3. The banks, their extracted images, comparison streams
 and local emulator state remain outside the repository.

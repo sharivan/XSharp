@@ -2045,11 +2045,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // $01:E133 releases the door before the room and body see the
         // admission bit in the same visit. Waiting for post-think adds
-        // another wave step. Only the door's own freeze can release it.
+        // another wave step. X3 $01:E23B likewise resumes $3C:CA25 in
+        // the closing visit. Only the door's own freeze can release it.
         if (!Freezing && FreezingSprites && FreezingSpritesFrames == -1 && OnFreezeSpritesComplete == null &&
-            CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
+            CurrentGame is XSharp.Engine.Content.OriginalGame.X2 or XSharp.Engine.Content.OriginalGame.X3 &&
             Player is { CrossingBossDoor: true, Freezed: false } crossing && freezingSpriteExceptions.Contains(crossing))
-            freezingSpriteExceptions.OfType<BossDoorSprite>().FirstOrDefault()?.FinishX2PanelBeforeActors();
+            freezingSpriteExceptions.OfType<BossDoorSprite>().FirstOrDefault()?.FinishPanelBeforeActors();
 
         if (DelayedAction != null)
         {

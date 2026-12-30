@@ -78,7 +78,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
     #endregion
 
     private bool X3VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X3;
-    internal bool RoomPanel => Style == BossDoorStyle.Room && X3VerticalPass;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal bool OpenAtEntry { get; set; }
+    internal bool RoomPanel => X3VerticalPass && (Style == BossDoorStyle.Room || OpenAtEntry);
     internal bool FloorPanel => !IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0;
     internal bool SinglePanel => RoomPanel || FloorPanel;
     private bool X2VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2;
@@ -378,7 +379,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
         // $06:E371 (13, 12). The trigger's overlap test excludes touching edges.
         Vector radius = RoomPanel ? (13, 12) : FloorPanel ? (12, 13) :
             StandardX2Pass ? (14, 13) : (13, 13);
-        Hitbox = new Box(Origin, -radius, SinglePanel ? radius + (1, 1) : radius);
+        // A whole-pixel player box also excludes its maximum edge.
+        Hitbox = new Box(Origin, RoomPanel ? -radius - (1, 1) : -radius, SinglePanel ? radius + (1, 1) : radius);
 
         // Level properties arrive after OnCreated. Persist the final placement
         // so the panel's PostSpawn cannot reapply the original defaults.
@@ -536,7 +538,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
     {
         if (completedClosing) x1StageDoor?.Target?.EnterPanelState(BossDoorState.READY);
         if (completedClosing) x2StageDoor?.Target?.EnterPanelState(BossDoorState.READY);
-        if (!passageOpen) CoverPanels(completedClosing);
+        if (!passageOpen && (completedClosing || !OpenAtEntry)) CoverPanels(completedClosing);
         if (Effect != null && (ClosingMaps != null || !AwaysVisible))
             Effect.Visible = false;
 
@@ -586,11 +588,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
         }
         x1StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING, entryVelocity.X.RawValue >> 8);
         x2StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING);
-        if (!passageOpen) RevealPanels();
+        if (!passageOpen && !OpenAtEntry) RevealPanels();
         if (Effect != null)
         {
             Effect.Origin = EffectOrigin;
-            Effect.Visible = !passageOpen;
+            Effect.Visible = !passageOpen && !OpenAtEntry;
         }
         if (SinglePanel)
             PlayDoorSound(false);
@@ -600,6 +602,14 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
 
     internal void OnOpening(long frameCounter)
     {
+        // X3 $01:E13B/$E169 bypass the opening OBJ and its wait, but
+        // $E182 still posts the crossing on the next item visit.
+        if (OpenAtEntry && frameCounter > 0)
+        {
+            if (!passageOpen) RevealPanels();
+            State = BossDoorState.OPEN;
+            return;
+        }
         if (!SinglePanel && frameCounter == 44)
             PlayDoorSound(false);
     }
@@ -771,6 +781,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
         x2StageDoor?.Target?.EnterPanelState(BossDoorState.CLOSING);
         if (SinglePanel)
             Effect.Origin = Origin + (IsVerticalDoor ? new Vector(16, 0) : new Vector(0, 16));
+        if (OpenAtEntry && !passageOpen)
+            Effect.Visible = true;
         PlayDoorSound(true);
         OnClose?.Invoke(this, this);
         ClosingEvent?.Invoke(this);
