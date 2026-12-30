@@ -87,17 +87,16 @@ The [CPU checks](../../tools/parity/test_x3_sigma_pursuit.py) and
 compare action, phase, X, Y, scale, activity and contact across 513
 synthetic inputs, with additional checks on both sides of the thresholds.
 These controls drive the camera and player independently. The stage
-uses the movement and scale rules. The control accepts a player box and
-reports the wait request separately. Wiring the request into the stage
-depends on displaying the face and resolving the subsequent release.
-The wireframe display, hazards and ending remain open. This stage is
-outside the six X3 movie comparisons.
+applies the movement, rebound and scale rules when the optional plane
+is present. Holding the player after a contact still depends on the
+hazard and release sequence. That sequence and the ending remain open.
+This stage is outside the six X3 movie comparisons.
 
 With the authorized X3 USA image available at build time, run
 
 ```sh
 python -B tools/parity/test_x3_sigma_pursuit.py
-XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~DopplerSigma|FullyQualifiedName~DopplerHatch|FullyQualifiedName~DopplerFlash'
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~DopplerSigma|FullyQualifiedName~DopplerHatch|FullyQualifiedName~DopplerFlash|FullyQualifiedName~DopplerVirus|FullyQualifiedName~Cx4Wireframe'
 ```
 
 The packaged-room test requires the hatch and both boss banks.
@@ -144,3 +143,26 @@ To repeat the device comparison with both fixture variables set, run
 ```sh
 python -B tools/parity/test_x3_sigma_wireframe.py
 ```
+
+### Host overlay
+
+`$05:A066` sets up the first device request while BG3 is off.
+`$05:A27C` sets the screen mask on the next visit. The high priority
+page is submitted through the scene overlay pass after the world and
+before the HUD. Its top-left is the previously published center minus
+(48, 49), accounting for the first visible scanline. Retirement hides
+the plane. The [packaged stage test](../../XSharp.Tests/DopplerVirusStageTests.cs)
+checks the position, the three palette entries and the complete 96 × 96
+index buffer at three stages of the rotation.
+
+| Angle | Scale | Occupied pixels |
+| ---: | ---: | ---: |
+| 3 | 1 | 4 |
+| 40 | 56 | 331 |
+| 0 | 112 | 639 |
+
+The test uses the original inputs through the level package and a
+memory texture. It does not compare a frame captured from the emulator.
+Check window masking, the first visible scanline and the transfer
+latency against a normal-speed display capture. A package without the
+optional resource skips the overlay and supplies no contact rectangle.

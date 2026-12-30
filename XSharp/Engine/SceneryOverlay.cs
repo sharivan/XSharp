@@ -24,6 +24,8 @@ public abstract partial class BaseEngine
 
     internal sealed record ScenerySource(int Width, int Height, byte[] Indices)
     {
+        internal byte[] Wireframe { get; init; }
+
         internal static ScenerySource Read(string path, JsonElement data, bool background)
         {
             if (data.ValueKind != JsonValueKind.Object ||
@@ -76,7 +78,7 @@ public abstract partial class BaseEngine
 
     private void PrepareSceneryTexture((string Path, bool Background) key, ScenerySource source)
     {
-        if (!SupportsSnesColorComposition) return;
+        if (!SupportsSnesColorComposition && source.Wireframe == null) return;
         if (hasSnowfall && snowForeground == null)
         {
             snowForeground = new HighwayPalette(PrecachePalette("snow/foreground", [], 256, false), neutral: true);

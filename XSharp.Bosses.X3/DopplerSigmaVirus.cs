@@ -159,7 +159,7 @@ public sealed class DopplerVirusControl
     }
 }
 
-public sealed class DopplerSigmaVirus : Enemy, IMovieActorState
+public sealed class DopplerSigmaVirus : Enemy, IMovieActorState, ISceneOverlayEntity
 {
     public DopplerVirusControl Control { get; private set; } = new();
     public override OriginalGame SoundGame => OriginalGame.X3;
@@ -173,8 +173,21 @@ public sealed class DopplerSigmaVirus : Enemy, IMovieActorState
         Control.Scale, Control.Angle, Control.Worker, Control.Transfer, Control.X, Control.Y, Control.Center
     };
 
-    [Precache]
-    internal static void Precache() => Engine.PrecacheEntityAssets<DopplerSigmaAscent>();
+    [Precache(PerLevel = true)]
+    internal static void Precache()
+    {
+        Engine.PrepareX3Virus();
+        Engine.PrecacheEntityAssets<DopplerSigmaAscent>();
+    }
+
+    public void RenderSceneOverlay(IRenderTarget target)
+    {
+        // $05:A066 only prepares the first buffer. $05:A27C enables
+        // high-priority BG3 on the following visit.
+        if (!Alive || MarkedToRemove || !Control.Active || Control.Action != 2 ||
+            Control is { Step: 0, Phase: 0, Scale: 0 }) return;
+        Engine.DrawX3Virus(Control.Center, (byte)Control.Angle, (byte)Control.Scale);
+    }
 
     internal static bool TryEnter()
     {
@@ -210,7 +223,8 @@ public sealed class DopplerSigmaVirus : Enemy, IMovieActorState
 
         var camera = Engine.WorldCameraLeftTop.RoundToFloor();
         Control.Advance(Control.Ready && DopplerSigmaAscent.TryEnter(), camera, player.PixelOrigin,
-            player.X3LogicCounter, protectedPlayer: player.IsDamageImmune || player.TakingDamage);
+            player.X3LogicCounter, Engine.X3VirusAvailable && player.CheckTouchingEntities ? player.Hitbox : null,
+            player.IsDamageImmune || player.TakingDamage);
         if (Control.Active) PlaceWithoutCollision(Control.Center);
     }
 }
