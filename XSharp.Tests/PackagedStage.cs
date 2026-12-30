@@ -39,6 +39,15 @@ internal sealed class PackagedStage : IDisposable
         try
         {
             LevelReaderTests.PrepareMemoryGraphics(mock, textures);
+            if (keepFrames)
+            {
+                var target = Mock.Of<IRenderTarget>();
+                var surface = Mock.Of<ITexture>(t => t.RenderTarget == target && t.Width == 256 && t.Height == 224);
+                // ResetDevice is stubbed below. Supply only its stage surface.
+                typeof(BaseEngine).GetField("stageTexture", Instance)!.SetValue(Game, surface);
+                mock.Protected().Setup<bool>("BeginScene").Returns(true);
+                mock.Protected().Setup<IRenderTarget>("GetRenderTarget", 0).Returns(target);
+            }
             mock.Protected().Setup("ResetDevice");
             mock.Protected().Setup<IFont>("CreateFont", ItExpr.IsAny<FontDescription>()).Returns(() => Mock.Of<IFont>());
             mock.Protected().Setup("LoadInitialLevel");
@@ -167,6 +176,15 @@ internal sealed class PackagedStage : IDisposable
     {
         buttons = input;
         finish(update());
+    }
+
+    // Run the same logical frame with the world and HUD passes included.
+    // Requires keepFrames so the sprite textures survive sheet creation.
+    public void TickAndRender(Keys input)
+    {
+        buttons = input;
+        Mock.Get(Game).Invocations.Clear();
+        Game.Render(Game);
     }
 
     private ITexture ReadImage(Stream source)
