@@ -130,9 +130,13 @@ public sealed class StageEffectArtTests
         {
             var frame = data.ReadDigit(digit);
             Assert.Equal((0, 0, 8, 16), (frame.X, frame.Y, frame.Width, frame.Height));
+            // BG3 row zero is $77BB, $7ACC, $18A5 in live CGRAM.
+            Assert.Contains(new XSharp.Graphics.Color(216, 232, 232, 255).ToBgra(), frame.Pixels);
+            Assert.Contains(new XSharp.Graphics.Color(96, 176, 240, 255).ToBgra(), frame.Pixels);
+            Assert.Contains(new XSharp.Graphics.Color(40, 40, 48, 255).ToBgra(), frame.Pixels);
             hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(frame.Pixels.AsSpan()));
         }
-        Assert.Equal("9B81E1145256336A88224A061E1207310E04E4CFB11BD314106F7FC2912589C1",
+        Assert.Equal("90F321B183BDD5CFBA2B08324624ED02CC91E4F111518216E7F261403E98E955",
             Convert.ToHexString(hash.GetHashAndReset()));
 
         var colors = new XSharp.Graphics.Color[256];

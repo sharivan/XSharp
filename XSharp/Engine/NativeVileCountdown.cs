@@ -50,8 +50,9 @@ public abstract partial class BaseEngine
 
         internal NativeObjectArt.Frame ReadDigit(int digit)
         {
-            // BG3 palette zero in stage 09. Tile references follow the DMA header.
-            ReadOnlySpan<uint> palette = [0, 0xFFE8E8D8, 0xFFF0B060, 0xFF302828];
+            // Stage 09 BG3 row zero, CGRAM $77BB / $7ACC / $18A5, packed
+            // for the BGRA object atlas. The transfer selects tiles, not colors.
+            ReadOnlySpan<uint> palette = [0, 0xFFD8E8E8, 0xFF60B0F0, 0xFF282830];
             int transfer = Word(0xC84E + digit * 2);
             int[] pixels = new int[128];
             for (int y = 0; y < 16; y++)

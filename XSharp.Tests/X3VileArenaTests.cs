@@ -13,6 +13,21 @@ namespace XSharp.Tests;
 public sealed class X3VileArenaTests
 {
     [Fact]
+    public void EscapeDigitsStartOnTheFirstVisibleScanlineOfBg3RowFour()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX3(9, 1, levelTest: true);
+        var game = stage.Game;
+        for (int i = 0; i < 480 && game.Player is not { Alive: true, InputLocked: false }; i++) stage.Tick();
+        for (int i = 0; i < 100 && game.Entities.OfType<VileCountdown>().Count(t => t.Alive) < 2; i++)
+            stage.Tick(Keys.RIGHT);
+        var timer = game.Entities.OfType<VileCountdown>().Where(t => t.Alive).ToArray();
+        Assert.Equal(2, timer.Length);
+        Assert.Equal(new Vector(120, 31), Assert.Single(timer, t => t.IsTens).Offset);
+        Assert.Equal(new Vector(128, 31), Assert.Single(timer, t => !t.IsTens).Offset);
+    }
+
+    [Fact]
     public void BothUndergroundLiftsRemainBehindThePlayer()
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);

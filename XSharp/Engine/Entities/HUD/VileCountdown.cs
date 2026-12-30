@@ -40,7 +40,9 @@ public sealed class VileCountdown : HUD
         base.OnSpawn();
         KillOnOffscreen = CheckCollisionWithSolidSprites = Animating = false;
         Invincible = true;
-        Offset = (Engine.Camera.Width / 2 - (IsTens ? 8 : 0), 32);
+        // $05:C32D writes BG3 row four. With zero VOFS the first
+        // displayed scanline samples row one of the background.
+        Offset = (Engine.Camera.Width / 2 - (IsTens ? 8 : 0), 4 * 8 - 1);
         RefreshScreenOrigin();
         Display(IsTens ? 5 : 0);
         if (IsTens) return;

@@ -283,7 +283,22 @@ The selector and campaign use the same event data.
 * $05:C2E8 queues transfer $CA. The resource builder reads the twenty
   2bpp tiles from graphics $BF and the transfer records at $06:C84E.
   $05:C32D writes to BG3 at $0890 and $088F. The HUD centers those
-  two columns on wider viewports.
+  two columns on wider viewports. The visible buffer starts one
+  scanline into the BG3 tile grid. The two 8 by 16 crops therefore start
+  at (120,31) and (128,31) on a 256 by 224 display.
+* For a live check, start X3 USA on BSNESv115+ with Start at updates
+  636 and 720. On the first $00:9ABC visit (828), set $1FAE/$1FAF/$1FB5
+  to 09/01/01. From 1130 hold Right while X is below 2535. Normal and
+  paused runs at 100%
+  produced the same 241 images (1180 through 1420), CPU site log and
+  WRAM, VRAM, CGRAM, OAM and APURAM hashes. Concatenated RGBA SHA-256
+  `88687188b9ba810401ba387f5d9574b86b63a7f91af89368d2d5335e4e8320a3`.
+  BG3 row zero has transparent index zero followed by $77BB, $7ACC and
+  $18A5. Each visible digit pixel matches the tile planes with those
+  colors, starting with 50 at 1185, 49 at 1244, 48 at 1304 and 47 at
+  1364. The later stage tint starts at CGRAM entry 16 and leaves this
+  row intact. The managed test checks the native atlas packing and
+  both HUD locations. This is a cropped HUD regression.
 * $05:C30D tests the alarm schedule at $06:C73C before decrementing.
   The interval includes 688. The final zero comes from the following
   color table. $05:C2B8 uses the post-decrement time for $06:C6FC.

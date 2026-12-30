@@ -30,7 +30,7 @@ internal static class VileCountdownSmoke
         Check(first is 3000 or 2999, "Initial clock");
         while (timer.Remaining == first && update < 705) Tick();
         var tens = engine.Entities.OfType<VileCountdown>().Single(x => x.IsTens);
-        Check(tens.Alive && timer.Visible && tens.Visible && timer.Offset == (128, 32) && tens.Offset == (120, 32), "HUD positions");
+        Check(tens.Alive && timer.Visible && tens.Visible && timer.Offset == (128, 31) && tens.Offset == (120, 31), "HUD positions");
         var address = typeof(Entity).GetProperty("CameraEventSlotAddress",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var unitsSlot = (ushort)address.GetValue(timer)!;
