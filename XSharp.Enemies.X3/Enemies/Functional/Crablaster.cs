@@ -53,7 +53,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
     private int timer, stage, steps, rest, releaseTicks;
     public int AnimationTicks => OriginalAnimation.Remaining;
     public int AttackTicks => timer;
-    public int ActionCode => (int)phase * 2;
+    // $07:B74F / $07:B753 replace the active action on entry to routine 04.
+    public int ActionCode => pendingDeath ? 0 : retiring ? 2 : (int)phase * 2;
     internal bool ExtendedDischarge => stage == 3;
     private bool shifted, pendingDeath, retiring;
     internal bool Retiring => retiring;
@@ -278,6 +279,9 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
     {
         base.OnTakeDamagePost(attacker, damage);
         if (damage <= 0) return;
+        // $07:B733 and $07:B73F both branch before $07:B743 clears the palette.
+        if (Health <= 0 || !ShellBroken && Health < 5)
+            ClearHitFlash();
         if (Health <= 0)
         {
             // $07:B74F queues routine 04. $07:B7CB runs on the next update.

@@ -51,12 +51,7 @@ public abstract partial class Enemy : Sprite
     {
         Engine.TrackCrystalHunterCapture(controller);
         // Capture retains the current pose and visibility. Do not freeze the temporary damage flash into the crystal.
-        if (flashing && lastPaletteName != null)
-        {
-            PaletteName = lastPaletteName;
-            lastPaletteName = null;
-            flashing = false;
-        }
+        ClearHitFlash();
     }
     private static readonly ConcurrentDictionary<Type, OriginalGame> defaultSoundGames = new();
     public virtual OriginalGame SoundGame => GetDefaultSoundGame(GetType());
@@ -229,12 +224,7 @@ public abstract partial class Enemy : Sprite
 
     protected override bool OnPreThink()
     {
-        if (flashing && lastPaletteName != null)
-        {
-            flashing = false;
-            PaletteName = lastPaletteName;
-            lastPaletteName = null;
-        }
+        ClearHitFlash();
 
         return base.OnPreThink();
     }
@@ -272,6 +262,16 @@ public abstract partial class Enemy : Sprite
         lastPaletteName = PaletteName;
         flashing = true;
         PaletteName = "flashingPalette";
+    }
+
+    protected void ClearHitFlash()
+    {
+        if (!flashing || lastPaletteName == null)
+            return;
+
+        flashing = false;
+        PaletteName = lastPaletteName;
+        lastPaletteName = null;
     }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
@@ -449,12 +449,7 @@ public abstract partial class Enemy : Sprite
     {
         Parasite = null;
         ReleaseGravityWell();
-        if (flashing && lastPaletteName != null)
-        {
-            flashing = false;
-            PaletteName = lastPaletteName;
-            lastPaletteName = null;
-        }
+        ClearHitFlash();
 
         base.OnDeath();
     }
