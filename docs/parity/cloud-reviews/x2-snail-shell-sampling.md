@@ -93,7 +93,38 @@ The [paired check](../../../tools/parity/test_x2_snail_emergence.py)
 takes `XSHARP_TEST_X2_SNAIL_ENTRY` pointing at the private parent of
 `normal/` and `paused/`, and `XSHARP_TEST_ROM_X2` for the worker and OAM
 checks. Use `python3 -B -m unittest test_x2_snail_emergence test_native_obj_order`
-in `tools/parity`. The test pins the video and domain digests. This is
-evidence for this route only. A different preceding stage or a rematch
-may have another last transfer at that address. The initial selector alone
-cannot prove the history of the tile.
+in `tools/parity`. The test pins the video and domain digests. The initial
+selector alone cannot prove the history of the tile.
+
+## Same emergence in the cold rematch
+
+Keep the same cold input through display 1150. Release all buttons after
+that. At the two selector instructions above, write stage 12 on 902 and
+checkpoint 7 on 920. Two muted, normal-speed runs on BSNES, one paused
+between consecutive advances, produced identical results for 2,400 video
+buffers, all five domain hashes on each display, the selector, tile and
+actor observations and 220 saved memory slices. Each run reported two
+X11 BadMatch messages, zero waterbox mismatches and no lost buffers.
+
+On 1741 the body publishes group 46 pose 19 at (208,1193) relative to
+camera (0,1024). Display 1742 uses the same 21 OAM entries and resident
+`$F6` tile as the first arena. Both bodies have their screen origin at
+(208,169). The difference at the bottom comes from the foreground.
+
+| Display | Lowest sprite row | BG1 at screen X 207, 208 and 209 | Opaque body pixels visible |
+| --- | --- | --- | ---: |
+| Stage 6, 2293 | 191 | `$5200` then `$1200`, low priority | 1,149 |
+| Stage 12, 1742 | 191 | `$2841`, high priority in both cells | 1,146 |
+
+The camera projection and the BG1 sampler use different Y conventions.
+The screen sample at Y 191 reads the map at Y 192 plus the submitted
+vertical scroll. In the rematch, the three last pixels show RGB
+(41,41,66) from BG1 instead of palette index 207 of OBJ priority 2.
+The regression checks every RGB value in the actor's 1,149 occupied
+pixels against the layered result, separately for both rooms. Moving
+the whole body would displace pixels that already agree.
+
+Use `XSHARP_TEST_X2_SNAIL_REMATCH` for the second private capture root.
+The two environment variables are independent. These controlled entries
+both retain the transfer made on 631. They do not establish which tile
+survives a different route through preceding rooms.
