@@ -1,4 +1,6 @@
+using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -8,10 +10,18 @@ namespace XSharp.Enemies.X2;
 /// screen. Only its no-attachment lifetime is restored. Active gravity
 /// writes require the independent $1F60 latch and are not emulated here.
 /// </summary>
-public sealed class X2RightodObserver : Entity
+public sealed class X2RightodObserver : Entity, IX2CameraEffectPlacement
 {
+    internal static Entity PlaceNative(BaseEngine engine, Vector origin)
+    {
+        if (engine.UseOriginalObjectSlots) X2EnemyFactories.EnsureDispatcher(engine);
+        var actor = engine.Entities.Create<X2RightodObserver>(new { Origin = origin }).Target;
+        actor.Place(false);
+        return actor;
+    }
+
     public override bool UpdateAfterCamera => true;
-    public override int ControllerPriority => 200 + (CameraEventSlotAddress - 0x1818) / 32;
+    public override int ControllerPriority => CameraEventSlotAddress == 0 ? 200 : 200 + (CameraEventSlotAddress - 0x1818) / 32;
     protected override bool ContactsEnabledByDefault => false;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
@@ -31,17 +41,38 @@ public sealed class X2RightodObserver : Entity
 }
 
 /// <summary>X2 USA $02:C866. The non-drawing wait precedes targeting and strike movement.</summary>
-public sealed class X2RightodLightning : Entity
+public sealed class X2RightodLightning : Entity, ICameraEnemyMarker
 {
     private ushort nativeSlot;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool pendingSetup;
+    bool ICameraEnemyMarker.RequiresEnemySlot => true;
+    bool ICameraEnemyMarker.HasPendingEnemySlot => nativeSlot != 0;
     internal byte Step { get; private set; }
     internal byte Remaining { get; private set; }
     internal bool Skipped { get; private set; }
     internal bool WaitKnown { get; private set; }
 
+    internal static Entity PlaceNative(BaseEngine engine, Vector origin)
+    {
+        if (engine.UseOriginalObjectSlots) X2EnemyFactories.EnsureDispatcher(engine);
+        var actor = engine.Entities.Create<X2RightodLightning>(new { Origin = origin }).Target;
+        actor.pendingSetup = true;
+        actor.Place(false);
+        return actor;
+    }
+
+    internal void Reserve(SnesObjectSlot slot)
+    {
+        nativeSlot = slot.Address;
+        Origin = slot.ApplyFractions(Origin);
+        pendingSetup = true;
+        WaitKnown = false;
+    }
+
     internal void Restore(ushort slot, byte step, byte remaining, bool skipped)
     {
         nativeSlot = slot;
+        pendingSetup = false;
         Step = step;
         Remaining = remaining;
         Skipped = skipped;
@@ -50,6 +81,13 @@ public sealed class X2RightodLightning : Entity
 
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => nativeSlot == 0 ? 0 : (nativeSlot - 0xD18) / 64;
+
+    protected override void OnDeath()
+    {
+        base.OnDeath();
+        nativeSlot = 0;
+    }
+
     protected override bool ContactsEnabledByDefault => false;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
@@ -71,7 +109,17 @@ public sealed class X2RightodLightning : Entity
             return;
         }
         Skipped = x >= 0x1500;
-        if (Skipped || !WaitKnown) return;
+        if (Skipped) return;
+        if (pendingSetup)
+        {
+            // $02:C87F only selects the main handler. $C8BA owns the
+            // following visit, even when a skipped column delayed setup.
+            pendingSetup = false;
+            Step = 0;
+            WaitKnown = true;
+            return;
+        }
+        if (!WaitKnown) return;
 
         if (Step == 0)
         {

@@ -29,14 +29,17 @@ public sealed partial class X2ActorDispatcher : IX2VolcanoControllerImporter
             alarm.Reserve(record);
             return true;
         }
-        if (marker is not X2VolcanoTransfer transfer)
+        if (marker is not (X2VolcanoTransfer or X2RightodLightning))
             return AdmitRabbitMarker(engine, marker);
         var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
         dispatcher.PrepareEarlyPools();
-        if (!dispatcher.enemySlots.TryAllocate(transfer.Index, out var slot))
+        if (!dispatcher.enemySlots.TryAllocate(marker.Index, out var slot))
             return false;
-        transfer.Reserve(slot);
-        transfer.DeathEvent += dispatcher.ReleaseCameraEnemy;
+        if (marker is X2VolcanoTransfer transfer)
+            transfer.Reserve(slot);
+        else
+            ((X2RightodLightning)marker).Reserve(slot);
+        marker.DeathEvent += dispatcher.ReleaseCameraEnemy;
         return true;
     }
 

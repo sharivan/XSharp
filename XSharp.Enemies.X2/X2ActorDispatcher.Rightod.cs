@@ -30,16 +30,30 @@ public sealed partial class X2ActorDispatcher : IX2RightodControllerImporter
             FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadInt16LittleEndian(value[1..]), value[0]);
         static Vector RecycledOrigin(ReadOnlySpan<byte> slot) => (Retained(slot[4..]), Retained(slot[7..]));
 
+        // The original stage has one placement of each kind. An older
+        // map may lack both. Do not create a second copy of a live marker
+        // or import a timer into a marker moved by the author.
+        T? Pending<T>(Vector position) where T : Entity, new()
+        {
+            T? existing = null;
+            foreach (var actor in Engine.Entities.OfType<T>())
+            {
+                if (existing != null || actor.Alive || actor.Spawning || actor.MarkedToRemove ||
+                    !actor.SpawnOnNear || actor.Origin.RoundToFloor() != position.RoundToFloor()) return null;
+                existing = actor;
+            }
+            if (existing != null) return existing;
+            return Engine.Entities.Count < Consts.MAX_ENTITIES ? Engine.Entities.Create<T>().Target : null;
+        }
+
         ushort observer = Unique(ram, 0x1818, 0x1D18, 32, 0x21);
-        if (observer != 0 && ram[observer + 1] == 1 && ram[0x1F60] == 0 &&
-            Engine.Entities.Count < Consts.MAX_ENTITIES)
+        if (observer != 0 && ram[observer + 1] == 1 && ram[0x1F60] == 0)
         {
             var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+            var slot = ram.Slice(observer, 32);
             if (small.Pool.UsesNativeSlots && small.Pool.IsVacant((observer - 0x1818) / 32) &&
-                Engine.Entities.Count < Consts.MAX_ENTITIES)
+                Pending<X2RightodObserver>(RecycledOrigin(slot)) is { } actor)
             {
-                var slot = ram.Slice(observer, 32);
-                var actor = Engine.Entities.Create<X2RightodObserver>().Target;
                 if (!small.TryRestoreUntilDeath(actor, observer, slot))
                     throw new InvalidOperationException("Rightod observer allocation changed during import.");
                 actor.Origin = RecycledOrigin(slot);
@@ -48,7 +62,7 @@ public sealed partial class X2ActorDispatcher : IX2RightodControllerImporter
         }
 
         ushort lightning = Unique(ram, 0xD18, 0x10D8, 64, 0x2B);
-        if (lightning == 0 || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        if (lightning == 0) return;
         var record = ram.Slice(lightning, 64);
         // $02:C87F writes this descriptor. Import only the reviewed wait.
         if (record[1] != 2 || record[2] != 0 || record[3] is not (0 or 2) ||
@@ -56,9 +70,9 @@ public sealed partial class X2ActorDispatcher : IX2RightodControllerImporter
             record[0x37] > 1 || BinaryPrimitives.ReadUInt16LittleEndian(record[0x20..]) != 0xCD6A)
             return;
         PrepareEarlyPools();
-        if (!enemySlots.UsesNativeSlots || !enemySlots.IsVacant((lightning - 0xD18) / 64))
+        if (!enemySlots.UsesNativeSlots || !enemySlots.IsVacant((lightning - 0xD18) / 64) ||
+            Pending<X2RightodLightning>(RecycledOrigin(record)) is not { } bolt)
             return;
-        var bolt = Engine.Entities.Create<X2RightodLightning>().Target;
         if (!enemySlots.TryRestoreOwner(bolt.Index, lightning, record))
             throw new InvalidOperationException("Rightod lightning allocation changed during import.");
         bolt.Origin = RecycledOrigin(record);

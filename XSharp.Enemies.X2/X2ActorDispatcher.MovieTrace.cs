@@ -89,6 +89,8 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                 };
                 break;
             case X2RightodLightning lightning when ownedSlots != null:
+                pool = "enemy";
+                dispatch = 0x2B;
                 controller = new
                 {
                     step = lightning.WaitKnown ? lightning.Step : (byte?)null,

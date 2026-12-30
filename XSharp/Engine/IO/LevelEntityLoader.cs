@@ -196,6 +196,7 @@ internal static class LevelEntityLoader
         var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
         var x2CapsuleMarkers = new List<Vector>();
         var volcanoTransfers = new HashSet<Vector>();
+        var spongeLightning = new HashSet<Vector>();
         Vector? ostrichSand = null;
         Vector? legacyBlend = null;
         int blendOrder = -1;
@@ -307,6 +308,19 @@ internal static class LevelEntityLoader
                     var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
                     string factory = type == 0 ? "logic_sinking_ship" : "logic_whirlpool";
                     result.Add(engine => engine.Content.TryCreateEntity(factory, engine, marker, out _));
+                    continue;
+                }
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 2 &&
+                    (type, record.GetProperty("id").GetInt32()) is (1, 0x21) or (3, 0x2B) &&
+                    record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    // The small observer has no exported original_object.
+                    // Keep the lightning next to the orb in enemy order.
+                    if (type == 1)
+                        result.Add(engine => engine.Content.TryCreateEntity("logic_x2_rightod_observer", engine, marker, out _));
+                    else
+                        spongeLightning.Add(marker);
                     continue;
                 }
                 if (type == 3 && package.Game == Content.OriginalGame.X2 && package.Stage == 4 &&
@@ -616,6 +630,8 @@ internal static class LevelEntityLoader
                 // Preserve the exported camera order. This stage program has no enemy sprite.
                 bool volcanoTransfer = id == 2 && subtype == 4 && (sourceGame == null || sourceGame == Content.OriginalGame.X2) &&
                     volcanoTransfers.Contains(position);
+                bool lightning = id == 0x2B && subtype == 0 && (sourceGame == null || sourceGame == Content.OriginalGame.X2) &&
+                    spongeLightning.Remove(position);
                 result.Add(engine =>
                 {
                     if ((!sourceGame.HasValue || sourceGame == engine.CurrentGame) && !engine.StageObjectEnabled(id))
@@ -624,6 +640,9 @@ internal static class LevelEntityLoader
                     if (volcanoTransfer && engine.CurrentGame == Content.OriginalGame.X2 &&
                         engine.Content.TryCreateEntity("logic_x2_volcano_transfer", engine, position, out var transfer))
                         actor = transfer;
+                    else if (lightning && engine.CurrentGame == Content.OriginalGame.X2 &&
+                        engine.Content.TryCreateEntity("logic_x2_rightod_lightning", engine, position, out var bolt))
+                        actor = bolt;
                     else if (sourceGame.HasValue)
                     {
                         if (!engine.Content.TryCreate(sourceGame.Value, id, engine, subtype, position, out var native))
