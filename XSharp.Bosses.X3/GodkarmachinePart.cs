@@ -157,8 +157,19 @@ public sealed class GodkarmachinePart : Enemy
         if (Returning)
         {
             Velocity = (2, 0);
-            PlaceWithoutCollision(Origin + Velocity);
-            if (Origin.X >= body.Origin.X) Kill();
+            // $32:F59B and $32:F644 advance X first. $08:B170 then
+            // corrects the low Y byte directly, leaving the stored speed alone.
+            var next = Origin + Velocity;
+            int y = next.Y.Floor() & 0xFF;
+            int dy = y - (body.Origin.Y.Floor() & 0xFF);
+            if (System.Math.Abs(dy) >= 4)
+            {
+                int step = (dy & 0x80) != 0 ? 1 : -1;
+                next += (0, ((y + step) & 0xFF) - y);
+            }
+            PlaceWithoutCollision(next);
+            if (System.Math.Abs((next.X.Floor() & 0xFF) - (body.Origin.X.Floor() & 0xFF)) < 8)
+                Kill();
             return;
         }
         if (Ready) return;
@@ -180,7 +191,11 @@ public sealed class GodkarmachinePart : Enemy
                     Velocity = new(0, FixedSingle.FromSubpixels(-32));
                     timer = 40;
                 }
-                else if (point.X <= 24) Ready = true;
+                else if (point.X <= 24)
+                {
+                    Ready = true;
+                    Velocity = (2, Velocity.Y);
+                }
                 else if (point.Y <= 16 || point.Y >= 176) Velocity = (-4, 0);
                 else Aim();
                 break;
@@ -219,6 +234,7 @@ public sealed class GodkarmachinePart : Enemy
                 else if (point.X <= 24)
                 {
                     player.ReleaseCaptureIntoFall(body);
+                    Velocity = (2, 0);
                     Returning = true;
                 }
                 else if (!body.Holding && X3BusterControl.Intersects(Hitbox, player.Hitbox)) Hurt(player, 6);

@@ -1,6 +1,7 @@
 using XSharp.Bosses.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Math.Fixed.Geometry;
@@ -57,5 +58,107 @@ public sealed class X3FusionStageTests
         Assert.Equal(32, boss.Control.Fill);
         Assert.Equal(new byte[] { 0x17, 0x22 }, songs);
         return boss;
+    }
+
+    [Theory]
+    [InlineData(74)]
+    [InlineData(175)]
+    public void BothHandsCorrectHeightOnReturnAndDockWithinEightPixels(int playerY)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        game.PlayerGodMode = true;
+        game.Player.NoClip = true;
+        game.Player.Origin = boss.Room + (48, playerY);
+        game.RNG.UpdateSeed(1); // Select hook, then punch.
+        GodkarmachinePart[] Hands() => game.Entities.OfType<GodkarmachinePart>()
+            .Where(h => h.Alive && !h.MarkedToRemove).ToArray();
+
+        for (int t = 0; t < 330 && Hands().Count(h => h.Returning) != 2; t++) stage.Tick();
+        var hands = Hands();
+        Assert.Equal(2, hands.Length);
+        Assert.All(hands, h => Assert.True(h.Returning));
+        var palm = hands.Single(h => System.Math.Abs((h.Origin.Y - boss.Origin.Y).Floor()) > 8);
+        Assert.Equal(playerY < 138, palm.Origin.Y < boss.Origin.Y);
+        int corrections = 0;
+        for (int t = 0; t < 80 && Hands().Length != 0; t++)
+        {
+            var previous = Hands().Select(h => (Hand: h, h.Origin)).ToArray();
+            stage.Tick();
+            foreach (var (hand, origin) in previous)
+            {
+                int dy = boss.Origin.Y.Floor() - origin.Y.Floor();
+                int correction = System.Math.Abs(dy) >= 4 ? System.Math.Sign(dy) : 0;
+                var expected = origin + (2, correction);
+                if (System.Math.Abs(expected.X.Floor() - boss.Origin.X.Floor()) < 8)
+                    Assert.True(!hand.Alive || hand.MarkedToRemove);
+                else
+                {
+                    Assert.True(hand.Alive);
+                    Assert.Equal(expected, hand.Origin);
+                    Assert.Equal(new Vector(2, 0), hand.Velocity);
+                    if (hand == palm && correction != 0) corrections++;
+                }
+            }
+        }
+        // The latch depends on X alone, even when the palm started too high to align.
+        Assert.True(corrections > 0);
+        Assert.Empty(Hands());
+        stage.Tick();
+        Assert.Equal(FusionPhase.Idle, boss.Control.Phase);
+    }
+
+    [Theory]
+    [InlineData(78)]
+    [InlineData(175)]
+    public void WallSplitKeepsBothWavesAlongTheWallUntilFloorAndCeiling(int playerY)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        game.PlayerGodMode = true;
+        game.Player.NoClip = true;
+        game.Player.Origin = boss.Room + (48, playerY);
+        game.RNG.UpdateSeed(0); // Single cannon volley.
+        GodkarmachineShot[] Shots() => game.Entities.OfType<GodkarmachineShot>()
+            .Where(s => s.Alive && !s.MarkedToRemove).ToArray();
+        for (int t = 0; t < 180 && !Shots().Any(s => s.HitResponse == HitResponse.IGNORE); t++) stage.Tick();
+        var wave = Assert.Single(Shots());
+        var impact = wave.Origin;
+        Assert.Equal(32, (impact - boss.Room).X.Floor());
+        Assert.Equal(playerY < 138, (impact - boss.Room).Y.Floor() < 138);
+        Assert.Equal(HitResponse.IGNORE, wave.HitResponse);
+        for (int t = 0; t < 16 && Shots().Length != 2; t++) stage.Tick();
+        var pair = Shots().OrderBy(s => s.Velocity.Y.Floor()).ToArray();
+        Assert.Equal(2, pair.Length);
+        Assert.All(pair, shot => Assert.Equal(impact, shot.Origin));
+        Assert.DoesNotContain(wave, pair);
+        Assert.Equal(new Vector(0, -4), pair[0].Velocity);
+        Assert.Equal(new Vector(0, 4), pair[1].Velocity);
+        Assert.False(pair[0].CurrentAnimation.Flipped);
+        Assert.True(pair[1].CurrentAnimation.Flipped);
+        for (int n = 0; n < 6; n++)
+        {
+            var top = pair[0].Origin;
+            var bottom = pair[1].Origin;
+            Assert.Equal(impact.X, top.X);
+            Assert.Equal(impact.X, bottom.X);
+            Assert.True(top.Y <= impact.Y && bottom.Y >= impact.Y);
+            stage.Tick();
+            Assert.Equal(top - (0, 4), pair[0].Origin);
+            Assert.Equal(bottom + (0, 4), pair[1].Origin);
+        }
+        var ends = new HashSet<int>();
+        for (int n = 0; n < 52 && Shots().Length != 0; n++)
+        {
+            foreach (var shot in Shots())
+                if (shot.HitResponse == HitResponse.IGNORE) ends.Add((shot.Origin - boss.Room).Y.Floor());
+            stage.Tick();
+        }
+        Assert.Equal(2, ends.Count);
+        Assert.InRange(ends.Min(), 8, 48);
+        Assert.InRange(ends.Max(), 175, 191);
+        Assert.Empty(Shots());
     }
 }

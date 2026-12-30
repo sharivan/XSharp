@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -54,7 +55,9 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
     {
         base.OnSpawn();
         CheckCollisionWithSolidSprites = CheckTouchingEntities = KillOnOffscreen = false;
-        CheckCollisionWithWorld = kind <= FusionShot.Down;
+        CheckCollisionWithWorld = false;
+        age = 0;
+        dissipating = false;
         HitResponse = HitResponse.ACCEPT;
         angle = kind == FusionShot.Left ? 24 : 8;
         ContactDamage = kind switch { FusionShot.Wave => 8, FusionShot.Up or FusionShot.Down => 6, _ => 15 };
@@ -78,7 +81,10 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
 
     protected override void DoPhysics() { }
     protected override void DropItems() { }
-    protected override Box GetCollisionBox() => GetHitbox();
+    // $06:EE27 has two records. The damage box extends two pixels
+    // into the wall. Only the second record ($EE2C) probes the terrain.
+    protected override Box GetCollisionBox() => kind is FusionShot.Up or FusionShot.Down
+        ? new(-16, -8, 32, 16) : GetHitbox();
     protected override Box GetHitbox() => kind switch
     {
         FusionShot.Wave => new(-16, -24, 32, 48),
@@ -102,8 +108,10 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
             {
                 if (kind == FusionShot.Wave)
                 {
-                    Fire(body, FusionShot.Up, Origin);
+                    // $08:9B4A copies -$400 to native Y first (down).
+                    // Each attempt owns a slot, so the order matters.
                     Fire(body, FusionShot.Down, Origin);
+                    Fire(body, FusionShot.Up, Origin);
                     body.Cue(0x4E);
                 }
                 Kill();
@@ -128,12 +136,16 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
                     else if (age >= 91) Velocity = X3BossProjectiles.DirectionVector(angle);
                 }
             }
-            else
+            else if (kind == FusionShot.Wave || age++ != 0)
             {
-                PlaceWithoutCollision(Origin + Velocity);
-                if (kind == FusionShot.Wave ? BlockedLeft : kind == FusionShot.Up ? BlockedUp : Landed)
+                // $08:9B79 spends the first split visit installing sequence
+                // $0C. Subsequent visits test only the axis of travel.
+                bool horizontal = kind == FusionShot.Wave;
+                var contact = X3ProjectileTerrain.ProbeBothAxes(Engine.World.ForegroundLayout,
+                    Origin, Velocity, GetCollisionBox(), horizontal ? 4 : 0);
+                PlaceWithoutCollision(contact.Position);
+                if ((contact.Flags & (horizontal ? 3 : 12)) != 0)
                 {
-                    Velocity = Vector.NULL_VECTOR;
                     dissipating = true;
                     HitResponse = HitResponse.IGNORE;
                     Select(11);
@@ -147,6 +159,7 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
         }
         animation.Advance(0x3F0000, Godkarmachine.Read);
         SetCurrentAnimationByName("Original", animation.Frame);
+        CurrentAnimation.Flipped = kind == FusionShot.Down;
         Animating = false;
     }
 }
