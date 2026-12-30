@@ -344,7 +344,7 @@ public sealed partial class X2NormalStageTasks
                 occupiedTriggers ^= (ushort) (1 << actor.Slot);
                 continue;
             }
-            triggers[retained++] = actor with { Routine = 2, Side = visit.Side };
+            triggers[retained++] = visit.Retain(actor);
         }
         if (retained != triggers.Length) Array.Resize(ref triggers, retained);
         // $DC50 runs after this pass's $D05E. Dispatch new actors only

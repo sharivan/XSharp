@@ -8,7 +8,22 @@ public readonly record struct X2TriggerView(byte Stage, ushort PlayerX, ushort P
 public readonly record struct X2GraphicsTrigger(byte Id, byte Packed, byte Routine, byte Side,
     ushort X, ushort Y, bool Linked, ushort PlacementAddress = 0, byte Slot = byte.MaxValue);
 public readonly record struct X2GraphicsTriggerVisit(int IntrinsicMasterCycles, bool Retired, byte Side = 0,
-    byte? LoadSet = null, byte? Palette = null, int BoundWrites = 0);
+    byte? LoadSet = null, byte? Palette = null, int BoundWrites = 0)
+{
+    // The camera event aliases +4..+9 with a ROM pointer and two bounds.
+    // Expose the three words even on retirement, before slot reuse.
+    internal (ushort Pointer, ushort Far, ushort Near)? CameraScratch { get; init; }
+
+    internal X2GraphicsTrigger Retain(X2GraphicsTrigger actor)
+    {
+        if (Retired) throw new InvalidOperationException("A retired trigger has no next visit.");
+        if (CameraScratch is not { } words)
+            return actor with { Routine = 2, Side = Side };
+        // The shared marker view reads integer positions at +5 and +8.
+        ushort x = unchecked((ushort) ((words.Pointer >> 8) | words.Far << 8));
+        return actor with { Routine = 2, X = x, Y = words.Near };
+    }
+}
 
 /// <summary>
 /// Optional X2 USA camera-lock and streamed graphics work. Input is the live
@@ -126,13 +141,20 @@ public static class X2GraphicsTriggerWorkPlanner
         // $EB99 tests the rectangle against each expanded camera axis.
         clocks += 252;
         bool retired = Outside(view.CameraX, left, right, ref clocks);
+        // $EBA2/$EBA8 always write the expanded X limits. $EBC5/$EBCB
+        // replace both only when the horizontal test reaches the Y axis.
+        int axis = retired ? view.CameraX : view.CameraY;
         if (!retired)
         {
             clocks += 192;
             retired = Outside(view.CameraY, top, bottom, ref clocks);
         }
         clocks += retired ? 126 + Clear(actor.Linked) : 64;
-        return new(clocks, retired, BoundWrites: writes);
+        return new(clocks, retired, BoundWrites: writes)
+        {
+            CameraScratch = ((ushort) (0x8000 + gate), unchecked((ushort) (axis + 320)),
+                unchecked((ushort) (axis - 64)))
+        };
     }
 
     private static int Gate(X2GraphicsTrigger actor, byte stage, ReadOnlySpan<byte> bank)

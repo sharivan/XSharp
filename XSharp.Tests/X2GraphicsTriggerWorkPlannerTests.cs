@@ -16,6 +16,8 @@ public sealed class X2GraphicsTriggerWorkPlannerTests
             X2GraphicsTriggerWorkPlanner.Visit(trigger, new(2, x, 100, 0, 0), [], []);
         var first = Visit(99);
         Assert.Equal(2, first.Side);
+        Assert.Null(first.CameraScratch);
+        Assert.Equal(trigger with { Routine = 2, Side = 2 }, first.Retain(trigger));
         Assert.Null(first.LoadSet);
         trigger = trigger with { Routine = 2, Side = first.Side };
         var forward = Visit(100);
@@ -44,6 +46,17 @@ public sealed class X2GraphicsTriggerWorkPlannerTests
             X2GraphicsTriggerWorkPlanner.Visit(trigger, new(0, x, 60, camera, 0), data, []);
         var inside = Visit(100, 0);
         Assert.Equal(2, inside.BoundWrites);
+        Assert.Equal(((ushort) 0x8200, (ushort) 320, (ushort) 0xFFC0), inside.CameraScratch!.Value);
+        Assert.Equal(trigger with { X = 0x4082, Y = 0xFFC0 }, inside.Retain(trigger));
+        var first = trigger with { Routine = 0, X = 100, Y = 60 };
+        var shifted = X2GraphicsTriggerWorkPlanner.Visit(first, new(0, 100, 60, 0, 64), data, []);
+        Assert.Equal(trigger with { X = 0x8082, Y = 0 }, shifted.Retain(first));
+        var horizontal = Visit(120, 185);
+        Assert.Equal(((ushort) 0x8200, (ushort) 505, (ushort) 121), horizontal.CameraScratch!.Value);
+        Assert.Throws<InvalidOperationException>(() => horizontal.Retain(trigger));
+        var vertical = X2GraphicsTriggerWorkPlanner.Visit(trigger, new(0, 100, 60, 0, 155), data, []);
+        Assert.True(vertical.Retired);
+        Assert.Equal(((ushort) 0x8200, (ushort) 475, (ushort) 91), vertical.CameraScratch!.Value);
         Assert.Equal(0, Visit(120, 0).BoundWrites);
         Assert.False(Visit(120, 184).Retired);
         Assert.True(Visit(120, 185).Retired);
@@ -92,7 +105,17 @@ public sealed class X2GraphicsTriggerWorkPlannerTests
                 visits.Add(result);
                 bool retained = current[slot] != 0 && current[slot + 10] == trigger.Id && current[slot + 11] == trigger.Packed;
                 Assert.Equal(!result.Retired, retained);
-                if (trigger.Id == 0) locks++;
+                if (trigger.Id == 0)
+                {
+                    locks++;
+                    if (retained)
+                    {
+                        Assert.Equal((Read(current, slot + 4), Read(current, slot + 6), Read(current, slot + 8)),
+                            result.CameraScratch!.Value);
+                        var next = result.Retain(trigger);
+                        Assert.Equal((Read(current, slot + 5), Read(current, slot + 8)), (next.X, next.Y));
+                    }
+                }
                 else
                 {
                     splitters++;

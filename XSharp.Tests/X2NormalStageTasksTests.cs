@@ -184,7 +184,6 @@ public sealed class X2NormalStageTasksTests
                 Assert.Equal(memory[a + 11], trigger.Packed);
                 Assert.Equal(Word(a + 12), trigger.PlacementAddress);
                 Assert.Equal(Word(a + 12) != 0, trigger.Linked);
-                if (trigger.Id == 0 && trigger.Routine != 0) continue; // Camera locks reuse +5 and +8 as scratch.
                 Assert.Equal(memory[a + 2], trigger.Side);
                 Assert.Equal(Word(a + 5), trigger.X);
                 Assert.Equal(Word(a + 8), trigger.Y);
