@@ -104,3 +104,43 @@ The packaged-room test requires the hatch and both boss banks.
 The tests use a device-free sound sink. A desktop graphics review needs
 BSNESv115+ in BizHawk at normal speed, no skipped frames, 256 × 224 and
 8:7 display. Keep the local recordings and captures outside the repository.
+
+## Two command 08 lists and the BG3 map
+
+The two records from `$05:A216` refer to X3 headers 0 and 4 in the
+[CX4 input directory](native-cx4-inputs/README.md#x3). The first list
+clears the 2,304-byte tile area, then draws 114 segments. The second
+keeps the pixels and adds 31 segments. A continuation reuses the end
+of the previous segment in the same list. Both use the same rotation
+about Y, scale and depth origin. A zero rotation still multiplies by
+65,535 and shifts right by 16. Moving that rounding step changes the
+result. The minor line step multiplies by a **truncated** reciprocal.
+
+The [command tests](../../tools/parity/test_x3_sigma_wireframe.py)
+use the private X3 image and CX4 data ROM. The host publishes the two
+lists and the device executes each pair synchronously. The test varies
+the rotation and scale to cover 112 growth steps, 15 more rotations at
+full size, and 113 sizes at angle zero. For each of the 240 inputs, the
+[managed test](../../XSharp.Tests/Cx4WireframeTests.cs) compares the
+combined digest of both tile states, including the first before the
+additional lines are drawn. No frame or point arrays are stored here.
+
+| Routine | Observed work |
+| --- | --- |
+| `$00:A4BD` | Fill both pages with character `$0200`. Place tiles 0 through 143 with high priority in the top-left 12 × 12 cells. |
+| `$00:872F` | Commands `$A2` and `$A4` request 2,048 bytes each from `$7F:D000` and `$7F:D800` to VRAM words `$0800` and `$0C00`. |
+| `$05:A28B` | Write the same word to the three visible BG3 colors. |
+| `$08:8388` | Consume the transfer request at `$1F67` and copy 2,304 bytes from `$00:6300` to VRAM word zero. |
+| `$02:DAE7` | Write 48 minus each screen coordinate to `$BD,$BF`. Enable BG3 at `$C1` when in range. |
+
+`$05:A037` sets mode 1 with BG3 priority. `$08:80E6` writes the scroll
+and mode to `$2111,$2112,$2105`. The 96 × 96 page is separate from
+the ascending BG2 scenery and from the enemy OBJ queue. These checks
+do not establish live transfer latency or prove the final composite.
+The build reads the two lists and palette only from the local image.
+
+To repeat the device comparison with both fixture variables set, run
+
+```sh
+python -B tools/parity/test_x3_sigma_wireframe.py
+```
