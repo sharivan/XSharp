@@ -76,6 +76,15 @@ public partial class DX9Engine : BaseEngine
         DrawTextureCore((-0.5, -0.5, StageSize.X, StageSize.Y), texture, null, false, snesBrightnessShader);
     }
 
+    protected override bool SupportsSnesFixedWhite => true;
+    protected override void DrawSnesFixedWhite(ITexture texture, byte level)
+    {
+        snesWhiteShader.Function.ConstantTable.SetValue(Device, snesWhiteHandle, (float)level);
+        // The next layer can immediately reuse the same texture as a render target.
+        try { DrawTextureCore((-0.5, -0.5, StageSize.X, StageSize.Y), texture, null, false, snesWhiteShader); }
+        finally { Device.SetTexture(0, null); }
+    }
+
     private XSharp.ConsoleUI.DesktopConsoleHost consoleHost;
     new public static DX9Engine Engine => (DX9Engine) BaseEngine.Engine;
 
@@ -92,6 +101,9 @@ public partial class DX9Engine : BaseEngine
     private PixelShader snesBrightnessShader;
     private ShaderBytecode snesBrightnessBytecode;
     private EffectHandle snesBrightnessHandle;
+    private PixelShader snesWhiteShader;
+    private ShaderBytecode snesWhiteBytecode;
+    private EffectHandle snesWhiteHandle;
 
     private DirectInput directInput;
 
@@ -186,10 +198,16 @@ public partial class DX9Engine : BaseEngine
 
         // Compile device resources during initialization, never on the first menu frame.
         using (var source = new StreamReader(typeof(DX9Engine).Assembly.GetManifestResourceStream("XSharpDX9.SnesBrightnessShader.hlsl")!))
-            snesBrightnessBytecode = ShaderBytecode.Compile(source.ReadToEnd(), "main", "ps_2_0", ShaderFlags.None);
+        {
+            string code = source.ReadToEnd();
+            snesBrightnessBytecode = ShaderBytecode.Compile(code, "main", "ps_2_0", ShaderFlags.None);
+            snesWhiteBytecode = ShaderBytecode.Compile(code, "addFixedWhite", "ps_2_0", ShaderFlags.None);
+        }
         // SharpDX retains Function for its constant table; it must outlive the shader.
         snesBrightnessShader = new PixelShader(device, snesBrightnessBytecode);
         snesBrightnessHandle = snesBrightnessShader.Function.ConstantTable.GetConstantByName(null, "brightness");
+        snesWhiteShader = new PixelShader(device, snesWhiteBytecode);
+        snesWhiteHandle = snesWhiteShader.Function.ConstantTable.GetConstantByName(null, "fixedWhite");
         InitializeVerticalScrollShader();
         InitializeWaterShader();
 
@@ -294,6 +312,8 @@ public partial class DX9Engine : BaseEngine
         DisposeResource(PaletteShader);
         DisposeResource(snesBrightnessShader);
         DisposeResource(snesBrightnessBytecode);
+        DisposeResource(snesWhiteShader);
+        DisposeResource(snesWhiteBytecode);
         DisposeResource(waterState);
         DisposeResource(waterShader);
         DisposeResource(waterBytecode);

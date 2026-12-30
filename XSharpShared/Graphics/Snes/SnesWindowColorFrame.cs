@@ -1,4 +1,6 @@
 using System;
+using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace XSharp.Graphics.Snes;
 
@@ -131,6 +133,62 @@ public sealed class SnesWindowColorFrame
         };
     }
 
+    /// <summary>The uniform X3 addition at $07:EF10. No window, clipping,
+    /// subscreen, half math or subtraction can affect any selected pixel.</summary>
+    public byte? FixedWhiteAddition(SnesColorLayer layer) =>
+        MainScreen == 0x13 && MainWindow == 0 && MathSelect == 0 && MathEnable == 0x37 &&
+        Red == Green && Red == Blue &&
+        layer is SnesColorLayer.Bg1 or SnesColorLayer.Bg2 or SnesColorLayer.ObjectHigh or SnesColorLayer.Backdrop
+            ? Red : null;
+
+    private static void AddFixedWhite(Span<int> pixels, byte level, bool premultiplied)
+    {
+        int i = 0;
+        if (Vector.IsHardwareAccelerated)
+        {
+            var packed = MemoryMarshal.Cast<int, uint>(pixels);
+            var add = new Vector<byte>(level);
+            var limit = new Vector<byte>(31);
+            var alpha = new Vector<uint>(0xFF000000);
+            var high = new Vector<uint>(0x00070707);
+            for (; i <= packed.Length - Vector<uint>.Count; i += Vector<uint>.Count)
+            {
+                var color = new Vector<uint>(packed[i..]);
+                var coverage = color & alpha;
+                if (coverage == Vector<uint>.Zero) continue;
+                var opaque = Vector.Equals(coverage, alpha);
+                if (Vector.BitwiseAnd(opaque, alpha) != coverage)
+                {
+                    for (int j = i; j < i + Vector<uint>.Count; j++) AddPixel(ref pixels[j]);
+                    continue;
+                }
+                // Five-bit sums cannot carry into the next byte. Clamp them
+                // independently and restore the top three bits in the low positions.
+                var five = Vector.AsVectorByte(color >> 3) & limit;
+                var sum = Vector.AsVectorUInt32(Vector.Min(five + add, limit));
+                var rgb = (sum << 3) | ((sum >> 2) & high);
+                Vector.ConditionalSelect(opaque, rgb | alpha, color).CopyTo(packed[i..]);
+            }
+        }
+        for (; i < pixels.Length; i++) AddPixel(ref pixels[i]);
+
+        void AddPixel(ref int pixel)
+        {
+            uint color = unchecked((uint)pixel);
+            int alpha = (int)(color >> 24);
+            if (alpha == 0) return;
+            int Channel(int shift)
+            {
+                int value = (int)(color >> shift & 255);
+                if (premultiplied && alpha != 255)
+                    value = System.Math.Min(255, (value * 255 + alpha / 2) / alpha);
+                int sum = System.Math.Min(31, (value >> 3) + level);
+                return sum << 3 | sum >> 2;
+            }
+            pixel = alpha << 24 | Channel(16) << 16 | Channel(8) << 8 | Channel(0);
+        }
+    }
+
     /// <summary>Transform a pass in place. Pixels read from an alpha render
     /// target are unpremultiplied before the next ordinary alpha-blended draw.</summary>
     public void Apply(Span<int> pixels, int width, int height, SnesColorLayer layer, bool premultiplied = true, int viewWidth = 0, int viewHeight = 0)
@@ -143,6 +201,11 @@ public sealed class SnesWindowColorFrame
             viewHeight = height;
         if (viewWidth <= 0 || viewHeight <= 0)
             throw new ArgumentException("Invalid world viewport extent.");
+        if (FixedWhiteAddition(layer) is byte white)
+        {
+            AddFixedWhite(pixels, white, premultiplied);
+            return;
+        }
         int source = layer switch
         {
             SnesColorLayer.ObjectLow or SnesColorLayer.ObjectHigh => 4,

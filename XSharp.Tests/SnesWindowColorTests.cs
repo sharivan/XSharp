@@ -5,6 +5,60 @@ namespace XSharp.Tests;
 
 public sealed class SnesWindowColorTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhiteFlashMatchesTheWindowPathForEveryChannelAndAlpha(bool premultiplied)
+    {
+        // Include opaque runs, mixed transparency, partially covered edges and a tail
+        // shorter than a vector. BG4 is absent, so its window forces the general path
+        // without changing any of the selected sources.
+        var fast = new SnesWindowColorFrame();
+        var reference = new SnesWindowColorFrame();
+        var window = new byte[448];
+        var source = new int[256 * 259 + 3];
+        for (int i = 0; i < source.Length; i++)
+        {
+            int alpha = i < 65536 ? i >> 8 : i < 65792 || (i & 1) == 0 ? 255 : 0;
+            source[i] = alpha << 24 | (i & 255) << 16 | ((i * 7) & 255) << 8 | (255 - (i & 255));
+        }
+        int[] expected = new int[source.Length], actual = new int[source.Length];
+        for (byte level = 0; level < 32; level++)
+        {
+            fast.Configure(0x13, 0, 0, 0, 0, 0, 0, 0, 0x37, level, level, level, window, window);
+            reference.Configure(0x13, 8, 0, 0, 0, 0, 0, 0, 0x37, level, level, level, window, window);
+            source.CopyTo(actual, 0);
+            source.CopyTo(expected, 0);
+            fast.Apply(actual, source.Length, 1, SnesColorLayer.ObjectHigh, premultiplied);
+            reference.Apply(expected, source.Length, 1, SnesColorLayer.ObjectHigh, premultiplied);
+            Assert.True(expected.AsSpan().SequenceEqual(actual), $"level {level}");
+        }
+    }
+
+    [Fact]
+    public void OnlyUniformUnmaskedAdditionCanBypassReadback()
+    {
+        var frame = new SnesWindowColorFrame();
+        var window = new byte[448];
+        byte? Filter(byte main = 0x13, byte mask = 0, byte select = 0, byte math = 0x37, byte green = 9)
+        {
+            frame.Configure(main, mask, 0, 0, 0, 0, 0, select, math, 9, green, 9, window, window);
+            return frame.FixedWhiteAddition(SnesColorLayer.Bg1);
+        }
+        Assert.Equal((byte)9, Filter());
+        foreach (var layer in new[] { SnesColorLayer.Bg2, SnesColorLayer.ObjectHigh, SnesColorLayer.Backdrop })
+            Assert.Equal((byte)9, frame.FixedWhiteAddition(layer));
+        foreach (var layer in new[] { SnesColorLayer.ObjectLow, SnesColorLayer.Bg3, SnesColorLayer.Bg4 })
+            Assert.Null(frame.FixedWhiteAddition(layer));
+        Assert.Null(Filter(main: 0x12));
+        Assert.Null(Filter(mask: 1));
+        Assert.Null(Filter(select: 2));
+        Assert.Null(Filter(select: 0x40));
+        Assert.Null(Filter(math: 0x77));
+        Assert.Null(Filter(math: 0xB7));
+        Assert.Null(Filter(green: 8));
+    }
+
     [Fact]
     public void AllWindowSelectorsAndBooleanOperationsMatchTruthTable()
     {

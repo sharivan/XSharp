@@ -37,7 +37,14 @@ public abstract partial class BaseEngine
         if (!ConfigureX2WorldColor() && !ConfigureX3StageFlash()) return false;
 
         // Only a window enabling bit 5 also adds to the uncovered backdrop.
-        if ((snesColor.MathEnable & 0x20) != 0)
+        if (backdrop.A == 255 && snesColor.FixedWhiteAddition(SnesColorLayer.Backdrop).HasValue)
+        {
+            // An opaque, uniform backdrop needs only one color calculation, even at 4x.
+            System.Span<int> sample = stackalloc int[] { backdrop.ToBgra() };
+            snesColor.Apply(sample, 1, 1, SnesColorLayer.Backdrop);
+            Clear(Color.FromBgra(sample[0]));
+        }
+        else if ((snesColor.MathEnable & 0x20) != 0)
         {
             System.Array.Fill(snesPixels, backdrop.ToBgra());
             UploadSnesPass(SnesColorLayer.Backdrop);

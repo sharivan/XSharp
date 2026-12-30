@@ -33,6 +33,12 @@ public abstract partial class BaseEngine
         throw new NotSupportedException();
     }
 
+    protected virtual bool SupportsSnesFixedWhite => false;
+    protected virtual void DrawSnesFixedWhite(ITexture texture, byte level)
+    {
+        throw new NotSupportedException();
+    }
+
     private void PrepareSnesColorComposition()
     {
         if (!SupportsSnesColorComposition)
@@ -144,6 +150,12 @@ public abstract partial class BaseEngine
 
     private void FinishSnesPass(SnesColorLayer layer)
     {
+        if (SupportsSnesFixedWhite && snesColor.FixedWhiteAddition(layer) is byte white)
+        {
+            SetRenderTarget(0, stageTexture.RenderTarget);
+            DrawSnesFixedWhite(snesPass, white);
+            return;
+        }
         ReadSnesColorPixels(snesPass, snesPixels);
         UploadSnesPass(layer);
     }

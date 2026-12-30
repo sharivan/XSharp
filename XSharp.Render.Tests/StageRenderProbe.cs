@@ -59,8 +59,22 @@ internal static class StageRenderProbe
         }
     }
 
-    private sealed class DxProbe : DX9Engine, IProbe
+    internal sealed class DxProbe : DX9Engine, IProbe
     {
+        internal bool ForceReadback { get; set; }
+        internal int FlashDraws { get; private set; }
+        internal int PassReads { get; private set; }
+        protected override bool SupportsSnesFixedWhite => !ForceReadback && base.SupportsSnesFixedWhite;
+        protected override void DrawSnesFixedWhite(XSharp.Graphics.ITexture texture, byte level)
+        {
+            FlashDraws++;
+            base.DrawSnesFixedWhite(texture, level);
+        }
+        protected override void ReadSnesColorPixels(XSharp.Graphics.ITexture texture, int[] pixels)
+        {
+            PassReads++;
+            base.ReadSnesColorPixels(texture, pixels);
+        }
         protected override GameKeys ReadFrameInput(out bool nextFrame) { nextFrame = true; return GameKeys.NONE; }
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
             => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };

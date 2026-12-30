@@ -1,4 +1,5 @@
 using Moq;
+using Moq.Protected;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Enemies.X3;
@@ -34,6 +35,51 @@ public sealed class X3ApproachSceneTests
         }
         camera.CompleteDoorScroll(true);
         camera.CompleteDoorScroll(false);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CrawfishFlashClearsTheBackdropAndKeepsSupportedPassesOnTheDevice(bool accelerated)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = PlayerProfile.X3 };
+        Enter(stage, 6, 5376, 2560, 5424, 2735);
+        var game = stage.Game;
+        var body = Assert.Single(game.Entities.OfType<CrawfishControlUnit>());
+        for (int i = 0; i < 15 && !body.Alive; i++) stage.Tick();
+        Assert.True(body.Alive);
+        body.Break();
+        for (int i = 0; i < 160 && body.FixedWhite != 9; i++) stage.Tick();
+        Assert.Equal((byte)9, body.FixedWhite);
+
+        int reads = 0, uploads = 0;
+        var levels = new List<byte>();
+        var clears = new List<Color>();
+        using var capture = new SnesPassCapture(game, 256, 224);
+        capture.Read = (_, _) => reads++;
+        capture.Upload = _ => uploads++;
+        var mock = Mock.Get(game).Protected();
+        mock.Setup("Clear", ItExpr.IsAny<Color>()).Callback<Color>(clears.Add);
+        if (accelerated)
+        {
+            mock.SetupGet<bool>("SupportsSnesFixedWhite").Returns(true);
+            mock.Setup("DrawSnesFixedWhite", ItExpr.IsAny<ITexture>(), ItExpr.IsAny<byte>())
+                .Callback<ITexture, byte>((_, level) => levels.Add(level));
+        }
+        Assert.True((bool)capture.Call("RenderStageColor", Color.FromBgra(0xFF1020FFu))!);
+        Assert.Equal(Color.FromBgra(0xFF5A6BFFu), clears[0]);
+        Assert.Equal(reads, uploads);
+        if (accelerated)
+        {
+            Assert.Equal(0, reads);
+            Assert.True(levels.Count >= 2);
+            Assert.All(levels, level => Assert.Equal((byte)9, level));
+        }
+        else
+        {
+            Assert.True(reads >= 2);
+            Assert.Empty(levels);
+        }
     }
 
     [Theory]

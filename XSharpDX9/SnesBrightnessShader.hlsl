@@ -14,3 +14,20 @@ float4 main(float2 coord : TEXCOORD) : COLOR
     color.rgb = (dimmed * 8.0 + floor(dimmed / 4.0)) / 255.0;
     return color;
 }
+
+float fixedWhite;
+
+// Same five-bit addition as SnesWindowColorFrame. The input is a render
+// target, so unpremultiply before the ordinary source-alpha draw. Combining
+// the two integer divisions is exact for these nonnegative values.
+float4 addFixedWhite(float2 coord : TEXCOORD) : COLOR
+{
+    float4 color = tex2D(image, coord);
+    float4 bytes = floor(color * 255.0 + 0.5);
+    float3 numerator = bytes.rgb * 255.0 + floor(bytes.a * 0.5);
+    // The smallest nonzero step is 1 / (255 * 8).
+    float3 five = floor(numerator / (8.0 * max(1.0, bytes.a)) + 0.0001);
+    float3 sum = min(31.0, five + fixedWhite);
+    float3 rgb = (sum * 8.0 + floor(sum / 4.0)) / 255.0;
+    return bytes.a > 0.0 ? float4(rgb, color.a) : color;
+}

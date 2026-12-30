@@ -8,6 +8,49 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9StageBackdropTests
 {
+    public sealed class WhiteSource : XSharp.Engine.Entities.Entity, IX3StageFlash
+    {
+        public byte? FixedWhite { get; set; }
+        protected override XSharp.Math.Fixed.Geometry.Box GetHitbox() => default;
+    }
+
+    [HostTheory]
+    [InlineData("dx9")]
+    public void CrawfishFixedWhiteMatchesSoftwareWithoutPassReadback(string driver)
+        => CheckStage(driver, "X3", "06", PlayerProfile.X3, (engine, probe) =>
+        {
+            var dx = Assert.IsType<DxProbe>(probe);
+            var source = engine.Entities.Create<WhiteSource>(new { engine.Player.Origin }).Target;
+            source.Spawn();
+            BaseEngine.RunSingleFrame();
+            var presentation = typeof(BaseEngine).GetField("presentationOnly",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            long tick = engine.FrameCounter;
+            presentation.SetValue(engine, true);
+            try
+            {
+                foreach (byte white in new byte[] { 0, 1, 9, 16, 30, 31 })
+                {
+                    source.FixedWhite = white;
+                    dx.ForceReadback = true;
+                    int reads = dx.PassReads;
+                    BaseEngine.RunSingleFrame();
+                    Assert.True(dx.PassReads > reads);
+                    int[] expected = probe.ReadStage();
+
+                    dx.ForceReadback = false;
+                    reads = dx.PassReads;
+                    int draws = dx.FlashDraws;
+                    BaseEngine.RunSingleFrame();
+                    Assert.Equal(tick, engine.FrameCounter);
+                    Assert.Equal(reads, dx.PassReads);
+                    Assert.True(dx.FlashDraws > draws);
+                    Assert.True(expected.AsSpan().SequenceEqual(probe.ReadStage()), $"fixed white {white}");
+                }
+            }
+            finally { presentation.SetValue(engine, false); }
+        });
+
     [HostTheory]
     [InlineData("dx9")]
     public void StormEagleBackdropReplacesThePreviousPlayerOnDx9(string driver)
