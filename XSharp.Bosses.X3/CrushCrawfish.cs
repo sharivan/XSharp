@@ -151,16 +151,29 @@ public sealed class CrushCrawfish : Boss
     private bool CanGrab(Vector next) =>
         Engine.Player.CanBeCapturedBy(this) && Contact.Overlaps(next, Engine.Player.Hitbox);
 
+    private void HurtCaptive(Player player)
+    {
+        if (!player.DamageCapturedWithEnergy(this, 1, out var cue)) return;
+        player.RequestX3CapturePose(this, hurt: true);
+        PlayCue(cue ?? 0x0D);
+    }
+
     private void ApplyCapture(Player player)
     {
-        if (Control.GrabStarted && !Control.ReleasePlayer) player.TryCapture(this);
+        // $03:D31A posts the hold before the weapon and contact pass.
+        // $D20B can overwrite that request on the very same visit.
+        if (Control.GrabStarted && !Control.ReleasePlayer && player.TryCapture(this))
+        {
+            player.RequestX3CapturePose(this);
+            if (!Control.DamageAccepted && !player.Invincible)
+                HurtCaptive(player);
+        }
         if (player.CaptureOwner != this) return;
         if (Control.HoldPlayer)
         {
             var fraction = player.Origin - player.Origin.RoundToFloor();
             player.SetCapturedPose(this, Control.HeldPlayerOrigin + fraction, hidden: false, allowWeapons: false);
-            if (Control.HurtHeldPlayer && player.DamageCapturedWithEnergy(this, 1, out var cue))
-                PlayCue(cue ?? 0x0D);
+            if (Control.HurtHeldPlayer) HurtCaptive(player);
         }
         if (Control.ReleasePlayer || player.GodMode || player.NoClip || Control.Mode != 2 ||
             Control.State != 0 || Control.Step != 4)

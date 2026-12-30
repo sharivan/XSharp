@@ -21,10 +21,13 @@ public partial class Player
 
     // X3 $04:D034 posts $96. On the next player visit $04:9353
     // selects $7B at $3F:CF1C, the same two held cells as X2.
-    public void RequestX3CapturePose(Entity owner)
+    public void RequestX3CapturePose(Entity owner) => RequestX3CapturePose(owner, hurt: false);
+
+    // $04:CD74 can replace $96 with $8E after contact or a squeeze.
+    public void RequestX3CapturePose(Entity owner, bool hurt)
     {
         if (owner != null && owner == CaptureOwner)
-            pendingCaptiveAction = CaptiveAction.Held;
+            pendingCaptiveAction = hurt ? CaptiveAction.Hurt : CaptiveAction.Held;
     }
 
     internal X1AirPose? X2CapturePresentation => captiveAction switch

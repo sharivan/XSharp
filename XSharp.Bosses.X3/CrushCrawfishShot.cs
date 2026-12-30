@@ -83,8 +83,11 @@ public sealed class CrushCrawfishShot : Enemy, INativeProjectileContact
         Control.Advance(Engine.WorldCameraLeftTop, body.Control, player.Origin, CrushCrawfish.MaterialAt,
             available && X3BusterControl.Intersects(GetHitbox() + Control.Origin, player.Hitbox), available, ScanWeapons);
         if (Control.ClawReturned) body.ReturnClaw();
-        if (Control.CapturePlayer && player.CaptureOwner != this)
-            player.TryCapture(this);
+        // Only $08:AA1B posts $96. The bouncing volley moves X without
+        // requesting a new pose at $08:A994.
+        if (Control.CapturePlayer && player.CaptureOwner != this && player.TryCapture(this) &&
+            Control.Kind == CrushCrawfishProjectile.Contact)
+            player.RequestX3CapturePose(this);
         if (Control.HoldPlayer)
             player.SetCapturedPose(this, Control.HeldPlayerOrigin, hidden: false, allowWeapons: false);
         if (Control.ReleasePlayer || Control.Retired)
