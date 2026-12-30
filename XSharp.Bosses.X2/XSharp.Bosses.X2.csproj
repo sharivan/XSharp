@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../XSharp/XSharp.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.Common/XSharp.Enemies.Common.csproj" />
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Overdrive Ostrich.png"
                       Link="Assets/OverdriveOstrich.png"
                       LogicalName="XSharp.Bosses.X2.Assets.OverdriveOstrich.png" />
@@ -36,7 +37,7 @@
     <StageEffectGame Include="CrystalSnailShell" />
     <StageEffectGame Include="OstrichIce" />
     <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />
-    <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma" />
+    <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb" />
     <StageEffectGame Include="Violen;ViolenVolley;SergesTank;AgileFlyer;Mechaniloid;MechaniloidHead" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />

@@ -194,7 +194,7 @@
                 data.Write(rom, offset(0x050000 | word(program + 1)), 32);
             }
             else if (Game == "AgileBody" || Game == "AgileBlade" || Game == "SergesBody" ||
-                     Game == "X2FinalZero" || Game == "X2FinalDebris" || Game == "X2NeoSigma")
+                     Game == "X2FinalZero" || Game == "X2FinalDebris" || Game == "X2NeoSigma" || Game == "X2VirusOrb")
             {
                 // $04:B7DD selects the same three load sets in all eight
                 // stages. Violen already uses the corresponding $4E bank.
@@ -207,6 +207,7 @@
                     // only the latter actor during the descent.
                     "X2FinalDebris" => (0x2AB8D6, 0x85, 0x0480, 0x0154, 14, 0x7F, 9, 9),
                     "X2FinalZero" => (0x2AB8E2, 0x39, 0x1800, 0x015C, 128, 0x3A, 54, 26),
+                    "X2VirusOrb" => (0x2AB966, 0x9E, 0x1A00, 0x014A, 6, 0x9A, 3, 1),
                     "X2NeoSigma" => (0x2AB96D, 0x9B, 0x1000, 0x0154, 208, 0x94, 36, 18),
                     _ => throw new InvalidDataException("Unknown Hunter group.")
                 };
@@ -214,9 +215,9 @@
                 int colors = 0x060000 | word(0x06817A + selector);
                 int table = pointer(0x0D8000 + group * 3);
                 int scripts = pointer(0x2FA000 + group * 3);
-                int paletteCount = Game == "X2FinalZero" ? 3 : 2;
+                int paletteCount = Game == "X2FinalZero" ? 3 : Game == "X2VirusOrb" ? 1 : 2;
                 if (rom[offset(row)] != key || word(row + 1) != destination || word(row + 3) != selector ||
-                    rom[offset(row + 5)] != (Game == "X2FinalZero" ? 0x50 : 0x40) || word(entry + 3) != count * 32 ||
+                    rom[offset(row + 5)] != (Game == "X2FinalZero" ? 0x50 : Game == "X2VirusOrb" ? 0x70 : 0x40) || word(entry + 3) != count * 32 ||
                     rom[offset(colors)] != paletteCount * 16 ||
                     pointer(0x0D8000 + (group + 1) * 3) != table + 3 * frames || word(scripts) != clips * 2)
                     throw new InvalidDataException("Unexpected X2 Hunter object transfer.");
@@ -1290,6 +1291,11 @@
                 }
                 data.Write(rom, offset(animations + word(animations)), 42);
             }
+            else if (Game == "X2FinalColors")
+            {
+                // $2A:E6DE selects the same byte offset in two sets of five CGRAM rows.
+                data.Write(rom, offset(0x05F134), 10 * 32);
+            }
             else if (Game == "X2FinalDialogue")
             {
                 // $02:E7B4. Keep the separate short line $14 followed by
@@ -1887,15 +1893,25 @@
                 foreach (int address in nodes)
                     data.Write(rom, offset(0x080000 | address), 6);
             }
-            else if (Game == "ChopRegisterGeometry")
+            else if (Game == "X2VirusColors")
             {
-                // Cx4 command 08, directory entry zero. Match the normalized
-                // hash in docs/parity/native-cx4-inputs/x2.json. Endpoints are
-                // big-endian offsets into the point array, FFFF continues.
-                int list = offset(0x280000 | word(0x28E000));
-                int count = rom[offset(0x28E002)];
-                if (count != 73 || list != offset(0x28E014))
-                    throw new InvalidDataException("Unexpected Chop Register directory.");
+                data.Write(rom, offset(0x06DAE3), 7 * 8);
+            }
+            else if (Game == "ChopRegisterGeometry" || Game == "X2VirusHead" || Game == "X2VirusJaw")
+            {
+                // Cx4 command 08. Endpoints are big-endian offsets into
+                // the point array, FFFF continues. Keep both unused point
+                // slots in the head so references after the gaps still work.
+                var (index, listAddress, records, points) = Game switch
+                {
+                    "X2VirusHead" => (4, 0x28E28F, 114, 79),
+                    "X2VirusJaw" => (8, 0x28E6A3, 31, 26),
+                    _ => (0, 0x28E014, 73, 45)
+                };
+                int list = offset(0x280000 | word(0x28E000 + index));
+                int count = rom[offset(0x28E002 + index)];
+                if (count != records || list != offset(listAddress))
+                    throw new InvalidDataException("Unexpected X2 Cx4 directory.");
                 int first = list + count * 5;
                 for (int i = 0; i < count; i++)
                 {
@@ -1910,7 +1926,7 @@
                     }
                     data.WriteByte(rom[record + 4]);
                 }
-                data.Write(rom, first, 45 * 6);
+                data.Write(rom, first, points * 6);
             }
             else if (Game == "PressFlood")
             {
@@ -2052,7 +2068,9 @@
                 : Game == "AgileBlade" ? "C92ACD8B57FE9948B5C23364F8BA9C578F40542BEBBB8275CE48C85A3A7FADBE"
                 : Game == "X2FinalZero" ? "07BF644279DCE912BEC5A055AAC650A78B2027300028759C5B171FF1FCBE995F"
                 : Game == "X2FinalDebris" ? "8CB4C1B0507F081F8E7B62B1BBD6F3817DDEEE63C7513BFA4C1A7264B80DCFBB"
+                : Game == "X2VirusOrb" ? "B31CC8F2B112D104CD9B7A9BD95D0F8A5747BC7196EC63E37F44C3CE94BC789C"
                 : Game == "X2NeoSigma" ? "6F0495E1183C41F749D6C4BBCE351CC51F79C68997194179AD26B254A736647C"
+                : Game == "X2FinalColors" ? "990229C52B142090834D69D90F25D1245CC87DD476332468C05D29EAD40C9220"
                 : Game == "X2FinalDialogue" ? "694E303412831618EF37B22FDD191C391FA41E1B2FD38ACC44EBC2ECEA7ED48A"
                 : Game == "SergesBody" ? "FAD6F0B30F55A481EEA190014B9C6B87F9095B5CF4A4B840DCBE6FC8AF36F535"
                 : Game == "Violen" ? "ECE0E3253773B38E20878F8E2AF33A760F563599F071401C880C6C99F33E06B6"
@@ -2143,6 +2161,9 @@
                 : Game == "WormSeekerMotion" ? "C419DEAC4ABC6857BC98F33BB76B9530AD89EBFDD3DFB2E24561D311D5E8CE64"
                 : Game == "Genjibo" ? "352CE60C1B55A1FB32CE70FDB4BDECE500E11548BFFC3B9825CBFC8455CB3ECA"
                 : Game == "ShurikeinGeometry" ? "5D4FD380814F85F53C30265066FBB1C87B8B828986CB1A64D106A29011BCA637"
+                : Game == "X2VirusHead" ? "23EFE9D55C8B79B8D012C8591CD7A4E60FC3F8E969065D4DF86F63612EC43A46"
+                : Game == "X2VirusJaw" ? "DAA5629C22C039D3C37ECC8A1CB9014EAB097FD168C3C485CD69415366E3256C"
+                : Game == "X2VirusColors" ? "3FB2A313B5D514A1F5859DB92626D6ED3A894A7A344154E43BDB1971DB38A516"
                 : Game == "ChopRegisterGeometry" ? "EDC0A443493D3DFE49B9269ECE5B2112A85668231D6FDFE3BE445504BB3157E2"
                 : Game == "PressFlood" ? "F12FC372AC05DCD071F8034992679770940ABD651796086A2F1D28CBF0D3BB93"
                 : Game == "PressDisposer" ? "6F3422B2E700A24C0F8FC458499EC8C77E113DE68DA52194A27B8F3D70AC19B3"
@@ -2178,7 +2199,7 @@
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

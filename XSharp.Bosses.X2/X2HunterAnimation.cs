@@ -61,6 +61,7 @@ internal static class X2HunterArt
     internal const string Zero = "X2.Final.Zero";
     internal const string Debris = "X2.Final.Debris";
     internal const string Sigma = "X2.Final.Sigma";
+    internal const string VirusOrb = "X2.Final.Orb";
     internal const string Original = "Original";
 
     private static readonly ConditionalWeakTable<BaseEngine, Dictionary<string, X2HunterAnimation>> banks = new();
@@ -82,6 +83,9 @@ internal static class X2HunterArt
         byte[] sigma = engine.PrecacheObjectBank("Objects/X2/X2NeoSigma.bin",
             [Sigma, Sigma + ".Alternate"], 208, 36, 259, 0, 112, 2, 88, typeof(X2HunterArt).Assembly);
         if (sigma.Length != 0) graphics[Sigma] = new(sigma, 18, 36);
+        byte[] orb = engine.PrecacheObjectBank("Objects/X2/X2VirusOrb.bin",
+            [VirusOrb], 6, 3, 12, 0, 16, 1, 16, typeof(X2HunterArt).Assembly);
+        if (orb.Length != 0) graphics[VirusOrb] = new(orb, 1, 3);
     }
 
     public static void Precache(BaseEngine engine)

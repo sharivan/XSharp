@@ -735,7 +735,7 @@ public sealed class CrystalSnailControl
     }
 
     // $08:DD6A and $06:B04F. Four slope tests followed by octant reflection.
-    private static int Aim(int dx, int dy)
+    internal static int Aim(int dx, int dy)
     {
         int minor = System.Math.Abs(dx), major = System.Math.Abs(dy);
         bool horizontal = minor > major;

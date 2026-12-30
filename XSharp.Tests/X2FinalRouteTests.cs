@@ -9,6 +9,7 @@ using XSharp.Enemies.X2;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 using Phase = XSharp.Bosses.X2.X2FinalZeroControl.Phase;
+using Neo = XSharp.Bosses.X2.X2NeoSigmaControl.Phase;
 
 namespace XSharp.Tests;
 
@@ -24,12 +25,13 @@ public sealed class X2FinalRouteTests
         Assert.Single(actors.OfType<ChopRegister>());
         Assert.Single(actors.OfType<MagnaCentipede>());
         Assert.Empty(actors.OfType<X2FinalZero>());
+        Assert.Empty(actors.OfType<X2NeoSigma>());
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void TheSealedRoomRunsUntilThePlayerCanUseTheShaft(bool recovered)
+    public void BothRoutesResolveTheTwoLowerEncounters(bool recovered)
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
         var game = stage.Game;
@@ -118,7 +120,251 @@ public sealed class X2FinalRouteTests
         Assert.Null(game.Boss);
         player.GodMode = false;
         for (int i = 0; i < 54; i++) stage.Tick(Keys.RIGHT);
-        for (int i = 0; i < 560; i++) stage.Tick();
+        ReachLowerRoom(stage, recovered, commands);
+    }
+
+    private static void ReachLowerRoom(PackagedStage stage, bool recovered, List<byte> commands)
+    {
+        var game = stage.Game;
+        var player = game.Player;
+        var sigma = Assert.Single(game.Entities.OfType<X2NeoSigma>());
+        var arrival = new Dictionary<Neo, int>();
+        var loads = new List<int>();
+        game.X2ObjectGraphicsRequested += (_, selector) => loads.Add(selector);
+        var pairs = new List<int>();
+        var speech = new HashSet<byte>();
+        for (int t = 0; t < 1900 && sigma.Control.State != Neo.Fight; t++)
+        {
+            foreach (var hud in game.Entities.OfType<X2CapsuleDialogueHUD>())
+            {
+                speech.Add(hud.InitialMessageId);
+                hud.InputOverride = Keys.START;
+            }
+            stage.Tick();
+            if (sigma.Control.State == Neo.Project) pairs.Add(t);
+            if (!arrival.TryAdd(sigma.Control.State, t)) continue;
+            switch (sigma.Control.State)
+            {
+                case Neo.Descent:
+                    Assert.False(player.Landed);
+                    Assert.True(player.InputLocked);
+                    Assert.False(sigma.Visible);
+                    Assert.Equal((3712, 2048), (sigma.Control.X, sigma.Control.Y));
+                    Assert.Equal(0, game.ForegroundPalette.GetColor(17).R);
+                    break;
+                case Neo.Settle:
+                    Assert.True(player.Landed);
+                    Assert.Equal(new Vector(3776, 3487), sigma.Origin);
+                    foreach (var cell in X2HunterScene.FinalStage(10))
+                        Assert.Same(game.ResolveLevelMap("ForegroundTilemap", cell.Map),
+                            game.World.ForegroundLayout.GetMapFrom(cell.Position + Consts.WORLD_OFFSET));
+                    break;
+                case Neo.Walk:
+                    Assert.Equal(31, t - arrival[Neo.Settle]);
+                    break;
+                case Neo.Project:
+                    Assert.Equal(106, t - arrival[Neo.Pause]);
+                    Assert.Equal(224, game.ForegroundPalette.GetColor(17).R);
+                    Assert.Equal(128, game.ForegroundPalette.GetColor(81).R);
+                    Assert.InRange(player.PixelOrigin.X.Floor(), 3631, 3633);
+                    break;
+                case Neo.Speak:
+                    Assert.True(sigma.Visible);
+                    Assert.True(player.InputLocked);
+                    Assert.Equal(185, t - arrival[Neo.Project]);
+                    break;
+                case Neo.Laugh:
+                    Assert.Equal(226, t - arrival[Neo.Message]);
+                    break;
+                case Neo.Gauge:
+                    Assert.Equal(9, t - arrival[Neo.Claws]);
+                    Assert.Equal(0, sigma.Health.Floor());
+                    break;
+                case Neo.Fight:
+                    Assert.Equal(94, t - arrival[Neo.Gauge]);
+                    break;
+            }
+        }
+        Assert.Contains(15, loads);
+        Assert.Equal(new[] { 0, 20, 39, 56, 72, 87, 101, 115, 128, 140, 152, 163, 174 },
+            pairs.Select(t => t - arrival[Neo.Project]));
+        Assert.Equal((byte)0x35, Assert.Single(speech));
+        Assert.Equal(new byte[] { 0x2B, 0x21, 0x19, 0x2D }, commands);
+        Assert.Equal(Neo.Fight, sigma.Control.State);
+        Assert.Same(sigma, game.Boss);
+        Assert.False(player.InputLocked);
+        Assert.Equal(32, sigma.Health.Floor());
+        DefeatFirstForm(stage, sigma, recovered, commands, loads);
+    }
+
+    private static void DefeatFirstForm(PackagedStage stage, X2NeoSigma sigma, bool recovered,
+        List<byte> commands, List<int> loads)
+    {
+        var game = stage.Game;
+        var player = game.Player;
+        var body = sigma.Control;
+        player.GodMode = true;
+        game.RNG.UpdateSeed(recovered ? (ushort)12 : (ushort)14);
+        if (recovered)
+        {
+            for (int t = 0; t <= 178; t++)
+            {
+                stage.Tick();
+                Assert.Equal(X2NeoSigmaControl.Attack.Leap, body.Action);
+                switch (t)
+                {
+                    case 8:
+                        Assert.Equal((4, 3806, 3462, 1024, 672), (body.Step, body.X, body.Y, body.Horizontal, body.Upward));
+                        break;
+                    case 23:
+                        Assert.Equal((6, -1024, 896), (body.Step, body.Horizontal, body.Upward));
+                        break;
+                    case 43:
+                        Assert.Equal((8, 3726, 3159, 80), (body.Step, body.X, body.Y, body.Timer));
+                        break;
+                    case 123:
+                        Assert.Equal((10, player.PixelOrigin.X.Floor(), 3136), (body.Step, body.X, body.Y));
+                        break;
+                    case 141:
+                        Assert.Equal((12, 3392, 2), (body.Step, body.Y, body.Signals));
+                        break;
+                    case 156:
+                        Assert.Equal((14, 3488), (body.Step, body.Y));
+                        break;
+                    case 178:
+                        Assert.Equal((2, -1024, 896), (body.Step, body.Horizontal, body.Upward));
+                        break;
+                }
+            }
+        }
+        else
+        {
+            for (int t = 0; t <= 147; t++)
+            {
+                stage.Tick();
+                Assert.Equal(X2NeoSigmaControl.Attack.Fan, body.Action);
+                if (t == 17)
+                    Assert.Equal(new[] { 4, 3, 2, 1, 0 }, game.Entities.OfType<X2NeoSigmaWeapon>()
+                        .Where(shot => shot.Alive).OrderBy(shot => shot.NativeSlot).Select(shot => shot.Ordinal));
+                Assert.Equal(t < 51 ? 0 : System.Math.Min(5, 1 + (t - 51) / 16), body.Signals);
+                if (t == 115) Assert.Equal((6, 32), (body.Step, body.Timer));
+                if (t == 147) Assert.Equal(2, body.Step);
+            }
+        }
+        for (int t = 0; t < 2500 && body.State < Neo.Replace; t++)
+        {
+            if (t % 10 == 0 && body.State == Neo.Fight && body.Y > 3330)
+                game.ShootCharged(player, sigma.Origin);
+            stage.Tick();
+        }
+        Assert.Equal(Neo.Replace, body.State);
+        Assert.Equal(14, loads.Last());
+        for (int t = 0; t < 120 && (game.Boss == null || game.Boss == sigma); t++) stage.Tick();
+        Assert.True(game.Boss is { Alive: true } && game.Boss != sigma, "Missing second form after graphics group 14.");
+        Assert.False(sigma.Alive);
+        Assert.True(player.InputLocked);
+        var virus = Assert.IsType<X2SigmaVirus>(game.Boss);
+        RunVirus(stage, virus, recovered, commands);
+    }
+
+    private static void RunVirus(PackagedStage stage, X2SigmaVirus virus, bool recovered, List<byte> commands)
+    {
+        var game = stage.Game;
+        var player = game.Player;
+        var control = virus.Control;
+        for (int t = 0; t <= 427; t++)
+        {
+            stage.Tick();
+            Assert.False(virus.HealthHUD.Visible);
+            Assert.Equal(t < 427, player.InputLocked);
+            Assert.Equal(t >= 130, virus.Visible);
+            Assert.Equal(t < 3 ? 0 : 64, virus.Health.Floor());
+        }
+        Assert.True(control.Contact);
+        Assert.Equal(new byte[] { 0x2B, 0x21, 0x19, 0x2D, 0x2E }, commands);
+
+        var children = new HashSet<string>();
+        for (int t = 428; t < 780; t++)
+        {
+            // Drive both entries of $06:E1FE on each route. The two
+            // projectiles reach different edges and free distinct slots.
+            if (t > 724)
+            {
+                int remaining = game.Entities.OfType<X2VirusShot>().Count(s => s.Alive);
+                game.RNG.UpdateSeed((ushort)((recovered ? 0 : 2) + (remaining == 1 ? 1 : 0)));
+            }
+            stage.Tick();
+            if (t == 528)
+            {
+                var column = Assert.Single(game.Entities.OfType<X2VirusShot>());
+                Assert.Equal(0x2D, column.NativeProjectileId);
+                Assert.Equal(control.Y + 64, column.PixelOrigin.Y.Floor());
+            }
+            if (t == 633) Assert.Empty(game.Entities.OfType<X2VirusShot>());
+            if (t == 724)
+            {
+                var pair = game.Entities.OfType<X2VirusShot>().ToArray();
+                Assert.Equal(2, pair.Length);
+                Assert.All(pair, shot => Assert.Equal(0x2C, shot.NativeProjectileId));
+                Assert.NotEqual(pair[0].NativeSlot, pair[1].NativeSlot);
+            }
+            if (t <= 724) continue;
+            foreach (var actor in game.Entities)
+                if (actor.Alive) children.Add(actor.GetType().Name);
+        }
+        Assert.Contains(recovered ? "Scriver" : "Fishern", children);
+        Assert.Contains(recovered ? "Tiranos" : "Tubamail", children);
+
+        // Deliver the finishing hit on the rising flame. It must survive
+        // the special 120-visit hold before $2A:D704 polls the floor.
+        game.PlayerHasShoryuken = true;
+        player.Health = 32;
+        player.Origin = (virus.Origin.X - 12, player.Origin.Y);
+        foreach (var key in new[] { Keys.RIGHT, Keys.DOWN, Keys.DOWN | Keys.RIGHT, Keys.SHOT })
+            stage.Tick(key);
+        for (int i = 0; i < 10; i++) stage.Tick();
+        // The two paths arrive on opposite collision parities. The last
+        // nonlethal contact was one tick later after the duel.
+        Assert.Equal(recovered ? 54 : 46, control.Health);
+        virus.Health = 8;
+        stage.Tick();
+        if (!recovered)
+        {
+            Assert.Equal(8, control.Health);
+            stage.Tick();
+        }
+        Assert.Equal(0, control.Health);
+        Assert.True(player.Shoryukening && player.InputLocked);
+        stage.Tick();
+        var held = (player.Origin, player.Velocity);
+        for (int i = 0; i < 120; i++) stage.Tick();
+        Assert.Equal(held, (player.Origin, player.Velocity));
+        Assert.Equal(4, control.Action);
+        stage.Tick();
+        Assert.True(player.Shoryukening && player.Origin != held.Origin);
+
+        bool lastMessage = false;
+        for (int t = 0; t < 2400 && !player.StageExitActive; t++)
+        {
+            foreach (var hud in game.Entities.OfType<X2CapsuleDialogueHUD>())
+            {
+                Assert.Equal(0x36, hud.InitialMessageId);
+                hud.InputOverride = Keys.START;
+                lastMessage = true;
+            }
+            stage.Tick();
+            if (control.PaletteTick != null) Assert.True(lastMessage);
+        }
+        Assert.True(lastMessage && player.StageExitActive);
+        Assert.Equal(246, control.PaletteTick);
+        Assert.Equal(X2SigmaVirusControl.Phase.Done, control.State);
+        Assert.Empty(game.Entities.OfType<X2VirusShot>());
+        if (recovered)
+        {
+            var campaign = Assert.IsType<CampaignContext>(game.GameManager.Context);
+            Assert.Equal(5, campaign.NativeStageVariant);
+            Assert.Empty(campaign.DefeatedMavericks);
+        }
         Assert.True(player.Alive && player.Landed && player.Health > 0);
         Assert.Equal(3503, player.Origin.Y.Floor());
         Assert.Equal(new Vector(3584, 3328), game.Camera.LeftTop);

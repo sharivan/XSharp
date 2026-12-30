@@ -652,6 +652,14 @@ public class CampaignGameManager : GameManager
 
     public override void OnBossDefeated(BaseEngine engine, Entities.Player player)
     {
+        if (engine.X2FinalStage)
+        {
+            // $2A:D766 returns to $00:990E with $1FAE = 5. Map 05 is
+            // shared, but this clear belongs to the fortress route.
+            context.NativeStageVariant = 5;
+            engine.BeginBossVictory(player);
+            return;
+        }
         if ((SourceGame ?? NativeExitGame) == engine.CurrentGame && engine.CurrentLevel is >= 1 and <= 8)
             RecordMaverickDefeat(engine.CurrentGame, engine.CurrentLevel);
         base.OnBossDefeated(engine, player);

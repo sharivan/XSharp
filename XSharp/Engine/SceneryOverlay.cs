@@ -198,6 +198,16 @@ public abstract partial class BaseEngine
 
     protected bool DrawingAdditiveScenery { get; private set; }
 
+    /// <summary>Add a fixed color within an active color window. Like
+    /// overlay sprites the draw is scoped, including on a device failure.</summary>
+    public void FillAdditiveWindow(Box box, Color color, FadingControl fade)
+    {
+        bool saved = DrawingAdditiveScenery;
+        DrawingAdditiveScenery = true;
+        try { FillRectangle(box, color, fade); }
+        finally { DrawingAdditiveScenery = saved; }
+    }
+
     internal void DrawSceneryOverlay(string path, int offset, int first, int second, int third)
     {
         static Color Gray(int n)

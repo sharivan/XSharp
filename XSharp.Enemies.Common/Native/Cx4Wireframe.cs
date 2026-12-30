@@ -70,38 +70,55 @@ public sealed class Cx4Wireframe
         }
     }
 
-    public Vector Draw(int pitch, int yaw, int angle, int scale, Span<byte> pixels)
+    // $2D projects a single signed 16.8 point without the wireframe
+    // surface's 48-pixel center offset. $2A:DB83 uses it for the muzzle.
+    public static (int X, int Y) ProjectPoint(int pitch, int yaw, int angle, int scale, int x, int y, int z)
     {
-        pixels.Clear();
-        var a = Rotation.At(pitch);
-        var b = Rotation.At(yaw);
-        var c = Rotation.At(angle);
+        var transform = new Transform(Rotation.At(pitch), Rotation.At(yaw), Rotation.At(angle), scale);
+        var point = transform.Project(x << 8, y << 8, z << 8);
+        return (point.X - 48, point.Y - 48);
+    }
 
+    private readonly record struct Transform(Rotation A, Rotation B, Rotation C, int Scale)
+    {
         // The Cx4 folds one turn into 128 phases and shifts each product
         // independently. Coordinates are signed 16.8, with depth origin 16.
-        (int X, int Y) Project(int x, int y, int z)
+        internal (int X, int Y) Project(int x, int y, int z)
         {
             z = Wrap(z - (16 << 8));
-            (y, z) = (Wrap(Product(y, a.Cos) + Product(z, a.Sin)), Wrap(Product(z, a.Cos) - Product(y, a.Sin)));
-            x = Wrap(Product(x, b.Cos) - Product(z, b.Sin));
-            (x, y) = (Wrap(Product(x, c.Cos) + Product(y, c.Sin)), Wrap(Product(y, c.Cos) - Product(x, c.Sin)));
-            return (48 + Product(x, scale), 48 + Product(y, scale));
+            (y, z) = (Wrap(Product(y, A.Cos) + Product(z, A.Sin)), Wrap(Product(z, A.Cos) - Product(y, A.Sin)));
+            x = Wrap(Product(x, B.Cos) - Product(z, B.Sin));
+            (x, y) = (Wrap(Product(x, C.Cos) + Product(y, C.Sin)), Wrap(Product(y, C.Cos) - Product(x, C.Sin)));
+            return (48 + Product(x, Scale), 48 + Product(y, Scale));
         }
+    }
+
+    public Vector Draw(int pitch, int yaw, int angle, int scale, Span<byte> pixels) =>
+        Draw(pitch, yaw, angle, scale, pixels, segments, append: false);
+
+    /// <summary>Each of the two Cx4 rows has its own live segment count.
+    /// The second command appends its row without clearing the first.</summary>
+    public Vector Draw(int pitch, int yaw, int angle, int scale, Span<byte> pixels, int count, bool append)
+    {
+        if ((uint)count > segments) throw new ArgumentOutOfRangeException(nameof(count));
+        if (pixels.Length < Side * Side) throw new ArgumentException("Incomplete Cx4 surface.", nameof(pixels));
+        if (!append) pixels.Clear();
+        var transform = new Transform(Rotation.At(pitch), Rotation.At(yaw), Rotation.At(angle), scale);
 
         Span<(int X, int Y)> points = stackalloc (int, int)[pointsCount];
         for (int i = 0; i < pointsCount; i++)
         {
             int k = segments * 5 + 6 * i;
-            points[i] = Project(Coordinate(k), Coordinate(k + 2), Coordinate(k + 4));
+            points[i] = transform.Project(Coordinate(k), Coordinate(k + 2), Coordinate(k + 4));
         }
         (int X, int Y) last = default;
-        for (int k = 0; k < segments * 5; k += 5)
+        for (int k = 0; k < count * 5; k += 5)
         {
             var first = Word(k) == 0xFFFF ? last : points[Word(k) / 6];
             last = points[Word(k + 2) / 6];
             Line(pixels, first, last, (byte)(data[k + 4] & 3));
         }
-        var pivot = Project(0, 0, -128 << 8);
+        var pivot = transform.Project(0, 0, -128 << 8);
         return (pivot.X, pivot.Y);
     }
 

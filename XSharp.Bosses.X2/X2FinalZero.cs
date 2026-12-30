@@ -76,32 +76,9 @@ public sealed class X2FinalZero : X2HunterBody, IPlayerControlSource, IMovieActo
         player.Alive && !player.Dying && player.Health > 0 && !player.NoClip && !player.TakingDamage &&
         !player.PlayerSpawning && !player.Teleporting && !player.IsCaptured && !player.Shoryukening;
 
-    // $08:B634 aligns to camera + 48. The acceptance test runs before
-    // horizontal motion. Preserve both fractional coordinates on arrival.
-    public PlayerControlFrame AdvancePlayerControl(Player player)
-    {
-        if (hold) return new(player.Velocity, default, player.State, AnimationStart: -1);
-        int dx = player.PixelOrigin.X.Floor() - Engine.Camera.LeftTop.X.Floor() - 48;
-        switch (walk)
-        {
-            case 2:
-                walk = 4;
-                return new(default, default, PlayerState.STAND, true);
-            case 4:
-                speed = dx < 0 ? 376 : -376;
-                player.Direction = speed > 0 ? Direction.RIGHT : Direction.LEFT;
-                walk = 6;
-                return new(Position(speed, 0), default, PlayerState.WALK);
-            case 6 when dx is < -1 or > 1:
-                return new(Position(speed, 0), Position(speed, 0), PlayerState.WALK, AnimationStart: -1);
-            case 6:
-                player.Direction = Direction.RIGHT;
-                walk = 8;
-                return new(default, default, PlayerState.STAND);
-            default:
-                return new(default, default, PlayerState.STAND, AnimationStart: -1);
-        }
-    }
+    public PlayerControlFrame AdvancePlayerControl(Player player) => hold
+        ? new(player.Velocity, default, player.State, AnimationStart: -1)
+        : AlignForFinalRoom(player, ref walk, ref speed);
 
     internal bool Printing => X2CapsuleDialogueHUD.FortressMessageOpen(dialogue);
     internal byte Mouth => dialogue?.Target?.DialogueSignals.Mouth ?? 0;

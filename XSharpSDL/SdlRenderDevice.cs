@@ -179,6 +179,16 @@ public sealed class SdlRenderDevice : IDisposable
         var handle = texture?.GetHandle(palette, fading) ?? IntPtr.Zero;
         if (handle != IntPtr.Zero)
             Check(SDL_SetTextureScaleMode(handle, linear ? SDL_ScaleMode.SDL_ScaleModeLinear : SDL_ScaleMode.SDL_ScaleModeNearest));
+        if (additive && handle == IntPtr.Zero)
+        {
+            // A solid color window has no texture. SDL_RenderGeometry
+            // takes its blend mode from the renderer in this case.
+            Check(SDL_GetRenderDrawBlendMode(Renderer, out var previous));
+            Check(SDL_SetRenderDrawBlendMode(Renderer, SDL_BlendMode.SDL_BLENDMODE_ADD));
+            try { Check(SDL_RenderGeometry(Renderer, handle, vertices, count, null, 0)); }
+            finally { Check(SDL_SetRenderDrawBlendMode(Renderer, previous)); }
+            return;
+        }
         if (additive) Check(SDL_SetTextureBlendMode(handle, SDL_BlendMode.SDL_BLENDMODE_ADD));
         try { Check(SDL_RenderGeometry(Renderer, handle, vertices, count, null, 0)); }
         finally

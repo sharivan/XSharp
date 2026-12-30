@@ -16,6 +16,7 @@ public sealed class X2BossesModule : IGameContentModule
 
     public void Register(EnemyContentRegistry registry)
     {
+        registry.Register(OriginalGame.X2, 0x67, X2NeoSigma.PlaceRoom, typeof(X2NeoSigma));
         registry.Register(OriginalGame.X2, 0x68, X2FinalZero.PlaceRoom, typeof(X2FinalZero));
         registry.Register(OriginalGame.X2, 0x36, X2HunterEncounter.PlaceRoom, typeof(X2HunterEncounter));
         registry.RegisterEntityFactory("logic_x2_hunter_room", X2HunterEncounter.FromWater);

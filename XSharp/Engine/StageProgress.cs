@@ -158,6 +158,7 @@ public abstract partial class BaseEngine
 
     private bool SkipX2VictoryPose()
     {
+        if (X2FinalStage) return true;
         // The native stage sets $1F39 during normal admission. Fortress
         // victories ignore the stage-weapon flag. A sandbox load may grant
         // every weapon without recording a single campaign clear.

@@ -46,6 +46,8 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData("Native/X2/Music/1A", true)]
     [InlineData("Native/X2/Music/1B", true)]
+    [InlineData("Native/X2/Music/2D", true)]
+    [InlineData("Native/X2/Music/2E", true)]
     [InlineData("Native/X2/Music/29", false)]
     [InlineData("Native/X2/Music/2B", false)]
     [InlineData("Native/X3/Music/1B", false)]

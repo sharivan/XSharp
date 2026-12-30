@@ -17,6 +17,16 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SceneryTests
 {
+    private static void VerifyColorWindow(BaseEngine engine, ITexture target, int[] pixels,
+        Action<ITexture, int[]> read, int scene)
+    {
+        // Exercise the untextured path on the same target and drivers.
+        var window = engine.Camera.LeftTop + new XSharp.Math.Fixed.Geometry.Box(-128, -128, 512, 480);
+        engine.FillAdditiveWindow(window, new Color(64, 0, 0, 255), engine.FadingControl);
+        read(target, pixels);
+        Assert.Equal(scene + 0x400000, pixels[16 * target.Width + 16] & 0xFFFFFF);
+    }
+
     private sealed class HostFactAttribute : FactAttribute
     {
         public HostFactAttribute()
@@ -73,7 +83,10 @@ public sealed class Dx9SceneryTests
                 DrawSceneryOverlay("reset-probe", 0, shade, 0, 0);
                 var pixels = new int[stageTexture.Width * stageTexture.Height];
                 ReadSnesColorPixels(stageTexture, pixels);
-                return pixels[16 * stageTexture.Width + 16] & 0xFFFFFF;
+                int sample = pixels[16 * stageTexture.Width + 16] & 0xFFFFFF;
+                VerifyColorWindow(this, stageTexture, pixels, ReadSnesColorPixels, sample);
+                Assert.False(DrawingAdditiveScenery);
+                return sample;
             }
             finally { SetRenderTarget(0, previous); }
         }
@@ -103,7 +116,10 @@ public sealed class Dx9SceneryTests
                 DrawSceneryOverlay("reset-probe", 0, shade, 0, 0);
                 var pixels = new int[stageTexture.Width * stageTexture.Height];
                 ReadSnesColorPixels(stageTexture, pixels);
-                return pixels[16 * stageTexture.Width + 16] & 0xFFFFFF;
+                int sample = pixels[16 * stageTexture.Width + 16] & 0xFFFFFF;
+                VerifyColorWindow(this, stageTexture, pixels, ReadSnesColorPixels, sample);
+                Assert.False(DrawingAdditiveScenery);
+                return sample;
             }
             finally { SetRenderTarget(0, previous); EndScene(); }
         }

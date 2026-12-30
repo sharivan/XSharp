@@ -171,7 +171,9 @@ public sealed class EnemyContentRegistry
 
     public bool HasCameraEnemyAdmission(OriginalGame game) => cameraAdmissions.ContainsKey(game);
 
-    internal bool AdmitCameraEnemy(BaseEngine engine, Entity enemy)
+    // A room script can create an ordinary placement during an encounter.
+    // It must reserve the same record as a camera-created actor.
+    public bool AdmitCameraEnemy(BaseEngine engine, Entity enemy)
         => !cameraAdmissions.TryGetValue(engine.CurrentGame, out var admit) || admit(engine, enemy);
 
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);

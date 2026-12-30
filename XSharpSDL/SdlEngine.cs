@@ -409,7 +409,7 @@ public abstract partial class SdlEngine : BaseEngine
         [
             SdlRenderDevice.Vertex(rect.Left,rect.Top,0,0,color), SdlRenderDevice.Vertex(rect.Right,rect.Top,0,0,color), SdlRenderDevice.Vertex(rect.Right,rect.Bottom,0,0,color),
             SdlRenderDevice.Vertex(rect.Left,rect.Top,0,0,color), SdlRenderDevice.Vertex(rect.Right,rect.Bottom,0,0,color), SdlRenderDevice.Vertex(rect.Left,rect.Bottom,0,0,color)
-        ]);
+        ], additive: DrawingAdditiveScenery);
     }
 
     public override void DrawLine(Vector2 from, Vector2 to, float width, Color color, FadingControl fading = null)

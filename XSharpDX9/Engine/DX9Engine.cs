@@ -783,6 +783,8 @@ public partial class DX9Engine : BaseEngine
         DX9Matrix matTransform = matScaling * matTranslation;
 
         sprite.Begin(SpriteFlags.AlphaBlend);
+        if (DrawingAdditiveScenery)
+            Device.SetRenderState(RenderState.DestinationBlend, Blend.One);
 
         Device.SetSamplerState(0, SamplerState.MagFilter, TextureFilter.Linear);
         Device.SetSamplerState(0, SamplerState.MinFilter, TextureFilter.Linear);

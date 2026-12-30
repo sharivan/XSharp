@@ -218,6 +218,11 @@ public abstract partial class BaseEngine
     // stage boss exists but is outside the active camera section.
     private Sprite ActiveDefeatPalette(out int tick)
     {
+        if (Boss is { X2FinalPaletteTick: int finalTick } final && final.Alive && !final.MarkedToRemove)
+        {
+            tick = finalTick;
+            return final;
+        }
         if (Boss is { } boss && HasDefeatPalette(boss))
         {
             tick = boss.DefeatPaletteTick;
@@ -274,7 +279,8 @@ public abstract partial class BaseEngine
             foreach (var entry in x2DefeatPalettes) entry.ResetSnapshot();
         x2DefeatOwner = boss;
         x2DefeatCount = count;
-        var (tiles, actors) = X2DefeatPalette.At(count);
+        byte stable = boss is Boss { X2FinalPaletteTick: not null } ? (byte) 0xFF : (byte) 0;
+        var (tiles, actors) = X2DefeatPalette.At(count, stable);
         x2ActorTint = actors;
         if (ForegroundPalette != null)
             RenderForegroundPalette = x2DefeatPalettes[0].ApplyDefeat(ForegroundPalette, tiles, 128);

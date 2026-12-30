@@ -56,6 +56,12 @@ public static class X2EnemyRoster
                 // the return visit. The level still contains event $08.
                 if (definition.Art.EventId == 0x08 && subtype == 0 && engine.X2FinalStage)
                 {
+                    // $29:CF64 creates these four type 3 actors from a
+                    // projectile. None is an ordinary map 05 placement.
+                    engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Scriver>();
+                    engine.PrecacheEntityAssets<Tiranos>();
+                    engine.PrecacheEntityAssets<Fishern>();
+                    engine.PrecacheEntityAssets<Tubamail>();
                     engine.Content.TryCreate(OriginalGame.X2, 0x68, engine, subtype, origin, out var encounter);
                     return encounter;
                 }
