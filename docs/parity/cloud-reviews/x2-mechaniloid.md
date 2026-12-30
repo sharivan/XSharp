@@ -316,3 +316,49 @@ modes, and an occupied pool. They check the high plane on entry, the handoff
 to input, linked slots, head damage, flash boundaries and departure.
 These are isolated CPU and engine checks. They do not certify a full BK2
 run or per-pixel parity on a desktop display.
+
+## Floor hatch on entry and retry (B199–B201)
+
+The [reported charge and beam](field-reports-2026-12-29.md#r52-cf-0-hatch-with-stored-charge-and-incoming-teleport-b199),
+[locked landing](field-reports-2026-12-29.md#r53-cf-0-respawn-leaves-x-stuck-after-landing-b200)
+and [recoil](field-reports-2026-12-29.md#r54-cf-0-hit-after-a-stuck-arrival-sends-x-to-the-ceiling-b201)
+shared the same handoff. At CP2 the closed panel rejected the incoming
+beam. The collider materialized X at Y = 735, then the door took control
+in the middle of SpawnEnd. The callback that clears the arrival flag
+could no longer run. That flag also suppresses gravity. Restoring a normal
+pose alone would leave the recoil velocity in place.
+
+The private muted BSNES recording used for this room has both routes.
+These are displayed updates of its normal recording, including transfers.
+
+| Update | Observation |
+| --- | --- |
+| 5419 | First entry begins the encounter fall at 809 + 231/256, speed zero |
+| 6602 | Retry beam at Y = 736, action `$22/02`, pose 60 |
+| 6603–6836 | Door action `$18`, pose 60, lock 1 |
+| 6837–6864 | Lock changes to `$80` with pose 60 still resident |
+| 6865–6866 | `$1E/02`, pose 27, Y = 811.75 then 812, speed zero then 0.25 down |
+| 6942 | `$1E/04` at 1183.5, pose zero |
+| 7299 | Normal player input, counter 93 after holding 92 throughout the lock |
+
+`$01:DC93` sees the beam before materialization. During the scroll the
+camera uses a 128-pixel bias and consumes the first two-pixel limit on
+entry. `$01:DDCF` queues the encounter before the next player pass.
+The managed floor panel transfers control directly to the waiting
+encounter, clears the interrupted spawn bookkeeping once and starts
+the fall from rest. Other single doors retain their arrival guard.
+
+In the earlier implementation one unlocked player pass could slip between
+the door and boss. A probe of `$08:BBD1` from the captured memory held
+the counter during the lock. A held button advances it when input returns.
+An actual release can request a charged shot on the first free visit.
+The change preserves that distinction.
+
+`X2Cf0HatchStageTests` uses the packaged CP2, fully equipped X, with and
+without a held button. It checks the beam, transition velocity and position,
+charge preservation, first playable movement and firing. Contact with a
+live part during a jump causes damage, upward recoil, descent and landing.
+`test_x2_mechaniloid_recording.py` checks both routes in the private
+recording. The packaged run uses logical visits and starts with 91 counts
+in the held case. It does not reproduce the 28 displayed transfer updates
+or the complete lifetime before a death.

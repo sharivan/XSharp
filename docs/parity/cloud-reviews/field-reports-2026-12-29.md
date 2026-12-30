@@ -590,3 +590,97 @@ Received on 30 December at 01:55 UTC. The report refers to two logs and a dump f
 > Segue em anexo os logs e crashes mais recentes do sandbox.
 
 Correlate the session sequence with the fatal call, assembly revision and dump. Separate recoverable warnings from the error that terminated play. Check both the failing path and the next playable action.
+
+## R50. X2 Intro rider order and armor after the jump, B197
+
+Received at 10:30 on 30 December UTC. The four images show overlap, the jump, the landing and the return to player control.
+
+> O personagem Green Biker Dude nessa cutscene da Intro Stage do X2 deveria aparecer atrás do X e não à frente. pós X saltar da Ride Chaser nessa cutscene, ele fica totalmente sem armadura, mesmo que ele já estivesse usando armadura antes.
+>
+> Ainda noto que você não está tomando cuidado com a ordem (prioridade) da renderização dos gráficos de acordo com o original. Você fez uma reavaliação sobre isso? Se não fez, recomendo fazer.
+
+Compare object order and sprite priority in the original. Check every visible part of both riders and retain the configured equipment through takeoff, landing and release. Revisit drawing priority outside this scene as well.
+
+## R51. X2 Intro exterior disappears at the factory entrance, B198
+
+Received at 10:34 on 30 December UTC. The three images show the red entrance pillar at successive camera positions. A solid dark fill replaces sky and dunes on the left while the opening remains visible.
+
+> Após X andar um pouco nessa região da Intro Stage do X2, o background some de repente, o que está incorreto.
+
+Compare the original background scroll, tile selection and layer masks through the transition. Check walking forward and back and starting at the nearby checkpoint.
+
+## R52. CF-0 hatch with stored charge and incoming teleport, B199
+
+Received at 10:37 on 30 December UTC. One image shows the encounter. The four following images show a descending beam, materialization at the unopened hatch and the standing pose in the air.
+
+> Se X entra na sala do CF-0 com o buster carregando, após a sequencia de travessia ele dispara o tiro sozinho.
+>
+> Quando X respawna na luta contra CF-0, ele atravessa a porta ainda no estado de chegada (teleport), mas ao tocar a porta ele deveria continuar nesse estado, porém aparentemente no XSharp ele entende que ao tocar na porta o estado de teleporting foi encerrado, o que é incorreto, ao menos da forma como está sendo feita no XSharp.
+
+Trace charge and button transitions on the initial crossing and the separate arrival state on a checkpoint retry. Compare the original hatch, collision, camera, player requests and first actionable frame.
+
+## R53. CF-0 respawn leaves X stuck after landing, B200
+
+Received at 10:38 on 30 December UTC. Continuation of R52. X remains in the arrival pose on the central platform while the encounter is active.
+
+> Ainda sobre o respawn do X na luta contra CF-0, ao tocar a plataforma ele fica nesse estado, preso, sem poder se mover, mesmo quando a luta contra o boss inicia.
+
+Verify the player finishes arrival on the platform, regains actual movement and can shoot during combat after dying in the encounter.
+
+## R54. CF-0 hit after a stuck arrival sends X to the ceiling, B201
+
+Received at 10:38 on 30 December UTC. These two reports follow R53. The final view shows X against the ceiling in a hurt pose.
+
+> Ao ser atingido, fica assim, subindo indefinidamente.
+>
+> Até tocar o teto.
+
+Check gravity, recoil, animation and input recovery after a real enemy hit, from the checkpoint and after a lost life.
+
+## R55. CF-0 defeat performance, B202
+
+Received at 10:40 on 30 December UTC. The frame-rate drop was reported during destruction.
+
+> Durante a explosão do CF-0 o fps caiu para baixo de 30. Analise se essa sequencia de explosão foi implementada corretamente e se não está consumindo muitos recursos de processamento de forma indevida.
+
+Measure work and allocations across battle, destruction and departure. Check the original timing, slot use and number of visible effects. Distinguish simulation and rendering evidence from an actual Windows frame-rate measurement.
+
+## R56. X2 Intro return past the impact, B203
+
+Received at 10:41 on 30 December UTC. The image shows X standing in the desert with the entrance completely out of view.
+
+> X não deveria poder se mover para além da região de impacto da Ride Chaser no primeiro inimigo da Intro Stage do X2, assim que X chegasse ali deveria ser estabelecida uma trava de câmera que limitasse seu movimento para a esquerda.
+
+Trace the left clip, effective camera edge and marker changes as the introduction releases X and the road scroll ends. Hold left after the impact and again after entering the factory.
+
+## R57. Morph Moth laser and body order, B204
+
+Received at 10:48 on 30 December UTC. The active beam crosses the left leg but the leg covers it. The request also asks for a broader check of the priority mechanism.
+
+> O laser disparado por Moth está totalmente atrás dele. Deveria sobrepor partes do corpo dele como nas pernas. Novamente o mesmo problema de prioridade de renderização, sugiro reanalisar no original como isso é feito e aplicar corretamente no XSharp.
+
+Measure actual hardware submissions and opaque coverage of the laser, legs, body, hands and wings. Check for map priority and order within a single object as well as between objects.
+
+## R58. Sponge rain and moving platforms, B205
+
+Received at 10:49 on 30 December UTC. X is standing on the first rising platform. The image reports 40.28 fps and 24.83 ms per frame.
+
+> O fps cai abruptamente nessa parte da fase do Sponge, talvez por conta da chuva.
+
+Measure the rain, moving platforms, terrain and drawing costs separately at the same camera position. Compare dry and wet paths without reducing the visible effect.
+
+## R59. Sponge pipe edge, B206
+
+Received at 10:51 on 30 December UTC. X appears to stand inside the left lip of the gap between two pink pipes in rain.
+
+> Problema de colisão aqui.
+
+Check both sides of the opening, the surface X actually lands on and the foreground cutout, including the collision flags in the original.
+
+## R60. Sponge sun and fog, B207
+
+Received at 10:51 on 30 December UTC. Two additional weather states are missing from the reported scene.
+
+> Na fase do Sponge, resta implementar outros dois tipos de climas que podem surgir ali: o de sol e o de névoa.
+
+Check triggers, duration, transition, gameplay and drawing for both effects against the supplied original, together with the existing weather.

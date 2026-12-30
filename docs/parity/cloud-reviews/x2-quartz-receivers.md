@@ -45,7 +45,44 @@ passed in the silent managed fixture, 19 total. The probes separate
 tangent and corner hits, the two scans, resistance on both rows, drone
 admission after motion and reflection from either direction.
 
-The fixture keeps its test projectile active for repeated resistance
-checks. A complete weapon launch, slot reuse during a lethal hit shared
-by two receivers, and the displayed crystal on Windows still require
-separate comparison. These checks do not certify a recording.
+## The opening pass and a shared pellet
+
+The first satellite is allocated at 1,279 ticks remaining. A slot after
+the crystal has its first controller visit during that pass. An earlier
+vacancy has already missed its turn. With zero initial fractions, the
+first visit reaches (2994 + 203/256, 910 + 212/256) and submits the
+satellite. Its next visit reaches (2998 + 23/256, 913 + 12/256) and
+accepts a shot. Both placements follow that sequence, one tick apart.
+
+The [original-routine controls](../../../tools/parity/test_x2_quartz_contact.py)
+exercise both placements and a pose 4 pellet fired in each direction.
+They set the second request timer and prepare a clean vacancy to test
+reuse. The projectile uses the player's actual allocation helper, an
+overlap at (2992, 908) and the normal weapon and enemy passes.
+
+| Core health before contact | Core result | Satellite result | Following visit |
+| --- | --- | --- | --- |
+| 20 | 19, routine 8 inhibits the shot | No second hit | Pellet released |
+| 1 | 0, routine 6 retains eligibility | 127 HP, routine 4 reflects | Stationary setup, then motion at four pixels back and three up |
+
+The [packaged stage test](../../../XSharp.Tests/X2QuartzStageTests.cs)
+starts at checkpoint 1. Right is held from load, then Jump on update 440
+and Shot on 445, counting from zero. After update 444 the test sets X
+to 2966 horizontally and optionally lowers the core to one HP. This
+places the player at (2967, 916) on the firing visit without moving
+the pellet or the satellite. The earlier and later slot checks also
+exercise an exact tangent after the first submission.
+Before the correction the lethal case ended at routine 6 and the pellet
+disappeared on the following visit. The later slot now moves and submits
+at initialization. This leaves the first visit ineligible and the next
+one ready to reflect. The shutdown signal still starts on the visit
+after defeat.
+
+With `709ed5a3`, all 14 original checks passed alongside the six
+Spin Wheel receiver cases. The 27 managed Quartz cases include two
+checkpoint launches and two allocation orders. This launch checks the
+native pool. Unrestricted weapon handoff keeps its separate policy.
+
+The earlier repeated-contact fixture remains useful for resistance.
+These controls do not compare the final Windows composition or certify
+a recording.
