@@ -264,8 +264,9 @@ public sealed class X3FrostShieldControl
     }
     private void Finish(Input input)
     {
-        int dx = (x >> 8) - input.CameraX, dy = (y >> 8) - input.CameraY;
-        Visible = dx >= -32 && dx < input.Width + 32 && dy >= -32 && dy < input.Height + 32;
+        // $01:A9CD calls $02:D636 even on recoil, which skips the terrain probe.
+        Visible = X3ActorWindow.Contains(x >> 8, input.CameraX, input.Width, 32) &&
+            X3ActorWindow.Contains(y >> 8, input.CameraY, input.Height, 32);
         if (!Visible) routine = 10;
         previousFlags = animation.Flags;
     }

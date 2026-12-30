@@ -212,6 +212,43 @@ public sealed class X3FrostShieldTests
         Assert.Equal(0, control.Snapshot.Timer);
     }
 
+    [Theory]
+    [InlineData(0, 30, true, 256, true)]
+    [InlineData(0, 31, true, 256, false)]
+    [InlineData(1, 31, true, 256, true)]
+    [InlineData(0, 0, true, 256, true)]
+    [InlineData(-30, 0, true, 256, true)]
+    [InlineData(-31, 0, true, 256, false)]
+    [InlineData(285, 0, false, 256, true)]
+    [InlineData(286, 0, false, 256, false)]
+    [InlineData(349, 0, false, 320, true)]
+    [InlineData(350, 0, false, 320, false)]
+    public void MaterialRecoilChecksTheWrappedWordAgainstTheCamera(int x, int camera, bool right,
+        int width, bool submitted)
+    {
+        foreach (byte material in new byte[] { 0, 13 })
+        {
+            var control = new X3FrostShieldControl();
+            control.Begin((x, 64), right, material, true);
+            var input = new X3FrostShieldControl.Input(camera, 0, Material: 0x33, Width: width);
+            control.Step(input, Air);
+            Assert.True(control.Visible);
+            Assert.Equal(12, control.Snapshot.Phase);
+            control.Step(input, Air);
+            Assert.Equal((x + (right ? -2 : 2)) & 65535, control.Snapshot.X >> 8);
+            Assert.Equal(submitted, control.Visible);
+            Assert.Equal(submitted ? 2 : 10, control.Snapshot.Routine);
+            Assert.Equal(119, control.Snapshot.Timer);
+            Assert.True(control.Alive);
+            control.Step(input, Air);
+            Assert.Equal(submitted, control.Alive);
+            if (!submitted) continue;
+            Assert.True(control.Visible);
+            Assert.Equal(x & 65535, control.Snapshot.X >> 8);
+            Assert.Equal(118, control.Snapshot.Timer);
+        }
+    }
+
     [Fact]
     public void MaterialRecoilAlternatesPositionForTheNative120UpdateTimer()
     {

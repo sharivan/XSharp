@@ -1097,3 +1097,30 @@ and the complete scene retain their own checks.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_motion_work test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorMotionClock|FullyQualifiedName~X3FrostShieldTests|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Recoil through the left edge
+
+A separate boundary test found early removal of the ordinary Frost
+Shield. Starting with material `$33` at `$01:A732` selects phase
+`$0C`. During recoil, `$01:A915` reverses horizontal speed and calls
+`$02:D7F3` without a terrain probe. Moving left by two pixels from
+zero leaves the actor's position word at `$FFFE`. Treating that word
+as a large positive coordinate caused four managed tests to fail.
+
+`$01:A9CD` calls `$02:D636`. The camera subtraction and 32-pixel margin
+wrap to 16 bits before the unsigned size check. With camera left 30,
+the relative position is -32. The actor keeps `+0E=$81`, enters
+the display queue and reverses again on the next visit. Camera left
+31 puts it at -33. It clears the flag, changes to removal routine
+`$0A` and retires on its next update. The managed controller preserves
+the requested viewport size and the exclusive upper edge.
+
+The CPU check covers both shield variants, both facings and the native
+width. Managed controls also cover an authored width of 320. This is
+a neighboring state regression. It does not account for a held input
+or establish that the recorded path reaches this edge.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_frost_recoil)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3FrostShieldTests'
+```
