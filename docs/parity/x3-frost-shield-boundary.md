@@ -838,10 +838,11 @@ visit since an earlier actor can change a later record in the same pass.
 
 When `$1F35` is set, the calls at `$D9E7` and `$D9F4` replace the
 earlier pair. The total is unchanged for the same eight masks. Frost
-2904, 2910, 2916, 3984 and 4011 use this order. A skip, repeated walk
-or stop on the last record leaves the projection uncomputed. The
-ordinary mode, both orders and all eight mask widths have independent
-controls from the X3 USA program and the managed clock.
+2904, 2910, 2916, 3984 and 4011 use this order. The two checks
+can also admit two walks with distinct occupants, as shown below.
+A skipped or stopped traversal retains measured dispatch work. Both
+orders and all eight mask widths have independent controls from
+the X3 USA program and the managed clock.
 
 | Input | Actor dispatcher | Camera | Still measured | Prefix |
 | --- | ---: | ---: | ---: | ---: |
@@ -1351,4 +1352,57 @@ would remove 432 clocks before the list work.
 ```sh
 (cd tools/parity && python3 -B -m unittest test_x3_fragment_work test_x3_fragment_limit)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3FragmentClock|FullyQualifiedName~X3TaskClockCapture|FullyQualifiedName~FragmentUsesSourceVelocityRows'
+```
+
+## Repeating the weapon and companion walks
+
+The X3 dispatcher reads `$1F35` twice. A new attachment between
+the two checks can admit the `$10D8` and `$0B48` walks both early
+and late. The second pair adds 4,908 master clocks plus 40 per active
+slot on those later visits. Use the activity tests at each traversal.
+At 2760, the first weapon and companion are both present at the early
+checks. Only the weapon remains for the second pass, adding 4,948.
+The previous single-pass clock missed all four CPU controls, including
+empty and full second passes.
+
+The complete export now projects nested services in all 5,482 Frost
+prefixes from the first active task through the last input. The
+5,445 paired camera calls include five returns from recovery where
+the dispatcher is only partially traversed. Those five and the 37
+restricted visits retain measured dispatch work. For the other
+5,440 tasks, the masks cover all eight pools. Five include the second
+weapon and companion walks, adding 24,740 clocks overall.
+The export checks 46,846 terrain lookups, 9,365 contact calls,
+66,784 admissions and 9,571 moving fragment calls.
+
+| Frost input | Camera | Dispatcher | Included second pair | Remaining | Prefix |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 13 | 8,532 | 29,250 | 0 | 21,776 | 78,154 |
+| 349 | Held | Measured | 0 | 66,250 | 138,988 |
+| 358 | 8,638 | Measured | 0 | 56,364 | 135,016 |
+| 722 | 64,470 | 30,794 | 0 | 33,702 | 253,544 |
+| 732 | 8,638 | 30,714 | 0 | 28,636 | 210,800 |
+| 733 | 64,470 | 30,714 | 0 | 28,636 | 278,306 |
+| 735 | 8,638 | 30,714 | 0 | 28,636 | 210,866 |
+| 763 | Held | Measured | 0 | 59,572 | 156,022 |
+| 768 | 8,638 | Measured | 0 | 56,394 | 143,030 |
+| 789 | 8,638 | 33,042 | 0 | 43,976 | 258,416 |
+| 827 | 64,470 | 30,580 | 0 | 35,928 | 276,884 |
+| 2760 | 36,352 | 34,224 | 4,948 | 41,474 | 159,932 |
+| 3508 | 8,638 | 35,060 | 4,948 | 54,020 | 164,754 |
+| 3819 | 36,554 | 34,050 | 4,948 | 41,758 | 151,488 |
+| 4573 | 8,532 | 35,094 | 4,948 | 42,472 | 131,754 |
+| 5294 | 8,512 | 34,050 | 4,948 | 41,744 | 123,500 |
+| 5515 | 8,532 | 29,250 | 0 | 21,786 | 78,108 |
+
+The complete controller test keeps one clock after the pause. It checks
+the 21 discarded posts, 607 busy reads, the saved PCs and the final
+acknowledgement without synthesizing another input. The CPU projection
+checks the nested calls against observed entries. A measured interval
+is still needed for unmodeled work. These counts do not establish the
+live hold at 734 or the visual order of the whole scene.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorSweepClockTests|FullyQualifiedName~X3TaskClockCaptureTests'
 ```

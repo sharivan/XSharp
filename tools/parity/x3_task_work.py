@@ -478,12 +478,13 @@ class CameraTrace(PlayerTrace):
 
     def sweep(self, clocks):
         """Split out the ordinary $D957 walker without guessing actor costs."""
-        # $1F35 can move the weapon and $0B48 passes after the item
-        # dispatcher. Both paths take the same number of clocks. Reject
-        # a skipped or repeated traversal if the flag changed mid-pass.
+        # $1F35 is read twice. Setting it after the first check can
+        # admit both weapon and $0B48 walks a second time. Capture the
+        # actual activity masks again after the intervening actors.
         early = self.count(0xD9A1), self.count(0xD9AE)
         late = self.count(0xD9E7), self.count(0xD9F4)
-        if (early, late) not in (((1, 1), (0, 0)), ((0, 0), (1, 1))):
+        twice = early == late == (1, 1)
+        if not twice and (early, late) not in (((1, 1), (0, 0)), ((0, 0), (1, 1))):
             return None
         calls = (0xD980, 0xD98B, 0xDA01, 0xDA10)
         ordinary = (0xD957, 0xD962, 0xD9BB, 0xD9C8, 0xD9D5,
@@ -498,20 +499,23 @@ class CameraTrace(PlayerTrace):
 
         # Read visits in dispatch order. An earlier record can allocate
         # or remove a later one, so an initial or final slot count fails.
-        masks = []
+        masks, repeated = [], []
         jobs = [self.index(pc) for pc in calls]
         for branch, count, call in ((0xDBA9, 9, 0xDBAB), (0xDC10, 12, 0xDC12),
                                     (0xDC63, 8, 0xDC65), (0xDAAA, 16, 0xDAAC),
                                     (0xDCCA, 15, 0xDCCC), (0xDB11, 40, 0xDB1B),
                                     (0xDB67, 16, 0xDB6D), (0xDA89, 3, 0xDA8F)):
             tests = [i for i in range(head, end) if self[i] == branch]
-            if len(tests) != count:
+            size = 2 * count if twice and len(masks) < 2 else count
+            if len(tests) != size:
                 return None
             mask = sum(1 << j for j, i in enumerate(tests) if self[i+1] == branch + 2)
             entries = [i for i in range(head, end) if self[i] == call]
             if mask.bit_count() != len(entries):
                 return None
-            masks.append(mask)
+            masks.append(mask & ((1 << count) - 1))
+            if size > count:
+                repeated.append(mask >> count)
             jobs.extend(entries)
 
         # Count only the calls' contents. $DFC6 and $E0C6 have their own
@@ -520,6 +524,13 @@ class CameraTrace(PlayerTrace):
         for i in jobs:
             after = self[i] + len(self.operations[i][0].raw)
             windows.append((i+1, self.index(after, i+1, end)))
+        result = self.services(clocks, windows, masks)
+        if repeated:
+            result["Repeated"] = repeated
+        return result
+
+    def services(self, clocks, windows, masks):
+        """Keep dispatch measured on a stopped walk while projecting complete nested services."""
         measured = sum(sum(clocks[a:b]) for a, b in windows)
         result = dict(Visits=masks, Measured=measured)
         if self.terrain:
@@ -564,7 +575,7 @@ class CameraTrace(PlayerTrace):
         if collisions:
             result["Collisions"] = collisions
             residual = collisions["Other"]
-        wrappers = self.wrappers.project(self, windows, clocks, residual)
+        wrappers = self.wrappers.project(self, windows, clocks, residual) if masks else None
         if wrappers:
             result["Wrappers"] = wrappers
             residual = wrappers["Other"]
@@ -573,12 +584,23 @@ class CameraTrace(PlayerTrace):
             result["Fragments"] = fragments
         return result
 
-    def other_work(self, clocks):
+    def actor_windows(self):
         require(self.camera is not None and "Expected" in self.camera, "Missing camera visits")
         first, end, second, finish = [self.index(pc) for pc in (0xDFC6, 0xDFFD, 0xE0C6, 0xE0F2)]
         require(first < end < second < finish, "Unexpected camera dispatch order")
         # Retain the three caller JSRs and $DD27 between the planes.
-        return sum(clocks[:first]) + sum(clocks[end+1:second]) + sum(clocks[finish+1:])
+        return [(0, first), (end+1, second), (finish+1, len(self))]
+
+    def project_actors(self, clocks):
+        if self.camera is None:
+            # $1F2B suppresses both camera services during recovery.
+            require(self.count(0xD957) == self.count(0xDA3A) == 1 and 0xDA0D not in self and 0xDA13 not in self,
+                    "Incomplete X3 camera dispatch")
+            return dict(Restricted=self.services(clocks, [(0, len(self))], []))
+        windows = self.actor_windows()
+        other = sum(sum(clocks[a:b]) for a, b in windows)
+        sweep = self.sweep(clocks) or self.services(clocks, windows, [])
+        return dict(CameraVisit=dict(self.camera, Other=other, Sweep=sweep))
 
 
 def prefix(p, first, second, *, project_camera=False):
@@ -591,8 +613,7 @@ def prefix(p, first, second, *, project_camera=False):
     extra = {}
     if project_camera:
         costs = list(costs)
-        extra["CameraVisit"] = dict(p.trace.camera, Other=p.trace.other_work(costs),
-                                    Sweep=p.trace.sweep(costs))
+        extra = p.trace.project_actors(costs)
     clocks = sum(costs)
     require(p.pc == 0x9C54 and p.s == 0x13B and p.word(0x13C) == 0x998B and
             not any((a & 0xFFFF) == 0x420B for a, _ in p.writes), "Unsupported main task work")
@@ -713,7 +734,7 @@ def changes(p, stream, pending=None):
     return {i for i in range(8192) if not 0x100 <= i < 0x300 and expected[i] != actual[i]}
 
 
-def continuation(p, stream, events, pad, cameras, *, complete=False, terminal=None):
+def continuation(p, stream, events, pad, cameras, *, complete=False, terminal=None, project_actors=False):
     """Resume the positive control from the first interrupted CPU pass.
 
     Observed vectors position the CPU for *later* actor inputs only. The
@@ -721,6 +742,7 @@ def continuation(p, stream, events, pad, cameras, *, complete=False, terminal=No
     including the last STZ. No later memory sample is imported.
     """
     vectors = {e.frame - 1: e for e in events if e.pc == 0x1FF3}
+    options = {"project_camera": True} if project_actors else {}
     n = 733
     stream.seek(n * 8192)
     while True:
@@ -751,7 +773,7 @@ def continuation(p, stream, events, pad, cameras, *, complete=False, terminal=No
         if n == len(pad) - 1:
             # The recording ends before the next controller sample.
             # Export only work through the last acknowledgement.
-            row = prefix(p, None, None)
+            row = prefix(p, None, None, **options)
             del row["First"], row["Second"]
             require(terminal is not None and not terminal, "Unexpected terminal task")
             terminal.append(dict(Sample=n, **row, Camera=cameras.get(n, 0)))
@@ -760,7 +782,7 @@ def continuation(p, stream, events, pad, cameras, *, complete=False, terminal=No
             require(not stream.read(1), "Extra terminal WRAM samples")
             break
         second = pad[n+2] if n+2 < len(pad) else None
-        yield dict(Sample=n, **prefix(p, pad[n+1], second), Camera=cameras.get(n, 0))
+        yield dict(Sample=n, **prefix(p, pad[n+1], second, **options), Camera=cameras.get(n, 0))
 
 
 def suspended_pause(folder, image):
@@ -773,7 +795,7 @@ def suspended_pause(folder, image):
     return p
 
 
-def continuous(folder, events, beam, image, pad, *, complete=False, terminal=None):
+def continuous(folder, events, beam, image, pad, *, complete=False, terminal=None, project_actors=False):
     """Use only the startup state and pad log up to the first missed post.
 
     At startup the pause-close handler is suspended. Resume via the actual
@@ -794,7 +816,7 @@ def continuous(folder, events, beam, image, pad, *, complete=False, terminal=Non
                 elif n < 13:
                     p.run(0x9987, stop=(0x8103,), limit=64000)
                 else:
-                    state = prefix(p, pad[n+1], pad[n+2])
+                    state = prefix(p, pad[n+1], pad[n+2], project_camera=project_actors)
                     if n <= 733:
                         # The isolated control starts here. The saved-state test checks the phase.
                         initial = entry(starts[n], beam[n]) if n == 13 else {}
@@ -818,7 +840,8 @@ def continuous(folder, events, beam, image, pad, *, complete=False, terminal=Non
                 require(int.from_bytes(expected[x], "little") == 492592 and
                         int.from_bytes(actual[x], "little") == 493632 and
                         actual[0x9DC:0x9DF] != expected[0x9DC:0x9DF], "Missing extra update")
-        yield from continuation(interrupted, stream, events, pad, cameras, complete=complete, terminal=terminal)
+        yield from continuation(interrupted, stream, events, pad, cameras, complete=complete,
+                                terminal=terminal, project_actors=project_actors)
 
 
 def export(folder, ref, events, beam, target, *, complete_frost=False):
@@ -841,7 +864,8 @@ def export(folder, ref, events, beam, target, *, complete_frost=False):
         from x3_pause_work import pending_pause
         write("pause.jsonl", pending_pause(suspended_pause(folder, image), pad, post))
         terminal = []
-        rows = continuous(folder, events, beam, image, pad, complete=complete_frost, terminal=terminal)
+        rows = continuous(folder, events, beam, image, pad, complete=complete_frost,
+                          terminal=terminal, project_actors=complete_frost)
         write("continuous.jsonl", rows, through=828 if complete_frost else None)
         if complete_frost:
             write("continuation.jsonl", rows)

@@ -27,7 +27,8 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record TaskInput(int Sample, long Start, int H, int V, bool Odd, int Front, byte[] Memory,
         byte[] Links, ushort? First, ushort? Second, long Camera, int Pages, int Reads, long Poll,
-        int Pc, int Stack, bool Held, long Vector, long Next, ushort[]? Joy, CameraInput? CameraVisit = null);
+        int Pc, int Stack, bool Held, long Vector, long Next, ushort[]? Joy, CameraInput? CameraVisit = null,
+        SweepInput? Restricted = null);
 
     private static IEnumerable<TaskInput> Read(string movie, string file) =>
         File.ReadLines(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")!, movie, file))

@@ -54,7 +54,8 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null,
         DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null,
-        CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null);
+        CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null,
+        ulong[]? Repeated = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -79,19 +80,25 @@ public sealed partial class X3TaskClockCaptureTests
         return clocks;
     }
 
-    private static int WrapperWork(WrapperInput? input, ulong[] visits, byte[] image, int other, int clocks)
+    private static int WrapperWork(SweepInput pass, byte[] image, int other, int clocks)
     {
-        if (input is null) return clocks;
-        var remaining = (ulong[])visits.Clone();
+        if (pass.Wrappers is not { } input) return clocks;
+        var remaining = pass.Visits.Select(System.Numerics.BitOperations.PopCount).ToArray();
+        if (pass.Repeated is { } second)
+        {
+            Assert.Equal(2, second.Length);
+            for (int pool = 0; pool < second.Length; pool++)
+                remaining[pool] += System.Numerics.BitOperations.PopCount(second[pool]);
+        }
         foreach (var call in input.Calls)
         {
-            Assert.NotEqual(0UL, remaining[call.Pool]);
-            remaining[call.Pool] &= remaining[call.Pool] - 1;
+            Assert.True(remaining[call.Pool] > 0);
+            remaining[call.Pool]--;
             var route = new X3ActorWrapperClock(call.Pool, call.Family);
             Assert.Equal((call.Stub, call.Entry), route.Dispatch(image.AsSpan(0, 0x8000), out int work));
             clocks += work;
         }
-        Assert.All(remaining, mask => Assert.Equal(0UL, mask));
+        Assert.All(remaining, count => Assert.Equal(0, count));
         Assert.Equal(other, clocks);
         return clocks;
     }
@@ -221,6 +228,14 @@ public sealed partial class X3TaskClockCaptureTests
     // participates in the prediction.
     private static int FrontWork(TaskInput input, byte[] image)
     {
+        if (input.Restricted is { } restricted)
+        {
+            Assert.Null(input.CameraVisit);
+            Assert.Empty(restricted.Visits);
+            int work = ActorWork(restricted, new byte[8192], input.Memory, image);
+            Assert.Equal(input.Front, work);
+            return work;
+        }
         if (input.CameraVisit is not { } visit) return input.Front;
         var ram = new byte[8192];
         void Put(int at, ushort value) => System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(at), value);
@@ -235,24 +250,7 @@ public sealed partial class X3TaskClockCaptureTests
         int other = visit.Other;
         if (visit.Sweep is { } pass)
         {
-            int otherWork = pass.Display?.Other ?? pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
-            int beforeMotion = pass.Motion?.Other ?? otherWork;
-            int beforeContacts = pass.Visibility?.Other ?? beforeMotion;
-            int beforeWrappers = pass.Collisions?.Other ?? beforeContacts;
-            int actors = FragmentWork(pass.Fragments, pass.Wrappers?.Other ?? beforeWrappers);
-            actors = WrapperWork(pass.Wrappers, pass.Visits, image, beforeWrappers, actors);
-            actors = CollisionWork(pass.Collisions, image, beforeContacts, actors);
-            actors = VisibilityWork(pass.Visibility, ram, input.Memory, beforeMotion, actors);
-            actors = MotionWork(pass.Motion, otherWork, actors);
-            if (pass.Display is { } display)
-                actors = DisplayWork(display, image, actors);
-            if (pass.Terrain is { } terrain)
-            {
-                Assert.NotEmpty(terrain.Queries);
-                actors = TerrainWork(terrain, image, actors);
-            }
-            Assert.Equal(pass.Measured, actors);
-            other = actors + X3ActorSweepClock.CpuMasterCycles(pass.Visits);
+            other = ActorWork(pass, ram, input.Memory, image);
             Assert.Equal(visit.Other, other);
         }
         int predicted = other + camera.CpuMasterCycles;
@@ -260,5 +258,34 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(visit.NextX, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0x9DD)));
         Assert.Equal(input.Front, predicted);
         return predicted;
+    }
+
+    private static int ActorWork(SweepInput pass, byte[] ram, byte[] expected, byte[] image)
+    {
+        int otherWork = pass.Display?.Other ?? pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
+        int beforeMotion = pass.Motion?.Other ?? otherWork;
+        int beforeContacts = pass.Visibility?.Other ?? beforeMotion;
+        int beforeWrappers = pass.Collisions?.Other ?? beforeContacts;
+        int actors = FragmentWork(pass.Fragments, pass.Wrappers?.Other ?? beforeWrappers);
+        actors = WrapperWork(pass, image, beforeWrappers, actors);
+        actors = CollisionWork(pass.Collisions, image, beforeContacts, actors);
+        actors = VisibilityWork(pass.Visibility, ram, expected, beforeMotion, actors);
+        actors = MotionWork(pass.Motion, otherWork, actors);
+        if (pass.Display is { } display)
+            actors = DisplayWork(display, image, actors);
+        if (pass.Terrain is { } terrain)
+        {
+            Assert.NotEmpty(terrain.Queries);
+            actors = TerrainWork(terrain, image, actors);
+        }
+        Assert.Equal(pass.Measured, actors);
+        if (pass.Visits.Length == 0)
+        {
+            // A restricted or stopped sweep keeps dispatch measured.
+            Assert.Null(pass.Wrappers);
+            Assert.Null(pass.Repeated);
+            return actors;
+        }
+        return actors + X3ActorSweepClock.CpuMasterCycles(pass.Visits, pass.Repeated);
     }
 }

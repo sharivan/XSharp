@@ -29,6 +29,28 @@ public sealed class X3ActorSweepClockTests
         Assert.Throws<ArgumentOutOfRangeException>(() => X3ActorSweepClock.CpuMasterCycles(records));
     }
 
+    [Theory]
+    [InlineData(0, 0, 4908)]
+    [InlineData(1, 0, 4948)]
+    [InlineData(2, 1, 4988)]
+    [InlineData(511, 4095, 5748)]
+    public void TheLatePassReadsTheUpdatedOccupants(ulong weapons, ulong companions, int extra)
+    {
+        ulong[] visits = [1, 0, 0, 0, 1UL << 14, 0, 0, 0];
+        Assert.Equal(28372 + extra, X3ActorSweepClock.CpuMasterCycles(visits, [weapons, companions]));
+    }
+
+    [Fact]
+    public void ASecondPassHasTwoIndependentActivityMasks()
+    {
+        var empty = new ulong[8];
+        Assert.Throws<ArgumentException>(() => X3ActorSweepClock.CpuMasterCycles(empty, [0]));
+        Assert.Throws<ArgumentException>(() => X3ActorSweepClock.CpuMasterCycles(empty, [0, 0, 0]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => X3ActorSweepClock.CpuMasterCycles(empty, [512, 0]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => X3ActorSweepClock.CpuMasterCycles(empty, [0, 4096]));
+        Assert.Equal(28292, X3ActorSweepClock.CpuMasterCycles(empty, default));
+    }
+
     [Fact]
     public void EverySlotIsVisitedEvenWithoutAnActiveActor()
     {

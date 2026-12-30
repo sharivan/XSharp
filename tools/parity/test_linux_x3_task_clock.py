@@ -23,21 +23,42 @@ class X3TaskClockTests(unittest.TestCase):
         p = SimpleNamespace(run=lambda *args, **kwargs: None, _ram={})
         terminal = []
 
-        def replay(extra=b""):
+        def replay(extra=b"", *, project=False):
             terminal.clear()
             stream = BytesIO()
             stream.seek(733 * 8192)
             stream.write(bytes(3 * 8192) + extra)
-            with patch.object(work, "post") as post, patch.object(work, "prefix",
-                 lambda cpu, first, second: dict(Front=932, First=first, Second=second)):
-                rows = list(work.continuation(p, stream, [], pad, {}, complete=True, terminal=terminal))
+            def prefix(cpu, first, second, *, project_camera=False):
+                self.assertEqual(project, project_camera)
+                return dict(Front=932, First=first, Second=second)
+
+            with patch.object(work, "post") as post, patch.object(work, "prefix", prefix):
+                rows = list(work.continuation(p, stream, [], pad, {}, complete=True, terminal=terminal,
+                                              project_actors=project))
                 self.assertEqual([734, 735], [call.args[1] for call in post.call_args_list])
                 return rows
 
         self.assertEqual([dict(Sample=734, Front=932, Camera=0, First=735, Second=None)], replay())
         self.assertEqual([dict(Sample=735, Front=932, Camera=0)], terminal)
+        self.assertEqual([dict(Sample=734, Front=932, Camera=0, First=735, Second=None)], replay(project=True))
+        self.assertEqual([dict(Sample=735, Front=932, Camera=0)], terminal)
         with self.assertRaisesRegex(ValueError, "Extra terminal"):
             replay(b"0")
+
+    def test_restricted_actor_pass_keeps_the_missing_camera_explicit(self):
+        import x3_task_work as work
+
+        trace = work.CameraTrace(None)
+        trace.extend([0xD957, 0xD9FF, 0xDA05, 0xDA0B, 0xDA16, 0xDA3A])
+        self.assertEqual(dict(Restricted=dict(Visits=[], Measured=60)), trace.project_actors([10]*6))
+        for call in (0xDA0D, 0xDA13):
+            trace.insert(4, call)
+            with self.assertRaisesRegex(ValueError, "Incomplete X3 camera"):
+                trace.project_actors([10]*7)
+            del trace[4]
+        trace.pop()
+        with self.assertRaisesRegex(ValueError, "Incomplete X3 camera"):
+            trace.project_actors([10]*5)
 
     def test_interrupted_directory_stores_compare_the_previous_bytes_and_keep_the_live_cpu(self):
         from io import BytesIO
