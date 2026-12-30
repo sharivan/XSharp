@@ -448,6 +448,47 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void FrostTrailLinksOnlyAnAdmittedNativeWeapon(bool ownerSlot, bool trailSlot)
+    {
+        var player = PrepareFrostShield();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(X3FrostTrail), typeof(SnesObjectPoolController) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = ownerSlot;
+        if (ownerSlot) Assert.True(engine.X3WeaponPool().Pool.TryAllocate(1000, out _));
+        Assert.True(engine.SpawnFrostShield(player, true, true, Direction.RIGHT, (100, 100)));
+        var child = Assert.Single(FrostShots());
+        child.CreateResources();
+        child.NotifySpawn();
+        child.PostSpawn();
+
+        engine.UseOriginalObjectSlots = true;
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        var memory = new byte[8192];
+        for (int address = 0x1818; address < 0x1D18; address += 32) memory[address] = 1;
+        if (trailSlot) memory[0x18D8] = 0;
+        memory[0x18E4] = 0x34;
+        memory[0x18E5] = 0x12;
+        effects.ImportInitialState(memory);
+        engine.EmitFrostTrail(child);
+        if (!trailSlot)
+        {
+            Assert.Empty(engine.Entities.OfType<X3FrostTrail>());
+            Assert.Equal(0, effects.FreeCount);
+            return;
+        }
+
+        var trail = Assert.Single(engine.Entities.OfType<X3FrostTrail>());
+        Assert.Equal(0x18D8, trail.NativeSlot.Address);
+        Assert.Equal(ownerSlot ? 0x1118 : 0x1234, effects.ReadRetainedWord(trail.Index, 0x0C));
+        Assert.Equal(0, effects.FreeCount);
+    }
+
+    [Theory]
     [InlineData(false, 0)] [InlineData(true, 0)]
     [InlineData(false, 255)] [InlineData(true, 255)]
     [InlineData(false, 256)] [InlineData(true, 256)]

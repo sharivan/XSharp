@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
@@ -19,6 +20,13 @@ public partial class CommonEnemyIntegrationTests
     {
         var (_, _, effects) = StartOrbVolley(game, free);
         Assert.Equal(free - expected, effects.Pool.FreeCount);
+        var readers = engine.Entities.OfType<X3ArmOrbTrail>().ToArray();
+        Assert.Equal(expected, readers.Length);
+        foreach (var reader in readers)
+        {
+            Assert.True(engine.X3WeaponPool().Pool.TryGetOwnedSlot(reader.Producer.Index, out var owner));
+            Assert.Equal(owner.Address, effects.Pool.ReadRetainedWord(reader.Index, 0x0C));
+        }
     }
 
     private (X3ArmOrbWeapon Core, X3ArmOrbWeapon[] Children, SnesObjectPoolController Effects)

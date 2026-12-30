@@ -1282,3 +1282,30 @@ the eight walks retain separate measured intervals.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_wrapper_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorWrapperClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Preserving the producer on short-lived trails
+
+The X3 arm-orb readers at `$01:C518` and the detached Frost Shield trail
+at `$01:BD8E` write their producer's `$10D8` pool address to `+0C` of
+the admitted effect. The owner reference used while the effect is
+alive still controls its behavior. The pool also needs that word
+after retirement for the next occupant.
+
+Before this change an admitted orb reader retained zero instead of
+`$1118`, and a Frost trail kept the previous `$1234` in the same
+control. The tests cover a full pool, partial volleys, X2 and a
+producer without a native record. A failed admission or unowned
+producer leaves the word alone.
+
+The private continuous Frost projection has seven changes of this
+word after its starting state. Six come from the `$32` reader and
+one from the `$10` trail. At 733 six active fragments have `$10D8`
+and two have `$1198`. Each takes the nonzero comparison and keeps
+its height. None of the 9,719 active fragment observations has a
+nonzero word strictly below Y. The crossing case is still a separate
+synthetic control.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_fragment_limit)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~FrostTrailLinksOnlyAnAdmittedNativeWeapon|FullyQualifiedName~X3ArmOrbHistory|FullyQualifiedName~FrostFragmentsReplayToRetirement'
+```

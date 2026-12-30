@@ -97,6 +97,7 @@ public abstract partial class BaseEngine
             if (!pool.TryAllocate(trail.Index, out var slot))
                 throw new System.InvalidOperationException("Frost trail allocation changed.");
             trail.NativeSlot = slot;
+            StoreX3TrailOwner(pool, trail, emitter);
         }
         trail.Emitter = emitter;
         trail.Origin = emitter.Origin.RoundToFloor();

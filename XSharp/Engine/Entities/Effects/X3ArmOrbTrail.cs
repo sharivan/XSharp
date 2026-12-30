@@ -32,7 +32,7 @@ internal sealed class X3ArmOrbTrail : Entity, IMovieActorState
         var page = new X3ArmOrbHistory();
         for (int subtype = 1; subtype >= 0; subtype--)
         {
-            var reader = Engine.CreateSmallPoolEffect<X3ArmOrbTrail>((0x7F00, 0x7F00));
+            var reader = Engine.CreateSmallPoolEffect<X3ArmOrbTrail>((0x7F00, 0x7F00), source);
             if (reader == null) break;
             reader.producer = Engine.Entities.GetReferenceTo(source);
             reader.history = page;

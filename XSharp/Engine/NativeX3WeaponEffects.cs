@@ -2,6 +2,8 @@ using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 
@@ -14,7 +16,7 @@ public abstract partial class BaseEngine
         CreateSmallPoolEffect<T>(point);
 
     // X2 $00:DA97 and X3 $02:D859 scan the same $1818..$1D17 range.
-    internal T CreateSmallPoolEffect<T>(Vector point) where T : Entity, new()
+    internal T CreateSmallPoolEffect<T>(Vector point, Weapon source = null) where T : Entity, new()
     {
         if (Entities.Count >= Consts.MAX_ENTITIES) return null;
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
@@ -24,12 +26,22 @@ public abstract partial class BaseEngine
         {
             if (!slots.TryReserveUntilDeath(effect, out var slot))
                 throw new InvalidOperationException("Small-effect slot changed during allocation.");
+            if (source != null) StoreX3TrailOwner(slots.Pool, effect, source);
             if (effect is X3FloorExplosion burst)
                 burst.InheritedQueue = slots.Pool.ReadRetainedByte(burst.Index, 0x12);
             point = slot.ApplyFractions(point);
         }
         effect.Origin = point;
         return effect;
+    }
+
+    // $01:C518 and $01:BD8E write the shot's direct page into the
+    // newly admitted effect. $02:D928 preserves this word on release.
+    private void StoreX3TrailOwner(ContentObjectSlotPool effects, Entity trail, Weapon source)
+    {
+        if (SnesObjectPoolController.FindX3PlayerWeapons(this) is { } weapons &&
+            weapons.Pool.TryGetOwnedSlot(source.Index, out var owner))
+            effects.WriteRetainedWord(trail.Index, 0x0C, owner.Address);
     }
 
     // $07:F6C8 consumes the upper byte only after successful allocation.

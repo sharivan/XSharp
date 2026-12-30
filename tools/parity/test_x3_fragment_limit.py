@@ -12,6 +12,27 @@ class X3FragmentLimit(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
 
+    def test_reader_and_trail_store_the_owner_only_after_admission(self):
+        for routine, family, count in ((0x01C4F2, 0x32, 2), (0x01BD65, 0x10, 1)):
+            for parent in (0x10D8, 0x1118, 0x12D8):
+                for free in (0, 1, 2):
+                    with self.subTest(routine=routine, parent=parent, free=free):
+                        p = Probe(self.image, d=parent, db=6)
+                        pages = list(range(0x1818, 0x1D18, 32))
+                        for page in pages:
+                            p.put(page, 1)
+                            p.put(page+12, 0x1234, 2)
+                        for page in pages[6:6+free]:
+                            p.put(page, 0)
+                        p.run(routine)
+                        for i, page in enumerate(pages):
+                            active = 6 <= i < 6 + min(count, free)
+                            if active:
+                                self.assertEqual((0x88, family, parent),
+                                                 (p.byte(page), p.byte(page+10), p.word(page+12)))
+                            else:
+                                self.assertEqual(0x1234, p.word(page+12))
+
     def test_allocator_preserves_the_limit_and_motion_consumes_it_only_below_the_actor(self):
         # $01:A93A emits selector 4. $01:B890 emits selectors 8 and 7.
         # Use the same animation fixture with the independent $2B entry.
