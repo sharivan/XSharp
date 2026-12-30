@@ -73,6 +73,17 @@ public sealed class X3DynamicSpriteTilesTests
     }
 
     [Fact]
+    public void StaticObjectRowsKeepTheDmaDestinationsAndRejectGaps()
+    {
+        var pages = new X3DynamicSpriteTiles(Image(), 0, null);
+        Assert.Equal(1, pages.ForFrame(Frame(0, 32))[32][0]);
+        Assert.Equal(1, pages.ForFrame(Frame(1, 32))[32][0]);
+        Assert.Throws<InvalidDataException>(() => pages.ForFrame(Frame(0, 0)));
+        Assert.Throws<InvalidDataException>(() => pages.ForFrame(Frame(1, 31)));
+        Assert.Throws<InvalidDataException>(() => pages.ForFrame(Frame(1, 33)));
+    }
+
+    [Fact]
     public void RuntimeRecipeRejectsConflictingLayoutsBeforeReadingPackets()
     {
         string recipe = Path.GetTempFileName();
@@ -81,7 +92,9 @@ public sealed class X3DynamicSpriteTilesTests
             var request = new RuntimeArtRequest("Actor", "x3/00-test", "sprites-0182", [0], [0], [0], [],
                 [-1, -1, 1, 1], X3DynamicTileTable: Table);
             foreach (var invalid in new[] { request with { X2DynamicTileTable = Table },
-                request with { X1DynamicTileTable = Table }, request with { TileBias = 32 } })
+                request with { X1DynamicTileTable = Table }, request with { TileBias = 32 },
+                request with { X3StaticTransfers = true },
+                request with { X3StaticTransfers = true, X3DynamicTileTable = -1, ContextLevel = 7 } })
             {
                 File.WriteAllText(recipe, JsonSerializer.Serialize(new[] { invalid }));
                 Assert.Throws<InvalidDataException>(() =>
@@ -101,6 +114,52 @@ public sealed class X3DynamicSpriteTilesTests
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
                 Skip = "Set XSHARP_TEST_ROM_X3 to verify X3 object and pose transfers.";
         }
+    }
+
+    [X3RomFact]
+    public void MudPourerSecondRowStartsAfterTheTwoUnusedObjectCells()
+    {
+        string path = Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!;
+        var rom = RomImage.Load(path);
+        var transfers = X3StageSpriteUploads.Read(rom, 9, 0x1700);
+        Assert.Equal(new X3StageSpriteUpload(0x88D9B0, 0, 448, 0x7700), transfers[0]);
+        Assert.Equal(new X3StageSpriteUpload(0x88D9B2, 448, 384, 0x7800), transfers[1]);
+        Assert.Equal(2, transfers.Count);
+
+        // Color indices composed directly from OAM and live VRAM on first
+        // display of each body pose at (1904, 1624). The last pose is a marker.
+        var page = new X3DynamicSpriteTiles(rom, 9, null);
+        var colors = Enumerable.Range(0, 16).Select(i => new Rgba((byte)i, 0, 0, 255)).ToArray();
+        var poses = SpriteExtractor.Frames(rom, 1).Frames;
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var pose in poses.Take(35))
+        {
+            var frame = SpriteExtractor.Compose(pose, page.ForFrame(pose), colors);
+            hash.AppendData(frame.Pixels.Where((_, i) => i % 4 == 0).ToArray());
+        }
+        Assert.Equal("9C7E605E9784215ABDB79F13F10372B8D0E1CA89FABE10D1AF9BA38ABD3D0E74",
+            Convert.ToHexString(hash.GetHashAndReset()));
+        var mask = SpriteExtractor.Compose(poses[36], page.ForFrame(poses[36]), colors);
+        Assert.Equal((32, 16), (mask.Width, mask.Height));
+        Assert.All(mask.Pixels.Where((_, i) => i % 4 == 0), value => Assert.Equal(7, value));
+
+        string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", "MudPourer");
+        var temp = Directory.CreateTempSubdirectory();
+        try
+        {
+            string packets = Path.Combine(temp.FullName, "packets");
+            new EnemyExtractorService().Extract(new ExtractionOptions([path], packets, [0x3F], AllPalettes: true));
+            using var recipes = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixtures, "x3-art-recipes.json")));
+            var request = recipes.RootElement.EnumerateArray().Single(r => r.GetProperty("Name").GetString() == "MudPourer");
+            string recipe = Path.Combine(temp.FullName, "recipe.json");
+            File.WriteAllText(recipe, "[" + request.GetRawText() + "]");
+            Assert.Equal(1, RuntimeArtExporter.Export(packets, recipe, temp.FullName, rom));
+            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, "MudPourer.png")),
+                File.ReadAllBytes(Path.Combine(temp.FullName, "MudPourer.png")));
+            Assert.Equal(File.ReadAllText(Path.Combine(fixtures, "MudPourer.json")).ReplaceLineEndings(),
+                File.ReadAllText(Path.Combine(temp.FullName, "MudPourer.json")).ReplaceLineEndings());
+        }
+        finally { temp.Delete(true); }
     }
 
     [X3RomFact]

@@ -832,6 +832,7 @@
   },
   {
     "Name": "MudPourer",
+    "X3StaticTransfers": true,
     "Packet": "x3/3f-mud-pourer",
     "Sheet": "sprites-0002",
     "Idle": [

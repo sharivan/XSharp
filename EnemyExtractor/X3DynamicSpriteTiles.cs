@@ -1,15 +1,15 @@
 namespace XSharp.Tools.Enemies;
 
 /// <summary>X3 page-one OBJ art. Combine the static $00:B2DB layout with
-/// direct ROM uploads selected by the current pose at $04:BCA2.</summary>
+/// optional direct uploads selected by the current pose at $04:BCA2.</summary>
 internal sealed class X3DynamicSpriteTiles
 {
     private readonly RomImage rom;
-    private readonly int table;
+    private readonly int? table;
     private readonly bool crushCrawfish;
     private readonly byte[][] background = new byte[256][];
 
-    public X3DynamicSpriteTiles(RomImage rom, int graphicsId, int table)
+    public X3DynamicSpriteTiles(RomImage rom, int graphicsId, int? table)
     {
         if (rom.Profile.Game != "x3" || graphicsId is < 0 or > 254 || table is < 0x058000 or > 0x05FFFE)
             throw new InvalidDataException("Unsupported X3 dynamic tile layout.");
@@ -44,13 +44,16 @@ internal sealed class X3DynamicSpriteTiles
             throw new InvalidDataException("Invalid X3 pose index.");
         // Assembly order is not animation order. Never carry tiles across unrelated poses.
         var tiles = (byte[][])background.Clone();
-        int list = rom.RelativeWordTarget(table, pose.Index);
-        // Unscripted composite 37 contains every piece of pose 17, but
-        // requests no upload. Reconstruct its retained tiles from that pose.
-        if (crushCrawfish && pose is { Index: 37, Address: 0x10CB4A } && list == 0x05F1D6)
-            list = rom.RelativeWordTarget(table, 17);
-        if (rom.Number(list) != 0)
-            UploadPose(tiles, list);
+        if (table is int directory)
+        {
+            int list = rom.RelativeWordTarget(directory, pose.Index);
+            // Unscripted composite 37 contains every piece of pose 17, but
+            // requests no upload. Reconstruct its retained tiles from that pose.
+            if (crushCrawfish && pose is { Index: 37, Address: 0x10CB4A } && list == 0x05F1D6)
+                list = rom.RelativeWordTarget(directory, 17);
+            if (rom.Number(list) != 0)
+                UploadPose(tiles, list);
+        }
         foreach (var part in pose.Parts)
         {
             if (((part.Flags >> 1) & 7) != 0)

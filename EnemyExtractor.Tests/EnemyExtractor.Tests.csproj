@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../docs/enemies/x3-art-recipes.json;../XSharp.Enemies.X3/Assets/Enemies/MudPourer.json;../XSharp.Enemies.X3/Assets/Enemies/MudPourer.png" Link="Fixtures/MudPourer/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/bosses/review/crush-crawfish/runtime-art.json;../XSharp.Bosses.X3/Assets/Enemies/CrushCrawfish.json;../XSharp.Bosses.X3/Assets/Enemies/CrushCrawfish.png" Link="Fixtures/CrushCrawfish/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/bosses/review/tunnel-rhino/runtime-art.json;../XSharp.Bosses.X3/Assets/Enemies/TunnelRhino.json;../XSharp.Bosses.X3/Assets/Enemies/TunnelRhino.png" Link="Fixtures/TunnelRhino/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Assets.X2/Objects/HorizontalDoor.png" Link="Fixtures/HorizontalDoor.png" CopyToOutputDirectory="PreserveNewest" />
