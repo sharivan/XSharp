@@ -26,6 +26,10 @@ public abstract partial class BaseEngine
         try
         {
             LoadLevel(CurrentStage, checkpoint);
+            // $00:9C5D clears X2's player work, including $0A0B. The
+            // X3 short reload preserves the equipped weapon and its stock.
+            if (CurrentGame == OriginalGame.X2)
+                TrySelectWeapon(null);
             lastLives = lives;
             Player.QueueRoomArrival(health, lives, stock);
             SpawnPlayer();

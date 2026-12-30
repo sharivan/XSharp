@@ -1,4 +1,4 @@
-"""X2 USA stage twelve. Follow pad one and four with the default B jump.
+"""X2 USA stage twelve. Follow pads one, four and five with the default B jump.
 
 Use the ordinary movement, camera, proximity, transfer and actor loops. Supply
 the completed map state, task boundaries and video queue completion explicitly.
@@ -161,7 +161,7 @@ def rematch(image):
     flags = (0x2AF06E, 0x2AF084, 0x2AF0A0, 0x2AF0DB, 0x2AF0E0, 0x9932)
     for checkpoint, selector, slot in ((0, 1, 0x1518), (1, 4, 0x15D8)):
         for t in range(450):
-            if checkpoint == 1 and t in (63, 182):
+            if checkpoint == 1 and t in (40, 63, 182):
                 forks[t] = deepcopy(p)
             play(p, buttons(checkpoint, t))
             if 0x2AF185 in p.trace:
@@ -195,9 +195,56 @@ class X2CrabRematch(unittest.TestCase):
                       self.checkpoint_four_scroll_admits_reader_then_body_before_writer_exists,
                       self.bubble_crab_first_publication_is_read_one_visit_later,
                       self.pretransfer_equal_low_byte_does_not_survive_work_clear,
-                      self.captured_room_drop_and_release_clock):
+                      self.captured_room_drop_and_release_clock,
+                      self.fifth_pad_clears_the_weapon_and_stag_waits_through_both_beam_steps,
+                      self.water_and_fight_survive_the_start_of_the_player_death_task):
             with self.subTest(check=check.__name__):
                 check()
+
+    def fifth_pad_clears_the_weapon_and_stag_waits_through_both_beam_steps(self):
+        p = deepcopy(self.forks[40])
+        p.put(0x0A0B, 4)
+        for t in range(40, 137):
+            play(p, 0x0200 | (0x8000 if 57 <= t < 63 else 0))
+            self.assertEqual((p.byte(0xD2), p.byte(0x0A0B)), (4 if t < 136 else 14, 4))
+        self.assertEqual(p.byte(0x1FB4), 5)
+        self.assertEqual(transfer(p)[2], (1328, 1024, 1280, 1024))
+        self.assertEqual(p.byte(0x0A0B), 0)
+        entry_commands = []
+        for t in range(302):
+            play(p)
+            if 0x04BEE2 in p.trace or 0x04C081 in p.trace:
+                entry_commands.append((t, 0x04BEE2 in p.trace))
+            if t < 64:
+                self.assertIn(0x04BEBB, p.trace)
+                self.assertEqual((p.byte(0x09DA), p.byte(0xA46), p.word(0xD1A)), (0x22, 0, 0))
+            if t in (63, 64, 65):
+                self.assertEqual(world(p), (1328, 1455, 1280, 1280))
+            if t == 64:
+                self.assertEqual((p.byte(0x09DA), p.byte(0xA46), p.word(0xD1A)), (0, 128, 2))
+            if t == 65:
+                self.assertEqual((p.word(0xD1A), p.word(0xD1D), p.word(0xD20)), (0x204, 1328, 1327))
+            if t == 122:
+                self.assertEqual((p.word(0xD1A), p.word(0xD1D), p.word(0xD20)), (0x604, 1412, 1447))
+        self.assertEqual(entry_commands, [(64, True), (301, False)])
+        self.assertEqual((p.byte(0xD3F), p.byte(0xA46)), (32, 0))
+
+    def water_and_fight_survive_the_start_of_the_player_death_task(self):
+        p = deepcopy(self.forks['room'])
+        play(p)
+        self.assertIn(0x07C0E6, p.trace)
+        p = self.released
+        self.assertIn(0x07C28E, p.trace)
+        p.put(0x09FF, 0)
+        heights = []
+        for _ in range(100):
+            play(p)
+            self.assertEqual((p.byte(0xD2), p.byte(0xD18), p.byte(0xD22), p.byte(0xD3F)), (6, 1, 30, 32))
+            self.assertEqual(world(p)[2:], (256, 1024))
+            heights.append(p.word(0x1F40))
+        self.assertEqual(heights[0], 1136)
+        self.assertTrue(1136 < heights[-1] <= 1168)
+        self.assertTrue(all(y <= next_y <= y + 1 for y, next_y in zip(heights, heights[1:])))
 
     def selector_and_both_player_controlled_pads(self):
         p = self.route
@@ -352,6 +399,7 @@ class X2CrabRematch(unittest.TestCase):
                     marks.append((t, p.byte(0xD1B), p.word(0xD20), p.byte(0xD4C)))
             if p.byte(0xD19) == 2:
                 break
+        self.released = p
         self.assertEqual(marks, [(25, 4, 1199, 0), (50, 6, 1199, 0), (166, 8, 1199, 80),
                                  (246, 10, 1199, 2), (312, 0, 1199, 2)])
         self.assertEqual(hp, [(246 + 2 * n, [0x80 | n, 0x80 | n, n], n) for n in range(1, 33)])

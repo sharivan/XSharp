@@ -88,7 +88,9 @@ public sealed class FlameStag : X2Maverick, ICameraShakeSource
         {
             NextRandom = static () => (byte)Engine.RNG.NextValue(),
             Frame = (byte)Engine.FrameCounter,
-            PlayerBusy = FortressRoom && player.InputLocked,
+            // $04:BEBB waits for action $00. The beam ($22) is still
+            // active long after the first rematch column admits the body.
+            PlayerBusy = FortressRoom && !player.Standing,
             Loading = FortressRoom && Engine.X2ObjectGraphicsBusy,
             AlreadyCleared = Control.Mode == Body.Behavior.Entry && previous == Body.Step.Start &&
                 Engine.GameManager?.Context is CampaignContext campaign &&

@@ -75,7 +75,7 @@ internal sealed class PackagedStage : IDisposable
     }
 
     public void LoadX1(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X1, stage, checkpoint, levelTest);
-    public void LoadX2(int stage, ushort checkpoint) => Load(OriginalGame.X2, stage, checkpoint);
+    public void LoadX2(int stage, ushort checkpoint, bool levelTest = false) => Load(OriginalGame.X2, stage, checkpoint, levelTest);
 
     public void LoadX3(int stage, ushort checkpoint, bool levelTest = false, StageVariant variant = StageVariant.Automatic) =>
         Load(OriginalGame.X3, stage, checkpoint, levelTest, variant: variant);
