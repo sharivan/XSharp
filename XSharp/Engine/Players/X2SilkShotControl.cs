@@ -36,6 +36,7 @@ internal struct X2SilkShotControl
     private NativeWeaponAnimation animation;
     private byte member, contacts, substep;
     private bool charged, submitted, scattered, live;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool? scanBlocked;
     private int vx, vy;
     public byte Material { get; private set; }
     public byte Weapon { get; private set; }
@@ -53,8 +54,10 @@ internal struct X2SilkShotControl
     public bool Refund { get; private set; }
     public bool Alive => Routine != 0;
     public bool Visible => submitted && live;
-    public bool CanDamage => Routine == 2 && (charged ? Phase >= 4 && substep != 0 || Phase == 6 :
-        member == 0 || Material != 3 && substep != 0);
+    // Older snapshots stored only the attachment and release substates.
+    private bool BeforeRelease => charged ? Phase < 4 || Phase == 4 && substep == 0 :
+        member != 0 && (Material == 3 || substep == 0);
+    public bool CanDamage => Alive && !(scanBlocked ?? BeforeRelease);
     public byte Image => animation.Image;
     public byte Remaining => animation.Remaining;
     public byte ItemAge => (byte)(30 - Count);
@@ -74,7 +77,7 @@ internal struct X2SilkShotControl
         {
             Origin = at, Right = right, charged = isCharged, member = ordinal,
             Material = !isCharged && ordinal != 0 ? inherited : current, Routine = 2,
-            submitted = true
+            submitted = true, scanBlocked = isCharged || ordinal != 0
         };
         if (charged)
         {
@@ -119,9 +122,16 @@ internal struct X2SilkShotControl
         live = X2TerrainSweep.InView(Origin, cameraX, cameraY);
     }
 
-    public void Contact()
+    public void Contact() => Contact(X2WeaponResponse.Lethal);
+
+    internal void Contact(X2WeaponResponse response)
     {
-        if (CanDamage) Routine = 6;
+        bool eligible = CanDamage;
+        if (!response.AppliesTo(Routine, eligible)) return;
+        scanBlocked = response.Inhibit || !eligible;
+        Routine = response.Routine;
+        if (response.ClearsPhase) Phase = 0;
+        if (response.ClearsSubstep) substep = 0;
     }
 
     internal void RestoreMotion(Vector velocity, byte previousContacts)
@@ -143,7 +153,9 @@ internal struct X2SilkShotControl
             case 10:
                 Routine = 0;
                 return;
+            case 4:
             case 6:
+            case 8:
                 if (charged && scattered || !charged && member != 0)
                 {
                     Routine = 10;
@@ -262,6 +274,7 @@ internal struct X2SilkShotControl
             if (substep == 0)
             {
                 substep = 1;
+                scanBlocked = false; // $01:945A, ordinary fragments only
                 int speed = Material == 4 ? 1280 : 1024;
                 vx = (member & 1) == 0 ? -speed : speed;
                 vy = member >= 3 ? speed : -speed;
@@ -323,6 +336,7 @@ internal struct X2SilkShotControl
                 break;
             case 4 when substep == 0:
                 substep = 1;
+                scanBlocked = false; // $01:A24D, release from the charged cluster
                 vx = owner.Right ? 1024 : -1024;
                 vy = -256;
                 Debit = true;

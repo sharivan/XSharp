@@ -25,7 +25,7 @@ public sealed class X2SilkShotWeapon : X2ScriptedWeapon
     protected override string Family => BaseEngine.SilkShotWeaponId;
     protected override FixedSingle GetBaseDamage() => Charged || Member != 0 ? 1 : 2;
     protected override Box GetHitbox() => control.Hitbox;
-    internal override void OnMineChain() => control.Contact();
+    internal override void OnMineChain() => control.Contact(X2WeaponResponse.MineChain);
 
     private byte ReadMaterial()
     {
@@ -123,12 +123,12 @@ public sealed class X2SilkShotWeapon : X2ScriptedWeapon
     {
         base.OnHit(enemy, damage);
         if (control.CanDamage) contactPoint = Gameplay.X2.X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
-        control.Contact();
+        control.Contact(RegisterHit(enemy, damage));
     }
 
     public override void Reflect()
     {
-        control.Contact();
-        PlayReflectionSound();
+        control.Contact(X2WeaponResponse.Reflected);
+        base.Reflect();
     }
 }

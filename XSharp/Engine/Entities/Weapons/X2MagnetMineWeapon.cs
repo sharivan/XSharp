@@ -18,7 +18,7 @@ public sealed class X2MagnetMineWeapon : X2ScriptedWeapon
     protected override string Sheet => BaseEngine.MagnetMineSheet;
     protected override string Family => BaseEngine.MagnetMineWeaponId;
     internal override bool OwnsFireRequest => !control.Released;
-    internal override void OnMineChain() => control.Contact();
+    internal override void OnMineChain() => control.Contact(X2WeaponResponse.MineChain);
     protected override FixedSingle GetBaseDamage() => 1;
     protected override Box GetHitbox() => control.Hitbox;
 
@@ -103,12 +103,12 @@ public sealed class X2MagnetMineWeapon : X2ScriptedWeapon
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        control.Contact();
+        control.Contact(RegisterHit(enemy, damage));
     }
 
     public override void Reflect()
     {
-        control.Contact();
-        PlayReflectionSound();
+        control.Contact(X2WeaponResponse.Reflected);
+        base.Reflect();
     }
 }

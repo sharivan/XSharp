@@ -1,6 +1,7 @@
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -85,6 +86,23 @@ public abstract class X2ScriptedWeapon : X2SpecialWeapon, INativeWeaponAttack
         var point = new Vector(x, y) + Consts.WORLD_OFFSET;
         if (point.X < 0 || point.Y < 0 || point.X >= layout.Width || point.Y >= layout.Height) return 0;
         return layout.GetMapFrom(point)?.CollisionData ?? CollisionData.NONE;
+    }
+
+    // $08:DB13..DB31 runs before the HP debit. Only the lethal path
+    // leaves the shot available to the next body in this receiver pass.
+    private protected X2WeaponResponse RegisterHit(Enemy enemy, FixedSingle damage)
+    {
+        if (!enemy.Invincible && damage > 0 && damage >= enemy.Health)
+            return X2WeaponResponse.Lethal;
+
+        Damage = 0;
+        return X2WeaponResponse.Nonlethal;
+    }
+
+    public override void Reflect()
+    {
+        Damage = 0;
+        PlayReflectionSound();
     }
 
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);

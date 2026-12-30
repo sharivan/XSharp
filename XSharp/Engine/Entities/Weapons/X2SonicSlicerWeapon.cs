@@ -20,7 +20,7 @@ public sealed class X2SonicSlicerWeapon : X2ScriptedWeapon
     protected override FixedSingle GetBaseDamage() => Charged ? 1 : 4;
     protected override Box GetHitbox() => control.Hitbox;
     internal bool Sample(bool far, out Vector point) => control.Follow(far, out point);
-    internal override void OnMineChain() => control.Contact();
+    internal override void OnMineChain() => control.Contact(X2WeaponResponse.MineChain);
 
     protected override void Begin()
     {
@@ -59,12 +59,12 @@ public sealed class X2SonicSlicerWeapon : X2ScriptedWeapon
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        control.Contact();
+        control.Contact(RegisterHit(enemy, damage));
     }
 
     public override void Reflect()
     {
-        control.Contact();
-        PlayReflectionSound();
+        control.Contact(X2WeaponResponse.Reflected);
+        base.Reflect();
     }
 }

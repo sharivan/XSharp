@@ -27,7 +27,7 @@ internal struct X2MagnetMineControl
     public bool Released { get; private set; }
     public bool Visible { get; private set; }
     public bool ScanBlocked { get; private set; }
-    public bool CanDamage => Routine is 2 or 8 && !ScanBlocked;
+    public bool CanDamage => Alive && !ScanBlocked;
     public bool Chain { get; private set; }
     public bool Absorbed { get; private set; }
     public byte Growth { get; private set; }
@@ -58,9 +58,15 @@ internal struct X2MagnetMineControl
         animation.Set(art, isCharged ? (byte)0x13 : (byte)0x0F, isCharged ? (byte)0 : (byte)1);
     }
 
-    public void Contact()
+    public void Contact() => Contact(X2WeaponResponse.MineChain);
+
+    internal void Contact(X2WeaponResponse response)
     {
-        if (Routine == 2) Routine = 8;
+        if (!response.AppliesTo(Routine, CanDamage)) return;
+        Routine = response.Routine;
+        if (response.ClearsPhase) Phase = 0;
+        if (response.ClearsSubstep) Attachment = 0;
+        if (response.Inhibit) ScanBlocked = true;
     }
 
     public void Step(NativeSpecialWeaponArt art, int cameraX, int cameraY, long clock, bool up, bool down,
@@ -74,13 +80,13 @@ internal struct X2MagnetMineControl
             Visible = false;
             return;
         }
-        if (charged && Routine == 8)
+        if (charged && Routine is 4 or 6 or 8)
         {
             // $08:E5E0 resets the alternating scan on a hit.
             Routine = 2;
             ScanBlocked = false;
         }
-        if (Routine == 8)
+        if (Routine is 4 or 6 or 8)
             Explode(clock);
         else if (!Visible)
         {
@@ -141,6 +147,10 @@ internal struct X2MagnetMineControl
 
     private void Explode(long clock)
     {
+        // $02:ACDC restores the saved explosion action even if a hit
+        // reset the main phase. The timer and chain request keep running.
+        Routine = 8;
+        Phase = 2;
         explosionAge++;
         if (explosionAge == 1) Cue = 0x23;
         if (explosionAge == 24)

@@ -27,7 +27,7 @@ internal struct X2SonicSlicerControl
     public byte ScanBlock { get; private set; }
     public bool Alive => Routine != 0;
     public bool Visible { get; private set; }
-    public bool CanDamage => Routine is 2 or 8 && ScanBlock == 0;
+    public bool CanDamage => Alive && ScanBlock == 0;
     public byte Image => animation.Image;
     public byte Remaining => animation.Remaining;
     public byte Flags => animation.Flags;
@@ -36,8 +36,11 @@ internal struct X2SonicSlicerControl
     public bool WallSpark { get; private set; }
     public bool VerticalBounce { get; private set; }
     public byte Cue { get; private set; }
+    // The end selector persists through subsequent receiver responses.
+    // Reuse its saved value instead of adding a second snapshot latch.
+    private bool Expanded => animation.Selector == 3;
     public Box Hitbox => !charged ? new((0, 0), (-12, -8), (12, 8))
-        : Routine == 8 ? new((0, -5), (-14, -32), (14, 32)) : new((0, -2), (-10, -11), (10, 11));
+        : Expanded ? new((0, -5), (-14, -32), (14, 32)) : new((0, -2), (-10, -11), (10, 11));
 
     public void Begin(NativeSpecialWeaponArt art, Vector origin, bool right, bool isCharged,
         byte member, int cameraX, int cameraY)
@@ -78,9 +81,14 @@ internal struct X2SonicSlicerControl
         return point.X.Floor() != -1;
     }
 
-    public void Contact()
+    public void Contact() => Contact(X2WeaponResponse.Lethal);
+
+    internal void Contact(X2WeaponResponse response)
     {
-        if (Routine == 2) Routine = 6;
+        if (!response.AppliesTo(Routine, CanDamage)) return;
+        Routine = response.Routine;
+        if (response.ClearsPhase) Phase = 0;
+        if (response.Inhibit) ScanBlock = 1;
     }
 
     public void Step(NativeSpecialWeaponArt art, int cameraX, int cameraY, Func<int, int, CollisionData> sample)
@@ -106,30 +114,8 @@ internal struct X2SonicSlicerControl
             return;
         }
 
-        if (Routine == 6)
-        {
-            Routine = 8;
-            ScanBlock = (byte)(charged ? 0 : 8);
-            Cue = (byte)(charged ? 0x3E : 0x3D);
-            animation.Set(art, animation.Sheet, (byte)(charged ? 3 : 4));
-            if (!charged)
-            {
-                Phase = 2;
-                MarkEnd();
-            }
-        }
-        else if (Routine == 8)
-        {
-            if (charged) ScanBlock ^= 1;
-            else AdvanceCursor();
-            if ((Flags & 0x80) != 0)
-            {
-                Routine = 10;
-                if (charged) ScanBlock = 10;
-                else Phase = 0;
-            }
-            animation.Advance(art);
-        }
+        if (Routine is 4 or 6 or 8)
+            EndStep(art);
         else if (!charged && !Visible)
         {
             Routine = 10;
@@ -151,6 +137,42 @@ internal struct X2SonicSlicerControl
         else
             OrdinaryStep(art, sample);
         Visible = X2TerrainSweep.InView(Origin, cameraX, cameraY);
+    }
+
+    private void EndStep(NativeSpecialWeaponArt art)
+    {
+        // $01:96F3 writes 8 to the ordinary inhibit for entries 4/6 only.
+        if (!charged && Routine != 8)
+        {
+            Phase = 0;
+            ScanBlock = 8;
+        }
+        Routine = 8;
+        if (charged) ScanBlock ^= 1;
+
+        // $01:A658..A66F uses a separate end latch. A fresh hit can
+        // clear Phase but must not restart this animation or its cue.
+        if (charged ? !Expanded : Phase == 0)
+        {
+            Cue = (byte)(charged ? 0x3E : 0x3D);
+            animation.Set(art, animation.Sheet, (byte)(charged ? 3 : 4));
+            if (charged) ScanBlock = 0;
+            else
+            {
+                Phase = 2;
+                MarkEnd();
+            }
+            return;
+        }
+
+        if (!charged) AdvanceCursor();
+        if ((Flags & 0x80) != 0)
+        {
+            Routine = 10;
+            if (charged) ScanBlock = 10;
+            else Phase = 0;
+        }
+        animation.Advance(art);
     }
 
     private void ChargedStep(NativeSpecialWeaponArt art, int cameraY)
