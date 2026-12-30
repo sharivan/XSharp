@@ -160,6 +160,62 @@ class SolarFlightTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    def test_both_axes_and_the_first_outside_pixel_against_the_standing_player(self):
+        prefix = stage(self.image)
+        events = solar(self.image)
+        for kind, light, box, width, top, bottom in (
+            (7, 0, 0xDEA2, 26, -18, 20),
+            (7, 1, 0xDE98, 17, -17, 19),
+            (8, 0, 0xDEAC, 12, -19, 21),
+        ):
+            for left in (0, 1):
+                p = launch(prefix, events[int(kind == 7)], left, light)
+                start = birth(kind, light)
+                visit(p, start+1)
+                visit(p, start+2)
+                self.assertEqual((0xA153, box), (p.word(PLAYER+32), p.word(SHOT+32)))
+                # Predict the age-three integer center without moving X or the source.
+                reference = fork(p)
+                visit(reference, start+3)
+                x, y = point(reference, SHOT)
+                for dx, dy, hits in (
+                    (-width-1, 0, False), (-width, 0, True), (width, 0, True), (width+1, 0, False),
+                    (0, top-1, False), (0, top, True), (0, bottom, True), (0, bottom+1, False),
+                ):
+                    with self.subTest(kind=kind, light=light, left=left, dx=dx, dy=dy):
+                        control = fork(p)
+                        control.put(PLAYER+5, x+dx, 2)
+                        control.put(PLAYER+8, y+dy, 2)
+                        control.put(0x1F1D, 0)
+                        visit(control, start+3)
+                        self.assertEqual(hits, control.byte(PLAYER+39) != p.byte(PLAYER+39))
+                        self.assertEqual(hits, 0x08D963 in control.trace)
+
+    def test_beam_can_still_hit_while_blinking_and_on_the_last_visit(self):
+        prefix = stage(self.image)
+        event = solar(self.image)[1]
+        for light in (0, 1):
+            for left in (0, 1):
+                p = launch(prefix, event, left, light)
+                p.put(0x1F1D, 1)
+                for age in range(1, 98):
+                    p.put(0x1E5D, p.word(SHOT+5)-128, 2)
+                    t = birth(7, light)+age
+                    if age in (82, 83, 84, 85, 96, 97):
+                        with self.subTest(light=light, left=left, age=age):
+                            # Reset the player only on this branch. Earlier hits
+                            # must not make X invulnerable for the next sample.
+                            hit = fork(p)
+                            hit.put(PLAYER+5, p.word(SHOT+5)+(-4 if left else 4), 2)
+                            hit.put(PLAYER+8, p.word(SHOT+8), 2)
+                            hit.put(0x1F1D, 0)
+                            visit(hit, t)
+                            self.assertIn(0x08D963, hit.trace)
+                            self.assertEqual(13 if light else 11, hit.byte(PLAYER+39) & 127)
+                            self.assertEqual(0 if age == 97 else 1 if t % 2 else 129, hit.byte(SHOT+14))
+                            self.assertEqual(age < 97 and t % 2 == 0, 0x00D859 in hit.trace)
+                    visit(p, t)
+
     def test_age_one_setup_then_terrain_contact_visibility_and_retirement(self):
         for trial, run in solar_flight_runs(self.image):
             with self.subTest(trial=trial):
@@ -216,7 +272,10 @@ class SolarFlightTests(unittest.TestCase):
                          (0xDE98 if light else 0xDEA2, 255, 96))
         power = 3 if light else 5
         self.assertEqual({r[7] for r in rows}, {power})
-        self.assertEqual({r[6] for r in rows}, {18} if light else {19, 20, 21, 22})
+        # Assembly $15. Script 8 retains 18. Script 9 orders 19,21,20,22
+        # with distinct durations and jumps back from $2F:B10B.
+        cycle = [18] if light else [19]*4 + [21] + [20]*4 + [22]
+        self.assertEqual([cycle[i % len(cycle)] for i in range(len(rows))], [row[6] for row in rows])
         self.assertEqual([r[0] for r, s in zip(rows, samples) if 0x08D963 in s.route],
                          [] if mode else [11 if light else 9])
         n = 97 if mode == 2 else 48 + left

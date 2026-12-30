@@ -57,6 +57,29 @@ field agrees on all four seeker paths. Going left, a pre-move probe at
 (799,897) reads material $3B on age 72 and stops. Going right the seeker spends
 200 moves, visits all 32 heading records and submits once before expiry.
 
+## Exact contact controls
+
+The X2 USA CPU test in `test_x2_solar_flight.py` now places standing X on
+both axes at every inclusive edge and at the next pixel. Each comparison
+branches from age two, before the projectile's move. The reference move
+determines the new integer origin. Differences below are X's origin minus
+that of the moved projectile, in pixels, with positive Y going down.
+
+| Attack | Projectile box | Horizontal | Vertical |
+| --- | --- | --- | --- |
+| Beam in darkness | `$DEA2` | −26 to 26 | −18 to 20 |
+| Beam in light | `$DE98` | −17 to 17 | −17 to 19 |
+| Seeker | `$DEAC` | −12 to 12 | −19 to 21 |
+
+All 48 edge cases check both the player HP byte and entry into `$08:D963`.
+They cover left and right fire against player box `$A153`. The bounds
+include both boxes. They are not dimensions to assign to the shot alone.
+
+A further 24 branches check ages 82–85 and 96–97 for beams in both lighting
+conditions and directions. A hidden beam can still hurt X. The pass that
+clears the slot can also take five or three HP, even though it does not
+submit a sprite. Each branch starts without damage from earlier probes.
+
 ## Setup and limits
 
 The [Sole Solar study](../native-code/x2/x2-actor-sole-solar.md) maps the real
