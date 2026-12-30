@@ -3513,6 +3513,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         spriteSheets.Clear();
         spriteSheetsByName.Clear();
+        weaponHudIcons.Clear();
         playerArmorFrames.Clear();
         nativePlayerBlueFrames.Clear();
         nativePlayerArmorFrames.Clear();
@@ -7609,6 +7610,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         foreach (var action in actions)
             action.Call();
         RecreateSpriteAnimationAssets();
+        // The weapon meter draws a cached frame directly, outside Sprite.OnDeviceReset.
+        if (LevelAssetsPrecached)
+            PrecacheWeaponHudIcons();
     }
 
     internal void RegisterEntityClass(string className, Type type)
