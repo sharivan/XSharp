@@ -182,6 +182,29 @@ class X2Bank01Rocket(unittest.TestCase):
             self.assertEqual(p.trace.count(0x08CC7F), 2)
             self.assertLess(p.trace.index(0x01CB3D), p.trace.index(0x01CB41))
 
+    def test_cb15_standing_box_meets_both_walls_and_only_the_shoulders_board(self):
+        # Player +$20 = $06:A153, half extents 6,14 and center one pixel above X.
+        for dx, y, out_x, out_y, supported, boarded in (
+                (-36, 5055, -38, 5055, 0, 0), (36, 5055, 38, 5055, 0, 0),
+                (-20, 4950, -22, 4950, 0, 0), (20, 4950, 22, 4950, 0, 0),
+                (0, 4870, 0, 4870, 0, 0), (0, 4871, 0, 4871, 1, 0),
+                (0, 4877, 0, 4875, 1, 0), (0, 4878, -6, 4878, 0, 0),
+                (26, 4973, 26, 4973, 0, 0), (26, 4974, 26, 4974, 1, 1),
+                (26, 4980, 26, 4978, 1, 1), (26, 4981, 32, 4981, 0, 0),
+                (-38, 4974, -38, 4974, 1, 1), (39, 4974, 39, 4974, 0, 0),
+                (20, 4974, 22, 4974, 1, 1), (0, 4974, -6, 4974, 1, 1)):
+            with self.subTest(dx=dx, y=y):
+                p = self.prepare()
+                for address, value in ((0x09F8, 0xA153), (0x09E0, y), (0x09DD, 7808 + dx),
+                                       (0x09FA, 7809 + dx), (0x09FC, y - 2)):
+                    p.put(address, value, 2)
+                p.put(0x09FF, 16)
+                update(p, 35)
+                self.assertEqual(p.trace.count(0x08CC7F), 2)
+                self.assertEqual((p.word(0x09DD) - 7808, p.word(0x09E0)), (out_x, out_y))
+                self.assertEqual((p.byte(D + 44), p.byte(D + 52), p.byte(D + 2)),
+                                 (supported, boarded, 2 * boarded))
+
     def test_cb41_lethal_receiver_result_restores_health_and_retains_the_platform(self):
         for hp in (1, 127):
             p = self.prepare()
@@ -266,6 +289,9 @@ class X2Bank01Rocket(unittest.TestCase):
             self.assertEqual((0x08DFA9 in p.trace, 0x08E10B in p.trace), (i % 32 == 0, i >= 146))
             self.assertEqual((p.byte(0xC1), p.word(0xBF)), (0x17, -8 * i & 0xFFFF))
 
+        for address in range(0x1E66, 0x1E6E, 2):
+            p.put(address, 0x5555, 2)
+
         # The transfer replaces all map colors, including in-flight cycles.
         # Keep the object banks separate. $00:B1A8 by itself changes only two rows.
         for address in range(0x300, 0x500):
@@ -283,6 +309,7 @@ class X2Bank01Rocket(unittest.TestCase):
         self.assertLess(p.trace.index(0x018011), p.trace.index(0x00B1A8))
         self.assertLess(p.trace.index(0x00B1A8), p.trace.index(0x01CD10))
         self.assertEqual((p.word(0x9DD), p.word(0x9E0), p.word(0x1E5D), p.word(0x1E60)), (6088, 96, 5984, 0))
+        self.assertEqual(tuple(p.word(a) for a in range(0x1E66, 0x1E6E, 2)), (0, 7680, 0, 792))
         self.assertEqual(tuple(p.word(a) for a in (0x1E6E, 0x1E70, 0x1E78, 0x1E7E)), (6048, 7680, 0, 792))
         self.assertEqual((p.byte(0x1FB4), p.byte(0x1F1A), p.byte(D + 53)), (1, 2, 64))
         for y in (767, 768):

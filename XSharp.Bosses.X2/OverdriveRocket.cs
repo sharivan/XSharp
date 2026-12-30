@@ -21,6 +21,7 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     private EntityReference<OverdriveRocketNose> nose;
     private SteppedShakeControl shake = new();
     private bool attached, wasInvincible, wasStatic, fixedLeft;
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction contact, wall;
     // $01:CB86, CBF8 and CC26 call $08:DFA9, which sets bit 1 of $1E88.
     public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(0, shake.Offset);
@@ -48,6 +49,7 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
         Visible = Animating = KillOnOffscreen = CheckTouchingEntities = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         attached = fixedLeft = false;
+        contact = wall = Direction.NONE;
         shake = new();
         Control.Initialize(Origin);
     }
@@ -56,22 +58,41 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     protected override void DoPhysics() { }
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
-        attached && player == Engine.Player ? new(Direction.DOWN) : default;
+        player == Engine.Player ? attached ? new(Direction.DOWN) : new(contact, wall) : default;
+
+    private Direction ResolveSolid(Player player, Vector center, int width, int height)
+    {
+        var side = X2MovingSolid.Probe(player, center, width, height, out var push, out var jumpSide);
+        if (side != Direction.NONE)
+        {
+            player.Origin += push;
+            contact |= side;
+            if (jumpSide != Direction.NONE)
+                wall = jumpSide;
+        }
+        return side;
+    }
 
     protected override void OnThink()
     {
         if (Engine.Player is not { Alive: true, Dying: false } player) return;
         var camera = Engine.Camera;
         var wasVisible = Control.Visible;
-        var feet = player.Hitbox;
-        var top = Origin.Y.Floor() - 5;
-        bool pad = attached || (wasVisible && !player.NoClip && !player.InputLocked && player.Velocity.Y >= 0 &&
-            feet.Right >= Origin.X - 32 && feet.Left <= Origin.X + 32 &&
-            feet.Bottom >= top - 1 && feet.Bottom < top + 7);
+        contact = wall = Direction.NONE;
+        bool pad = attached, onNose = false;
+        int top = Origin.Y.Floor() - 5;
+        if (wasVisible && !attached && !player.InputLocked)
+        {
+            // $01:CB15 probes $06:D4F5 then $06:D4F1. The second test
+            // sees the first correction and can change the boarding facing.
+            var shoulder = ResolveSolid(player, Origin + (0, 91), 32, 96);
+            pad = shoulder == Direction.DOWN && player.Velocity.Y >= 0;
+            onNose = ResolveSolid(player, Origin - (0, 60), 16, 48) == Direction.DOWN;
+        }
         int tick = Control.Mode is Phase.Accelerating or Phase.Braking or Phase.Whitening
             ? (int)ILogicClockSource.GetTick(this) : 0;
         var output = Control.Advance(new(player.Origin.X.Floor(), player.Origin.Y.Floor(),
-            camera.Left.Floor(), tick, pad));
+            camera.Left.Floor(), tick, pad, onNose));
 
         if (output.Activate)
             SetLaunchBounds(7424, 4864);
@@ -104,10 +125,10 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             player.InputLocked = player.Invincible = player.Static = true;
             // $08:CC7F resolves a one-based foot sample. The correction
             // writes the integer word and leaves the vertical fraction.
-            player.Origin += (0, top - 1 - feet.Bottom.Floor());
+            player.Origin += (0, top - 1 - player.Hitbox.Bottom.Floor());
             player.BeginScriptedLanding(output.FaceRight ? Direction.RIGHT : Direction.LEFT);
         }
-        if (attached && output.CarryY != 0)
+        if (output.CarryY != 0)
             player.Origin += (0, output.CarryY);
         if (output.Shake)
             shake.Begin((byte)output.ShakeFrames, 3, 1);
@@ -139,6 +160,11 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
             Engine.SetCameraConstraints(camera.Origin, Array.Empty<Vector>(),
                 new CameraConstraintRequest(min.X, max.X + camera.Width, min.Y, max.Y + camera.Height, CameraConstraintEdges.All));
             camera.FocusOn = player;
+            // $01:CCBA clears the effective minimum ($1E66), leaving
+            // $1E6E as the target. The first arena scroll is still 5984.
+            X2BossRoom.Control?.TryTransferScene(
+                new(0, max.X.Floor(), 0, max.Y.Floor()),
+                new(min.X.Floor(), max.X.Floor(), min.Y.Floor(), max.Y.Floor()));
         }
 
         // $01:CCD7 follows the palette and coordinate writes, even on the transfer visit.

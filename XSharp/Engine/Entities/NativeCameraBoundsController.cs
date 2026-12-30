@@ -273,6 +273,20 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         Publish();
     }
 
+    /// <summary>A room transfer writes both the current scroll limits and
+    /// their destination before the camera pass. Do not clamp the first
+    /// destination frame to the room that the player has just left.</summary>
+    public bool TryTransferScene(X2CameraLimits effective, X2CameraLimits requested)
+    {
+        if (!initialized || !CanFollow) return false;
+        control.Initialize(effective, requested);
+        previousPlayer = Engine.Player.Origin;
+        pendingScrollRight = null;
+        hasPendingRequest = false;
+        Publish();
+        return true;
+    }
+
     // $07:EF5B writes both pairs, including the effective pair. A queued
     // approach request would lag behind the two-pixel shift of the pilot.
     public bool TryPinHorizontalScroll(int left)

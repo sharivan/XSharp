@@ -73,6 +73,36 @@ ticks 1, 0 and 254 respectively produce 16, 15 and 16 effect requests and
 checks requests and coordinates before any spawned effects update. It does
 not establish full-scene RNG state, slot availability or rendered color.
 
+## Shaft contacts, handoff and retry
+
+`test_cb15_standing_box_meets_both_walls_and_only_the_shoulders_board`
+executes both corrections in actor order. With $06:A153, the two
+horizontal stops are 38 and 22 pixels from the axis, respectively.
+The top of the nose supports X at Y 4871 without arming the launch.
+At X offset 26 the shoulder accepts Y 4974 through 4980. At 4981 it
+resolves a side hit. The width difference really does leave a ledge
+on each side. A passive solid with touching disabled does not enter
+the ordinary sprite sweep. Publish the ordered corrections and the
+wall contact through the player contact source instead.
+
+At $01:CCAE the scroll is 5984. $01:CCB7 requests a minimum of
+6048 and $01:CCBA clears the effective minimum. The current limits
+are (0, 7680, 0, 792) and the requested limits are (6048, 7680, 0,
+792). A pending rectangle alone cannot hand off this room. Its left
+edge excludes the new viewport, leaving the old minimum of 7680 in
+force and clamping the next player step to 7688. The actor now
+publishes both pairs immediately, before camera follow.
+
+`X2OstrichShaftTests` runs the packaged stage from the last door,
+with the shaft graphics already loaded. It checks both walls, the
+tip, both shoulders and the actual door, wall jump, ascent, release,
+camera, background bands, boss admission, death and retry. After
+695 updates the old screen offset carries into the fall at checkpoint
+one. Arena admission selects checkpoint three. On death the new X
+lands at (6120, 975), without repeating the rocket. This is a logical
+stage test with muted channels and memory textures. It does not
+compare GPU output or certify an uninterrupted movie.
+
 ## Evidence boundary
 
-Static review of the supplied X2 USA source image. X2OverdriveRocketControlTests pins the revision and reviewed slices via the optional XSHARP_TEST_ROM_X2 fixture, tests boundary updates and uses BossSnapshot for positional and named serialization. See the [encounter regression](X2-OverdriveOstrich.md) for the host checks. The host currently attaches the player to the launch pad through transfer, compensating for the one-pixel gap of the engine contact convention. The other solid protects the nose. BG3 motion and the scripted launch animation still require integration.
+Static review of the supplied X2 USA source image. X2OverdriveRocketControlTests pins the revision and reviewed slices via the optional XSHARP_TEST_ROM_X2 fixture, tests boundary updates and uses BossSnapshot for positional and named serialization. See the [encounter regression](X2-OverdriveOstrich.md) for the host checks. The host currently attaches the player to the launch pad through transfer, compensating for the one-pixel gap of the engine contact convention. The second solid protects the nose. The [BG3 review](../../parity/cloud-reviews/x2-ostrich-sky.md) describes its independent scroll and retry lifetime. The scripted launch firing action remains separate.

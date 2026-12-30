@@ -9,7 +9,7 @@ namespace XSharp.Bosses.X2;
 /// pass. Preserve a queued destination when restoring the previous owner.</summary>
 public static class X2BossRoom
 {
-    private static NativeCameraBoundsController? Control =>
+    internal static NativeCameraBoundsController? Control =>
         BaseEngine.Engine.Entities.OfType<NativeCameraBoundsController>().FirstOrDefault(c =>
             c is not X3CameraBoundsController && c.Alive && !c.MarkedToRemove);
 
