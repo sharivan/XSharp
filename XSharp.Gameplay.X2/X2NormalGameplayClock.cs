@@ -210,9 +210,7 @@ public sealed partial class X2NormalGameplayClock
             Seed = particle.Seed;
         if (charge == null) Loader.Queue.Append(work.Transfers);
         Loader.Queue.ApplyArmDisplay(work.ArmDisplay, work.ArmRequest is { First: false });
-        // $08:9C85 and $08:9D16 call $B97C once on entry to a ground
-        // or air dash. Continuing the dash leaves the fixed slots alone.
-        if (Player.Mode != work.Player.Mode && work.Player.Mode is 0x14 or 0x54)
+        if (work.RefreshArmor)
             pendingArmor = activeArmor;
         Player = work.Player;
         Phase = X2NormalGameplayPhase.Terrain;
@@ -428,7 +426,10 @@ public sealed partial class X2NormalGameplayClock
                 links[linked++] = triggers[i].PlacementAddress;
         }
 
-        X2Cx4SpriteRecord? player = visible ? new(0, Player.Animation.FrameFlags, Player.Flags11, Y) : null;
+        // $08:B97C also writes X's own group. The helmet sheet has
+        // different component counts from the unarmored sheet.
+        byte group = Player.HelmetEquipped ? (byte)0x18 : (byte)0;
+        X2Cx4SpriteRecord? player = visible ? new(group, Player.Animation.FrameFlags, Player.Flags11, Y) : null;
         var armor = X2SpriteArmor.Follow(activeArmor, pendingArmor, player);
         int count = checked(beforePlayer.Length + afterPlayer.Length + armor.RecordCount + (visible ? 1 : 0));
         if (count > 64)
@@ -440,7 +441,7 @@ public sealed partial class X2NormalGameplayClock
             image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements,
             afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(0, Player.Arm.Active7E,
                 life, (byte) (Pressed >> 8)),
-            itemSlots: itemSlots);
+            itemSlots: itemSlots, selectedEnergy: selectedEnergy);
         pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
         Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count];

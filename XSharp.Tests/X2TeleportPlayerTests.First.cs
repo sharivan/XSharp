@@ -10,9 +10,13 @@ public sealed partial class X2TeleportPlayerTests
     // CPU observations after the regular actor pass include the arm before
     // its first active visit, the support contact and the falling body.
     private static void CheckReleasedShot(X2NormalGameplayClock run, X2CameraBoundsControl bounds,
-        byte[] image, DemoMovie inputs, ReadOnlySpan<byte> ram, Entrants entrants, ulong occupied,
-        Func<ushort, ushort, byte> terrain, byte[] items, Action<X2NormalGameplayClock> recordCamera)
+        byte[] image, DemoMovie inputs, int cursor, ReadOnlySpan<byte> ram, Entrants entrants, ulong occupied,
+        Func<ushort, ushort, byte> terrain, byte[] items, Action<X2NormalGameplayClock> recordCamera, X2PaletteUploadTask palette)
     {
+        int AdvancePalette() => palette.Visit(run.Loader.Queue, image.AsSpan(5 * 32768, 32768),
+            image.AsSpan(6 * 32768, 32768), 1, (ushort)(run.Player.Motion.XRaw >> 8),
+            (ushort)(run.Player.Motion.YRaw >> 8), 26).IntrinsicMasterCycles;
+
         using var tracked = new MemoryStream();
         using var fields = new BinaryWriter(tracked);
         using var armSlots = new MemoryStream();
@@ -70,7 +74,7 @@ public sealed partial class X2TeleportPlayerTests
         run.TrackCamera(bounds);
         recordCamera(run);
         var nextWave = new X2TriggerPlacementBuffer(0, entrants.Occupied, queuePendingEnemies: true);
-        var finish = run.CompleteDisplay(image, 1, [], [], 16, 16, false, [], [],
+        var finish = run.CompleteDisplay(image, 1, [AdvancePalette()], [], 26, 26, false, [], [],
             previousResident: true, commandResident: true, placements: nextWave,
             enemyLinks: entrants.Links, itemSlots: items);
         Assert.Empty(nextWave.PendingEnemies);
@@ -78,7 +82,7 @@ public sealed partial class X2TeleportPlayerTests
         var task = new X2AirborneBusterTask(ram);
         for (int visit = 241; visit <= 287; visit++)
         {
-            Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[257 + visit - 70])));
+            Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[cursor++])));
             var flight = run.DispatchAirborneBuster(task, occupied, terrain, out var dispatch);
             occupied = dispatch.SmallSlots;
             Assert.InRange(flight.Weapons.Length, 0, 1);
@@ -131,13 +135,13 @@ public sealed partial class X2TeleportPlayerTests
             var scan = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1),
                 entrants.Occupied, queuePendingEnemies: true, occupiedSmall: occupied,
                 smallLinks: tracer is { } found ? [found.PlacementAddress] : []);
-            var end = run.CompleteDisplay(image, 1, markerCosts, triggers, 16, 16, true,
+            var end = run.CompleteDisplay(image, 1, [AdvancePalette(), .. markerCosts], triggers, 26, 26, true,
                 flight.BeforePlayer, flight.AfterPlayer, previousResident: true, commandResident: true,
                 placements: scan, enemyLinks: entrants.Links, priorityCounts: flight.PriorityCounts, itemSlots: items);
             for (int i = 0; i < triggers.Length; i++)
             {
                 Assert.False(end.Triggers[i].Retired);
-                triggers[i] = triggers[i] with { Routine = 2, Side = end.Triggers[i].Side };
+                triggers[i] = end.Triggers[i].Retain(triggers[i]);
             }
             if (scan.Markers.Count != 0)
             {
@@ -167,5 +171,8 @@ public sealed partial class X2TeleportPlayerTests
             Convert.ToHexString(SHA256.HashData(armSlots.ToArray())));
         Assert.Equal("B549A5C5D30B32094E825610D6AAAFE8A31E5AE43D9807FA76A3DA943CB1A537",
             entrants.Digest());
+        Assert.Equal((0x812E, 4), ((int)palette.Instruction, (int)palette.Remaining));
+        X2AirborneSearchTests.VerifyWindow(run, task, bounds, image, entrants.Transfer(run.Seed),
+            occupied, triggers, items, palette, entryPalette: true, stored: true, inputs, cursor);
     }
 }

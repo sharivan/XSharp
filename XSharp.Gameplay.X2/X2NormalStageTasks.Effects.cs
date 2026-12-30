@@ -8,7 +8,7 @@ public readonly record struct X2NormalEffectState(byte Id, ushort X, int YRaw, b
 public sealed partial class X2NormalStageTasks
 {
     [Serializable]
-    private sealed class DashEffect
+    internal sealed class DashEffect
     {
         public byte Id;
         [XSharp.Serialization.NamedSnapshotOnly] public bool AirDash;
@@ -76,6 +76,13 @@ public sealed partial class X2NormalStageTasks
 
     private void AllocateEffects(X2PlayerDispatchState before, X2PlayerDispatchWork work)
     {
+        AllocateEffects(before, work, effects, fractionsY);
+        occupied = work.SmallSlots;
+    }
+
+    internal static void AllocateEffects(X2PlayerDispatchState before, X2PlayerDispatchWork work,
+        DashEffect?[] effects, ReadOnlySpan<byte> fractionsY)
+    {
         // $C1F7 writes only the integer coordinates, leaving the fractions
         // of the previous slot occupant. $EB25 takes the post-motion words.
         if (work.DustSlot is int dust)
@@ -113,11 +120,14 @@ public sealed partial class X2NormalStageTasks
                 Flags11 = particle.Flags11, Animation = new(0x17, 0)
             };
         }
-        occupied = work.SmallSlots;
     }
 
     private int VisitEffects(Span<int> handlers, Span<X2Cx4SpriteRecord> priority, ref int count,
-        out int sparkCount)
+        out int sparkCount) =>
+        VisitEffects(Gameplay, effects, fractionsY, ref occupied, handlers, priority, ref count, out sparkCount);
+
+    internal static int VisitEffects(X2NormalGameplayClock gameplay, DashEffect?[] effects, Span<byte> fractionsY,
+        ref ulong occupied, Span<int> handlers, Span<X2Cx4SpriteRecord> priority, ref int count, out int sparkCount)
     {
         int visited = 0;
         Span<X2Cx4SpriteRecord> sparks = stackalloc X2Cx4SpriteRecord[32];
@@ -128,7 +138,7 @@ public sealed partial class X2NormalStageTasks
             if (task == null) continue;
             // $06:E7D9..E7DE selects animation one for both variants,
             // but $01:EB52 compares against a different action byte.
-            bool dashing = Gameplay.Player.Mode == (task.AirDash ? 0x54 : 0x14);
+            bool dashing = gameplay.Player.Mode == (task.AirDash ? 0x54 : 0x14);
             bool dust = task.Id == 0x31;
             bool rising = task.Id == 0x10 && task.VelocityY == X2RisingDust.Velocity;
             bool firstList = dust || rising;
@@ -137,7 +147,7 @@ public sealed partial class X2NormalStageTasks
             if (rising)
             {
                 var visit = X2RisingDust.Visit(task.Animation, task.Initial, task.X, task.YRaw,
-                    Gameplay.CameraX, Gameplay.CameraY, full);
+                    gameplay.CameraX, gameplay.CameraY, full);
                 handlers[visited++] = visit.IntrinsicMasterCycles;
                 task.YRaw = visit.YRaw;
                 task.Visible = visit.Visible;
@@ -157,7 +167,7 @@ public sealed partial class X2NormalStageTasks
                     }
                 }
 
-                int dx = task.X - Gameplay.CameraX, dy = (task.YRaw >> 8) - Gameplay.CameraY;
+                int dx = task.X - gameplay.CameraX, dy = (task.YRaw >> 8) - gameplay.CameraY;
                 handlers[visited++] = dust ? X2SmallObjectWorkPlanner.DashDust(before, dx, dy, full)
                     : task.Id == 0x10 ? X2SmallObjectWorkPlanner.WallDust(before, dx, dy, full)
                     : X2SmallObjectWorkPlanner.DashSpark(before, dx, dy, dashing, full);

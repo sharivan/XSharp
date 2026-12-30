@@ -1025,13 +1025,60 @@ phase. The 382 managed tests, five CPU arm controls and marker matrix
 passed. Run `test_x2_arm_recovery` alongside `test_x2_moth_approach`
 in the Python suite.
 
+## Following the input stream through the second arm shot, 30 December
+
+The [two entrance tests](../../XSharp.Tests/X2TeleportPlayerTests.cs)
+start with the embedded BSNES state. Count the port displays and READY
+updates to select the first controller sample. The screen that requests
+the player is also the screen that dispatches him. The check expects
+input index 188. It does not reposition the cursor on entry to the
+weapon or camera comparisons.
+
+* READY and the teleport now use the same graphics transfer queue as
+  the main actor dispatch. The first player call has already run when
+  the ordinary clock takes over. Only its late terrain pass remains.
+* The weapon bar reads the energy of the selected bank through the
+  switches back to the buster. The helmet uses group $18. The calls
+  to $08:B97C from standing and the two dash entries can invalidate
+  the fixed followers even when the final action is different.
+* The active palette transfer follows its own animation. The camera
+  retains the result of the trigger visit. The ordinary small-effect
+  scan supplies the copied Y fractions that the explosion later reuses.
+
+The old display calculation failed both absolute timing checks. Encode
+the BSNES task observations at $CF49, $D25A and $812B as little-endian
+signed 64-bit master clocks, in that order on each visit. Before the
+first enemy handler, all 597 arrivals agree. The last qualifying
+triples are as follows.
+
+| Entrance | Player visit | $CF49 | $D25A | $812B |
+| --- | ---: | ---: | ---: | ---: |
+| Neons | 100 | 2331229216 | 2331236008 | 2331275712 |
+| Burner | 99 | 2330864646 | 2330871438 | 2330915590 |
+
+The [connected comparison](../../XSharp.Tests/X2AirborneSearchTests.Approach.cs)
+continues the Neons room with the original body, shield, fragments,
+trigger owners, item slots and seed. It checks the same 18 player
+observations at 475–492 as the independent timing control. The player
+waits twice. At the first blocked interrupt the return is $DD18 in
+column $19. The next blocked interrupt returns at $817E. This path
+still omits earlier enemy and graphics work. Relative to the measured
+$CF49 clocks its two interrupted passes arrive **8 clocks late** and
+**14 clocks early**. The tests preserve these discrepancies separately
+from the exact 70-point isolated timing comparison. No adjustment is
+applied to the runtime clock.
+
+The two entrance tests and their neighboring actor, terrain, charge,
+HUD, palette and sprite tests passed (406 total). To repeat the join
+include `FullyQualifiedName~X2TeleportPlayerTests` in the managed
+filter below with the private movie directory and X2 image configured.
+
 ## Limits and reproduction
 
-The approach still starts from a controlled encounter and the measured
-absolute time at the preceding scheduler clear. Reproduce the entire
-route to that join from input zero, extend
-the checks past 492, and compare all invisible owners, layers, draw order
-and animations. Repeat with the Burner entrance, Gator, Sponge and Stag.
+Complete the missing enemy and display intervals between arrival and
+the connected interrupt window. Extend the checks past 492 and compare
+all invisible owners, layers, draw order and animations. Repeat with the
+Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 
 Use a new private directory outside Git for the optional Linux measurement.

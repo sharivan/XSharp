@@ -25,7 +25,8 @@ public sealed partial class X2TeleportPlayerTests
         private readonly HashSet<int> exploding = [];
         public int SupportsReleased { get; private set; }
         public int BodiesDepleted { get; private set; }
-        private readonly X2DustMotion?[] smoke = new X2DustMotion?[40];
+        public readonly X2NormalStageTasks.DashEffect?[] Effects = new X2NormalStageTasks.DashEffect?[40];
+        public readonly byte[] FractionsY = new byte[40];
         private readonly List<X2DebrisMotion> fragments = [];
         private readonly List<int> fragmentSlots = [];
         private Vector? explosion;
@@ -150,13 +151,6 @@ public sealed partial class X2TeleportPlayerTests
             Record(slot, 0x11, exploding.Contains(slot) ? (byte)0 : body.State, body.Step, body.Origin, body.Animation);
         }
 
-        public void MoveDust(int slot, bool starting = false)
-        {
-            var dust = smoke[slot] ??= new();
-            if (starting) dust.Initialize(dust.Origin);
-            else dust.Step();
-        }
-
         public void VisitExplosion(X2NormalGameplayClock run, ref ulong occupied)
         {
             foreach (var fragment in fragments)
@@ -184,7 +178,7 @@ public sealed partial class X2TeleportPlayerTests
                 // The slot's old fractional Y survives both the earlier
                 // dash smoke and the stationary air-dash effects.
                 var slot = new SnesObjectSlot((ushort)(0x1818 + i * 32), 0,
-                    (byte)((smoke[i]?.Origin.Y.RawValue ?? 0) >> 8));
+                    FractionsY[i]);
                 var piece = new X2DebrisMotion();
                 piece.Initialize(slot.ApplyFractions(origin), id, run.NextRandom);
                 fragments.Add(piece);
@@ -247,6 +241,15 @@ public sealed partial class X2TeleportPlayerTests
                 writer.Write(piece.Animation.Flags);
             }
             writer.Write((byte)255);
+        }
+
+        public X2AirborneSearchTests.Approach Transfer(ushort seed)
+        {
+            Assert.Equal(6, fragments.Count);
+            Assert.Equal(new[] { 2, 3, 4, 5, 6, 7 }, fragmentSlots);
+            Assert.Null(flash);
+            Assert.Empty(queued);
+            return new(Assert.Single(bodies.Values), disk!, shield!, fragments.ToArray(), seed);
         }
 
         public void RestartDigest() => visits.SetLength(0);

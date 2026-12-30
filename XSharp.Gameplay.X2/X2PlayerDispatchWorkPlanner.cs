@@ -43,6 +43,7 @@ public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2
     X2ArmDispatchRequest? ArmRequest = null)
 {
     public X2ArmDisplayWork ArmDisplay { get; init; }
+    internal bool RefreshArmor { get; init; }
 }
 
 /// <summary>
@@ -113,6 +114,9 @@ public static partial class X2PlayerDispatchWorkPlanner
             player.Timers.Tap == 2 && player.Timers.TapTime != 0 &&
             player.Timers.TapDirection == (direction >> 8) && player.AirDashEquipped && player.Motion.AirSpeed != 0x375;
         bool airDash = dashTap || player.Mode == 0x54;
+        // $08:96C3, $9C85 and $9D16 issue $B97C before a second
+        // action can replace the visible result in the same pass.
+        bool refreshArmor = (standing && player.Substate == 0) || fresh || dashTap;
         if (airDash && (direction != (right ? Right : Left) || player.Contacts2B != 0 ||
             player.Motion.SurfaceDrift != 0 || (!stored && player.Shot != default) || (input.Held & Dash) != 0 ||
             (!dashTap && (player.Substate != 1 || player.Descriptor20 != 0xB045 || input.Pressed != 0 ||
@@ -418,7 +422,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         X2WallSlideParticle? particle = null;
         if (sliding && player.Mode == 0x12)
             clocks += SlideDust(player, input, ref slots, out particle);
-        return new(clocks, player, slots, dust, spark, transfers, flash, particle, pose) { ArmDisplay = display };
+        return new(clocks, player, slots, dust, spark, transfers, flash, particle, pose)
+        {
+            ArmDisplay = display, RefreshArmor = refreshArmor
+        };
     }
 
     private static int JumpShot(ref X2PlayerDispatchState player, X2PlayerAnimationClock animation,

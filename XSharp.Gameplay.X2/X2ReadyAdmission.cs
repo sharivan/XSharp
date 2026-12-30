@@ -19,6 +19,7 @@ internal sealed class X2ReadyAdmission
     private bool allocated;
     private ushort nextPost;
 
+    internal X2ObjectGraphicsLoader Loader { get; } = new();
     internal SnesNtscCpuClock Clock => timing.Clock;
     internal X2StageOpening Ready { get; private set; }
     internal bool PlayerRequested { get; private set; }
@@ -126,7 +127,7 @@ internal sealed class X2ReadyAdmission
     {
         if (!PlayerRequested || PlayerDispatched)
             throw new InvalidOperationException("Expected one pending entrance dispatch.");
-        var work = X2SpawnDispatch.Measure(input, inventory, bank06, equipment);
+        var work = X2SpawnDispatch.Measure(input, inventory, bank06, equipment, queue: Loader.Queue);
         timing.CompleteCheckpoint(work.IntrinsicMasterCycles);
         PlayerDispatched = true;
         return work;

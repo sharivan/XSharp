@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
@@ -14,7 +15,7 @@ namespace XSharp.Tests;
 
 public sealed partial class X2AirborneSearchTests
 {
-    private sealed class Approach
+    internal sealed class Approach
     {
         internal readonly HangedReploidMotion Surviving = new((643, 880));
         private readonly HangedReploidMotion front = new((661, 864));
@@ -27,6 +28,17 @@ public sealed partial class X2AirborneSearchTests
 
         private static CollisionData Material(Vector v) => (CollisionData)Tile((ushort)v.X.Floor(), (ushort)v.Y.Floor());
         private ushort Draw() => Seed = X2NormalPlayerAdmission.NextSeed(Seed);
+
+        internal Approach(HangedReploidMotion survivor, DiskBoyMotion active, DiskBoyShieldMotion guard,
+            X2DebrisMotion[] pieces, ushort seed)
+        {
+            Assert.Equal(6, pieces.Length);
+            Surviving = survivor;
+            boy = active;
+            shield = guard;
+            fragments = pieces;
+            Seed = seed;
+        }
 
         internal Approach(bool retainedFractions)
         {
@@ -239,7 +251,6 @@ public sealed partial class X2AirborneSearchTests
                     1, 128, 776, 16);
             Assert.Equal((0x812E, 4), ((int)palette.Instruction, (int)palette.Remaining));
         }
-        ushort firstFragment = entryPalette ? (ushort)0x1858 : (ushort)0x1838;
         ulong occupied = entryPalette ? 0xFFu : 0x7Fu;
         if (stored)
             X2StoredArmPaletteTests.SetStoredArm(ram);
@@ -259,6 +270,21 @@ public sealed partial class X2AirborneSearchTests
             new(0x18, 0xC0, 2, 0, 816, 784, true, 0xFA2A, 0),
             new(0, 2, 2, 0, 800, 800, true, 0xFA2F, 1)
         ];
+        VerifyWindow(game, task, bounds, image, encounter, occupied, triggers, items,
+            palette, entryPalette, stored, null);
+    }
+
+    // The isolated timing control supplies the original phase at the
+    // preceding scheduler clear. The entrance supplies live actors and
+    // queues without importing a phase, seed, pad or player at this boundary.
+    internal static void VerifyWindow(X2NormalGameplayClock game, X2AirborneBusterTask task,
+        X2CameraBoundsControl bounds, byte[] image, Approach encounter, ulong occupied,
+        X2GraphicsTrigger[] triggers, byte[] items, X2PaletteUploadTask? palette, bool entryPalette,
+        bool stored, DemoMovie? inputs, int cursor = 0)
+    {
+        var clock = game.Clock;
+        var loader = game.Loader;
+        ushort firstFragment = entryPalette ? (ushort)0x1858 : (ushort)0x1838;
         var bank = image.AsSpan(0x2F * 0x8000, 0x8000);
         static int[][] Read(string suffix) =>
             File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x2-moth-" + suffix + ".csv"))
@@ -279,12 +305,14 @@ public sealed partial class X2AirborneSearchTests
         X2NmiAudioState audio = default;
         byte life = stored ? (byte)26 : (byte)16;
         int admitted = 0;
+        if (inputs != null) Assert.Equal(475, cursor);
+        ushort Pad() => inputs == null ? (ushort)0xC100 : X2NormalPlayerAdmission.Pad(inputs[cursor++]);
         for (int display = 1; display <= 16; display++)
         {
             // The cartridge reference is only an assertion. Drive each
             // caller from the previous visit and the held input alone.
             var prior = (game.Player, game.Seed, game.LogicCounter, clock.MasterCycles);
-            if (game.BeginDisplay(0xC100, audio) == null)
+            if (game.BeginDisplay(Pad(), audio) == null)
             {
                 Assert.Equal(prior, (game.Player, game.Seed, game.LogicCounter, clock.MasterCycles));
                 waits.Add(display);
@@ -365,7 +393,7 @@ public sealed partial class X2AirborneSearchTests
                 var visit = result.Triggers[i];
                 Assert.False(visit.Retired);
                 Assert.Equal(0, visit.BoundWrites);
-                triggers[i] = triggers[i] with { Routine = 2, Side = visit.Side };
+                triggers[i] = visit.Retain(triggers[i]);
             }
             if (!placements.ItemSlots.IsEmpty)
             {
@@ -393,7 +421,24 @@ public sealed partial class X2AirborneSearchTests
             // Observe after scheduling. Only the third run has a measured
             // starting phase and a stored shot flashing on arrival.
             var beam = ((int)timeline.Scanline, (int)timeline.HorizontalMasterCycles);
-            if (stored)
+            if (inputs != null)
+            {
+                // Known residuals in the connected clock. The scheduled
+                // continuation and camera column still match the trace.
+                if (index == 7)
+                {
+                    Assert.Equal(8L, result.ArmorEntry - 2401077990L);
+                    Assert.Equal(new X2BlockedSpriteNmi(2401091808L, 5312, 0xDD18, 0x19), result.BlockedNmi);
+                }
+                else if (index == 13)
+                {
+                    Assert.Equal(-14L, result.ArmorEntry - 2403517222L);
+                    Assert.Equal(new X2BlockedSpriteNmi(2403593358L, 5378, 0x817E, null), result.BlockedNmi);
+                }
+                else
+                    Assert.Null(result.BlockedNmi);
+            }
+            else if (stored)
             {
                 switch (index)
                 {
@@ -433,14 +478,16 @@ public sealed partial class X2AirborneSearchTests
             timeline.AdvanceCpuWork(796 + 2 * 740 + 42 + 46); // Two fixed slots, $CF4E, $9902.
             Assert.Equal(timeline.MasterCycles, result.EventScanEntry);
             timeline.AdvanceCpuWork(row[26] + 46 + 158 + 46); // Scan, pause check, call to HUD.
-            if (stored && index == 7)
+            if (stored && index == 7 && inputs != null)
+                Assert.Equal(8L, result.HudEntry - 2401100926L);
+            else if (stored && index == 7)
                 Assert.Equal(2401100926L, result.HudEntry); // The scan was interrupted before HUD.
             else
                 Assert.Equal(timeline.MasterCycles, result.HudEntry);
             observed.Add(Snapshot(game.Player, true));
         }
         Assert.Equal(14, admitted);
-        if (stored)
+        if (stored && inputs == null)
         {
             // BSNES pre-instruction clock digest, five Int64 values per
             // admission. The interrupted tasks finish on the next display.
@@ -450,7 +497,7 @@ public sealed partial class X2AirborneSearchTests
         }
         Assert.Equal(new[] { 9, 16 }, waits);
         Assert.Equal((12, 0x36), (loader.LoadSet, (int)loader.Resource));
-        Assert.NotNull(game.BeginDisplay(0xC100));
+        Assert.NotNull(game.BeginDisplay(Pad()));
         // One more player admission. Stop before advancing the weapon pool.
         var next = game.DispatchPlayer(occupied, Tile, weaponSlots: task.WeaponMask);
         observed.Add(Snapshot(next.Player, true));

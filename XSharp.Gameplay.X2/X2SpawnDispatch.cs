@@ -16,9 +16,9 @@ internal readonly record struct X2SpawnDispatch(byte Weapon, int SwitchCycles, i
     internal byte ArmorSlots { get; init; }
 
     internal static X2SpawnDispatch Measure(X2MainControllerWork input, ushort inventory,
-        ReadOnlySpan<byte> bank06, byte equipment, byte cooldown = 0, byte stock = 0)
+        ReadOnlySpan<byte> bank06, byte equipment, byte cooldown = 0, byte stock = 0, X2GraphicsTransferQueue? queue = null)
     {
-        var queue = new X2GraphicsTransferQueue();
+        queue ??= new X2GraphicsTransferQueue();
         (byte weapon, int selector) = Select(input, inventory, bank06, cooldown, stock, queue);
         var animation = new X2PlayerAnimationClock();
         animation.Set(0x6F); // $22/00 requests $2F:A49E.

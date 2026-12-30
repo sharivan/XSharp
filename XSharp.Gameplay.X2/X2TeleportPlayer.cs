@@ -51,20 +51,25 @@ internal sealed class X2TeleportPlayer
             throw new InvalidOperationException("Expected a completed grounded teleport.");
         if (X2SpawnDispatch.FireWork(Weapon, 0x4000) != 0)
             throw new NotSupportedException("Repeat and active weapon gates require their own input pass.");
+        return Pose(material);
+    }
+
+    internal X2PlayerDispatchState Pose(byte material)
+    {
         return new(new(x << 8, YRaw, 0, -0x800, 0, -0x580, 0x40),
             timers, Animation, (byte)(Animation.FrameFlags & 127),
             Action, Step, 0xA153, 0x62, Contacts, material);
     }
 
     internal X2TeleportVisit Visit(X2MainControllerWork input, ReadOnlySpan<byte> bank06,
-        Func<ushort, ushort, byte> readTile)
+        Func<ushort, ushort, byte> readTile, X2GraphicsTransferQueue? queue = null)
     {
         ArgumentNullException.ThrowIfNull(readTile);
         if (Action != 0x22) throw new InvalidOperationException("Teleport already returned.");
         if ((input.Pressed & 0x4000) != 0 || Charge.Phase > 4 ||
             Charge.Phase == 4 && (Charge.Counter >= 79 || (input.Held & 0x4000) == 0 || (input.Pressed & 0x30) != 0))
             throw new NotSupportedException("A new shot, charged release, full charge or visible palette switch requires its own work.");
-        var queue = new X2GraphicsTransferQueue();
+        queue ??= new X2GraphicsTransferQueue();
         var selection = X2SpawnDispatch.Select(input, inventory, bank06, 0, 0, queue, Weapon);
         if (selection.Weapon is 4 or 6 or 12)
             throw new NotSupportedException("Repeat and active weapon gates require their own state.");
