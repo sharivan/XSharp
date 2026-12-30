@@ -44,7 +44,14 @@ public abstract partial class BaseEngine
         };
         // Reserve cues can arrive on the same update. Let the finite-effects pool give each cue a voice.
         bool reserve = action is CollectionAudioAction.SubTankFill or CollectionAudioAction.SubTankFull;
-        if (PlayNativeSound(cue.Game, cue.Command, description, typeof(BaseEngine).FullName, cue.Context, channelIndex: reserve ? null : 0)
+        // Protect the same pickup as the legacy player sound. Footsteps and
+        // landing sounds reuse channel zero on subsequent updates.
+        if (PlayNativeSoundRequest(new Sound.NativeSoundRequest(cue.Game, cue.Command, description,
+            cue.Context, typeof(BaseEngine).FullName, FrameCounter)
+            {
+                ChannelIndex = reserve ? null : 0,
+                IgnoreUpdatesUntilPlayed = action == CollectionAudioAction.ExtraLife
+            })
             || WaveStreamUtil == null)
             return;
 

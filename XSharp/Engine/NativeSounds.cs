@@ -78,14 +78,17 @@ public abstract partial class BaseEngine
         return nativeSoundPlayback?.Play(request) == true;
     }
 
-    internal void PlayNativePreparedSound(int channel, string name, bool repeat, float cueGain = 1)
+    internal void PlayNativePreparedSound(int channel, string name, bool repeat, float cueGain = 1,
+        bool ignoreUpdatesUntilPlayed = false)
     {
         if (!Consts.ENABLE_OST && channel == 3) return;
         var sound = precachedSounds[precachedSoundsByName[name]];
         var target = GetSoundChannelByIndex(channel);
-        target.PlayWithCueGain(sound, cueGain,
-            loopTime: repeat && sound.Metadata?.Loop == null ? 0 : -1);
-        target.RestoreVolume();
+        long previousRevision = target.PlaybackRevision;
+        target.PlayWithCueGain(sound, cueGain, loopTime: repeat && sound.Metadata?.Loop == null ? 0 : -1,
+            ignoreUpdatesUntilPlayed: ignoreUpdatesUntilPlayed);
+        if (target.PlaybackRevision != previousRevision)
+            target.RestoreVolume();
     }
 
     /// <summary>Interrupts the matching native source and its queued device tail on a host-owned

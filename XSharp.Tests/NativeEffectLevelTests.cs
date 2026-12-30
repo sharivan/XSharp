@@ -3,6 +3,7 @@ using System.Text.Json;
 using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Serialization;
 using Xunit;
@@ -17,7 +18,12 @@ public sealed partial class NativeEffectLevelTests : IDisposable
     private readonly List<SilentChannel> channels = Enumerable.Range(0, 8).Select(_ => new SilentChannel()).ToList();
 
     // No output device, decoded samples or files, even during initialization.
-    private sealed class SilentChannel : SoundChannel
+    private sealed class PickupChannel : SilentChannel
+    {
+        protected override ISoundStream CreateSoundStream() => new SoundStreamHelper();
+    }
+
+    private class SilentChannel : SoundChannel
     {
         public SilentChannel() => ConsoleMuted = true;
         public override float Volume { get; set; } = 0.25f;
@@ -170,6 +176,42 @@ public sealed partial class NativeEffectLevelTests : IDisposable
         Assert.Equal(0.25f, channel.Volume);
         Assert.Equal(0.5f, channel.PlaybackGain);
         Assert.True(channel.ConsoleMuted);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X1, 0x28)]
+    [InlineData(OriginalGame.X2, 0x1A)]
+    [InlineData(OriginalGame.X3, 0x1A)]
+    public void ExtraLifeKeepsThePlayerVoiceUntilTheCueEnds(OriginalGame game, byte command)
+    {
+        engine.CommonAudio = game switch
+        {
+            OriginalGame.X1 => CommonAudioProfile.X1,
+            OriginalGame.X2 => CommonAudioProfile.X2,
+            _ => CommonAudioProfile.X3
+        };
+        Prepare("Common", command, game: game);
+        // Use the real cursor and completion guard with silent, in-memory reads.
+        using var voice = new PickupChannel();
+        var outputs = (List<SoundChannel>)typeof(BaseEngine).GetField("soundChannels", Private)!.GetValue(engine)!;
+        outputs[0] = voice;
+        Mock.Get(prepared[0].Stream).Setup(s => s.Read(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>()))
+            .Returns<byte[], int, int>((_, _, count) => count);
+        engine.PlayCollectionSound(CollectionAudioAction.ExtraLife);
+        Assert.Same(prepared[0], voice.Stream.Source);
+        using var step = Source("step", "Native/X2/Sfx/Clips/step.flac");
+        byte[] buffer = new byte[400];
+        Assert.Equal(16, voice.Stream.Read(buffer, 0, 16));
+        voice.Play(step);
+        Assert.Same(prepared[0], voice.Stream.Source);
+        Assert.Equal(1, voice.Starts);
+        Assert.Equal(16, voice.Stream.Position);
+        Assert.Equal(384, voice.Stream.Read(buffer, 0, buffer.Length));
+        Assert.False(voice.OutputPending);
+        Assert.False(voice.Stream.IgnoreUpdatesUntilPlayed);
+        voice.Play(step);
+        Assert.Same(step, voice.Stream.Source);
+        Assert.Equal(2, voice.Starts);
     }
 
     [Fact]
