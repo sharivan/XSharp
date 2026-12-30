@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -25,6 +26,9 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
     };
 
     public override EnemyDefinition Definition => Data;
+    // $02:CB85 checks the Morgun tail and $02:CBFA checks X. Neither
+    // dispatches the weapon scan, including while the flame is active.
+    public override bool OwnsWeaponCollisionPass => true;
     [field: NamedSnapshotOnly]
     public bool StartsRight { get; set; }
     [field: NamedSnapshotOnly]
@@ -67,6 +71,7 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
         timer = 30;
         releasing = presented = false;
         Invincible = true;
+        HitResponse = HitResponse.IGNORE;
         ContactDamage = 0;
         Visible = false;
         Direction = StartsRight ? Direction.RIGHT : Direction.LEFT;

@@ -25,6 +25,8 @@ public partial class CommonEnemyIntegrationTests
 
         void CheckContact(int width, int height, int damage)
         {
+            Assert.True(pipe.IgnoreShots);
+            Assert.True(pipe.OwnsWeaponCollisionPass);
             Assert.Equal((FixedSingle) width, pipe.Hitbox.Width);
             Assert.Equal((FixedSingle) height, pipe.Hitbox.Height);
             Assert.Equal(damage, (int) pipe.ContactDamage);

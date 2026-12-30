@@ -44,6 +44,15 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
         EnemyDefinition.Precache(Data);
     }
 
+    protected override void OnBroke()
+    {
+        // $00:DB5C leaves the placement consumed on defeat. A live actor
+        // retiring through $00:DB4B can still re-enter its camera column.
+        if (SpawnOnCameraColumn)
+            Respawnable = false;
+        base.OnBroke();
+    }
+
     protected override void InitializeOriginalControl()
     {
         mode = substate = timer = 0;

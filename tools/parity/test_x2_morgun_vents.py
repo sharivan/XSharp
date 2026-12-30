@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_x2_beetron_contacts import SHOT
 from test_x2_morgun_contacts import armed, bullet, edges
 from test_x2_morgun_path import (
     Watch, approach, directory, facing, fork, load_game, origin, place, pose, stage, visit,
@@ -169,6 +170,38 @@ class MorgunVents(unittest.TestCase):
             p.put(self.d + 48, gate)
             found, winners, _, _ = check(p, UPPER, 37)
             self.assertEqual((found, winners), (fire, [(winner, p.byte(winner + 10))]))
+
+    def test_vent_does_not_offer_a_weapon_target_in_any_phase(self):
+        for selector, age in ((0, 0), (1, 0), (3, 6)):
+            for right in (False, True):
+                p = fork(self.published)
+                shot = bullet(p.image, selector, age, right)
+                x, y = origin(p, UPPER)
+                for tick in range(37, 145):
+                    armed(p, shot, x + (-15, 0, 15)[tick % 3], y)
+                    before = bytes(p.byte(SHOT + n) for n in range(64))
+                    trace = visit(p, tick, UPPER)
+                    self.assertNotIn(0x08D79A, trace)
+                    self.assertEqual(0x08D752 in trace, 38 <= tick <= 142)
+                    self.assertEqual(bytes(p.byte(SHOT + n) for n in range(64)), before)
+                self.assertEqual(vent(p, UPPER)[0], 0)
+
+    def test_destroyed_morgun_keeps_the_placement_consumed_only_camera_exit_releases_it(self):
+        p, d = fork(self.before), self.d
+        flag = 0x7E0000 + p.word(d + 12)
+        self.assertEqual(p.byte(flag), 1)
+        armed(p, bullet(p.image), 2649, 297)
+        self.assertIn(0x08D79A, visit(p, 37, d))
+        self.assertIn(0x00DB5C, visit(p, 38, d))
+        self.assertEqual((p.byte(d), p.byte(flag)), (0, 1))
+
+        p, d = approach(self.prefix, self.events[76])
+        visit(p, 0, d)
+        self.assertEqual(p.byte(flag), 1)
+        p.put(0x1E5D, 0, 2)
+        visit(p, 1, d)
+        self.assertIn(0x00DB4B, visit(p, 2, d))
+        self.assertEqual((p.byte(d), p.byte(flag)), (0, 0))
 
     def test_burn_player_edges_duration_and_closing(self):
         p = fork(self.published)
