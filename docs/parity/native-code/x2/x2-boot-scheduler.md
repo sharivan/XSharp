@@ -62,6 +62,14 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `00:AFD8` | `5F 81` | `00` | `00:815F` | `00:AFD7` | Initial suspension while the slot-six command is pending. |
 | `00:B251` | `A0 81` | `00` | `00:81A0` | `00:B250` | Register the task at X=$60 with A=$B25E. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `08:8000` | `040000` | `00:802B` | 751 | 2 | 2 | 1502 | DBR=$08 after PLB. X descends by two from $05DC to zero. The first store seeds $7E:25DC with $DF00. Includes the port pair bypassed by the queue jump at $7E:22CC. The copy establishes the extent, not the reachability of every instruction. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -579,6 +587,7 @@ Check the entry path taken by the seventh task.
 - `docs/parity/native-code/x2/x2-service-7e23c0.md`
 - `docs/parity/native-cartridge/README.md`
 - `tools/parity/test_native_cartridge.py`
+- `tools/parity/test_native_matrix_pair.py`
 
 ## Open questions
 

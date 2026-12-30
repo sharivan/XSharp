@@ -8,7 +8,10 @@
     "docs/parity/native-code/x3/x3-boot-scheduler.md",
     "docs/parity/native-code/x3/x3-service-04b871.md",
     "docs/parity/native-code/x3/x3-pool-f527-31.md",
-    "XSharp/Engine/Entities/Player.cs"
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x3_wall_effect_dispatch.py",
+    "tools/parity/test_x3_catfish_wall_effects.py",
+    "docs/parity/native-x3-catfish-wall-effects/README.md"
   ],
   "blocks": [
     {
@@ -306,6 +309,7 @@
   "gaps": [
     "Regression. Seed an unusual gravity byte and compare a missing line, equal line and both sides. Gate wall dust by each bit, hold, clock and water. Test both sides and seed progression, a full pool and the visit reducing hold one to zero.",
     "Player.EmitX1WallDust accounts for global clock, a first eligible hold boundary and a random draw. The other wall branch uses wallSlideFrameCounter at least 11 and a relative period of four. An X3 host taking that second path can miss the native post-decrement opportunity. Check the active physics profile and side latch in a synchronized wall trace.",
-    "The gravity latch is one prepass. Additional motion writers and the host Underwater flag may override or mask any equality difference."
+    "The gravity latch is one prepass. Additional motion writers and the host Underwater flag may override or mask any equality difference.",
+    "P04. Heart Tank and Tornado Fang have 55 wall dust admissions with 1,375 occupied states. The X3WallSlideDust path in 999a448e accepts the eighth visit. The camera margin has a separate lifetime difference. At X offset minus 33, $02:D658 clears +$0E without freeing the record. The managed dust requests removal. The 55 observed lifetimes do not cross this margin."
   ]
 }

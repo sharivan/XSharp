@@ -1,0 +1,405 @@
+{
+  "id": "x2-shared-01cc88",
+  "game": "X2",
+  "title": "Ostrich transfer and restart load the same base before selector two",
+  "summary": "X2 USA, $01:CC88 at headerless file offset $00CC88. B85 and B89. The rocket reaches the upper threshold after 64 visits in the selected post-braking state. Both palette calls complete before the first player or camera coordinate changes. Checkpoint three supplies the same effective inputs to the two writers despite different camera settings, object selector and checkpoint ID.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md",
+    "docs/parity/native-code/x2/x2-shared-01cc61.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "tools/parity/native_stage_palettes.py",
+    "tools/parity/test_x2_bank01_rocket.py",
+    "tools/parity/test_x2_ostrich_transfer.py"
+  ],
+  "blocks": [
+    {
+      "at": "01CC61",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the ascent, then rebase before leaving the rocket actor.",
+      "notes": {
+        "01CC61": "The initial branch and its successor precede the first of 62 countdown visits.",
+        "01CC63": "Every odd countdown visit reaches the common tail directly.",
+        "01CC75": "The 31st increment reaches the transfer threshold.",
+        "01CC7B": "Use inner offset six on the next visit.",
+        "01CC83": "Write checkpoint one before either call. The stage 07 body writes three in a separate path.",
+        "01CC86": "From X8 the resulting Y is $006E at the directory lookup.",
+        "01CC88": "First restore all eight rows. This also replaces the low request byte with one.",
+        "01CC8E": "Assign selector two, independent of the last crossing in the silo.",
+        "01CC91": "Then overwrite rows one and six via the direct-page wrapper.",
+        "01CC9B": "Subtract the old left coordinate from player X. The tested displacement is 143.",
+        "01CCA2": "The rebased player X is 6127.",
+        "01CCA8": "The transfer starts the player at Y 96.",
+        "01CCAE": "The camera starts at X 5984.",
+        "01CCB1": "Initial Y is zero, well above the checkpoint view.",
+        "01CCB7": "Request minimum X 6048.",
+        "01CCBA": "The current minimum is still zero.",
+        "01CCC0": "Request maximum X 7680.",
+        "01CCC3": "Publish that maximum immediately.",
+        "01CCCF": "Request bottom Y 792.",
+        "01CCD2": "This maximum also takes effect immediately.",
+        "01CCD7": "Resume the common actor tail with byte registers."
+      }
+    },
+    {
+      "at": "009D6E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Compare records two and three at the stage loader.",
+      "notes": {
+        "009D6E": "The isolated checkpoint trial enters with byte indexes and widens them here.",
+        "009D78": "Resolve the physical record using stage and checkpoint.",
+        "009D7E": "Object selector nine in record two, zero in three.",
+        "009D84": "Background selector zero in both.",
+        "009D87": "For record three this reads $06:AA18.",
+        "009D8A": "Selector four in record two, two in three.",
+        "009D90": "The fourth selector changes from two to zero.",
+        "009D93": "Restore byte indexes before the resource jobs."
+      }
+    },
+    {
+      "at": "009E66",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A separate stage setup window computes the same base request.",
+      "notes": {
+        "009E69": "Double the stage, producing 14.",
+        "009E6B": "Add 96 for the map palette group.",
+        "009E6E": "The same service receives $006E with direct page zero."
+      }
+    },
+    {
+      "at": "009E82",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Record three also supplies a distinct camera.",
+      "notes": {
+        "009E82": "The separate camera check obtains left 6056, top 792, background (0,256) and mode $0C."
+      }
+    },
+    {
+      "at": "009F2A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The checkpoint writer enters directly with D zero.",
+      "notes": {
+        "009F2A": "After the intervening resource work, apply the selector in $1F1A."
+      }
+    },
+    {
+      "at": "018011",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "The two callers use byte accumulator and index registers on entry.",
+      "notes": {
+        "018011": "Save the caller status.",
+        "018012": "Save zero or the rocket page.",
+        "018015": "Widen the already zero-extended Y.",
+        "018020": "Switch to direct page zero.",
+        "018021": "Read the pointer at $06:81E8 with DBR six.",
+        "01802B": "Use source bank five.",
+        "018035": "Fetch a count or the list terminator.",
+        "01803C": "Switch to word reads and offsets without retaining carry.",
+        "018046": "Use only the destination byte.",
+        "01804B": "Include the zero offset set by this entry.",
+        "018050": "Advance the descriptor cursor past four bytes.",
+        "01805A": "The stage 07 call makes 128 word stores at $0300 through $03FE.",
+        "018063": "The word count reaches zero before checking the next descriptor."
+      }
+    },
+    {
+      "at": "018067",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mark the new base request even after several marker crossings.",
+      "notes": {
+        "018069": "Byte store. The test begins with request word four or five and now reaches one.",
+        "01806B": "Restore D before P."
+      }
+    },
+    {
+      "at": "01806D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the first service.",
+      "notes": {
+        "01806D": "Both selected callers restore M8 and X8."
+      }
+    },
+    {
+      "at": "00B1A8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Only the actor uses the long wrapper.",
+      "notes": {
+        "00B1A8": "Save the rocket slot.",
+        "00B1AC": "Use direct page zero as in the stage loader.",
+        "00B1AD": "Common dynamic writer.",
+        "00B1B0": "Restore the slot before the coordinate changes."
+      }
+    },
+    {
+      "at": "00B1B2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "There is no inventory-dependent adjustment in this entry.",
+      "notes": {
+        "00B1B3": "Use word accumulator and indexes.",
+        "00B1B7": "Skip the adjacent displacement calculation."
+      }
+    },
+    {
+      "at": "00B1DF",
+      "count": 46,
+      "m": 16,
+      "x": 16,
+      "role": "Apply only the two descriptors selected for this arena.",
+      "notes": {
+        "00B1DF": "High byte can hold a different fourth selector.",
+        "00B1E5": "Twice selector two gives four.",
+        "00B1F3": "Stage seven uses the relative word at $06:9DDF.",
+        "00B1FA": "The directory and list offsets have the same base.",
+        "00B204": "A terminal word ends the loop after the two copies.",
+        "00B20D": "The effective destination indexes are 16 and 96.",
+        "00B218": "Switch DBR to five.",
+        "00B21D": "Count sixteen words per row.",
+        "00B224": "Overwrite $0320 through $033F, then $03C0 through $03DF.",
+        "00B233": "Restore DBR six for the next descriptor."
+      }
+    },
+    {
+      "at": "00B236",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "The second request sees the newly replaced low byte.",
+      "notes": {
+        "00B236": "Word increment to two. The high byte was zero in both trials."
+      }
+    },
+    {
+      "at": "00B23A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the direct caller or the wrapper.",
+      "notes": {
+        "00B23A": "Both selected calls restore byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Request counter. Only its low byte is reset by the first service.",
+      "refs": [
+        "018069",
+        "00B236"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "Lower 128 entries, including the leading entry of each row.",
+      "refs": [
+        "01805A",
+        "00B224"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1A",
+      "size": 1,
+      "meaning": "Dynamic selector.",
+      "refs": [
+        "009D8A",
+        "01CC8E",
+        "00B1DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage seven.",
+      "refs": [
+        "009E66",
+        "00B1EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Current checkpoint. The rocket uses a transient value of one.",
+      "refs": [
+        "01CC83"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "01CC97",
+        "01CCA2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "01CCA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left coordinate.",
+      "refs": [
+        "01CC9B",
+        "01CCAE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top coordinate.",
+      "refs": [
+        "01CCB1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested minimum left coordinate.",
+      "refs": [
+        "01CCB7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E66",
+      "size": 2,
+      "meaning": "Current minimum left coordinate.",
+      "refs": [
+        "01CCBA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Inner phase displacement.",
+      "refs": [
+        "01CC7B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Two-visit countdown.",
+      "refs": [
+        "01CC61",
+        "01CC67"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01CC89",
+      "width": 3,
+      "target": "018011",
+      "use": "01CC88",
+      "meaning": "The actor requests the complete base."
+    },
+    {
+      "at": "01CC92",
+      "width": 3,
+      "target": "00B1A8",
+      "use": "01CC91",
+      "meaning": "Follow with the dynamic writer via its long wrapper."
+    },
+    {
+      "at": "01CCD8",
+      "width": 3,
+      "target": "01CD10",
+      "use": "01CCD7",
+      "meaning": "Common actor tail."
+    },
+    {
+      "at": "009D79",
+      "width": 2,
+      "bank": "00",
+      "target": "00E690",
+      "use": "009D78",
+      "meaning": "Compute the checkpoint offset."
+    },
+    {
+      "at": "009E6F",
+      "width": 3,
+      "target": "018011",
+      "use": "009E6E",
+      "meaning": "Use the same complete base on restart."
+    },
+    {
+      "at": "009E83",
+      "width": 2,
+      "bank": "00",
+      "target": "00E5E2",
+      "use": "009E82",
+      "meaning": "Apply the checkpoint camera record."
+    },
+    {
+      "at": "009F2B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1B2",
+      "use": "009F2A",
+      "meaning": "Apply the dynamic selector directly from the stage loader."
+    },
+    {
+      "at": "00B1AE",
+      "width": 2,
+      "bank": "00",
+      "target": "00B1B2",
+      "use": "00B1AD",
+      "meaning": "Apply the same selector inside the actor call."
+    },
+    {
+      "at": "0681E8",
+      "width": 2,
+      "bank": "06",
+      "target": "06848F",
+      "use": "018021",
+      "meaning": "Both callers dereference the same bank-six list."
+    }
+  ],
+  "gaps": [
+    "The input controls use selected marker crossings and the measured post-braking state. All 64 subsequent visits run the actor. Other actors, interrupts, independent resource jobs, animated overlays, background page residency and presentation are outside the comparison.",
+    "In the isolated projection from selectors six and seven, applying only the dynamic mask $42 leaves 70 and 80 mismatched nontransparent positions respectively. The CPU writes the complete base first and agrees with the checkpoint at all 128 projected positions."
+  ]
+}

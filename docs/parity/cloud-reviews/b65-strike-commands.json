@@ -1,0 +1,191 @@
+{
+  "game": "X2 USA",
+  "admissions": 60,
+  "gates": [
+    [
+      "open",
+      "slot 0",
+      "slot 0 $47",
+      "slot 0",
+      "slot 0 $47"
+    ],
+    [
+      "edge-off",
+      "early exit",
+      "slot 0 $47",
+      "slot 0",
+      "slot 0 $47"
+    ],
+    [
+      "count-1",
+      "slot 0",
+      "early exit",
+      "slot 0",
+      "early exit"
+    ],
+    [
+      "count-2",
+      "early exit",
+      "early exit",
+      "early exit",
+      "early exit"
+    ],
+    [
+      "pending",
+      "early exit",
+      "early exit",
+      "early exit",
+      "early exit"
+    ],
+    [
+      "lock",
+      "early exit",
+      "early exit",
+      "early exit",
+      "early exit"
+    ],
+    [
+      "busy",
+      "slot 0",
+      "early exit",
+      "slot 0",
+      "early exit"
+    ],
+    [
+      "8 slots",
+      "slot 8",
+      "slot 8 $47",
+      "slot 8",
+      "slot 8 $47"
+    ],
+    [
+      "9 slots",
+      "early exit",
+      "early exit",
+      "early exit",
+      "early exit"
+    ],
+    [
+      "low $00",
+      "early exit",
+      "early exit",
+      "early exit",
+      "early exit"
+    ],
+    [
+      "low $FF",
+      "early exit",
+      "early exit",
+      "early exit",
+      "early exit"
+    ],
+    [
+      "one unit",
+      "slot 0",
+      "slot 0 $47",
+      "slot 0",
+      "slot 0 $47"
+    ],
+    [
+      "late lock",
+      "no activation",
+      "no activation $47",
+      "no activation",
+      "no activation $47"
+    ],
+    [
+      "bit 6",
+      "slot 0 $03",
+      "slot 0 $47 $03",
+      "slot 0 $03",
+      "slot 0 $47 $03"
+    ],
+    [
+      "late pass",
+      "slot 0 subtype 1",
+      "slot 0 subtype 1 $47",
+      "slot 0 subtype 1",
+      "slot 0 subtype 1 $47"
+    ]
+  ],
+  "routes": [
+    [
+      1888,
+      0,
+      24,
+      [
+        0,
+        7
+      ],
+      [
+        "$0046",
+        "$E323"
+      ]
+    ],
+    [
+      1888,
+      1,
+      24,
+      [
+        -1,
+        15,
+        16,
+        17,
+        18
+      ],
+      [
+        "$0047",
+        "$E320",
+        "$E320",
+        "$E320",
+        "$E323"
+      ]
+    ],
+    [
+      1923,
+      0,
+      36,
+      [
+        0,
+        16
+      ],
+      [
+        "$0046",
+        "$D223"
+      ]
+    ],
+    [
+      1923,
+      1,
+      36,
+      [
+        -1,
+        20,
+        21,
+        22,
+        23
+      ],
+      [
+        "$0047",
+        "$D220",
+        "$D220",
+        "$D220",
+        "$D223"
+      ]
+    ]
+  ],
+  "listing": [
+    "08:B71D  04371D  8 16  STA $1F1E        ; Publish the resolved actor ID plus one.",
+    "08:B720  043720  8 16  JSR $C4E9        ; Common player command helper. X is a free record.",
+    "08:B7D3  0437D3  8 16  JSR $C4E9        ; Second admission site, same table and helper.",
+    "08:C513  044513  8  8  LDA $AFC4,X      ; DB=$06. Selection $0C plus (request == 4).",
+    "08:C516  044516  8  8  BMI $08:C51C     ; Negative $FF skips the player call.",
+    "08:C518  044518  8  8  JSL $008549      ; Charged $47. D still identifies the player.",
+    "08:C51C  04451C  8  8  REP #$10         ; Restore 16-bit indexes before pulling the slot.",
+    "08:B733  043733  8 16  BNE $08:B795     ; A nonzero +$3D now suppresses activation.",
+    "08:B737  043737  8 16  INC $0000,X      ; Activate after incrementing the player count.",
+    "01:9829  009829  8  8  BEQ $01:984D     ; Subtype zero proceeds. Otherwise refund and retire.",
+    "01:985A  00985A  8  8  LDA #$46         ; Ordinary hook selects $46 in its first visit.",
+    "01:985C  00985C  8  8  JSL $008549      ; D identifies the hook. Queue the zero-argument pair."
+  ]
+}

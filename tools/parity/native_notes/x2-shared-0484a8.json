@@ -1,0 +1,489 @@
+{
+  "id": "x2-shared-0484a8",
+  "game": "X2",
+  "title": "Pararoid S-38 lower receiver and ordered component allocation",
+  "summary": "X2 USA, $04:84A8 at headerless file offset $0204A8. Both chassis allocate a distinct ID $15 subtype $0A. Its low contact record, current-position copy, pose sequence and weapon scan differ from the two delayed contact parts. Ordinary player shots reach it and reflect below the armor. This gives a specific lower component to check for the missing legs.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-shared-048607.md",
+    "docs/parity/native-code/x2/x2-shared-0489e9.md",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_bank01_buster.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38ComponentMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Limb.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "tools/parity/test_x2_pararoid_receivers.py"
+  ],
+  "blocks": [
+    {
+      "at": "0483A0",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Seed four coordinate pairs at the chassis. D=$0D58, DBR=$06.",
+      "notes": {
+        "0483A4": "All four initial X values are identical.",
+        "0483B6": "Seed Y from 444 in the first deployment and 2032 in the second.",
+        "0483CA": "The history cursor starts at zero."
+      }
+    },
+    {
+      "at": "0483CE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 1.",
+      "notes": {
+        "0483CE": "Successful reservation at $0D98 in both runs.",
+        "0483DE": "Select type-three ID $15 subtype $00.",
+        "0483E4": "Store the chassis address in the new record.",
+        "0483E8": "Publish $0D98 at $7F:CDA1."
+      }
+    },
+    {
+      "at": "0483EE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 2.",
+      "notes": {
+        "0483EE": "Successful reservation at $0DD8 in both runs.",
+        "0483FE": "Select type-three ID $15 subtype $02.",
+        "048404": "Store the chassis address in the new record.",
+        "048408": "Publish $0DD8 at $7F:CDA5."
+      }
+    },
+    {
+      "at": "04840E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 3.",
+      "notes": {
+        "04840E": "Successful reservation at $0E18 in both runs.",
+        "04841E": "Select type-three ID $15 subtype $06.",
+        "048424": "Store the chassis address in the new record.",
+        "048428": "Publish $0E18 at $7F:CDA7."
+      }
+    },
+    {
+      "at": "04842E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 4.",
+      "notes": {
+        "04842E": "Successful reservation at $0E58 in both runs.",
+        "048432": "The unsuccessful branch retries this call. Only the successful direction is used here.",
+        "04843E": "Select type-three ID $14 subtype $04.",
+        "048444": "Store the chassis address in the new record.",
+        "048448": "Publish $0E58 at $7F:CDA3."
+      }
+    },
+    {
+      "at": "04844E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 5.",
+      "notes": {
+        "04844E": "Successful reservation at $0E98 in both runs.",
+        "04845E": "Select type-three ID $15 subtype $04.",
+        "048464": "Store the chassis address in the new record.",
+        "048468": "Publish $0E98 at $7F:CDAB."
+      }
+    },
+    {
+      "at": "04846E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 6.",
+      "notes": {
+        "04846E": "Successful reservation at $0ED8 in both runs.",
+        "04847E": "Select type-three ID $15 subtype $08.",
+        "048484": "Store the chassis address in the new record.",
+        "048488": "Publish $0ED8 at $7F:CDA9."
+      }
+    },
+    {
+      "at": "04848E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 7.",
+      "notes": {
+        "04848E": "Successful reservation at $0F18 in both runs.",
+        "048492": "The unsuccessful branch retries this call. Only the successful direction is used here.",
+        "04849E": "Select type-three ID $15 subtype $0A.",
+        "0484A4": "Store the chassis address in the new record.",
+        "0484A8": "Publish $0F18 at $7F:CDAD."
+      }
+    },
+    {
+      "at": "0484AE",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 8.",
+      "notes": {
+        "0484AE": "Successful reservation at $0F58 in both runs.",
+        "0484BE": "Select type-three ID $14 subtype $06.",
+        "0484C4": "Store the chassis address in the new record."
+      }
+    },
+    {
+      "at": "0484C9",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Chassis reservation 9.",
+      "notes": {
+        "0484C9": "Successful reservation at $0F98 in both runs.",
+        "0484D9": "Select type-three ID $15 subtype $0C.",
+        "0484DF": "Store the chassis address in the new record."
+      }
+    },
+    {
+      "at": "0484E4",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the current history entry after the chassis action.",
+      "notes": {
+        "0484E8": "Clear the chassis substep.",
+        "0484F4": "Move to the next four-byte sample.",
+        "0484F8": "Keep the cursor modulo sixteen.",
+        "048501": "Current integer X.",
+        "048507": "Current integer Y."
+      }
+    },
+    {
+      "at": "048FA0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "ID $15 subtype $0A, reached with D=$0F18.",
+      "notes": {
+        "048FA2": "Call initialization or active logic through the local table.",
+        "048FA5": "Apply the range gate."
+      }
+    },
+    {
+      "at": "048FB0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the lower record and identify the normal owner state.",
+      "notes": {
+        "048FB6": "DBR=$06. The descriptor uses center (+5,+25) and radii (9,14) before horizontal mirroring.",
+        "048FBF": "Set $FF. The ordinary weapon scan masks the high bit to leave 127.",
+        "048FC3": "Contact amount two.",
+        "048FC5": "Row zero for reflection.",
+        "048FCB": "Display group four.",
+        "048FCF": "Selector $29 yields index $8F at the first visit.",
+        "048FDA": "Special owner state $0604 is outside these active runs."
+      }
+    },
+    {
+      "at": "048FE4",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Current chassis coordinates, then interactions and pose.",
+      "notes": {
+        "048FE7": "Write integer X with no history offset.",
+        "048FEC": "Y follows the same sample.",
+        "048FF5": "Mirror with the chassis and force bit zero.",
+        "048FFC": "Normal owner signal zero.",
+        "048FFE": "One player-contact pass.",
+        "049002": "One weapon scan. The lower part receives a raw Buster on visits 2819 and 2569 in the two rooms.",
+        "049008": "Use the pending pose as a byte offset.",
+        "04900B": "Advance the local sequence once."
+      }
+    },
+    {
+      "at": "04901E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the two owner pose bytes.",
+      "notes": {
+        "049025": "Changes from 2 to 4 and 4 to 6 each affect this part.",
+        "04902C": "Run the local action on the next pass."
+      }
+    },
+    {
+      "at": "049038",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Movement pose.",
+      "notes": {
+        "04903A": "Select $1E. The observed lower index advances to $A6."
+      }
+    },
+    {
+      "at": "049041",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rising pose.",
+      "notes": {
+        "049043": "Select $22, yielding index $A7."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Byte cursor into the history samples.",
+      "refs": [
+        "0483CA",
+        "0484F8"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD91",
+      "size": 16,
+      "meaning": "Four little-endian XY pairs.",
+      "refs": [
+        "0483A4",
+        "0483B6",
+        "048501",
+        "048507"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDAD",
+      "size": 2,
+      "meaning": "Slot pointer for the lower receiver.",
+      "refs": [
+        "0484A8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Owner address in the lower component.",
+      "refs": [
+        "048FD5",
+        "049020"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact record pointer.",
+      "refs": [
+        "048FB9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row zero.",
+      "refs": [
+        "048FC5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Pose request from the owner.",
+      "refs": [
+        "049006",
+        "04902C",
+        "04903E",
+        "049047"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0483CF",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "0483CE",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "0483EF",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "0483EE",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "04840F",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04840E",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "04842F",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04842E",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "04844F",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04844E",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "04846F",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04846E",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "04848F",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04848E",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "0484AF",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "0484AE",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "0484CA",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "0484C9",
+      "meaning": "Request an enemy slot."
+    },
+    {
+      "at": "048FA6",
+      "width": 3,
+      "target": "04914E",
+      "use": "048FA5",
+      "meaning": "Range check."
+    },
+    {
+      "at": "048FB1",
+      "width": 3,
+      "target": "00DA22",
+      "use": "048FB0",
+      "meaning": "Initialize component."
+    },
+    {
+      "at": "048FD0",
+      "width": 3,
+      "target": "08C690",
+      "use": "048FCF",
+      "meaning": "Initial lower pose."
+    },
+    {
+      "at": "048FFF",
+      "width": 3,
+      "target": "08D752",
+      "use": "048FFE",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "049003",
+      "width": 3,
+      "target": "08D79A",
+      "use": "049002",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "04900C",
+      "width": 3,
+      "target": "08C673",
+      "use": "04900B",
+      "meaning": "Advance."
+    },
+    {
+      "at": "04903B",
+      "width": 3,
+      "target": "08C690",
+      "use": "04903A",
+      "meaning": "Movement."
+    },
+    {
+      "at": "049044",
+      "width": 3,
+      "target": "08C690",
+      "use": "049043",
+      "meaning": "Rising."
+    },
+    {
+      "at": "048FB7",
+      "width": 2,
+      "bank": "06",
+      "target": "06C41B",
+      "use": "048FB6",
+      "meaning": "Bank $06 lower interaction record."
+    },
+    {
+      "at": "048FAA",
+      "width": 2,
+      "bank": "04",
+      "target": "048FB0",
+      "use": "048FA2",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "048FAC",
+      "width": 2,
+      "bank": "04",
+      "target": "048FD3",
+      "use": "048FA2",
+      "meaning": "Active."
+    },
+    {
+      "at": "049010",
+      "width": 2,
+      "bank": "04",
+      "target": "04901E",
+      "use": "049008",
+      "meaning": "Poll owner."
+    },
+    {
+      "at": "049014",
+      "width": 2,
+      "bank": "04",
+      "target": "049038",
+      "use": "049008",
+      "meaning": "Movement."
+    },
+    {
+      "at": "049016",
+      "width": 2,
+      "bank": "04",
+      "target": "049041",
+      "use": "049008",
+      "meaning": "Rising."
+    }
+  ],
+  "gaps": [
+    "Stage 01 markers 62 and 118, using the aligned single-encounter fixture from test_x2_pararoid_tube. Map the raw pad and run $00:CE73 from visit 2197 through 2821 or 2588. On #62 press Jump on 2213 and 2536–2540. On #118 leave input neutral. Fork for each separately timed single shot. The time labels are local to this fixture. The regular runs have no direct writes to player, enemy or weapon slots after setup. They retain the initial zero draw state and omit other stage actors, including the separate magnetic field marker. No full checkpoint or display capture is implied.",
+    "The first chassis is ID $14 subtype zero at (3022,444), allocated on 2197. The second is ID $14 subtype two at (4032,2032), allocated on 2198. The latter has just the body after 2197. The same nine children appear in both. ID $14/04 and $15/04 are different records. Their initial indices in slot order are $80,$83,$89,$00,$86,$8C,$8F,$86,$B2. The first seven use group four, the last two group two.",
+    "Through the observed attack the lower component uses current chassis coordinates like the center. At the rising sample in the first room the lower and armor are at (3020,397), the upper at (3021,401) and the delayed contact pieces at (3022,406). The second room gives (4032,1933), (4033,1937) and (4034,1942). The $0A record has the largest positive center Y among the four weapon responders. Its identity as the exact pixels described by B95 remains a lead.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B95 and B97. Source comparison only. PararoidS38Components.Initialize creates type $15/02 and /04 analogues. Advance finds or creates /06, /08 and the center. PararoidS38ComponentMotion accepts 2,4,6,8 and $84. PararoidS38Junk.UpdateBodyPose drives the body. A separate current-position $15/0A with selectors $29, $1E and $22 is absent from those reviewed paths. Check this part and the upper $15/00 before changing either delayed limb. Dismantling and pixel composition are outside this pass."
+  ]
+}

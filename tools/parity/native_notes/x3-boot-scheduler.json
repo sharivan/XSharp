@@ -5,7 +5,8 @@
   "summary": "The reset word at $00:FFFC is $8000. After clearing carry and exchanging it with E, the CPU remains in 8-bit register widths until explicit REP. Reset copies two ROM ranges into WRAM, installs three long jumps below $2000, interprets nine register-write records from $06:8000 and initializes seven task stacks. The first runnable task enters $00:81DA through slot zero. The main scheduler waits for nonzero $09CE and increments $09CB once per admitted pass. Slot $60 has a separate gate-clear and resume rule. This static distinction matters when interpreting XSharp movie clocks and does not predict per-frame completion. On the first pass, selector $0F causes slot zero to install the $00:B730 worker at offset $60, then yield while testing $F5 as a word.",
   "sources": [
     "docs/parity/x23-movies/README.md",
-    "EnemyExtractor/Cpu65816.cs"
+    "EnemyExtractor/Cpu65816.cs",
+    "tools/parity/test_native_matrix_pair.py"
   ],
   "blocks": [
     {
@@ -751,5 +752,14 @@
     "Analysis is static on the pinned X3 revision. Interrupt timing, hardware effects, stack high-water marks and exact task completion relative to video frames require runtime observation.",
     "The $7Fxx writes and the separate copy to $7E:26A0 are recorded without interpreting the device protocol or the copied payload. The review follows task zero through its handoff to the last slot. Later startup actions and the full transfer queue are outside scope.",
     "The JML stubs are shown at their ROM source addresses. Actual execution uses low WRAM mirrors, and interrupted register widths can differ from the illustrative 8/8 decode without changing these fixed-width opcodes."
+  ],
+  "dataReads": [
+    {
+      "at": "088000",
+      "use": "00802B",
+      "count": 786,
+      "stride": 2,
+      "meaning": "DBR=$08 after PLB. X descends by two from $0622 to zero. The first store seeds $7E:2622 with $2400. Includes the port pair bypassed by the queue jump at $7E:22CC. The copy establishes the extent, not the reachability of every instruction."
+    }
   ]
 }

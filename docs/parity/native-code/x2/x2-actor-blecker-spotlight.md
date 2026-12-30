@@ -24,7 +24,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Spotlight direct page | +$3B | 4 | Temporary X and Y integer words used to restore the moved position after testing the player tile. | `29:99CF`, `29:99D3`, `29:99EE`, `29:99F2` |
 | Route records in DB=$06 | $D893 + 5 * i | 5 | Signed VX word, signed upward VY word and period byte. The ten placed moving selectors give periods 85, 74, 39, 67, 40, 58, 45, 32, 29 and 39. Only seven and eight move vertically. The automatic read is separate from these ten records. | `29:9993`, `29:999A`, `29:99A8` |
 | Low WRAM | $1F57 | 1 | Shared alarm byte incremented on each trigger and entirely cleared on a successful recovery. Both receiver reads test for zero. No owner link or decrement on retirement. | `29:99FF`, `29:9A9B`, `03:A6E3`, `03:A742` |
-| Low WRAM | $00CA | 4 | Four shared control bytes. Detection writes $13 and three zeros. Recovery updates $CB with the timer minus sixteen, or zero on completion. | `29:9A0A`, `29:9A0D`, `29:9A10`, `29:9A13`, `29:9A96`, `29:9AA4` |
+| Low WRAM | $00CA | 4 | Four shared control bytes. Detection writes $13 and three zeros. Recovery writes the absolute difference from 16 to $CB using the masked operand except after the service. Red runs 0 through 17 then 14 down to 1 four times. Completion clears $CB. | `29:9A0A`, `29:9A0D`, `29:9A10`, `29:9A13`, `29:9A96`, `29:9AA4` |
 | Low WRAM | $09CC | 1 | Global counter used with the route low bit to alternate the presentation request. | `29:9A45`, `29:9AAB` |
 | Low WRAM | $00ED | 1 | Count for the list selected by offset eight, capped at 32 entries. | `00:D904`, `00:D915` |
 | Low WRAM | $0840 + 2 * n | 2 | Word-sized actor slot address, n zero through 31. Source coordinates are not copied into this list. | `00:D90B`, `00:D910` |
@@ -348,16 +348,16 @@ Recovery checks exit before incrementing its own timer. It performs no sweep or 
 29:9A7A   8   8   LDA $3A
 29:9A7C   8   8   CMP #$90
 29:9A7E   8   8   BEQ $29:9A9B      ; At $90, exactly 129 increments after detection, jump to completion.
-29:9A80   8   8   AND #$1F
+29:9A80   8   8   AND #$1F          ; Mask A to the five low timer bits. CMP preserves this masked value.
 29:9A82   8   8   CMP #$01
-29:9A84   8   8   BNE $29:9A8E      ; Only values congruent to one modulo 32 request the system service.
+29:9A84   8   8   BNE $29:9A8E      ; Skip both the service and the full timer reload unless A equals one.
 29:9A86   8   8   LDA #$7A
 29:9A88   8   8   JSL $00851E       ; Submit a CPU-side request on recovery updates 18, 50, 82 and 114.
-29:9A8C   8   8   LDA $3A           ; Restore the timer value after the system call.
+29:9A8C   8   8   LDA $3A           ; Only timers $21, $41, $61 and $81 reload the full byte here.
 29:9A8E   8   8   SEC
-29:9A8F   8   8   SBC #$10          ; Subtract 16. Normal nonterminal values $10 through $8F yield zero through 127.
-29:9A91   8   8   BPL $29:9A96      ; The ordinary range bypasses the negative-value correction.
-29:9A93   8   8   EOR #$FF
+29:9A8F   8   8   SBC #$10          ; Subtract 16 with carry set from this masked or reloaded operand.
+29:9A91   8   8   BPL $29:9A96      ; Masked operands 0 and 2 through 15 take the negative path.
+29:9A93   8   8   EOR #$FF          ; Complement the negative byte. The following increment gives its magnitude.
 29:9A95   8   8   INC A
 29:9A96   8   8   STA $00CB         ; Publish the derived byte in $CB. Multiple recovering sources can write this byte in slot order.
 29:9A99   8   8   BRA $29:9AA7      ; Continue to the presentation parity test.

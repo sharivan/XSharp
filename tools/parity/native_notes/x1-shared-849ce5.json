@@ -1,0 +1,151 @@
+{
+  "id": "x1-shared-849ce5",
+  "game": "X1",
+  "title": "Exactly coincident centers select the top of the airport support",
+  "summary": "X1 USA v1.0, $84:9CE5 at headerless file offset $021CE5. With the standing rectangle $A552 and support rectangle $DB46, a player at Y 284 and a platform at Y 288 both have center Y 283. The native routine pushes the player to 276, sets the rider latch and merges mask four. One pixel lower selects the opposite face with no change in position.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f336-10.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_stage_admission.py",
+    "tools/parity/test_x1_airport_rearm.py"
+  ],
+  "blocks": [
+    {
+      "at": "84ABB2",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Test the two descriptors and retain carry.",
+      "notes": {
+        "84ABB2": "The player offset is in X and the support offset is in D."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 33,
+      "m": 16,
+      "x": 16,
+      "role": "Both descriptors use signed vertical offsets. Zero separation keeps the default sign.",
+      "notes": {
+        "849CC5": "Player center offset minus one is negative.",
+        "849CCA": "Save the sign-extended offset.",
+        "849CCC": "Default to the upper face.",
+        "849CD7": "Platform center offset minus five is negative.",
+        "849CE3": "At player Y 284 the result is zero.",
+        "849CE5": "BPL includes zero. Only a lower player selects the other marker.",
+        "849CE7": "At Y 285 the result was minus one.",
+        "849CF2": "Test separation against a combined radius of 19.",
+        "849CF5": "Unsigned inclusive overlap 20 at equal centers.",
+        "849CF9": "The default sign negates the inclusive depth.",
+        "849CFF": "Minus 20 at Y 284. Plus 19 at 285."
+      }
+    },
+    {
+      "at": "84ABD9",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "An earlier top flag suppresses the lower-face flag.",
+      "notes": {
+        "84ABDB": "Consult the signed high byte.",
+        "84ABDE": "A negative value takes the top branch, including equal centers.",
+        "84ABE8": "At Y 285 the prior mask four prevents the second flag.",
+        "84ABEA": "Otherwise publish mask eight."
+      }
+    },
+    {
+      "at": "84ABF9",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Right-side correction.",
+      "notes": {
+        "84ABFC": "Negative uses the other side.",
+        "84ABFE": "Remove the inclusive unit.",
+        "84AC02": "Keep a correction of eight or less.",
+        "84AC04": "A nine-pixel penetration corrects by eight."
+      }
+    },
+    {
+      "at": "84AC09",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Mirror the horizontal correction and select the contact mask.",
+      "notes": {
+        "84AC09": "Reduce magnitude before the signed cap.",
+        "84AC0D": "Apply the same maximum of eight.",
+        "84AC16": "At offsets 21 and minus 21, the results are 29 and minus 29.",
+        "84AC1E": "The original sign controls the mask.",
+        "84AC20": "Mask two for the positive direction."
+      }
+    },
+    {
+      "at": "84AC24",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Either side merges the new flag with earlier contacts.",
+      "notes": {
+        "84AC24": "Mask one for the negative direction.",
+        "84AC26": "No side contact sets the rider latch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed vertical depth after the overlap test.",
+      "refs": [
+        "849CFF",
+        "84ABDB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Unsigned vertical depth including one.",
+      "refs": [
+        "849CF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X after a horizontal correction.",
+      "refs": [
+        "84AC16"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Existing top and fresh side bits.",
+      "refs": [
+        "84ABE3",
+        "84AC26"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84ABB3",
+      "width": 3,
+      "target": "849C0E",
+      "use": "84ABB2",
+      "meaning": "Axis comparisons with both signed centers."
+    }
+  ],
+  "gaps": [
+    "A16. Controlled stage 05 camera samples. Build the placement table and run the rightward scanner, then dispatch $1628 through $80:D344. Test each record separately. The placement state, support rectangle, actor snapshot, rider byte, position integrator and rearm stores are real. Player input, terrain, other actors and the outer scheduler are absent.",
+    "The horizontal span is minus 30 through 30 inclusive. The vertical interval is minus 23 through 15. Equal penetration on both axes selects vertical. Distinctly, equal center Y selects the upper face. A horizontal penetration of eight or nine produces the same eight-pixel correction.",
+    "Source comparison against XSharp 999a448e642383ac27becbd99b747a622864db12. XSharp.Objects.X1/X1FallingPlatform.cs Resolve uses a strict comparison between player and platform center Y. The equality case therefore selects the lower face in the managed source. An isolated .NET 9 X1Strict call to Resolve on the matching assembly returns UP and leaves Y 284. The adjacent inputs 283 and 285 give DOWN at 275 and UP at 285, consistent with the CPU on either side. A center equality is a controlled input here. Its occurrence in a normal route remains open."
+  ]
+}

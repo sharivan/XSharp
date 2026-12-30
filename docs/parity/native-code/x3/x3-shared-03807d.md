@@ -112,6 +112,16 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `08:8237` | `D6 25` | `7E` | `7E:25D6` | `08:8236` | Call the probe at $7E:25D6. |
 | `08:82CD` | `4E 24` | `7E` | `7E:244E` | `08:82CC` | Tail-jump to runtime $7E:244E, a different queue with a word cursor. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:9C5E` | `031C5E` | `00:C327` | 8 | 1 | 1 | 8 | With DBR=$06, X=0..7 selects stage IDs 4, 1, 5, 6, 8, 3, 2, 7 on set bits only. The inverse order matches the one-based X3WeaponSlots in NativeStageExitRules.cs. |
+| `06:9C76` | `031C76` | `00:C320` | 8 | 1 | 1 | 8 | DBR=$06. All eight iterations read one-hot bytes, including absent weapons. The first also serves as the high byte of the reward word read at $00:A682 for stage 8. |
+| `06:BCBB` | `033CBB` | `00:CF08` | 8 | 1 | 1 | 8 | Operand `06:BCBA`, first byte index 1. Stage 1..8 in X. The inverse byte displacement indexes $1FBC. All eight equal the second table at $06:9C6E. Stage five variant four returns before this load. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1054,6 +1064,7 @@ Executed from `7E:244E` after the boot copy. Relative targets in the listing use
 - `tools/parity/test_x3_select_packets.py`
 - `tools/parity/linux_x3_select_tasks.py`
 - `tools/parity/test_linux_x3_select_tasks.py`
+- `tools/parity/test_x3_cursor_sources.py`
 
 ## Open questions
 
@@ -1062,3 +1073,4 @@ Executed from `7E:244E` after the boot copy. Relative targets in the listing use
 - The byte writer contains no queue-capacity check. To keep a nonwrapping byte end, selector zero requires an initial end no higher than $C7 and the other eight lists require no higher than $AF. The per-owned-bit caller yields after each list. A scheduler yield alone does not establish that the NMI consumed the buffer, especially when the ordinary transfer gate is inhibited.
 - At $C32E the queue service restores D=$1E58. The three controlled BizHawk pairs in docs/parity/native-x3-select-tasks show 20 waits. At $817F the word at $1E88 is $0102 and $1E8C holds $0130. Each following NMI uses D=0, requests five transfers and clears $A5 before restoring D. At $C331 S=$0135, P=$74 for bit 6 or $34 otherwise. Other pending tasks and inhibited transfers remain open.
 - The CPU controls in docs/parity/native-select-packets check all nine source streams and both selector high bits. The complete 256-mask sweep supplies one drain and a wake at $8103 per wait. Only the live trials measure actual grants. Visual identities of individual records remain open.
+- For each one-hot mask, the accepted selector and the independent pause-exit check identify the same weapon. The 64 stage/slot trials stop on rejection before any external request. A matching selector does not establish common exit timing.

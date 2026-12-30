@@ -1,0 +1,514 @@
+{
+  "id": "x2-shared-02b98e",
+  "game": "X2",
+  "title": "B61. Morgun body and weapon edges before tail publication",
+  "summary": "Entry $02:B98E at file $01398E, M8/X8 and DBR=$06. After the action changes position and possibly changes the animation, both player and weapon still see the shape selected from the incoming marker. The tail uses the new marker only after those tests. At stage 04 marker 76 the first eligible body is $C837. On the next visit the same left-facing actor presents $C805 for both collisions. These tests repeat the camera admission from both horizontal edges.",
+  "sources": [
+    "tools/parity/native_notes/x2-shared-02b982.json",
+    "docs/parity/native-morgun/README.md",
+    "docs/parity/native-code/x2/x2-actor-morgun.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "tools/parity/test_x2_morgun_path.py",
+    "tools/parity/test_x2_morgun_contacts.py",
+    "tools/parity/test_x2_beetron_contacts.py"
+  ],
+  "blocks": [
+    {
+      "at": "02B982",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select before moving.",
+      "notes": {
+        "02B984": "The direction controls use actual stage 04 parameters.",
+        "02B986": "Marker nine on visit two selects $C837.",
+        "02B98B": "At the two vents, the action changes the marker to ten and moves by (-144,+504)."
+      }
+    },
+    {
+      "at": "02B98E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve player and weapon, then publish the surviving tail.",
+      "notes": {
+        "02B98E": "Still $C837 on visit two. The ordinary player at (+16,0) takes one.",
+        "02B992": "Use the same pointer against the shot. At (+12,0) a normal buster reaches the body on two but misses on three.",
+        "02B996": "No weapon response proceeds to the tail.",
+        "02B998": "A fatal response suppresses publication.",
+        "02B99A": "The controlled survivor clears working bits one through three.",
+        "02B99E": "Use marker ten for the $C882 tail on visit two.",
+        "02B9A1": "This submission provides the retained contact gate for the next visit."
+      }
+    },
+    {
+      "at": "02B9AD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon defeat route.",
+      "notes": {
+        "02B9AD": "The negative branch keeps +$3B zero.",
+        "02B9B3": "A separate drop service follows the first request.",
+        "02B9B9": "Phase four. The slot is still occupied this visit."
+      }
+    },
+    {
+      "at": "02BC05",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four dispatch.",
+      "notes": {
+        "02BC05": "Free after weapon defeat."
+      }
+    },
+    {
+      "at": "02BC62",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select a ten-byte body record.",
+      "notes": {
+        "02BC62": "Withdraw tail publication before selecting the body.",
+        "02BC69": "The low marker nibble chooses a packed byte in bank six.",
+        "02BC6C": "Seven distinct low values for controlled marker indexes zero through thirteen.",
+        "02BC77": "Multiply the low value by ten.",
+        "02BC80": "The contact calculation reads the first four bytes. Terrain uses an independent second part."
+      }
+    },
+    {
+      "at": "02BC85",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Publish for the gas scan.",
+      "notes": {
+        "02BC87": "The scanner also tests this marker after winning ID $1F.",
+        "02BC8E": "On 37 the new marker is two, so the high nibble is three.",
+        "02BC9D": "Five times the high value.",
+        "02BCA5": "Select $C85A on 37 and 38, even though the player sees different body shapes."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Admit the player before the shot.",
+      "notes": {
+        "08D75A": "Setup on zero and the first active visit on one cannot yet pass the gate.",
+        "08D76E": "Compare integer origins and mirrored offsets.",
+        "08D774": "The player response precedes the weapon scan even in a lethal case."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary unarmored player.",
+      "notes": {
+        "08D963": "Actor damage one.",
+        "08D96C": "Prevent another immediate hurt request.",
+        "08D971": "Set request $8E.",
+        "08D986": "Armor absent in these controls."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first enabled overlapping weapon.",
+      "notes": {
+        "08D7A0": "Remove the prior feedback flag before the health test.",
+        "08D7A6": "The +$30 control suppresses the scan.",
+        "08D7AA": "Prior submission is required for both contacts.",
+        "08D7AC": "The first ordinary shot is at $10D8.",
+        "08D7B9": "An inhibited first slot allows the ninth to win.",
+        "08D7C1": "Transfer with X still at the selected weapon."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Continue at the next 64-byte record.",
+      "notes": {
+        "08D7CB": "$12D8 is the last candidate before the projectile pool."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "No weapon response.",
+      "notes": {
+        "08D7D2": "Result zero permits publication."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Sum both radii with X and Y holding bank-six offsets.",
+      "notes": {
+        "08D8A5": "Seven distinct body records, selected from fourteen packed rows.",
+        "08D8A9": "Player radius six or an independently published shot.",
+        "08D8B0": "The $C805 body contributes eleven vertically.",
+        "08D8B4": "The player contributes fourteen normally and eight in the dash control."
+      }
+    },
+    {
+      "at": "08D8BB",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Apply horizontal orientation to the other record.",
+      "notes": {
+        "08D8BD": "The full-charge test uses horizontal magnitude nine.",
+        "08D8CD": "A right-moving full shot uses -9 and a left-moving one uses +9."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend the horizontal body displacement.",
+      "notes": {
+        "08D8D7": "The signed X and Y pair starts at the body offset.",
+        "08D8E7": "At $C805 the first displacement is -6 facing left and +6 facing right."
+      }
+    },
+    {
+      "at": "08D925",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Read vertical displacement after horizontal success.",
+      "notes": {
+        "08D925": "The $C805 center is two down, $C80F is two up."
+      }
+    },
+    {
+      "at": "08DAB2",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Use the receiver row and the unscaled weapon column.",
+      "notes": {
+        "08DAB2": "Row three on Morgun.",
+        "08DAB9": "Index six selects displacement $0124.",
+        "08DABD": "Add columns zero, one or three.",
+        "08DAD4": "Byte results three, five and eight."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract and handle a survivor.",
+      "notes": {
+        "08DB02": "Normal buster uses the same $0124 cell.",
+        "08DB05": "One minus three takes the negative branch.",
+        "08DB07": "Controlled three minus three takes the equality branch.",
+        "08DB09": "Controlled four minus three leaves one.",
+        "08DB13": "The surviving path writes phase eight to the shot."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Clamp a lethal result and set numeric feedback.",
+      "notes": {
+        "08DB2C": "Primary result $FF.",
+        "08DB31": "Shot phase six.",
+        "08DB36": "Raw HP $80 on defeat and $81 in the survivor control."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Morgun",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior contact eligibility after the pass clears bit seven.",
+      "refs": [
+        "08D758",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Incoming marker for body and outgoing marker for tail.",
+      "refs": [
+        "02BC64",
+        "02BC89"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body or tail descriptor in bank six.",
+      "refs": [
+        "02BC80",
+        "02BCA8"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Publication bit for the gas scanner.",
+      "refs": [
+        "02BC62",
+        "02BC87"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP with feedback in bit seven.",
+      "refs": [
+        "08D7A0",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Reaction gate.",
+      "refs": [
+        "08D7B6",
+        "08DB23"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02B987",
+      "width": 2,
+      "target": "02BC62",
+      "use": "02B986",
+      "meaning": "Select incoming body.",
+      "bank": "02"
+    },
+    {
+      "at": "02B98F",
+      "width": 3,
+      "target": "08D752",
+      "use": "02B98E",
+      "meaning": "Player before weapon."
+    },
+    {
+      "at": "02B993",
+      "width": 3,
+      "target": "08D79A",
+      "use": "02B992",
+      "meaning": "Scan weapon pool."
+    },
+    {
+      "at": "02B99F",
+      "width": 2,
+      "target": "02BC85",
+      "use": "02B99E",
+      "meaning": "Publish only the surviving tail.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "The normal player at (+16,0) relative to the post-move origin loses one HP on visit two, stays safe on three and 37, then loses one on 38. A normal buster at (+12,0) independently gives the same hit, miss, miss, hit sequence. The two candidates use separate repetitions of each contact. In XSharp 999a448e ContentEnemy.cs:92-100 both ordinary boxes come from Definition.Hitbox. Morgun.cs:301-315 selects a changing tail for gas. A fixed box at one facing cannot match both body edges. Check active-frame and player gates separately in the engine.",
+    "On 37, the incoming $41 selects $C805 for collision, even as the action sets frame 21 and marker two. The ordinary player interval is X -22 through 10 and Y -22 through 28. The dash descriptor shortens Y to -22 through 16. At the previous tail center (-32,+13), neither the player nor a normal buster hits the body. A surviving actor publishes $C85A for the later pipe scan.",
+    "A simultaneous normal buster and player contact on visit two reduces player HP 16 to 15 before the weapon result kills the one-HP actor. The negative result leaves +$3B zero, retains the body descriptor and selects phase four. The next actor dispatch releases the slot. At controlled HP four the same bullet leaves one, sets the feedback bit and permits tail publication. The normal, intermediate and full weapon responses are three, five and eight.",
+    "All fourteen selector inputs and all seven body shapes have controlled edge probes on a left- and a right-facing placement. The wall case uses the ordinary marker sequence. Shot positions are controlled after the original weapon setup. These controls measure CPU contacts, without claiming the selected shot timing, charge or player position occurs in a continuous input trace."
+  ],
+  "dataReads": [
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 0. Signed horizontal and vertical offsets and two radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51205
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 1. Signed horizontal and vertical offsets and two radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51215
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 2. Signed horizontal and vertical offsets and two radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51225
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 3. Signed horizontal and vertical offsets and two radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51235
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 4. Signed horizontal and vertical offsets and two radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51245
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 5. Signed horizontal and vertical offsets and two radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51255
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 6. Signed horizontal and vertical offsets and two radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 51265
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Ordinary player center offsets and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 41299
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Dash control center offsets and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 45125
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Normal buster center offsets and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 46554
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Intermediate buster center offsets and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 46558
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Full buster center offsets and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 46732
+    },
+    {
+      "at": "06F3A4",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Row-three displacement.",
+      "use": "08DAB9",
+      "firstIndex": 6
+    },
+    {
+      "at": "06F3A4",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Normal and intermediate responses.",
+      "use": "08DAD4",
+      "firstIndex": 292
+    },
+    {
+      "at": "06F3A4",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Full-charge response.",
+      "use": "08DAD4",
+      "firstIndex": 295
+    }
+  ]
+}

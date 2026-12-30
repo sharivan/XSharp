@@ -1,0 +1,378 @@
+{
+  "id": "x2-shared-01c7ef",
+  "game": "X2",
+  "title": "Pararoid S-38 airborne body kill and final queue lifetime",
+  "summary": "X2 USA, $01:C7EF at headerless file offset $00C7EF. After a full starting center and body, the first free flight is enough to end both fights. Ten ordinary pellets follow an opening eight-point hit. The body changes its descriptor between the grounded and airborne sequences. The death routine retains different pose and substate bytes from a lethal hit right on release.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-shared-01c9b1.md",
+    "docs/parity/native-code/x2/x2-shared-018b09.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "tools/parity/test_x2_pararoid_teardown.py",
+    "tools/parity/test_x2_pararoid_receivers.py",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_bank01_buster.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "tools/parity/test_x2_pararoid_full_hp.py"
+  ],
+  "blocks": [
+    {
+      "at": "01C475",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body action dispatch with D=$0D18.",
+      "notes": {
+        "01C477": "After release action four enters $C4EF.",
+        "01C47A": "The pose service runs after the local action."
+      }
+    },
+    {
+      "at": "01C4EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flight setup and movement dispatch.",
+      "notes": {
+        "01C4F1": "The low-level substep advances by two."
+      }
+    },
+    {
+      "at": "01C4FC",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "F+1. Select the leftward trajectory.",
+      "notes": {
+        "01C503": "Shift orientation bit six into carry.",
+        "01C509": "Carry is clear on both tests.",
+        "01C50E": "Store raw −$0140.",
+        "01C513": "Store upward $0500.",
+        "01C517": "Select local pose $0D.",
+        "01C51F": "Set the acceleration byte to $30.",
+        "01C523": "Movement substep two."
+      }
+    },
+    {
+      "at": "01C7B5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flight movement dispatch.",
+      "notes": {
+        "01C7B7": "Observed sequence zero, two, four."
+      }
+    },
+    {
+      "at": "01C7C0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "F+2. Initial branch.",
+      "notes": {
+        "01C7C2": "Advance to movement step two.",
+        "01C7CC": "Take the clear-carry branch on both runs."
+      }
+    },
+    {
+      "at": "01C7E0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the action marker.",
+      "notes": {
+        "01C7E2": "Test bit six from the preceding pose update.",
+        "01C7E4": "Still clear until F+10.",
+        "01C7EF": "Replace $C320 with $C32A without changing response row two.",
+        "01C7F5": "The next movement step is four."
+      }
+    },
+    {
+      "at": "01C7F8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "F+11 through the last hit. The body has left the release point.",
+      "notes": {
+        "01C7F8": "Advance motion before the projectile scan.",
+        "01C7FC": "Update terrain flags.",
+        "01C810": "Velocity remains nonnegative here.",
+        "01C812": "Continue the current movement state."
+      }
+    },
+    {
+      "at": "01C822",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the action caller.",
+      "notes": {
+        "01C822": "The pose service and the damage pass follow."
+      }
+    },
+    {
+      "at": "08DAB2",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Response lookup with DBR=$06 and X addressing a live weapon.",
+      "notes": {
+        "08DAB7": "Double the receiver row number.",
+        "08DAB9": "Read the little-endian row offset.",
+        "08DABD": "Add the saved weapon column.",
+        "08DAC9": "Remember this column separately.",
+        "08DAD4": "The body takes eight from ID three and three from ID zero."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract the response in byte width.",
+      "notes": {
+        "08DAFF": "Clear the high hit flag in A.",
+        "08DB02": "The final ordinary hit has two points left to consume.",
+        "08DB05": "Negative result on the lethal body hit.",
+        "08DB13": "Nonlethal hit sends this projectile to phase eight.",
+        "08DB23": "Disable further collisions by this shot."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Clamp the lethal result and post the hit bit.",
+      "notes": {
+        "08DB28": "Clear the receiver HP.",
+        "08DB31": "Lethal weapon phase six.",
+        "08DB36": "Set bit seven, leaving the body at $80."
+      }
+    },
+    {
+      "at": "01C333",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Body-local damage return.",
+      "notes": {
+        "01C339": "Inspect only the low seven bits.",
+        "01C33B": "Both successful and lethal responses observed.",
+        "01C33F": "D changes the major state to four.",
+        "01C341": "Clear action only. Substep two is preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action. The adjacent substep survives the lethal transition.",
+      "refs": [
+        "01C475",
+        "01C341"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep two at the lethal transition.",
+      "refs": [
+        "01C4EF",
+        "01C521",
+        "01C523"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker.",
+      "refs": [
+        "01C7E2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body geometry.",
+      "refs": [
+        "01C7EF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Flight movement step.",
+      "refs": [
+        "01C7B5",
+        "01C7C2",
+        "01C7F5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Seven-bit HP and transient hit bit.",
+      "refs": [
+        "08DAFD",
+        "08DB09",
+        "08DB28",
+        "08DB36",
+        "01C337"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row three on the center or two on the parasite.",
+      "refs": [
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Weapon impact phase.",
+      "refs": [
+        "08DB13",
+        "08DB31"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C483",
+      "width": 2,
+      "bank": "01",
+      "target": "01C4EF",
+      "use": "01C477",
+      "meaning": "Action four, free body flight."
+    },
+    {
+      "at": "01C4F4",
+      "width": 2,
+      "bank": "01",
+      "target": "01C4FC",
+      "use": "01C4F1",
+      "meaning": "Substep zero, trajectory."
+    },
+    {
+      "at": "01C4F6",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7B5",
+      "use": "01C4F1",
+      "meaning": "Substep two, motion."
+    },
+    {
+      "at": "01C7BA",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7C0",
+      "use": "01C7B7",
+      "meaning": "Begin flight."
+    },
+    {
+      "at": "01C7BC",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7E0",
+      "use": "01C7B7",
+      "meaning": "Wait for the marker."
+    },
+    {
+      "at": "01C7BE",
+      "width": 2,
+      "bank": "01",
+      "target": "01C7F8",
+      "use": "01C7B7",
+      "meaning": "Integrate movement."
+    },
+    {
+      "at": "01C7ED",
+      "width": 2,
+      "bank": "06",
+      "target": "06C32A",
+      "use": "01C7EC",
+      "meaning": "Airborne body geometry."
+    },
+    {
+      "at": "01C7F9",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01C7F8",
+      "meaning": "Movement service."
+    },
+    {
+      "at": "01C7FD",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "01C7FC",
+      "meaning": "Terrain service."
+    }
+  ],
+  "gaps": [
+    "Stage 01, independent marker 62 and 118 tests. Start at visit 2197 in the aligned room fixture from test_x2_pararoid_tube. Supply only pad, clock and queue reset thereafter. The scheduler, camera, floor, projectile motion, contacts, ownership and cleanup run continuously. Both deployments start the fight with X at 16, center at 30 and parasite at 36. These tests exclude other room events, the approach through the whole stage and display hardware.",
+    "For markers 62 and 118 respectively, T is the tenth center hit on 2775 and 2541. F is the first free body visit on 3054 and 2821. D is the lethal body hit at F+19.",
+    "Pulse fire every other visit from F+1 through F+19. Hold jump from F+9 through F+19. The five initial regular hits land at odd ages 1–9 or even ages 2–10. The remaining five land at odd ages 11–19 in both fights. Remove only jump and the body has ten HP at F+19. With the jump X still has all sixteen HP at cleanup.",
+    "The last hit leaves pose $B1, action word $0200 and coordinates (2988,389) or (3999,1925). The action word becomes $0202 on D+1. The body remains in place and submits to group zero on even clock values through D+179. Center and lower still submit to group four through D+109, including their header-clear visit. The item word $0202 appears at the lethal coordinates on D+180.",
+    "Eleven effects spawn at 16-visit intervals. The last effect starts at D+176 or D+169 and remains queued for 22 visits. The last observed clears are D+198 and D+191. The first room retains the reworked foreground strip and the second its original strip. Pointer submissions alone cannot establish displayed pixels.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B94–B98. Source comparison only. PararoidS38.OnBreak hides the body on death. These queue, timer and effect lifetimes give separate checks for the aftermath. The immediate lethal control in test_x2_pararoid_teardown has a different age at death and retains pose $B2."
+  ],
+  "dataReads": [
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 6,
+      "meaning": "Center row."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 4,
+      "meaning": "Free body row."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 292,
+      "meaning": "Center response to a regular shot."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 257,
+      "meaning": "Body response to ID three."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 254,
+      "meaning": "Body response to ID zero."
+    }
+  ]
+}

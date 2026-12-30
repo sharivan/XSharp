@@ -1,0 +1,296 @@
+{
+  "id": "x1-shared-83d99c",
+  "game": "X1",
+  "title": "The second floor, sequence completion and first reload",
+  "summary": "X1 USA v1.0, $83:D99C at headerless file offset $01D99C. The second floor latches support. The body keeps 127 HP while the remaining rebound sequence and the next sequence complete. The thirty-visit timer starts 97 visits after first contact. No timer decrement occurs on the setup visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-crag-man.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_bank83_riders.py",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs",
+    "XSharp.Tests/CragManArrivalTests.cs",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs",
+    "tools/parity/test_x1_chameleon_cragman.py"
+  ],
+  "blocks": [
+    {
+      "at": "83D94F",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the rebound sequence and require a second floor.",
+      "notes": {
+        "83D94F": "Advance before either the movement or the support check.",
+        "83D955": "A latched body bypasses further integration.",
+        "83D963": "No floor during the arc.",
+        "83D965": "The second floor latches support without clearing the remaining upward word.",
+        "83D969": "Check support again on this same visit.",
+        "83D96E": "Remain in six until the sequence sets the sign bit.",
+        "83D972": "First floor plus 51 in every approach.",
+        "83D978": "Start sequence five.",
+        "83D981": "Change the record to $D02E.",
+        "83D987": "Still 127 HP."
+      }
+    },
+    {
+      "at": "83D98A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Finish sequence five.",
+      "notes": {
+        "83D98C": "Write 127 before testing completion.",
+        "83D994": "Visit 46 of this phase reaches the transition.",
+        "83D998": "Select phase ten.",
+        "83D99C": "Thirty visits until the first draw.",
+        "83D9A0": "Install sequence $10.",
+        "83D9A6": "Change HP to eight.",
+        "83D9AA": "Set response byte three."
+      }
+    },
+    {
+      "at": "83D9AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player, decrement the timer and decide whether to seek a slot.",
+      "notes": {
+        "83D9B3": "First decrement one visit after setup.",
+        "83D9B7": "Advance RNG only when the timer reaches zero.",
+        "83D9BF": "Reject low nibbles zero through nine.",
+        "83D9C1": "Try the eight-slot pool only on acceptance."
+      }
+    },
+    {
+      "at": "83D9C5",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Slot result and successful receiver link.",
+      "notes": {
+        "83D9C5": "The saturated control skips every child write.",
+        "83D9C7": "Claim $1428 in all five ordinary runs.",
+        "83D9CC": "Rock $17.",
+        "83D9CF": "Incoming kind zero.",
+        "83D9E4": "The child receives the direct page of the body.",
+        "83D9E9": "Keep body integer X.",
+        "83D9F3": "Use camera top plus eight for Y.",
+        "83D9FA": "Switch to the waiting phase.",
+        "83D9FE": "Start sequence seven.",
+        "83DA02": "Clear the body reply byte."
+      }
+    },
+    {
+      "at": "83DA06",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common finish.",
+      "notes": {
+        "83DA08": "Restore thirty after rejection, pool failure or success."
+      }
+    },
+    {
+      "at": "83DB67",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Supported branch.",
+      "notes": {
+        "83DB69": "All five bodies retain support.",
+        "83DB73": "Bit two returns immediately."
+      }
+    },
+    {
+      "at": "83DB9A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Supported return.",
+      "notes": {
+        "83DB9A": "Leave velocities unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Second floor latch until phase eight.",
+      "refs": [
+        "83D953",
+        "83D965",
+        "83D974"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Support state.",
+      "refs": [
+        "83D967",
+        "83DB67"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence completion bit.",
+      "refs": [
+        "83D96C",
+        "83D992"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP transition.",
+      "refs": [
+        "83D987",
+        "83D98C",
+        "83D9A6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response byte.",
+      "refs": [
+        "83D9AA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Reload countdown.",
+      "refs": [
+        "83D99C",
+        "83D9B3",
+        "83DA08"
+      ]
+    },
+    {
+      "base": "Projectile indexed by X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Direct receiver link.",
+      "refs": [
+        "83D9E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top.",
+      "refs": [
+        "83D9EC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D950",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D94F",
+      "meaning": "Rebound sequence."
+    },
+    {
+      "at": "83D958",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83D957",
+      "meaning": "Movement."
+    },
+    {
+      "at": "83D95C",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83D95B",
+      "meaning": "Floor check."
+    },
+    {
+      "at": "83D96A",
+      "width": 2,
+      "bank": "83",
+      "target": "83DB67",
+      "use": "83D969",
+      "meaning": "Support."
+    },
+    {
+      "at": "83D979",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D978",
+      "meaning": "Next sequence."
+    },
+    {
+      "at": "83D98F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D98E",
+      "meaning": "Advance."
+    },
+    {
+      "at": "83D9B0",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "83D9AF",
+      "meaning": "Facing."
+    },
+    {
+      "at": "83D9B8",
+      "width": 3,
+      "target": "849086",
+      "use": "83D9B7",
+      "meaning": "Reload draw."
+    },
+    {
+      "at": "83D9C2",
+      "width": 3,
+      "target": "828358",
+      "use": "83D9C1",
+      "meaning": "Shot allocator."
+    },
+    {
+      "at": "83D9FF",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D9FE",
+      "meaning": "Wait sequence."
+    },
+    {
+      "at": "83DB6C",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83DB6B",
+      "meaning": "Support probe."
+    },
+    {
+      "at": "83D97F",
+      "width": 2,
+      "bank": "86",
+      "target": "86D02E",
+      "use": "83D97E",
+      "meaning": "Second collision record."
+    }
+  ],
+  "gaps": [
+    "Stage 02 marker indices 25, 26, 28, 29 and 30 in that order. Separate approaches use the original checkpoint-zero foreground, the READY sequence and 33 right inputs through visit 207. Each then runs the reset seed store and supplies one starting alignment. Controller data and queue consumption are the only further inputs. The scheduler uses the shared WRAM action and suffix probes from test_x1_chameleon_axemax. The intervening cartridge check, external feedback, device work, interrupts, rendering and the route between alignments remain outside these calls.",
+    "The second floor ages are 39, 44, 46, 44 and 42. Sequence five starts at 79, 82, 83, 82 and 81. Reload starts at 125, 128, 129, 128 and 127. The second floor therefore precedes reload by 83 to 86 visits. Successful offers are at 245, 188, 189, 218 and 187 after four, two, two, three and two draws. Each success is preceded by at least one rejection.",
+    "The separate flat-floor control follows the CommonEnemyIntegrationTests fixture. Use solid material at Y 192, a stationary target at (150,100), a camera top of 16, Crag Man at (100,100) and the two slot bridges. Constructor visit 0 precedes trigger visit 1. Set the seed to $0109 after the second contact. This isolates the actor and rock from scheduler RNG and from the five cave approaches.",
+    "First and second contacts in that control are visits 26 and 35. The position stays at Y 175 + 112/256 with upward word −176 and no displacement. Phase eight begins at 77 and reload at 123. The first draw on 153 yields $030C. Occupying all eight native projectile slots on a fork still spends the draw and resets the timer. The free branch offers the rock at (100,24).",
+    "A07 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. CragMan.DoPhysics calls BeginReload on the second floor in Arrival.Rebound and zeros velocity. CragManUsesTheReloadGateAndThrowsOnlyAfterReceivingTheFallingRock requires Landed within eighty updates and tests the draw thirty updates later. The CPU control has an additional 88 visits from second floor to reload. The thirty-visit gate and resource check then agree in isolation. Native pool size and managed entity capacity differ."
+  ]
+}

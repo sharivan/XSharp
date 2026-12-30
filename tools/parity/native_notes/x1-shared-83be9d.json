@@ -1,0 +1,238 @@
+{
+  "id": "x1-shared-83be9d",
+  "game": "X1",
+  "title": "The live buster breaks only the second settled cave rock",
+  "summary": "X1 USA v1.0, $83:BE9D at headerless file offset $01BE9D. A single shot after both landings activates the placed scanner. It probes nine cells on each of seven visits. The fourth probe on the seventh visit edits the second rock, marks the shot and requests fragments. The other five probes still execute. The first rock remains solid.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/native_x1_cave.py",
+    "tools/parity/test_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_path.py"
+  ],
+  "blocks": [
+    {
+      "at": "83BD6A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Scanner phase six. Iterate the player weapon pool.",
+      "notes": {
+        "83BD6C": "First slot $1228.",
+        "83BD72": "Require active.",
+        "83BD77": "Require visible.",
+        "83BD7C": "Require a zero exclusion field."
+      }
+    },
+    {
+      "at": "83BD81",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Start from the weapon box center.",
+      "notes": {
+        "83BD83": "Load the current descriptor.",
+        "83BD91": "Mirror the horizontal displacement when indicated.",
+        "83BD9D": "The sampled displacement is nonnegative."
+      }
+    },
+    {
+      "at": "83BDA2",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Align X and start Y.",
+      "notes": {
+        "83BDA6": "Round down to sixteen.",
+        "83BDAA": "Offset to the preceding center.",
+        "83BDB8": "Nonnegative displacement."
+      }
+    },
+    {
+      "at": "83BDBD",
+      "count": 47,
+      "m": 16,
+      "x": 16,
+      "role": "Visit the grid across, back and across again.",
+      "notes": {
+        "83BDC8": "Y at the first row.",
+        "83BDCA": "Top left.",
+        "83BDE0": "Top right.",
+        "83BDEB": "Middle right. Accepted on 1726.",
+        "83BE01": "Middle left.",
+        "83BE0C": "Bottom left.",
+        "83BE22": "Bottom right."
+      }
+    },
+    {
+      "at": "83BE4B",
+      "count": 47,
+      "m": 16,
+      "x": 16,
+      "role": "Per-cell test and backing edit.",
+      "notes": {
+        "83BE4E": "Save the weapon address.",
+        "83BE53": "Raw X below 3152.",
+        "83BE58": "Raw X at least 1456.",
+        "83BE60": "Raw Y below 752.",
+        "83BE65": "Raw Y at least 592.",
+        "83BE70": "Test overlap before computing a contact point.",
+        "83BE72": "Compute impact coordinates.",
+        "83BE7D": "Resolve the foreground address.",
+        "83BE81": "Load the map index from the backing plane.",
+        "83BE90": "Index the material table.",
+        "83BE99": "Only $34 admits the edit.",
+        "83BE9D": "Set weapon phase six before the remaining probes.",
+        "83BEA5": "Store X 1729.",
+        "83BEAB": "Store Y 716.",
+        "83BEB4": "Replace $0227 with $0226.",
+        "83BEBC": "Start the burst before the next probe."
+      }
+    },
+    {
+      "at": "83BEC0",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the weapon index.",
+      "notes": {
+        "83BEC0": "Continue with the same weapon."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scanner direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Scanner probe X.",
+      "refs": [
+        "83BDAD",
+        "83BDD3",
+        "83BDF4",
+        "83BE20"
+      ]
+    },
+    {
+      "base": "Scanner direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Scanner probe Y.",
+      "refs": [
+        "83BDC8",
+        "83BDE9",
+        "83BE0A"
+      ]
+    },
+    {
+      "base": "Scanner direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Saved weapon address.",
+      "refs": [
+        "83BE4E",
+        "83BE95",
+        "83BEC0"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Impact X.",
+      "refs": [
+        "83BEA5"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Impact Y.",
+      "refs": [
+        "83BEAB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83BDCB",
+      "width": 2,
+      "bank": "83",
+      "target": "83BE4B",
+      "use": "83BDCA",
+      "meaning": "First cell."
+    },
+    {
+      "at": "83BDEC",
+      "width": 2,
+      "bank": "83",
+      "target": "83BE4B",
+      "use": "83BDEB",
+      "meaning": "Fourth cell."
+    },
+    {
+      "at": "83BE23",
+      "width": 2,
+      "bank": "83",
+      "target": "83BE4B",
+      "use": "83BE22",
+      "meaning": "Ninth cell."
+    },
+    {
+      "at": "83BE6D",
+      "width": 3,
+      "target": "849C0E",
+      "use": "83BE6C",
+      "meaning": "Overlap."
+    },
+    {
+      "at": "83BE73",
+      "width": 3,
+      "target": "84A544",
+      "use": "83BE72",
+      "meaning": "Contact point."
+    },
+    {
+      "at": "83BE7E",
+      "width": 3,
+      "target": "849156",
+      "use": "83BE7D",
+      "meaning": "Resolve map address."
+    },
+    {
+      "at": "83BEB5",
+      "width": 3,
+      "target": "849111",
+      "use": "83BEB4",
+      "meaning": "Edit the cell."
+    },
+    {
+      "at": "83BEB9",
+      "width": 3,
+      "target": "80B8D7",
+      "use": "83BEB8",
+      "meaning": "Queue visible update."
+    },
+    {
+      "at": "83BEBD",
+      "width": 2,
+      "bank": "83",
+      "target": "83BEC3",
+      "use": "83BEBC",
+      "meaning": "Four fragments."
+    }
+  ],
+  "gaps": [
+    "Stage 02 checkpoint zero, no armor. Use the foreground and READY setup from test_x1_chameleon_axemax. Execute the reset seed store. From visit 175 use only raw controls and queue consumption. No alignment, manual slot placement, terrain edits, inventory change or selected RNG draw. Visit numbers count scheduler calls. The probe excludes cartridge operations, interrupt delivery, concurrent transfers and presentation.",
+    "Hold right through 1711. Use the fifteen jump intervals listed in JUMPS and press shot every twelfth visit with remainder one from 1001 through 1299. At 1000 the player is at (870,655) with six HP. At 1325 the player has three HP at (1176,687). The wall kick on 1360, arrival on the ledge by 1440 and last jump from 1475 through 1518 carry the camera past the pair of markers. Press shot alone on 1720. Otherwise idle after 1711.",
+    "Use the reviewed action and facing windows. Stop at $81:8526 on the sixteen specified falls and use $81:8542 independently. The six contacts on 362, 454, 546, 751, 842 and 1128 stop at $84:9D07 and continue at $84:9D23. Five effect allocations stop at $84:A46D and continue at $84:A484. Retain WRAM and the return stack without supplying readbacks or counter updates. Only the scheduler sign test can read the omitted contact counter. Six increments from zero would still leave that bit clear. The probe rejects effect-counter reads.",
+    "At (1682,719) press shot on 1720 immediately after the second landing. Weapon X runs through 1696, 1701, 1705, 1710, 1715, 1720 and 1726 at Y 716. On 1726 the impact at (1729,716) changes $7E:6398 from collision class $34 to zero. $7E:63A0 stays $0227 and class $34 through 1732. The weapon is clear on 1727.",
+    "A08 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1CaveScanner.cs checks the same raw bounds and reverses the middle row. The CPU assigns phase six before the remaining five probes. Scan calls weapon.Hit after all nine. A single accepted cell does not establish a difference in the final position. A simultaneous second accepted cell would provide an additional control."
+  ]
+}

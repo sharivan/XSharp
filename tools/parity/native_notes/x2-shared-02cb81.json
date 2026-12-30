@@ -1,0 +1,639 @@
+{
+  "id": "x2-shared-02cb81",
+  "game": "X2",
+  "title": "B61. Two gas pipes, the published tail and the first overlapping actor",
+  "summary": "Entry $02:CB81 at file $014B81. M8/X8, DBR=$06, D at the emitting pipe. The marker 76 cluster admits Morgun first, then two pipes. On visit 37 the upper pipe selects its new $C85A tail. On 43 the lower pipe sees vertical equality and also queues ignition. Contact damage two begins on the following visit for each pipe. At another marker the jump publishes $C891 as a zero-height tail, overlapping the first two muzzle words in bank six.",
+  "sources": [
+    "tools/parity/native_notes/x2-shared-02b982.json",
+    "tools/parity/native_notes/x2-shared-02b98e.json",
+    "docs/parity/native-morgun/README.md",
+    "docs/parity/native-morgun/contacts.md",
+    "docs/parity/native-code/x2/x2-actor-morgun.md",
+    "docs/parity/native-code/x2/x2-actor-gas-pipe.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GasPipe.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs",
+    "XSharpShared/Math/Fixed/Interval.cs",
+    "tools/parity/test_x2_morgun_vents.py"
+  ],
+  "blocks": [
+    {
+      "at": "02BC85",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Publish a tail before dispatching the two later actors.",
+      "notes": {
+        "02BC87": "The gas scanner tests this byte after it obtains the winning slot.",
+        "02BC8E": "Packed marker two selects high value three. Marker thirteen selects fourteen.",
+        "02BC9D": "Five times that high value.",
+        "02BCA5": "Offsets $C85A and $C891 in those controls.",
+        "02BCA8": "The later pipe sees this pointer, while the player and buster used the earlier body."
+      }
+    },
+    {
+      "at": "02CB2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select pipe lifetime.",
+      "notes": {
+        "02CB31": "Type 3 ID $30. The two neighbors use D=$0D58 and $0D98."
+      }
+    },
+    {
+      "at": "02CB3A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set up gas.",
+      "notes": {
+        "02CB3F": "Strength two. Damage is not requested during emission.",
+        "02CB46": "Gas uses signed X magnitude four and radii 19 and 12.",
+        "02CB4C": "Thirty updates after setup."
+      }
+    },
+    {
+      "at": "02CB51",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test range before decrementing any timer.",
+      "notes": {
+        "02CB55": "The distant pipe retains a supplied timer of one.",
+        "02CB59": "Outer branch zero for gas and two for fire."
+      }
+    },
+    {
+      "at": "02CB5C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request retirement.",
+      "notes": {
+        "02CB5E": "The next pass enters $CC19."
+      }
+    },
+    {
+      "at": "02CB65",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the gas branch.",
+      "notes": {
+        "02CB67": "Wait or emit."
+      }
+    },
+    {
+      "at": "02CB6E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Arm emission after the initial wait.",
+      "notes": {
+        "02CB70": "Wait through 29.",
+        "02CB74": "Load 240 on 30.",
+        "02CB7E": "First decrement on 31, first submission on 32."
+      }
+    },
+    {
+      "at": "02CB81",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Stop after the first geometric winner.",
+      "notes": {
+        "02CB83": "An incoming one reaches expiry before any scan.",
+        "02CB85": "The scan can run on non-presentation phases.",
+        "02CB89": "A miss or winning ID zero skips the class test.",
+        "02CB8D": "A different class does not resume scanning.",
+        "02CB91": "The actor address is a 16-bit word in scratch.",
+        "02CB94": "A same-visit fatal shot leaves this zero, even if the body geometry still overlaps.",
+        "02CB9D": "Visits 37 and 43 in the two-vent run.",
+        "02CBA3": "Queue fire without replacing the descriptor yet.",
+        "02CBAA": "Gas advances only at phases zero modulo four.",
+        "02CBB2": "This publishes eligibility for the next scan."
+      }
+    },
+    {
+      "at": "02CBB6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm or return without presentation.",
+      "notes": {
+        "02CBB8": "An ordinary expiry loads 120.",
+        "02CBBC": "The two natural ignitions also return here on nonzero phases."
+      }
+    },
+    {
+      "at": "02CBBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fire dispatch returns through submission.",
+      "notes": {
+        "02CBC2": "Includes the terminal closing visit on 143."
+      }
+    },
+    {
+      "at": "02CBCC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Burn setup on the next pipe visit.",
+      "notes": {
+        "02CBCE": "Ninety visits remaining, before the first burn decrement.",
+        "02CBDB": "Fire radii 20 and eight.",
+        "02CBE3": "Immediate player check on 38 for the upper pipe and 44 for the lower."
+      }
+    },
+    {
+      "at": "02CBE5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and select closing on zero.",
+      "notes": {
+        "02CBE9": "The first upper-pipe pulse is on 44.",
+        "02CBEC": "The 90 decrements span 39 through 128.",
+        "02CBF8": "Begin closing. The pointer remains $CDDD.",
+        "02CBFA": "An ordinary player centered at X -27 through 25 and Y -21 through 23 can take two."
+      }
+    },
+    {
+      "at": "02CBFF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "End the closing animation.",
+      "notes": {
+        "02CC05": "On 129 through 142 the upper pipe continues to test the player.",
+        "02CC0C": "On 143 restore the gas shape, bypass player contact and return to submission.",
+        "02CC14": "Set 120 before any further wait."
+      }
+    },
+    {
+      "at": "02CC19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release a pipe after a camera rejection.",
+      "notes": {
+        "02CC19": "The active byte clears."
+      }
+    },
+    {
+      "at": "02CC75",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the burn marker.",
+      "notes": {
+        "02CC79": "Zero and an isolated high bit both skip the request.",
+        "02CC7D": "Six visits in the upper-pipe burn, at 16-visit intervals.",
+        "02CC81": "Clear the marker immediately."
+      }
+    },
+    {
+      "at": "08D7D5",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the fifteen actor slots in increasing address order.",
+      "notes": {
+        "08D7E3": "The pipe must have a prior presentation. Both pipes first reach the loop on 33.",
+        "08D7E7": "Start at $0D18, including actors before the current pipe.",
+        "08D7F5": "Skip the pipe itself.",
+        "08D7FC": "The other actor must have a clear reaction gate.",
+        "08D801": "Use whichever shape the candidate has already published.",
+        "08D807": "Only the first overlap supplies its class.",
+        "08D80A": "Save the winner even when its class is zero."
+      }
+    },
+    {
+      "at": "08D810",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Resume only on rejection or geometric miss.",
+      "notes": {
+        "08D817": "The exclusive end is the start of the player weapon pool."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Combine the pipe and tail offsets and extents.",
+      "notes": {
+        "08D8A5": "X holds the pipe descriptor.",
+        "08D8A9": "Y holds the published tail in the ignition controls.",
+        "08D8B4": "A zero-height candidate at $C891 leaves the pipe vertical radius intact.",
+        "08D8BD": "Horizontal candidate displacement, followed by the signed vertical byte.",
+        "08D8CD": "The right-facing jump negates +11 to -11."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 30,
+      "m": 16,
+      "x": 16,
+      "role": "Calculate horizontal overlap.",
+      "notes": {
+        "08D8D7": "The upper pipe mirrors +4 to -4 during gas emission.",
+        "08D8F3": "Subtract the candidate displacement after the pipe and candidate origins.",
+        "08D902": "On visit 43 the lower pipe tests 24 minus 21.",
+        "08D911": "Equality proceeds to the vertical calculation."
+      }
+    },
+    {
+      "at": "08D913",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Sign-extend the other vertical displacement.",
+      "notes": {
+        "08D913": "At $C85A the displacement is +14."
+      }
+    },
+    {
+      "at": "08D946",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Preserve the vertical comparison carry for the caller.",
+      "notes": {
+        "08D949": "On visit 43, 21 minus 21 still sets carry. Moving the tail up one pixel clears it.",
+        "08D958": "Return with carry intact."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Morgun",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Tail available after surviving the weapon scan.",
+      "refs": [
+        "02BC87",
+        "02CB94"
+      ]
+    },
+    {
+      "base": "Gas pipe",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Outer gas or fire offset.",
+      "refs": [
+        "02CB4E",
+        "02CB57",
+        "02CBA3",
+        "02CC10"
+      ]
+    },
+    {
+      "base": "Gas pipe",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining delay, gas or fire visits.",
+      "refs": [
+        "02CB4C",
+        "02CB74",
+        "02CB81",
+        "02CBCE",
+        "02CBEC",
+        "02CC14"
+      ]
+    },
+    {
+      "base": "Gas pipe",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current gas or fire descriptor offset in bank six.",
+      "refs": [
+        "02CB46",
+        "02CBDB",
+        "02CC0C"
+      ]
+    },
+    {
+      "base": "Actor indexed by X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero skips geometry before any type test.",
+      "refs": [
+        "08D7FC"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Selected actor after the first overlap.",
+      "refs": [
+        "08D80A",
+        "02CB91"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02CB34",
+      "width": 2,
+      "target": "02CB3A",
+      "use": "02CB31",
+      "meaning": "Setup.",
+      "bank": "02"
+    },
+    {
+      "at": "02CB36",
+      "width": 2,
+      "target": "02CB51",
+      "use": "02CB31",
+      "meaning": "Active pipe.",
+      "bank": "02"
+    },
+    {
+      "at": "02CB38",
+      "width": 2,
+      "target": "02CC19",
+      "use": "02CB31",
+      "meaning": "Release.",
+      "bank": "02"
+    },
+    {
+      "at": "02CB61",
+      "width": 2,
+      "target": "02CB65",
+      "use": "02CB59",
+      "meaning": "Gas.",
+      "bank": "02"
+    },
+    {
+      "at": "02CB63",
+      "width": 2,
+      "target": "02CBBD",
+      "use": "02CB59",
+      "meaning": "Fire.",
+      "bank": "02"
+    },
+    {
+      "at": "02CB6A",
+      "width": 2,
+      "target": "02CB6E",
+      "use": "02CB67",
+      "meaning": "Wait.",
+      "bank": "02"
+    },
+    {
+      "at": "02CB6C",
+      "width": 2,
+      "target": "02CB81",
+      "use": "02CB67",
+      "meaning": "Emit.",
+      "bank": "02"
+    },
+    {
+      "at": "02CBC6",
+      "width": 2,
+      "target": "02CBCC",
+      "use": "02CBBF",
+      "meaning": "First fire contact.",
+      "bank": "02"
+    },
+    {
+      "at": "02CBC8",
+      "width": 2,
+      "target": "02CBE5",
+      "use": "02CBBF",
+      "meaning": "Burn.",
+      "bank": "02"
+    },
+    {
+      "at": "02CBCA",
+      "width": 2,
+      "target": "02CBFF",
+      "use": "02CBBF",
+      "meaning": "Closing.",
+      "bank": "02"
+    },
+    {
+      "at": "02CB86",
+      "width": 3,
+      "target": "08D7D5",
+      "use": "02CB85",
+      "meaning": "Find the geometric winner."
+    },
+    {
+      "at": "02CBEA",
+      "width": 2,
+      "target": "02CC75",
+      "use": "02CBE9",
+      "meaning": "Consume burn marker.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "Both pipes arm on 30. Their first gas presentation is 32 and the first candidate scan is 33. At 37 the new tail center (2644,311) lies within the upper pipe centered at (2658,295). A fatal buster earlier in that same visit leaves the body pointer $C805 instead. It still wins the geometry test, but +$3B is zero and no ignition follows. Normal burning starts on 38. Contact continues through closing on 142. Visit 143 restores gas, resets the wait to 120 and reaches submission without player contact.",
+    "At 43 the published tail center (2649,322) and lower vent center (2670,343) differ by (21,21). Summed radii are (24,21). Y 308 at fractions zero, 200 and 255 all ignite. Y 307 at those fractions always misses. In XSharp 999a448e Morgun.HasFlameContact uses Box.IsOverlaping with open maximum edges. In a matched zero-fraction control the lower edge of the tail and upper edge of the vent at 331 only touch. In the ordinary run the tail has fraction 200, which may still give managed overlap. Check the live positions and ordering before attributing a missed ignition to this equality.",
+    "Marker 71 on visit 126 reaches frame 40 with low marker thirteen. Its $C891 tail has vertical radius zero and horizontal radius fifteen. Pipe 72 remains outside reach. Keeping the jump unchanged and positioning the emitting vent at X 2741 gives ignition at vertical separations -12, zero and +12, misses at -13 and +13. The explicit zero-size guard at Morgun.cs:309 returns false for all five. This is a controlled discrepancy, separate from the marker 76 cluster.",
+    "In a slot-pressure control a wrong ID or an unpublished $1F blocks a later eligible actor. The managed GasPipe.cs:131 searches Morgun instances and can skip a wrong ID. A first actor with +$30 set instead allows the later actor to win on the CPU. The probes control occupancy, the random seed, candidate positions and selected tail rows. Requests count CPU branches only."
+  ],
+  "dataReads": [
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 0 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51280
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 1 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51285
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 2 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51290
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 3 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51295
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 4 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51300
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 5 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51305
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 6 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51310
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 7 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51315
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 8 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51320
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 9 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51325
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 10 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51330
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 11 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51335
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 12 tail displacement pair and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51340
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Marker 13 tail displacement pair and radii. Radius Y zero here.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 51345
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Emitting gas. Pipe displacement and radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 52696
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Burning and closing. Pipe displacement and radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 52701
+    }
+  ]
+}

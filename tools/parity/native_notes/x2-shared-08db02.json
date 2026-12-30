@@ -1,0 +1,620 @@
+{
+  "id": "x2-shared-08db02",
+  "game": "X2",
+  "title": "Strike Chain damage rows, repeated contact and a surviving target",
+  "summary": "X2 USA, $08:DB02 at headerless file offset $045B02. The ordinary and charged hooks subtract 5 and 1 from row three, or 20 and 5 from row one. Each charged overlap can be paid and followed by movement within the same scheduler pass. A returning hook crosses Sole Solar on seven consecutive hits, leaving one HP. The stage 02 weather switch takes eight hits on extension and five more on return.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-barite-laser.md",
+    "docs/parity/native-code/x2/x2-actor-refleczer.md",
+    "docs/parity/native-code/x2/x2-actor-sole-solar.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-actor-20.md",
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-01a874.md",
+    "docs/parity/native-placements/x2.md",
+    "tools/parity/test_x2_solar_flight.py",
+    "tools/parity/test_x2_solar_chain.py",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/BariteLaser.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Tiranos.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Refleczer.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolar.cs",
+    "tools/parity/test_x2_strike_receivers.py",
+    "XSharp/Engine/Entities/Weapons/Weapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03C7C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 08 marker 8. Tiranos before the patrol.",
+      "notes": {
+        "03C7C5": "Ten HP.",
+        "03C7C9": "Contact power two is unrelated to incoming damage.",
+        "03C7CD": "Override the default with response row one."
+      }
+    },
+    {
+      "at": "0498E7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 02 marker 8. The weather switch is a separate high-HP receiver.",
+      "notes": {
+        "0498E9": "Sixty-four HP.",
+        "0498F8": "The switch supplies a different hit record from Tiranos.",
+        "0498FE": "Select the same row one."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "D on the receiver, DBR $06. Independent forks change one byte at the first proven ordinary overlap.",
+      "notes": {
+        "08D79A": "Widen both indexes and clear V. A is still byte sized.",
+        "08D7A0": "Strip the previous high HP flag before looking again.",
+        "08D7A2": "Raw $80 is empty.",
+        "08D7A6": "A nonzero receiver gate also stops the scan.",
+        "08D7AA": "This path requires a nonzero eligibility byte.",
+        "08D7AC": "The controlled hook is at the first address.",
+        "08D7B9": "Its own +$30 can veto the same geometry.",
+        "08D7BB": "Run the original shape test.",
+        "08D7C1": "Carry set enters row lookup."
+      }
+    },
+    {
+      "at": "08DA9B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Keep the word index X on the weapon.",
+      "notes": {
+        "08DA9D": "Publish the slot pointer.",
+        "08DAA3": "Keep the low ID byte.",
+        "08DAA6": "Record decimal 12 or 21.",
+        "08DAAC": "Both skip the special ID seven link."
+      }
+    },
+    {
+      "at": "08DAB2",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Directory words are relative to DB:$F3A4. The second read uses byte A and word Y.",
+      "notes": {
+        "08DAB2": "Read response row from the receiver.",
+        "08DAB7": "Double it for a word directory.",
+        "08DAB9": "$06:F3A6 holds $0066 for row one. $06:F3AA holds $0124 for row three.",
+        "08DABD": "Add the weapon ID, with no scaling.",
+        "08DAC1": "Narrow A while Y retains the entire displacement.",
+        "08DACE": "Default feedback result is positive.",
+        "08DAD4": "Read $06:F416 or $06:F41F on row one and $06:F4D4 or $06:F4DD on row three.",
+        "08DAD7": "All four values are numeric. A separate row zero control reads $80.",
+        "08DADC": "The high-bit handler uses offset zero for that control.",
+        "08DADF": "The word at $08:DB79 dispatches reflection."
+      }
+    },
+    {
+      "at": "08DAE2",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Special response bypasses subtraction.",
+      "notes": {
+        "08DAE2": "Restore X to the weapon.",
+        "08DAE5": "Resume feedback without changing low HP."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Row zero control only. The hook receives reflection instead of a numeric subtraction.",
+      "notes": {
+        "08DB7D": "Recover the slot pointer.",
+        "08DB82": "Select routine four.",
+        "08DB85": "Clear the nested phase.",
+        "08DB93": "Raise the gate.",
+        "08DB96": "No numeric hit result.",
+        "08DB99": "Set the auxiliary flag."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Numeric path. A remains eight bits through both HP tests.",
+      "notes": {
+        "08DAFF": "Keep the low seven bits of HP.",
+        "08DB02": "Subtract the same response byte read at $08:DAD4.",
+        "08DB05": "An ordinary five against four HP takes the negative branch.",
+        "08DB07": "A last point against one HP reaches the same lethal code through Z.",
+        "08DB09": "Only a positive remainder is stored here.",
+        "08DB13": "Routine eight for a surviving receiver.",
+        "08DB16": "Zero the current phase but leave charged +$3F intact.",
+        "08DB23": "Close this shot to a later receiver in the same scan.",
+        "08DB26": "Join the high-bit write."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal and shared tails.",
+      "notes": {
+        "08DB28": "Clear low HP on both underflow and equality.",
+        "08DB2C": "Negative feedback selects the laser defeat path.",
+        "08DB31": "Routine six leaves the phase and response gate alone.",
+        "08DB36": "Mark this hit. A new call at $08:D79A consumes the flag."
+      }
+    },
+    {
+      "at": "00CEF1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "At the end of the enemy pass.",
+      "notes": {
+        "00CEF1": "Read the late weapon request.",
+        "00CEF4": "A zero request skips this pass.",
+        "00CEF9": "Normal mode reaches $00:CF00 in all scored contacts."
+      }
+    },
+    {
+      "at": "00CF00",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Late weapon call.",
+      "notes": {
+        "00CF00": "Dispatch the same slot after the actor has committed a selector."
+      }
+    },
+    {
+      "at": "0199F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The lethal regular entry.",
+      "notes": {
+        "0199FB": "Reactivate the shot for a later pass.",
+        "0199FD": "Go to payment without taking another movement step."
+      }
+    },
+    {
+      "at": "0199FF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Other ordinary impacts request cleanup before paying.",
+      "notes": {
+        "019A01": "The weather switch retains 44 HP. Its regular hit ends the shot.",
+        "019A05": "Prepare an energy cost of 128.",
+        "019A0B": "Apply the armor rule before subtraction.",
+        "019A19": "The prepared balance covers this hit."
+      }
+    },
+    {
+      "at": "019A1E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Regular payment with enough energy.",
+      "notes": {
+        "019A21": "The observed balance goes from $DB80 to $DB00."
+      }
+    },
+    {
+      "at": "01A866",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Charged recovery in the late pass.",
+      "notes": {
+        "01A866": "Routine six alone requests a row-seven item roll.",
+        "01A86C": "Select routine two for all three charged impacts.",
+        "01A870": "Load the saved phase, including four on return and six when anchored.",
+        "01A874": "Reopen the shot before the next receiver pass.",
+        "01A878": "The prepared armor-free player pays sixteen per charged impact.",
+        "01A889": "This subtraction is energy. HP has already changed."
+      }
+    },
+    {
+      "at": "01A891",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Charged payment with enough energy.",
+      "notes": {
+        "01A894": "Commit the new balance.",
+        "01A899": "Return straight to active charged logic in this pass."
+      }
+    },
+    {
+      "at": "01A73F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active charged phase.",
+      "notes": {
+        "01A741": "Choose the phase by its even byte offset.",
+        "01A746": "Save the resulting phase after its handler returns."
+      }
+    },
+    {
+      "at": "01A7E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Charged return with an eligible item.",
+      "notes": {
+        "01A7E5": "Scan the item slots before movement.",
+        "01A7EC": "After the lethal switch hit on 41, enter carry on age 42."
+      }
+    },
+    {
+      "at": "01A7EF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Charged return in free motion.",
+      "notes": {
+        "01A7EF": "Take a new signed step after each of the seven surviving Sole Solar hits.",
+        "01A7F3": "Compare to the current gun.",
+        "01A7FA": "Crossing requests cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Receiver direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero eligibility required by the weapon scan.",
+      "refs": [
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low HP plus the transient numeric-hit flag.",
+      "refs": [
+        "03C7C5",
+        "0498E9",
+        "08D7A0",
+        "08DAFD",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "ID-independent response row. Two unrelated receivers install one.",
+      "refs": [
+        "03C7CD",
+        "0498FE",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver-side veto, independent of the weapon gate.",
+      "refs": [
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Weapon in X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "A surviving numeric hit selects eight. Lethal selects six. Reflection selects four.",
+      "refs": [
+        "08DB13",
+        "08DB31",
+        "08DB82"
+      ]
+    },
+    {
+      "base": "Weapon in X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "A raised bit can block the next receiver in the same scan.",
+      "refs": [
+        "08D7B6",
+        "08DB23",
+        "08DB93"
+      ]
+    },
+    {
+      "base": "Strike Chain direct page",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Saved charged phase is rewritten after each live phase dispatch.",
+      "refs": [
+        "01A870",
+        "01A746"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC4",
+      "size": 2,
+      "meaning": "The weapon energy balance receives both hooks’ payments.",
+      "refs": [
+        "019A21",
+        "01A894"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F416",
+      "size": 1,
+      "meaning": "20 ordinary, row one.",
+      "refs": [
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F41F",
+      "size": 1,
+      "meaning": "5 charged, row one.",
+      "refs": [
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F4D4",
+      "size": 1,
+      "meaning": "5 ordinary, row three.",
+      "refs": [
+        "08DAD4",
+        "08DB02"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F4DD",
+      "size": 1,
+      "meaning": "1 charged, row three.",
+      "refs": [
+        "08DAD4",
+        "08DB02"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Original overlap."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Response directory."
+    },
+    {
+      "at": "08DB9F",
+      "width": 3,
+      "target": "00851E",
+      "use": "08DB9E",
+      "meaning": "Auxiliary response request."
+    },
+    {
+      "at": "08DB0E",
+      "width": 3,
+      "target": "00851E",
+      "use": "08DB0D",
+      "meaning": "Surviving contact request."
+    },
+    {
+      "at": "00CF01",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0A0",
+      "use": "00CF00",
+      "meaning": "Normal late slot scan."
+    },
+    {
+      "at": "019A0C",
+      "width": 3,
+      "target": "08E2BA",
+      "use": "019A0B",
+      "meaning": "Adjust the ordinary cost."
+    },
+    {
+      "at": "01A869",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "01A868",
+      "meaning": "Charged item request."
+    },
+    {
+      "at": "01A87F",
+      "width": 3,
+      "target": "08E2BA",
+      "use": "01A87E",
+      "meaning": "Adjust the charged cost."
+    },
+    {
+      "at": "01A89A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A733",
+      "use": "01A899",
+      "meaning": "Active charged processing."
+    },
+    {
+      "at": "01A7E6",
+      "width": 2,
+      "bank": "01",
+      "target": "019C3A",
+      "use": "01A7E5",
+      "meaning": "Attachment scan."
+    },
+    {
+      "at": "01A7F0",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "01A7EF",
+      "meaning": "Horizontal step."
+    },
+    {
+      "at": "01A7F4",
+      "width": 2,
+      "bank": "01",
+      "target": "019B6C",
+      "use": "01A7F3",
+      "meaning": "Gun crossing."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Row zero reflection word for control only."
+    },
+    {
+      "at": "01A75B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A765",
+      "use": "01A741",
+      "meaning": "Setup phase."
+    },
+    {
+      "at": "01A75D",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7A2",
+      "use": "01A741",
+      "meaning": "Extension phase."
+    },
+    {
+      "at": "01A75F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7E5",
+      "use": "01A741",
+      "meaning": "Return phase."
+    },
+    {
+      "at": "01A761",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7FD",
+      "use": "01A741",
+      "meaning": "Pull phase."
+    },
+    {
+      "at": "01A763",
+      "width": 2,
+      "bank": "01",
+      "target": "01A848",
+      "use": "01A741",
+      "meaning": "Carry phase."
+    }
+  ],
+  "gaps": [
+    "The fixture loads the stage foreground, places type 3 markers and runs four preparatory object passes in stages 06 and 09, five in 02 and sixteen in 08. Supply a falling player with Shot held and an edge for ordinary or request four for charged. The fall branch at $08:98CD writes pose base four before allocation. Age zero is the first $00:CEAB..CF10 pass after this request. The camera is fixed. The player can be displaced by the original object code. No intervening player physics, event admission, screen updates, scene services or late effect scans. The controls isolate collisions and leave a full playthrough unverified.",
+    "Row three. The stage 09 wall laser at index 75 and the two mounted children of 74 and 84 lose four HP in one regular contact or one on each of four charged contacts. Stage 06 Refleczer 14 starts at five HP. The separate $07:DF4F review records timing and pull positions.",
+    "Stage 02, Sole Solar index 10. Place the player at (975,922) facing left. Age zero tip (950,914). Reversal starts at X=848 on age 29. With no HP, pose, marker or phase edits, the returning hook hits at X=884, 890, 896, 902, 908, 914 and 920 on ages 36–42. The live actor retains one HP through weapon cleanup at age 48. The seven charged debits leave $DB10. No charged item request occurs.",
+    "Row one. Stage 08 Tiranos 8 with the player at (400,1903) dies on age 12 to a single ordinary 20 against ten HP or to two charged hits of five on ages 16 and 17. For stage 02 switch 8 with player (655,856), ordinary leaves 44 of 64 HP and selects cleanup on 9. Charged lands eight outgoing hits on 15–22, leaves 24 HP, turns at X=782 and lands five returning hits on 37–41. The lethal request preserves phase four and age 42 selects carry. Thirteen debits leave $DAB0.",
+    "Controlled forks before a proven wall overlap independently veto through receiver +$30, +$0E, empty low HP or weapon +$30. A synthetic six-HP control survives five and ends the ordinary shot. A separate response row zero control reflects, keeps four HP and selects routine four. The positive damage table entries above do not characterize boss, invulnerability or all multi-receiver behavior. See the Sole Solar seeker tests for two slots in one scan.",
+    "Source comparison with XSharp master 999a448e642383ac27becbd99b747a622864db12 for docs/parity/cloud-reviews/field-reports-2026-12-27.md B51. X2StrikeChainWeapon.GetBaseDamage returns 2 ordinary and 4 charged. Sync uses BaseDamage, Weapon.Hit passes Damage and the reviewed BariteLaser, OriginalAnimatedEnemy, ContentEnemy and Enemy.GetWeaponDamage path has no X2 row-three correction. X2CommonDamage.ClassThree at this revision already contains the native 5 and 1 at columns $0C and $15. Applying the fallback alone would leave two HP on the ordinary contact and kill on the first charged contact. This is a source-level discrepancy. No managed playthrough or global damage rule is inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 0,
+      "meaning": "Controlled row zero directory word."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 2,
+      "meaning": "Tiranos and switch directory word."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 6,
+      "meaning": "Laser, Refleczer and Sole Solar directory word."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 190,
+      "meaning": "Ordinary column on the isolated reflection control."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DB02",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 114,
+      "meaning": "Row one ordinary subtraction."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DB02",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 123,
+      "meaning": "Row one charged subtraction."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DB02",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 304,
+      "meaning": "Row three ordinary subtraction."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DB02",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 313,
+      "meaning": "Row three charged subtraction."
+    }
+  ]
+}

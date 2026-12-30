@@ -1,0 +1,110 @@
+{
+  "views": {
+    "normal": null,
+    "bg123": "11110000",
+    "bg12obj": "11011111"
+  },
+  "frames": 661,
+  "pngListSha256": {
+    "normal": "b618fa5db20e06f484def8441370cdda039c0923f521eb859c491bcd35d05e76",
+    "bg123": "a9b6dd94878d57ecd4e0dcd0169faff8d6fe4a20b2a36312be31b2b2a440bbf5",
+    "bg12obj": "8c27cc59ad89997c48a5fdc2c255b974eebab2c1c3125836d50365a39811475e"
+  },
+  "counts": {
+    "wide": {
+      "commands": 207,
+      "deferred": 5,
+      "candidates": 86,
+      "displaysOdd": 38,
+      "pixelsOdd": 489,
+      "displaysEven": 38,
+      "pixelsEven": 492
+    },
+    "narrow": {
+      "commands": 125,
+      "candidates": 125,
+      "displaysOdd": 52,
+      "pixelsOdd": 519,
+      "displaysEven": 52,
+      "pixelsEven": 519,
+      "deferred": 47,
+      "deferredDisplays": 26,
+      "deferredPixels": 214
+    }
+  },
+  "lastDisplay": 604,
+  "controls": [
+    {
+      "input": 346,
+      "display": 347,
+      "x": 0,
+      "y": 90,
+      "normal": [
+        6242,
+        14683
+      ],
+      "bg123": [
+        4194,
+        3205
+      ],
+      "bg12obj": [
+        6309,
+        14683
+      ]
+    },
+    {
+      "input": 347,
+      "display": 348,
+      "x": 1,
+      "y": 90,
+      "normal": [
+        6242,
+        2148
+      ],
+      "bg123": [
+        4194,
+        2148
+      ],
+      "bg12obj": [
+        6309,
+        2148
+      ]
+    },
+    {
+      "input": 432,
+      "display": 433,
+      "x": 89,
+      "y": 90,
+      "normal": [
+        6242,
+        14683
+      ],
+      "bg123": [
+        3104,
+        28539
+      ],
+      "bg12obj": [
+        6309,
+        14683
+      ]
+    },
+    {
+      "input": 433,
+      "display": 434,
+      "x": 90,
+      "y": 90,
+      "normal": [
+        6242,
+        1054
+      ],
+      "bg123": [
+        3104,
+        1054
+      ],
+      "bg12obj": [
+        6309,
+        1054
+      ]
+    }
+  ]
+}

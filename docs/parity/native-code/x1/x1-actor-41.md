@@ -314,59 +314,75 @@ Attempt one regular child in the 15-slot pool.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-87:B675   8   8   JSL $828321       ; Scan $0E68 through $1227 at stride $40. Success returns X16 pointing to a free slot.
-87:B679   8   8   BNE $87:B69C      ; No slot skips all writes including the link store.
-87:B67B   8   8   INC $0000,X       ; Activate the allocated child.
-87:B67E   8   8   LDA #$29
-87:B680   8   8   STA $000A,X       ; Assign ID $29, mapped by XSharp to GunVolt.
-87:B683   8   8   LDA #$80
-87:B685   8   8   STA $000B,X       ; Set child subtype $80 regardless of the parent's other bits.
-87:B688   8   8   STX $33           ; Save X16 as a near WRAM pointer at parent +$33.
-87:B68A   8   8   REP #$21          ; Clear carry for the signed Y offset.
-87:B68C  16   8   LDA $08
-87:B68E  16   8   ADC #$FFFA
-87:B691  16   8   STA $0008,X       ; Set child Y to parent Y minus six.
-87:B694  16   8   LDA $05
-87:B696  16   8   STA $0005,X       ; Copy the parent X integer word.
-87:B699  16   8   STZ $000C,X       ; Clear child +$0C as a word. This path stores the link on the parent only.
-87:B69C  16   8   SEP #$30          ; Normalize both widths after success or failure.
+87:B675   8   8   JSL $828321       ; Scan $0E68 through $1227 at stride $40. Both outcomes return with M8 and X16.
+```
+
+### 87:B679
+
+Set up a linked guard with a 16-bit slot index.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+87:B679   8  16   BNE $87:B69C      ; No slot skips all writes including the link store.
+87:B67B   8  16   INC $0000,X       ; Activate the allocated child.
+87:B67E   8  16   LDA #$29
+87:B680   8  16   STA $000A,X       ; Assign ID $29, mapped by XSharp to GunVolt.
+87:B683   8  16   LDA #$80
+87:B685   8  16   STA $000B,X       ; Set child subtype $80 regardless of the parent's other bits.
+87:B688   8  16   STX $33           ; Save X16 as a near WRAM pointer at parent +$33.
+87:B68A   8  16   REP #$21          ; Clear carry for the signed Y offset.
+87:B68C  16  16   LDA $08
+87:B68E  16  16   ADC #$FFFA
+87:B691  16  16   STA $0008,X       ; Set child Y to parent Y minus six.
+87:B694  16  16   LDA $05
+87:B696  16  16   STA $0005,X       ; Copy the parent X integer word.
+87:B699  16  16   STZ $000C,X       ; Clear child +$0C as a word. This path stores the link on the parent only.
+87:B69C  16  16   SEP #$30          ; Restore byte registers. The allocation failure enters with M8 and X16. Success enters with M16 and X16.
 87:B69E   8   8   RTS
 ```
 
 ### 87:B69F
 
-Allocate an endpoint effect. The second branch uses the saved origin that replaced the initial side.
+Request a small record for one endpoint.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
 87:B69F   8   8   STA $0000         ; Write the requested side into the low scratch byte.
 87:B6A2   8   8   STZ $0001         ; Zero the high scratch byte.
 87:B6A5   8   8   JSL $8282D3       ; Request a small effect. Both results return M8/X16.
-87:B6A9   8   8   BNE $87:B6E7      ; On failure skip effect creation without undoing the event.
-87:B6AB   8   8   INC $0000,X       ; Activate the allocated record.
-87:B6AE   8   8   LDA #$10
-87:B6B0   8   8   STA $000A,X       ; Use effect class $10.
-87:B6B3   8   8   LDA #$13
-87:B6B5   8   8   STA $000B,X       ; Select variant $13.
-87:B6B8   8   8   LDA #$30
-87:B6BA   8   8   LDY $0000         ; Y16 reads the original side argument here.
-87:B6BD   8   8   BEQ $87:B6C1      ; Zero selects attributes $30.
-87:B6BF   8   8   LDA #$70
-87:B6C1   8   8   STA $0011,X       ; Nonzero selected $70. This bit difference survives the scratch reuse.
-87:B6C4   8   8   REP #$21          ; Widen A and clear carry for the later +8.
-87:B6C6  16   8   JSR $B7C4         ; Save the caller's X and Y into $0000 and $0002, overwriting the side word.
-87:B6C9  16   8   LDA $D1F3
-87:B6CC  16   8   LDY $0000         ; Y16 now reads the caller's integer X.
-87:B6CF  16   8   BEQ $87:B6D4      ; Only an origin at X=0 retains the left base. All three placed origins are nonzero.
-87:B6D1  16   8   LDA $D203         ; Load right base $0770.
-87:B6D4  16   8   ADC #$0008        ; Add eight to the base. Carry stayed clear across the save, loads and branches.
-87:B6D7  16   8   STA $0005,X       ; Write effect X=$0778 for these callers.
-87:B6DA  16   8   STA $05           ; Temporarily mirror the effect coordinate on the caller.
-87:B6DC  16   8   LDA #$025C
-87:B6DF  16   8   STA $0008,X       ; Write effect Y=$025C.
-87:B6E2  16   8   STA $08           ; Temporarily change the caller Y too.
-87:B6E4  16   8   JSR $B7B2         ; Submit the positional request and restore the origin.
-87:B6E7  16   8   SEP #$30          ; Return to byte mode.
+```
+
+### 87:B6A9
+
+On success use the full 16-bit slot index. The second side test reads the saved origin.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+87:B6A9   8  16   BNE $87:B6E7      ; On failure skip effect creation without undoing the event.
+87:B6AB   8  16   INC $0000,X       ; Activate the allocated record.
+87:B6AE   8  16   LDA #$10
+87:B6B0   8  16   STA $000A,X       ; Use effect class $10.
+87:B6B3   8  16   LDA #$13
+87:B6B5   8  16   STA $000B,X       ; Select variant $13.
+87:B6B8   8  16   LDA #$30
+87:B6BA   8  16   LDY $0000         ; Y16 reads the original side argument here.
+87:B6BD   8  16   BEQ $87:B6C1      ; Zero selects attributes $30.
+87:B6BF   8  16   LDA #$70
+87:B6C1   8  16   STA $0011,X       ; Nonzero selected $70. This bit difference survives the scratch reuse.
+87:B6C4   8  16   REP #$21          ; Widen A and clear carry for the later +8.
+87:B6C6  16  16   JSR $B7C4         ; Save the caller's X and Y into $0000 and $0002, overwriting the side word.
+87:B6C9  16  16   LDA $D1F3
+87:B6CC  16  16   LDY $0000         ; Y16 now reads the caller's integer X.
+87:B6CF  16  16   BEQ $87:B6D4      ; Only an origin at X=0 retains the left base. All three placed origins are nonzero.
+87:B6D1  16  16   LDA $D203         ; Load right base $0770.
+87:B6D4  16  16   ADC #$0008        ; Add eight to the base. Carry stayed clear across the save, loads and branches.
+87:B6D7  16  16   STA $0005,X       ; Write effect X=$0778 for these callers.
+87:B6DA  16  16   STA $05           ; Temporarily mirror the effect coordinate on the caller.
+87:B6DC  16  16   LDA #$025C
+87:B6DF  16  16   STA $0008,X       ; Write effect Y=$025C.
+87:B6E2  16  16   STA $08           ; Temporarily change the caller Y too.
+87:B6E4  16  16   JSR $B7B2         ; Submit the positional request and restore the origin.
+87:B6E7  16  16   SEP #$30          ; Restore byte registers. The allocation failure enters with M8 and X16. Success enters with M16 and X16.
 87:B6E9   8   8   RTS               ; The step-seven path can also branch directly to this RTS.
 ```
 
@@ -717,10 +733,11 @@ Return to the controller after program execution.
 - `XSharp.Enemies.X1/Roster.cs`
 - `docs/levels/x1-chameleon-arena.md`
 - `docs/bosses/review/X1-StingChameleon.md`
+- `tools/parity/test_x1_airport_glass.py`
 
 ## Open questions
 
-- The stage package has three original_object rows matching the source positions, IDs and subtypes. LevelEntityLoader routes these to AddObjectEvent. The inspected X1 roster, module and BaseEngine fallback show no dedicated $41 implementation. BaseEngine does expose $29 as GunVolt and honors its subtype bit 7 in placement. A Gun Volt factory alone does not implement the parent, per-end flags, damage gate or two timed tracks.
-- This is static control flow. No live child scheduling, pool exhaustion, damage collision, stage mutation or visible effect was tested. Timing is counted in consecutive parent dispatches, not rendered frames. The flag reset policy across checkpoints and reloads remains open.
+- The stage package has three original_object rows matching the source positions, IDs and subtypes. LevelEntityLoader routes these to AddObjectEvent. The listed research checkout roster, module and BaseEngine fallback show no dedicated $41 implementation. BaseEngine does expose $29 as GunVolt and honors its subtype bit 7 in placement. A Gun Volt factory alone does not implement the parent, per-end flags, damage gate or two timed tracks. Revision 999a448e642383ac27becbd99b747a622864db12 has a separate XSharp.Objects.X1/X1AirportGlass.cs implementation.
+- The A15 checks run selected visits with real slot allocation, projectile contact, guard defeat and map changes. Both allocators return with X16 even on failure. The timing counts controller calls. Complete stage scheduling, visible effects and reset policy across checkpoints and reloads remain open.
 - The allocation failure path never retries or clears the parent pointer. A clean zero link leaves the controller idle and bypasses its camera check. Whether any stale +$33 word can survive actual slot reuse is unverified. The parent tests ID and HP marker rather than a generation number.
 - The endpoint effect's second side test reads saved X. All three placed callers have nonzero X, so successful endpoint requests calculate (1912,604) even for side zero. This concerns the temporary effect coordinate. The left map change still targets X=1408. Confirm the on-screen result and any later child adjustment separately.

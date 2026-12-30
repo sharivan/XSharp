@@ -1,0 +1,207 @@
+{
+  "id": "x1-shared-81f5bd",
+  "game": "X1",
+  "title": "Ninety-five lift visits on the approach to the hull",
+  "summary": "X1 USA v1.0, $81:F5BD at headerless file offset $00F5BD. The first active phase spends its quota on eight successful requests. The player then overlaps the column at X 5072 from visits 1420 through 1514. On every visit the post-camera change removes one integer pixel on both axes without losing the two fractions.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "81F567",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Descending probes and the first accepted response.",
+      "notes": {
+        "81F56B": "Save the usual collision descriptor.",
+        "81F573": "Save the controller displacement.",
+        "81F575": "Begin at index three times four.",
+        "81F587": "Install the descriptor for the current column.",
+        "81F58C": "Keep the tested X. The first accepted column here is index one.",
+        "81F592": "Add vertical displacement.",
+        "81F598": "Offer a child before overlap.",
+        "81F59E": "Test the actual player.",
+        "81F5A2": "Miss advances to a lower index.",
+        "81F5AB": "Clamp downward motion.",
+        "81F5B4": "Depth must be at least five for this Y adjustment.",
+        "81F5BD": "On 1420 change integer Y from 548 to 547 while retaining fraction 205.",
+        "81F5C4": "Add the saved player X to the current integer X.",
+        "81F5C7": "Take a logical half.",
+        "81F5C8": "On 1420 change integer X from 5050 to 5049 while retaining fraction 208.",
+        "81F5CF": "Set the player response latch.",
+        "81F5D7": "Skip all remaining columns."
+      }
+    },
+    {
+      "at": "81F5D9",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Either step down one descriptor or release the temporary fields.",
+      "notes": {
+        "81F5DD": "Use four-byte strides.",
+        "81F5E0": "Restore the normal pointer.",
+        "81F5E4": "Restore displacement while leaving the last tested X in the record."
+      }
+    },
+    {
+      "at": "81F630",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Throttle by eligible attempts before taking two random values.",
+      "notes": {
+        "81F632": "Zero quota ends the offer immediately.",
+        "81F638": "Columns outside the margin do not spend retry time.",
+        "81F63A": "First eligible probe on 1309.",
+        "81F640": "Reset to fifteen before attempting the reservation.",
+        "81F642": "Ask for a small slot.",
+        "81F648": "Decrement quota after success.",
+        "81F64A": "Eight activations on 1309 through 1414, spaced fifteen visits apart.",
+        "81F654": "Parameter $80 and ID $1B.",
+        "81F65D": "Horizontal jitter zero through seven.",
+        "81F666": "Base minus sixteen.",
+        "81F674": "Vertical jitter zero through 63.",
+        "81F685": "Store the controller link."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small record $1988",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Eligible-attempt counter.",
+      "refs": [
+        "81F63A",
+        "81F640"
+      ]
+    },
+    {
+      "base": "Small record $1988",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Unspent quota.",
+      "refs": [
+        "81F630",
+        "81F648"
+      ]
+    },
+    {
+      "base": "Small record $1988",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Saved displacement.",
+      "refs": [
+        "81F573",
+        "81F57D",
+        "81F5E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Current integer X.",
+      "refs": [
+        "81F5C0",
+        "81F5C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCA",
+      "size": 2,
+      "meaning": "Saved integer X.",
+      "refs": [
+        "81F5C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Current integer Y.",
+      "refs": [
+        "81F5B6",
+        "81F5BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BC4",
+      "size": 2,
+      "meaning": "Vertical speed.",
+      "refs": [
+        "81F5A6",
+        "81F5AB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81F599",
+      "width": 2,
+      "bank": "81",
+      "target": "81F630",
+      "use": "81F598",
+      "meaning": "Try to create a child."
+    },
+    {
+      "at": "81F59F",
+      "width": 3,
+      "target": "849C0E",
+      "use": "81F59E",
+      "meaning": "Overlap."
+    },
+    {
+      "at": "81F635",
+      "width": 3,
+      "target": "82806E",
+      "use": "81F634",
+      "meaning": "Margin check."
+    },
+    {
+      "at": "81F643",
+      "width": 3,
+      "target": "8282D3",
+      "use": "81F642",
+      "meaning": "Small allocation."
+    },
+    {
+      "at": "81F65A",
+      "width": 3,
+      "target": "849086",
+      "use": "81F659",
+      "meaning": "X jitter."
+    },
+    {
+      "at": "81F671",
+      "width": 3,
+      "target": "849086",
+      "use": "81F670",
+      "meaning": "Y jitter."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Continue right with the jump intervals in JUMPS. Release all buttons from 1826 through 1853. Tap left on 2308, walk right twice, then idle. A second path omits the 1355 through 1403 jump on a copy after visit 1354 and stops at $80:9AD6 on 1568.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "The player leaves the lift at (5093,465) on 1514 and reaches (5095,466) on 1515. The current position each time comes from the original player, then the camera, then the column update.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1WhirlpoolController.cs Scan and OfferBubble use the same order, half-average and quota. This route does not exhaust the small pool or test failed allocations."
+  ]
+}

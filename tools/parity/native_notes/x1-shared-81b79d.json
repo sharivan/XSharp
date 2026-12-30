@@ -1,0 +1,440 @@
+{
+  "id": "x1-shared-81b79d",
+  "game": "X1",
+  "title": "Chill Penguin lever aim at center, request and release",
+  "summary": "X1 USA v1.0, $81:B79D at headerless file offset $00B79D. At equal integer X, $1E60 plus 128 selects facing bit six set and aims ten pixels left of center. One pixel to the right selects the opposite side. The first movement shares visit 32 with the script marker. The boss reaches the anchor on 63, signals its linked slot on 87, releases on 117 and begins falling on 118. With the supplied fractions it lands on 148 and draws again on 190.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-shared-81b536.md",
+    "docs/parity/native-code/x1/x1-pool-f336-12.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_bank81_actors.py",
+    "docs/parity/penguin-fight/README.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "tools/parity/test_x1_penguin_actions.py"
+  ],
+  "blocks": [
+    {
+      "at": "81B78C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $02 from $81:B62E. D on Penguin, DBR $86, byte A and indexes, decimal mode off.",
+      "notes": {
+        "81B78C": "Read the action substate as a byte displacement.",
+        "81B78E": "Jump through one of six program-bank words. Each substate returns short to combat."
+      }
+    },
+    {
+      "at": "81B79D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select script five and compute the aim using integer positions. Coordinates use 8.8 subpixel velocities with positive Y upward.",
+      "notes": {
+        "81B79F": "Advance to the marker wait.",
+        "81B7A3": "Load the same script as the ordinary jump.",
+        "81B7A9": "Subtract 64 from vertical speed on each integration.",
+        "81B7B0": "Initial upward speed 2014.",
+        "81B7B2": "Use the requested maximum camera origin. The current camera X at $1E4D is not read here.",
+        "81B7B9": "Compare center against the boss integer X.",
+        "81B7BB": "C clear means the boss lies strictly to the right.",
+        "81B7BD": "Include equality here. X holds the facing mask even if the launch speed becomes negative.",
+        "81B7C0": "Aim at center minus ten."
+      }
+    },
+    {
+      "at": "81B7C5",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Opposite side and common finish. Only the accumulator is wide.",
+      "notes": {
+        "81B7C5": "Clear the facing mask on the right side.",
+        "81B7C8": "Aim at center plus ten.",
+        "81B7CC": "Subtract the integer origin.",
+        "81B7D1": "Store eight times the difference, giving 32 movements to target.",
+        "81B7D7": "Replace only facing bit six.",
+        "81B7DA": "A zero mask still leaves that bit cleared.",
+        "81B7DE": "Set the airborne byte before any movement.",
+        "81B7E0": "Return M8/X8, low A $FF and N set."
+      }
+    },
+    {
+      "at": "81B7E1",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Advance through the windup. This state integrates immediately when the status byte becomes nonzero.",
+      "notes": {
+        "81B7E7": "Any nonzero marker admits motion, including $80.",
+        "81B7E9": "Visit 32 subtracts 64 and moves upward by 1950 subpixels.",
+        "81B7EF": "Wait until the high byte of Y velocity is negative. Visit 62 retains +30.",
+        "81B7F3": "Visit 63 follows a final move with −34.",
+        "81B7F7": "Start the hang script.",
+        "81B804": "Facing clear chooses +10. Facing set chooses −10.",
+        "81B811": "Snap integer X using the current $1E60, retaining the actor fraction.",
+        "81B813": "Zero both speeds.",
+        "81B819": "Clear the hold timer."
+      }
+    },
+    {
+      "at": "81B81C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown after the single request.",
+      "notes": {
+        "81B81E": "While zero, poll the script below.",
+        "81B820": "Visit 88 is the first decrement.",
+        "81B826": "Set the falling state at zero. Gravity waits until the next dispatch.",
+        "81B82A": "Select script seven."
+      }
+    },
+    {
+      "at": "81B82F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Signal the child when the script reaches bit seven.",
+      "notes": {
+        "81B835": "Wait through visit 86.",
+        "81B839": "Load 30 on visit 87.",
+        "81B83F": "Store one at +$1B through the low-WRAM pointer in +$0C. No link validity check."
+      }
+    },
+    {
+      "at": "81B842",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The fall has no local terminal-speed comparison.",
+      "notes": {
+        "81B846": "Continue with acceleration 64 from rest.",
+        "81B84A": "Resolve terrain after integration.",
+        "81B852": "Check bit two of the resulting contact flags.",
+        "81B856": "Advance to landing.",
+        "81B85A": "Load script eight.",
+        "81B85E": "Clear the airborne flag. The tested vertical velocity stays at −1984."
+      }
+    },
+    {
+      "at": "81B861",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the landing marker.",
+      "notes": {
+        "81B867": "Twelve visits after landing the sign bit becomes set.",
+        "81B86B": "Enter final recovery.",
+        "81B875": "Store 30 at visit 160."
+      }
+    },
+    {
+      "at": "81B878",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Final recovery.",
+      "notes": {
+        "81B87C": "Predecrement once per visit.",
+        "81B880": "Re-enter the selector on 190."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Penguin direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Lever offsets 0, 2, 4, 6, 8, 10.",
+      "refs": [
+        "81B78C",
+        "81B79F",
+        "81B7F3",
+        "81B826",
+        "81B856",
+        "81B86B"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Its fraction at +$04 survives the anchor snap.",
+      "refs": [
+        "81B7B9",
+        "81B7CC",
+        "81B811"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Short link to the lever controller.",
+      "refs": [
+        "81B83F"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The ascent uses the whole marker. The request and recovery each use its high bit.",
+      "refs": [
+        "81B7E5",
+        "81B833",
+        "81B865"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six selects the final anchor.",
+      "refs": [
+        "81B7D7",
+        "81B7DA",
+        "81B7FB"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity.",
+      "refs": [
+        "81B7D1",
+        "81B815"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive vertical velocity. High byte used for the apex transition.",
+      "refs": [
+        "81B7B0",
+        "81B7ED",
+        "81B813"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Downward acceleration in units of 1/256 pixel per visit squared.",
+      "refs": [
+        "81B7A9"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor bit two on descent.",
+      "refs": [
+        "81B84E"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to $FF during windup and cleared on landing.",
+      "refs": [
+        "81B7DE",
+        "81B85E"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Hold countdown followed by a separate recovery countdown.",
+      "refs": [
+        "81B819",
+        "81B820",
+        "81B839",
+        "81B875",
+        "81B87C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera limit used twice for the anchor.",
+      "refs": [
+        "81B7B2",
+        "81B80E"
+      ]
+    },
+    {
+      "base": "Lever direct page",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Pending request for the next eligible child visit.",
+      "refs": [
+        "81B83F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81B791",
+      "width": 2,
+      "bank": "81",
+      "target": "81B79D",
+      "use": "81B78E",
+      "meaning": "Offset $00. Choose side."
+    },
+    {
+      "at": "81B793",
+      "width": 2,
+      "bank": "81",
+      "target": "81B7E1",
+      "use": "81B78E",
+      "meaning": "Offset $02. Windup and ascent."
+    },
+    {
+      "at": "81B795",
+      "width": 2,
+      "bank": "81",
+      "target": "81B81C",
+      "use": "81B78E",
+      "meaning": "Offset $04. Wait and signal."
+    },
+    {
+      "at": "81B797",
+      "width": 2,
+      "bank": "81",
+      "target": "81B842",
+      "use": "81B78E",
+      "meaning": "Offset $06. Descent."
+    },
+    {
+      "at": "81B799",
+      "width": 2,
+      "bank": "81",
+      "target": "81B861",
+      "use": "81B78E",
+      "meaning": "Offset $08. Landing."
+    },
+    {
+      "at": "81B79B",
+      "width": 2,
+      "bank": "81",
+      "target": "81B878",
+      "use": "81B78E",
+      "meaning": "Offset $0A. Recovery."
+    },
+    {
+      "at": "81B7A4",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B7A3",
+      "meaning": "Select windup."
+    },
+    {
+      "at": "81B7E2",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B7E1",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "81B7EA",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81B7E9",
+      "meaning": "Apply gravity and both speeds."
+    },
+    {
+      "at": "81B7F8",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B7F7",
+      "meaning": "Select the hang script."
+    },
+    {
+      "at": "81B82B",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B82A",
+      "meaning": "Select the fall."
+    },
+    {
+      "at": "81B830",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B82F",
+      "meaning": "Step the hang script."
+    },
+    {
+      "at": "81B843",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B842",
+      "meaning": "Step the fall script."
+    },
+    {
+      "at": "81B847",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81B846",
+      "meaning": "Integrate from rest."
+    },
+    {
+      "at": "81B84B",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81B84A",
+      "meaning": "Sample terrain."
+    },
+    {
+      "at": "81B85B",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B85A",
+      "meaning": "Select landing."
+    },
+    {
+      "at": "81B862",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B861",
+      "meaning": "Advance landing."
+    },
+    {
+      "at": "81B870",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B86F",
+      "meaning": "Return to idle."
+    },
+    {
+      "at": "81B879",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B878",
+      "meaning": "Advance idle."
+    },
+    {
+      "at": "81B881",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B880",
+      "meaning": "Draw from the lever row."
+    }
+  ],
+  "gaps": [
+    "The stage 08 case starts at X 7888 and targets 7818. In stage 0A the test moves the boss to the exact center word 1664 with fraction 48/256. The facing bit is set but the horizontal speed is −80/256 and the target is 1654. The linked slot receives one at $1643 even though the test omits its subsequent scan.",
+    "XSharp b92b4c05 calls Sprite.FaceToScreenCenter or Sprite.FaceToPlayer, which delegate to Entity.GetHorizontalDirection and compare full X values. The original uses only integer words. Test cases where the target is fractionally left within the same integer pixel. The C# branch is a source comparison. No managed facing call was executed.",
+    "The controlled boss scans use the original foreground for stages 08 and 0A, supplied camera limits, initial fractions, resource keys and player coordinates. Only the first boss slot advances. Four successful ice requests at visits 245, 300, 355 and 410 precede the draw at 535. The test supplies the generator state for that draw. Action visit one is the next boss dispatch. The other actors, device work, live inputs and console timing remain outside this comparison."
+  ]
+}

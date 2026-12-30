@@ -1,0 +1,189 @@
+{
+  "id": "x1-shared-82b1f2",
+  "game": "X1",
+  "title": "A scan starts between two consecutive pellet checks",
+  "summary": "X1 USA v1.0, $82:B1F2 at headerless file offset $0131F2. The proposal reserves bit six on visit 690. Setup and a two-HP loss occur on 691 before the next scan substep on 692. The cleanup on 784 restores the original staging word seven scheduler visits before defeat.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "82B13B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The middle component is still present.",
+      "notes": {
+        "82B13D": "Follow the nonzero gate on this run."
+      }
+    },
+    {
+      "at": "82B146",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run the substep before choosing an edge buffer.",
+      "notes": {
+        "82B148": "Even byte offsets index the substep table.",
+        "82B14C": "Widen the accumulator and both indices.",
+        "82B14E": "Test the whole selector word."
+      }
+    },
+    {
+      "at": "82B1B4",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "First substep while player HP is nonzero.",
+      "notes": {
+        "82B1B6": "Choose the second substep for the next scheduler visit.",
+        "82B1B8": "Activate first descriptor.",
+        "82B1BB": "Activate second descriptor.",
+        "82B1BE": "Only the low selector byte is cleared here.",
+        "82B1C7": "Both slopes start at negative 128.",
+        "82B1CE": "Initial extent two.",
+        "82B1D7": "Subtract the camera top.",
+        "82B1DD": "633 minus 32 minus 505 plus two gives 98.",
+        "82B1E2": "Low seven player HP bits are 16.",
+        "82B1EA": "Set word $231D before testing the pellet.",
+        "82B1F2": "Enter the edge calculations. The next substep has a separate dispatch."
+      }
+    },
+    {
+      "at": "82B1F5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The following scheduler call reaches the control writes.",
+      "notes": {
+        "82B1F7": "First control write on 692. This address is absent on 691.",
+        "82B1FA": "Matching shadow.",
+        "82B202": "Second shadow.",
+        "82B216": "Record the mask.",
+        "82B221": "Next substep four."
+      }
+    },
+    {
+      "at": "82B3E3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the reservation before the last pellet arrives.",
+      "notes": {
+        "82B3E3": "Disable the first descriptor.",
+        "82B3E6": "Disable the second descriptor.",
+        "82B3F7": "Clear bit six on 784.",
+        "82B3FF": "A live player permits the staging reset.",
+        "82B401": "Low byte zero.",
+        "82B406": "High byte $28.",
+        "82B409": "Advance the request count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Scan substep.",
+      "refs": [
+        "82B146",
+        "82B1B6",
+        "82B221"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Vertical extent.",
+      "refs": [
+        "82B1CE",
+        "82B1DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 2,
+      "meaning": "Request staging before, during and after the scan.",
+      "refs": [
+        "82B1EA",
+        "82B401",
+        "82B406"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Scan reservation.",
+      "refs": [
+        "82B3F7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP byte at setup and cleanup.",
+      "refs": [
+        "82B1DF",
+        "82B3FA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82B1A6",
+      "width": 2,
+      "bank": "82",
+      "target": "82B1B4",
+      "use": "82B148",
+      "meaning": "Initial setup."
+    },
+    {
+      "at": "82B1A8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B1F5",
+      "use": "82B148",
+      "meaning": "Second substep."
+    },
+    {
+      "at": "82B1AA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B224",
+      "use": "82B148",
+      "meaning": "Extend the scan."
+    },
+    {
+      "at": "82B1F3",
+      "width": 2,
+      "bank": "82",
+      "target": "82B419",
+      "use": "82B1F2",
+      "meaning": "Build edges after setup."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Walk right through 329 with jump from 288 through 325. Press shot on 357, 364 and 371. From 376 through 925 press right only with integer X below 4322 and shoot every tenth visit with remainder two. Leave the miniboss with sixteen player HP.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1Anglerge.Attacks.cs Scan models the phase changes. Only CPU writes, shadow values and their order are at issue here. Detection with a different player path, transfer timing and interrupt concurrency remain separate."
+  ]
+}

@@ -1,0 +1,466 @@
+{
+  "id": "x2-shared-048e02",
+  "game": "X2",
+  "title": "Pararoid S-38 delayed contact pieces, facing and range checks",
+  "summary": "X2 USA, $04:8E02 at headerless file offset $020E02. The two late limbs each run two player-contact calls with the earlier chassis sample. The upper receiver uses one contact and one weapon call. A new direction propagates in the current update even when coordinates lag. The second deployment also separates allocation from the first accepted range check.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-shared-048607.md",
+    "docs/parity/native-code/x2/x2-shared-0489e9.md",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_bank01_buster.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38ComponentMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Limb.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "tools/parity/test_x2_pararoid_receivers.py"
+  ],
+  "blocks": [
+    {
+      "at": "048607",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next action at D=$0D58. DBR=$06.",
+      "notes": {
+        "048611": "Clear the horizontal bit and retain $40 in X.",
+        "04861A": "Signed 16-bit player X minus chassis X.",
+        "04861E": "SEP preserves N. Equal goes to the right-facing path.",
+        "048620": "Player one pixel to the left clears the X contribution.",
+        "048623": "Apply horizontal bit to the owner.",
+        "048635": "The two facing controls use the closest range.",
+        "04863C": "The other rows begin at absolute distances 48 and 104.",
+        "04864C": "Pick one of eight entries.",
+        "04865C": "Both controls chose action four."
+      }
+    },
+    {
+      "at": "048B42",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Record both pose bytes on the chassis.",
+      "notes": {
+        "048B45": "Publish the previous pose for this change.",
+        "048B47": "Publish the new pose."
+      }
+    },
+    {
+      "at": "048B5F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype zero at $0D98.",
+      "notes": {
+        "048B64": "Apply the display gate after the selected action."
+      }
+    },
+    {
+      "at": "048B6F",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the upper weapon receiver and follow history one sample back.",
+      "notes": {
+        "048B75": "Upper descriptor (-5,-28) with radii (16,8).",
+        "048B84": "Zero selects ordinary shot reflection.",
+        "048B8E": "Selector $19 yields index $80.",
+        "048B97": "One four-byte item before the current sample.",
+        "048BA2": "Update the integer component of X.",
+        "048BB0": "Use the current direction even though Y is from the previous sample.",
+        "048BBC": "Owner +$39 is zero on the live shots.",
+        "048BBE": "One player-contact call.",
+        "048BC2": "One weapon scan."
+      }
+    },
+    {
+      "at": "048DF2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $06 at $0E18. Return from local logic, then recheck the owner.",
+      "notes": {
+        "048DF4": "Active logic already tests contact.",
+        "048DFB": "Load the chassis release signal again.",
+        "048E02": "A second player-contact call with the same direct page.",
+        "048E06": "Test visibility after contact."
+      }
+    },
+    {
+      "at": "048E11",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize this contact component and follow history two samples back.",
+      "notes": {
+        "048E17": "Bank $06 interaction record (+22,+6), radii (7,9).",
+        "048E20": "The $FF value survives. This path omits the weapon scanner.",
+        "048E24": "Contact strength two.",
+        "048E39": "Subtract eight bytes before wrapping the cursor.",
+        "048E46": "Corresponding two-update-old Y.",
+        "048E55": "Keep the current horizontal bit and set bit zero.",
+        "048E5E": "On an attached owner continue to contact.",
+        "048E60": "First player-contact call. A call alone does not guarantee damage.",
+        "048E66": "Use the pending pose."
+      }
+    },
+    {
+      "at": "048EB2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype $08 at $0ED8. Return from local logic, then recheck the owner.",
+      "notes": {
+        "048EB4": "Active logic already tests contact.",
+        "048EBB": "Load the chassis release signal again.",
+        "048EC2": "A second player-contact call with the same direct page.",
+        "048EC6": "Test visibility after contact."
+      }
+    },
+    {
+      "at": "048ED1",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize this contact component and follow history two samples back.",
+      "notes": {
+        "048ED7": "Bank $06 interaction record (-5,+14), radii (21,25).",
+        "048EE0": "The $FF value survives. This path omits the weapon scanner.",
+        "048EE4": "Contact strength two.",
+        "048EF9": "Subtract eight bytes before wrapping the cursor.",
+        "048F06": "Corresponding two-update-old Y.",
+        "048F15": "Keep the current horizontal bit and set bit zero.",
+        "048F1E": "On an attached owner continue to contact.",
+        "048F20": "First player-contact call. A call alone does not guarantee damage.",
+        "048F26": "Use the pending pose."
+      }
+    },
+    {
+      "at": "04914E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local display gate.",
+      "notes": {
+        "049150": "Zero on each attached part goes to $9159."
+      }
+    },
+    {
+      "at": "049159",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Range path.",
+      "notes": {
+        "049159": "Use the common service."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Camera-relative range check with X8 on the delayed pieces.",
+      "notes": {
+        "00D85E": "Horizontal origin.",
+        "00D865": "Accept relative X from -32 through +287 with no wrapping in this fixture.",
+        "00D86D": "Vertical origin $0700 on the second deployment.",
+        "00D874": "Accept relative Y from -16 through +239. The initial +240 is out by one.",
+        "00D87B": "Clear the display flag on rejection."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Accept an in-range part.",
+      "notes": {
+        "00D882": "Set $81 before the queue path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current facing bit $40, plus local bits on each child.",
+      "refs": [
+        "048611",
+        "048623",
+        "048BB5",
+        "048E57",
+        "048F17"
+      ]
+    },
+    {
+      "base": "Chassis direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Current and previous pose on the chassis.",
+      "refs": [
+        "048B43",
+        "048B45",
+        "048B47"
+      ]
+    },
+    {
+      "base": "Component direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bypass when nonzero on a component.",
+      "refs": [
+        "04914E"
+      ]
+    },
+    {
+      "base": "Chassis indexed by X",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Chassis release byte tested through the owner pointer.",
+      "refs": [
+        "048BB7",
+        "048DFB",
+        "048E59",
+        "048EBB",
+        "048F19"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Zero outside bounds, $81 on acceptance.",
+      "refs": [
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "048616",
+        "048627"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y.",
+      "refs": [
+        "00D86D"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "XY cursor. Upper takes cursor minus four and both late contact pieces take cursor minus eight.",
+      "refs": [
+        "048B92",
+        "048E34",
+        "048EF4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048E03",
+      "width": 3,
+      "target": "08D752",
+      "use": "048E02",
+      "meaning": "Outer contact."
+    },
+    {
+      "at": "048E07",
+      "width": 3,
+      "target": "04914E",
+      "use": "048E06",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "048E12",
+      "width": 3,
+      "target": "00DA22",
+      "use": "048E11",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "048E31",
+      "width": 3,
+      "target": "08C690",
+      "use": "048E30",
+      "meaning": "Initial pose."
+    },
+    {
+      "at": "048E61",
+      "width": 3,
+      "target": "08D752",
+      "use": "048E60",
+      "meaning": "Inner contact."
+    },
+    {
+      "at": "048E6A",
+      "width": 3,
+      "target": "08C673",
+      "use": "048E69",
+      "meaning": "Advance."
+    },
+    {
+      "at": "048E18",
+      "width": 2,
+      "bank": "06",
+      "target": "06C411",
+      "use": "048E17",
+      "meaning": "(+22,+6), radii (7,9)."
+    },
+    {
+      "at": "048E0B",
+      "width": 2,
+      "bank": "04",
+      "target": "048E11",
+      "use": "048DF4",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "048E0D",
+      "width": 2,
+      "bank": "04",
+      "target": "048E34",
+      "use": "048DF4",
+      "meaning": "Attached."
+    },
+    {
+      "at": "048EC3",
+      "width": 3,
+      "target": "08D752",
+      "use": "048EC2",
+      "meaning": "Outer contact."
+    },
+    {
+      "at": "048EC7",
+      "width": 3,
+      "target": "04914E",
+      "use": "048EC6",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "048ED2",
+      "width": 3,
+      "target": "00DA22",
+      "use": "048ED1",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "048EF1",
+      "width": 3,
+      "target": "08C690",
+      "use": "048EF0",
+      "meaning": "Initial pose."
+    },
+    {
+      "at": "048F21",
+      "width": 3,
+      "target": "08D752",
+      "use": "048F20",
+      "meaning": "Inner contact."
+    },
+    {
+      "at": "048F2A",
+      "width": 3,
+      "target": "08C673",
+      "use": "048F29",
+      "meaning": "Advance."
+    },
+    {
+      "at": "048ED8",
+      "width": 2,
+      "bank": "06",
+      "target": "06C407",
+      "use": "048ED7",
+      "meaning": "(-5,+14), radii (21,25)."
+    },
+    {
+      "at": "048ECB",
+      "width": 2,
+      "bank": "04",
+      "target": "048ED1",
+      "use": "048EB4",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "048ECD",
+      "width": 2,
+      "bank": "04",
+      "target": "048EF4",
+      "use": "048EB4",
+      "meaning": "Attached."
+    },
+    {
+      "at": "048649",
+      "width": 3,
+      "target": "08CB42",
+      "use": "048648",
+      "meaning": "Action selection."
+    },
+    {
+      "at": "048B65",
+      "width": 3,
+      "target": "04914E",
+      "use": "048B64",
+      "meaning": "Upper display gate."
+    },
+    {
+      "at": "048B8F",
+      "width": 3,
+      "target": "08C690",
+      "use": "048B8E",
+      "meaning": "Upper initial pose."
+    },
+    {
+      "at": "048BBF",
+      "width": 3,
+      "target": "08D752",
+      "use": "048BBE",
+      "meaning": "Upper contact."
+    },
+    {
+      "at": "048BC3",
+      "width": 3,
+      "target": "08D79A",
+      "use": "048BC2",
+      "meaning": "Upper weapon scan."
+    },
+    {
+      "at": "04915A",
+      "width": 3,
+      "target": "00D859",
+      "use": "049159",
+      "meaning": "Common range check."
+    },
+    {
+      "at": "048B76",
+      "width": 2,
+      "bank": "06",
+      "target": "06C3FD",
+      "use": "048B75",
+      "meaning": "Upper interaction record."
+    }
+  ],
+  "gaps": [
+    "Stage 01 markers 62 and 118, using the aligned single-encounter fixture from test_x2_pararoid_tube. Map the raw pad and run $00:CE73 from visit 2197 through 2821 or 2588. On #62 press Jump on 2213 and 2536–2540. On #118 leave input neutral. Fork for each separately timed single shot. The time labels are local to this fixture. The regular runs have no direct writes to player, enemy or weapon slots after setup. They retain the initial zero draw state and omit other stage actors, including the separate magnetic field marker. No full checkpoint or display capture is implied.",
+    "All nine newly allocated components have +$0E=$81 on visit 2197 in room one and zero on 2198 in room two. At #118 the seven group-four records separate on visits 2388–2390. The center and lower record first reach $81, then the upper and two intermediate pieces, then $15/06 and /08. This establishes range eligibility. Final compositing remains open.",
+    "Use visit 2799 or 2566 as age zero. On age 3 the chassis changes pose 2 to 4. Age 4 selects decimal 10,13,19,1,16,22,30 in ascending group-four slot order. The center index changes at age 11, upper, intermediate and lower at age 12, and the contact limbs at age 13. At age 19 the request becomes six. Age 20 selects 11,14,20,2,17,23,34. The resulting indices in hex are 98,9B,A1,04,9E,A4,A7. Earlier body slot $0D18 changes to $CD at age 21.",
+    "Facing controls fork from age zero in each room. Change player X alone to chassis X minus one or exactly equal. Run two enemy passes at $00:D1C1 without player movement. At age 1 the chassis and center show $00 or $40 and all six type $15 parts $01 or $41. The earlier body remains $02 and catches up at age 2. Chassis horizontal velocity is then -140 or +140 in raw units. The two contacts per delayed limb are confirmed independently in the stationary projectile controls.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B95 and B97. Source comparison only. PararoidS38JunkMotion.Face uses the same distance sign. PararoidS38Limb.GetHitbox has the two measured contact rectangles. The two-visit delay and component facing are consistent with the listed PararoidS38Components paths. Check activation of the remaining receivers and the order of their updates separately. These controls leave player damage on repeated contact unresolved."
+  ]
+}

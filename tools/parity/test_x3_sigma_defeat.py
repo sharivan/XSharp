@@ -77,14 +77,14 @@ def prepare_sigma(image, actor):
     return p
 
 
-def contact(p, column, *, clock=0, hp=1):
+def contact(p, column, *, clock=0, hp=1, body=BODY):
     """Use the same projectile rectangle on each column. Aim at each body's vulnerable box."""
-    x, y = p.word(BODY + 5), p.word(BODY + 8)
-    if p.byte(BODY + 10) == KAISER:
+    x, y = p.word(body + 5), p.word(body + 8)
+    if p.byte(body + 10) == KAISER:
         x, y = x - 12, y - 32
     for a, v in ((0x10D8, 0x0201), (0x10DD, x), (0x10E0, y), (0x10F2, 0x0600), (0x10F8, 0xB7FB)):
         p.put(a, v, 2)
-    for a, v in ((0x0A7B, 0), (0x1F38, 0), (BODY + 39, hp), (0x10E2, column), (0x10E9, 0x44)):
+    for a, v in ((0x0A7B, 0), (0x1F38, 0), (body + 39, hp), (0x10E2, column), (0x10E9, 0x44)):
         p.put(a, v)
     advance(p, clock)
 
@@ -106,7 +106,7 @@ def packed_pointers(p):
     return tuple(sum(v << (8 * k) for k, v in dict(writes[i:i + 4]).items()) for i in range(0, len(writes), 4))
 
 
-def sigma_timeline(p, *, clock=0, color=0x4CA5):
+def sigma_timeline(p, *, clock=0, color=0x4CA5, body=BODY, links=LINKS):
     """Follow one prepared form through retirement. Supply one synthetic BG color.
 
     Slot $20 restores its original two ranges after admission 521. Changes in
@@ -114,17 +114,17 @@ def sigma_timeline(p, *, clock=0, color=0x4CA5):
     fade and window palette transfers execute here. Slot $30 receives mapped
     input $80. Only the player visits with an active request are included.
     """
-    actor = p.byte(BODY + 10)
+    actor = p.byte(body + 10)
     p.put(0x0300, color, 2)
-    contact(p, 0 if actor == CAP else 1, clock=clock)
-    if p.byte(BODY + 1) != 4 or p.byte(BODY + 39) != 0x80 or 0x04CF5C not in p.trace:
+    contact(p, 0 if actor == CAP else 1, clock=clock, body=body)
+    if p.byte(body + 1) != 4 or p.byte(body + 39) != 0x80 or 0x04CF5C not in p.trace:
         raise AssertionError("Missing lethal weapon contact")
-    body = p.trace[:p.trace.index(0x04B94A) + 1]
+    hit_trace = p.trace[:p.trace.index(0x04B94A) + 1]
     order = (0x04B967, 0x04CB74, 0x04CF5C, 0x02D636, 0x04B94A)
-    result = dict(order=[pc for pc in body if pc in order], controls=[], bursts=[], moving=[],
+    result = dict(order=[pc for pc in hit_trace if pc in order], controls=[], bursts=[], moving=[],
                   queues=[], stages=[], fade=[], writes=[], child_modes=[], worker=[], window=[])
-    result["hit"] = (p.byte(BODY + 22), p.byte(BODY + 23) & 127, p.word(BODY + 20),
-                     p.byte(BODY + 15), p.byte(BODY + 19), p.trace.count(0x078F19))
+    result["hit"] = (p.byte(body + 22), p.byte(body + 23) & 127, p.word(body + 20),
+                     p.byte(body + 15), p.byte(body + 19), p.trace.count(0x078F19))
     result["pointers"] = packed_pointers(p)
     phases = dict(PALETTE_PHASES)
     t = 0
@@ -164,17 +164,17 @@ def sigma_timeline(p, *, clock=0, color=0x4CA5):
             if pc in p.trace:
                 result["stages"].append((t, pc))
         if 0x05979C in p.trace:
-            result["save"] = (t, p.word(0x7FCB40), p.word(0x7FC940), p.byte(BODY + 57))
+            result["save"] = (t, p.word(0x7FCB40), p.word(0x7FC940), p.byte(body + 57))
         if 0x0597C9 in p.trace:
-            result["fade"].append((t, p.word(0x300), p.byte(BODY + 59)))
+            result["fade"].append((t, p.word(0x300), p.byte(body + 59)))
         if 0x059E02 in p.trace:
-            result["hide"] = (t, p.byte(0xC1), p.byte(BODY + 52), p.byte(0x58))
+            result["hide"] = (t, p.byte(0xC1), p.byte(body + 52), p.byte(0x58))
         if 0x059E14 in p.trace:
             result["offset"] = (t, p.word(0x1EA2), p.word(0x1EA4), p.byte(0x58))
         if 0x059E43 in p.trace:
             result["message"] = (t, p.byte(0x1F3F), p.byte(0x58))
         if 0x059E67 in p.trace:
-            result["child_modes"] = [(p.word(i), p.word(i + 62)) for i in LINKS]
+            result["child_modes"] = [(p.word(i), p.word(i + 62)) for i in links]
             result["spawn"] = [pc for pc in p.trace if pc in (0x059E67, 0x02D928, 0x078F2D, 0x059FAE)]
         if 0x01804A in p.trace:
             result["writes"].append((t, [a & 65535 for a, v in p.writes if 0x0440 <= a & 65535 < 0x0460]))
@@ -187,7 +187,7 @@ def sigma_timeline(p, *, clock=0, color=0x4CA5):
         if t > 1200:
             raise AssertionError("Unfinished transformation")
 
-    while p.byte(BODY) and p.byte(BODY + 10) == actor:
+    while p.byte(body) and p.byte(body + 10) == actor:
         visit()
         if p.byte(0x60):
             if p.word(0x62) != 0xE624:
@@ -195,7 +195,7 @@ def sigma_timeline(p, *, clock=0, color=0x4CA5):
             q = MaohText(p, 0, visit)
             q.run(0x0080FB, stop=Retired(q), limit=180000)
             result["text"] = (t, q.admissions, p.byte(0x1F46))
-    result["end"] = (t, p.word(BODY), p.byte(BODY + 10), p.word(0x09DA), p.byte(0x1F36))
+    result["end"] = (t, p.word(body), p.byte(body + 10), p.word(0x09DA), p.byte(0x1F36))
     return result
 
 

@@ -1,0 +1,755 @@
+{
+  "id": "x2-shared-07fd27",
+  "game": "X2",
+  "title": "B90. Weather commands, competing region changes and the linked movement pass",
+  "summary": "Entry $07:FD27 at file $03FD27, DBR $06 and byte registers. The orb or automatic selector supplies an even code in absolute scratch $0000. The writer compares the pending tail rather than the active action. Changing the queue, entering an action, publishing light at $1F53 and moving the player occur at different times. These CPU controls follow the first two pedestal columns and the linked owner at event 3.",
+  "sources": [
+    "docs/parity/native-weather/commands.md",
+    "docs/parity/native-code/x2/x2-pool-f653-19.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-19.md",
+    "docs/parity/native-code/x2/x2-actor-20.md",
+    "tools/parity/test_x2_weather_commands.py",
+    "XSharp.Gameplay.X2/WeatherSelectionController.cs",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07FD27",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Reject full or duplicate requests before considering either transition direction.",
+      "notes": {
+        "07FD32": "One empty slot is needed before comparing the tail.",
+        "07FD39": "Read the last queued command.",
+        "07FD41": "At marker 8 Speed Burner repeats code two.",
+        "07FD56": "From 0 or 2 toward 8 or 10 require both new positions.",
+        "07FD5E": "Insert four before the requested high code."
+      }
+    },
+    {
+      "at": "07FD65",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Returning from a high code needs a second vacancy even if the final tail advances only once.",
+      "notes": {
+        "07FD67": "Refuse new work behind a tail of four or six.",
+        "07FD71": "Reject a high tail with only one vacancy.",
+        "07FD79": "Speculatively store six.",
+        "07FD85": "For code eight to ten, back up to overwrite the six."
+      }
+    },
+    {
+      "at": "07FD86",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the new tail, then renew the clock on every exit.",
+      "notes": {
+        "07FD8D": "Final command store.",
+        "07FD92": "This pointer changes only on success.",
+        "07FD9B": "Word 600, including rejections."
+      }
+    },
+    {
+      "at": "07F6C9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Check the retirement threshold after the owner visit.",
+      "notes": {
+        "07F6CB": "The first visit initializes and continues into selection.",
+        "07F6D3": "X 6015 survives, X 6016 retires.",
+        "07F6DA": "The projectile helper remains until its next visit."
+      }
+    },
+    {
+      "at": "07F6E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the owner without rearming the marker.",
+      "notes": {
+        "07F6E4": "The second crossing keeps its placement flag."
+      }
+    },
+    {
+      "at": "07F6E9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Keep only one weather owner.",
+      "notes": {
+        "07F6EE": "Scan the small pool in order.",
+        "07F705": "The event 61 duplicate retires while event 3 is active."
+      }
+    },
+    {
+      "at": "07F71A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a fresh queue and try a single projectile allocation.",
+      "notes": {
+        "07F71E": "Initial light one.",
+        "07F73F": "Timer one before the first decrement.",
+        "07F745": "A full projectile pool suppresses movement, without blocking light selection."
+      }
+    },
+    {
+      "at": "07F749",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Install the owner address in a different pool.",
+      "notes": {
+        "07F749": "Skip the helper on exhaustion.",
+        "07F756": "The first projectile points to $1818."
+      }
+    },
+    {
+      "at": "07F75D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player state $58 bypasses timing and selection.",
+      "notes": {
+        "07F766": "Use step eight transiently.",
+        "07F768": "No timer or RNG change on this branch in the base phase."
+      }
+    },
+    {
+      "at": "07F76B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "A stable region generates a fresh candidate even while the queue is busy.",
+      "notes": {
+        "07F77C": "Visit 2 turns 600 into 599 after the shot.",
+        "07F782": "Outside, advance the random state once.",
+        "07F787": "Check the region index before expiration.",
+        "07F79A": "On 601 reload before the common writer."
+      }
+    },
+    {
+      "at": "07F7A2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Trim pending requests after a region change.",
+      "notes": {
+        "07F7A9": "Use the code at the current head.",
+        "07F7B5": "If it is four or six, retain the following command as well.",
+        "07F7B9": "At marker 8 an early crossing to X 576 discards the queued two, four and eight.",
+        "07F7BD": "Append the new candidate even when the earlier refresh was positive."
+      }
+    },
+    {
+      "at": "07F7C3",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Respect the busy and hold gates before taking a successor.",
+      "notes": {
+        "07F7CB": "A nonzero transition lock blocks the head.",
+        "07F7CF": "Hold is checked before its decrement.",
+        "07F7D9": "No successor when head equals tail.",
+        "07F7E1": "A head of 15 reaches the index byte at $7F:CDA0.",
+        "07F7E9": "Mask and store after the candidate read.",
+        "07F7EF": "A repeated command skips the outgoing phase.",
+        "07F7F5": "Step six is also saved for the next visit."
+      }
+    },
+    {
+      "at": "07F7F9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Load the wrapped head when no earlier phase is active.",
+      "notes": {
+        "07F802": "The new action is selected here."
+      }
+    },
+    {
+      "at": "07F806",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish before executing the action.",
+      "notes": {
+        "07F808": "On 137 the public byte can still be two while the handler clears the working action.",
+        "07F80D": "Dispatch even codes through ten."
+      }
+    },
+    {
+      "at": "07FF03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use the last crossed threshold to choose the weight.",
+      "notes": {
+        "07FF0B": "Y 1024 bypasses the scan.",
+        "07FF12": "Three-byte record begins with an inclusive upper limit.",
+        "07FF15": "X 8193 reaches a terminal word without writing the candidate.",
+        "07FF1A": "At equality the preceding weight remains in Y.",
+        "07FF1C": "Only a crossed row replaces it."
+      }
+    },
+    {
+      "at": "07FF24",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Limit the candidate draw to the selected four-entry group.",
+      "notes": {
+        "07FF29": "Exactly one draw in an admitted outdoor lookup.",
+        "07FF34": "Observed groups begin at offsets 0, 4, 8, 20 and 24.",
+        "07FF37": "Code zero is a valid request."
+      }
+    },
+    {
+      "at": "07FF3D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Indoor candidate.",
+      "notes": {
+        "07FF41": "Store zero and leave the input X register unchanged."
+      }
+    },
+    {
+      "at": "07F81C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Base action.",
+      "notes": {
+        "07F81C": "Use the current phase as a byte offset."
+      }
+    },
+    {
+      "at": "07F86F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Light zero.",
+      "notes": {
+        "07F86F": "Use the current phase as a byte offset."
+      }
+    },
+    {
+      "at": "07F980",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate four.",
+      "notes": {
+        "07F980": "Use the current phase as a byte offset."
+      }
+    },
+    {
+      "at": "07F9F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate six.",
+      "notes": {
+        "07F9F8": "Use the current phase as a byte offset."
+      }
+    },
+    {
+      "at": "07FA72",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Light three.",
+      "notes": {
+        "07FA72": "Use the current phase as a byte offset."
+      }
+    },
+    {
+      "at": "07FC0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Light two.",
+      "notes": {
+        "07FC0D": "Use the current phase as a byte offset."
+      }
+    },
+    {
+      "at": "07F82B",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Base action publishes one and spends its first hold count immediately.",
+      "notes": {
+        "07F82D": "At event 8 Strike Chain returns here on 138.",
+        "07F85A": "Hold 20.",
+        "07F866": "Now 19."
+      }
+    },
+    {
+      "at": "07F869",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action zero exit.",
+      "notes": {
+        "07F869": "A later owner visit loads the next code."
+      }
+    },
+    {
+      "at": "07F96D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the action two exit.",
+      "notes": {
+        "07F96F": "Marker 8 visit 137 clears the action.",
+        "07F975": "Release busy."
+      }
+    },
+    {
+      "at": "07F9DF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Allow the intermediate hold to count down.",
+      "notes": {
+        "07F9E7": "Busy zero.",
+        "07F9EF": "At marker 8 the first hold decrement is on 161."
+      }
+    },
+    {
+      "at": "07F9F2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Leave intermediate four.",
+      "notes": {
+        "07F9F4": "The new code starts on 222 at marker 8."
+      }
+    },
+    {
+      "at": "07FA54",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Return through code six.",
+      "notes": {
+        "07FA56": "The remaining amount serves as the transition gate."
+      }
+    },
+    {
+      "at": "07FA69",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the step before returning to a low code.",
+      "notes": {
+        "07FA6B": "With Speed Burner at event 22 the next action begins on 270."
+      }
+    },
+    {
+      "at": "07FA81",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the high action before checking for an actor vacancy.",
+      "notes": {
+        "07FA83": "Light three on 222 at event 8 or 106 at event 22.",
+        "07FAD2": "Separate from the helper projectile and the small owner."
+      }
+    },
+    {
+      "at": "07FAD6",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Only success installs the 20-count hold and child link.",
+      "notes": {
+        "07FAD6": "Failure falls into the transition with no hold.",
+        "07FADD": "Reserve enemy ID two.",
+        "07FAE2": "Transient subtype three.",
+        "07FAE5": "Raw enemy address.",
+        "07FAE9": "Set hold 20.",
+        "07FAEF": "Replace the subtype with two in the same pass.",
+        "07FB05": "Mark ownership.",
+        "07FB0B": "Suppress targeted lightning."
+      }
+    },
+    {
+      "at": "07FB42",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the steady phase after a scan with no changes.",
+      "notes": {
+        "07FB52": "Release the lightning gate on entry to steady state.",
+        "07FB5F": "On a successful reservation leave 19."
+      }
+    },
+    {
+      "at": "07FB87",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Exit toward another high or intermediate code.",
+      "notes": {
+        "07FB8D": "Set the gate again."
+      }
+    },
+    {
+      "at": "07FBB9",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the linked actor and lightning gate only if the ownership byte was set.",
+      "notes": {
+        "07FBC9": "Empty pool path skips both clears.",
+        "07FBCF": "Clear the linked header at its saved address.",
+        "07FBDA": "Only the successful path clears this gate.",
+        "07FC08": "Both paths clear the busy byte."
+      }
+    },
+    {
+      "at": "07FC1C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action ten applies light two.",
+      "notes": {
+        "07FC1E": "With Crystal Hunter at event 22 the first new light-two visit is 188, or 169 after actor exhaustion.",
+        "07FC27": "Set a fresh lock."
+      }
+    },
+    {
+      "at": "08FD4C",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Check the link and movement gates before the owner visit.",
+      "notes": {
+        "08FD55": "No owner after the threshold cleanup.",
+        "08FD63": "The early pass on 222 at event 8 still sees action four.",
+        "08FD87": "Either speed word suffices.",
+        "08FD90": "Subtract 128 in units of 1/256 pixel.",
+        "08FD9A": "Propagate the borrow to the high byte."
+      }
+    },
+    {
+      "at": "08FD9D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore byte widths after testing movement.",
+      "notes": {
+        "08FD9D": "Reset both flags."
+      }
+    },
+    {
+      "at": "08FD9F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the projectile walk.",
+      "notes": {
+        "08FD9F": "The early non-eight return can retain a word index."
+      }
+    },
+    {
+      "at": "08FDA0",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Release the unlinked projectile.",
+      "notes": {
+        "08FDA0": "The next walk after owner exit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Owner",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and phase consumed by the current dispatch.",
+      "refs": [
+        "07F7ED",
+        "07F7F3",
+        "07F802",
+        "07F806"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw child address after a successful mode-eight reservation.",
+      "refs": [
+        "07FAE5",
+        "07FBCD"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Previous automatic region, three times the selected row.",
+      "refs": [
+        "07F785",
+        "07F789",
+        "07F7A2"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "In mode eight, a successful reservation enables cleanup.",
+      "refs": [
+        "07FB05",
+        "07FBC7"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Hold gate checked before decrement.",
+      "refs": [
+        "07F7CD",
+        "07FAE9",
+        "07FB5F"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Link to the owner in the small pool.",
+      "refs": [
+        "07F756",
+        "08FD50"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DC",
+      "size": 3,
+      "meaning": "Player X with fraction in the first byte.",
+      "refs": [
+        "08FD8A",
+        "08FD90",
+        "08FD9A",
+        "07FF17"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied climate independently of the public action.",
+      "refs": [
+        "07F71E",
+        "07F82D",
+        "07FA83",
+        "07FC1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Targeted lightning gate.",
+      "refs": [
+        "07FB0B",
+        "07FB52",
+        "07FB8D",
+        "07FBDA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCD90",
+      "size": 16,
+      "meaning": "Queue of even command codes.",
+      "refs": [
+        "07FD39",
+        "07FD5E",
+        "07FD79",
+        "07FD8D",
+        "07F7FE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCDA0",
+      "size": 4,
+      "meaning": "Head, tail, busy and public action.",
+      "refs": [
+        "07F7E9",
+        "07FD92",
+        "07F7CB",
+        "07F808"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FCDB0",
+      "size": 2,
+      "meaning": "Refresh budget reloaded even on rejected requests.",
+      "refs": [
+        "07FD9B",
+        "07F77C",
+        "07F79A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07F6DE",
+      "width": 2,
+      "target": "07F6E9",
+      "use": "07F6CB",
+      "meaning": "Owner initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07F6E0",
+      "width": 2,
+      "target": "07F75D",
+      "use": "07F6CB",
+      "meaning": "Owner active phase.",
+      "bank": "07"
+    },
+    {
+      "at": "07F810",
+      "width": 2,
+      "target": "07F81C",
+      "use": "07F80D",
+      "meaning": "Action 0.",
+      "bank": "07"
+    },
+    {
+      "at": "07F812",
+      "width": 2,
+      "target": "07F86F",
+      "use": "07F80D",
+      "meaning": "Action 2.",
+      "bank": "07"
+    },
+    {
+      "at": "07F814",
+      "width": 2,
+      "target": "07F980",
+      "use": "07F80D",
+      "meaning": "Action 4.",
+      "bank": "07"
+    },
+    {
+      "at": "07F816",
+      "width": 2,
+      "target": "07F9F8",
+      "use": "07F80D",
+      "meaning": "Action 6.",
+      "bank": "07"
+    },
+    {
+      "at": "07F818",
+      "width": 2,
+      "target": "07FA72",
+      "use": "07F80D",
+      "meaning": "Action 8.",
+      "bank": "07"
+    },
+    {
+      "at": "07F81A",
+      "width": 2,
+      "target": "07FC0D",
+      "use": "07F80D",
+      "meaning": "Action 10.",
+      "bank": "07"
+    },
+    {
+      "at": "07F746",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "07F745",
+      "meaning": "Projectile pool."
+    },
+    {
+      "at": "07F783",
+      "width": 2,
+      "target": "07FF03",
+      "use": "07F782",
+      "meaning": "Automatic selection.",
+      "bank": "07"
+    },
+    {
+      "at": "07F7BE",
+      "width": 3,
+      "target": "07FD27",
+      "use": "07F7BD",
+      "meaning": "Queue edit."
+    },
+    {
+      "at": "07FF2A",
+      "width": 3,
+      "target": "08CB42",
+      "use": "07FF29",
+      "meaning": "One candidate draw."
+    },
+    {
+      "at": "07FAD3",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "07FAD2",
+      "meaning": "Actor pool."
+    }
+  ],
+  "gaps": [
+    "After marker admission, visit zero is the first weapon-to-actor pass and small-slot pass. Through the hit on 2, both scans are run. The transition controls then isolate the small-slot owner, adding a projectile pass before selected visits. These are local logic clocks. The fixtures supply positions, seed, firing requests and queue capacity for the pressure controls. They do not measure a complete traversal or a displayed frame.",
+    "At event 8 Bubble Splash leaves the queue 0,2,4,8. Light changes from 1 to 0 on 21, back to 1 on 138 and to 3 on 222. The earlier projectile walk can first apply the mode-eight push on 223. With horizontal speed one, X=577+127/256 changes to 576+255/256. The owner then selects region 3 and appends 6,0. Starting one subpixel farther right stays in region 6 and leaves the tail unchanged.",
+    "At the same marker, Strike Chain instead queues 0,2,0. On 138 the owner republishes light one. The timer reaches one on 600. The next visit consumes zero, requests automatic code two and clears the old phase. Only on 602 does light zero appear again.",
+    "At event 22 Crystal Hunter follows pending code eight. The high-to-high write places six at the next ring slot and overwrites it with ten. With the first available actor slot, the owner reserves ID two, briefly writes subtype three and replaces it with two. The new action starts on 188. With no vacancy on 106 and one released on 107 it starts on 169 and $1F55 stays set through that handoff. The new actor itself is not stepped in this branch comparison.",
+    "All 16 tail positions, six existing codes, four requested codes and capacities of zero, one and two are exercised. A direct head-15 control also observes the read of $7F:CDA0 before wrapping. Normal reachability of this head configuration is open. The selector controls use both sides of all nine thresholds, the first out-of-table X and the indoor Y path. Only candidate indices 0 through 11 and 20 through 27 were observed."
+  ],
+  "dataReads": [
+    {
+      "at": "06E91B",
+      "count": 9,
+      "stride": 3,
+      "meaning": "Nine upper limits and their outgoing byte weights.",
+      "uses": [
+        "07FF12",
+        "07FF1C"
+      ]
+    },
+    {
+      "at": "06E91B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Terminal word reached at X 8193.",
+      "use": "07FF12",
+      "firstIndex": 27
+    },
+    {
+      "at": "06E938",
+      "count": 12,
+      "stride": 1,
+      "meaning": "All four outcomes for offsets 0, 4 and 8.",
+      "use": "07FF34"
+    },
+    {
+      "at": "06E938",
+      "count": 8,
+      "stride": 1,
+      "meaning": "All four outcomes for offsets 20 and 24.",
+      "use": "07FF34",
+      "firstIndex": 20
+    }
+  ]
+}

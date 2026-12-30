@@ -1,0 +1,1370 @@
+{
+  "id": "x2-shared-08c7b1",
+  "game": "X2",
+  "title": "B109. CF-0 role assembly under actor and small-slot pressure",
+  "summary": "Entry $08:C7B1 at file $0447B1, M8/X8 in the CF-0 role initializers. D points at the role, A selects a layout and +$16 is zero. Both the allocator and refresh reader install DBR $06, widen both registers and return with bank $06 and caller status. The enclosing owner enters mode $0A before testing the first vacancy. A failed group resets the vector cursor while leaving its role live. The same role later follows the old vector addresses for movement and commands.",
+  "sources": [
+    "docs/parity/native-mechaniloid/README.md",
+    "docs/parity/native-code/x2/x2-actor-0e.md",
+    "docs/parity/native-code/x2/x2-shared-08c705.md",
+    "docs/parity/native-code/x2/x2-shared-08c861.md",
+    "tools/parity/test_x2_cf0_links.py",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/test_x2_solar_descent.py"
+  ],
+  "blocks": [
+    {
+      "at": "0793EA",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Commit owner state, then create up to six actors in descending role order.",
+      "notes": {
+        "0793EC": "Mode $0A is already committed when the first scan starts.",
+        "0793F0": "Action two, substep zero.",
+        "0793F8": "A vacancy has Z set.",
+        "0793FC": "A miss keeps earlier reservations.",
+        "079408": "Roles $0C, $0A, $08, $06, $04 and $02.",
+        "079418": "Back pointer in each role.",
+        "079424": "Even an immediate miss proceeds through this tail.",
+        "07943B": "Vertical acceleration 64 in 1/256 pixel units.",
+        "079443": "The owner publishes even when no roles could be created."
+      }
+    },
+    {
+      "at": "079551",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for both landing acknowledgements.",
+      "notes": {
+        "079553": "Set the movement gate before testing completion.",
+        "07955D": "Still waiting earlier in visit 176.",
+        "079564": "Visit 177 first sees the two acknowledgements.",
+        "079569": "Install action $16."
+      }
+    },
+    {
+      "at": "079A73",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Last role in the slot walk.",
+      "notes": {
+        "079A75": "Mode two remains set after an allocation failure.",
+        "079A7D": "Group zero needs one actor and three small slots."
+      }
+    },
+    {
+      "at": "079A8C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge the command high bit before running the action.",
+      "notes": {
+        "079A8F": "Bit seven clear continues the previous action.",
+        "079A98": "On 121 retain action two in the low bits.",
+        "079A9D": "Setup runs this visit.",
+        "079AA3": "Skip the owner delta when the high bit of $1F5B is set.",
+        "079AAA": "Four destinations even after group failure."
+      }
+    },
+    {
+      "at": "079AFD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Visit 121 reuses the construction layout.",
+      "notes": {
+        "079B03": "Group zero supplies four coordinate pairs.",
+        "079B09": "Control selector zero follows in the same slot walk."
+      }
+    },
+    {
+      "at": "079ADD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Advance before testing for completion.",
+      "notes": {
+        "079AE3": "Compare remaining dwell to the distributed tag.",
+        "079AF0": "On 176 change $08 to $0C."
+      }
+    },
+    {
+      "at": "07A2D3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a new action at step zero.",
+      "notes": {
+        "07A2D5": "The next lookup starts at the first step."
+      }
+    },
+    {
+      "at": "07A2D8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply one integer owner delta to a role.",
+      "notes": {
+        "07A2DB": "Owner slot address from assembly.",
+        "07A2E1": "Subtract the scheduler snapshot.",
+        "07A2F3": "Add the integer Y difference to this role."
+      }
+    },
+    {
+      "at": "07A2F6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller widths.",
+      "notes": {
+        "07A2F6": "M8/X8 for the role under test."
+      }
+    },
+    {
+      "at": "08C7B1",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a family and group, then select the pool.",
+      "notes": {
+        "08C7B2": "Two copies of bank six. Neither is the incoming bank.",
+        "08C7B8": "Discard incoming high A.",
+        "08C7C6": "Family zero selects byte offset two.",
+        "08C7CE": "Group word is relative to $A15D.",
+        "08C7D2": "Word overlaps the pool byte of the first child.",
+        "08C7E1": "Save a byte index before the first scan.",
+        "08C7E5": "Word overlaps the ID. Advance by one and retain only the pool selector.",
+        "08C7ED": "Returns M8/X16 with Y still on the ID."
+      }
+    },
+    {
+      "at": "08C7F1",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Commit one slot and its vector entry only after both checks.",
+      "notes": {
+        "08C7F1": "Nonzero rejects the current group.",
+        "08C7F8": "A free candidate still needs room in the vector.",
+        "08C7FA": "Claim the slot.",
+        "08C802": "ID, followed by subtype and two display fields.",
+        "08C810": "Combine this attribute with the role byte.",
+        "08C819": "Store the queue only during construction.",
+        "08C822": "X displacement is a word.",
+        "08C82D": "Y displacement ends the nine-byte row.",
+        "08C841": "Two word increments advance the byte index by two. The high byte is zero in these controls.",
+        "08C84B": "Store the low-WRAM slot address including any intervening reservations.",
+        "08C854": "Both exits consume the other copy of $06.",
+        "08C855": "Restore caller flags, including carry."
+      }
+    },
+    {
+      "at": "08C856",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Role receives its original flags.",
+      "notes": {
+        "08C856": "No distinct return flag for success."
+      }
+    },
+    {
+      "at": "08C857",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Share cleanup for both failures.",
+      "notes": {
+        "08C857": "The helper returns M8/X8."
+      }
+    },
+    {
+      "at": "08C85A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the cursor to this group start.",
+      "notes": {
+        "08C85C": "Next group can reuse these entries. No clearing of the vector.",
+        "08C85F": "Common status restoration."
+      }
+    },
+    {
+      "at": "08C861",
+      "count": 55,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh coordinates and attribute through the role cursor.",
+      "notes": {
+        "08C87E": "Second relative word resolves from the same base.",
+        "08C897": "Read an address without checking occupancy.",
+        "08C8A1": "Skip the pool, ID and subtype.",
+        "08C8AC": "Skip the queue field.",
+        "08C8B5": "X fraction untouched.",
+        "08C8C0": "Y fraction untouched.",
+        "08C8CC": "Refresh count comes from this layout."
+      }
+    },
+    {
+      "at": "08C8D0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after refresh.",
+      "notes": {
+        "08C8D0": "Restore byte widths for the next selector."
+      }
+    },
+    {
+      "at": "08C8D1",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Release only destinations already committed for this role.",
+      "notes": {
+        "08C8DE": "Stop at the current end before dereferencing.",
+        "08C8E1": "A failure on the first record skips all clears.",
+        "08C8E8": "Clear just the occupancy and phase word. Retain IDs, positions and vector entries."
+      }
+    },
+    {
+      "at": "08C8F3",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return with byte registers.",
+      "notes": {
+        "08C8F3": "Force M8/X8."
+      }
+    },
+    {
+      "at": "08C8F6",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Translate every destination using the role delta.",
+      "notes": {
+        "08C8F9": "Caller supplies a fixed count even for failed groups.",
+        "08C905": "Neither cursor limit nor occupancy is checked.",
+        "08C913": "Add the role X difference.",
+        "08C91F": "Three role visits can add the same Y difference to one destination.",
+        "08C927": "Continue until the caller count is exhausted."
+      }
+    },
+    {
+      "at": "08C92A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return directly to the slot walk.",
+      "notes": {
+        "08C92A": "M8/X8 restored."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Role",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner slot address.",
+      "refs": [
+        "079418",
+        "07A2DB"
+      ]
+    },
+    {
+      "base": "Role",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte index of its first vector entry. Preserved on failure.",
+      "refs": [
+        "08C7E1",
+        "08C85A",
+        "08C88C",
+        "08C8FF"
+      ]
+    },
+    {
+      "base": "Role",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family zero selects the first word.",
+      "refs": [
+        "079A79",
+        "08C7BF",
+        "08C86F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Part completion bits read by the earlier owner slot.",
+      "refs": [
+        "079556",
+        "079AF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F65",
+      "size": 2,
+      "meaning": "Vector cursor. Byte checks, word increments and word cleanup limit.",
+      "refs": [
+        "08C7F3",
+        "08C841",
+        "08C85C",
+        "08C8DE"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7FBE00",
+      "size": 64,
+      "meaning": "Up to 32 slot addresses shared among the roles.",
+      "refs": [
+        "08C84B",
+        "08C897",
+        "08C8E3",
+        "08C905"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy and phase. Rewinding leaves subsequent fields intact.",
+      "refs": [
+        "08C7FA",
+        "08C8E8"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at construction, refresh and movement.",
+      "refs": [
+        "08C82A",
+        "08C8B5",
+        "08C913"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at construction, refresh and movement.",
+      "refs": [
+        "08C835",
+        "08C8C0",
+        "08C91F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "079AB0",
+      "width": 2,
+      "target": "079AF4",
+      "use": "079A9D",
+      "meaning": "Action two selects the group-zero refresh path at step zero.",
+      "bank": "07"
+    },
+    {
+      "at": "0793F1",
+      "width": 2,
+      "target": "07A2D3",
+      "use": "0793F0",
+      "meaning": "Action two.",
+      "bank": "07"
+    },
+    {
+      "at": "0793F9",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "0793F8",
+      "meaning": "Actor slot scan."
+    },
+    {
+      "at": "07941C",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "07941B",
+      "meaning": "Copy integer position."
+    },
+    {
+      "at": "07956A",
+      "width": 2,
+      "target": "07A2D3",
+      "use": "079569",
+      "meaning": "Action $16.",
+      "bank": "07"
+    },
+    {
+      "at": "079A7E",
+      "width": 3,
+      "target": "08C7B1",
+      "use": "079A7D",
+      "meaning": "Group zero."
+    },
+    {
+      "at": "079AA6",
+      "width": 2,
+      "target": "07A2D8",
+      "use": "079AA5",
+      "meaning": "Owner movement.",
+      "bank": "07"
+    },
+    {
+      "at": "079AAB",
+      "width": 3,
+      "target": "08C8F6",
+      "use": "079AAA",
+      "meaning": "Four children."
+    },
+    {
+      "at": "079B04",
+      "width": 3,
+      "target": "08C861",
+      "use": "079B03",
+      "meaning": "Refresh with group zero."
+    },
+    {
+      "at": "079B0A",
+      "width": 3,
+      "target": "08C705",
+      "use": "079B09",
+      "meaning": "Distribute control."
+    },
+    {
+      "at": "079ADE",
+      "width": 3,
+      "target": "08C6DB",
+      "use": "079ADD",
+      "meaning": "Advance control."
+    },
+    {
+      "at": "08C7EE",
+      "width": 3,
+      "target": "00DA70",
+      "use": "08C7ED",
+      "meaning": "Select the pool."
+    },
+    {
+      "at": "08C858",
+      "width": 2,
+      "target": "08C8D1",
+      "use": "08C857",
+      "meaning": "Group cleanup.",
+      "bank": "08"
+    }
+  ],
+  "gaps": [
+    "Stage 00 event 72 at $29:D616 allocates type 3 ID $0E at (7296,864). In the CPU control the task byte clears on visit 4 and the owner assembles on 39. Without pressure the five role offsets are 0, 4, 14, 24 and 32 in a 40-byte vector. Five other actor reservations leave the final role allocated but omit all four children of its group. Releasing one before 39 restores them. Releasing one on 45 leaves only 32 bytes used through 121. The nominal activation evidence in XSharp 999a448e remains a separate control.",
+    "At six available small slots three failed groups leave offsets 0, 4, 4, 4 and 12 with 12 bytes used. On 43 one pixel of owner travel becomes three pixels at each of five repeated destinations, including an inactive slot. This is a controlled pressure result. Neither the preceding vector contents nor the number of reservations is inferred from play.",
+    "The eight group counts are 4, 4, 5, 5, 2, 4, 5 and 5. The first five allocate during assembly. The direct reader controls include the other three for byte-width verification. Refresh skips pool, ID, subtype and queue, replacing the attribute and both integer coordinates even for an inactive destination. A subsequent sequence write can replace the attributes again in the same visit.",
+    "The normal first command pair is consumed on 121. On 176 the owner tests before the roles write $08 then $0C to $1F53. The transition to action $16 is on 177. A later group order on 348 produces $20, $22, $23, $2B, $2F on 411. The owner switches to action six on 412. The test uses two ordered CPU walks per visit with a controlled player, camera, task delay and presentation drains. It does not reproduce displayed fields."
+  ],
+  "dataReads": [
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Family zero. Offset two leads to the group directory.",
+      "use": "08C7C6"
+    },
+    {
+      "at": "06A15D",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Eight offsets relative to $A15D.",
+      "use": "08C7CE",
+      "firstIndex": 2
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 0. Count 4, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 18
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 0 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 19
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 0 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 20,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 0 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 28
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 0 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 29,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 0 row 2. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 37
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 0 row 2. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 38,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 0 row 3. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 46
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 0 row 3. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 47,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 1. Count 4, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 55
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 1 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 56
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 1 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 57,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 1 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 65
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 1 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 66,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 1 row 2. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 74
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 1 row 2. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 75,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 1 row 3. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 83
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 1 row 3. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 84,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 2. Count 5, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 92
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 2 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 93
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 2 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 94,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 2 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 102
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 2 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 103,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 2 row 2. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 111
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 2 row 2. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 112,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 2 row 3. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 120
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 2 row 3. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 121,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 2 row 4. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 129
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 2 row 4. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 130,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 3. Count 5, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 138
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 3 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 139
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 3 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 140,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 3 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 148
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 3 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 149,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 3 row 2. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 157
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 3 row 2. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 158,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 3 row 3. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 166
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 3 row 3. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 167,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 3 row 4. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 175
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 3 row 4. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 176,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 4. Count 2, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 184
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 4 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 185
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 4 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 186,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 4 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 194
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 4 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 195,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 5. Count 4, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 203
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 5 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 204
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 5 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 205,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 5 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 213
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 5 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 214,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 5 row 2. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 222
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 5 row 2. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 223,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 5 row 3. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 231
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 5 row 3. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 232,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 6. Count 5, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 240
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 6 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 241
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 6 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 242,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 6 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 250
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 6 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 251,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 6 row 2. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 259
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 6 row 2. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 260,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 6 row 3. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 268
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 6 row 3. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 269,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 6 row 4. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 277
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 6 row 4. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 278,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 7. Count 5, high byte overlaps the first row.",
+      "use": "08C7D2",
+      "firstIndex": 286
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 7 row 0. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 287
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 7 row 0. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 288,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 7 row 1. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 296
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 7 row 1. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 297,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 7 row 2. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 305
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 7 row 2. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 306,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 7 row 3. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 314
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 7 row 3. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 315,
+      "advanceThrough": "08C831"
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Group 7 row 4. Pool selector. High byte is the following ID.",
+      "use": "08C7E5",
+      "firstIndex": 323
+    },
+    {
+      "at": "06A15D",
+      "count": 1,
+      "stride": 8,
+      "meaning": "Group 7 row 4. ID, subtype, attributes, queue and two relative coordinate words.",
+      "uses": [
+        "08C802",
+        "08C809",
+        "08C810",
+        "08C819",
+        "08C822",
+        "08C82D"
+      ],
+      "firstIndex": 324,
+      "advanceThrough": "08C831"
+    }
+  ]
+}

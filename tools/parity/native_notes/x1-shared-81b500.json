@@ -1,0 +1,372 @@
+{
+  "id": "x1-shared-81b500",
+  "game": "X1",
+  "title": "Two grid bolts, two proximity bolts and live damage on the fourth",
+  "summary": "X1 USA v1.0, $81:B500 at headerless file offset $00B500. The idle continuation after release reaches four attacks. The parent requests each at fifteen remaining. The fourth shares the pool with a second wave of goo and the third bolt. The third retires before the fourth lands for four HP.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-03.md",
+    "docs/parity/native-code/x1/x1-pool-f793-19.md",
+    "docs/parity/native-code/x1/x1-pool-f793-18.md",
+    "docs/parity/native-code/x1/x1-event-00.md",
+    "docs/parity/native-code/x1/x1-event-0d.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_slimer_anchor.py",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/SlimerProjectile.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "tools/parity/test_x1_slimer_goo.py"
+  ],
+  "blocks": [
+    {
+      "at": "84B152",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Near-player window followed by a grid check.",
+      "notes": {
+        "84B157": "Parent X minus player X.",
+        "84B15E": "Unsigned compare after adding twelve covers offsets −12 through +11.",
+        "84B167": "Select $0C for the near window.",
+        "84B16B": "Set thirty visits.",
+        "84B16F": "Compare masked HP with 24.",
+        "84B172": "Here HP remains 48."
+      }
+    },
+    {
+      "at": "84B89B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Masked HP test.",
+      "notes": {
+        "84B89F": "Carry set for 24 or more."
+      }
+    },
+    {
+      "at": "84B176",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Grid mask.",
+      "notes": {
+        "84B176": "Keep $1F from X.",
+        "84B17C": "The player byte is nonnegative here."
+      }
+    },
+    {
+      "at": "84B183",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Aligned positions take precedence.",
+      "notes": {
+        "84B185": "Mask the low X byte.",
+        "84B18C": "On a multiple of 32 use $0E.",
+        "84B190": "Same thirty-visit count."
+      }
+    },
+    {
+      "at": "84B193",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Near countdown and remaining sequence.",
+      "notes": {
+        "84B193": "Decrement before the test.",
+        "84B197": "Only this expiry consumes the extra count."
+      }
+    },
+    {
+      "at": "84B1A2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Near request.",
+      "notes": {
+        "84B1A8": "Allocate on fifteen.",
+        "84B1B0": "Toggle bit six."
+      }
+    },
+    {
+      "at": "84B1B4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Grid request.",
+      "notes": {
+        "84B1B6": "Return to motion at zero.",
+        "84B1BE": "Allocate on fifteen.",
+        "84B1C6": "Same bit toggle."
+      }
+    },
+    {
+      "at": "84B1CA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume motion.",
+      "notes": {
+        "84B1CC": "Action $0A.",
+        "84B1D4": "Restore $42."
+      }
+    },
+    {
+      "at": "84B5E4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile.",
+      "notes": {
+        "84B5E4": "Returns X sixteen bits wide."
+      }
+    },
+    {
+      "at": "84B5E8",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Successful request.",
+      "notes": {
+        "84B5EA": "Enable one slot.",
+        "84B5EF": "Projectile $18.",
+        "84B5F9": "Parent Y plus 35.",
+        "84B5FE": "Parent X without an offset."
+      }
+    },
+    {
+      "at": "81B49C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "First bolt dispatch.",
+      "notes": {
+        "81B4A2": "Clear the inhibit byte.",
+        "81B4B4": "Damage four.",
+        "81B4BE": "Set $61.",
+        "81B4C5": "Here bit six is clear, leaving selector two."
+      }
+    },
+    {
+      "at": "81B4C9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set once and advance on every dispatch.",
+      "notes": {
+        "81B4C9": "Use selector two.",
+        "81B4D3": "First advance is immediate.",
+        "81B4D9": "Sign clear continues.",
+        "81B4DB": "Retire on the terminal flag without a collision attempt."
+      }
+    },
+    {
+      "at": "81B4DF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Later flags.",
+      "notes": {
+        "81B4E3": "Inhibit player contact when bit six is set.",
+        "81B4E8": "Keep the existing Y in this room."
+      }
+    },
+    {
+      "at": "81B4F5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Contact row and common tail.",
+      "notes": {
+        "81B4F9": "Take six bits as a byte offset.",
+        "81B500": "Store the current descriptor.",
+        "81B508": "Call the collision service even after posting the inhibit byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Parent action.",
+      "refs": [
+        "84B167",
+        "84B18C",
+        "84B1CC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Parent countdown.",
+      "refs": [
+        "84B16B",
+        "84B190",
+        "84B193",
+        "84B1A2",
+        "84B1B4",
+        "84B1B8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Parent HP.",
+      "refs": [
+        "84B89B"
+      ]
+    },
+    {
+      "base": "Bolt",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current flags.",
+      "refs": [
+        "81B4D7",
+        "81B4F7"
+      ]
+    },
+    {
+      "base": "Bolt",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current contact descriptor.",
+      "refs": [
+        "81B500"
+      ]
+    },
+    {
+      "base": "Bolt",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage.",
+      "refs": [
+        "81B4B4"
+      ]
+    },
+    {
+      "base": "Bolt",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Inhibit byte.",
+      "refs": [
+        "81B4A2",
+        "81B4E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X.",
+      "refs": [
+        "84B157"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Room control byte.",
+      "refs": [
+        "84B1B0",
+        "84B1C6",
+        "84B1D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Stage state.",
+      "refs": [
+        "81B4C2",
+        "81B4E5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84B170",
+      "width": 2,
+      "bank": "84",
+      "target": "84B89B",
+      "use": "84B16F",
+      "meaning": "HP test."
+    },
+    {
+      "at": "84B1A9",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5E4",
+      "use": "84B1A8",
+      "meaning": "Near request."
+    },
+    {
+      "at": "84B1BF",
+      "width": 2,
+      "bank": "84",
+      "target": "84B5E4",
+      "use": "84B1BE",
+      "meaning": "Grid request."
+    },
+    {
+      "at": "84B5E5",
+      "width": 3,
+      "target": "828358",
+      "use": "84B5E4",
+      "meaning": "Search projectile slots."
+    },
+    {
+      "at": "81B4CA",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B4C9",
+      "meaning": "Select."
+    },
+    {
+      "at": "81B4D4",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B4D3",
+      "meaning": "Advance."
+    },
+    {
+      "at": "81B4DC",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81B4DB",
+      "meaning": "Retire."
+    },
+    {
+      "at": "81B505",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81B504",
+      "meaning": "Submission."
+    },
+    {
+      "at": "81B509",
+      "width": 3,
+      "target": "849B03",
+      "use": "81B508",
+      "meaning": "Player collision checks."
+    }
+  ],
+  "gaps": [
+    "Stage 06, checkpoint zero. Use the foreground and READY sequence from test_x1_chameleon_axemax and right through visit 215. Run the reset seed store and align once on the upper corridor at (2846,591), camera (2718,512) with horizontal bounds 0 and 2816 and vertical bounds 512. Only raw input and queue consumption follow. Visit numbers count scheduler calls. The route to that starting alignment, cartridge checks, device responses, interrupts and presentation remain outside the probes.",
+    "Use right through 333, down through 425, left through 523, right through 727 and no input through 747. The shared action and facing windows keep WRAM. Fall entry stops at $81:8526 and a separate suffix starts at $81:8542 with the CPU return stack intact. This occurs on visits 223, 268, 313, 418, 514 and 537 during the approach.",
+    "Real overlap stops before $84:9D07. Continue independently at $84:9D23 with the same WRAM and CPU return stack. No device read or counter update is supplied. The scheduler tests only the sign of $1F9F. Two increments from zero would still leave this clear. The suffix checks that no other reader consults that counter. Later observations are conditional on these windows.",
+    "Alternate right and left from 748 through 767. Hold jump from 756. Add shot on 748, 756 and 765. Keep left on 768 and 769, then resume alternating from 770 through 792. An additional fall-entry suffix is used on 758.",
+    "Release all buttons after visit 792. The grid requests on 925 and 987 create bolts at X 3168 and 3136. The close requests on 1036 and 1067 give X 3117 and 3116. All have Y 867. The first three use $1428. The goo wave on 1006 uses $1468 through $1528. The fourth bolt therefore uses $1568 before $1428 retires.",
+    "Age counts dispatches after creation. Ages one through nine use offsets 0, 4, 8 through 32 from $C2D9. Ages ten through 33 use flags and inhibit $40, descriptor $C2D9 and unchanged coordinates. Age 34 retires. At visit 1070 the third retires before the fourth reaches the overlap boundary with $C2E1 and damage four. In the continuation the player at (3106,943) enters action fourteen with twelve HP. On 1101 the fourth retires and the player is idle at (3095,943).",
+    "A04 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. SlimerProjectile.BoltBox indexes by (flags & 63) / 4 and OnThink checks the end and dissipation flags. The timing here is for the normal room. The outage variant, low HP, allocation failure, rendered appearance and managed collision timing remain outside this run."
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "id": "x1-shared-84ab9f",
+  "game": "X1",
+  "title": "Stage 05 rider carry with an inherited subpixel",
+  "summary": "X1 USA v1.0, $84:AB9F at headerless file offset $022B9F. On top contact call zero the support stays in phase two. The next visit arms the timer, then sixteen decrements leave the position untouched. All three supports gain the same 64 subpixels on visit 18. Only the one beginning with a fractional $DC also moves the supported player by one integer pixel on that first step.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f336-10.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_stage_admission.py",
+    "tools/parity/test_x1_airport_rearm.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D344",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh both integer snapshots on each dispatch.",
+      "notes": {
+        "80D348": "Prior integer X.",
+        "80D34C": "Prior integer Y, with no fractional byte.",
+        "80D354": "The admitted ID is $10.",
+        "80D358": "Use byte index $20 in the family-zero table."
+      }
+    },
+    {
+      "at": "80F3AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the support controller.",
+      "notes": {
+        "80F3AC": "The direct page remains at the slot.",
+        "80F3B0": "Both admission outcomes return here."
+      }
+    },
+    {
+      "at": "87EE82",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select one local state before installing the rider rectangle.",
+      "notes": {
+        "87EE84": "Choose zero, two or four.",
+        "87EE8C": "Set $DB46 before the support test."
+      }
+    },
+    {
+      "at": "87EEE3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Use the old rider value to decide when to start the delay.",
+      "notes": {
+        "87EEE7": "The top edge sets this byte on call zero, after the waiting routine.",
+        "87EEE9": "The global trigger stays zero in these controls.",
+        "87EEEC": "Take this branch on call zero. Fall through on call one.",
+        "87EEF0": "Enter phase four.",
+        "87EEFC": "Reset upward speed even when the previous owner left a rate.",
+        "87EF02": "Acceleration 64 subpixels.",
+        "87EF06": "The first decrement waits for the next visit."
+      }
+    },
+    {
+      "at": "87EF09",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement on visits 2 through 17.",
+      "notes": {
+        "87EF0F": "A zero count on entry selects motion.",
+        "87EF11": "The last decrement still returns without acceleration."
+      }
+    },
+    {
+      "at": "87EF14",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move on visits 18 through 47.",
+      "notes": {
+        "87EF14": "After n steps the upward rate is minus 64n and the Y gain is 32n(n+1) subpixels."
+      }
+    },
+    {
+      "at": "84AB77",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Use the previous latch for transport, then clear it for the current test.",
+      "notes": {
+        "84AB7C": "No previous rider on the first overlap.",
+        "84AB84": "The old or current player flag can suppress a second carry.",
+        "84AB86": "A set bit two bypasses both coordinate stores.",
+        "84AB99": "Subtract old integer Y from current integer Y.",
+        "84AB9F": "At step one, player Y becomes 266 on the first support and remains 249 on the other two.",
+        "84ABA4": "Clear the support latch even after a carry.",
+        "84ABAB": "A set player bit six can skip the fresh contact test.",
+        "84ABB2": "Use the current player rectangle.",
+        "84ABB6": "The initial Y one pixel above the contact interval misses."
+      }
+    },
+    {
+      "at": "84ABB8",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Equal penetrations choose the vertical response.",
+      "notes": {
+        "84ABC0": "At X minus 30 and Y minus 23 the two inclusive overlaps equal one.",
+        "84ABC7": "Only the upper face corrects Y.",
+        "84ABC9": "A single inclusive pixel leaves zero displacement.",
+        "84ABCF": "Cap the upward correction at eight.",
+        "84ABD6": "Write integer Y before setting the new contact flag."
+      }
+    },
+    {
+      "at": "84ABEE",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the top contact for the next dispatch.",
+      "notes": {
+        "84ABF0": "The next waiting call can see this one.",
+        "84ABF4": "Set mask four in the player record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Delay after the trigger.",
+      "refs": [
+        "87EF06",
+        "87EF0D",
+        "87EF11"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity.",
+      "refs": [
+        "87EEFC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Prior integer position Y.",
+      "refs": [
+        "80D34C",
+        "84AB99"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Old contact before $84:ABA4 and new at $84:ABF0.",
+      "refs": [
+        "87EEE7",
+        "84AB7A",
+        "84ABA4",
+        "84ABF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y before and after carry.",
+      "refs": [
+        "84AB9C",
+        "84AB9F",
+        "84ABD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD3",
+      "size": 2,
+      "meaning": "Two player contact bytes. Test their combined bit two.",
+      "refs": [
+        "84AB7E",
+        "84AB81",
+        "84ABF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Stage trigger.",
+      "refs": [
+        "87EEE9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3AD",
+      "width": 3,
+      "target": "87EE82",
+      "use": "80F3AC",
+      "meaning": "Support controller."
+    },
+    {
+      "at": "87EEE4",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87EEE3",
+      "meaning": "Waiting update."
+    },
+    {
+      "at": "87EEF5",
+      "width": 3,
+      "target": "848F07",
+      "use": "87EEF4",
+      "meaning": "Start the descent sequence."
+    },
+    {
+      "at": "87EF0A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87EF09",
+      "meaning": "Advance the descent sequence."
+    },
+    {
+      "at": "87EF15",
+      "width": 3,
+      "target": "8281E8",
+      "use": "87EF14",
+      "meaning": "Integrate the new velocity."
+    },
+    {
+      "at": "84ABB3",
+      "width": 3,
+      "target": "849C0E",
+      "use": "84ABB2",
+      "meaning": "Compute overlap."
+    },
+    {
+      "at": "80F356",
+      "width": 2,
+      "bank": "80",
+      "target": "80F3AC",
+      "use": "80D358",
+      "meaning": "Selector $10 bridge."
+    },
+    {
+      "at": "87EEAB",
+      "width": 2,
+      "bank": "87",
+      "target": "87EEB1",
+      "use": "87EE84",
+      "meaning": "Initial entry."
+    },
+    {
+      "at": "87EEAD",
+      "width": 2,
+      "bank": "87",
+      "target": "87EEE3",
+      "use": "87EE84",
+      "meaning": "Wait for a rider or global trigger."
+    },
+    {
+      "at": "87EEAF",
+      "width": 2,
+      "bank": "87",
+      "target": "87EF09",
+      "use": "87EE84",
+      "meaning": "Delay and gravity."
+    }
+  ],
+  "gaps": [
+    "A16. Controlled stage 05 camera samples. Build the placement table and run the rightward scanner, then dispatch $1628 through $80:D344. Test each record separately. The placement state, support rectangle, actor snapshot, rider byte, position integrator and rearm stores are real. Player input, terrain, other actors and the outer scheduler are absent.",
+    "Number the first measured top contact zero. The player stays on the edge with the two player contact bytes reset between calls. The CPU transports this player on visits 1 through 47, even on the last visit when the attachment is released. A separate takeoff control starts the first falling step with a previous rider. Put the player at X 5451 plus 96 subpixels and Y 260 plus 188. With the two contact masks clear, $84:AB9F carries the player to 261 plus 188 before clearing the old rider. It does so with upward speed $0513, a downward speed and even the early contact-skip bit. Bit two in either contact byte suppresses the carry.",
+    "Source comparison against XSharp 999a448e642383ac27becbd99b747a622864db12. XSharp.Objects.X1/X1FallingPlatform.cs also checks the old contact, delays for sixteen visits, accelerates by 64 subpixels and carries the integer displacement. XSharp.Tests/X1AirportRoutesTests.cs measures the first four steps after moving the player away. This control keeps a rider through the retention limit. On takeoff the check at line 85 excludes a negative managed Y velocity. An isolated .NET 9 X1Strict control used phase four, delay zero, previous contact DOWN, camera (5323,137), the observed fractional positions and 13 player HP. At Y velocity minus 1299 divided by 256, it leaves the player at Y 260 plus 188 subpixels. The controls at zero and plus one quarter both reach 261 plus 188. The managed observation stops at the missing presentation dependency on line 99 after movement. No full game update was measured."
+  ]
+}

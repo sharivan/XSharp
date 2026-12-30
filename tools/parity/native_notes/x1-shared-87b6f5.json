@@ -1,0 +1,471 @@
+{
+  "id": "x1-shared-87b6f5",
+  "game": "X1",
+  "title": "Two clocks retire the airport panes before the last map change",
+  "summary": "X1 USA v1.0, $87:B6F5 at headerless file offset $03B6F5. A15, stage 05. The left and right endpoints accept a fresh pellet at distances through 12 by 52. Defeating the linked guard starts two separate tracks. Number the first controller call after the defeat zero. The projectile checks end on 48. The last terrain changes occur seven calls later.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-41.md",
+    "docs/parity/native-code/x1/x1-pool-f793-0e.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/native_x1_cave.py",
+    "tools/parity/test_x1_airport_glass.py"
+  ],
+  "blocks": [
+    {
+      "at": "87B560",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Each waiting endpoint tests the camera before either flag.",
+      "notes": {
+        "87B560": "Use the current position of the endpoint.",
+        "87B564": "Both original marker controls stay in range."
+      }
+    },
+    {
+      "at": "87B56A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "The side flag preempts the weapon test.",
+      "notes": {
+        "87B56C": "Use the two separate flags for the placements at X 1416 and 1912.",
+        "87B56F": "After the controller has run on 48, retire without touching a fresh pellet.",
+        "87B571": "At 47 this scan still sees the pellet at distance 12 from either side.",
+        "87B575": "The successful contact leaves $81 at +$27. One point of damage is enough to open the side.",
+        "87B57E": "Choose the width-one program coordinate for this side.",
+        "87B589": "Initial Y is 560 for all six vertical cells.",
+        "87B590": "This path updates the map before setting its own flag.",
+        "87B596": "Failure to reserve a small record does not suppress retirement.",
+        "87B59B": "An early shot sets only its own side.",
+        "87B59E": "Both paths end with the placement still claimed."
+      }
+    },
+    {
+      "at": "87B5A2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Marker 44 attempts a linked child only on its first visit.",
+      "notes": {
+        "87B5A6": "Become initialized even when the regular pool is full.",
+        "87B5AC": "First slot after $0E68 is $0EA8 in the free control."
+      }
+    },
+    {
+      "at": "87B675",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call the regular allocator from byte mode.",
+      "notes": {
+        "87B675": "Both outcomes return M8 and X16."
+      }
+    },
+    {
+      "at": "87B679",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "The child address stays a word throughout setup.",
+      "notes": {
+        "87B679": "The full-pool path reaches $B69C with M8. Success reaches it with M16.",
+        "87B680": "Select guard $29.",
+        "87B685": "The linked subtype is $80.",
+        "87B688": "Save the full register. The high byte is $0E.",
+        "87B68E": "Signed offset minus six puts the guard at Y 626.",
+        "87B699": "The guard itself has no placement pointer.",
+        "87B69C": "Restore byte registers on both paths."
+      }
+    },
+    {
+      "at": "87B5B0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A null link skips the parent camera test.",
+      "notes": {
+        "87B5B4": "The first failed claim and the post-defeat controller both take this branch.",
+        "87B5B6": "The active link still applies the earlier scroll gate."
+      }
+    },
+    {
+      "at": "82D9F5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The guard receives sixteen contacts ten selected visits apart.",
+      "notes": {
+        "82D9F5": "Each fresh shot is initialized at a controlled distance of 15 pixels.",
+        "82D9F9": "The first contact is on visit 4 after the controller initialized the guard.",
+        "82D9FD": "Mask bit seven before comparing health to zero.",
+        "82D9FF": "The first fifteen leave a positive remainder.",
+        "82DA01": "The sixteenth on 154 leaves exactly $80 at +$27.",
+        "82DA0B": "Release the record after the defeat calls. The parent has already run on this visit."
+      }
+    },
+    {
+      "at": "87B5C3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Effect dispatch precedes the independent map dispatch.",
+      "notes": {
+        "87B5C3": "On 155 the controller detects the guard loss. Count this call as zero for the two tracks.",
+        "87B5C8": "The effect side reaches the endpoint case on 48.",
+        "87B5CD": "The map side still has seven further visits before the last pair."
+      }
+    },
+    {
+      "at": "87B7CF",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The guard death byte is checked before identity.",
+      "notes": {
+        "87B7D1": "Read the near pointer with X16.",
+        "87B7D3": "A null link never starts this transition.",
+        "87B7DA": "The measured zero-HP result takes this branch.",
+        "87B7E5": "Arm the effect track.",
+        "87B7E7": "Arm the map track separately.",
+        "87B7EB": "Eight becomes seven on this same call.",
+        "87B7EF": "The vacant child slot can now be used by either endpoint."
+      }
+    },
+    {
+      "at": "87B5DC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Controller call zero initializes the first six-visit interval.",
+      "notes": {
+        "87B5E0": "Start the outward step at zero.",
+        "87B5E4": "The first predecrement occurs on call one."
+      }
+    },
+    {
+      "at": "87B5E9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Every sixth call dispatches the old effect index.",
+      "notes": {
+        "87B5EB": "Calls 5, 11 and 47 still have one visit remaining.",
+        "87B5F1": "Step seven runs on call 48.",
+        "87B5F4": "Count the completed step even on a full pool.",
+        "87B5FC": "Disable only the effect path."
+      }
+    },
+    {
+      "at": "87B6EA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step seven changes the two flags independently.",
+      "notes": {
+        "87B6EE": "Steps zero through six handle intermediate positions.",
+        "87B6F3": "An earlier left shot skips the left increment.",
+        "87B6F5": "Without a prior shot, disable left contact before attempting the small allocation.",
+        "87B6FD": "Read the other side even after a failed attempt.",
+        "87B700": "An earlier right shot returns without incrementing it again.",
+        "87B702": "Disable right contact before the second attempt.",
+        "87B707": "The helper returns to the common effect counter."
+      }
+    },
+    {
+      "at": "87B69F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a small record after selecting a side.",
+      "notes": {
+        "87B6A5": "As with the regular allocator, return with a full-width slot index."
+      }
+    },
+    {
+      "at": "87B6A9",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Only successful attempts activate a record.",
+      "notes": {
+        "87B6A9": "Both flags are set even when all 31 slots are occupied.",
+        "87B6AB": "Store through the 16-bit slot pointer."
+      }
+    },
+    {
+      "at": "87B5FF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Center map step on call seven.",
+      "notes": {
+        "87B5FF": "This is also the first map instruction on call zero.",
+        "87B605": "Future calls select the paired map track.",
+        "87B609": "Request the next update after six visits.",
+        "87B620": "Write two columns at the center before any pair.",
+        "87B626": "Tail-call the separate camera request."
+      }
+    },
+    {
+      "at": "87B62A",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Paired map updates run from 13 to 55 in steps of six.",
+      "notes": {
+        "87B62C": "The timer is one on call 48. No map cell changes during the endpoint flag writes.",
+        "87B638": "Read one of eight left coordinates.",
+        "87B649": "A word accumulator survives the first program call.",
+        "87B651": "The final right coordinate is not symmetric about the center program origin.",
+        "87B662": "Apply the second program even if the first endpoint was broken earlier.",
+        "87B668": "Count a pair after both calls.",
+        "87B66E": "At 49 only seven pairs are complete.",
+        "87B670": "At 55 all twelve endpoint cells have changed collision from $3B to zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Effect track dispatch offset.",
+      "refs": [
+        "87B5C6",
+        "87B7E5",
+        "87B5FC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Map track dispatch offset.",
+      "refs": [
+        "87B5CB",
+        "87B7E7",
+        "87B605"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Map delay.",
+      "refs": [
+        "87B7EB",
+        "87B5FF",
+        "87B609",
+        "87B62A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Guard pointer. Zero after controller call zero.",
+      "refs": [
+        "87B688",
+        "87B7D1",
+        "87B7ED"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Number of completed map pairs.",
+      "refs": [
+        "87B60B",
+        "87B668"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Effect delay.",
+      "refs": [
+        "87B5E4",
+        "87B5E9",
+        "87B5EF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Number of completed outward steps.",
+      "refs": [
+        "87B5E0",
+        "87B5F4",
+        "87B6EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 2,
+      "meaning": "Once-only contact flags, left then right.",
+      "refs": [
+        "87B56C",
+        "87B59B",
+        "87B6F5",
+        "87B702"
+      ]
+    },
+    {
+      "base": "Guard direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Guard HP and touch bit.",
+      "refs": [
+        "82D9FB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87B572",
+      "width": 3,
+      "target": "849B43",
+      "use": "87B571",
+      "meaning": "Shared weapon check on the endpoint."
+    },
+    {
+      "at": "82D9F6",
+      "width": 3,
+      "target": "849B43",
+      "use": "82D9F5",
+      "meaning": "Same check for the linked guard."
+    },
+    {
+      "at": "87B591",
+      "width": 3,
+      "target": "848011",
+      "use": "87B590",
+      "meaning": "Apply the endpoint map program."
+    },
+    {
+      "at": "87B59F",
+      "width": 3,
+      "target": "828398",
+      "use": "87B59E",
+      "meaning": "Retire the endpoint without releasing its placement."
+    },
+    {
+      "at": "87B5AD",
+      "width": 2,
+      "bank": "87",
+      "target": "87B675",
+      "use": "87B5AC",
+      "meaning": "Only one guard attempt."
+    },
+    {
+      "at": "87B676",
+      "width": 3,
+      "target": "828321",
+      "use": "87B675",
+      "meaning": "Allocate a regular slot."
+    },
+    {
+      "at": "87B5C4",
+      "width": 2,
+      "bank": "87",
+      "target": "87B7CF",
+      "use": "87B5C3",
+      "meaning": "Check for guard loss before both tracks."
+    },
+    {
+      "at": "87B5F2",
+      "width": 2,
+      "bank": "87",
+      "target": "87B6EA",
+      "use": "87B5F1",
+      "meaning": "Dispatch by the old effect index."
+    },
+    {
+      "at": "87B6FB",
+      "width": 2,
+      "bank": "87",
+      "target": "87B69F",
+      "use": "87B6FA",
+      "meaning": "Attempt the left effect."
+    },
+    {
+      "at": "87B708",
+      "width": 2,
+      "bank": "87",
+      "target": "87B69F",
+      "use": "87B707",
+      "meaning": "Attempt the right effect."
+    },
+    {
+      "at": "87B6A6",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87B6A5",
+      "meaning": "Allocate a small record."
+    },
+    {
+      "at": "87B621",
+      "width": 3,
+      "target": "848011",
+      "use": "87B620",
+      "meaning": "Center map change."
+    },
+    {
+      "at": "87B64A",
+      "width": 3,
+      "target": "848011",
+      "use": "87B649",
+      "meaning": "Left map program."
+    },
+    {
+      "at": "87B663",
+      "width": 3,
+      "target": "848011",
+      "use": "87B662",
+      "meaning": "Right map program."
+    },
+    {
+      "at": "87B5D2",
+      "width": 2,
+      "bank": "87",
+      "target": "87B5DC",
+      "use": "87B5C8",
+      "meaning": "Initialize effects."
+    },
+    {
+      "at": "87B5D4",
+      "width": 2,
+      "bank": "87",
+      "target": "87B5E9",
+      "use": "87B5C8",
+      "meaning": "Advance outward steps."
+    },
+    {
+      "at": "87B5D8",
+      "width": 2,
+      "bank": "87",
+      "target": "87B5FF",
+      "use": "87B5CD",
+      "meaning": "Advance the center timer."
+    },
+    {
+      "at": "87B5DA",
+      "width": 2,
+      "bank": "87",
+      "target": "87B62A",
+      "use": "87B5CD",
+      "meaning": "Advance map pairs."
+    }
+  ],
+  "gaps": [
+    "The tests use controlled marker scans, fresh pellets, camera samples and isolated actor visits. The linked guard starts at its original HP. No player approach, full weapon flight, concurrent effect processing, interrupts or display timing.",
+    "At XSharp revision 999a448e642383ac27becbd99b747a622864db12, XSharp.Objects.X1/X1AirportGlass.cs marks the endpoints after applying the eighth pair. In an isolated .NET 9 test of both sides at delays corresponding to calls 48 and 54, each endpoint accepts damage from two HP to one before the first map program read. The CPU stops testing the projectile on 48."
+  ]
+}

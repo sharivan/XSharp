@@ -1,0 +1,363 @@
+{
+  "id": "x1-shared-87c44a",
+  "game": "X1",
+  "title": "Sky Claw patrol bounds and a dive from marker nine",
+  "summary": "X1 USA v1.0, $87:C44A at headerless file offset $03C44A. The scanner claims a regular $49 in the first body slot. Two reversals cancel their own last step. A player waiting at X 389 eventually satisfies the signed patrol test at the left edge. A final horizontal step still occurs before the dive.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-sky-claw.md",
+    "docs/parity/native-code/x1/x1-shared-87c6b1.md",
+    "docs/parity/native-code/x1/x1-shared-87c646.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs",
+    "tools/parity/test_x1_sky_claw_capture.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body at $0E68, DBR=$86.",
+      "notes": {
+        "87C389": "Even phase offsets select the constructor, update and death entries."
+      }
+    },
+    {
+      "at": "87C392",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Constructor on visit 316.",
+      "notes": {
+        "87C398": "Take the in-range path."
+      }
+    },
+    {
+      "at": "87C39E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Install contact and remember the two anchor bytes.",
+      "notes": {
+        "87C3A8": "Contact damage two.",
+        "87C3AC": "Two hit points.",
+        "87C3B6": "Anchor low byte $AF already has bit zero set.",
+        "87C3BE": "Parameter zero is the regular variant."
+      }
+    },
+    {
+      "at": "87C3C4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Complete constructor.",
+      "notes": {
+        "87C3C4": "Return before movement."
+      }
+    },
+    {
+      "at": "87C3C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return from initialization. Re-enter the update on the next visit.",
+      "notes": {
+        "87C3C5": "Keep the actor inside its update window."
+      }
+    },
+    {
+      "at": "87C3CF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The phase handler precedes the ordinary contact passes.",
+      "notes": {
+        "87C3D7": "Offset zero during patrol, two for dive and four after acceptance.",
+        "87C3E2": "Check weapon contact with $D2F1."
+      }
+    },
+    {
+      "at": "87C3F4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary body contact.",
+      "notes": {
+        "87C3FC": "Restore $D2E8 before the common service.",
+        "87C400": "Update visibility."
+      }
+    },
+    {
+      "at": "87C40C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Patrol table.",
+      "notes": {
+        "87C40E": "Initialize once, then compare on each pass."
+      }
+    },
+    {
+      "at": "87C417",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select the horizontal sign with word indices.",
+      "notes": {
+        "87C425": "The target is initially to the left. After recovery it is to the right.",
+        "87C42A": "Signed speeds in units of 1/256 pixel per visit.",
+        "87C434": "The selection itself does not move the body."
+      }
+    },
+    {
+      "at": "87C435",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select a dive before movement.",
+      "notes": {
+        "87C43B": "Integer player X minus integer body X.",
+        "87C441": "Adding four maps −4 through +3 to unsigned values below eight.",
+        "87C44A": "Commit phase two and reset its subphase.",
+        "87C44E": "Step and advance the sequence even on a change of phase.",
+        "87C451": "Bound that result."
+      }
+    },
+    {
+      "at": "87C5FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Step shared with carry.",
+      "notes": {
+        "87C5FF": "Integrate the signed horizontal rate."
+      }
+    },
+    {
+      "at": "87C6DD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Integer distance from the saved anchor.",
+      "notes": {
+        "87C6E4": "Negate negative differences.",
+        "87C6EA": "Allow up to 63 pixels.",
+        "87C6F5": "Save the opposite rate.",
+        "87C6F7": "Move back by one step immediately."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body update index.",
+      "refs": [
+        "87C387"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase.",
+      "refs": [
+        "87C3D5",
+        "87C44A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Subphase.",
+      "refs": [
+        "87C40C",
+        "87C419",
+        "87C44C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal origin, integer part.",
+      "refs": [
+        "87C3B4",
+        "87C3B8",
+        "87C423",
+        "87C43B",
+        "87C6DF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Integer patrol anchor.",
+      "refs": [
+        "87C3B6",
+        "87C3BA",
+        "87C6E2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate.",
+      "refs": [
+        "87C42A",
+        "87C6EF",
+        "87C6F5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "87C420",
+        "87C437"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C38C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C392",
+      "use": "87C389",
+      "meaning": "Constructor."
+    },
+    {
+      "at": "87C38E",
+      "width": 2,
+      "bank": "87",
+      "target": "87C3C5",
+      "use": "87C389",
+      "meaning": "Update."
+    },
+    {
+      "at": "87C390",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5D9",
+      "use": "87C389",
+      "meaning": "Retirement."
+    },
+    {
+      "at": "87C404",
+      "width": 2,
+      "bank": "87",
+      "target": "87C40C",
+      "use": "87C3D7",
+      "meaning": "Patrol."
+    },
+    {
+      "at": "87C406",
+      "width": 2,
+      "bank": "87",
+      "target": "87C462",
+      "use": "87C3D7",
+      "meaning": "Dive."
+    },
+    {
+      "at": "87C408",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4D1",
+      "use": "87C3D7",
+      "meaning": "Capture."
+    },
+    {
+      "at": "87C411",
+      "width": 2,
+      "bank": "87",
+      "target": "87C417",
+      "use": "87C40E",
+      "meaning": "Sign."
+    },
+    {
+      "at": "87C413",
+      "width": 2,
+      "bank": "87",
+      "target": "87C435",
+      "use": "87C40E",
+      "meaning": "Approach."
+    },
+    {
+      "at": "87C3E3",
+      "width": 3,
+      "target": "849B43",
+      "use": "87C3E2",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "87C3FD",
+      "width": 3,
+      "target": "849B03",
+      "use": "87C3FC",
+      "meaning": "Body contact."
+    },
+    {
+      "at": "87C401",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87C400",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "87C44F",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5FF",
+      "use": "87C44E",
+      "meaning": "Patrol movement."
+    },
+    {
+      "at": "87C452",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6DD",
+      "use": "87C451",
+      "meaning": "Distance limit."
+    },
+    {
+      "at": "87C600",
+      "width": 3,
+      "target": "82823E",
+      "use": "87C5FF",
+      "meaning": "Horizontal integration."
+    },
+    {
+      "at": "87C604",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C603",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "87C6F8",
+      "width": 3,
+      "target": "82823E",
+      "use": "87C6F7",
+      "meaning": "Undo the crossing."
+    }
+  ],
+  "gaps": [
+    "Stage 05, checkpoint zero. Use the original foreground, scanner, READY sequence and separate player windows from test_x1_chameleon_axemax. Supply right on visits 175 through 383, then release. No position, enemy, facing or capture setup. The action and suffix share WRAM. The intervening cartridge check, external feedback, interrupts, device services and presentation are outside the probes. Visit numbers count scheduler calls.",
+    "From visit 314 to 315 camera left moves from 159 to 161 and player X from 287 to 289. The scanner claims marker 9 ($FA2F) at (431,1624). Visit 316 initializes it. Visit 317 picks −384. Visit 318 first moves. On visits 360 and 445 the reversal leaves X at 368 and 494 respectively, unchanged from the preceding visit.",
+    "Visit 512 ends at X 393.5. Visit 513 compares 389 to 393, enters the dive and ends at X 392. The other parameter variants and camera retirement paths remain open in this approach.",
+    "A05 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. X1SkyClawControl.Patrol and BoundX use the same threshold and cancellation order."
+  ]
+}

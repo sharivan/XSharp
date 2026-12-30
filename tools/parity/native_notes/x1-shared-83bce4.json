@@ -1,0 +1,234 @@
+{
+  "id": "x1-shared-83bce4",
+  "game": "X1",
+  "title": "Two cave rocks settle at different floor heights in one approach",
+  "summary": "X1 USA v1.0, $83:BCE4 at headerless file offset $01BCE4. Two concurrently active rocks start 30 visits apart at the same Y. The first rebounds at 728 and the second at 712. Both solidify before the scanner shot, with distinct velocities and post-rebound durations.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/native_x1_cave.py",
+    "tools/parity/test_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_path.py"
+  ],
+  "blocks": [
+    {
+      "at": "83BC76",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Entry for accepted rocks.",
+      "notes": {
+        "83BC7A": "Probe nine pixels above the center.",
+        "83BC82": "Both initial probes here reach the ceiling test."
+      }
+    },
+    {
+      "at": "83BC92",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the ceiling.",
+      "notes": {
+        "83BC94": "Both samples differ from $34."
+      }
+    },
+    {
+      "at": "83BC9A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the falling constants.",
+      "notes": {
+        "83BC9C": "Up-positive decrement 64."
+      }
+    },
+    {
+      "at": "83BCA6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two waits on the script flag.",
+      "notes": {
+        "83BCAC": "Wait while zero.",
+        "83BCB0": "Change to four after sixteen visits.",
+        "83BCB7": "Velocity −512, without changing Y yet.",
+        "83BCBB": "Clear old bounce count in the reused slot."
+      }
+    },
+    {
+      "at": "83BCBF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a landing and decide between rebound and map placement.",
+      "notes": {
+        "83BCC3": "Integrate movement.",
+        "83BCC7": "Resolve the actual foreground.",
+        "83BCCF": "Only floor contact tests the bounce.",
+        "83BCD8": "Negate the incoming word before shifting twice.",
+        "83BCDD": "The first landing always rebounds.",
+        "83BCE2": "Later rebound below 256 selects the map edit.",
+        "83BCE4": "496 on 1680 and 464 on 1708.",
+        "83BCE6": "Track an actual bounce."
+      }
+    },
+    {
+      "at": "83BCEC",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Both second landings.",
+      "notes": {
+        "83BCF1": "Install map index $0227.",
+        "83BCF6": "Final rock X.",
+        "83BCFB": "Final rock Y.",
+        "83BD00": "Write the backing cell.",
+        "83BD04": "Queue the visible update.",
+        "83BD08": "Free the slot."
+      }
+    },
+    {
+      "at": "83BD0C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Continue if still airborne or rebounding.",
+      "notes": {
+        "83BD11": "Test the player.",
+        "83BD17": "Miss on this path."
+      }
+    },
+    {
+      "at": "83BD3E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Other possible removal conditions.",
+      "notes": {
+        "83BD3E": "Weapon test.",
+        "83BD44": "Separate Crag Man overlap.",
+        "83BD49": "Camera bounds."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Falling phase.",
+      "refs": [
+        "83BCB0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity.",
+      "refs": [
+        "83BCB7",
+        "83BCD3",
+        "83BCE4"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical decrement.",
+      "refs": [
+        "83BC9C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bounce count. The phase transition clears it.",
+      "refs": [
+        "83BCBB",
+        "83BCDB",
+        "83BCE6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83BC7D",
+      "width": 3,
+      "target": "8490A0",
+      "use": "83BC7C",
+      "meaning": "Ceiling sample."
+    },
+    {
+      "at": "83BCA7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83BCA6",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "83BCC4",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83BCC3",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "83BCC8",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83BCC7",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "83BD01",
+      "width": 3,
+      "target": "849111",
+      "use": "83BD00",
+      "meaning": "Edit map."
+    },
+    {
+      "at": "83BD05",
+      "width": 3,
+      "target": "80B8D7",
+      "use": "83BD04",
+      "meaning": "Queue update."
+    },
+    {
+      "at": "83BD09",
+      "width": 3,
+      "target": "828398",
+      "use": "83BD08",
+      "meaning": "Clear slot."
+    },
+    {
+      "at": "83BD12",
+      "width": 3,
+      "target": "849C0E",
+      "use": "83BD11",
+      "meaning": "Check player."
+    },
+    {
+      "at": "83BD45",
+      "width": 2,
+      "bank": "83",
+      "target": "83BF21",
+      "use": "83BD44",
+      "meaning": "Check Crag Man."
+    }
+  ],
+  "gaps": [
+    "Stage 02 checkpoint zero, no armor. Use the foreground and READY setup from test_x1_chameleon_axemax. Execute the reset seed store. From visit 175 use only raw controls and queue consumption. No alignment, manual slot placement, terrain edits, inventory change or selected RNG draw. Visit numbers count scheduler calls. The probe excludes cartridge operations, interrupt delivery, concurrent transfers and presentation.",
+    "Hold right through 1711. Use the fifteen jump intervals listed in JUMPS and press shot every twelfth visit with remainder one from 1001 through 1299. At 1000 the player is at (870,655) with six HP. At 1325 the player has three HP at (1176,687). The wall kick on 1360, arrival on the ledge by 1440 and last jump from 1475 through 1518 carry the camera past the pair of markers. Press shot alone on 1720. Otherwise idle after 1711.",
+    "Use the reviewed action and facing windows. Stop at $81:8526 on the sixteen specified falls and use $81:8542 independently. The six contacts on 362, 454, 546, 751, 842 and 1128 stop at $84:9D07 and continue at $84:9D23. Five effect allocations stop at $84:A46D and continue at $84:A484. Retain WRAM and the return stack without supplying readbacks or counter updates. Only the scheduler sign test can read the omitted contact counter. Six increments from zero would still leave that bit clear. The probe rejects effect-counter reads.",
+    "Creation on 1641 and 1671 precedes phase four on 1657 and 1687. The rebounds occur 23 and 21 visits later, then the two edits on 1693 and 1719 at (1544,728) and (1736,712). Each replaces $0287 with $0227, changing class zero to $34. The addresses are $7E:63A0 and $7E:6398. The CPU commits to backing memory while the probe omits the video transfers.",
+    "A08 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1CaveRock.cs tests age sixteen, an upward decrement of 64, quarter-speed rebounds and the threshold 256 after a previous bounce. This route exercises both floor heights without player contact on either rock."
+  ]
+}

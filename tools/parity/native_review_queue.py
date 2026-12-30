@@ -23,7 +23,7 @@ import native_port_transfers as ports
 import native_pose_programs as poses
 import native_animation_graph as clocks
 import native_tile_programs as tiles
-import native_stage_jobs as jobs
+import native_stage_jobs as stage_jobs
 import native_aux_maps as auxiliary
 import native_door_maps as doors
 import native_stage_palettes as palettes
@@ -602,7 +602,9 @@ def render_status(report):
     return "\n".join(lines)
 
 
-def build(images, *, check_history=False):
+def build(images, *, check_history=False, jobs=1):
+    if type(jobs) is not int or jobs < 1:
+        raise ValueError("Expected a positive worker count")
     rows = handoff()
     if check_history:
         check_base(rows, images)
@@ -697,8 +699,8 @@ def build(images, *, check_history=False):
                            tileRomInputBytes=data["verifiedBytes"]-data["controlBytes"],
                            tileSelectors=sum(len(s["selectors"]) for s in data["stages"]),
                            tileRecords=len(data["commands"]), tileStaged=len(data["staged"]))
-    initial_jobs = {game: jobs.catalogue(game, image) for game, image in images.items()}
-    asm.verify(jobs.documents(initial_jobs), jobs.DEST)
+    initial_jobs = {game: stage_jobs.catalogue(game, image) for game, image in images.items()}
+    asm.verify(stage_jobs.documents(initial_jobs), stage_jobs.DEST)
     for game, data in initial_jobs.items():
         rows = data["lists"].values()
         games[game].update(initialSelectors=len(data["slots"]), initialLists=len(rows),
@@ -717,7 +719,11 @@ def build(images, *, check_history=False):
     if any(not re.fullmatch(r"test_[a-z0-9_]+", name) or name in PROBES
            or not (HERE / (name + ".py")).is_file() for name in modules):
         raise ValueError("Expected distinct follow-up probe modules under tools/parity")
-    reached, count = trace_cases(images, modules, execution)
+    if jobs == 1:
+        reached, count = trace_cases(images, modules, execution)
+    else:
+        from native_probe_workers import parallel
+        reached, count = parallel(images, modules, schedule, execution, jobs)
     additions = native_frontier.follow_ups(schedule, reviews, reached, local_flow)
     detail = native_frontier.inventory(audited, reviews, calls, offsets, additions, count, images)
     return dict(schemaVersion=1, xsharpBase=BASE, studioBase=STUDIO_BASE, assignmentSha256=HANDOFF,
@@ -742,8 +748,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="refresh the review ledger and current audit")
     parser.add_argument("--check-base", action="store_true", help="also verify the original Git snapshot")
+    parser.add_argument("--jobs", type=int, default=1, help="worker processes for independent follow-up modules")
     args = parser.parse_args()
-    report = build({g: asm.load_game(g) for g in ORIGINAL}, check_history=args.check_base)
+    report = build({g: asm.load_game(g) for g in ORIGINAL}, check_history=args.check_base, jobs=args.jobs)
     verify(report, args.write)
     print(f"{len(report['assignments'])} assignments checked with {report['probeTests']} isolated tests.")
     detail = report["frontier"]

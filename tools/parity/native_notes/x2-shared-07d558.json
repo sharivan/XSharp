@@ -1,0 +1,485 @@
+{
+  "id": "x2-shared-07d558",
+  "game": "X2",
+  "title": "B60. Beetron death, interrupted wall edits and timed effects",
+  "summary": "Entry $07:D558 at file $03D558. M8/X8, DBR=$06, D=$0D18. ID $22 can die before a wall, during the impact, or after the edit in the next enemy visit. All three fatal paths reach a 180-visit descent, with periodic effects and an independent pickup roll. Only the middle path suppresses the terminal seven fragments. The unopposed wall and a camera rejection use direct retirement. Timing here counts CPU visits and command requests.",
+  "sources": [
+    "tools/parity/native_notes/x2-shared-07d47b.json",
+    "tools/parity/native_notes/x2-shared-07d6b6.json",
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "docs/parity/native-code/x2/x2-actor-51.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "docs/parity/native-beetron/README.md",
+    "docs/parity/native-beetron/contact.md",
+    "tools/parity/test_x2_beetron_walls.py",
+    "tools/parity/test_x2_beetron_contacts.py",
+    "tools/parity/test_x2_beetron_defeat.py",
+    "XSharp.Enemies.X2/Enemies/Functional/Beetron.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07D1D7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The action ran before testing for fatal weapon contact.",
+      "notes": {
+        "07D1D7": "Run the priority scan. The controlled hit writes HP $80 and returns A=$FF.",
+        "07D1DC": "N set skips the ordinary player and presentation tail."
+      }
+    },
+    {
+      "at": "07D1EE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the last drill request and the terminal fragment latch separately.",
+      "notes": {
+        "07D1F2": "Only current action four requests the drill change.",
+        "07D1FA": "X=$1818 before the wall, zero after the edit. The latter writes WRAM $000B.",
+        "07D1FF": "Clear the latch even if no pointer remains.",
+        "07D205": "Action six is the one fatal case with no terminal burst.",
+        "07D207": "Set one for every other tested fatal action.",
+        "07D209": "Override pending edit or direct retirement.",
+        "07D20B": "Share only the primary-state write with the cull path."
+      }
+    },
+    {
+      "at": "07D20D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bounds failure keeps direct action four.",
+      "notes": {
+        "07D20F": "Skip timed descent on a range rejection.",
+        "07D211": "All three fatal tests reach this instruction with +$02 already zero."
+      }
+    },
+    {
+      "at": "07D375",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Charge expiry is an independent cause.",
+      "notes": {
+        "07D377": "The first 119 moving visits branch. The last decrement does not move.",
+        "07D37D": "Set action zero without recomputing +$3B."
+      }
+    },
+    {
+      "at": "07D527",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary four dispatches by byte offset.",
+      "notes": {
+        "07D529": "Zero starts descent, two updates it and four releases directly."
+      }
+    },
+    {
+      "at": "07D532",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize on a separate visit.",
+      "notes": {
+        "07D534": "Timer 180. No gravity or decrement here.",
+        "07D53A": "Both wall-linked fatal paths arrive without a jet.",
+        "07D53C": "Otherwise clear its four header bytes.",
+        "07D544": "The second overlapping word store clears +$39 and +$3A. It leaves +$3B intact.",
+        "07D549": "Install the changed body. Its terrain radii differ from the contact radii.",
+        "07D551": "Horizontal acceleration zero, existing horizontal speed retained."
+      }
+    },
+    {
+      "at": "07D558",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate, resolve terrain, issue the timed effect, then decrement.",
+      "notes": {
+        "07D558": "Gravity reduces native upward speed by 32 before motion.",
+        "07D560": "The entrance trajectories diverge depending on whether the wall is still closed.",
+        "07D570": "Cap only the stored falling speed after integration.",
+        "07D57E": "Clear Y speed on floor contact.",
+        "07D585": "Clear X speed on either side.",
+        "07D58A": "Signed X bias -8.",
+        "07D590": "Signed Y bias -2.",
+        "07D596": "Mask X with $1C.",
+        "07D59C": "Mask Y with $0C.",
+        "07D5A2": "Mask the global clock with seven.",
+        "07D5A5": "Visit the common helper on all 180 steps.",
+        "07D5AD": "Only the final step branches."
+      }
+    },
+    {
+      "at": "07D5AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First link blink on 179 nonterminal passes.",
+      "notes": {
+        "07D5B1": "X=$1818 with the drill, zero after special wall contact.",
+        "07D5B3": "Clear +3 without a null test.",
+        "07D5BD": "An odd clock writes one and takes the body submission route."
+      }
+    },
+    {
+      "at": "07D5C4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Even clock exit.",
+      "notes": {
+        "07D5C4": "The next scheduler pass resets index width."
+      }
+    },
+    {
+      "at": "07D5C5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the fall without changing the stage marker here.",
+      "notes": {
+        "07D5C5": "Release any surviving first link before the final pool searches.",
+        "07D5CA": "When zero, bypass the packed burst.",
+        "07D5CC": "Seven attempts. With every other record busy, the former drill can accept $C4.",
+        "07D5D1": "Roll the independent row-zero pickup.",
+        "07D5D5": "Clear through the unlinked release."
+      }
+    },
+    {
+      "at": "07D5D9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary edit and camera rejection take this shortcut.",
+      "notes": {
+        "07D5DC": "Release with the stage-marker service."
+      }
+    },
+    {
+      "at": "08CDFD",
+      "count": 36,
+      "m": 8,
+      "x": 16,
+      "role": "Read the terrain rectangle through Y16, with D zero.",
+      "notes": {
+        "08CDFD": "Vertical offset from descriptor +6.",
+        "08CE01": "Add the radius from +8.",
+        "08CE06": "Use signed X from +5 and reflect it if required.",
+        "08CE2A": "Subtract radius +7 for the second sample.",
+        "08CE41": "Add it for the third. The changed body uses radius 26 on this path."
+      }
+    },
+    {
+      "at": "08E10B",
+      "count": 36,
+      "m": 16,
+      "x": 8,
+      "role": "Separate the request clock from the allocation clock.",
+      "notes": {
+        "08E113": "Nonzero low nibble skips the command.",
+        "08E115": "One draw selects a command even when no slot is free.",
+        "08E11F": "The observed requests are $23 and $26.",
+        "08E129": "Low three bits zero admit an effect attempt.",
+        "08E12D": "Draw X first.",
+        "08E144": "Draw Y second.",
+        "08E15E": "Select ID two parameter five with selector eight.",
+        "08E161": "Both position draws occur before searching the pool."
+      }
+    },
+    {
+      "at": "01F068",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "ID $2B is dispatched in the same small-slot pass as its creation.",
+      "notes": {
+        "01F06A": "First visit only initializes."
+      }
+    },
+    {
+      "at": "01F06F",
+      "count": 63,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize each fragment from its parameter and two random draws.",
+      "notes": {
+        "01F073": "Bank-$06 descriptor base for ID $2B.",
+        "01F085": "Mask off the launch bit. The wall set uses indexes $44 through $48, $4B, $4A and $4C.",
+        "01F090": "The indirect control record has four fields. The first word of the slot scratch holds the base.",
+        "01F0BE": "A negative parameter selects randomized launch.",
+        "01F0C3": "Gravity 48 and horizontal acceleration zero.",
+        "01F0CD": "Select X speed with an even byte displacement.",
+        "01F0DA": "Independently select Y speed.",
+        "01F0E8": "Overwrite the parameter with alternating slot parity.",
+        "01F0ED": "Begin the program without advancing position."
+      }
+    },
+    {
+      "at": "01F0F1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Test the pre-step position against the camera.",
+      "notes": {
+        "01F0F5": "The 23 wall fragments use no bounce line.",
+        "01F10A": "Increase age before the window test.",
+        "01F110": "Out of range skips the next integration.",
+        "01F11B": "Release without a player or actor pointer."
+      }
+    },
+    {
+      "at": "01F11F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate every surviving fragment.",
+      "notes": {
+        "01F11F": "Subtract 48 per step and move in both axes.",
+        "01F123": "Advance even on the hidden parity.",
+        "01F129": "Carry holds age parity.",
+        "01F12E": "Odd slots skip the odd ages."
+      }
+    },
+    {
+      "at": "01F132",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate the two sets of candidates.",
+      "notes": {
+        "01F132": "Even slots skip even ages.",
+        "01F134": "Another visibility test still applies at $00:D859."
+      }
+    },
+    {
+      "at": "01F138",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without the narrower submission test.",
+      "notes": {
+        "01F138": "Motion has already happened."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Beetron",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Terminal burst latch on the timed path.",
+      "refs": [
+        "07D1FF",
+        "07D207",
+        "07D5CA"
+      ]
+    },
+    {
+      "base": "Beetron",
+      "offset": "+$36",
+      "size": 4,
+      "meaning": "Drill and jet pointers. Zero after a special wall impact.",
+      "refs": [
+        "07D1FA",
+        "07D538",
+        "07D5B1"
+      ]
+    },
+    {
+      "base": "Beetron",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Charge countdown, reloaded to 180 by the fall initializer.",
+      "refs": [
+        "07D375",
+        "07D534",
+        "07D5AB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit for blink, three bits for effects and four bits for periodic requests.",
+      "refs": [
+        "07D5B6",
+        "08E113",
+        "08E129"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Packed parameter before launch, then slot parity.",
+      "refs": [
+        "01F083",
+        "01F0E8",
+        "01F12A"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "X and Y speeds followed by gravity and horizontal acceleration.",
+      "refs": [
+        "01F0C3",
+        "01F0D0",
+        "01F0DD",
+        "01F11F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D52C",
+      "width": 2,
+      "target": "07D532",
+      "use": "07D529",
+      "meaning": "Start descent.",
+      "bank": "07"
+    },
+    {
+      "at": "07D52E",
+      "width": 2,
+      "target": "07D558",
+      "use": "07D529",
+      "meaning": "Advance the timed fall.",
+      "bank": "07"
+    },
+    {
+      "at": "07D530",
+      "width": 2,
+      "target": "07D5D9",
+      "use": "07D529",
+      "meaning": "Direct release.",
+      "bank": "07"
+    },
+    {
+      "at": "07D559",
+      "width": 3,
+      "target": "00D919",
+      "use": "07D558",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "07D561",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "07D560",
+      "meaning": "Terrain correction."
+    },
+    {
+      "at": "07D5A6",
+      "width": 3,
+      "target": "08E10B",
+      "use": "07D5A5",
+      "meaning": "Timed effects."
+    },
+    {
+      "at": "07D5C6",
+      "width": 2,
+      "target": "07D6FE",
+      "use": "07D5C5",
+      "meaning": "Release links.",
+      "bank": "07"
+    },
+    {
+      "at": "07D5CD",
+      "width": 2,
+      "target": "07D717",
+      "use": "07D5CC",
+      "meaning": "Packed fragments.",
+      "bank": "07"
+    },
+    {
+      "at": "07D5D2",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "07D5D1",
+      "meaning": "Row-zero pickup."
+    },
+    {
+      "at": "07D5D6",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "07D5D5",
+      "meaning": "Unlinked exit."
+    },
+    {
+      "at": "07D5DD",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "07D5DC",
+      "meaning": "Direct exit."
+    },
+    {
+      "at": "08E162",
+      "width": 3,
+      "target": "08E0BE",
+      "use": "08E161",
+      "meaning": "Periodic ID two request."
+    },
+    {
+      "at": "01F0D3",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01F0D2",
+      "meaning": "Second launch draw."
+    },
+    {
+      "at": "01F10D",
+      "width": 3,
+      "target": "00D813",
+      "use": "01F10C",
+      "meaning": "Broad window."
+    },
+    {
+      "at": "01F135",
+      "width": 3,
+      "target": "00D859",
+      "use": "01F134",
+      "meaning": "Submission window."
+    }
+  ],
+  "gaps": [
+    "Count alignment as zero. On the entrance approach, repeat a published normal-shot record over the last sixteen visits, retaining the actual 48 HP and actor dispatch. The contact schedule is controlled. At 55 the last hit precedes the wall, so the links survive until the fall begins. At 56 the special action clears both links and a fatal result overrides the pending edit, leaving all six maps closed. At 57 a fatal result follows the six stores and all 24 effect searches. The maps stay open. Fifteen shots instead of sixteen leave three HP and the normal wall retirement.",
+    "At 56 neither link survives, but a nonterminal fall still runs the blink writes with X zero. At 57 the earlier change to direct action four also sends selector $0B through the cleared first pointer, to low WRAM. These scratch accesses do not create active slot records. Their wider consequences were not measured.",
+    "An independent stage 04 event 45 approach at Y 1440 clears both high walls. Holding the camera 88 pixels behind pre-step X through charge produces 119 sweeps, then expiry with 48 HP at (2087 + 208/256,1440). Descent leaves both strips intact and ends at (2597,1700) in the unmodified foreground. The timer, terrain and release match under the controlled camera schedule. Free-play camera behavior remains unmeasured.",
+    "XSharp 999a448e Beetron.cs has a timed fall for charge expiry. The damage path goes through the common hooks, and the specialized OnDeath in Beetron.ContactWait.cs releases both links. The native fatal response instead selects primary four in the enemy update and may release the first link 181 visits later. OpenWall requests a single explosion at the struck origin. Neither this source comparison nor the CPU request traces establish visible or audible output."
+  ],
+  "dataReads": [
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Before descent, center (+13,0), radii 39 and 11.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51496
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "After initialization, center (0,-2), radii 26 and 15.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51516
+    }
+  ]
+}

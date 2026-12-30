@@ -1,0 +1,379 @@
+{
+  "game": "X3 USA",
+  "case": "P02",
+  "last": 18,
+  "lowBytes": 155648,
+  "callbacks": 220,
+  "sites": {
+    "008108": 18,
+    "00812E": 18,
+    "008131": 18,
+    "00817F": 16,
+    "009987": 7,
+    "00998C": 8,
+    "009C54": 6,
+    "00C5DB": 1,
+    "00CB2B": 1,
+    "00CCDF": 1,
+    "00DD59": 9,
+    "038DAE": 9,
+    "038DEC": 9,
+    "038DF0": 9,
+    "7E2000": 18,
+    "7E2027": 18,
+    "7E2034": 18,
+    "7E2042": 18,
+    "7E26C8": 9,
+    "7E26F4": 9
+  },
+  "next": [
+    "008106",
+    126
+  ],
+  "fields": [
+    {
+      "display": 1,
+      "stacked": "008103",
+      "vector": 110,
+      "rti": 17060,
+      "admission": 17160,
+      "player": null,
+      "cleared": 18684,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 6102,
+      "stops": 226,
+      "commands": []
+    },
+    {
+      "display": 2,
+      "stacked": "008103",
+      "vector": 108,
+      "rti": 17058,
+      "admission": 17158,
+      "player": null,
+      "cleared": 18682,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 6216,
+      "stops": 226,
+      "commands": []
+    },
+    {
+      "display": 3,
+      "stacked": "008103",
+      "vector": 108,
+      "rti": 17058,
+      "admission": 17158,
+      "player": null,
+      "cleared": 139026,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 6196,
+      "stops": 226,
+      "commands": [
+        [
+          3180,
+          14,
+          49
+        ],
+        [
+          3180,
+          11,
+          49
+        ]
+      ]
+    },
+    {
+      "display": 4,
+      "stacked": "008103",
+      "vector": 110,
+      "rti": 16762,
+      "admission": 16862,
+      "player": null,
+      "cleared": 65730,
+      "dma": 8496,
+      "sizes": [
+        544,
+        512
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": [
+        [
+          3180,
+          2,
+          50
+        ]
+      ]
+    },
+    {
+      "display": 5,
+      "stacked": "008103",
+      "vector": 106,
+      "rti": 12234,
+      "admission": 12334,
+      "player": null,
+      "cleared": 14754,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 6,
+      "stacked": "008106",
+      "vector": 110,
+      "rti": 12238,
+      "admission": 12360,
+      "player": null,
+      "cleared": 14780,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 7,
+      "stacked": "008106",
+      "vector": 132,
+      "rti": 12260,
+      "admission": 12382,
+      "player": null,
+      "cleared": 14802,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 8,
+      "stacked": "008103",
+      "vector": 126,
+      "rti": 12254,
+      "admission": 12354,
+      "player": null,
+      "cleared": 14774,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 9,
+      "stacked": "008106",
+      "vector": 126,
+      "rti": 12254,
+      "admission": 12376,
+      "player": null,
+      "cleared": 14796,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 10,
+      "stacked": "008103",
+      "vector": 120,
+      "rti": 12256,
+      "admission": 12356,
+      "player": null,
+      "cleared": 14776,
+      "dma": 4384,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 11,
+      "stacked": "008106",
+      "vector": 128,
+      "rti": 12264,
+      "admission": 12386,
+      "player": null,
+      "cleared": 14816,
+      "dma": 4384,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 12,
+      "stacked": "008106",
+      "vector": 118,
+      "rti": 12246,
+      "admission": 12368,
+      "player": null,
+      "cleared": 14716,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": []
+    },
+    {
+      "display": 13,
+      "stacked": "008106",
+      "vector": 122,
+      "rti": 12250,
+      "admission": 12372,
+      "player": 93440,
+      "cleared": 118682,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": [
+        [
+          3180,
+          6,
+          50
+        ]
+      ]
+    },
+    {
+      "display": 14,
+      "stacked": "008106",
+      "vector": 126,
+      "rti": 12254,
+      "admission": 12376,
+      "player": 94018,
+      "cleared": 120080,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": [
+        [
+          3180,
+          15,
+          51
+        ]
+      ]
+    },
+    {
+      "display": 15,
+      "stacked": "008106",
+      "vector": 130,
+      "rti": 12258,
+      "admission": 12380,
+      "player": 95172,
+      "cleared": 120024,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": [
+        [
+          3180,
+          1,
+          50
+        ]
+      ]
+    },
+    {
+      "display": 16,
+      "stacked": "008106",
+      "vector": 132,
+      "rti": 16800,
+      "admission": 16962,
+      "player": 97990,
+      "cleared": 124130,
+      "dma": 8512,
+      "sizes": [
+        544,
+        512
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": [
+        [
+          3180,
+          17,
+          50
+        ]
+      ]
+    },
+    {
+      "display": 17,
+      "stacked": "008106",
+      "vector": 118,
+      "rti": 12246,
+      "admission": 12368,
+      "player": 93436,
+      "cleared": 118678,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": [
+        [
+          3180,
+          6,
+          50
+        ]
+      ]
+    },
+    {
+      "display": 18,
+      "stacked": "008106",
+      "vector": 122,
+      "rti": 12250,
+      "admission": 12372,
+      "player": 94014,
+      "cleared": 120076,
+      "dma": 4376,
+      "sizes": [
+        544
+      ],
+      "hdma": 0,
+      "stops": 0,
+      "commands": [
+        [
+          3180,
+          15,
+          51
+        ]
+      ]
+    }
+  ],
+  "checkpoints": 16
+}

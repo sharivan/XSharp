@@ -1,0 +1,291 @@
+{
+  "id": "x1-shared-81d2c8",
+  "game": "X1",
+  "title": "Axe Max retirement threshold and a second claim on the opening column",
+  "summary": "X1 USA v1.0, $81:D2C8 at headerless file offset $00D2C8. Retreat immediately after pile preparation and the children retire on the same pass as the body. Their own checks run first. The threshold is the displacement of the original pile from the previous camera. Returning through the same column reclaims the marker, replaces a stale timer and launches a new log.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-0b.md",
+    "docs/parity/native-code/x1/x1-pool-f793-08.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_stage_admission.py",
+    "tools/parity/test_x1_spawn_delay.py",
+    "XSharpShared/Engine/Enemies/X1/X1AxeMaxCycle.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMax.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxLumberjack.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunkBase.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunk.cs",
+    "tools/parity/test_x1_chameleon_axemax.py"
+  ],
+  "blocks": [
+    {
+      "at": "80DC61",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Camera scan direction, with word A and indexes.",
+      "notes": {
+        "80DC64": "Compare previous and current left edges.",
+        "80DC67": "Movement right takes the negative branch."
+      }
+    },
+    {
+      "at": "80DC69",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "No movement or a retreat.",
+      "notes": {
+        "80DC74": "Compare aligned columns.",
+        "80DC76": "Equal columns skip a horizontal strip.",
+        "80DC7B": "After a left crossing use the current left edge."
+      }
+    },
+    {
+      "at": "80DC7F",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Movement right and common strip request.",
+      "notes": {
+        "80DC8C": "The same column produces no horizontal strip.",
+        "80DC92": "Camera 161 yields 417, in the same 32-pixel column as X=440.",
+        "80DC9B": "Begin 32 pixels above the camera.",
+        "80DCA5": "First and second claims enter the same event reader.",
+        "80DCAE": "The top remains at 512."
+      }
+    },
+    {
+      "at": "81B187",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Child update before checking the camera.",
+      "notes": {
+        "81B18D": "The initial visit has no saved activity.",
+        "81B191": "Recover the parent pointer on later visits.",
+        "81B196": "Remember whether it is still active.",
+        "81B1A0": "Run phase four on all three slots immediately before this retirement.",
+        "81B1AB": "Carry set requests local unlink."
+      }
+    },
+    {
+      "at": "81B1C1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a child.",
+      "notes": {
+        "81B1C1": "Do not use the placement workspace on this release."
+      }
+    },
+    {
+      "at": "81B353",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Match the current child against the lower address.",
+      "notes": {
+        "81B35A": "The parent is still alive on this visit.",
+        "81B360": "Use the address of the current projectile.",
+        "81B364": "Only the lower log matches this word.",
+        "81B366": "Remove it from the parent."
+      }
+    },
+    {
+      "at": "81B36B",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Upper comparison and release.",
+      "notes": {
+        "81B36E": "The base matches neither link.",
+        "81B370": "The upper log clears this word.",
+        "81B373": "Clear this projectile's header."
+      }
+    },
+    {
+      "at": "81B377",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the saved status.",
+      "notes": {
+        "81B377": "The caller used byte indexes."
+      }
+    },
+    {
+      "at": "81B378",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the projectile.",
+      "notes": {
+        "81B378": "Return with both widths short."
+      }
+    },
+    {
+      "at": "81D2AE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Body lifetime check after local action.",
+      "notes": {
+        "81D2B2": "Preserve the offset coordinates.",
+        "81D2B8": "Replace 472 with the anchor 440.",
+        "81D2BC": "Replace 652 with 666.",
+        "81D2BE": "Use camera 121 at visit 348 and 120 at 349.",
+        "81D2C6": "Restore the body without disturbing carry.",
+        "81D2C8": "Keep the actor when carry is clear.",
+        "81D2CA": "Release the placement and body."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Retention bounds on the body with X sixteen. The child scans enter with X eight.",
+      "notes": {
+        "828073": "Subtract the current camera before the follow update.",
+        "828077": "Add 64, comparing 383 and then 384.",
+        "82807D": "The unsigned upper endpoint is excluded.",
+        "828089": "Vertical size 352 after the same bias.",
+        "82808C": "Carry survives the width change."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Left edge. The retention check precedes the follow update.",
+      "refs": [
+        "80DC64",
+        "80DC6E",
+        "80DC8E",
+        "828073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6A",
+      "size": 2,
+      "meaning": "Previous camera edge for the strip scan.",
+      "refs": [
+        "80DC61"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Anchor X.",
+      "refs": [
+        "81D2B6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Anchor Y.",
+      "refs": [
+        "81D2BA"
+      ]
+    },
+    {
+      "base": "Child direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Owner.",
+      "refs": [
+        "81B191",
+        "81B35C"
+      ]
+    },
+    {
+      "base": "Parent indexed by X",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Lower child address.",
+      "refs": [
+        "81B361",
+        "81B366"
+      ]
+    },
+    {
+      "base": "Parent indexed by X",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Upper child address.",
+      "refs": [
+        "81B36B",
+        "81B370"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DCA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCF1",
+      "use": "80DCA5",
+      "meaning": "Read the strip."
+    },
+    {
+      "at": "81B1CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81B20E",
+      "use": "81B1A0",
+      "meaning": "Resting projectile state."
+    },
+    {
+      "at": "81B1A8",
+      "width": 3,
+      "target": "82806E",
+      "use": "81B1A7",
+      "meaning": "Child lifetime test."
+    },
+    {
+      "at": "81B1C2",
+      "width": 2,
+      "bank": "81",
+      "target": "81B353",
+      "use": "81B1C1",
+      "meaning": "Unlink a projectile."
+    },
+    {
+      "at": "81B374",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81B373",
+      "meaning": "Clear a projectile."
+    },
+    {
+      "at": "81D2BF",
+      "width": 3,
+      "target": "82806E",
+      "use": "81D2BE",
+      "meaning": "Check the stored pile anchor."
+    },
+    {
+      "at": "81D2CB",
+      "width": 3,
+      "target": "828387",
+      "use": "81D2CA",
+      "meaning": "Release an event-owned body."
+    }
+  ],
+  "gaps": [
+    "Stage 02. Preload checkpoint zero and use the READY sequence. The phase-zero player call ends before $81:8246. Start the ordinary phase-two scheduler tests at visit 175. Supply the held controller and consume the previous queues each visit. The $81:8136 and $81:817F windows share WRAM, leaving the cartridge interval untested. No external feedback, asynchronous asset jobs, interrupts or presentation are modeled.",
+    "At visit 319 the first pile is ready. Hold left on 320–351 and right on 352–383. At 348 all four headers still read $0401. At 349 the three projectile headers clear in ascending address order before the placement byte $7E:FA1B and body at $0EE8. The new camera is already at 118 when that visit ends.",
+    "At 382 camera 159 advances to 161 and $0EE8 is claimed again with stale timer 35. The next update replaces that timer with thirty and reuses $1428, $1468 and $14A8. First release on this branch is visit 449, movement at 450. On the uninterrupted branch visit 449 is the second release.",
+    "Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 for docs/parity/cloud-reviews/field-reports-2026-12-27.md A06. The opening column admits, retires and reclaims the pile using input only after the initial checkpoint setup. The managed AxeMax lifetime and camera spawner can be checked against these coordinates. This is a native observation, with no managed session or screen comparison."
+  ]
+}

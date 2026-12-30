@@ -1,0 +1,400 @@
+{
+  "id": "x2-shared-08bc92",
+  "game": "X2",
+  "title": "Pararoid S-38 release shot from a continuous charge",
+  "summary": "X2 USA, $08:BC92 at headerless file offset $043C92. A held Buster during the dismantling interval can meet the parasite on the very visit that restores its receiver. The weapon passes from index four of the player table to ID three, then publishes two successive collision records. A four-visit advance in release time loses the eight-point hit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-shared-01c9b1.md",
+    "docs/parity/native-code/x2/x2-shared-018b09.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "tools/parity/test_x2_pararoid_teardown.py",
+    "tools/parity/test_x2_pararoid_receivers.py",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_bank01_buster.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "tools/parity/test_x2_pararoid_full_hp.py"
+  ],
+  "blocks": [
+    {
+      "at": "08BC8C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Release with D=$09D8 and the charge dispatch already active.",
+      "notes": {
+        "08BC8E": "Test the high pad byte for $4000.",
+        "08BC92": "The first unheld visit runs the release service.",
+        "08BC9D": "The current charge is accepted.",
+        "08BCA4": "Post request eight.",
+        "08BCA8": "Clear the charge state before returning."
+      }
+    },
+    {
+      "at": "08BCAB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "While fire stays held in this state.",
+      "notes": {
+        "08BCAB": "Count another visit.",
+        "08BCAF": "The observed tail remains below $8C."
+      }
+    },
+    {
+      "at": "08B6E7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pose-dependent launch.",
+      "notes": {
+        "08B6EC": "Check the quota again.",
+        "08B6F7": "Weapon selection zero uses the ordinary pool."
+      }
+    },
+    {
+      "at": "08B711",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Get the slot.",
+      "notes": {
+        "08B711": "Returns X=$10D8 on this release."
+      }
+    },
+    {
+      "at": "08B715",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Resume with X sixteen.",
+      "notes": {
+        "08B717": "Map eight to three in the weapon slot.",
+        "08B71D": "Post the incremented index.",
+        "08B725": "Bit six remains clear here."
+      }
+    },
+    {
+      "at": "08B731",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Advance player and weapon ownership.",
+      "notes": {
+        "08B735": "Increment player count.",
+        "08B737": "Claim the slot.",
+        "08B73F": "The request is nonzero here. Regular airborne shots use the other edge."
+      }
+    },
+    {
+      "at": "08B75A",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Account for the player pose in this launch index.",
+      "notes": {
+        "08B764": "Gate index four for the release and one for the regular rounds.",
+        "08B77D": "Update the player pose from scratch plus the low action nibble.",
+        "08B78A": "Write $1E on this release.",
+        "08B795": "Reduce X to eight before dropping the request."
+      }
+    },
+    {
+      "at": "08B837",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Shared selector, X still holds the slot.",
+      "notes": {
+        "08B839": "Normal request zero branches immediately.",
+        "08B841": "Request eight with equipment zero also reaches the common selector."
+      }
+    },
+    {
+      "at": "08B856",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Equipment check.",
+      "notes": {
+        "08B85A": "Equipment zero bypasses the alternate path."
+      }
+    },
+    {
+      "at": "08B862",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "DBR=$06. Map request to weapon.",
+      "notes": {
+        "08B862": "Save the sixteen-bit slot address in Y.",
+        "08B865": "Divide the byte request by two.",
+        "08B867": "Read three or zero.",
+        "08B86A": "Install the ID before the slot header is claimed."
+      }
+    },
+    {
+      "at": "08B87C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the chosen slot.",
+      "notes": {
+        "08B87E": "Y still addresses the projectile.",
+        "08B885": "Take the common return."
+      }
+    },
+    {
+      "at": "08B926",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Return the ID and restore the slot index.",
+      "notes": {
+        "08B926": "X still holds the small table index on this clear.",
+        "08B92C": "TYX sets flags from the nonzero slot address."
+      }
+    },
+    {
+      "at": "018AC7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Charge projectile at D=$10D8.",
+      "notes": {
+        "018AC9": "Major state zero enters $8AD7."
+      }
+    },
+    {
+      "at": "018AD7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "F minus ten, on the launch visit.",
+      "notes": {
+        "018ADB": "Temporarily gate collisions with two.",
+        "018ADD": "Increment the extra ownership counter.",
+        "018AED": "Initialize placement. The prior $B5DA record remains at the end of this visit."
+      }
+    },
+    {
+      "at": "018B26",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "F minus nine onward. Select the next movement phase.",
+      "notes": {
+        "018B2C": "Open the collision gate.",
+        "018B36": "The marker sets the next phase.",
+        "018B42": "Use the player-relative launch offsets."
+      }
+    },
+    {
+      "at": "018B45",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "F minus four, right-facing launch.",
+      "notes": {
+        "018B4F": "Load raw speed $0800.",
+        "018B54": "Bit fourteen selects the positive word."
+      }
+    },
+    {
+      "at": "018B59",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Start the second pose.",
+      "notes": {
+        "018B59": "Install positive horizontal speed."
+      }
+    },
+    {
+      "at": "018B64",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent movement.",
+      "notes": {
+        "018B64": "Integrate the slot."
+      }
+    },
+    {
+      "at": "018BF6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish collision geometry.",
+      "notes": {
+        "018BFA": "Pose nibble zero or one.",
+        "018BFF": "Offset the base by four per selection.",
+        "018C02": "Publish $B688 then $B68C."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "High mapped pad byte.",
+      "refs": [
+        "08BC8C"
+      ]
+    },
+    {
+      "base": "Player direct page",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Request eight.",
+      "refs": [
+        "08BCA4",
+        "08B73D",
+        "08B797",
+        "08B863"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Pose-adjusted launch offset.",
+      "refs": [
+        "08B78A"
+      ]
+    },
+    {
+      "base": "Weapon indexed by Y",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon ID three.",
+      "refs": [
+        "08B86A",
+        "08B929"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Temporary scan gate.",
+      "refs": [
+        "018ADB",
+        "018B2C"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Published descriptor.",
+      "refs": [
+        "018C02"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Extra ownership byte.",
+      "refs": [
+        "018ADD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08BC93",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD44",
+      "use": "08BC92",
+      "meaning": "Charge release service."
+    },
+    {
+      "at": "08BC9E",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD79",
+      "use": "08BC9D",
+      "meaning": "Check the release."
+    },
+    {
+      "at": "08B712",
+      "width": 3,
+      "target": "00DB02",
+      "use": "08B711",
+      "meaning": "Weapon allocator."
+    },
+    {
+      "at": "08B718",
+      "width": 2,
+      "bank": "08",
+      "target": "08B837",
+      "use": "08B717",
+      "meaning": "Resolve the pending request."
+    },
+    {
+      "at": "018ACD",
+      "width": 2,
+      "bank": "01",
+      "target": "018AD7",
+      "use": "018AC9",
+      "meaning": "Charged weapon initialization."
+    },
+    {
+      "at": "018B65",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "018B64",
+      "meaning": "Projectile movement."
+    }
+  ],
+  "gaps": [
+    "Stage 01, independent marker 62 and 118 tests. Start at visit 2197 in the aligned room fixture from test_x2_pararoid_tube. Supply only pad, clock and queue reset thereafter. The scheduler, camera, floor, projectile motion, contacts, ownership and cleanup run continuously. Both deployments start the fight with X at 16, center at 30 and parasite at 36. These tests exclude other room events, the approach through the whole stage and display hardware.",
+    "For markers 62 and 118 respectively, T is the tenth center hit on 2775 and 2541. F is the first free body visit on 3054 and 2821. D is the lethal body hit at F+19.",
+    "Hold fire from F−147 through F−11. Walk right from F−31 through F+1 or F−6 respectively. Release at F−10. The body remains at 36 HP through F−1. On F the body restores $C320 and response row two. ID three reads $06:F4A5 and takes eight HP. The surviving body holds $9C and the projectile enters phase eight.",
+    "Move the release to F−14 with all other input unchanged. Only ten regular hits remain through F+19. The body has six HP. The charge level, facing and displacement controls are specific to these two approaches.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B94–B98. Source comparison only. The observed overlap depends on both projectile startup and the first visit with the restored record. This bounds the timing to compare with PararoidS38Arena."
+  ],
+  "dataReads": [
+    {
+      "at": "06AF22",
+      "use": "08B867",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 4,
+      "meaning": "Release maps to ID three."
+    },
+    {
+      "at": "06AF22",
+      "use": "08B867",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 0,
+      "meaning": "Plain shot maps to zero."
+    },
+    {
+      "at": "06AFDB",
+      "use": "08B764",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 4,
+      "meaning": "Charged launch allowed."
+    },
+    {
+      "at": "06AFDB",
+      "use": "08B764",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 1,
+      "meaning": "Ordinary launch allowed."
+    }
+  ]
+}

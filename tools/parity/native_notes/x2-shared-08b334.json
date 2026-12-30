@@ -1,0 +1,361 @@
+{
+  "id": "x2-shared-08b334",
+  "game": "X2",
+  "title": "Slidame ladder approaches before and after the foreground closes",
+  "summary": "X2 USA, $08:B334 at headerless file offset $043334. The same ladder remains usable below the shaft after the body parks. The map cell directly above its top changes to material $3B. Holding Up first stops when the earlier head sample reaches that cell. Down still works. Fresh Jump requests falling. An earlier return to the opening on Counter Hunter I marker 40 instead takes lethal damage from one moving side.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-actor-slidame.md",
+    "docs/parity/native-code/x2/x2-actor-4f.md",
+    "docs/parity/native-code/x2/x2-shared-08bacb.md",
+    "docs/parity/native-code/x2/x2-service-08b957.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "tools/parity/test_x2_slidame_exit.py",
+    "tools/parity/test_x2_slidame_kick.py",
+    "tools/parity/test_x2_slidame_pressure.py",
+    "tools/parity/test_x2_slidame_contact.py",
+    "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x2_slidame_approach.py"
+  ],
+  "blocks": [
+    {
+      "at": "2AA8BE",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Map worker with M16/X16. The watched writes belong to layer zero.",
+      "notes": {
+        "2AA8C1": "Use the returned byte displacement for X.",
+        "2AA8C2": "Load the tile index from the current recipe.",
+        "2AA8C4": "At the sampled columns, replace $0000 by $0004 in the Intro and $0089 by $000C in Counter Hunter I. The effective addresses and visits are checked against both CPU registers and WRAM.",
+        "2AA8C8": "The map store has already occurred before this call."
+      }
+    },
+    {
+      "at": "08B324",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Ladder $2A substate one. D on the player, DBR $06, M8/X8.",
+      "notes": {
+        "08B324": "Clear both bytes of vertical speed before deciding direction.",
+        "08B32C": "Up needs a separate test. Down alone goes straight to speed selection.",
+        "08B32E": "No horizontal displacement.",
+        "08B332": "Probe at Y minus 22.",
+        "08B334": "Read the cell at the previous integer position with this signed offset.",
+        "08B337": "The 24th Up call after parking sees $13. The 25th sees $3B.",
+        "08B339": "The latter meets the unsigned $33 threshold and bypasses the speed store.",
+        "08B33D": "Prepare downward speed 376/256.",
+        "08B344": "Neither key skips the store.",
+        "08B348": "Down keeps the negative word.",
+        "08B34A": "Up alone loads the positive word.",
+        "08B34D": "Store both bytes even with byte A."
+      }
+    },
+    {
+      "at": "08B351",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Second ladder probe at the center.",
+      "notes": {
+        "08B35C": "The main runs have neither required bit. The separate first-step control has both.",
+        "08B35E": "Double the stored speed from 376 to 752 in the positive control.",
+        "08B362": "Reset the Y offset.",
+        "08B369": "A missing center can end the climb before the Jump check.",
+        "08B36D": "The blocked ascent stays on ordinary $12 ladder material.",
+        "08B375": "The earlier return reaches $13 under the center and requests action $26."
+      }
+    },
+    {
+      "at": "08B378",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The player can still dismount below the changed cell.",
+      "notes": {
+        "08B37A": "Check the new Jump edge, independent of held Up.",
+        "08B37E": "Clear the ladder marker.",
+        "08B380": "Request falling immediately. Climbing and ground jumping are separate dispatches."
+      }
+    },
+    {
+      "at": "08B383",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Probe below after a held climb without a fresh edge.",
+      "notes": {
+        "08B385": "Look sixteen pixels below the current center.",
+        "08B38C": "The late $12 result takes the timer path."
+      }
+    },
+    {
+      "at": "08B393",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shooting timer and movement.",
+      "notes": {
+        "08B395": "A negative timer admits movement.",
+        "08B399": "The ceiling-suppressed high velocity byte is zero.",
+        "08B39B": "When allowed, integrate exactly one step.",
+        "08B3A0": "Tail-call the selector service."
+      }
+    },
+    {
+      "at": "08B3A3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No displacement.",
+      "notes": {
+        "08B3A3": "Keep the previous fraction."
+      }
+    },
+    {
+      "at": "08BA25",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fall request after pressing Jump on the ladder.",
+      "notes": {
+        "08BA29": "Select $08/00 without a vertical jump impulse.",
+        "08BA2E": "Set the support-loss byte to eight."
+      }
+    },
+    {
+      "at": "08BACB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Top transition on the earlier ascent.",
+      "notes": {
+        "08BACF": "Select $26 with a clear substate."
+      }
+    },
+    {
+      "at": "08C327",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Material helper with the shared suppression bit clear.",
+      "notes": {
+        "08C32B": "The probe is enabled on each tested ascent.",
+        "08C32D": "Query the foreground at the prepared offsets."
+      }
+    },
+    {
+      "at": "01ADB0",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Body test after the regular fields, with a word X.",
+      "notes": {
+        "01ADB5": "The lower bits select horizontal contact. The protected route below the shaft has neither.",
+        "01ADBC": "Outer phase two permits the ladder exception.",
+        "01ADC3": "The marker 40 vertical follow control takes this branch with action $26 and contact $CA.",
+        "01ADCB": "The stable camera takes this branch with action $2A and contact $C2. Either reaches $01:ADD6 with only one horizontal bit set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity, including the blocked zero.",
+      "refs": [
+        "08B324",
+        "08B34D",
+        "08B35E",
+        "08B397"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 2,
+      "meaning": "Both bits in mask $000A allow speed doubling.",
+      "refs": [
+        "08B353"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y displacements for the next material request.",
+      "refs": [
+        "08B32E",
+        "08B332",
+        "08B362",
+        "08B385"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held vertical directions in bits two and three.",
+      "refs": [
+        "08B328",
+        "08B340",
+        "08B36F"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Jump edge in bit seven.",
+      "refs": [
+        "08B378"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Ladder marker cleared on dismount.",
+      "refs": [
+        "08B37E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "The lower two bits alone count horizontal contact.",
+      "refs": [
+        "01ADB0"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$4FF6",
+      "size": 2,
+      "meaning": "Intro marker 56, at (6584,767). Tile index in the cell immediately above the ladder top.",
+      "refs": [
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$8972",
+      "size": 2,
+      "meaning": "Counter Hunter I marker 55, at (1432,3775). Tile index in the cell immediately above the ladder top.",
+      "refs": [
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$692C",
+      "size": 2,
+      "meaning": "Counter Hunter I marker 40, at (872,2975). Tile index in the cell immediately above the ladder top.",
+      "refs": [
+        "2AA8C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AA8C9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AA8EF",
+      "use": "2AA8C8",
+      "meaning": "After the map write."
+    },
+    {
+      "at": "08B335",
+      "width": 2,
+      "bank": "08",
+      "target": "08C327",
+      "use": "08B334",
+      "meaning": "Head sample."
+    },
+    {
+      "at": "08B365",
+      "width": 2,
+      "bank": "08",
+      "target": "08C327",
+      "use": "08B364",
+      "meaning": "Center sample."
+    },
+    {
+      "at": "08B376",
+      "width": 2,
+      "bank": "08",
+      "target": "08BACB",
+      "use": "08B375",
+      "meaning": "Request the top transition."
+    },
+    {
+      "at": "08B381",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "08B380",
+      "meaning": "Dismount to fall."
+    },
+    {
+      "at": "08B388",
+      "width": 2,
+      "bank": "08",
+      "target": "08C327",
+      "use": "08B387",
+      "meaning": "Lower sample."
+    },
+    {
+      "at": "08B39C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C615",
+      "use": "08B39B",
+      "meaning": "Integrate vertical velocity."
+    },
+    {
+      "at": "08B3A1",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "08B3A0",
+      "meaning": "Select presentation after motion."
+    },
+    {
+      "at": "08BA2A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA29",
+      "meaning": "Store action $08 and reset the phase."
+    },
+    {
+      "at": "08BAD0",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BACF",
+      "meaning": "Store action $26 and reset the phase."
+    },
+    {
+      "at": "08C32E",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "08C32D",
+      "meaning": "Read the map under the current offsets."
+    }
+  ],
+  "gaps": [
+    "The fixture supplies the actual foreground and type 3 marker, body slot, initial scroll at marker minus (128,112), player fall with +$2F=8 and 16 HP, default button mapping, clock and empty queues. Each pass from zero maps a raw pad at $00:E52E and runs $00:CE73 through its own return. The main routes have no later edits to player, actors, map, HP, contact or mode. Each independent control below specifies its intervention. Starts relative to markers 56, 55 and 40 are (0,+63), (−40,+15) and (−40,+31). The initial standing rectangle samples empty materials. The CPU still runs camera follow. The fixture supplies 0 to 256 focus bands on both axes ($1E82 and $1E86 each $0100) and verifies the original scroll after each main visit. A separate initial fork with both limits zero runs the same $00:DE41 on visit one, moves the camera by (+8,+8) and yields the same player state for these first two visits. No claim about camera admission, checkpoint bounds, adjacent events, visibility at these positions, asynchronous work, save restoration, rendering or frame time.",
+    "An independent control on the parked state sets the inventory byte $1FD0 to $0A. Both masked bits are required. The first Up step then advances 752/256, leaving the player 53 + 8/256 below the top in all three cases. This control does not establish that those inventory bits are available in these encounters.",
+    "Raw controls for markers 56, 55 and 40 respectively. Hold Right on visits 6–46, 6–52 and 241–252. Hold Down immediately afterward for 44 visits, then release all buttons. The first neutral visits are 91, 97 and 297. All three retain ladder action $2A, 55 + 248/256 pixels below the top of the $13 cell. The map word over each top changes on 210, 323 or 345. The sampled old material is zero, the new one $3B. The $13 and $12 rows below it survive.",
+    "Return early by holding Up starting one visit after that neutral input. On the first two ladders the 29th Up press selects action $26 on visits 120 and 126. One visit later both retain 16 HP. At marker 40 with stable scroll, visit 323 pushes X from 872 to 876 while the player is still in $2A at Y=2993. The single side queues $8C. A separate vertical follow control reaches $26 before taking lethal damage on visit 327. See the $01:D784 range test for the paired states.",
+    "Wait instead through parking on visits 315, 364 and 385. Six, eight and ten live fields remain. Hold Up beginning on the next visit. All three climbs travel 24 times by 376/256. Their final Y values are 788, 3796 and 2996 plus 184/256. The next head sample, two integer pixels above the top cell, blocks travel. Center and lower samples still return $12. Down moves 376/256 on the next visit. A fresh Jump requests fall without moving, then the player drops 64/256. Keeping Up with Jump additionally requests ladder entry $24 on that second call. This route blocks ascent beneath the shaft while controls remain responsive.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12. See docs/parity/cloud-reviews/field-reports-2026-12-27.md B37–B38 and docs/parity/x2-slidame-closed-fields.md at that revision. The comparison is source-only. At Player.cs near lines 2858–2893 the held-Up ladder branch samples the center for TOP_LADDER and otherwise assigns upward EffectiveLadderSpeed. Check the separate native Y−22 comparison against the later world collision pass before changing this branch. The current test does not measure that managed correction. The Jump dismount branch near line 3038 already requests falling. SlidameFieldContact.Crushes allows a single side on ladder actions. No ordinary run from a checkpoint, live graphic comparison or general fix for a trapped player follows from these controls."
+  ]
+}

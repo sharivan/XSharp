@@ -1,0 +1,308 @@
+{
+  "id": "x1-shared-81b646",
+  "game": "X1",
+  "title": "Chill Penguin five action rows, body contact map and four rectangles",
+  "summary": "X1 USA v1.0, $81:B646 at headerless file offset $00B646. All 80 choices at $86:C45B were read through the original generator and action lookup. The next table is a different index. Body scripts in group $67 produce pose numbers zero through 20. Each masked pose selects one of four short contact pointers. The test follows every one of those pose numbers through the pointer store and supplies equal centers to the rectangle comparator. This separates the ordinary, sliding, recoil and airborne boxes from the larger terrain descriptor.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-shared-81b536.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-pool-f793-06.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_bank81_actors.py",
+    "docs/parity/penguin-fight/README.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp.Tests/ChillPenguinAttackTests.cs",
+    "tools/parity/test_x1_penguin_actions.py"
+  ],
+  "blocks": [
+    {
+      "at": "81B61F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Combat uses M8/X8, D on Penguin and DBR $86. The tests observe this bank during each indexed data read. The action table instead lives in program bank $81.",
+      "notes": {
+        "81B625": "Install the terrain descriptor before calling the action.",
+        "81B62C": "The even action is already a byte displacement.",
+        "81B62E": "Call the action. Any script selection there can change the body contact record on return."
+      }
+    },
+    {
+      "at": "81B641",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Body contact pointer selection after the action.",
+      "notes": {
+        "81B643": "Discard the high update bit.",
+        "81B646": "Index the body map at $86:C4AB.",
+        "81B649": "Two byte shifts scale the selected record by four.",
+        "81B64D": "After widening the accumulator, discard its old high byte.",
+        "81B651": "Add $C437. Tested contact pointers are $C437, $C43B, $C43F and $C443.",
+        "81B654": "Replace the terrain pointer in this slot before the weapon scan.",
+        "81B656": "Return to byte A."
+      }
+    },
+    {
+      "at": "81C00F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The selector runs before that post-action map lookup on the final recovery visit. A separate direct control spans all 80 inputs.",
+      "notes": {
+        "81C00F": "Read the previous even action. No local bound check.",
+        "81C014": "Three shifts produce row starts 0, 16, 32, 48 or 64. The caller clears recoil to use row zero.",
+        "81C017": "Advance the shared generator once.",
+        "81C01B": "Keep the low nibble of the new state.",
+        "81C01E": "Add the saved row.",
+        "81C022": "Fetch one byte. The last column of the last row ends at $C4AA.",
+        "81C025": "Publish the chosen even displacement.",
+        "81C027": "Even a repeated action restarts at zero. STZ preserves Z from LDA."
+      }
+    },
+    {
+      "at": "849C4E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Shared comparator. D is now zero, X holds the boss descriptor and Y the other descriptor. These tests supply $A552 for the latter.",
+      "notes": {
+        "849C4E": "Half-width byte at offset two.",
+        "849C52": "Add the other half-width.",
+        "849C59": "Half-height byte at offset three.",
+        "849C5D": "Add the other half-height."
+      }
+    },
+    {
+      "at": "849C80",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Read both displacement bytes before isolating the horizontal offset.",
+      "notes": {
+        "849C80": "The word covers offsets zero and one.",
+        "849C83": "Keep only byte zero.",
+        "849C86": "Check bit seven before sign extension."
+      }
+    },
+    {
+      "at": "849CCE",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical displacement read after horizontal acceptance.",
+      "notes": {
+        "849CCE": "Reload byte one and the neighboring half-width.",
+        "849CD1": "Keep the low byte.",
+        "849CD4": "Check the displacement sign."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Penguin direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even previous action and next choice.",
+      "refs": [
+        "81B62C",
+        "81C00F",
+        "81C025"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Reset to zero at each draw.",
+      "refs": [
+        "81C027"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Low seven bits are the pose number.",
+      "refs": [
+        "81B641",
+        "81B643"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain pointer during motion and body contact pointer afterward.",
+      "refs": [
+        "81B628",
+        "81B654"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Saved generator row offset, independent of the direct page.",
+      "refs": [
+        "81C014",
+        "81C01E"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$C437",
+      "size": 16,
+      "meaning": "Four signed X/Y displacement and unsigned half-extent records. Raw offsets are (0,2), (−8,8), (10,−7), (−2,−12) before facing adjustment.",
+      "refs": [
+        "81B651",
+        "849C4E",
+        "849C59",
+        "849C80",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$C45B",
+      "size": 80,
+      "meaning": "Five groups of sixteen next-action offsets.",
+      "refs": [
+        "81C022"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$C4AB",
+      "size": 21,
+      "meaning": "Body selectors tested here. Poses 9 and 10 select slide, 11 and 12 recoil, 14 and 15 airborne. Other tested poses select the ordinary rectangle.",
+      "refs": [
+        "81B646"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81B6E9",
+      "width": 2,
+      "bank": "81",
+      "target": "81B6F5",
+      "use": "81B62E",
+      "meaning": "Offset $00. Ice opening."
+    },
+    {
+      "at": "81B6EB",
+      "width": 2,
+      "bank": "81",
+      "target": "81B78C",
+      "use": "81B62E",
+      "meaning": "Offset $02. Lever."
+    },
+    {
+      "at": "81B6ED",
+      "width": 2,
+      "bank": "81",
+      "target": "81B884",
+      "use": "81B62E",
+      "meaning": "Offset $04. Slide."
+    },
+    {
+      "at": "81B6EF",
+      "width": 2,
+      "bank": "81",
+      "target": "81B931",
+      "use": "81B62E",
+      "meaning": "Offset $06. Jump."
+    },
+    {
+      "at": "81B6F1",
+      "width": 2,
+      "bank": "81",
+      "target": "81B9F2",
+      "use": "81B62E",
+      "meaning": "Offset $08. Breath."
+    },
+    {
+      "at": "81B6F3",
+      "width": 2,
+      "bank": "81",
+      "target": "81BAB5",
+      "use": "81B62E",
+      "meaning": "Offset $0A. Recoil, excluded from the five selector rows."
+    },
+    {
+      "at": "81B626",
+      "width": 2,
+      "bank": "86",
+      "target": "86C42D",
+      "use": "81B625",
+      "meaning": "Base terrain descriptor during motion."
+    },
+    {
+      "at": "81B647",
+      "width": 2,
+      "bank": "86",
+      "target": "86C4AB",
+      "use": "81B646",
+      "meaning": "Map masked pose to rectangle number."
+    },
+    {
+      "at": "81B652",
+      "width": 2,
+      "bank": "86",
+      "target": "86C437",
+      "use": "81B651",
+      "meaning": "Base of four body rectangles."
+    },
+    {
+      "at": "81C018",
+      "width": 3,
+      "target": "849086",
+      "use": "81C017",
+      "meaning": "Generator update."
+    },
+    {
+      "at": "81C023",
+      "width": 2,
+      "bank": "86",
+      "target": "86C45B",
+      "use": "81C022",
+      "meaning": "Next action lookup."
+    }
+  ],
+  "gaps": [
+    "XSharp b92b4c05 SelectAttack has the same cumulative cut points for the five rows. Its comment names $81:C019, inside the long call at $81:C017 in this revision. The tested selector begins at $81:C00F. The table checks use thresholds from that source without running the managed selector.",
+    "The test directly requests each named body script, advances its actual CPU clock to the first repeated pointer, then invokes the map and rectangle routines with controlled inputs. Poses of linked objects, other scripts and nearby bytes past $C4BF receive no table credit. No inference about displayed frames or eligibility of a player hit follows from these calls.",
+    "The controlled boss scans use the original foreground for stages 08 and 0A, supplied camera limits, initial fractions, resource keys and player coordinates. Only the first boss slot advances. Four successful ice requests at visits 245, 300, 355 and 410 precede the draw at 535. The test supplies the generator state for that draw. Action visit one is the next boss dispatch. The other actors, device work, live inputs and console timing remain outside this comparison."
+  ],
+  "dataReads": [
+    {
+      "at": "860000",
+      "uses": [
+        "849C80",
+        "849C4E",
+        "849C59"
+      ],
+      "firstIndex": 50231,
+      "count": 4,
+      "stride": 4,
+      "meaning": "Direct selector controls pass each stored pointer to $84:9C0E. The recorded reads include the repeated load at $84:9CCE after horizontal acceptance."
+    },
+    {
+      "at": "86C45B",
+      "use": "81C022",
+      "count": 80,
+      "stride": 1,
+      "meaning": "All 16 columns of each of five action rows. Seeds $0100 through $010F advance the high byte to three and rotate the selected low nibble by three."
+    },
+    {
+      "at": "86C4AB",
+      "use": "81B646",
+      "count": 21,
+      "stride": 1,
+      "meaning": "Every pose selected by the controlled body script set 0, 1, 2, 4, 5, 7, 8 and 9. This bounds the measured subset only."
+    }
+  ]
+}

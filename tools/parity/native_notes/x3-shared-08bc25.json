@@ -1,0 +1,517 @@
+{
+  "id": "x3-shared-08bc25",
+  "game": "X3",
+  "title": "Mac attack choices and the last shot that extends his defeat",
+  "summary": "$08:BC25 (headerless file offset $043C25). The linked $62 at D=$0D18 takes eleven damaging hits from Zero in the controlled approach. The final hit at t1060 sets mode four. The next 180 visits include the setup and the last decrement. Only t1241 clears the slot. On another input route the last hit coincides with the attack decision. The decision advances the newly cleared step to two and skips the 180 seed. Zero wraps to 255 on the next decrement, producing 256 visits before cleanup. This difference extends the interval in which lethal damage restores the linked hanger.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hangerter.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-1c.md",
+    "tools/parity/test_x3_intro_return.py",
+    "tools/parity/test_x3_intro_rescue.py",
+    "docs/enemies/native/review/X3-Hangerter.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Hangerter.cs",
+    "XSharp.Tests/X3HangerterReviewTests.cs",
+    "docs/parity/native-code/x3/x3-actor-14.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-dispatch/x3.md"
+  ],
+  "blocks": [
+    {
+      "at": "08B7B1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Resolve the six words immediately before setup.",
+      "notes": {
+        "08B7B1": "M8/X8, binary arithmetic, DBR=$06 and D on the current enemy. X receives an even byte offset, not an ordinal.",
+        "08B7B3": "The combat fixture enters offsets zero, two and four. Injecting six, eight and ten reaches the ordinary handler at $B7FF as well."
+      }
+    },
+    {
+      "at": "08B9B7",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Action four. A lethal result still permits a decision.",
+      "notes": {
+        "08B9B7": "The negative response at $BB8E sets mode four, clears both step bytes and returns C=1.",
+        "08B9BA": "No BCS here. Refresh horizontal facing, even on the last hit.",
+        "08B9BE": "Always decrement the same byte later used in mode four. Value one on entry permits a draw.",
+        "08B9C0": "If the countdown remains nonzero, a lethal hit leaves +$02=0 for the next visit.",
+        "08B9C2": "The ordinary decision consumes one draw. The low result byte is the updated $09D6.",
+        "08B9C9": "Index the explicit long operand by the low nibble. Values $00, $08, $0E and $12 appear four times each.",
+        "08B9CD": "These are offsets for the attack dispatcher. The defeat dispatcher ignores +$03.",
+        "08B9D1": "The two increments give six in combat, but two if $BB8E just cleared the byte.",
+        "08B9D3": "Submit in both cases. The next mode dispatch handles the result."
+      }
+    },
+    {
+      "at": "08B9D7",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Action six tests the carry before it can make another attack.",
+      "notes": {
+        "08B9D7": "Same response call, different consumer.",
+        "08B9DA": "Only C=0 enters $B9E0. At t1111 in the late control the hit returns C=1.",
+        "08B9DC": "Mode four with +$02 zero will seed the full 180 on the next dispatch."
+      }
+    },
+    {
+      "at": "08B9E0",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the attack entry from the stored byte.",
+      "notes": {
+        "08B9E0": "Set +$11 bit 6 when player X minus actor X is nonnegative in this room, including equality.",
+        "08B9E6": "The four initial offsets are a subset of twelve words. The other steps are detailed in x3-pool-f8d8-1c."
+      }
+    },
+    {
+      "at": "08BAE9",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset $12. Classify the horizontal separation.",
+      "notes": {
+        "08BAE9": "Widen A for the signed position difference. X stays byte sized.",
+        "08BAF1": "BPL tests bit 15. Negative differences take the two’s complement path.",
+        "08BAFA": "Use BMI after CMP. In the tested coordinate range this branches below 128 pixels.",
+        "08BAFC": "The far pair starts at byte zero."
+      }
+    },
+    {
+      "at": "08BB00",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Resolve the second threshold.",
+      "notes": {
+        "08BB03": "The 63/64 boundary selects the near or middle pair on both sides of the actor.",
+        "08BB05": "The second record starts four bytes into the table."
+      }
+    },
+    {
+      "at": "08BB09",
+      "m": 16,
+      "x": 8,
+      "count": 18,
+      "role": "Load signed speed words and run the first movement immediately.",
+      "notes": {
+        "08BB09": "Index eight is the nearest pair.",
+        "08BB0B": "The raw horizontal words are negative. A is still 16 bits.",
+        "08BB0F": "A word BIT at +$10 copies +$11 bit 6 into V.",
+        "08BB11": "With V clear retain leftward speed. Otherwise negate it.",
+        "08BB19": "Load the corresponding upward velocity before applying acceleration.",
+        "08BB1F": "With +$1E=$40 and +$1F=0 subtract 64 from the vertical velocity and apply both components.",
+        "08BB23": "Resolve terrain before the local speed limit.",
+        "08BB27": "The downward limit applies to the stored speed after motion.",
+        "08BB2E": "Next offset $14 continues the jump.",
+        "08BB32": "Select pose three, then submit."
+      }
+    },
+    {
+      "at": "08BC25",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Mode four has a distinct three-word dispatcher.",
+      "notes": {
+        "08BC25": "Use just the low step. In the expiry control the adjacent high byte is $0E.",
+        "08BC27": "Offsets zero, two and four select initialization, countdown or removal."
+      }
+    },
+    {
+      "at": "08BC30",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initialize the normal case and fall directly into the countdown.",
+      "notes": {
+        "08BC30": "$B4 is 180 decimal.",
+        "08BC36": "Advance the low step to two before the first decrement.",
+        "08BC3A": "Pose $0D is skipped on entry directly at $BC3E."
+      }
+    },
+    {
+      "at": "08BC3E",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Prepare the effect bounds, then consume one visit.",
+      "notes": {
+        "08BC3E": "M16/X8. The absolute operands access low WRAM through DBR=$06, outside the actor.",
+        "08BC43": "Clear both origin biases.",
+        "08BC4C": "Horizontal and vertical masks are both 31.",
+        "08BC52": "Require ($09CC & 7) == 0 for a small-effect allocation attempt.",
+        "08BC55": "The helper preserves the caller widths. In the main route the first attempt is at t1063, the last at t1239. All 23 reach $04:D6B9.",
+        "08BC5B": "DEC wraps from 0 to 255 when the lethal hit also expired the attack timer.",
+        "08BC5D": "Stay on offset two until the result is zero.",
+        "08BC61": "Increment the low step to four. Activity is still one.",
+        "08BC63": "Submit even on the last decrement."
+      }
+    },
+    {
+      "at": "08BC67",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Retire on the following enemy visit.",
+      "notes": {
+        "08BC67": "$02:D928 clears words +$00, +$02 and +$0E. ID, position and the hit byte survive. The later hanger reads the cleared activity byte in this same pass."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer offset. Four is the pending defeat mode for subtype one.",
+      "refs": [
+        "08B7B1"
+      ]
+    },
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner action. Reused by the defeat table. A lethal decision can advance zero to two in the same call.",
+      "refs": [
+        "08B9CF",
+        "08B9D1",
+        "08BC25",
+        "08BC36",
+        "08BC61"
+      ]
+    },
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Ordinary attack offset. The death countdown tolerates a stale nonzero value.",
+      "refs": [
+        "08B9CD",
+        "08B9E4"
+      ]
+    },
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X used for the distance bands.",
+      "refs": [
+        "08BAEF"
+      ]
+    },
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 read by word BIT one byte earlier.",
+      "refs": [
+        "08BB0F"
+      ]
+    },
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal component, positive right.",
+      "refs": [
+        "08BB17"
+      ]
+    },
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical component, positive up.",
+      "refs": [
+        "08BB1D"
+      ]
+    },
+    {
+      "base": "Enemy D=$0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown shared by decisions and defeat. The next decrement after zero wraps.",
+      "refs": [
+        "08B9BE",
+        "08BC32",
+        "08BC5B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X at the attack visit.",
+      "refs": [
+        "08BAEB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 10,
+      "meaning": "Five scratch words. X and Y biases, X and Y masks and the phase mask consumed by $04:D6FB.",
+      "refs": [
+        "08BC40",
+        "08BC43",
+        "08BC49",
+        "08BC4C",
+        "08BC52"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08B7B6",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7C2",
+      "use": "08B7B3",
+      "meaning": "Initialize $62."
+    },
+    {
+      "at": "08B7B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7FF",
+      "use": "08B7B3",
+      "meaning": "Ordinary subtype dispatch."
+    },
+    {
+      "at": "08B7BA",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC25",
+      "use": "08B7B3",
+      "meaning": "Select defeat by +$02."
+    },
+    {
+      "at": "08B7BC",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7FF",
+      "use": "08B7B3",
+      "meaning": "Alias at six."
+    },
+    {
+      "at": "08B7BE",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7FF",
+      "use": "08B7B3",
+      "meaning": "Alias at eight."
+    },
+    {
+      "at": "08B7C0",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7FF",
+      "use": "08B7B3",
+      "meaning": "Alias at ten."
+    },
+    {
+      "at": "08B9E9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA11",
+      "use": "08B9E6",
+      "meaning": "Initial offset $00 from the decision table."
+    },
+    {
+      "at": "08B9F1",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA86",
+      "use": "08B9E6",
+      "meaning": "Initial offset $08 from the decision table."
+    },
+    {
+      "at": "08B9F7",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAD3",
+      "use": "08B9E6",
+      "meaning": "Initial offset $0E from the decision table."
+    },
+    {
+      "at": "08B9FB",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAE9",
+      "use": "08B9E6",
+      "meaning": "Initial offset $12 from the decision table."
+    },
+    {
+      "at": "08BC2A",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC30",
+      "use": "08BC27",
+      "meaning": "Seed 180 and count once."
+    },
+    {
+      "at": "08BC2C",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC3E",
+      "use": "08BC27",
+      "meaning": "Count without reseeding."
+    },
+    {
+      "at": "08BC2E",
+      "width": 2,
+      "bank": "08",
+      "target": "08BC67",
+      "use": "08BC27",
+      "meaning": "Free the enemy slot."
+    },
+    {
+      "at": "08B9B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB68",
+      "use": "08B9B7",
+      "meaning": "Check the receiver before decrementing."
+    },
+    {
+      "at": "08B9BB",
+      "width": 3,
+      "target": "02E13F",
+      "use": "08B9BA",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "08B9C3",
+      "width": 3,
+      "target": "04BE35",
+      "use": "08B9C2",
+      "meaning": "Draw the attack index."
+    },
+    {
+      "at": "08B9D4",
+      "width": 3,
+      "target": "02D636",
+      "use": "08B9D3",
+      "meaning": "Submit after the decision."
+    },
+    {
+      "at": "08B9D8",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB68",
+      "use": "08B9D7",
+      "meaning": "Check the same receiver during an attack."
+    },
+    {
+      "at": "08B9DD",
+      "width": 3,
+      "target": "02D636",
+      "use": "08B9DC",
+      "meaning": "Submit the interrupted attack."
+    },
+    {
+      "at": "08B9E1",
+      "width": 3,
+      "target": "02E13F",
+      "use": "08B9E0",
+      "meaning": "Refresh facing for motion."
+    },
+    {
+      "at": "08BB20",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "08BB1F",
+      "meaning": "Velocity and position update."
+    },
+    {
+      "at": "08BB24",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "08BB23",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "08BB28",
+      "width": 2,
+      "bank": "08",
+      "target": "08BB99",
+      "use": "08BB27",
+      "meaning": "Limit downward speed."
+    },
+    {
+      "at": "08BB33",
+      "width": 3,
+      "target": "04B967",
+      "use": "08BB32",
+      "meaning": "Set the jump pose."
+    },
+    {
+      "at": "08BB37",
+      "width": 3,
+      "target": "02D636",
+      "use": "08BB36",
+      "meaning": "Submit the jump."
+    },
+    {
+      "at": "08BC3B",
+      "width": 3,
+      "target": "04B967",
+      "use": "08BC3A",
+      "meaning": "Set the defeat pose."
+    },
+    {
+      "at": "08BC56",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "08BC55",
+      "meaning": "Shared effect clock."
+    },
+    {
+      "at": "08BC64",
+      "width": 3,
+      "target": "02D636",
+      "use": "08BC63",
+      "meaning": "Submit the dying actor."
+    },
+    {
+      "at": "08BC68",
+      "width": 3,
+      "target": "02D928",
+      "use": "08BC67",
+      "meaning": "Plain slot cleanup."
+    }
+  ],
+  "gaps": [
+    "The stage 00 route in test_x3_intro_rescue starts from test_x3_intro_return. The given camera, fixed type, character, terrain, counter samples and scheduler grants define t=0. These are CPU visits measured from a supplied state. No continuous stage recording was used.",
+    "From the same pre-t1040 history, shooting only at t1089, t1090 or t1091 produces lethal contact at t1109, t1110 or t1111. Only the middle case skips $BC30. There the 256 decrements span t1111 through t1366 and t1367 clears the slot. Confirm how often the boundary occurs with other seeds and actual grants.",
+    "Moving the wall sequence from t1170 to t1171 shifts the second hanger hit from t1240 to t1241. Full HP returns on the earlier hit. The later hit schedules defeat after Mac retires. Hangerter.OnTakeDamagePost checks Alive and MarkedToRemove. Compare those fields during this entire delay when integrating the scene owner. No managed encounter equivalence or divergence was measured.",
+    "The outer aliases six through ten were injected at the dispatcher. An ordinary producer of these offsets for Mac remains unconfirmed. The distance controls use ordinary stage coordinates and do not establish behavior for arbitrary overflow values."
+  ],
+  "dataReads": [
+    {
+      "at": "08BA01",
+      "use": "08B9C9",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Sixteen attack offsets read by a masked draw. The controlled seeds 0 through 15 exercise every index."
+    },
+    {
+      "at": "08BB3A",
+      "uses": [
+        "08BB0B",
+        "08BB19"
+      ],
+      "count": 3,
+      "stride": 4,
+      "meaning": "Three signed horizontal and upward speed pairs, in units of 1/256 pixel. Far (-1280,1792), middle (-768,1536), near (-256,1024)."
+    }
+  ]
+}

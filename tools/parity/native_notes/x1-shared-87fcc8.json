@@ -1,0 +1,221 @@
+{
+  "id": "x1-shared-87fcc8",
+  "game": "X1",
+  "title": "Six exit rows and the actual per-life release point",
+  "summary": "X1 USA v1.0, $87:FCC8 at headerless file offset $03FCC8. The 535-visit delay begins after the deferred ownership check. Each row first issues a foreground command, then requests a centered effect and up to eight small fragments. Two rows fail to get all eight in the live pool. The room keeps its final delay and sets the suppression flag only on expiration.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-81cc0c.md",
+    "docs/parity/native-code/x1/x1-shared-81cd5c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_rt55j.py",
+    "tools/parity/native_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_body.py"
+  ],
+  "blocks": [
+    {
+      "at": "87FC64",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Room phase twelve.",
+      "notes": {
+        "87FC68": "Remaining row count is the command.",
+        "87FC6A": "Apply the foreground operation first.",
+        "87FC6E": "Request the centered effect.",
+        "87FC72": "Try eight fragments.",
+        "87FC7A": "Next row is 32 pixels below.",
+        "87FC83": "Twenty-visit interval.",
+        "87FC87": "Continue while any rows remain.",
+        "87FC8F": "Replace the last interval with 255."
+      }
+    },
+    {
+      "at": "87FC92",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment loop initializer.",
+      "notes": {
+        "87FC92": "Byte Y starts at seven."
+      }
+    },
+    {
+      "at": "87FC94",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Fragment allocation. Later iterations use word indices.",
+      "notes": {
+        "87FC98": "Nonzero ends the loop early on rows five and six.",
+        "87FC9A": "Only successful allocations reach this instruction.",
+        "87FC9F": "Small selector $2B.",
+        "87FCA9": "Choose $C4 through $C7.",
+        "87FCB7": "Publish at the current row before advancing Y.",
+        "87FCBD": "Successful countdown from seven through zero."
+      }
+    },
+    {
+      "at": "84A4AB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Centered effect request.",
+      "notes": {
+        "84A4B4": "Room X.",
+        "84A4B9": "Room Y.",
+        "84A4C4": "Join the common allocation."
+      }
+    },
+    {
+      "at": "848000",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Foreground command entry for the exit.",
+      "notes": {
+        "848003": "Clear the offset unlike the incoming piece path.",
+        "84800F": "Common command lookup."
+      }
+    },
+    {
+      "at": "87FCC2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Room phase fourteen.",
+      "notes": {
+        "87FCC4": "Keep the previous camera targets until zero.",
+        "87FCC8": "Set bit zero while preserving any other bits.",
+        "87FCCD": "Horizontal range begins at zero.",
+        "87FCD3": "Horizontal end 7424.",
+        "87FCD9": "Vertical start 256.",
+        "87FCDF": "Vertical end 543.",
+        "87FCE2": "Retire without clearing marker 23."
+      }
+    },
+    {
+      "at": "87FCE6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting return.",
+      "notes": {
+        "87FCE6": "Byte widths on this path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit zero suppresses the cave producer.",
+      "refs": [
+        "87FCC8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Restored bottom target.",
+      "refs": [
+        "87FCDF"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Remaining row count and command.",
+      "refs": [
+        "87FC68",
+        "87FC85"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Delay for each row and the final countdown.",
+      "refs": [
+        "87FC64",
+        "87FC83",
+        "87FC8F",
+        "87FCC2"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current effect Y.",
+      "refs": [
+        "87FC77",
+        "87FC7D",
+        "87FCB5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87FC6B",
+      "width": 3,
+      "target": "848000",
+      "use": "87FC6A",
+      "meaning": "Exit row."
+    },
+    {
+      "at": "87FC6F",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "87FC6E",
+      "meaning": "Centered request."
+    },
+    {
+      "at": "87FC73",
+      "width": 2,
+      "bank": "87",
+      "target": "87FC92",
+      "use": "87FC72",
+      "meaning": "Fragment series."
+    },
+    {
+      "at": "87FC95",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87FC94",
+      "meaning": "Find a small slot."
+    },
+    {
+      "at": "87FCA3",
+      "width": 3,
+      "target": "849086",
+      "use": "87FCA2",
+      "meaning": "Draw only on success."
+    },
+    {
+      "at": "87FCE3",
+      "width": 3,
+      "target": "828398",
+      "use": "87FCE2",
+      "meaning": "Clear active room."
+    }
+  ],
+  "gaps": [
+    "Use stage 02 checkpoint zero with Body already owned, maximum health 32, the full-health command enabled and one spare. Use the foreground, READY and player windows from test_x1_chameleon_axemax. Execute the reset seed store. Hold right from visit 175 through 250, then align once in the upper corridor with player (1510,431) and camera (1278,256), before marker 23. The route to this alignment and acquisition are open. Visit numbers count scheduler calls. Omit cartridge operations, interrupts, concurrent uploads and presentation.",
+    "Right through 369, idle through 769, right through 828, left through 879, right through 882. Start the four-visit attack commands on 883 and 1085. Jump from 1038 through 1082, adding right through 1060. Otherwise idle until 1858. Use the separate fall suffix at $81:8542 after stopping at $81:8526 on visit 1061, retaining WRAM and the CPU return stack.",
+    "For all ten links, supply only each quotient requested at $81:F266, with no timing model. For allocated effects stop at $84:A46D and enter $84:A484 independently with the same WRAM and CPU return stack. Do not supply the external read or counter update. The probe rejects any reader of that effect counter. Group requests from $87:FC19 and $83:FE15 are recorded and the loading work omitted.",
+    "Visits 1503, 1523, 1543, 1563, 1583 and 1603 allocate eight, eight, eight, eight, six and seven fragments. The centered requests alternate between $1968 and $1988. Release occurs at 1858, exactly 535 visits after the ownership check and 1558 after the player reaches 1584. The marker at $7E:FA75 stays set.",
+    "A08 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12, XSharp.Objects.X1/X1CaveControllers.cs and XSharp.Tests/X1CaveTests.cs. X1CaveRoom.OnThink and X1CaveRoomReleaseIsPerLifeAndSeparateFromBodyOwnership(true) count 535 visits from the owned check upon entry. On this native route 535 visits after entrance is 835. RT-55J is then at (1744,415) with all 64 HP and the room still in phase six. The same interval applies later after the actual encounter. No managed execution is inferred."
+  ]
+}

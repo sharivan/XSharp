@@ -1,0 +1,474 @@
+{
+  "id": "x2-shared-02bb7d",
+  "game": "X2",
+  "title": "B61. Morgun firing path, two near releases and the third slot",
+  "summary": "Entry $02:BB7D at file $013B7D. M8/X8 and DBR=$06, D at the selected actor. With random word one, marker 76 takes the firing path. The first horizontal position difference against the non-firing run occurs before either actor stops to shoot. The firing script then requests three allocations. The third reaches the first two bytes of the aim table as a Y word. It consumes a slot but is outside the camera before its first movement.",
+  "sources": [
+    "tools/parity/native_notes/x2-shared-02b982.json",
+    "tools/parity/native_notes/x2-shared-02cb81.json",
+    "docs/parity/native-morgun/README.md",
+    "docs/parity/native-morgun/vents.md",
+    "docs/parity/native-code/x2/x2-actor-morgun.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/enemies/native/review/X2-Morgun.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs",
+    "XSharp.Tests/X2MorgunReviewTests.cs",
+    "tools/parity/test_x2_morgun_fire.py"
+  ],
+  "blocks": [
+    {
+      "at": "02B9FC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the program that determines the next terrain descriptor.",
+      "notes": {
+        "02BA00": "With seed $0D37 use nine at marker 76.",
+        "02BA02": "With seed one use ten, starting on the same visit two.",
+        "02BA0A": "Both now test terrain every walk update."
+      }
+    },
+    {
+      "at": "02BA0D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The two visits first separate inside this sweep.",
+      "notes": {
+        "02BA10": "Before correction on 21 both positions, both fractions and both speeds are equal.",
+        "02BA14": "Only the wider left sample has bit two after the sweep."
+      }
+    },
+    {
+      "at": "08CE59",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the leading edge from the signed horizontal step.",
+      "notes": {
+        "08CE59": "Descriptor $C805 or $C819. X holds the actor and D is zero.",
+        "08CE5B": "The terrain record begins at offset five.",
+        "08CE6A": "After subtracting the radius the left offset is -9 or -8."
+      }
+    },
+    {
+      "at": "08CE73",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Try center, upper and lower edge in order.",
+      "notes": {
+        "08CE75": "Center Y zero at $C805 and -1 at $C819.",
+        "08CE7A": "At (2639,297) material $3B stops the search.",
+        "08CE89": "The vertical inset is a separate byte at offset nine.",
+        "08CE8E": "The second test for $C819 is (2640,286) on visit 21.",
+        "08CEA2": "The last test is (2640,306). All three return zero."
+      }
+    },
+    {
+      "at": "08CEB5",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Read the material under the leading point.",
+      "notes": {
+        "08CEB8": "The control captures A here before the service overwrites the scratch coordinates.",
+        "08CEC4": "Six-bit material selector."
+      }
+    },
+    {
+      "at": "02BA25",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the wall response.",
+      "notes": {
+        "02BA2B": "Select one for the firing branch.",
+        "02BA33": "At marker 76 the wall wait begins on 22."
+      }
+    },
+    {
+      "at": "02BA42",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter fire mode with a full preparation timer.",
+      "notes": {
+        "02BA44": "Program two starts on 64.",
+        "02BA4A": "Thirty remaining. The first decrement is on 65.",
+        "02BA4E": "Fire mode."
+      }
+    },
+    {
+      "at": "02BB10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the fire step.",
+      "notes": {
+        "02BB12": "Byte offsets select four bank-two words."
+      }
+    },
+    {
+      "at": "02BB1D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Finish preparation and choose the left-facing fold.",
+      "notes": {
+        "02BB1F": "On non-expiry still advance the script.",
+        "02BB23": "Set program three before computing aim.",
+        "02BB2B": "At marker 76 on 94 the held player gives sector five.",
+        "02BB31": "Direct sectors zero through fifteen.",
+        "02BB37": "Sectors 16 through 31 use 32 minus sector."
+      }
+    },
+    {
+      "at": "08DD6A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates.",
+      "notes": {
+        "08DD6D": "At the two vents X 2648 and Y 298.",
+        "08DD77": "Held player X 2752.",
+        "08DD7D": "Held player Y 214."
+      }
+    },
+    {
+      "at": "02BB3A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Right-facing vertical exception above.",
+      "notes": {
+        "02BB42": "Sector zero selects code 30 without a lookup."
+      }
+    },
+    {
+      "at": "02BB46",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Right-facing vertical exception below.",
+      "notes": {
+        "02BB4A": "Sector sixteen selects code 22 without a lookup."
+      }
+    },
+    {
+      "at": "02BB4E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fold the remaining right-facing sectors and finish both paths.",
+      "notes": {
+        "02BB50": "Sectors 17 through 31 index the table directly.",
+        "02BB55": "Sectors one through fifteen use 32 minus sector.",
+        "02BB58": "Across both facings all 32 indexed bytes are exercised.",
+        "02BB5B": "Lock until the next attack.",
+        "02BB5F": "Both bytes of the muzzle offset now read zero.",
+        "02BB65": "Advance the just-started program on the lock visit."
+      }
+    },
+    {
+      "at": "02BB6A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test the high bit before the request bit.",
+      "notes": {
+        "02BB70": "Nonnegative markers take the release check.",
+        "02BB74": "The terminal marker starts program four on 121."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "An unexpired frame keeps its marker.",
+      "notes": {
+        "08C677": "On 99 frame ten has two remaining before DEC.",
+        "08C679": "One remains. Marker five is still set."
+      }
+    },
+    {
+      "at": "02BB7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request once per eligible visit, including the second visit of frame ten.",
+      "notes": {
+        "02BB7D": "Bit zero on 95, 98 and 99.",
+        "02BB83": "Command request precedes every reservation, even on exhaustion.",
+        "02BB87": "The returned X is wide on both paths."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search eight projectile slots.",
+      "notes": {
+        "00DB21": "Read a word. An inactive byte with phase one is still occupied.",
+        "00DB24": "A zero word returns via $DAFF.",
+        "00DB2F": "Advancing to a subsequent candidate leaves carry clear.",
+        "00DB31": "X is $1518 and Z clears after loading one."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal an available slot.",
+      "notes": {
+        "00DAFF": "Narrow A, leave X wide, set Z and preserve carry."
+      }
+    },
+    {
+      "at": "02BB8B",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Write the angle and the two integer coordinates.",
+      "notes": {
+        "02BB8B": "On failure skip all child writes.",
+        "02BB92": "Projectile ID $0E.",
+        "02BBA3": "A left-facing actor adds the index. Right-facing negates it.",
+        "02BBA8": "Incoming carry is zero at all eight successful slot positions.",
+        "02BBAF": "Invert the facing bit before signing the muzzle X word.",
+        "02BBB8": "Y takes byte offsets zero, two and four as a word.",
+        "02BBBA": "Offset four reads the first vertical displacement as horizontal -25.",
+        "02BBC6": "Do not replace fraction +$04.",
+        "02BBC9": "Offset four reads $C899 as a word, giving +771.",
+        "02BBCF": "Do not replace fraction +$07."
+      }
+    },
+    {
+      "at": "02BBD2",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the muzzle offset even on failure.",
+      "notes": {
+        "02BBD2": "A16/X16 on the success path shown. Failure enters the same SEP with A8/X16.",
+        "02BBD4": "Two increments. A blocked first try still leaves two for the next visit."
+      }
+    },
+    {
+      "at": "02BBD9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the recovery marker.",
+      "notes": {
+        "02BBE9": "At marker 76 on 133 start a 15-visit wait."
+      }
+    },
+    {
+      "at": "02BBF0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the walk.",
+      "notes": {
+        "02BBF4": "On 148 use the old direction to set retreat speeds.",
+        "02BBFB": "Turn before drawing the next action."
+      }
+    },
+    {
+      "at": "02BC00",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal recovery updates.",
+      "notes": {
+        "02BC00": "Advance while time remains."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Morgun",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Firing branch chosen before motion begins.",
+      "refs": [
+        "02B9FE",
+        "02BA27"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Preparation or recovery visits left.",
+      "refs": [
+        "02BA4A",
+        "02BB1D",
+        "02BBE9",
+        "02BBF0"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Locked remapped direction.",
+      "refs": [
+        "02BB5B",
+        "02BBA8"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Byte offset read as a word at release.",
+      "refs": [
+        "02BB5D",
+        "02BB5F",
+        "02BBB8",
+        "02BBD4"
+      ]
+    },
+    {
+      "base": "Projectile indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction after signed adjustment.",
+      "refs": [
+        "02BBAA"
+      ]
+    },
+    {
+      "base": "Projectile indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The prior fraction remains.",
+      "refs": [
+        "02BBC6"
+      ]
+    },
+    {
+      "base": "Projectile indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The prior fraction remains.",
+      "refs": [
+        "02BBCF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02BB15",
+      "width": 2,
+      "target": "02BB1D",
+      "use": "02BB12",
+      "meaning": "Prepare.",
+      "bank": "02"
+    },
+    {
+      "at": "02BB17",
+      "width": 2,
+      "target": "02BB6A",
+      "use": "02BB12",
+      "meaning": "Release.",
+      "bank": "02"
+    },
+    {
+      "at": "02BB19",
+      "width": 2,
+      "target": "02BBD9",
+      "use": "02BB12",
+      "meaning": "Recovery animation.",
+      "bank": "02"
+    },
+    {
+      "at": "02BB1B",
+      "width": 2,
+      "target": "02BBF0",
+      "use": "02BB12",
+      "meaning": "Final timer.",
+      "bank": "02"
+    },
+    {
+      "at": "02BB2C",
+      "width": 3,
+      "target": "08DD6A",
+      "use": "02BB2B",
+      "meaning": "Left-facing aim."
+    },
+    {
+      "at": "02BB3B",
+      "width": 3,
+      "target": "08DD6A",
+      "use": "02BB3A",
+      "meaning": "Right-facing aim."
+    },
+    {
+      "at": "02BB6B",
+      "width": 3,
+      "target": "08C673",
+      "use": "02BB6A",
+      "meaning": "Advance the marker."
+    },
+    {
+      "at": "02BB88",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "02BB87",
+      "meaning": "Try to reserve a slot."
+    }
+  ],
+  "gaps": [
+    "At marker 76 on visit 21 both actor paths reach (2648,297) with fractions (224,112) and speeds (-448,-352). Incoming marker ten selects $C805 and a center probe at (2639,297) hits material $3B. The actor stops at X 2649. Marker eleven selects $C819 and all three probes at X 2640 miss. That actor stops at (2648,298) on 22. Flipping only bit zero of the incoming marker swaps the corrections for both seeds and on both approaches. XSharp 999a448e switches the script in Morgun.cs:108 but returns the same collision box in ContentEnemy.cs:97-100. This control isolates the effect of the terrain descriptor before weapon release.",
+    "The firing actor waits through visit 64 before decrementing a 30-visit timer. Visit 94 locks sector five to code three with the player at (2752,214). The upper pipe ignites on 96. The lower pipe has no ignition through the turn on 148. All 32 sectors have independent tests on both actor facings. The right-facing vertical exceptions use codes 30 and 22. Moving the player after selection leaves the aim unchanged.",
+    "Visits 95, 98 and 99 request the command and try the eight-slot pool. The third attempt still sees the same bit on frame ten. Offset four reads horizontal -25 and vertical +771. On 100 the third slot initializes. On 101 the range check releases it before movement. In the paired right-facing run, marker 70 occupies $1398 for its third shot on 132. This forces marker 71 to use $13D8 that same visit. On 135 it can reuse $1398.",
+    "XSharp 999a448e Morgun.FireControl tests the retained marker and can also reach the third attempt. The existing managed test stops after the second. FireOne uses the global entity count as its capacity gate and adds offsets to the actor origin. The CPU uses a dedicated eight-record pool, writes only the integer words, and preserves any prior fractional bytes in the chosen slot. Both success and failure controls advance the index. The observations cover command and slot writes only. They do not imply a third visible flame."
+  ],
+  "dataReads": [
+    {
+      "at": "060009",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Vertical inset read on the upper edge probe at visit 20.",
+      "use": "08CE89",
+      "firstIndex": 51205
+    },
+    {
+      "at": "060009",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Vertical inset read on the upper edge probe at visit 20.",
+      "use": "08CE89",
+      "firstIndex": 51225
+    },
+    {
+      "at": "06C891",
+      "count": 3,
+      "stride": 2,
+      "meaning": "Three X words. The last also serves as the first Y word.",
+      "use": "02BBBA"
+    },
+    {
+      "at": "06C895",
+      "count": 3,
+      "stride": 2,
+      "meaning": "Three Y words. The last also contains the first two aim codes.",
+      "use": "02BBC9"
+    },
+    {
+      "at": "06C899",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Remapped directions. All 32 byte indexes occur in the two-facing sector controls.",
+      "use": "02BB58"
+    }
+  ]
+}

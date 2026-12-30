@@ -1,0 +1,253 @@
+{
+  "id": "x1-shared-87c12e",
+  "game": "X1",
+  "title": "The first rising deck step moves the player two pixels",
+  "summary": "X1 USA v1.0, $87:C12E at headerless file offset $03C12E. Count the real capture at (6208,354) as visit zero. The integer player Y is 339 through visit 16. The next visit first changes it to 338 during contact and then to 337 during carry. The moving deck is at 351. The centered rider remains 14 pixels above it through the end of the route.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-87c242.md",
+    "docs/parity/native-code/x1/x1-shared-849ff2.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "tools/parity/test_x1_banks07_08.py",
+    "tools/parity/test_x1_boarding_overlap.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D546",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The normal actor dispatcher records the position before movement.",
+      "notes": {
+        "80D54A": "Current X becomes the earlier reference X.",
+        "80D54E": "Current Y becomes the earlier reference Y."
+      }
+    },
+    {
+      "at": "87C103",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the folding or movement routine.",
+      "notes": {
+        "87C105": "Three even offsets."
+      }
+    },
+    {
+      "at": "87C10E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "The last folding call switches rectangles after the contact test.",
+      "notes": {
+        "87C110": "Advance the inner state.",
+        "87C114": "Change the player priority bit.",
+        "87C119": "Set the vertical shake duration.",
+        "87C11D": "Tick before checking the marker.",
+        "87C123": "Visits one through fifteen still position the player from the table.",
+        "87C127": "Visit 16 selects motion.",
+        "87C12E": "Install $D2A0 in place of $D29C.",
+        "87C133": "Lock the left camera bound to 5984.",
+        "87C139": "Lock the right camera bound to the same value.",
+        "87C140": "Load the first route row without moving yet."
+      }
+    },
+    {
+      "at": "87C143",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initial offsets from the saved Y of 352.",
+      "notes": {
+        "87C148": "Keep only one byte of the indexed word.",
+        "87C14F": "Subtract 0, 5, 9 or 13 from the saved coordinate.",
+        "87C151": "Visits 12 through 15 write 339. Visit 16 leaves it alone."
+      }
+    },
+    {
+      "at": "87C157",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Predecrement the duration and install a replacement on expiry.",
+      "notes": {
+        "87C159": "The first nonzero case is visit 17.",
+        "87C15B": "Select the next row on visits 80, 160 and 228.",
+        "87C15E": "The final negative row skips motion on visit 228.",
+        "87C167": "Select arrival."
+      }
+    },
+    {
+      "at": "87C16C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move after contact.",
+      "notes": {
+        "87C16C": "Subtract one pixel from Y on 17 through 79, move left twice as fast on 80 through 159, then rise one pixel on 160 through 227."
+      }
+    },
+    {
+      "at": "82C70E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the integer displacement to the corrected player.",
+      "notes": {
+        "82C714": "Subtract the pre-dispatch actor X.",
+        "82C71A": "The centered rider tracks X through the full horizontal segment.",
+        "82C720": "The new Y minus the snapshot is negative one on the first moving visit.",
+        "82C723": "The player is already at 338 from the preceding overlap.",
+        "82C726": "The second store on 17 writes 337."
+      }
+    },
+    {
+      "at": "82C72C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long return after restoration of byte widths.",
+      "notes": {
+        "82C72C": "The actor continues to the visibility test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Integer X before dispatch.",
+      "refs": [
+        "80D54A",
+        "82C714"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Integer Y before dispatch.",
+      "refs": [
+        "80D54E",
+        "82C720"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current collision rectangle.",
+      "refs": [
+        "87C12E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Saved deck Y, then duration in its low byte.",
+      "refs": [
+        "87C14F",
+        "87C157"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer Y of the rider.",
+      "refs": [
+        "87C151",
+        "82C723",
+        "82C726"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Left bound.",
+      "refs": [
+        "87C133"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Right bound.",
+      "refs": [
+        "87C139"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C11A",
+      "width": 3,
+      "target": "84A333",
+      "use": "87C119",
+      "meaning": "Start the shake."
+    },
+    {
+      "at": "87C11E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C11D",
+      "meaning": "Advance the folding sequence."
+    },
+    {
+      "at": "87C141",
+      "width": 2,
+      "bank": "87",
+      "target": "87C215",
+      "use": "87C140",
+      "meaning": "Set initial velocity."
+    },
+    {
+      "at": "87C15C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C215",
+      "use": "87C15B",
+      "meaning": "Select replacement velocity."
+    },
+    {
+      "at": "87C16D",
+      "width": 3,
+      "target": "82820A",
+      "use": "87C16C",
+      "meaning": "Integrate the deck position."
+    },
+    {
+      "at": "87C108",
+      "width": 2,
+      "bank": "87",
+      "target": "87C10E",
+      "use": "87C105",
+      "meaning": "Start folding."
+    },
+    {
+      "at": "87C10A",
+      "width": 2,
+      "bank": "87",
+      "target": "87C11D",
+      "use": "87C105",
+      "meaning": "Continue folding."
+    },
+    {
+      "at": "87C10C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C157",
+      "use": "87C105",
+      "meaning": "Move."
+    }
+  ],
+  "gaps": [
+    "A17. Independent stage 05 actor dispatches with D $0E68, DB $86 and the original event 97 coordinates (5632,208). Give the player the standing rectangle $A552 and 16 HP for the centered run. The dispatcher snapshots the body position on each call. The test clears the work count and leaves contact, descent, carry and route updates to the CPU. No injected latch or contact hook. These calls omit player updates, terrain, the outer scheduler and presentation.",
+    "The control from the first overlap counts 230 calls including visit zero. Visit 17 has both Y writes. Visit 18 keeps 337 during contact and changes it to 336 during carry. On 227 the deck and player are at (6048,221) and (6048,207). Visit 229 changes both vertical camera limits to 47. The test stops before the opening commands.",
+    "Comparison with XSharp 999a448e642383ac27becbd99b747a622864db12, XSharp.Bosses.X1/EagleBoarding.cs and XSharp.Tests/X1AirportRoutesTests.cs. X1AirportRoutesTests.cs line 270 expects the rider at deck Y minus 13 from visit 12 through 410. EagleBoarding.cs lines 121 through 124 add only the movement delta after folding. The centered CPU case agrees through 16. At 17 it gives 337 where the managed test expects 338, then 207 against 208 at 227. The earlier isolated folding test hooks the contact service and checks player Y only through 16.",
+    "An independent .NET 9 run of the matching 999a448e actor confirms this offset through 228. Use the CommonEnemyIntegrationTests player in an empty fixture with the encounter hold, deck at (6208,352), player at (6208,339), phase Moving and first delay 64. Tick only the actor. The managed player reaches Y 338 on 17 and 208 on 227. The local fixture lacked Airport.Programs.bin, so this comparison begins after folding. It does not measure a complete engine scene."
+  ]
+}

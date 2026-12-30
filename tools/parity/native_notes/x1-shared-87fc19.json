@@ -1,0 +1,233 @@
+{
+  "id": "x1-shared-87fc19",
+  "game": "X1",
+  "title": "Room observes retirement, then a deferred pre-owned Body capsule",
+  "summary": "X1 USA v1.0, $87:FC19 at headerless file offset $03FC19. Even with Body already owned, the room follows the active actor through all 120 defeat visits. The same slot is later reused for a capsule. The capsule removes itself before the room tests ownership on that visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-81cc0c.md",
+    "docs/parity/native-code/x1/x1-shared-81cd5c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_rt55j.py",
+    "tools/parity/native_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_body.py"
+  ],
+  "blocks": [
+    {
+      "at": "81CEC6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "RT-55J defeat handler.",
+      "notes": {
+        "81CECC": "Initialize 120 once.",
+        "81CED5": "Signed base offset −31.",
+        "81CEDE": "Mask each random displacement by 63.",
+        "81CEE7": "Use a clock mask of three.",
+        "81CEEC": "Request an effect before the decrement.",
+        "81CEF4": "Free on the final visit."
+      }
+    },
+    {
+      "at": "84A4C6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Only one clock residue continues.",
+      "notes": {
+        "84A4C9": "Scheduler clock.",
+        "84A4CF": "Return if either low bit is set."
+      }
+    },
+    {
+      "at": "84A484",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Independent effect activation after the omitted device paths.",
+      "notes": {
+        "84A484": "Activate the allocated slot.",
+        "84A489": "Selector two.",
+        "84A4A0": "Copy the selected X coordinate.",
+        "84A4A9": "Restore caller status."
+      }
+    },
+    {
+      "at": "87FC08",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Room phase six in the later pool.",
+      "notes": {
+        "87FC08": "Test the first byte at the tracked address.",
+        "87FC0A": "Health zero still waits while the slot is active.",
+        "87FC12": "Delay 96.",
+        "87FC16": "Request group nine.",
+        "87FC19": "The probe records the request and omits the loading work."
+      }
+    },
+    {
+      "at": "87FC1E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Room phase eight.",
+      "notes": {
+        "87FC20": "Wait for zero.",
+        "87FC22": "Regular actor allocation."
+      }
+    },
+    {
+      "at": "87FC26",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Successful reuse of the previous actor slot.",
+      "notes": {
+        "87FC2D": "Capsule $4D.",
+        "87FC30": "Track $0E68 again.",
+        "87FC34": "Phase ten."
+      }
+    },
+    {
+      "at": "87CA86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule init.",
+      "notes": {
+        "87CA8B": "Stage two follows the stage lookup."
+      }
+    },
+    {
+      "at": "87CAB9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ownership check in the actor pass.",
+      "notes": {
+        "87CABC": "Obtain the stage-specific mask.",
+        "87CABF": "Body is present.",
+        "87CAC4": "Free immediately."
+      }
+    },
+    {
+      "at": "87FC44",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Room ownership check after the capsule.",
+      "notes": {
+        "87FC47": "Test Body independently of the capsule slot.",
+        "87FC51": "Six edits.",
+        "87FC55": "Initial delay 180.",
+        "87FC5C": "X 1552.",
+        "87FC61": "Y 272."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Requested group.",
+      "refs": [
+        "87FC16"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Body ownership bit two.",
+      "refs": [
+        "87CABF",
+        "87FC44"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Final actor countdown.",
+      "refs": [
+        "81CECC",
+        "81CEF0"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low-WRAM address shared by successive occupants.",
+      "refs": [
+        "87FC08",
+        "87FC30"
+      ]
+    },
+    {
+      "base": "Room direct page",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Time to capsule, then to first row.",
+      "refs": [
+        "87FC12",
+        "87FC1E",
+        "87FC55"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81CEED",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "81CEEC",
+      "meaning": "Clock-gated scattered effects."
+    },
+    {
+      "at": "81CEF5",
+      "width": 3,
+      "target": "828398",
+      "use": "81CEF4",
+      "meaning": "Free the enemy."
+    },
+    {
+      "at": "87FC1A",
+      "width": 3,
+      "target": "80B087",
+      "use": "87FC19",
+      "meaning": "Request the group."
+    },
+    {
+      "at": "87FC23",
+      "width": 3,
+      "target": "828321",
+      "use": "87FC22",
+      "meaning": "Find the capsule slot."
+    },
+    {
+      "at": "87CAC5",
+      "width": 3,
+      "target": "828398",
+      "use": "87CAC4",
+      "meaning": "Free the capsule."
+    }
+  ],
+  "gaps": [
+    "Use stage 02 checkpoint zero with Body already owned, maximum health 32, the full-health command enabled and one spare. Use the foreground, READY and player windows from test_x1_chameleon_axemax. Execute the reset seed store. Hold right from visit 175 through 250, then align once in the upper corridor with player (1510,431) and camera (1278,256), before marker 23. The route to this alignment and acquisition are open. Visit numbers count scheduler calls. Omit cartridge operations, interrupts, concurrent uploads and presentation.",
+    "Right through 369, idle through 769, right through 828, left through 879, right through 882. Start the four-visit attack commands on 883 and 1085. Jump from 1038 through 1082, adding right through 1060. Otherwise idle until 1858. Use the separate fall suffix at $81:8542 after stopping at $81:8526 on visit 1061, retaining WRAM and the CPU return stack.",
+    "For all ten links, supply only each quotient requested at $81:F266, with no timing model. For allocated effects stop at $84:A46D and enter $84:A484 independently with the same WRAM and CPU return stack. Do not supply the external read or counter update. The probe rejects any reader of that effect counter. Group requests from $87:FC19 and $83:FE15 are recorded and the loading work omitted.",
+    "Count the first defeat visit on 1107. The 30 allocations occur every fourth visit from 1110 through 1226. The final activation precedes the room request on 1226. The capsule is allocated on 1322. Actor retirement at $87:CAC4 precedes the room read at $87:FC44 on 1323.",
+    "Only the pre-owned path is exercised here. The capsule acquisition sequence and allocation failure require other conditions."
+  ]
+}

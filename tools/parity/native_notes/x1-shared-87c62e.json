@@ -1,0 +1,316 @@
+{
+  "id": "x1-shared-87c62e",
+  "game": "X1",
+  "title": "Sky Claw mouth overlap and the first capture write",
+  "summary": "X1 USA v1.0, $87:C62E at headerless file offset $03C62E. The live descending mouth misses at Y 1650 and reaches the collision boundary at 1652. Its zero-damage contact suffix returns success. The body takes the player claim on that visit. The first placement comes a visit later.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-sky-claw.md",
+    "docs/parity/native-code/x1/x1-shared-87c6b1.md",
+    "docs/parity/native-code/x1/x1-shared-87c646.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs",
+    "tools/parity/test_x1_sky_claw_capture.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C462",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dive subphase.",
+      "notes": {
+        "87C464": "Use initial and descending entries."
+      }
+    },
+    {
+      "at": "87C46F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Visit 514 initializes the dive.",
+      "notes": {
+        "87C479": "Upward rate $FE00 moves down two pixels.",
+        "87C47D": "Start at 21."
+      }
+    },
+    {
+      "at": "87C486",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown before movement.",
+      "notes": {
+        "87C488": "The timer remains nonzero through contact."
+      }
+    },
+    {
+      "at": "87C499",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Move before checking the mouth.",
+      "notes": {
+        "87C499": "First movement on visit 515.",
+        "87C4A1": "Enter the narrow contact pass."
+      }
+    },
+    {
+      "at": "87C608",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Capture requires vertical clearance, successful contact and a free claim.",
+      "notes": {
+        "87C608": "Clear carry and select word accumulation.",
+        "87C614": "Skip if body Y plus 16 is at or below the player.",
+        "87C616": "Temporarily suppress ordinary damage.",
+        "87C620": "Test mouth descriptor $D2ED.",
+        "87C624": "Visit 527 branches. Visit 528 falls through in the contact suffix.",
+        "87C629": "Move owner bit zero into carry.",
+        "87C62E": "Claim player.",
+        "87C631": "Set bit zero of the saved anchor as well.",
+        "87C635": "Change to carry with subphase zero.",
+        "87C63B": "Restore contact damage two.",
+        "87C643": "Restore the body descriptor."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Common contact service with the enemy in direct page.",
+      "notes": {
+        "849B0B": "Reject if the previous visibility byte was zero.",
+        "849B1F": "Compare the active descriptor against the player.",
+        "849B23": "Carry clear returns zero.",
+        "849B25": "Stop before the external operation."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Later inhibited contact.",
+      "notes": {
+        "849B2B": "No alternate target here."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Miss with byte indices restored.",
+      "notes": {
+        "849B40": "Return A=0, Z=1."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Independent success suffix with word indices.",
+      "notes": {
+        "849D25": "The mouth skips the hurt path."
+      }
+    },
+    {
+      "at": "849D79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Success return to the body.",
+      "notes": {
+        "849D7B": "A=1, Z=0."
+      }
+    },
+    {
+      "at": "809A6A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler input and sign test.",
+      "notes": {
+        "809A6A": "The scheduler advances its own clock.",
+        "809A72": "Map the controller.",
+        "809A78": "Only the high bit matters here."
+      }
+    },
+    {
+      "at": "809A91",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resume on the nonnegative side.",
+      "notes": {
+        "809A94": "Continue to the actor passes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward rate.",
+      "refs": [
+        "87C475",
+        "87C479"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Dive countdown.",
+      "refs": [
+        "87C47D",
+        "87C486"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor.",
+      "refs": [
+        "87C61A",
+        "87C61E",
+        "87C63F",
+        "87C643"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage amount.",
+      "refs": [
+        "87C616",
+        "849D23",
+        "87C63B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Shared low anchor and claim bit.",
+      "refs": [
+        "87C631"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C26",
+      "size": 1,
+      "meaning": "Player claim bit zero.",
+      "refs": [
+        "87C626",
+        "87C62E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "87C60F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9F",
+      "size": 1,
+      "meaning": "Scheduler sign gate.",
+      "refs": [
+        "809A75"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C467",
+      "width": 2,
+      "bank": "87",
+      "target": "87C46F",
+      "use": "87C464",
+      "meaning": "Initialize dive."
+    },
+    {
+      "at": "87C469",
+      "width": 2,
+      "bank": "87",
+      "target": "87C486",
+      "use": "87C464",
+      "meaning": "Descend."
+    },
+    {
+      "at": "87C482",
+      "width": 3,
+      "target": "848F07",
+      "use": "87C481",
+      "meaning": "Select dive sequence."
+    },
+    {
+      "at": "87C49A",
+      "width": 3,
+      "target": "82825D",
+      "use": "87C499",
+      "meaning": "Vertical motion."
+    },
+    {
+      "at": "87C49E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C49D",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "87C4A2",
+      "width": 2,
+      "bank": "87",
+      "target": "87C608",
+      "use": "87C4A1",
+      "meaning": "Check mouth."
+    },
+    {
+      "at": "87C621",
+      "width": 3,
+      "target": "849B03",
+      "use": "87C620",
+      "meaning": "Overlap."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Pair comparison."
+    },
+    {
+      "at": "809A73",
+      "width": 2,
+      "bank": "80",
+      "target": "80E559",
+      "use": "809A72",
+      "meaning": "Controller."
+    }
+  ],
+  "gaps": [
+    "Stage 05, checkpoint zero. Use the original foreground, scanner, READY sequence and separate player windows from test_x1_chameleon_axemax. Supply right on visits 175 through 383, then release. No position, enemy, facing or capture setup. The action and suffix share WRAM. The intervening cartridge check, external feedback, interrupts, device services and presentation are outside the probes. Visit numbers count scheduler calls.",
+    "After each actual overlap at $84:9B25 stop before $84:9D07. Independently enter $84:9D23 with the same WRAM and live CPU return stack. No device readback or counter update is supplied. From an initial zero, even two increments in either route leave the sign clear. In the later calls the probe checks that only $80:9A75 reads $1F9F and the nonnegative branch is taken. Subsequent results are conditional on these suffixes.",
+    "Visit 528 reaches the boundary with D=$0E68, X=$0BA8, M=8 and X width 16. The continuation leaves the player at (389,1679) with 16 HP, the body at (392,1652) and $0C26 equal to one. No $87:C6B1 placement yet. An independent second claim after recovery reaches the same contact boundary on visit 581.",
+    "A05 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. SkyClaw.CapturePlayer requests a hurt state. The native zero-damage suffix bypasses the hurt store. The next player action is input dependent."
+  ]
+}

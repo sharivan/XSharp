@@ -1,0 +1,381 @@
+{
+  "id": "x2-shared-01adea",
+  "game": "X2",
+  "title": "Slidame pinch after a fresh ground Jump",
+  "summary": "X2 USA, $01:ADEA at headerless file offset $00ADEA. At Intro marker 56 and Counter Hunter I markers 55 and 40, fresh Jump at the first paired contact does reach the ordinary impulse setup. Direct damage later in the same pass replaces the pending player action. Afterward a new Jump edge is mapped while death is already counting down.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-actor-slidame.md",
+    "docs/parity/native-code/x2/x2-shared-00e56b.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0e.md",
+    "tools/parity/test_x2_slidame_exit.py",
+    "tools/parity/test_x2_slidame_kick.py",
+    "tools/parity/test_x2_slidame_pressure.py",
+    "tools/parity/test_x2_slidame_contact.py",
+    "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameFieldContact.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x2_slidame_approach.py"
+  ],
+  "blocks": [
+    {
+      "at": "00E550",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "D zero, DBR $06. Finish mapping the pad before the player and object scheduler.",
+      "notes": {
+        "00E550": "The raw pad high byte includes Jump at bit seven.",
+        "00E557": "Merge the default assignments installed at $00:82A7.",
+        "00E55F": "Invert the previous held word.",
+        "00E562": "Leave only rising edges.",
+        "00E565": "Publish both bytes. Holding Jump on the next visit supplies no second edge.",
+        "00E56A": "Return with byte registers."
+      }
+    },
+    {
+      "at": "0896EC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Idle ground path with D on the player.",
+      "notes": {
+        "0896EC": "Read the high edge byte.",
+        "0896F0": "No edge follows the ordinary ground path.",
+        "0896F2": "Check the world ceiling.",
+        "0896F6": "Carry stays clear on all three tested floors before the paired overlap.",
+        "0896F8": "Select the impulse. There is no immediate $08:9827 jump movement from this caller."
+      }
+    },
+    {
+      "at": "08B9C8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal stationary impulse, with +$55 clear.",
+      "notes": {
+        "08B9CC": "Set the support-loss byte to eight.",
+        "08B9D2": "The sustained walking case is separate.",
+        "08B9D6": "The nonwalking dash latch is clear here.",
+        "08B9DA": "Install $06/00 on the player.",
+        "08B9DD": "Load the ordinary upward speed, 1363 subpixels per update.",
+        "08B9E0": "Restore the ordinary air speed and return through the player caller."
+      }
+    },
+    {
+      "at": "01ADCD",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "After both field visits, D is on the Slidame body. Normal player actions require both horizontal bits.",
+      "notes": {
+        "01ADCD": "Read contact $83 from the absolute player address.",
+        "01ADD4": "The preceding single side alone did not reach the damage store.",
+        "01ADDA": "Fetch the left side pointer as a word.",
+        "01ADE1": "AND with the right side flags.",
+        "01ADE8": "Skip if both low stop bits are set. The two moving sides here admit damage.",
+        "01ADEA": "Prepare 50 damage.",
+        "01ADEC": "Store the amount even though the new jump impulse is still present.",
+        "01ADEF": "Apply damage in byte widths before the scheduler returns."
+      }
+    },
+    {
+      "at": "08DBE4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Direct damage entry. DBR still $06. Player fields are absolute, independent of the caller's direct page.",
+      "notes": {
+        "08DBE4": "Preserve the caller status.",
+        "08DBF1": "Queue ordinary hurt $8E first.",
+        "08DBF6": "Clear the saved-phase override.",
+        "08DBFC": "The amount is nonzero.",
+        "08DC06": "Body armor is absent, so use the full amount."
+      }
+    },
+    {
+      "at": "08DC0B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned current HP with marker removed, followed by a byte subtraction.",
+      "notes": {
+        "08DC11": "16 minus 50 wraps to $DE.",
+        "08DC14": "The intermediate result reaches WRAM.",
+        "08DC19": "N is set even though this is a nonzero difference.",
+        "08DC1B": "Clamp HP to zero.",
+        "08DC20": "Replace $8E by $8C.",
+        "08DC2A": "Mark HP as $80 for this result.",
+        "08DC2D": "Restore status. The player action remains $06/00 for the rest of this encounter pass."
+      }
+    },
+    {
+      "at": "089611",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The next active player call occurs before either field can offer a new jump.",
+      "notes": {
+        "089613": "The request sign bit forces the filter call.",
+        "089618": "The pending $8C is admitted.",
+        "08961C": "Strip the sign bit.",
+        "08961E": "Select $0C/00 in place of the jump.",
+        "089623": "No saved phase applies."
+      }
+    },
+    {
+      "at": "08962D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the request then dispatch by byte offset.",
+      "notes": {
+        "08962D": "Clear the accepted request.",
+        "089631": "Read the bank-local word at $08:9640 for action $0C."
+      }
+    },
+    {
+      "at": "08A632",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Death's own table dispatch.",
+      "notes": {
+        "08A634": "New action means offset zero. Later calls use offset two."
+      }
+    },
+    {
+      "at": "08A63F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initial death dispatch.",
+      "notes": {
+        "08A641": "Set substate two.",
+        "08A647": "No optional +$87 bit-four call in these trials."
+      }
+    },
+    {
+      "at": "08A64C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the scheduler restrictions and delay.",
+      "notes": {
+        "08A651": "Set both $1F25 and $1F26 to one.",
+        "08A657": "The six bytes through $1F2A now all equal one.",
+        "08A661": "Low A still holds nine. Store a single byte at $1F2B.",
+        "08A66D": "Thirty updates remain. The two following calls count 29 and 28."
+      }
+    },
+    {
+      "at": "08A687",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Death countdown on the held and renewed inputs.",
+      "notes": {
+        "08A687": "Decrement even when a new Jump edge is present.",
+        "08A689": "Nonzero returns without reentering ground admission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and phase. The tested fresh edge leaves $06/00 on the pinch, $0C/02 one visit later.",
+      "refs": [
+        "08B9CE",
+        "08962F",
+        "08A641"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High byte of the mapped edge word.",
+      "refs": [
+        "0896EC"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Death delay. Remains live after the impulse is superseded.",
+      "refs": [
+        "08A66D",
+        "08A687"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Incoming damage byte.",
+      "refs": [
+        "01ADEC",
+        "08DBF9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "HP and result marker, with three observed writes on the pinch.",
+      "refs": [
+        "08DC14",
+        "08DC1B",
+        "08DC2A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "Player solid contacts including the side publication.",
+      "refs": [
+        "01ADCD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending action, equivalent to player +$A3.",
+      "refs": [
+        "08DBF1",
+        "08DC20",
+        "08962D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Updated scheduler gates.",
+      "refs": [
+        "08A651",
+        "08A654",
+        "08A657",
+        "08A661"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00E558",
+      "width": 2,
+      "bank": "00",
+      "target": "00E56B",
+      "use": "00E557",
+      "meaning": "Map six buttons."
+    },
+    {
+      "at": "0896F3",
+      "width": 3,
+      "target": "08D5B5",
+      "use": "0896F2",
+      "meaning": "Sample space above the player."
+    },
+    {
+      "at": "0896F9",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9C8",
+      "use": "0896F8",
+      "meaning": "Stationary Jump preparation."
+    },
+    {
+      "at": "08B9DB",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08B9DA",
+      "meaning": "Reset action phase."
+    },
+    {
+      "at": "08B9DE",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE74",
+      "use": "08B9DD",
+      "meaning": "Initialize ordinary movement."
+    },
+    {
+      "at": "08B9E1",
+      "width": 2,
+      "bank": "08",
+      "target": "08C669",
+      "use": "08B9E0",
+      "meaning": "Restore the air speed."
+    },
+    {
+      "at": "01ADF0",
+      "width": 3,
+      "target": "08DBE4",
+      "use": "01ADEF",
+      "meaning": "Direct player damage."
+    },
+    {
+      "at": "089616",
+      "width": 2,
+      "bank": "08",
+      "target": "08B99E",
+      "use": "089615",
+      "meaning": "Filter the pending action."
+    },
+    {
+      "at": "08961F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08961E",
+      "meaning": "Store action $0C."
+    },
+    {
+      "at": "08A665",
+      "width": 2,
+      "bank": "08",
+      "target": "08C400",
+      "use": "08A664",
+      "meaning": "Common death preparation."
+    },
+    {
+      "at": "089640",
+      "width": 2,
+      "bank": "08",
+      "target": "08A632",
+      "use": "089631",
+      "meaning": "Player death dispatch."
+    },
+    {
+      "at": "08A637",
+      "width": 2,
+      "bank": "08",
+      "target": "08A63F",
+      "use": "08A634",
+      "meaning": "First death update."
+    },
+    {
+      "at": "08A639",
+      "width": 2,
+      "bank": "08",
+      "target": "08A67D",
+      "use": "08A634",
+      "meaning": "Delayed death updates."
+    }
+  ],
+  "gaps": [
+    "The fixture supplies the actual foreground and type 3 marker, body slot, initial scroll at marker minus (128,112), player fall with +$2F=8 and 16 HP, default button mapping, clock and empty queues. Each pass from zero maps a raw pad at $00:E52E and runs $00:CE73 through its own return. The main routes have no later edits to player, actors, map, HP, contact or mode. Each independent control below specifies its intervention. Starts relative to markers 56, 55 and 40 are (0,+63), (−40,+15) and (−40,+31). The initial standing rectangle samples empty materials. The CPU still runs camera follow. The fixture supplies 0 to 256 focus bands on both axes ($1E82 and $1E86 each $0100) and verifies the original scroll after each main visit. A separate initial fork with both limits zero runs the same $00:DE41 on visit one, moves the camera by (+8,+8) and yields the same player state for these first two visits. No claim about camera admission, checkpoint bounds, adjacent events, visibility at these positions, asynchronous work, save restoration, rendering or frame time.",
+    "Single contact first appears at visits 289, 259 and 280. On the two Counter Hunter I approaches Left and Jump on the next visit set the impulse. One update later Y has risen from 3759 or 2959 plus 128/256 to 3754 or 2954 plus 109/256. That control ends after the first movement.",
+    "Starting again from the neutral path, wait until visit 290, 339 or 360. Neutral, fresh Jump, Jump with Left and Jump with Right all leave the player centered at X=6528, 1408 or 896 and 16 HP becomes zero with the result marker. The three Jump branches end the visit with upward speed 1363/256. The next scheduler call enters death without using this speed for a jump displacement. On the third later call a renewed Jump edge still leaves death active. This proves a lethal case, without identifying the reported living lockup.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12. See docs/parity/cloud-reviews/field-reports-2026-12-27.md B37–B38 and docs/parity/x2-slidame-closed-fields.md at that revision. The comparison is source-only. X2SlidameReachabilityTests.SlidameNeutralApproachKeepsXOnTheFloorUntilThePairedCrush expects the same integer Y, final X and zero health on the neutral calls. Slidame.ApplyCrush subtracts directly while SlidameFieldContact.Crushes excludes a pair of stopped sides. The current CPU controls add active edges and the death handoff beyond the neutral endpoint. They do not exercise the managed response after zero HP."
+  ]
+}

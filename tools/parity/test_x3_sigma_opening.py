@@ -55,7 +55,7 @@ def visit(p, t):
     advance(p, t)
 
 
-def sigma_opening(p):
+def sigma_opening(p, *, body=BODY, links=LINKS):
     """Run until combat with resource workers and dialogue, starting at visit zero."""
     result = dict(states=[], jobs=[], request=[], cleared=[], links=[], wobble=[], gates=[],
                   awards=[], refill=[], cues=[], releases=[], timer=[], palette=[], queues=[])
@@ -65,20 +65,20 @@ def sigma_opening(p):
         nonlocal t
         t += 1
         visit(p, t)
-        state = p.byte(BODY + 1), p.byte(BODY + 2), p.byte(BODY + 3)
+        state = p.byte(body + 1), p.byte(body + 2), p.byte(body + 3)
         if not result["states"] or result["states"][-1][1:] != state:
             result["states"].append((t, *state))
         if p.byte(0xA4):
             result["queues"].append((t, p.byte(0xA4)))
         if 0x0598CA in p.trace:
-            result["wobble"].append((t, p.byte(BODY + 57), p.word(BODY + 26),
-                                     p.word(BODY + 28), p.word(BODY + 8)))
+            result["wobble"].append((t, p.byte(body + 57), p.word(body + 26),
+                                     p.word(body + 28), p.word(body + 8)))
         if 0x05996C in p.trace or 0x059ADA in p.trace:
-            result["timer"].append((t, p.byte(BODY + 57)))
+            result["timer"].append((t, p.byte(body + 57)))
         if 0x05998B in p.trace:
             result["gates"].append((t, p.byte(0x40)))
         if 0x059A37 in p.trace:
-            result["links"] = [(i, p.word(i + 10), p.word(i + 62)) for i in LINKS]
+            result["links"] = [(i, p.word(i + 10), p.word(i + 62)) for i in links]
         if 0x02FCB1 in p.trace:
             window, = (i for i in range(0x1818, 0x1D18, 32) if p.byte(i) and p.byte(i + 10) == 0x2A)
             result["request"].append((t, window, p.byte(window + 6), p.byte(0x1F3F)))
@@ -87,7 +87,7 @@ def sigma_opening(p):
         if t >= 28 and (not result["palette"] or result["palette"][-1][1] != p.byte(0x1F57)):
             result["palette"].append((t, p.byte(0x1F57)))
         if 0x0594E5 in p.trace or 0x059B12 in p.trace:
-            result["refill"].append((t, p.byte(BODY + 57), p.byte(BODY + 39)))
+            result["refill"].append((t, p.byte(body + 57), p.byte(body + 39)))
             if 0x0594F8 in p.trace or 0x059B25 in p.trace:
                 result["awards"].append(t)
             if 0x01802B in p.trace:
@@ -115,7 +115,7 @@ def sigma_opening(p):
         for slot in (0x10, 0x30):
             if p.byte(0x30 + slot):
                 service(slot)
-        if p.byte(BODY + 1) == 2:
+        if p.byte(body + 1) == 2:
             return result
     raise ValueError("Opening did not reach combat")
 
