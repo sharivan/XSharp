@@ -1,3 +1,5 @@
+using Moq;
+using XSharp.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
@@ -11,12 +13,13 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private MudPourer SpawnMudPourer()
+    private MudPourer SpawnMudPourer(bool withTexture = false)
     {
         Floor();
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(MudPourerEffect).AssemblyQualifiedName!] =
             new PrecacheAction(typeof(MudPourerEffect)) { Called = true };
-        Prepare(typeof(MudPourer));
+        if (withTexture) PrepareRegionSheet(typeof(MudPourer));
+        else Prepare(typeof(MudPourer));
         return (MudPourer) Spawn(typeof(MudPourer));
     }
 
@@ -150,6 +153,10 @@ public partial class CommonEnemyIntegrationTests
         AdvanceMudPourer(puddle);
         Assert.Equal(36, puddle.CurrentAnimation.CurrentFrame);
         Assert.Equal(impact, puddle.Origin);
+        Assert.Equal((byte)0, puddle.ReleasedQueue);
+        Assert.Equal((byte)0, puddle.OriginalObjectPriority);
+        Assert.Equal((byte)2, body.ReleasedQueue);
+        Assert.Equal((byte)2, body.OriginalObjectPriority);
         player.Origin = impact + (3, 24);
         AdvanceMudPourer(body);
         Assert.Equal(impact + (3, 20), player.Origin);
@@ -165,6 +172,8 @@ public partial class CommonEnemyIntegrationTests
             splash.NotifySpawn();
             splash.PostSpawn();
             Assert.Equal(37 + index, splash.CurrentAnimation.CurrentFrame);
+            Assert.Equal((byte)2, splash.ReleasedQueue);
+            Assert.Equal((byte)2, splash.OriginalObjectPriority);
             Assert.Equal(impact + (0, 32), splash.Origin);
             AdvanceMudPourer(splash);
             Assert.True(splash.Velocity.Y < 0);
@@ -184,6 +193,65 @@ public partial class CommonEnemyIntegrationTests
         AdvanceMudPourer(body);
         Assert.Equal(14, engine.Entities.OfType<MudPourerEffect>().Count());
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MudPourerPuddleHidesOnlyTheCoveredRowsBeforeTheFloorIsDrawn(bool fullPool)
+    {
+        if (fullPool) EnableX3ProjectileSlots();
+        var body = SpawnMudPourer(withTexture: true);
+        if (fullPool) ReserveCarrierRecords(0, effects: true);
+        var renderer = Mock.Get(engine);
+        renderer.Setup(t => t.TryRenderRegion(It.IsAny<ITexture>(), It.IsAny<Palette>(),
+            It.IsAny<FadingControl>(), It.IsAny<Box>(), It.IsAny<Vector>(),
+            It.IsAny<XSharp.Math.Geometry.Matrix>())).Returns(true);
+        void Draw(int? height)
+        {
+            var calls = renderer.Invocations;
+            calls.Clear();
+            body.Render(null!);
+            if (height is null)
+            {
+                Assert.DoesNotContain(calls, c => c.Method.Name == nameof(BaseEngine.TryRenderRegion));
+                Assert.Contains(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite));
+                return;
+            }
+            var draw = Assert.Single(calls, c => c.Method.Name == nameof(BaseEngine.TryRenderRegion));
+            Assert.Equal(new Box(0, 0, 32, height.Value), (Box)draw.Arguments[3]);
+            Assert.Equal(body.PixelOrigin + (-16, 32 - height.Value), (Vector)draw.Arguments[4]);
+        }
+
+        AdvanceMudPourer(body, 93);
+        Assert.Equal((byte)4, body.ReleasedQueue);
+        AdvanceMudPourer(body);
+        Assert.Equal((byte)2, body.ReleasedQueue);
+        body.Origin = (100, 150);
+        AdvanceMudPourer(body);
+        Assert.Equal(14, body.CurrentAnimation.CurrentFrame);
+        Draw(null); // Effect initialization does not submit the cover yet.
+        MudPourerEffect? puddle = null;
+        if (!fullPool)
+        {
+            puddle = engine.Entities.OfType<MudPourerEffect>().Last();
+            puddle.CreateResources();
+            puddle.NotifySpawn();
+            puddle.PostSpawn();
+        }
+        else Assert.Empty(engine.Entities.OfType<MudPourerEffect>());
+        for (int i = 1; i < 42; i++)
+        {
+            AdvanceMudPourer(body);
+            if (puddle != null) AdvanceMudPourer(puddle);
+            int pose = 14 + i / 2;
+            Assert.Equal(pose, body.CurrentAnimation.CurrentFrame);
+            var frame = MudPourer.Data.Art.Frames[pose];
+            Draw(!fullPool && frame.Height > frame.OriginY + 32 ? 32 + frame.OriginY : null);
+        }
+        AdvanceMudPourer(body);
+        Assert.Equal(0, body.CurrentAnimation.CurrentFrame);
+        Draw(null);
     }
 
     [Fact]
@@ -221,6 +289,25 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(100.5, 184.75), player.Origin);
         AdvanceMudPourer(body);
         Assert.Equal(new Vector(100.5, 177.75), player.Origin);
+    }
+
+    [Fact]
+    public void MudPourerKeepsTheHalfPixelFromTheRightBeltWhenItResets()
+    {
+        var body = SpawnMudPourer();
+        var start = body.Origin;
+        engine.World.ForegroundLayout.AddMap((96, 176), CollisionData.RIGHT_CONVEYOR);
+        AdvanceMudPourer(body, 94);
+        body.Origin = (100, 136);
+        AdvanceMudPourer(body);
+        Assert.Equal(14, body.CurrentAnimation.CurrentFrame);
+        Assert.Equal(new Vector(100.5, 141), body.Origin);
+        AdvanceMudPourer(body, 41);
+        Assert.Equal(34, body.CurrentAnimation.CurrentFrame);
+        Assert.Equal(new Vector(100.5, 141), body.Origin);
+        AdvanceMudPourer(body);
+        Assert.Equal(0, body.CurrentAnimation.CurrentFrame);
+        Assert.Equal(start + (0.5, 0), body.Origin);
     }
 
     [Fact]

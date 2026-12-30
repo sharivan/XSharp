@@ -1194,13 +1194,16 @@ internal static class LevelAnimationSmoke
             BaseEngine.RunSingleFrame();
             Require(body.Alive && !body.MarkedToRemove, $"Mud Pourer retired at {body.Origin}.");
             if (body.ControllerAge == 94) Require(body.Origin == start, $"Moved during growth at {body.Origin}.");
-            if (body.ControllerAge == 95) Require(body.Origin == start + (0, 4), $"First fall at {body.Origin}.");
-            if (body.CurrentAnimation.CurrentFrame != 14) continue;
-            Require(body.ControllerAge == 96 && body.Origin == start + (0, 5) && body.Velocity == Vector.NULL_VECTOR,
+            if (body.ControllerAge < 95) continue;
+            // The +34 contact edge and four-pixel lookahead reach the belt on
+            // the first fall. $04:C92A pushes the resolved body half a pixel.
+            Require(body.ControllerAge == 95 && body.CurrentAnimation.CurrentFrame == 14 &&
+                body.Origin == start + (0.5, 5) && body.Velocity == Vector.NULL_VECTOR,
                 $"Unexpected mud impact at {body.Origin}, velocity {body.Velocity}, age {body.ControllerAge}.");
             Console.WriteLine($"Mud Pourer from {start} reached {body.Origin} on update {body.ControllerAge}.");
             for (int k = 0; k < 42; k++) BaseEngine.RunSingleFrame();
-            Require(body.Origin == start && body.CurrentAnimation.CurrentFrame == 0, $"Failed to reset at {body.Origin}.");
+            Require(body.Origin == start + (0.5, 0) && body.CurrentAnimation.CurrentFrame == 0,
+                $"Failed to reset at {body.Origin}.");
             return 0;
         }
         throw new InvalidOperationException($"No mud impact at {body.Origin}.");

@@ -1,7 +1,9 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
+using XSharp.Graphics;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -29,6 +31,11 @@ public sealed class MudPourer : ContentEnemy
     public int DripLifetime { get; set; } = 36;
 
     private enum Phase { Arm, Drip, Grow, Fall, Spread, Recover, Restart, Retire }
+    // $07:F9A1 starts in queue 4. $07:FA58 moves the body to queue 2 until reinitialization.
+    protected override byte? OriginalObjectQueue => phase is Phase.Arm or Phase.Drip or Phase.Grow ? (byte)4 : (byte)2;
+    public override byte? OriginalObjectPriority => 2;
+
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<MudPourerEffect> puddle;
     private Phase phase;
     private int age, remaining, delay, animationTicks;
     private Vector source;
@@ -63,6 +70,7 @@ public sealed class MudPourer : ContentEnemy
     private void ResetPour()
     {
         phase = Phase.Arm;
+        puddle = null;
         Velocity = Vector.NULL_VECTOR;
         Direction = Direction.LEFT;
         Pose(0);
@@ -143,7 +151,8 @@ public sealed class MudPourer : ContentEnemy
                 {
                     phase = Phase.Recover;
                     delay = 96;
-                    Origin = source;
+                    // $07:FAB3 and $07:FAB7 restore only the integer words.
+                    Origin += source.RoundToFloor() - Origin.RoundToFloor();
                     Pose(0);
                 }
                 else
@@ -193,7 +202,7 @@ public sealed class MudPourer : ContentEnemy
         CheckCollisionWithWorld = false;
         if (landed)
         {
-            MudPourerEffect.Emit(this, Origin, MudPourerEffect.Kind.Puddle);
+            puddle = MudPourerEffect.Emit(this, Origin, MudPourerEffect.Kind.Puddle);
             phase = Phase.Spread;
             animationTicks = 0;
             remaining = 6;
@@ -207,6 +216,25 @@ public sealed class MudPourer : ContentEnemy
             // $09:DD and $09:E0 are integer writes. Keep both player subpixels.
             player.Origin += (Origin.X.Floor() - player.Origin.X.Floor(), Origin.Y.Floor() - previousY);
         }
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // Queue 0 wins OBJ selection before BG1 hides the opaque 32x16
+        // puddle. It covers the bottom of the spreading body from +32 on.
+        if (HasSpread && puddle?.Target is { Alive: true, MarkedToRemove: false, Visible: true,
+            InvisibleOnNextFrame: false } cover && cover.PixelOrigin == PixelOrigin)
+        {
+            var frame = animation.CurrentFrameBoundingBox;
+            var exposed = 32 - frame.Mins.Y;
+            if (exposed <= 0) return;
+            if (exposed < frame.Height)
+            {
+                animation.RenderRegion(target, new Box(0, 0, frame.Width, exposed));
+                return;
+            }
+        }
+        base.RenderAnimation(target, animation);
     }
 
     protected override Box GetHitbox() => phase is Phase.Spread or Phase.Recover or Phase.Restart

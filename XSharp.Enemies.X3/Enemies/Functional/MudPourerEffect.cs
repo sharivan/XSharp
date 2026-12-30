@@ -20,16 +20,19 @@ public sealed class MudPourerEffect : SpriteEffect
     private long initializedFrame;
     private X2CrystalHunterFragmentControl fragment = new();
 
+    // $02:F702 removes the priority bits only from the puddle.
+    protected override byte? OriginalObjectQueue => OriginalObjectPriority;
+    public override byte? OriginalObjectPriority => kind == Kind.Puddle ? (byte)0 : (byte)2;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
     [Precache]
     internal static void Precache() { }
 
-    internal static void Emit(MudPourer body, Vector origin, Kind kind)
+    internal static EntityReference<MudPourerEffect> Emit(MudPourer body, Vector origin, Kind kind)
     {
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool : null;
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return null;
         MudPourerEffect effect = Engine.Entities.Create<MudPourerEffect>();
         if (pool != null && !pool.TryAllocate(effect.Index, out effect.slot))
             throw new InvalidOperationException("Mud Pourer effect allocation changed.");
@@ -39,6 +42,7 @@ public sealed class MudPourerEffect : SpriteEffect
         effect.Origin = effect.slot.ApplyFractions(origin.RoundToFloor());
         effect.alternate = pool == null ? kind == Kind.RightSplash : ((effect.slot.Address - 0x1818) & 32) != 0;
         effect.Spawn();
+        return Engine.Entities.GetReferenceTo(effect);
     }
 
     protected override void OnCreate()
