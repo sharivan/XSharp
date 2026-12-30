@@ -2,6 +2,7 @@ using static XSharp.Bosses.X2.MechaniloidArt;
 
 namespace XSharp.Bosses.X2;
 
+[XSharp.Serialization.Serializable]
 public sealed class MechaniloidPiece
 {
     public int X256 { get; internal set; }
@@ -38,6 +39,7 @@ public sealed partial class MechaniloidControl
 {
     // A,B feet, C,D fists, F shoulder pins. The head has its own update
     // between F and D in the original reverse allocation order.
+    [XSharp.Serialization.Serializable]
     private sealed class Group
     {
         internal int X, Y, Cursor, Duration, Tag, Command, Offset, Count;

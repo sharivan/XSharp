@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using XSharp.Bosses.X2;
+using XSharp.Serialization;
 using Xunit;
 using Phase = XSharp.Bosses.X2.MechaniloidControl.Phase;
 using Move = XSharp.Bosses.X2.MechaniloidControl.Move;
@@ -18,6 +19,40 @@ public class X2MechaniloidControlTests
 
     private static void Visit(MechaniloidControl owner, int t) =>
         owner.Advance(7220, false, owner.X - 128, (t & 1) != 0, static () => 0);
+
+    [Theory]
+    [InlineData(16, false)]
+    [InlineData(285, true)]
+    [InlineData(734, true)]
+    public void MechaniloidSnapshotResumesAllMotionGroupsAndLinks(int frame, bool metadata)
+    {
+        var owner = Opening();
+        for (int t = 0; t < frame; t++) Visit(owner, t);
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream) { MemberMetadata = metadata };
+        serializer.WriteObject(owner);
+        stream.Position = 0;
+        var restored = Assert.IsType<MechaniloidControl>(serializer.ReadObject());
+        Assert.Equal(stream.Length, stream.Position);
+        Assert.NotSame(owner.Pieces[0], restored.Pieces[0]);
+        for (int t = frame; t < frame + 320; t++)
+        {
+            Assert.Equal((owner.State, owner.Action, owner.Step, owner.Timer, owner.Completed, owner.Follow, owner.Cue),
+                (restored.State, restored.Action, restored.Step, restored.Timer, restored.Completed, restored.Follow, restored.Cue));
+            Assert.Equal((owner.X256, owner.Y256, owner.Horizontal, owner.Upward, owner.HeadX, owner.HeadY, owner.Pose, owner.EyePose),
+                (restored.X256, restored.Y256, restored.Horizontal, restored.Upward, restored.HeadX, restored.HeadY, restored.Pose, restored.EyePose));
+            Assert.Equal(20, restored.Pieces.Count);
+            for (int i = 0; i < owner.Pieces.Count; i++)
+            {
+                var a = owner.Pieces[i];
+                var b = restored.Pieces[i];
+                Assert.Equal((a.X256, a.Y256, a.Horizontal, a.Upward, a.Pose, a.Attribute, a.Priority, a.Tag, a.Remaining, a.Bounce),
+                    (b.X256, b.Y256, b.Horizontal, b.Upward, b.Pose, b.Attribute, b.Priority, b.Tag, b.Remaining, b.Bounce));
+            }
+            Visit(owner, t);
+            Visit(restored, t);
+        }
+    }
 
     [Theory]
     [InlineData(0, 830, "4DB59D94FFE9C875263183D30E1C8A07F10C8F2BCEC671BF7429C8438881537A")]

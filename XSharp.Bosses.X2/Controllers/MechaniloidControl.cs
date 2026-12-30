@@ -4,6 +4,7 @@ namespace XSharp.Bosses.X2;
 
 /// <summary>X2 $07:937B. The moving BG2 owner drives six separate roles.
 /// Velocities use 8.8 pixels per visit and positive upward is subtracted.</summary>
+[XSharp.Serialization.Serializable]
 public sealed partial class MechaniloidControl
 {
     public enum Phase { Loading = -1, Entry = 0, Wait, Assemble, Intro, Fill, Battle, Lethal, Hold, Drop, Pulse, Parity, Window, Scatter, Fade, Delay, Victory }
