@@ -18,6 +18,12 @@ public interface IX3RoomDoorLock
     bool BlocksRoomDoor { get; }
 }
 
+/// <summary>Stage-zero owners take the input lock as the floor panel releases X.</summary>
+public interface IX2HatchEncounter
+{
+    void OnHatchClosed(Player player);
+}
+
 public enum BossDoorState
 {
     READY = 0,
@@ -456,7 +462,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             return;
         if (BlockedByRoom(entity))
             return;
-        if (SinglePanel && entity is Player x && (x.CrossingBossDoor || x.Dying || x.PlayerSpawning ||
+        if (SinglePanel && entity is Player x && (x.CrossingBossDoor || x.Dying || (x.PlayerSpawning && !FloorPanel) ||
             x.IsCaptured || (x.TakingDamage && !x.Blinking) ||
             (RoomPanel && (x.WallSliding || x.Origin.Y.Floor() <= Origin.Y - 8))))
             return;
@@ -498,6 +504,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
                     pending.Signal == player.Velocity.X.Signal && pending.Abs <= player.Velocity.X.Abs)
                     player.Origin += (pending, 0);
             }
+            // $01:DC93 sees the descending beam before X has a
+            // chance to materialize on the collision map of the panel.
+            if (FloorPanel && player.PlayerSpawning && player.RequestedPhysicsOrigin.Y > player.Origin.Y)
+                player.Origin = (player.Origin.X, player.RequestedPhysicsOrigin.Y);
             player.StartBossDoorCrossing(SinglePanel);
             Engine.KillAllAliveEnemiesAndWeapons();
             if (!crossing) return; // A death callback may have removed this door.
@@ -690,11 +700,13 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         // limits on opening completion. The first crossing visit already
         // consumes the new two-pixel bound. Equality is still tested above.
         bool forwardRoom = RoomPanel && CrossDirection == BossDoorDirection.FORWARD;
-        if (frameCounter > 0 || forwardRoom || X2VerticalPass)
+        if (frameCounter > 0 || forwardRoom || X2VerticalPass || FloorPanel)
         {
             // The leading edge also follows whole pixels of forward motion until
             // the player reaches the center. The trailing edge advances by two.
-            var center = IsVerticalDoor ? camera.Center.X : camera.Center.Y;
+            // $00:DE9E follows the hatch with a 128-pixel bias even
+            // on the vertical axis. The first +2 limit is already live.
+            var center = IsVerticalDoor ? camera.Center.X : FloorPanel ? camera.Origin.Y : camera.Center.Y;
             var advance = (previousFocus - center) * direction > 0
                 ? FixedSingle.Max(0, (focus - previousFocus) * direction) : 0;
             // $00:E088 follows the current integer player position before
@@ -777,9 +789,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             Engine.Camera.Left >= 0x1200 && Engine.CurrentX3WaterReference.HasValue;
         crossing = false;
         Engine.Player.StopBossDoorCrossing();
-        if (FloorPanel)
-            Engine.Player.Velocity = (0, entryVelocity.Y);
-        else if (RoomPanel)
+        if (RoomPanel)
             Engine.Player.RestoreRoomExitSpeed(entryVelocity.X, waterRelease);
         else if (IsVerticalDoor)
             Engine.Player.RestoreDoorControllerSpeed(entryVelocity);
@@ -804,5 +814,14 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         player.Invincible = false;
         player.Blinking = false;
         player.InputLocked = false;
+        // $01:DDCF posts $9E before the next dispatch. An optional
+        // encounter may be absent, in which case X can still play.
+        if (FloorPanel)
+            foreach (var actor in Engine.Entities)
+                if (actor is { Alive: true, MarkedToRemove: false } and IX2HatchEncounter room)
+                {
+                    room.OnHatchClosed(player);
+                    if (player.InputLocked) break;
+                }
     }
 }

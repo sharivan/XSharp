@@ -5367,6 +5367,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     internal void StopBossDoorCrossing()
     {
         EndX1DoorHold();
+        // $22 -> $18 -> $1E. The hatch kept the beam through the
+        // scroll. Its floor contact does not run the SpawnEnd callback.
+        if (spawning && CrossingBossDoor)
+        {
+            spawning = false;
+            spawnCollisionUpdatesRemaining = 0;
+            Engine.Demo.EndReady();
+        }
         x1DoorDashTicks = null;
         DoorHoldsCameraTriggers = false;
         doorLanding = false;

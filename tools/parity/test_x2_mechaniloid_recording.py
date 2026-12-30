@@ -180,6 +180,27 @@ class ControllerReference(unittest.TestCase):
                       0x9CB, 0x9CC, 0x9CE, 0xD19, 0xD4B, 0x9DA, 0x9DB)
             self.assertEqual(digest, sha256(bytes(r[i] for r in ram.values() for i in fields)).hexdigest())
 
+    def check_hatch(self, folder):
+        # The retry holds Y throughout the beam, scroll and landing. The
+        # ordinary entrance uses a fall pose instead of the beam.
+        def sample(frame):
+            ram = live.read(folder, frame)
+            player = ram[0x9D8:0xA98]
+            return (player[2], player[3], player[0x17] & 127, player[0x6E],
+                    live.u16(ram, 0x9E0), player[7], live.u16(ram, 0x9F4),
+                    player[0x57], player[0x58], ram[0x1F27])
+
+        self.assertEqual((0x22, 2, 60, 1, 736, 0, 0xF800, 92, 6, 1), sample(6602))
+        for f in range(6603, 6865):
+            mode, sub, pose, lock, y, fraction, speed, counter, charge, gate = sample(f)
+            self.assertEqual((0x18, 0, 60, 92, 6), (mode, sub, pose, counter, charge), f)
+            self.assertEqual((1, 1) if f < 6837 else (0x80, 0), (lock, gate))
+        self.assertEqual((0x1E, 2, 27, 0x80, 811, 192, 0, 92, 6, 0), sample(6865))
+        self.assertEqual((0x1E, 2, 27, 0x80, 812, 0, 0xFFC0, 92, 6, 0), sample(6866))
+        self.assertEqual((0x1E, 4, 0, 0x80, 1183, 128, 0xFA80, 92, 6, 0), sample(6942))
+        self.assertEqual((0, 2, 0, 0, 1183, 128, 0, 93, 6, 0), sample(7299))
+        self.assertEqual((0x1E, 2, 27, 0x80, 809, 231, 0, 69, 0, 0), sample(5419))
+
     def test_private_replay_when_available(self):
         directory = os.environ.get("XSHARP_TEST_X2_CF0")
         if not directory:
@@ -191,6 +212,7 @@ class ControllerReference(unittest.TestCase):
             self.assertEqual(reviewed[key], actual[key])
         for mode in ppu.MODES:
             self.check_loader(Path(directory)/mode, reviewed)
+            self.check_hatch(Path(directory)/mode)
 
 
 if __name__ == "__main__":

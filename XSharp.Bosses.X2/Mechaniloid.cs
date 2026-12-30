@@ -3,6 +3,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -15,7 +16,7 @@ namespace XSharp.Bosses.X2;
 
 /// <summary>The map event owns the BG2 shell. The boss sprite represents
 /// the independent head target, with all collision relative to that anchor.</summary>
-public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSource, IX2FlashSource
+public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSource, IX2FlashSource, IX2HatchEncounter
 {
     private const string Overlay = "Overlay-57";
     private readonly EntityReference<MechaniloidPart>?[] links = new EntityReference<MechaniloidPart>?[27];
@@ -136,6 +137,11 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
             ContactDamage = 0;
             Die();
         }
+    }
+
+    void IX2HatchEncounter.OnHatchClosed(Player player)
+    {
+        if (Control.State == Phase.Entry) Admit(player);
     }
 
     private void Admit(Player player)
