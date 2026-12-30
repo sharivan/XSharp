@@ -32,12 +32,12 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     public Vector Offset { get; private set; }
     public override bool UpdateAfterCamera => true;
 
-    // $00:E5E9 installs mode two. Selector zero leaves it in place.
+    // X1 $80:DEF1 and X2 $00:E5E9 use mode two with selector zero.
     // The initial BG2 page and the signed offsets from $00:E645..E64D
     // have separate lifetimes. A fixed parallax origin only suffices when
     // every point agrees with its half-speed target. A later marker changes
     // the respawn index without reloading the tracking registers.
-    internal static void PlaceX2Checkpoint(BaseEngine engine, Checkpoint point)
+    internal static void PlaceHalfSpeedCheckpoint(BaseEngine engine, Checkpoint point)
     {
         static bool Displaced(EntityReference<Checkpoint> reference) =>
             reference.Target is { Scroll: 0 } row &&
@@ -48,7 +48,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
             return;
 
         var follow = engine.Entities.Create<BackgroundFollow>().Target;
-        follow.X2CheckpointTracking = true;
+        follow.X2CheckpointTracking = engine.CurrentGame == Content.OriginalGame.X2;
         follow.Spawn();
     }
 
