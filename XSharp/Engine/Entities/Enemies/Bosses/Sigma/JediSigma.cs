@@ -1,12 +1,10 @@
 ﻿using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
-using XSharp.Engine.World;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
-using static XSharp.Engine.Functions;
 
 namespace XSharp.Engine.Entities.Enemies.Bosses.Sigma;
 
@@ -245,7 +243,6 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
     private EntityReference<JediSigmaDoor> door;
     private EntityReference<JediSigmaCape> cape;
 
-    private long triggerFrameCounter;
     private int introducingCounter;
     private Vector finalOrigin;
     private JediSigmaState lastState;
@@ -309,8 +306,6 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
     {
         base.OnCreated();
 
-        triggerFrameCounter = 0;
-
         trigger = Engine.Entities.Create<Trigger>(new
         {
             Origin,
@@ -318,7 +313,6 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
             KillOnOffscreen = false
         });
 
-        Trigger.StartTriggerEvent += OnStartTrigger;
         Trigger.TriggerEvent += OnTrigger;
 
         door = Engine.Entities.Create<JediSigmaDoor>(new
@@ -344,10 +338,13 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
         };
     }
 
-    private void OnStartTrigger(BaseTrigger source, Entity activator)
+    private void OnTrigger(BaseTrigger source, Entity activator)
     {
-        if (activator is not Player player)
+        // $88:C3CB admits the crossing only once X is above the shaft.
+        if (activator is not Player player || player.NoClip || player.Dying || player.CrossingBossDoor ||
+            player.Origin.Y.Floor() >= Origin.Y.Floor() + 16)
             return;
+        Trigger.Enabled = false;
 
         Engine.StartFadingOST(0, 90, Engine.StopOST);
 
@@ -365,55 +362,27 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
         player.Animating = false;
         player.InputLocked = true;
 
-        Cell sceneCell = GetSceneCellFromPos(player.Origin);
-        Box sceneBox = GetSceneBoundingBox(sceneCell);
-        Vector offset = (0, -SCREEN_HEIGHT);
-        Engine.Camera.MoveToLeftTop(sceneBox.LeftTop + offset, (0, CAMERA_BOOS_DOOR_CROSSING_SMOOTH_SPEED));
-
-        Engine.CameraConstraintsOrigin = (0, 0);
-        Engine.CameraConstraintsBox = (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    }
-
-    private void OnTrigger(BaseTrigger source, Entity activator)
-    {
-        if (activator is not Player player)
-            return;
-
-        if (triggerFrameCounter == 48)
-        {
-            Trigger.Enabled = false;
-
-            player.Animating = true;
-            player.StopBossDoorCrossing();
-
-            Engine.UnfreezeSprites();
-            Engine.Camera.NoConstraints = false;
-            Engine.Camera.FocusOn = player;
-
-            Door.Close();
-        }
-        else if (triggerFrameCounter < 48)
-        {
-            player.Velocity = (0, -CROSSING_BOOS_DOOR_SPEED);
-        }
-
-        triggerFrameCounter++;
+        var topLeft = Origin - (128, 176);
+        Engine.Camera.MoveToOrigin(topLeft + (128, 128), (0, CAMERA_BOOS_DOOR_CROSSING_SMOOTH_SPEED));
+        Engine.CameraConstraintsOrigin = topLeft;
+        Engine.CameraConstraintsBox = new Box(topLeft, Vector.NULL_VECTOR, SCREEN_SIZE);
+        Door.BeginCrossing();
     }
 
     internal void OnDoorClosed()
     {
         var player = Engine.Player;
-        //player.Invincible = false;
+        player.Animating = true;
+        player.StopBossDoorCrossing();
         player.Blinking = false;
-        player.WalkTo(Origin - (PLAYER_WALK_OFFSET_X, 0), OnPlayerWakingEnd);
-        //player.InputLocked = false;
+        Engine.UnfreezeSprites();
+        Engine.Camera.NoConstraints = false;
+        Engine.Camera.FocusOn = player;
     }
 
-    private void OnPlayerWakingEnd()
+    internal void OnPlayerWalkingEnd()
     {
-        var player = Engine.Player;
-        player.FaceToPosition(Origin);
-
+        Engine.Player.FaceToPosition(Origin);
         Engine.StartSigmaBossBattle();
     }
 

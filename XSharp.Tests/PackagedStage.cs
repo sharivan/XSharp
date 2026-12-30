@@ -30,6 +30,7 @@ internal sealed class PackagedStage : IDisposable
     private bool initialized;
 
     public BaseEngine Game { get; }
+    public Engine.Players.PlayerProfile? ProfileOverride { get; init; }
 
     public PackagedStage(bool originalSlots, bool keepFrames = false, bool nativeCameraBounds = false)
     {
@@ -142,7 +143,7 @@ internal sealed class PackagedStage : IDisposable
     {
         string root = NativeLevelAnimationTests.Root;
         MountData(game);
-        Game.PlayerProfile = game switch
+        Game.PlayerProfile = ProfileOverride ?? game switch
         {
             OriginalGame.X1 => Engine.Players.PlayerProfile.X1Strict,
             OriginalGame.X3 => Engine.Players.PlayerProfile.X3,
