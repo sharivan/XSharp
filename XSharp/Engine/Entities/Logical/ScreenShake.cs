@@ -82,8 +82,13 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource, IX2LogicClo
     protected override void OnThink()
     {
         base.OnThink();
-        if (Engine.HoldX2Scenery(this)) AdvancePulse();
-        else AdvanceCycle();
+        if (!Engine.HoldX2Scenery(this))
+            AdvanceCycle();
+        // READY has already run the second stationary visit, including
+        // $00:E104, before the queued player joins the entity loop. During
+        // the door and defeat holds the camera still owns one pulse.
+        else if (Engine.Player is not { Spawning: true })
+            AdvancePulse();
     }
 
     internal void AdvanceCycle(bool teleport = false)

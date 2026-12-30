@@ -82,6 +82,11 @@ class GatorRetry(unittest.TestCase):
             if p.byte(0x80):
                 display.advance()
             self.assertEqual(t in (1, 65), 0x08DF90 in p.trace, t)
+            if t < 3:
+                # The second stationary visit requests the pulse. $00:E104
+                # consumes one count before the first eight-pixel step.
+                self.assertEqual(((0, 0, 3584), (40, 128, 3584), (39, 0, 3586))[t],
+                                 (p.byte(0x1E89), p.byte(0x1E94), p.word(0x1E5D)))
             if t >= 2:
                 retry.update(struct.pack("<7H", p.byte(0x09CC), p.word(0x09D6), p.word(0x1E5D),
                                          p.word(0x1E60), p.word(0x1E9D), p.word(0x1EA0), p.byte(0x1E88) & 1))

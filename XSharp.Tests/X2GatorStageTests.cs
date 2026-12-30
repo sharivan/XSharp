@@ -55,7 +55,15 @@ public sealed class X2GatorStageTests
         string Approach(bool retry)
         {
             for (int i = 0; i < 640 && game.Player is not { Alive: true, PlayerSpawning: true }; i++)
+            {
                 stage.Tick();
+                if (retry && game.Player is { Spawning: true, Alive: false })
+                {
+                    var opening = Assert.Single(game.Entities.OfType<ScreenShake>(), s => s.UseSourceLogicClock);
+                    Assert.True(opening.CameraShakeActive);
+                    Assert.Equal(3584, game.Camera.EventScroll.X.Floor());
+                }
+            }
             Assert.Equal(1288, game.Player.Origin.Y.Floor());
             Assert.Equal(retry ? 42382 : 30310, game.RNG.Value);
             var background = Assert.Single(game.Entities.OfType<BackgroundScroll>());
