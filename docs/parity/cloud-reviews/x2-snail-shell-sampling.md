@@ -128,3 +128,32 @@ Use `XSHARP_TEST_X2_SNAIL_REMATCH` for the second private capture root.
 The two environment variables are independent. These controlled entries
 both retain the transfer made on 631. They do not establish which tile
 survives a different route through preceding rooms.
+
+## Foreground and retained tile in the host
+
+X2 writes ordinary object graphics in 32-byte tiles. The
+[transfer queue](../../../XSharp.Gameplay.X2/X2GraphicsTransferQueue.cs)
+records a source only after the host acknowledges a complete tile.
+A partial overwrite or an unrecognized source loses the claim. The
+[tile tests](../../../XSharp.Tests/X2ResidentTileTests.cs) cover pending
+and completed work, the two OBJ pages, same-queue replacements, saves,
+a rejected interrupt and switching stages.
+
+For group 46 pose 19, tile $08 supplies the foreground. Recovering its
+overlap from pose 18 removes one stray pixel at (−20,+3). The first
+41 × 39 cut contains 1,138 opaque points. A host reporting resource
+$21 at decoded offset $0400 for tile $1F6 supplies the additional
+eleven. Seven other nonzero points in that tile stay under $08. The
+empty position remains transparent in both cuts. With no transfer
+history or a different writer the foreground alone remains available.
+The sandbox can load a checkpoint directly without replaying the
+introductory transfer.
+
+The [indexed checks](../../../XSharp.Tests/X2SnailResidualTileControls.cs)
+and [original checks](../../../tools/parity/test_x2_snail_emergence.py)
+compare the same two 1,599-byte cells. CGRAM entries 4 and 6 in OBJ row
+4 both hold $1138. Coalescing these entries gives the atlas numbering.
+The [stage controls](../../../XSharp.Tests/X2SnailWestWallStageTests.cs)
+vary the resource and offset through emergence, loss of ownership and
+a turn. They use the normal stage update and an explicit source provider.
+A missing source never authorizes a layer based only on the stage number.

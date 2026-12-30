@@ -100,6 +100,22 @@ class ColdEntry:
 
         # The two arenas place the same pose over different BG1 priorities.
         plane = Plane(low, vram, self.compare(f"{self.first+1}-CGRAM.bin"))
+        # The indexed XSharp atlas coalesces the two identical oranges.
+        # Rebuild both 41 by 39 cells from OAM and CGRAM, including holes,
+        # in the same coordinates as X2SnailResidualTileControls.cs.
+        row = [plane.palette[i] for i in range(192, 208)]
+        self.assertEqual((0x1138, 0x1138), (row[4], row[6]))
+        distinct = list(dict.fromkeys(row[1:]))
+        self.assertEqual(14, len(distinct))
+        for source, expected in (
+            (front, "953f0fed95456e1d0c410a0af3826094fa762b3f2e7c547864fc1aa5f280961d"),
+            (full, "e4db33351760a5219ccb1b1d638918ada37d03d347568256354d839564a37bb0"),
+        ):
+            self.assertTrue(all(192 < i < 208 for i in source.values()))
+            indices = bytes(1 + distinct.index(plane.palette[source[x, y]]) if (x, y) in source else 0
+                            for y in range(-16, 23) for x in range(-21, 20))
+            self.assertEqual(len(source), sum(i != 0 for i in indices))
+            self.assertEqual(expected, digest(indices))
         hidden = set()
         self.assertEqual({2}, {e.priority for e in actor})
         with Image.open(BytesIO(self.compare(f"{self.first+1}.png"))) as im:

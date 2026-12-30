@@ -32,6 +32,7 @@ public sealed class X2SnailWestWallStageTests
                 : age is >= -120 and <= 0 ? Keys.LEFT : Keys.NONE);
             if (tick == approach + 72) Assert.True(game.Player.CrossingBossDoor);
             if (age is -427 or -399 or -375 or -355 or -339) CheckLanding(game);
+            if (age is >= -308 and <= -304) CheckEmergence(game, right: false, retained: false);
             if (age == 0)
             {
                 var shots = game.Entities.OfType<CrystalSnailShot>().Where(s => s.Alive && s.Projectile != null)
@@ -53,18 +54,85 @@ public sealed class X2SnailWestWallStageTests
         }
     }
 
-    private static void CheckLanding(BaseEngine game)
+    private sealed class ObjectGraphics : IX2ObjectGraphicsTask
     {
-        var boss = Assert.Single(game.Entities.OfType<CrystalSnail>(), b => b.Alive);
-        Assert.Equal((686, 703), (boss.Origin.Y.Floor(), boss.CollisionBox.Bottom.Floor()));
+        public (byte Resource, int Offset)? Source { get; set; }
+        public void Request(int stage, int loadSet) { }
+        public bool IsActive(int stage) => false;
+        public (byte Resource, int Offset)? ResidentTile(int stage, int tile) =>
+            stage == 6 && tile == 0x1F6 ? Source : null;
+    }
+
+    [Fact]
+    public void EmergingAndTurningUseOnlyTheReportedSourceOfTheBackingTile()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(6, 3);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        var graphics = new ObjectGraphics();
+        game.X2ObjectGraphicsTask = graphics;
+
+        // Walking past the first dive makes the next retreat face right.
+        // The host supplies ownership only, never a pose or pixels.
+        for (int tick = 0; tick <= 1648; tick++)
+        {
+            graphics.Source = tick switch
+            {
+                1125 => (0x22, 0x400),
+                1126 => (0x21, 0x420),
+                1127 or 1350 or 1646 or 1647 => (0x21, 0x400),
+                _ => null
+            };
+            stage.Tick(tick switch
+            {
+                >= 20 and <= 395 => Keys.RIGHT,
+                >= 1312 and <= 1500 => Keys.LEFT,
+                >= 1501 => Keys.RIGHT,
+                _ => Keys.NONE
+            });
+            if (tick is >= 1124 and <= 1128 or >= 1349 and <= 1351 or >= 1646)
+                CheckEmergence(game, tick >= 1646, tick is 1127 or 1350 or 1646 or 1647);
+        }
+    }
+
+    private static int[] DrawBody(BaseEngine game, CrystalSnail boss)
+    {
         var mock = Mock.Get(game);
         mock.Invocations.Clear();
         game.DrawWorldActors(boss.ObjectPlane);
         var draw = Assert.Single(mock.Invocations, c => c.Method.Name == nameof(BaseEngine.RenderSprite)
             && ReferenceEquals(c.Arguments[1], boss.Palette));
-        var pixels = X2IndexedActorPlane.Compose(game, draw);
+        return X2IndexedActorPlane.Compose(game, draw);
+    }
+
+    private static void CheckLanding(BaseEngine game)
+    {
+        var boss = Assert.Single(game.Entities.OfType<CrystalSnail>(), b => b.Alive);
+        Assert.Equal((686, 703), (boss.Origin.Y.Floor(), boss.CollisionBox.Bottom.Floor()));
+        var pixels = DrawBody(game, boss);
         Assert.Equal(1020, pixels.Count(p => p != 0));
         Assert.Equal(701, game.Camera.Top.Floor() + Array.FindLastIndex(pixels, p => p != 0) / 256);
+    }
+
+    private static void CheckEmergence(BaseEngine game, bool right, bool retained)
+    {
+        var boss = Assert.Single(game.Entities.OfType<CrystalSnail>(), b => b.Alive);
+        Assert.Equal(right ? Direction.RIGHT : Direction.LEFT, boss.Direction);
+        Assert.Equal(19, boss.CurrentAnimation.CurrentFrame);
+        var pixels = DrawBody(game, boss);
+        Assert.Equal(retained ? 1149 : 1138, pixels.Count(p => p != 0));
+        int x = (boss.Origin.X - game.Camera.Left).Floor();
+        int y = (boss.Origin.Y - game.Camera.Top).Floor();
+        int Pixel(int dx, int dy) => pixels[(y + dy) * 256 + x + (right ? -dx - 1 : dx)];
+        int Back(int ink) => retained ? boss.Palette.GetColor(ink).ToBgra() : 0;
+        // $08 masks part of $F6. A hole in both remains transparent.
+        Assert.Equal(0, Pixel(-20, 3));
+        Assert.Equal(boss.Palette.GetColor(14).ToBgra(), Pixel(-18, 3));
+        Assert.Equal(Back(2), Pixel(-18, 4));
+        Assert.Equal(Back(4), Pixel(-15, 2));
+        Assert.Equal(Back(3), Pixel(-13, 0));
     }
 
     private static void CheckTrap(BaseEngine game, int pose, int image, int crystalPixels, int exposed)

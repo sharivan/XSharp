@@ -59,7 +59,10 @@ public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeS
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
         SpriteSheetName = PaletteName = CrystalSnailAtlas.Sheet;
-        SetAnimationNames("Body");
+        if (SpriteSheet?.ContainsFrameSequence(CrystalSnailAtlas.Retained) == true)
+            SetAnimationNames("Body", CrystalSnailAtlas.Retained);
+        else
+            SetAnimationNames("Body");
         InitialAnimationName = "Body";
     }
 
@@ -195,7 +198,9 @@ public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeS
         ContactDamage = Control.State is >= Phase.Idle and < Phase.Defeat ? 4 : 0;
         HitResponse = ContactDamage == 0 ? HitResponse.IGNORE : HitResponse.ACCEPT;
         Visible = true;
-        SetCurrentAnimationByName("Body", Control.DisplayPose);
+        string body = CrystalSnailAtlas.HasRetainedTile(Engine, SpriteSheet, Control.DisplayPose)
+            ? CrystalSnailAtlas.Retained : "Body";
+        SetCurrentAnimationByName(body, Control.DisplayPose);
         var rotation = Control.ShellAnimation && !CrystalSnailShellPixels.Available(SpriteSheet)
             ? CrystalSnailAnimation.Rotation(Control.PublishedAngle) : 0;
         CurrentAnimation.Rotation = Control.Right ? -rotation : rotation;

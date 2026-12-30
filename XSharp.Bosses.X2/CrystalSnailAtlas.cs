@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using XSharp.Engine;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 
 namespace XSharp.Bosses.X2;
@@ -114,6 +115,7 @@ public static class CrystalSnailAtlas
                 (i < 52 ? body : shot).AddFrame(c.HotspotX, c.HotspotY, c.X, c.Y, c.Width, c.Height, 1);
             }
 
+            PrepareRetainedTile(engine, sheet, body, colors);
             if (pages == null) return;
             var packed = new byte[2 * 0x480];
             pages.ReadExactly(packed);
@@ -158,6 +160,61 @@ public static class CrystalSnailAtlas
         finally { sheet.ReleaseCurrentTexture(); }
     }
 
+    internal const string Retained = "BodyWithFlyby";
+    private const int FlybyOffset = 0x400;
+
+    internal static bool HasRetainedTile(BaseEngine engine, SpriteSheet sheet, int pose) =>
+        pose == 19 && sheet?.ContainsFrameSequence(Retained) == true &&
+        engine.X2ObjectGraphicsTask?.ResidentTile(engine.CurrentStage, 0x1F6) is (0x21, FlybyOffset);
+
+    private static void PrepareRetainedTile(BaseEngine engine, SpriteSheet sheet, SpriteSheet.FrameSequence body, Color[] colors)
+    {
+        // The last entry of pose 19 uses tile $F6 on OBJ page one.
+        // Keep the plain cut available when the previous writer is unknown.
+        const string path = "Objects/X2/IntroFlyby.bin";
+        if (!sheet.Precache || sheet.CurrentTexture is not { Width: >= 910, Height: >= 570 } texture ||
+            !engine.AssetExistsForPrecache(path)) return;
+        using var stream = engine.OpenAssetForPrecache(path);
+        byte[] tile = ReadBacking(stream);
+        if (tile.Length == 0)
+        {
+            engine.LogWarning($"Incomplete {path}. Using the foreground alone.", Sheet);
+            return;
+        }
+        var c = Cuts[19];
+        var data = texture.LockRectangle();
+        try
+        {
+            if (data.DataPointer == IntPtr.Zero) return;
+            int empty = Marshal.ReadInt32(data.DataPointer);
+            for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++)
+            {
+                var address = data.DataPointer + (c.Y + c.HotspotY + y) * data.Pitch +
+                    (c.X + c.HotspotX - 20 + x) * sizeof(int);
+                if (Marshal.ReadInt32(address) != empty) continue;
+                int row = 2 * y, bit = 7 - x;
+                int ink = (tile[row] >> bit & 1) | (tile[row + 1] >> bit & 1) << 1 |
+                    (tile[row + 16] >> bit & 1) << 2 | (tile[row + 17] >> bit & 1) << 3;
+                if (ink != 0) Marshal.WriteInt32(address, colors[ink].ToBgra());
+            }
+        }
+        finally { texture.UnlockRectangle(); }
+
+        // Share the preceding frames so the animation keeps its original pose index.
+        var retained = sheet.AddFrameSquence(Retained);
+        for (int i = 0; i < 19; i++) retained.Add(body[i]);
+        retained.AddFrame(c.HotspotX, c.HotspotY, c.X, c.Y, c.Width, c.Height, 1);
+    }
+
+    private static byte[] ReadBacking(Stream stream)
+    {
+        // The 32-byte palette precedes the decoded bytes of resource $21.
+        Span<byte> data = stackalloc byte[32 + FlybyOffset + 32];
+        return stream.ReadAtLeast(data, data.Length, throwOnEndOfStream: false) == data.Length
+            ? data[^32..].ToArray() : [];
+    }
+
     private static Color[] Colors(params int[] rgb)
     {
         var colors = new Color[rgb.Length + 1];
@@ -183,6 +240,16 @@ public static class CrystalSnailAtlas
             int blue = Read(323, 12);
             int orange = Read(188, 494);
             int yellow = Read(321, 14);
+
+            // $2E pose 19. The front tile ($08) starts two pixels above
+            // and left of $F6. Recover their intersection from pose 18,
+            // where the same tile is visible without that backing.
+            var opening = Cuts[19];
+            var front = Cuts[18];
+            for (int y = 2; y < 8; y++)
+            for (int x = 2; x < 8; x++)
+                Put(opening, opening.HotspotX - 22 + x, opening.HotspotY - 2 + y,
+                    Read(front.X + front.HotspotX - 24 + x, front.Y + front.HotspotY - 8 + y));
 
             var spit = Cuts[15];
             for (int y = 0; y < spit.Height; y++)

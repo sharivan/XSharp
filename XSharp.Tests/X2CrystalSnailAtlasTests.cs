@@ -12,6 +12,32 @@ namespace XSharp.Tests;
 
 public sealed class X2CrystalSnailAtlasTests
 {
+    private sealed class ForwardOnly(byte[] source) : MemoryStream(source)
+    {
+        public override bool CanSeek => false;
+        public override long Position
+        {
+            get => base.Position;
+            set => throw new NotSupportedException();
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1087)]
+    [InlineData(1088)]
+    [InlineData(1110)]
+    public void OptionalBackingNeedsOneCompleteTileAfterThePaletteAndFirstPage(int size)
+    {
+        var bytes = Enumerable.Range(0, size).Select(i => (byte)i).ToArray();
+        using var source = new ForwardOnly(bytes);
+        var read = typeof(CrystalSnailAtlas).GetMethod("ReadBacking", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(read);
+        var tile = Assert.IsType<byte[]>(read.Invoke(null, [source]));
+        if (size < 1088) Assert.Empty(tile);
+        else Assert.Equal(bytes[1056..1088], tile);
+    }
+
     [Fact]
     public void VerifyAllBodyShellAndCrystalCuts()
     {
@@ -45,8 +71,8 @@ public sealed class X2CrystalSnailAtlasTests
             WritePixels(cut);
         }
 
-        // Includes five poses with tiles completed from the supplied sheet. See Art.md.
-        Assert.Equal("448713193BAF136FC09EEAD3AFA6076A1B6669FD6BC3DD3522370556CB2DF063",
+        // Includes the unobstructed foreground of pose 19 before any retained tile is applied.
+        Assert.Equal("5D367B1EE18BF96D51764B486DF7094A39654B28E97C5562B7B3258DF6C2092F",
             Convert.ToHexString(SHA256.HashData(actual.ToArray())));
 
         void WritePixels(CrystalSnailAtlas.Cut cut)
