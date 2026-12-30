@@ -12,9 +12,27 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record EnvironmentInput(EnvironmentCall[] Calls, int Skipped, int Other,
         int[]? DirectEntries = null);
 
-    private static int EnvironmentWork(SweepInput pass, int other, byte[] image)
+    private sealed record PlayerPostInput(int Contact, int Other);
+
+    private static int PlayerPostWork(SweepInput pass, int other, CameraInput? camera)
     {
-        if (pass.Environment is not { } input) return other;
+        if (pass.PlayerPost is not { } post) return other;
+        Assert.NotNull(camera);
+        Assert.NotNull(pass.Terrain?.Contacts);
+        var contact = pass.Terrain.Contacts[post.Contact];
+        Assert.Equal(0x09D8, contact.Page);
+        // A terrain call was admitted. Its independently checked result
+        // precedes the signed comparison with $1E6A at $04:B58A.
+        ushort limit = BinaryPrimitives.ReadUInt16LittleEndian(camera.Planes.AsSpan(0x12));
+        ushort y = X3SweepServiceClock.FinishPlayer(0, contact.Y, limit, out int work);
+        Assert.Equal((camera.X, camera.Y), (contact.X, y));
+        Assert.Equal(other, post.Other + work);
+        return post.Other + work;
+    }
+
+    private static int EnvironmentWork(SweepInput pass, int other, byte[] image, int clocks)
+    {
+        if (pass.Environment is not { } input) return clocks;
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
         if (pass.Wrappers is { } wrappers)
@@ -32,7 +50,6 @@ public sealed partial class X3TaskClockCaptureTests
             Assert.Equal(input.Calls.Select(c => c.Before.Length == 32 ? 0x02FE6C : 0x01CBA9),
                 input.DirectEntries);
         }
-        int clocks = input.Other;
         foreach (var call in input.Calls)
         {
             if (call.Before.Length == 32) clocks += PaletteWork(call, image);

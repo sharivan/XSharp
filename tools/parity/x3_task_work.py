@@ -880,7 +880,26 @@ class CameraTrace(PlayerTrace):
         environment = self.environment.project(self, result, clocks, residual)
         if environment:
             result["Environment"] = environment
+            residual = environment["Other"]
+        post = self.player_post(result, clocks, residual)
+        if post:
+            result["PlayerPost"] = post
         return result
+
+    def player_post(self, result, clocks, other):
+        """$04:B58A body only. A contact link proves +64 admitted terrain."""
+        if (not self.camera or "Contacts" not in result.get("Terrain", {}) or
+                self.count(0x04B58A) != 1 or self.count(0xDA05) != 1):
+            return None
+        start, stop = self.index(0x04B58A), self.index(0xDA05)
+        if start == 0 or self[start-1] != 0xDA01 or stop <= start:
+            return None
+        matches = [(i, a, b) for i, (a, b, item) in enumerate(self.contacts)
+                   if start <= a and b <= stop and item["Page"] == 0x09D8]
+        if len(matches) != 1:
+            return None
+        index, a, b = matches[0]
+        return dict(Contact=index, Other=other - sum(clocks[start:stop]) + sum(clocks[a:b]))
 
     def actor_windows(self):
         require(self.camera is not None and "Expected" in self.camera, "Missing camera visits")

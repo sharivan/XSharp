@@ -2,7 +2,7 @@
 from types import SimpleNamespace
 import unittest
 
-from x3_task_work import EnvironmentTrace
+from x3_task_work import CameraTrace, EnvironmentTrace
 
 
 class Trace(list):
@@ -57,3 +57,38 @@ class PartialSweep(unittest.TestCase):
         self.trace[0] = 0xF000
         self.sample.calls.pop()
         self.assertIsNone(self.result())
+
+
+class PlayerPost(unittest.TestCase):
+    def setUp(self):
+        self.trace = Trace([0xDA01, 0x04B58A, 0x04C0F7, 0x04C116, 0x04B597, 0xDA05])
+        self.trace.camera = {"X": 128, "Y": 96}
+        self.trace.contacts = [(-2, 0, {"Page": 0x1118}), (2, 4, {"Page": 0x09D8})]
+        self.result = {"Terrain": {"Contacts": [row[2] for row in self.trace.contacts]}}
+        self.clocks = [62, 186, 5000, 48, 282, 38]
+
+    def post(self):
+        return CameraTrace.player_post(self.trace, self.result, self.clocks, 2000)
+
+    def test_only_the_outer_interval_moves(self):
+        # The two nested costs and both caller instructions stay separate.
+        self.assertEqual({"Contact": 1, "Other": 1532}, self.post())
+        self.clocks[2] += 1000
+        self.assertEqual({"Contact": 1, "Other": 1532}, self.post())
+
+    def test_camera_and_exactly_one_completed_player_contact_are_required(self):
+        camera = self.trace.camera
+        self.trace.camera = None
+        self.assertIsNone(self.post())
+        self.trace.camera = camera
+        self.trace.contacts.append(self.trace.contacts[-1])
+        self.assertIsNone(self.post())
+        del self.trace.contacts[1:]
+        self.assertIsNone(self.post())
+
+    def test_another_caller_or_an_unmatched_return_stays_measured(self):
+        self.trace[0] = 0xF000
+        self.assertIsNone(self.post())
+        self.trace[0] = 0xDA01
+        self.trace.pop()
+        self.assertIsNone(self.post())

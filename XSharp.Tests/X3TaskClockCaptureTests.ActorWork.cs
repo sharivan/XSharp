@@ -65,7 +65,8 @@ public sealed partial class X3TaskClockCaptureTests
         DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null,
         CollisionInput? Collisions = null, WrapperInput? Wrappers = null, FragmentInput? Fragments = null,
         ulong[]? Repeated = null, ControllerInput? Input = null, ArmorInput? Armor = null,
-        ChargeParticleInput? Particles = null, ShieldInput? Shields = null, EnvironmentInput? Environment = null);
+        ChargeParticleInput? Particles = null, ShieldInput? Shields = null, EnvironmentInput? Environment = null,
+        PlayerPostInput? PlayerPost = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -293,7 +294,7 @@ public sealed partial class X3TaskClockCaptureTests
         int other = visit.Other;
         if (visit.Sweep is { } pass)
         {
-            other = ActorWork(pass, ram, input.Memory, image);
+            other = ActorWork(pass, ram, input.Memory, image, visit);
             Assert.Equal(visit.Other, other);
         }
         int predicted = other + camera.CpuMasterCycles;
@@ -303,7 +304,8 @@ public sealed partial class X3TaskClockCaptureTests
         return predicted;
     }
 
-    private static int ActorWork(SweepInput pass, byte[] ram, byte[] expected, byte[] image)
+    private static int ActorWork(SweepInput pass, byte[] ram, byte[] expected, byte[] image,
+        CameraInput? camera = null)
     {
         int otherWork = pass.Display?.Other ?? pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
         int beforeMotion = pass.Motion?.Other ?? otherWork;
@@ -314,7 +316,9 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeArmor = pass.Input?.Other ?? beforeInput;
         int beforeParticles = pass.Armor?.Other ?? beforeArmor;
         int beforeShields = pass.Particles?.Other ?? beforeParticles;
-        int actors = EnvironmentWork(pass, pass.Shields?.Other ?? beforeShields, image);
+        int beforeEnvironment = pass.Shields?.Other ?? beforeShields;
+        int actors = PlayerPostWork(pass, pass.Environment?.Other ?? beforeEnvironment, camera);
+        actors = EnvironmentWork(pass, beforeEnvironment, image, actors);
         actors = ShieldWork(pass, beforeShields, actors);
         actors = ParticleWork(pass, beforeParticles, actors);
         actors = ArmorWork(pass, beforeArmor, actors);

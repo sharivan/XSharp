@@ -1671,3 +1671,35 @@ visits agree with the continuous sweep records. When comparing
 the full pre-list WRAM projections, the stack bytes at `$02FC`
 and `$02FD` differ on 25 and 12 samples respectively. This check
 does not substitute one stack for the other.
+
+## Player contact before the camera
+
+At `$04:B58A`, a nonzero player byte `+64` skips terrain and the Y
+correction. When terrain runs, use the returned integer position. The
+signed word `Y + 16 - $1E6A` decides whether to add 16 to the player's
+integer Y. Zero leaves it unchanged. The fraction is retained.
+The controls at `$1E6A = 1024` enter contact at Y 1008. Moving up
+one pixel invokes the correction and ends at Y 1023. Holding still
+or moving down one pixel ends at Y 1008 or 1009. Unsigned arithmetic
+fails across the signed boundary and on wraparound.
+
+The projected sweep identifies the player contact by its own call
+interval. The outer part costs 468 clocks without a correction and
+500 with one. The nested terrain cost remains separate. The projected
+position must match both axes at camera entry. Missing camera, missing
+return or an ambiguous contact leaves this interval measured.
+
+The continuous pass contains 5,445 linked calls and 37 tasks without
+a camera pass. The linked calls account for 2,548,260 clocks. In
+the 25 independent controls the subtotal is 11,700. Remaining measured
+work is 18,108 each at 732, 733 and 735, then 33,574 at 789, 26,134
+at 827, 31,076 at 2910 and 39,044 at 3984.
+
+The [separate service controls](../../tools/parity/test_x3_sweep_services.py)
+also distinguish an empty vehicle at `$0CC8` and the camera anchor
+at `$1F42`. The latter is a word pointer. A real owner contributes
+its two reference coordinates relative to the foreground camera,
+then the routine clears the pointer. An empty pointer after this
+step does not establish an empty pointer at entry. Both gates remain
+measured in this projection. Occupied vehicle work and target pointers
+outside low WRAM are outside the scope of the isolated clock.
