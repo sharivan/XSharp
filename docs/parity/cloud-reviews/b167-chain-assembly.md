@@ -76,6 +76,45 @@ saves the resulting phase. Even contacts on the turning visit follow
 the same sequence. The ordinary hook pays 128 after contact, enters
 routine 10 with inhibition still set and retires on the next visit.
 
+## Complete controller pass in the second room
+
+The [combined test](../../../XSharp.Tests/X2PararoidWeaponPassTests.cs)
+starts the player on the stage 01 foreground and runs the approach
+from visit 2197 for each of the eight branches. The dispatcher starts
+at 99 before increment. On the CPU, `$00:CE8C` increments `$09CC` before
+`$04:8541` checks bit 2. The first visit therefore uses 100. Starting one
+count earlier shifts the two-pixel shake. Both tests keep a stationary
+camera. The player moves under its own physics, with right and fire held
+on the ordinary shots. The charged controls start with a prepared release.
+
+On visit 2506, the incoming tip is at (4026,1964). The parasite begins at
+(4034,1973). `$01:C6C3` reads the chassis facing and `$01:C672/$C677`
+copy the integer coordinates (4032,1973) before the weapon check at
+`$01:C32D`. The upper guard sees the same origin. The chassis advances
+to (4034,1972). The armor copies that later pair at `$04:8A48/$8A4D`
+and tests at `$04:8A58`. The feet share this position. The body intercepts
+first, preserving 27 HP until the two final armor hits on 2507 and 2508.
+
+The first engine trial left 24 HP instead of 25. It tested the parasite
+two pixels too far right, so the armor also took damage on 2506. The
+armor's own update then replaced the moved position with the parent's.
+XSharp now reads the attached chassis before the body scan and keeps the
+center at the position used by its own scan.
+
+The [CPU replay](../../../tools/parity/test_x2_chain_assembly.py)
+and the combined test compare 243 visits. Each digest contains 17
+little-endian signed 32-bit integers per visit, in this order.
+
+* Player X and Y, gun pose, tip X and Y, routine and phase after the late pass.
+* Total energy spent on that visit and armor HP before the first response.
+* Integer X and Y for the body, upper guard, armor and feet in scan order.
+
+The host samples the four final positions during emergence. A retired
+hook reports routine and phase zero. The tests separately check the
+weapon lifetime, final armor HP and energy cost. These trials leave the
+charge buildup, moving camera, later combat and recycled parent slots
+for separate controls. They do not verify a whole movie.
+
 ## Compiled comparison
 
 The [managed control](../../../tools/parity/managed_x2_chain_assembly.py)

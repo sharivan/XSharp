@@ -184,8 +184,8 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         if (Armor == null && Junk != null && Arena is { CombatReady: true })
             EnableCombat();
         Armor?.Advance();
-        // $01:C32D samples the previous position before the chassis writes
-        // back its movement. The three other receivers run later in slot order.
+        // $01:C666 reads the attached chassis before the protected body
+        // tests weapons. The later slots can then see a different position.
         if (Armor is { Detached: false, Alive: true } shell && shell.Health > 0)
         {
             if (!ReflectShots || ContactDamage != 4) ProtectBody(); // Older saves.
@@ -368,6 +368,13 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
 
     private void ScanProtectedBody()
     {
+        if (Arena is { CombatReady: true } && Junk is { } chassis)
+        {
+            // $01:C6C3 copies the facing. $01:C672/$C677 copy only the
+            // integer words, even while the chassis is still emerging.
+            Direction = chassis.Motion.Facing;
+            Origin = chassis.Motion.Origin.RoundToFloor() + (Origin - PixelOrigin);
+        }
         ScanAssemblyWeapon(this);
         // $01:C343 calls $08:D752 before the chassis moves or submits.
         // Both ends of the integer player and receiver bounds count.

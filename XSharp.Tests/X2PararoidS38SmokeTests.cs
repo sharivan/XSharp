@@ -61,7 +61,8 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    private (PararoidS38, X2ActorDispatcher) PreparePararoidEntry(bool limited, bool underground = false)
+    private (PararoidS38, X2ActorDispatcher) PreparePararoidEntry(bool limited, bool underground = false,
+        bool usePlayerPhysics = false)
     {
         PrepareX2CameraPool(limited);
         var definition = Prepare(typeof(PararoidS38));
@@ -73,8 +74,10 @@ public partial class CommonEnemyIntegrationTests
         var origin = new Vector(placement.GetProperty("x").GetInt32(), placement.GetProperty("y").GetInt32());
         var actor = engine.Entities.Create<PararoidS38>(
             definition.PlacementParameters(placement.GetProperty("subtype").GetUInt16(), origin)).Target;
-        var player = Target();
-        player.Origin = (left + 74, top + 176);
+        if (usePlayerPhysics)
+            FallAtX2Encounter(NewX2EncounterPlayer(), (left + 74, top + 175), Direction.RIGHT);
+        else
+            Target().Origin = (left + 74, top + 176);
         engine.Camera.LeftTop = (left, top);
         Set("cameraConstraints", new List<Vector>());
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");

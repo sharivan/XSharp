@@ -1,5 +1,7 @@
 """B167. Elective X2 USA Strike Chain visits against Pararoid-S38 marker 118."""
+import hashlib
 import os
+import struct
 from pathlib import Path
 import sys
 import unittest
@@ -17,6 +19,16 @@ UPPER, MIDDLE, LOWER = (n.Attack(t, True) for t in (2452, 2475, 2530))
 CAP, MISS = n.Attack(2475, False), n.Attack(2505, False)
 INNER, EDGE, FOOT = n.Attack(2505, False, 6), n.Attack(2505, False, 12), n.Attack(2550, False, 18)
 REQUESTS = UPPER, MIDDLE, LOWER, CAP, MISS, INNER, EDGE, FOOT
+
+
+def run_signature(rows):
+    """Integer states at the scan and at the end of the weapon pass, in visit order."""
+    digest = hashlib.sha256()
+    for row in rows:
+        sample = (*row.player, row.pose, *row.tip, row.routine, row.phase, row.debit,
+                  row.parts[2].health & 127, *(v for p in row.parts for v in (p.x, p.y)))
+        digest.update(struct.pack("<17i", *sample))
+    return digest.hexdigest().upper()
 
 
 def mask(slots):
@@ -81,6 +93,27 @@ class ChainAssembly(unittest.TestCase):
                         self.assertEqual((h.address, h.response, h.remaining, h.routine, h.result, h.flags),
                                          (0x06F46B if req.charged else 0x06F462, 128, h.health, 4, 0, 0x42))
             self.assertEqual(rows[-1].routine, 0)
+
+    def test_engine_controller_signatures_and_middle_return(self):
+        # X2PararoidWeaponPassTests exercises the same route with physics,
+        # attachments and projectile control running together.
+        expected = {
+            n.Attack(2452, True, 0): "1BA0BCECDBACC5EFBC7E5BAE9CC0C98B921541F9789BCE9C9C831DD042AACB28",
+            n.Attack(2475, True, 0): "15A5C8FA72989F5A794CE653F9A6212EDBA865E0BFCA935D86041ACD4A65A3B1",
+            n.Attack(2475, False, 0): "7272BBC729539D2C2B8C8C45FD4ED35ED720B38ECE64447589C02D704E28D941",
+            n.Attack(2505, False, 12): "20AD334324B550914DBBBDE5EA4E15A9AB808E0270B3E381856A5E76F7A10C0E",
+            n.Attack(2505, False, 6): "9E7F40CD7707BA7752EF167D967B546C8DF63A8DD9C4C470C36A7D9C265BE50C",
+            n.Attack(2505, False, 0): "A0E1A9C189B551E2F19D483221AB68F35403679FA1CCA7501B9E1B3115335E4E",
+            n.Attack(2530, True, 0): "4992AF8CF398C31FF8E119C24D6D9E54BE7792AFDA13F6236805B057D9B5F429",
+            n.Attack(2550, False, 18): "393B48A1DC69A80B33B00B821C9AAE9F2AE8F470F63197F99307C2B1BEF541C6",
+        }
+        self.assertEqual({k: run_signature(v) for k, v in self.data.items()}, expected)
+        turn = next(r for r in self.data[MIDDLE] if r.tick == 2506)
+        self.assertEqual(turn.incoming, (4026, 1964))
+        self.assertEqual([(p.x, p.y) for p in turn.parts],
+                         [(4032, 1973)] * 2 + [(4034, 1972)] * 2)
+        self.assertEqual(turn.eligible, (n.BODY, n.CENTER))
+        self.assertEqual(turn.hits[0].slot, n.BODY)
 
     def test_normal_stroke_walk_and_miss(self):
         for req, length, first, hit in (

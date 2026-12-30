@@ -64,6 +64,10 @@ internal sealed class PararoidS38Armor : Enemy
     protected override void OnThink()
     {
         base.OnThink();
+        // $04:8A48..8A58 already sampled the moved chassis during the
+        // component pass. The parasite can still be one visit behind.
+        if (Body.Target.Junk != null)
+            return;
         Origin = Body.Target.Origin;
         Direction = Body.Target.Direction;
     }
