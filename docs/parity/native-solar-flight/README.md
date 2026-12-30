@@ -67,8 +67,8 @@ that of the moved projectile, in pixels, with positive Y going down.
 
 | Attack | Projectile box | Horizontal | Vertical |
 | --- | --- | --- | --- |
-| Beam in darkness | `$DEA2` | −26 to 26 | −18 to 20 |
-| Beam in light | `$DE98` | −17 to 17 | −17 to 19 |
+| Beam in full light | `$DEA2` | −26 to 26 | −18 to 20 |
+| Beam in partial light | `$DE98` | −17 to 17 | −17 to 19 |
 | Seeker | `$DEAC` | −12 to 12 | −19 to 21 |
 
 All 48 edge cases check both the player HP byte and entry into `$08:D963`.
