@@ -9,6 +9,9 @@ namespace XSharp.Engine.Entities.Objects;
 [Entity("func_vile_lift")]
 public sealed class VileLift : Sprite, IPlayerSolidContactSource
 {
+    // $04:E06C submits both decks after the player in the OAM list.
+    protected override byte? OriginalObjectQueue => 6;
+
     [Property] public int ShaftCenter { get; set; }
     private int home, ticks;
     private Direction contact;

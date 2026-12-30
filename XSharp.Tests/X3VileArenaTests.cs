@@ -13,6 +13,28 @@ namespace XSharp.Tests;
 public sealed class X3VileArenaTests
 {
     [Fact]
+    public void BothUndergroundLiftsRemainBehindThePlayer()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX3(9, 0, levelTest: true);
+        var game = stage.Game;
+        for (int i = 0; i < 480 && game.Player is not { Alive: true, InputLocked: false }; i++) stage.Tick();
+        var player = game.Player;
+        Assert.True(player.Alive);
+        var lifts = game.Entities.OfType<VileLift>().ToArray();
+        Assert.Equal(2, lifts.Length);
+        foreach (var lift in lifts)
+        {
+            if (!lift.Alive && !lift.Spawning) lift.Spawn();
+            stage.Tick();
+            Assert.True(lift.Alive);
+            Assert.True(lift.Layer < player.Layer || lift.Layer == player.Layer && lift.Priority < player.Priority,
+                $"Lift {lift.Layer}/{lift.Priority}, player {player.Layer}/{player.Priority}");
+            Assert.Equal((byte) 6, lift.ReleasedQueue);
+        }
+    }
+
+    [Fact]
     public void FortressEntrancePlaysNativeDialogueAndArmorWreckPersistsThroughEjection()
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
