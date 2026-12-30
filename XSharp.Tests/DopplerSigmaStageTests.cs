@@ -1,7 +1,9 @@
 using XSharp.Bosses.X3;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -21,12 +23,9 @@ public sealed class DopplerSigmaStageTests
         }
     }
 
-    [FullStage]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void TheHatchAdmitsOneBodyAndBothFormsUseTheSameRoomAndEnemyRecord(bool originalSlots)
+    private static DopplerSigmaAscent BeginAscent(PackagedStage stage)
     {
-        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        bool originalSlots = stage.Game.UseOriginalObjectSlots;
         stage.LoadX3(13, 0, levelTest: true);
         var engine = stage.Game;
         if (originalSlots)
@@ -130,6 +129,18 @@ public sealed class DopplerSigmaStageTests
         var ascent = Assert.Single(engine.Entities.OfType<DopplerSigmaAscent>());
         Assert.True(engine.X3RiseAvailable);
         player.Invincible = false;
+        return ascent;
+    }
+
+    [FullStage]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheHatchAdmitsOneBodyAndBothFormsUseTheSameRoomAndEnemyRecord(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        var ascent = BeginAscent(stage);
+        var engine = stage.Game;
+        var player = engine.Player;
         int startHealth = player.Health.Floor();
         for (int i = 0; i < 1274; i++)
         {
@@ -161,5 +172,97 @@ public sealed class DopplerSigmaStageTests
         Assert.Equal(Direction.DOWN, Assert.Single(engine.Entities.OfType<DopplerSigmaSurface>(),
             a => a.SolidBand).GetPlayerSolidContact(player).BlockingSides);
         player.GodMode = false;
+    }
+
+    // From the first update of event $20. The three dash kicks clear
+    // the offsets in the right wall. Keep the pad independent of state.
+    private static IEnumerable<Keys> CorridorRoute()
+    {
+        const Keys right = Keys.RIGHT;
+        const Keys jump = right | Keys.JUMP;
+        const Keys kick = jump | Keys.DASH;
+        const Keys leftKick = Keys.LEFT | Keys.JUMP | Keys.DASH;
+        (Keys keys, int frames)[] runs =
+        [
+            (jump, 21), (right, 21), (jump, 21), (right, 21),
+            (jump, 21), (right, 15), (jump, 21), (right, 2),
+            (jump, 21), (right, 30), (jump, 21), (right, 34),
+            (jump, 21), (right, 16), (jump, 21), (right, 15),
+            (jump, 21), (right, 16), (jump, 21), (right, 11),
+            (jump, 21), (right, 21), (kick, 1), (leftKick, 15),
+            (kick, 5), (right, 1), (jump, 21), (right, 23),
+            (jump, 21), (right, 11), (jump, 21), (right, 23),
+            (kick, 1), (leftKick, 15), (kick, 5), (right, 1),
+            (jump, 21), (right, 18), (jump, 21), (right, 11),
+            (kick, 1), (leftKick, 15), (kick, 5), (right, 1),
+            (jump, 21), (right, 22), (jump, 21), (right, 28),
+            (jump, 8), (right, 49), (jump, 21), (right, 1),
+            (jump, 21), (right, 1), (jump, 21), (right, 2),
+            (jump, 21), (right, 2), (jump, 21), (right, 14),
+            (jump, 11), (right, 34), (jump, 21), (right, 2),
+            (jump, 21), (right, 2), (jump, 21), (right, 12),
+            (jump, 21), (right, 15), (jump, 21), (right, 2),
+            (jump, 21), (right, 14), (jump, 21), (right, 223)
+        ];
+        foreach (var (keys, frames) in runs)
+            for (int i = 0; i < frames; i++)
+                yield return keys;
+    }
+
+    [FullStage]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheClimbReleasesBothBandsAndRestoresTheCorridorWithLiveDamage(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        var ascent = BeginAscent(stage);
+        var engine = stage.Game;
+        var player = engine.Player;
+        var layout = engine.World.ForegroundLayout;
+        var normalScroll = BackgroundLayout.FindScroll();
+        Assert.False(player.GodMode);
+        Assert.False(player.Invincible);
+        int tick = 0;
+        foreach (var keys in CorridorRoute())
+        {
+            int previousLeft = engine.Camera.Left.Floor();
+            stage.Tick(keys);
+            Assert.True(player.Alive && !player.Dying);
+            Assert.Equal(tick switch { < 807 => 16, < 992 => 15, _ => 14 }, player.Health.Floor());
+            Assert.Equal(tick is >= 789 and < 807 or >= 974 and < 992, player.InputLocked);
+            if (tick is 807 or 992) Assert.Equal(PlayerState.FALL, player.State);
+            if (tick is 808 or 993) Assert.Equal(PlayerState.TAKING_DAMAGE, player.State);
+            Assert.InRange(player.PixelOrigin.Y.Floor() - engine.Camera.Top.Floor(), 0, 223);
+            // Compare the occupied rectangle, excluding its far edges.
+            var box = player.CollisionBox;
+            for (int row = box.Top.Floor() / Consts.MAP_SIZE; row * Consts.MAP_SIZE < box.Bottom.Floor(); row++)
+            for (int col = box.Left.Floor() / Consts.MAP_SIZE; col * Consts.MAP_SIZE < box.Right.Floor(); col++)
+                Assert.NotEqual(CollisionData.SOLID, layout.GetMapAtCell(row, col)?.CollisionData);
+
+            if (tick > 0) Assert.Equal(previousLeft, ascent.Control.Background.X.Floor());
+            Assert.Equal(tick < 1425 ? 2 : 4, ascent.Control.Action);
+            if (tick == 1424) Assert.Equal(new Vector(2303, 1695), player.PixelOrigin);
+            tick++;
+        }
+
+        Assert.Equal(1426, tick);
+        Assert.Equal(new Vector(2304, 1695), player.PixelOrigin);
+        Assert.Equal(PlayerState.WALK, player.State);
+        Assert.Equal(new Vector(2176, 1536), engine.Camera.LeftTop);
+        Assert.Equal(new Vector(2175, 247), ascent.Control.Background);
+        Assert.True(ascent.ControlsBackground);
+        Assert.Same(ascent, BackgroundLayout.FindScroll());
+        var bands = engine.Entities.OfType<DopplerSigmaSurface>().Where(a => a.Alive).ToArray();
+        Assert.Equal(2, bands.Length);
+        Assert.All(bands, a => Assert.Equal(4, a.Control.Action));
+
+        stage.Tick(Keys.RIGHT);
+        Assert.False(ascent.Alive);
+        Assert.False(ascent.ControlsBackground);
+        Assert.Same(normalScroll, BackgroundLayout.FindScroll());
+        Assert.All(bands, a => Assert.False(a.Alive));
+        Assert.False(player.InputLocked);
+        Assert.Equal(new Vector(2306, 1695), player.PixelOrigin);
+        Assert.Equal(PlayerState.WALK, player.State);
     }
 }

@@ -15,6 +15,7 @@ from annotated_routines import load_game
 from native_probe import Probe
 from native_resource_streams import probe as decompress
 from test_x3_boss_defeat import player_visit
+import test_x3_camera_follow as camera
 from test_x3_sigma_pursuit import pursuit, visit
 
 
@@ -52,6 +53,7 @@ class SigmaRise(unittest.TestCase):
         p.put(0x1D22, 0x20)
         p.run(0x39C0CB, limit=3000)
         self.assertIn((0x062108, 0x5A), p.writes)
+        self.assertEqual(p.byte(0x1E99), 12)
         self.assertEqual((p.byte(0xF2), p.byte(0xC1), p.byte(0xC2)), (0x90, 0x13, 0x13))
         self.assertEqual((p.byte(0x1D19), p.byte(0x1D1B), p.byte(FIRST+10)), (2, 248, 0x2E))
 
@@ -189,6 +191,42 @@ class SigmaRise(unittest.TestCase):
                 self.assertEqual((p.word(FIRST+8), p.word(SECOND+8)),
                                  (camera + 196 + max(0, 249-i), camera + 240), i)
         self.assertEqual((p.byte(0x1D1A), p.word(0x1E6C), p.word(0x1E7E)), (4, 1536, 1536))
+
+    def test_corridor_scroll_is_latched_before_the_exit_check_and_retired_one_scan_later(self):
+        event = 0x1D18
+        hooks = SWEEP_HOOKS.copy()
+        del hooks[0xE0C6]  # Keep the secondary scroll writes.
+        for x in (2297, 2303, 2304, 2305):
+            with self.subTest(x=x):
+                p = camera.fixture(self.image, camera=(2175, 1536), limits=(1792, 2560, 1536, 1536))
+                p.d = 0
+                camera.put(p, camera.PLAYER, (x, 1695))
+                camera.put(p, camera.HISTORY, (2303, 1695))
+                for address, value in (
+                    (0x09F8, 0xB404), (0x09FF, 16), (0x1FAE, 13), (0x1E99, 12),
+                    (event, 0x0201), (event + 2, 4), (event + 10, 0x20),
+                    (0x1E9D, 2175), (0x1EA0, 247)
+                ):
+                    p.put(address, value, 2)
+
+                p.run(0xD957, hooks=hooks, limit=10000)
+                self.assertLess(p.trace.index(0xDFC6), p.trace.index(0xE0C6))
+                self.assertLess(p.trace.index(0xE0C6), p.trace.index(0x39C176))
+                self.assertEqual(camera.words(p, (0xB9, 0xBB)), (2175, 247))
+                self.assertEqual(camera.words(p, (0x1E7A, 0x1E5D, 0x1E9D, 0x1EA0)),
+                                 (2175, x - 128, x - 128, 247))
+                self.assertEqual(0x39C18A in p.trace, x >= 2304)
+                self.assertEqual(p.word(event), 0x0401 if x >= 2304 else 0x0201)
+
+                self.assertNotIn((0x062108, 0x59), p.writes)
+
+                p.d = 0
+                p.run(0xD957, hooks=hooks, limit=10000)
+                self.assertIn(0x39C0CB, p.trace)
+                self.assertEqual(camera.words(p, (0xB9, 0xBB)), (x - 128, 247))
+                self.assertEqual((0x062108, 0x59) in p.writes, x >= 2304)
+                self.assertEqual(p.word(event), 0 if x >= 2304 else 0x0201)
+                self.assertEqual(camera.words(p, (0x1E9D, 0x1EA0)), (x - 128, 247))
 
     def test_wait_persists_until_a_separate_surface_hit_then_recoil_consumes_it(self):
         for grounded in (True, False):

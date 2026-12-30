@@ -258,7 +258,40 @@ allocation modes. The table counts dispatches from event setup at zero.
 | 1272 | 1537 | 1536 | 1733 | 1777 | Bounds reach the top |
 | 1273 | 1536 | 1536 | 1732 | 1776 | Camera catches up |
 
-The checks cover all 1,274 updates of the selected fields. The two
-tests use different player inputs after the first contact. They do not
-establish full scene parity or a clear without debug protection. The
-corridor exit, ending and display captures remain open.
+The checks cover all 1,274 updates of the selected fields. Those two
+tests use different player inputs after the first contact.
+
+## Corridor after the ascent
+
+The second [room test](../../XSharp.Tests/DopplerSigmaStageTests.cs)
+repeats the controlled hatch approach and the two defeats. The setup
+still protects X and supplies damage to the bosses. At the start of
+event `$20` it turns protection off. From there the test replays 76
+fixed button runs including three dash kicks on the right wall. There
+are no position corrections or button changes in response to game state.
+All 1,426 updates check health, control locks, the position of X within
+the viewport, and the collision rectangle against solid foreground cells.
+X can ride the moving surface with his collision rectangle extending
+three pixels below the view. The position check uses his origin.
+
+| Update | Observation in both allocation modes |
+| ---: | --- |
+| 789–806 | First control lock |
+| 807–808 | Health reaches 15 while falling, then recoil begins |
+| 974–991 | Second control lock |
+| 992–993 | Health reaches 14 while falling, then recoil begins |
+| 1424 | X walks at (2303, 1695), event still running |
+| 1425 | X reaches (2304, 1695), primary camera at (2176, 1536), BG2 at (2175, 247). The event and both bands enter action 4 |
+| 1426 | The normal background source returns, both bands are gone and X walks to (2306, 1695) |
+
+The [original CPU check](../../tools/parity/test_x3_sigma_rise.py)
+tests the exit separately. The event selects secondary mode 12 at setup.
+With the player and previous scroll supplied, two calls to `$00:D957`
+preserve the primary and secondary camera passes. `$00:E0C6` copies
+the prior secondary scroll into `$B9/$BB` before `$39:C176` stores
+the new horizontal position. X at 2297 or 2303 keeps the event active.
+At 2304 or 2305 it selects action 4 and the following scan writes
+`$59` to BG2SC and releases the record. This independently checks the
+transition and the one-update scroll delay. The CPU test omits player
+motion and unrelated jobs. Matching the whole input sequence on the
+original, display capture and the ending remain open.
