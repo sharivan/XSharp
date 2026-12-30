@@ -147,10 +147,10 @@ enter on visits 6, 45, 46, 47 and 48. Later requests leave the running
 keep the measured 46-visit fallback, including unlimited slots.
 
 The [continuous decoder control](x2-mechaniloid-clock.md) checks both
-entries from their first slot-six dispatch through the next wait visit.
+entries from the stage palette request through the next wait visit.
 One running clock per entry reproduces the extra suspension, the seven
 uploads and the owner transition without a retry delay. The path from
-power-on to that first dispatch and whole-scene parity remain open.
+power-on to that palette request and whole-scene parity remain open.
 
 ### Screen-left arm
 

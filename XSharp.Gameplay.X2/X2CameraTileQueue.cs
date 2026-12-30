@@ -49,6 +49,28 @@ public sealed class X2CameraTileQueue
     public ReadOnlySpan<byte> Sizes => sizes;
     public int QueueBytes { get; private set; }
 
+    /// <summary>
+    /// Resume the $F000 queue before its first normal NMI. The caller supplies
+    /// exactly $A6 bytes. Only the +3 lengths survive the import.
+    /// </summary>
+    internal static X2CameraTileQueue FromDescriptors(ReadOnlySpan<byte> records)
+    {
+        if (records.Length >= 0x800)
+            throw new ArgumentException("The X2 tile queue must fit in its page.", nameof(records));
+        Span<byte> sizes = stackalloc byte[0x800 / 4];
+        int count = 0;
+        while (!records.IsEmpty)
+        {
+            if (records.Length < 4 || records[3] == 0 || records.Length < 4 + records[3])
+                throw new ArgumentException("Invalid X2 tile queue descriptor.", nameof(records));
+            sizes[count++] = records[3];
+            records = records[(4 + records[3])..];
+        }
+        var queue = new X2CameraTileQueue();
+        queue.Append(sizes[..count]);
+        return queue;
+    }
+
     /// <summary>Clear after the normal NMI has consumed Sizes.</summary>
     public void Clear()
     {

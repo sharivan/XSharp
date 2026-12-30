@@ -21,17 +21,21 @@ complete WRAM sample also matched its full-domain hash. There were two
 X11 BadMatch messages and no Waterbox hash warning. No new image
 comparison was used.
 
-The managed test aligns each route once at the first $00:812B before
-the decoder dispatch. It reconstructs the outstanding upload work
-from the starting state, uses the original metadata and advances from
-the pad alone. The owner is the live CF-0 controller attached to the
+The managed test takes the setup state during the control-port wait.
+The graphics task is already requested, with slot zero running and
+the 96-byte tile queue left by the preceding dispatch. Align once on
+return to $00:B1A8. The palette command, remaining enemy slots, late
+contact, camera, live small actors, sprite preparation and task scan
+all precede the first $00:812B. The next visits use the pad alone. The owner is the live CF-0 controller attached to the
 same loader. The test restores a named in-memory snapshot at +36 on
 both runs, with the player and interrupted decoder still active. It
 never applies another measured clock or actor state.
 
 | Observation | First entry | Checkpoint return |
 | --- | ---: | ---: |
-| Initial field at $812B | 5418 | 6864 |
+| Setup observation during the hold | 5391 | 6837 |
+| Palette service at $B1A8 | 5418 | 6863 |
+| First field at $812B | 5418 | 6864 |
 | Scanline and horizontal master clocks | 89, 836 | 237, 854 |
 | First falling visit, zero relative to this table | 5419 | 6865 |
 | Checked owner visits, including the next wait step | 48 | 49 |
@@ -43,6 +47,17 @@ never applies another measured clock or actor state.
 | Slot one releases | +45 | +46 |
 | Owner enters mode 4 with 33 visits left | +46 | +47 |
 | Next owner visit with 32 left | +47 | +48 |
+
+On the first run sprite preparation finishes before the display edge.
+On the return a blocked interrupt reaches $7E:2000 at master cycle
+2,452,552,514 between $D36D and the slot-one dispatch. The handler
+takes 5,444 clocks and leaves the queues intact. The decoder then
+reaches the next normal interrupt at 2,452,909,870. The earlier caller
+rejected those two interrupts in one pass. The current caller discards
+the intervening pad without drawing RNG or visiting an actor, then uses
+the new pending signal without waiting through a third interrupt.
+A single blocked interrupt, without a subsequent decoder post, still
+returns to the ordinary wait.
 
 At +37 on the return the display sample reports 315 bytes. The
 processor continues until the interrupt enters $7E:2000 with 314.
@@ -68,6 +83,8 @@ Only the two unmodified rows above are source captures. Four managed
 controls exchange the initial Y and previous integer Y or exchange
 the pose, buster, particle and held input as a group. Other initial
 conditions, including the CPU phase, stay with the original route.
+These controls start later, at $812B, to hold each pre-fall dispatch
+constant while exchanging state.
 
 | Route | Exchanged group | Bytes owed after +37 | Admission |
 | --- | --- | ---: | ---: |

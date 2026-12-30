@@ -9,6 +9,21 @@ namespace XSharp.Tests;
 
 public sealed class X2CameraTileQueueTests
 {
+    [Fact]
+    public void PendingDescriptorsUseTheirOwnSizesAndOnlyTheDeclaredRegion()
+    {
+        byte[] records = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 2, 13, 14];
+        var tiles = X2CameraTileQueue.FromDescriptors(records);
+        Array.Clear(records);
+        Assert.Equal(new byte[] { 4, 2 }, tiles.Sizes.ToArray());
+        Assert.Equal(14, tiles.QueueBytes);
+        Assert.Equal(0, X2CameraTileQueue.FromDescriptors([]).QueueBytes);
+        Assert.Throws<ArgumentException>(() => X2CameraTileQueue.FromDescriptors([1, 2, 3]));
+        Assert.Throws<ArgumentException>(() => X2CameraTileQueue.FromDescriptors([1, 2, 3, 0]));
+        Assert.Throws<ArgumentException>(() => X2CameraTileQueue.FromDescriptors([1, 2, 3, 2, 1]));
+        Assert.Throws<ArgumentException>(() => X2CameraTileQueue.FromDescriptors(new byte[0x800]));
+    }
+
     [Theory]
     [InlineData(4641889236L, 880, 45, true, 4641922426L)]
     [InlineData(4767321714L, 622, 43, false, 4767354904L)]

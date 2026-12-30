@@ -25,7 +25,7 @@ public readonly record struct X2LockedFallPass(X2NormalStagePass Stage, long Cam
 /// image nor the callback are retained.
 /// </summary>
 [Serializable]
-public sealed class X2LockedFallStageTasks
+public sealed partial class X2LockedFallStageTasks
 {
     private readonly X2CameraBoundsControl bounds = new();
     private readonly X2PaletteUploadTask[] palettes;
@@ -48,6 +48,9 @@ public sealed class X2LockedFallStageTasks
     public bool Faulted { get; private set; }
 
     public X2LockedFallStageTasks(X2NormalGameplayClock gameplay, ReadOnlySpan<byte> memory)
+        : this(gameplay, memory, atPalette: false) { }
+
+    private X2LockedFallStageTasks(X2NormalGameplayClock gameplay, ReadOnlySpan<byte> memory, bool atPalette)
     {
         ArgumentNullException.ThrowIfNull(gameplay);
         if (memory.Length != X2SceneMemory.BytesPerFrame)
@@ -56,7 +59,7 @@ public sealed class X2LockedFallStageTasks
         if (gameplay.Phase is not (X2NormalGameplayPhase.Waiting or X2NormalGameplayPhase.Retained) ||
             memory[0xD0] != 2 || memory[0xD1] != 4 || memory[0xD2] != 4 ||
             memory[0x1F22] != 0 || memory[0x1F23] != 4 || memory[0x1F32] >= 128 ||
-            memory[0x30] != 2 || memory[0x31] != 1 ||
+            Word(memory, 0x30) != (atPalette ? 3 : 0x0102) ||
             memory[0x1F24..0x1F2D].ContainsAnyExcept((byte) 0) ||
             memory[p + 1] != 2 || memory[p + 0x6E] != 0x80 || memory[p + 0x27] == 0 ||
             (memory[0x1FD0] & 2) != 0)
@@ -124,6 +127,7 @@ public sealed class X2LockedFallStageTasks
         if (owner == 0)
             throw new NotSupportedException("A locked fall requires its live gate owner.");
 
+        ownerSlot = (byte) ((owner - 0xD18) / 64);
         ushort placement = Word(memory, owner + 12);
         enemyLinks = placement != 0 ? [placement] : [];
         palettes = effects.ToArray();
@@ -169,10 +173,20 @@ public sealed class X2LockedFallStageTasks
             X2BackgroundAnchor.Retain(previousX, previousY)));
         Gameplay.ResolveChargingPlayer(floorState, skip, readTile, Particle, charge.Snapshot,
             life, false, [actor.IntrinsicMasterCycles]);
+        var tail = FinishDisplay(image, actor.Background, previousResident, commandResident);
+        return new X2LockedFallPass(new(admission.Value, entry, tail.Display), tail.CameraEntry, tail.CameraReturn,
+            tail.PalettePending, tail.PlayerPaletteRequests, tail.TileQueueBytes);
+    }
+
+    private X2LockedFallTail FinishDisplay(ReadOnlySpan<byte> image, X2BackgroundAnchor? anchor,
+        bool previousResident, bool commandResident)
+    {
+        ushort x = (ushort) (Gameplay.Player.Motion.XRaw >> 8);
+        ushort y = (ushort) (Gameplay.Player.Motion.YRaw >> 8);
         previousX = Gameplay.BackgroundX;
         previousY = Gameplay.BackgroundY;
         long cameraEntry = Gameplay.Clock.MasterCycles;
-        Gameplay.TrackCamera(bounds, actor.Background);
+        Gameplay.TrackCamera(bounds, anchor);
         long cameraReturn = Gameplay.Clock.MasterCycles;
 
         Span<int> handlers = stackalloc int[palettes.Length];
@@ -208,7 +222,7 @@ public sealed class X2LockedFallStageTasks
             Array.Resize(ref triggers, retained);
         occupiedTriggers = placements.OccupiedSlots;
         Faulted = false;
-        return new X2LockedFallPass(new(admission.Value, entry, display), cameraEntry, cameraReturn,
+        return new X2LockedFallTail(display, cameraEntry, cameraReturn,
             palettePending, playerPalette, tileBytes);
     }
 

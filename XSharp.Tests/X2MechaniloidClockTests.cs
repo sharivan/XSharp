@@ -54,12 +54,12 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(engine.X2ObjectGraphicsBusy);
         Assert.Equal((0, 10), (loader.Stage, loader.LoadSet));
         loader.PostDisplaySignal();
-        loader.Visit(image);
-
-        // One synchronization only, after the control-port wait and before the
-        // first slot-six dispatch. The actor has already submitted its request.
-        byte[] start = Sample(first);
         bool observed = !crossHeight && !crossCharge;
+        var (request, palette) = first == 5418 ? (5391, 5418) : (6837, 6863);
+        // Slot zero is still running during the control-port wait. Import
+        // the request once and resume on return to the palette service.
+        // The crossed controls isolate the later fall at the first $812B.
+        byte[] start = Sample(observed ? request : first);
         if (!observed)
         {
             byte[] other = Sample(first == 5418 ? 6864 : 5418);
@@ -78,22 +78,13 @@ public partial class CommonEnemyIntegrationTests
                 other.AsSpan(0xA8, 2).CopyTo(start.AsSpan(0xA8));
             }
         }
-        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(Arrival(first, 0x812B));
-        var tick = new X2GraphicsDecodeClock(clock, loader);
-        if (start[0xA1] != 0) loader.Queue.RequestPalette();
-        var lengths = new List<byte>();
-        int cursor = 0;
-        while (cursor < Word(start, 0xA6))
-        {
-            byte size = start[0xF003 + cursor];
-            lengths.Add(size);
-            cursor += 4 + size;
-        }
-        Assert.Equal(Word(start, 0xA6), cursor);
-        tick.SetNextNmi(lengths.ToArray());
-        tick.Dispatch();
-        while (loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
-            tick.Advance();
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(observed ?
+            Arrival(palette, 0xB1A8) : Arrival(first, 0x812B));
+        var tiles = X2CameraTileQueue.FromDescriptors(start.AsSpan(0xF000, Word(start, 0xA6)));
+        var memory = start[..8192];
+        var gameplay = X2NormalGameplayClock.FromInitialState(clock, loader, tiles, memory,
+            [0x40, 0x80, 0x20, 8, 4, 1]);
+        X2LockedFallStageTasks tasks;
 
         void CheckSuspend(int field, long? nmi)
         {
@@ -105,15 +96,54 @@ public partial class CommonEnemyIntegrationTests
             resume.AdvanceCpuWork(24);
             Assert.Equal(resume.MasterCycles, clock.MasterCycles);
         }
-        if (observed) CheckSuspend(first + 1, tick.LastNmiEntry);
-        var memory = start[..8192];
-        var gameplay = X2NormalGameplayClock.FromInitialState(clock, loader, new(), memory,
-            [0x40, 0x80, 0x20, 8, 4, 1]);
-        var tasks = new X2LockedFallStageTasks(gameplay, memory);
+        if (observed)
+        {
+            var gate = X2LockedFallStageTasks.ResumeGateRequest(gameplay, memory, image,
+                static (_, _) => 0, previousResident: true, commandResident: true);
+            tasks = gate.Tasks;
+            var setupDisplay = gate.Tail.Display;
+            Assert.Equal(Arrival(palette, 0xCF26), gate.Tail.CameraEntry);
+            Assert.Equal(Arrival(palette, 0xCF2F), gate.Tail.CameraReturn);
+            Assert.Equal(Arrival(palette, 0xCF49), setupDisplay.ArmorEntry);
+            Assert.Equal(Arrival(palette, 0xDC50), setupDisplay.EventScanEntry);
+            Assert.Equal(Arrival(palette, 0xD25A), setupDisplay.HudEntry);
+            Assert.Equal(96, gate.Tail.TileQueueBytes);
+            Assert.Equal(Arrival(first, 0x812B), setupDisplay.SlotAcknowledgement);
+            CheckSuspend(first + 1, setupDisplay.NmiEntry);
+            Assert.Equal(first != palette, setupDisplay.Discarded);
+            if (first == palette)
+                Assert.Null(setupDisplay.BlockedNmi);
+            else
+            {
+                Assert.Equal(Arrival(first, 0x7E2000), setupDisplay.BlockedNmi!.Value.Entry);
+                Assert.Equal(Arrival(first, 0x7E2042) - Arrival(first, 0x7E2000), setupDisplay.BlockedNmi.Value.Duration);
+                Assert.Equal(X2NormalGameplayPhase.Discarded, gameplay.Phase);
+                var before = (clock.MasterCycles, gameplay.Held, gameplay.Seed, gameplay.LogicCounter, loader.RemainingBytes);
+                Assert.Null(tasks.Advance(image, 0xFFFF, static (_, _) => 0,
+                    static _ => throw new InvalidOperationException(), true, true));
+                Assert.Equal(before, (clock.MasterCycles, gameplay.Held, gameplay.Seed, gameplay.LogicCounter,
+                    loader.RemainingBytes));
+            }
+            Assert.Equal(X2NormalGameplayPhase.Retained, gameplay.Phase);
+            Assert.Equal(0, tiles.QueueBytes);
+        }
+        else
+        {
+            loader.Visit(image);
+            if (start[0xA1] != 0) loader.Queue.RequestPalette();
+            var tick = new X2GraphicsDecodeClock(clock, loader);
+            tick.SetNextNmi(tiles.Sizes);
+            tick.Dispatch();
+            while (loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
+                tick.Advance();
+            Assert.Equal(1, tick.NmiCount);
+            tiles.Clear();
+            tasks = new X2LockedFallStageTasks(gameplay, memory);
+            memory[0xD22] ^= 1;
+            Assert.Throws<NotSupportedException>(() => new X2LockedFallStageTasks(gameplay, memory));
+        }
         var slots = Enumerable.Range(0, 40).Select(i => 0x1818 + 32 * i).Where(a => memory[a] != 0).ToArray();
         Assert.Equal(tasks.Palettes.Length, slots.Length);
-        memory[0xD22] ^= 1;
-        Assert.Throws<NotSupportedException>(() => new X2LockedFallStageTasks(gameplay, memory));
         Array.Clear(memory);
 
         int ownerCalls = 0;

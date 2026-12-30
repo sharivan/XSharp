@@ -158,7 +158,9 @@ public sealed partial class X2NormalGameplayClock
     {
         if (Phase == X2NormalGameplayPhase.Discarded)
         {
-            Phase = X2NormalGameplayPhase.Waiting;
+            // Skip the blocked display. A later normal post may already
+            // have suspended slot six before the host regained control.
+            Phase = Loader.DisplaySignalPending ? X2NormalGameplayPhase.Retained : X2NormalGameplayPhase.Waiting;
             return null;
         }
         if (Phase is not (X2NormalGameplayPhase.Waiting or X2NormalGameplayPhase.Retained) ||
@@ -461,7 +463,8 @@ public sealed partial class X2NormalGameplayClock
         bool discarded = spriteTiming.Count != 0;
         while (Loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses)
             discarded |= timing.Advance().DiscardedDisplaySignal;
-        if (spriteTiming.Count + timing.NmiCount > 1)
+        if (spriteTiming.Count + timing.NmiCount > 1 &&
+            !(spriteTiming.Count == 1 && timing.NmiCount == 1 && Loader.DisplaySignalPending))
             throw new NotSupportedException("Multiple interrupted displays require an extended X2 pass.");
         if (timing.NmiCount != 0)
             Tiles.Clear();

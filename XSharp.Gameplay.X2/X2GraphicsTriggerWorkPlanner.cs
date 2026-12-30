@@ -102,7 +102,7 @@ public static class X2GraphicsTriggerWorkPlanner
         return new(clocks, retired, side, load, palette);
     }
 
-    private static int PaletteCommand(ReadOnlySpan<byte> bank, int stage, int selector)
+    internal static int PaletteCommand(ReadOnlySpan<byte> bank, int stage, int selector)
     {
         // $00:B1A8 uses DB=$06 and jumps past the alternate-stage selection.
         // Every three-byte descriptor copies 16 colours. The terminator
