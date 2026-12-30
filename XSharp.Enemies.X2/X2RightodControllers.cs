@@ -90,7 +90,7 @@ public sealed partial class X2RightodLightning : Entity, ICameraEnemyMarker
         phase = brightness = hold = 0;
         verticalSpeed = 0;
         animation = null;
-        grounded = drawRequested = false;
+        grounded = drawRequested = struckReceiver = false;
         distance = target = 0;
     }
 
@@ -153,7 +153,7 @@ public sealed partial class X2RightodLightning : Entity, ICameraEnemyMarker
         if (Step == 0)
         {
             // $02:C8BA. Timer setup itself consumes a visit.
-            grounded = false;
+            grounded = struckReceiver = false;
             animation = null;
             Remaining = 120;
             Step = 2;

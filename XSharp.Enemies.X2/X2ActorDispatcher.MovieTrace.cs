@@ -183,7 +183,7 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
         {
             case Rightod receiver:
                 var marker = receiver.Marker;
-                return new { marker.Marked, marker.Block, marker.Reload, marker.Divider };
+                return new { marker.Marked, marker.Block, marker.Reload, marker.Divider, receiver.LightningReaction };
             case GasPipe pipe:
                 return new
                 {

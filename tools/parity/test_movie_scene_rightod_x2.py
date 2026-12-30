@@ -273,6 +273,49 @@ class RightodControllerComparisonTests(unittest.TestCase):
         self.assertEqual(fields['lightningImagePosition']['different'], 1)
         self.assertEqual(fields['objPriority']['unavailable'], 1)
 
+    def test_impact_latch_is_independent_of_attack_duration_and_timer_reload(self):
+        self.bolt[0x37] = 0
+        control = self.lightning['nativeActor']['controller']
+        control.update(phase=6, attackStep=8, skipped=False, step=None, remaining=None,
+                       energized=True, struckReceiver=False)
+        self.bolt[2:4] = bytes((6, 8))
+        self.bolt[0x36] = 1
+        self.step(0)
+        control.update(struckReceiver=True, phase=0, attackStep=None, step=0)
+        self.bolt[2:4] = bytes((0, 0))
+        self.bolt[0x34] = 1
+        self.step(1)
+        self.bolt[3] = 2
+        self.bolt[0x34] = 2
+        self.bolt[0x36] = 0
+        self.step(2)
+        self.bolt[1] = 0
+        metrics = self.step(3)['enemy']['metrics']
+        for key in ('lightningEnergized', 'lightningImpact'):
+            self.assertEqual(metrics[key]['equal'], 2)
+            self.assertEqual(metrics[key]['different'], 1)
+            self.assertEqual(metrics[key]['unavailable'], 1)
+
+    def test_forced_receiver_keeps_the_marker_until_release(self):
+        self.bolt[10] = 0x27
+        self.bolt[0x3B:0x3F] = bytes((1, 15, 5, 1))
+        control = dict(marked=True, block=15, reload=5, divider=1, lightningReaction=0)
+        self.lightning = managed('XSharp.Enemies.X2.Rightod', nativeActor=dict(
+            pool='enemy', dispatch=0x27, ownedSlots=[0x0E58], controller=control))
+        self.step(0)
+        self.bolt[1] = 6
+        control['lightningReaction'] = 6
+        self.step(1)
+        self.bolt[1] = 4
+        self.step(2)
+        self.bolt[1] = 0
+        metrics = self.step(3)['enemy']['metrics']
+        self.assertEqual(metrics['lightningReaction']['equal'], 2)
+        self.assertEqual(metrics['lightningReaction']['different'], 1)
+        self.assertEqual(metrics['lightningReaction']['unavailable'], 1)
+        self.assertEqual(metrics['lightningMarked']['equal'], 3)
+        self.assertEqual(metrics['lightningMarked']['unavailable'], 1)
+
     def test_retiring_and_dormant_actors_are_not_active_slot_claims(self):
         self.gravity['state']['removing'] = True
         self.lightning['state']['alive'] = False

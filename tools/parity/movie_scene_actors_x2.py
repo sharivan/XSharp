@@ -460,6 +460,12 @@ def measurements(pool, actor, slot):
                           lightningDistance=(distance, control.get('distance')),
                           lightningTarget=(target, control.get('target')),
                           lightningHold=(slot[0x35] if hold else None, control.get('hold')))
+            # $02:C8C1..C8C3 clears both latches on the first setup
+            # of the next wait, one visit after the impact pulse ends.
+            for name, offset, field in (('lightningEnergized', 0x36, 'energized'),
+                                        ('lightningImpact', 0x34, 'struckReceiver')):
+                if field in control:
+                    fields[name] = (slot[offset] if active else None, flag_byte(control[field]))
             # $02:C938 still submits the newly entered impact marker.
             # On the next visit +$14 and +$17 hold the old script only.
             if ('animationFrame' in control and active and not slot[0x37] and
@@ -498,7 +504,10 @@ def measurements(pool, actor, slot):
     if pool == 'enemy' and kind == RIGHTOD and 'marked' in control:
         # $02:C5FF can run even when the hatchling isn't the current target.
         # The four bytes become meaningful only after $02:C16E setup.
-        live = slot[1] == 2
+        live = slot[1] in (2, 4, 6)
+        if 'lightningReaction' in control:
+            routine = 0 if slot[1] == 2 else slot[1]
+            fields['lightningReaction'] = (routine if live else None, control['lightningReaction'])
         fields.update(lightningMarked=(slot[0x3B] if live else None, flag_byte(control.get('marked'))),
                       lightningBlock=(slot[0x3C] if live else None, control.get('block')),
                       lightningReload=(slot[0x3D] if live else None, control.get('reload')),

@@ -35,7 +35,7 @@ internal sealed class X2RightodTrail : Sprite, IMovieActorState
 
     internal static void Launch(X2RightodLightning owner)
     {
-        if (!Engine.UseOriginalObjectSlots || Engine.GetSpriteSheetByName(Rightod.Data.Key) == null)
+        if (!Engine.UseOriginalObjectSlots)
             return;
         Reserve(Engine.Entities.GetReferenceTo(owner), owner.Origin + (0, -16), 1);
     }
@@ -61,6 +61,9 @@ internal sealed class X2RightodTrail : Sprite, IMovieActorState
     {
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
+        // The original slot and contact clocks do not depend on
+        // whether a presentation sheet is loaded.
+        if (Engine.GetSpriteSheetByName(Rightod.Data.Key) == null) return;
         SpriteSheetName = PaletteName = Rightod.Data.Key;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
@@ -72,7 +75,7 @@ internal sealed class X2RightodTrail : Sprite, IMovieActorState
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         Animating = Visible = false;
         Velocity = (0, FixedSingle.FromSubpixels(-upward));
-        if (started) SetCurrentAnimationByName("Original", Pose);
+        if (started && SpriteSheet != null) SetCurrentAnimationByName("Original", Pose);
     }
 
     protected override void OnThink()
@@ -90,7 +93,7 @@ internal sealed class X2RightodTrail : Sprite, IMovieActorState
             // also receive setup in this pass. A recycled lower address
             // must wait for the next pass before continuing the chain.
             started = true;
-            SetCurrentAnimationByName("Original", Pose);
+            if (SpriteSheet != null) SetCurrentAnimationByName("Original", Pose);
             for (var previous = this; previous.ordinal < 7;)
             {
                 var next = Reserve(strike, previous.Origin + (0, -32), (byte)(previous.ordinal + 1));
@@ -106,6 +109,7 @@ internal sealed class X2RightodTrail : Sprite, IMovieActorState
         upward = unchecked((short)(upward - 0x40));
         Velocity = (0, FixedSingle.FromSubpixels(-upward));
         Origin += Velocity;
+        if (SpriteSheet == null) return;
         SetCurrentAnimationByName("Original", Pose);
         var camera = Engine.Camera.EventScroll;
         Visible = X2ActorCulling.IsInsideDrawWindow(

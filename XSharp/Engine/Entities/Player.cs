@@ -5087,15 +5087,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NamedSnapshotOnly]
     private Direction? pendingX3ProjectileRecoil;
 
+    /// <summary>X2 $08:D752 checks the active burner before enemy contact.
+    /// Logical hazards can use this gate without occupying an enemy slot twice.</summary>
+    public bool X2EnemyContactBlocked =>
+        Engine.GetPlayerControlSource(this) is Weapons.X2SpeedBurnerWeapon { ProtectsFromEnemyContact: true };
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (TakingDamage || pendingX3ProjectileRecoil.HasValue || Dying ||
             IsDamageImmune || GigaCrushInvulnerable || Shoryukening)
             return false;
-        // $08:D752 suppresses actor contact via +$8A while the charged
-        // burner owns X. This is independent of damage dealt by the aura.
-        if (attacker is Enemies.Enemy &&
-            Engine.GetPlayerControlSource(this) is Weapons.X2SpeedBurnerWeapon { ProtectsFromEnemyContact: true })
+        if (attacker is Enemies.Enemy && X2EnemyContactBlocked)
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);

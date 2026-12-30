@@ -23,6 +23,10 @@ public sealed class Rightod : ContentEnemy
     private Keys previousDirections;
     [XSharp.Serialization.NamedSnapshotOnly] private RightodMarker marker;
     internal RightodMarker Marker => marker;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte LightningReaction { get; private set; }
+
+    internal void StruckByLightning() => LightningReaction = 6;
+
     [XSharp.Serialization.NamedSnapshotOnly] private ushort nativeAddress;
     public override bool UpdateAfterCamera => nativeAddress != 0;
     public override int ControllerPriority => nativeAddress == 0 ? base.ControllerPriority : (nativeAddress - 0xD18) / 64;
@@ -56,6 +60,7 @@ public sealed class Rightod : ContentEnemy
     {
         motion = new();
         marker.Start();
+        LightningReaction = 0;
         var dispatcher = Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault();
         nativeAddress = dispatcher?.WeatherSlot(this) ?? 0;
         base.OnSpawn();
@@ -92,6 +97,20 @@ public sealed class Rightod : ContentEnemy
 
     protected override void UpdateController()
     {
+        // $02:C1AB. The discharge changes the routine but does not
+        // break this actor, consume the marker or roll a pickup.
+        if (LightningReaction != 0)
+        {
+            Visible = CheckTouchingEntities = false;
+            Velocity = Vector.NULL_VECTOR;
+            if (LightningReaction == 6)
+            {
+                Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault()?.SpawnExplosion(Origin);
+                LightningReaction = 4;
+            }
+            else Kill();
+            return;
+        }
         var player = Engine.Player;
         bool live = player is { Alive: true, Dying: false };
         Keys directions = live ? player.PhysicalKeys & Keys.MOVEMENT_KEYS : Keys.NONE;
@@ -130,7 +149,7 @@ public sealed class Rightod : ContentEnemy
 
     protected override void DoPhysics()
     {
-        if (!motion.Moving)
+        if (LightningReaction != 0 || !motion.Moving)
             return;
         if (!sweepFloor)
         {

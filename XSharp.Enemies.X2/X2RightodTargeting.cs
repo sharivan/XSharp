@@ -111,6 +111,8 @@ public sealed partial class X2RightodLightning
         target = target == 0 ? (ushort?)null : target,
         hold = phase is 2 or 6 && Step == 4 ? hold : (byte?)null,
         brightness,
+        struckReceiver,
+        energized = animation != null,
         grounded,
         verticalSpeed,
         drawRequested,
@@ -158,7 +160,11 @@ public sealed partial class X2RightodLightning
         }
         else
             AdvanceDischarge();
-        if (animation != null) UpdateVisibility();
+        if (animation != null)
+        {
+            ResolveStrike(dispatcher);
+            UpdateVisibility();
+        }
     }
 
     [NamedSnapshotOnly] private EntityReference<X2RightodBoltImage>? image;
