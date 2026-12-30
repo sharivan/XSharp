@@ -222,10 +222,19 @@ public sealed class DopplerSigmaVirus : Enemy, IMovieActorState, ISceneOverlayEn
         }
 
         var camera = Engine.WorldCameraLeftTop.RoundToFloor();
-        Control.Advance(Control.Ready && DopplerSigmaAscent.TryEnter(), camera, player.PixelOrigin,
+        bool contact = Control.Advance(Control.Ready && DopplerSigmaAscent.TryEnter(), camera, player.PixelOrigin,
             player.X3LogicCounter, Engine.X3VirusAvailable && player.CheckTouchingEntities ? player.Hitbox : null,
             player.IsDamageImmune || player.TakingDamage);
         if (Control.Active) PlaceWithoutCollision(Control.Center);
+        if (contact)
+        {
+            PlayNativeSound(0x0D, "Virus contact");
+            // $04:D1CA is the same falling/grounded wait as Snow Rider.
+            // Only the independent damage band can end it with a recoil.
+            if (Engine.X3RiseAvailable && Engine.Entities.OfType<DopplerSigmaSurface>().FirstOrDefault(
+                s => s.Alive && !s.MarkedToRemove && !s.SolidBand && s.Control.Action == 2) is { } band)
+                player.BeginIceWait(band);
+        }
     }
 }
 
@@ -290,7 +299,11 @@ public sealed class DopplerSigmaAscent : Sprite, IMovieActorState, IBackgroundSc
     };
 
     [Precache(PerLevel = true)]
-    internal static void Precache() => Engine.PrepareX3Rise();
+    internal static void Precache()
+    {
+        Engine.PrepareX3Rise();
+        Engine.PrecacheEntityAssets<DopplerSigmaSurface>();
+    }
 
     internal static bool TryEnter()
     {
@@ -331,6 +344,7 @@ public sealed class DopplerSigmaAscent : Sprite, IMovieActorState, IBackgroundSc
             Kill();
             return;
         }
+        if (Control.Action == 0) DopplerSigmaSurface.Request();
         var controller = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault(c => c.Alive);
         var current = controller?.RequestedSceneBounds ?? Engine.CameraConstraintsBox;
         if (Control.Advance(Engine.Camera.Left.Floor(), player.PixelOrigin.X.Floor(),

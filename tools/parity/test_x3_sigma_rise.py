@@ -19,6 +19,7 @@ from test_x3_sigma_pursuit import pursuit, visit
 
 
 FIRST, SECOND = 0x0D18, 0x0D58
+SWEEP_HOOKS = dict.fromkeys((0xDA3B, 0x048000, 0x04B58A, 0xDD27, 0xE0C6, 0xB87B), lambda _: None)
 
 
 def request(image, free=2):
@@ -107,6 +108,87 @@ class SigmaRise(unittest.TestCase):
         for d in (FIRST, SECOND):
             actor(p, d)
             self.assertEqual(p.word(d), 0)
+
+    def test_body_scans_before_submission_and_uses_the_current_player_rectangle(self):
+        for receiver, low, high in ((0xB404, -29, 31), (0xB418, -29, 19)):
+            for x, y, hit in ((0, low-1, False), (0, low, True), (0, high, True), (0, high+1, False),
+                              (-135, 0, False), (-134, 0, True), (134, 0, True), (135, 0, False)):
+                with self.subTest(receiver=receiver, x=x, y=y):
+                    p = request(self.image)
+                    actor(p, FIRST)
+                    p.put(FIRST+52, 0, 2)
+                    p.put(0x09F8, receiver, 2)
+                    p.put(0x09DD, 1920+x, 2)
+                    p.put(0x09E0, 2756+y, 2)
+                    actor(p, FIRST)
+                    self.assertEqual((p.byte(FIRST+14), p.byte(0x09FF)), (0x81, 16))
+                    actor(p, FIRST)
+                    self.assertEqual(p.byte(0x09FF), 0x8F if hit else 16)
+
+    def test_auxiliary_uses_the_old_position_and_transfers_both_axes_only_to_the_rider(self):
+        for x, y, movement in (
+            (0, -30, (0, 0, 0)), (0, -29, (5, -2, 4)), (0, -28, (5, -3, 4)),
+            (0, -23, (5, -4, 4)), (0, -22, (-6, 0, 1)), (-133, 0, (-1, 0, 1)),
+            (133, 0, (1, 0, 2)), (134, 0, (0, 0, 2)), (135, 0, (0, 0, 0)),
+            (0, 24, (-6, 0, 1)), (0, 25, (0, 3, 8)), (0, 31, (0, 1, 8)), (0, 32, (0, 0, 0))
+        ):
+            with self.subTest(x=x, y=y):
+                p = request(self.image)
+                actor(p, FIRST)
+                actor(p, SECOND)
+                p.put(0x09DD, 1920+x, 2)
+                p.put(0x09E0, 2800+y, 2)
+                p.put(SECOND+34, 1920, 2)
+                p.put(SECOND+36, 2800, 2)
+                p.put(0x1E66, 1797, 2)
+                p.put(0x1E6A, 2558, 2)
+                self.assertEqual(actor(p, SECOND), (2, 1925, 2798, 0))
+                self.assertEqual((p.word(0x09DD)-1920-x, p.word(0x09E0)-2800-y, p.byte(0x0A04)), movement)
+                self.assertEqual((p.byte(SECOND+14), p.byte(0x09FF)), (0, 16))
+
+    def test_a_reused_lower_slot_gets_its_first_rectangle_on_the_following_sweep(self):
+        p = Probe(self.image, d=0, db=6)
+        p.put(0x1D18, 1)
+        p.put(0x1D22, 0x20)
+        p.put(0x1E6A, 2560, 2)
+        p.put(0x1E6C, 2560, 2)
+        p.put(0x1E60, 2560, 2)
+        p.put(FIRST, 0x0100, 2)
+        p.run(0xD957, hooks=SWEEP_HOOKS, limit=5000)
+        self.assertEqual(p.word(SECOND), 1)
+        p.put(FIRST, 0, 2)
+        for visits, header, pointer in ((1, 1, 0), (2, 0x0201, 0xC459)):
+            p.run(0xD957, hooks=SWEEP_HOOKS, limit=5000)
+            self.assertEqual(p.trace.count(0x07F71E), visits)
+            self.assertEqual((p.word(FIRST), p.word(FIRST+8), p.word(FIRST+32)), (header, 2800, pointer))
+
+    def test_standard_sweep_visits_the_bands_then_the_camera_then_the_event(self):
+        # Keep the normal record scans, bounds and camera dispatch.
+        # Omit player motion, unrelated jobs and map transfers. Move X
+        # clear after the measured hit so the climb can finish.
+        p = Probe(self.image, d=0, db=6)
+        for address, value in (
+            (0x09DD, 1856), (0x09E0, 2735), (0x09F8, 0xB404), (0x09FF, 16),
+            (0x1D18, 1), (0x1D22, 0x20), (0x1E5D, 1792), (0x1E60, 2560),
+            (0x1E66, 1792), (0x1E68, 1792), (0x1E6A, 2560), (0x1E6C, 2560)
+        ):
+            p.put(address, value, 2)
+        for i in range(1274):
+            if i >= 275:
+                p.put(0x09E0, p.word(0x1E6A)+128, 2)
+            p.run(0xD957, hooks=SWEEP_HOOKS, limit=5000)
+            if i == 1:
+                self.assertEqual(p.trace.count(0x07F71E), 2)
+                self.assertLess(p.trace.index(0x07F71E), p.trace.index(0xDFC6))
+                self.assertLess(p.trace.index(0xDFC6), p.trace.index(0x39C0CB))
+            camera = 2560 - min(1024, max(0, i-249))
+            limit = 2560 - min(1024, max(0, i-248))
+            self.assertEqual((p.word(0x1E60), p.word(0x1E6A), p.word(0x1E78)), (camera, limit, limit), i)
+            self.assertEqual((p.word(0x1EA0), p.byte(0x09FF)), (min(247, i), 16 if i < 241 else 0x8F), i)
+            if i > 0:
+                self.assertEqual((p.word(FIRST+8), p.word(SECOND+8)),
+                                 (camera + 196 + max(0, 249-i), camera + 240), i)
+        self.assertEqual((p.byte(0x1D1A), p.word(0x1E6C), p.word(0x1E7E)), (4, 1536, 1536))
 
     def test_wait_persists_until_a_separate_surface_hit_then_recoil_consumes_it(self):
         for grounded in (True, False):

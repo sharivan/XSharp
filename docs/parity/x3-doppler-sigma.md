@@ -88,8 +88,8 @@ compare action, phase, X, Y, scale, activity and contact across 513
 synthetic inputs, with additional checks on both sides of the thresholds.
 These controls drive the camera and player independently. The stage
 applies the movement, rebound and scale rules when the optional plane
-is present. Holding the player after a contact still depends on the
-hazard and release sequence. That sequence and the ending remain open.
+is present. The hold requires the separate rising surface described
+below. The ending remains open.
 This stage is outside the six X3 movie comparisons.
 
 With the authorized X3 USA image available at build time, run
@@ -190,8 +190,7 @@ at a controlled overlap. Its `$04:CB31` scan reaches `$04:CD6A`, sets
 HP to 15 with the high marker and requests `$8E`. On the next player
 visit the wait latch clears, the action becomes `$020E` and vertical
 speed becomes `$0200` in the original upward-positive convention.
-These are isolated input and contact checks. The stage still needs
-both collision actors and an end-to-end ascent.
+The stage controls below follow the two collision actors separately.
 
 ## Rising BG2 after Kaiser
 
@@ -221,3 +220,45 @@ tests both passes, the visibility switch, the wrap at X 1810 and all
 22,528 indices in the 256 × 88 strip. This is a texture check against
 the decoded data. Display latency, the palette over time and final
 compositing still require a normal-speed capture.
+
+## Two collision records in the ascent
+
+The [two surface actors](../../XSharp.Bosses.X3/DopplerSigmaSurface.cs)
+use separate enemy reservations. The first is requested once by the event,
+the second once by the first. A later slot gets its setup immediately.
+A freed earlier slot must wait until the next sweep. Neither retries a
+failed allocation. The optional background resource is required before
+adding the collision records, and the face only holds X when a live
+damage record can end the wait.
+
+- The first tests the current location against the previous submission
+  bit. With X standing, the inclusive range is ±134 horizontally and
+  −29 through 31 vertically. Dash changes the upper numeric limit to 19.
+- The second uses the previous location. It resolves a bounded push on
+  either side, above or below, and transfers both integer deltas only to
+  a rider on top. It suppresses crush and never requests contact damage.
+- The face uses the same wait request as the ice attack. Only a successful
+  damage request ends the wait with recoil. Removal and debug protection
+  release the controller without forcing a hit.
+
+The [controlled CPU sweep](../../tools/parity/test_x3_sigma_rise.py)
+runs `$00:D957` with the two actors, primary camera and event active.
+It omits the player dispatcher and unrelated jobs. X starts at
+(1856, 2735) and moves clear after the first hit. The
+[managed room check](../../XSharp.Tests/DopplerSigmaStageTests.cs)
+starts at the hatch, defeats both forms and enables protection after
+the first recoil to isolate the remaining ascent. It checks both object
+allocation modes. The table counts dispatches from event setup at zero.
+
+| Dispatch | Camera Y | Effective top | Damage Y | Support Y | Condition |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 2560 | 2560 | 3004 | 2800 | Both initial positions |
+| 241 | 2560 | 2560 | 2764 | 2800 | First hit, one HP |
+| 249 | 2560 | 2559 | 2756 | 2800 | Last damage decrement and first limit change |
+| 1272 | 1537 | 1536 | 1733 | 1777 | Bounds reach the top |
+| 1273 | 1536 | 1536 | 1732 | 1776 | Camera catches up |
+
+The checks cover all 1,274 updates of the selected fields. The two
+tests use different player inputs after the first contact. They do not
+establish full scene parity or a clear without debug protection. The
+corridor exit, ending and display captures remain open.

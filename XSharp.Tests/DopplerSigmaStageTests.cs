@@ -16,7 +16,8 @@ public sealed class DopplerSigmaStageTests
         {
             var names = typeof(DopplerSigmaStageTests).Assembly.GetManifestResourceNames();
             if (!names.Contains("Objects/X3/DopplerSigma.bin") || !names.Contains("Objects/X3/DopplerKaiser.bin") ||
-                !names.Contains("Objects/X3/DopplerHatch.bin")) Skip = "Requires all three final-room object banks.";
+                !names.Contains("Objects/X3/DopplerHatch.bin") || !names.Contains("Objects/X3/DopplerRise.bin"))
+                Skip = "Requires the final-room actors and the rising background.";
         }
     }
 
@@ -126,6 +127,39 @@ public sealed class DopplerSigmaStageTests
         Assert.False(player.InputLocked);
         Assert.Single(engine.Entities.OfType<DopplerSigmaVirus>());
         for (int i = 0; i < 400 && !engine.Entities.OfType<DopplerSigmaAscent>().Any(); i++) stage.Tick();
-        Assert.Single(engine.Entities.OfType<DopplerSigmaAscent>());
+        var ascent = Assert.Single(engine.Entities.OfType<DopplerSigmaAscent>());
+        Assert.True(engine.X3RiseAvailable);
+        player.Invincible = false;
+        int startHealth = player.Health.Floor();
+        for (int i = 0; i < 1274; i++)
+        {
+            // Measure the first hit, then isolate camera and platform
+            // motion from further knockback on the rest of the climb.
+            if (i == 274) player.GodMode = true;
+            stage.Tick();
+            int cameraY = 2560 - System.Math.Clamp(i - 249, 0, 1024);
+            int top = 2560 - System.Math.Clamp(i - 248, 0, 1024);
+            Assert.Equal((cameraY, top, top), (engine.Camera.Top.Floor(), ascent.Control.Top, engine.CameraConstraintsBox.Top.Floor()));
+            Assert.Equal(System.Math.Min(i, 247), ascent.Control.Background.Y.Floor());
+            Assert.Equal(startHealth - (i < 241 ? 0 : 1), player.Health.Floor());
+            if (i == 0) continue;
+            var bands = engine.Entities.OfType<DopplerSigmaSurface>();
+            var surface = Assert.Single(bands, a => !a.SolidBand);
+            var solid = Assert.Single(bands, a => a.SolidBand);
+            Assert.Equal(cameraY + 196 + System.Math.Max(0, 249 - i), surface.Control.Y);
+            Assert.Equal(cameraY + 240, solid.Control.Y);
+            if (i == 241)
+            {
+                Assert.True(surface.Control.Submitted);
+                Assert.Equal(2735, player.Origin.Y.Floor());
+                Assert.False(player.TakingDamage);
+            }
+            if (i == 242) Assert.True(player.TakingDamage);
+        }
+        Assert.Equal(4, ascent.Control.Step);
+        Assert.Equal(1536, engine.Camera.Top.Floor());
+        Assert.Equal(Direction.DOWN, Assert.Single(engine.Entities.OfType<DopplerSigmaSurface>(),
+            a => a.SolidBand).GetPlayerSolidContact(player).BlockingSides);
+        player.GodMode = false;
     }
 }
