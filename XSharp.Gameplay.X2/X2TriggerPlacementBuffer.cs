@@ -9,6 +9,9 @@ public readonly record struct X2PendingEnemy(byte Slot, byte Id, byte Subtype,
 /// <summary>Item Tracer marker in a small $1818 slot, before its first pass.</summary>
 public readonly record struct X2TracerPlacement(byte Slot, ushort X, ushort Y, ushort PlacementAddress);
 
+/// <summary>Idle gravity observer in the small pool, distinct from the lightning actor.</summary>
+public readonly record struct X2ObserverPlacement(byte Slot, ushort X, ushort Y, ushort PlacementAddress);
+
 /// <summary>Palette selector in a small $1818 slot, before its first upload pass.</summary>
 public readonly record struct X2PalettePlacement(byte Slot, byte Selector, ushort X, ushort Y, ushort PlacementAddress);
 
@@ -41,6 +44,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     private List<X2PendingEnemy>? pending;
     private List<X2TracerPlacement>? markers;
     private List<X2PalettePlacement>? palettes;
+    private List<X2ObserverPlacement>? observers;
     private byte[]? items;
     private List<Allocation>? allocations;
 
@@ -65,6 +69,9 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     public IReadOnlyList<X2TracerPlacement> Markers => markers is null ? Array.Empty<X2TracerPlacement>() : markers;
 
     public IReadOnlyList<X2PalettePlacement> Palettes => palettes is null ? Array.Empty<X2PalettePlacement>() : palettes;
+
+    public IReadOnlyList<X2ObserverPlacement> Observers =>
+        observers is null ? Array.Empty<X2ObserverPlacement>() : observers;
 
     public ushort OccupiedSlots { get; private set; } = occupiedSlots;
     public IReadOnlyList<X2GraphicsTrigger> Added => added is null ? Array.Empty<X2GraphicsTrigger>() : added;
@@ -93,6 +100,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             foreach (var palette in palettes)
                 if (palette.PlacementAddress == address)
                     return true;
+        if (observers != null)
+            foreach (var observer in observers)
+                if (observer.PlacementAddress == address)
+                    return true;
         if (pending != null)
             foreach (var actor in pending)
                 if (actor.PlacementAddress == address)
@@ -116,8 +127,9 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         }
         else if (type == 1)
         {
-            if (!OccupiedSmall.HasValue || (bank[pos + 3], bank[pos + 4]) is not ((0x3B, 0) or (0x33, 0x20)))
-                throw new NotSupportedException("Expected an X2 Item Tracer marker or palette upload and its small slot mask.");
+            bool observer = queuePendingEnemies && bank[pos + 3] == 0x21 && bank[pos + 4] == 0;
+            if (!OccupiedSmall.HasValue || !observer && (bank[pos + 3], bank[pos + 4]) is not ((0x3B, 0) or (0x33, 0x20)))
+                throw new NotSupportedException("Expected a supported X2 small placement and its slot mask.");
         }
         else if (type != 2 && (type != 3 || !OccupiedEnemies.HasValue))
             throw new NotSupportedException("This X2 camera event uses a different actor pool.");
@@ -141,7 +153,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             byte id = bank[pos + 3];
             if (type == 2 && id is not (0 or 0x15 or 0x17 or 0x18 or 0x1A))
                 throw new NotSupportedException("This X2 trigger needs another startup routine.");
-            if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !(queuePendingEnemies && id is 0x11 or 0x20 or 0x49)))
+            if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !(queuePendingEnemies && id is 0x11 or 0x20 or 0x2B or 0x49)))
                 throw new NotSupportedException("This X2 enemy needs another startup routine.");
             // $DD57..DD98 links the placement and writes packed coordinates.
             // $02:EB1C initializes the lock or $01:FD39 establishes a
@@ -162,7 +174,9 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             else if (type == 1)
             {
                 OccupiedSmall = occupied;
-                if (id == 0x33)
+                if (id == 0x21)
+                    (observers ??= []).Add(new(slot, x, y, address));
+                else if (id == 0x33)
                     (palettes ??= []).Add(new(slot, bank[pos + 4], x, y, address));
                 else
                     (markers ??= []).Add(new(slot, x, y, address));
