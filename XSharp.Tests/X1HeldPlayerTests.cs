@@ -34,13 +34,13 @@ public sealed partial class LadderGapPhysicsTests
         return player;
     }
 
-    private IX1SkyClawServices CaptureWithClaw(Probe player)
+    private IX1SkyClawServices CaptureWithClaw(Probe player, bool place = true)
     {
         var claw = engine.Entities.Create<Claw>().Target;
         claw.Alive = true;
         var services = (IX1SkyClawServices)claw;
         Assert.True(services.CapturePlayer());
-        services.PlaceCapturedPlayer(player.Origin, 0);
+        if (place) services.PlaceCapturedPlayer(player.Origin, 0);
         Assert.Same(claw, player.CaptureOwner);
         return services;
     }
@@ -79,7 +79,7 @@ public sealed partial class LadderGapPhysicsTests
     public void X1HeldSkyClawAllowsAnEscapeGestureWithoutApplyingAJumpImpulse()
     {
         var player = PrepareHeldPlayer();
-        var claw = CaptureWithClaw(player);
+        var claw = CaptureWithClaw(player, place: false);
         var held = player.Origin;
         player.Tick(Keys.JUMP, true);
         Assert.True(player.Jumping);
@@ -90,6 +90,32 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.NONE, true);
         Assert.False(player.Jumping);
         Assert.True(player.IsCaptured && player.Animating);
+    }
+
+    [Theory]
+    [InlineData(Keys.NONE)]
+    [InlineData(Keys.LEFT)]
+    [InlineData(Keys.RIGHT | Keys.SHOT)]
+    public void X1HeldSkyClawKeepsTheFreeFallPoseAboveTheGround(Keys input)
+    {
+        var player = PrepareHeldPlayer();
+        var requests = ObserveX1LemonRequests();
+        var claw = CaptureWithClaw(player);
+        var held = player.Origin - (0, 11);
+        claw.PlaceCapturedPlayer(held, 0);
+        for (int i = 0; i < 20; i++)
+        {
+            player.Tick(input, true);
+            Assert.True(player.Falling);
+            Assert.Equal(player.Shooting ? "ShootFalling" : "Falling", player.CurrentAnimationName);
+            Assert.Equal(held, player.Origin);
+            Assert.True(player.IsCaptured && player.Animating);
+            claw.PlaceCapturedPlayer(held, i & 1);
+        }
+        Assert.Equal(input == (Keys.RIGHT | Keys.SHOT) ? 1 : 0, requests.Count);
+        claw.ReleasePlayer();
+        Assert.False(player.IsCaptured);
+        Assert.True(player.Falling);
     }
 
     private SlimerProjectile LaunchSlime(Probe player)
@@ -165,6 +191,34 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(fractions, shot.Origin - shot.Origin.RoundToFloor());
         Assert.Equal(new Vector(0.25, 0.125), player.Origin - player.Origin.RoundToFloor());
         Assert.Equal(shot.Origin.RoundToFloor() - (0, 8), player.Origin.RoundToFloor());
+    }
+
+    [Theory]
+    [InlineData(Keys.JUMP)]
+    [InlineData(Keys.NONE)]
+    [InlineData(Keys.LEFT)]
+    public void X1HeldSlimeReturnsToTheFloorEvenWithJumpHeld(Keys next)
+    {
+        var player = PrepareHeldPlayer();
+        var shot = LaunchSlime(player);
+        VisitSlime(shot);
+        for (int i = 0; i < 30 && shot.Hitbox.Width == 14; i++)
+            VisitSlime(shot);
+        Assert.Equal(18, shot.Hitbox.Width.Floor());
+        for (int i = 0; i < 9; i++)
+        {
+            player.Tick(i == 0 ? Keys.JUMP : next, true);
+            VisitSlime(shot);
+            Assert.True(player.IsCaptured);
+            Assert.Equal(303, player.Origin.Y.Floor());
+            Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+            Assert.Equal(i == 0 ? PlayerState.JUMP : i == 1 ? PlayerState.FALL :
+                next == Keys.LEFT ? PlayerState.WALK : i < 5 ? PlayerState.LAND : PlayerState.STAND, player.State);
+        }
+        player.Tick(Keys.NONE, true);
+        VisitSlime(shot);
+        player.Tick(Keys.JUMP, true);
+        Assert.True(player.Jumping);
     }
 
     [Theory]

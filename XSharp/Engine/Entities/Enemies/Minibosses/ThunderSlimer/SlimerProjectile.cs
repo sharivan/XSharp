@@ -18,6 +18,8 @@ internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy, IX1Encount
     internal ThunderSlimer Shooter => owner?.Target;
     internal bool Goo => state != State.Bolt;
     bool ICaptureActionPolicy.AllowsPlayerActions => Goo;
+    private bool OnFloor => state == State.Holding && (contact & 4) != 0;
+    bool IX1EncounterCapture.OnFloor => OnFloor;
     Entity IX1EncounterCapture.SealingRoom => Goo && Shooter?.Control.Phase == SlimerPhase.SealRoom ? Shooter : null;
     bool IX1EncounterCapture.ForcesFall => state is State.Grabbing or State.Holding;
     [NamedSnapshotOnly] private bool entering;
@@ -269,7 +271,9 @@ internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy, IX1Encount
     private void PlacePlayer(Player player)
     {
         // $83:AB38 leaves the player's own subpixels intact.
-        if (!player.SetCapturedPose(this, ReplacePixels(player.Origin, Origin - (0, 8)),
+        // $84:96CA then realigns X to the same floor. The goo's
+        // bottom is +7 and X's is +16, one pixel below the raw anchor.
+        if (!player.SetCapturedPose(this, ReplacePixels(player.Origin, Origin - (0, OnFloor ? 9 : 8)),
             hidden: false, allowWeapons: true))
             Burst();
     }

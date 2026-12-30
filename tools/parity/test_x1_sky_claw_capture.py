@@ -211,6 +211,11 @@ class SkyClawCapture(unittest.TestCase):
     def _timeout(self, p):
         for t in range(529, 609):
             pcs = tick(p, 0, fall=t == 531, contact=BLAST if t == 592 else None)
+            if 529 <= t <= 551:
+                # The first placement happens after the standing dispatch.
+                # The next visit requests fall. Only then do the tiles change.
+                self.assertEqual(p.word(P + 2), 0x200 if t == 529 else 8 if t == 530 else 0x208)
+                self.assertEqual(p.byte(P + 23), 1 if t < 531 else 0x19 if t < 534 else 0x1A if t < 538 else 0x1B)
             if t < 590:
                 self._held(p, t)
                 if t >= 530:

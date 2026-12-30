@@ -83,6 +83,8 @@ class SlimerGoo(unittest.TestCase):
             rest = CaptureWindow(p)
             tick(rest, 0)
             self.assertEqual((rest.byte(T+16), rest.word(W)), (119, 0))
+        if t == 756:
+            self._ground_jump(CaptureWindow(p))
         if t == 767:
             self._ordinary_zero(CaptureWindow(p))
         pcs = tick(p, controls(t), fall=t in FALL, contact=(T, 0xC2FD, 0) if t == 741 else None)
@@ -180,6 +182,23 @@ class SlimerGoo(unittest.TestCase):
                               (-64 * min(t - 742, 4)) & 65535))
             self.assertEqual(0x83AB44 in pcs, t != 747)
             self.assertEqual((p.byte(T+43) & 4, p.byte(T+47)), (4, 0) if t >= 746 else (0, 2))
+
+    def _ground_jump(self, start):
+        # Jump, hold or release it, then repeat with fresh edges. The slime
+        # still owns both coordinates. The screen pose follows X's dispatch.
+        for variant in ("hold", "release", "alternate"):
+            p = CaptureWindow(start)
+            for i in range(13):
+                alternating = variant == "alternate"
+                jump = i == 0 or variant == "hold" or alternating and i % 2 == 0
+                tick(p, JUMP if jump else 0, fall=i == 2 or alternating and i > 2 and i % 2 == 0)
+                self.assertEqual((location(p, P), p.byte(P+43) & 4, p.byte(P+44)), ((3104, 943), 4, 8))
+                if alternating or i < 2:
+                    self.assertEqual((p.word(P+2), p.word(P+28)), (6 if i % 2 == 0 else 8, 1363))
+                else:
+                    self.assertEqual((p.word(P+2), p.word(P+28)), (0x20A if i < 5 else 0 if i == 5 else 0x200, 0))
+                    self.assertEqual(p.byte(P+23), 0x1C if i < 4 else 0x1D if i < 6 else 0)
+                self.assertEqual(p.byte(T+16), 66 - i - (5 * (i // 2) if alternating else 0))
 
     def _hold(self, p, t, pcs):
         self.assertEqual(0x83AA91 in pcs, t <= 770)

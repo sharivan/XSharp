@@ -107,18 +107,21 @@ public sealed class SkyClaw : ContentEnemy, IX1SkyClawServices, ICaptureActionPo
     bool IX1SkyClawServices.PlayerFacesRight=>Engine.Player?.Direction==Direction.RIGHT;
     bool IX1SkyClawServices.NewPlayerInput=>Engine.Player is {} p && (p.Keys&~p.LastKeys)!=Keys.NONE;
     bool IX1SkyClawServices.PlayerSideBlocked=>Engine.Player?.WorldCollider is {} c && (c.BlockedLeft || c.BlockedRight);
+    private bool suspended;
+    bool ICaptureActionPolicy.Suspended => suspended;
     bool ICaptureActionPolicy.AllowsPlayerActions => true;
     bool IX1SkyClawServices.CapturePlayer()
     {
         if (Engine.Player is not { } player || !player.TryCapture(this)) return false;
-        // Keep the initial grab pose. Subsequent visits only place X.
-        player.State = PlayerState.TAKING_DAMAGE;
+        // $87:C62E accepts the grab after X's dispatch. The first
+        // placement at $87:C6B1 removes support on his next visit.
+        suspended = false;
         return true;
     }
     void IX1SkyClawServices.PlaceCapturedPlayer(Vector origin,int frame)
     {
         if(Engine.Player is not {} p || p.CaptureOwner!=this)return;
-        p.SetCapturedPose(this, origin, hidden: false, allowWeapons: true);
+        suspended = p.SetCapturedPose(this, origin, hidden: false, allowWeapons: true);
     }
     void IX1SkyClawServices.ReleasePlayer()
     {

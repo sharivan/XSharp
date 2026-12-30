@@ -4,6 +4,7 @@ namespace XSharp.Engine.Entities;
 public interface ICaptureActionPolicy
 {
     bool AllowsPlayerActions { get; }
+    bool Suspended => false;
 }
 
 // $83:A94F accepts the collision before the room releases X's controls.
@@ -12,6 +13,7 @@ internal interface IX1EncounterCapture
 {
     Entity SealingRoom { get; }
     bool ForcesFall { get; }
+    bool OnFloor { get; }
 }
 
 public partial class Player
@@ -30,19 +32,41 @@ public partial class Player
         if (InputLocked) return;
         bool left = Keys.HasLeft(), right = Keys.HasRight();
         if (left != right) Direction = left ? Direction.LEFT : Direction.RIGHT;
-        // Attachment runs after X. A fresh jump reaches the normal
-        // request pose. The preceding attachment bit forces the next
-        // dispatch to fall while leaving steering and firing available.
-        bool falling = CaptureOwner is IX1EncounterCapture { ForcesFall: true } &&
-            state is PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL;
-        var pose = falling ? PlayerState.FALL :
-            PressingJump ? PlayerState.JUMP :
-            PressingDash ? PlayerState.DASH :
-            left != right ? PlayerState.WALK :
-            captureState is PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL or PlayerState.WALL_JUMP
-                ? PlayerState.FALL : PlayerState.STAND;
+        var pose = CaptureOwner switch
+        {
+            ICaptureActionPolicy { Suspended: true } => PlayerState.FALL,
+            IX1EncounterCapture { ForcesFall: true } glue => GluePose(glue.OnFloor, left != right),
+            _ => PressingJump ? PlayerState.JUMP :
+                PressingDash ? PlayerState.DASH :
+                left != right ? PlayerState.WALK :
+                captureState is PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL or PlayerState.WALL_JUMP
+                    ? PlayerState.FALL : PlayerState.STAND
+        };
         if (state != pose || stateDirection != Direction)
             SetState(pose, Direction, 0);
         Animating = captureAnimating;
+    }
+
+    // $83:AB38 places X before the terrain pass. A new jump request
+    // survives one visit. The attachment bit switches it to fall, then
+    // support selects landing or walking. Holding jump is not a new edge.
+    private PlayerState GluePose(bool supported, bool moving)
+    {
+        if (state is PlayerState.JUMP or PlayerState.GOING_UP)
+            return PlayerState.FALL;
+        if (PressingJump && !WasPressingJump)
+            return PlayerState.JUMP;
+        if (!supported)
+            return PlayerState.FALL;
+        if (moving)
+            return PlayerState.WALK;
+        if (state == PlayerState.FALL)
+        {
+            landingFramesRemaining = Physics.LandingDuration;
+            return PlayerState.LAND;
+        }
+        if (state == PlayerState.LAND && --landingFramesRemaining > 1)
+            return PlayerState.LAND;
+        return PressingDash ? PlayerState.DASH : PlayerState.STAND;
     }
 }
