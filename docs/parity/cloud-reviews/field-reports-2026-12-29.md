@@ -1774,6 +1774,10 @@ Received at 18:56 on 30 December UTC. After selecting the stage the XSharp windo
 
 > Tentei carregar o stage do Rangda Banga, mas a tela ficou preta e não saiu esse estado.
 
+The player clarified the entry route at 19:39 UTC.
+
+> Pelo F8, depois da luta contra o Bosspider
+
 Check stage selection, checkpoint setup, spawn, fade and the first visible and controllable frame.
 
 ## R193. Two LevelSandbox log reviews, B340
@@ -1783,3 +1787,99 @@ Received at 18:57 on 30 December UTC. The first log records a demo build mismatc
 > Esses são os logs de hoje do XSharp. Verifique se ocorreram erros e os corrija.
 
 Reproduce save and restore through the X2 opening. Handle missing slots and incompatible demos without violating the deterministic playback boundary. Keep local paths private.
+
+## R194. Rangda Bangda eye attacks and color selection, B341
+
+Received at 19:50 on 30 December UTC. The report associates one stationary shot with green, three shots and optional travel with red and a guaranteed charge without a shot with blue.
+
+> As cores dos olhos do Rangda Bangda estão invertidas. No original, o verde não se move e lança um tiro. O vermelho lança três tiros e pode ou não se mover em sua direção. O Azul sempre se move em sua direção e não lança tiros.
+
+Trace the native pose sequence and palette selection alongside shot creation, targeting and both movement branches.
+
+## R195. Rangda Bangda moving walls and wall sliding, B342
+
+Received at 19:51 on 30 December UTC. The closing walls lack their moving edge. Wall climbing may also fail.
+
+> Quando as paredes do Rangda Bangda se fecham, suas bordas não são desenhadas durante o fechamento. Aparentemente X não consegue escala-las também.
+
+Review the order of sprite and map submissions and the side-contact service for both walls. Exercise sliding and jumping with a moving limit.
+
+## R196. Full Rangda Bangda encounter review, B343
+
+Received at 19:52 on 30 December UTC. The eye and wall reports follow the F8 transition issue after Bosspider.
+
+> Sugiro reavaliar por completo a partir do original a fight contra Rangda Bangda.
+
+Follow the original room from admission and palette steps through the command draws, wall and nose visits, damage, retirement and transition. Separate measured clocks from visual evidence.
+
+## R197. Launch Octopus rematch explosion priority, B344
+
+Received at 20:00 on 30 December UTC. The report concerns the object order after the killing hit in the third fortress.
+
+> Na luta contra Octupus na Sigma III, após ele ser derrotado, aparentemente as explosões eram criadas por trás de seu sprite e não pela frente como era de se esperar.
+
+Compare the body, particle slots, queue selectors and foreground planes during rematch defeat with the ordinary stage. Check the render order on the same update.
+
+## R198. Flame Mammoth rematch trunk retirement, B345
+
+Received at 20:00 on 30 December UTC. The remaining trunk disappears only when the defeat sequence completes.
+
+> Mais à frente, quando derrotei Mamooth, após ele explodir, sua tromba continuou inteira, desaparecendo só após a cutscene das explosões terminar.
+
+Check the child and body during the freeze, explosions and final removal, both intact and after the trunk has been cut. Compare the rematch and ordinary stage.
+
+## R199. D Rex fortress introduction and combat tracks, B346
+
+Received at 20:01 on 30 December UTC. Both fortress cues were missing on the approach to the final fight in Sigma III.
+
+> Quando D-Rex se apresenta, a música do stage continua tocando, não foi reproduzida em nenhum momento a música de apresentação de boss de fortaleza e nem a música de fight contra boss de fortaleza.
+
+Trace the entry gate, music channel owner, gauge and stage-return clock. Verify the fortress intro and battle commands on the live encounter.
+
+## R200. Missing D Rex lower body, B347
+
+Received at 20:01 on 30 December UTC. The room, moving upper jaw, HUD and X are visible, with only the arena beneath the head.
+
+> A base do D-Rex não aparece, está invisível.
+
+Compare the arena background placement, local palette and the active D-Rex lower-body offset during the introduction and the chase.
+
+## R201. D Rex hit flash, B348
+
+Received at 20:01 on 30 December UTC. The report concerns the feedback to an accepted hit.
+
+> D-Rex não exibe iframes quando atingido.
+
+Distinguish damage cooldown from the object palette latch and verify the first eligible follow-up hit.
+
+## R202. D Rex projectile colors, B349
+
+Received at 20:01 on 30 December UTC. The shot appears dark red beneath the upper jaw.
+
+> Sua bola de energia está usando paleta incorreta.
+
+Trace the shot slot palette bits, their source rows and changing image independently of the upper jaw.
+
+## R203. D Rex defeat shading, B350
+
+Received at 20:02 on 30 December UTC. The body is expected to darken while the explosions continue.
+
+> Durante a sequencia de explosões do D-Rex, seu corpo não sofreu o efeito de sombra (fade para preto) como era de se esperar.
+
+Trace the two component palettes, lower-body scroll and the timed exposure separately from the explosion colors.
+
+## R204. Sigma final chamber entry, B351
+
+Received at 20:05 on 30 December UTC. X should ascend through the hatch and then automatically walk left to the intended fight mark.
+
+> X cai ao atravessar a porta horizontal que dá acesso a sala da luta contra Sigma do X1. O esperado era ele atravessar a porta verticalmente e depois andar para à esquerda até um determinado ponto.
+
+Compare the upper traversal and the introduction handshake against the X1 door and stage-twelve actor slots. Check controls, gravity, stride and stop position.
+
+## R205. Sigma shaft after the crossing, B352
+
+Received at 20:06 on 30 December UTC. The shaft below the final room remains visible when camera limits are disabled. X is still alive there and cannot move.
+
+> Estranhamente X não morre por queda de abismo. Quando eu desabilito a trava de câmera, consigo vê-lo, porém ele continua imóvel, sem que eu possa controla-lo, afinal isso é consequência da travessia de portas.
+
+Trace the door motion before changing pit detection. Check whether there is still a floor below the trigger, and confirm X is in the upper room when the lock passes to the encounter.
