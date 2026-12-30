@@ -19,8 +19,8 @@ Two runs, continuously playing and paused between updates, matched
 all 2,270 consecutive video buffers, WRAM, VRAM, OAM, CGRAM and pad
 records. The X11 frontend reported two BadMatch warnings in each run.
 Neither run reported a core hash mismatch. This validates repeatability
-of the original reference. The part-by-part comparison below uses a
-smaller selection.
+of the original reference. The initial sample below precedes the
+[continuous check](#consecutive-displays-of-the-first-room).
 
 | Producer | Pose | Opaque points | Visible points | Visible rows |
 |---:|---:|---:|---:|---|
@@ -54,6 +54,50 @@ arm in 56. Across the selection there are 994 points with distinguishable
 colors in that order. The separate [assembly order checks](x2-pararoid-presentation.md)
 also exercise a turn and both facings.
 
+## Consecutive displays of the first room
+
+The [paired-buffer check](../../../tools/parity/test_linux_x2_pararoid_floor.py)
+extends the original sample to every producer from 1398 through 2269.
+The [reader](../../../tools/parity/linux_x2_pararoid_floor.py) checks
+the core and clock settings, all 2,270 images, the recorded input, stage
+selection and memory hashes in both runs. The retained VRAM binaries
+begin at 910. Only the normal-speed copy is needed for the pixel test
+once the byte streams agree.
+
+The initializer selects stage 01 at `$00:9761` (902) and checkpoint 1 at
+`$00:9779` (947). After startup the control holds right until world
+X reaches 2890, and shoots for ten updates in each 22-update cycle.
+Invoking the test with `XSHARP_TEST_PARAROID_FLOOR` set to the private
+parent of `normal` and `paused` and `XSHARP_TEST_ROM_X2` set to the USA
+image replays the comparison. Without those files, the ownership and
+retired-cover controls are still available.
+
+```sh
+python -m unittest discover -s tools/parity -p 'test_linux_x2_pararoid_floor.py'
+```
+
+All 41,874 projected cells matched unique contiguous runs in OAM.
+The seven pieces appeared in the same order on all 872 displays. A
+line had at most 25 objects and 36 tile columns. The 34-column budget
+dropped 66 opaque samples across 28 displays. After fetch, the test
+checks only points where the first opaque object belongs to the assembly,
+parasite or either cover. Of these, 2,004,939 show OBJ2 and 621,718 show
+high BG1. All 2,626,657 predicted RGB555 samples match.
+
+The table counts a pair only when the visible front color differs from
+the first retained color of the other part. Multiple pairs can occur
+at one screen point. The coordinates are in the 256 × 224 image.
+
+| Front over back | Points | First producer | X, Y | OAM slots |
+| --- | ---: | ---: | --- | --- |
+| Side plate 15/04 over rear arm 15/08 | 15,616 | 1401 | 255, 188 | 51, 57 |
+| Chest 14/04 over side plate 15/04 | 47,851 | 1403 | 254, 165 | 47, 53 |
+| Near arm 15/06 over chest 14/04 | 118 | 1998 | 221, 174 | 44, 52 |
+| Chest 14/04 over rear arm 15/08 | 49 | 2146 | 116, 129 | 35, 47 |
+
+The near arm remains in front of the chest. Moving both arms behind
+the chest would hide a visible part of the original near arm.
+
 ## Draws in the packaged stage
 
 The [stage test](../../../XSharp.Tests/X2PararoidStageCompositionTests.cs)
@@ -73,6 +117,53 @@ compares palette indices across that window before the floor, then
 counts visible overlaps after the foreground and upper actors. This
 checks the two sampled combinations in the host, including the turn.
 It does not equate elapsed input ticks with the original producer numbers.
+
+## Following the rise and first attacks
+
+A second test in the packaged stage runs through the same landing.
+From the first update after control returns, it walks until X is 74
+pixels from the left edge and fires on the measured 22-update cycle.
+It verifies 494 consecutive submissions (producers 1776–2269).
+
+* Each submission contains the coordinates of the center relative to the
+  initial camera and the full 128 × 128 indexed image of the seven pieces.
+  The CPU reference uses the decoded sprites before scanline fetch limits,
+  other objects and stage layers. Each position is a pair of little-endian
+  signed 32-bit words. The player stream uses the same coordinates with
+  a third word for HP.
+* At 2146 the chest covers the rear arm at (116,129), using palette
+  index 4 over 15. At 2259 the near arm covers the chest at (156,101),
+  using index 15 over 14. Both survive the upper floor. These two checks
+  isolate the seven pieces and BG1. The earlier left- and right-facing
+  controls also include other actors.
+
+### What the comparison isolates
+
+The first 264 submissions use the engine's own state. For the attack
+branch only, the test supplies the generator word `$8D7B` from the end
+of producer 2039. The two sequences match through 2269 in stage-relative
+coordinates. Without this setup the first difference in the combined
+image occurs at 2050. The center position diverges at 2058. Starting
+the generator at `$1921` before 1776 still gives three missing advances
+at 1778, when the upper guard creates the first two effects.
+
+Three differences are tracked separately from the seven-part ordering.
+
+* The upper guard calls `$04:9096` on even ticks and `$04:90D7` for the
+  intermittent debris. The reference allocates small records 16 and
+  2B. The observed seed diverges again at 2154 after the landing.
+* At 1998 the near arm and chest use local color 15 at (221,174).
+  In the original they select CGRAM entries 207 and 143 during the hit.
+  The host uses the same color for both. The test uses 2259 to check
+  ordering when the palette indices are distinct even without the flash.
+* At 2152 the impact requests `$08:DFB2` with (32,2,1). The original
+  camera has Y 258 on the 15 odd producers from 2153 through 2181
+  and 256 on the other producers. The packaged control recorded 256
+  throughout. The original test checks the submitted screen coordinates
+  and the scroll sequence separately from the stage-relative positions.
+
+These are controlled rendering and contact checks. This route does
+not establish a full movie match.
 
 ## An earlier chassis slot
 
@@ -99,7 +190,6 @@ in place. Under extreme slot pressure the host defers creation until it
 can reach the seventh child. The two covers are optional. Old unnumbered
 saves keep the ordinary ordering.
 
-These are original display samples and isolated engine controls. The
-remaining displays, a simultaneous overlap with every damage receiver,
-legacy recycled cover flags and the complete movie scene still require
-comparison in the game.
+The paired reference covers one controlled entrance. Simultaneous
+overlap with all damage receivers, legacy cover flags in reused slots
+and the complete movie scene still require comparison in the game.

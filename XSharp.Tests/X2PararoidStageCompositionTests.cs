@@ -18,23 +18,34 @@ public sealed class X2PararoidStageCompositionTests
     public void TheOppositePlateStaysInFrontOfTheRearArmWhenTheChassisTurns()
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
-        stage.LoadX2(1, 1);
-        var game = stage.Game;
-        game.StageSize = (256, 224);
-        game.DrawScale = 1;
-        int first = -1, observations = 0;
-        bool settled = false;
-        for (int tick = 0; tick < 1700; tick++)
+        EnterRoom(stage);
+        for (int age = 0; age <= 264; age++)
         {
-            int age = first < 0 ? -1 : tick - first;
             stage.Tick(age switch
             {
-                < 0 => Keys.RIGHT,
                 < 22 => Keys.NONE,
                 < 105 => Keys.RIGHT,
                 <= 127 => Keys.RIGHT | Keys.JUMP,
                 _ => Keys.RIGHT
             });
+            if (age is 0 or 264)
+                CheckAssembly(stage.Game, Center(stage.Game), age);
+        }
+    }
+
+    private static PararoidS38CenterVisual Center(BaseEngine game) =>
+        Assert.Single(game.Entities.OfType<PararoidS38CenterVisual>().Where(s => s.Alive && s.Visible));
+
+    private static void EnterRoom(PackagedStage stage)
+    {
+        stage.LoadX2(1, 1);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        bool settled = false;
+        for (int tick = 0; tick < 1700; tick++)
+        {
+            stage.Tick(Keys.RIGHT);
             var insect = game.Entities.OfType<PararoidS38>().FirstOrDefault(s => s.Alive);
             if (!settled && insect is { Visible: true } &&
                 insect.Assembly?.Opening.Phase == PararoidS38OpeningPhase.Settling)
@@ -42,18 +53,64 @@ public sealed class X2PararoidStageCompositionTests
                 CheckLanding(game, insect);
                 settled = true;
             }
-            if (game.Entities.OfType<PararoidS38CenterVisual>().FirstOrDefault(s => s.Alive && s.Visible) is not { } center)
-                continue;
-            // The seven parts are already present while the camera pans.
-            // Count the turn from the first input accepted after landing.
-            if (first < 0 && settled && !game.Player.InputLocked)
-                first = tick + 1;
-            if (age is not (0 or 264)) continue;
-            CheckAssembly(game, center, age);
-            if (++observations == 2) break;
+            // All seven parts are already present during the camera pan.
+            if (settled && !game.Player.InputLocked && game.Entities.OfType<PararoidS38CenterVisual>().Any(s => s.Alive && s.Visible))
+                return;
         }
-        Assert.True(settled);
-        Assert.Equal(2, observations);
+        Assert.Fail("The first S-38 encounter did not release control.");
+    }
+
+    [Fact]
+    public void TheAssembledChassisDrawsBothArmsInOrderDuringItsRiseAndFirstAttacks()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        EnterRoom(stage);
+        var game = stage.Game;
+        var start = game.Camera.LeftTop; // The stage scroll has a separate impact shake.
+        using var parts = new MemoryStream();
+        using var player = new MemoryStream();
+        using var bodyWriter = new BinaryWriter(parts);
+        using var playerWriter = new BinaryWriter(player);
+        // linux_x2_pararoid_floor.py. Producers 1776..2269 after control returns.
+        for (int age = 0; age < 494; age++)
+        {
+            // Start the attack comparison with the observed generator word
+            // from the end of emergence. The small debris draws are separate.
+            if (age == 264)
+                game.RNG.UpdateSeed(0x8D7B);
+            var buttons = (game.Player.PixelOrigin.X - game.Camera.Left).Floor() < 74 ? Keys.RIGHT : Keys.NONE;
+            if ((age + 16) % 22 < 10)
+                buttons |= Keys.SHOT;
+            stage.Tick(buttons);
+            var center = Center(game);
+            var (_, draws, _, _, layer) = Observe(game, center, Direction.LEFT);
+            bodyWriter.Write((center.PixelOrigin.X - start.X).Floor());
+            bodyWriter.Write((center.PixelOrigin.Y - start.Y).Floor());
+            bodyWriter.Write(Indices(center, game, layer));
+            playerWriter.Write((game.Player.PixelOrigin.X - start.X).Floor());
+            playerWriter.Write((game.Player.PixelOrigin.Y - start.Y).Floor());
+            playerWriter.Write(game.Player.Health.Floor());
+
+            if (age is 370 or 483)
+            {
+                // Chest over the far arm at 2146. Near arm over the chest at 2259.
+                var (front, back, x, y) = age == 370 ? (3, 1, 116, 129) : (4, 3, 156, 101);
+                int p = y * 256 + x;
+                int winner = X2IndexedActorPlane.Compose(game, draws[front])[p];
+                int hidden = X2IndexedActorPlane.Compose(game, draws[back])[p];
+                Assert.NotEqual(0, hidden);
+                Assert.NotEqual(0, winner);
+                Assert.NotEqual(hidden, winner);
+                Assert.Equal(center.Palette.GetColor(age == 370 ? 4 : 15).ToBgra(), winner);
+                Assert.Equal(center.Palette.GetColor(age == 370 ? 15 : 14).ToBgra(), hidden);
+                Assert.Equal(winner, layer[p]);
+                Assert.Equal(0, Foreground(game, layer)[p]);
+            }
+        }
+        Assert.Equal("90655B94050ED28F66BE3A990F63C54FE2E6179A0AE09D82DDCEDE7E61707068",
+            Convert.ToHexString(SHA256.HashData(parts.ToArray())));
+        Assert.Equal("9F31E3BC498B57944CCC67A4DC77A22253B2A0F03C072B5F4F25D0A728309FF1",
+            Convert.ToHexString(SHA256.HashData(player.ToArray())));
     }
 
     private static ITexture Cell(Sprite actor)
@@ -75,7 +132,8 @@ public sealed class X2PararoidStageCompositionTests
         Assert.Equal(18, Foreground(game, pixels).Count(p => p != 0));
     }
 
-    private static void CheckAssembly(BaseEngine game, PararoidS38CenterVisual center, int age)
+    private static (Sprite[] Parts, IInvocation[] Draws, IInvocation[] Calls, int Split, int[] Layer)
+        Observe(BaseEngine game, PararoidS38CenterVisual center, Direction facing)
     {
         var sides = game.Entities.OfType<PararoidS38Part>().Where(p => p.Alive).ToDictionary(p => p.Motion.Subtype);
         var limbs = game.Entities.OfType<PararoidS38Limb>().Where(p => p.Alive).ToDictionary(p => p.Motion.Subtype);
@@ -86,7 +144,7 @@ public sealed class X2PararoidStageCompositionTests
         foreach (var part in parts)
         {
             Assert.True(part.Visible);
-            Assert.Equal(age == 0 ? Direction.LEFT : Direction.RIGHT, part.Direction);
+            Assert.Equal(facing, part.Direction);
             Assert.Equal((byte)4, part.ReleasedQueue);
             Assert.Equal(0, part.ObjectPlane);
         }
@@ -99,13 +157,22 @@ public sealed class X2PararoidStageCompositionTests
         var textures = parts.Select(Cell).ToArray();
         var draws = calls.Where(c => textures.Contains(c.Arguments[0])).ToArray();
         Assert.Equal(textures, draws.Select(c => (ITexture)c.Arguments[0]));
-        var partsOnly = X2IndexedActorPlane.Compose(game, draws);
+        return (parts, draws, calls, split, X2IndexedActorPlane.Compose(game, draws));
+    }
+
+    private static void CheckAssembly(BaseEngine game, PararoidS38CenterVisual center, int age)
+    {
+        var (parts, draws, calls, split, partsOnly) = Observe(game, center, age == 0 ? Direction.LEFT : Direction.RIGHT);
         var arm = X2IndexedActorPlane.Compose(game, draws[1]);
         var plate = X2IndexedActorPlane.Compose(game, draws[2]);
         var below = X2IndexedActorPlane.Compose(game, calls[..split]);
         var high = Foreground(game, partsOnly);
         var above = X2IndexedActorPlane.Compose(game, calls[split..]);
-        VerifyLayers(center, game, partsOnly, age);
+        var frame = Indices(center, game, partsOnly);
+        string expected = age == 0
+            ? "7BACF1455D8B69D602E37E06BD97C5D761114133FBD62989FFDD681F3B62123E"
+            : "57F7161B7B324F3AD44555B022CB9E2BA6E0ACEA458FA64052848FEF611618DB";
+        Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(frame)));
         // The two poses put the far plate over the arm. Compare a visible
         // point with distinct colors after both actor passes and the high tiles.
         int witness = age == 0 ? 188 * 256 + 183 : 151 * 256 + 230;
@@ -128,7 +195,7 @@ public sealed class X2PararoidStageCompositionTests
         Assert.Equal(age == 0 ? (50, 4) : (33, 33), (overlap, visible));
     }
 
-    private static void VerifyLayers(PararoidS38CenterVisual center, BaseEngine game, int[] partsOnly, int age)
+    private static byte[] Indices(PararoidS38CenterVisual center, BaseEngine game, int[] partsOnly)
     {
         // Both sheets use the same row. Keep the actual facing and translate
         // the seven submissions to a fixed window around the chassis pivot.
@@ -145,10 +212,7 @@ public sealed class X2PararoidStageCompositionTests
             Assert.InRange(v, 0, 127);
             frame[v * 128 + u] = row[partsOnly[i]];
         }
-        string expected = age == 0
-            ? "7BACF1455D8B69D602E37E06BD97C5D761114133FBD62989FFDD681F3B62123E"
-            : "57F7161B7B324F3AD44555B022CB9E2BA6E0ACEA458FA64052848FEF611618DB";
-        Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(frame)));
+        return frame;
     }
 
     // The foreground's high cells are drawn between the two actor passes.
