@@ -19,17 +19,8 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void CrystalSnailUsesTheCompletedBandsAndTheDirectSourceSeparately(bool right, bool atlas)
+    private void PrepareIndexedBossAtlas(Type type, bool atlas = true)
     {
-        if (typeof(CrystalSnail).Assembly.GetManifestResourceInfo("Objects/X2/CrystalSnailShell.bin") == null) return;
-        PrepareX2CameraPool(true);
-        X2EncounterTerrain("06", new Box(5376, 512, 256, 256));
-        using var graphics = new StageGraphics(engine);
         var mock = Mock.Get(engine);
         mock.Protected().Setup<SpriteSheet>("CreateSpriteSheet", ItExpr.IsAny<bool>(), ItExpr.IsAny<bool>())
             .Returns((bool dispose, bool precache) => new PackagedStage.Sheet(dispose, precache) { KeepFrames = true });
@@ -55,8 +46,23 @@ public partial class CommonEnemyIntegrationTests
             });
         mock.Setup(h => h.CreateAtlasSource(It.IsAny<int>(), It.IsAny<int>()))
             .Returns((int w, int h) => atlas ? engine.CreateEmptyTexture(w, h, Format.A8R8G8B8) : null!);
-        typeof(CrystalSnailAtlas).GetMethod("Precache", BindingFlags.Static | BindingFlags.NonPublic)!
+        type.GetMethod("Precache", BindingFlags.Static | BindingFlags.NonPublic)!
             .Invoke(null, [engine]);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void CrystalSnailUsesTheCompletedBandsAndTheDirectSourceSeparately(bool right, bool atlas)
+    {
+        if (typeof(CrystalSnail).Assembly.GetManifestResourceInfo("Objects/X2/CrystalSnailShell.bin") == null) return;
+        PrepareX2CameraPool(true);
+        X2EncounterTerrain("06", new Box(5376, 512, 256, 256));
+        using var graphics = new StageGraphics(engine);
+        PrepareIndexedBossAtlas(typeof(CrystalSnailAtlas), atlas);
+        var mock = Mock.Get(engine);
         engine.Camera.LeftTop = (5376, 512);
         engine.DrawScale = 1;
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(CrystalSnail).AssemblyQualifiedName!] =
