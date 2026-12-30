@@ -95,6 +95,72 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(bomb.MarkedToRemove);
     }
 
+    // $02:E32B still scans the embedded rock. A blocked bomb consumes
+    // its hit before the next enemy, both in flight and while carrying.
+    [Theory]
+    [InlineData(2, 8, 26)]
+    [InlineData(5, 30, 26)]
+    [InlineData(32, 30, 32)]
+    public void ParasiticBombStopsAtTheEmbeddedRockBeforeASecondBody(int age, int column, int width)
+    {
+        var bomb = FireBombForContact();
+        if (age == 2)
+            AdvanceDepartureParts(bomb);
+        else
+        {
+            var body = PlaceBombReceiver(-14, -4);
+            for (int t = 2; t <= 4; t++) AdvanceBombReceivers(bomb, body);
+            for (int t = 5; t <= age; t++) AdvanceDepartureParts(bomb);
+            Assert.NotNull(bomb.Captive);
+        }
+
+        var rock = PlaceBombGuard(bomb.Origin);
+        var other = SpawnCrablaster(bomb.Origin);
+        Assert.Equal(column, bomb.NativeWeaponIndex);
+        Assert.Equal(width, bomb.Hitbox.Width.Floor());
+        Assert.True(bomb.CanHit(rock));
+        Assert.True(bomb.CanHit(other));
+        rock.PreThink();
+        rock.DoFrame();
+        rock.PostThink();
+
+        Assert.Equal(32, rock.Health.Floor());
+        Assert.False(rock.IsParasitized);
+        Assert.False(bomb.CanHit(other));
+        Assert.Null(CheckWeaponContact(other));
+        Assert.Equal(12, other.Health.Floor());
+        for (int i = 0; i < 2; i++)
+        {
+            AdvanceDepartureParts(bomb);
+            Assert.False(bomb.Visible);
+            Assert.False(bomb.MarkedToRemove);
+            Assert.False(bomb.CanHit(other));
+        }
+        AdvanceDepartureParts(bomb);
+        Assert.True(bomb.MarkedToRemove);
+    }
+
+    private RollingRock PlaceBombGuard(Vector origin)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, flags)!.GetValue(engine)!;
+        var type = typeof(RollingRock);
+        Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+            new(type) { Called = true };
+        var sheets = Field<List<SpriteSheet>>("spriteSheets");
+        const string key = nameof(GansekiCarrierRock);
+        Field<Dictionary<string, int>>("spriteSheetsByName")[key] = sheets.Count;
+        Field<Dictionary<string, int>>("precachedPalettesByName")[key] = 0;
+        var sheet = new Sheet();
+        sheet.AddFrameSquence("Rock").AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX);
+        sheets.Add(sheet);
+        var rock = engine.Entities.Create<RollingRock>(new { Origin = origin, Release = RockRelease.Drop }).Target;
+        rock.Spawn();
+        rock.NotifySpawn();
+        rock.PostSpawn();
+        return rock;
+    }
+
     [Fact]
     public void ParasiticBombCanStillHitDuringTheFirstUnlinkedExplosion()
     {
