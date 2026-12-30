@@ -15,6 +15,7 @@ from native_x3_catfish_scenes import FROST, TORNADO, load_scene, word
 
 SLOT = 0x0D18
 BUILD = os.getenv("XSHARP_TEST_X3_WALL_MANAGED")
+CURRENT_BUILD = os.getenv("XSHARP_TEST_X3_GRAVITY_MANAGED")
 CAPTURES = os.getenv("XSHARP_TEST_X3_CAPTURES")
 READER = "c2cf539ed42e5b7e0dc93f3cb41861f3554e9119"
 SOURCES = {
@@ -159,9 +160,8 @@ class PassGate(unittest.TestCase):
             advance(a, b)
 
 
-@unittest.skipUnless(CAPTURES and BUILD and os.getenv("XSHARP_TEST_ROM_X3"),
-                     "Needs the managed test build, historical reader, private captures and X3 USA")
-class RetainedGravity(unittest.TestCase):
+class GravityComparison:
+    """Both outputs use the same original observations and actor reader."""
     @classmethod
     def setUpClass(cls):
         cls.reader = original_reader()
@@ -185,7 +185,7 @@ class RetainedGravity(unittest.TestCase):
                 projection(self.reader, row, body)
 
     def test_real_import_and_one_initial_clock_change(self):
-        directory = Path(BUILD).resolve()
+        directory = Path(self.build).resolve()
         raw = asm.read(asm.load_game("X3"), 0x3FA047, 0x6B)
         records, jobs = [str(directory), raw.hex()], []
         for scene in self.scenes:
@@ -210,7 +210,7 @@ class RetainedGravity(unittest.TestCase):
                 self.assertTrue(4 <= at <= len(raw)-3 and 0 < sample[SLOT+19] <= raw[at])
                 self.assertEqual(raw[at+2] & 127, sample[SLOT+23] & 127)
                 expected = [pointer, sample[SLOT+19], raw[at+1], sample[SLOT+23] & 127]
-                if t == 0 and mode == "import":
+                if t == 0 and mode == "import" and self.historical:
                     self.assertEqual(values[5:], [0xA04B, 60, 0, 0])
                 diff = [a != b for a, b in zip(expected, values[5:], strict=True)]
                 counts.update(dict(enumerate(diff)))
@@ -219,11 +219,25 @@ class RetainedGravity(unittest.TestCase):
         self.assertIsNone(next(rows, None))
         # Pointer, countdown, flags from the keyed script, masked cell, union.
         self.assertEqual(totals, {
-            (FROST, "import"): [5516, 5516, 241, 5516, 5516],
-            (TORNADO, "import"): [1884, 2036, 92, 1686, 2036],
+            (FROST, "import"): [5516, 5516, 241, 5516, 5516] if self.historical else [0]*5,
+            (TORNADO, "import"): [1884, 2036, 92, 1686, 2036] if self.historical else [0]*5,
             (FROST, "seed"): [0]*5, (TORNADO, "seed"): [0]*5,
             (FROST, "always"): [4998, 4344, 244, 4415, 5515],
         })
+
+
+@unittest.skipUnless(CAPTURES and BUILD and os.getenv("XSHARP_TEST_ROM_X3"),
+                     "Needs the historical managed build, pinned reader, private captures and X3 USA")
+class RetainedGravity(GravityComparison, unittest.TestCase):
+    build = BUILD
+    historical = True
+
+
+@unittest.skipUnless(CAPTURES and CURRENT_BUILD and os.getenv("XSHARP_TEST_ROM_X3"),
+                     "Needs the current managed build, pinned reader, private captures and X3 USA")
+class ImportedGravity(GravityComparison, unittest.TestCase):
+    build = CURRENT_BUILD
+    historical = False
 
 
 if __name__ == "__main__":

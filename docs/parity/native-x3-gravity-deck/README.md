@@ -130,3 +130,23 @@ Run from `tools/parity`.
 ```sh
 python3 -B -m unittest -v test_x3_gravity_deck test_x3_gravity_posts test_x3_retained_gravity
 ```
+
+### Current managed regression, 30 December
+
+The current importer restores the script cursor and countdown directly.
+Use `XSHARP_TEST_X3_GRAVITY_MANAGED` for a current Release directory
+containing `XSharp.Tests.dll` and its dependencies. The two build
+settings are independent. Keep `XSHARP_TEST_X3_WALL_MANAGED` reserved
+for the historical comparison above when running this module.
+
+```sh
+python3 -B -m unittest -v test_x3_retained_gravity.PassGate test_x3_retained_gravity.ImportedGravity
+```
+
+With the current build the unmodified import and the one-time explicit
+seed each agree on the pointer, countdown, script flags and masked cell
+at all 5,516 Frost Shield and 2,036 Tornado Fang observations. The
+original reader still compares both vectors. The deliberately incorrect
+clock that ticks on every display differs at 5,515 Frost Shield states.
+The historical test keeps its original failure counts. Neither comparison
+establishes whole-scene parity.
