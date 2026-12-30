@@ -1,11 +1,30 @@
 # X2 Sole Solar projectile flight
 
-**The first accepted hit changes which projectile continues.** The CPU beam
-continues after damaging X. The host beam stops. The CPU seeker enters
-retirement on contact. The host seeker keeps flying. Both sides subtract
-the same HP on the first hit under the controlled receiver below.
+## Reserved beam in XSharp
 
-## Contact and end of flight
+The [native-slot beam](../../../XSharp.Enemies.X2/Enemies/Functional/SoleSolarBeam.cs)
+uses the projectile pass before the plant. Its first visit sets up the
+shot at the muzzle. Later visits check the outer camera window, move four
+pixels and test X against the moved box. Damage does not retire the beam.
+The last visit still moves and checks X. The narrower draw window and
+the final flicker affect the display independently of contact. The
+controller derives the remaining life from the existing entity counter.
+
+The [managed regression](../../../XSharp.Tests/X2SoleSolarBeamFlightTests.cs)
+initially found X coordinate 1044 instead of 1040 on the first visit.
+It now checks 12 trajectories, 16 edges and 28 single-contact branches.
+The last group includes the first movement after hidden setup, all four
+direction and lighting combinations around the blink threshold, and the
+two last visits. Under the same conditions as the CPU controls, the first
+hit is on 9 or 11. The right and left shots retire on 48 and 49, or 97
+with a tracking camera. The older generic projectile remains available
+to scenes outside the native slot model.
+
+The table below preserves the original measurement of the generic host
+for comparison. It predates this change. The seeker and the complete
+scene still need separate verification.
+
+## Contact and end of flight in the baseline recording
 
 Paired ages are CPU / XSharp. Age 1 is setup, one tick after reservation.
 The first difference covers all 11 shared fields, including source frame.

@@ -389,8 +389,9 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
     {
         if (projectile is SoleSolarBeam beam)
             beam.SlotAddress = ReserveShot(beam, ProjectileBank!);
+        else
+            projectile.PostThinkEvent += RetireBeam;
         projectile.ContactDamage = strength switch { SoleSolarLight.Bright => 5, SoleSolarLight.Partial => 3, _ => 2 };
-        projectile.PostThinkEvent += RetireBeam;
         PlayNativeSound(0x5E, "Sole Solar primary beam");
     }
 
