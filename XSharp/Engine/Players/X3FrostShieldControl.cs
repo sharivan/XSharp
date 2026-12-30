@@ -173,9 +173,7 @@ public sealed class X3FrostShieldControl
                 break;
             case 4:
                 // D6F8 uses unsigned byte accelerations; the horizontal byte is zero here.
-                vx = unchecked((short)(vx - (byte)ax));
-                vy = unchecked((short)(vy - ay));
-                Integrate();
+                (x, y, vx, vy) = new X3ActorMotion(x, y, vx, vy).Advance(-unchecked((byte)ax), -ay);
                 if (limit >= vy) vy = limit;
                 if ((Scan(terrain) & 4) != 0) phase = 6;
                 break;
@@ -252,11 +250,11 @@ public sealed class X3FrostShieldControl
     }
     private void Move(bool accelerate)
     {
-        if (accelerate) { vx = unchecked((short)(vx - ax)); vy = unchecked((short)(vy - (sbyte)ay)); }
-        x = (x + vx) & 0xFFFFFF;
-        if (accelerate) y = (y - vy) & 0xFFFFFF;
+        var before = new X3ActorMotion(x, y, vx, vy);
+        (x, y, vx, vy) = accelerate
+            ? before.Advance(-ax, -unchecked((sbyte)ay))
+            : before.Advance(vertical: false);
     }
-    private void Integrate() { x = (x + vx) & 0xFFFFFF; y = (y - vy) & 0xFFFFFF; }
     private void AnimationSound()
     {
         byte flags = animation.Flags;

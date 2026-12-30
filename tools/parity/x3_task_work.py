@@ -136,6 +136,52 @@ class DisplayTrace:
         return dict(result, Other=other)
 
 
+class MotionTrace:
+    """Read the ten $02:D6F8..D831 motion services independently of actor type."""
+
+    entries = (0x02D6F8, 0x02D719, 0x02D736, 0x02D753, 0x02D76C,
+               0x02D77F, 0x02D78E, 0x02D7C2, 0x02D7F3, 0x02D812)
+    returns = (0x02D7C1, 0x02D809, 0x02D811, 0x02D829, 0x02D831)
+
+    def __init__(self):
+        self.calls = []
+        self.active = None
+
+    @staticmethod
+    def state(p):
+        x = int.from_bytes(memory(p, p.d+4, 3), "little")
+        y = int.from_bytes(memory(p, p.d+7, 3), "little")
+        vx, vy = unpack_from("<hh", memory(p, p.d+0x1A, 4))
+        return dict(X=x, Y=y, Vx=vx, Vy=vy)
+
+    def observe(self, p, index, pc):
+        if self.calls is None:
+            return
+        if pc in self.entries:
+            if self.active or p.d > 0x1FE0:
+                self.calls = None
+                return
+            service = dict(Page=p.d, Kind=self.entries.index(pc), Ay=p.byte(p.d+0x1E), Ax=p.byte(p.d+0x1F))
+            self.active = index, dict(Entry=service, Before=self.state(p))
+        elif self.active and pc in self.returns:
+            start, call = self.active
+            require(p.d == call["Entry"]["Page"], "Motion service changed its direct page")
+            call.update(After=self.state(p))
+            self.calls.append((start, index+1, call))
+            self.active = None
+
+    def project(self, windows, clocks, other):
+        if not self.calls or self.active:
+            return None
+        moves = []
+        for start, stop, call in self.calls:
+            if not any(a <= start and stop <= b for a, b in windows):
+                return None
+            moves.append(call)
+            other -= sum(clocks[start:stop])
+        return dict(Moves=moves, Other=other)
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -143,12 +189,15 @@ class CameraTrace(PlayerTrace):
         super().__init__(cpu)
         self.camera = None
         self.display = DisplayTrace()
+        self.motion = MotionTrace()
         self.terrain = []
         self.contacts = []
         self.contact = None
 
     def append(self, address):
         p = self.cpu
+        if 0x02D6F8 <= address <= 0x02D831:
+            self.motion.observe(p, len(self), address)
         if address in (0x04AF13, 0x04B94A, 0x04BCA2, 0x04BC95, 0x04AF23, 0x01802B,
                        0x04AF66, 0x04B9B1, 0x04BC94, 0x04BD4E, 0x048090, 0x04809E,
                        0x0480A2, 0x01A7BF, 0x01A7DE, 0x02FDE1, 0x02FDEE, 0x02FDF2):
@@ -262,6 +311,10 @@ class CameraTrace(PlayerTrace):
         display = self.display.project(windows, clocks, residual)
         if display:
             result["Display"] = display
+            residual = display["Other"]
+        motion = self.motion.project(windows, clocks, residual)
+        if motion:
+            result["Motion"] = motion
         return result
 
     def other_work(self, clocks):

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using XSharp.Engine.Parity;
+using XSharp.Gameplay;
 using Xunit;
 using static XSharp.Tests.X3EventClockTests;
 
@@ -45,7 +46,12 @@ public sealed class X3TaskClockCaptureTests
     private sealed record DisplayInput(ChargeCall[] Palette, FrameCall[] Ticks, TransferCall[] Transfers, int Other,
         RequestCall[]? Requests = null, SteeringCall[]? Steering = null, FlickerCall[]? Flicker = null);
 
-    private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null, DisplayInput? Display = null);
+    private sealed record MotionCall(X3ActorMotionClock Entry, X3ActorMotion Before, X3ActorMotion After);
+
+    private sealed record MotionInput(MotionCall[] Moves, int Other);
+
+    private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null,
+        DisplayInput? Display = null, MotionInput? Motion = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -81,9 +87,22 @@ public sealed class X3TaskClockCaptureTests
         return (x, y) => (byte)lookup(x, y);
     });
 
-    private static int DisplayWork(DisplayInput display, byte[] image)
+    private static int MotionWork(MotionInput? motion, int other)
     {
-        int clocks = display.Other;
+        if (motion is null) return other;
+        Assert.NotEmpty(motion.Moves);
+        int clocks = motion.Other;
+        foreach (var call in motion.Moves)
+        {
+            Assert.Equal(call.After, call.Entry.Advance(call.Before, out int work));
+            clocks += work;
+        }
+        Assert.Equal(other, clocks);
+        return clocks;
+    }
+
+    private static int DisplayWork(DisplayInput display, byte[] image, int clocks)
+    {
         foreach (var call in display.Requests ?? [])
         {
             Assert.Equal(call.Requested, call.Before.Requested);
@@ -165,9 +184,10 @@ public sealed class X3TaskClockCaptureTests
         int other = visit.Other;
         if (visit.Sweep is { } pass)
         {
-            int actors = pass.Display is { } display
-                ? DisplayWork(display, image)
-                : pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
+            int otherWork = pass.Display?.Other ?? pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
+            int actors = MotionWork(pass.Motion, otherWork);
+            if (pass.Display is { } display)
+                actors = DisplayWork(display, image, actors);
             if (pass.Terrain is { } terrain)
             {
                 Assert.NotEmpty(terrain.Queries);
@@ -428,7 +448,7 @@ public sealed class X3TaskClockCaptureTests
         Assert.Equal(80, admitted.HorizontalMasterCycles);
         admitted.AdvanceCpuWork(514);
         Assert.Equal(admitted.MasterCycles, clock.MasterCycles);
-        Assert.Equal(0, clock.AdvanceCpuWork(terminal.Front).VBlankEdges);
+        Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(terminal, image)).VBlankEdges);
         Assert.Equal(edge + 93_378, clock.MasterCycles);
         var result = X3TaskReturnClock.AcknowledgeFromCameraEvents(clock, terminal.Memory, Markers(terminal), new(image));
         Assert.True(result.PostCleared);

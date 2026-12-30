@@ -1053,3 +1053,47 @@ later interruptions. They do not certify the complete scene.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorDispatchClock|FullyQualifiedName~X3FrostShieldTests|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Actor motion before visibility and collision
+
+The ten entries at `$02:D6F8..D831` share a 24-bit position and signed
+16-bit speed. The horizontal axis adds velocity and the vertical axis
+subtracts it. Accelerated paths wrap the velocity word first. Only
+`$D7C2` sign-extends each acceleration byte before subtraction. The
+ordinary Frost Shield uses `$D7F3` for horizontal motion, `$D7C2` in
+flight and `$D6F8` with unsigned acceleration after impact. Its speed
+clamp still follows movement. The game and clock share the arithmetic
+only. The clock also counts the direct-page penalty and the two
+different sign extensions of the resulting speed.
+
+The 41 task inputs include 551 moves and 582,274 clocks in these
+services. Each call stores the initial actor values and an independent
+final position and velocity check. Removing the measured intervals
+without computing motion failed all four task comparisons. The old
+projections are still accepted. A private comparison against the
+previous shield control matched 152,688 visits with both facings,
+five materials, resident and absent graphics, neutral, both D-pad
+directions and their simultaneous input, with and without impacts.
+
+| Input | Moves | Motion clocks | Still measured |
+| --- | ---: | ---: | ---: |
+| Frost 722 | 12 | 12,772 | 71,446 |
+| Frost 732 | 13 | 13,924 | 72,996 |
+| Frost 733 | 13 | 13,924 | 72,996 |
+| Frost 735 | 13 | 13,924 | 72,996 |
+| Frost 789 | 23 | 24,882 | 127,092 |
+| Frost 827 | 13 | 13,814 | 87,788 |
+| Frost 2904 | 10 | 9,854 | 138,390 |
+| Frost 3984 | 12 | 12,184 | 127,462 |
+| Frost 4354 | 13 | 14,230 | 96,006 |
+| Catfish Begin 537 | 8 | 9,154 | 66,182 |
+| Catfish Climb 154 | 6 | 5,360 | 121,776 |
+
+The 733 increment is unchanged. The remaining prefix, including
+visibility, still requires measurement. Input, collision, rendering
+and the complete scene retain their own checks.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_motion_work test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorMotionClock|FullyQualifiedName~X3FrostShieldTests|FullyQualifiedName~X3TaskClockCapture'
+```
