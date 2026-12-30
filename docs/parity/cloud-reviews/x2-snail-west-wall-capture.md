@@ -63,6 +63,28 @@ During the two nearly opaque displays the surviving X pixels are at
 pose changes. Moving the entire player above the trap would hide this
 distinction.
 
+## Held poses in XSharp
+
+The shared recoil images had the right ink but their top edges were
+two pixels too low for image 51 and one pixel too low for image 52.
+The held action now supplies a common draw origin to the base and
+equipped parts. This leaves the contact point, collision box, hurt and
+falling actions unchanged.
+
+The [checkpoint test](../../../XSharp.Tests/X2SnailWestWallStageTests.cs)
+enters stage 6, checkpoint 3 twice. Starting right at update 363 makes
+the first projectile capture X at 1,499. All 163 following draws match
+the counts above, including both exposed pixels of image 51. Starting
+right at 325 makes the second projectile capture X at 1,434. That
+separate control checks the first 69 draws. Each entry follows the
+ordinary input and random sequence and checks all five shell contacts.
+
+The [opposed volley tests](../../../XSharp.Tests/X2CrystalSnailTrapPresentationTests.cs)
+check both walls and both arenas in isolation. They compare the
+unmirrored ink of both held poses relative to X and check the crystal's
+order before and after the bounce. The independent video series here
+covers the west wall of the first arena.
+
 ## Verification
 
 Set `XSHARP_TEST_X2_SNAIL_WEST` to the private directory containing

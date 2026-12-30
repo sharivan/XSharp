@@ -1,6 +1,7 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
@@ -211,9 +212,15 @@ public partial class Player
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         if (Camouflaged && StingCloak.Hidden) return;
-        if (animation == CurrentAnimation && X2CapturePresentation is { } heldPose &&
-            RenderX1Cell(animation, target, heldPose.Sequence, heldPose.Index))
-            return;
+        if (animation == CurrentAnimation && X2CapturePresentation is { } heldPose)
+        {
+            // The X2 held images $33/$34 sit above the shared recoil cuts.
+            // Keep the actor, contact box and the other recoil actions in place.
+            Vector? origin = captiveAction == CaptiveAction.Held
+                ? animation.DrawOrigin - (0, heldPose.Image == 0x33 ? 2 : 1) : null;
+            if (RenderX1Cell(animation, target, heldPose.Sequence, heldPose.Index, presentationOrigin: origin))
+                return;
+        }
         if (Engine.RenderPlayerPoseEffect(this, animation, target)) return;
         if(saberMotionPrepared && Engine.RenderSaberPlayer(animation,target,saberImage))return;
         if (hadoukenMotionPrepared && Engine.RenderHadouken(this, animation, target, hadoukenImage))
@@ -283,13 +290,13 @@ public partial class Player
     }
 
     private bool RenderX1Cell(Animation animation, IRenderTarget target, string sequence, int index,
-        Direction? presentationDirection = null)
+        Direction? presentationDirection = null, Vector? presentationOrigin = null)
     {
         if (animation.SpriteSheet.GetFrameSequence(sequence) is not { } row || index >= row.Count)
             return false;
         var frame = row[index];
-        if (!Engine.RenderPlayerArmor(animation, target, frame, presentationDirection))
-            animation.Render(target, frame, presentationDirection: presentationDirection);
+        if (!Engine.RenderPlayerArmor(animation, target, frame, presentationDirection, presentationOrigin))
+            animation.Render(target, frame, presentationOrigin, presentationDirection);
         return true;
     }
 }

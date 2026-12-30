@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Security.Cryptography;
 using Moq;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
@@ -101,6 +102,7 @@ public sealed class X2CrystalSnailTrapPresentationTests
             Assert.Equal(t <= 8 ? 0 : 4, player.CurrentAnimation.CurrentFrame);
             if (t is not (8 or 9 or 11 or 17 or 22 or 39 or 63 or 80)) continue;
             Assert.Equal(t < 11 ? Phase.Grow : t < 63 ? Phase.Bounce : Phase.Hold, crystal.Projectile!.State);
+            Assert.Equal(right ? Direction.RIGHT : Direction.LEFT, player.Direction);
             CheckOverlap(game, crystal, t);
         }
         Assert.All(shots.Where(s => s != crystal), s => Assert.Equal(Phase.Removed, s.Projectile!.State));
@@ -121,6 +123,7 @@ public sealed class X2CrystalSnailTrapPresentationTests
             call.Arguments[0] is ITexture { Width: 32, Height: 40 });
         Assert.True(Array.IndexOf(draws, body) < Array.IndexOf(draws, shell));
         var xPixels = X2IndexedActorPlane.Compose(game, body);
+        if (age is 8 or 9) CheckHeldCell(game, xPixels, age);
         var trapPixels = X2IndexedActorPlane.Compose(game, shell);
         var combined = X2IndexedActorPlane.Compose(game, draws);
         int x = (crystal.Origin.X - game.Camera.Left).Floor();
@@ -143,5 +146,29 @@ public sealed class X2CrystalSnailTrapPresentationTests
             }
         }
         Assert.True(exposed > 0 && rim > 0, $"At age {age}, {exposed} X pixels and {rim} crystal pixels were visible.");
+    }
+
+    // Normalize the complete player to left-facing coordinates in a 32x40
+    // window centered at X. Both image pivots differ from ordinary recoil.
+    private static void CheckHeldCell(BaseEngine game, int[] pixels, int age)
+    {
+        var player = game.Player;
+        bool first = age == 8;
+        Assert.Equal(first ? 51 : 52, player.X2CapturePresentation!.Value.Image);
+        Assert.Equal(first ? 548 : 530, pixels.Count(p => p != 0));
+        var colors = Enumerable.Range(1, 15).ToDictionary(i => player.Palette.GetColor(i).ToBgra(), i => (byte)i);
+        colors[0] = 0;
+        int x = (player.PixelOrigin.X - game.Camera.Left).Floor();
+        int y = (player.PixelOrigin.Y - game.Camera.Top).Floor();
+        var indices = new byte[32 * 40];
+        for (int v = 0; v < 40; v++)
+        for (int u = 0; u < 32; u++)
+        {
+            int sx = x + (player.Direction == Direction.RIGHT ? 15 - u : u - 16);
+            indices[v * 32 + u] = colors[pixels[(y + v - 20) * 256 + sx]];
+        }
+        Assert.Equal(first ? "0F92D4118A347D8192681236F6349208BAD7D2E6F7E243F198DC6D840D8237D9"
+            : "ADD74B98A01A8A89ECD08AFA3952361CFFF792A48DB3DC1738E237D83543468A",
+            Convert.ToHexString(SHA256.HashData(indices)));
     }
 }

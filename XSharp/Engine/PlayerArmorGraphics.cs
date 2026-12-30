@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
@@ -208,7 +209,11 @@ public abstract partial class BaseEngine
     }
 
     internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame,
-        Direction? presentationDirection = null)
+        Direction? presentationDirection = null) =>
+        RenderPlayerArmor(animation, target, frame, presentationDirection, null);
+
+    internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame,
+        Direction? presentationDirection, Vector? presentationOrigin)
     {
         var equipment = PlayerArmorEquipment;
         bool layered = TryGetPlayerArmorLayers(frame, equipment, out var layers);
@@ -218,13 +223,13 @@ public abstract partial class BaseEngine
             baseFrame = blue;
         else if (!layered)
             return false;
-        animation.Render(target, baseFrame, presentationDirection: presentationDirection);
+        animation.Render(target, baseFrame, presentationOrigin, presentationDirection);
         if (layers.Arms != null)
-            animation.Render(target, layers.Arms, presentationDirection: presentationDirection);
+            animation.Render(target, layers.Arms, presentationOrigin, presentationDirection);
         if (layers.Legs != null)
-            animation.Render(target, layers.Legs, presentationDirection: presentationDirection);
+            animation.Render(target, layers.Legs, presentationOrigin, presentationDirection);
         if (layers.Body != null)
-            animation.Render(target, layers.Body, presentationDirection: presentationDirection);
+            animation.Render(target, layers.Body, presentationOrigin, presentationDirection);
         return true;
     }
 
