@@ -1,8 +1,10 @@
 """X2 USA Sole Solar launch, player contact, terrain, range and shot expiry."""
 
 from typing import NamedTuple
+import hashlib
 import os
 from pathlib import Path
+import struct
 import sys
 import unittest
 
@@ -18,6 +20,16 @@ TRIALS = (tuple((8, left, 0, mode) for left in (0, 1) for mode in (0, 1))
           + ((8, 0, 1, 1), (8, 0, 2, 1))
           + tuple((7, left, light, mode) for left in (0, 1) for light in (0, 1) for mode in (0, 1, 2)))
 FIELDS = "age tick x256 y256 vx256 vy256 frame power hp active heading".split()
+# X2SoleSolarSeekerFlightTests uses the same signed little-endian
+# movement, frame, player HP and submission stream for all six trials.
+SEEKER_DIGESTS = {
+    (0, 0, 0): "510937B299A69CA2E1FBE02B48F79D36A7F4F16CA454212AD308B43860B927F1",
+    (0, 0, 1): "0F6965621C65AB60B5A2F7E227955AEAF0475E1AEE2C46A86EE6E548D56B20E0",
+    (1, 0, 0): "422837531EA8A87B86D56AD951F511A2B84C534822C5F7505AB6FBE0666725DF",
+    (1, 0, 1): "3159CDB0FFFF3321C35E02C86A6719F280F6FDFE274AE15293F17E17498BFEB6",
+    (0, 1, 1): "42FE6A9434E0BA6A83B9245B5BE48726F482066E7E078FEBB2E59BE57E00E761",
+    (0, 2, 1): "54D9B6E16B2DD54C1B3FF18BD91D1AE6AF2325F82CA36FF17F6F26CD60464AE5",
+}
 
 
 def birth(kind, light):
@@ -226,6 +238,9 @@ class SolarFlightTests(unittest.TestCase):
 
     def _seeker(self, trial, rows, samples, reads, state):
         _, left, light, mode = trial
+        data = b"".join(struct.pack("<7i", *r[2:7], r[8], int(bool(r[9] and s.flags & 128)))
+                        for r, s in zip(rows, samples, strict=True))
+        self.assertEqual(hashlib.sha256(data).hexdigest().upper(), SEEKER_DIGESTS[left, light, mode])
         setup = state[1]
         self.assertEqual((setup.word(SHOT+32), setup.word(SHOT+55), setup.byte(SHOT+61)), (0xDEAC, BODY, 200))
         self.assertEqual((setup.byte(SHOT+11), rows[0][10], rows[0][4], rows[0][6]),
@@ -340,6 +355,12 @@ class SolarFlightTests(unittest.TestCase):
         for age in range(1, 38):
             reads, results = counter_visit(p, age)
             records.extend((age, *r) for r in reads)
+            # $1F35 changes during initialization. The first pass creates
+            # the chain and the late one visits it after the receivers.
+            self.assertEqual(p.byte(0x1F35), 0 if age < 3 else 255)
+            sequence = [pc for pc in p.trace if pc in (0x00D0F0, 0x00D15A, 0x00CFA1, 0x00D1C1)]
+            visits = ([0x00D0F0] if age == 3 else []) + [0x00D15A, 0x00CFA1, 0x00D1C1]
+            self.assertEqual(sequence, visits + ([0x00D0F0] if age >= 3 else []))
             if age in (18, 23):
                 self.assertEqual((results, p.byte(SHOT+39)), ([1], 129))
                 self.assertIn(0x02D8F3, p.trace)

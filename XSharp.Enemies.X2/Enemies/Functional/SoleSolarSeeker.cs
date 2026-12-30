@@ -26,6 +26,15 @@ internal sealed class SoleSolarSeeker : Enemy, INativeProjectileContact
     internal bool LaunchRight { get; set; }
     public override OriginalGame SoundGame => OriginalGame.X2;
     private int heading, lifetime;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool retiring;
+    public bool DefersPlayerRecoil => true;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    protected override bool AutomaticallyRetireOffscreen => false;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.ClassThreeDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     [Precache]
     internal static void Precache()
@@ -46,13 +55,14 @@ internal sealed class SoleSolarSeeker : Enemy, INativeProjectileContact
         base.OnSpawn();
         Health = ContactDamage = 2;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = Visible = retiring = false;
         lifetime = 200;
         heading = (LaunchRight ? 8 : 24) << 8;
         Velocity = (LaunchRight ? 4 : -4, 0);
         Display();
     }
 
-    protected override Box GetHitbox() => new(-6, -6, 12, 12);
+    protected override Box GetHitbox() => retiring ? Box.EMPTY_BOX : new(-6, -6, 12, 12);
 
     protected override void DoPhysics()
     {
@@ -61,7 +71,14 @@ internal sealed class SoleSolarSeeker : Enemy, INativeProjectileContact
     protected override void OnThink()
     {
         base.OnThink();
-        if ((Engine.FrameCounter & 3) == 0 && Engine.Player is { } player)
+        if (retiring)
+        {
+            Kill(); // $02:D915 debits the parent and frees the record.
+            return;
+        }
+        if (SlotAddress != 0 && FrameCounter == 0) return; // Setup only.
+
+        if ((ILogicClockSource.GetTick(this) & 3) == 0 && Engine.Player is { } player)
         {
             int target = Aim(player.Origin.X.Floor() - Origin.X.Floor(), player.Origin.Y.Floor() - Origin.Y.Floor());
             // The original turns even when the two integer headings agree.
@@ -75,12 +92,57 @@ internal sealed class SoleSolarSeeker : Enemy, INativeProjectileContact
         var map = Engine.World.ForegroundLayout.GetMapFrom(PixelOrigin + Consts.WORLD_OFFSET);
         if ((byte) (map?.CollisionData ?? 0) >= 0x33)
         {
-            Kill();
+            Retire(true);
             return;
         }
         Origin += Velocity;
-        if (--lifetime == 0)
-            Kill();
+
+        // $08:D79A and $08:D752 test the previous submission bit,
+        // using the moved hitbox. A lethal weapon hit skips the player.
+        if (Visible)
+        {
+            CheckOriginalWeapons(stopAfterContact: true);
+            if (retiring) return;
+            if (Engine.Player is { Alive: true, Dying: false, CheckTouchingEntities: true,
+                    NoClip: false, MountedVehicle: null } target &&
+                Hitbox.RoundOriginToFloor().IsOverlaping(target.Hitbox.RoundOriginToFloor(), BoxSide.BORDERS, BoxSide.BORDERS))
+                Hurt(target, ContactDamage);
+            if (retiring) return;
+        }
+
+        var scroll = Engine.Camera.EventScroll;
+        int left = scroll.X.Floor(), top = scroll.Y.Floor();
+        int x = PixelOrigin.X.Floor(), y = PixelOrigin.Y.Floor();
+        // $00:D813 checks the larger window after motion. Only this
+        // exit bypasses the explosion and does not spend a timer tick.
+        if (X2ActorCulling.IsOutsideCamera(x, y, left, top))
+        {
+            Retire(false);
+            return;
+        }
+        Visible = X2ActorCulling.IsInsideDrawWindow(x, y, left, top);
+        if (--lifetime == 0) Retire(true);
+    }
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        base.OnHurt(victim, damage);
+        if (victim is Player) Retire(true);
+    }
+
+    protected override bool OnBreak()
+    {
+        if (Health > 0) return base.OnBreak();
+        Retire(true);
+        return false;
+    }
+
+    private void Retire(bool explode)
+    {
+        if (retiring) return;
+        retiring = true;
+        Visible = false;
+        if (explode) X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
     }
 
     // $08:DD6A compares eight times the shorter axis against odd multiples

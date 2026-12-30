@@ -20,9 +20,40 @@ hit is on 9 or 11. The right and left shots retire on 48 and 49, or 97
 with a tracking camera. The older generic projectile remains available
 to scenes outside the native slot model.
 
-The table below preserves the original measurement of the generic host
-for comparison. It predates this change. The seeker and the complete
-scene still need separate verification.
+## Reserved seeker in XSharp
+
+The [seeker](../../../XSharp.Enemies.X2/Enemies/Functional/SoleSolarSeeker.cs)
+used to move 1½ pixels on the first visit. The X2 projectile pass reserves
+that visit for setup. On later visits the heading turns by three quarters
+of a sector when the logic clock is divisible by four. The terrain probe
+uses the old position. If clear, the shot moves, checks weapons before
+the player using the preceding submission bit, then tests the larger range
+window. Leaving the window suppresses the explosion. Terrain, lethal damage,
+a successful player hit and timeout each produce one explosion. Selection
+hides the shot immediately. Release and the debit at the raw parent address
+wait for the next projectile pass.
+
+The [managed trials](../../../XSharp.Tests/X2SoleSolarSeekerFlightTests.cs)
+compare 733 visits across six paths. The [CPU checks](../../../tools/parity/test_x2_solar_flight.py)
+produce the same six digests from signed little-endian 32-bit X, Y, velocity
+components (all four in 1/256 pixel), frame, player HP and active submission.
+The tests also cover the eight player edges and eight camera limits of the
+rightward case, including the first pixel outside each limit.
+
+For a charged Strike Chain launched on visit 3, the first pass through
+`$00:D0F0` sets `$1F35` to `$FF`. The CPU reaches that dispatcher again
+after the items on the same visit. Visits 4–37 keep the late pass. The
+managed control uses this order explicitly, a fixed standing gun, a clear
+path and the body's ordinary contact callback. One tip hits two seekers
+twice each. The second inherits fractions 160 and 24 from the first.
+The lethal hit on 24 allows a body hit on the same visit. Twelve contacts
+consume eleven debits. [Item requests](../native-solar-chain/README.md)
+occur on 19 and 37. This isolates the receivers and chain state machine.
+Automatic dispatch of the player weapon pool and the complete scene still
+require separate checks.
+
+The table below preserves the earlier generic host measurements. It
+predates both reserved controllers.
 
 ## Contact and end of flight in the baseline recording
 
@@ -115,7 +146,7 @@ A separate CPU test starts a left-facing charged Strike Chain on age 3.
 The same weapon deals one point on ages 18 and 19, the first seeker releases
 its slot on 20 and the next seeker reuses both fractions. It is hit on 23
 and 24. The chain also damages the plant on 24..29 and 36..37. The request
-is prepared directly. This comparison leaves the host weapon path open.
+is prepared directly. The managed receiver check is described above.
 
 Run `python -B tools/parity/native_solar_flight.py` with the pinned X2 USA
 image. Add `--compare-managed` to measure matching controller sources.
