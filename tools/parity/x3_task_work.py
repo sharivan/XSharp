@@ -615,11 +615,23 @@ class EnvironmentTrace:
             self.active = None
 
     def project(self, trace, result, clocks, other):
-        if not self.calls or self.active or "Wrappers" not in result:
+        if not self.calls or self.active:
             return None
-        wrappers = result["Wrappers"]["Calls"]
-        if len(self.calls) != sum(w["Entry"] in self.BODIES for w in wrappers):
-            return None
+        direct = {}
+        if "Wrappers" in result:
+            wrappers = result["Wrappers"]["Calls"]
+            if len(self.calls) != sum(w["Entry"] in self.BODIES for w in wrappers):
+                return None
+        else:
+            # During a stopped walk, only completed calls can be isolated.
+            # Keep the admission code measured and retain each observed entry
+            # in order. A nested call is not another direct dispatch.
+            if result["Visits"] or any(not a or trace[a-1] >= 0x10000 for a, *_ in self.calls):
+                return None
+            entries = [pc for pc in trace if pc in self.BODIES]
+            if entries != [entry for _, _, entry, *_ in self.calls]:
+                return None
+            direct["DirectEntries"] = entries
         services = {}
         if "Visibility" in result:
             services["Window"] = trace.visibility.calls
@@ -648,8 +660,8 @@ class EnvironmentTrace:
             other -= sum(clocks[start:end]) - sum(sum(clocks[a:b]) for _, _, a, b in spans)
             records.append(dict(Page=page, Before=b64encode(before).decode("ascii"),
                                 After=b64encode(after).decode("ascii"), **player, **links))
-        if records:
-            return dict(Calls=records, Skipped=len(self.calls) - len(records), Other=other)
+        if records and (not direct or len(records) == len(self.calls)):
+            return dict(Calls=records, Skipped=len(self.calls) - len(records), Other=other, **direct)
         return None
 
 

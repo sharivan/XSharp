@@ -9,16 +9,29 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record EnvironmentCall(ushort Page, byte[] Before, byte[] After, ushort X,
         ushort Y, byte Health, int? Ticks, int? Window, int? Pair);
 
-    private sealed record EnvironmentInput(EnvironmentCall[] Calls, int Skipped, int Other);
+    private sealed record EnvironmentInput(EnvironmentCall[] Calls, int Skipped, int Other,
+        int[]? DirectEntries = null);
 
     private static int EnvironmentWork(SweepInput pass, int other, byte[] image)
     {
         if (pass.Environment is not { } input) return other;
-        Assert.NotNull(pass.Wrappers);
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
-        Assert.Equal(pass.Wrappers.Calls.Count(w => w.Entry is 0x01CBA9 or 0x02FE6C),
-            input.Calls.Length + input.Skipped);
+        if (pass.Wrappers is { } wrappers)
+        {
+            Assert.Null(input.DirectEntries);
+            Assert.Equal(wrappers.Calls.Count(w => w.Entry is 0x01CBA9 or 0x02FE6C),
+                input.Calls.Length + input.Skipped);
+        }
+        else
+        {
+            Assert.Empty(pass.Visits);
+            Assert.Null(pass.Repeated);
+            Assert.NotNull(input.DirectEntries);
+            Assert.Equal(0, input.Skipped);
+            Assert.Equal(input.Calls.Select(c => c.Before.Length == 32 ? 0x02FE6C : 0x01CBA9),
+                input.DirectEntries);
+        }
         int clocks = input.Other;
         foreach (var call in input.Calls)
         {

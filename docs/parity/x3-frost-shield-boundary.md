@@ -1648,3 +1648,26 @@ other actors and any unsupported modes remain measured.
 | Frost 2910 | 4,598 | 31,544 |
 | Frost 3984 | 4,598 | 39,512 |
 | Frost 4354 | 2,914 | 30,744 |
+
+### Recovery passes with no full dispatch mask
+
+The continuous projection has 5,482 task prefixes. A regular mask
+links two palette programs and the idle platform on 5,440 of them,
+accounting for 18,380,730 clocks. The five recovery intervals include
+37 tasks without a camera pass and five release tasks. Requiring the
+entire wrapper list lost the isolated services on those 42 inputs.
+
+The exporter now accepts the ordered direct entries when all the
+bodies and their nested intervals returned. These stopped walks have
+no mask. The other admission work stays measured. A missing return,
+incomplete set of links or a nested call in place of the direct entry
+leaves that interval measured too.
+
+A separate check against the recorded dispatch intervals recovers
+84 palette calls and five platform calls totaling 96,394 clocks.
+On 763 through 767 the palette programs advance or wait during
+recovery. The platform resumes at 768. The independent 25 sampled
+visits agree with the continuous sweep records. When comparing
+the full pre-list WRAM projections, the stack bytes at `$02FC`
+and `$02FD` differ on 25 and 12 samples respectively. This check
+does not substitute one stack for the other.
