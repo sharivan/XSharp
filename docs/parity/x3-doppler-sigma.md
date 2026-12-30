@@ -166,3 +166,29 @@ memory texture. It does not compare a frame captured from the emulator.
 Check window masking, the first visible scanline and the transfer
 latency against a normal-speed display capture. A package without the
 optional resource skips the overlay and supplies no contact rectangle.
+
+## Wait and rising surface in the original
+
+The [CPU controls](../../tools/parity/test_x3_sigma_rise.py) enter
+`$39:C1A1` and `$07:F71E`. The first word of each 64-byte enemy record
+must be zero. An occupied pool prevents the first `$2E` request. With
+just one record available, the main body starts alone. It does not
+retry the second allocation after an update frees a slot.
+
+Both records follow the effective left bound plus 128. The first starts
+444 pixels below the effective top and moves up one pixel on each of
+248 visits. This includes the final decrement, even if the bound has
+moved. Only the next visit follows the effective top plus 196. The other
+record follows top plus 240. The two active records separately schedule
+retirement at player X 2304 and release on the following visit.
+
+The contact control runs the player at `$04:8000` with the floor flag
+supplied. After the face requests a wait, the grounded action is
+`$041E` and the airborne action is `$021E`. Four player visits leave all
+16 HP. At that point the test introduces the **visible** first surface
+at a controlled overlap. Its `$04:CB31` scan reaches `$04:CD6A`, sets
+HP to 15 with the high marker and requests `$8E`. On the next player
+visit the wait latch clears, the action becomes `$020E` and vertical
+speed becomes `$0200` in the original upward-positive convention.
+These are isolated input and contact checks. The stage still needs
+both actors, their visual registration and an end-to-end ascent.

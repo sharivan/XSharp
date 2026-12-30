@@ -1,0 +1,105 @@
+"""X3 USA. The $20 event's two $2E requests and the $60 wait handoff.
+
+Run the actor entries, then test a fixed camera and explicit contact.
+The CPU receives floor state as input. No map traversal or PPU timing.
+"""
+import os
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from annotated_routines import load_game
+from native_probe import Probe
+from test_x3_boss_defeat import player_visit
+from test_x3_sigma_pursuit import pursuit, visit
+
+
+FIRST, SECOND = 0x0D18, 0x0D58
+
+
+def request(image, free=2):
+    p = Probe(image, d=0x1D18, db=6)
+    for a, v in ((0x1E5D, 1792), (0x1E60, 2560), (0x1E66, 1792), (0x1E6A, 2560),
+                 (0x09DD, 1856), (0x09E0, 2743), (0x09F8, 0xB404)):
+        p.put(a, v, 2)
+    p.put(0x09FF, 16)
+    for d in range(FIRST + free*64, 0x10D8, 64):
+        p.put(d + 1, 2)
+    p.run(0x39C1A1)
+    return p
+
+
+def actor(p, slot):
+    p.d = slot
+    p.run(0x07F71E, limit=2000)
+    return (p.byte(slot + 1), p.word(slot + 5), p.word(slot + 8), p.word(slot + 52))
+
+
+@unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X3"), "Requires the X3 USA image")
+class SigmaRise(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.image = load_game("X3")
+
+    def test_two_separate_word_allocations_and_no_retry_from_running_body(self):
+        p = request(self.image, free=0)
+        self.assertEqual((p.word(FIRST), p.byte(FIRST + 10)), (0x0200, 0))
+        p = request(self.image, free=1)
+        self.assertEqual((p.word(FIRST), p.word(FIRST + 10)), (1, 0x002E))
+        self.assertEqual(actor(p, FIRST), (2, 1920, 3004, 248))
+        self.assertEqual(p.word(SECOND), 0x0200)
+        p.put(SECOND, 0, 2)
+        self.assertEqual(actor(p, FIRST), (2, 1920, 3003, 247))
+        self.assertEqual(p.word(SECOND), 0)
+        p = request(self.image)
+        self.assertEqual(actor(p, FIRST), (2, 1920, 3004, 248))
+        self.assertEqual((p.word(SECOND), p.word(SECOND + 10)), (1, 0x012E))
+        self.assertEqual(actor(p, SECOND), (2, 1920, 2800, 0))
+        self.assertEqual((p.word(FIRST+32), p.word(SECOND+32)), (0xC459, 0xC459))
+
+    def test_previous_height_is_used_on_the_last_decrement_then_effective_bounds_take_over(self):
+        p = request(self.image)
+        actor(p, FIRST)
+        actor(p, SECOND)
+        for i in range(1, 249):
+            p.put(0x1E6A, 2560-i, 2)
+            p.put(0x1E66, 1792+i, 2)
+            self.assertEqual(actor(p, FIRST), (2, 1920+i, 3004-i, 248-i))
+        self.assertEqual(actor(p, FIRST), (2, 2168, 2508, 0))
+        self.assertEqual(actor(p, SECOND), (2, 2168, 2552, 0))
+        p.put(0x09DD, 2303, 2)
+        self.assertEqual([actor(p, d)[0] for d in (FIRST, SECOND)], [2, 2])
+        p.put(0x09DD, 2304, 2)
+        self.assertEqual([actor(p, d)[0] for d in (FIRST, SECOND)], [4, 4])
+        for d in (FIRST, SECOND):
+            actor(p, d)
+            self.assertEqual(p.word(d), 0)
+
+    def test_wait_persists_until_a_separate_surface_hit_then_recoil_consumes_it(self):
+        for grounded in (True, False):
+            p = pursuit(self.image)
+            for a, v in ((0x09D8, 0x0201), (0x09D6, 0x8A95), (0x0A37, 0xFA80), (0x09F2, 0x0100)):
+                p.put(a, v, 2)
+            for a, v in ((0x09F6, 64), (0xD2, 4), (0x1FB2, 1)):
+                p.put(a, v)
+            self.assertEqual(visit(p, 16, (1920, 1992))[-1], 1)
+            for _ in range(4):
+                self.assertEqual(player_visit(p, grounded=grounded), 0x041E if grounded else 0x021E)
+            self.assertEqual((p.byte(0x09FF), p.byte(0x0A46), p.word(0x09F4)),
+                             (16, 128, 0 if grounded else 0xFF40))
+            # The running surface is already visible (+0E). Put X on
+            # it in both cases and execute the real $04:CB31 scan.
+            for k, v in ((0, 0x0201), (10, 0x002E), (14, 1), (17, 0x30), (32, 0xC459), (38, 0x0101)):
+                p.put(SECOND + k, v, 2)
+            p.put(0x1E66, 1792, 2)
+            p.put(0x1E6A, 1992-196, 2)
+            actor(p, SECOND)
+            self.assertIn(0x04CD6A, p.trace)
+            self.assertEqual((p.byte(0x09FF), p.byte(0x0A46), p.byte(0x0A7B)), (0x8F, 128, 0x8E))
+            self.assertEqual(player_visit(p, grounded=grounded), 0x020E)
+            self.assertEqual((p.byte(0x0A46), p.word(0x09F4)), (0, 0x0200))
+
+
+if __name__ == "__main__":
+    unittest.main()
