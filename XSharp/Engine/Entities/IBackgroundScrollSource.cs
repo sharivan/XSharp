@@ -4,6 +4,8 @@ namespace XSharp.Engine.Entities;
 
 public interface IBackgroundScrollSource
 {
+    /// <summary>Return true when a scripted tilemap replaces the stage map in this pass.</summary>
+    bool TryDrawBackground(int layer) => false;
     bool ControlsBackground { get; }
     bool BackgroundVisible => true;
     bool UpperBackgroundOverTerrain => false;

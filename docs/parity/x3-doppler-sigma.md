@@ -191,4 +191,33 @@ HP to 15 with the high marker and requests `$8E`. On the next player
 visit the wait latch clears, the action becomes `$020E` and vertical
 speed becomes `$0200` in the original upward-positive convention.
 These are isolated input and contact checks. The stage still needs
-both actors, their visual registration and an end-to-end ascent.
+both collision actors and an end-to-end ascent.
+
+## Rising BG2 after Kaiser
+
+On admission, event `$20` writes `$5A` to BG2SC. It selects two
+vertically stacked 32 × 32 screens at VRAM word `$5800`. The request
+at `$39:C18D` sets `$F2` to `$90`. The
+[original worker test](../../tools/parity/test_x3_sigma_rise.py)
+checks the dispatch, then runs the two decompressions separately,
+assuming no later write has replaced the selector.
+
+| Input | Range | Use |
+| --- | --- | --- |
+| Stage 13, resource `$7C` | `$11E..$12A` | Thirteen resident 4bpp tiles |
+| Resource `$75` | Rows 0 through 52 | Empty, including the high-priority zero tiles in row 52 |
+| Resource `$75` | Rows 53 through 63 | BG2 high priority, CGRAM row 7 |
+
+The [render pass](../../XSharp/Engine/X3AscentScenery.cs) replaces the
+room grid while the event controls the background. It uses the stage
+palette and draws the occupied rows after the lower object pass and
+before upper foreground tiles. Screen Y of the strip is
+`53 × 8 − 1 − scrollY`. At scroll 200 the first row of the strip is
+at 223, still transparent. Once scroll stops at 247, the first opaque
+pixels are at 181. A 256-pixel horizontal period repeats across the seam.
+
+The [packaged scene check](../../XSharp.Tests/DopplerSurfaceStageTests.cs)
+tests both passes, the visibility switch, the wrap at X 1810 and all
+22,528 indices in the 256 × 88 strip. This is a texture check against
+the decoded data. Display latency, the palette over time and final
+compositing still require a normal-speed capture.

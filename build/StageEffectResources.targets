@@ -581,6 +581,22 @@
                 data.Write(rom, offset(directory), 8);
                 data.Write(rom, offset(0x08E02C), 0xE577 - 0xE02C);
             }
+            else if (Game == "DopplerRise")
+            {
+                // Event $20 requests selector $90. Reuse the thirteen
+                // stage 13 tiles immediately before the Kaiser cells.
+                int room = 0x060000 | word(0x06F3C3 + 4 + 2 * 13);
+                var graphics = new byte[word(room + 1)];
+                decompress(offset(pointer(0x06F732 + 5 * rom[offset(room)])), graphics);
+                int firstTile = ((word(room + 3) & 0x7FFF) - 0x1000) / 16;
+                int map = 0x060000 | word(0x06F3C3 + 0x90);
+                if (word(map + 1) != 4096 || word(map + 3) != 0xD800)
+                    throw new InvalidDataException("Unexpected rising BG2 transfer.");
+                var pages = new byte[4096];
+                decompress(offset(pointer(0x06F732 + 5 * rom[offset(map)])), pages);
+                data.Write(graphics, (0x11E - firstTile) * 32, 13 * 32);
+                data.Write(pages, 0, pages.Length);
+            }
             else if (Game == "DopplerHatch")
             {
                 // X3 stage $0D, object set 1. The floor panel uses the
@@ -2040,6 +2056,7 @@
                 : Game == "DopplerSigma" ? "779DA69DEF0F105B70ACD7F0F934B12B6A8AEB0A570BB5B89B6CAC72B5A201A6"
                 : Game == "DopplerKaiser" ? "1738F1960D5FC75C33773722F7C1CE59A76080E3C3DA50F726505DA5A9D1EC1A"
                 : Game == "DopplerVirus" ? "E9351FBBA2AE6B8BD6EE6C27F681FD68B996FC53A1BE259E5FC55AED60473247"
+                : Game == "DopplerRise" ? "0376D382D32522CD5DCEA28E32D09986DE0FF9741C1E35C7BF5C3CF451FD1A26"
                 : Game == "DopplerHatch" ? "4D9FF0E7460013CCF2C8348D505E562A53C2547F65F879DF95EA284CC79BEC6F"
                 : Game == "DopplerEscape" ? "6A246AADFBBF34D79A1477B7BDD677100FCADB37F6172859762027F715805B46"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
@@ -2126,7 +2143,7 @@
     <StageEffectGame Update="ThunderSlimer;ThunderSlimerPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="LaunchWhirlpool" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerVirus;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerVirus;DopplerRise;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />

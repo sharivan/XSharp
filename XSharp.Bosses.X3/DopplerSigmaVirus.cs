@@ -281,14 +281,16 @@ public sealed class DopplerSigmaAscent : Sprite, IMovieActorState, IBackgroundSc
     public bool ControlsBackground => Alive && !MarkedToRemove;
     public Vector BackgroundCameraPosition => Control.Background;
     public bool RepeatHorizontally => false;
+    public bool UpperBackgroundOverActors => true;
+    public bool TryDrawBackground(int layer) => Engine.DrawX3Rise(layer, Control.Background);
     object IMovieActorState.DescribeMovieActor() => new
     {
         pool = "events", dispatch = 0x20, Control.Action, Control.Step, Control.Timer,
         Control.Top, Control.Bottom, Control.Background
     };
 
-    [Precache]
-    internal static void Precache() { }
+    [Precache(PerLevel = true)]
+    internal static void Precache() => Engine.PrepareX3Rise();
 
     internal static bool TryEnter()
     {

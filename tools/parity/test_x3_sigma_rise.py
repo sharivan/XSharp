@@ -3,7 +3,9 @@
 Run the actor entries, then test a fixed camera and explicit contact.
 The CPU receives floor state as input. No map traversal or PPU timing.
 """
+from hashlib import sha256
 import os
+from struct import unpack
 from pathlib import Path
 import sys
 import unittest
@@ -11,6 +13,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
 from native_probe import Probe
+from native_resource_streams import probe as decompress
 from test_x3_boss_defeat import player_visit
 from test_x3_sigma_pursuit import pursuit, visit
 
@@ -41,6 +44,35 @@ class SigmaRise(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = load_game("X3")
+
+    def test_event_replaces_both_bg2_pages_with_the_high_priority_surface(self):
+        p = Probe(self.image, d=0x1D18, db=6)
+        p.put(0x1D18, 1)
+        p.put(0x1D22, 0x20)
+        p.run(0x39C0CB, limit=3000)
+        self.assertIn((0x062108, 0x5A), p.writes)
+        self.assertEqual((p.byte(0xF2), p.byte(0xC1), p.byte(0xC2)), (0x90, 0x13, 0x13))
+        self.assertEqual((p.byte(0x1D19), p.byte(0x1D1B), p.byte(FIRST+10)), (2, 248, 0x2E))
+
+        # Inspect the requests with a stable selector, then run the
+        # resource worker independently. No NMI or DMA time is inferred.
+        def staged(selector, record):
+            pointer = 0x060000 | p.word(0x06F3C3 + selector)
+            index, length, target = p.byte(pointer), p.word(pointer+1), p.word(pointer+3)
+            self.assertEqual((index, length, target, p.byte(pointer+5)), (*record, 0xFF))
+            worker, _ = decompress("X3", self.image, index)
+            self.assertEqual(worker.x, length)
+            return bytes(worker.byte(0x7F0000+j) for j in range(length))
+
+        graphics = staged(4+2*13, (0x7C, 0x4D40, 0x9100))
+        pages = staged(p.byte(0xF2), (0x75, 4096, 0xD800))
+        cells = unpack("<2048H", pages)
+        self.assertEqual(cells[:53*32], (0,) * (52*32) + (0x2000,) * 32)
+        self.assertEqual({word >> 10 for word in cells[53*32:]}, {0x0F})
+        self.assertEqual({word & 1023 for word in cells[53*32:]}, set(range(0x11E, 0x12B)))
+        body = graphics[(0x11E-16)*32:(0x12B-16)*32] + pages
+        self.assertEqual(sha256(body).hexdigest().upper(),
+                         "0376D382D32522CD5DCEA28E32D09986DE0FF9741C1E35C7BF5C3CF451FD1A26")
 
     def test_two_separate_word_allocations_and_no_retry_from_running_body(self):
         p = request(self.image, free=0)
