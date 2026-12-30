@@ -19,6 +19,10 @@ public sealed partial class LevelPackage
     }
 
     internal IReadOnlyList<X2Room>? X2RematchRooms { get; private set; }
+    /// <summary>The entrance and the hub are restart points. The other
+    /// eight native selectors belong to the pads inside the stage.</summary>
+    public bool HasX2RematchHub { get; private set; }
+
     private byte[]? x2MapRow;
 
     // The first exporter counted type-two checkpoints but missed every
@@ -26,13 +30,11 @@ public sealed partial class LevelPackage
     private void BindX2RematchRooms()
     {
         if (Game != OriginalGame.X2 || Stage != 12 || !NativeControllersEnabled ||
-            DefaultResources != default || resourceIndex.Count != 1 ||
-            !resourceIndex.TryGetValue(default, out var path) || path != null ||
             !Entries.TryGetValue("level.json", out var level) ||
             !level.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() != "X2/12" ||
             !level.TryGetProperty("sourceSha1", out var sha) || sha.ValueKind != JsonValueKind.String ||
             !StagePaletteWriteMasks.IsSupported(Game, sha.GetString()) ||
-            !Entries.TryGetValue("checkpoints/checkpoints.json", out var points) || points.GetArrayLength() != 1 ||
+            !Entries.TryGetValue("checkpoints/checkpoints.json", out var points) || points.GetArrayLength() is not (1 or 10) ||
             !points[0].TryGetProperty("nativeRecord", out var record) || record.ValueKind != JsonValueKind.String ||
             !Entries.TryGetValue("events/native.json", out var events) || events.ValueKind != JsonValueKind.Array ||
             !Entries.ContainsKey("palettes/ForegroundPalette.json") || !Entries.ContainsKey("palettes/BackgroundPalette.json"))
@@ -45,6 +47,19 @@ public sealed partial class LevelPackage
         var pads = events.EnumerateArray().Where(e => Number(e, "type") == 1 && Number(e, "id") == 0x40)
             .Select(e => Number(e, "subtype")).Order();
         if (!pads.SequenceEqual(Enumerable.Range(1, 9))) return;
+
+        if (points.GetArrayLength() == 10)
+        {
+            // New exports store the full native directory explicitly.
+            HasX2RematchHub = points.EnumerateArray().Select(p => Number(p, "id"))
+                .SequenceEqual(Enumerable.Range(0, 10)) &&
+                points.EnumerateArray().All(p => p.TryGetProperty("nativeRecord", out _));
+            return;
+        }
+
+        if (DefaultResources != default || resourceIndex.Count != 1 ||
+            !resourceIndex.TryGetValue(default, out var path) || path != null)
+            return;
 
         using var input = typeof(LevelPackage).Assembly.GetManifestResourceStream("Levels/X2/RematchRooms.bin");
         const int size = 31, count = 10;
@@ -66,6 +81,7 @@ public sealed partial class LevelPackage
             resourceIndex.TryAdd(resources, null);
         }
         X2RematchRooms = rooms;
+        HasX2RematchHub = true;
         x2MapRow = data[(size * count)..];
     }
 

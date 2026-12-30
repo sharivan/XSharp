@@ -50,6 +50,10 @@ internal sealed class SandboxLevelCatalog
                 throw new InvalidDataException("Invalid checkpoint count in the level catalog.");
             path = NativeStageFiles.Resolve(path);
             if (!File.Exists(path) || Find(path) != null) continue;
+            // A legacy catalog lists just the entrance. A fresh export
+            // includes internal destinations that cannot start a life.
+            if (game == OriginalGame.X2 && stage == 12 && LevelPackage.Read(path).HasX2RematchHub)
+                checkpoints = 2;
             bool hasAlternate = entry.TryGetProperty("alternate", out var alternate);
             var level = new SandboxLevel(game, stage, path, System.Math.Max(1, checkpoints), DisplayName(entry, stage),
                 hasAlternate ? StageVariant.Original : StageVariant.Automatic);
@@ -94,7 +98,7 @@ internal sealed class SandboxLevelCatalog
         var package = LevelPackage.Read(path);
         int checkpoints = package.Entries.TryGetValue("checkpoints/checkpoints.json", out var entries)
             ? System.Math.Max(1, entries.GetArrayLength()) : 1;
-        var level = new SandboxLevel(package.Game, package.Stage, path, checkpoints,
+        var level = new SandboxLevel(package.Game, package.Stage, path, package.HasX2RematchHub ? 2 : checkpoints,
             $"Stage {package.Stage:D2} - {Path.GetFileNameWithoutExtension(path)}");
         levels.Add(level);
         return level;
