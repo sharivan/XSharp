@@ -1,4 +1,5 @@
 using System;
+using XSharp.Gameplay;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
@@ -164,14 +165,7 @@ public sealed class X3FrostShieldControl
                 break;
             case 2:
                 if (variant != 0 && (input.GlobalFrame & 7) == 0) BubbleRequested = true;
-                if (++timer == 8)
-                {
-                    timer = 0;
-                    if ((input.Dpad & 8) != 0) vy = unchecked((short)(vy + 256));
-                    else if ((input.Dpad & 4) != 0) vy = unchecked((short)(vy - 256));
-                    else vy = (short)(vy & 255);
-                }
-                else vy = (short)(vy & 255);
+                X3FrostSteering.Advance(ref timer, ref vy, input.Dpad);
                 animation.Advance();
                 Move(true);
                 if (right ? vx > limit : vx < limit) vx = limit;

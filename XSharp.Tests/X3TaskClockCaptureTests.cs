@@ -36,7 +36,14 @@ public sealed class X3TaskClockCaptureTests
 
     private sealed record TransferCall(X3PoseTransfer Before, X3PoseTransfer After);
 
-    private sealed record DisplayInput(ChargeCall[] Palette, FrameCall[] Ticks, TransferCall[] Transfers, int Other);
+    private sealed record RequestCall(X3PlayerPoseGate Before, bool Requested);
+
+    private sealed record SteeringCall(X3FrostFlightClock Before, byte Timer, short Speed);
+
+    private sealed record FlickerCall(X3EffectDisplayGate Before, bool Submitted);
+
+    private sealed record DisplayInput(ChargeCall[] Palette, FrameCall[] Ticks, TransferCall[] Transfers, int Other,
+        RequestCall[]? Requests = null, SteeringCall[]? Steering = null, FlickerCall[]? Flicker = null);
 
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null, DisplayInput? Display = null);
 
@@ -77,6 +84,21 @@ public sealed class X3TaskClockCaptureTests
     private static int DisplayWork(DisplayInput display, byte[] image)
     {
         int clocks = display.Other;
+        foreach (var call in display.Requests ?? [])
+        {
+            Assert.Equal(call.Requested, call.Before.Requested);
+            clocks += call.Before.CpuMasterCycles;
+        }
+        foreach (var call in display.Steering ?? [])
+        {
+            Assert.Equal((call.Timer, call.Speed), call.Before.Advance(out int work));
+            clocks += work;
+        }
+        foreach (var call in display.Flicker ?? [])
+        {
+            Assert.Equal(call.Submitted, call.Before.Submitted);
+            clocks += call.Before.CpuMasterCycles;
+        }
         foreach (var call in display.Palette)
         {
             var visit = call.Before.Advance();

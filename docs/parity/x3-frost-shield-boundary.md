@@ -1002,3 +1002,54 @@ contents. The long control still uses the measured prefix.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ChargePaletteClock|FullyQualifiedName~X3ActorDisplayClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Player pose request, shield steering and alternating effects
+
+The same 41 isolated tasks contain 41 player pose requests, nine flight
+steering checks and 245 alternating effect branches. All four focused
+clock comparisons failed after removing these intervals from the
+measured work and before adding their high-level models. The new
+inputs are optional for older private controls.
+
+* `$04:8090` compares the low table byte first, then the pose without
+  its pending bit. The gate costs 144 on a changed table, 174 on a
+  retained pose, and 230 on a changed pose in the same table. Include
+  the call here and the transfer body only in the existing service.
+* `$01:A7BF` tests for equality with eight after incrementing the
+  one-byte timer. Without a pulse, the vertical speed loses its high
+  byte. On a pulse, up wins over down and the low byte survives.
+  The unaligned paths cost 164 while waiting, 272 for up, 282 for
+  down and 284 for neutral. The game and the clock share only this
+  steering rule. The game has no dependency on measured time.
+* `$02:FDE1` uses the incremented timer and the alternate selector.
+  With an unaligned direct page the two branches cost 162 and 160
+  on an even pair, 144 and 156 on an odd pair. Include the final jump
+  or return here and leave the visibility routine outside the gate.
+
+| Input | Steering | Alternating effects | Three gates | Still measured |
+| --- | ---: | ---: | ---: | ---: |
+| Frost 722 | 1 | 8 | 1,538 | 84,218 |
+| Frost 732 | 1 | 8 | 1,538 | 86,920 |
+| Frost 733 | 1 | 8 | 1,802 | 86,920 |
+| Frost 735 | 1 | 8 | 1,538 | 86,920 |
+| Frost 789 | 0 | 13 | 2,168 | 151,974 |
+| Frost 827 | 0 | 8 | 1,518 | 101,602 |
+| Frost 2904 | 0 | 2 | 496 | 148,244 |
+| Frost 3984 | 0 | 4 | 774 | 139,646 |
+| Frost 4354 | 0 | 8 | 1,374 | 110,236 |
+| Catfish Begin 537 | 0 | 0 | 174 | 75,336 |
+| Catfish Climb 154 | 0 | 0 | 174 | 127,136 |
+
+The increase from 210,800 to 278,306 clocks in the front of the task
+from 732 to 733 is now accounted for. Camera strips add 55,832,
+the charge palette 5,880, animation ticks 2,404, two pose records
+3,126, the request 56, the neutral pulse 120 and four alternating
+pairs 88. The 735 control takes 210,866. All three inputs leave the
+same 86,920 clocks measured. These are checks of the differential,
+with measured work still required to schedule the 734 return and the
+later interruptions. They do not certify the complete scene.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorDispatchClock|FullyQualifiedName~X3FrostShieldTests|FullyQualifiedName~X3TaskClockCapture'
+```

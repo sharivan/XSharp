@@ -65,11 +65,23 @@ class DisplayTrace:
     def observe(self, p, index, pc):
         if self.calls is None:
             return
-        if pc in (0x04AF13, 0x04B94A, 0x04BCA2, 0x04BC95):
+        if pc in (0x04AF13, 0x04B94A, 0x04BCA2, 0x04BC95, 0x048090, 0x01A7BF, 0x02FDE1):
             if self.active or p.d > 0x1FCD:
                 self.calls = None
                 return
-            if pc == 0x04AF13:
+            if pc == 0x048090:
+                require(p.d == 0x09D8, "Pose request outside player dispatch")
+                gate = dict(Table=p.byte(p.d+0x31), SavedTable=p.byte(p.d+0xB3),
+                            Pose=p.byte(p.d+0x17), SavedPose=p.byte(p.d+0xA4))
+                self.active = index, "Requests", dict(Before=gate)
+            elif pc == 0x01A7BF:
+                gate = dict(Page=p.d, Timer=p.byte(p.d+0x3A), Pad=p.byte(0xA0F),
+                            Speed=unpack_from("<h", memory(p, p.d+0x1C, 2))[0])
+                self.active = index, "Steering", dict(Before=gate)
+            elif pc == 0x02FDE1:
+                gate = dict(Page=p.d, Alternate=p.byte(p.d+0x0B), Counter=p.byte(p.d+0x10))
+                self.active = index, "Flicker", dict(Before=gate)
+            elif pc == 0x04AF13:
                 if p.d != 0x09D8 or p.db != 6 or p.p & 0x30 != 0x30:
                     self.calls = None
                     return
@@ -84,7 +96,18 @@ class DisplayTrace:
                 self.active = index, "Transfers", dict(Before=self.transfer(p, pc == 0x04BC95))
         elif self.active:
             start, kind, call = self.active
-            if kind == "Palette":
+            stop = index + 1
+            if kind == "Requests" and pc in (0x04809E, 0x0480A2):
+                # Charge the JSL here. Its body has its own transfer entry.
+                call.update(Requested=pc == 0x04809E)
+                if not call["Requested"]:
+                    stop = index
+            elif kind == "Steering" and pc == 0x01A7DE:
+                stop = index
+                call.update(Timer=p.byte(p.d+0x3A), Speed=unpack_from("<h", memory(p, p.d+0x1C, 2))[0])
+            elif kind == "Flicker" and pc in (0x02FDEE, 0x02FDF2):
+                call.update(Submitted=pc == 0x02FDEE)
+            elif kind == "Palette":
                 if pc == 0x04AF23:
                     call["Copied"] = p.x
                 if pc == 0x01802B:
@@ -98,13 +121,13 @@ class DisplayTrace:
                 call.update(After=self.transfer(p, call["Before"]["Alternate"]))
             else:
                 return
-            self.calls.append((start, index+1, kind, call))
+            self.calls.append((start, stop, kind, call))
             self.active = None
 
     def project(self, windows, clocks, other):
         if not self.calls or self.active:
             return None
-        result = dict(Palette=[], Ticks=[], Transfers=[])
+        result = dict(Palette=[], Ticks=[], Transfers=[], Requests=[], Steering=[], Flicker=[])
         for start, stop, kind, call in self.calls:
             if not any(a <= start and stop <= b for a, b in windows):
                 return None
@@ -127,7 +150,8 @@ class CameraTrace(PlayerTrace):
     def append(self, address):
         p = self.cpu
         if address in (0x04AF13, 0x04B94A, 0x04BCA2, 0x04BC95, 0x04AF23, 0x01802B,
-                       0x04AF66, 0x04B9B1, 0x04BC94, 0x04BD4E):
+                       0x04AF66, 0x04B9B1, 0x04BC94, 0x04BD4E, 0x048090, 0x04809E,
+                       0x0480A2, 0x01A7BF, 0x01A7DE, 0x02FDE1, 0x02FDEE, 0x02FDF2):
             self.display.observe(p, len(self), address)
         if address == 0xDFC6:
             require(self.camera is None and not p.byte(0x1F2B), "Repeated or gated primary camera")
