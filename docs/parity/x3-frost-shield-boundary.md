@@ -1803,3 +1803,33 @@ The [synthetic tests](../../tools/parity/test_x3_commander_work.py) cover
 an unavailable rotor, a recycled owner, reordered services, a nonzero
 second header byte and allocation failure. This projection is limited
 to the reviewed branches and cannot certify the complete movie.
+
+## Vehicle and scroll work inside the sweep
+
+The player trace can stop part way through the object sweep. The
+[projection](../../tools/parity/x3_task_work.py) counts the instructions
+between each JSR and its return site only if the whole callee fits in
+one of the selected intervals. The calls themselves belong to the
+walker. An interrupted call, an occupied vehicle and an unknown anchor
+remain in the measured remainder. Older exports without this breakdown
+keep their previous total.
+
+| Call site | Callee | Observed state | Complete calls | Master clocks per call |
+| --- | --- | --- | ---: | ---: |
+| `$00:D980` | `$00:DA3B` | `$0CC8 = 0` | 5,445 | 96 |
+| `$00:DA10` | `$00:DD27` | `$1F42 = 0` | 5,445 | 148 |
+
+Two independent trace passes agree across all 5,482 inputs. There are
+5,440 with both services, five with only the first, five with only the
+second and 32 with neither. The 25 pilot checks overlap the series and
+are excluded from that count. [Managed reconstruction](../../XSharp.Tests/X3TaskClockCaptureTests.Services.cs)
+adds back 1,328,580 clocks in all, preserving every previous total.
+At 732, 733 and 735 the remaining work falls from 12,866 to 12,622.
+At 789 it falls from 24,094 to 23,850. These measurements do not resolve
+the complete scheduling difference.
+
+The [controlled calls](../../tools/parity/test_x3_sweep_projection.py)
+also cover a live anchor. With owner `$1098`, the routine reads the
+reference and camera, stores the wrapped background position
+`($FFD3, $0017)`, and clears `$1F42` in 568 clocks. This input is a
+separate control. The continuous export never takes the nonzero path.

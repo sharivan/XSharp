@@ -13,9 +13,9 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record CommanderInput(CommanderCall[] Calls, int Skipped, int Other, int[]? DirectEntries = null);
 
-    private static int CommanderWork(SweepInput pass, int other)
+    private static int CommanderWork(SweepInput pass, int other, int clocks)
     {
-        if (pass.Commanders is not { } input) return other;
+        if (pass.Commanders is not { } input) return clocks;
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
         if (pass.Wrappers is { } wrappers)
@@ -32,7 +32,7 @@ public sealed partial class X3TaskClockCaptureTests
             Assert.Equal(Enumerable.Repeat(0x07995D, input.Calls.Length), input.DirectEntries);
         }
 
-        int clocks = input.Other;
+        Assert.Equal(input.Other, clocks);
         foreach (var call in input.Calls) clocks += CheckCommander(pass, call);
         Assert.Equal(other, clocks);
         return clocks;

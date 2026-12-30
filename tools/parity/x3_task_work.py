@@ -1049,6 +1049,55 @@ class EarthCommanderTrace:
         return None
 
 
+class SweepServiceTrace:
+    """The vehicle dispatch and camera anchor, inside the sweep's JSRs."""
+
+    EMPTY = (0xDA3B, 0xDA3E, 0xDA4D)
+    IDLE = (0xDD27, 0xDD29, 0xDD2C, 0xDD4C, 0xDD4E)
+    APPLY = IDLE[:3] + (0xDD2E, 0xDD31, 0xDD34, 0xDD35, 0xDD38, 0xDD3B,
+                        0xDD3E, 0xDD3F, 0xDD42, 0xDD43, 0xDD46, 0xDD49) + IDLE[3:]
+
+    def __init__(self):
+        self.calls = []
+
+    def observe(self, trace, pc):
+        p = trace.cpu
+        if not trace:
+            return
+        if pc == 0xDA3B and trace[-1] == 0xD980:
+            state = p.byte(0x0CC8)
+            if state == 0 and p.p & 0x20:
+                self.calls.append((len(trace), self.EMPTY, 0xD983, "Vehicle", state))
+        elif pc == 0xDD27 and trace[-1] == 0xDA10:
+            page = p.word(0x1F42)
+            if page > 0x1FEA:
+                return
+            entry = dict(Owner=page)
+            if page:
+                entry.update(CameraX=p.word(0x1E5D), CameraY=p.word(0x1E60), X=p.word(page+5),
+                             Y=p.word(page+8), ReferenceX=p.word(page+18), ReferenceY=p.word(page+20))
+            self.calls.append((len(trace), self.APPLY if page else self.IDLE, 0xDA13, "Anchor", entry))
+        elif pc == 0xDA13 and self.calls:
+            start, path, _, name, entry = self.calls[-1]
+            if name == "Anchor" and entry["Owner"] and len(trace) == start + len(path):
+                entry.update(After=p.word(0x1F42), ScrollX=p.word(0x1E9D), ScrollY=p.word(0x1EA0))
+
+    def project(self, trace, windows, clocks, other):
+        result = {}
+        for start, path, back, name, entry in self.calls:
+            stop = start + len(path)
+            if (stop >= len(trace) or trace[stop] != back or tuple(trace[start:stop]) != path
+                    or not any(a <= start and stop <= b for a, b in windows)):
+                continue
+            if name in result:
+                return None
+            if name == "Anchor" and entry["Owner"] and "After" not in entry:
+                continue
+            result[name] = entry
+            other -= sum(clocks[start:stop])
+        return dict(result, Other=other) if result else None
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -1067,6 +1116,7 @@ class CameraTrace(PlayerTrace):
         self.rotor = RotorTrace()
         self.health_item = HealthItemTrace()
         self.commander = EarthCommanderTrace()
+        self.sweep_services = SweepServiceTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -1075,6 +1125,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address in (0xDA3B, 0xDD27, 0xDA13):
+            self.sweep_services.observe(self, address)
         if address == EarthCommanderTrace.ENTRY or self.commander.active:
             self.commander.observe(p, len(self), address, self[-1] if self else None)
         if address == HealthItemTrace.ENTRY or self.health_item.active:
@@ -1289,6 +1341,10 @@ class CameraTrace(PlayerTrace):
         commanders = self.commander.project(self, result, clocks, residual)
         if commanders:
             result["Commanders"] = commanders
+            residual = commanders["Other"]
+        services = self.sweep_services.project(self, windows, clocks, residual)
+        if services:
+            result["Services"] = services
         return result
 
     def player_post(self, result, clocks, other):
