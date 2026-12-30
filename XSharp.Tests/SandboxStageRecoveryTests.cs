@@ -258,6 +258,7 @@ public sealed class SandboxStageRecoveryTests
     [InlineData("Objects/X1/LaunchWhirlpool.bin")]
     [InlineData("Objects/X1/Airport.Programs.bin")]
     [InlineData("Objects/X1/ThunderSlimerPalette.bin")]
+    [InlineData("Objects/X2/X2DefeatEffects.bin")]
     [InlineData("Objects/X3/ShaftLift.bin")]
     [InlineData("Objects/X3/GravityWellPlatform.bin")]
     [InlineData("Objects/X3/CrawfishDebris.bin")]
@@ -267,6 +268,7 @@ public sealed class SandboxStageRecoveryTests
     {
         var registry = new EnemyContentRegistry();
         registry.RegisterModule(new XSharp.Objects.X1.X1ObjectsModule());
+        registry.RegisterModule(new XSharp.Bosses.X2.X2BossesModule());
         registry.RegisterModule(new X3EnemiesModule());
         using var profile = GetType().Assembly.GetManifestResourceStream(name);
         Assert.NotNull(profile);
