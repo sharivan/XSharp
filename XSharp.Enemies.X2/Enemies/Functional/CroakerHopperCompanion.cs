@@ -22,7 +22,7 @@ internal sealed class CroakerHopperCompanion : Enemy
     [XSharp.Serialization.NamedSnapshotOnly] private bool cameraExitPending;
     public override bool InitializeInCurrentUpdate => initializeOnAllocation;
     private Vector flightVelocity;
-    public override int ControllerPriority => ownsSlot ? CroakerHopper.SlotPriority(this) : 0;
+    public override int ControllerPriority => ownsSlot ? X2ActorDispatcher.SlotPriority(this) : 0;
     internal bool Descending { get; private set; }
     internal bool Returned => state == State.Returning;
     internal bool Orphaned => state == State.Orphaned;
