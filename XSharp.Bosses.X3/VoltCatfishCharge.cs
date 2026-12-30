@@ -44,6 +44,9 @@ public sealed class VoltCatfishCharge : Sprite
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        // $13:F216 copies bit 6 once. Both orbs share the same off-center
+        // cell, so mirror the complete drawing around the landing X.
+        Direction = owner.Target.Direction;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = KillOnOffscreen = false;
         CanGoOutOfMapBounds = true;
         Visible = Animating = false;
