@@ -11,9 +11,9 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record RotorInput(RotorCall[] Calls, int Skipped, int Other, int[]? DirectEntries = null);
 
-    private static int RotorWork(SweepInput pass, int other)
+    private static int RotorWork(SweepInput pass, int other, int clocks)
     {
-        if (pass.Rotor is not { } input) return other;
+        if (pass.Rotor is not { } input) return clocks;
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
         if (pass.Wrappers is { } wrappers)
@@ -31,7 +31,6 @@ public sealed partial class X3TaskClockCaptureTests
             Assert.Equal(input.Calls.Select(c => c.Before.Length == 32 ? 0x01F31C : 0x04EB26),
                 input.DirectEntries);
         }
-        int clocks = input.Other;
         foreach (var call in input.Calls)
         {
             byte[] before = call.Before, after = call.After;

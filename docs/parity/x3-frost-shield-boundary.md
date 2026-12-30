@@ -1734,3 +1734,42 @@ which issue fragments still use measured work. Remaining measured
 work is 17,120 at 732, 733 and 735, then 31,836 at 789, 24,634 at 827,
 29,338 at 2910 and 37,544 at 3984. Timing these calls does not
 verify ownership of every drawn piece, layer or palette.
+
+## Launched health, contact and release
+
+The first negative control uses the new floor result at `$01:D777`.
+It advances support one visit early. A large item first touching the
+floor still spends 1,802 clocks outside nested calls. The preceding
+floor bit selects another integration for 2,024 clocks. The first
+supported call initializes the animation and spends 3,298. Later
+ordinary calls spend 1,946. The small item adds 18 for dispatch on
+each of those paths. When the old timer falls below 60, decrement
+the blink byte before deciding whether to submit. Both visible and
+hidden visits can still probe terrain, test X and advance the pose.
+
+The launch visit at `$01:D6BD` following initialization assigns the
+upward impulse without moving. The apex preserves the fraction,
+changes phase and skips both terrain and the pair. The first 722
+control loses 2,380 clocks if initialization is omitted. Across the
+25 controls there are 18 item calls worth 33,626 clocks. The residual
+is 15,416 at 732, 733 and 735, then 29,420 at 789, 22,814 at 827,
+27,634 at 2910 and 37,544 at 3984.
+
+For the continuous check, match the item slot to its own lifetime,
+motion, draw, terrain, player pair and animation calls. The draw can
+precede a floor correction. Link it to the integrated position and
+use the corrected position for the pair. Capture `$09FF`, `$1FD2`,
+`$1FB7` and `$0A42` at entry. The private recomposition takes the
+actor's entry HP and the other inputs from the preceding projected
+memory. Verify changes against the later HP, reserve and action
+request, with the HP refresh bit masked. At release a saved dash
+uses `$04:D155`. The walk and jump paths through `$04:D15C` take
+106 additional clocks. These controls cover eight HP awards and
+fourteen units in the first tank, including the clipped unit at 3166.
+
+All 801 calls in the projection, including 42 without complete
+sweep masks, account for 1,448,592 clocks outside the nested services.
+The supported paths exclude placed items, lifetime rejection, ceiling
+collision, support loss, terminal blink, interrupted awards, exact
+reserve fill and subsequent tanks. This accounts for item timing
+within the projected inputs. It cannot establish full scene parity.

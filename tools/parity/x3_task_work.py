@@ -772,6 +772,144 @@ class RotorTrace:
         return None
 
 
+class HealthItemTrace:
+    """Link launched health calls to the services visited within their own JSL."""
+
+    ENTRY = 0x01D6BD
+
+    def __init__(self):
+        self.active = None
+        self.calls = []
+
+    def observe(self, p, index, address, previous):
+        if self.calls is None:
+            return
+        if address == self.ENTRY:
+            if self.active or previous is None or previous >= 0x10000 or p.d not in range(0x1518, 0x1818, 48):
+                self.calls = None
+                return
+            meters = dict(Health=p.byte(0x9FF) & 127, Capacity=p.byte(0x1FD2),
+                          Reserve=p.byte(0x1FB7), SavedAction=p.byte(0xA42))
+            self.active = previous+4, index, p.d, memory(p, p.d, 48), meters
+        elif self.active and address == self.active[0]:
+            _, start, page, before, meters = self.active
+            finish = dict(Health=p.byte(0x9FF) & 127, Reserve=p.byte(0x1FB7), Request=p.byte(0xA7B))
+            self.calls.append((start, index, page, before, memory(p, page, 48), meters, finish))
+            self.active = None
+
+    @staticmethod
+    def links(result, before, meters, spans):
+        active, routine, phase, mode = before[:4]
+        kind, timer, counter = before[11], before[38], before[39]
+        prior = before[43]
+        health, capacity, reserve = meters["Health"], meters["Capacity"], meters["Reserve"]
+        healing = routine == 2 and phase == 6 and mode in (2, 4)
+        if (before[10] != 2 or kind not in (0, 2) or prior not in (0, 4) or
+                not 0 < health <= capacity <= 32 or active != (129 if healing else 1)):
+            return None
+        links = {}
+        for _, _, name, ordinal in spans:
+            if name == "Window":
+                check = result["Visibility"]["Checks"][ordinal]
+                if not check["Inside"] or check["Entry"]["Kind"] not in (0, 4):
+                    return None
+                if not check["Entry"]["Kind"]:
+                    name = "Lifetime"
+            if name in links:
+                return None
+            links[name] = ordinal
+        order = list(links)
+        if (routine, phase, mode) == (0, 0, 0):
+            return links if order == ["Window"] else None
+        if routine == 4 and phase == 6 and mode in (0, 4):
+            return links if not order else None
+        if routine != 2 or order[:1] != ["Lifetime"]:
+            return None
+        if (phase, mode) == (0, 0):
+            return links if len(order) == 1 else None
+        if phase == 6 and len(order) == 1 and 1 <= timer <= 4:
+            if mode == 2 and 0 < counter <= (2 if kind else 8):
+                due = kind == 0 and health+1 == capacity or kind == 2 and health+1 < capacity
+                if timer > 1 or due:
+                    return links
+            if mode == 4 and timer == 4 and meters["SavedAction"] in (4, 6, 0x14):
+                return links
+            if mode == 6 and not kind:
+                return links
+            return None
+        speed = int.from_bytes(before[28:30], "little", signed=True)
+        if (phase, mode) == (0, 1) and 0 <= speed < 55:
+            return links if order[1:] == ["Move", "Window"] else None
+        if "Contact" not in links or "Pair" not in links:
+            return None
+        flags = result["Terrain"]["Contacts"][links["Contact"]]["Flags"]
+        hit = result["Collisions"]["Pairs"][links["Pair"]]["Result"]["Hit"]
+        if phase in (0, 2):
+            if mode != 1 or flags not in (0, 4) or order[1:] != ["Move", "Window", "Contact", "Pair"]:
+                return None
+            if phase == 0:
+                return links if speed >= 55 and not flags and not hit else None
+            if not 55-5*256 <= speed <= 0 or timer != 255 or prior and flags != 4:
+                return None
+            if not hit:
+                return links
+            if flags:
+                return None
+            if health < capacity:
+                return links if kind == 2 else None
+            return links if not kind and 0x80 <= reserve < 0x8E and reserve != 0x8C else None
+        if phase != 4 or mode > 1 or prior != 4 or flags != 4 or not 1 < timer <= 240:
+            return None
+        blink = timer < 60
+        draw = not blink or counter & 1
+        if blink and kind or not mode and (timer != 240 or hit):
+            return None
+        if hit and (not draw or blink and health < capacity):
+            return None
+        if hit and health == capacity and not 0x80 <= reserve < (0x8D if kind else 0x8C):
+            return None
+        expected = ["Contact"] + (["Window"] if draw else []) + ["Pair"] + ([] if hit else ["Tick"])
+        return links if order[1:] == expected else None
+
+    def project(self, trace, result, clocks, other):
+        if not self.calls or self.active:
+            return None
+        direct = {}
+        if "Wrappers" in result:
+            entries = [w["Entry"] for w in result["Wrappers"]["Calls"] if w["Entry"] == self.ENTRY]
+        else:
+            if result["Visits"] or any(not a or trace[a-1] >= 0x10000 for a, *_ in self.calls):
+                return None
+            entries = [pc for pc in trace if pc == self.ENTRY]
+            direct["DirectEntries"] = entries
+        if len(entries) != len(self.calls):
+            return None
+        groups = {}
+        if "Display" in result:
+            groups["Tick"] = [r for r in trace.display.calls if r[2] == "Ticks"]
+        if "Visibility" in result:
+            groups["Window"] = trace.visibility.calls
+        if "Collisions" in result:
+            groups["Pair"] = [r for r in trace.collisions.calls if r[2] == "Pairs"]
+        if "Motion" in result:
+            groups["Move"] = trace.motion.calls
+        if "Contacts" in result.get("Terrain", {}):
+            groups["Contact"] = trace.contacts
+        records = []
+        for start, end, page, before, after, meters, finish in self.calls:
+            spans = sorted((a, b, key, i) for key, group in groups.items()
+                           for i, (a, b, *_) in enumerate(group) if start <= a and b <= end)
+            links = self.links(result, before, meters, spans)
+            if links is None:
+                continue
+            other -= sum(clocks[start:end]) - sum(sum(clocks[a:b]) for a, b, _, _ in spans)
+            records.append(dict(Page=page, Before=b64encode(before).decode("ascii"),
+                                After=b64encode(after).decode("ascii"), Meters=meters, **finish, **links))
+        if records and (not direct or len(records) == len(self.calls)):
+            return dict(Calls=records, Skipped=len(self.calls)-len(records), Other=other, **direct)
+        return None
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -788,6 +926,7 @@ class CameraTrace(PlayerTrace):
         self.frost = FrostTrace()
         self.environment = EnvironmentTrace()
         self.rotor = RotorTrace()
+        self.health_item = HealthItemTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -796,6 +935,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address == HealthItemTrace.ENTRY or self.health_item.active:
+            self.health_item.observe(p, len(self), address, self[-1] if self else None)
         if address in RotorTrace.BODIES or self.rotor.active:
             self.rotor.observe(p, len(self), address)
         if address in EnvironmentTrace.BODIES or self.environment.active:
@@ -998,6 +1139,10 @@ class CameraTrace(PlayerTrace):
         parts = self.rotor.project(self, result, clocks, residual)
         if parts:
             result["Rotor"] = parts
+            residual = parts["Other"]
+        items = self.health_item.project(self, result, clocks, residual)
+        if items:
+            result["HealthItems"] = items
         return result
 
     def player_post(self, result, clocks, other):
