@@ -53,6 +53,29 @@ internal readonly record struct X2DiskBoyGuardWork(
         return Submit(clocks, pose, x, y, right, cameraX, cameraY);
     }
 
+    // $8D65 may expire into $8CC7 during the same owner visit. Supply the
+    // band selected by the existing controller when its single draw chose
+    // the hop. $8DFA loads velocity and pose, without invoking $D98D yet.
+    internal static X2DiskBoyGuardWork StartHop(ushort x, ushort y, bool right, bool visible,
+        ushort cameraX, ushort cameraY, byte previousTimer, byte band, ReadOnlySpan<byte> bank2F,
+        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons)
+    {
+        int dx = unchecked((short)((player.Motion.XRaw >> 8) - x));
+        if (previousTimer > 1 || band is < 1 or > 3 || System.Math.Abs(dx) >= 128 ||
+            unchecked((ushort)(x - cameraX + 64)) >= 384 || unchecked((ushort)(y - cameraY + 64)) >= 352)
+            throw new NotSupportedException("Expected a nearby Disk Boy choosing a hop.");
+
+        int clocks = 640 + (previousTimer == 1 ? 428 : 0);
+        // $8CF7 selects one of three branches. Only the left side
+        // takes the two's complement before comparing the distance.
+        clocks += (band switch { 1 => 1296, 2 => 1388, _ => 1356 }) - (dx < 0 ? 0 : 32);
+        clocks += 630;
+        var pose = X2ActorAnimationWork.Set(bank2F, 0x7D, 3, ref clocks);
+        var body = new X2ContactBox(x, y, -1, 2, 9, 16, right);
+        clocks += body.FlightMisses(visible, player, weapons) + 22;
+        return Submit(clocks, pose, x, y, right, cameraX, cameraY);
+    }
+
     // $8ECC..8EFE and $8FBA. The intact shield follows the owner.
     // $06:D5E1 offsets the receiver, not the animation origin.
     internal static X2DiskBoyGuardWork Follow(ushort x, ushort y, bool right, bool visible,

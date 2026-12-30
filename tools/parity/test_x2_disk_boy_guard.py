@@ -87,6 +87,42 @@ class DiskBoyGuard(unittest.TestCase):
                 for body, shield in (now, later):
                     self.assertEqual(visit(p), ([body], [shield]))
 
+    def test_a_hop_does_not_integrate_in_the_selection_pass(self):
+        # Exercise the intact guard and the fresh decision through the
+        # registered body call. The outer task clears $1F1E on its own.
+        for band, left, right, expired_left, expired_right in (
+            (1, 5364, 5332, 10118, 10172),
+            (2, 5456, 5424, 10210, 10264),
+            (3, 5424, 5392, 10178, 10232),
+        ):
+            for waiting in (False, True):
+                for x in (593, 847):
+                    with self.subTest(band=band, waiting=waiting, x=x):
+                        initial = (578 if x < 720 else 862) if waiting else x
+                        p = pair(self.image, player_x=initial)
+                        visit(p)
+                        if waiting:
+                            visit(p)
+                            p.put(BODY+53, 1)
+                        reset(p)
+                        p.put(PLAYER+5, x, 2)
+                        p.put(0x1F1E, int(band == 1))
+                        p.put(0x0A07, 8 if band == 2 else 0)
+                        p.put(0x09D6, 0x550D, 2)
+                        p.d = BODY
+                        p.run(0x058C1F, limit=5500)
+                        expected = (expired_left, expired_right) if waiting else (left, right)
+                        self.assertEqual(expected[x > 720], 62 + sum(clocks(p)) + 42)
+                        self.assertEqual((band, 0xFF0C), (p.byte(BODY+52), p.word(0x09D6)))
+                        self.assertEqual((0x0206, 896, 0x0507, 132, 0),
+                                         (p.word(BODY+2), p.word(BODY+8), p.word(BODY+28),
+                                          p.byte(BODY+23), p.byte(BODY+55)))
+                        p.trace.clear()
+                        p.d = SHIELD
+                        p.run(0x058E83, limit=500)
+                        self.assertEqual(798, 62 + sum(clocks(p)) + 42)
+                        self.assertEqual((149, 0, 1), (p.byte(SHIELD+23), p.byte(0xE9), p.byte(0xEA)))
+
 
 if __name__ == "__main__":
     unittest.main()

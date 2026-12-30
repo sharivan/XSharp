@@ -67,4 +67,46 @@ public sealed partial class X2AirborneSearchTests
             }
         }
     }
+
+    [CartridgeFact]
+    public void SelectingAHopUsesTheChooserBeforeGravityAndHidesTheShield()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        foreach (var (band, freshLeft, freshRight, waitingLeft, waitingRight) in new[]
+        {
+            (1, 5364, 5332, 10118, 10172),
+            (2, 5456, 5424, 10210, 10264),
+            (3, 5424, 5392, 10178, 10232)
+        })
+        foreach (bool waiting in new[] { false, true })
+        foreach (bool right in new[] { false, true })
+        {
+            var player = new X2PlayerDispatchState { Descriptor20 = 0xA153, Flags11 = 64,
+                Motion = new X2PlayerDispatchMotion { XRaw = (right ? 847 : 593) << 8, YRaw = 927 << 8 } };
+            var work = X2DiskBoyGuardWork.StartHop(720, 896, right, waiting, 449, 760,
+                (byte)(waiting ? 1 : 0), (byte)band, bank, player, []);
+            int expected = waiting ? (right ? waitingRight : waitingLeft) : (right ? freshRight : freshLeft);
+            Assert.Equal(expected, work.HandlerMasterCycles);
+            Assert.Equal(132, work.Animation.FrameFlags);
+            Assert.Equal<X2Cx4SpriteRecord?>(new(0x7D, 4, (byte)(right ? 64 : 0), 896), work.Sprite);
+            Assert.Equal(798, X2DiskBoyHopWork.HiddenShieldMasterCycles);
+        }
+    }
+
+    [CartridgeFact]
+    public void HopSelectionCannotReplaceAnOngoingWaitOrFarAction()
+    {
+        var image = BootstrapGraphicsSource.ReadImage();
+        void Measure(int dx, byte timer, byte band)
+        {
+            var player = new X2PlayerDispatchState { Motion = new() { XRaw = (720 + dx) << 8 } };
+            X2DiskBoyGuardWork.StartHop(720, 896, false, false, 449, 760, timer, band,
+                image.AsSpan(0x2F * 32768, 32768), player, []);
+        }
+        Assert.Throws<NotSupportedException>(() => Measure(-128, 0, 1));
+        Assert.Throws<NotSupportedException>(() => Measure(128, 1, 2));
+        Assert.Throws<NotSupportedException>(() => Measure(1, 2, 2));
+        Assert.Throws<NotSupportedException>(() => Measure(1, 0, 0));
+        Assert.Throws<NotSupportedException>(() => Measure(1, 1, 4));
+    }
 }

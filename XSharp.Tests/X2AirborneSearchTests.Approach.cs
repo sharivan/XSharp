@@ -418,27 +418,10 @@ public sealed partial class X2AirborneSearchTests
             arrivals.Write(result.SlotAcknowledgement);
             timeline.AdvanceCpuWork(row[1]);
             Assert.Equal(timeline.MasterCycles, result.ArmorEntry);
-            // Observe after scheduling. Only the third run has a measured
-            // starting phase and a stored shot flashing on arrival.
+            // Observe after scheduling. The controlled seed and the continuous
+            // entry must reach the same phase with the stored shot.
             var beam = ((int)timeline.Scanline, (int)timeline.HorizontalMasterCycles);
-            if (inputs != null)
-            {
-                // Known residuals in the connected clock. The scheduled
-                // continuation and camera column still match the trace.
-                if (index == 7)
-                {
-                    Assert.Equal(8L, result.ArmorEntry - 2401077990L);
-                    Assert.Equal(new X2BlockedSpriteNmi(2401091808L, 5312, 0xDD18, 0x19), result.BlockedNmi);
-                }
-                else if (index == 13)
-                {
-                    Assert.Equal(-14L, result.ArmorEntry - 2403517222L);
-                    Assert.Equal(new X2BlockedSpriteNmi(2403593358L, 5378, 0x817E, null), result.BlockedNmi);
-                }
-                else
-                    Assert.Null(result.BlockedNmi);
-            }
-            else if (stored)
+            if (stored)
             {
                 switch (index)
                 {
@@ -478,16 +461,14 @@ public sealed partial class X2AirborneSearchTests
             timeline.AdvanceCpuWork(796 + 2 * 740 + 42 + 46); // Two fixed slots, $CF4E, $9902.
             Assert.Equal(timeline.MasterCycles, result.EventScanEntry);
             timeline.AdvanceCpuWork(row[26] + 46 + 158 + 46); // Scan, pause check, call to HUD.
-            if (stored && index == 7 && inputs != null)
-                Assert.Equal(8L, result.HudEntry - 2401100926L);
-            else if (stored && index == 7)
+            if (stored && index == 7)
                 Assert.Equal(2401100926L, result.HudEntry); // The scan was interrupted before HUD.
             else
                 Assert.Equal(timeline.MasterCycles, result.HudEntry);
             observed.Add(Snapshot(game.Player, true));
         }
         Assert.Equal(14, admitted);
-        if (stored && inputs == null)
+        if (stored)
         {
             // BSNES pre-instruction clock digest, five Int64 values per
             // admission. The interrupted tasks finish on the next display.

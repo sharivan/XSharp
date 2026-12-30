@@ -120,16 +120,22 @@ public sealed partial class X2TeleportPlayerTests
 
         // Consecutive pre-instruction arrivals at $CF49, $D25A, $812B.
         // Retain both original held-input endpoints and extend the first
-        // route through the lethal charged contact on the released body.
+        // route through the burst, debris flight, hop and air dash.
         using var arrivals = new MemoryStream();
         using var arrival = new BinaryWriter(arrivals);
         void RecordTiming(int pass, X2NormalDisplayResult end)
         {
-            int limit = variant == "neons" ? 254 : 152;
+            int limit = variant == "neons" ? 287 : 152;
             if (pass > limit) return;
             arrival.Write(end.ArmorEntry);
             arrival.Write(end.HudEntry);
             arrival.Write(end.SlotAcknowledgement);
+            if (variant == "neons" && pass == 287)
+                Assert.Equal("2BBA1EAA77E6CF3BD752FC5654B9BABC195F14F38D3EB2A05E89E99E90076CA0",
+                    Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
+            if (variant == "neons" && pass == 268)
+                Assert.Equal("B95FA98EB892CFC312E493519A4C501E70FB4769041FFB1E71CFE9DD2D9F628B",
+                    Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
             if (variant == "neons" && pass == 254)
                 Assert.Equal("030F9C1084433D3816EE7A945AC4832DEB1B368D5DE26EB7C5BE6E4CA4D5E37F",
                     Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
@@ -270,7 +276,7 @@ public sealed partial class X2TeleportPlayerTests
                 prior.Mode == 8 && prior.Contacts2B == 4 ? new(true, true, 9) : default;
             byte floorState = run.Player.Mode is 6 or 8 or 0x54 ? (byte)8 : (byte)0;
             entrants.Small = next.SmallSlots;
-            entrants.Visit(run, floorState, game: image);
+            entrants.Visit(run, floorState, image);
             var result = run.ResolveChargingPlayer(floorState, 0, terrain, particle, charge.Snapshot, 16, arms,
                 [.. entrants.EnemyWork]);
             RecordEffect(run.Player.Arm.TriggerA5);
@@ -377,7 +383,7 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Null(next.ArmRequest);
             entrants.RestartDigest();
             entrants.Small = next.SmallSlots;
-            entrants.Visit(run, 8, game: image);
+            entrants.Visit(run, 8, image);
             occupied = entrants.Small;
             var contact = run.ResolveChargingPlayer(8, 0, terrain, particle, charge.Snapshot, 16, arms, [.. entrants.EnemyWork]);
             RecordEffect(run.Player.Arm.TriggerA5);

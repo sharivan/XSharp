@@ -8,6 +8,8 @@ namespace XSharp.Gameplay.X2;
 public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldMasterCycles,
     X2Cx4SpriteRecord? Sprite)
 {
+    internal static int HiddenShieldMasterCycles => X2MainActorWorkPlanner.LongHandler(694);
+
     /// <summary>
     /// Use the body's current 16.8 position and signed, upward velocity
     /// after motion. Supply the preceding draw bit, old camera, pre-terrain
@@ -53,7 +55,7 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         bool outsideX = unchecked((ushort)(x - cameraX + 32)) >= 320;
         bool outsideY = unchecked((ushort)(y - cameraY + 16)) >= 256;
         clocks += 22 + 32 + (outsideX ? 294 : outsideY ? 458 : 842);
-        return new(X2MainActorWorkPlanner.LongHandler(clocks), X2MainActorWorkPlanner.LongHandler(694),
+        return new(X2MainActorWorkPlanner.LongHandler(clocks), HiddenShieldMasterCycles,
             outsideX || outsideY ? null : new(0x7D, 4, (byte)(right ? 0x40 : 0), y));
     }
 }

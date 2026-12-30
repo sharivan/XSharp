@@ -69,8 +69,6 @@ public sealed partial class X2TeleportPlayerTests
         Assert.Equal(0, run.Player.Arm.TriggerA5);
         X2GraphicsTrigger[] triggers = [];
         X2TracerPlacement? tracer = null;
-        NativeAnimation? boost = null;
-        int boostSlot = -1;
         RecordPlayer(240);
         weapon.Write((byte)255);
         run.TrackCamera(bounds);
@@ -98,19 +96,25 @@ public sealed partial class X2TeleportPlayerTests
         Assert.Empty(nextWave.PendingEnemies);
         Assert.False(finish.Discarded);
         var task = new X2AirborneBusterTask(ram);
-        X2NmiAudioState audio = new(true, true, 3);
+        Queue<byte> commands = new();
+        commands.Enqueue(3);
         for (int visit = 241; visit <= 287; visit++)
         {
+            // One request per ready NMI. The stored-shot cue and air
+            // dash can both enter the queue on the same player visit.
+            X2NmiAudioState audio = commands.TryDequeue(out byte command) ? new(true, true, command) : default;
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[cursor++]), audio));
+            var previousPlayer = run.Player;
             var flight = run.DispatchAirborneBuster(task, occupied, terrain, out var dispatch);
-            audio = flight.Launch is { First: true } ? new(true, true, 6) : default;
+            X2NormalStageTasks.AllocateEffects(previousPlayer, dispatch, entrants.Effects, entrants.FractionsY);
+            if (flight.Launch is { First: true } launch) commands.Enqueue(launch.Sound);
+            if (flight.Display.NotifyStoredShot) commands.Enqueue(7);
+            if (dispatch.RefreshArmor && dispatch.Player.Mode == 0x54) commands.Enqueue(10);
             entrants.Small = dispatch.SmallSlots;
             Assert.InRange(flight.Weapons.Length, 0, 1);
-            // Time the enemy and presentation passes through the first
-            // depletion. Later state checks also cover the fragments.
-            bool timing = entrants.BodiesDepleted == 0;
-            entrants.Visit(run, 8, task, flight.Weapons.IsEmpty ? null : flight.Weapons[0].PrimaryHitbox,
-                timing ? image : null, task.WeaponMask != 0 ? flight.Weapons : []);
+            entrants.Visit(run, 8, image, task, flight.Weapons.IsEmpty ? null : flight.Weapons[0].PrimaryHitbox,
+                task.WeaponMask != 0 ? flight.Weapons : []);
+            if (entrants.StartedBurst) commands.Enqueue(0x23);
             occupied = entrants.Small;
             run.ResolvePlayer(8, 0, terrain, flight.WeaponHandlers, pool0D18: [.. entrants.EnemyWork]);
             RecordPlayer(visit);
@@ -133,23 +137,12 @@ public sealed partial class X2TeleportPlayerTests
             weapon.Write((byte)255);
             run.TrackCamera(bounds);
             recordCamera(run);
-            entrants.VisitExplosion(run, ref occupied);
+            entrants.VisitExplosion(run, ref occupied, image.AsSpan(0x2F * 32768, 32768));
             entrants.RecordFragments(small);
-            if (dispatch.SparkSlot is int newSpark)
-            {
-                Assert.Null(boost);
-                boost = new NativeAnimation(0x60, 1);
-                boostSlot = newSpark;
-            }
-            else if (boost != null)
-            {
-                if (boost.Marker || run.Player.Mode != 0x54)
-                {
-                    occupied &= ~(1UL << boostSlot);
-                    boost = null;
-                }
-                else boost.Advance();
-            }
+            int extra = 0;
+            int active = X2NormalStageTasks.VisitEffects(run, entrants.Effects, entrants.FractionsY,
+                ref occupied, costs0, sprites0, ref extra, out int sparks);
+            Assert.Equal(extra, sparks);
             int[] markerCosts = [];
             if (tracer is { } live)
             {
@@ -162,14 +155,19 @@ public sealed partial class X2TeleportPlayerTests
             List<X2Cx4SpriteRecord> front = [.. flight.BeforePlayer];
             if (entrants.ShieldSprite is { } h) { front.Insert(counts[1], h); counts[1]++; }
             if (entrants.DiskSprite is { } d) { front.Add(d); counts[2]++; }
+            if (entrants.FlashSprite is { } flash) { front.Insert(counts[1], flash); counts[1]++; }
+            front.AddRange(entrants.Chips);
+            counts[2] += (byte)entrants.Chips.Count;
+            front.AddRange(sprites0.AsSpan(0, extra));
+            counts[2] += (byte)extra;
             counts[3] += (byte)entrants.Behind.Count;
             var scan = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1),
                 entrants.Occupied, queuePendingEnemies: true, occupiedSmall: occupied,
                 smallLinks: tracer is { } found ? [found.PlacementAddress] : []);
-            var end = run.CompleteDisplay(image, 1, [AdvancePalette(), .. supports, .. markerCosts, .. flight.EffectHandlers], triggers, 26, 26, true,
+            var end = run.CompleteDisplay(image, 1, [AdvancePalette(), .. supports, .. entrants.BurstCosts, .. markerCosts, .. costs0.AsSpan(0, active), .. flight.EffectHandlers], triggers, 26, 26, true,
                 [.. front], [.. flight.AfterPlayer, .. entrants.Behind], previousResident: true, commandResident: true,
                 placements: scan, enemyLinks: entrants.Links, priorityCounts: counts, itemSlots: items);
-            if (timing) recordTiming(visit, end);
+            recordTiming(visit, end);
             for (int i = 0; i < triggers.Length; i++)
             {
                 Assert.False(end.Triggers[i].Retired);
@@ -187,6 +185,7 @@ public sealed partial class X2TeleportPlayerTests
             Assert.False(end.Discarded);
             Assert.Empty(scan.PendingEnemies);
         }
+        Assert.Empty(commands);
         Assert.Equal(1, entrants.SupportsReleased);
         Assert.Equal(1, entrants.BodiesDepleted);
         Assert.Equal(new X2TracerPlacement(1, 816, 768, 0xFA25), tracer);

@@ -1061,12 +1061,10 @@ continues the Neons room with the original body, shield, fragments,
 trigger owners, item slots and seed. It checks the same 18 player
 observations at 475–492 as the independent timing control. The player
 waits twice. At the first blocked interrupt the return is $DD18 in
-column $19. The next blocked interrupt returns at $817E. This path
-still omits earlier enemy and graphics work. Relative to the measured
-$CF49 clocks its two interrupted passes arrive **8 clocks late** and
-**14 clocks early**. The tests preserve these discrepancies separately
-from the exact 70-point isolated timing comparison. No adjustment is
-applied to the runtime clock.
+column $19. The next blocked interrupt returns at $817E. The initial
+connected comparison was eight clocks late and fourteen clocks early.
+The [burst and hop checks](#connecting-the-burst-and-hop-to-the-two-blocked-interrupts)
+below now require the same 70 exact times as the isolated control.
 
 The two entrance tests and their neighboring actor, terrain, charge,
 HUD, palette and sprite tests passed (406 total). To repeat the join
@@ -1160,8 +1158,8 @@ with the local X2 image and the existing private movie directory.
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests'
 ```
 
-This check stops before the charged release and the later jump selected
-by the guard. Continue through the remaining visits to the interrupt.
+The sections below continue past the guard's wait through the charged
+release and the later hop.
 
 ## Charged release and two lethal contacts, 30 December
 
@@ -1181,17 +1179,67 @@ A separate native control gives the receiver nine points. One point
 remains and the shot changes to routine 8 instead of 6. This measurement covers
 only the first charged buster projectile.
 
-The two entrance checks now cover 1,218 arrivals. They keep both prior
+At this step the two entrance checks cover 1,218 arrivals. They keep both prior
 digests and extend the Neons digest from the initial display through
 visit 254. The final times at $CF49, $D25A and $812B are 2386265714,
 2386281250 and 2386323718. The SHA-256 is
 `030f9c1084433d3816ee7a945ac4832deb1b368d5de26eb7c5be6e4ca4d5e37f`.
 The first additional enemy work is the death routine on visit 255.
-Counting that routine and its later allocations is still pending.
+The following check includes that routine and its later allocations.
 
 ```sh
 (cd tools/parity && python -B -m unittest test_x2_charged_reploid_clock test_x2_airborne_search test_x2_bank01_reploid test_x2_disk_boy_guard)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2ChargedReploidContactTests|FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
+## Connecting the burst and hop to the two blocked interrupts
+
+On the Neons route the charged hit selects destruction at 254. The
+body's call at 255 takes a row-zero draw, queues sound $23 and reserves
+a flash. The seed then equals $79B9. The positioned sound uses the signed
+difference between source and player. The negative clamp and the first
+nonnegative position have different costs. The following call attempts
+six separate fragment reservations in descending subtype order. Each
+search restarts at $1818. Even a full pool runs all six attempts.
+Initialization consumes the random velocity draws but submits no fragment.
+The flash advances *before* checking the marker. The last two images
+match, but only the first is submitted.
+
+At 269 the guard's timer expires. Its intact shield stays allocated
+without a draw. $05:8C83 dispatches the distance decision and the new
+state in the same call. At a separation of 71, band two, $EE5C advances
+to $CB27. The low nibble selects a hop. $05:8DFA sets upward speed $0507
+and does not move the body. On the next visit gravity produces $04C7.
+The separate guard controls check all three decision bands, both facing
+directions, an immediate choice and a wait that just expired.
+
+The original also queues two commands during the air-dash transition,
+7 then 10. A ready NMI consumes one entry at a time. Dropping the
+second request loses 386 CPU clocks before refresh stalls on admission
+275. The air-dash spark then contributes its own allocation, visits,
+submission order and release. The continuous comparison now uses the
+same effect service as the earlier dash. Audio output stays muted.
+
+| Last admission | $CF49 | $D25A | $812B |
+| --- | ---: | ---: | ---: |
+| 268 | 2391231214 | 2391234716 | 2391283176 |
+| 287 | 2398013218 | 2398016592 | 2398056718 |
+
+The two entrance digests now cover **1,317** pre-instruction arrivals
+(287 Neons and 152 Burner triples). Neons through 287 hashes to
+`2bba1eaa77e6cf3bd752fc5654b9babc195f14f38d3eb2a05e89e99e90076ca0`.
+Both the isolated control and the same clock carried forward from entry
+match all 70 subsequent arrivals across 14 admitted calls. The $CF49
+times are 2401077990 and 2403517222 on the two interrupted passes.
+The first blocked NMI enters at 2401091800, with return $DD18 in column
+$19. The second enters at 2403593372, returning at $817E. No correction
+is applied between calls. The exact checks use the actor, graphics and
+input models for this section. The shorter Burner route and the later
+Neons scene still need continuous coverage. This is not a verified movie.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_reploid_burst_clock test_x2_bank01_reploid test_x2_disk_boy_guard test_x2_disk_boy_ascent)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2DiskBoyHopTests'
 ```
 
 ## Limits and reproduction
