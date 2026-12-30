@@ -1,0 +1,513 @@
+{
+  "id": "x1-shared-83a94f",
+  "game": "X1",
+  "title": "Airborne goo claims the player while the room seal is still active",
+  "summary": "X1 USA v1.0, $83:A94F at headerless file offset $01A94F. A zero-damage overlap reaches the projectile's success arm in the contact suffix. Its airborne byte selects attachment before the weapon and terrain passes. Preserve the prior floor flag and both fractions through the transition to grounded hold.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-03.md",
+    "docs/parity/native-code/x1/x1-pool-f793-19.md",
+    "docs/parity/native-code/x1/x1-pool-f793-18.md",
+    "docs/parity/native-code/x1/x1-event-00.md",
+    "docs/parity/native-code/x1/x1-event-0d.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_slimer_anchor.py",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/SlimerProjectile.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "tools/parity/test_x1_slimer_goo.py"
+  ],
+  "blocks": [
+    {
+      "at": "83A921",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Final initialization and position test.",
+      "notes": {
+        "83A927": "Write the attribute after the earlier facing merge.",
+        "83A92D": "All four children pass."
+      }
+    },
+    {
+      "at": "83A934",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch before attempting player and weapon contact.",
+      "notes": {
+        "83A936": "Even action selects one of nine local entries.",
+        "83A93B": "Skip later attempts once bit six has been set.",
+        "83A93D": "Player contact. See the separate suffix below.",
+        "83A941": "The return value distinguishes a miss from contact even when damage is zero.",
+        "83A945": "Latch contact.",
+        "83A949": "Airborne state two on visit 741.",
+        "83A94D": "Select $0E for the attachment above ground.",
+        "83A94F": "Commit action now, first dispatch on the next visit.",
+        "83A952": "Continue with the player's projectiles."
+      }
+    },
+    {
+      "at": "83A95F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon response and flash countdown.",
+      "notes": {
+        "83A961": "Clear bits one through three on the positive response.",
+        "83A968": "Decrement when active."
+      }
+    },
+    {
+      "at": "83A96A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The terrain tail remains live during hold.",
+      "notes": {
+        "83A96B": "Skip the submission call on odd counts.",
+        "83A971": "Run terrain after placement."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Per-projectile action change.",
+      "notes": {
+        "8386F1": "Store the byte from A.",
+        "8386F3": "Fresh substate."
+      }
+    },
+    {
+      "at": "83A987",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Launch leg.",
+      "notes": {
+        "83A98D": "Raise the airborne byte.",
+        "83A995": "Rate high byte determines whether to switch to descent before integration.",
+        "83A99B": "New action two."
+      }
+    },
+    {
+      "at": "83A99E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Upward leg with gravity.",
+      "notes": {
+        "83A99E": "Integrate rates.",
+        "83A9A6": "Wall check follows."
+      }
+    },
+    {
+      "at": "83A9A9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Descending leg.",
+      "notes": {
+        "83A9AF": "Raise the airborne byte again.",
+        "83A9B3": "The first descent starts at zero vertical rate.",
+        "83A9B7": "Floor check uses the existing terrain flags.",
+        "83A9BF": "A normal landing selects six."
+      }
+    },
+    {
+      "at": "83A9C2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Falling without a prior floor result.",
+      "notes": {
+        "83A9C2": "Apply gravity.",
+        "83A9C6": "Limit the result before the wall check."
+      }
+    },
+    {
+      "at": "83AB4A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical limit, M=16 for the comparison.",
+      "notes": {
+        "83AB4F": "Compare −768 to the signed rate.",
+        "83AB53": "Write the limit when the difference is nonnegative."
+      }
+    },
+    {
+      "at": "83AAB5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First attachment visit.",
+      "notes": {
+        "83AABD": "Clear both rate words.",
+        "83AAC4": "Take player X.",
+        "83AACA": "Eight below the player in screen coordinates.",
+        "83AACD": "Only the integer portion is written.",
+        "83AAD7": "Place immediately without posting bit three yet."
+      }
+    },
+    {
+      "at": "83AADA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second and later attachment visits.",
+      "notes": {
+        "83AADC": "Post bit three to player status.",
+        "83AAE1": "Look for a previous floor correction.",
+        "83AAE5": "Clear airborne state.",
+        "83AAE9": "Select $0C without a placement this visit."
+      }
+    },
+    {
+      "at": "83AAEC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Still above the floor.",
+      "notes": {
+        "83AAEC": "Integrate from the snapped position.",
+        "83AAF3": "Place after limiting the rate."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Separate overlap suffix after the device window.",
+      "notes": {
+        "849D23": "Direct page is the goo slot.",
+        "849D25": "Zero damage bypasses player recoil and HP subtraction."
+      }
+    },
+    {
+      "at": "849D79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Success includes zero damage.",
+      "notes": {
+        "849D7B": "A=1 clears Z for the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Goo action.",
+      "refs": [
+        "83A934",
+        "8386F1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate.",
+      "refs": [
+        "8386F3",
+        "83A987",
+        "83A9A9",
+        "83AAB5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne byte.",
+      "refs": [
+        "83A949",
+        "83A98D",
+        "83A9AF",
+        "83A9BB",
+        "83AAE5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Existing terrain flags.",
+      "refs": [
+        "83A9B5",
+        "83AADF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Claim latch.",
+      "refs": [
+        "83A939",
+        "83A945"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage.",
+      "refs": [
+        "849D23"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical rate.",
+      "refs": [
+        "83A9B1",
+        "83AABF",
+        "83AB4F",
+        "83AB53"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "83AAC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "83AAC6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Player status for the next pass.",
+      "refs": [
+        "83AADC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83A975",
+      "width": 2,
+      "bank": "83",
+      "target": "83A987",
+      "use": "83A936",
+      "meaning": "Launch."
+    },
+    {
+      "at": "83A977",
+      "width": 2,
+      "bank": "83",
+      "target": "83A9A9",
+      "use": "83A936",
+      "meaning": "Descent."
+    },
+    {
+      "at": "83A979",
+      "width": 2,
+      "bank": "83",
+      "target": "83A9D0",
+      "use": "83A936",
+      "meaning": "Wall response."
+    },
+    {
+      "at": "83A97B",
+      "width": 2,
+      "bank": "83",
+      "target": "83A9F0",
+      "use": "83A936",
+      "meaning": "Landing."
+    },
+    {
+      "at": "83A97D",
+      "width": 2,
+      "bank": "83",
+      "target": "83AA22",
+      "use": "83A936",
+      "meaning": "Settling."
+    },
+    {
+      "at": "83A97F",
+      "width": 2,
+      "bank": "83",
+      "target": "83AA3C",
+      "use": "83A936",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "83A981",
+      "width": 2,
+      "bank": "83",
+      "target": "83AA6A",
+      "use": "83A936",
+      "meaning": "Grounded capture."
+    },
+    {
+      "at": "83A983",
+      "width": 2,
+      "bank": "83",
+      "target": "83AAB5",
+      "use": "83A936",
+      "meaning": "Airborne capture."
+    },
+    {
+      "at": "83A985",
+      "width": 2,
+      "bank": "83",
+      "target": "83AAF6",
+      "use": "83A936",
+      "meaning": "Burst."
+    },
+    {
+      "at": "83A92A",
+      "width": 3,
+      "target": "82806E",
+      "use": "83A929",
+      "meaning": "Position check."
+    },
+    {
+      "at": "83A93E",
+      "width": 3,
+      "target": "849B03",
+      "use": "83A93D",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "83A950",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A94F",
+      "meaning": "Action store."
+    },
+    {
+      "at": "83A953",
+      "width": 3,
+      "target": "849B43",
+      "use": "83A952",
+      "meaning": "Weapon overlap."
+    },
+    {
+      "at": "83A96E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83A96D",
+      "meaning": "Submission."
+    },
+    {
+      "at": "83A972",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83A971",
+      "meaning": "Terrain tail."
+    },
+    {
+      "at": "83A99C",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A99B",
+      "meaning": "Enter descent."
+    },
+    {
+      "at": "83A99F",
+      "width": 3,
+      "target": "828174",
+      "use": "83A99E",
+      "meaning": "Gravity and motion."
+    },
+    {
+      "at": "83A9A7",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB1A",
+      "use": "83A9A6",
+      "meaning": "Wall response."
+    },
+    {
+      "at": "83A9C0",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83A9BF",
+      "meaning": "Normal landing."
+    },
+    {
+      "at": "83A9C7",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB4A",
+      "use": "83A9C6",
+      "meaning": "Rate limit."
+    },
+    {
+      "at": "83AAD8",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB38",
+      "use": "83AAD7",
+      "meaning": "First placement."
+    },
+    {
+      "at": "83AAEA",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83AAE9",
+      "meaning": "Grounded capture."
+    },
+    {
+      "at": "83AAED",
+      "width": 3,
+      "target": "828174",
+      "use": "83AAEC",
+      "meaning": "Gravity while attached."
+    },
+    {
+      "at": "83AAF1",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB4A",
+      "use": "83AAF0",
+      "meaning": "Same rate limit."
+    },
+    {
+      "at": "83AAF4",
+      "width": 2,
+      "bank": "83",
+      "target": "83AB38",
+      "use": "83AAF3",
+      "meaning": "Repeat placement."
+    }
+  ],
+  "gaps": [
+    "Stage 06, checkpoint zero. Use the foreground and READY sequence from test_x1_chameleon_axemax and right through visit 215. Run the reset seed store and align once on the upper corridor at (2846,591), camera (2718,512) with horizontal bounds 0 and 2816 and vertical bounds 512. Only raw input and queue consumption follow. Visit numbers count scheduler calls. The route to that starting alignment, cartridge checks, device responses, interrupts and presentation remain outside the probes.",
+    "Use right through 333, down through 425, left through 523, right through 727 and no input through 747. The shared action and facing windows keep WRAM. Fall entry stops at $81:8526 and a separate suffix starts at $81:8542 with the CPU return stack intact. This occurs on visits 223, 268, 313, 418, 514 and 537 during the approach.",
+    "Real overlap stops before $84:9D07. Continue independently at $84:9D23 with the same WRAM and CPU return stack. No device read or counter update is supplied. The scheduler tests only the sign of $1F9F. Two increments from zero would still leave this clear. The suffix checks that no other reader consults that counter. Later observations are conditional on these windows.",
+    "Visit 740 ends with slot $14A8 at (3118,921), player (3104,943) and no claim. On 741 the airborne goo at (3117,925) with descriptor $C2FD reaches the contact boundary. Its continuation stores $40 and selects $0E. Player action and substate stay $1E and $04, HP sixteen. The room hold lasts through the start of 755.",
+    "On 742 the projectile snaps to (3104,951) with Y fraction four and both rates cleared. On 743 through 746 the fraction advances through 68, 196, 132 and 132. Only 746 ends with floor bit four set and the airborne byte zero. On 747 the prior floor result changes the action to $0C without a placement. The descriptor is still $C2FD.",
+    "A04 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. ThunderSlimer.LockRoom starts BeginEncounterHold. OnThink calls EndEncounterHold after SealRoom. Player.InputLocked includes EncounterHeld. In PlayerCaptureDamage.cs, CanBeCapturedBy requires !InputLocked and gates TryCapture. SlimerProjectile.OnThink requires TryCapture for Grabbing. This would reject the same overlap while the room owns the player. Managed scene timing and whether the two windows overlap there remain unverified."
+  ]
+}

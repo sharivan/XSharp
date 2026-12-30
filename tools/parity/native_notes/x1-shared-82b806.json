@@ -1,0 +1,232 @@
+{
+  "id": "x1-shared-82b806",
+  "game": "X1",
+  "title": "Anglerge expiry still spends all three draws when the object pool is full",
+  "summary": "X1 USA v1.0, $82:B806 at headerless file offset $013806. The first placement uses X 3022 and the second 4382. Both use Y 633. Starting from $34B0 after the outer pass draw, the three item requests leave $8EB6 whether zero, one or two records can be allocated. Seed $4000 yields three awards in a free pool and distinguishes both parameters of item two.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0e.md",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_rewards.py"
+  ],
+  "blocks": [
+    {
+      "at": "82B800",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Last-count item call at $82:B393. The current position accumulates each delta.",
+      "notes": {
+        "82B800": "The row index counts down from two.",
+        "82B802": "Use word offsets four, two and zero.",
+        "82B806": "These words also supply two of the vertical deltas.",
+        "82B80A": "Add to the current X.",
+        "82B80C": "X advances 14, 32, then 20 pixels.",
+        "82B80E": "Read the next word for the Y delta.",
+        "82B815": "Subtract 32 after the addition.",
+        "82B818": "Y becomes 593, 575, then stays 575.",
+        "82B81C": "Select rows three, five and one.",
+        "82B81F": "Preserve both byte indices across the selector.",
+        "82B821": "The first request from $34B0 yields no item. Both later requests seek a slot.",
+        "82B825": "Restore the position index regardless of the allocation result.",
+        "82B829": "No branch uses the success flag.",
+        "82B82A": "All 36 cases take two back edges and one exit."
+      }
+    },
+    {
+      "at": "84A37F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "An independent draw for each position.",
+      "notes": {
+        "84A382": "Predecrement the row base for the first INX.",
+        "84A384": "For $34B0 the committed words are $9E4E, $DA28 and $8EB6.",
+        "84A38A": "Subtract weights until the first borrow.",
+        "84A390": "The low three bits select the result within this row.",
+        "84A394": "Results zero, one and two occur here."
+      }
+    },
+    {
+      "at": "84A3B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The first and third $4000 awards use parameter zero.",
+      "notes": {
+        "84A3B0": "First Y 593 and last Y 575."
+      }
+    },
+    {
+      "at": "84A3B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The middle award uses parameter two.",
+      "notes": {
+        "84A3B4": "Also used by the last $34B0 award."
+      }
+    },
+    {
+      "at": "84A3CD",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Allocation is conditional. A miss leaves every record unchanged.",
+      "notes": {
+        "84A3CF": "Save the item parameter while searching.",
+        "84A3D2": "Start again at the first object for every award.",
+        "84A3D6": "Full pool goes straight to the index-width restore.",
+        "84A3D8": "The low occupancy byte changes from zero to one.",
+        "84A3DD": "Item type two.",
+        "84A3E3": "Set parameter zero or two.",
+        "84A3EA": "Only integer X is copied.",
+        "84A3EF": "Only integer Y is copied. Both fractions and the old marker word survive.",
+        "84A3F4": "Restore byte indices even on failure."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "A word occupancy check across 16 records.",
+      "notes": {
+        "8282BB": "First record at $1628.",
+        "8282BE": "Read both bytes. Even $0100 blocks allocation.",
+        "8282C1": "Zero goes to the successful return.",
+        "8282C5": "Advance by 48 bytes.",
+        "8282C9": "Stop before the small-object pool.",
+        "8282D0": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free record.",
+      "notes": {
+        "82833B": "Set M and Z together and retain the word index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Cumulative integer X.",
+      "refs": [
+        "82B80A",
+        "82B80C",
+        "84A3E8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Cumulative integer Y.",
+      "refs": [
+        "82B812",
+        "82B818",
+        "84A3ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Saved item parameter.",
+      "refs": [
+        "84A3CF",
+        "84A3E0"
+      ]
+    },
+    {
+      "base": "Object record at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy and phase. Only the low byte changes at allocation.",
+      "refs": [
+        "8282BE",
+        "84A3D8"
+      ]
+    },
+    {
+      "base": "Object record at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Item ID and parameter.",
+      "refs": [
+        "84A3DD",
+        "84A3E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82B822",
+      "width": 3,
+      "target": "84A37F",
+      "use": "82B821",
+      "meaning": "Select a reward."
+    },
+    {
+      "at": "84A385",
+      "width": 3,
+      "target": "849086",
+      "use": "84A384",
+      "meaning": "Step the generator."
+    },
+    {
+      "at": "84A3B7",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3CD",
+      "use": "84A3B6",
+      "meaning": "Allocate item two."
+    },
+    {
+      "at": "84A3D3",
+      "width": 3,
+      "target": "8282B9",
+      "use": "84A3D2",
+      "meaning": "Find the next free object."
+    },
+    {
+      "at": "84A397",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3BF",
+      "use": "84A394",
+      "meaning": "No award."
+    },
+    {
+      "at": "84A399",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B4",
+      "use": "84A394",
+      "meaning": "Parameter two."
+    },
+    {
+      "at": "84A39B",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B0",
+      "use": "84A394",
+      "meaning": "Parameter zero."
+    }
+  ],
+  "gaps": [
+    "A12. Execute $82:B800 with D $0E68 and DB $86. The fixtures start at the item call with each placement origin, a specified seed and six availability patterns. They end at its RTS. The generator, selector, search and position stores are unhooked. Earlier combat, camera restoration and the subsequent item updates are separate.",
+    "For $34B0, placement 33 creates two $0202 records at (4428,575) and (4448,575) with room. A single free slot always goes to the earlier award. Placement 19 gives (3068,575) and (3088,575). Starting from zero yields just the first of each pair. Starting from $4000 requests $0002, $0202, $0002 and leaves $C6C8. The test distinguishes the retained fractions and marker from the seven bytes each successful allocation writes.",
+    "Comparison with XSharp 999a448e642383ac27becbd99b747a622864db12. XSharp.Objects.X1/X1Anglerge.cs OnBreak returns false after selecting phase four. Sprite.Break therefore skips Enemy.OnBroke and DropItems. Defeat releases the camera, clears the footprint and calls Entity.Kill. Its OnDeath chain has no equivalent three draws.",
+    "An isolated .NET 9 body control used matching source and debug records for the relevant tests, actor and base methods. In CommonEnemyIntegrationTests use AdmitAnglerge with native slots for each placement and VisitAnglerge on one. Follow the camera changes of ChooseAnglergeAttack through 102 with seed zero before 102. TickRecoveryActor runs only the body after one with the same frame counter. Break then 103 through 222 leave the expiry timer at one. Set RNG to $34B0 before 223 and count Advanced callbacks, new entities and free entries in the $1628 pool.",
+    "Both bodies reached timer zero and MarkedToRemove with no draws, no new entity and 15 free slots before and after. The state stayed $34B0. Three later NextValue calls separately produced all three expected notifications and $8EB6. The test build lacks X1Ocean.Anglerge.bin, so the children stay pending after the first body call. The managed comparison isolates expiry and excludes presentation, active children and the preceding fight."
+  ]
+}

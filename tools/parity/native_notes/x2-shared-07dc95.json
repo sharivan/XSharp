@@ -1,0 +1,365 @@
+{
+  "id": "x2-shared-07dc95",
+  "game": "X2",
+  "title": "Barite Laser carriers in the approach to the stage 09 wall",
+  "summary": "X2 USA, $07:DC95 at headerless file offset $03DC95. The three elevated type 3 ID $2C markers around wall 75 are moving objects. Markers 74 and 84 support the two inward-facing lasers. Marker 78 carries neither. Each rises by increasing subpixel steps. At clock eight all three request a linked small object. Its allocation leaves X16 through the carrier tail, while the ordinary path keeps X8.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-barite-laser.md",
+    "docs/parity/native-code/x2/x2-service-019bcf.md",
+    "docs/parity/native-placements/x2.md",
+    "tools/parity/test_x2_strike_receivers.py"
+  ],
+  "blocks": [
+    {
+      "at": "07DC95",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Active carrier after the main table. D selects a $40-byte enemy slot.",
+      "notes": {
+        "07DC95": "The three parameters are $40, $80 and $00.",
+        "07DC99": "All lack bit five.",
+        "07DC9F": "None has low nibble four.",
+        "07DCA1": "Evaluate the wide retention window.",
+        "07DCA4": "Clear carry permits normal processing.",
+        "07DCA6": "The controlled outside positions release the carrier."
+      }
+    },
+    {
+      "at": "07DEA0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Word camera test. SEP #$20 leaves the final carry intact.",
+      "notes": {
+        "07DEA5": "Subtract integer camera left from actor X.",
+        "07DEA9": "Bias by 64 before the unsigned comparison.",
+        "07DEAF": "X outside the interval from minus 64 through 319 skips the vertical test.",
+        "07DEB4": "Use the pre-motion integer Y.",
+        "07DEBB": "Relative Y from minus 256 through 479 returns clear carry.",
+        "07DEBE": "Return to byte A."
+      }
+    },
+    {
+      "at": "07DCAA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Contact before the phase update.",
+      "notes": {
+        "07DCAC": "Seed the high bit of the response byte.",
+        "07DCAE": "Resolve the player interaction.",
+        "07DCB2": "Test contact against the current player.",
+        "07DCB6": "The three markers use phase zero during the observed approach.",
+        "07DCB8": "Call the word at $DCC6. The returned index width depends on the clock."
+      }
+    },
+    {
+      "at": "07DCD6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initial ascent, one eligible visit at a time.",
+      "notes": {
+        "07DCD6": "Add +$1E=4 to upward velocity and integrate with the fraction.",
+        "07DCDF": "Compare one pixel per visit against the new signed word.",
+        "07DCE1": "Equality still branches. The next integrated step reaches $0104."
+      }
+    },
+    {
+      "at": "07DCE3",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "The unarmed carrier first exceeds the limit at clock 65.",
+      "notes": {
+        "07DCE3": "Clamp the stored word after the $0104 displacement.",
+        "07DCE9": "Enter phase two for the next visit.",
+        "07DCEB": "Select the wait by source parameter."
+      }
+    },
+    {
+      "at": "07DDFC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Load the wait with byte registers.",
+      "notes": {
+        "07DDFE": "Remove both mount bits.",
+        "07DE00": "Double the remaining value.",
+        "07DE02": "Read $10 at $06:CD80.",
+        "07DE07": "Read zero at $06:CD81.",
+        "07DE0A": "Complete the word at +$33."
+      }
+    },
+    {
+      "at": "07DCEE",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Forward the approach request in byte A.",
+      "notes": {
+        "07DCF0": "Select parameter $16.",
+        "07DCF2": "Tail jump to the clock gate."
+      }
+    },
+    {
+      "at": "07DDB2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The low three clock bits gate a small-object request.",
+      "notes": {
+        "07DDB2": "Save the parameter at absolute scratch zero.",
+        "07DDB8": "Only a multiple of eight falls through.",
+        "07DDBA": "The skipped path reaches $DDF1 with byte indexes.",
+        "07DDBC": "A free slot returns with word X."
+      }
+    },
+    {
+      "at": "07DDC0",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Successful request at clock eight. This return path retains word indexes.",
+      "notes": {
+        "07DDC0": "A full pool would skip the writes.",
+        "07DDC4": "Set the small header to $80.",
+        "07DDC9": "Install small ID $10.",
+        "07DDCE": "Set its state to $12.",
+        "07DDD4": "Copy parameter $16.",
+        "07DDD9": "Copy the carrier attributes.",
+        "07DDDF": "Store the actor direct page as the backlink.",
+        "07DDE2": "Copy integer X and Y. The following carrier movement does not change the pending record.",
+        "07DDED": "The $16 parameter takes the branch.",
+        "07DDEF": "Only the accumulator width is narrowed.",
+        "07DDF1": "This RTS also executes with byte indexes on a skipped request."
+      }
+    },
+    {
+      "at": "07DCBB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Tail shown on the skipped-allocation path. The same three starts execute with X16 on clock eight.",
+      "notes": {
+        "07DCBB": "Check contact bit zero after movement.",
+        "07DCBE": "Advance the animation.",
+        "07DCC2": "Submit through the camera test."
+      }
+    },
+    {
+      "at": "07DDF2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Post-motion predicate. These instructions also execute with X16 on successful allocation.",
+      "notes": {
+        "07DDF2": "Read the contact byte.",
+        "07DDF5": "Bit zero clear skips the player transport call."
+      }
+    },
+    {
+      "at": "07DDFB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No transport with the player at (1888,1318).",
+      "notes": {
+        "07DDFB": "Return to the carrier animation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Receiver direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter bits select camera exceptions independently of mounting.",
+      "refs": [
+        "07DC95"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity reaches 32 at clock eight.",
+      "refs": [
+        "07DCDF"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Carry test uses only bit zero.",
+      "refs": [
+        "07DCAC",
+        "07DDF2"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Two wait bytes selected after clamping the speed.",
+      "refs": [
+        "07DE05",
+        "07DE0A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock modulo eight gates the request.",
+      "refs": [
+        "07DDB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera X.",
+      "refs": [
+        "07DEA5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera Y.",
+      "refs": [
+        "07DEB4"
+      ]
+    },
+    {
+      "base": "Small object in X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "The three parent addresses are $0D58, $0D98 and $0DD8.",
+      "refs": [
+        "07DDDF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07DCA2",
+      "width": 2,
+      "bank": "07",
+      "target": "07DEA0",
+      "use": "07DCA1",
+      "meaning": "Carrier retention."
+    },
+    {
+      "at": "07DCA7",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "07DCA6",
+      "meaning": "Retire the linked placement."
+    },
+    {
+      "at": "07DCAF",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "07DCAE",
+      "meaning": "Player interaction."
+    },
+    {
+      "at": "07DCB3",
+      "width": 3,
+      "target": "08D651",
+      "use": "07DCB2",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "07DCEC",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDFC",
+      "use": "07DCEB",
+      "meaning": "Load the phase two wait."
+    },
+    {
+      "at": "07DCD7",
+      "width": 3,
+      "target": "00D957",
+      "use": "07DCD6",
+      "meaning": "Ascending position step."
+    },
+    {
+      "at": "07DCF3",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DCF2",
+      "meaning": "Clock gate."
+    },
+    {
+      "at": "07DDBD",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07DDBC",
+      "meaning": "Small allocator."
+    },
+    {
+      "at": "07DDE3",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "07DDE2",
+      "meaning": "Integer position transfer."
+    },
+    {
+      "at": "07DCBC",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDF2",
+      "use": "07DCBB",
+      "meaning": "Post-motion contact."
+    },
+    {
+      "at": "07DCBF",
+      "width": 3,
+      "target": "08C673",
+      "use": "07DCBE",
+      "meaning": "Animation."
+    },
+    {
+      "at": "07DCC3",
+      "width": 3,
+      "target": "00D859",
+      "use": "07DCC2",
+      "meaning": "Display test."
+    },
+    {
+      "at": "07DCC6",
+      "width": 2,
+      "bank": "07",
+      "target": "07DCD6",
+      "use": "07DCB8",
+      "meaning": "Phase zero of the active carrier."
+    }
+  ],
+  "gaps": [
+    "Companion to the B51 pull probe at $07:DF4F. Four actor records are admitted in order 75, 74, 84 and 78. The camera is at (1792,1120). Clocks zero through eleven use the same scan slice. On clock n after initialization, the carrier has risen by 2n(n+1)/256 pixels. Clock eight leaves Y fractions 112. At clock eleven the carrier at X=1912 reaches integer Y=1294 and fraction 248.",
+    "The pending slots at $1818, $1838 and $1858 retain Y=1199, 1167 and 1295 until the excluded small pass. The test observes only creation. It makes no claim about rendering or the later object lifetime.",
+    "A separate continuation dispatches marker 78 alone through clock 65. Clock 64 integrates exactly one pixel and leaves phase zero. Clock 65 integrates 260/256 before clamping velocity to 256, retaining Y fraction 124, selecting phase two and installing counter 16.",
+    "Independent forks set the camera on each boundary or one pixel beyond it. The outer cases reach $07:DCA6 and clear the carrier header. The three tested parameters leave the exceptional camera paths, phase-two movement and the player transport path open."
+  ],
+  "dataReads": [
+    {
+      "at": "06CD80",
+      "count": 1,
+      "stride": 2,
+      "uses": [
+        "07DE02",
+        "07DE07"
+      ],
+      "meaning": "Parameter zero supplies a 16-visit counter value from two byte reads."
+    }
+  ]
+}

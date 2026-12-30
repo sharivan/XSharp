@@ -1,0 +1,77 @@
+"""P04. Supplied NMI positions inside 32 X3 Catfish worker intervals."""
+import os
+import unittest
+
+import annotated_routines as asm
+from native_x3_catfish_scenes import CLIMB, HEART, NEONS, load_scene
+from native_x3_catfish_scheduler import WAIT, replay_tasks
+from native_x3_catfish_workers import WORKERS
+
+
+ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
+
+
+class Measurements(unittest.TestCase):
+    def test_worker_intervals_and_earlier_memory_samples(self):
+        counts = {name: (len(rows), sum(v.sample_pc is not None for v in rows.values()))
+                  for name, rows in WORKERS.items()}
+        self.assertEqual(counts, {CLIMB: (6, 2), HEART: (11, 4), NEONS: (15, 6)})
+        self.assertEqual(WORKERS[HEART][322].caller, 0xB764)
+
+
+@unittest.skipUnless(ROOT and os.environ.get("XSHARP_TEST_ROM_X3"), "Requires X3 USA and private Catfish scenes")
+class WorkerIntervals(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.image = asm.load_game("X3")
+
+    def run_workers(self, name, spans):
+        scene = load_scene(ROOT, name)
+        vectors = WORKERS[name]
+        covered = []
+        for first, last, destination in spans:
+            previous = scene.sample(first - 1)
+            task, logic = previous[0x09CB], previous[0x09CC]
+            for t, p in replay_tasks(self.image, scene, first, last, vectors):
+                self.assertEqual(((p.byte(0x09CB) - task) & 255, (p.byte(0x09CC) - logic) & 255), (1, 1))
+                task, logic = p.byte(0x09CB), p.byte(0x09CC)
+                if t + 1 in vectors:
+                    covered.append(t + 1)
+                    self.assertEqual((p.byte(0x40), p.byte(0x90), p.byte(0xA0), p.byte(0xF5)),
+                                     (2, 3, 0x60, 1))
+                    self.assertEqual((p.byte(0x09CE), p.word(0x7FD000)), (0, 0x2000))
+                    v = vectors[t + 1]
+                    self.assertEqual(p.pc, v.sample_pc or v.pc)
+                else:
+                    self.assertEqual(p.pc, WAIT)
+                if name == HEART and t == 305:
+                    self.assertEqual((p.pc, p.byte(0xFD)), (0x00B779, 0x80))
+                if name == HEART and t == 321:
+                    self.assertEqual((p.pc, p.s, p.word(p.s + 1), p.byte(0xFE)), (0x00818E, 0x2BA, 0xB764, 0))
+                if name == NEONS and t == 441:
+                    self.assertEqual((p.pc, p.s), (0x00B762, 0x2BC))
+            self.assertEqual((p.word(0xF9), p.byte(0x40), p.byte(0x90), p.byte(0xF5)), (destination, 0, 0, 0))
+        self.assertEqual(covered, list(vectors))
+
+    def test_climb_loads_the_group_that_publishes_the_gravity_platform(self):
+        self.run_workers(CLIMB, [(526, 541, 0x0A20)])
+
+    def test_heart_tank_returns_to_set_two(self):
+        self.run_workers(HEART, [(304, 327, 0x1200)])
+
+    def test_neons_first_loads_two_then_three(self):
+        self.run_workers(NEONS, [(388, 458, 0x1200), (617, 624, 0x0180)])
+
+    def test_heart_tank_updates_the_meter_then_admits_a_wall_request(self):
+        scene = load_scene(ROOT, HEART)
+        for t, p in replay_tasks(self.image, scene, 177, 212, {}):
+            if t == 195:
+                self.assertEqual(p.trace.count(0x01EA26), 7)
+                self.assertEqual(p.byte(0x09FF), 20)
+            if t == 209:
+                self.assertIn(0x04A78A, p.trace)
+                self.assertEqual((p.word(0x09DA), p.byte(0x09FF)), (0x10, 22))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -278,11 +278,15 @@ def overview(ledger, frontier, execution, rows):
         "",
         "## Ponto de retomada",
         "",
-        "A pesquisa foi interrompida a pedido do usuário em 27 de dezembro de 2026.",
-        "A meta de interpretar integralmente as três revisões dos jogos continua aberta.",
-        "Este balanço acompanha o mesmo material em `research/snes-trilogy-native-routines`",
-        "e em `master`. No XSharp, os relatórios ficam em `docs/parity`. O HunterBaseStudio",
+        "A pesquisa foi retomada em 29 de dezembro de 2026 a partir das 1.766 fichas",
+        "registradas na pausa do dia 27. A meta de interpretar as três revisões continua aberta.",
+        "Acompanhe `research/snes-trilogy-native-routines` nos dois projetos. A versão",
+        "da pausa foi integrada à `master` em XSharp (`b92b4c05`) e HunterBaseStudio",
+        "(`dfcf7459`). As novas análises ficam na branch de pesquisa.",
+        "No XSharp, os relatórios ficam em `docs/parity`. O HunterBaseStudio",
         "mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no XSharp.",
+        "Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)",
+        "para acompanhar pedidos, confirmações de leitura e respostas.",
         "",
         f"A base de {number(totals['baseDocuments'])} análises chegou a **{number(totals['documents'])} fichas**",
         f"({number(totals['documents']-totals['baseDocuments'])} a mais). Foram verificadas as faixas históricas",
@@ -418,8 +422,47 @@ a convenção hexadecimal das fichas. As visitas são contadas a partir da
 condição inicial de cada teste. Uma visita a uma rotina pode ocorrer
 mais de uma vez por quadro.
 
+Os controles compilados conservam a revisão indicada em cada estudo.
+O [índice do relatório em `b278f85d`](field-evidence.md) registra
+os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
+acompanhamento segundo a classificação do relatório. Confira se
+cada divergência ainda ocorre na versão em uso.
+
 ### Mega Man X
 
+- **B72, Kuwanger.** Verificar os [14 marcadores](../native-x1-kuwanger-locks/README.md)
+  da fase 07 e o [controle de câmera](../native-x1-kuwanger-focus/README.md).
+  A [entrada pela esquerda](../native-x1-kuwanger-entry/README.md) usa
+  98 e 83 comandos de duas gravações Rev 1 em um ensaio de CPU na
+  revisão 1.0. A [convergência em 1.120 visitas](../native-x1-kuwanger-regions/README.md)
+  e o [teste do carregador](../native-x1-kuwanger-policy/README.md) separam
+  contato e retirada. As duas opções passaram nos 126 contatos. Só
+  a opção com índice de região solicitou a retirada ao ultrapassar
+  o limite em cada uma das 14 regiões. No [segundo conjunto de testes](../native-field-dec29/README.md),
+  medir a posição de X após a câmera antes de estender a comparação
+  a todos os atores.
+- **Fase 05 e A17.** O [embarque no convés](../native-code/x1/x1-shared-80e115.md)
+  separa a solicitação do novo limite da correção do jogador. Na
+  aproximação inferior X já está em 6249 quando os dois limites
+  solicitados passam a 5984. Na [passarela de vidro](../native-code/x1/x1-shared-87b6f5.md)
+  o fim dos dois atores e a última alteração do mapa usam relógios
+  distintos. Conferir as duas rotas de aproximação e a retirada
+  das extremidades após a derrota do guarda.
+- **B99, recuperação comum.** Na [caminhada](../native-x1-pickup-walk/README.md)
+  a coleta preserva o quadro de animação e a contagem restante.
+  Os [controles de ação](../native-x1-pickup-actions/README.md)
+  separam o subestado salvo do novo pedido de movimento. Verificar
+  as coletas no ar e sobre plataformas móveis, com as frações antes
+  e depois da pausa.
+- **Contato e movimento.** No [apoio segmentado](../native-code/x1/x1-shared-82c648.md),
+  dois segmentos podem carregar X no mesmo percurso da lista. No ensaio
+  horizontal da visita 116, deslocar a entrada em um pixel elimina o
+  primeiro contato. No [salto de Chill Penguin](../native-code/x1/x1-shared-81b942.md),
+  a CPU aplica a velocidade ao deslocamento antes de limitá-la. No
+  controle isolado de gravidade seca com normalização do resto, as
+  velocidades voltam a coincidir na visita 94 e a distância acumulada
+  ainda difere em 56/256 de pixel. Conferir o chamador da física na
+  luta com terreno, inclusive no primeiro contato após o ápice.
 - **Entrada na fase e movimento.** Foram traçadas a admissão pela câmera,
   as condições dos checkpoints, a queda, o embarque no veículo na fase 08,
   a passagem de portas e as poses de resgate. Nos [oito checkpoints](../native-spawn-delay/README.md)
@@ -432,6 +475,35 @@ mais de uma vez por quadro.
   os cortes de Y são 746/747 e 751/752. Foram verificados a prioridade,
   o histórico da cauda e a derrota com o grupo de efeitos ocupado.
   Falta conferir a rota específica do evento `14` no carregador local.
+- **A04 a A06.** Na [descida até Thunder Slimer](../native-code/x1/x1-shared-81f708.md)
+  o scanner instala os limites de câmera antes do marcador 41.
+  Os [quatro raios](../native-code/x1/x1-shared-81b500.md) incluem um
+  golpe de quatro pontos. Em [Sky Claw](../native-code/x1/x1-shared-87c6d0.md)
+  a direção do tiro troca o lado em que X termina a visita de captura.
+  Em [Axe Max](../native-code/x1/x1-shared-81d09f.md) as três colunas
+  usam o mesmo construtor. Conferir a reserva de três espaços, a
+  [liberação da primeira tora](../native-code/x1/x1-shared-81d19c.md)
+  e o [retorno à primeira coluna](../native-code/x1/x1-shared-81d2c8.md).
+- **A07 e A08, caverna.** Na [aproximação inferior](../native-code/x1/x1-shared-83efd6.md)
+  o produtor tenta alocar uma pedra a cada 30 visitas. Na rota superior
+  a [sala de RT-55J](../native-code/x1/x1-shared-87fc19.md) ainda espera
+  o fim da derrota se X já tiver a armadura. Nos [seis trechos de saída](../native-code/x1/x1-shared-87fcc8.md)
+  o comando de primeiro plano precede os efeitos de cada linha. Na
+  [morte e nova tentativa](../native-code/x1/x1-shared-80db65.md) o
+  sinal sobrevive às 191 visitas de espera. A limpeza preserva a
+  armadura e libera as pedras. READY limpa os marcadores depois.
+- **A12, Launch Octopus.** Após o [último golpe em Anglerge](../native-code/x1/x1-shared-82b393.md)
+  em 791, a visita 792 prepara a saída. As 120 seguintes tratam o mapa.
+  Na visita 912 os limites voltam. Compare também o [Sky Claw do navio](../native-code/x1/x1-shared-87c5b0.md),
+  que sobe seis vezes com a câmera em movimento, e os [dois disparos
+  da bomba](../native-code/x1/x1-shared-87c95c.md). O primeiro contato
+  por proximidade não desconta vida.
+- **A16 e A17, Storm Eagle.** Na [plataforma](../native-code/x1/x1-shared-84ab9f.md)
+  conferir o resto subpixel herdado no primeiro apoio. A
+  [aproximação por baixo](../native-code/x1/x1-shared-82d86c.md)
+  aceita Y=360 com X=6208 e muda a resolução em Y=361. No
+  [reinício](../native-code/x1/x1-shared-87d884.md) a primeira
+  chamada do chefe já consome uma unidade do atraso de 60 visitas.
 - **Fase 09.** A [cápsula por evento](../native-code/x1/x1-actor-64.md)
   usa os marcadores 49 e 54, altera oito palavras do mapa e pode emitir
   até vinte fragmentos. Em [15 cruzamentos de câmera](../native-capsule-admission/README.md)
@@ -453,6 +525,103 @@ mais de uma vez por quadro.
 
 ### Mega Man X2
 
+- **B160 e B107, início da partida.** No [primeiro trajeto](b160-x2-intro-first.md)
+  comparar a câmera no momento da seleção e no envio. O primeiro
+  brilho visível do segundo READY ocorre em 1781. Conferir o pivô
+  do piloto e a armadura nos ensaios separados de inventário.
+- **B162, B165 e B166, Morph Moth.** Separar a [caixa das peças que voltam](b162-moth-scraps-managed.md)
+  dos [disparos próximos à porta](b162-moth-scrap-door.md). No
+  [desenho do robô](b165-pararoid-draw.md), o braço 06 cruza o
+  centro nas duas orientações. A [exceção de câmera](b166-moth-corridor.md)
+  já ocorre em X=4976, antes da troca para o checkpoint 4.
+- **B159 e B161.** O [primeiro disparo de Morgun](b159-morgun-precache.md)
+  falha na primeira vaga disponível em `ca446c28`. Conferir a declaração
+  da chama no carregamento do checkpoint 1. Na [esteira da fábrica](b161-factory-cues.md),
+  identificar o comando antes de alterar o ganho. O pedido `$72` pode
+  ocorrer a cada oito visitas, com deslocamento horizontal.
+- **B167 e B168.** Na [blindagem do segundo Pararoid](b167-spin-assembly.md),
+  a mesma roda atinge o centro em 2512 e 2523. Trocar o instante do
+  disparo pode selecionar uma proteção que reflete. Em
+  [Magna Quartz](b168-quartz-contact.md), testar o contato tangente
+  nos quatro lados e o bloqueio do disparo por outro receptor. Os
+  [pontos vermelhos](b168-quartz-alignment.md) não explicam sozinhos
+  uma falha de contato no centro.
+- **B37 e B38, fechamento das paredes.** A [ordem de aplicação dos campos](../native-x2-slidame-order/README.md)
+  e a [segunda tentativa de salto](../native-x2-slidame-landing/README.md)
+  separam o teto, o piso e o sinal de esmagamento. No [desenho dos cinco poços](../native-x2-slidame-draw/README.md)
+  coincidem 3.635 frentes. Verificar o instante das juntas e dos
+  acessórios. Nenhuma das 1.040 diferenças na ordem de envio inverte
+  componentes sobrepostos no ensaio de geometria. As [duas revisões](../native-field-dec29/README.md)
+  ainda precisam de comparação com os pixels finais e com as
+  entradas alternativas pela escada.
+- **B61 e P04, Flame Stag.** No [último trecho da subida](p04-stag-actors.md)
+  as chamadas isoladas explicam os resultados dos espaços ocupados
+  nas 3.488 amostras. Em 2055 a passagem da arma troca o descritor
+  antes do contato com Morgun. Nos [quatro acendimentos](p04-stag-vents.md)
+  o cano ainda mostra gás na passagem do pedido. Em 499 os dois
+  canos próximos de X continuam sem fogo. Testar a ordem dos
+  contatos simultâneos e o desenho após a revisão da caixa na engine.
+- **B64 e B66, Magna Centipede.** Os [blocos móveis](b64-centipede-palettes.md)
+  usam a paleta OBJ 5 quando podem ser destruídos. Entre os bancos
+  4 e 5 mudam apenas os índices opacos 2 a 5. Já os dois inimigos
+  suspensos na passagem usam a mesma paleta. Na [sala das miras](b66-scanner-admission.md)
+  o marcador 59 controla os blocos em queda. A [rota pelo primeiro checkpoint](b66-scanner-blocks.md)
+  tem 108 ativações. Na captura o controlador deixa de rodar uma
+  visita depois dos blocos e volta uma visita depois deles. Verificar
+  a ordem no carregador atualizado e a composição da cena.
+- **B85 e B89, Overdrive Ostrich.** A [entrada pela subida e pelo retorno](../native-ostrich-transfer/README.md)
+  carrega uma base comum antes do seletor 2. Os oito grupos precedem
+  as duas substituições. Comparar o resultado composto da primeira
+  entrada com o do reinício e a ativação do checkpoint na morte.
+- **B90, Wire Sponge.** O [teste de admissão](../native-weather/admission.md)
+  em `999a448e` localiza os quatro pedidos do orbe. Conferir primeiro
+  a criação e depois os comandos de disparo, o seletor de clima e os
+  efeitos nos atores.
+- **Introdução.** No [percurso de moto](../native-intro-effects/README.md)
+  o inimigo lê zero na passagem 556. A moto publica quatro em `$1F53`
+  com X em 4072 e anda mais doze pixels. Cannon Driver lê o sinal na
+  passagem 557. Preservar essa ordem ao integrar os dois seguidores.
+  A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
+  duas execuções nativas. Ainda falta a comparação contínua da engine.
+- **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
+  o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
+  A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
+  perdidas em Neons. A interrupção chega durante a câmera em 484 e na
+  suspensão da tarefa em 491. As [duas gravações completas](p01-moth-workers.md)
+  distinguem quatro retornos do carregador e a espera do Heart Tank.
+  O jogador recebe 89 chamadas sem se mover em cada coleta. Na primeira
+  visita livre de Neons, a rotina de piso corrige Y de 593 para 591.
+  A [aproximação da rampa](p01-moth-slope.md) serve de controle para B94.
+  A [execução até o fim](p01-moth-full.md) tem 727 chamadas em Neons
+  e 609 em Burner. Para P04, comparar as [duas execuções do trajeto](p04-moth-replays.md)
+  e as [duas da cápsula](p04-moth-capsule-replays.md). Em 637 a
+  interrupção na leitura de uma palavra altera o ponto de retorno.
+  Na [montagem do primeiro chefe intermediário](b95-moth-parts.md)
+  verificar a fila antes de atribuir uma peça ausente à lógica de vida.
+  O [fim do encontro](b96-moth-finish.md) separa a liberação dos braços,
+  o último dano e as 90 submissões do corpo derrotado.
+- **B72, Crystal Snail.** A [aproximação da direita](b72-snail-cliff.md)
+  separa os pedidos da porta e das regiões. Em [duas travessias](b72-snail-passage.md)
+  a omissão de `--native-camera-bounds` na revisão `999a448e`
+  antecipa a subida da câmera. No ponto de maior diferença a ROM
+  mostra Y=586 e o controle mostra 513. Com o controlador ativo,
+  as 954 posições verticais conferem. O [tremor horizontal](b72-snail-impact.md)
+  começa uma visita tarde. Conferir o primeiro passo do efeito
+  ainda na chamada que o criou. A [primeira porta](b72-snail-door.md)
+  já admite X em 5093. Conferir as duas aproximações depois das
+  mudanças de rolagem e testar o movimento livre no Windows.
+- **B99, recuperação de vida.** Na [coleta comum](../native-x2-health/README.md)
+  de n pontos, o primeiro movimento livre ocorre em 4n+2 após o
+  contato. Na engine de referência ocorre em 5n. O caso de dois
+  pontos esconde a diferença. Usar um e oito pontos e conferir
+  também os comandos aceitos ao sair e a carga visível do canhão.
+- **B73 e B74, Crystal Snail.** Na [captura](../native-snail-capture/README.md)
+  a visita 36 ainda submete o jogador e o cristal. O pedido de ocultação
+  em `999a448e` começa nessa idade. Conferir também a posição anterior
+  do projétil e a vibração vertical. No [pouso](../native-snail-shell/README.md)
+  a última rotação usa zero nas três partes. A gravação posterior de
+  504 prepara a próxima rotação. Comparar o lote exibido antes de
+  deslocar o pivô ou o piso. A sobreposição final ainda exige imagem.
 - **Fases e cenário.** Foram levantados os despachos de eventos, os
   limites de câmera, o fluxo de portas, a [água de Bubble Crab](engine-replies.md#x2-stage-03-water-in-the-recorded-scene)
   e os [dois percursos de revanche](linux-x2-rematch.md). Na revanche,
@@ -487,15 +656,97 @@ mais de uma vez por quadro.
 
 ### Mega Man X3
 
+- **P02, Frost Shield.** Nos controles da versão `999a448e`,
+  continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
+  reduziu as diferenças de ocupação ou posição de 1.252 para 306.
+  A primeira restante é em 787. Verificar em conjunto a [faísca,
+  a poeira e o gelo](../native-x3-frost-spark/README.md). Medir apenas
+  o gelo até 870 aceita duas alterações que ainda deixam diferenças
+  nos outros efeitos. No [rotor em 2972](../native-x3-frost-rotor/README.md)
+  observar primeiro o dano e depois a resposta da passagem tardia.
+  Conferir a revisão usada na implementação antes de alterar essas
+  regras.
+- **B167, dano após o primeiro contato.** Acompanhar o dono de cada
+  débito na [broca](b167-x3-fang-managed.md), na [lâmina](b167-x3-blade-managed.md),
+  na [gota de ácido](b167-x3-acid-managed.md) e no [campo elétrico](b167-x3-triad.md).
+  Verificar a reutilização antes de inicializar o próximo ocupante.
+- **P02 e P04, Catfish.** Na saída do [arco de Earth Commander](../native-x3-catfish-earth/README.md),
+  comparar as frações do registro liberado. O [retorno](../native-x3-frost-arc-return/README.md)
+  exclui essas frações como causa da interrupção entre 733 e 734 no
+  ensaio. Conferir também [a ordem dos quatro atores](b164-b165-x3-earth-draw.md).
+- **Patrulha.** No [primeiro passo](../native-x3-crab-walk/README.md),
+  X passa de 2128 para 2126 em 1120. Compare o [trecho inicial](../native-x3-frost-earth/README.md),
+  as [12 mudanças de pose](../native-x3-frost-turn/README.md) e os
+  [disparos comuns até 2759](../native-x3-frost-stride/README.md).
+  Na [reutilização do registro](../native-x3-orb-timer/README.md),
+  conferir a troca de significado de `+$39` e `+$3A`.
+- **Escudo carregado.** Distinguir a [coluna do fragmento](../native-x3-detached-shield/README.md)
+  da coluna do pai. No [impacto em 5032](../native-x3-detached-impact/README.md)
+  a coluna `$21` retira 9 de 12. Retomar a [sequência até 5515](../native-x3-frost-charged/README.md)
+  comparando [recuo](../native-x3-frost-recoil/README.md), [câmera da última peça](../native-x3-frost-fragment-camera/README.md)
+  e [temporizador no disparo](../native-x3-frost-firing/README.md). Em
+  2760 a divergência aparece na passagem do escudo após a atualização
+  do jogador.
+- **B52, camadas.** A [comparação de prioridade](../native-x3-defeat-managed/README.md)
+  distingue a criação de uma explosão da atualização de uma já pendente.
+  Os dados da engine são de `999a448e`. Conferir a transição de Sigma
+  em execução normal e separar a fumaça das explosões na composição.
+- **P02 e P04, armas e dano.** Na [saída do disparo armazenado](../native-x3-catfish-arm-exit/README.md)
+  a última reserva só é liberada após a leitura de L em 1205.
+  O primeiro novo toque aceito é em 1206. Em [Tornado Fang](../native-x3-catfish-drill-full/README.md)
+  compare o [contador de tiro](../native-x3-catfish-drill-return/README.md)
+  em 784 e 1820 antes da posição. O [teste de Crablaster](../native-x3-catfish-crablaster/README.md)
+  adia o salto em uma visita e desloca o dano de 1422 para 1423.
+  Falta comparar as ordens de todos os atores e o retorno das tarefas
+  sem fornecer trabalho medido da cena.
 - **Introdução e cenas.** A entrada controlada com Zero atravessa as
   colunas 5856 e 5888. Os dois trabalhos de carregamento antecedem Mac e
   [Hangerter](../native-code/x3/x3-actor-hangerter.md) na visita 327.
   A chamada `08:B9AF` → `04:D130` em 372 precede `$09DA=$0200` em 373.
-  Retomar `test_x3_intro_return.py` a partir daí. Faltam combate, resgate
-  e troca posterior, com os limites em `08:BC25` e `03:AD9C`. Há também
+  O [combate com Mac](../native-code/x3/x3-shared-08bc25.md) tem
+  duas durações após o golpe letal. A decisão de ataque pode pular a
+  inicialização em 180. O primeiro decréscimo parte de zero e o intervalo
+  passa a 256 visitas. O [resgate](../native-code/x3/x3-shared-03ad9c.md)
+  controlado chega à troca de coordenadas em 1409, à restauração da vida
+  em 1788 e ao consumo do pedido em 1789. Falta encadear esses controles
+  desde a entrada natural e verificar o primeiro movimento de X. Há também
   controles do REX-2000, dos efeitos dos transportadores e das poses da
   sequência final. Os [blocos semelhantes a X2](../native-code/x3/x3-shared-01ed81.md)
   foram chamados diretamente. O uso regular desses blocos por X3 segue em aberto.
+- **Catfish.** No [início e na subida](p04-catfish-interrupts.md), três
+  palavras de retorno já estavam fora da pilha ativa. O [ensaio das seis
+  gravações](../native-x3-catfish-complete/README.md) compara a memória
+  com interrupções fornecidas. Nos testes da engine, verificar o
+  [deslocamento ao sair da parede](../native-x3-catfish-managed-kicks/README.md),
+  a [fase do dash aéreo](../native-x3-catfish-managed-air/README.md) e
+  o [estado do braço](../native-x3-catfish-managed-arm/README.md).
+  A etiqueta de queda sozinha perde ações que o controlador já executa.
+- **B72, Catfish.** O [seguimento da câmera](../native-x3-catfish-camera/README.md)
+  depende das [regiões já admitidas](../native-x3-catfish-locks/README.md).
+  Em Begin o marcador entra em 640 e só atua em 641. Compare
+  [os dois arquivos do pacote](../native-x3-catfish-managed-locks/README.md)
+  com a execução sem os dados nativos. Em Climb os limites podem
+  coincidir apesar de 241 diferenças de endereço. Conservar [as
+  lacunas da lista inicial](../native-x3-catfish-lock-residents/README.md)
+  e testar a [restauração pelo holograma](../native-x3-catfish-restore/README.md)
+  em 1313 antes da liberação em 1314.
+- **P04, pouso e tiro.** Nos [onze pousos](../native-x3-catfish-landings/README.md)
+  de Frost Shield e Tornado Fang com transição `0208` → `020A`,
+  verificar [a seleção da imagem de queda](../native-x3-catfish-fall-row/README.md).
+  O controle de referência usa a imagem 36 em dois trechos onde
+  a CPU escolhe 27. Conferir também o [início de Catfish](p04-catfish-begin.md).
+- **P02, Frost Shield.** O [cálculo contínuo](p02-frost-complete.md)
+  prevê os retornos desde o estado salvo até a entrada 5.515.
+  Conferir 12 avanços de tarefa sem jogador, 21 interrupções com o
+  pedido antigo e 5.482 chamadas do jogador. Em 828 a escrita de zero
+  termina antes da interrupção. Nas cinco coletas de vida, os sete
+  sinais da amostra anterior identificam as 37 chamadas em ação `$18`.
+  Conferir na engine a piscada em 764–768 e a primeira ação livre em 769.
+  A [retomada do passo](../native-x3-catfish-managed-health/README.md)
+  distingue a identificação da ação do avanço efetivo. Na visita
+  2972 o [dano fatal no rotor](../native-x3-catfish-shield-contact/README.md)
+  antecede a leitura pelo dono, que ainda lança dois arcos.
+  As imagens comparadas pertencem às duas execuções do original.
 - **Fases 01 e 04.** Os ensaios cobrem [checkpoint e câmera](linux-x3-checkpoint.md),
   [rolagem da água](linux-x3-water.md), [liberação por linha](linux-x3-drain.md),
   [primeiro plano](linux-x3-foreground.md), correnteza e efeitos secundários.

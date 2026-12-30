@@ -1,0 +1,220 @@
+{
+  "id": "x1-shared-82afb1",
+  "game": "X1",
+  "title": "Forty-two live pellet contacts and three damage rows",
+  "summary": "X1 USA v1.0, $82:AFB1 at headerless file offset $012FB1. The first pellet costs one HP. Nine contacts yield zero and the other 32 subtract two each, including the last one at one remaining HP. The 33 effective contacts bring the unmodified 64-HP body to defeat on 791 while the middle component still has six.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-actor-11.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "82AF91",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Action first, previous hit restoration second, then collision.",
+      "notes": {
+        "82AF91": "Spend the weak delay one low byte at a time.",
+        "82AF95": "Clamp the negative result at zero.",
+        "82AF99": "The active flow or scan can run on a hit visit.",
+        "82AFA2": "Restore the working block on the next actor call.",
+        "82AFA5": "Search live weapon records.",
+        "82AFA9": "A zero response bypasses the timer reload.",
+        "82AFAB": "A negative result selects defeat.",
+        "82AFAD": "Arm the working-block restoration.",
+        "82AFB1": "Set ten before this visit's common decrement.",
+        "82AFB5": "Row five during the hit delay.",
+        "82AFB7": "Transfer for a surviving positive hit.",
+        "82AFBA": "Continue at the common timer."
+      }
+    },
+    {
+      "at": "82AFBC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The lethal hit bypasses the temporary response.",
+      "notes": {
+        "82AFBE": "Change the outer state to four on 791.",
+        "82AFC0": "Clear the step.",
+        "82AFC2": "Drop the transient latch along with the body HP.",
+        "82AFC8": "Ten becomes nine on an accepted hit.",
+        "82AFCE": "Install row one only after the countdown reaches zero.",
+        "82AFD0": "Check player contact separately."
+      }
+    },
+    {
+      "at": "849E40",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Read response at the selected weapon column.",
+      "notes": {
+        "849E43": "All three observed values are nonnegative."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "A zero still consumes the overlap.",
+      "notes": {
+        "849E55": "Clear the return byte. This occurs on the nine visits in ABSORBED.",
+        "849E61": "Proceed to HP arithmetic."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Compute the remaining HP and retire surviving-hit pellets.",
+      "notes": {
+        "849E6B": "Remove the previous high bit.",
+        "849E6E": "Read one at $86:F031 on 386, zero at $86:EF9B on 387 and two at $86:EF7D on 402.",
+        "849E71": "One minus two takes this negative branch on 791.",
+        "849E75": "Store the surviving HP, including unchanged HP on zero response.",
+        "849E7F": "Phase eight for these pellets.",
+        "849E92": "Continue to the transient high bit."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Final contact and transient latch.",
+      "notes": {
+        "849E94": "Clear health.",
+        "849E98": "Return $FF to the body.",
+        "849E9D": "Phase six on the final pellet at $1228.",
+        "849EA2": "The body's defeat branch clears this bit again."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Body HP and transient latch.",
+      "refs": [
+        "849E69",
+        "849E75",
+        "849E94",
+        "849EA2",
+        "82AFC2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row.",
+      "refs": [
+        "82AFB5",
+        "82AFCE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Pending block restoration.",
+      "refs": [
+        "82AF9C",
+        "82AFA0",
+        "82AFAD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Hit delay.",
+      "refs": [
+        "82AFB1",
+        "82AFC4",
+        "82AFC8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82AFD4",
+      "width": 2,
+      "bank": "82",
+      "target": "82AFFB",
+      "use": "82AF99",
+      "meaning": "Idle."
+    },
+    {
+      "at": "82AFD6",
+      "width": 2,
+      "bank": "82",
+      "target": "82B13B",
+      "use": "82AF99",
+      "meaning": "Scan."
+    },
+    {
+      "at": "82AFDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82B07B",
+      "use": "82AF99",
+      "meaning": "The two pulls."
+    },
+    {
+      "at": "82AFA3",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7C1",
+      "use": "82AFA2",
+      "meaning": "Restore working block."
+    },
+    {
+      "at": "82AFA6",
+      "width": 3,
+      "target": "849B43",
+      "use": "82AFA5",
+      "meaning": "Weapon checks."
+    },
+    {
+      "at": "82AFB8",
+      "width": 2,
+      "bank": "82",
+      "target": "82B7A2",
+      "use": "82AFB7",
+      "meaning": "Hit transfer."
+    },
+    {
+      "at": "82AFD1",
+      "width": 3,
+      "target": "849B03",
+      "use": "82AFD0",
+      "meaning": "Player contact."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Walk right through 329 with jump from 288 through 325. Press shot on 357, 364 and 371. From 376 through 925 press right only with integer X below 4322 and shoot every tenth visit with remainder two. Leave the miniboss with sixteen player HP.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "The test counts the actual subtraction site on every combat visit and checks low health after it. The high bit is transient. The final pellet and the isolated first 1, 0, 2 responses distinguish the lethal, absorbed and ordinary paths.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1Anglerge.cs sets hitTime to ten and the response row to five on a positive hit. OnThink spends the delay after checking original weapons. Other native weapon columns and managed run timing remain outside this pellet route."
+  ]
+}

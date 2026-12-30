@@ -1,0 +1,777 @@
+{
+  "id": "x2-shared-07b3ae",
+  "game": "X2",
+  "title": "B92. Sole Solar landing, carriage, side slide and underside guard",
+  "summary": "Entry $07:B3AE at file $03B3AE, DBR $06, M8/X8 and D at Sole Solar. The body writes $80 and probes the player before movement. An upper overlap adds bit zero there and bit two to player +$2C. The post-movement routine then adds the body delta. The next player pass consumes the combined floor bit before that transient field is cleared.",
+  "sources": [
+    "docs/parity/native-sole-solar/support.md",
+    "docs/parity/native-code/x2/x2-actor-sole-solar.md",
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp.Enemies.Common/EnemyDefinition.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolar.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "tools/parity/test_x2_solar_support.py",
+    "tools/parity/test_x2_solar_rider.py"
+  ],
+  "blocks": [
+    {
+      "at": "00CE73",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Save both integer positions before the player moves.",
+      "notes": {
+        "00CE81": "Player previous X.",
+        "00CE87": "Player previous Y. On visit 18 from Y 835 this is 873.",
+        "00CE8C": "Increment the update clock."
+      }
+    },
+    {
+      "at": "00CE9C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Consume prior contact before starting a new scan.",
+      "notes": {
+        "00CEA4": "Player runs before ordinary actors.",
+        "00CEA8": "Explicit transient reset. The player also clears its own +$2C."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Run regular actors.",
+      "notes": {
+        "00CEEE": "Sole Solar corrects the current player position here."
+      }
+    },
+    {
+      "at": "00CF10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the corrected position for foreground and camera processing.",
+      "notes": {
+        "00CF1A": "The terrain bit at $0A03 is independent of the new actor bit at $0A04.",
+        "00CF26": "The camera bounds hold the same view in each control."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small objects run after terrain.",
+      "notes": {
+        "00CF39": "The displayed stem makes no second body probe."
+      }
+    },
+    {
+      "at": "089428",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Combine the two preceding contact masks.",
+      "notes": {
+        "089436": "Read the terrain mask.",
+        "089438": "Merge last visit’s actor contact.",
+        "08943A": "The airborne branch reads this combined byte."
+      }
+    },
+    {
+      "at": "089463",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Merge controlled button words before the player action.",
+      "notes": {
+        "089465": "Held directions.",
+        "089469": "Jump edge on 104 in either wall approach."
+      }
+    },
+    {
+      "at": "089479",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch player mode two.",
+      "notes": {
+        "08947B": "Active movement."
+      }
+    },
+    {
+      "at": "08948B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Clear transient inputs after the player action.",
+      "notes": {
+        "089493": "Current actor contact is still to come."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the even player action offset.",
+      "notes": {
+        "089631": "Offsets eight and $12 select falling and sliding."
+      }
+    },
+    {
+      "at": "0898A2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the airborne step.",
+      "notes": {
+        "0898A4": "Offset two reaches the floor test via $98CD."
+      }
+    },
+    {
+      "at": "0898DC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Change action on a prior floor hit.",
+      "notes": {
+        "0898DE": "Accept either floor source.",
+        "0898E2": "Visit 19 from (1035,835), or 99 after falling onto the open body.",
+        "0898E5": "Enter the landing dispatcher on this same visit."
+      }
+    },
+    {
+      "at": "089938",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Test a held direction against the prior side contact.",
+      "notes": {
+        "08993C": "Pressing inward preserves the side bit.",
+        "089946": "Visit 101 after entering on 100."
+      }
+    },
+    {
+      "at": "089979",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Landing step dispatch.",
+      "notes": {
+        "08997B": "Use the step selected by the transition."
+      }
+    },
+    {
+      "at": "089BA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Slide dispatcher.",
+      "notes": {
+        "089BA8": "Step zero on 102, then two."
+      }
+    },
+    {
+      "at": "089BAF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the wall hold.",
+      "notes": {
+        "089BBE": "Eight before ordinary downward sliding."
+      }
+    },
+    {
+      "at": "089C03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Convert a fresh jump on the actor side to the kick path.",
+      "notes": {
+        "089C05": "Edge $80 on visit 104.",
+        "089C0D": "Check nearby terrain first.",
+        "089C11": "The previous actor bit remains available inside player processing.",
+        "089C19": "Assert wall availability from either side.",
+        "089C20": "Select action $10."
+      }
+    },
+    {
+      "at": "08BA31",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Landing request.",
+      "notes": {
+        "08BA39": "Action $0A."
+      }
+    },
+    {
+      "at": "08BA47",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wall kick request.",
+      "notes": {
+        "08BA52": "Action $10."
+      }
+    },
+    {
+      "at": "08BA57",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wall slide request.",
+      "notes": {
+        "08BA5F": "Action $12."
+      }
+    },
+    {
+      "at": "07AE3C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Body contact configuration.",
+      "notes": {
+        "07AE42": "The value $FF is never applied as touch damage by this solid path.",
+        "07AE59": "Standing receiver $06:C525."
+      }
+    },
+    {
+      "at": "07AEF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Before rise only the nested wake dispatcher runs.",
+      "notes": {
+        "07AEF8": "No player solid response in this wrapper."
+      }
+    },
+    {
+      "at": "07AF01",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Remain dormant under light two for this beam marker.",
+      "notes": {
+        "07AF04": "Bright passes the light gate."
+      }
+    },
+    {
+      "at": "07AF2D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the wake script.",
+      "notes": {
+        "07AF2F": "Visit 17 enters the rise setup."
+      }
+    },
+    {
+      "at": "07AF32",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set velocity and counter without a solid test yet.",
+      "notes": {
+        "07AF41": "First test on visit 18."
+      }
+    },
+    {
+      "at": "07AF44",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Order of operations on upward travel.",
+      "notes": {
+        "07AF44": "Correct the player against the old body position.",
+        "07AF47": "Advance the actor.",
+        "07AF4B": "Propagate the new height to the stem.",
+        "07AF52": "Carry after movement."
+      }
+    },
+    {
+      "at": "07AF64",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Continue probing during opening and charging.",
+      "notes": {
+        "07AF64": "Keep side and top responses active.",
+        "07AF6C": "Apply the body delta once."
+      }
+    },
+    {
+      "at": "07B2EE",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the rider path during tracking.",
+      "notes": {
+        "07B2F2": "A rider bypasses the ordinary player-height comparison."
+      }
+    },
+    {
+      "at": "07B311",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "The initial rider direction is downward.",
+      "notes": {
+        "07B313": "The first rider direction byte is zero.",
+        "07B31F": "The earlier branch remains untaken through 184.",
+        "07B328": "Under light zero this is $FF00, subtracted by the vertical integrator."
+      }
+    },
+    {
+      "at": "07B34B",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Apply tracking and synchronize the two links.",
+      "notes": {
+        "07B34E": "Carry will see the change in integer position."
+      }
+    },
+    {
+      "at": "07B3AE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set the crush guard and replace any earlier rider indication.",
+      "notes": {
+        "07B3B0": "Bit seven remains set in all normal body probes.",
+        "07B3B2": "Actor direct page, DBR $06."
+      }
+    },
+    {
+      "at": "07B3B7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Only top contact grants carriage.",
+      "notes": {
+        "07B3B9": "Exclude the guard.",
+        "07B3BD": "This call occurs for a stationary open body as well."
+      }
+    },
+    {
+      "at": "08CC7F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Require active player context and a successful two-descriptor overlap.",
+      "notes": {
+        "08CC91": "Mask the HP marker.",
+        "08CC98": "X points to the player, D still points to the body.",
+        "08CC9C": "Carry clear on a geometry miss or null descriptor."
+      }
+    },
+    {
+      "at": "08CCA0",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "A vertical depth of at least eight resolves horizontally.",
+      "notes": {
+        "08CCA9": "Save the horizontal change. This comparison still uses the current depth.",
+        "08CCB2": "Depth through seven selects vertical resolution.",
+        "08CCBF": "Clamp before subtracting one.",
+        "08CCC2": "An exact edge may retain a side bit without correction.",
+        "08CCD3": "Whole-pixel side correction only.",
+        "08CCD7": "Merge one on the left or two on the right."
+      }
+    },
+    {
+      "at": "08CCDC",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Above the body, flag a rider and correct upward by at most two.",
+      "notes": {
+        "08CCE7": "Set bit zero in the body contact mask.",
+        "08CCE9": "Select player floor bit four.",
+        "08CCF7": "One less than the capped depth."
+      }
+    },
+    {
+      "at": "08CCFE",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Below the body, guard the general crush path.",
+      "notes": {
+        "08CD02": "Always taken with the caller’s $80.",
+        "08CD09": "Clearing that bit alone is still insufficient.",
+        "08CD10": "Direct control only, also forcing terrain floor bit four."
+      }
+    },
+    {
+      "at": "08CD14",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Write vertical correction and the player mask.",
+      "notes": {
+        "08CD1E": "At most three downward.",
+        "08CD25": "On 18 from (1035,835), change Y 877 to 875.",
+        "08CD29": "Four above, eight below."
+      }
+    },
+    {
+      "at": "08CD2E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Transport the player by the signed integer delta.",
+      "notes": {
+        "08CD34": "The turret stays at the same X.",
+        "08CD40": "Subtract the actor position saved by the wrapper.",
+        "08CD46": "On 18 this writes Y 874. Fraction 192 remains intact."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Null body descriptor control.",
+      "notes": {
+        "08D86B": "A live stem does not supply a replacement descriptor."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Require the player descriptor too.",
+      "notes": {
+        "08D86D": "Player +$20 is $A153."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 35,
+      "m": 8,
+      "x": 16,
+      "role": "Use integer coordinates and add the radii.",
+      "notes": {
+        "08D89B": "Candidate descriptor in Y.",
+        "08D89E": "Body descriptor in X.",
+        "08D8A5": "Horizontal radius 11.",
+        "08D8A9": "Add six for the player.",
+        "08D8B0": "Vertical radius 13.",
+        "08D8B4": "Add 14.",
+        "08D8BD": "Player horizontal offset zero."
+      }
+    },
+    {
+      "at": "08D8CB",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Separate horizontal offsets.",
+      "notes": {
+        "08D8D7": "Body offset one before mirroring."
+      }
+    },
+    {
+      "at": "08D8E5",
+      "count": 63,
+      "m": 16,
+      "x": 16,
+      "role": "Mirror the receiver offset and compute inclusive depths.",
+      "notes": {
+        "08D8E7": "Right-facing receiver at X 1032 uses center 1031.",
+        "08D904": "One at the exact horizontal limit.",
+        "08D911": "Outside 1014 through 1048 there is no vertical test for this orientation.",
+        "08D913": "Player center offset −1.",
+        "08D925": "Body center offset −3.",
+        "08D94B": "Vertical depth also counts the edge.",
+        "08D958": "Carry reflects the last axis tested."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor in bank six.",
+      "refs": [
+        "08D86D",
+        "08D89B"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Terrain mask, then transient actor mask.",
+      "refs": [
+        "089436",
+        "089438",
+        "089493",
+        "08CCD7",
+        "08CD29"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Combined mask consumed by movement.",
+      "refs": [
+        "08943A",
+        "0898DC",
+        "08993C"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$9C",
+      "size": 4,
+      "meaning": "Two controlled input words.",
+      "refs": [
+        "089463",
+        "089467"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-six solid receiver.",
+      "refs": [
+        "07AE59",
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous whole X and Y.",
+      "refs": [
+        "08CD34",
+        "08CD40"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Crush guard and rider flag.",
+      "refs": [
+        "07B3B0",
+        "07B3B7",
+        "07B2EE",
+        "08CCE7",
+        "08CD00"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "00CE84",
+        "08CD25",
+        "08CD46"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Inclusive vertical overlap depth.",
+      "refs": [
+        "08D94C",
+        "08CCAC",
+        "08CCEC",
+        "08CD16"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CEA5",
+      "width": 3,
+      "target": "089428",
+      "use": "00CEA4",
+      "meaning": "Player update."
+    },
+    {
+      "at": "00CEEF",
+      "width": 2,
+      "target": "00D1C1",
+      "use": "00CEEE",
+      "meaning": "Regular actors.",
+      "bank": "00"
+    },
+    {
+      "at": "00CF1B",
+      "width": 3,
+      "target": "08C314",
+      "use": "00CF1A",
+      "meaning": "Foreground."
+    },
+    {
+      "at": "00CF3A",
+      "width": 2,
+      "target": "00D008",
+      "use": "00CF39",
+      "meaning": "Small effects.",
+      "bank": "00"
+    },
+    {
+      "at": "0898E3",
+      "width": 2,
+      "target": "08BA31",
+      "use": "0898E2",
+      "meaning": "Landing.",
+      "bank": "08"
+    },
+    {
+      "at": "089947",
+      "width": 2,
+      "target": "08BA57",
+      "use": "089946",
+      "meaning": "Slide.",
+      "bank": "08"
+    },
+    {
+      "at": "089C21",
+      "width": 2,
+      "target": "08BA47",
+      "use": "089C20",
+      "meaning": "Kick.",
+      "bank": "08"
+    },
+    {
+      "at": "07AF45",
+      "width": 2,
+      "target": "07B3AE",
+      "use": "07AF44",
+      "meaning": "Rising test.",
+      "bank": "07"
+    },
+    {
+      "at": "07AF65",
+      "width": 2,
+      "target": "07B3AE",
+      "use": "07AF64",
+      "meaning": "Open test.",
+      "bank": "07"
+    },
+    {
+      "at": "07B3B3",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "07B3B2",
+      "meaning": "Solid overlap."
+    },
+    {
+      "at": "07B3BE",
+      "width": 3,
+      "target": "08CD2E",
+      "use": "07B3BD",
+      "meaning": "Post-movement carry."
+    },
+    {
+      "at": "08CC99",
+      "width": 3,
+      "target": "08D865",
+      "use": "08CC98",
+      "meaning": "Two boxes."
+    },
+    {
+      "at": "08963C",
+      "width": 2,
+      "target": "0898A2",
+      "use": "089631",
+      "meaning": "Player falling.",
+      "bank": "08"
+    },
+    {
+      "at": "08963E",
+      "width": 2,
+      "target": "089979",
+      "use": "089631",
+      "meaning": "Player landing.",
+      "bank": "08"
+    },
+    {
+      "at": "089646",
+      "width": 2,
+      "target": "089BA6",
+      "use": "089631",
+      "meaning": "Player wall slide.",
+      "bank": "08"
+    },
+    {
+      "at": "07AEFB",
+      "width": 2,
+      "target": "07AF01",
+      "use": "07AEF8",
+      "meaning": "Nested offset 0.",
+      "bank": "07"
+    },
+    {
+      "at": "07AEFD",
+      "width": 2,
+      "target": "07AF2D",
+      "use": "07AEF8",
+      "meaning": "Nested offset 2.",
+      "bank": "07"
+    },
+    {
+      "at": "07AEFF",
+      "width": 2,
+      "target": "07AF44",
+      "use": "07AEF8",
+      "meaning": "Nested offset 4.",
+      "bank": "07"
+    }
+  ],
+  "gaps": [
+    "Stage 02 event 11 is admitted through the real column scan. The measured updates run $00:CE73 through the outer return with the real foreground. The camera is bounded to a single view. Controlled input enters through player +$9C and +$9E. No video timing or route into that view is assumed.",
+    "With X at (1035,835) before visit zero, the first test on 18 sees Y 877 and fraction 192. Correction writes 875, then carry writes 874. On 19 the player reads bit 4 and takes the landing path. Starting instead at Y 870 gets terrain support on 9, then the rising body takes over on 18. Light two leaves this same body dormant and no solid call occurs through 20.",
+    "For later approaches the body and effect passes alone prepare the raised position through 81. Full updates resume on 82. The open body accepts X 1048 at visit 98 and misses at 1049. At 1035 the rider reverses the normal tracking direction when charging on 143. The body steps down to Y 882 by 184. HP stays 16 through the first beam reservation.",
+    "Left input from the right on 100 enters the side path. Bit 2 leads to a slide on 101 and jump on 104 leads to a wall kick. Both approach directions clear the side by 110. Waiting until 107 instead produces bottom bit 8. Waiting until 109 misses the body and crosses stem Y with no contact. A null body descriptor control also passes within three pixels of the still submitted stem center.",
+    "With the normal $80 mask, even a forced prior terrain floor flag cannot issue the shared crush request on a lower overlap. A diagnostic direct call removes the guard and sets the floor flag to reach it. That request is outside the observed body path. These results concern the platform, independently of later projectile contact."
+  ],
+  "dataReads": [
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sole Solar body offsets and radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 50469
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Standing player offsets and radii.",
+      "uses": [
+        "08D8BD",
+        "08D8A9",
+        "08D8B4"
+      ],
+      "firstIndex": 41299
+    }
+  ]
+}

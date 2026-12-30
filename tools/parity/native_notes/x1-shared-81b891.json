@@ -1,0 +1,355 @@
+{
+  "id": "x1-shared-81b891",
+  "game": "X1",
+  "title": "Chill Penguin slide setup, collision switch and rebounds",
+  "summary": "X1 USA v1.0, $81:B891 at headerless file offset $00B891. The first action visit saves speed ±1536/256, disables ordinary recoil and forces the collision response to zero. The contact pointer changes on visit 51. The first displacement on 52 uses reduced speed 1520/256. A terrain hit reverses the stored speed and facing after the move. The zero-speed visit 147 restores the ordinary response, then 148 draws an attack with 29 still on the clock.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-shared-81b536.md",
+    "docs/parity/native-code/x1/x1-pool-f793-06.md",
+    "tools/parity/test_x1_boss_victory.py",
+    "tools/parity/test_x1_bank81_actors.py",
+    "docs/parity/penguin-fight/README.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "tools/parity/test_x1_penguin_actions.py"
+  ],
+  "blocks": [
+    {
+      "at": "81B884",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $04 from $81:B62E. M8/X8, DBR $86, D on the boss and decimal mode off.",
+      "notes": {
+        "81B884": "Read an even byte offset.",
+        "81B886": "Tail dispatch in program bank $81. RTS returns to combat."
+      }
+    },
+    {
+      "at": "81B891",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Preparation. The sign of the slide follows the integer comparison in the facing helper.",
+      "notes": {
+        "81B893": "Select the wait state.",
+        "81B895": "Disable the ordinary recoil override.",
+        "81B897": "Set facing bit six if player integer X is at least boss integer X.",
+        "81B89D": "Start script two.",
+        "81B8A1": "Clear the airborne byte.",
+        "81B8A5": "Horizontal speed loss per motion step is 16.",
+        "81B8A7": "No vertical acceleration.",
+        "81B8AC": "Facing bit six is now C. REP and LDA preserve it.",
+        "81B8B2": "Take +1536 when C is set, otherwise −1536.",
+        "81B8B9": "Clear both vertical speed bytes.",
+        "81B8BF": "Set the gate that overrides +$28 in the caller. RTS leaves low A one."
+      }
+    },
+    {
+      "at": "81B8C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a low marker after stepping the script.",
+      "notes": {
+        "81B8CA": "Ignore bit seven. Low bits first become nonzero at visit 51.",
+        "81B8CE": "Set substate four. The caller already uses the slide contact record at this visit.",
+        "81B8D2": "External command request. No integration here."
+      }
+    },
+    {
+      "at": "81B8D7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Motion with facing clear.",
+      "notes": {
+        "81B8D7": "Advance the same script.",
+        "81B8DF": "Select integration from facing bit six, independent of the stored speed sign.",
+        "81B8E1": "Add +$1F to signed VX before moving left.",
+        "81B8E5": "Both directions then resolve terrain."
+      }
+    },
+    {
+      "at": "81B8E7",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Motion with facing set, common terrain check and rebound.",
+      "notes": {
+        "81B8E7": "Subtract +$1F from signed VX before moving right.",
+        "81B8EB": "Apply the arena contact result before inspecting speed.",
+        "81B8F1": "Read the whole speed word.",
+        "81B8F5": "SEP preserves Z from the word load. Zero takes priority over wall flags.",
+        "81B8FB": "Return directly on no side hit.",
+        "81B905": "Negate the already reduced VX.",
+        "81B90D": "Toggle bit six for the next integration."
+      }
+    },
+    {
+      "at": "81B910",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Stopped slide.",
+      "notes": {
+        "81B912": "Select final recovery.",
+        "81B916": "Request idle immediately.",
+        "81B91C": "Allow ordinary recoil.",
+        "81B920": "Initialize 30.",
+        "81B922": "The next response write on this same boss pass may now survive."
+      }
+    },
+    {
+      "at": "81B925",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery. The exceptional branch is on zero.",
+      "notes": {
+        "81B929": "Decrement once.",
+        "81B92B": "With an input of one only, skip the draw. The following visit wraps zero to 255.",
+        "81B92D": "In the measured runs 30 becomes 29 here and the boss draws immediately."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Penguin direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Slide substate offset.",
+      "refs": [
+        "81B884",
+        "81B893",
+        "81B8CE",
+        "81B912"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low marker bits admit the next state.",
+      "refs": [
+        "81B8C6"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six, toggled on rebound.",
+      "refs": [
+        "81B8A9",
+        "81B8DB",
+        "81B90D"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed VX in subpixels.",
+      "refs": [
+        "81B8B7",
+        "81B8F1",
+        "81B905"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed.",
+      "refs": [
+        "81B8B9"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration.",
+      "refs": [
+        "81B8A7"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Magnitude of horizontal deceleration.",
+      "refs": [
+        "81B8A5"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits zero and one.",
+      "refs": [
+        "81B8F7"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Cleared during preparation.",
+      "refs": [
+        "81B8A1"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery countdown.",
+      "refs": [
+        "81B920",
+        "81B929"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Ordinary recoil permission.",
+      "refs": [
+        "81B895",
+        "81B91C"
+      ]
+    },
+    {
+      "base": "Penguin direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Force collision response zero while active.",
+      "refs": [
+        "81B8BF",
+        "81B922"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81B889",
+      "width": 2,
+      "bank": "81",
+      "target": "81B891",
+      "use": "81B886",
+      "meaning": "Offset $00. Choose velocity."
+    },
+    {
+      "at": "81B88B",
+      "width": 2,
+      "bank": "81",
+      "target": "81B8C2",
+      "use": "81B886",
+      "meaning": "Offset $02. Wait for a low marker."
+    },
+    {
+      "at": "81B88D",
+      "width": 2,
+      "bank": "81",
+      "target": "81B8D7",
+      "use": "81B886",
+      "meaning": "Offset $04. Move and test walls."
+    },
+    {
+      "at": "81B88F",
+      "width": 2,
+      "bank": "81",
+      "target": "81B925",
+      "use": "81B886",
+      "meaning": "Offset $06. Immediate draw in the ordinary case."
+    },
+    {
+      "at": "81B898",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "81B897",
+      "meaning": "Face player."
+    },
+    {
+      "at": "81B89E",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B89D",
+      "meaning": "Select windup."
+    },
+    {
+      "at": "81B8C3",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B8C2",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "81B8D3",
+      "width": 3,
+      "target": "8088A2",
+      "use": "81B8D2",
+      "meaning": "External command boundary."
+    },
+    {
+      "at": "81B8D8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B8D7",
+      "meaning": "Continue stepping."
+    },
+    {
+      "at": "81B8E2",
+      "width": 3,
+      "target": "828195",
+      "use": "81B8E1",
+      "meaning": "Facing clear."
+    },
+    {
+      "at": "81B8E8",
+      "width": 3,
+      "target": "828174",
+      "use": "81B8E7",
+      "meaning": "Facing set."
+    },
+    {
+      "at": "81B8EC",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81B8EB",
+      "meaning": "Resolve arena collision."
+    },
+    {
+      "at": "81B917",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B916",
+      "meaning": "Reset to idle."
+    },
+    {
+      "at": "81B926",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B925",
+      "meaning": "Step idle."
+    },
+    {
+      "at": "81B92E",
+      "width": 2,
+      "bank": "81",
+      "target": "81C00F",
+      "use": "81B92D",
+      "meaning": "Draw from the slide row."
+    }
+  ],
+  "gaps": [
+    "Stage 08 reaches relative X 30 + 128/256 at visit 89 with post-bounce VX +928. The centered stage 0A control reaches relative X 225 + 80/256 on visit 70 with VX −1232. The control supplies player X equal to the boss integer X with the player fraction zero and boss fraction 48/256. It launches right. The world position of a naturally reached draw can differ.",
+    "XSharp b92b4c05 calls Sprite.FaceToScreenCenter or Sprite.FaceToPlayer, which delegate to Entity.GetHorizontalDirection and compare full X values. The original uses only integer words. Test cases where the target is fractionally left within the same integer pixel. The C# branch is a source comparison. No managed facing call was executed.",
+    "The controlled boss scans use the original foreground for stages 08 and 0A, supplied camera limits, initial fractions, resource keys and player coordinates. Only the first boss slot advances. Four successful ice requests at visits 245, 300, 355 and 410 precede the draw at 535. The test supplies the generator state for that draw. Action visit one is the next boss dispatch. The other actors, device work, live inputs and console timing remain outside this comparison."
+  ]
+}

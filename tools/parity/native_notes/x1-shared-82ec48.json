@@ -1,0 +1,376 @@
+{
+  "id": "x1-shared-82ec48",
+  "game": "X1",
+  "title": "Ship entry with and without the last pre-hull jump",
+  "summary": "X1 USA v1.0, $82:EC48 at headerless file offset $016C48. Both controller histories first reach X 5120 on visit 1532. The same hull and camera X yield BG2 origins (2445,17) and (2445,131) because camera Y differs by 114. Each controller then runs two complete 17-visit requests before publishing the moving anchor again.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "82EBF4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the player before selecting the controller action.",
+      "notes": {
+        "82EBF4": "Read the current horizontal region.",
+        "82EBF9": "Use the resulting even action offset."
+      }
+    },
+    {
+      "at": "82ED1F",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Exact horizontal crossings during the approach and exit.",
+      "notes": {
+        "82ED23": "Preserve the old region.",
+        "82ED2A": "Region two ends immediately before X 5120.",
+        "82ED31": "Region four ends immediately before X 5904.",
+        "82ED40": "Only a change resets the substep.",
+        "82ED42": "Action four on 1532 and action six on 2218."
+      }
+    },
+    {
+      "at": "82EC05",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the placement's substep.",
+      "notes": {
+        "82EC07": "Six successive words supply entry, two page requests, horizontal restoration, publication and visibility."
+      }
+    },
+    {
+      "at": "82EC16",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Crossing X 5120 on 1532.",
+      "notes": {
+        "82EC1A": "Mask the layer.",
+        "82EC1D": "Prepare mode twelve.",
+        "82EC26": "Temporary X 2568.",
+        "82EC2C": "Temporary Y 152.",
+        "82EC31": "Enable hull publication. The live camera-dependent origin replaces both temporary words this visit."
+      }
+    },
+    {
+      "at": "82EC34",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start page one on 1533.",
+      "notes": {
+        "82EC36": "Choose the first wait.",
+        "82EC3E": "Request mode six.",
+        "82EC42": "Stop hull publication so the request can keep its anchor."
+      }
+    },
+    {
+      "at": "82EC45",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Poll page one before the background pass.",
+      "notes": {
+        "82EC48": "Still waiting at controller entry on 1549.",
+        "82EC4C": "Advance on 1550.",
+        "82EC53": "Shift right one page.",
+        "82EC56": "X 2701.",
+        "82EC5B": "Issue the second request."
+      }
+    },
+    {
+      "at": "82EC60",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Poll page two.",
+      "notes": {
+        "82EC63": "Observe completion on 1567.",
+        "82EC6E": "Undo the page displacement.",
+        "82EC71": "Return to X 2445 for one visit."
+      }
+    },
+    {
+      "at": "82EC77",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume publication on 1568.",
+      "notes": {
+        "82EC79": "Set step ten.",
+        "82EC81": "Re-enable the background update.",
+        "82EC84": "Enable the hull before its update."
+      }
+    },
+    {
+      "at": "82ED5B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Remove bit one from both masks.",
+      "notes": {
+        "82ED5D": "The first mask changes from $17 to $15.",
+        "82ED60": "Clear the same bit in the other mask."
+      }
+    },
+    {
+      "at": "82ED64",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enable the live link.",
+      "notes": {
+        "82ED6C": "Hull +$10 receives one."
+      }
+    },
+    {
+      "at": "82ED72",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Disable the live link.",
+      "notes": {
+        "82ED76": "Hull +$10 receives zero."
+      }
+    },
+    {
+      "at": "82D7B7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the direct page when permitted.",
+      "notes": {
+        "82D7B9": "While both requests run, leave the origin with the background pass.",
+        "82D7C0": "Save previous X.",
+        "82D7C6": "Save previous Y.",
+        "82D7CA": "The published address is the hull record."
+      }
+    },
+    {
+      "at": "80D55D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the current anchor before background dispatch.",
+      "notes": {
+        "80D55F": "Read the word link.",
+        "80D56E": "2925 plus 4992 minus 5472 gives 2445 on both approaches.",
+        "80D57C": "32 plus camera top minus hull Y. Camera 370 or 484 with hull 385 gives 17 or 131.",
+        "80D57F": "Publication is consumed once."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Object $1628",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Middle substep.",
+      "refs": [
+        "82ED44",
+        "82EC05",
+        "82EC18",
+        "82EC36",
+        "82EC4C",
+        "82EC67",
+        "82EC79"
+      ]
+    },
+    {
+      "base": "Hull $0E68",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Hull publication gate.",
+      "refs": [
+        "82D7B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 2,
+      "meaning": "Anchor source.",
+      "refs": [
+        "82D7CA",
+        "80D55F",
+        "80D57F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E8D",
+      "size": 2,
+      "meaning": "BG2 X.",
+      "refs": [
+        "82EC26",
+        "82EC56",
+        "82EC71",
+        "80D56E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E90",
+      "size": 2,
+      "meaning": "BG2 Y.",
+      "refs": [
+        "82EC2C",
+        "80D57C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Pending request.",
+      "refs": [
+        "82EC45",
+        "82EC60"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82EC01",
+      "width": 2,
+      "bank": "82",
+      "target": "82EC05",
+      "use": "82EBF9",
+      "meaning": "Middle region."
+    },
+    {
+      "at": "82EC0A",
+      "width": 2,
+      "bank": "82",
+      "target": "82EC16",
+      "use": "82EC07",
+      "meaning": "Entrance."
+    },
+    {
+      "at": "82EC0C",
+      "width": 2,
+      "bank": "82",
+      "target": "82EC34",
+      "use": "82EC07",
+      "meaning": "First request."
+    },
+    {
+      "at": "82EC0E",
+      "width": 2,
+      "bank": "82",
+      "target": "82EC45",
+      "use": "82EC07",
+      "meaning": "Second request."
+    },
+    {
+      "at": "82EC10",
+      "width": 2,
+      "bank": "82",
+      "target": "82EC60",
+      "use": "82EC07",
+      "meaning": "Undo X."
+    },
+    {
+      "at": "82EC12",
+      "width": 2,
+      "bank": "82",
+      "target": "82EC77",
+      "use": "82EC07",
+      "meaning": "Publish."
+    },
+    {
+      "at": "82EC14",
+      "width": 2,
+      "bank": "82",
+      "target": "82EC87",
+      "use": "82EC07",
+      "meaning": "Restore visibility."
+    },
+    {
+      "at": "82EBF5",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED1F",
+      "use": "82EBF4",
+      "meaning": "Region check."
+    },
+    {
+      "at": "82EC1B",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED5B",
+      "use": "82EC1A",
+      "meaning": "Mask both."
+    },
+    {
+      "at": "82EC1E",
+      "width": 3,
+      "target": "80E01E",
+      "use": "82EC1D",
+      "meaning": "Prepare hold."
+    },
+    {
+      "at": "82EC32",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED64",
+      "use": "82EC31",
+      "meaning": "Initial publication."
+    },
+    {
+      "at": "82EC3F",
+      "width": 3,
+      "target": "80E02E",
+      "use": "82EC3E",
+      "meaning": "First request."
+    },
+    {
+      "at": "82EC43",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED72",
+      "use": "82EC42",
+      "meaning": "Suspend."
+    },
+    {
+      "at": "82EC5C",
+      "width": 3,
+      "target": "80E02E",
+      "use": "82EC5B",
+      "meaning": "Second request."
+    },
+    {
+      "at": "82EC85",
+      "width": 2,
+      "bank": "82",
+      "target": "82ED64",
+      "use": "82EC84",
+      "meaning": "Resume."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Continue right with the jump intervals in JUMPS. Release all buttons from 1826 through 1853. Tap left on 2308, walk right twice, then idle. A second path omits the 1355 through 1403 jump on a copy after visit 1354 and stops at $80:9AD6 on 1568.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "The player reaches (5120,487) on the jump route and (5120,602) on the alternative. By 1568, camera tops 462 and 543 yield BG2 Y 108 and 189 with hull Y 386. Both branches have X 5173. Without the jump the player has zero HP at Y 705. The main route survives.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. Compare X1SinkingShipController.cs and docs/levels/launch-octopus-columns.md. The published height depends on the actual approach. The separate controlled test there supplies camera top 511. Its reported Y 152 is specific to that fixture."
+  ]
+}

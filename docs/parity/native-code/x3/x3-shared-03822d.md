@@ -50,6 +50,15 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `03:824F` | `EB 83` | `03` | `03:83EB` | `03:8241` | Hold. |
 | `03:825E` | `EA F6` | `05` | `05:F6EA` | `03:825D` | Immediate directory base. The later PEA selects bank five. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:9C66` | `031C66` | `03:82A1` | 8 | 1 | 1 | 8 | DBR=$06. Only tags 1..8 reach this byte table. Both $80 and $FF return before indexing. |
+| `0C:B1C0` | `0631C0` | `03:82C3` | 128 | 2 | 2 | 256 | Long indexed word read. Eight selectors × sixteen words. For selector k, X runs from 32k+30 down to 32k. Each word reaches low WRAM in low-byte then high-byte order before the increment of $00A1. This is a staging observation only. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -209,7 +218,7 @@ Ordinary row, select timing and stage a palette row.
 03:82BC  16  16   ADC #$001E        ; Start at mapped index × 32 + 30.
 03:82BF  16  16   TAX
 03:82C0  16  16   LDY #$001E
-03:82C3  16  16   LDA $0CB1C0,X
+03:82C3  16  16   LDA $0CB1C0,X     ; Read a little-endian word from the selected 32-byte row in bank $0C. DBR remains $06 for the destination.
 03:82C7  16  16   STA $04A0,Y       ; Copy sixteen words backwards to $04A0..04BF.
 03:82CA  16  16   DEX
 03:82CB  16  16   DEX
@@ -688,8 +697,10 @@ Batch transfer with X=0.
 - `XSharp/Engine/Stages/MenuLayout.cs`
 - `docs/parity/native-cx4-preview/README.md`
 - `tools/parity/test_x3_cx4_preview.py`
+- `tools/parity/test_x3_cursor_sources.py`
 
 ## Open questions
 
 - Regression. Hold $1EC1 nonzero across a partially collected batch. Then admit visits through the old-count 15 and 16 boundary and try all ten cursor rows. Use synthetic device responses to test the word arithmetic, delayed integration, strict (4,1) arrival threshold and six requests after three slices.
 - The X3 table in NativeStageExitRules addresses weapon ownership. CampaignGameManager.OnNativePauseMenuExit loads a configured selection level. Neither establishes the preview’s two special tags, arrival rule or the interrupted three-visit transfer. Trace the actual device responses, the input-to-publication delay and the effect of changing rows mid-batch before assigning visual parity.
+- The preview rejects both centre tags before copying. The second cursor at $03:813C rejects only $80. The copy and request order are verified in low WRAM. Actual CGRAM publication and rendered image remain separate checks.

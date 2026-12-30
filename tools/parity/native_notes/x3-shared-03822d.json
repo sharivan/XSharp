@@ -11,7 +11,8 @@
     "XSharp/Engine/Games/GameManager.cs",
     "XSharp/Engine/Stages/MenuLayout.cs",
     "docs/parity/native-cx4-preview/README.md",
-    "tools/parity/test_x3_cx4_preview.py"
+    "tools/parity/test_x3_cx4_preview.py",
+    "tools/parity/test_x3_cursor_sources.py"
   ],
   "blocks": [
     {
@@ -139,7 +140,8 @@
         "0382DE": "Read the fourth word as source Y.",
         "0382E4": "Read the third word as source X.",
         "0382ED": "Unsigned X at least 128 keeps the left destination.",
-        "0382F2": "A source left of 128 uses target X=208."
+        "0382F2": "A source left of 128 uses target X=208.",
+        "0382C3": "Read a little-endian word from the selected 32-byte row in bank $0C. DBR remains $06 for the destination."
       }
     },
     {
@@ -692,6 +694,23 @@
   ],
   "gaps": [
     "Regression. Hold $1EC1 nonzero across a partially collected batch. Then admit visits through the old-count 15 and 16 boundary and try all ten cursor rows. Use synthetic device responses to test the word arithmetic, delayed integration, strict (4,1) arrival threshold and six requests after three slices.",
-    "The X3 table in NativeStageExitRules addresses weapon ownership. CampaignGameManager.OnNativePauseMenuExit loads a configured selection level. Neither establishes the preview’s two special tags, arrival rule or the interrupted three-visit transfer. Trace the actual device responses, the input-to-publication delay and the effect of changing rows mid-batch before assigning visual parity."
+    "The X3 table in NativeStageExitRules addresses weapon ownership. CampaignGameManager.OnNativePauseMenuExit loads a configured selection level. Neither establishes the preview’s two special tags, arrival rule or the interrupted three-visit transfer. Trace the actual device responses, the input-to-publication delay and the effect of changing rows mid-batch before assigning visual parity.",
+    "The preview rejects both centre tags before copying. The second cursor at $03:813C rejects only $80. The copy and request order are verified in low WRAM. Actual CGRAM publication and rendered image remain separate checks."
+  ],
+  "dataReads": [
+    {
+      "at": "069C66",
+      "use": "0382A1",
+      "count": 8,
+      "stride": 1,
+      "meaning": "DBR=$06. Only tags 1..8 reach this byte table. Both $80 and $FF return before indexing."
+    },
+    {
+      "at": "0CB1C0",
+      "use": "0382C3",
+      "count": 128,
+      "stride": 2,
+      "meaning": "Long indexed word read. Eight selectors × sixteen words. For selector k, X runs from 32k+30 down to 32k. Each word reaches low WRAM in low-byte then high-byte order before the increment of $00A1. This is a staging observation only."
+    }
   ]
 }

@@ -1,0 +1,869 @@
+{
+  "id": "x2-shared-02db1e",
+  "game": "X2",
+  "title": "B73. Captured player records, trap growth, vertical shake and release",
+  "summary": "Entry $02:DB1E at file $015B1E, DBR $06, M8/X8 and D at the first trap. Stage-six projectile $0B sets $1F55 on contact and queues action $16 through $0A7B. The next player pass selects its own script $6D before the trap attaches. Both objects keep their display records. The capture dispatcher reads the live player action and the default mapper supplies escape edges.",
+  "sources": [
+    "docs/parity/native-snail-capture/README.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "docs/parity/native-code/x2/x2-shared-08a726.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-shared-08df87.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailProjectile.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x2_snail_capture.py"
+  ],
+  "blocks": [
+    {
+      "at": "089573",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player initialization uses the current stage index.",
+      "notes": {
+        "089575": "Low flags start at two.",
+        "08957A": "DBR $06. Stage six adds $20 through player +$A2."
+      }
+    },
+    {
+      "at": "08959F",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Set up the player display gate before the controlled room start.",
+      "notes": {
+        "0895A2": "Standing descriptor $A153.",
+        "0895B2": "The initialized +$0E remains one through capture."
+      }
+    },
+    {
+      "at": "0894B9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the palette nibble and compose player facing.",
+      "notes": {
+        "0894BF": "Right adds $40, left leaves the bit clear.",
+        "0894C1": "$62 or $22 in the tested room."
+      }
+    },
+    {
+      "at": "00E52E",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Compute new presses against the previous mapped word.",
+      "notes": {
+        "00E533": "Preserve previous held input.",
+        "00E554": "Directions pass separately.",
+        "00E557": "Merge defaults after initialization at $00:82A7.",
+        "00E565": "A complete word is written even when no button has changed."
+      }
+    },
+    {
+      "at": "02D9CE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Read the trap key independently of player attributes.",
+      "notes": {
+        "02D9CE": "Room loader publishes low index $48.",
+        "02D9D4": "Low flags $2A.",
+        "02D9DC": "Selector zero submits through the $E9 lane."
+      }
+    },
+    {
+      "at": "02DA24",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Process the selected step, contact latch, terrain and display in order.",
+      "notes": {
+        "02DA29": "Even the step that breaks the trap returns to this latch test.",
+        "02DA2C": "Other traps skip the player once the first has claimed the latch.",
+        "02DA2E": "Zero damage can still return contact.",
+        "02DA36": "Select the capture dispatcher.",
+        "02DA3A": "Store eight on visit 30.",
+        "02DA3F": "Disable subsequent player collision from this slot.",
+        "02DA41": "Request player action $16.",
+        "02DA47": "Hold suppresses the sweep.",
+        "02DA4D": "This still runs after setting mode four on 92."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile and regular actor share the contact check.",
+      "notes": {
+        "08D756": "The first trap has +$27 zero after capture.",
+        "08D76E": "Player descriptor checked against the current receiver.",
+        "08D774": "Branch on the actor’s damage byte next."
+      }
+    },
+    {
+      "at": "08D95E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return positive contact with no ordinary damage.",
+      "notes": {
+        "08D960": "The trap caller interprets one as capture."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Separate the zero-power trap from the four-point actor.",
+      "notes": {
+        "08D965": "The trap takes this return on 30.",
+        "08D971": "The actor sets $8E on a later damaging contact.",
+        "08D97B": "Damage four in the controlled boss overlaps."
+      }
+    },
+    {
+      "at": "08D9E0",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Choose hurt or lethal response before marking HP.",
+      "notes": {
+        "08D9E6": "At distance 21, HP five leaves one. HP four is lethal.",
+        "08D9F5": "Replace $8E with $8C on depletion.",
+        "08D9FF": "A zero-health player therefore has raw $80."
+      }
+    },
+    {
+      "at": "08DBC6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Queue capture after the player has already run.",
+      "notes": {
+        "08DBD0": "Pending $96 at the end of 30.",
+        "08DBD5": "Do not restore a saved substep."
+      }
+    },
+    {
+      "at": "089611",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the pending request before player dispatch.",
+      "notes": {
+        "08961C": "Drop the request marker.",
+        "08961E": "Write the new action and reset its substep."
+      }
+    },
+    {
+      "at": "08962D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the new player action.",
+      "notes": {
+        "08962D": "Remove the pending byte.",
+        "089631": "Action $16 reaches $08:A726."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the player action and clear its step.",
+      "notes": {
+        "08C666": "Step zero selects the capture pose on the same visit."
+      }
+    },
+    {
+      "at": "08A726",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the player capture pose once.",
+      "notes": {
+        "08A72A": "Move to substep one.",
+        "08A72C": "Player script $6D, independent of the crystal."
+      }
+    },
+    {
+      "at": "08A731",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the captured player pose.",
+      "notes": {
+        "08A731": "The low frame index changes from $33 to $34 at 39."
+      }
+    },
+    {
+      "at": "08C65A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player script setup.",
+      "notes": {
+        "08C65A": "Player cursor $A522 at 31."
+      }
+    },
+    {
+      "at": "08C65F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player script advance.",
+      "notes": {
+        "08C65F": "The pose remains eligible for independent submission."
+      }
+    },
+    {
+      "at": "08A632",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal player substep dispatch.",
+      "notes": {
+        "08A634": "Death entry executes before projectile processing."
+      }
+    },
+    {
+      "at": "08A63F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter death.",
+      "notes": {
+        "08A641": "Set substep two."
+      }
+    },
+    {
+      "at": "08A64C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the ordinary pools before the trap update.",
+      "notes": {
+        "08A651": "The high byte sets $1F26.",
+        "08A657": "Small-object updates are also held."
+      }
+    },
+    {
+      "at": "00D17C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A positive active byte takes the held branch.",
+      "notes": {
+        "00D188": "No normal action dispatch for the active trap."
+      }
+    },
+    {
+      "at": "00D18F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the previous display eligible.",
+      "notes": {
+        "00D193": "On the lethal branch the trap still submits through 45.",
+        "00D19A": "Stay in the held scan while $1F26 remains set."
+      }
+    },
+    {
+      "at": "02DAF6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "A normal active scan can interrupt the capture.",
+      "notes": {
+        "02DAF9": "Nonzero global gate takes priority.",
+        "02DB00": "Only the isolated active scan reaches this branch with zero HP after the lethal setup.",
+        "02DB05": "Hurt action $0E entered before this scan.",
+        "02DB0D": "Clear the latch without requesting a fall."
+      }
+    },
+    {
+      "at": "02DB11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch four capture steps.",
+      "notes": {
+        "02DB13": "Attach, grow, bounce or hold."
+      }
+    },
+    {
+      "at": "02DB1E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Attach the trap to the player on visit 31.",
+      "notes": {
+        "02DB27": "Sample only facing.",
+        "02DB33": "Keep the trap low flags and adopt player facing.",
+        "02DB37": "Acceleration 64 for a later airborne branch.",
+        "02DB3E": "Copy whole X.",
+        "02DB43": "Copy whole Y, keeping the crystal fraction.",
+        "02DB48": "Use standing-player terrain geometry.",
+        "02DB4E": "Select script one on sheet $30. Cursor $CB7F."
+      }
+    },
+    {
+      "at": "02DB53",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Read the growth marker before advancing the script.",
+      "notes": {
+        "02DB55": "Marker first consumed on 41.",
+        "02DB61": "Preload 50 press edges.",
+        "02DB69": "Ground keeps the hold step.",
+        "02DB75": "Otherwise replace the edge budget by a two-contact counter.",
+        "02DB7B": "Step six or four."
+      }
+    },
+    {
+      "at": "02DB82",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "React to the previous floor contact, copy the old height and move.",
+      "notes": {
+        "02DB8A": "Thirty-count vertical request at 54 and 62.",
+        "02DB96": "Halve the negated incoming speed.",
+        "02DB9B": "On the second floor contact select hold.",
+        "02DBA5": "Reset to 50.",
+        "02DBAD": "Write the previous integer to the player before advancing the crystal.",
+        "02DBB2": "At 42 the trap reaches 667 + 16/256 while the player stays at 666 + 33/256."
+      }
+    },
+    {
+      "at": "02DBB9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Spend a word edge and offset only the crystal.",
+      "notes": {
+        "02DBBE": "Restore the whole X on every hold visit.",
+        "02DBC0": "Either byte is sufficient.",
+        "02DBC5": "The width change preserves the word zero flag.",
+        "02DBC7": "Byte increment. Only the trap shifts in the tested room.",
+        "02DBC9": "Spend one even for simultaneous buttons.",
+        "02DBD1": "The last edge on 91 clears ownership.",
+        "02DBD4": "Request $88 for the next player pass."
+      }
+    },
+    {
+      "at": "08DC55",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Successful escape requests a fall.",
+      "notes": {
+        "08DC5A": "Pending $88 without replacing the current pose this visit."
+      }
+    },
+    {
+      "at": "02DBD9",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Break up the crystal on the following projectile visit.",
+      "notes": {
+        "02DBDB": "Nine requests maximum.",
+        "02DBE2": "Stop on the first failure.",
+        "02DBE9": "Use small-object type $2B.",
+        "02DBFC": "Preserve flags.",
+        "02DC14": "Retire regardless of available capacity."
+      }
+    },
+    {
+      "at": "02DC17",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the projectile on its next turn.",
+      "notes": {
+        "02DC17": "The original slot is clear on 93 in the escape trial."
+      }
+    },
+    {
+      "at": "08DFA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the default vertical shake arguments.",
+      "notes": {
+        "08DFAC": "Amplitude three.",
+        "08DFAE": "Divider one."
+      }
+    },
+    {
+      "at": "08DFB5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Restart the vertical shake timer.",
+      "notes": {
+        "08DFB5": "Thirty before the camera consumer.",
+        "08DFC6": "Set vertical axis bit one."
+      }
+    },
+    {
+      "at": "00DDF3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Consume that axis later on the same pass.",
+      "notes": {
+        "00DDFA": "The request visit changes phase before applying any offset."
+      }
+    },
+    {
+      "at": "00E135",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Apply a vertical impulse on alternate updates.",
+      "notes": {
+        "00E137": "First visit leaves 29.",
+        "00E141": "Flip sign bit.",
+        "00E15C": "The update after the first bounce adds three to Y."
+      }
+    },
+    {
+      "at": "00D28E",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Build the CPU submission stream, stopping before coprocessor work.",
+      "notes": {
+        "00D291": "Process the trap and boss lists.",
+        "00D297": "Then consider the player."
+      }
+    },
+    {
+      "at": "00D384",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Visit the projectile list in order.",
+      "notes": {
+        "00D391": "The three trap slots are $1318, $1358 and $1398.",
+        "00D394": "Each generates its own record."
+      }
+    },
+    {
+      "at": "00D39B",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Then consume the body list.",
+      "notes": {
+        "00D3AB": "The boss follows the traps in this control."
+      }
+    },
+    {
+      "at": "00D49C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "The ordinary player visibility check still runs.",
+      "notes": {
+        "00D4A1": "Zero suppresses the player on a control fork.",
+        "00D4A3": "With +$0E one the player submits after all four earlier records."
+      }
+    },
+    {
+      "at": "00D42A",
+      "count": 58,
+      "m": 8,
+      "x": 16,
+      "role": "Pack one submission and resolve its frame pointer.",
+      "notes": {
+        "00D430": "The probe mirrors the running record count for CPU reads only.",
+        "00D43C": "Record stride 16.",
+        "00D443": "Split off facing and vertical flip.",
+        "00D44A": "Low flags $22 for the player or $2A for the trap.",
+        "00D44F": "Independent low indices.",
+        "00D45B": "Integer Y.",
+        "00D46B": "Three times sheet ID.",
+        "00D471": "Fetch the bank and an extra byte with a word read.",
+        "00D47B": "Only the low seven frame bits reach the index.",
+        "00D491": "Compare record order and address offsets only."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Room",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Shared capture latch.",
+      "refs": [
+        "02DA29",
+        "02DA3A",
+        "02DB0D",
+        "02DBD1"
+      ]
+    },
+    {
+      "base": "Room",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Held projectile scheduler selection.",
+      "refs": [
+        "08A651",
+        "00D197"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substep.",
+      "refs": [
+        "08C664",
+        "08C666",
+        "08A72A",
+        "02DB02"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Independent display gate.",
+      "refs": [
+        "0895B2",
+        "00D49F"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "New mapped inputs.",
+      "refs": [
+        "00E565",
+        "02DBC0"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Request consumed on the next player update.",
+      "refs": [
+        "08DBD0",
+        "08DC5A",
+        "08D971",
+        "08D9F5",
+        "089611",
+        "08962D"
+      ]
+    },
+    {
+      "base": "Trap",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and capture step.",
+      "refs": [
+        "02DA36",
+        "02DB20",
+        "02DB7B",
+        "02DBA1",
+        "02DBCF"
+      ]
+    },
+    {
+      "base": "Trap",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y copied from then back to the player.",
+      "refs": [
+        "02DB43",
+        "02DBAB",
+        "02DBAD"
+      ]
+    },
+    {
+      "base": "Trap",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Independent low flags plus player facing.",
+      "refs": [
+        "02D9DA",
+        "02DB33",
+        "02DBFA"
+      ]
+    },
+    {
+      "base": "Trap",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Terrain suppression, then bounce or escape count.",
+      "refs": [
+        "02DA45",
+        "02DB61",
+        "02DB75",
+        "02DB9B",
+        "02DBC9"
+      ]
+    },
+    {
+      "base": "Camera",
+      "offset": "$1E8A",
+      "size": 1,
+      "meaning": "Vertical shake countdown.",
+      "refs": [
+        "08DFB5",
+        "00E137"
+      ]
+    },
+    {
+      "base": "Display",
+      "offset": "$6620",
+      "size": 1,
+      "meaning": "CPU submission count.",
+      "refs": [
+        "00D28E",
+        "00D42D",
+        "00D430"
+      ]
+    },
+    {
+      "base": "Display",
+      "offset": "$6220",
+      "size": 16,
+      "meaning": "First record, others follow every sixteen bytes.",
+      "refs": [
+        "00D443",
+        "00D44A",
+        "00D44F",
+        "00D456",
+        "00D45B",
+        "00D491"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02DB16",
+      "width": 2,
+      "target": "02DB1E",
+      "use": "02DB13",
+      "meaning": "Capture step 0.",
+      "bank": "02"
+    },
+    {
+      "at": "02DB18",
+      "width": 2,
+      "target": "02DB53",
+      "use": "02DB13",
+      "meaning": "Capture step 2.",
+      "bank": "02"
+    },
+    {
+      "at": "02DB1A",
+      "width": 2,
+      "target": "02DB82",
+      "use": "02DB13",
+      "meaning": "Capture step 4.",
+      "bank": "02"
+    },
+    {
+      "at": "02DB1C",
+      "width": 2,
+      "target": "02DBB9",
+      "use": "02DB13",
+      "meaning": "Capture step 6.",
+      "bank": "02"
+    },
+    {
+      "at": "02DA59",
+      "width": 2,
+      "target": "02DAF6",
+      "use": "02DA26",
+      "meaning": "Check capture interruptions.",
+      "bank": "02"
+    },
+    {
+      "at": "02DA5B",
+      "width": 2,
+      "target": "02DBD9",
+      "use": "02DA26",
+      "meaning": "Breakup.",
+      "bank": "02"
+    },
+    {
+      "at": "08964A",
+      "width": 2,
+      "target": "08A726",
+      "use": "089631",
+      "meaning": "Player action $16.",
+      "bank": "08"
+    },
+    {
+      "at": "089640",
+      "width": 2,
+      "target": "08A632",
+      "use": "089631",
+      "meaning": "Player action $0C.",
+      "bank": "08"
+    },
+    {
+      "at": "08A637",
+      "width": 2,
+      "target": "08A63F",
+      "use": "08A634",
+      "meaning": "First death step.",
+      "bank": "08"
+    },
+    {
+      "at": "02DA2F",
+      "width": 3,
+      "target": "08D752",
+      "use": "02DA2E",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "02DA42",
+      "width": 3,
+      "target": "08DBC6",
+      "use": "02DA41",
+      "meaning": "Capture request."
+    },
+    {
+      "at": "08961F",
+      "width": 2,
+      "target": "08C664",
+      "use": "08961E",
+      "meaning": "Set player action.",
+      "bank": "08"
+    },
+    {
+      "at": "08A72F",
+      "width": 2,
+      "target": "08C65A",
+      "use": "08A72E",
+      "meaning": "Player pose.",
+      "bank": "08"
+    },
+    {
+      "at": "08A732",
+      "width": 2,
+      "target": "08C65F",
+      "use": "08A731",
+      "meaning": "Advance the player pose.",
+      "bank": "08"
+    },
+    {
+      "at": "02DB4F",
+      "width": 3,
+      "target": "08C690",
+      "use": "02DB4E",
+      "meaning": "Crystal pose."
+    },
+    {
+      "at": "02DB8B",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "02DB8A",
+      "meaning": "Vertical shake."
+    },
+    {
+      "at": "00DDFB",
+      "width": 2,
+      "target": "00E135",
+      "use": "00DDFA",
+      "meaning": "Apply the shake.",
+      "bank": "00"
+    },
+    {
+      "at": "02DBD5",
+      "width": 3,
+      "target": "08DC55",
+      "use": "02DBD4",
+      "meaning": "Escape request."
+    },
+    {
+      "at": "00D298",
+      "width": 2,
+      "target": "00D49C",
+      "use": "00D297",
+      "meaning": "Player submission.",
+      "bank": "00"
+    },
+    {
+      "at": "00D395",
+      "width": 2,
+      "target": "00D42A",
+      "use": "00D394",
+      "meaning": "Trap record.",
+      "bank": "00"
+    },
+    {
+      "at": "00D4A4",
+      "width": 2,
+      "target": "00D42A",
+      "use": "00D4A3",
+      "meaning": "Player record.",
+      "bank": "00"
+    }
+  ],
+  "gaps": [
+    "The exposed stage-six boss fixture receives hurt count 24 and seed one. The raw input mapper precedes each actor pass. The room setup and first 22 visits are reused for the jump branch. The independent room loader publishes the group $30 pair checked by the base fixture.",
+    "From (5398,687) the first trap captures on visit 30. The player request takes effect on 31. Setting player display byte zero in the age-five control removes only that slot. The regular CPU packer runs on an independent copy and mirrors only the next record count at $6620. No command is submitted to the coprocessor. Transparency, blending and final pixel priority remain open.",
+    "Jump held on 22 through 27 leads to two bounces at 54 and 62. The crystal copies its previous integer Y to the player before moving. The player fraction remains 33. Each bounce invokes the vertical camera routine, first changing phase and then adding three to foreground Y.",
+    "The grounded capture takes 50 fresh input words on 42 through 91. On 91 the player is still in action $16 with $88 pending. Nine breakup requests and trap retirement mode four follow on 92. On 93 the trap is cleared. A separate stage-exit control limits the fragment pool to zero, one, eight or nine.",
+    "Moving only the boss X before 42 brackets its two damage receivers. A surviving player enters hurt on 43 before the capture dispatcher checks for interruption. With four HP the fatal contact changes the projectile scheduler first. Through 45 the held path preserves the latch. Only the diagnostic normal scan on that same state reaches the zero-HP branch."
+  ],
+  "dataReads": [
+    {
+      "at": "06AF78",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage six player flags.",
+      "use": "08957A",
+      "firstIndex": 6
+    },
+    {
+      "at": "0D8000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sheet directory, two CPU word reads for ID 0. Last byte is prefetched.",
+      "uses": [
+        "00D46B",
+        "00D471"
+      ]
+    },
+    {
+      "at": "0D8000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sheet directory, two CPU word reads for ID 46. Last byte is prefetched.",
+      "uses": [
+        "00D46B",
+        "00D471"
+      ],
+      "firstIndex": 138
+    },
+    {
+      "at": "0D8000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Sheet directory, two CPU word reads for ID 48. Last byte is prefetched.",
+      "uses": [
+        "00D46B",
+        "00D471"
+      ],
+      "firstIndex": 144
+    }
+  ]
+}

@@ -153,9 +153,10 @@ The source is a SNES address. The file offset is hexadecimal in the headerless i
 
 | Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `06:9C0D` | `031C0D` | `03:80F6`, `03:80FB` | 1 | 4 | 2 + 2 | 4 | Operand `06:9C04`, first byte index 9. Position words at cursor byte offset $09. The selected-stage byte lies beyond this span. |
-| `06:9C3A` | `031C3A` | `03:80F6`, `03:80FB` | 1 | 4 | 2 + 2 | 4 | Operand `06:9C04`, first byte index 54. Position words at cursor byte offset $36. The selected-stage byte lies beyond this span. |
-| `06:9C43` | `031C43` | `03:80F6`, `03:80FB` | 1 | 4 | 2 + 2 | 4 | Operand `06:9C04`, first byte index 63. Position words at cursor byte offset $3F. The selected-stage byte lies beyond this span. |
+| `06:9C04` | `031C04` | `03:80F6`, `03:80FB`, `03:8145`, `03:814A`, `03:813C` | 2 | 9 | 2 + 2 + 2 + 2 + 1 | 18 | The main cursor consumes the first two words. With $1EBF set the second child checks the last byte and reads the other two words. DBR=$06, X=0 or 9. |
+| `06:9C16` | `031C16` | `03:80F6`, `03:80FB` | 1 | 4 | 2 + 2 | 4 | Operand `06:9C04`, first byte index 18. Top centre. The first child still positions itself at (128,36) with X=18. |
+| `06:9C1E` | `031C1E` | `03:813C` | 1 | 1 | 1 | 1 | Operand `06:9C0C`, first byte index 18. The second child sees $80 at the top centre and skips both coordinate reads. Leave the four intervening bytes outside this evidence. |
+| `06:9C1F` | `031C1F` | `03:80F6`, `03:80FB`, `03:8145`, `03:814A`, `03:813C` | 7 | 9 | 2 + 2 + 2 + 2 + 1 | 63 | Operand `06:9C04`, first byte index 27. The lower centre row (X=63) passes the equality test with tag $FF and places the second child at (128,120). This differs from the preview sign test. The last supported cursor displacement is 81. |
 | `06:9C42` | `031C42` | `00:C4AF` | 1 | 1 | 1 | 1 | Operand `06:9C0C`, first byte index 54. Record selector for stage six. |
 | `06:9C4B` | `031C4B` | `00:C4AF` | 1 | 1 | 1 | 1 | Operand `06:9C0C`, first byte index 63. Record selector for the lower center. |
 
@@ -2134,6 +2135,7 @@ Prepare the selected stage and enter main mode four.
 - `docs/parity/native-code/x3/x3-resource-worker.md`
 - `docs/parity/native-code/x3/x3-boot-scheduler.md`
 - `docs/parity/native-code/x3/x3-actor-69.md`
+- `tools/parity/test_x3_cursor_sources.py`
 
 ## Open questions
 
@@ -2146,3 +2148,4 @@ Prepare the selected stage and enter main mode four.
 - Using $00AD=$01,$04,$10 on g48,49,50 moves the cursor from 0 to 9 to 54 and confirms stage six. The first visit of $03:80C8 initializes the cursor record. Its position reader first sees 9 at g49 and then 54 at g50, before the confirmation. The key at $06:9C42 equals 6. $1FD6 receives the offset 54. $00:C522 visits substate 0 at g51, eight pairs of 2/4 at g52..67 and thirty 6s at g68..97. The presentation load at g110 selects $0F/$05 via $00:BF6D. Inject $00A9=$10 at the first allowed post-dispatch check, g156. The stage ID is back to 6 at g188, before stage setup.
 - Source provenance. Y=$2E at $00:C244 sends $06:F3F1 to $06:F529. Resource $37 uses $06:F845 to $20:B70D for $5CE0 bytes. At g2, $00:B7AC and $00:B7EB respectively write 40 and 24 bytes in $7F:14E0..151F, and 186 and 326 in $7F:2100..22FF. SHA-256 values are checked immediately after this group and at each later use. At g116 the last $5F request uses the first 64 retained bytes. At g117 resource $D2 replaces them. At g121 the last $D2 request uses the other 512 retained bytes. Both intervals are identified by producer and access order, without choosing filler values or storing graphics.
 - Two optional --complete controls start with saved cursor 54. Supply $1FB2=$21 to exclude the separate all-eight presentation. With only the stage-six slot owned, the first confirmation at g49 still selects 6 and preparation resumes at g97. With all eight, the alternative group at g6 uses $C4. The cursor becomes 63, the map latch $1EBF already reads 1 before confirmation at g56, $06:9C4B selects the lower center and $1FAF=0 gives stage 10 at g104. A single confirmation suffices here. Both controls bypass the later presentation, leave the menu histories intact and set $1FD5=1.
+- Tests isolate both readers on ten supported rows. They supply child state two and stop animation and sprite submission at the call boundary. They do not establish the endpoint latch for every transition or explain the skipped source pair under tag $80.

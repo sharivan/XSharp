@@ -1,0 +1,725 @@
+{
+  "id": "x2-shared-02b982",
+  "game": "X2",
+  "title": "B61. Morgun at six stage 04 markers and the two vents",
+  "summary": "Entry $02:B982 at file $013982. M8/X8 and DBR=$06, with D at the type 3 record. This OR of saved flags into live flags matters after a direction change. The walk then uses either one forward sample or a terrain sweep. The return uses neither. Visit zero means actor setup. On both camera approaches the two vents at (2662,295) and (2666,343) accompany marker 76, which has a zero parameter. The two placements with bit six set have a different return path.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-morgun.md",
+    "docs/parity/native-code/x2/x2-event-dispatch.md",
+    "docs/parity/native-code/x2/x2-service-08ceb5.md",
+    "docs/enemies/native/review/X2-Morgun.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Tests/X2MorgunReviewTests.cs",
+    "tools/parity/test_x2_morgun_path.py"
+  ],
+  "blocks": [
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save whole coordinates before dispatch, even for a visit without movement.",
+      "notes": {
+        "00D215": "A direct call to the actor would skip this copy.",
+        "00D219": "Vertical correction also needs the old integer coordinate.",
+        "00D225": "ID $1F uses byte offset $3E."
+      }
+    },
+    {
+      "at": "02B945",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select by lifecycle byte offset.",
+      "notes": {
+        "02B947": "Zero sets up, two updates, six clears the camera or death-plane result."
+      }
+    },
+    {
+      "at": "02B952",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Setup and return on visit zero.",
+      "notes": {
+        "02B958": "Clear inherited direction.",
+        "02B95A": "Markers 70 and 71 have $40. The two-vent marker 76 has zero.",
+        "02B95C": "Save the result before any direction changes.",
+        "02B962": "One HP.",
+        "02B966": "One contact damage.",
+        "02B976": "The action draw, movement and body tests are still pending."
+      }
+    },
+    {
+      "at": "02B977",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Screen range takes priority over the death plane.",
+      "notes": {
+        "02B97B": "The distant Y 1264 control skips even the death-plane comparison.",
+        "02B980": "Within range, Y 1263 proceeds. Y 1264 selects the request before phase six."
+      }
+    },
+    {
+      "at": "02B982",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore set bits before the action.",
+      "notes": {
+        "02B982": "The live face bit was cleared by the preceding turn at marker 71.",
+        "02B984": "TSB reasserts bit six on visit 86 there. The zero parameter cannot clear a right turn.",
+        "02B986": "Read the incoming marker before movement or animation advance.",
+        "02B98B": "Use a byte offset in the four-word table."
+      }
+    },
+    {
+      "at": "02B9A5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request effect before phase-six removal on the near death plane.",
+      "notes": {
+        "02B9A9": "Camera departure joins here without that request."
+      }
+    },
+    {
+      "at": "02B9B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The next visit handles removal.",
+      "notes": {
+        "02B9B9": "Phase six in both Y 1264 controls."
+      }
+    },
+    {
+      "at": "02BC09",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release after phase six.",
+      "notes": {
+        "02BC09": "Clear the active marker."
+      }
+    },
+    {
+      "at": "02BCAD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Compare whole Y as an unsigned word.",
+      "notes": {
+        "02BCB1": "Include equality at 1264.",
+        "02BCB6": "Narrow A and return carry set."
+      }
+    },
+    {
+      "at": "02BCB9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Allow another update below the threshold.",
+      "notes": {
+        "02BCBB": "Clear carry."
+      }
+    },
+    {
+      "at": "02B9C4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse only the initial horizontal velocity.",
+      "notes": {
+        "02B9C4": "Start with retreat speeds.",
+        "02B9CF": "After negation, -128 at the two vents and +128 for parameter $40.",
+        "02B9D3": "No displacement on this visit."
+      }
+    },
+    {
+      "at": "02BC0D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Pick the next action once at startup or after a turn.",
+      "notes": {
+        "02BC0F": "Visit one after setup. At marker 76 the second draw is visit 47.",
+        "02BC17": "Low nibble four through fifteen keeps the non-firing route.",
+        "02BC23": "Program eight sets frame zero with three visits and marker nine."
+      }
+    },
+    {
+      "at": "02BC44",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Write the retreat velocity and both acceleration magnitudes.",
+      "notes": {
+        "02BC49": "Choose horizontal speed opposite to the current face.",
+        "02BC52": "Upward velocity -512 gives downward motion.",
+        "02BC5B": "Horizontal change 16.",
+        "02BC5F": "Vertical change eight."
+      }
+    },
+    {
+      "at": "02B9D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Walk table indexed by step.",
+      "notes": {
+        "02B9D8": "The four offsets are zero, two, four and six."
+      }
+    },
+    {
+      "at": "02B9E3",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, then sample a single point in front.",
+      "notes": {
+        "02B9E3": "This call contains no terrain correction.",
+        "02B9EE": "Signed offset -32 or +32.",
+        "02B9F2": "Vertical offset +24.",
+        "02B9F8": "$3B at marker 76 on the first movement, visit two.",
+        "02BA04": "Program nine for the non-firing branch.",
+        "02BA0A": "Delay the first sweep until the next visit."
+      }
+    },
+    {
+      "at": "02BA0D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve terrain and prioritize the floor.",
+      "notes": {
+        "02BA10": "Marker 76 on visit 21 moves from X 2648 to 2649. Fraction 224 survives.",
+        "02BA16": "Marker 71 on 87 instead gets four and corrects Y 804 to 803.",
+        "02BA1C": "Jump setup runs on the next visit."
+      }
+    },
+    {
+      "at": "02BA21",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stationary animation on a lateral contact.",
+      "notes": {
+        "02BA21": "Mask one at the right wall and two at the left.",
+        "02BA2D": "Marker 76 starts frame 16 with a three-visit timer.",
+        "02BA33": "No velocity reset until bit six clears."
+      }
+    },
+    {
+      "at": "02BA36",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the marker before choosing the response.",
+      "notes": {
+        "02BA3A": "At marker 76, bit six stays set through visit 36.",
+        "02BA40": "The non-firing run enters retreat on 37."
+      }
+    },
+    {
+      "at": "02BA53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The transition to retreat does not move.",
+      "notes": {
+        "02BA57": "Reset to +128 and -512 at the left wall."
+      }
+    },
+    {
+      "at": "02BA5A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Turn only after the last retreat displacement.",
+      "notes": {
+        "02BA5A": "No terrain sweep and no forward sample on this route.",
+        "02BA5F": "The tenth move observes $82.",
+        "02BA65": "Only working flags change here.",
+        "02BA67": "The next action is selected immediately, retaining the velocity."
+      }
+    },
+    {
+      "at": "02BC28",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Select an acceleration direction after advancing the animation.",
+      "notes": {
+        "02BC32": "Step six alone complements the face for this calculation.",
+        "02BC34": "The complemented bit is local to A.",
+        "02BC38": "Carry now holds effective direction.",
+        "02BC3A": "Add 16 to VX and eight to VY."
+      }
+    },
+    {
+      "at": "02BC3F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the negative horizontal acceleration.",
+      "notes": {
+        "02BC3F": "Subtract 16 from VX and add eight to VY."
+      }
+    },
+    {
+      "at": "00D957",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate leftward acceleration.",
+      "notes": {
+        "00D960": "Add the zero-extended vertical magnitude.",
+        "00D970": "Negating 16 minus VX yields VX minus 16.",
+        "00D972": "Continue at the signed coordinate integrator."
+      }
+    },
+    {
+      "at": "00D974",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate rightward acceleration.",
+      "notes": {
+        "00D97D": "The same vertical term as the opposite direction.",
+        "00D987": "After a forced right turn the still-negative speed moves toward zero."
+      }
+    },
+    {
+      "at": "02BA6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump step table.",
+      "notes": {
+        "02BA6C": "The ordinary landing and descent reset are distinct paths."
+      }
+    },
+    {
+      "at": "02BA77",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Set jump velocity, height and preparation timer.",
+      "notes": {
+        "02BA80": "At marker 71 on 88 use -512 horizontally.",
+        "02BA85": "Upward velocity 896.",
+        "02BA8C": "Save whole Y 803, omitting fraction 24.",
+        "02BA94": "Replace the walking magnitudes with 64 vertically and zero horizontally.",
+        "02BA9E": "Thirty remaining. This visit does not decrement."
+      }
+    },
+    {
+      "at": "02BAA5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait with fixed coordinates.",
+      "notes": {
+        "02BAA9": "Visits 89 through 118 inclusive.",
+        "02BAAF": "Program eleven begins on expiry, still at (2764,803)."
+      }
+    },
+    {
+      "at": "02BAB8",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Move and test sides before the floor during the jump.",
+      "notes": {
+        "02BABC": "First jump movement on 119 reaches (2762,799).",
+        "02BAC8": "No sides branches to the floor and descent tests.",
+        "02BACE": "The side and combined controls clear direction.",
+        "02BAD4": "The combined control lands without a speed reversal.",
+        "02BADE": "The side-only control changes VX from -512 to +512."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the jump magnitudes before integration.",
+      "notes": {
+        "00D928": "VY 832 on first movement and zero on 132.",
+        "00D936": "VX stays -512 in the free arc."
+      }
+    },
+    {
+      "at": "02BAE3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check descending whole Y only when clear of the floor.",
+      "notes": {
+        "02BAE5": "A floor alone selects landing.",
+        "02BAE9": "Zero velocity at the apex still skips the height comparison.",
+        "02BAEF": "Y 799 on visit 144. Equality at 803 on 145 passes.",
+        "02BAF5": "Reset both mode and step. The new walk starts without movement on 146."
+      }
+    },
+    {
+      "at": "02BAFA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Landing response.",
+      "notes": {
+        "02BAFC": "Program seven in the forced floor and combined controls.",
+        "02BB02": "Remain in jump mode."
+      }
+    },
+    {
+      "at": "02BB05",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish landing before arming another jump.",
+      "notes": {
+        "02BB0B": "In the combined control the high bit first appears 26 visits after landing.",
+        "02BB0D": "Clear step only. The next visit sets up another jump."
+      }
+    },
+    {
+      "at": "02BC62",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Use the incoming selector for the terrain descriptor.",
+      "notes": {
+        "02BC69": "DBR $06. Direct controls select marker zero through thirteen.",
+        "02BC77": "Ten times the low nibble.",
+        "02BC80": "Body base. Terrain accesses begin five bytes farther."
+      }
+    },
+    {
+      "at": "08CDFB",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Read the downward center and left foot offsets.",
+      "notes": {
+        "08CDFB": "D zero, X at the actor. Y receives the descriptor offset.",
+        "08CE01": "Add signed vertical displacement and radius.",
+        "08CE0D": "Negate horizontal displacement for right-facing bodies.",
+        "08CE15": "On a miss, test the edge.",
+        "08CE2A": "Subtract horizontal radius. All seven descriptor controls reach this load."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Morgun",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Working direction is bit six.",
+      "refs": [
+        "02B95E",
+        "02B984",
+        "02BA65",
+        "02BACE"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved flags. A set bit returns after a turn.",
+      "refs": [
+        "02B95C",
+        "02B982"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed VX and upward VY in 1/256 pixels per movement.",
+      "refs": [
+        "02B9CF",
+        "02BC50",
+        "02BC55",
+        "02BADE"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y before dispatch.",
+      "refs": [
+        "00D215",
+        "00D219"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Integer takeoff Y.",
+      "refs": [
+        "02BA8C",
+        "02BAEF"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Jump preparation visits remaining.",
+      "refs": [
+        "02BA9E",
+        "02BAA9"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits zero and one mark sides, bit two marks the floor.",
+      "refs": [
+        "02BA14",
+        "02BAC4",
+        "02BAD0"
+      ]
+    },
+    {
+      "base": "Morgun",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current descriptor offset in bank $06.",
+      "refs": [
+        "02BC80",
+        "08CDFB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02B94A",
+      "width": 2,
+      "target": "02B952",
+      "use": "02B947",
+      "meaning": "First visit.",
+      "bank": "02"
+    },
+    {
+      "at": "02B94C",
+      "width": 2,
+      "target": "02B977",
+      "use": "02B947",
+      "meaning": "Active.",
+      "bank": "02"
+    },
+    {
+      "at": "02B950",
+      "width": 2,
+      "target": "02BC09",
+      "use": "02B947",
+      "meaning": "Release.",
+      "bank": "02"
+    },
+    {
+      "at": "02B9BC",
+      "width": 2,
+      "target": "02B9C4",
+      "use": "02B98B",
+      "meaning": "Initial walk.",
+      "bank": "02"
+    },
+    {
+      "at": "02B9BE",
+      "width": 2,
+      "target": "02B9D6",
+      "use": "02B98B",
+      "meaning": "Walk dispatch.",
+      "bank": "02"
+    },
+    {
+      "at": "02B9C0",
+      "width": 2,
+      "target": "02BA6A",
+      "use": "02B98B",
+      "meaning": "Jump dispatch.",
+      "bank": "02"
+    },
+    {
+      "at": "02B9DB",
+      "width": 2,
+      "target": "02B9E3",
+      "use": "02B9D8",
+      "meaning": "Single point.",
+      "bank": "02"
+    },
+    {
+      "at": "02B9DD",
+      "width": 2,
+      "target": "02BA0D",
+      "use": "02B9D8",
+      "meaning": "Terrain sweep.",
+      "bank": "02"
+    },
+    {
+      "at": "02B9DF",
+      "width": 2,
+      "target": "02BA36",
+      "use": "02B9D8",
+      "meaning": "Wait.",
+      "bank": "02"
+    },
+    {
+      "at": "02B9E1",
+      "width": 2,
+      "target": "02BA5A",
+      "use": "02B9D8",
+      "meaning": "Return.",
+      "bank": "02"
+    },
+    {
+      "at": "02BA6F",
+      "width": 2,
+      "target": "02BA77",
+      "use": "02BA6C",
+      "meaning": "Setup.",
+      "bank": "02"
+    },
+    {
+      "at": "02BA71",
+      "width": 2,
+      "target": "02BAA5",
+      "use": "02BA6C",
+      "meaning": "Countdown.",
+      "bank": "02"
+    },
+    {
+      "at": "02BA73",
+      "width": 2,
+      "target": "02BAB8",
+      "use": "02BA6C",
+      "meaning": "Jump.",
+      "bank": "02"
+    },
+    {
+      "at": "02BA75",
+      "width": 2,
+      "target": "02BB05",
+      "use": "02BA6C",
+      "meaning": "Landing.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "At marker 76 visit one sets program eight, VX -128 and upward VY -512. Visit two moves by (-144,+504) subpixels and selects program nine. The first terrain sweep is visit three. The left contact on 21 corrects X from 2648 to 2649 while retaining fraction 224. The actor waits there through 37 and retreats for ten moves. The two neighboring actors reach ignition requests on 37 and 43. The right turn on 47 persists, the opposite wall stops movement on 61 and the next turn is 87. Both one-pixel camera crossings give this sequence with the player 80 pixels on the approach side and 50 above.",
+    "Compare matched state after the turn at marker 71 on visit 85. With saved bit six, visit 86 sets facing right before selecting acceleration. VX becomes -272 and the sample to the right sees $3B. Clearing just that saved bit leaves VX -304 and walking step zero. The 32-subpixel difference precedes the next floor test. In XSharp 999a448e Morgun.cs:42-54 and 91-149, StartsRight initializes direction and the return reverses it. No saved flags are reapplied there. Marker 70 has the same difference at 82. The four zero-parameter cases keep their turn in both CPU controls.",
+    "At (2649,297), using the same selector nine and speeds on visit two, walking step zero reaches (2648,298). Forcing just step two resolves a left contact and restores integer X 2649. OriginalAnimatedEnemy.MoveOriginal calls physics for both cases with world collision enabled by ContentEnemy. The source also sets program eight on spawn, while the CPU publishes it on visit one. The arithmetic of the first displacements agrees. These are source comparisons and a controlled sweep difference. The first displaced XSharp pixel at the two vents still requires a live run.",
+    "The marker and first action draw use the ordinary passes. Single-body runs then call $00:D211 to retain the integer coordinate history. The marker 76 cluster uses the complete early and small-object passes through both turns. The jump branch controls move the takeoff state near real terrain and supply downward velocity. Selector controls directly choose all fourteen packed rows. Camera, player and random seed are fixed inputs, with no display timing or player input replay."
+  ],
+  "dataReads": [
+    {
+      "at": "06C7F7",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Low nibble indexes seven distinct ten-byte body records. Selectors 14 and 15 would overlap the first descriptor.",
+      "use": "02BC69"
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 0. Terrain displacement and radii in the downward control.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51205
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 1. Terrain displacement and radii in the downward control.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51215
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 2. Terrain displacement and radii in the downward control.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51225
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 3. Terrain displacement and radii in the downward control.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51235
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 4. Terrain displacement and radii in the downward control.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51245
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 5. Terrain displacement and radii in the downward control.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51255
+    },
+    {
+      "at": "060005",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Body 6. Terrain displacement and radii in the downward control.",
+      "uses": [
+        "08CE06",
+        "08CDFD",
+        "08CE2A",
+        "08CE01"
+      ],
+      "firstIndex": 51265
+    }
+  ]
+}

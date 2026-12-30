@@ -1,0 +1,340 @@
+{
+  "id": "x2-shared-048a58",
+  "game": "X2",
+  "title": "Pararoid S-38 ordinary Buster center and competing reflectors",
+  "summary": "X2 USA, $04:8A58 at headerless file offset $020A58. Both deployments take a three-point center hit and reflect above and below it with the same ordinary Buster. The early body slot can block a centered approach. Slot order and the two independent +$30 bytes govern which eligible pair resolves first.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-shared-048607.md",
+    "docs/parity/native-code/x2/x2-shared-0489e9.md",
+    "docs/parity/native-code/x2/x2-actor-51.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_bank01_buster.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38ComponentMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Limb.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "tools/parity/test_x2_pararoid_receivers.py"
+  ],
+  "blocks": [
+    {
+      "at": "0489FD",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the separate armor, ID $14/04 at $0E58.",
+      "notes": {
+        "048A03": "Initially row five. Both attached encounters later use row three.",
+        "048A0C": "Bank $06 record (-1,-13) with radii (14,22).",
+        "048A15": "Initial HP 30.",
+        "048A19": "Player contact amount two.",
+        "048A2F": "Selector four.",
+        "048A39": "Chassis pointer.",
+        "048A3E": "Both encounters retain a live owner."
+      }
+    },
+    {
+      "at": "048A45",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Follow the current position and scan the player weapon slots.",
+      "notes": {
+        "048A48": "Same integer X.",
+        "048A4D": "Same integer Y.",
+        "048A54": "Copy chassis flags without ORing bit zero.",
+        "048A58": "Third scanner after body and upper.",
+        "048A5C": "No hit proceeds to player contact.",
+        "048A64": "Mask the hit bit. The observed center hit leaves 27.",
+        "048A66": "Remaining HP proceeds to player contact."
+      }
+    },
+    {
+      "at": "048A80",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the active path.",
+      "notes": {
+        "048A80": "The center tests player contact after the weapon call.",
+        "048A86": "Continue pose logic."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Separate eligibility checks with D at the receiver and X at the weapon.",
+      "notes": {
+        "08D79A": "Clear overflow and widen X/Y.",
+        "08D7A0": "Clear the old hit bit before checking the HP value.",
+        "08D7A6": "The receiver gate skips its entire pass.",
+        "08D7AA": "Require a nonzero range flag.",
+        "08D7AC": "Start at the first player weapon.",
+        "08D7B4": "Skip empty slots.",
+        "08D7B9": "Skip a gated weapon even if a receiver is ready.",
+        "08D7BB": "Test geometry. The observed ordinary Buster uses $B5DA, offset (0,0) and radii (4,4).",
+        "08D7C1": "First overlap leaves the loop."
+      }
+    },
+    {
+      "at": "08D7C4",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Continue scanning on a miss.",
+      "notes": {
+        "08D7C7": "Next $40-byte slot.",
+        "08D7CB": "Stop before $1318."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No result.",
+      "notes": {
+        "08D7D2": "A=0 with M8/X8."
+      }
+    },
+    {
+      "at": "08DAB2",
+      "count": 24,
+      "m": 16,
+      "x": 16,
+      "role": "DBR=$06. Convert a receiver row and weapon column to the response.",
+      "notes": {
+        "08DAB9": "Row zero selects $00B2. Row three selects $0124.",
+        "08DABD": "Ordinary Buster column zero.",
+        "08DAD4": "Read $80 for body, upper or lower and $03 for the center.",
+        "08DAD7": "Nonnegative enters the numeric path.",
+        "08DADC": "For $80 the dispatch offset is zero.",
+        "08DADF": "Reflect at $08:DB7D."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Nonlethal center hit.",
+      "notes": {
+        "08DB02": "30 minus three.",
+        "08DB09": "Store 27 before the transient high bit.",
+        "08DB13": "Set weapon phase eight.",
+        "08DB23": "Increment the weapon gate before the lower scan."
+      }
+    },
+    {
+      "at": "08DB34",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Tag the numerical result.",
+      "notes": {
+        "08DB36": "$1B becomes $9B through the rest of the impact visit."
+      }
+    },
+    {
+      "at": "08DB7D",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Outer response.",
+      "notes": {
+        "08DB82": "Set weapon phase four.",
+        "08DB93": "For ID zero, raise this weapon gate.",
+        "08DB96": "Suppress the normal numeric result.",
+        "08DB99": "Set the alternate result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Center interaction record.",
+      "refs": [
+        "048A0F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven HP bits plus the transient numeric-hit bit.",
+      "refs": [
+        "048A15",
+        "048A62",
+        "08D7A0",
+        "08DB09",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row.",
+      "refs": [
+        "048A03",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver scan gate.",
+      "refs": [
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Separate weapon gate.",
+      "refs": [
+        "08D7B6",
+        "08DB23",
+        "08DB93"
+      ]
+    },
+    {
+      "base": "Weapon indexed by X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Weapon phase. Set to eight on damage or four on reflection.",
+      "refs": [
+        "08DB13",
+        "08DB82"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Current weapon column.",
+      "refs": [
+        "08DAC9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0489FE",
+      "width": 3,
+      "target": "00DA22",
+      "use": "0489FD",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "048A30",
+      "width": 3,
+      "target": "08C690",
+      "use": "048A2F",
+      "meaning": "Initial pose."
+    },
+    {
+      "at": "048A59",
+      "width": 3,
+      "target": "08D79A",
+      "use": "048A58",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "048A81",
+      "width": 3,
+      "target": "08D752",
+      "use": "048A80",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "048A8A",
+      "width": 3,
+      "target": "08C673",
+      "use": "048A89",
+      "meaning": "Advance."
+    },
+    {
+      "at": "08D7BC",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D7BB",
+      "meaning": "Test the two records."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Resolve the overlap."
+    },
+    {
+      "at": "048A0D",
+      "width": 2,
+      "bank": "06",
+      "target": "06C3C5",
+      "use": "048A0C",
+      "meaning": "Center contact record."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Row zero, ordinary shot response."
+    }
+  ],
+  "gaps": [
+    "Stage 01 markers 62 and 118, using the aligned single-encounter fixture from test_x2_pararoid_tube. Map the raw pad and run $00:CE73 from visit 2197 through 2821 or 2588. On #62 press Jump on 2213 and 2536–2540. On #118 leave input neutral. Fork for each separately timed single shot. The time labels are local to this fixture. The regular runs have no direct writes to player, enemy or weapon slots after setup. They retain the initial zero draw state and omit other stage actors, including the separate magnetic field marker. No full checkpoint or display capture is implied.",
+    "Single-visit held input $4000, then release. No weapon injection in these seven branches. At #62 the launches on 2554, 2726 and 2800 reach upper, center and lower on 2569, 2743 and 2819. The respective shot positions relative to the actual receivers are (-23,-19), (-19,-6) and (-5,+31). At #118 launches on 2463, 2492, 2522 and 2552 reach upper, center, center and lower on 2478, 2507, 2537 and 2569 at (-20,-23), (-18,-8), (-18,+7) and (-7,+22). On the following visit the reflected weapon returns to phase two. The center hit clears the weapon. Body HP stays 36.",
+    "Geometry controls branch just after launch 2554. All four left-facing origins coincide at (3022,444). Move the existing weapon before one enemy pass. For the priority controls only, set individual +$30 gates or copy the active weapon into adjacent slots. The center and half sizes at $06:C33E, C3FD, C3C5 and C41B are (+9,-14,8,25), (-5,-28,16,8), (-1,-13,14,22) and (+5,+25,9,14) in scanner order. $08:D8A5..D958 compares summed radii inclusively. For a single ordinary pellet at this snapshot the implied center window is dx -19 through -4 and dy -15 through +13 after earlier reflectors. The tests sample all four corners and adjacent misses or reflections. Delays and facing changes move the boundaries.",
+    "At (0,-16) the body wins. Suppress it and the upper wins. Suppress both and armor wins. At (-4,+13) the center precedes the lower reflector, which receives the shot with the center suppressed. Gating the pellet itself prevents all four. Four coincident pellets at (0,-16) give phases 4,4,8,2 in slot order. Body, upper and center resolve one each. The lower is outside the overlap. At (+22,+6) and (-25,+14) neither delayed limb scans the weapon despite player-contact calls.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md B95 and B97. Source comparison only. PararoidS38Armor.GetHitbox agrees with the center geometry. The assembled body has Invincible set and CheckTouchingEntities cleared in the reviewed path. PararoidS38Limb has contact boxes and Invincible set. Check whether managed weapons bypass the body and upper or lower reflectors or resolve against a contact-only limb. This probe does not establish managed dispatch, other weapon columns, detached behavior or the center kill path."
+  ],
+  "dataReads": [
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 0,
+      "meaning": "Outer directory word."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 6,
+      "meaning": "Attached center directory word."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 178,
+      "meaning": "Outer row, weapon zero."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 292,
+      "meaning": "Center row, weapon zero."
+    }
+  ]
+}

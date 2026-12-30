@@ -1,0 +1,220 @@
+{
+  "id": "x1-shared-83d8fd",
+  "game": "X1",
+  "title": "Crag Man camera claims and the strict approach on both sides",
+  "summary": "X1 USA v1.0, $83:D8FD at headerless file offset $01D8FD. The scanner admits all five cave placements. With no further input each can wait at integer distance 80. One more input reduces that distance to 79 and changes phase. The first accelerated step belongs to the next visit. Every placement reaches its own floor.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-crag-man.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_bank83_riders.py",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs",
+    "XSharp.Tests/CragManArrivalTests.cs",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs",
+    "tools/parity/test_x1_chameleon_cragman.py"
+  ],
+  "blocks": [
+    {
+      "at": "83D85C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $34 in slot $0E68. DBR=$86.",
+      "notes": {
+        "83D862": "Use the even phase byte directly.",
+        "83D865": "The player remains outside body overlap.",
+        "83D86D": "No incoming weapon in these approaches."
+      }
+    },
+    {
+      "at": "83D8A4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check retirement after dispatch.",
+      "notes": {
+        "83D8A8": "The body stays in play."
+      }
+    },
+    {
+      "at": "83D8C2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First active enemy scan after admission.",
+      "notes": {
+        "83D8C2": "Initialize the slot.",
+        "83D8D0": "Start at 127 HP.",
+        "83D8D4": "Contact amount two.",
+        "83D8D8": "Select sequence zero.",
+        "83D8E1": "First collision record."
+      }
+    },
+    {
+      "at": "83D8E6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Test the integer horizontal distance and arm the drop.",
+      "notes": {
+        "83D8EB": "Subtract the current player X.",
+        "83D8EE": "No borrow in the four approaches from the left.",
+        "83D8F0": "Marker 30 instead needs the magnitude of a negative difference.",
+        "83D8F4": "Strict threshold 80. Player Y does not enter the calculation.",
+        "83D8F9": "Carry set leaves phase two intact.",
+        "83D8FD": "Age zero on the successful route.",
+        "83D903": "Acceleration 64/256 pixel per update squared.",
+        "83D907": "Set the airborne marker before integration.",
+        "83D90B": "Retain 127 HP even on the trigger."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the phase directory.",
+      "refs": [
+        "83D860",
+        "83D8FD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X.",
+      "refs": [
+        "83D8E8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration.",
+      "refs": [
+        "83D903"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne on the falling path.",
+      "refs": [
+        "83D907"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP during the wait.",
+      "refs": [
+        "83D8D0",
+        "83D90B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X after the action window.",
+      "refs": [
+        "83D8EB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D8B2",
+      "width": 2,
+      "bank": "83",
+      "target": "83D8C2",
+      "use": "83D862",
+      "meaning": "Enemy phase $00."
+    },
+    {
+      "at": "83D8B4",
+      "width": 2,
+      "bank": "83",
+      "target": "83D8E6",
+      "use": "83D862",
+      "meaning": "Enemy phase $02."
+    },
+    {
+      "at": "83D8B6",
+      "width": 2,
+      "bank": "83",
+      "target": "83D90E",
+      "use": "83D862",
+      "meaning": "Enemy phase $04."
+    },
+    {
+      "at": "83D8B8",
+      "width": 2,
+      "bank": "83",
+      "target": "83D94F",
+      "use": "83D862",
+      "meaning": "Enemy phase $06."
+    },
+    {
+      "at": "83D8BA",
+      "width": 2,
+      "bank": "83",
+      "target": "83D98A",
+      "use": "83D862",
+      "meaning": "Enemy phase $08."
+    },
+    {
+      "at": "83D8BC",
+      "width": 2,
+      "bank": "83",
+      "target": "83D9AF",
+      "use": "83D862",
+      "meaning": "Enemy phase $0A."
+    },
+    {
+      "at": "83D8BE",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA0D",
+      "use": "83D862",
+      "meaning": "Enemy phase $0C."
+    },
+    {
+      "at": "83D8C0",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA2E",
+      "use": "83D862",
+      "meaning": "Enemy phase $0E."
+    },
+    {
+      "at": "83D8C3",
+      "width": 3,
+      "target": "82827D",
+      "use": "83D8C2",
+      "meaning": "Slot initialization."
+    },
+    {
+      "at": "83D8DF",
+      "width": 2,
+      "bank": "86",
+      "target": "86D024",
+      "use": "83D8DE",
+      "meaning": "Starting collision record."
+    }
+  ],
+  "gaps": [
+    "Stage 02 marker indices 25, 26, 28, 29 and 30 in that order. Separate approaches use the original checkpoint-zero foreground, the READY sequence and 33 right inputs through visit 207. Each then runs the reset seed store and supplies one starting alignment. Controller data and queue consumption are the only further inputs. The scheduler uses the shared WRAM action and suffix probes from test_x1_chameleon_axemax. The intervening cartridge check, external feedback, device work, interrupts, rendering and the route between alignments remain outside these calls.",
+    "In marker order the supplied player alignments are (1599,719), (1836,719), (2144,703), (2395,687) and (2914,687). Camera top is 512. Camera left begins 128 pixels behind X except for marker 28 at 1983 and 30 at 2848. Their first follow updates move eight pixels toward the target.",
+    "With trigger age zero, begin at ages −67, −67, −23, −42 and −6. Hold right for the first four markers and left for the last through age zero. Claims occur at −43, −52, −23, −37 and −6. Each stores its own link at body +$0C. A fork at age −1 releases the direction for four visits and stays in phase two. Trigger X values are 1696, 1933, 2176, 2455 and 2910.",
+    "A07 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. The strict trigger and delayed integration agree with CragMan.UpdateController and CragManFallsOnlyInsideItsTriggerAndSoundsOnTheFirstLanding. The CPU checks cover native cave geometry. The managed stage loader and its terrain state remain separate checks."
+  ]
+}

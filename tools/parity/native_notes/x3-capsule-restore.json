@@ -1,0 +1,695 @@
+{
+  "id": "x3-capsule-restore",
+  "game": "X3",
+  "title": "Actor $5C waits for dialogue, restores four camera requests and retires on the next visit",
+  "summary": "$05:C896 (headerless file offset $02C896). The long actor entry has D equal to the enemy slot, DBR=$06, byte A and indexes and binary arithmetic. Phase two uses a near subroutine for each activity before testing visibility. The sign bit of the last animation entry requests player release and restores four independent words from high WRAM. The phase-four entry owns the scene counter decrement and tail release. B72 and P04 use $0D98 in Catfish Climb.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-13c591.md",
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-actor-hotareeca.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "tools/parity/test_x3_capsule_restore.py",
+    "XSharp/Engine/Players/X3ArmorCapsuleHologramControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "05C837",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Actor entry.",
+      "notes": {
+        "05C837": "Read +$01 as an unscaled byte offset.",
+        "05C839": "The initializer at $C842 returns with phase two. The next enemy sweep enters $C896."
+      }
+    },
+    {
+      "at": "05C896",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "One activity per actor visit.",
+      "notes": {
+        "05C896": "Use the even byte at +$02.",
+        "05C898": "The activity returns to $C89B even when it has just advanced phase."
+      }
+    },
+    {
+      "at": "05C89B",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "The old visibility flag decides submission.",
+      "notes": {
+        "05C89D": "Suppress the request while +$36 is nonzero.",
+        "05C89F": "Count one submission. Its service is external to this check.",
+        "05C8A3": "Every active visit consumes one byte tick, including hidden visits.",
+        "05C8A9": "Toggle only the low bit. Initialization sets the flag to zero.",
+        "05C8AE": "The new flag selects three visits visible or one hidden.",
+        "05C8B3": "Return to the enemy veneer."
+      }
+    },
+    {
+      "at": "05C8BE",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "First materialization visit.",
+      "notes": {
+        "05C8BE": "Substate zero selects animation zero once.",
+        "05C8C6": "Selection loads the timer immediately. Its first decrement occurs on a later visit."
+      }
+    },
+    {
+      "at": "05C8CB",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Wait for the terminal marker before asking the message service to start.",
+      "notes": {
+        "05C8CB": "The advance service updates the slot timer and marker byte.",
+        "05C8D1": "Hold while +$0F bit 7 is clear.",
+        "05C8D5": "Set activity two and clear the speech substate.",
+        "05C8DB": "Choose animation one before indexing the stage directory.",
+        "05C8E2": "The stage indexes pairs. X and A are still bytes.",
+        "05C8E7": "Supply the first selector through absolute scratch.",
+        "05C8ED": "Skip the latch write for a zero follow-up selector.",
+        "05C8F1": "Set only bit 2. A pre-existing latch survives a zero follow-up.",
+        "05C8F4": "The near wrapper supplies message geometry."
+      }
+    },
+    {
+      "at": "05C8F8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Seven speech substates reuse one caller return.",
+      "notes": {
+        "05C8F8": "Read the even substate at +$03.",
+        "05C8FA": "Tail dispatch. Each RTS returns directly to $C89B."
+      }
+    },
+    {
+      "at": "05C90B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Wait for window visibility independently of the printing bit.",
+      "notes": {
+        "05C90B": "A zero window state holds speech substate zero.",
+        "05C915": "Either low option bit suppresses the external cue call.",
+        "05C91D": "Advance the byte offset by two regardless of that option.",
+        "05C923": "Choose animation two.",
+        "05C92A": "Remember the current mouth byte without decrementing the animation."
+      }
+    },
+    {
+      "at": "05C92D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Shared printing check.",
+      "notes": {
+        "05C930": "A set sign bit means the current window is busy.",
+        "05C932": "Move to the corresponding decision with two byte increments. Do not step the animation here."
+      }
+    },
+    {
+      "at": "05C937",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Sample the old mouth before a controlled step.",
+      "notes": {
+        "05C93A": "An animation hold still updates the remembered mouth at $C959.",
+        "05C941": "An unchanged mouth needs only the advance.",
+        "05C943": "Read the previous value again. Zero selects one, nonzero selects two."
+      }
+    },
+    {
+      "at": "05C94F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Choose speech on a nonzero previous mouth and join the step.",
+      "notes": {
+        "05C94F": "Load selector two.",
+        "05C955": "Advance even when a fresh selection was made on this visit.",
+        "05C95C": "Publish the sampled byte last."
+      }
+    },
+    {
+      "at": "05C95F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the optional follow-up.",
+      "notes": {
+        "05C962": "The host can retain or clear the continuation while the first window runs.",
+        "05C966": "No pending continuation. Enter the common exit."
+      }
+    },
+    {
+      "at": "05C969",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Issue the second request.",
+      "notes": {
+        "05C969": "Set the shared speech substate to six.",
+        "05C972": "Read the second selector using the current stage again.",
+        "05C97A": "A nonzero reason retains bit 2 for another decision.",
+        "05C97E": "On acceptance, clear bit 2 without touching the other bits.",
+        "05C981": "Request the next window."
+      }
+    },
+    {
+      "at": "05C985",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Conditional final response.",
+      "notes": {
+        "05C98A": "A cleared latch exits instead of reading the reason table."
+      }
+    },
+    {
+      "at": "05C98F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Issue the reason-specific request.",
+      "notes": {
+        "05C98F": "Substate ten reuses the busy check.",
+        "05C995": "Consume the continuation before requesting the final window.",
+        "05C99A": "Convert a one-based reason to a byte index. There is no range check here.",
+        "05C99C": "Only reasons one and two are included in the control.",
+        "05C9A2": "Tail call. The wrapper returns to the activity caller."
+      }
+    },
+    {
+      "at": "05C9A5",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Schedule dematerialization.",
+      "notes": {
+        "05C9A7": "Enter activity four on the next actor call.",
+        "05C9A9": "Clear the substate so the next call selects its initial script."
+      }
+    },
+    {
+      "at": "05C9AC",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Start the last script.",
+      "notes": {
+        "05C9AE": "Select animation five only on the first visit.",
+        "05C9B6": "External service boundary.",
+        "05C9BC": "Selection precedes the first countdown by one actor visit."
+      }
+    },
+    {
+      "at": "05C9C1",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Test two independent marker bits after the advance.",
+      "notes": {
+        "05C9C5": "Memory BIT puts bit 6 in V.",
+        "05C9C7": "Skip the external request unless V is set.",
+        "05C9CF": "Reload bit 7 even if the intervening service changed flags.",
+        "05C9D1": "A nonterminal visit still reaches the blink step through RTS."
+      }
+    },
+    {
+      "at": "05C9D3",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Queue player release and restore the saved requests before primary follow.",
+      "notes": {
+        "05C9D5": "The next outer dispatch will retire this slot.",
+        "05C9DD": "Release one player hold now. The scene hold remains.",
+        "05C9E0": "The player helper tests action $1E and $0A7D bit 4. Its return cannot skip the camera restore.",
+        "05C9E4": "Widen A only. The four reads are long, the stores use the WRAM mirror.",
+        "05C9EA": "Restore minimum X.",
+        "05C9F1": "Restore maximum X.",
+        "05C9F8": "Restore minimum Y.",
+        "05C9FF": "Restore maximum Y.",
+        "05CA02": "Reestablish byte A for visibility and return.",
+        "05CA04": "Return to $C89B. The terminal visit can still submit."
+      }
+    },
+    {
+      "at": "05CA07",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Retire separately on phase four.",
+      "notes": {
+        "05CA07": "One scene hold is consumed on this call.",
+        "05CA0A": "The tail release clears leading state words. No further blink step runs."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase, two active or four retiring.",
+      "refs": [
+        "05C837",
+        "05C9D5"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Activity offsets zero, two and four.",
+      "refs": [
+        "05C896",
+        "05C8D5",
+        "05C9A7"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Start flag outside speech and even offsets zero through twelve within it.",
+      "refs": [
+        "05C8BE",
+        "05C8D7",
+        "05C8F8",
+        "05C91D",
+        "05C932",
+        "05C969",
+        "05C98F",
+        "05C9A9",
+        "05C9AC"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero on acceptance, otherwise a one-based reason.",
+      "refs": [
+        "05C978",
+        "05C998"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script marker bits 7 and 6.",
+      "refs": [
+        "05C8CF",
+        "05C9C5",
+        "05C9CF"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Visibility countdown. Byte zero wraps to 255 on decrement.",
+      "refs": [
+        "05C8A3",
+        "05C8B1"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Old flag controls this submission. The new flag indexes the next duration.",
+      "refs": [
+        "05C89B",
+        "05C8A7",
+        "05C8AB"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Last mouth sample.",
+      "refs": [
+        "05C92A",
+        "05C93F",
+        "05C943",
+        "05C95C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Selector input to the message wrapper.",
+      "refs": [
+        "05C8E7",
+        "05C975",
+        "05C99F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Gate on speech animation stepping.",
+      "refs": [
+        "05C937"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A54",
+      "size": 1,
+      "meaning": "Player hold counter.",
+      "refs": [
+        "05C9DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Minimum and maximum X requests.",
+      "refs": [
+        "05C9EA",
+        "05C9F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Minimum Y request.",
+      "refs": [
+        "05C9F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Maximum Y request.",
+      "refs": [
+        "05C9FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Busy sign bit.",
+      "refs": [
+        "05C92D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Scene counter.",
+      "refs": [
+        "05CA07"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Visibility gate.",
+      "refs": [
+        "05C90B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Current mouth.",
+      "refs": [
+        "05C927",
+        "05C93C",
+        "05C959"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Continuation bit 2.",
+      "refs": [
+        "05C8F1",
+        "05C95F",
+        "05C97E",
+        "05C985",
+        "05C995"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage selector.",
+      "refs": [
+        "05C8DF",
+        "05C96D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Two low option bits.",
+      "refs": [
+        "05C910"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$F000",
+      "size": 8,
+      "meaning": "Four camera words saved at $13:C177 in order minimum X, maximum X, minimum Y, maximum Y.",
+      "refs": [
+        "05C9E6",
+        "05C9ED",
+        "05C9F4",
+        "05C9FB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05C83E",
+      "width": 2,
+      "bank": "05",
+      "target": "05C896",
+      "use": "05C839",
+      "meaning": "Active."
+    },
+    {
+      "at": "05C840",
+      "width": 2,
+      "bank": "05",
+      "target": "05CA07",
+      "use": "05C839",
+      "meaning": "Retire."
+    },
+    {
+      "at": "05C8B8",
+      "width": 2,
+      "bank": "05",
+      "target": "05C8BE",
+      "use": "05C898",
+      "meaning": "Materialize."
+    },
+    {
+      "at": "05C8BA",
+      "width": 2,
+      "bank": "05",
+      "target": "05C8F8",
+      "use": "05C898",
+      "meaning": "Window control."
+    },
+    {
+      "at": "05C8BC",
+      "width": 2,
+      "bank": "05",
+      "target": "05C9AC",
+      "use": "05C898",
+      "meaning": "Dematerialize."
+    },
+    {
+      "at": "05C8FD",
+      "width": 2,
+      "bank": "05",
+      "target": "05C90B",
+      "use": "05C8FA",
+      "meaning": "Wait for visibility."
+    },
+    {
+      "at": "05C8FF",
+      "width": 2,
+      "bank": "05",
+      "target": "05C92D",
+      "use": "05C8FA",
+      "meaning": "First speech."
+    },
+    {
+      "at": "05C901",
+      "width": 2,
+      "bank": "05",
+      "target": "05C95F",
+      "use": "05C8FA",
+      "meaning": "Follow-up decision."
+    },
+    {
+      "at": "05C903",
+      "width": 2,
+      "bank": "05",
+      "target": "05C92D",
+      "use": "05C8FA",
+      "meaning": "Follow-up speech."
+    },
+    {
+      "at": "05C905",
+      "width": 2,
+      "bank": "05",
+      "target": "05C985",
+      "use": "05C8FA",
+      "meaning": "Final decision."
+    },
+    {
+      "at": "05C907",
+      "width": 2,
+      "bank": "05",
+      "target": "05C92D",
+      "use": "05C8FA",
+      "meaning": "Final speech."
+    },
+    {
+      "at": "05C909",
+      "width": 2,
+      "bank": "05",
+      "target": "05C9A5",
+      "use": "05C8FA",
+      "meaning": "Exit speech."
+    },
+    {
+      "at": "05C8CC",
+      "width": 3,
+      "target": "04B94A",
+      "use": "05C8CB",
+      "meaning": "Advance the script."
+    },
+    {
+      "at": "05C8DC",
+      "width": 3,
+      "target": "04B967",
+      "use": "05C8DB",
+      "meaning": "Choose the waiting script."
+    },
+    {
+      "at": "05C8F5",
+      "width": 2,
+      "target": "05CA0E",
+      "use": "05C8F4",
+      "meaning": "Open the first window.",
+      "bank": "05"
+    },
+    {
+      "at": "05C9A3",
+      "width": 2,
+      "target": "05CA0E",
+      "use": "05C9A2",
+      "meaning": "Tail request.",
+      "bank": "05"
+    },
+    {
+      "at": "05C9E1",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "05C9E0",
+      "meaning": "Player release policy."
+    },
+    {
+      "at": "05CA0B",
+      "width": 3,
+      "target": "02D928",
+      "use": "05CA0A",
+      "meaning": "Release the slot."
+    }
+  ],
+  "gaps": [
+    "B72 and P04. test_x3_capsule_restore.py exercises the old visibility gate, both continuation decisions, the marker and three player release outcomes. Message contents, presentation and external service behavior remain outside this slice.",
+    "Catfish Climb places the accepted actor at $0D98. The controller reads the pre-update window state. Window allocation, body ownership and player movement require separate checks.",
+    "The measured paths do not establish callers for $05:C8B4 or $05:CA05–CA06. Keep these positions separate. No index range beyond the reached states is inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "06CEE9",
+      "use": "05C8AE",
+      "count": 2,
+      "stride": 1,
+      "firstIndex": 0,
+      "meaning": "Visibility durations."
+    },
+    {
+      "at": "06CEEB",
+      "use": "05C99C",
+      "count": 2,
+      "stride": 1,
+      "firstIndex": 0,
+      "meaning": "Two valid reason selectors."
+    },
+    {
+      "at": "06CEED",
+      "use": "05C8E4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 10,
+      "meaning": "Stage 05 first selector."
+    },
+    {
+      "at": "06CEEE",
+      "use": "05C8EA",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 10,
+      "meaning": "Stage 05 continuation test."
+    },
+    {
+      "at": "06CEED",
+      "use": "05C8E4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 12,
+      "meaning": "Stage 06 first selector."
+    },
+    {
+      "at": "06CEEE",
+      "use": "05C8EA",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 12,
+      "meaning": "Stage 06 continuation test."
+    },
+    {
+      "at": "06CEEE",
+      "use": "05C972",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 12,
+      "meaning": "Stage 06 continuation selector."
+    }
+  ]
+}

@@ -17,7 +17,8 @@
     "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs",
     "XSharp.Tests/X2BariteLaserReviewTests.cs",
     "XSharp.Tests/X2SemanticPlacementReviewTests.cs",
-    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel"
+    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel",
+    "tools/parity/test_x2_strike_receivers.py"
   ],
   "blocks": [
     {
@@ -174,7 +175,16 @@
       "notes": {
         "07DE40": "Byte BIT copies source bits 7 and 6 to N and V.",
         "07DE42": "Bit 7 clear bypasses the left mount.",
-        "07DE44": "Find a free enemy slot.",
+        "07DE44": "Find a free enemy slot."
+      },
+      "count": 3
+    },
+    {
+      "at": "07DE48",
+      "m": 8,
+      "x": 16,
+      "role": "The allocator returns M8/X16. Stage 09 marker 84 fills the left mount before narrowing at $DE6A.",
+      "notes": {
         "07DE48": "A nonzero result skips the left writes.",
         "07DE4A": "Activate the new slot.",
         "07DE4F": "Set enemy ID $2D.",
@@ -184,10 +194,28 @@
         "07DE5E": "Store child integer X.",
         "07DE63": "Seed integer Y.",
         "07DE66": "Capture the parent direct page.",
-        "07DE67": "Store the back link in the child.",
+        "07DE67": "Store the back link in the child. With all three carriers present D=$0D98 and X=$0E58, with M16/X16."
+      },
+      "count": 15
+    },
+    {
+      "at": "07DE6C",
+      "m": 8,
+      "x": 8,
+      "role": "Re-test bit six in byte mode after the optional left allocation.",
+      "notes": {
         "07DE6C": "Re-read both bits after the first request.",
         "07DE6E": "Bit 6 clear finishes.",
-        "07DE70": "Independently request another enemy record.",
+        "07DE70": "Independently request another enemy record."
+      },
+      "count": 3
+    },
+    {
+      "at": "07DE74",
+      "m": 8,
+      "x": 16,
+      "role": "The right allocation also returns M8/X16. Marker 74 writes the parent address as a word through a word index.",
+      "notes": {
         "07DE74": "A full pool skips the right writes.",
         "07DE76": "Activate the second child.",
         "07DE7B": "Set the same ID.",
@@ -196,10 +224,20 @@
         "07DE8A": "Store integer X.",
         "07DE8F": "Seed integer Y.",
         "07DE92": "Capture the same parent slot.",
-        "07DE93": "Store its address. No write to child +$33 occurs.",
+        "07DE93": "With all three carriers present D=$0D58 and X=$0E18. No write to child +$33 occurs.",
         "07DE96": "Restore both byte widths."
       },
-      "count": 37
+      "count": 15
+    },
+    {
+      "at": "07DE98",
+      "m": 8,
+      "x": 8,
+      "role": "Both paths return to the carrier with byte registers.",
+      "notes": {
+        "07DE98": "Return to $07:DC85."
+      },
+      "count": 1
     },
     {
       "at": "00DAE5",
@@ -2119,7 +2157,8 @@
     "FireLasers checks global entity capacity per child. X2ActorDispatcher has a separate eight-slot projectile pool, but this method does not call it. Native capacity zero, one, two or at least three gives no beams, kind 2, kinds 2 and 1, or all three respectively. Integer-only coordinate copying can preserve prior slot fractions, while the C# method copies Origin. No crowded-room comparison was run.",
     "The script timing below counts local visits, not display frames. Native movement, terrain contact, weapon hits, drops, sprite submission and restricted-pass scheduling have additional external conditions. Full combat parity and frame-visible output remain unverified.",
     "The selector timing is counted from the first visit that checks flags. Sequence 3 has 29 ordinary decrements before the one-visit release, then 15 before its terminal check. Sequence 8 has the same lead-in and ten later decrements. With uninterrupted calls an established mount attempts releases 161 visits apart. A fixed-height wall cycle takes 166 between releases because 60 visits of recovery precede another 60 of waiting. Variable-height alignment adds between one and 24 probes, at most 23 steps. These results count eligible visits only.",
-    "The XSharp beam regression disables automatic offscreen removal. The native camera test can clear +$0E during output, causing retirement before the next flight decrement. Flicker skips that output call on even counts below 20, leaving the earlier movement and contact call intact. No visible frame or hit outcome follows from the camera predicate alone."
+    "The XSharp beam regression disables automatic offscreen removal. The native camera test can clear +$0E during output, causing retirement before the next flight decrement. Flicker skips that output call on even counts below 20, leaving the earlier movement and contact call intact. No visible frame or hit outcome follows from the camera predicate alone.",
+    "B51. The original allocator returns with X16 at both mount constructors. See the new $07:DF4F review for the camera, marker order, damage and pull tests. Slot identities there assume one wall slot followed by three occupied carrier records."
   ],
   "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Enemy $2D can arrive as a wall marker or a child of $2C. In the 13 stage streams all 32 direct markers are wall variants. Only four of the 22 $2C records request a mount. Stage 09 records 74 and 76 request a right-facing laser 14 pixels right of the parent. Records 84 and 85 request a left-facing laser 14 pixels left. Their source byte determines the side. Each mounted child follows integer Y only while its linked enemy slot has a nonzero leading word and ID $2C. Lost parents select delayed retirement. The first firing delay depends on the existing child slot byte +$33. Only later waits are explicitly loaded with 120. A single release flag attempts three projectiles in descending kind order. All update counts below assume eligible dispatches without conflicting writes or early removal. Each wall or mounted attack observes its release on firing visit 30. The wall terminal arrives on visit 46 and the mounted one on 41. Growth turns into flight on projectile visit 10. Initial speed is installed on that visit, then a full lifetime allows 59 movement calls."
 }

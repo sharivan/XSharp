@@ -1,0 +1,669 @@
+{
+  "id": "x3-shared-03ad9c",
+  "game": "X3",
+  "title": "Intro rescue, the two ground checks and the return from Zero to X",
+  "summary": "$03:AD9C (headerless file offset $01AD9C). With type one retained in the fixed record, mode four continues beyond the hanger poll. Hangerter releases at t1351. Its owner advances the suspended record at t1352, and t1353 requests player movement. The actor lands at t1380. Player step eight first appears after the fixed pass at t1407. The next pass accepts it. Only t1409 exchanges the integer coordinates and clears the two character bytes. After the text wait and ascent, t1788 restores HP and t1789 consumes the release request. These are controlled CPU visits from the approach in test_x3_intro_return.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hangerter.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-1c.md",
+    "tools/parity/test_x3_intro_return.py",
+    "tools/parity/test_x3_intro_rescue.py",
+    "docs/enemies/native/review/X3-Hangerter.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Hangerter.cs",
+    "XSharp.Tests/X3HangerterReviewTests.cs",
+    "docs/parity/native-code/x3/x3-shared-03ac7c.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-048e49.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "tools/parity/test_x3_intro_identity.py",
+    "tools/parity/test_x3_maoh_exit.py"
+  ],
+  "blocks": [
+    {
+      "at": "03AD0F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Resolve the middle five actions in the fixed table.",
+      "notes": {
+        "03AD0F": "D=$0CC8, DBR=$06, M8/X8. Read +$02 only. The linked hanger already wrote four at +$03.",
+        "03AD11": "Offsets zero through four start in x3-actor-hangerter. The final offset $10 is in x3-shared-048e49."
+      }
+    },
+    {
+      "at": "03AD9C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Offset six. Move the suspended actor before testing its own contact.",
+      "notes": {
+        "03AD9C": "Subtract the acceleration byte and integrate. On t1354 Y becomes 592 + 64/256 and the speed is $FFC0.",
+        "03ADA0": "Limit stored downward speed to $FA80 after the displacement. At t1379 integer Y is 678.",
+        "03ADA3": "Read terrain for this record. The floor result at t1380 is Y=687.",
+        "03ADA7": "May alter player facing. This call does not branch on its returned C.",
+        "03ADAA": "The next BIT reads the fixed actor contact, independently of the player gate.",
+        "03ADAE": "Bit 2 set enters the landing path. The first 26 visits return through the next jump.",
+        "03ADB0": "Submit and wait another visit."
+      }
+    },
+    {
+      "at": "03ADB4",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Select the standing pose only on landing.",
+      "notes": {
+        "03ADB6": "Advance to offset eight.",
+        "03ADBA": "Select $50. The normal pose refresh and submission follow."
+      }
+    },
+    {
+      "at": "03ADC6",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Offset eight. The same player helper now controls progression.",
+      "notes": {
+        "03ADC6": "The fixed slot runs before the player. At t1407 it still sees step six.",
+        "03ADC9": "C=0 keeps waiting. At t1408 C=1 advances to $0A.",
+        "03ADCF": "Submit before the swap, even on success."
+      }
+    },
+    {
+      "at": "03AEE2",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Test the player independently of the suspended actor.",
+      "notes": {
+        "03AEE2": "DBR=$06 reaches low WRAM. No direct-page operand here.",
+        "03AEE5": "Immediate BIT affects only Z. Without bit 2, N still reflects the loaded mask.",
+        "03AEE9": "Only a grounded player reaches this byte comparison.",
+        "03AEEE": "Require equality with eight. Steps seven and nine both leave C clear after the following CLC.",
+        "03AEF1": "M8/X8. X, Y, D and V survive either result."
+      }
+    },
+    {
+      "at": "03AEF2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Turn the player and signal readiness.",
+      "notes": {
+        "03AEF4": "Set bit 6 at $09E9. Z records whether that bit was previously clear.",
+        "03AEF7": "C=1 regardless of prior facing. A low is $40."
+      }
+    },
+    {
+      "at": "03ADD3",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Offset $0A. Exchange integer words and switch D to the player.",
+      "notes": {
+        "03ADD3": "Widen A and both indexes for the exchange.",
+        "03ADDC": "Player X=6272, fixed X=6223. Fractions stay $E4 and $00 respectively.",
+        "03ADE6": "Player Y=687, fixed Y=679. Fractions stay $35 and $00. Neither pair of velocity words is exchanged.",
+        "03ADEB": "Save D=$0CC8. PEA and PLD replace it with $09D8 on the same stack.",
+        "03ADF0": "With player D this clears $0A8E. The next STZ also clears the entire byte at $1FFF.",
+        "03ADFB": "Install $B404 at $09F8.",
+        "03ADFF": "Clear bit 6 in player attributes, then in $0A41.",
+        "03AE03": "Y is still 16 bits. The immediate is $0100.",
+        "03AE06": "Load the selected player palette with D restored by the helper.",
+        "03AE0A": "Set player family zero and pointer $CE45. The near helper executes SEP #$30, so the return has byte indexes."
+      }
+    },
+    {
+      "at": "03AE0D",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Initialize the player pose and restore the original direct page.",
+      "notes": {
+        "03AE0D": "Byte A and indexes at this return.",
+        "03AE13": "Refresh the player before changing back to the fixed record.",
+        "03AE19": "Pull the original direct page after widening the registers.",
+        "03AE1C": "Keep only bits 1 through 3 of the fixed attributes.",
+        "03AE23": "Subtract two with SEC, then mask again. An original zero wraps to fourteen.",
+        "03AE29": "Use eight times the resulting even field as X.",
+        "03AE2D": "Pass Y=$00D0 with that destination bias. The helper restores M16/X16."
+      }
+    },
+    {
+      "at": "03AE33",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Give the fixed record the second role and post a text request.",
+      "notes": {
+        "03AE35": "Set facing bit 6 for the fixed actor.",
+        "03AE37": "Install family $4A, pointer $D6A8 and shape $B40E.",
+        "03AE3C": "Select pose $87.",
+        "03AE46": "Advance to offset $0C before the request.",
+        "03AE4A": "Request $3B. On this route $1F3F becomes $80 and $1F4F rises from two to three.",
+        "03AE50": "Save the next selector $7F at fixed +$43."
+      }
+    },
+    {
+      "at": "03AE56",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset $0C. Keep a separate clock while the window is active.",
+      "notes": {
+        "03AE59": "BPL exits on a clear sign. The latch clears after this actor at t1759, so t1760 first takes the branch.",
+        "03AE5E": "Nonzero $1F51 sends control to the marker test.",
+        "03AE65": "When $1F51 is zero and $1F50 is exactly one, advance even with a zero marker.",
+        "03AE69": "Otherwise a zero marker holds the current duration. A negative marker is nonzero here.",
+        "03AE6B": "The main trial ticks 86 times during 350 submitted waits. The first tick is t1503 and the last is t1708.",
+        "03AE6F": "Submit with or without a tick."
+      }
+    },
+    {
+      "at": "03AE73",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Start the departure sequence.",
+      "notes": {
+        "03AE75": "Advance to offset $0E.",
+        "03AE77": "Use the saved selector $7F before refreshing and submitting."
+      }
+    },
+    {
+      "at": "03AE85",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Offset $0E. Check the old marker before ticking.",
+      "notes": {
+        "03AE87": "Negative enters the launch path on the next visit. The marker first becomes negative at t1767.",
+        "03AE89": "Advance the clock on the first seven visits, then refresh and submit."
+      }
+    },
+    {
+      "at": "03AE95",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Advance to the ascent already recorded at $03:AEB6.",
+      "notes": {
+        "03AE97": "Offset $10. Position remains unchanged on this visit.",
+        "03AE9E": "Set +$1C to $0AA6, or 10 + 166/256 pixels upward per visit.",
+        "03AEA4": "CPU request with A=$10.",
+        "03AEAA": "Select $7D. On t1769 the first motion reaches Y=668 + 90/256.",
+        "03AEB2": "The ascent checks the previous submission. On t1787 the flag first clears. On t1788 one more displacement reaches Y=466 + 8/256 before the exit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action index. The adjacent +$03 remains four through retirement.",
+      "refs": [
+        "03AD0F",
+        "03ADB4",
+        "03ADCB",
+        "03AE44",
+        "03AE73",
+        "03AE95"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X exchanged with the player.",
+      "refs": [
+        "03ADD8",
+        "03ADDA"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y exchanged after both contact gates pass.",
+      "refs": [
+        "03ADE2",
+        "03ADE4"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. The wait tests nonzero, the departure tests the sign.",
+      "refs": [
+        "03AE67",
+        "03AE85"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Palette field and facing bit. Word read at $AE1A masks away the high byte.",
+      "refs": [
+        "03AE1A",
+        "03AE35"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Velocity subtracted from the vertical coordinate during departure.",
+      "refs": [
+        "03AE9E"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Fixed actor floor mask. Distinct from $0A03.",
+      "refs": [
+        "03ADAA"
+      ]
+    },
+    {
+      "base": "Fixed D=$0CC8",
+      "offset": "+$43",
+      "size": 1,
+      "meaning": "Next animation selector during the wait.",
+      "refs": [
+        "03AE50",
+        "03AE77"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step checked only after player floor bit 2.",
+      "refs": [
+        "03AEE9"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The byte immediately below survives.",
+      "refs": [
+        "03ADD5",
+        "03ADDC"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The byte immediately below survives.",
+      "refs": [
+        "03ADDF",
+        "03ADE6"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6, set on readiness and cleared during exchange.",
+      "refs": [
+        "03AEF4",
+        "03ADFF"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Shape word reset to $B404.",
+      "refs": [
+        "03ADF7",
+        "03ADFB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Player floor bit 2.",
+      "refs": [
+        "03AEE2",
+        "03AEE5"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Second byte losing bit 6.",
+      "refs": [
+        "03AE01"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Low character selector cleared with player direct page.",
+      "refs": [
+        "03ADF0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FFF",
+      "size": 1,
+      "meaning": "Second character selector. The store clears the entire byte.",
+      "refs": [
+        "03ADF2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Window sign latch. The scheduler retiring the text task does not itself end this hold.",
+      "refs": [
+        "03AE56"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F50",
+      "size": 2,
+      "meaning": "Two byte tests. Only the low/high combination 1/0 advances an unmarked waiting pose.",
+      "refs": [
+        "03AE5B",
+        "03AE60"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AD1A",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD9C",
+      "use": "03AD11",
+      "meaning": "Offset six falls to the floor."
+    },
+    {
+      "at": "03AD1C",
+      "width": 2,
+      "bank": "03",
+      "target": "03ADC6",
+      "use": "03AD11",
+      "meaning": "Offset eight waits for the player."
+    },
+    {
+      "at": "03AD1E",
+      "width": 2,
+      "bank": "03",
+      "target": "03ADD3",
+      "use": "03AD11",
+      "meaning": "Offset $0A changes the active character."
+    },
+    {
+      "at": "03AD20",
+      "width": 2,
+      "bank": "03",
+      "target": "03AE56",
+      "use": "03AD11",
+      "meaning": "Offset $0C waits for the text window."
+    },
+    {
+      "at": "03AD22",
+      "width": 2,
+      "bank": "03",
+      "target": "03AE85",
+      "use": "03AD11",
+      "meaning": "Offset $0E waits for the departure marker."
+    },
+    {
+      "at": "03AD9D",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03AD9C",
+      "meaning": "Integrate both axes."
+    },
+    {
+      "at": "03ADA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAF6",
+      "use": "03ADA0",
+      "meaning": "Apply the stored speed limit."
+    },
+    {
+      "at": "03ADA4",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "03ADA3",
+      "meaning": "Terrain contact."
+    },
+    {
+      "at": "03ADA8",
+      "width": 2,
+      "bank": "03",
+      "target": "03AEE2",
+      "use": "03ADA7",
+      "meaning": "Test player readiness during the fall."
+    },
+    {
+      "at": "03ADB1",
+      "width": 3,
+      "target": "02D636",
+      "use": "03ADB0",
+      "meaning": "Airborne submission."
+    },
+    {
+      "at": "03ADBB",
+      "width": 3,
+      "target": "04B967",
+      "use": "03ADBA",
+      "meaning": "Select the landing pose."
+    },
+    {
+      "at": "03ADBF",
+      "width": 3,
+      "target": "04BC95",
+      "use": "03ADBE",
+      "meaning": "Refresh the landing pose."
+    },
+    {
+      "at": "03ADC3",
+      "width": 3,
+      "target": "02D636",
+      "use": "03ADC2",
+      "meaning": "Landing submission."
+    },
+    {
+      "at": "03ADC7",
+      "width": 2,
+      "bank": "03",
+      "target": "03AEE2",
+      "use": "03ADC6",
+      "meaning": "Test player readiness again."
+    },
+    {
+      "at": "03ADD0",
+      "width": 3,
+      "target": "02D636",
+      "use": "03ADCF",
+      "meaning": "Submit before exchanging roles."
+    },
+    {
+      "at": "03AE07",
+      "width": 3,
+      "target": "01805B",
+      "use": "03AE06",
+      "meaning": "Palette request for the player."
+    },
+    {
+      "at": "03AE0B",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB66",
+      "use": "03AE0A",
+      "meaning": "Player assembly and pointer."
+    },
+    {
+      "at": "03AE10",
+      "width": 3,
+      "target": "04B967",
+      "use": "03AE0F",
+      "meaning": "Set the new player pose."
+    },
+    {
+      "at": "03AE14",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03AE13",
+      "meaning": "Refresh the player."
+    },
+    {
+      "at": "03AE2E",
+      "width": 3,
+      "target": "01804A",
+      "use": "03AE2D",
+      "meaning": "Biased palette request."
+    },
+    {
+      "at": "03AE38",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03AE37",
+      "meaning": "Fixed assembly and pointer."
+    },
+    {
+      "at": "03AE3D",
+      "width": 3,
+      "target": "04B967",
+      "use": "03AE3C",
+      "meaning": "Select the waiting pose."
+    },
+    {
+      "at": "03AE41",
+      "width": 3,
+      "target": "04BC95",
+      "use": "03AE40",
+      "meaning": "Refresh the fixed pose."
+    },
+    {
+      "at": "03AE4B",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "03AE4A",
+      "meaning": "Text request."
+    },
+    {
+      "at": "03AE53",
+      "width": 3,
+      "target": "02D636",
+      "use": "03AE52",
+      "meaning": "Submit after the exchange."
+    },
+    {
+      "at": "03AE6C",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03AE6B",
+      "meaning": "Conditional tick."
+    },
+    {
+      "at": "03AE70",
+      "width": 3,
+      "target": "02D636",
+      "use": "03AE6F",
+      "meaning": "Waiting submission."
+    },
+    {
+      "at": "03AE7A",
+      "width": 3,
+      "target": "04B967",
+      "use": "03AE79",
+      "meaning": "Select the saved pose."
+    },
+    {
+      "at": "03AE7E",
+      "width": 3,
+      "target": "04BC95",
+      "use": "03AE7D",
+      "meaning": "Refresh after the wait."
+    },
+    {
+      "at": "03AE82",
+      "width": 3,
+      "target": "02D636",
+      "use": "03AE81",
+      "meaning": "Submit offset $0E."
+    },
+    {
+      "at": "03AE8A",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03AE89",
+      "meaning": "Departure tick."
+    },
+    {
+      "at": "03AE8E",
+      "width": 3,
+      "target": "04BC95",
+      "use": "03AE8D",
+      "meaning": "Refresh departure."
+    },
+    {
+      "at": "03AE92",
+      "width": 3,
+      "target": "02D636",
+      "use": "03AE91",
+      "meaning": "Submit before launch."
+    },
+    {
+      "at": "03AEA5",
+      "width": 3,
+      "target": "01802B",
+      "use": "03AEA4",
+      "meaning": "Command wrapper."
+    },
+    {
+      "at": "03AEAB",
+      "width": 3,
+      "target": "04B967",
+      "use": "03AEAA",
+      "meaning": "Select ascent pose."
+    },
+    {
+      "at": "03AEAF",
+      "width": 3,
+      "target": "04BC95",
+      "use": "03AEAE",
+      "meaning": "Refresh ascent."
+    },
+    {
+      "at": "03AEB3",
+      "width": 3,
+      "target": "02D636",
+      "use": "03AEB2",
+      "meaning": "Submit before first motion."
+    }
+  ],
+  "gaps": [
+    "The stage 00 fixture supplies the post-handoff player, fixed type and initial approach. The CPU runs the room and two loader jobs before combat. Reproduce the result with test_x3_intro_rescue. Additional controls inject gate inputs separately. No health or weapon slot is forced during the combat run.",
+    "The scheduled text reader receives immediate bit-7 input on its 209 grants at t1501 through t1709. Later closing work holds the latch through the fixed pass at t1759. Real scheduler delays, player input and presentation timing may alter the waits.",
+    "At t1788 the fixed exit recomputes 16 HP with no Heart Tanks. The later item owner restores route five, decrements both holds and requests $80. The player accepts it at t1789. A fresh Right at t1790 moves X to 6276 + 89/256 at t1791. Contrast these CPU events with the earlier capacity overwrite to 28 in x3-shared-03ac7c when checking the engine.",
+    "The XSharp linked-hanger test supplies a different Hangerter as the partner. It does not establish the owner pass, character exchange or eventual control release. Verify the route with a continuous native recording and equivalent XSharp player and owner states. No whole-scene parity is asserted."
+  ]
+}

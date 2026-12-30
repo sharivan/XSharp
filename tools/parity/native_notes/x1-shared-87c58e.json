@@ -1,0 +1,361 @@
+{
+  "id": "x1-shared-87c58e",
+  "game": "X1",
+  "title": "Sky Claw timeout, blast admission and actual damage order",
+  "summary": "X1 USA v1.0, $87:C58E at headerless file offset $03C58E. With no input after the claim, expiry allocates a $4A in the next body slot. Visibility delays contact. A subsequent overlap reaches the three-point damage suffix before the last parent placement. The parent frees its marker on the following visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-sky-claw.md",
+    "docs/parity/native-code/x1/x1-shared-87c6b1.md",
+    "docs/parity/native-code/x1/x1-shared-87c646.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs",
+    "tools/parity/test_x1_sky_claw_capture.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C54D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Expire on visit 590.",
+      "notes": {
+        "87C553": "Four further body visits.",
+        "87C555": "Try to spawn a blast.",
+        "87C559": "Skip movement and placement on this visit."
+      }
+    },
+    {
+      "at": "84A445",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a slot.",
+      "notes": {
+        "84A445": "Returns with X wide."
+      }
+    },
+    {
+      "at": "84A449",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "X=$0EA8 on success.",
+      "notes": {
+        "84A450": "ID $4A.",
+        "84A457": "Copy integer X.",
+        "84A45C": "Copy integer Y."
+      }
+    },
+    {
+      "at": "87C70A",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Blast constructor in the same scheduler pass.",
+      "notes": {
+        "87C70C": "Future visits take the active branch.",
+        "87C729": "Contact damage three.",
+        "87C72B": "Three hit points.",
+        "87C744": "Install descriptor $D2F5.",
+        "87C746": "Return before the first contact call."
+      }
+    },
+    {
+      "at": "87C747",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active blast.",
+      "notes": {
+        "87C749": "The observed prefix remains active."
+      }
+    },
+    {
+      "at": "87C74F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Contact depends on the old sequence flags.",
+      "notes": {
+        "87C750": "Skip if bit zero is clear.",
+        "87C752": "Contact attempts on visits 591 through 604.",
+        "87C756": "Advance after the test.",
+        "87C75A": "Update next visit's visibility."
+      }
+    },
+    {
+      "at": "849D23",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Blast contact suffix on visit 592.",
+      "notes": {
+        "849D25": "Positive damage goes through the hurt path.",
+        "849D2C": "Guard later contacts.",
+        "849D31": "Action fourteen.",
+        "849D41": "No reduction here."
+      }
+    },
+    {
+      "at": "849D4B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract three from sixteen.",
+      "notes": {
+        "849D54": "Store thirteen.",
+        "849D59": "Player survives."
+      }
+    },
+    {
+      "at": "849D66",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Signal the hit before returning to the blast.",
+      "notes": {
+        "849D68": "Set the upper bit temporarily.",
+        "849D76": "Write the hurt direction.",
+        "849D7B": "Success."
+      }
+    },
+    {
+      "at": "87C588",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Parent visits 591 through 594.",
+      "notes": {
+        "87C58E": "Clear the player claim.",
+        "87C591": "Clear the local bit.",
+        "87C595": "Set the outer phase for retirement.",
+        "87C599": "Still place on the expiry visit."
+      }
+    },
+    {
+      "at": "87C5D9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement on visit 595.",
+      "notes": {
+        "87C5DB": "Nonzero phase selects the fragment path."
+      }
+    },
+    {
+      "at": "87C5E1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The claim is already clear.",
+      "notes": {
+        "87C5E1": "Eight small-slot requests.",
+        "87C5E7": "Take the ordinary parameter test."
+      }
+    },
+    {
+      "at": "87C5EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch retirement.",
+      "notes": {
+        "87C5EE": "Check parameter."
+      }
+    },
+    {
+      "at": "87C6FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter zero.",
+      "notes": {
+        "87C700": "Take the standard release path."
+      }
+    },
+    {
+      "at": "87C706",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Free the slot and its marker.",
+      "notes": {
+        "87C706": "Marker nine becomes available again."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Four-visit wait.",
+      "refs": [
+        "87C553",
+        "87C588"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Claim in the anchor low byte.",
+      "refs": [
+        "87C591",
+        "87C5E4"
+      ]
+    },
+    {
+      "base": "Blast",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Contact bit and termination flag.",
+      "refs": [
+        "87C747"
+      ]
+    },
+    {
+      "base": "Blast",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor.",
+      "refs": [
+        "87C744"
+      ]
+    },
+    {
+      "base": "Blast",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage.",
+      "refs": [
+        "87C729",
+        "849D23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player action.",
+      "refs": [
+        "849D31"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP and high bit.",
+      "refs": [
+        "849D4B",
+        "849D54",
+        "849D68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C26",
+      "size": 1,
+      "meaning": "Claim bit.",
+      "refs": [
+        "87C58E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C556",
+      "width": 3,
+      "target": "84A445",
+      "use": "87C555",
+      "meaning": "Allocate blast."
+    },
+    {
+      "at": "84A446",
+      "width": 3,
+      "target": "828321",
+      "use": "84A445",
+      "meaning": "Body slot search."
+    },
+    {
+      "at": "87C70F",
+      "width": 3,
+      "target": "82827D",
+      "use": "87C70E",
+      "meaning": "Initialize blast."
+    },
+    {
+      "at": "87C730",
+      "width": 3,
+      "target": "848F07",
+      "use": "87C72F",
+      "meaning": "Select blast sequence."
+    },
+    {
+      "at": "87C753",
+      "width": 3,
+      "target": "849B03",
+      "use": "87C752",
+      "meaning": "Contact."
+    },
+    {
+      "at": "87C757",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C756",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "87C75B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87C75A",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "87C59A",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6B1",
+      "use": "87C599",
+      "meaning": "Last placement."
+    },
+    {
+      "at": "87C5E2",
+      "width": 2,
+      "bank": "87",
+      "target": "87C646",
+      "use": "87C5E1",
+      "meaning": "Spawn fragments."
+    },
+    {
+      "at": "87C5EF",
+      "width": 3,
+      "target": "87C6FE",
+      "use": "87C5EE",
+      "meaning": "Parameter test."
+    },
+    {
+      "at": "87C707",
+      "width": 3,
+      "target": "828387",
+      "use": "87C706",
+      "meaning": "Free body."
+    }
+  ],
+  "gaps": [
+    "Stage 05, checkpoint zero. Use the original foreground, scanner, READY sequence and separate player windows from test_x1_chameleon_axemax. Supply right on visits 175 through 383, then release. No position, enemy, facing or capture setup. The action and suffix share WRAM. The intervening cartridge check, external feedback, interrupts, device services and presentation are outside the probes. Visit numbers count scheduler calls.",
+    "After each actual overlap at $84:9B25 stop before $84:9D07. Independently enter $84:9D23 with the same WRAM and live CPU return stack. No device readback or counter update is supplied. From an initial zero, even two increments in either route leave the sign clear. In the later calls the probe checks that only $80:9A75 reads $1F9F and the nonnegative branch is taken. Subsequent results are conditional on these suffixes.",
+    "The ordinary fall-entry prefix stops at $81:8526. The independent continuation starts at $81:8542 with the action return still on the stack. No external bookkeeping between the two entries is modeled.",
+    "With no input after visit 528, fall entry occurs on 531 and the struggle counter stays at fifteen. At timeout the blast is at (480,1650) and the player at (474,1671). Its first attempt on 591 encounters a zero visibility byte and never calls $84:9C0E. That pass leaves $81 in the visibility byte. Visit 592 reaches the collision boundary. The continuation then sets action fourteen and the end-of-pass HP value is thirteen. No additional HP loss through visit 608.",
+    "On visit 594 the parent clears its claim before moving the player from (473,1664) to (474,1666). The player ends at (473,1665) on 595 with the parent slot and $7E:FA2F both clear. Blast retirement and allocation failure are outside this prefix.",
+    "A05 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. Carry calls Place before Release on the fourth blast wait. The native claim clears before placement. The host requires matching ownership for placement. Separate these orders when checking the last player coordinate. No managed runtime check."
+  ]
+}

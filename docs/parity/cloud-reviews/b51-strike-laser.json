@@ -1,0 +1,769 @@
+{
+  "game": "X2 USA",
+  "revision": "999a448e642383ac27becbd99b747a622864db12",
+  "package": "0f1769a76df469d6ac3bbadaf28b5486a92e8335078f28dd8056037d83113150",
+  "approach": [
+    [
+      1831,
+      0
+    ],
+    [
+      1830,
+      1
+    ],
+    [
+      1830,
+      1
+    ],
+    [
+      1830,
+      1
+    ]
+  ],
+  "cases": [
+    {
+      "x": 1888,
+      "charged": 0,
+      "original": {
+        "visits": 25,
+        "hits": [
+          7
+        ],
+        "hp": [
+          0
+        ],
+        "endX": 1852,
+        "debit": 128,
+        "drops": []
+      },
+      "controls": [
+        {
+          "mask": 0,
+          "visits": 11,
+          "hits": [
+            9
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1888,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            4,
+            14,
+            0
+          ]
+        },
+        {
+          "mask": 1,
+          "visits": 25,
+          "hits": [
+            9
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1852,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 2,
+          "visits": 10,
+          "hits": [
+            8
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1888,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            3,
+            15,
+            0
+          ]
+        },
+        {
+          "mask": 3,
+          "visits": 25,
+          "hits": [
+            8
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1852,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 4,
+          "visits": 11,
+          "hits": [
+            9
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1888,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            4,
+            14,
+            0
+          ]
+        },
+        {
+          "mask": 5,
+          "visits": 25,
+          "hits": [
+            9
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1852,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 6,
+          "visits": 9,
+          "hits": [
+            7
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1888,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            2,
+            16,
+            0
+          ]
+        },
+        {
+          "mask": 7,
+          "visits": 25,
+          "hits": [
+            7
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1852,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1888,
+      "charged": 1,
+      "original": {
+        "visits": 25,
+        "hits": [
+          15,
+          16,
+          17,
+          18
+        ],
+        "hp": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "endX": 1858,
+        "debit": 64,
+        "drops": [
+          18
+        ]
+      },
+      "controls": [
+        {
+          "mask": 0,
+          "visits": 25,
+          "hits": [
+            16
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1858,
+          "debit": 16,
+          "drops": [
+            16
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 1,
+          "visits": 25,
+          "hits": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1858,
+          "debit": 64,
+          "drops": [
+            19
+          ],
+          "different": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 2,
+          "visits": 25,
+          "hits": [
+            15
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1858,
+          "debit": 16,
+          "drops": [
+            15
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 3,
+          "visits": 25,
+          "hits": [
+            15,
+            16,
+            17,
+            18
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1858,
+          "debit": 64,
+          "drops": [
+            18
+          ],
+          "different": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 4,
+          "visits": 25,
+          "hits": [
+            16
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1858,
+          "debit": 16,
+          "drops": [
+            16
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 5,
+          "visits": 25,
+          "hits": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1858,
+          "debit": 64,
+          "drops": [
+            19
+          ],
+          "different": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 6,
+          "visits": 25,
+          "hits": [
+            15
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1858,
+          "debit": 16,
+          "drops": [
+            15
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 7,
+          "visits": 25,
+          "hits": [
+            15,
+            16,
+            17,
+            18
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1858,
+          "debit": 64,
+          "drops": [
+            18
+          ],
+          "different": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1923,
+      "charged": 0,
+      "original": {
+        "visits": 37,
+        "hits": [
+          16
+        ],
+        "hp": [
+          0
+        ],
+        "endX": 1923,
+        "debit": 128,
+        "drops": []
+      },
+      "controls": [
+        {
+          "mask": 0,
+          "visits": 20,
+          "hits": [
+            18
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            4,
+            17,
+            0
+          ]
+        },
+        {
+          "mask": 1,
+          "visits": 37,
+          "hits": [
+            18
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 2,
+          "visits": 18,
+          "hits": [
+            16
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            2,
+            19,
+            0
+          ]
+        },
+        {
+          "mask": 3,
+          "visits": 37,
+          "hits": [
+            16
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 4,
+          "visits": 20,
+          "hits": [
+            18
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            4,
+            17,
+            0
+          ]
+        },
+        {
+          "mask": 5,
+          "visits": 37,
+          "hits": [
+            18
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 6,
+          "visits": 18,
+          "hits": [
+            16
+          ],
+          "hp": [
+            2
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            2,
+            19,
+            0
+          ]
+        },
+        {
+          "mask": 7,
+          "visits": 37,
+          "hits": [
+            16
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1923,
+          "debit": 128,
+          "drops": [],
+          "different": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "x": 1923,
+      "charged": 1,
+      "original": {
+        "visits": 37,
+        "hits": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "hp": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "endX": 1857,
+        "debit": 64,
+        "drops": [
+          23
+        ]
+      },
+      "controls": [
+        {
+          "mask": 0,
+          "visits": 37,
+          "hits": [
+            22
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1857,
+          "debit": 16,
+          "drops": [
+            22
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 1,
+          "visits": 37,
+          "hits": [
+            22,
+            23,
+            24,
+            25
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1857,
+          "debit": 64,
+          "drops": [
+            25
+          ],
+          "different": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 2,
+          "visits": 37,
+          "hits": [
+            21
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1857,
+          "debit": 16,
+          "drops": [
+            21
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 3,
+          "visits": 37,
+          "hits": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1857,
+          "debit": 64,
+          "drops": [
+            24
+          ],
+          "different": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 4,
+          "visits": 37,
+          "hits": [
+            21
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1857,
+          "debit": 16,
+          "drops": [
+            21
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 5,
+          "visits": 37,
+          "hits": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1857,
+          "debit": 64,
+          "drops": [
+            24
+          ],
+          "different": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 6,
+          "visits": 37,
+          "hits": [
+            20
+          ],
+          "hp": [
+            0
+          ],
+          "endX": 1857,
+          "debit": 16,
+          "drops": [
+            20
+          ],
+          "different": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "mask": 7,
+          "visits": 37,
+          "hits": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "hp": [
+            3,
+            2,
+            1,
+            0
+          ],
+          "endX": 1857,
+          "debit": 64,
+          "drops": [
+            23
+          ],
+          "different": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

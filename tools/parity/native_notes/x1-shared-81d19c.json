@@ -1,0 +1,376 @@
+{
+  "id": "x1-shared-81d19c",
+  "game": "X1",
+  "title": "Axe Max readiness, linked release and the promoted second log",
+  "summary": "X1 USA v1.0, $81:D19C at headerless file offset $00D19C. The complete pile permits the first throw on all three Chameleon placements. The preparation dispatch consumes its first timer unit immediately. The lower log moves one visit after the release. The upper one reaches the lower rest point eleven movement visits after promotion.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-0b.md",
+    "docs/parity/native-code/x1/x1-pool-f793-08.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_stage_admission.py",
+    "tools/parity/test_x1_spawn_delay.py",
+    "XSharpShared/Engine/Enemies/X1/X1AxeMaxCycle.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMax.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxLumberjack.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunkBase.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunk.cs",
+    "tools/parity/test_x1_chameleon_axemax.py"
+  ],
+  "blocks": [
+    {
+      "at": "81D106",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting with two links.",
+      "notes": {
+        "81D106": "Maintenance returns X sixteen when both links are occupied."
+      }
+    },
+    {
+      "at": "81D109",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Read the wait substate with X sixteen.",
+      "notes": {
+        "81D109": "The high byte at +$03 is zero here.",
+        "81D10B": "Substate zero advances the standing sequence.",
+        "81D10E": "Continue into the regeneration check."
+      }
+    },
+    {
+      "at": "81D117",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Standing path.",
+      "notes": {
+        "81D11D": "There is no laughter request before the first launch."
+      }
+    },
+    {
+      "at": "81D130",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Age 31. The thirtieth decrement tests the upper link.",
+      "notes": {
+        "81D132": "Nonzero on ages two through thirty.",
+        "81D136": "Read $14A8.",
+        "81D13A": "Inspect that slot's phase byte.",
+        "81D13F": "Phase four passes.",
+        "81D145": "Enter the throw controller.",
+        "81D147": "Prepare substep zero."
+      }
+    },
+    {
+      "at": "81D168",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Before each throwing substep.",
+      "notes": {
+        "81D168": "Maintenance still runs while throwing."
+      }
+    },
+    {
+      "at": "81D16B",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Both links active on the first preparation.",
+      "notes": {
+        "81D16B": "X is sixteen until one link empties. Then this dispatch reads only +$02.",
+        "81D16D": "Substeps zero and six share the preparation path."
+      }
+    },
+    {
+      "at": "81D17E",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Ages 32–67. The preparation entry also runs at age 97 with byte indexes.",
+      "notes": {
+        "81D184": "Set the throw sequence.",
+        "81D18A": "Store 36.",
+        "81D190": "The first preparation ends with 35 remaining.",
+        "81D194": "The release always needs word indexes.",
+        "81D196": "Read the lower link, first $1468 and later $14A8.",
+        "81D19C": "Post phase six after the child scan.",
+        "81D19F": "Request movement initialization.",
+        "81D1A8": "Discard the low link byte.",
+        "81D1AA": "Discard the high byte as well."
+      }
+    },
+    {
+      "at": "81D1B4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the throw between launches.",
+      "notes": {
+        "81D1BA": "Wait for the sign flag.",
+        "81D1BE": "Also require two ticks remaining. The first marked visit is too early.",
+        "81D1C4": "Age 96 selects substep six."
+      }
+    },
+    {
+      "at": "81D22A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain the two addresses.",
+      "notes": {
+        "81D230": "A previously empty countdown tentatively becomes sixteen.",
+        "81D236": "The lower link is absent the visit after each release.",
+        "81D23F": "The upper link is absent after promotion.",
+        "81D248": "With both links occupied cancel the countdown and retain X sixteen."
+      }
+    },
+    {
+      "at": "81D24B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "The upper address is absent.",
+      "notes": {
+        "81D24F": "Missing upper alone returns X eight."
+      }
+    },
+    {
+      "at": "81D252",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Age 68. Promote the survivor.",
+      "notes": {
+        "81D254": "After the second release there is no survivor.",
+        "81D25B": "Move the $14A8 address to the lower link.",
+        "81D25F": "Ask that slot to fall on its next scan."
+      }
+    },
+    {
+      "at": "81D267",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Clear unused links.",
+      "notes": {
+        "81D267": "No survivor at age 133.",
+        "81D26B": "Clear the upper link after promotion as well."
+      }
+    },
+    {
+      "at": "81B236",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Child phase six. The parent is to the right.",
+      "notes": {
+        "81B238": "Only the first movement visit selects speed.",
+        "81B244": "Subtract the log X from its owner X.",
+        "81B248": "Leftward three pixels per visit."
+      }
+    },
+    {
+      "at": "81B250",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "First movement with X sixteen.",
+      "notes": {
+        "81B250": "Store $FD00.",
+        "81B256": "Select the moving pose.",
+        "81B25A": "Move on the same child scan. Later scans enter here with X eight."
+      }
+    },
+    {
+      "at": "81B286",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Child phase eight. Settle the former upper log.",
+      "notes": {
+        "81B28E": "Clear vertical speed once.",
+        "81B296": "Use acceleration $40.",
+        "81B298": "Integrate at ages 69 through 79 inclusive.",
+        "81B2A3": "Compare integer Y with the lower height.",
+        "81B2A7": "Clamp the integer coordinate.",
+        "81B2AB": "Return to phase four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Regeneration counter.",
+      "refs": [
+        "81D22A",
+        "81D230",
+        "81D248"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Wait and launch timer.",
+      "refs": [
+        "81D130",
+        "81D18A",
+        "81D190"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Current lower slot.",
+      "refs": [
+        "81D196",
+        "81D234",
+        "81D25B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Upper slot.",
+      "refs": [
+        "81D136",
+        "81D23D",
+        "81D252"
+      ]
+    },
+    {
+      "base": "Projectile indexed by X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Readiness, release and promotion.",
+      "refs": [
+        "81D13A",
+        "81D19C",
+        "81D25F"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed.",
+      "refs": [
+        "81B250",
+        "81B290"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Lower rest height.",
+      "refs": [
+        "81B2A1",
+        "81B2A5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81D107",
+      "width": 2,
+      "bank": "81",
+      "target": "81D22A",
+      "use": "81D106",
+      "meaning": "Maintain links."
+    },
+    {
+      "at": "81D185",
+      "width": 3,
+      "target": "848F07",
+      "use": "81D184",
+      "meaning": "Prepare throw sequence."
+    },
+    {
+      "at": "81D18D",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81D18C",
+      "meaning": "Advance it."
+    },
+    {
+      "at": "81B25B",
+      "width": 3,
+      "target": "82823E",
+      "use": "81B25A",
+      "meaning": "Horizontal integration."
+    },
+    {
+      "at": "81B299",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81B298",
+      "meaning": "Gravity and movement."
+    },
+    {
+      "at": "81D170",
+      "width": 2,
+      "bank": "81",
+      "target": "81D17E",
+      "use": "81D16D",
+      "meaning": "Throw substep 0."
+    },
+    {
+      "at": "81D172",
+      "width": 2,
+      "bank": "81",
+      "target": "81D18C",
+      "use": "81D16D",
+      "meaning": "Throw substep 2."
+    },
+    {
+      "at": "81D174",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1B4",
+      "use": "81D16D",
+      "meaning": "Throw substep 4."
+    },
+    {
+      "at": "81D176",
+      "width": 2,
+      "bank": "81",
+      "target": "81D17E",
+      "use": "81D16D",
+      "meaning": "Throw substep 6."
+    },
+    {
+      "at": "81D178",
+      "width": 2,
+      "bank": "81",
+      "target": "81D18C",
+      "use": "81D16D",
+      "meaning": "Throw substep 8."
+    },
+    {
+      "at": "81D17A",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1B4",
+      "use": "81D16D",
+      "meaning": "Throw substep 10."
+    }
+  ],
+  "gaps": [
+    "Stage 02. Preload checkpoint zero and use the READY sequence. The phase-zero player call ends before $81:8246. Start the ordinary phase-two scheduler tests at visit 175. Supply the held controller and consume the previous queues each visit. The $81:8136 and $81:817F windows share WRAM, leaving the cartridge interval untested. No external feedback, asynchronous asset jobs, interrupts or presentation are modeled.",
+    "Age zero is the camera claim. Marker 5 starts at the checkpoint and holds right through visit 317. Markers 6 and 9 have independent alignments (524,655) and (795,607) after the initial descent. Use 16 or 6 right inputs. They omit the intervening terrain and other actor history. The earlier-release control for each approach stops one input before the claim and leaves the marker absent.",
+    "The first approach retreats left at ages 91–119 and adds held jump at 113. The second and third remain stationary after the claim. All arms of the test verify a stationary first release at age 67, displacement −3 on 68, the upper Y at every age through 79 and the next preparation at 97. The first and second verify a second release at 132 and movement at 133. The third stops at age 104 before a separate effect boundary.",
+    "Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 for docs/parity/cloud-reviews/field-reports-2026-12-27.md A06. X1AxeMaxCycle.Advance uses the same 30 and 36 countdowns. These complete piles satisfy both the upper test and AxeMaxTrunkBase.IsReady. No difference between the two predicates is established under allocation pressure or damage here."
+  ]
+}

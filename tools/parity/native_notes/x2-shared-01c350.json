@@ -1,0 +1,301 @@
+{
+  "id": "x2-shared-01c350",
+  "game": "X2",
+  "title": "Pararoid S-38 defeat pose, clock parity and terminal queue exclusion",
+  "summary": "X2 USA, $01:C350 at headerless file offset $00C350. The free body remains active at a fixed position through the explosion sequence. The lethal visit displays unconditionally in range. A nonzero remaining counter then admits only even logic clocks, with a fresh pointer in the ordinary display queue. The terminal clear prevents another body submission.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-shared-0489e9.md",
+    "docs/parity/native-code/x2/x2-shared-048994.md",
+    "docs/parity/native-code/x2/x2-shared-01c666.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-shared-01c9b1.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_pararoid_receivers.py",
+    "tools/parity/test_x2_pararoid_release.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38CenterVisual.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "tools/parity/test_x2_pararoid_teardown.py"
+  ],
+  "blocks": [
+    {
+      "at": "01C31A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "D=$0D18, DBR=$06. Dispatch the body before deciding whether to scan.",
+      "notes": {
+        "01C320": "Defeat offset four selects the $C981 dispatcher.",
+        "01C323": "Re-read the mode after the action. The terminal clear produces zero.",
+        "01C327": "While mode four survives, skip both contact calls.",
+        "01C32B": "After clearing, the zero gate permits a final pass through the services."
+      }
+    },
+    {
+      "at": "01C347",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility depends on the remaining count, clock parity and a live mode.",
+      "notes": {
+        "01C347": "+$2C stays zero on the lethal visit itself.",
+        "01C349": "Zero skips the parity test.",
+        "01C350": "Odd values exit when the count is nonzero.",
+        "01C354": "Zero mode exits after retirement.",
+        "01C356": "Otherwise run the normal range and queue service."
+      }
+    },
+    {
+      "at": "01C35A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No display request.",
+      "notes": {
+        "01C35A": "Return directly."
+      }
+    },
+    {
+      "at": "01C981",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the defeat step.",
+      "notes": {
+        "01C983": "Offsets zero and two."
+      }
+    },
+    {
+      "at": "01C98A",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, request gated effects, then decrement.",
+      "notes": {
+        "01C98C": "Store 180 on F+1.",
+        "01C990": "Next visit dispatches to $C992.",
+        "01C997": "Horizontal offset minus four.",
+        "01C9A0": "Both offset masks are $10.",
+        "01C9AA": "Use the low nibble as the effect gate.",
+        "01C9AD": "The effect request precedes the decrement.",
+        "01C9B1": "The first observed end-of-visit value is 179.",
+        "01C9B3": "F+180 is the first zero.",
+        "01C9BB": "Restore maximum camera X.",
+        "01C9C2": "Restore the upper Y bound.",
+        "01C9C9": "Restore the lower Y bound.",
+        "01C9D0": "Use row one for the drop.",
+        "01C9D4": "Release the body slot before returning."
+      }
+    },
+    {
+      "at": "00D884",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Common display group dispatch after range acceptance.",
+      "notes": {
+        "00D886": "Group six before release, zero for the free body.",
+        "00D88C": "Use the byte as a table displacement."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Group 0 queue.",
+      "notes": {
+        "00D8B5": "Only the available path occurs for this body.",
+        "00D8BB": "TDC with M16, X8.",
+        "00D8BC": "Store the body address at $0740,X.",
+        "00D8C1": "Publish the new count."
+      }
+    },
+    {
+      "at": "00D8EF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Group 6 queue.",
+      "notes": {
+        "00D8F4": "Only the available path occurs for this body.",
+        "00D8FA": "TDC with M16, X8.",
+        "00D8FB": "Store the body address at $0800,X.",
+        "00D900": "Publish the new count."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body lifecycle. Zero after the final clear.",
+      "refs": [
+        "01C31E",
+        "01C323",
+        "01C352"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Defeat substep.",
+      "refs": [
+        "01C981",
+        "01C990"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Remaining visits, also the parity gate.",
+      "refs": [
+        "01C347",
+        "01C98C",
+        "01C9B1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display group byte.",
+      "refs": [
+        "00D886"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic clock sampled after decrement.",
+      "refs": [
+        "01C34B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Group-zero slot addresses.",
+      "refs": [
+        "00D8BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0800",
+      "size": 64,
+      "meaning": "Group-six slot addresses.",
+      "refs": [
+        "00D8FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Group-zero count.",
+      "refs": [
+        "00D8B0",
+        "00D8C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EC",
+      "size": 1,
+      "meaning": "Group-six count.",
+      "refs": [
+        "00D8EF",
+        "00D900"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D88F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8B0",
+      "use": "00D88C",
+      "meaning": "Group 0."
+    },
+    {
+      "at": "00D895",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8EF",
+      "use": "00D88C",
+      "meaning": "Group 6."
+    },
+    {
+      "at": "01C357",
+      "width": 3,
+      "target": "00D859",
+      "use": "01C356",
+      "meaning": "Range service."
+    },
+    {
+      "at": "01C9AE",
+      "width": 3,
+      "target": "08E10B",
+      "use": "01C9AD",
+      "meaning": "Gated effect."
+    },
+    {
+      "at": "01C9D1",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "01C9D0",
+      "meaning": "Row-one drop."
+    },
+    {
+      "at": "01C9D5",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01C9D4",
+      "meaning": "Body retirement."
+    },
+    {
+      "at": "01C35F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C981",
+      "use": "01C320",
+      "meaning": "Defeat."
+    },
+    {
+      "at": "01C986",
+      "width": 2,
+      "bank": "01",
+      "target": "01C98A",
+      "use": "01C983",
+      "meaning": "First visit."
+    },
+    {
+      "at": "01C988",
+      "width": 2,
+      "bank": "01",
+      "target": "01C992",
+      "use": "01C983",
+      "meaning": "Later visits."
+    }
+  ],
+  "gaps": [
+    "Stage 01 markers 62 and 118 independently, using the aligned single-encounter test_x2_pararoid_tube fixture. Start at visit 2197. Use the test_x2_pararoid_receivers approaches. Keep the pad mapper, $00:CE73 scheduler and camera motion through cleanup. The main runs change only center HP 30 to 3 before launching on 2726 or 2492 and saved body HP 36 to 1 before launching on 3037 or 2806. Both attacks are one-visit held $4000 inputs. Clock and queue setup are supplied every visit. These controls isolate the last hit of each phase. They omit the preceding damage history, other room actors and display hardware.",
+    "T is the center hit on 2743 or 2507. The chassis still has to signal acceptance at G, observed on 2923 or 2690. Body action $0E is requested at G+130. The first free body visit F is G+131, on 3054 or 2821. The second shot is timed to hit on F.",
+    "B98. In both runs the body is in group six through G+130. At F its group is zero and index $B2 is submitted even at #62 where the low clock byte is $BD. At #118 that byte is $D4. From F+1 through F+179 the same index stays at (2999,426) or (4011,1962). HP is $80 and +$30 stays zero. The counter at +$2C runs 179 down to 1. The body ends each even clock with +$0E=$81 and one new queue pointer. On odd clocks +$0E=$01 and there is no pointer. This yields 90 alternate submissions in the first case and 89 in the second, in addition to F.",
+    "At F+180, on visits 3234 and 3001, the header and display word both clear. The two shared contact calls still run with no recorded hit. The display branch skips the retired body, including at the second deployment's even terminal tick $88. Both zero-seed runs produce ID $02 subtype two at $1518 at the body position. Earlier isolated tests exercise additional draw outcomes and pool pressure.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison only. PararoidS38.OnBreak sets Visible to false before BeginDefeat. UpdateController delegates to PararoidS38Arena.AdvanceDefeat while defeating. The reviewed path has a 180-update clock and an explicit item drop but no body visibility alternation. Verify the parity of the logic counter and the lethal update separately in a live engine trace. Queue submission alone cannot establish the final rendered image."
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "id": "x1-shared-81d09f",
+  "game": "X1",
+  "title": "Axe Max entry and first pile across all three Chameleon columns",
+  "summary": "X1 USA v1.0, $81:D09F at headerless file offset $00D09F. The first placement reaches the ordinary constructor one visit after column admission. It takes three consecutive projectile slots from an empty pool. The transformed body and the original pile anchor remain distinct. The later two placements reach the same constructor and acquire the same three slots.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-0b.md",
+    "docs/parity/native-code/x1/x1-pool-f793-08.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_stage_admission.py",
+    "tools/parity/test_x1_spawn_delay.py",
+    "XSharpShared/Engine/Enemies/X1/X1AxeMaxCycle.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMax.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxLumberjack.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunkBase.cs",
+    "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunk.cs",
+    "tools/parity/test_x1_chameleon_axemax.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass selection in the ordinary stage scheduler.",
+      "notes": {
+        "80D250": "The unrestricted path runs before the enemy dispatch."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Visit active projectile slots.",
+      "notes": {
+        "80D257": "The pile does not yet exist on the age-one projectile scan."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Item and enemy scans.",
+      "notes": {
+        "80D26A": "No enemy restriction in these approaches."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Actor, terrain and follow order.",
+      "notes": {
+        "80D271": "The enemy constructor runs after the current projectile pass.",
+        "80D27E": "The player receives final terrain resolution.",
+        "80D28A": "Follow the resulting position after actor processing."
+      }
+    },
+    {
+      "at": "81D023",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch. D=$0EE8 initially or $0E68 in the later approaches. DBR=$86.",
+      "notes": {
+        "81D027": "The first active scan reads phase zero.",
+        "81D029": "Select $D070."
+      }
+    },
+    {
+      "at": "81D070",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the enemy and request the base.",
+      "notes": {
+        "81D07C": "Contact amount three.",
+        "81D080": "Eight body HP.",
+        "81D089": "Install $C82F on the body.",
+        "81D08D": "Anchor X is 440, 696 or 944.",
+        "81D094": "Anchor Y is 666, 585 or 663.",
+        "81D09C": "Kind two with initial phase four.",
+        "81D09F": "Reserve $1428.",
+        "81D0A5": "All three runs have a base."
+      }
+    },
+    {
+      "at": "81D0AC",
+      "count": 40,
+      "m": 16,
+      "x": 8,
+      "role": "Place the two logs, then reposition the body.",
+      "notes": {
+        "81D0B7": "Set the lower Y to the anchor minus sixteen.",
+        "81D0BD": "Kind three with initial phase four.",
+        "81D0C3": "Lower link $1468.",
+        "81D0D0": "The upper Y is 32 pixels above the base.",
+        "81D0D6": "The same construction word remains in scratch.",
+        "81D0D9": "Upper link $14A8.",
+        "81D0E9": "Shift only the body 32 pixels right.",
+        "81D0F1": "And 14 pixels up.",
+        "81D0FD": "Start the thirty-visit wait."
+      }
+    },
+    {
+      "at": "81D1F0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Shared request enters with word A.",
+      "notes": {
+        "81D1F0": "Preserve caller status.",
+        "81D1F1": "Return with byte A and word X."
+      }
+    },
+    {
+      "at": "81D1F5",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Successful reservation and child links.",
+      "notes": {
+        "81D1F7": "The low header becomes one.",
+        "81D1FC": "Set ID eight.",
+        "81D210": "Keep the kind and requested phase at offsets twelve and thirteen.",
+        "81D219": "Store a common eventual landing Y of anchor minus sixteen.",
+        "81D21D": "All three links back to this body use its direct-page address.",
+        "81D221": "Restore word A and byte X."
+      }
+    },
+    {
+      "at": "81D222",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from this construction path.",
+      "notes": {
+        "81D222": "The caller receives the slot in A."
+      }
+    },
+    {
+      "at": "81B1D1",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Age two. The three new projectile records initialize before the next enemy wait.",
+      "notes": {
+        "81B1D5": "Temporarily use selector eleven for initialization.",
+        "81B1DF": "Restore projectile ID eight.",
+        "81B1E3": "Consume phase four.",
+        "81B1F1": "Only the base increments the scan gate.",
+        "81B1F3": "Kind two selects pose $8B. Both kind-three logs select $8C.",
+        "81B20A": "Start with $C0D6.",
+        "81B212": "The same visit checks solid contact."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Unchanged pile X.",
+      "refs": [
+        "81D08D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Unchanged pile Y.",
+      "refs": [
+        "81D094",
+        "81D213"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Lower link.",
+      "refs": [
+        "81D0C3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Upper link.",
+      "refs": [
+        "81D0D9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Wait timer.",
+      "refs": [
+        "81D0FD"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Kind and starting phase.",
+      "refs": [
+        "81D210",
+        "81B1E1",
+        "81B1EB"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Body link.",
+      "refs": [
+        "81D21D"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Landing Y.",
+      "refs": [
+        "81D219"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Projectile pass."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Enemy pass."
+    },
+    {
+      "at": "80D28B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "80D28A",
+      "meaning": "Camera follow."
+    },
+    {
+      "at": "81D068",
+      "width": 2,
+      "bank": "81",
+      "target": "81D070",
+      "use": "81D029",
+      "meaning": "Primary state zero."
+    },
+    {
+      "at": "81D087",
+      "width": 2,
+      "bank": "86",
+      "target": "86C82F",
+      "use": "81D086",
+      "meaning": "Body descriptor."
+    },
+    {
+      "at": "81D0A0",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D09F",
+      "meaning": "Base."
+    },
+    {
+      "at": "81D0C1",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D0C0",
+      "meaning": "Lower."
+    },
+    {
+      "at": "81D0D7",
+      "width": 2,
+      "bank": "81",
+      "target": "81D1F0",
+      "use": "81D0D6",
+      "meaning": "Upper."
+    },
+    {
+      "at": "81D1F2",
+      "width": 3,
+      "target": "828358",
+      "use": "81D1F1",
+      "meaning": "Pool search."
+    },
+    {
+      "at": "81B1D6",
+      "width": 3,
+      "target": "82827D",
+      "use": "81B1D5",
+      "meaning": "Common child setup."
+    }
+  ],
+  "gaps": [
+    "Stage 02. Preload checkpoint zero and use the READY sequence. The phase-zero player call ends before $81:8246. Start the ordinary phase-two scheduler tests at visit 175. Supply the held controller and consume the previous queues each visit. The $81:8136 and $81:817F windows share WRAM, leaving the cartridge interval untested. No external feedback, asynchronous asset jobs, interrupts or presentation are modeled.",
+    "Age zero is the camera claim. Marker 5 starts at the checkpoint and holds right through visit 317. Markers 6 and 9 have independent alignments (524,655) and (795,607) after the initial descent. Use 16 or 6 right inputs. They omit the intervening terrain and other actor history. The earlier-release control for each approach stops one input before the claim and leaves the marker absent.",
+    "The first two enemies $06 and $20 hold $0E68 and $0EA8 when marker 5 claims $0EE8. The other tests start with the enemy pool clear. Marker 6 shares a column with marker 7 and their claims are $0E68 then $0EA8. The three body coordinates after construction are (472,652), (728,571) and (976,649).",
+    "Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 for docs/parity/cloud-reviews/field-reports-2026-12-27.md A06. AxeMax.DeferPile and AxeMaxTrunkBase.PreparePile separate the camera claim, first allocation and following projectile scan. The traces give the slot and position expectations for this setup. Exhaustion of the mandatory or optional slots was not exercised."
+  ]
+}

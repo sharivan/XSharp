@@ -1,7 +1,9 @@
 # Shared routines to review after the December 26 handoff
 
-Start with the [December 27 research handoff in Portuguese](research-handoff.md)
-for the results, unresolved questions and checks to run after the pause.
+Start with the [research handoff in Portuguese](research-handoff.md)
+for results, unresolved questions and next checks. Since December 29 the
+[research exchange](engine-replies.md#research-exchange) continues on
+`research/snes-trilogy-native-routines` in both repositories.
 The [study catalog](studies.md) and the routine indexes for [X1](routine-index-x1.md),
 [X2](routine-index-x2.md) and [X3](routine-index-x3.md) link each listing to
 its limitations and execution evidence. See the [59 controller and tool checks](engine-checks.md)
@@ -14,6 +16,207 @@ Compare the [managed replays on two engine revisions](../native-managed-replay/R
 before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
+
+Use the [field report index](field-evidence.md) to find evidence and a
+specific next check for each of the 49 pending or unlabelled cases
+at `b278f85d`. Keep the December 27 case IDs across checkouts.
+The notes below distinguish native playback, bounded CPU experiments and
+comparisons with the managed implementation.
+
+- **B37 and B38, X2.** Follow the [ladder](../native-x2-slidame-ladder/README.md)
+  through [both closing banks](../native-x2-slidame-closure/README.md)
+  in the Intro and Counter Hunter I. The [four wall jumps](../native-x2-slidame-order/README.md)
+  isolate an early ceiling correction and a missing head flag.
+  [Below the shaft](../native-x2-slidame-landing/README.md), check the
+  vertical focus band before treating the death as a blocked jump.
+  Compare the [five drawing queues and shaft joins](../native-x2-slidame-pieces/README.md)
+  separately. Events 21 and 82 have different layouts.
+- **B51, X2.** Compare [the stage 09 laser and two hook forms](b51-strike-laser.md)
+  at two launch distances. The same compiled receiver exposes
+  three separate causes of the candidate mismatch. A diagnostic
+  change to damage alone still hits late on all four paths.
+  For the new [Jelly Seeker target](b51-jelly-chain.md) the ordinary
+  hook kills on the first overlap. The charged tip can hit on four
+  consecutive outward visits or just once on the measured returns.
+- **B57, B61 and P04, X2.** Check the [four ignitions](p04-stag-vents.md)
+  and the [six lethal hits](p04-stag-actors.md) on Stag Final Climb.
+  At 499 the near pipe is still harmless. At 1329 and 2055 the
+  fixed Morgun rectangle misses hits that the selected body accepts.
+- **B64, X2.** Compare [the two block families](b64-centipede-palettes.md)
+  before applying the alarm. The breakable Installer uses OBJ 5 and
+  the solid one uses OBJ 4. The paired Bleckers share the same colors.
+- **B65, X2.** The [Strike Chain command matrix](b65-strike-commands.md)
+  isolates the charged $47 on the player and the ordinary $46 on
+  the hook. The probes include early refusals, a late activation
+  lock, a refunded second hook and retries after release.
+- **B66, X2.** Check the [scanner and falling block admission paths](b66-scanner-admission.md)
+  separately. Removing native event 59 from a memory copy leaves
+  the prepared plan unchanged. Removing authored object 66 removes
+  precisely the scanner action. The [control run from checkpoint 1](b66-scanner-blocks.md)
+  reproduces 108 activations and two captures. The owner and
+  subsequent blocks pause and resume on different updates. The
+  [three loader revisions](b66-b90-admission.md) distinguish two
+  new Hunter actions from the missing column controller.
+- **B72, X2.** [Two routes across the Crystal Snail gap](b72-snail-passage.md)
+  reproduce a 73-pixel vertical difference in the Level Sandbox
+  camera control at 999a448e. Check the optional bounds controller
+  first. The [right ledge and first door](b72-snail-cliff.md)
+  isolate the pulse and the order of the two requests. The
+  [block dispatcher](b72-snail-impact.md) starts the horizontal
+  shake one visit late, affecting 56 observations per approach.
+  The [first vertical door](b72-snail-door.md) tests the two
+  horizontal edge pixels and the last extra camera step. They
+  account for independent differences in two of three entries.
+- **B90, X2.** The [packaged orb admission test](../native-weather/admission.md)
+  reaches all four X2/$20 actions but creates no receiver in eight
+  configurations. Start with the actor lookup before checking the
+  [manual weather requests](../native-weather/commands.md). The
+  [first Basic Movements pause](p04-wire-basic.md) depends on two
+  column changes. The [later builds](b66-b90-admission.md) still
+  miss the four lookups, even with the automatic owner present.
+- **B158, X2.** Check the [emitter under the two beams](b158-emitter.md)
+  on images 347–348 and 433–434. The first active line crosses
+  the opaque mouth. Odd submissions retain the OBJ color and even
+  ones hide it. Both mask BG3 at that point. [Two plane controls](b158-emitter.md#independent-obj-and-bg3-omissions)
+  cover 2,019 overlapping pixels, including 214 from delayed laser pictures.
+- **B164 and B165, X2.** The [two Pararoid openings](b164-pararoid-stacking.md)
+  distinguish the 30 missing requests at the floor from the late
+  attachment queue. Compare arm 15/06 before the center with 15/08
+  after it. Check the [shared OAM rules](../../../tools/parity/native_obj_order.py)
+  before comparing the displayed positions in either direction.
+  In the [first room](b164-pararoid-display.md), inspect +343, +344
+  and +404 separately. In the [second room](b164-pararoid-return.md),
+  the reused slot puts the chassis before the parasite in the scan.
+  Both the parasite and the center enter on +4355. The rear arm
+  beats the feet at +5018 (162,159). Use the following display.
+  In [X1 Road Attacker](b164-b165-x1-road-order.md), reversing which
+  stopped pair receives selectors 2/0 exposes an import-order error.
+  In [X3 Catfish](b164-b165-x3-object-order.md), use display 277 for
+  the two opaque arcs, 260 for the floor and 734 and 778 for the
+  retained prior picture.
+- **B167, X2.** For [Spin Wheel](b167-spin-wheel.md), try a normal
+  hit at ages 1 and 12, then a lethal charged hit before the burst.
+  For [Speed Burner](b167-speed-burner.md), distinguish the initial
+  shot from the flame allocated in another slot. The charged attack
+  can hit every other update on the moving Jelly Seeker. The
+  [charged Strike Chain](b51-jelly-chain.md) has consecutive hits.
+- **B167, X1 and X3.** In X1 compare [the last receiver row before a
+  torpedo lock](b167-x1-homing-torpedo.md) with the [Electric Spark
+  reflection](b167-x1-electric-spark.md). On [Mad Pecker](b167-x1-pecker.md)
+  check the amount, edge inclusion and number of callbacks separately.
+  On [Armor Soldier](b167-x1-armor-soldier.md) inspect the floor
+  before boarding and the direction of the second charged Spark hit.
+  In X3 check [the held orb on visit one](b167-x3-ray.md) before testing
+  [the second target after a kill](b167-x3-ray-managed.md). With
+  [Parasitic Bomb](b167-x3-bomb.md), inspect both parts of Earth
+  Commander on the visit immediately after capture. Compare the
+  [linked part and its peer](b167-x3-bomb-managed.md) before cleanup.
+  On a charged shot compare [target reservations and damage](b167-x3-bees.md)
+  with [positions before and after PostSpawn](b167-x3-bees-managed.md).
+  [One unit and no open slot](b167-x3-bees-reserve.md) test different
+  reasons a second child can appear or a paid request can fail.
+- **B190–B193, X3.** Check [the pad-room return](b190-doppler-return.md)
+  before checking [the dispenser's one-time read](b190-doppler-gate.md)
+  and [the two panels](b190-doppler-panels.md). At the alarms,
+  [the Trapper floor](b193-trapper-floor.md) leaves part of one
+  beam row visible. The flash and the eighth segment use different queues.
+- **B194 and B195, X3.** Compare [secondary scroll](b194-doppler-background.md)
+  and [visible source rows](b194-doppler-opacity.md) separately.
+  For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
+  [the single owner through both forms](b195-doppler-final.md)
+  and [the compiled dispatcher](b195-doppler-objects.md).
+- **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
+  and [the two mode changes](p01-moth-modes.md). Compare
+  [the interrupted transfer](p01-moth-transfer.md) against both,
+  then check [the READY gate and first lists](p01-moth-entry.md).
+  [The first 23 posts](p01-moth-boot.md) supply the RAM used by
+  [READY through 189](p01-moth-ready.md). Follow both routes to
+  [display 495](p01-moth-gameplay.md) for the two blocked Neons
+  updates and the eleven decoder continuations across both routes.
+  [Both complete entrance captures](p01-moth-workers.md) distinguish
+  95 retained posts, the two replaced suspensions and the first
+  motion after each Heart Tank. Check the four loader call sites
+  if a task restarts with a different stack.
+  The [full CPU calculation](p01-moth-full.md) reaches 917 and 797
+  from the two archives. For a first difference after 495 check
+  the last cycle of the Burner NOP and the fresh loader start on
+  Neons 506. All 724 later player admissions are predicted.
+  At 189 check [the first weapon switch](p01-moth-switch.md)
+  for the separate mapped and raw histories, the 20,042-clock
+  difference and eight CPU controls. For B94, [the last slope
+  approach](p01-moth-slope.md) locates the first missing 20 pixels
+  before admission and checks three fractional CX4 cases.
+  Compare [the CX4 costs](p01-moth-cx4.md) with the compiled
+  helpers and [the remaining 34 clocks at 483](p01-moth-interrupt.md#the-other-34-clocks-at-display-483)
+  with [the first blocked camera scan](p01-moth-hold.md).
+  The [NMI comparison](p01-moth-nmi.md) traces all 2,680 DMA starts
+  and isolates the cost of a partial palette upload in the published planner.
+  The [Moth observations](p01-moth-interrupt.md) distinguish
+  two lost updates from the control.
+- **P02, X3.** Start with [the saved opcode and pause exit](p02-frost-origin.md)
+  for channel 7, the first three vectors and the first six player calls.
+  [The continuous run through 835](p02-frost-carry.md) predicts
+  the 14 missed updates and the distinct acknowledgement on 828.
+  [The full run through 5515](p02-frost-complete.md) covers the
+  remaining seven holds and all five HP transactions. Check the
+  previous sample's item gates when counting recovery visits.
+  Follow the [task costs](p02-frost-interrupt.md), [clock
+  predictions](p02-frost-clock.md) and [complete list of held posts](p02-frost-list-interrupts.md)
+  in that order. The [managed clock control](p02-frost-engine.md)
+  compares 170 returns under three CX4 configurations. The
+  [pickup controls](../native-x3-frost-items/README.md) cover health
+  requests and the hold on the player.
+- **P04, X2 Sea Canthller.** Before the gate, check [the two vacant
+  fractions](p04-sea-fraction.md) and the first request on 238.
+  At 239 inspect [the wait pose and controller report](p04-sea-wait.md).
+  At 249 check [the interrupt return and HDMA cost](p04-sea-clock.md)
+  before advancing either actor. Then count [the firing parts](p04-sea-parts.md)
+  by admitted turn. The launcher reaches age 85 on 660.
+  In [the continuation through 805](p04-sea-bubble.md) distinguish
+  the flag on 701, the pause on 702 and allocation on 703.
+  Compare [the first movement after setup](p04-sea-linked-managed.md)
+  for the turret and the bubble on 509 and 705.
+- **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
+  without a starting state. On the [way to Moth's capsule](p04-moth-reaching.md),
+  distinguish the repeated count at 105 from the interrupted actor
+  at 284. Use the [two BSNES runs](p04-moth-replays.md) to check
+  the order of the two internal cycles at 636 and the vector at 637.
+  The [ten breakable cells](p04-moth-passage.md) explain how the
+  changed foreground reaches the next save. A 93-field neutral gap
+  reproduces the memory samples and the next 82 inputs. The actual
+  input in the gap is unknown.
+  In the [capsule recording](p04-moth-capsule.md), distinguish
+  a late stage update on 824 from both player and stage work on
+  826. The [paired replays](p04-moth-capsule-replays.md) resolve
+  the two writes to the HDMA table on 848. Restore the altered
+  foreground before testing the exit at 1126.
+  For X3, check [the active stack in Catfish](p04-catfish-interrupts.md)
+  before selecting an interrupted slot. The return word can survive a
+  completed call. The [Heart Tank prediction](p04-catfish-heart.md)
+  follows all 481 inputs, including the 11 live worker returns and
+  three idle ones with the same owner. When comparing input 322,
+  preserve the old result of the bit test across the interrupt.
+  The [Neons route](p04-catfish-neons.md) supplies all 701
+  player visits. Its adjacent worker returns on 442 and 443
+  separate a test still ahead from a branch using the old flags.
+  See the 125 ROM controls before changing the delay.
+  [Tornado Fang](p04-tornado-full.md) predicts all 2,035 idle
+  returns. For the [gravity platform](../native-x3-gravity-deck/README.md#managed-import-check)
+  the two mapped vectors agree throughout both recordings. The
+  script timer diverges at import in both.
+  The [armor climb](p04-catfish-climb.md) separates eight blocked
+  player updates from six worker returns. Follow the two HDMA
+  lists from the prior staging buffer through the NMI before
+  comparing dialogue geometry.
+  [Begin](p04-catfish-begin.md) fills the 37 missing low-WRAM
+  comparisons with one calibrated response on input 38. On 833
+  the post changes between sampling and vector entry. Keep that
+  player call. The six X3 routes now have continuous CPU checks
+  across 11,449 inputs. The first response in Begin still needs
+  an independent timing rule.
+- **X2 introduction.** The [bike and its followers](../native-intro-effects/README.md)
+  signal Cannon Driver after its turn. It reads the signal on the following pass.
+
 See the [Linux playback receipts](linux-movies.json) and [paired movie checks](engine-replies.md#linux-reproduction-check-december-26) before comparing an initial display.
 See the [full recording checks](engine-replies.md#full-length-linux-recordings-december-26) and [WRAM and trace hashes](linux-wram.json) for the sixteen compatible recordings.
 See the [X2 water comparison](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) and its [layer controls](linux-x2-water.json) for the HUD and world-sprite colors.
@@ -243,6 +446,7 @@ Start from the indicated caller, check the runtime bank, direct page and M/X wid
 - For a review in isolation, use one report per game and address. Propose changes to the canonical notes separately. Do not hand-edit the generated call indexes, range catalogs or aggregate coverage.
 - With the three configured test images, run `python -B tools/parity/annotated_routines.py` and `python -B tools/parity/test_annotated_routines.py` from the repository root to check the base. An address with a listing can still lack a behavioral test.
 - For a small follow-up batch, run `python -B tools/parity/native_batch_check.py test_x3_drain_timing test_x2_crab_rematch`. Substitute the names from `native_review_batches.json`. This command checks the pinned images, instruction ownership, runtime addresses and executed test methods. It reports all invalid entries in the selection and leaves the global totals unchanged. Use `native_review_queue.py` for the complete audit.
+- To check the same global audit with independent processes, run `python -B tools/parity/native_review_queue.py --jobs 3 --check-base`. The original 41 assignments run first. Follow-up modules run in separate processes and their observations are combined in the same module order as a serial audit. Each worker checks the image revisions. The parent matches instruction bytes, widths and branch outcomes to the listings. No observations are cached between audits. Omit `--jobs` for the serial path.
 - Apply accepted findings to the local implementation with regression tests before claiming runtime equivalence. Sync the reviewed documentation to HunterBaseStudio after consolidation.
 
 ## X1

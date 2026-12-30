@@ -1,0 +1,630 @@
+{
+  "id": "x3-shared-00f4f0",
+  "game": "X3",
+  "title": "Intro signal, pulse timing and alternate contact states",
+  "summary": "$00:F4F0 (headerless file offset $0074F0). Stage 00 row 75 at $3C:D0A1 is family zero ID $08, subtype zero. The next row is a separate door at the same position. In the controlled approach this slot selects offset $0E at t0 and sets $1F53 at t1 before the door runs. The marker stays claimed after the slot disappears. A later admission of row 79 can read that signal even though both earlier visits precede its initialization. The tests also supply offsets two and twelve to study the other table words independently. The ordinary setup selects neither of them.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-0d.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-shared-13c520.md",
+    "docs/parity/native-dispatch/x3.md",
+    "docs/parity/native-placements/x3.md",
+    "tools/parity/test_x3_intro_return.py",
+    "tools/parity/test_x3_intro_signal.py",
+    "XSharp/Engine/Entities/Logical/X3IntroPulse.cs",
+    "XSharp.Tests/X3IntroPulseTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DB00",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Find the family zero word after the common position snapshot.",
+      "notes": {
+        "00DB00": "M8/X8, DBR=$06, D=$1518 in the probe. ID $08 here and $07 at D=$1548.",
+        "00DB02": "Double the ID once. The later state index is already in byte units.",
+        "00DB04": "The near return address comes from the call to $DAF0."
+      }
+    },
+    {
+      "at": "00F4F0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Provide the long return address required by the outer handler.",
+      "notes": {
+        "00F4F0": "Run one selected state and the outer presence or terminal policy.",
+        "00F4F4": "The normal paths return here with M8/X8. Rearming through $02:D917 returns M8/X16. RTS itself has no width-sensitive operand."
+      }
+    },
+    {
+      "at": "01E439",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Distinguish a terminal result from a nonterminal presence check.",
+      "notes": {
+        "01E439": "The unscaled offset goes into a near call. A normal state must RTS.",
+        "01E43E": "Read the newly selected state in this same visit.",
+        "01E442": "A result of $0A bypasses the presence helper and retires immediately.",
+        "01E444": "After adding 64 to each slot minus camera delta, accept unsigned words below 384 horizontally and 352 vertically.",
+        "01E448": "C=0 keeps the record. With X=6136 and Y in range, camera left 5817..6200 passes.",
+        "01E44A": "C=1 clears the source byte as well as the slot. This path can run on the first visit."
+      }
+    },
+    {
+      "at": "01E44E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Keep the signal slot.",
+      "notes": {
+        "01E44E": "No further state runs until the next scan."
+      }
+    },
+    {
+      "at": "01E44F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Retire without touching the source byte.",
+      "notes": {
+        "01E44F": "After a balanced near return, the tail consumes the long call from $00:F4F0. Entering this word directly via $E43B leaves an unmatched near frame."
+      }
+    },
+    {
+      "at": "01E463",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Set up the position, descriptor and timer on the ordinary visit.",
+      "notes": {
+        "01E465": "Always choose $0E for the next scan. Neither subtype nor player state participates.",
+        "01E46B": "Save the original X word before any alternate movement.",
+        "01E470": "Bank $06 supplies the descriptor for the separate overlap check.",
+        "01E475": "Seed the word timer with 180 even though $E5BF never reads it."
+      }
+    },
+    {
+      "at": "01E47A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Offset two. Check the current action and player flags before geometry.",
+      "notes": {
+        "01E47A": "The probe replaces $0E with two after the ordinary setup.",
+        "01E47F": "Reject action $58 exactly.",
+        "01E486": "BIT immediate sets Z. Reject a set player bit 4.",
+        "01E48B": "With $0A08 zero, go straight to the overlap check.",
+        "01E490": "If $0A08 is nonzero, $0A43 must also be nonzero.",
+        "01E497": "X16 points at the player. For $06:D7F7 and $06:B404 with facing bytes zero, contact includes player minus slot X from -19 to 19 and Y from -25 to 27.",
+        "01E49D": "SEP preserves the overlap carry. C=1 takes the contact path.",
+        "01E49F": "No contact or a failed player gate leaves the state alone. The outer presence test still runs."
+      }
+    },
+    {
+      "at": "01E4A0",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Accept contact and clear three record groups in order.",
+      "notes": {
+        "01E4A0": "Player action zero in the supplied case produces pending $98.",
+        "01E4A9": "Save both horizontal velocity bytes.",
+        "01E4B1": "Y receives the word at $0A0B plus 256, modulo 65536.",
+        "01E4BD": "TSB sets bit zero while preserving the other bits.",
+        "01E4CF": "Last of six stores of one. Address $1F27 follows $1F2A in write order.",
+        "01E4D2": "Fifteen $40-byte records starting at $0D18 lose words +$00, +$02, +$0E and +$27.",
+        "01E4D6": "Records $1318 through $14D8 keep the +$27 word.",
+        "01E4DA": "Clear $10D8 through $12D8 before the additional ID tests beginning at $0B48.",
+        "01E4DE": "Now compare only the low byte of the earlier word.",
+        "01E4E3": "Only six clears both $0A30 and $0A33 here.",
+        "01E4ED": "Set activity to $FF. This does not bypass the post-state presence check.",
+        "01E4F1": "Select offset four."
+      }
+    },
+    {
+      "at": "01E4F4",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Offset four. Set up a horizontal step and a single camera target.",
+      "notes": {
+        "01E4F4": "Restore request from $0A42. With saved zero this writes $80.",
+        "01E4F8": "For active action $18, replace it with pending $9C in this same visit.",
+        "01E4FE": "Select offset six.",
+        "01E505": "Step by 116/256 pixel per movement call.",
+        "01E50E": "Write base X plus eight to both camera bounds."
+      }
+    },
+    {
+      "at": "01E517",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Offset six. Move the player before comparing the camera.",
+      "notes": {
+        "01E51B": "Select the player as direct page without changing DBR.",
+        "01E51C": "Add the signed horizontal component to the 24-bit position with eight fractional bits.",
+        "01E520": "Restore D to the signal slot before reading its fields.",
+        "01E526": "Compare camera left as a word. Both target minus one and target plus one keep moving.",
+        "01E52B": "SEP changes M and preserves Z. Only equality advances.",
+        "01E539": "Write base X plus sixteen to the slot, independently of the player position.",
+        "01E53D": "Request the previously saved action. In the control this writes $98.",
+        "01E541": "With 16 HP and $0A7D bit 4 clear, pending $9E supersedes $98."
+      }
+    },
+    {
+      "at": "01E546",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Offset eight. Release the controls and choose whether to repeat.",
+      "notes": {
+        "01E546": "When the active action is $1E and bit 4 is clear, request $80. The outer logic continues regardless of the helper result.",
+        "01E559": "All six lock bytes are zero again.",
+        "01E560": "Restore both bytes of the saved velocity, including its sign.",
+        "01E569": "Add 1024 to slot X. The first pass replaces this value below.",
+        "01E578": "TRB clears player flag bit 2.",
+        "01E57D": "Any nonzero subtype ends the sequence.",
+        "01E57F": "A zero subtype increments once and reselects two.",
+        "01E58F": "For starting X=6136 the temporary 7176 becomes 6392. The outer presence test sees this last write."
+      }
+    },
+    {
+      "at": "01E594",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Complete the alternate second pass.",
+      "notes": {
+        "01E596": "Offset $0A after RTS selects $E44F in the caller.",
+        "01E59A": "Set the same signal as the ordinary route. X remains 7432 after retirement in the two-pass control."
+      }
+    },
+    {
+      "at": "01E59E",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Offset twelve. Run a separate word countdown.",
+      "notes": {
+        "01E5A0": "From 180 the 180th supplied visit reaches zero. An initial zero wraps to $FFFF.",
+        "01E5A4": "Z from the word decrement survives SEP.",
+        "01E5AD": "Apply selector $52 with D on the player.",
+        "01E5B1": "Restore the signal D. Write player saved action four and clear the entire player flag byte.",
+        "01E5BC": "Join the camera setup at offset four on the next visit."
+      }
+    },
+    {
+      "at": "01E5BF",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Offset fourteen. Ordinary signal after initialization.",
+      "notes": {
+        "01E5C4": "Compare the full unsigned camera word with 5120.",
+        "01E5C9": "BCC uses the carry from CMP. To isolate this boundary the probe moves slot X to 5120 as well.",
+        "01E5CD": "Set $1F53 for the pulse. Its later initialization leaves the byte intact.",
+        "01E5D2": "Request no-rearm cleanup now, before the next slot receives its turn."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity becomes $FF on alternate contact.",
+      "refs": [
+        "01E4ED"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the eight-word table. A terminal result changes the post-state policy.",
+      "refs": [
+        "01E439",
+        "01E43E",
+        "01E465",
+        "01E4F1",
+        "01E4FE",
+        "01E52F",
+        "01E583",
+        "01E596",
+        "01E5BC",
+        "01E5D2"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The ordinary position is 6136.",
+      "refs": [
+        "01E469",
+        "01E539",
+        "01E563",
+        "01E569",
+        "01E58F"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $08 in row 75.",
+      "refs": [
+        "00DB00"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Also the repeat counter on the alternate path.",
+      "refs": [
+        "01E57B",
+        "01E57F"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Source marker offset $FB79 in bank $7E. Only the out-of-band exit clears it.",
+      "refs": [
+        "01E44A",
+        "01E44F"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Base X retained across the alternate movement and advanced by 256 for a repeat.",
+      "refs": [
+        "01E46B",
+        "01E508",
+        "01E533",
+        "01E587",
+        "01E58D"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Saved player velocity.",
+      "refs": [
+        "01E4A9",
+        "01E55E"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Word countdown for the supplied offset twelve.",
+      "refs": [
+        "01E475",
+        "01E5A0"
+      ]
+    },
+    {
+      "base": "Type 0 slot, D=$1518 in the probe",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 descriptor offset $D7F7 for the contact helper.",
+      "refs": [
+        "01E470",
+        "01E497"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Active player action. Separate from queued actions at $0A7B.",
+      "refs": [
+        "01E47A",
+        "01E4F8",
+        "01E546"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F2",
+      "size": 2,
+      "meaning": "Signed player horizontal movement in 1/256 pixel units.",
+      "refs": [
+        "01E4A6",
+        "01E505",
+        "01E51C",
+        "01E560"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "When nonzero, require the companion byte at $0A43.",
+      "refs": [
+        "01E488",
+        "01E48D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 2,
+      "meaning": "Word for the $01805B request. Only the low selector byte gates the extra cleanup.",
+      "refs": [
+        "01E4AD",
+        "01E4DE",
+        "01E4E5",
+        "01E4E8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Bit 4 blocks contact. The alternate exit clears bit 2. Timer expiry clears the byte.",
+      "refs": [
+        "01E481",
+        "01E578",
+        "01E5B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera left. Distinct unsigned threshold and equality tests.",
+      "refs": [
+        "01E523",
+        "01E5C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Two camera X bounds made equal to base plus eight.",
+      "refs": [
+        "01E50E",
+        "01E511",
+        "01E526"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 6,
+      "meaning": "Six controls set on contact and cleared on alternate exit.",
+      "refs": [
+        "01E4C0",
+        "01E4CF",
+        "01E54A",
+        "01E559"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Signal read by $39:BB37 on descending divider expiries.",
+      "refs": [
+        "01E59A",
+        "01E5CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F4AB",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4F0",
+      "use": "00DB04",
+      "meaning": "ID $08 at $F49B + 2*8. The adjacent door uses the preceding word."
+    },
+    {
+      "at": "01E453",
+      "width": 2,
+      "bank": "01",
+      "target": "01E463",
+      "use": "01E43B",
+      "meaning": "Initialize the signal slot."
+    },
+    {
+      "at": "01E455",
+      "width": 2,
+      "bank": "01",
+      "target": "01E47A",
+      "use": "01E43B",
+      "meaning": "Test player contact. Supplied initial state in the alternate control."
+    },
+    {
+      "at": "01E457",
+      "width": 2,
+      "bank": "01",
+      "target": "01E4F4",
+      "use": "01E43B",
+      "meaning": "Set velocity and camera target."
+    },
+    {
+      "at": "01E459",
+      "width": 2,
+      "bank": "01",
+      "target": "01E517",
+      "use": "01E43B",
+      "meaning": "Advance the player before checking camera equality."
+    },
+    {
+      "at": "01E45B",
+      "width": 2,
+      "bank": "01",
+      "target": "01E546",
+      "use": "01E43B",
+      "meaning": "Release controls, then repeat or terminate."
+    },
+    {
+      "at": "01E45D",
+      "width": 2,
+      "bank": "01",
+      "target": "01E44F",
+      "use": "01E43B",
+      "meaning": "Tail release. The ordinary path branches here after RTS."
+    },
+    {
+      "at": "01E45F",
+      "width": 2,
+      "bank": "01",
+      "target": "01E59E",
+      "use": "01E43B",
+      "meaning": "Count down the optional delay. Supplied separately."
+    },
+    {
+      "at": "01E461",
+      "width": 2,
+      "bank": "01",
+      "target": "01E5BF",
+      "use": "01E43B",
+      "meaning": "Wait for camera left at or above 5120."
+    },
+    {
+      "at": "00F4F1",
+      "width": 3,
+      "target": "01E439",
+      "use": "00F4F0",
+      "meaning": "Family zero ID $08 outer dispatch."
+    },
+    {
+      "at": "01E445",
+      "width": 3,
+      "target": "02D58A",
+      "use": "01E444",
+      "meaning": "Presence rectangle."
+    },
+    {
+      "at": "01E44B",
+      "width": 3,
+      "target": "02D917",
+      "use": "01E44A",
+      "meaning": "Rearm and release."
+    },
+    {
+      "at": "01E450",
+      "width": 3,
+      "target": "02D928",
+      "use": "01E44F",
+      "meaning": "Release while preserving the marker."
+    },
+    {
+      "at": "01E498",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01E497",
+      "meaning": "Descriptor overlap, player base in X."
+    },
+    {
+      "at": "01E4A1",
+      "width": 3,
+      "target": "04D0E8",
+      "use": "01E4A0",
+      "meaning": "Player action save and request."
+    },
+    {
+      "at": "01E4B6",
+      "width": 3,
+      "target": "01805B",
+      "use": "01E4B5",
+      "meaning": "Run the indexed request with M16/X16."
+    },
+    {
+      "at": "01E4D3",
+      "width": 3,
+      "target": "04D394",
+      "use": "01E4D2",
+      "meaning": "Clear first group including +$27."
+    },
+    {
+      "at": "01E4D7",
+      "width": 3,
+      "target": "04D4A3",
+      "use": "01E4D6",
+      "meaning": "Clear upper group."
+    },
+    {
+      "at": "01E4DB",
+      "width": 3,
+      "target": "04D4C9",
+      "use": "01E4DA",
+      "meaning": "Clear middle group and apply auxiliary policies."
+    },
+    {
+      "at": "01E4F5",
+      "width": 3,
+      "target": "04D130",
+      "use": "01E4F4",
+      "meaning": "Restore saved request."
+    },
+    {
+      "at": "01E4F9",
+      "width": 3,
+      "target": "04D19E",
+      "use": "01E4F8",
+      "meaning": "Request the next player action."
+    },
+    {
+      "at": "01E51D",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "01E51C",
+      "meaning": "Horizontal movement with D on the player."
+    },
+    {
+      "at": "01E53E",
+      "width": 3,
+      "target": "04D1B9",
+      "use": "01E53D",
+      "meaning": "Recover saved player action."
+    },
+    {
+      "at": "01E542",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "01E541",
+      "meaning": "Conditionally request wait."
+    },
+    {
+      "at": "01E547",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "01E546",
+      "meaning": "Conditionally end wait."
+    },
+    {
+      "at": "01E5AE",
+      "width": 3,
+      "target": "04B967",
+      "use": "01E5AD",
+      "meaning": "Apply player selector $52."
+    }
+  ],
+  "gaps": [
+    "The first three gameplay visits follow the controlled approach in test_x3_intro_return. The test then supplies entering columns up to camera left 6016 and runs the admitted pulse independently. Its terminal visits 184 and 185 count from its own setup at zero. Delaying a supplied nonzero signal from visit 160 to 161 moves them to 304 and 305. These are CPU dispatches without a presentation clock.",
+    "No ordinary transition from setup to offsets two or twelve has been established. The alternate tests supply the initial offset, changes of active player action and camera positions. They establish the local write order without proving that the camera and player loops would produce those inputs.",
+    "X3IntroSignal checks the camera after the first visit and applies the same presence rectangle. X3IntroPulse stores the signal per instance in the layout. The one-placement control does not establish a runtime mismatch or require the alternate contact states in XSharp.",
+    "A direct offset-ten control reaches an unmatched RTL at $02:D932 in the probe. This is a stack consistency check, not evidence for an ordinary caller or a console fault."
+  ]
+}

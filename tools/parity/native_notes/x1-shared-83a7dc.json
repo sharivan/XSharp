@@ -1,0 +1,214 @@
+{
+  "id": "x1-shared-83a7dc",
+  "game": "X1",
+  "title": "The falling rock posts a collision before its receiver advances",
+  "summary": "X1 USA v1.0, $83:A7DC at headerless file offset $01A7DC. The first projectile call initializes the falling rock in place. Later calls move it before checking overlap. Acceptance sets the live receiver byte and clears the projectile. The next body dispatch consumes that reply by advancing sequence seven once.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-crag-man.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-shared-8189f0.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_bank83_riders.py",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs",
+    "XSharp.Tests/CragManArrivalTests.cs",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs",
+    "tools/parity/test_x1_chameleon_cragman.py"
+  ],
+  "blocks": [
+    {
+      "at": "83A73E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rock $17 in $1428. DBR=$86.",
+      "notes": {
+        "83A740": "Select initialization or the active motion phase."
+      }
+    },
+    {
+      "at": "83A749",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common initialization.",
+      "notes": {
+        "83A74E": "Use $C2D5.",
+        "83A754": "Start sequence twelve.",
+        "83A75A": "Two HP.",
+        "83A75C": "Contact amount two.",
+        "83A762": "Parameter zero falls. The later shot has a nonzero parameter."
+      }
+    },
+    {
+      "at": "83A7AB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Falling setup.",
+      "notes": {
+        "83A7AD": "Enter phase two.",
+        "83A7B1": "No inherited vertical rate.",
+        "83A7B9": "Acceleration one quarter pixel per update squared."
+      }
+    },
+    {
+      "at": "83A7BF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Incoming trajectory and actual collision.",
+      "notes": {
+        "83A7BF": "Move before testing for overlap.",
+        "83A7C3": "No player interception on these routes.",
+        "83A7CD": "Receiver $0E68.",
+        "83A7D2": "The parent is still active.",
+        "83A7D4": "Test the two collision records.",
+        "83A7D8": "Carry clear until the successful step.",
+        "83A7DC": "Post one to the parent.",
+        "83A7DF": "Release the child."
+      }
+    },
+    {
+      "at": "83A7E7",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "No receiver overlap yet.",
+      "notes": {
+        "83A7EF": "The waiting rock remains in view."
+      }
+    },
+    {
+      "at": "83DA0D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Body phase twelve.",
+      "notes": {
+        "83DA0D": "Maintain facing.",
+        "83DA16": "A zero reply leaves the sequence pointer and timer unchanged.",
+        "83DA18": "The overlap reply is positive.",
+        "83DA1C": "Enter phase fourteen.",
+        "83DA1E": "Advance the existing sequence. No selector is loaded here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Receiver address.",
+      "refs": [
+        "83A7CD"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Falling acceleration.",
+      "refs": [
+        "83A7B9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Positive reply written by the rock and consumed by the body.",
+      "refs": [
+        "83A7DC",
+        "83DA14"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "New attack phase.",
+      "refs": [
+        "83DA1C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83A743",
+      "width": 2,
+      "bank": "83",
+      "target": "83A749",
+      "use": "83A740",
+      "meaning": "Rock phase 0."
+    },
+    {
+      "at": "83A745",
+      "width": 2,
+      "bank": "83",
+      "target": "83A7BF",
+      "use": "83A740",
+      "meaning": "Rock phase 2."
+    },
+    {
+      "at": "83A747",
+      "width": 2,
+      "bank": "83",
+      "target": "83A803",
+      "use": "83A740",
+      "meaning": "Rock phase 4."
+    },
+    {
+      "at": "83A74C",
+      "width": 2,
+      "bank": "86",
+      "target": "86C2D5",
+      "use": "83A74B",
+      "meaning": "Rock collision record."
+    },
+    {
+      "at": "83A7C0",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83A7BF",
+      "meaning": "Vertical movement."
+    },
+    {
+      "at": "83A7D5",
+      "width": 3,
+      "target": "849C0E",
+      "use": "83A7D4",
+      "meaning": "Receiver overlap."
+    },
+    {
+      "at": "83A7E0",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83A7DF",
+      "meaning": "Rock release."
+    },
+    {
+      "at": "83DA12",
+      "width": 2,
+      "bank": "83",
+      "target": "83DB67",
+      "use": "83DA11",
+      "meaning": "Body support."
+    },
+    {
+      "at": "83DA1F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83DA1E",
+      "meaning": "Continue the sequence."
+    }
+  ],
+  "gaps": [
+    "Stage 02 marker indices 25, 26, 28, 29 and 30 in that order. Separate approaches use the original checkpoint-zero foreground, the READY sequence and 33 right inputs through visit 207. Each then runs the reset seed store and supplies one starting alignment. Controller data and queue consumption are the only further inputs. The scheduler uses the shared WRAM action and suffix probes from test_x1_chameleon_axemax. The intervening cartridge check, external feedback, device work, interrupts, rendering and the route between alignments remain outside these calls.",
+    "Cave rock collisions occur at ages 280, 226, 224, 253 and 220. Count 34, 37, 34, 34 and 32 movement visits after the one-call initialization. In each scheduler trace the rock posts before the body tests the reply in that same visit. The waiting sequence stays at $A99B, timer one and pose 142. The first body update after the write reaches $A99E, timer four and pose 143.",
+    "The separate flat-floor control follows the CommonEnemyIntegrationTests fixture. Use solid material at Y 192, a stationary target at (150,100), a camera top of 16, Crag Man at (100,100) and the two slot bridges. Constructor visit 0 precedes trigger visit 1. Set the seed to $0109 after the second contact. This isolates the actor and rock from scheduler RNG and from the five cave approaches.",
+    "The flat-floor collision follows 32 accelerated motion calls. Rock integer Y progresses from 24 to 148 on movement 31 and 156 on movement 32. The body stays at 175 + 112/256. Calling the projectile before its parent permits same-visit consumption. A separate parent-first run initializes the child between parent and first child motion, then runs the parent before each following motion. The first receiver processing after collision is the next parent call.",
+    "A07 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. CragMan.TryCatchRock invokes SetAttackAnimation(8). The CPU collision path has no restart. Both call orders keep the original pointer at collision until the first parent update. The selector experiment and event timing are in the companion $83:DA43 review."
+  ]
+}

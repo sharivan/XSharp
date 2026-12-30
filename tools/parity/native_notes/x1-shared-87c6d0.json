@@ -1,0 +1,380 @@
+{
+  "id": "x1-shared-87c6d0",
+  "game": "X1",
+  "title": "Sky Claw places the player opposite the live shot direction",
+  "summary": "X1 USA v1.0, $87:C6D0 at headerless file offset $03C6D0. After the first claim the same player can jump, turn and fire before the body places it. At body X 404 the rightward shot travels with +1024 and the held player ends at X 398. The leftward shot travels with −1024 and the player ends at 410.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-sky-claw.md",
+    "docs/parity/native-code/x1/x1-shared-87c6b1.md",
+    "docs/parity/native-code/x1/x1-shared-87c646.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs",
+    "tools/parity/test_x1_sky_claw_capture.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C4D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carry subphase table.",
+      "notes": {
+        "87C4D3": "The two continuations together reach all five entries."
+      }
+    },
+    {
+      "at": "87C4E0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Visit 529 first placement.",
+      "notes": {
+        "87C4E8": "Regular parameter selects one lift visit."
+      }
+    },
+    {
+      "at": "87C4EC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set upward speed and suspend ordinary damage.",
+      "notes": {
+        "87C4F6": "Damage becomes zero.",
+        "87C4FE": "Place before the first lift."
+      }
+    },
+    {
+      "at": "87C501",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Visit 530 starts the carry counters.",
+      "notes": {
+        "87C509": "Clear carry and widen both register classes.",
+        "87C511": "Parameter bit zero clear selects the positive rate."
+      }
+    },
+    {
+      "at": "87C516",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Lift on the transition visit.",
+      "notes": {
+        "87C516": "Horizontal rate +384.",
+        "87C51C": "Sixty visits maximum.",
+        "87C520": "Fifteen new input events.",
+        "87C528": "Lift by two pixels.",
+        "87C530": "Place at the new height."
+      }
+    },
+    {
+      "at": "87C6B1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Integer placement while the player is alive.",
+      "notes": {
+        "87C6B6": "The low seven HP bits are nonzero here.",
+        "87C6BF": "Assign body Y plus 16. Leave the player's Y fraction alone.",
+        "87C6C5": "Word BIT puts bit six of $0BB9 into V.",
+        "87C6C8": "V clear retains +6.",
+        "87C6CA": "V set selects −6.",
+        "87C6D0": "Store body X plus the signed offset without touching the fraction.",
+        "87C6D9": "Replace player +$19 with the low bit of the body flag byte."
+      }
+    },
+    {
+      "at": "819576",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne directional input with D=$0BA8.",
+      "notes": {
+        "81957C": "Left clears the facing field."
+      }
+    },
+    {
+      "at": "81957F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test right if left was absent.",
+      "notes": {
+        "819585": "Right sets bit six."
+      }
+    },
+    {
+      "at": "81817F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player suffix before the actor and projectile slots.",
+      "notes": {
+        "81818D": "Clear the prior placement bit.",
+        "818193": "Merge the direction.",
+        "818195": "This byte feeds placement and the weapon."
+      }
+    },
+    {
+      "at": "8193E6",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Player reserves a shot slot.",
+      "notes": {
+        "8193E8": "Second shot activates $1268."
+      }
+    },
+    {
+      "at": "81A21E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The normal shot runs in its own direct page.",
+      "notes": {
+        "81A220": "Offset zero selects initialization."
+      }
+    },
+    {
+      "at": "81A22E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shot direction in 8.8 units.",
+      "notes": {
+        "81A22E": "Copy player facing and calculate the muzzle.",
+        "81A236": "Read bit six of shot +$11 into V.",
+        "81A238": "Retain positive speed when set.",
+        "81A23A": "Otherwise use negative speed.",
+        "81A23D": "Write the signed horizontal rate."
+      }
+    },
+    {
+      "at": "81A55C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer player flags.",
+      "notes": {
+        "81A562": "Read $0BB9.",
+        "81A565": "Preserve bit six.",
+        "81A56A": "Save in the same position for the shot."
+      }
+    },
+    {
+      "at": "81A587",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the signed muzzle offset.",
+      "notes": {
+        "81A58E": "Take the positive displacement when V is set.",
+        "81A598": "Origin reflects the player action before placement.",
+        "81A5A7": "Store the shot's own integer Y."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Lift and carry timer.",
+      "refs": [
+        "87C4EC",
+        "87C501",
+        "87C51C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Unconsumed input events.",
+      "refs": [
+        "87C520"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing.",
+      "refs": [
+        "81957C",
+        "819585",
+        "818193"
+      ]
+    },
+    {
+      "base": "Shot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction bit six.",
+      "refs": [
+        "81A56A",
+        "81A236",
+        "81A58C"
+      ]
+    },
+    {
+      "base": "Shot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal rate.",
+      "refs": [
+        "81A23D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player flags including direction.",
+      "refs": [
+        "818195",
+        "87C6C5",
+        "81A562"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "87C6D0",
+        "81A595"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "87C6BF",
+        "81A5A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BC1",
+      "size": 1,
+      "meaning": "Player placement bit.",
+      "refs": [
+        "81818D",
+        "87C6D9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C4D6",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4E0",
+      "use": "87C4D3",
+      "meaning": "Placement."
+    },
+    {
+      "at": "87C4D8",
+      "width": 2,
+      "bank": "87",
+      "target": "87C501",
+      "use": "87C4D3",
+      "meaning": "Lift."
+    },
+    {
+      "at": "87C4DA",
+      "width": 2,
+      "bank": "87",
+      "target": "87C533",
+      "use": "87C4D3",
+      "meaning": "Carry."
+    },
+    {
+      "at": "87C4DC",
+      "width": 2,
+      "bank": "87",
+      "target": "87C588",
+      "use": "87C4D3",
+      "meaning": "Blast wait."
+    },
+    {
+      "at": "87C4DE",
+      "width": 2,
+      "bank": "87",
+      "target": "87C59C",
+      "use": "87C4D3",
+      "meaning": "Recovery."
+    },
+    {
+      "at": "81A224",
+      "width": 2,
+      "bank": "81",
+      "target": "81A22E",
+      "use": "81A220",
+      "meaning": "Normal shot."
+    },
+    {
+      "at": "87C4FB",
+      "width": 3,
+      "target": "848F07",
+      "use": "87C4FA",
+      "meaning": "Select carry sequence."
+    },
+    {
+      "at": "87C4FF",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6B1",
+      "use": "87C4FE",
+      "meaning": "Place."
+    },
+    {
+      "at": "87C529",
+      "width": 3,
+      "target": "82825D",
+      "use": "87C528",
+      "meaning": "Lift."
+    },
+    {
+      "at": "87C52D",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C52C",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "87C531",
+      "width": 2,
+      "bank": "87",
+      "target": "87C6B1",
+      "use": "87C530",
+      "meaning": "Place after lift."
+    },
+    {
+      "at": "81A22F",
+      "width": 2,
+      "bank": "81",
+      "target": "81A54C",
+      "use": "81A22E",
+      "meaning": "Muzzle."
+    }
+  ],
+  "gaps": [
+    "Stage 05, checkpoint zero. Use the original foreground, scanner, READY sequence and separate player windows from test_x1_chameleon_axemax. Supply right on visits 175 through 383, then release. No position, enemy, facing or capture setup. The action and suffix share WRAM. The intervening cartridge check, external feedback, interrupts, device services and presentation are outside the probes. Visit numbers count scheduler calls.",
+    "After each actual overlap at $84:9B25 stop before $84:9D07. Independently enter $84:9D23 with the same WRAM and live CPU return stack. No device readback or counter update is supplied. From an initial zero, even two increments in either route leave the sign clear. In the later calls the probe checks that only $80:9A75 reads $1F9F and the nonnegative branch is taken. Subsequent results are conditional on these suffixes.",
+    "On visit 529 press jump, left and shot together. The player starts action six with upward rate 1363, still faces right and fires from (405,1676). Alternate the horizontal inputs while holding jump. Upward rate decreases by 64 on each visit through 545. Every placement preserves both fractional bytes measured at the end of the player action.",
+    "Fork the state at the end of visit 537. On visit 538 use jump and right or jump and left, each with and without a second shot. With right, player +$69 and +$11 are $40 and $62. X goes from 409 to 398. The shot starts at (434,1655). With left the bytes are $00 and $22. X goes from 406 to 410. The shot starts at (381,1655). Both bodies are at (404,1650) and both players end at Y 1666. The second shot independently identifies which facing means right.",
+    "A05 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. X1SkyClawControl.Place uses +6 for PlayerFacesRight and −6 for false. SkyClaw maps the property to Direction.RIGHT and CapturedIntegerAssignmentsKeepPlayerFractionsAndFacingOffset expects X 94 for body X 100 and false. At body X 404 those offsets predict 410 for right and 398 for left, reversed relative to the two live shot directions. Managed runtime, sprite output and the visible effect of +$19 are untested."
+  ]
+}

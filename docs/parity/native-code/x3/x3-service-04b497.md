@@ -1,6 +1,6 @@
 # X3 — Dash effect $0B allocation, scheduling and retirement
 
-In X3 USA, $04:B497 receives subtype 1, 2 or 3 from the grounded, horizontal air and upward dash paths. It reserves a small effect slot only when player +$B6 is zero and the allocator finds space. The producer writes neither position nor animation state. The first effect update takes the integer player position, retains the slot fractions and sets bit 7 of the active byte. That bit determines whether the alternate pool pass can run the effect. Subtypes 1 and 2 return directly after animation setup. Subtype 3 immediately tests the current player action and animation marker and can advance its clock in the same call. Subsequent updates only track player coordinates for subtype zero.
+In X3 USA, the $04:86F4 tail jump passes subtype zero to $04:B497 when action $0E sets marker bit zero and $1FD1 bit two is clear. Ground, horizontal air and upward dashes pass 1, 2 and 3 through three short calls. It reserves a small effect slot only when player +$B6 is zero and the allocator finds space. The producer writes neither position nor animation state. The first effect update takes the integer player position, retains the slot fractions and sets bit 7 of the active byte. That bit determines whether the alternate pool pass can run the effect. Subtypes 0, 1 and 2 return directly after animation setup. Subtype 3 immediately tests the current player action and animation marker and can advance its clock in the same call. Subsequent updates only track player coordinates for subtype zero.
 
 USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review index](../README.md).
 
@@ -429,11 +429,15 @@ Return to the bank $80 stub or to the subtype-three continuation.
 - `docs/parity/x23-movies/README.md`
 - `docs/parity/x3-frost-shield/README.md`
 - `docs/parity/command-dash/README.md`
+- `docs/parity/native-code/x3/x3-shared-009b44.md`
+- `tools/parity/test_x3_movement_sparks.py`
+- `tools/parity/test_x3_catfish_sparks.py`
+- `docs/parity/native-x3-catfish-sparks/README.md`
 
 ## Open questions
 
-- Static X3 USA analysis. No replay established the ordering of player motion and effect updates, the exact first visible update or allocation success when other actors compete for slots.
-- ArmorAirDashControl.Advance models the movement and upward event test. Its snapshot contains no native $0B effect slot or allocation outcome. Other host and presentation APIs were not audited for equivalents.
-- In X3ArmorDashData the upward event row has flags $44 for two updates. This permits two consecutive requests while the dash continues. Inhibition or slot pressure may reduce the realized count.
-- The launch gate matches the $0A8E interaction guard described in X3ArmorCapsuleWorldControl. Its broader meaning remains unconfirmed. The three direct producer calls observed pass 1, 2 and 3. The source of subtype zero is unresolved.
+- The six Catfish runs contain 87 allocations and 1,039 occupied observations. Twelve of the 66 ground requests follow a same-update $31 dust reservation. Those records take the next free word. The synthetic control also checks an exhausted bank.
+- At XSharp 999a448e, X3GroundDashSpark covers subtype 1. ArmorAirDashControl.Advance models the movement and upward event test. Its snapshot contains no native $0B effect slot or allocation outcome. Live managed slot comparisons remain open.
+- The two updates with flags $44 produced two allocations on each of six upward dashes in the Catfish recordings. Other scenes can encounter the character gate or slot pressure.
+- The launch gate matches the $0A8E interaction guard described in X3ArmorCapsuleWorldControl. Its broader meaning remains unconfirmed. The two Frost Shield tail jumps and one Tornado Fang tail jump all selected subtype zero.
 - The indexed short reads use the usual X3 DBR $06 set at $80:8038..803B. These selector and action values agree with the dash states. This review did not trace every intervening bank change. The $80 dispatch directory is program-bank relative. No relocated WRAM code is needed for the traced entry.

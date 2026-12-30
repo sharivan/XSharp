@@ -1,0 +1,392 @@
+{
+  "id": "x2-shared-03eb84",
+  "game": "X2",
+  "title": "Opening trail, linked bike effects and release to Cannon Driver",
+  "summary": "Entry $03:EB84 at file $01EB84. M8/X8, DBR=$06 and D at a 32-byte small slot. The player creates ID $10 with action $0A and parameter $06 on eligible fourth ticks. Initialization consumes the parameter without moving or submitting. Five later visits move only X and advance the script before submission. A negative control loaded by the fifth advance still reaches the queue. The following visit clears the slot. The bike creates two more ID $10 records with action $08, which instead follows an owner word, submits first and advances last.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-0a.md",
+    "docs/parity/native-code/x2/x2-pool-f653-14.md",
+    "docs/parity/native-code/x2/x2-actor-cannon-driver.md",
+    "docs/parity/native-code/x2/x2-shared-03ebb3.md",
+    "docs/parity/native-placements/x2.md",
+    "docs/enemies/native/captures/cannon-driver-intro-scene-publisher.csv",
+    "docs/enemies/native/captures/cannon-driver-intro-actors.csv",
+    "docs/enemies/native/captures/cannon-driver-intro-contexts.csv",
+    "tools/bizhawk/MMX2_CannonDriver_IntroCapture.lua",
+    "tools/parity/test_x2_intro_effects.py",
+    "XSharp.Enemies.X2/X2IntroBikeSignal.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Tests/CannonDriverBikeSignalTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08AA1E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the periodic request with D=$09D8.",
+      "notes": {
+        "08AA1E": "The scheduler incremented the byte at $00:CE8C.",
+        "08AA23": "Any nonzero low pair bypasses the search.",
+        "08AA25": "Search forty small slots for a zero header word. M8/X16, Z set for success."
+      }
+    },
+    {
+      "at": "08AA29",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Construct a horizontal effect in the selected X16 slot.",
+      "notes": {
+        "08AA29": "On failure only the width reset and RTS remain.",
+        "08AA30": "Write ID $10 into the small slot.",
+        "08AA35": "Set parameter six for the first visit.",
+        "08AA3C": "Copy player +$69 OR $20. Setup may still replace the low nibble.",
+        "08AA41": "Action $0A is an even byte displacement.",
+        "08AA44": "Clear carry and widen A, with X already sixteen bits.",
+        "08AA4B": "VX minus $0080, wrapping at sixteen bits.",
+        "08AA54": "Replace only integer X with player X minus 32.",
+        "08AA5D": "Integer Y is player Y plus seven. The old fractions and vertical speed remain.",
+        "08AA60": "M16/X16 on success, M8/X16 on exhaustion and M8/X8 when inhibited. All return M8/X8."
+      }
+    },
+    {
+      "at": "2AF64C",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate two followers at the first inclusive bike crossing.",
+      "notes": {
+        "2AF64C": "Y descends from one. The first failure ends the pair.",
+        "2AF64F": "Failure leaves Z clear and X16.",
+        "2AF653": "Proceed to action six even with no follower."
+      }
+    },
+    {
+      "at": "2AF658",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Post parameter eight before seven.",
+      "notes": {
+        "2AF65A": "Use the same ID as the trail.",
+        "2AF661": "The two values select different programs in group $22.",
+        "2AF666": "Set action eight on both records.",
+        "2AF671": "TDC supplies the owner address as a word. No coordinate write accompanies it.",
+        "2AF677": "After zero, DEY gives $FFFF and the loop ends."
+      }
+    },
+    {
+      "at": "03EAC9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial row once.",
+      "notes": {
+        "03EAC9": "Load the parameter with D now at the child.",
+        "03EACB": "Clear it immediately.",
+        "03EACF": "Two byte shifts select Y=$18, $1C or $20.",
+        "03EAD0": "Read the resource key through the ordinary DBR=$06."
+      }
+    },
+    {
+      "at": "03EAF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the four-byte lookup.",
+      "notes": {
+        "03EAF2": "Routing byte zero for all three.",
+        "03EAF7": "Group $24 for the trail, $22 for the followers.",
+        "03EAFC": "Initial selector zero, three or four.",
+        "03EAFF": "Load the first script row without moving or submitting."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch subsequent visits.",
+      "notes": {
+        "03EB03": "The byte at +$02 is independent of the consumed parameter.",
+        "03EB05": "X is already a byte displacement into bank $03."
+      }
+    },
+    {
+      "at": "03EB58",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test the owner header as a word.",
+      "notes": {
+        "03EB58": "Widen both register groups.",
+        "03EB5A": "Load the direct page of the referenced owner.",
+        "03EB5F": "A nonzero high byte alone also passes."
+      }
+    },
+    {
+      "at": "03EB61",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Clear a follower with no matching owner.",
+      "notes": {
+        "03EB61": "Enter with both widths sixteen. The reset returns M8/X16 until the walker narrows the indices."
+      }
+    },
+    {
+      "at": "03EB65",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer positions from a surviving ID $14.",
+      "notes": {
+        "03EB65": "The word includes the parameter. Only the low ID survives AND.",
+        "03EB6E": "Release a replacement of a different ID. There is no generation or reciprocal link check.",
+        "03EB73": "Leave the child fraction untouched.",
+        "03EB78": "Ignore the vertical fraction too.",
+        "03EB7C": "Submit at the newly copied position with byte registers.",
+        "03EB80": "Advance after submission. Negative control can redirect the script without releasing."
+      }
+    },
+    {
+      "at": "03EB84",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the trail control before any movement.",
+      "notes": {
+        "03EB84": "Read the previous control with byte A.",
+        "03EB86": "N clear admits the complete update.",
+        "03EB88": "N set clears header, action and display words. Return with M8/X8."
+      }
+    },
+    {
+      "at": "03EB8C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A live trail moves only horizontally.",
+      "notes": {
+        "03EB8C": "Add the signed speed to the three-byte X position. The helper preserves P.",
+        "03EB90": "Load the next three-byte row when duration reaches zero.",
+        "03EB94": "The new sign is not checked again. Submit subject to camera and queue capacity."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed speed in units of 1/256 pixel. Copied with a half-pixel reduction.",
+      "refs": [
+        "08AA46",
+        "08AA4B"
+      ]
+    },
+    {
+      "base": "Small effect D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action eight follows the bike, action ten advances the trail.",
+      "refs": [
+        "2AF666",
+        "08AA41",
+        "03EB03"
+      ]
+    },
+    {
+      "base": "Small effect D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction followed by the little-endian integer. Both constructors leave the fraction alone.",
+      "refs": [
+        "08AA54",
+        "03EB73",
+        "03EB8C"
+      ]
+    },
+    {
+      "base": "Small effect D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction and integer. The trail does not use vertical velocity.",
+      "refs": [
+        "08AA5D",
+        "03EB78"
+      ]
+    },
+    {
+      "base": "Small effect D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One-shot parameter indexing a four-byte resource row.",
+      "refs": [
+        "08AA35",
+        "2AF661",
+        "03EAC9",
+        "03EACB"
+      ]
+    },
+    {
+      "base": "Small effect D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner direct page, used by the linked action only.",
+      "refs": [
+        "2AF671",
+        "03EB5A"
+      ]
+    },
+    {
+      "base": "Small effect D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control sign before the trail update. Follower handling delegates the sign to the script reader.",
+      "refs": [
+        "03EB84",
+        "03EB80"
+      ]
+    },
+    {
+      "base": "Small effect D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal displacement, $0580 at player speed six and $0480 at speed five.",
+      "refs": [
+        "08AA4B",
+        "03EB8C"
+      ]
+    },
+    {
+      "base": "Bike addressed by X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Test both bytes. Pending removal still passes on the publication visit.",
+      "refs": [
+        "03EB5C",
+        "03EB5F"
+      ]
+    },
+    {
+      "base": "Bike addressed by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Compare only the ID. The high parameter byte is discarded.",
+      "refs": [
+        "03EB65",
+        "03EB6B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03EB10",
+      "width": 2,
+      "target": "03EB58",
+      "use": "03EB05",
+      "meaning": "Offset eight selects the linked check.",
+      "bank": "03"
+    },
+    {
+      "at": "03EB12",
+      "width": 2,
+      "target": "03EB84",
+      "use": "03EB05",
+      "meaning": "Offset ten selects the horizontal trail.",
+      "bank": "03"
+    },
+    {
+      "at": "08AA26",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08AA25",
+      "meaning": "Periodic search."
+    },
+    {
+      "at": "2AF650",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2AF64F",
+      "meaning": "Follower search."
+    },
+    {
+      "at": "03EB00",
+      "width": 3,
+      "target": "08C690",
+      "use": "03EAFF",
+      "meaning": "Script initialization."
+    },
+    {
+      "at": "03EB62",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EB61",
+      "meaning": "Follower reset."
+    },
+    {
+      "at": "03EB7D",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EB7C",
+      "meaning": "Follower display request."
+    },
+    {
+      "at": "03EB81",
+      "width": 3,
+      "target": "08C673",
+      "use": "03EB80",
+      "meaning": "Follower clock."
+    },
+    {
+      "at": "03EB89",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EB88",
+      "meaning": "Trail reset."
+    },
+    {
+      "at": "03EB8D",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "03EB8C",
+      "meaning": "Horizontal integration."
+    },
+    {
+      "at": "03EB91",
+      "width": 3,
+      "target": "08C673",
+      "use": "03EB90",
+      "meaning": "Trail clock."
+    },
+    {
+      "at": "03EB95",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EB94",
+      "meaning": "Trail display request."
+    }
+  ],
+  "gaps": [
+    "Under the test's stage-zero setup, 132 periodic allocations run from visit 4 through 528. The player moves before requesting a trail in phase two and after the request in phases four and $0C. At visit 4 the integer X is 648. It reaches 675 plus 128/256 on visit 9, then clears on 10. The next request in that slot at 12 starts at 696 plus 128/256. Across all requests the starting fractional pairs (0,0), (128,0), (0,240) and (128,240) occur 49, 46, 19 and 18 times respectively. A restricted visit can hold a positive header or resubmit without advancing the clock.",
+    "On visit 456 player X reaches $0D40. The bike immediately posts parameters eight and seven. The player remains in phase four for the next movement from equality, then switches on visit 458. At visit 528 the bike detaches at X 3748. Its 27 steps through 555 bring it to 4072. On 556 the enemy has already tested zero when the bike writes four to $1F53. The bike still adds twelve. Both linked effects see mode four as occupied and copy integer X 4084. They keep their respective fractions 128 and zero. On 557 the enemy accepts the signal, the owner clears, then both effects clear. On 558 the same three slots contain ID $2B.",
+    "X2IntroBikeSignal.Advance and CannonDriverBikeSignalTests retain 4072 as the release origin. This agrees with the stored coordinate at publication. The native slot and its followers end that visit at 4084. The managed signal has no follower or final step. This difference in stored state does not establish a visible mismatch. The renderer, competing tasks and ordinary play without the fixture's controls remain open."
+  ],
+  "dataReads": [
+    {
+      "at": "06E7EF",
+      "count": 3,
+      "stride": 4,
+      "meaning": "Parameters six through eight select resource, group, selector and routing. The scheduler probe uses DBR=$06 for all three reads of this table.",
+      "uses": [
+        "03EAD0",
+        "03EAF7",
+        "03EAFC",
+        "03EAF2"
+      ],
+      "firstIndex": 24
+    }
+  ]
+}

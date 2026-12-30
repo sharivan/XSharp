@@ -1,0 +1,295 @@
+{
+  "id": "x2-shared-01c6d9",
+  "game": "X2",
+  "title": "Pararoid S-38 one-update reflection during dismantling and the free-body hit",
+  "summary": "X2 USA, $01:C6D9 at headerless file offset $00C6D9. A byte increment, followed by a zero test, briefly reopens the assembled body receiver at center-hit age 256. In both rooms a jump and a timed player shot make it reflect. On the later free-body visit the same ordinary weapon instead debits three points from the restored HP.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "docs/parity/native-code/x2/x2-shared-0489e9.md",
+    "docs/parity/native-code/x2/x2-shared-048994.md",
+    "docs/parity/native-code/x2/x2-shared-01c666.md",
+    "docs/parity/native-code/x2/x2-shared-01c918.md",
+    "docs/parity/native-code/x2/x2-shared-01c9b1.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "tools/parity/test_x2_pararoid_tube.py",
+    "tools/parity/test_x2_pararoid_receivers.py",
+    "tools/parity/test_x2_pararoid_release.py",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38CenterVisual.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Armor.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "tools/parity/test_x2_pararoid_teardown.py"
+  ],
+  "blocks": [
+    {
+      "at": "01C666",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Body at $0D18 follows the separate chassis.",
+      "notes": {
+        "01C668": "Attachment step four selects $C6C3.",
+        "01C66D": "Load the chassis pointer.",
+        "01C672": "Copy the previous chassis X before the later slot runs.",
+        "01C677": "Copy Y on the same basis."
+      }
+    },
+    {
+      "at": "01C6C3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate facing and advance the local contact gate.",
+      "notes": {
+        "01C6CB": "Read owner direction.",
+        "01C6D2": "Read the chassis release signal.",
+        "01C6D5": "Isolate bit zero.",
+        "01C6D9": "M8, X16. Increment one byte. T+255 gives $FF, T+256 gives zero, T+257 gives one.",
+        "01C6DF": "Continue the pose path."
+      }
+    },
+    {
+      "at": "01C31A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the resulting body state on the same turn.",
+      "notes": {
+        "01C320": "Run lifecycle logic first.",
+        "01C327": "Defeat mode bypasses both contact calls until its own clear.",
+        "01C32B": "Any nonzero byte skips both. The wrapped zero lasts one visit.",
+        "01C32D": "Weapon scan is eligible on the wrap and again on the free-body visit.",
+        "01C331": "The reflector returns without a numeric damage result.",
+        "01C33B": "Retained HP continues to player contact.",
+        "01C33F": "On zero remaining HP select defeat.",
+        "01C341": "Start defeat substep zero on the next visit.",
+        "01C343": "Player contact still runs on the lethal visit."
+      }
+    },
+    {
+      "at": "01C475",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active body dispatch.",
+      "notes": {
+        "01C477": "Owner posts action $0E after the body pass at G+130.",
+        "01C47A": "Advance before the weapon scan."
+      }
+    },
+    {
+      "at": "01C918",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "F replaces the interaction state before the incoming shot.",
+      "notes": {
+        "01C91A": "Free descriptor in bank $06.",
+        "01C921": "Read saved HP. The current body slot still had 36.",
+        "01C92D": "Response row two for the free body.",
+        "01C931": "Pose selector $18 gives frame index $B2.",
+        "01C937": "Change from queue group six to zero.",
+        "01C93B": "Select free action four before any subsequent lethal response.",
+        "01C941": "Explicitly reopen weapon and player contact."
+      }
+    },
+    {
+      "at": "08DAB2",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Response lookup with DBR=$06.",
+      "notes": {
+        "08DAB9": "Directory byte offsets 0 and 4 select $00B2 and $00FE.",
+        "08DABD": "Ordinary Buster column zero.",
+        "08DAD4": "At T+256 the body reads $80. At F it reads $03.",
+        "08DAD7": "The second response is numeric."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Body-local byte. Incremented while attached, tested as zero or nonzero, cleared explicitly at release.",
+      "refs": [
+        "01C6D9",
+        "01C329",
+        "01C941"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Chassis pointer.",
+      "refs": [
+        "01C66D",
+        "01C6C9"
+      ]
+    },
+    {
+      "base": "Chassis indexed by X",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Bit zero is set by the later center's lethal signal.",
+      "refs": [
+        "01C6D2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Interaction record changes before the incoming attack.",
+      "refs": [
+        "01C91D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Restored HP and transient damage bit.",
+      "refs": [
+        "01C925",
+        "01C337"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response selection row.",
+      "refs": [
+        "01C92D",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDB7",
+      "size": 1,
+      "meaning": "Saved body HP.",
+      "refs": [
+        "01C921"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C32E",
+      "width": 3,
+      "target": "08D79A",
+      "use": "01C32D",
+      "meaning": "Weapon."
+    },
+    {
+      "at": "01C344",
+      "width": 3,
+      "target": "08D752",
+      "use": "01C343",
+      "meaning": "Player."
+    },
+    {
+      "at": "01C47B",
+      "width": 3,
+      "target": "08C673",
+      "use": "01C47A",
+      "meaning": "Advance."
+    },
+    {
+      "at": "01C932",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C931",
+      "meaning": "Free pose."
+    },
+    {
+      "at": "01C91B",
+      "width": 2,
+      "bank": "06",
+      "target": "06C320",
+      "use": "01C91A",
+      "meaning": "Free-body descriptor."
+    },
+    {
+      "at": "01C35D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C475",
+      "use": "01C320",
+      "meaning": "Active."
+    },
+    {
+      "at": "01C35F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C981",
+      "use": "01C320",
+      "meaning": "Defeat."
+    },
+    {
+      "at": "01C680",
+      "width": 2,
+      "bank": "01",
+      "target": "01C6C3",
+      "use": "01C668",
+      "meaning": "Attached."
+    },
+    {
+      "at": "01C48D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C918",
+      "use": "01C477",
+      "meaning": "Release."
+    }
+  ],
+  "gaps": [
+    "Stage 01 markers 62 and 118 independently, using the aligned single-encounter test_x2_pararoid_tube fixture. Start at visit 2197. Use the test_x2_pararoid_receivers approaches. Keep the pad mapper, $00:CE73 scheduler and camera motion through cleanup. The main runs change only center HP 30 to 3 before launching on 2726 or 2492 and saved body HP 36 to 1 before launching on 3037 or 2806. Both attacks are one-visit held $4000 inputs. Clock and queue setup are supplied every visit. These controls isolate the last hit of each phase. They omit the preceding damage history, other room actors and display hardware.",
+    "T is the center hit on 2743 or 2507. The chassis still has to signal acceptance at G, observed on 2923 or 2690. Body action $0E is requested at G+130. The first free body visit F is G+131, on 3054 or 2821. The second shot is timed to hit on F.",
+    "B96 and B97. Independent controls fork after T+226. In the first room hold Jump on T+235 through +238 and fire on +239. In the second hold Jump on +237 through +240 and fire on +241. The approaching pellet overlaps the assembled body on +255. The body skips the scan. At T+256 the positions are (3012,411) against (2999,406) and (4024,1946) against (4011,1942). The ordinary Buster reflects with phase four. Body HP stays 36. On +257 the pellet is back in phase two. Move both inputs three visits earlier or later and the same zero gate occurs with no hit on these visits.",
+    "In the two main runs, F is the first visit with the free descriptor. The player pellet reaches (3003,428) or (4015,1964), against (2999,426) or (4011,1962). Three controls share each trajectory. Preserving 36 saved HP leaves 33 plus the temporary high bit in active mode. Restoring three or one HP leaves the high bit alone and sets defeat mode. The lethal ordinary Buster reaches phase six. Preserving 36 instead gives phase eight. These distinguish the numeric hit from a scripted release or an unconditional death.",
+    "XSharp master 999a448e642383ac27becbd99b747a622864db12, docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison only. A managed implementation that disables all touching through the entire detachment timer should also be checked at T+256 when the native wait extends that far. The assembled and released body paths in PararoidS38 use different Invincible and CheckTouchingEntities states. Whether XSharp dispatches either contact at the measured positions remains open."
+  ],
+  "dataReads": [
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 0,
+      "meaning": "Assembled body directory."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAB9",
+      "count": 1,
+      "stride": 2,
+      "firstIndex": 4,
+      "meaning": "Free body directory."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 178,
+      "meaning": "Assembled body, weapon zero."
+    },
+    {
+      "at": "06F3A4",
+      "use": "08DAD4",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 254,
+      "meaning": "Free body, weapon zero."
+    }
+  ]
+}

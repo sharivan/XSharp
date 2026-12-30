@@ -1,0 +1,256 @@
+{
+  "id": "x1-shared-82d86c",
+  "game": "X1",
+  "title": "Eagle boarding contact limits and the second vertical correction",
+  "summary": "X1 USA v1.0, $82:D86C at headerless file offset $01586C. The actor tests the standing player on every visit. X 6164 through 6262 at Y 354 includes both horizontal edges. The entry at X 6208 still accepts Y 360. At 361 the resolver uses the side path. A new overlap occurs after the actor changes the rectangle on the last folding visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-87c242.md",
+    "docs/parity/native-code/x1/x1-shared-849ff2.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "tools/parity/test_x1_banks07_08.py",
+    "tools/parity/test_x1_boarding_overlap.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C0AE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Contact precedes the secondary routine and may enable a later carry.",
+      "notes": {
+        "87C0AE": "Clear the rider byte before each new test.",
+        "87C0B0": "Test with the currently installed rectangle.",
+        "87C0B6": "This callee may replace the rectangle or move the actor.",
+        "87C0B9": "Inspect the latch after the call.",
+        "87C0BD": "Apply the change from the actor snapshot to the already corrected player."
+      }
+    },
+    {
+      "at": "82D7D0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Use the low seven health bits before the player overlap test.",
+      "notes": {
+        "82D7D0": "The deck calls with byte A and byte indices.",
+        "82D7D8": "The $80 control misses. The $81 control passes.",
+        "82D7DC": "Point X at the player.",
+        "82D7DF": "Resolve both rectangles including their signed offsets.",
+        "82D7E3": "Set carry leaves signed separations and penetrations in the scratch words."
+      }
+    },
+    {
+      "at": "82D7E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to this byte-index caller after PLP.",
+      "notes": {
+        "82D7E6": "Return on failed health or contact."
+      }
+    },
+    {
+      "at": "82D7E7",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "A vertical penetration of eight takes the side path.",
+      "notes": {
+        "82D7ED": "Subtract the previous player integer X.",
+        "82D7F3": "Read the inclusive Y penetration.",
+        "82D7F9": "At Y 360 the upper contact still qualifies. At 361 this path continues horizontally.",
+        "82D804": "Small horizontal overlaps skip the cap.",
+        "82D809": "Remove the inclusive unit.",
+        "82D80D": "Choose the sign from the relative X.",
+        "82D81A": "The two shallow controls end at X 6164 and 6262.",
+        "82D81E": "Record the side in the player contact flags."
+      }
+    },
+    {
+      "at": "82D823",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "The upper face produces a rider bit and an upward correction of zero to two.",
+      "notes": {
+        "82D829": "A negative relative Y continues to the upper face.",
+        "82D82E": "Set bit zero in the current actor word.",
+        "82D830": "Player contact mask four.",
+        "82D839": "Inclusive overlap one is possible at the edge.",
+        "82D83B": "Cap at three.",
+        "82D83E": "Remove the inclusive unit before negating.",
+        "82D843": "A zero correction can still leave a rider."
+      }
+    },
+    {
+      "at": "82D868",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Commit the correction before the movement routine.",
+      "notes": {
+        "82D86C": "On visit 17 after boarding this first store changes 339 to 338. On visit 18 it keeps 337.",
+        "82D870": "Merge the upper-face flag.",
+        "82D873": "Restore caller widths."
+      }
+    },
+    {
+      "at": "82D874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Back to byte A and indices.",
+      "notes": {
+        "82D874": "Return with the original status."
+      }
+    },
+    {
+      "at": "87C0D6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Only the contact cases select the checkpoint.",
+      "notes": {
+        "87C0D6": "Read the actual contact result.",
+        "87C0D8": "A miss leaves phase zero.",
+        "87C0DC": "Select the folding sequence.",
+        "87C0E3": "Checkpoint two.",
+        "87C0E6": "Request action $46.",
+        "87C0F5": "Record the start of boarding."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Bit zero records the upper-face contact.",
+      "refs": [
+        "82D82E",
+        "87C0AE",
+        "87C0B9",
+        "87C0D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health and high flag.",
+      "refs": [
+        "82D7D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Current integer player Y before the carry.",
+      "refs": [
+        "82D869",
+        "82D86C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 2,
+      "meaning": "Player contact flags.",
+      "refs": [
+        "82D81E",
+        "82D870"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint index.",
+      "refs": [
+        "87C0E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C0B1",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "87C0B0",
+      "meaning": "Check both rectangles."
+    },
+    {
+      "at": "87C0BE",
+      "width": 3,
+      "target": "82C70E",
+      "use": "87C0BD",
+      "meaning": "Apply the actor displacement."
+    },
+    {
+      "at": "82D7E0",
+      "width": 3,
+      "target": "849C0E",
+      "use": "82D7DF",
+      "meaning": "Compute overlap."
+    },
+    {
+      "at": "87C0E7",
+      "width": 3,
+      "target": "849FF2",
+      "use": "87C0E6",
+      "meaning": "Hold the player."
+    },
+    {
+      "at": "87C0EB",
+      "width": 2,
+      "bank": "87",
+      "target": "87C35F",
+      "use": "87C0EA",
+      "meaning": "Retire other regular actors."
+    },
+    {
+      "at": "87C0EE",
+      "width": 3,
+      "target": "84A28B",
+      "use": "87C0ED",
+      "meaning": "Clear projectiles."
+    },
+    {
+      "at": "87C0F2",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "87C0F1",
+      "meaning": "Reset weapon effects."
+    },
+    {
+      "at": "87C0D0",
+      "width": 2,
+      "bank": "87",
+      "target": "87C0D6",
+      "use": "87C0B6",
+      "meaning": "Wait for a rider."
+    },
+    {
+      "at": "87C0D2",
+      "width": 2,
+      "bank": "87",
+      "target": "87C103",
+      "use": "87C0B6",
+      "meaning": "Fold and move."
+    },
+    {
+      "at": "87C0D4",
+      "width": 2,
+      "bank": "87",
+      "target": "87C171",
+      "use": "87C0B6",
+      "meaning": "Approach the map updates."
+    }
+  ],
+  "gaps": [
+    "A17. Independent stage 05 actor dispatches with D $0E68, DB $86 and the original event 97 coordinates (5632,208). Give the player the standing rectangle $A552 and 16 HP for the centered run. The dispatcher snapshots the body position on each call. The test clears the work count and leaves contact, descent, carry and route updates to the CPU. No injected latch or contact hook. These calls omit player updates, terrain, the outer scheduler and presentation.",
+    "The twelve single-contact controls vary one edge or the low health test. The vertical thresholds at the center are 353/354 and 360/361. At Y 354 horizontal probes cover 6163/6164 and 6262/6263. The lower face and alternative player rectangles remain separate.",
+    "Comparison with XSharp 999a448e642383ac27becbd99b747a622864db12, XSharp.Bosses.X1/EagleBoarding.cs and XSharp.Tests/X1AirportRoutesTests.cs. Board agrees with the tested limits for the initial rectangle. Once boarding starts, the native actor continues to call the same resolver before its inner state."
+  ]
+}

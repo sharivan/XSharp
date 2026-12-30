@@ -1,0 +1,218 @@
+{
+  "id": "x1-shared-83ef38",
+  "game": "X1",
+  "title": "Return through the lower cave with a live release flag",
+  "summary": "X1 USA v1.0, $83:EF38 at headerless file offset $01EF38. Walking left after the room release reaches the lower scanner and producer through camera follow. One marker activates before the other. The producer then retires without rolling, and both markers remain claimed while the scanner survives. The same player reaches the pit death test.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-81cc0c.md",
+    "docs/parity/native-code/x1/x1-shared-81cd5c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-actor-18.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0d.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_rt55j.py",
+    "tools/parity/native_x1_cave.py",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/parity/test_x1_cave_body.py"
+  ],
+  "blocks": [
+    {
+      "at": "83EF35",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Producer first checks the room flag. A retry control reaches the following camera tests.",
+      "notes": {
+        "83EF38": "Any nonzero value goes directly to removal.",
+        "83EF3F": "Left bound 1088.",
+        "83EF44": "Right bound 3232 is exclusive.",
+        "83EF4D": "Use camera X rounded down to 16, plus 136.",
+        "83EF55": "Camera top must reach 320.",
+        "83EF5E": "Only a surviving producer dispatches."
+      }
+    },
+    {
+      "at": "83EF65",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the upper room.",
+      "notes": {
+        "83EF65": "Drop the slot with no marker release."
+      }
+    },
+    {
+      "at": "83EF6D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Unrestricted first visit after retry.",
+      "notes": {
+        "83EF71": "Initial draw.",
+        "83EF77": "Keep only the high nibble.",
+        "83EF7B": "Thirty includes the first update."
+      }
+    },
+    {
+      "at": "83EFAE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic draw after the retry control.",
+      "notes": {
+        "83EFB0": "First visit returns with 29.",
+        "83EFBE": "Repeat the draw on equality.",
+        "83EFC8": "Inspect the selected position.",
+        "83EFD0": "Only then ask for a regular slot."
+      }
+    },
+    {
+      "at": "809AC2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The same player falls out of the lower cave.",
+      "notes": {
+        "809AC2": "Test the full health byte.",
+        "809AC9": "Switch to the death wait.",
+        "809AD3": "Last store before the unmodeled external access."
+      }
+    },
+    {
+      "at": "809ADF",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Independent scheduler return.",
+      "notes": {
+        "809ADF": "Return to byte accumulator."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Per-life suppression, tested before the camera.",
+      "refs": [
+        "83EF35"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top.",
+      "refs": [
+        "83EF52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health.",
+      "refs": [
+        "809AC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Scheduler phase.",
+      "refs": [
+        "809AC9"
+      ]
+    },
+    {
+      "base": "Producer direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Previous offset.",
+      "refs": [
+        "83EF77",
+        "83EFBC",
+        "83EFC0"
+      ]
+    },
+    {
+      "base": "Producer direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Thirty-visit timer.",
+      "refs": [
+        "83EF7B",
+        "83EFAE",
+        "83EFB4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83EF69",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF6D",
+      "use": "83EF5E",
+      "meaning": "Producer initialization."
+    },
+    {
+      "at": "83EF6B",
+      "width": 2,
+      "bank": "83",
+      "target": "83EFAE",
+      "use": "83EF5E",
+      "meaning": "Producer update."
+    },
+    {
+      "at": "83EF66",
+      "width": 3,
+      "target": "828398",
+      "use": "83EF65",
+      "meaning": "Remove the active slot."
+    },
+    {
+      "at": "83EF72",
+      "width": 3,
+      "target": "849086",
+      "use": "83EF71",
+      "meaning": "Initialize offset."
+    },
+    {
+      "at": "83EFB7",
+      "width": 3,
+      "target": "849086",
+      "use": "83EFB6",
+      "meaning": "Draw a new offset."
+    },
+    {
+      "at": "83EFC9",
+      "width": 3,
+      "target": "8490A0",
+      "use": "83EFC8",
+      "meaning": "Sample material."
+    },
+    {
+      "at": "83EFD1",
+      "width": 3,
+      "target": "828321",
+      "use": "83EFD0",
+      "meaning": "Find a regular actor."
+    }
+  ],
+  "gaps": [
+    "Use stage 02 checkpoint zero with Body already owned, maximum health 32, the full-health command enabled and one spare. Use the foreground, READY and player windows from test_x1_chameleon_axemax. Execute the reset seed store. Hold right from visit 175 through 250, then align once in the upper corridor with player (1510,431) and camera (1278,256), before marker 23. The route to this alignment and acquisition are open. Visit numbers count scheduler calls. Omit cartridge operations, interrupts, concurrent uploads and presentation.",
+    "Right through 369, idle through 769, right through 828, left through 879, right through 882. Start the four-visit attack commands on 883 and 1085. Jump from 1038 through 1082, adding right through 1060. Otherwise idle until 1858. Use the separate fall suffix at $81:8542 after stopping at $81:8526 on visit 1061, retaining WRAM and the CPU return stack.",
+    "For all ten links, supply only each quotient requested at $81:F266, with no timing model. For allocated effects stop at $84:A46D and enter $84:A484 independently with the same WRAM and CPU return stack. Do not supply the external read or counter update. The probe rejects any reader of that effect counter. Group requests from $87:FC19 and $83:FE15 are recorded and the loading work omitted.",
+    "After the release, hold left through 2051 and then idle. Separate fall suffixes occur on visits 1972, 2027 and 2053. No further position or camera alignment until the independent scanner control after the second READY sequence.",
+    "The scanner activates in $0E68 on 1983 and advances to phase six. On 1985 item $1628 carries selector thirteen with marker $FA66. On 1986 the camera is (1313,349), the item is clear and $7E:FA66 is still one. The producer never reaches the periodic draw before death. The player falls from (1351,1020) to (1351,1026), health zero with action twelve on visit 2109. Stop at $80:9AD6 and observe the separate return at $80:9ADF without an external read or increment.",
+    "A08 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12, XSharp.Objects.X1/X1CaveControllers.cs and XSharp.Tests/X1CaveTests.cs. X1CaveGenerator.CanSpawnFromProximity checks suppression before spawning. The native marker claim and brief live slot are observable even though both approaches prevent falling rocks. This does not establish a visible difference on screen."
+  ]
+}

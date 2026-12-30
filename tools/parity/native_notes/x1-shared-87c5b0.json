@@ -1,0 +1,237 @@
+{
+  "id": "x1-shared-87c5b0",
+  "game": "X1",
+  "title": "Ship-launched Sky Claw, six rising steps or all 32",
+  "summary": "X1 USA v1.0, $87:C5B0 at headerless file offset $03C5B0. The hull creates $49 with negative parameter $81 at (5492,384) on 1677. The live camera permits only six rising updates. An independent slot control keeps the actor within range for all 32. On the last update the actor selects patrol before moving upward once more.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-87c44a.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_ship_launch.py",
+    "tools/parity/test_x1_bank83_riders.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "82D97A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the hull's timer before the bomb roster.",
+      "notes": {
+        "82D97C": "Return until zero.",
+        "82D980": "Reload 120 before the allocation.",
+        "82D982": "Try a regular actor slot."
+      }
+    },
+    {
+      "at": "82D986",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Store ID, parameter and two integer coordinates.",
+      "notes": {
+        "82D988": "Activate $1068 on 1677.",
+        "82D98D": "ID $49.",
+        "82D992": "Parameter $81.",
+        "82D999": "Add twenty to 5472.",
+        "82D9A5": "Copy integer Y 384."
+      }
+    },
+    {
+      "at": "87C3BC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Constructor selects the high-bit variant.",
+      "notes": {
+        "87C3BE": "The negative parameter takes the fallthrough.",
+        "87C3C2": "Set action six before returning from the first visit."
+      }
+    },
+    {
+      "at": "87C3C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the camera margin before taking any step.",
+      "notes": {
+        "87C3C5": "Old Y 376 and top 440 pass. The same Y with top 441 fails.",
+        "87C3CB": "Leave without spending another timer tick."
+      }
+    },
+    {
+      "at": "87C3CF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through the fourth word.",
+      "notes": {
+        "87C3D7": "Even offset six reaches the rising action."
+      }
+    },
+    {
+      "at": "87C5B0",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and decrement on the same visit.",
+      "notes": {
+        "87C5B2": "On re-entry go directly to the timer.",
+        "87C5B4": "Step one.",
+        "87C5B8": "Low speed byte $80.",
+        "87C5BC": "High byte one. Upward velocity 384 subpixels.",
+        "87C5C0": "Load 32.",
+        "87C5C4": "Request selector zero once.",
+        "87C5C8": "First update leaves 31.",
+        "87C5CA": "Counts 31 through one bypass the reset.",
+        "87C5CC": "At zero switch to the patrol action.",
+        "87C5CE": "Reset the substep before the last rise.",
+        "87C5D0": "Integrate all 32 displacements when in range.",
+        "87C5D4": "Advance the sequence before returning."
+      }
+    },
+    {
+      "at": "87C6FE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The linked high-bit variant clears its physical record.",
+      "notes": {
+        "87C700": "Skip the other retirement path.",
+        "87C702": "Y 375, remaining count 26 on the observed early release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hull $0E68",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Child timer, distinct from the hull motion timer.",
+      "refs": [
+        "82D97A",
+        "82D980"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action.",
+      "refs": [
+        "87C3C2",
+        "87C3D5",
+        "87C5CC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action step.",
+      "refs": [
+        "87C5B0",
+        "87C5B4",
+        "87C5CE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity.",
+      "refs": [
+        "87C5B8",
+        "87C5BC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining rise steps.",
+      "refs": [
+        "87C5C0",
+        "87C5C8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C40A",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5B0",
+      "use": "87C3D7",
+      "meaning": "Ship launch."
+    },
+    {
+      "at": "82D983",
+      "width": 3,
+      "target": "828321",
+      "use": "82D982",
+      "meaning": "Regular slot search."
+    },
+    {
+      "at": "87C3C6",
+      "width": 3,
+      "target": "82806E",
+      "use": "87C3C5",
+      "meaning": "Margin test."
+    },
+    {
+      "at": "87C3CC",
+      "width": 3,
+      "target": "87C6FE",
+      "use": "87C3CB",
+      "meaning": "Early release."
+    },
+    {
+      "at": "87C5C5",
+      "width": 3,
+      "target": "848F07",
+      "use": "87C5C4",
+      "meaning": "Initialize sequence."
+    },
+    {
+      "at": "87C5D1",
+      "width": 3,
+      "target": "82825D",
+      "use": "87C5D0",
+      "meaning": "Vertical movement."
+    },
+    {
+      "at": "87C5D5",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C5D4",
+      "meaning": "Sequence update."
+    },
+    {
+      "at": "87C703",
+      "width": 3,
+      "target": "828398",
+      "use": "87C702",
+      "meaning": "Clear slot."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Continue right with the jump intervals in JUMPS. Release all buttons from 1826 through 1853. Tap left on 2308, walk right twice, then idle. A second path omits the 1355 through 1403 jump on a copy after visit 1354 and stops at $80:9AD6 on 1568.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "On 1678 through 1683 the child rises from Y 384 to 375. The camera top after 1683 is 441 and the next actor pass releases it. The separate slot test holds player (5333,554) and camera left 5205. Camera top 384 allows Y 336 after step 32. Visit 33 initializes patrol and 34 moves left 384 subpixels.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1SinkingShip.cs Replenish and XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs Advance use the same subtype, speed, timer and final motion. The full 32-step control uses a fixed camera. The earlier release occurs in the checkpoint route."
+  ]
+}

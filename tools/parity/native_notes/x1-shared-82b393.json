@@ -1,0 +1,270 @@
+{
+  "id": "x1-shared-82b393",
+  "game": "X1",
+  "title": "Anglerge map restoration, three independent requests and two items",
+  "summary": "X1 USA v1.0, $82:B393 at headerless file offset $013393. After the final blow on 791, the body spends 792 in setup. Visits 793 through 912 each process the 27-cell map. On the last visit the camera limits return, the map clears, and two parameter-two item records survive three drop draws.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-21.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-16.md",
+    "docs/parity/native-code/x1/x1-pool-f336-0c.md",
+    "docs/parity/native-code/x1/x1-actor-28.md",
+    "docs/parity/native-code/x1/x1-actor-4b.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-actor-30.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_cave_path.py",
+    "tools/parity/test_x1_anglerge.py",
+    "tools/parity/test_x1_anglerge_window.py",
+    "tools/parity/native_x1_stage01_columns.py",
+    "tools/parity/test_x1_launch_course.py"
+  ],
+  "blocks": [
+    {
+      "at": "82B342",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The lethal pellet leaves a separate setup visit.",
+      "notes": {
+        "82B344": "Only later calls spend the timer.",
+        "82B34A": "Load 120 on 792.",
+        "82B356": "The earlier scan already finished."
+      }
+    },
+    {
+      "at": "82B35C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "After the last decrement, apply the final map and stage the drops.",
+      "notes": {
+        "82B35C": "Count down through visit 912.",
+        "82B35E": "119 nonzero results.",
+        "82B369": "Map origin is 32 above body Y.",
+        "82B373": "Restore left 4032.",
+        "82B37A": "Restore right 6912.",
+        "82B381": "Restore top 287.",
+        "82B388": "Restore bottom 543.",
+        "82B38F": "Final selector zero clears the body footprint regardless of clock phase.",
+        "82B393": "The actor is still available as the coordinate base.",
+        "82B396": "Release after all three attempts."
+      }
+    },
+    {
+      "at": "82B39A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate the footprint by bit one of the global clock.",
+      "notes": {
+        "82B39F": "Only the low budget byte is compared.",
+        "82B3A5": "The update is admitted on each of the 119 visits.",
+        "82B3B9": "The pair of successive clear or restore calls follows bit one.",
+        "82B3BE": "Selector five restores the original 27 words.",
+        "82B3C1": "Selector zero writes map one. The observed queue size is 248.",
+        "82B3DE": "The bounded effect window is entered every eighth visit from 798 to 910."
+      }
+    },
+    {
+      "at": "82B800",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply cumulative position deltas and select rows three, five and one.",
+      "notes": {
+        "82B802": "Y offsets four, two and zero index overlapping pairs of words.",
+        "82B80C": "X values 4396, 4428 and 4448.",
+        "82B815": "Subtract 32 after each Y delta.",
+        "82B818": "Y values 593, 575 and 575.",
+        "82B81C": "Use the independent byte index two, one and zero.",
+        "82B821": "Row three selects no item. Both later draws select the same item variant.",
+        "82B82A": "The next iteration uses the modified actor position."
+      }
+    },
+    {
+      "at": "84A37F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Consume each request's own draw.",
+      "notes": {
+        "84A384": "Low results $4E, $28 and $B6.",
+        "84A38A": "Subtract weights for the current row.",
+        "84A390": "Keep the first underflow column modulo eight.",
+        "84A394": "Column zero then column one twice."
+      }
+    },
+    {
+      "at": "84A3B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The two nonempty outcomes agree.",
+      "notes": {
+        "84A3B4": "Parameter two.",
+        "84A3B6": "Request item two."
+      }
+    },
+    {
+      "at": "84A3CD",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate consecutive records in the ordinary object pool.",
+      "notes": {
+        "84A3D2": "Resolve $1628, then $1658.",
+        "84A3D8": "Activate the free record.",
+        "84A3DD": "Both records receive type two.",
+        "84A3E3": "Parameter two from the branch above.",
+        "84A3EA": "Copy the current actor X.",
+        "84A3EF": "Copy the current actor Y."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Defeat countdown.",
+      "refs": [
+        "82B34A",
+        "82B35C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body X, then cumulative drop X.",
+      "refs": [
+        "82B362",
+        "82B80A",
+        "82B80C",
+        "84A3E8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body Y, then cumulative drop Y.",
+      "refs": [
+        "82B367",
+        "82B812",
+        "82B818",
+        "84A3ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 1,
+      "meaning": "Low byte of the budget gate.",
+      "refs": [
+        "82B39C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Clock bit one selects the footprint.",
+      "refs": [
+        "82B3B6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82B390",
+      "width": 3,
+      "target": "848011",
+      "use": "82B38F",
+      "meaning": "Final map update."
+    },
+    {
+      "at": "82B394",
+      "width": 2,
+      "bank": "82",
+      "target": "82B800",
+      "use": "82B393",
+      "meaning": "Three attempts."
+    },
+    {
+      "at": "82B397",
+      "width": 3,
+      "target": "828398",
+      "use": "82B396",
+      "meaning": "Actor release."
+    },
+    {
+      "at": "82B3C2",
+      "width": 3,
+      "target": "848011",
+      "use": "82B3C1",
+      "meaning": "Per-visit update."
+    },
+    {
+      "at": "82B3DF",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "82B3DE",
+      "meaning": "Effect request."
+    },
+    {
+      "at": "82B822",
+      "width": 3,
+      "target": "84A37F",
+      "use": "82B821",
+      "meaning": "Weighted drop draw."
+    },
+    {
+      "at": "84A385",
+      "width": 3,
+      "target": "849086",
+      "use": "84A384",
+      "meaning": "Next random draw."
+    },
+    {
+      "at": "84A3B7",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3CD",
+      "use": "84A3B6",
+      "meaning": "Item two."
+    },
+    {
+      "at": "84A3D3",
+      "width": 3,
+      "target": "8282B9",
+      "use": "84A3D2",
+      "meaning": "Find a free record."
+    },
+    {
+      "at": "84A397",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3BF",
+      "use": "84A394",
+      "meaning": "No item."
+    },
+    {
+      "at": "84A399",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B4",
+      "use": "84A394",
+      "meaning": "Parameter two."
+    }
+  ],
+  "gaps": [
+    "Stage 01 checkpoint one. Use the foreground, player and READY setup of test_x1_chameleon_axemax. Execute the reset seed store. Starting on visit 175, supply controller words and consume the queues. Retain the camera, terrain, scan cursor, HP, inventory, actors and draws through visit 2419. There is no real-time interrupt, device feedback, concurrent transfer, scanline or display model.",
+    "Walk right through 329 with jump from 288 through 325. Press shot on 357, 364 and 371. From 376 through 925 press right only with integer X below 4322 and shoot every tenth visit with remainder two. Leave the miniboss with sixteen player HP.",
+    "Use the action and facing windows from the Sky Claw test and the fall suffix at $81:8542 on the listed falls. Retain the stack and WRAM over independent contact and effect suffixes at $84:9D23 and $84:A484. Omit the external reads and local counter updates. Four contacts and sixteen effects cannot set the sign bit from zero. Only $80:9A75 and $82:E416 may consult the respective counters.",
+    "The test reads the actual 5, 8, 8 and 6-word rows on every update. The selector-five input comprises 27 distinct original map indices. The final item records are (4428,575) and (4448,575). Different draws can yield other outcomes.",
+    "A11 and A12 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12 under XSharp.Objects.X1. X1Anglerge.cs Defeat uses the map and 120 decrements. Its expiry block calls ReleaseCamera, BodyMap and Kill without an explicit equivalent of these three drop draws. Indirect item creation and downstream random state in a managed run remain to be checked."
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "proof": {
+    "samples": 1469,
+    "images": 30,
+    "callbacks": 113269,
+    "domains": [
+      "WRAM",
+      "VRAM",
+      "CGRAM",
+      "OAM",
+      "APURAM"
+    ],
+    "warnings": [
+      {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    ],
+    "emulator": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "module": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016"
+  },
+  "measurements": {
+    "callbacks": 113269,
+    "sites": 60,
+    "extra": 72627,
+    "blocked": [
+      737,
+      739,
+      824,
+      826,
+      828,
+      830,
+      832,
+      1269,
+      1274,
+      1277,
+      1280,
+      1284,
+      1290,
+      1294,
+      1303,
+      1307,
+      1318
+    ],
+    "ports": 34006,
+    "boundary": {
+      "writes": [
+        [
+          2306,
+          8266537,
+          112,
+          3194812642,
+          233,
+          38
+        ],
+        [
+          395522,
+          566740,
+          113,
+          3194832196,
+          247,
+          154
+        ]
+      ],
+      "fetch": [
+        3194832112,
+        247,
+        133,
+        2520,
+        49,
+        55
+      ],
+      "vector": [
+        3195159062,
+        225,
+        30,
+        33027,
+        54
+      ],
+      "delay": 122
+    },
+    "transfers": {
+      "full": [
+        342,
+        175104
+      ],
+      "general": [
+        537,
+        237056
+      ],
+      "oam": [
+        1451,
+        789344
+      ],
+      "partial": [
+        148,
+        14208
+      ],
+      "tiles": [
+        500,
+        25632
+      ]
+    }
+  }
+}

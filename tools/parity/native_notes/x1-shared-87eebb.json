@@ -1,0 +1,161 @@
+{
+  "id": "x1-shared-87eebb",
+  "game": "X1",
+  "title": "Stage 05 rows 94 through 96, rearming after rejection and after a fall",
+  "summary": "X1 USA v1.0, $87:EEBB at headerless file offset $03EEBB. Every row can be claimed again on a later horizontal scan. Equality and approach from the right spend the activity word on the first visit. A rider can instead move with the support on its last active visit before the same release. The next scan replaces the integer coordinates and retains the residual fraction.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f336-10.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "tools/parity/test_x1_eagle_scroll.py",
+    "tools/parity/test_x1_stage_admission.py",
+    "tools/parity/test_x1_airport_rearm.py"
+  ],
+  "blocks": [
+    {
+      "at": "80DD73",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Select the vacant slot. These controls leave the first one free.",
+      "notes": {
+        "80DD75": "Publish a claim at $7E:FBD8, $7E:FBDD or $7E:FBE2.",
+        "80DD77": "Recover source bank $85.",
+        "80DD7E": "Only the integer bytes are replaced. The fractional Y at +$07 survives.",
+        "80DD84": "The source heights are 288, 272 and 272.",
+        "80DD8A": "Controller $10 in family zero.",
+        "80DD90": "Parameter zero on each claim.",
+        "80DD9B": "Strip the placement flags.",
+        "80DDA0": "The waiting phase has not run yet.",
+        "80DDA7": "This link determines which marker to restore."
+      }
+    },
+    {
+      "at": "87EEB1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initial comparison with X, using the integer player position.",
+      "notes": {
+        "87EEB3": "Standing player at support X, one to the right, or one to the left.",
+        "87EEB9": "Only the last case borrows and enters the normal setup.",
+        "87EEBB": "The actual word pull consumes $EE86. The probe discards the matching local call record.",
+        "87EEBC": "The long return still points to the bridge. No rider test on this branch."
+      }
+    },
+    {
+      "at": "87EE90",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "A successful setup reaches the rider check and the outer distance check.",
+      "notes": {
+        "87EE90": "Corrections including the final downward carry precede the distance decision.",
+        "87EE99": "Restore the second rectangle after testing the rider.",
+        "87EE9D": "The distance check sees the new integer Y.",
+        "87EEA1": "Carry clear through the 29th gravity step.",
+        "87EEA3": "Step 30 follows the same rearm target as rejection, this time with byte A."
+      }
+    },
+    {
+      "at": "82807F",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "After passing the horizontal test, reject Y at 288 or more relative to the camera top.",
+      "notes": {
+        "828082": "Independent test heights 115, 99 and 98.",
+        "828086": "Bias the signed difference by 64.",
+        "828089": "The three terminal differences are 290, 289 and 290.",
+        "82808C": "The caller consumes carry after the width change."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the marker and clear the selected record.",
+      "notes": {
+        "828387": "Both entry widths select byte A here.",
+        "82838B": "Each support retains a nonzero link.",
+        "828394": "One byte at the placement link becomes zero.",
+        "82839A": "Clear activation and phase before the following scan.",
+        "82839E": "Keep both position fractions and the placement link.",
+        "8283A2": "Return with word indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Retained fractional Y and replaced integer Y.",
+      "refs": [
+        "828080"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Address of the placement state byte.",
+      "refs": [
+        "82838B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "87EEB3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top.",
+      "refs": [
+        "828082"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87EEBD",
+      "width": 3,
+      "target": "828387",
+      "use": "87EEBC",
+      "meaning": "Rearm after rejection."
+    },
+    {
+      "at": "87EE91",
+      "width": 3,
+      "target": "84AB77",
+      "use": "87EE90",
+      "meaning": "Resolve the standing rectangle."
+    },
+    {
+      "at": "87EE9E",
+      "width": 3,
+      "target": "82806E",
+      "use": "87EE9D",
+      "meaning": "Check the retention interval."
+    },
+    {
+      "at": "87EEA4",
+      "width": 3,
+      "target": "828387",
+      "use": "87EEA3",
+      "meaning": "Rearm after the fall."
+    }
+  ],
+  "gaps": [
+    "A16. Controlled stage 05 camera samples. Build the placement table and run the rightward scanner, then dispatch $1628 through $80:D344. Test each record separately. The placement state, support rectangle, actor snapshot, rider byte, position integrator and rearm stores are real. Player input, terrain, other actors and the outer scheduler are absent.",
+    "With the three starting fractions $DC, zero and zero, step 30 leaves $1C, $40 and $40. On the repeat scan the corresponding heights are 288+$1C/256 and 272+$40/256 twice. Setup clears the old support byte before retesting the new player rectangle.",
+    "Source comparison against XSharp 999a448e642383ac27becbd99b747a622864db12. XSharp.Objects.X1/X1FallingPlatform.cs retires equal or right-side entries and calls RetireForProximity after a distance failure. XSharp/Engine/Entities/CameraEventSpawner.cs reapplies retained slot fractions to X1 camera event actors. XSharp.Tests/X1AirportRoutesTests.cs covers rejection and later rescan. This control also covers rearming after a real fall with the same record available again."
+  ]
+}

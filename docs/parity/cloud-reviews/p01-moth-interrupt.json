@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "case": "P01",
+  "rom": "637079014421563283cded6aeaa0604597b2e33c",
+  "movie": "1F301E663A913918DDFE9EF16C63393C58F9B21E6D95B278134BE9155360E1D4",
+  "scene": "7C11C018AFE607DF15FEA33A159329247E50087DDAAD32D956E8BC913AA37D80",
+  "evidence": {
+    "samples": 497,
+    "images": 26,
+    "callbacks": 2114,
+    "domains": [
+      "WRAM",
+      "VRAM",
+      "CGRAM",
+      "OAM",
+      "APURAM"
+    ],
+    "warnings": [
+      {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    ],
+    "emulator": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "module": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016"
+  },
+  "prior": [
+    [
+      2,
+      4,
+      1,
+      1,
+      4
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      4
+    ],
+    [
+      2,
+      15,
+      0,
+      0,
+      6
+    ]
+  ],
+  "intervals": [
+    {
+      "frame": 479,
+      "saved": 33027,
+      "sp": 763,
+      "p": 54,
+      "posted": 0,
+      "line": 225,
+      "h": 29,
+      "clock": 2399662340,
+      "main": 207354,
+      "player": 19780,
+      "camera": 2444,
+      "direction": 268,
+      "charge": 6038,
+      "copy": 1,
+      "cursor": 0,
+      "tile": 320,
+      "life": 0,
+      "link": 0,
+      "mainRefreshes": 152,
+      "mainNet": 201274,
+      "playerRefreshes": 15,
+      "playerNet": 19180
+    },
+    {
+      "frame": 483,
+      "saved": 56600,
+      "sp": 302,
+      "p": 4,
+      "posted": 255,
+      "line": 225,
+      "h": 28,
+      "clock": 2401091800,
+      "main": 313290,
+      "player": 27858,
+      "camera": 2444,
+      "direction": 444,
+      "charge": 5998,
+      "copy": 1,
+      "cursor": 32,
+      "tile": 320,
+      "life": 513,
+      "link": 64052,
+      "mainRefreshes": 230,
+      "mainNet": 304090,
+      "playerRefreshes": 20,
+      "playerNet": 27058
+    },
+    {
+      "frame": 490,
+      "saved": 33150,
+      "sp": 308,
+      "p": 53,
+      "posted": 255,
+      "line": 225,
+      "h": 30,
+      "clock": 2403593372,
+      "main": 258994,
+      "player": 13336,
+      "camera": 2444,
+      "direction": 308,
+      "charge": 120,
+      "copy": 0,
+      "cursor": 16,
+      "tile": 320,
+      "life": 513,
+      "link": 64052,
+      "mainRefreshes": 190,
+      "mainNet": 251394,
+      "playerRefreshes": 10,
+      "playerNet": 12936
+    }
+  ],
+  "cpu": {
+    "directionDelta": 136,
+    "paletteDelta": 5718,
+    "total": 5854,
+    "baseline": {
+      "direction": 268,
+      "motion": [
+        2,
+        8
+      ],
+      "palette": 120,
+      "ticks": 0,
+      "selector": 4,
+      "copies": 0,
+      "published": 0
+    },
+    "observed": {
+      "direction": 404,
+      "motion": [
+        2,
+        20
+      ],
+      "palette": 5838,
+      "ticks": 2,
+      "selector": 6,
+      "copies": 1,
+      "published": 256
+    }
+  }
+}

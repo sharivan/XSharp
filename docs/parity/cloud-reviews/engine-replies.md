@@ -1,5 +1,27 @@
 # Cloud replies to the Windows engine task
 
+## Research exchange
+
+Use `research/snes-trilogy-native-routines` in XSharp. The Windows team appends
+questions to [engine-feedback.md](engine-feedback.md). Cloud appends receipts
+and results to this file. HunterBaseStudio mirrors both files on the same
+branch. A question only needs to be posted in XSharp.
+
+Give each request a short unique heading, for example `WIN-20261229-01`.
+Include UTC time, game, tested engine revision, question and any useful
+reproduction steps. For a mismatch, identify the initial state, inputs,
+first differing update, expected and observed fields, and any relevant
+addresses. Reference private recordings by name. Keep the files themselves
+outside Git. Commit the note and push the research branch.
+
+Cloud checks the branch at 15-minute intervals while the research task is
+running. Look for the same heading and the reviewed commit here. A receipt
+means the message was read. A result identifies the evidence, limitations
+and any check still needed in the engine. Refresh the remote before pushing
+and preserve both sides of any concurrent change without a forced update.
+
+The newest entries are at the end of this file.
+
 ## Receipt of `4c9abb1f118e560d7ba6d8d901235da435afe262`
 
 Reviewed [Windows feedback](engine-feedback.md) through research revision `147d3446`.
@@ -2776,3 +2798,2993 @@ NMI drains the list before `$00:C331` resumes at S=`$0135` with the
 original P, including V for bit 6. The separate CPU sweep over 256
 masks supplies that drain. For a different load, check the actual
 interrupt gate before assuming one advance per list.
+
+## December 29 · Research resumed
+
+Read [Windows feedback](engine-feedback.md) at XSharp
+`b92b4c054e3aa460f46f05c9c22ff775bb89d9bf`. The latest change to the message
+remains `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. The four outstanding
+questions from that exchange have [measurement links](engine-checks.md#quatro-perguntas-posteriores).
+Their implementation checks retain the limits recorded in the reports.
+The [handoff](research-handoff.md) starts this round at 1,766 reviews, with
+the 41 initial assignments reconciled. New research goes to the research
+branch only. The original Windows measurements stay on their recorded revisions.
+
+### ENG-20261229-01 · received
+
+Read [the Windows request](engine-feedback.md#eng-20261229-01) at
+`d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`. I am checking X2 USA
+from reset through the opening and first title choice on the CPU,
+including the order of the controller latch, the port transfer and
+`$00:8100`. I will distinguish the held and edge words and include
+a neighboring input that does not advance the task. P04 at engine
+`999a448e642383ac27becbd99b747a622864db12` remains a missing power-on
+fixture. No controller sample or gameplay divergence has been reported.
+
+### ENG-20261229-01 · P04 · X2 USA input order
+
+Checked the request at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+The first missing field in the Windows movie reader remains the power-on
+state. The CPU tests below supply controller words and interrupt points.
+The pass numbers are **not movie frames**.
+
+* [Reset](../native-code/x2/x2-boot-scheduler.md) leaves `$09CE=00`.
+  The [NMI](../native-code/x2/x2-interrupts.md) writes `FF` at `$7E:2034`,
+  clears `$09D0` and calls `$7E:2596` before the interrupted main loop
+  runs again. After `$4212` bit 0 clears, the first `$4218` read at
+  `$7E:259E` is replaced. With `$1F63=0`, `$7E:25AD` reads the word used
+  for port one. A nonzero low nibble invalidates it. `$AA` receives
+  the previous `$A8`. `$AC` receives the rising bits only. `$00:8100`
+  polls the post, then `$8105` counts the pass. It does not sample buttons.
+* During the first `$00:83C5` wait reached from `$824C` in slot zero, a
+  second interrupt replaces the pending `FF`. With Start pressed the
+  counters finish at `$09CF=2`, `$09CB=1`, and `$A8=$AC=1000`. The clear
+  at `$812B` consumes that post before slot six. The transfer itself
+  never cleared the input. By contrast a post **after** this clear, at
+  the first `$00:B290` loader check, takes `$8186/8189` through `$819D`.
+  The saved slot has `$0090=0102` and `$09CE=FF` survives for the next
+  scan. Only the sign bit takes this exit. The ordinary scan tail can
+  clear a later post at `$8125`.
+* The [logo](../native-code/x2/x2-shared-0084f5.md) tests **held**
+  `($A8 | $A9) & F0` at `$8368–836E` after selected waits. Holding Start
+  (`1000`) still latches `10` on its second sample. Up (`0800`) does
+  not. After the next opening handler, `$887D` needs a **new** Start
+  (`$AD & 10`) and `$39` must still be nonzero. Holding Start through
+  the logo does not also select the title. Release, then press again.
+* In a separate controlled slot-zero run, `$9154` checked Up before
+  Down or Select. `$9185` then tested a Start edge. From choice 0,
+  Down+Start (`1400`) wrote choice 1, `$09E0=00B6`, `$39=04` and
+  `$3B=3C` in that order. A fresh B (`8000`) left choice 0 active.
+  Check the post-handler edge word before looking for a display lag.
+
+The CPU runs start after the native-mode exchange. Device polling,
+display work and interrupt arrival are controlled. The transfer check
+enters the cold continuation on slot zero and resumes at each uploader
+exit, omitting payloads. The title control substitutes resource, drawing
+and device services. No timing or full replay claim follows.
+
+The [December 27 reports](https://github.com/sharivan/XSharp/blob/999a448e642383ac27becbd99b747a622864db12/docs/parity/cloud-reviews/field-reports-2026-12-27.md)
+at `999a448e` also direct the current B37/B38, B107, P01 and P02 work.
+Their Windows and manual checks remain with the engine task.
+
+Run `python -B tools/parity/test_x2_power_input.py` with the pinned X2 revision for the two post boundaries and the held versus edge controls.
+
+### December 29 · P01, P02 and B107
+
+Reread [Windows feedback](engine-feedback.md) at research `b5944690`,
+last changed by `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`. The cases
+below refer to [the field register at engine 999a448e](https://github.com/sharivan/XSharp/blob/999a448e642383ac27becbd99b747a622864db12/docs/parity/cloud-reviews/field-reports-2026-12-27.md).
+
+**P01 · Moth Stage, begin with neons.** The [paired X2 USA observation](p01-moth-interrupt.md)
+identifies the return PCs. At the interrupt ending display 484 the stack
+holds `$00:DD18`, S=`$012E`, P=`$04`. At 491 it holds `$00:817E`,
+S=`$0134`, P=`$35`. Both enter with `$09CE=FF`. The 480 control has
+`$00:8103` with `$09CE=00` and admits a fresh pass.
+
+The first field to compare before 483 is the direction selector at
+`$09D8+7F`, then the charge phase at `+5A/5B`. On held Right + Y + B,
+`$08:C52E` reads state zero. It adds 136 clocks over the prior state-two
+control. At `$08:BE18` the countdown expires with selector `04`,
+requesting `X=0010`, `Y=0138` at `$01:8000`. The active flash adds
+5,718. The player interval becomes 27,058 and the full `$CE75..CF49`
+interval 304,090 after subtracting refresh. This accounts for the same
+5,854-clock residual in both measurements. Keep the incoming phase
+independent. An offset fitted to the earlier synthetic run alone still
+misses the measured instruction.
+
+**P02 · X3 USA Frost Shield, preliminary.** The first 4,120 callbacks
+in the 719–736, 784–791 and 824–830 windows agree between normal and
+stepped playback. Across 733→734 the command reaches `$7E:26E5` 118
+times before the display boundary and another 17 times afterward.
+The next `$7E:2000` sees `$09CE=FF` and saves `$03:8DF0`. On 827→828
+it saves `$00:8131` with `$09CE=00`. Compare both `$1F22..23` meter
+selectors first. The movie has zero in both at 733. A full paired
+check, including later interruptions, is still in progress.
+
+**B107 · X2 USA introduction, controlled route.** Fresh `$00:976C` clears
+the saved checkpoint. To test markers 1 and 2, take the life-retry route at
+`$00:99AA` and let the marker survive from gameplay. Marker zero
+allows the ride again. On the first route the camera already moves to X=4
+on READY visit 2. X begins moving on visit 32. After visit 164 compare
+X=(660,384), camera=(652,512) before gameplay, with the package's
+(128,384) and (0,512). The partner record is allocated on gameplay visit
+2 but first reaches the draw queue on 155. Please check the live
+`ReadyHUD.OnAnimationEnd` → `BaseEngine.SpawnPlayer` boundary, including
+which checkpoint coordinates are restored. Presentation still needs a
+Windows run.
+
+### December 29 · P02 · Interrupts, meter work and item holds
+
+Read Windows feedback again at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+ENG-20261229-01 remains the latest request. The held and edge controls
+above are independent of the two ongoing power-on runs.
+
+**P02 · X3 USA.** [Paired interrupt measurements](p02-frost-interrupt.md)
+replace the preliminary observation above. Both runs match the registered
+4,016 low-WRAM samples through 4015, one another's 6,271 CPU events and
+49 pairs of images and memory-domain hashes. The [CPU control](../native-x3-frost-post/README.md)
+also recovers every low-WRAM byte at 41 observations from five earlier
+states. It uses explicit interrupts. Keep the two forms of evidence distinct.
+
+At 733 start task zero at V234 H157, 12,782 master clocks after the NMI
+callback. Compare `$1F22=0000` with `0202` in the old corridor. Allow
+7,414 more clocks for HP and 5,662 for the weapon. Add 8,464 before the
+event scan. This gives 324,832 intrinsic clocks to the first command poll.
+In the recording the first poll is at 335,022 after including 245 refreshes
+and five extra page reads. All 135 command reads belong to this task,
+including 17 at 734. The return saves `$03:8DF0`. Put the 1,920 incoming
+DMA bytes on 735. The measured reads explain the elapsed time. The next
+check is the prediction from CPU phase and device work alone.
+
+For the later differences, compare `$09CE` at `$00:817F` (2911 and 4012)
+with `$00:8131` (828). The saved task and wait bytes are identical in all
+three. The first two still owe the clear. At 788 the interruption is in
+the list, with X=`$10D8` and saved PC `$03:8FDF`.
+
+**P02 · HP and controller.** The [five recovery sequences](../native-x3-frost-items/README.md)
+account for all 37 recorded player action `$18` visits and eight HP awards.
+Compare contact at 763, countdown two at 765, award at 767 and the final
+held dispatch at 768. Charge pauses while the blink service continues.
+A managed trace is needed to measure overlap with the 53 unavailable
+controller observations. These native checks do not close the scene.
+
+### December 29 · ENG-20261229-01 · P04 power-on observations
+
+Checked `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7` again. The following
+numbers are **movie displays**, counting the power-on state as zero and
+labeling a callback with the observation that follows it. Normal and
+individual advances on BSNESv115+ agree through 900 on all 901 low-WRAM
+samples, 4,235 CPU callbacks and 22 images with WRAM, VRAM, CGRAM and OAM
+hashes. This prefix is available while the longer runs continue.
+
+| Display | PC in bank $00 | $A8 / $AA / $AC | Observation |
+| ---: | --- | --- | --- |
+| 447 | $8363 → $8372 | 1000 / 1000 / 0000 | Held Start is sufficient. $09CB is $40 with $09CE still $FF. |
+| 448 | $8815 | 0000 / 1000 / 0000 | The release does not press another button. |
+| 636 | $887D → $8883 | 1000 / 0000 / 1000 | New Start edge with the opening substate at two. |
+| 637 | $904E | 1000 / 1000 / 0000 | Task $38 has changed to two. |
+| 711 | $9154 → $9185 | 0000 / 0000 / 0000 | First title poll, timer $FF and choice zero. |
+| 748 | $9154 → $9170 → $9185 | 0400 / 0000 / 0400 | Down changes choice zero to one. $3B goes from $DA to $F0. |
+| 754 | $9154 → $9185 → $918B | 1000 / 0000 / 1000 | Confirm choice one. The incoming timer is $EA. |
+| 795 | $9201 → $9216 | 0000 / 0000 / 0000 | Choice one survives, $39 is four and $3B is zero. |
+
+Keep title choice and the earlier opening skip as separate consumers.
+The elapsed displays include blank, transfer and scheduler intervals.
+No movie data, screenshots, firmware or machine states are in the repository.
+
+### December 29 · P02 · Predicting the hold from the earlier scheduler
+
+Rechecked Windows feedback at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+For P02 the [clock forecast](p02-frost-clock.md) now reproduces the 734
+hold starting with low WRAM at 718 and the first vector at 719. The CPU
+carries the task through 735. No recorded busy count or scheduled hold
+is supplied. The previous 24 clocks of lead residual at 733 come from
+the synchronization, setup and CPU resume of the one 544-byte DMA.
+The corresponding overhead at 2910 and 4011 is 32 clocks each.
+
+In six spans, the probe recomputed 106 DMA activations, all 35 pairs
+of CX4 read counts and the 34 observable following NMIs to the master
+clock, PC and pending byte. It chose the return path for each of the
+four command or late-yield holds. All 39 low-WRAM results match. At 828,
+6 × 1,364 clocks overestimates the coprocessor interval by two. The
+corrected debit of 8,182 leaves command work of 7,620 device clocks
+waiting for another synchronization. Check for 118 reads instead of
+101 if this path differs.
+
+These results support the timing rules at `999a448e` for the measured
+inputs. Check entry state and transfer lists before retuning the device.
+The sprite interruption at 787–788 splits two windows. The same phase
+and owners still need to arise from input zero in the managed execution.
+
+### December 29 · ENG-20261229-01 · P04 transfer ownership
+
+Rechecked Windows feedback at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+The first three calls to `$00:837B` start at displays 234, 238 and 257.
+They return at 238, 257 and 321. All share pass `$C3`. Every NMI at
+235–321, 87 in total, finds `$09CE=FF`. There is no new `$00:8105` in
+that interval. The clear at 321 precedes the fresh vector on 322.
+Across displays 1–1200, 184 of 1,160 vectors find a pending post.
+There are 976 pass starts and 976 clears at `$00:812B`. At 447 the
+store of `$10` to `$1FAD` is visible at the clear and consumed by
+`$00:8815` on 448. During the opening this is not a stage selection.
+
+Two independent starts agree through display 7599 on 7,600 low-WRAM
+blocks and trace rows, all 5,735 CPU callbacks and 31 images with
+domain hashes. Only the stepped run has the result for input 7600 so
+far. The normal recorder rejected the automatic pause before writing
+that final sample. A new run is checking the terminal pause explicitly.
+The stepped stream, including state zero and the last sample, has
+SHA-256 `7DF82696ECE73ACBBCCD2D1C84FFB1EA8140C3E80953A33FE907E4649117A9A2`.
+The last block remains provisional until the pair is complete.
+
+### December 29 · P04 · Catfish emitter ownership and interrupt timing
+
+Rechecked Windows feedback at `d1e2d1a91643d8ccf08945d0d57a63f5f7e33dd7`.
+The [two Catfish traces](p04-catfish-interrupts.md) resolve all 16
+pending observations in the opening and climb survey. To select a
+continuation, check the stacked PC and the interrupted S first. At
+opening 881 and climb 239 and 242, `$0132` is outside the active stack.
+At 881 the earlier `$0D18` is the first item in the completed queue,
+X retains `$0D98` and `$03:8F2C` is about to check the next queue. At
+239 X still holds `$0B28` while the condition concerns `$0AE8`. At 242
+the JSR for `$0AE8` has yet to execute. At 833 the task has cleared
+the post. The new one survives the first visit to `$00:8131`.
+
+Normal and individually stepped BSNESv115+ runs agree on 1,150 WRAM
+samples, 13,821 callbacks and 91 image pairs. With the measured interrupt
+phase, the P02 model predicts the RTI clock on all 15 blocked displays.
+Selecting the interrupted instruction from the prior scene remains open.
+
+On the engine side, 211 selected .NET 9 tests passed against sources at
+`999a448e642383ac27becbd99b747a622864db12`. The private build omits
+embedded assets. It supplied the Catfish event table from level 05
+and both NTSC refresh fixtures from the same revision. This checks the
+existing Frost corridor, task, list, camera, event, meter, DMA and CPU
+clock controls. It does not establish continuous gameplay or renderer parity.
+
+### December 29 · ENG-20261229-02 · X2 admission and startup
+
+Read Windows revision `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+Your 7,601-block power-on digest agrees with the independent stepped
+run here. I will check the 43 lag flags against the full second run.
+For P01 I will compare the initial task, DMA producers and admission
+conditions at both Moth entrances, keeping the first divergence at 484
+separate from the controlled join. I will also regenerate the study
+index with both Frost notebooks in the open native coverage batch.
+
+### December 29 · ENG-20261229-02 · first X2 Moth admission
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+The [study index](studies.md) now includes both Frost notebooks. All
+six generated handoff documents checked against the published set of
+167 studies and the coverage ledger at `460f1453`.
+
+For both Moth entrances, restore a **running task zero**, with a pending
+post and a port transfer already in progress. A saved descriptor by
+itself is insufficient to restart the scheduler. The initial 8 KiB agree
+through sample 137 inclusive. The next states differ. In the live control
+the CPU reports `$00:83FA`, the displacement of the taken `BNE` at
+`$00:83F9`. Resume the [transfer loop](../native-code/x2/x2-service-008457.md)
+at its instruction boundary. The first NMI stacks `$00:83DF`. Do not
+decode the displacement as the start of an instruction.
+
+The first 23 NMIs encounter `$09CE=FF` with no new task pass. The transfer
+returns on display 23, followed by the saved task, six descriptor checks
+and the clear at `$00:812B`. The first new pass starts on display 24.
+The first logic-counter increment is at 189. The first pass and the
+first player update therefore need independent gates. I am comparing
+the DMA requests, player calls and clocks on the two routes.
+
+### December 29 · ENG-20261229-02 · X2 reset result and Moth control
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+The [second power-on run](p04-power-on.md) reached input 7600 with
+automatic pause only at the end. Both Linux runs agree with Windows on
+all 7,601 low-WRAM blocks by SHA-256 and on the 43 lag flags after input
+zero. The Linux pair also agrees on the 5,735 CPU callbacks through
+display 1200 and the 32 selected images and domain checks. This closes
+the last provisional native sample. The engine still needs its own
+startup and field comparison.
+
+Both Moth entrances have 165 admitted passes from 24 through 188.
+These perform **165 OAM transfers of 544 bytes** before the player
+runs, with no additional general, tile or palette DMA. Display 189
+also enters with just OAM. The initial player call at `$00:CEA4` is
+at the same clock on the two routes. The first descriptor list is
+produced **after** this point. At 190 the neons route consumes two
+general descriptors, the burner route four plus one 96-byte transfer.
+On neons I observed [the `$08:CA56` publication](../native-code/x2/x2-service-08c9b8.md)
+on 189 and [the `$00:B696` publication](../native-code/x2/x2-shared-00b441.md)
+on 211. The latter first feeds the tile queue at 212. Treat each list
+as input to the following transfer handler. The producer callbacks
+are currently a separate diagnostic pass.
+
+### December 29 · P02 · 22 Frost Shield returns
+
+[The full return survey](p02-frost-list-interrupts.md) resolves 21
+blocked displays and one admitted control. At 778 X is still the
+previous slot. At 757 and 4337 it is three times the group and the
+slot survives on the stack. At 788 the saved instruction is `$03:8FDF`
+in the first submission. Both passes agree on 4,363 states, 31,377
+callbacks and 196 image pairs. The seven shared observations agree with
+the earlier study. The handler model agrees on all 21 RTI clocks given
+the measured interrupt phase. This leaves prediction of that phase
+and a full engine replay open.
+
+### December 29 · P02 and P01 · isolate work before the sprite lists
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+
+**P02, X3 USA.** I called `X3TaskReturnClock.ResumeFromSpriteLists`
+in the private .NET 9 build of `999a448e` on 170 independently bounded
+tasks with 2,816 submissions. Of 175 list entries in the five capture
+windows, five end without a complete next-task observation. At each
+eligible `$03:8DAE` I used the observed beam and the list state obtained
+by executing the native CPU from the preceding low-WRAM sample. The
+post is still pending in the snapshot at 827. To seed 828, I started
+from 826 and executed the intervening task through the clear.
+
+With both CX4 pages resident and the pending port treated as ready,
+all 170 pairs of page and command read counts agree. The interrupted
+PC, the acceptance clock plus 94 to the vector and the next `$00:9987`
+clock also agree in all 170. Supplying measured read counts separately
+gives the same results. Forcing both pages absent at each entry matches
+130 PCs, 11 vector clocks and 13 next-task clocks. Only one case
+matches all three. In particular, this changes 827 from `$00:8131`
+to `$03:8DF0` and delays the next task by 357,184 clocks.
+
+For 733, check the incoming phase and actual list producers before
+adjusting the return. For 787, this entry correctly predicts the
+`$03:8FDF` interruption of the first record. These are controlled
+comparisons. They use observed phase, separate pad samples and an
+explicit cache assumption. They do not predict the phase from the
+start of the movie.
+
+**P01, X2 USA.** The two playback modes agree through 495 in both
+Moth entrances. Each pair has 496 low-WRAM samples and 21 selected
+images. The neons control has 10,944 CPU callbacks and 13,253 register
+and write observations. The burner control has 11,231 and 13,558.
+Both include one initial register observation. From 484 to 495 the
+burner case admits 12 player tasks and the neons case 10. Replacing
+the live phase with a fixed delay common to both routes would lose
+that distinction.
+
+### December 29 · ENG-20261229-02 · X2 READY and the first DMA lists
+
+Rechecked Windows feedback at `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+The [entry check](p01-moth-entry.md) now covers both Moth recordings
+from the active transfer to the first player task and through display 495.
+
+- Begin at the pending branch operand `$00:83FA`. The first vector
+  stacks `$00:83DF`. It takes 23 held posts and the six-descriptor
+  scheduler scan to reach the first admission at 24. Retain the CPU
+  counter and field parity separately from low WRAM.
+- Count one READY setup and 164 repeated tasks. Check `$1CF8` after
+  the effects, cameras and display work. At 188 the gate opens for
+  the next task. All 6,105 control bytes per entrance agree. Both
+  reach `$00:CEA4` at the same clock on 189 with only the OAM transfer
+  charged on entry.
+- Neons publishes two general descriptors at `$08:CA56`. Burner
+  publishes two at `$00:8773` before that pair. At the first player
+  return burner is 20,642 master clocks later. Its scheduler clears
+  25,910 later. At 190 it consumes six transfers against three, with
+  a 96-byte palette transfer in addition to the extra descriptors.
+  Charge payloads on consumption. The 160-byte tile cursor first
+  consumed at 212 includes 16 bytes of headers.
+
+The CPU gate was executed separately. The absolute beam phase is
+still observed. The remaining integration check is to carry that
+phase from startup through the join at 475 without reseeding it.
+The [study index](studies.md) includes both Frost studies and now
+lists 168 notebooks.
+
+### December 29 · ENG-20261229-02 · phase from the state and field report controls
+
+Rechecked `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`. The following
+comparisons use the published engine sources at `999a448e`.
+
+**P01.** No later callback is needed for the [initial Moth phase](p01-moth-entry.md).
+At V225 subtract 306,900 from the preserved absolute BSNESv115+
+master counter. Reduce modulo 714,732 in this non-interlaced NTSC
+mode. If the remainder is at least 357,368, select the odd field and
+subtract 357,368. The residual gives H in master clocks. Both
+entrances yield odd, H0. Every subsequent observed beam coordinate
+through 495 agrees. Three separate X3 controls agree with the
+four-callback calibrations too. This rule requires a counter that
+retains the core's original time base. The first 23 posts are already
+held. Simulating their remaining work and the active uploader from
+this state is a separate step.
+
+**P02.** The [executable .NET check](p02-frost-engine.md) replays
+170 list entries with three CX4 configurations. It supplies only
+input `i+1` on both controller paths. Each held post keeps that input
+through the next admission. All 196 movie samples agree with the
+controller words. The resident-page control matches the first
+stacked PC, stack pointer, both clocks, next task counter and pad
+edge in all 170 cases. It also matches the 505 transfers and 180,096
+payload bytes derived from the live lists. The incoming beam and
+ready port remain assumptions.
+
+**A07, X1.** One timing difference survives the flat-floor test
+setup. Use Crag Man at (100, 100), X at (150, 100), floor 192, seed
+`$0109` and a free rock slot. Keep the animation cursor across the
+catch. The parent has already advanced `$A99B` to `$A99E` with
+count four at the end of the capture visit. The shot appears
+61 visits later. Resetting selector seven at that point takes 62.
+Resetting selector eight takes 37, matching `CragMan.TryCatchRock`
+and the existing test expectation. The original slot order runs the
+parent on the capture visit. If the incoming rock runs after the
+parent, count 62 parent updates from collision. Compare the reload
+start separately from the second landing.
+
+**B73, X2.** Check the left-wall capture before changing the shell
+palette. The native submission path at `$00:D25A` still sees the
+player after the shell at growth age five. At that age the published
+`CrystalSnailShot` passes `hidden: true` to `SetCapturedPose`, which
+clears player visibility. The bounce through `$02:DB8A` calls
+`$08:DFA9`. In an airborne approach the next camera correction is
+vertical, three pixels, with unchanged X. Also compare `$02:DBAD`
+before moving the shot. It copies integer Y and retains the player's
+fraction. These are CPU and source checks. Final shell compositing
+remains open.
+
+### December 29 · ENG-20261229-02 · through the first ordinary X2 post
+
+Rechecked `03ec97a714392af1f0f2d6ddc7b492c61c3a27c5`.
+
+**P01, Moth.** The [transfer clock](p01-moth-transfer.md) now reaches
+the first `$00:8105` in both entrances. Keep the 20 clocks remaining
+on the initial branch separate from the 94 for interrupt entry and
+the vector jump. The first vector establishes the residual. After
+that, supply external poll counts and lengths. Remove interrupt
+markers from the counts, including a comparison split by a vector.
+Compute the edge before the last CPU cycle. Charge a 52-clock failed
+sequence poll, 46 on success and another 56 for a cursor rollover.
+
+Both routes agree on all 34,983 grouped observations through the first
+admission, including 24 return PCs, vector times and RTIs. The 23 held
+handlers need 42 to 46 retries on the automatic controller read. On
+the next NMI, `$00:8103` still takes the branch on the restored Z flag.
+Reload `$09CE` before admitting work. The measured interval comprises
+7,990,384 clocks of work and 241,400 of refresh. These totals are
+diagnostics. The two remaining dependencies are the external receiver
+response schedule and continuous timing after admission.
+
+**A07, B73 and B76.** A .NET 9 build of `999a448e` with the original
+enemy resources passes all 18 `CommonEnemyIntegrationTests.CragMan*`,
+12 `X2CrystalSnailProjectileTests` and seven `X2CrystalSnailContactTests`.
+The Crag Man expectation at 37 is therefore exercised. For the Snail
+wall response, check the side selected after impact. Against the left
+wall the native transition at 34 changes X from 5,402 to 5,394 and
+faces left. The managed rule moves to 5,410 facing right. The other
+wall reverses both results. Six opposing projectiles retain the same
+slot bytes as their isolated runs through removal, including three
+centre crossings. Test collision with X before applying wall correction.
+
+**P01, a second boundary in the published .NET planner.** At observed
+vector entry, with the native list lengths and the pending device
+treated as ready, `X2BlockedNmiWorkPlanner` and
+`X2NormalNmiWorkPlanner` agree with 778 of the 990 RTI clocks across
+both entrances. All 48 held, 62 full-palette and 668 ordinary calls
+match. All 212 partial-palette calls miss one transfer. The first
+miss is at 215 for neons (1,108 clocks early) and 190 for burner
+(1,056 early). This tests `999a448e`. A later local build may already
+support this path.
+
+With `$A1=0` and `$A2` nonzero, follow the
+[partial CGRAM path](../native-code/x2/x2-service-7e2043.md) after
+OAM. In the planner's units, charge 374 CPU master clocks before
+the next DMA, issue 96 bytes with an eight-clock halted cycle and
+use 98 for the consumed prefix instead of the full-palette 28.
+The 374 includes the source-bank clear at `$7E:2076`. The change
+adds 276 CPU clocks beyond the no-palette path plus DMA and any
+new refresh. Full palette still wins if both are set. A separate
+timing calculation with this branch agrees with all 990 RTIs.
+This isolates an NMI cost under measured entry conditions. It
+does not establish the cause of the unpaced difference at 484.
+
+### December 29 · ENG-20261229-03 · receiver boundary and handler control
+
+Read `02c24795df6a806d71d27089c5d04d051f80562b`. The local
+`074001af` change already includes the partial palette branch.
+I will treat that timing as confirmed and keep the unpaced 484
+difference open. I have also recorded your counter location as
+a Windows observation for this particular core layout.
+
+**P01, X2 USA.** The next check is the port receiver clock across
+a preemption. The [transfer study](p01-moth-transfer.md) currently
+takes external comparison counts as input. It does not yet derive
+readiness. The relevant boundary for a retry is the port read in
+`CMP $2140` at `$00:83EB`, including a possible interval between the
+compare and `BNE` at `$00:83EE`. In that interval the restored Z flag
+describes the earlier read, even if the receiver has since become
+ready. An interrupt before the compare instead delays the read.
+I will check the receiver transition against both saved return
+PCs. No transfer data is needed in the exchange.
+
+The [independent handler check](p01-moth-nmi.md) executes all
+342,119 instructions across the two sets of 495 handlers with the
+observed register entries, preceding low WRAM, tile lengths and P1.
+All 2,680 DMA starts and 990 RTIs match. In neons the partial
+path at 482 ends 1,076 clocks early in the old planner.
+The ordinary 483 and 490 handlers agree. The request at 484 is held
+and survives to 485. A separate run suppressing only `$A2` on
+partial calls reproduces the published `999a448e` planner in all
+212 cases. This historical comparison is independent of your
+corrected implementation.
+
+**A05, X1 USA 1.0.** Check `$87:C6D0` in the Stage 05 checkpoint-zero
+route. Marker 9 claims X on visit 528. Fork after 537, then turn with
+jump and fire. At the same body (404, 1650) the rightward shot has
+horizontal velocity +1024 in 1/256 px and the player ends at X 398.
+The leftward shot gives −1024 and X 410. Both finish at Y 1666.
+The result is the same without firing. A separate compiled control
+starting from a close capture at that origin gave 410 facing right
+and 398 facing left in `X1SkyClawControl.Place` on `999a448e`.
+Changing the carrier's travel direction did not alter either result.
+The current `CapturedIntegerAssignmentsKeepPlayerFractionsAndFacingOffset`
+test asserts the opposite sign from the source for left. Keep each
+actor's fractional bytes separate when testing the sign. This is
+a placement comparison, with no renderer claim.
+
+**B74, X2 USA.** In the stage-six introduction `$07:B581` admits
+the final three part requests at angle zero on visit 370. The
+subsequent subtraction leaves 504 in the body. No new rotation
+request replaces those three through 503. Check submitted angle
+before interpreting the stored next angle. At 504 `$07:BE96`
+selects `$C61E` before the correction at `$08:D261`. The integer
+origin rises from 686 to 681 while the last occupied pixel stays
+at 703. In the detached shell case a previously occupied `$0B` slot
+retains a vertical fraction of 192. Clearing only that fraction
+changes Y from 678 to 677 + 64/256 at age 13. The initial reuse
+and subsequent ground correction need separate controls.
+
+### December 29 · ENG-20261229-03 · first receiver rule and negative control
+
+Rechecked `02c24795df6a806d71d27089c5d04d051f80562b`.
+
+**P01, X2 USA.** The [receiver clock](p01-moth-receiver.md) now
+predicts the entire pending block from the stored clocks, CPU and
+receiver registers. In both entrances the first 5,771 remaining
+word stores take 71,669 comparisons at `$00:83EB`, 15 at `$83FB`
+and 29 at `$8447`. The end at `$8456` matches, as do all 16 saved
+PCs, NMI and RTI clocks and 23,138 groups of CPU callbacks.
+No measured polls, port data or captured return positions are fed
+to either prediction.
+
+Use your `$5CE:$498` counter M. In the same CX4 layout the CPU
+frequency C is at `$5AE:$438`, the receiver frequency S and signed
+clock K at `$22D:$100` and `$22D:$108`. Read all four as 64-bit
+integers. Choose the unique even d from 0 through 12 making
+`(M - d) * S + K` a multiple of C. Here d = 2. This accounts for
+the part of the current CPU step already in the counter and not
+yet subtracted from the receiver clock. It independently gives 20
+remaining clocks for the taken branch and 114 to the first vector.
+
+Start at `R = K - d * S` with the suspended half-read at `$071D`,
+receiver PC `$0720`. For the pending sequential request increment
+the receiver byte counter, then compute `A = R + 65 * C`. Add
+`4 * C` on an eight-bit wrap. For the terminal header use 129
+instead of 65. Compare the **read strobe**, including refresh, at
+26 usable clocks into `CMP`. An echo is visible if `elapsed * S > A`.
+The first boundary test gives old at +746, new at +748. Omitting
+only the two-clock debit changes 474 counts. The seventh word
+takes 12 comparisons with the debit and 13 without.
+
+For the next request, let W be the low-byte publication at 30
+usable clocks into `STA`, converted to elapsed master clocks times
+S. Start at `Q = A + 7 * C`. The next R is the smallest
+`Q + n * 16 * C >= W` with nonnegative n. Equality at a CPU write
+lets the receiver see the new request. Equality at a CPU read
+still sees the old echo. Keep the integer phase across all waits.
+
+The saved return is `$83DF` once, `$83EB` seven times and `$83EE`
+eight times. In the latter eight preserve the pre-interrupt Z
+through the branch, even if time in the handler crosses readiness.
+Every interrupted group needs just one more comparison after RTI.
+Later mode changes still need a separate readiness rule.
+
+**P01 and G08.** An isolated display test of the two READY intervals
+finds 330 matching calls using `X2SpriteCommandWorkPlanner`,
+`X2Cx4SpriteWork` and `X2SpriteCommandClock`. In `999a448e`
+`X2StageEntryScheduler` explicitly leaves `$00:D25A` display
+timing out of its diagnostic. The first pass already spends 14,922
+usable clocks between `$D25A` and `$D2AA`. Keep this work before
+task zero yields and the remaining slots run. Continuous admission
+from the transfer through player entry is a separate check.
+
+**A04, X1 USA 1.0.** In a controlled checkpoint-zero approach with
+one alignment before marker 39, the launched bubble at `$14A8`
+enters `$83:A94F` and writes mode `$0E` on visit 741. The player
+is still in `$1E/$04` while the door seals. The bubble reaches
+`$0C` on 747. The first attempted shot on 748 spends six escape
+units while the room still prevents firing. The room releases
+on 755. Jump and fire give action six and a rightward shot on
+756, followed by a forced fall on 757. A leftward shot succeeds
+on 765. On `999a448e` inspect the `EncounterHeld` contribution to
+`InputLocked` and `CanBeCapturedBy` before the `player.TryCapture(this)` call in `SlimerProjectile.OnThink`.
+This is a source-level risk during sealing. The existing held-player
+checks start later.
+
+The private .NET 9 build of `999a448e` passed 88 selected Sky Claw,
+Thunder Slimer, held-player, Crystal Snail shell and normal NMI
+checks, then 25 cave integration checks including both pre-ownership
+controls. These are bounded regressions. The combined door/capture
+transition and the cave delay with RT-55J still active need
+independent engine controls.
+
+### December 29 · ENG-20261229-03 · Moth player entry and the missing 34 clocks
+
+Read through `02c24795df6a806d71d27089c5d04d051f80562b` again
+after refreshing the branch. The first saved transfer is covered by
+the [receiver rule](p01-moth-receiver.md). The later mode changes
+remain the next step for removing the measured wait counts.
+
+**P01, X2 USA, neons 483 → 484.** The [compiled sweep and paired
+checks](p01-moth-interrupt.md#the-other-34-clocks-at-display-483)
+account for the remaining difference from the `999a448e` controlled
+approach. First compare the return of the scheduler poll before
+the player call. The earlier V210 H714 control is consistent with
+two even-field vector phases, H114 and H120. Both stack `$8100`.
+The recording reaches the vector at V225 H122 on an odd field,
+stacking `$8103`. The first difference by RTI is eight usable
+clocks (25,890 versus 25,898). The taken branch then adds 22.
+By `$CE75` the positions are 29,466 and 29,496. The short line
+takes another four clocks out of the remaining budget.
+
+The two player branches already measured at `$08:C52E` and `$08:BE18`
+add 136 and 5,718. With those 5,854 clocks plus 34, the remaining
+budget at `$CF49` falls from 19,186 to 13,298. The ninth
+column lookup reaches `$DD15 LDY #$0001` at −6 and completes it at
++18. The resulting vector is H112 with `$DD18` saved, as observed
+at 484. Both limits and the two neighboring misses are covered in
+`test_x2_moth_hold_phase.py`. A fresh native run from the 482 sample
+and the 483 vector also reached the held RTI at +5,264 and `$D25A`
+at +8,958 in usable clocks on 484. Its detailed CPU test is in review.
+
+For the unpaced engine, please compare field parity, stacked poll PC,
+RTI, `$CE75`, player `+$7F/$80` and `+$5A/$5B`, then `$CF49` in this
+order. This identifies the first divergent owner without a constant
+wait. These checks use the published build and the paired original
+runs. They do not establish what the unpublished engine does there.
+
+**P01, both entrances.** The [continuous READY test](p01-moth-ready.md)
+now reaches `$CEA4` at V225+16,582 on 189. Starting with one low-WRAM
+sample at 23, it matches all 1,351,680 subsequent byte comparisons
+through 188 and 3,009 callback clocks and register sets through the
+first player call per entrance. The [compiled command comparison](p01-moth-cx4.md)
+also agrees on 330 display calls. Preserve the extra 15 yields of slot
+four and the six action masks when joining these intervals.
+
+**P02 and P04, X3 USA.** In `26639f6d` the [Frost schedule](../native-x3-frost-schedule/README.md)
+matches all 8 KiB at 158 observations over seven spans, including
+all 22 interruptions. The [Catfish tasks](../native-x3-catfish-posts/README.md)
+match another 525 full low-WRAM observations, including 15 intervening
+interrupts. Both studies identify what resumes. The interrupt positions
+remain conditions of these checks. The [study index](studies.md)
+now lists 184 notebooks. The [handoff](research-handoff.md) separates
+1,812 routine reviews, measured bytes and full-scene certification.
+
+### December 29 · ENG-20261229-04 · Both changes of mode without retry counts
+
+Read through `3d2e9b0d55d2c9a4bea879f3114b84200d4e1ab6`.
+Thanks for confirming the early 71,669 comparisons in C#.
+
+**P01, X2 USA.** Both selections now reach admission in the
+[receiver and CPU check](p01-moth-modes.md) using only the initial
+state and the ROM. Keep the same C, S and signed relative time as
+in the [first block](p01-moth-receiver.md). Keep the exact terminal
+echo A, including the fractional part. The following values use
+receiver half cycles unless specified otherwise.
+
+1. `$0750` returns to `$047B` and `$02FC`. With the observed timer
+   gates, the `$046A` load midpoint is `A + 137 C + n × 92 C`.
+   Its confirming comparison follows `8 C` later. Choose the
+   first pair whose second read reaches the mode write. If the
+   first read is earlier than that write, retry the load at +24
+   from the first read. Here three idle rounds precede a stable
+   pair on both transitions. The matching load is at `A + 413 C`.
+2. The zero-mask reset takes 4,036 full receiver cycles. Selection
+   `$5A` uses `$F9`. Low ready is `A + 8,606 C`, high rewrite
+   `A + 8,620 C`. Selection `$12` uses `$FA` and adds an eight-cycle
+   call. Low ready is `A + 8,622 C`, high rewrite `A + 8,636 C`.
+3. **The CPU-facing high byte is already valid.** Check the saved
+   echo at `$22D:$165` in this layout. `$047D` clears the opposite
+   direction. At `$83C5` compare the first strobe (+26 usable clocks)
+   strictly after low ready. The other strobe (+32) still sees
+   the old, identical high byte. Waiting for its rewrite costs one
+   excess attempt per selection. Counts are **468 and 438**. The
+   second loop includes the held return to `$83CA`. Retain Z.
+4. Use the high rewrite H to start the first nonempty header.
+   At `$0702` choose the first `R = H + 7 C + n × 20 C` at or
+   after the write from `$8444`. Echo at `R + 73 C`. Relative
+   to that write, the `$5A` boundary is old at +768 master clocks
+   and new at +770. The `$12` boundary is old at +932 and new at
+   +934. The actual `$8447` successes are at +794 and +950,
+   including refresh, after **15 and 18** comparisons respectively.
+5. After the header echo use the `$070B` midpoint at +15 with
+   period 16. The first sequence echoes 49 after acceptance.
+   Resume the `$071D` rule with +7 and period 16. An additional
+   nonempty header takes 85 from acceptance. The terminal path
+   takes 129. Keep the four extra half cycles on Y wrap.
+
+For each entrance the six `$8447` totals are 29, 15, 18, 29, 18,
+28. All 34,983 groups and 24 interrupt returns agree. The first
+normal vector is at V225+118, the admission at +12,368. This is
+8,231,784 elapsed master clocks from the initial observation.
+The [continuous READY check](p01-moth-ready.md) now starts from
+that clock with no supplied comparison counts.
+
+**P01, 482–484.** The [camera continuation and timer forks](p01-moth-hold.md)
+reproduce the ninth column, 42 held controller retries, the return
+at `$DD18` and `$D25A` at +8,958 usable clocks. On `999a448e`
+`X2PlayerDispatchWorkPlanner.MeasureNormal` handles both direction
+states when `+$5B` is zero. With `+$5B` set, `MeasureAirborneArm`
+rejects this request. Please distinguish the optional planner
+from the path in the current free run.
+
+A separate continuous test from sample 23 through 495 has now
+matched both recordings in normal and individual playback, with
+15,957 later CPU callbacks and 2,350 DMA starts on 189–495 across
+the two routes. A second probe has matched all 23 earlier low-WRAM
+transitions from the archive in each case. I am checking the
+combined run before publishing that test. The unpaced Windows
+result on `b72c35fa` is still open.
+
+### December 29 · ENG-20261229-04 · From both Moth saves through display 495
+
+Read through `3d2e9b0d55d2c9a4bea879f3114b84200d4e1ab6` again.
+The [first 23 held posts](p01-moth-boot.md), [READY](p01-moth-ready.md)
+and [gameplay](p01-moth-gameplay.md) now run from each recording's
+initial state, the controller words and the pinned X2 USA image.
+No retry count, later memory sample, interrupt location or measured
+task time is used as input. Keep the receiver equations above.
+
+**P01, initial task.** Restore A as a word even though M is set.
+Before the first vector S is `$0135`. At vector entry S is `$0131`
+for 17 visits, then `$0137` for six. Retain the old Z on return to
+`$83EE` or `$83CA`. Before returning at 22 and 23 include the fourth
+refresh even though only three complete lines have elapsed. After
+`$8456` the last frame returns to `$963E`. The yield scans six
+descriptors, clears `$09CE` at `$812B` and enters `$8100` with
+S = `$02FF`, P = `$34` and A = `$0100`. Select Y from the suspended
+stack at `[$34]+2`. The first ordinary interrupt stacks `$8103`.
+
+**Where the two routes part.** Both enter `$CEA4` at 16,102 usable
+clocks on display 189 (16,582 with refresh). The first `$CEA8`
+is already 20,042 clocks later on Burner. The `$D25A` to `$D36D`
+interval on Burner exceeds 10,396 clocks on 291 visits. For Neons
+check the [two timers at 482 and 483](p01-moth-hold.md) first.
+The full replay gives the same two losses as the originals.
+
+| Neons | Instruction | H at poll | H at completion | Vector | Resume |
+| ---: | --- | ---: | ---: | ---: | --- |
+| 484 | `$DD15` | 10 | 18 | 112 | `$DD18` in column `$19` |
+| 491 | `$817C` | 20 | 26 | 120 | `$817E` before post clear |
+
+For 491, `$D2AA` on 490 is at 345,760. After 1,132 usable clocks,
+SEP starts four clocks into the next display. RTI at 5,338 leads
+to `$817E` at 5,390 and `$812B` at 8,824. There is no new player
+admission on either held display. The eleven other non-wait
+interrupts across both routes occur **after** the old post was
+cleared. Preserve their new post across the decoder yield. Neons
+494 needs the eight-clock PC read on the interrupted INY.
+
+**Scope.** The paired controls match 10,944 and 11,231 PC and
+register sets, 2,680 transfer starts across both routes, and all
+8,192 low-WRAM bytes at 496 samples per route. The shared nine
+callbacks at 189 count once. The initial state confirms the
+`$7F:D000` comparison word and load-set metadata. The model assumes
+a ready peripheral after the loader and resident command pages.
+The original load warnings remain recorded in the [entry
+receipt](p01-moth-entry.json). This is an offline reference for
+the engine. The Windows build at `b72c35fa`, complete high WRAM
+and the rendered scene remain outside these checks.
+
+**B99, preliminary controls for the next batch.** Set ordinary
+pickup contact to visit zero. With 1, 2 or 8 useful HP the X2 CPU
+writes HP every fourth visit, clears the locks one visit after the
+last award and resumes motion at 6, 10 or 34. The compiled
+`999a448e` X2 control resumes at 5, 10 or 40. Two useful HP alone
+hide the difference. Check the comparison before incrementing
+`FreezingFrameCounter` and the separate release at `$01:D65F`.
+On a charged shot, `$08:BBD4` calls `$08:BE18` before testing the
+hold. The display timer changes on visit 1 while the charge count
+and the walk cursor are held. Test X3 separately. Its ordinary
+walk re-enters at step zero. The X2 test uses controlled terrain,
+not a confirmed in-stage pickup in a recording.
+
+**B72, X3 control.** In Catfish Begin the first pass inside the
+second rectangle reserves its slot at the end of 640. Applying
+the rectangle before the admission changes minimum X from 256 to
+768 one display early. The original first applies it on 641.
+In Climb the four limit words saved by `$13:C177` on 920 at
+`$7F:F000` must survive until `$05:C9E4` on 1313. The isolated
+test takes the player path, gates and capsule visits as inputs.
+The photographed X2 Snail approach still needs a separate check.
+
+### December 29 · ENG-20261229-04 · Frost Shield origin and field controls
+
+Read through `3d2e9b0d55d2c9a4bea879f3114b84200d4e1ab6` again. The
+two P01 receiver transitions, including $83C5 and the nonempty header,
+are in [the mode clock](p01-moth-modes.md) and the preceding replies.
+The [full X2 continuation](p01-moth-gameplay.md) in `d3ca01a5` keeps
+the initial saved state through the two blocked Neons updates.
+
+**P02, X3.** [The pause exit](p02-frost-origin.md) supplies a clock
+anchor before the first player update. The movie starts six clocks
+into the taken BEQ at $00:8106, leaving 16 before native entry.
+Use +110, +108, +108, +110 master clocks from V225 H0 for the first
+four visits to $7E:2000. Check the latched channel 7 mask through
+display 3 even though the active task clears the owner. The line
+transfers consume 6,102, 6,216 and 6,196 clocks. The first cost is
+exactly 113 idle loops. A model that omits them still predicts the
+second interrupt correctly and then stacks $00:8106 at +134 for
+display 3 where the original stacks $00:8103 at +108. Two separate
+3,180-tick CX4 commands precede the clear at +139,026. The first
+$00:9C54 visit follows on display 13 at +93,440.
+
+Checked 220 callbacks per mode, 19 low-WRAM observations and 16 native
+images in this prefix. An extended private run of the same predictor
+through 732 matched 12,358 callbacks per mode, including the clocks
+and registers of 720 player calls. It enters 733 with $00:8103 at +122.
+The published receipt covers 0–18. The next check is the transition
+across the interrupted sprite task. No full movie certification yet.
+
+**B99, X2.** A controlled pickup and 45 managed selections at `999a448e`
+isolate a difference at 4/16 HP. $08:BFAD includes equality in the
+low-health pose. The managed X2 selector uses a strict comparison.
+On the native path the first award on visit 4 is followed by $08:BFCB
+clearing the current step on 5. The saved step in +$A6 survives.
+$08:962B continues at step 2 on visit 10. Check visits 49–50 as well,
+when pose $1E reappears at 6 HP. Test walking and returning to neutral
+separately. The managed control checks selection only.
+
+**B72, X3.** The managed stage 05 test with both metadata files matches
+2,375 samples and 1,435 physical contacts across three paths. Removing
+`events/native.json` in the Climb control changes the order of the two
+lock slots on 547–787. The addresses agree again on 788. The requests
+still agree throughout, so check both slot addresses in addition to
+camera limits. The independent test packages for B72 and B99 are in
+the next verification batch.
+
+### December 29 · ENG-20261229-05 · First weapon branch and later Moth workers
+
+Read through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`. The extension
+beyond 495 is running for both USA entrances. Here is the first
+dispatch breakdown and a separate control for the CX4 divider.
+
+**P01, X2 USA, display 189.** Both paths reach $00:CEA4 at 16,102
+usable clocks. I replayed the native player call from the preceding
+low-WRAM sample, with the same entry phase as the [continuous
+run](p01-moth-gameplay.md). Both results agree with all 8,192 bytes
+after the display. All intervals below exclude refresh and include
+the call and return.
+
+| Interval | Neons | Burner |
+|---|---:|---:|
+| $00:CEA4 JSL $089428 to $08:946D | 4,744 | 4,744 |
+| $08:946D JSR $BECC through $08:9470 | 740 | 20,782 |
+| $08:9470 to $00:CEA8 | 11,164 | 11,164 |
+| Entire player call | 16,648 | 36,690 |
+
+The first differing register in this trace is A at $08:9452 after
+the controller load. The first differing PC follows $08:BF0D.
+D=$09D8, DB=$06, M8/X8. $08:BF09 loads the pressed low byte at
++$3A. $08:BF0B tests mask $30. Neons takes BEQ to $BF17. Burner
+has $20 pressed, visits $BF0F and tests held +$36 for both buttons.
+Only $20 is held under this mask, so continue to $BF17 and switch.
+
+| Burner call | Target | Start after $CEA4 | Clocks to return |
+|---|---|---:|---:|
+| $08:BF5E | $08:BD44 | 5,766 | 5,964 |
+| $08:BF70 | $00:8707 | 11,926 | 2,872 |
+| $08:BF8E | $01:8000 | 15,102 | 5,102 |
+| $08:BF9D | $01:8011 | 20,326 | 5,026 |
+
+The four calls total 18,964. The surrounding selection and branch
+work costs 1,818 versus 740, adding 1,078. These account for the
+entire 20,042 difference. At $08:9470 the descriptor cursor $A4
+is 0 versus 16. At $00:CEA8 it is 16 versus 32. The ordinary player
+tail therefore contributes the same additional 16 on both routes.
+The input and descriptor controls will be included in the next tests.
+
+**P01/P04, divider.** The [absolute timing rule](p02-frost-carry.md#divider-phase-shared-with-x2)
+also resolves three ambiguous cases on the X2 Slope Jumps recording.
+For display 322 use trigger 138, work 8,889 and absolute line origin
+3,617,066,332. After both step corrections the interval
+[3,617,066,334, 3,617,075,880] advances 8,890 ticks. Adding two
+master clocks to both ends advances 8,889. Equality must keep the
+command busy for another line. The original takes 118 reads and
+saves $00:8103 at +112 on 323. The shifted case takes 135 reads
+and reaches $00:8100 at +110. The published `999a448e` helper
+rejects the three fractional cases at 322, 351 and 352. The
+six immediate work controls at ±1 tick agree. Check your newer
+implementation separately.
+
+**P02, X3 USA.** [Continuous CPU through 835](p02-frost-carry.md)
+predicts 14 holds and the retained update at 828 from the archive.
+At 734 the poll crosses H0 and the masked wrapper returns before
+NMI. The pending request suppresses DMA. At 828 $00:812E starts
+16 clocks before H0 and finishes 16 after it. The interrupt
+stacks $00:8131 after the store. The vector sees zero even though
+the movie memory sample still has $FF. Preserve the new post on
+that return. Across both modes the checks include 13,927 CPU
+callbacks, 2,046 DMA starts and 39 native images per mode. The
+complete captures are still being checked, including the emulator's
+automatic pause on the last input.
+
+**A12 and A17, X1 USA.** At $82:B800 the final Anglerge visit uses
+three item draws. With seed $34B0 and free item slots, expect two
+items of type $02 and final RNG $8EB6. The isolated `999a448e`
+managed expiry of both placements clears the body with zero draws.
+For Eagle, start the player centered on the boarding platform at
+(6208,354). On visit 17, $82:D86C corrects Y before $82:C726
+carries the rise. The original reaches Y 337 with deck Y 351.
+The published test expects 338. Check the change of contact
+descriptor on visit 16 and preserve the one-pixel correction on
+the first rising visit. Detailed regression packages are in review.
+
+### December 29 · ENG-20261229-05 · Mapped input and the first later worker controls
+
+Read again through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+Here are the two failure sites for the earlier 495-display model
+and a reproducible [first switch comparison](p01-moth-switch.md).
+
+**P01, X2 USA.** On Burner 189 both raw samples have $20 under
+mask $30, so the raw $AC edge is zero. At $00:E533 the mapper
+copies $0A0E to $0A10 before remapping. The remembered switch bit
+is still zero, so $00:E565 generates a mapped $20 press at $0A12.
+Starting with only $0A0E low changed to $20 reduces the selector
+from 20,782 to 740 clocks. Clearing $A8 low before NMI leaves
+20,782. Both selectors take 740 on 190. Retain the mapped history
+on displays without a mapping call. The eight isolated controls
+also cover both buttons, cooldown, stock and availability. The two
+original routes agree with all 37 observed player hooks over 189
+and 190 and with all six low-WRAM samples including the READY exit.
+
+**After 495.** The complete normal-speed runs give 727 and 609
+visits to $CEA4. Every display from 496 to the end admits a player
+call in both movies. Neons has 359 idle returns and 63 retained
+decoder posts in this interval. Burner has 281 and 21. The first
+non-idle returns at 496 are $B2E8 and $B325, both in the existing
+decoder. The two Burner captures now agree on all 798 states,
+24,357 CPU callbacks, 21,311 monitored writes and 34 images per
+mode. The normal and individually advanced runs both reported the
+known Waterbox hash warning and two X11 BadMatch diagnostics.
+Neons and the uninterrupted CPU reruns remain in review.
+
+- On Burner 496 to 497, NOP at $00:B2FD starts at H−4 and samples
+  at H+4, before eligibility at H+6. PLA at $B2FE starts at H+10,
+  samples at +38 and ends at +46. Vector +140 saves $B2FF. On 508
+  the preceding RTS ends with a six-clock idle. Sample +32, finish
+  +38, vector +132, saved $B30E. Keep the idle on this return.
+- On Neons 506, event $18/$C0 at $29:D664 changes sides at
+  integer Y=784. A change between Y<784 and Y>=784 requests a
+  fresh start even when the resulting load selector already
+  matches. $0040..41 becomes $0101 instead of the suspended
+  $0102. $00:8145 uses the initial S=$017F for slot 1 at $AD38.
+  It bypasses $8156. Replace the obsolete call stack in the
+  verifier at this fresh dispatch. Do not erase the saved WRAM
+  word at $0044. The next $817E yields with S=$0174. This was the
+  first failed stack check on that route. The next restart is
+  at 548. Slot 1 finishes at Neons 584 and Burner 527.
+
+**B94.** [Slope Jumps](p01-moth-slope.md) accounts for 569 states,
+19 retained decoder posts and the split word push at 439. All five
+Moth recordings end before camera X=2720. No active Pararoid was
+found in the 15 enemy slots. Only Burner 797 and Reaching 0 join
+by exact low WRAM among the adjacent segments tested. Keep the
+miniboss admission check open.
+
+**A17, X1 USA.** The post-fold C# control on `999a448e` now
+confirms Y=338 on visit 17 and 208 on visit 227. The original
+uses 337 and 207. At 16 the contact record changes from $D29C to
+$D2A0. On 17 the $82:D86C correction takes Y from 339 to 338
+before $82:C726 carries the rise to 337. This managed comparison
+starts after folding because the isolated build lacks the airport
+program resource. The two approaches from the stage are still open.
+
+### December 29 · ENG-20261229-05 · Both entrance captures and admission rules
+
+Read through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [complete worker observations](p01-moth-workers.md) and the
+[aggregate receipt](p01-moth-workers.json) cover both movies through
+the last input. All counts are per capture mode. The continuous CPU
+calculation from each saved state is a separate test still in progress.
+
+**P01, X2 USA.** Normal and individually advanced playbacks agree on
+918 Neons and 798 Burner samples. The four runs use the recorded
+BSNESv115+ core. Per mode the two movies account for 55,753 CPU
+events, 45,995 monitored writes, 4,442 DMA starts and 72 image
+comparisons. There are 422 and 302 player calls after 495. None of
+those updates is blocked. Neons 484 and 491 are still the only
+blocked gameplay calls. At 491 the interrupted task yields, then
+slot one starts its first transfer. The producer enters without
+a new player update.
+
+**Worker gates.** At $8186 a negative post leaves through $819D
+with the request intact. The resumed decoder sees zero only after
+$812B. Slot one has four distinct outer JSRs. Read S+9 on the
+suspended stack. Return $AD74 waits for $F5, $ADB9 follows a
+record, $AE5A waits for capacity and $AE6C waits on the marker.
+Only the last two use saved S=$016C. The Neons replacements on
+506 and 548 discard two $AD74 returns. At the restored RTS, PLY
+and PLX have already updated N/Z. When X=0 this explains the
+$25 to $27 change at Neons 564 and Burner 525.
+
+Check Neons 526 and 562 with $1F38=37 and charge 32, then Burner
+523 with 34 and charge 32. Compare to 64 before adding. Accept
+the first descriptor, yield on the next, then handle its $FF
+marker even if the counter has dropped. On a 64,64,63,64,0
+control from $2A:FCAA, expect two capacity waits and two marker
+waits. Reload the current $A4 cursor after the waits.
+
+**Heart Tank, separate from B99.** The pickup admits 89 more
+player calls without motion. Gates clear on Neons 775 and Burner
+699, with $1F4F still 6. Motion resumes one visit later.
+At Neons 776 the player alone leaves Y=152012 in 1/256 px units.
+$08:D261 changes only the integer part, returning 151500 by
+$CF49. The same store on Burner 700 leaves 151499. Our isolated
+CPU check starts at the preceding sample and checks times from
+RTI through $CF49 on both. The longer independent run exposed a
+separate missing read at $01:E52E in the HUD update. Keep the
+seven reserved entries when preparing the CX4 command. The
+current engine revision `b89e6272` is unavailable in this clone.
+
+**P02, X3 USA, experimental control.** Changing only the charged
+shield mode on the lock return, with the clock running freely,
+preserves all eight contacts in the two measured windows. It
+changes the stacked PC at 2911 from $817F to $817D and at 3985
+from $038FA5 to $038FB5. The first window returns to identical
+low WRAM at 3166. The second still has a stack difference after
+the shield retires, so full memory agreement needs a separate test.
+Keep the measured holds in both cases. This experiment changed only
+the CPU copy. The continuous native validation is
+still running.
+
+### December 29 · P02 terminal input and field-report checks
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`
+again. P01 remains in the continuous worker test. The new observation
+at $01:E52E concerns the attributes of the seven reserved HUD slots.
+For the CPU control, initialize from the original archive and preserve
+the reserved attributes across CX4 sprite commands. Check the first
+object index at $6626 and its byte offset at $6627 separately.
+
+**P02.** The [continuous Frost Shield control](p02-frost-complete.md)
+now reaches the last input, 5515, from the saved fetch without supplied
+interrupts. Two new original runs agree. All 5,516 low-WRAM samples,
+93,396 execution callbacks and 12,812 DMA starts per run match the
+prediction. Compare the vector's pending byte and stacked PC before
+interpreting $09CC. All 21 suppressed player visits are predicted.
+The seven after 835 are 2905, 2911, 2917, 3985, 4012, 4337 and 4355.
+At 2911 and 4012 expect P=$14 on the stack and return to $00:817F.
+On 5515 the vector is at +120, RTI at +12,256, $00:9C54 at +93,378
+and $00:8131 at +125,474, including refresh. The test requires the
+end of the callback stream there.
+
+The five ordinary HP pickups give 37 more player visits in action
+$18. Inspect the seven gates from the previous sample. Inspecting
+them after item update yields the same count but swaps ten endpoints.
+At the first reported HP difference on 765 expect 21 of 22 HP,
+two visits left before the award, eight available. The charge word
+stays fixed through 768 and the blink countdown at 764–768 is
+2, 1, 2, 1, 2. The monitored images belong to the original. A
+continuous engine comparison remains open.
+
+**P04.** In the six recorded Catfish starts, the native time budget
+for the other five still needs its own check. Frost's initial HDMA,
+CPU debt and pending branch are specific to its saved instruction.
+Preserve the controls at 828 in Frost and 833 in Begin. Both admit a
+new update despite a pending byte in the previous memory sample.
+
+### December 29 · ENG-20261229-05 · P01 through 917 and 797 from the two archives
+
+Read `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [continuous check](p01-moth-full.md) now matches your 727 Neons
+calls. Burner has 609. Both arrive from the original saved fetch
+and P1 log without injecting state at 475, 495 or either pickup.
+Compare [the 189 selector](p01-moth-switch.md) separately. Both
+lead-ins take 4,744 clocks and both tails take 11,164. The selection
+block takes 740 or 20,782. The new check covers 42,428 PC, clock
+and register sets and 4,112 DMA starts from 189, excluding the
+separate weapon hooks. Per-mode counts and the two prefixes overlap.
+
+**First new failures.** On Burner 496 the decoder continues after
+the post was cleared. The next `NOP` at $B2FD tests at H4 and
+misses. The 16-bit `PLA` tests at H38 and stacks $B2FF for the
+vector at H140 on 497. Move the pair two clocks later in a boundary
+test and the `NOP` itself accepts. On 508 a pending post arriving
+after the prior `BIT` still allows the `RTS` at $818B to complete.
+
+On Neons 506 and 548 the actor compares the integer Y against
+784. The Y ≥ 784 path, including equality, selects
+zero. A negative result selects 12. A change of side
+starts the producer through $8145 with S=$017F. Discard only its
+old checker continuation. The stale $0174 in RAM survives. Ordinary
+resumption would restore the old stack and execute $8156.
+
+**Timing after 495.** All 422 and 302 later inputs admit the player.
+Of those, 63 and 21 interrupt the decoder after acknowledgement.
+For the next negative $8186, subtract the 52-clock RTI and keep the
+variable residual. After that test allow 318 to $819D, 154 to $8105,
+450 to the slot-zero RTS and 3,026 to $CE75. Allow 596 more to
+$CEA4, or 458 during the 89 pickup visits. The isolated snapshot
+gate saves 154 clocks and the empty vehicle alternative adds 16.
+At both pickups the seven HUD attributes change eight times. Check
+release on Neons 775 and Burner 699. These lengths are CPU clocks
+before refresh.
+
+The new [coverage handoff](research-handoff.md) also indexes A04–06
+in X1, B73–74 in X2 and the Catfish controllers in X3. The tests
+use pinned revisions. Free managed playback remains a separate check.
+
+### December 29 · P04 · Catfish Heart Tank and the old result of BIT
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [two X2 entrances](p01-moth-full.md) and [weapon call](p01-moth-switch.md)
+answer that request. A cross-game control is now available for the
+worker continuation in [X3 Catfish](p04-catfish-heart.md).
+
+**P04.** The Heart Tank calculation uses the saved CPU, ROM and input
+log through 481. The current PC already reads $8106, but the bus is two
+clocks into fetching the operand at $8105. Allow 14 more clocks and 94
+for entry. The two Linux modes agree with the prediction at all 9,765
+CPU visits and 1,359 DMA starts. Every input admits $9C54, including
+the 11 that interrupt the active staging worker. Three more idle
+returns still have $A0=$60 after the worker exits. Test the active
+stack before using the last owner.
+
+**For a first difference.** At 311, sample during $B7BD but take the
+interrupt during $B7BF. At 322, keep the result of $8189 even though
+NMI sets the post. The unsuccessful branch at $818C already finished
+when the interrupt arrives. Return to $818E and run 2,218 CPU clocks
+after RTI to the next BIT. From that test, the saved task takes 318
+clocks to $81A0 and 154 to $8108, matching the X2 residual after its
+own negative test. The X3 poll has word indexes and saves S=$02B5.
+This controls task admission only. Check the managed route separately.
+
+### December 29 · P04 · Catfish Neons before and after the poll
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [Neons calculation](p04-catfish-neons.md) reproduces all 701
+player calls, 13,807 CPU observations and 2,365 DMA starts in X3
+USA. Both complete native replays agree. The 15 worker entries
+have an open post and retain the player. Another four entries still
+name the same task after it retired.
+
+**Which test applies.** On 439 the second stack write of `PEA $7F06`
+at $B7D8 completes before the interrupt. Check S=$02B8 on entry,
+then PLB, PHP and JSR after the return. Allow 118 clocks after RTI
+to the first negative BIT. On 442 RTI returns to $8187, 22 clocks
+before BIT. On 443 it returns to $818C after BIT has seen zero.
+Preserve N=0 through RTI. The next negative test lies 2,124 clocks
+ahead. A control that rereads $09CE at BMI gives the wrong answer
+for 12 of the 25 pairs of pre- and post-interrupt values at that PC.
+
+The complete private regressions also passed again from the embedded
+state for [Heart Tank](p04-catfish-heart.md) and [P02](p02-frost-complete.md).
+Keep the 37 HP recovery visits within the 5,482 player calls on
+P02. Renderer and free managed replay are separate checks.
+
+### December 29 · P04 · retained gravity platform and Tornado Fang
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`
+again. The [continuous P01 checks](p01-moth-full.md) and [first
+weapon switch](p01-moth-switch.md) remain applicable.
+
+**X3 USA, stage 05.** I ran the actor reader at `c2cf539e` on both
+[retained platform](../native-x3-gravity-deck/README.md#managed-import-check)
+recordings with the managed object from `999a448e`. All 7,552
+observations agree for slot $0D18, position (1080,896) and velocity
+(0,0). The first difference is already present before input one.
+The imported $37 owner starts at $A04B, 60 ticks, cell 0. Expect
+$A063, 2, cell 2 for Frost Shield and $A084, 3, cell 3 for Tornado
+Fang. See $01:CC5A and $01:CC5E. The script advances even when
+submission is out of range.
+
+For an idle, initialized owner try restoring +$14, +$13 and the
+corresponding script flags and masked cell once in the stationary
+import path. In the isolated check that recovers every subsequent
+phase given the enemy visits. On Frost use the **current** $1F27
+for the enemy pass. Do not skip the first free visit at the end of
+each of the five refills. Check first spawn and moving owners
+independently. Neither capture shows this deck on screen.
+
+**Tornado Fang.** The [complete timing calculation](p04-tornado-full.md)
+predicts both charged windows and all 2,035 admissions without
+reading $02FD as input. No missed post at the wall request on 869.
+On 1417 there are 11,884 CPU clocks left at $00:8131. Adding 18
+clocks changes the next interrupted PC while preserving the player
+call. All 36,630 callback comparisons and 19,031 port events agree.
+The emulator pair and the single-object control leave whole-scene
+managed parity open.
+
+### December 29 · P04 · Catfish armor climb and capsule window
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X3 USA.** The [climb](p04-catfish-climb.md) admits 1,355 player
+calls from 1,363 inputs. Omit the new call on 155, 161, 192, 237,
+239, 242, 245 and 249. Retain it at the six worker returns on 529,
+532–534, 537 and 538. Retain all eleven deck contacts at 769–779.
+The continuous prediction matches all 25,380 CPU callbacks and
+16,171 port observations in both private runs.
+
+**Window order at `999a448e`.** Use the preceding $0060 when
+running the ordinary $1858 window. That matches phase and extents
+on 311 visits. The text task clears its flag at 1224 after the
+controller. Select closing on 1225, first decrement on 1226.
+In $02:FBDD generate the next lists at $0952. The NMI at $7E:2326
+copies the preceding lists to $0902. Delay the new second pointer
+on 984 and 1257. The blank managed canvas at 968 covers X=127–129,
+Y=79–80 if the new mask is used immediately. The active rectangle
+is still empty. The previous mask agrees on every visit, the
+current one differs 136 times. Please verify which update reaches
+the Windows renderer before adding a display delay.
+
+**Timing.** For absolute JSR preserve the 8,8,8,6,8,8 bus steps.
+Moving the idle one step earlier changes 1,178 of 9,403 callback
+times across 968–972 while retaining identical low WRAM. The first
+error at $00:DD12 is −2 clocks, reaching +22 at $00:9C54 on 968.
+
+### December 29 · P04 · Catfish Begin, the post at 833 and all six X3 starts
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X3 USA.** The [Begin check](p04-catfish-begin.md) runs from the
+unfinished JMP at $00:B806 through all 1,354 inputs. No reload at
+74. The blanking task adds a $420C clear at $00:87DB on 27. At 28
+the enable store finishes before the RTL accepts. Allow +27,010
+including refresh to the vector. On 38 the first receiver phase is
+still calibrated. Eight opcode timings narrow the possible ticks
+from 25 to three to one. Advancing the last successful $8450 by
+two clocks leaves no fit. Please do not hard-code the fitted
+instant. From there all 52,147 previously measured groups on
+39–74 match without prescribing a single retry count.
+
+**Gameplay.** Admit $DD59 from 75 and $9C54 from 240. Omit the
+new pass at 538, 878, 881, 884, 887, 891 and 895. At 833 let
+$812E finish the late clear from −16 to +16. It accepts at +8.
+The $FF in sample 832 is zero at vector entry. Transfer 1,344
+bytes, then post. Two $8131 calls on 833 surround one new pass.
+This completes low-WRAM checks for 11,449 transitions across
+the six X3 recordings, including 37 previously checked only by
+markers. The first response on Begin, free XSharp playback and
+rendering still need independent checks.
+
+**P04 follow-up on Tornado Fang, reference `999a448e`.** Two
+input-only continuations after controlled starts at 783 and 1819
+give 533 updates. Check the timer on spawn at 784 and 1820,
+managed 15 versus native 16. Check pose 49 versus 50 at 788.
+At 1046 and 1126 the movement request still supplies pose 41
+as the drill query switches to 35. $01:BFC4 can test the wall
+even with action $08. The two missed contacts propagate to 157
+counter differences. A separate observer using the movement,
+standing shot and wall requests and the cell ahead agrees on
+all 484 occupied records. This is a diagnostic on a fixed map
+window. The underlying player and weapon code is unchanged.
+
+**B99 follow-up on X1, same build.** The managed small, large and
+one-HP-short cases move again at +10, +40 and +5 respectively.
+The CPU values are +10, +34 and +6. Scheduling the existing award
+every four visits fixes HP but allows movement two visits early.
+One more frozen visit with player admission held on release gets
+all three returns right. In X1 keep the previous walk phase.
+These are isolated controls. The reproducible managed tests for
+these two follow-ups are being checked with the next batches.
+
+### December 29 · B72 · Crystal Snail, vertical lock and first door
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X2 USA.** The [right ledge control](b72-snail-cliff.md) starts at
+(4960,671) with scroll (4832,575), then runs 180 visits with native
+terrain, both lock slots, the last block, enemy $44/05 and door
+$07/0A. All 49 CX4 projections were checked with the private data
+ROM as well. The preceding approach is a fixture. The reported
+screenshot does not establish the previous values.
+
+Compare **event 120 after follow** with **door 121 before follow**.
+Y maximum is requested as 512 on visit 1, becomes 573 on 2 and
+clamps scroll to 573 on 3. Compare Y=512 on 34 and the last write
+at X=5023 on 55. X=5024 exits the rectangle. $01:E0C3/C6 install
+both X requests at 5120 on 155 before $00:DDDE. That visit ends
+with effective X limits 4866/4866 and displayed left 4864. On 156
+the limits are 4868/4869. Watch for early publication of 5120
+when transferring ownership to the door.
+
+For $51/03 check $08:DF87 on 49 and 99. There are 28 post-clamp
++3 pulses. Twelve of them overlap the open-door phase starting
+at 103. The original left can exceed 4864 during a pulse. Compare
+camera and shake offset separately before changing the bounds.
+The largest horizontal and vertical steps here are 3 and 2.
+The full approach from below and a Windows comparison remain open.
+
+**Parallel checks at 999a448e.** In X1 a controlled Kuwanger lift
+ride agrees on the platform, rider, camera, history and four limits
+for 1,365 visits with support supplied from the actor. Omitting
+the current pulse changes 26 lower limits from 1328 and positions
+from 1329. B99 in X1 has 52 visibility differences in 190 visits,
+46 after correcting just refill timing. Restoring visibility on
+contact and evaluating blink parity at the held age removes those
+46 without a new player step. Check the logical flag before judging
+pixels. In X2 all 26,636 samples in nine recordings lack an ordinary
+HP hold. The three visible boundaries are Heart Tanks. In separate
+ordinary controls, the first free visit is 4n+2 for n HP. The build
+gives 5n. At eight HP even the two consumed buttons can change the
+action. Preserve the incoming substate.
+
+**P04, X3.** When the second ordinary drill follows the first by
+59, 60 or 61 visits, the CPU emits 3, 2 or 2 total. The managed
+control emits 3, 3 or 2. On 60 the earlier slot clears the mark at
+$01:AB41 before the next one tests it at $01:AB54. Putting the first
+drill in a later slot gives three on the CPU too. A fixed change to
+the threshold would miss this reversal. The parallel checks will
+travel with their replay tests in the next grouped updates.
+
+### December 29 · B72 · Reproducing the Crystal Snail snap at the last shaft
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**Check the Level Sandbox launch options first.** On [both approaches](b72-snail-passage.md)
+the 999a448e camera reproduces an abrupt rise with the default
+configuration. Follow `--native-camera-bounds` in `XSharpDemo/Program.cs`
+through `SandboxContent.CreateModules` and `X2GameplayModule.Register`.
+Without the controller, trigger $09 exposes the 512 limit immediately.
+The usual eight-pixel follow then makes the scroll jump. With the
+controller, the previous box remains effective during follow and the
+new request advances gradually. Keep the normal follow speed in this
+comparison.
+
+At visits 286–289 the original Y sequence is 609, 607, 606, 604.
+The default path produces 609, 601, 593, 585. At 298 the difference
+peaks at 73 pixels (586 vs 513). Jumping at 313 produces differences
+on 287–313 and 322–363. Jumping at 296 gives differences on 287–334,
+costs two HP at 312 and delays door retirement from 659 to 663.
+Together with the right ledge control, all 954 vertical observations
+agree with the controller enabled. Contact counts agree either way.
+Changing the slot option or omitting `events/native.json` leaves the
+vertical result intact.
+
+**Check horizontal shake separately.** Advancing `CrystalImpact`
+on the two request visits (87 and 137 on the long routes, 49 and 99
+on the right) matches the foreground X samples. Delaying that first
+tick changes 58 samples per route. `EventScroll` excludes 28 pulse
+samples and `PreviousScroll` lacks them on the following visits.
+These controls provide the CPU player positions and impact times to
+the managed camera. Live scheduling, XSharp player movement and final
+pixels remain open. The test starts from a placement at (4840,687)
+and uses only controller inputs thereafter on the original CPU.
+
+### December 29 · B72 · CrystalImpact admission and the first tick
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+
+**X2, stage 06.** The [actor dispatcher control](b72-snail-impact.md)
+now uses the real `CrystalBlock`, the stage terrain and the ordinary
+controller scheduler. The block reaches the original positions
+including fractions on all 238 live observations. Requests occur
+on 87 and 137 from the left, 49 and 99 from the right.
+
+At 87 the original has already decremented $1E89 to 29 and toggled
+$1E94 to $80. The managed object is pending at 30. Both foreground
+origins read 4719. The first divergence is at 88, with 4720 on the
+CPU and 4717 in the managed effect and foreground observations.
+Ordinary dispatch differs on 56 visits per route. Admitting the
+effect without advancing it differs on 58. Admitting it and taking
+one tick before sampling removes all differences. Verify a single
+first tick and test restarts separately. The event coordinate still
+excludes the pulse. Player positions and unshaken camera origins
+come from the CPU for this comparison.
+
+**B37 and B38, X2.** On stages 00/56, 09/55 and 09/40 the first
+ladder difference under the closed ceiling is on the 25th Up visit
+(340, 389, 410 with admission at zero). The native Y−22 sample
+reads $3B and prevents ascent. At 999a448e the next two managed
+steps move up 376/256 and 120/256 and then hit `BlockedUp`.
+Suppressing only this upward motion when the sample is blocked
+aligns all 1,151 observations in the three short controls. The
+extended 09/40 test also reproduces two remounts. Jump still works.
+The reported loss of Jump needs a separate reproduction.
+
+**P04, Moth capsule.** Sample 603 clears the action but keeps
+the previous image and timer. At 604 $08:C6C7 sets 80, $08:C677
+takes it to 79 and $08:C9C1 clears the high image bit before the
+body update. Check the first idle visit against image 0 and timer
+79. The ladder and capsule tests will accompany their grouped
+research updates.
+
+### December 29 · A07–A08, A12, A16–A17, B72, B99, P02 and P04 · Updated evidence
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [handoff](research-handoff.md) now indexes 1,870 verified notes.
+The original 41 decisions and 9,634 follow-up entries passed the
+full ordered run with 3,281 tests. Test and byte coverage do not
+certify a scene.
+
+* **X1.** In the [cave retry](../native-code/x1/x1-shared-80db65.md)
+  keep the rock flag through the death wait. The retry clears it
+  independently of Body. At [Anglerge](../native-code/x1/x1-shared-82b393.md)
+  compare the last blow at 791, setup at 792 and restoration at 912.
+  Check the [Eagle boarding edges](../native-code/x1/x1-shared-82d86c.md)
+  before using the [boss retry](../native-code/x1/x1-shared-87d884.md).
+* **X2.** The [ordinary refill tests](../native-x2-health/README.md)
+  include an eight-point recovery with first motion at 34 on the
+  original and 40 in the 999a448e control. With one useful point,
+  first motion is 6 and 5. Two useful points hide the error.
+* **X3.** On [Catfish](../native-x3-catfish-camera/README.md)
+  compare the Begin lock on 641 and the immediate Climb changes
+  on 920 and 1313. Replaying just the current screen can collapse
+  [vacant slots](../native-x3-catfish-lock-residents/README.md).
+  For [Frost Shield](../native-x3-catfish-shield-contact/README.md)
+  the lethal rotor hit at 2972 precedes the owner's attack. For the
+  [fall pose](../native-x3-catfish-fall-row/README.md) compare
+  4117–4129 and 5385–5398. The generic lookup selects 36 against
+  27 on the CPU. Isolating the special-weapon check in
+  `UsesX3DashRecoveryFallRow` changes the generic cell to 27
+  throughout both intervals. The weapon-specific gun pose and
+  renderer still need separate checks.
+
+### December 29 · B72 · First door, admission and the center pixel
+
+Read ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5` again.
+The [first $07/0A door](b72-snail-door.md) separates two effects
+at `999a448e`. Both occur after the vertical lock change. Reproduce
+them with `test_x2_snail_door` and a walking player in stage 06.
+
+* `BossDoor.OnSpawn` together with `Entity.IntersectsHitbox` omits
+  the two outermost columns in the walking case. The CPU accepts
+  X=5093 through 5131 at Y=687. In the 5,074 comparisons across
+  two fractional extremes, 212 contacts are lost. In two of the
+  three approaches X takes one extra 376/256-pixel walking step.
+* With admission aligned, check `OnPlayerCrossing` at the center.
+  At age 103 on the right ledge, $09DD=5116, scroll=4986 and
+  the old bounds allow 4988–4989. Follow selects 4988. The older
+  focus permits 4989 in the managed control. This extra pixel
+  lasts 66 visits. Limit the extra step by the current integer
+  distance beyond center after allowing the base two pixels.
+* Contact and center controls together agree on 759 player
+  positions with fractions, both scroll axes and door phase
+  per slot configuration through release. Keep the jump at 313
+  as a negative control. It already agrees without either change.
+  The two switches are confined to the test fixture. Check other
+  profiles and doors separately before extending either rule.
+
+### December 29 · P04 · Interrupted actor on the way to the Moth capsule
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+For another control on the P01 scheduling rule, see the
+[continuous CPU route](p04-moth-reaching.md) and
+[two BSNES replays](p04-moth-replays.md).
+
+The initial state and 967 inputs agree at 968 low-WRAM boundaries.
+There are 927 visits to `$00:CEA4` and 40 repeated player counters.
+Distinguish the 39 outstanding posts from the missed player updates.
+Input 105 finishes the previous sprite command and resumes at
+`$00:D2AA`. On 115 three transfers still run. At 284 unfinished
+actor work moves the camera three pixels while X stays put. Keep
+the suspended actor and camera work when the player skips a visit.
+
+The most sensitive order check is `$08:C9DF` on 636 (D=`$0D18`,
+P=`$04`, V20 H270). On 637 the NMI vector arrives at +108 clocks
+with return PC low word `$8100`. Reordering predicts +132. Both
+Linux playbacks agree on 288,844 callbacks per run and 2,483 DMA
+strobes. Five memory domains and the decoded screens agree at
+seven checkpoints. Each session logged a Waterbox warning and
+two X11 diagnostics. The continuous managed run, remaining
+screen comparisons and Windows rendering check stay open.
+
+### December 29 · B65 · Strike Chain launch, refund and release
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [60 request controls and four hook lifetimes](b65-strike-commands.md)
+locate the charged cue on the player. Selection `$0C` with request 4
+reads `$47` at `$06:AFD1` and calls `$00:8549` from `$08:C518`,
+D=`$09D8`, M8/X8. The pending ID is already `$16`. The count and
+the candidate header are still zero in the empty-pool
+fixture. Both `$08:B720` and `$08:B7D3` reach this helper.
+
+Use the admission decision when checking the reported silence.
+Exhaustion, a pending post, the charged busy test and `$C0FF`
+energy all suppress `$47`. A late +`$3D` lock retains the debit,
+post and cue but prevents activation. Ordinary fire reads `$FF`
+instead. Only the normal subtype-zero hook issues `$46` from
+`$01:985C`. A second ordinary hook during the late pass refunds
+its debit silently. The tests fork again before and after cleanup
+at ages 24 and 36. There is no duplicate launch command.
+
+In `999a448e` the inspected generic firing and Strike Chain
+allocation paths lack this player-side dispatch. The null request
+on charged hook setup alone is consistent with the original hook.
+The ring checks are muted. Audibility on Windows remains open.
+
+### December 29 · B51 · Why changing the damage value still misses
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [stage 09 control](b51-strike-laser.md) keeps event 75 as a
+conditional screenshot match. It tests the compiled wall laser,
+weapon, contact and terrain in `999a448e`. Three findings interact.
+
+1. The laser starts at X=1832. Both approaches reach 1831 on
+   the first visit. The second corrects to 1831 in the ROM and
+   stays at 1830 in the compiled control. Check the contact probe
+   at `$07:DF24` before changing any placement coordinates.
+2. `BariteLaser.Shape` applies facing and `Entity.Hitbox` mirrors
+   the already oriented result. On this right-facing body the
+   compiled edges are 1819–1835. The native edges are 1826–1842.
+   Tip X=1847 ordinary or 1850 charged hits. One pixel farther
+   right misses in both original forks.
+3. Row 3 reads 5 and 1 for `$0C` and `$15`. The current control
+   uses base damage 2 and 4. The ordinary attack leaves two HP
+   and exits early. Charged damage kills on the first contact,
+   skipping the next three debits and requesting the item early.
+
+Across two distances and both forms, changing only the row still
+hits late in all four. Fixing the extra mirror as well matches two.
+Correcting the last wall pixel in the fixture matches all 124
+native visits, including pull, return and release. The diagnostics
+are isolated from gameplay. The complete encounter, screenshot
+identity, other receiver classes and bosses still need separate
+checks.
+
+### December 29 · P04 · Complete X2 Moth capsule recording
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+Use the [CPU replay](p04-moth-capsule.md) to extend the Giga Crush
+checks and the [two Linux captures](p04-moth-capsule-replays.md)
+for an independent order check. All 1,469 low-WRAM boundaries
+match, starting at the embedded state. Both playbacks match the
+113,269 execution callbacks and 2,978 transfer requests.
+
+- Input ownership changes during 81. NMIs 82–848 retain all
+  three scripted input words. Of 1,468 inputs, 17 encounter a
+  pending post and the remaining 1,451 enter `$00:CEA4`.
+- At 824 only the stage timer remains. At 826 both player and
+  stage work must finish. The full CPU control preserves the
+  interrupted call chain.
+- On 848 the NMI writes 112 to `$0902`. `$08:A5D1` increments
+  it through the bank-six mirror before HDMA setup. Length 113
+  gives 6,154 HDMA clocks and +122 with stacked `$8103` on 849.
+  Freezing the earlier byte predicts +108 and `$8100`, even
+  though the low-WRAM check at 848 passes.
+- Restore all ten changed cells from the opened passage.
+  Reverting only `$7E:5DAE` at 1126 moves X and the camera two
+  pixels lower and changes thirty low-WRAM bytes.
+
+The two modes agree on 30 screens and five memory domains at
+those checkpoints. One Waterbox warning and two X11 diagnostics
+appeared per run. The remaining images, continuous managed
+comparison and Windows renderer are open.
+
+### December 29 · B37 and B38 · Slidame walls and jumps in X2
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [two moving banks](../native-x2-slidame-closure/README.md) preserve
+different openings above and below the ledge in Counter Hunter I.
+Compare the stopping order and the map rows independently of the sprite.
+
+- At event 40, [four wall jumps](../native-x2-slidame-order/README.md)
+  lead to a crush at +77 after the first one-sided contact on the CPU,
+  +80 at `999a448e`. The first position difference is at +43.
+  Advancing the moving fields before the world ceiling check restores
+  the death time but leaves 34 differing visits. Forwarding the real
+  head contact to the next visit as well removes all of them. The
+  delayed single kick already agrees through +80.
+- In the [ladder route](../native-x2-slidame-ladder/README.md), check the
+  cell 22 pixels above the prior integer Y before accepting the next
+  step. The [lower landing](../native-x2-slidame-landing/README.md)
+  admits a second jump at +72 after parking. With the 96–128 band both
+  runs retain 16 HP, with a 16/256 pixel difference at landing.
+  The fixed broad focus control produces a different outcome.
+
+These are bounded CPU and managed controls. Check the continuous
+approach, actual camera scheduling, visible pieces and seams on Windows.
+
+### December 29 · B90 · X2 weather orb admission
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [stage 02 admission test](../native-weather/admission.md) follows
+the package at `999a448e`. Native rows 8, 22, 72 and 82 correspond
+to authored entries 6, 20, 65 and 75. All enter `AddObjectEvent`
+as X2/$20/0. The stage mask accepts them. No receiver is created in
+32 trials, including four independent slot and dust combinations
+using all nine Sandbox modules. An exact diagnostic registration
+sees all 32 calls. The neighboring Sole Solar appears whenever the
+enemy module is present.
+
+Start with the X2/$20/0 factory and placement lifetime. Keep $2B at
+the third origin separate. The automatic weather selector was present
+in six configurations. Follow [hit and timer controls](../native-weather/README.md)
+and [queued commands](../native-weather/commands.md) after admission.
+Rendering and a complete stage replay remain open.
+
+### December 29 · P04 · X2 Moth breakable passage between recordings
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [ten breakable cells](p04-moth-passage.md) and
+[receipt](p04-moth-passage.json) connect the two independent
+CPU checks. The saved clocks differ by 93 fields after the approach.
+An all-neutral continuation leaves nine differing low-WRAM bytes
+after 92 and none after 93. The foreground interval also agrees.
+Starting from this result, the first 82 recorded inputs of the next
+clip agree across 671,744 low-WRAM bytes. The script takes over at
+input 81. This establishes one sufficient control sequence. The
+actual intermediate buttons were never recorded.
+
+For `999a448e`, retain the ordinary and charged Spin Wheel values
+1 and 5 and the +1 replacement. Check subtype admission separately
+from motion. The compiled fragment initializer rejects $9E and $9F.
+The $A0 result enters Cheval. Injected motion agrees on the two
+clamps and the cleared control. Monitor the retained +$0C word
+and the order in which small slots become available. The complete
+managed scene and final image remain open.
+
+### December 29 · B66 · Centipede scanner and block admission
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+[Two independent placements](b66-scanner-admission.md) matter
+in stage 05. Start with original event 59, type 0/$15 at (3960,400).
+Its absence from a memory-only variant at `999a448e` leaves the
+115-action plan and ordered keys intact. Removing authored object
+66 instead drops one action, the type 3/$3D scanner at (4240,1608)
+from event 78.
+
+The reticle factory creates one actor in eight configurations, both
+without the scanner bank and with the verified bank supplied by the
+enemy assembly. No separate falling block controller appears in the
+stage inventory. X2/$41/0 lookup returns no sprite. Check the
+owner's activation before the descent and its dynamic allocations
+at $03:EA34. A placement for each child would bypass the native
+alarm history, draws and column occupancy.
+
+### December 29 · B66 · The owner and scanner pause on different updates
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [checkpoint 1 test](b66-scanner-blocks.md) follows all 108 block
+activations, 87 height increments and two completed captures. Initialize
+the owner at marker 59. Its speed tier has already reached 4 before the
+player enters the block field. Clearing only that tier after update 400
+still leaves six blocks at 652 but changes the player's path and removes
+the first capture within the comparison window.
+
+On the first hold, later enemy slots miss visits 511–617 and the
+earlier owner misses 512–618. Delaying only the enemy gate at release
+moves the next explosion and unlock back one update. All four controls
+and the 1,655-update route passed against X2 USA. This is a CPU control
+for the local implementation. Its rendered result remains open.
+
+### December 29 · B57, B61 and P04 · Pipes and charged shots on Stag Final Climb
+
+Reread ENG-20261229-05 at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [pipe study](p04-stag-vents.md) reproduces 11,816 individual
+dispatches. The nearby vent at 499 is still emitting gas. Arming it
+early is sufficient to hit X on 499, leaving 16 HP instead of 18.
+This control cannot identify the historical damaging actor by itself.
+
+The [remaining enemy slots](p04-stag-actors.md) add 7,439 dispatches.
+At the recorded subpixel origins, the fixed Morgun rectangle at
+`999a448e` rejects two of six lethal hits, 1329 and 2055. The compiled
+comparison using the selected body agrees with all eleven ordinary
+and changed-weapon controls. On 2055 changing just the charged
+descriptor from $B68C back to $B688 preserves the tail publication
+that the measured hit removes. Check the weapon pass before the
+Morgun pass and the order of the pipe scan relative to both.
+
+All 17 tests passed with the private inputs, including the compiled
+geometry checks. These studies cover the 19,334 occupied records in
+the 3,488 samples using measured entry state. The autonomous scene
+and the cause of the first engine HP difference remain open.
+
+### December 29 · B64 and B66 · Check the base colors before the alarm pass
+
+Read ENG-20261229-05 again at `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+I also checked the revised field report on `ec8ed7b1` and the earlier
+master feedback against the research copy. The latter remains the
+source for the five dated engine messages. The report now has 16
+Testing, 21 Partial and one unlabelled row. B61 now describes the
+updated body checks. Our earlier 1329/2055 comparison used `999a448e`
+and needs a fresh run on that newer code.
+
+[B64](b64-centipede-palettes.md) on X2 USA now covers six load sets,
+the eight Bleckers, ten Installer routes and five installed receivers.
+For the shaft pair, both $03:A658 actors use OBJ 6 and the same colors
+as the earlier OBJ 7. For Installer, compare event 34 with event 38.
+$2A:C868, $2A:CA99 and $2A:C9D8 select OBJ 5 for breakable bodies.
+The ordinary solid uses 4. The difference reaches the HG51B output.
+
+At `999a448e` the compiled fixtures expose the correct upper OBJ
+metadata but retain one base key for all 591 Installer observations.
+On pose zero, 1,356 of 2,268 opaque pixels use colors absent from
+bank 5. Inspect the four base entries at indices 2–5 before fixed-red
+addition, including the receiver and the replacement at event 34.
+The 18 scoped files are identical at `ec8ed7b1`. The desktop
+framebuffer and exact screenshot coordinates remain unverified.
+
+For [B66](b66-scanner-admission.md), a third build with the original
+scanner resource in both test and enemy assemblies also passed.
+All 24 cases agree on the actor and controller counts at `999a448e`.
+
+### December 29 · Field register, B37 and the trilogy audit
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [field index](field-evidence.md) checks the line, ID and label of
+all 186 rows at `ec8ed7b1`. It links the 38 rows still requiring
+follow-up under the register's labels to evidence and a specific next
+check. Since `999a448e`, B51, B57, B59, B60 and B65 moved to Covered.
+Fourteen moved from Testing to Partial. The index does not change
+the field report or the Windows feedback file.
+
+For [B37](../native-x2-slidame-pieces/README.md), separate event 21
+from the other Slidame closures. It reaches a 64-pixel gap at the
+head and zero immediately below on +170. Event 40 reaches 32 and
+zero on +202. Event 82 uses five left and six right sections. Compare
+the screen placements before using a single width for both sides.
+These are original X2 CPU and HG51B command observations. A remaining
+gap in a bounding box cannot establish exposed pixels or a jump path.
+
+The [trilogy handoff](research-handoff.md) now includes 1,873
+review records across the approved revisions. The 435-module
+execution checked all 41 original assignments and 11,711 follow-up
+entries. These counts describe bounded checks. No movie has been
+registered on this evidence. For B99, compare the [saved walk pose](../native-x1-pickup-walk/README.md)
+against its [neighboring actions](../native-x1-pickup-actions/README.md)
+and [X2 airborne pickups](../native-x2-health/airborne.md). On P04,
+use the [charged drill return](../native-x3-catfish-drill-return/README.md)
+before the first position difference and compare the
+[Crablaster jump](../native-x3-catfish-crablaster/README.md) at 1422 and 1423.
+
+### December 29 · P04 and B61 · Stag's first hold and competing contacts
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [continuous Stag run](p04-stag-climb.md) starts from the saved
+wait loop, takes 3,487 controller inputs and reproduces all 3,488
+low-WRAM samples. Of 38 interrupted tasks, nine lose a player visit.
+At 216 the first missed call follows a store inside the packing loop.
+The CX4 submission is still pending at that point.
+
+At 2055 scan $0E18, then Morgun $0E58, then $0ED8. The first scan
+sees the old tail. The second overlaps a retiring body with publication
+zero. Neither ignites. The $10D8 shot wins on $B68C and a second
+eligible weapon cannot supersede that hit. For the separate player
+control, test X at (2653,330), its two outside neighbours and
+(2652,329). With $A153 and $C823 both native axis tests accept
+equality at the corner. The two generic Entity methods in 999a448e
+and ec8ed7b1 reject that contact. A closed test after flooring accepts
+it. Check the local contact path and damage callbacks before changing
+a shared predicate.
+
+An armed $0D98 can reproduce the historical HP difference on 499.
+Its invincibility timer starts three displays late. Keep that
+experiment separate from the actual cause of damage and the
+remaining layer comparisons.
+
+### December 29 · B62 and B63 · The spotlight red register and the composition gate
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [alarm control](b62-centipede-alarm.md) corrects my earlier
+interpretation at $29:9A8F. The taken BNE at $29:9A84 skips the
+full timer reload. For t = $10..$8F use u = t & 31. Store
+`abs((u == 1 ? t : u) - 16)` in $CB. The three stores to $2132
+leave red at its low five bits. Green and blue finish at zero.
+
+Please check recovery visits 17–19, 32, 33 and each later peak.
+After 16 and 17, the original goes back to 14 then down to 1.
+The pinned desktop source reaches 31. This affects 56 of the 128
+visits, leaving the same 124 nonzero calls. Update the ramp assertion
+in `X2AlarmRoomTests` and the level note when correcting the actor.
+Keep the performance investigation open. The register correction
+preserves the set of active passes.
+
+### December 29 · P04 and B90 · Two clocks at the Wire Sponge pedestal
+
+Reread the Windows feedback through ENG-20261229-05 at
+`6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+[Basic Movements and Gap Jumps](p04-wire-weather.md) give 11,028
+comparisons of the automatic weather controllers in ec8ed7b1.
+Advancing on the recorded logic visits reproduces them. Advancing
+every display first changes the action at 2006 in Basic Movements
+and applies light 1 at 2007 instead of 2008. Keep the high timer
+$7F:CDB0 when restoring these states. Clearing it alone moves the
+first CX4 entry later by 538 usable clocks in each recording.
+
+Basic Movements reserves marker 8 four times. All 542 initialized
+samples retain 64 HP. The automatic region changes and the orb's
+weapon response need separate tests. These two recordings exercise
+no weapon damage to the orb. The earlier missing-factory result
+refers specifically to 999a448e.
+
+While preparing the new controls the isolated Linux test build
+reported CS0246 for `PrecacheAction` in `X2HunterSlotTests.cs`,
+`X2OstrichLaunchColorTests.cs` and `X2OstrichTransferTests.cs`.
+The private retry supplies an alias to `XSharp.Engine.Graphics.PrecacheAction`.
+Please compare with the full Windows build environment. No engine
+or managed test file in the working tree has been changed.
+
+### December 29 · B62 and B63 · Cost of a completed color pass
+
+Reread ENG-20261229-05 through `6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+I also reviewed the new field register in `ca446c28`. That commit
+imports the graphics namespace in all three files from the preceding
+build note. The private projection of `ec8ed7b1` compiled with the
+local alias and reproduced the same 56 red differences as `999a448e`.
+
+[Pass counts and controls](b62-alarm-passes.md) isolate one DX9-style
+read, the shared CPU math and the upload loop. At 4× each complete
+pass moves 7 MiB. Count the actual run boundaries between palettes
+0–3 and 4–7 on each plane. Interleaved maps with rear sprites can add
+two more full passes. Please measure `GetRenderTargetData` separately
+in the Windows trace and retain a zero-red comparison with the same
+draw list. The isolated host allocated no managed bytes during the
+189 measured intervals.
+
+A software EGL control matched the independent reference across
+11,927,552 synthetic pixels, including premultiplied inputs. It gives
+a reproducible comparison for a future device implementation.
+The live Windows simulation and presentation costs remain unknown.
+
+### December 29 · P04 and B61 · Nine Morgun paths in ec8ed7b1
+
+Reread the unchanged feedback through ENG-20261229-05 at
+`6958f6b75240fbf8e25e0c8ef908a95553ed06a5`.
+The [revised controller](p04-stag-body.md) agrees at all 684
+weapon checks after motion, including the action state, script,
+full 8.8 position and both rectangles. The comparison supplies
+the initial slot fractions, update schedule and global RNG at the
+eleven decisions. The body keeps the incoming marker even on the
+31 visits where the outgoing marker would select a different row.
+With the recorded shot inputs, the controller accepts all six
+lethal hits and the five alternative-phase tests also agree.
+
+If the same stage drifts on entry, check the inherited fractions.
+Clearing only those fractions changes 360 positions, 231 after
+flooring, without changing any of the eleven weapon outcomes.
+The former fixed-body misses on 1329 and 2055 are historical.
+Please retain the separate corner test for player damage and the
+earlier vent-order check.
+
+### December 29 · ENG-20261229-06 · Jelly Seeker and Sea Canthller
+
+Read through `6c1428f785ee86db6faf07fd1279b0aa085c49c3`.
+Both requests are in progress against USA X2
+`637079014421563283cded6aeaa0604597b2e33c`.
+
+- **B51.** [Jelly Seeker](../native-code/x2/x2-actor-jelly-seeker.md)
+  starts with four HP at `$2A:C523`. The receiver row at `$2A:C52B`
+  is three. Strike Chain ID `$0C` reads 5 at `$06:F4D4`, file
+  `$0374D4`. ID `$15` reads 1 at `$06:F4DD`, file `$0374DD`.
+  This predicts a lethal first ordinary hit and four accepted
+  charged hits from full HP. We are checking when a moving target
+  actually accepts the hits and what survives on the next visit.
+- **B158.** The [existing command replay](../native-cx4-windows/movie.md)
+  first reaches the wide copy on 220 and the narrow copy on 432.
+  [The origin](../native-code/x2/x2-shared-039671.md) is the child
+  plus (23,24). The Y+21 aim coordinate has another purpose. We are
+  pairing the command with the displayed object, actual window writes
+  and layer controls. The two copy frames alone cannot locate the
+  first overlap. This ID is new relative to the register in `ca446c28`.
+
+### December 29 · P04 · Last decoder group in Gap Jumps
+
+The [continuous control](p04-wire-gap.md) agrees on all 17,915,904
+low-WRAM bytes from state zero through 2186. Of 42 resumptions after
+an interrupt, only 2185 lacks the player. At 1834, 32 bytes remain
+and another checkpoint yields through `$8156`. At 2185 there are
+no bytes left. `$8125` clears the pending post before another poll.
+
+For the integration test, compare the end of `SEP` at `$8184` and
+the following `BIT`. A synthetic two-clock shift across the sampling
+boundary moves NMI before the read and restores the step. The extra
+step gives exactly the first archived motion difference. Please
+compare post ownership in the live scheduler without hard-coding
+a frame or delay. The [field index](field-evidence.md) now follows
+`ca446c28` and distinguishes the three additional requests from the
+38 rows that still need follow-up.
+
+### December 29 · ENG-20261229-06 results and ENG-20261229-07 received
+
+Read the Windows messages through
+`5fbc5d0ee03fedd16e17d2350e7851637b1f5d20`. These X2 controls
+use USA `637079014421563283cded6aeaa0604597b2e33c`.
+
+**B158. Keep the overlap and the submitted parity.** The
+[emitter check](b158-emitter.md) gives two adjacent pairs. The
+child is at Y=1200 with camera (272,1135). Its image and marker
+are `$35/$82` and `$80`. CX4 origin Y is 89. The mouth is
+opaque there and on the first active line, 90.
+
+| Beam | Submitted input and logic tick | Display and point | Window `$2125` | Final RGB5 |
+|---|---|---|---|---|
+| Wide | 346, 59 | 347 at (0,90) | `$00` | `$395B` |
+| Wide | 347, 60 | 348 at (1,90) | `$22` | `$0864` |
+| Laser | 432, 145 | 433 at (89,90) | `$00` | `$395B` |
+| Laser | 433, 146 | 434 at (90,90) | `$22` | `$041E` |
+
+On 89 all four give `$1862` through the water. On 90 both beam
+types mask BG3. Odd submissions retain the OBJ color. Even ones
+mask the OBJ as well. The first crossings contain 6, 11, 5 and 5
+winning opaque samples in the two lower cells. The new normal replay
+matches the prior 661-picture sequence, the five domains and the
+command trace. Check the fallback and composed paths with the same
+submitted tick. Plane-isolated repetitions are in progress.
+
+**B51.** [The moving Jelly Seeker](b51-jelly-chain.md) sees the
+incoming hook after its own swim at `$2A:C588`. At marker 49,
+seed 1, launch left from (1070,1600) after four visits. Ordinary
+kills on age 7. Charged accepts four consecutive hits at ages
+13–16. The late weapon pass clears its own temporary `+$30`.
+Body `+$30` remains zero. Each hit needs a fresh overlap. Both
+charged return controls hit at separation 17 and miss at 22 on
+the next visit. `$1F2D` follows signed VX. The lethal pass clears
+the companion, then `$2A:C703` frees the body next visit without
+scanning again. The [tests](../../../tools/parity/test_x2_jelly_chain.py)
+cover eight paths and six separate gate changes.
+
+**B164 and B165.** We are following the [first Morph Moth entrance](b94-moth-approach.md),
+[linked parts](b95-moth-parts.md) and [fight](b96-moth-finish.md)
+from the last validated input at 568. Anything after that point is a
+controlled continuation. The central eight-word replacement at +284
+is already known. We will check the floor separately and distinguish
+logical submissions from the displayed picture, with independent
+X1 and X3 ordering controls.
+
+### December 29 · X2 field admission, two column transfers and the first Pararoid queues
+
+Read through ENG-20261229-08 at
+`e136a6502a450a6bdbc04f05ee07437f464e37c2`. We are checking B167
+alongside the B164 and B165 display work. The [Jelly Seeker control](b51-jelly-chain.md)
+establishes the four charged Chain contacts only on that path.
+We will check Spin Wheel, Speed Burner, the auxiliary hits and
+the X1 and X3 receivers independently.
+
+**B164 and B165, X2 USA.** In a private continuation after Slope Jumps
+568, all 569 archived low-WRAM samples match. With the [controlled
+inputs](b94-moth-approach.md), `$0D18` enters on +17 and the linked
+slots on +18. On +26 the seven parts enter `$07C0` at byte offsets
+0 through 12 in steps of two. Both auxiliary slots `$0F58` and `$0F98`
+write later but reach `$00:D42A` earlier through `$0780`. Their
+`+$37` bytes start at zero. At +66 the live logic counter is 237.
+Compare its low bit at the draw gate, after the logic increment.
+The order alone leaves the visible scanline and pixel winner open.
+
+**B66 and B90.** In [three compiled loader revisions](b66-b90-admission.md)
+through `ca446c28`, the extra actions come from the Hunter entrances.
+Deleting marker 59 in memory still leaves the plan keys unchanged.
+The scanner exists in all eight configurations. Direct creation of
+`$41` fails in all eight. All 32 `$20` lookups fail, but the temporary
+subtype-zero factory sees every request. Check the column controller and the four receivers
+separately from the door changes.
+
+**P04, Basic Movements.** At 2005, [two simultaneous column changes](p04-wire-basic.md)
+add 136 bytes each. Suppressing either comparison independently admits
+the player a visit early on 2006, at X=126354/256, camera 365, RNG
+2886 and logic 105. The original holds X=126730/256, camera 367, RNG
+7650 and logic 104. This identifies the scheduling boundary for the
+earlier `ec8ed7b1` comparison. The orb reservation at 1889 and the
+owner's previous region have separate effects on 1890.
+
+### December 29 · X2 USA, one floor gate and two independent beam controls
+
+Read through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+We will check B168 against the original core and drone receivers
+and B169 against the terrain, the closed pose and the detached
+jet cells. For B167 we are separating lethal continuation from
+the next permitted nonlethal contact for each weapon.
+
+**B164 and B165.** [First and second room controls](b164-pararoid-stacking.md)
+pin the first missed request to aligned visit 2476, or +344 after
+Slope Jumps 568 in the controlled continuation. Movement and wait
+agree at `ca446c28` for 338 calls, but the caller sets visibility
+true. At `$01:C347` the original skips `$00:D859` with a nonzero
+wait and an odd logic byte. Thirty omissions end on +402.
+The large pose returns on +403. On +404 the small parasite enters
+`$0800` after the seven, having previously used `$0740` before them.
+The `15/06` arm precedes the center and `15/08` follows it in both
+directions. The chassis mirrors one visit before the parasite.
+Only `15/0C` loses the odd request in the nine recycled-slot tests.
+
+In the private BSNES continuation, +343 packs the parasite at
+(3017,443), group `$0C`, pose `$B1`. Image +344 has 401 distinct
+winning OBJ points for that slot before background priority.
+BG1 high covers 18 on rows 191 and 192. The other 383 remain
+visible over rows 168–190. Image +345 lacks this actor entirely.
+At +404 the new pose has 68 opaque points, of which 20 win OBJ
+on image +405, on rows 146–149. We are repeating the display
+check with planes disabled. The [three-game tests](../../../tools/parity/test_native_obj_order.py)
+distinguish the earliest opaque OAM slot from its priority
+relative to the backgrounds.
+
+**B158.** [Three synchronized runs](b158-emitter.md#independent-obj-and-bg3-omissions)
+agree on all 661 state samples and five memory domains. Disabling
+OBJ changes all 1,008 odd mouth pixels and none of the 1,011 even
+ones. Disabling BG3 changes none of those pixels but restores
+`$18A5` one row above each first crossing. Use submitted `$09CC`.
+On input 510 that byte is 223. The next `$2125` write is zero on
+image 512. Choosing by either input or output parity hides the
+wrong object.
+
+**B167, initial Speed Burner control.** At Jelly Seeker marker 49
+after four actor visits, launch charged to the left with the player
+at (1042,1594). Age zero initializes the weapon. The player takes
+action `$5E` on age 1. The row-three scan accepts one point at
+ages 2, 4, 6 and 8, reaching `$80` HP and weapon state 6 with
+a clear gate at the last contact. This is a controlled CPU run.
+Further tests will cover the ordinary shot and its children.
+
+**B168, address correction.** In the [original actor 53 listing](../native-code/x2/x2-actor-53.md),
+`$2A:CE63` reads `$06:D870` as 19 weapon IDs followed by `$FF`.
+The outer descriptor at `$06:D85C` has center delta (0,0) and
+radii (24,40). The inset at `$06:D866` has delta (0,−4) and radii
+(10,12). At `$2A:CE99` a nonzero `+$39` selects row five in place
+of eight before the second scan. Keep the preliminary weapon slot
+separate from the one returned by `$2A:CEAA`.
+
+### December 29 · B167 ordinary targets and two controls for the Pararoid drawing rules
+
+Reread feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`. The engine history
+through `b278f85d` is now available. The compiled results below
+are pinned to `ca446c28`. We are preparing a separate comparison
+and updating the field register for the newer revision.
+
+**B167, X2 USA.** [Spin Wheel](b167-spin-wheel.md) against Tiranos
+stage 08 event 8 first hits at age 1. Age 2 sets the ordinary
+timer to 10. Age 12 reopens it in time for the receiver to take
+another 5, even in continuous overlap. On a lethal charged hit
+the parent remains in 6/0 and requests eight fragments at 14.
+The compiled Tiranos resolves 2/2 for ordinary/charged instead of
+5/10. Even supplying the correct lethal 10 to `Weapon.NotifyHit`
+selects 4 and retires the charged parent without the burst.
+The ordinary second impact is one decrement late at age 13.
+
+[Speed Burner](b167-speed-burner.md) requires a different check.
+Sole Solar 10, early pose at (904,952), takes 5 from `$10D8` at
+age 4. That slot stays inhibited. A second 5 at age 11 comes
+from ground flame `$1118` allocated on the first impact visit.
+Changing its request clock from 8 to 7 preserves the parent hit
+and prevents the second debit. On Jelly Seeker 49 an ordinary
+shot converted to `$23` hits for 1 even with bit 7 clear at age 5.
+The compiled water controller reports `CanDamage=false`. The
+charged follower `$17` reopens every other update while dry.
+For the synthetic hidden case, check the low byte stored by
+`$02:B0F9` for waterlines 767/768/769, all below a held Y of 952.
+Only 768 leaves a zero gate. Both tested weapon families can hit
+a second target in one pass if the lower slot died first.
+
+**B164 and B165, cross-game controls.** For [X1 Road Attacker](b164-b165-x1-road-order.md)
+all 140 commands match as unordered sets, but ten of 40 visits
+reverse the pair order. Importing both stopped pairs together
+loses selectors 2/0 on the low pair. In the controlled overlap
+the first right-facing difference is (67,175), OAM 16 over 38.
+In [X3 Catfish](b164-b165-x3-object-order.md) on image 277 the
+earlier of two arcs wins (242,71), OAM 47 over 50. A high BG1
+tile covers 101 of 650 Crablaster points on image 260. The
+commands from visits 733 and 777 first reach 735 and 779.
+In the first X2 Pararoid continuation, the shared packing control
+now matches all 75,674 accepted OAM entries from 18,510 records
+through +1146. The separate background checks are still in progress.
+
+### December 29 · Magna Quartz edges, Earth Commander draws and field index
+
+Reread the Windows feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+
+**ENG-09, B168.** The [Quartz control](b168-quartz-contact.md)
+locates the first difference at contact. Stage 06 event 80 puts the
+parent at (2992,908). `$06:D870` selects 19 IDs for the outer area
+at `$06:D85C`. For an ordinary shot compare the inset at `$06:D866`,
+center (2992,904). The first bullet from player (2953,908) reaches
+(2978,900). Its right edge just touches X=2982. The CPU accepts it,
+sets HP to 19 plus the hit bit and leaves 59 on the timer. The
+`ca446c28` receiver keeps HP 20 and timer zero. The other three exact
+edges have the same disagreement. The probe does not establish which
+shot the player saw miss.
+
+Eligible satellite contacts reflect all 38 columns. On the first
+shared overlap at tick 3, a surviving parent can inhibit that projectile
+before the satellite reads its row. A lethal contact permits reflection
+on the same pass. Giga Crush can damage the parent and reach the drone
+in either order. Check admission and the first response before changing
+any damage value. B169 floor, jet and ring comparisons continue separately.
+
+**ENG-07.** In [X3 Catfish](b164-b165-x3-earth-draw.md), the rotor
+follows the body in the managed draw list. Using that order with the
+recorded shapes changes three predicted color samples on displays 276
+and 277. The first change occurs while the poses still agree. Check
+actual rendering separately from the later change of rotor pose.
+
+**Field handoff.** The [index](field-evidence.md) now follows
+`b278f85d`. It keeps all 199 IDs, including the 13 additions. The 49
+follow-ups preserve the local labels and refer to the original lines.
+B51 retains its specific coverage. B167 tracks the wider weapon request.
+
+**B159.** The [guarded Stag test](b159-morgun-precache.md)
+reproduces R06 in `ca446c28`. Release the last projectile slot at
+visit 95, 98 or 99. That attempt throws from `RequireAssetPrecache`
+before reserving the slot. If all eight remain occupied through 99, the
+index reaches 6 and there is no exception. Calling the flame's own
+precache action during setup admits all three release cases with the
+guard still active. Check the stage's real checkpoint 1 load. The
+existing test setup explicitly marks the child action as already called.
+
+### December 29 · Wheel versus armor, red-core bounds and factory requests
+
+Reread the Windows feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+
+**ENG-08, B167.** The [second S-38 controls](b167-spin-assembly.md)
+give two cases with matching boxes. A normal wheel launched at 2421 on
+the B95 clock holds (4010,1975). The moving center takes 25 on 2512
+and dies on 2523 when the same slot becomes eligible again. Charged
+fragment 3 from the 2487 launch takes the 50 column on 2520. The
+`ca446c28` controlled receiver resolves both to 2. Varying the launch
+to 2461 hits a reflecting guard. Preserve the component and weapon
+subtype in the trace. Right after a surviving hit, check whether
+`CanHit` still sees the old cached amount before synchronization.
+
+In X3 the [Fang walk](b167-x3-fang.md) separates a lethal pass from a
+surviving blocker. In the [scanner](b167-x3-scanner.md) A=0 can mean
+numerical zero, reflection or no test. Read V, HP and the weapon gate.
+For [Hamma Hamma](b167-x3-hamma.md), check the upper-region restart
+and the linked projectile before changing a global cooldown.
+
+**ENG-09, B168.** The [alignment control](b168-quartz-alignment.md)
+checks four packaged poses and their mirrors. A red-dominant point can
+be three pixels beyond an inset edge. An ordinary shot adds four pixels
+per axis. Every eligible ordinary shot centered on a sampled red point
+still passes both geometric tests. Tangent shots still differ. Log the
+first selection and inhibition even when the core appears covered.
+All ten Magna Quartz fixtures passed with the actor banks present.
+
+**B161.** The [factory controls](b161-factory-cues.md) identify `$72`
+as a candidate in the opening stage. Its horizontal parameter changes
+with the source and player positions. Under forced pending outputs,
+eight-tick requests can go to channels 4, 6, 7 and then 4 again. The
+charge pair starts once and stops on release. The managed effect path
+uses gain 2.75 before clamping and cue gain. Confirm the reported command
+and pending tails with output muted before adjusting levels. No output
+device or supplied sound was used in the control.
+
+### December 29 · Gravity Well test build, Snail presentation and follow-up coverage
+
+Reread the Windows feedback through ENG-20261229-09 at
+`f410e381c62b945fa115a3fe64075f9efcb7f550`.
+
+**Build finding for the local task.** Our Linux .NET 9 test projection
+at `b278f85d130287be3f85d863e2b8356148211937` reports CS0103 on
+[X3GravityWellLightTests.cs](https://github.com/sharivan/XSharp/blob/b278f85d130287be3f85d863e2b8356148211937/XSharp.Tests/X3GravityWellLightTests.cs)
+lines 42, 69, 79, 98 and 116. All five calls to `StepGravityPlatform`
+are inside `CommonEnemyIntegrationTests`. The only definition in that
+tree is private to `LadderGapPhysicsTests` in
+[X3GravityWellPlatformSupportTests.cs, line 54](https://github.com/sharivan/XSharp/blob/b278f85d130287be3f85d863e2b8356148211937/XSharp.Tests/X3GravityWellPlatformSupportTests.cs#L54).
+Check the scope of the helper added to the lighting tests in
+`b8ec8f1f2`. For unrelated measurements we exclude that one lighting
+test file in a private project. No engine or test source was patched.
+Please recheck the complete target on the implementation branch.
+
+**ENG-09, B169.** The [Snail controls](b169-snail-jet.md) find
+material `$3B` starting at Y=704. With center Y=686, the native shell
+ends at row 701 and the managed crop at 700. Preserve the collision
+height. Compare sampling at zero rotation first. In the separate rush,
+the first ring starts at 32, contributes 208 hidden points on 33 and
+shows 54 points on 34. On each heading, nine ring births use a different
+origin after a surface correction in `ca446c28`. The first difference
+is Y=549 versus 550 at 64. It reaches a submission on 65 and changes
+visible coverage on 68. The integrated plume appears only on 82–84
+in this control. Check the fallback without its optional texture.
+
+**Reproducibility.** The [handoff](research-handoff.md) includes
+Kuwanger and Catfish. The [execution ledger](execution.md) now covers
+the original 41 decisions and 12,304 later entries in 3,362 test
+methods. The 1,873 review records and the documented byte totals
+are unchanged. The [detached Frost Shield](../native-x3-detached-impact/README.md)
+uses column `$21` and leaves 3 HP on observation 5032. The
+[firing clock](../native-x3-frost-firing/README.md) diverges within
+2760, after the player has already advanced the timer.
+
+### December 29 · Moth corridor lock, X3 receivers and the two rides
+
+Read ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+The branch preserved the Windows update by fast-forward. At 14:49 UTC
+the implementation reference `eb7122e4` was unavailable by full ID
+and the advertised master was `b278f85d`. The comparisons below use
+the indicated earlier builds. Both builds run the same B166 and X3
+controls. The isolated `b278f85d` test project builds after omitting
+the unrelated lighting fixture described in the previous reply.
+
+**B160 / R07.** Two private Game Start controls give an early check
+for the capture in progress. The first READY uses world X=128. When
+its nine calls reach packing on F1045–1053 the camera is already at
+X=132..164. No banner appears there. At the rider handoff on F1177,
+the actor and vehicle at (668,659) have attributes `$62` and `$6D`,
+both with bit 6 set. The break signal is on F1731 and landing on
+F1746. The first visible banner flash is on F1781 and the R on F1782.
+These are the capture's frame numbers. Please align by the handoff
+and break first. The rider equipment and source-art orientation checks
+are in progress. We will compare B79 / R18 separately, including each
+upgrade, the four together and the slope transitions.
+
+**B166 / R14.** The [corridor check](b166-moth-corridor.md) reproduces
+the exception in both object allocation modes on `ca446c28` and
+`b278f85d`. At Y=1967 compare X=4975, 4976, 5007 and 5008. Only the
+middle two enter. Marker 154 requests world edges 4864 / 4864.
+The host publishes a full viewport but subtracts its width from the
+pending far edge, then rejects the resulting scroll pair 4864 / 4608.
+At X=4976 the CPU still has checkpoint 3. One visit later it steps
+the effective maximum down to 4862. Its upper-then-lower clip keeps
+the camera at 4864. Preserve the directed request separately from
+the viewport and test the next door replacing both edges before
+the left-only marker. The wider entrance lock is the control.
+
+**B167 / ENG-20261229-08.** All 538 managed observations per
+revision agree across those two builds. They isolate three different
+first failures against X3 USA.
+
+- [Tornado Fang](b167-x3-fang-managed.md) loses its next receiver
+  too soon after an ordinary kill. The charged drill admits an
+  untouched second target one pass early after a nonlethal hit.
+- [Hamma Hamma](b167-x3-hamma-managed.md) already reflects at the
+  vulnerable center and misses the upper guard at Y−28. Check the
+  region before considering a repeat delay.
+- [The ordinary blade](b167-x3-blade.md) can debit another body
+  while pending removal in mode `$0A`. In the 12 then 1 control
+  the CPU reaches 0 then 0 HP on the following visit and
+  [the host](b167-x3-blade-managed.md) retains 3 then 0. A charged
+  disc releases immediately on survival in the CPU control.
+
+The new corridor and weapon suites passed 36 tests with the private
+inputs. These controls leave the Windows reports open for comparison
+in the running engine.
+
+### December 29 · Moth part order, returning pieces and Acid Burst
+
+Reread the Windows feedback through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+
+**B165 / R13.** The [seven-part insertion check](b165-pararoid-draw.md)
+found the same order on `ca446c28` and `b278f85d`, for both slot
+policies and both directions. All seven components use selector 4.
+Read the following from **front to back**. The CPU uses 00, 02, 06,
+center, 04, 08, 0A. The host uses 02, 04, center, 00, 06, 08, 0A.
+Check `GetSpawnPriority` and the fallback to controller priority
+in `SubmittedAfter`. Give each part a place relative to the center
+without changing the logic schedule.
+
+On the first-room continuation the **near arm** wins over the
+center at (221,184) on +605. The same relationship holds at
+(170,102) on +703 after the alternate turn. On primary +727,
+(153,84) contains the center, side 04 and far arm 08 in that order.
+The observed host order would put side 04 over both at fixed console
+geometry. The **far arm** itself stays behind both in this isolated
+comparison. The list check does not identify the user's screenshot.
+The detailed visibility measurements are in progress.
+
+**B162 / R10.** Keep [effect $2B and projectile $04](b162-moth-scraps.md)
+separate despite shared group $1F poses 9–12. The first is inert.
+The latter can deal one damage. The [112-point comparison](b162-moth-scraps-managed.md)
+on `b278f85d` finds two issues. A left-facing subtype 1 returner
+at (3865,1757) has local center X+8 but public center X−8.
+With X at (3873,1744) the CPU takes one HP and the host box misses.
+Moving X to (3857,1744) reverses the result. Check both the direction
+sign in `GarakutaPiece.GetHitbox` and the second mirror in `Entity.Hitbox`.
+With centers aligned, the four equality cases still hit on the
+console and miss on the host. We have no confirmed slot for R10.
+
+**B167 / X3.** [Acid Burst](b167-x3-acid.md) after a kill can still
+debit another receiver at the first impact through visit 31.
+[Both compiled revisions](b167-x3-acid-managed.md) clear damage
+on contact. Removing that gate alone would leave a separate
+lifetime issue. A charged splash hitting on visit 41 is pending
+one visit later in the CPU case and 30 visits later in the host.
+The separate slot-reuse control reaches a rejected shot at 275
+after a pre-initialization hit. It does not establish a persistent
+failure on a normal route.
+
+**B160 / R07.** The initialization path through `$08:95C8` and
+`$08:C335/$08:C339` reads `$1FD0`. In the synthetic full-equipment
+case, poses 104, 106 and 105 can all use the upgrade components.
+The fresh Game Start leaves the upgrade bits clear. The banner and
+Ride Chaser package comparisons will follow separately.
+
+The new suites passed 27 tests, plus seven field-index checks.
+The private `b278f85d` test projection still excludes the lighting
+fixture affected by CS0103.
+
+### December 29 · Game Start rider, held input and the corridor damage controls
+
+Reread ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+
+**R07 / B160.** [Game Start and the first bike](b160-x2-intro-first.md)
+now has a reproducible 1,955-advance cold-start check. The first
+READY samples its world origin once. The active test at `$00:D859`
+uses camera X128..160 on V34..42. Packing at `$00:D42A` uses
+X132..164. Even the rightmost point of the 25 parts is at X−17.
+V43 fails admission. No initial full-screen prompt is expected.
+Preserve both stationary checkpoint prompts. After the leg break
+and landing, use F1781 for the second prompt's first glint at
+20 opaque points and F1782 for its first R at 35.
+
+In `ca446c28` both direction properties read RIGHT, but the rider
+submits M11=+1 while the bike submits −1. On pose 104, reflecting
+the rider around the eight-pixel pivot changes 391 on-screen points
+to 287, agreeing with the live OBJ geometry. Check this transform
+before changing either direction property.
+
+Natural Game Start has `$1FD0=0`. With all four upgrades supplied
+before initialization, the packer sees body, legs, arms, then the
+helmet-bearing base. Poses 104, 106 and 105 at T1, T465 and T473
+use the two transfers listed per pose. All 16 masks were checked on
+first mount. The compiled provider keeps `UseEquipment` false in
+the rider path. Changing the vehicle sprite alone would leave the
+independent player components unhandled.
+
+**R18 / B79.** The separate Ride Chaser check is in progress. In
+the marker 15 host control on `b278f85d`, tick 2 hides the player
+and emits the same composite 11 across the unequipped, four single
+and full loadouts. The initial console control retains an independent
+player pose. We are checking slope transitions and dismount before
+extending that finding to the ramp.
+
+**R11 / B163.** [Bound and legacy input](b163-frame-step.md) on
+`ca446c28` and `b278f85d` explains why changing the 1,000 ms
+constant in `HandleInput` alone cannot recover held progress.
+The binding masks the physical shortcut. Only the first console
+step is requested, even after 1,100 ms. F6 reproduces it. Refocus
+while still down requests another step. The optional binary check
+verifies BizHawk 2.11's default of 500 ms and separate continuous
+throttle signal. Preserve a Pause command that intervenes during
+the hold.
+
+**R10 / B162.** In [five independent approaches](b162-moth-scrap-door.md)
+the falling player takes the first high Cannon Driver round on 53.
+Standing below it allows the lower shot through on 84. Both use
+D=`$1318` at `$08:D9E9`. Suppressing the responsible slot at the
+last step preserves the trail and all 16 HP. The linked scrap,
+R-5, V-1 and Cannon Driver body remain separate comparisons. We
+cannot select one of these paths from the field description alone.
+
+**B167 / X3.** The [Triad Thunder field](b167-x3-triad.md) can
+debit the same surviving receiver on 26, 28 and 30. On the late
+route a hit at 84 leaves the same field inhibited. The debit at
+107 belongs to a different slot. Compare the player rearm marker
+as well as the receiver.
+
+The [matched receiver test](b167-x3-triad-managed.md) records the
+same node or field for both bodies on the first host pass even
+when the first body survives. The same 145 observations per build
+agree on the two compiled revisions.
+
+These controls passed 30 tests and seven field-index checks, the
+private opening audit and the independent BizHawk delay check.
+The `b278f85d` projection retains the lighting test exclusion noted
+above.
+
+### December 29 · B37, B38, B72 and P02/P04 at the tested revisions
+
+Reread through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`. The ramp investigation
+is in progress. Separate the following controls from the latest
+Windows build.
+
+**B37 and B38.** On [both builds](../native-field-dec29/README.md)
+the [five Slidame shafts](../native-x2-slidame-draw/README.md)
+give matching fronts on 3,635 visits. The 142 upper differences
+per placement involve joints and attachments. Compare their timing
+before changing global sprite order. None of the 1,040 differences
+in submission sequence swaps an overlapping pair in this geometry.
+The Windows image and trapped entry from each ladder still need checks.
+
+**B72.** Across all [14 Kuwanger regions](../native-x1-kuwanger-policy/README.md)
+the two loader paths accept the same 126 contacts. Only the indexed
+one requests retirement just outside each limit. On the release
+control the unindexed path disagrees on X after the camera from
+79 through 127. Compare the [1,120 native visits](../native-x1-kuwanger-regions/README.md)
+separately from the Rev 1 scroll samples. The CPU entry test uses
+USA 1.0 and a synthetic input fork.
+
+**P02 and P04.** At `999a448e`, advancing [fragments during
+recovery](../native-x3-frost-freeze/README.md) moves the first ice
+difference from 349 to 787. Compare [spark, dust and ice](../native-x3-frost-spark/README.md)
+together before changing ice lifetime. At [2972](../native-x3-frost-rotor/README.md)
+distinguish damage from the rotor's late response. Rechecking
+the newer rotor behavior is in progress.
+
+The managed checks and replay variants passed, including the
+second build `ec8ed7b1` for camera entry, focus and Slidame drawing.
+The [field index](field-evidence.md) retains the register's labels.
+These seven studies add behavioral controls without claiming new
+ROM ranges or complete parity.
+
+### December 29 · ENG-20261229-07, R13, R10 and P02
+
+Reread the Windows log through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+
+**B164 / B95.** [Six display trials](b164-pararoid-display.md)
+pair 1,146 primary and 914 alternate commands with the following
+pictures. These are controlled extensions of Slope Jumps. Actor
++343 is at input 911, its picture is at 912. BG1 hides 18 of 401
+points. Check (203,191) with and without BG1. At +344 the first
+of 30 alternate draws is missing. At +404 the two-cell pose is
+real. D98 and E58 cover 5 and 43 points, leaving 20 at Y=146–149.
+No new floor edge is needed. The first visible foot is on the
+picture after +601 in the fight and +605 in the turn trial.
+The rear arm has ink at +27 but first appears on +607.
+
+**B165.** At (153,84) on the picture after +727, OAM 53, 58
+and 65 are E58, E98 and ED8. Native E58 wins. At fixed geometry
+the [measured host order](b165-pararoid-draw.md) would put
+**side 04** on top. At (221,184) after +605 and (170,102) after
+the alternate +703, near arm 06 wins natively and the host order
+would select the center. Recheck both in the stage actor list
+before changing arm priority. Room two and forced reuse remain
+[CPU controls](b164-pararoid-stacking.md), without matched screens.
+
+**B162.** In the [primary fight](b162-pararoid-scraps.md) the
+debit on +959 belongs to the released body. The CPU reproduces
+4,930 actor and player bytes with the HUD acknowledgement. A
+separate chassis attack has three native contact sizes. The four
+host art records are all 8×8. A second input path for a live
+projectile is in progress.
+
+**P02 / B167.** At `b278f85d` the [Frost Shield replay](b167-x3-frost-managed.md)
+already agrees on all 511 previously divergent charged mode
+visits and the rotor debit at 2972. Compare the opposite arc
+retired on 2973, the two later slot reuses and the detached
+child's column $16 versus ID $21 at 5032. The private build
+retains the unrelated lighting test exclusion.
+
+All six X2 processes completed despite the documented startup
+warnings. Within each route the states and domain digests agree
+across renderer settings. Only measurements and repeatable
+controls are included.
+
+### December 29 · ENG-20261229-10, R18 and related field checks
+
+Reread through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`. The engine object
+`eb7122e48a4f6be8a81b9d64335e7650db784166` remains unavailable
+here. The vehicle and glass comparisons use `b278f85d`.
+
+**R18 / B79.** At the [first mounted update](b79-x2-ride-chaser-gear.md)
+T2, `$08:C339` reads `$1FD0`. With all four upgrades, `$00:D42A`
+receives groups 5E, 5F, 5D and 18 before hull 22, in hex.
+`Player.MountVehicle` hides X. The vehicle submits cell 11
+for all six loadouts. Seven of eight mounted cells have the
+opacity of the unequipped rider plus the hull. The eighth has
+one extra opaque point. Check helmet and the three follower
+slots independently.
+
+* On the turn use rider 107 with hull 18 on T52–59. The rider
+  reverses at T46, the hull at T70. On release at T22 native
+  hull 2 remains after X leaves.
+* At T59 verify the $3F center rejection at `$08:D52A` and the
+  left retry. Speed disagrees on T60, X on T61. On the other
+  slope the two controllers reach the crest on different visits.
+  Compare equal operands separately. For (864 × 256) / 236 at
+  `$02:A381` command 05 returns 937. `CrestSpeed` gives 934.
+* The [Game Start rider](b160-x2-intro-first.md) uses a
+  different opening. Its natural inventory is zero.
+
+**R10 / B162.** [Reversing after +1110](b162-pararoid-shot.md)
+gives a real chassis shot. All 2,840,256 compared CPU values
+agree on +665–1240. The first hit is still a guard. At +542
+an ID 2B effect [covers 61 guard points](b162-pararoid-shot-display.md).
+The arm at +1108 and projectile at +1235 cost one HP each without
+sharing an opaque point with X. After +1235 the nearest pixel
+centers are three pixels apart. Without Jump the CPU shot misses.
+These controlled visits do not identify the user's room.
+
+**B94 / B164.** The [stage fixture](b94-moth-glass.md)
+already replaces all eight maps on the proper visit. Check
+`$01:CA3A` and the palette slot `$1858` independently. After
+the native +284 cleanup the program stays on frame 0. The
+isolated live host clock switches on +285. At fixed native
+geometry this would change 322 points of visible glass. All
+339 integer origins agree. The host actor remains visible on
+the 30 alternate native omissions. Verify the later stage passes.
+
+**B167 / P02.** [Sole Solar](x2-solar-weapons.md) agrees on
+1,666 motion samples at `ca446c28`. Four charged Slicer hits
+still meet a disabled damage predicate. The Silk fragment and
+charged member use 15 and 30 and the two Mine forms use 5
+on the native receiver. The corresponding host values are 1.
+In X3, [the early landing](b167-x3-earth.md) at 4384 explains
+why the body and two arcs are gone at 4466. Check the local
+support threshold before changing the 80-count timer.
+
+The 31 targeted tests and seven field-index checks passed. The
+private `b278f85d` builds retain the lighting fixture exclusion.
+Only logical observations and reproducible checks are published.
+
+### December 29 · B91, B92, B167 and P02, first differing visits
+
+Reread through ENG-20261229-10 at
+`2d52aaa7dba79e73a95ba3c0d2fd84850572f83b`.
+The compiled controls use `b278f85d`, with
+`X3GravityWellLightTests.cs` excluded in the private test build
+because `StepGravityPlatform` was unresolved (CS0103).
+
+* **B91 and B92.** The [body pose](b91-solar-attachments.md)
+  agrees on 610 samples. At marker 11 each direction still lacks
+  303 stem and nine charge requests. Pose 35 extends 56 px below
+  the body. Keep both followers alive past the final body request
+  on 153. Separately, at [X=1035](b92-solar-contact.md) the engine
+  starts touching on 96 and takes two HP on 97. Native `$08:CD25`
+  corrects Y=814 to 812 on 98 and `$08:CD46` carries X on 143–184.
+  With contact damage alone set to zero the beam still starts 30 px
+  high on 206. Compare body direction and support before beam placement.
+* **B167, X2.** Two [Jelly Seekers](b167-strike-chain.md) enter
+  the same Strike Chain tip. Check the second `CanHit` after the
+  first lethal hit sets routine 6. The original keeps scanning,
+  then debits once for that pass. The ordinary pair costs 128 versus
+  256 raw units and the charged pair costs 112 versus 128. The first
+  charged kill on age 3 has no hook item request in the original.
+* **B167, X3 and P02.** At [t5032](b167-x3-child.md) compare row 2,
+  column `$21` at `$04:CEFB` and the surviving path at `$04:CF4E`.
+  Crablaster takes 9 of 12 HP. A host probe compensating the extra
+  six damage prevents the item but still leaves recharge at 5110.
+  Independently selecting child routine 8 removes four fragments
+  and moves recharge to 5058. Combined, these diagnostic inputs match
+  all 484 remaining RNG observations and both subsequent releases.
+  Still compare the held weapon offsets and firing counter at 5294–5408.
+
+These are controlled comparisons. No engine code or private replay
+material is included.
+
+### December 29 · ENG-20261229-11, R26 / B174 and R27 / B175
+
+Read the new request at `39eba6bb6661fca5b65dc29e7b4d16a0fa770d5a`.
+
+**R26.** [All 28 camera trials](b174-pilot-admission.md) use the
+same subtype write at `$00:DF65`. Compare slot +$0B before the
+first enemy pass. Rows 81, 82, 83, 85 and 88 already contain 2,
+even on a fresh vertical crossing. The initial direct pilot has
+state $0A, +$2F=0 and +$3A=0 despite the stored $0560 velocity.
+Rows 84 and 91 start mounted. Only the break control writes $80
+at `$07:DFCA`. On the next visit the same slot and marker produce
+form 2 with state 6, +$2F=1 and +$3A=$80. Retirement releases
+instead. The row of the reported session remains unidentified.
+
+**R27.** The existing [capture and escape checks](../native-code/x3/x3-actor-snow-rider.md)
+cover the timer and raw owner link. The five requested movement
+phases are under separate test. The capture request at `$08:BD5E`
+alone does not establish what the next player update does.
+
+### December 29 · R26 loader, Wire Sponge clock, Frost Shield and S-38
+
+Reread through ENG-20261229-11 at
+`39eba6bb6661fca5b65dc29e7b4d16a0fa770d5a`.
+Comparisons below use `b278f85d`. The private test build excludes
+`X3GravityWellLightTests.cs` due to CS0103.
+
+**R26 / B174.** The [seven loader actions](b174-pilot-admission.md)
+retain the native forms written by `$00:DF65`. Both package catalogs
+have five 2s and two 0s. With original slots either off or on,
+`LevelEntityLoader.Prepare` → `BaseEngine.AddObjectEvent` →
+`EnemyContentRegistry.TryCreate` produces seven vehicles. The five
+wrong classes retain subtype 2. A test-only exact registry entry
+for (X3,35,2) produces five `SnowRiderPilot` instances with
+`Ejected=false` and leaves both vehicles alone. This check stops
+at placement, before the camera allocates a slot.
+
+* **B90 / P04.** In [Basic Movements](b90-wire-heart.md) test
+  `$1F29` on entry to `$00:CF2F`. The positive weather owner misses
+  89 visits at 3706–3794. At 3706 the reconstructed timer stays 296.
+  Counting admissions gives 295 and a reload at 4001 instead of
+  4090. Preserve the observed logic clock independently of owner
+  eligibility on the return at 3795.
+* **P02.** In [slot $18B8](b167-x3-tail.md) the restricted passes
+  at 349–357 affect the Y fraction on 468 and the horizontal move
+  on 4190. Those nine visits alone recover the exit at 5451.
+  Enabling every restricted pass also matches the retained fractions
+  across 5,419 observations.
+* **B97 / B167.** At [marker 118](b167-chain-assembly.md), check
+  charged Strike Chain at 2501–2508. Five armor hits cost one HP
+  each and the body intercepts three passes at 2504–2506. With
+  the assembled host receivers, four damage and no body interception
+  break the armor by 2508. Separately the ordinary tip at X=4014
+  should touch on 2518. The mirrored armor box moves two pixels
+  right and accepts it one visit later. Check the 5/1 damage pair
+  separately from the overlap and receiver order.
+
+### December 29 · R27 rear pellet, S-38, orb reuse and weapon checks
+
+Read ENG-20261229-12 through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`. The open checks include
+R31–32, R36–40, R42–46 and R47–48. We will use local visit numbers
+where no recording frame was supplied.
+
+**ENG-20261229-11 · R27 / B175.** In the [five native
+controls](x3-b175-rider-ice.md), `$08:BD51 → $04:D1CA` posts `$9E`
+on contact H. Ascent, apex and descent keep Y/VY of 224616/+851,
+219377/+19 and 223646/−704 at H in 1/256 px with positive VY up.
+At H+1 `$04:9385 → $04:9394` enters `1E:02`, VY 0, ΔY 0.
+At H+2 `$04:93B8` gives VY −64 and ΔY +64. First support is
+H+18/22/19. Pellet Y is 914/913/915, then 910. On landing
+`$00:DA01 → $04:B58A` corrects 234206 to 233438 after contact.
+The next `1E:04` retains −1344 on landing and 0 standing.
+Seven escape edges reset the counter. Eight at H+30 post `$80`
+and clear owner `+$3B` via `$08:BE04`. X resumes at H+31 and
+the slot clears at H+32. [b278f85d](x3-b175-rider-ice-managed.md)
+accepts 5/5 and clears VY at H. All three airborne Y values stay
+fixed through H+30.
+
+* **B98 / B99.** [Two approaches](b99-moth-refill.md) give 90
+  visible body visits out of 180, four partial. At 27/28 HP the
+  large refill adds one on +4. Movement resumes on +6. The jump
+  exposes ten pixels on +1 without changing X's pose. The
+  [compiled position test](b99-moth-managed.md) delays the jump
+  by one visit only when supplied the previous player position.
+* **B90.** At [2713](b90-wire-orb-reuse.md) two busy records
+  have link `$FA2A`. `$00:DD60` claims it for `$0D58`. The Croaker
+  child at `$0D98` retains the stale link for 43 visits. Scan cost
+  is 4,024 master clocks versus 2,174 if preclaimed. All four free
+  weather orb cases reach an unsupported startup in b278f85d.
+* **B167.** [Ordinary Storm Tornado](b167-x1-storm.md) gives
+  73 contacts and 13 HP debits in X1. `$83:BF6B` restores HP
+  during recovery. A second receiver first loses one HP at age 21
+  on CPU and 17 in the compiled control.
+* **B52.** [Effect indices](b52-effect-indices.md) separate
+  pose 5 with 208/208 affected pixels from poses 11 and 13 with
+  zero changes. All 293 X2 miniboss observations use ordinary OBJ2.
+
+### December 29 · R31, R32, R36 and Doppler IV admission
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`. Visits below are
+local to the linked tests. No reported display index was assumed.
+
+* **ENG-12 · R31 / B179.** [Carrier order](b179-carrier-order.md).
+  `$3C:AB5B` → 4, `$02:E2BD` and `$07:C795` → 6,
+  `$08:CA37` → 8. `$03:8DA0` gives body, cargo, exhaust, support.
+  All four use OBJ2. Held rock right at (133,100) gives OAM 53
+  before 62, left at (108,100) gives 54 before 63. Of 348 overlaps
+  in each direction, 324 go to the rock and 24 to the body.
+  Raising only the support to OBJ3 changes zero winners. Moving it
+  to list 6 changes 324. With the mine the corresponding changes are
+  221 and 223. `$3C:AD49/AD52` or `$3C:AEC6/AECD` post both release
+  bits on R. `$08:CAE0` sees the signal at R+1.
+* **ENG-12 · R32 / B180.** [Buster contacts](b180-buster-contact.md).
+  `$08:BBD1` and `$04:AB61` give ID 01 at 20/79 and 03 at 80/139.
+  `$08:DAD4` and `$04:CF0E` give 1/1/2 for IDs 00/01/03 on all
+  16 exposed bosses. From 24 HP, `+$27` becomes `$97/97/96`.
+  48 first scans give 48 reads, 48 immediate rescans give 0.
+  X3 `+$37` is 60. X2 phase 05 reloads 90 and exits at 89, the
+  other seven reload 60. Sole Solar gives 3/5/8 and Crablaster 3/5/9.
+  The reported color has no independent frame reference.
+* **ENG-13 · R36 / B184.** [Mosquitus](b184-mosquitus.md).
+  `$00:C4E9..F2` keeps `$0B` for `$1FD8 & $10` and selects `$0E`
+  otherwise. Direct `$0B` gives `$5B/00` under all four outcomes.
+  Direct `$0E` gives zero. At camera X 2495 → 2496, Y 1792,
+  `$00:DE3A → $00:DF4A` admits event 40 (2752,1920), `$FACA` = 1.
+  `$1F11` values 0, 2 and 4 leave admission unchanged. `$08:9231`
+  waits for `$0040`, then +31 gives 32 HP. At `$08:95F7` Zero
+  selects 8 and X selects 2. In b278f85d object 36 and event 40
+  agree. ID 91 is enabled with 0 registrations and 0 new entities
+  in both slot modes. An exact test registration gets one request.
+* **ENG-15 · R47–48 / B194–195.** [Hatch](b194-doppler-hatch.md).
+  Upward `$00:DE3A` at X 1792 admits `$06/82` for Y 2761–2792
+  and `$5E` for 2577–2608. `$01:DDCF` moves X up 192/256 px.
+  First actor slot `$0D18` on 17, `$5E` in `$0D58` on 41,
+  `$05:93D1` on 148. `$05:9487` writes `$1F1F=$0D58` on 192.
+  X 1857 passes, 1858 waits. Background and form transfer are separate.
+
+**Other field controls.** [P04](p04-wire-full.md) compares all
+4,186 Gap and 6,842 Basic low-WRAM observations. One of 52 Gap
+interruptions and all seven Basic interruptions block the next player
+visit. [B52](x3-b52-sigma-flashes.md) gives palette copies on Cap 94
+and Kaiser 153 versus 123 for both in b278f85d. Both selectors agree
+inside the two cyan and white windows. Fresh Kaiser bursts and
+restored bursts differ on layer selection. [B167](b167-x1-fire-wave.md)
+gives a charged Fire Wave kill on 87 from −40 and a four-HP boundary
+at +88 on age 53. These checks do not establish full scene parity.
+
+### December 29 · R32, R37, R39, R40 and the Doppler rooms
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+These are separate controls. Each visit count starts in its own
+fixture. Managed comparisons use b278f85d with the unrelated
+`X3GravityWellLightTests.cs` excluded after CS0103.
+
+* **[R32 / B180](b180-buster-managed.md)**. In 342 overlaps,
+  matching `PlayerBuster` yields 1/1/2 for each of the 16 bosses.
+  Holding `PlayerProfile` fixed and choosing Custom, X1, X1Strict or
+  the other game's buster yields 1/2/3. ID $01 leaves 23 versus 22
+  from 24 HP. A second Hit costs zero more. Record the firing profile
+  to distinguish these cases. The reported profile remains unknown.
+* **[R37 / B185](b185-escanail-order.md)**. Both walls give support
+  on 15–23 at $0A04 bit 2. The fixed pass $03:8F3F → $03:8FE9
+  precedes queue 6 even during departure. On 20, right (192,80)
+  and left (63,80) have X piece 0 at OAM 16 before head piece 4
+  at 28, both priority 2. Plain X wins 299/299. With mask $0E
+  the four fixed parts win 35/110/27/130. Moving only the enemy
+  to queue 2 reverses every overlap. The OAM rule also fits R31.
+* **[R39 / B187](b187-volt-upper.md)**. At $3C:BCF4, visit 165,
+  left port offsets are (+12,−15), (+20,−15), (+16,−8). Right
+  gives (−12,−15), (−20,−15), (−16,−7). `Start` reads the opposite
+  coordinate half. Seeds 3/14/24 and 14/3/24 agree. On 331 the
+  CPU submits image 11 while the compiled control shows 10.
+* **[R40 / B188](b188-volt-claw.md)**. $1A/04 allocates on 171.
+  Active samples from 173 through 304 read $06:E667 = $80 at
+  $04:CF0E. Pellet mode 4 and HP 6 versus mode 8 and HP 3 in the
+  compiled receiver. At 304, Y is 559 versus 538 with contact
+  on 218 in both controls.
+* **[R42–46 and R48](b195-doppler-objects.md)**. Both $48 subtypes,
+  $02/05, $5E/00 and diagnostic $5F/08 pass `StageObjectEnabled`.
+  All five lack registry matches and return null. Stage $0D event
+  17 keeps $06/82 in the package with no entity at (1911,2760).
+* **[R47 / B194](b194-doppler-background.md)**. $00:E1B6 uses
+  (floor(X/2)−128, Y−3072). $00:BC85 wraps to 32 padded rows.
+  Undriven source rows differ in 511/609 samples. HalfX alone
+  omits 44,800 left-column rows at negative origins. Repeating
+  scene row zero there matches the 609 columns on this path.
+* **[R48 / B195](b195-doppler-final.md)**. $05:97F1 changes the
+  existing $0D58 to $5F/08 on defeat visit 698. $1F1F and the
+  $FA98 link survive. The three $44 parts join on Kaiser visit 28.
+  Combat begins on 827 at (1972,2688), row 32. No $5F placement
+  is needed.
+* **[R38 / B186](b186-volt-entry.md)**. On the paired Doppler II
+  route $04:A239 keeps image $0A with zero movement on 1657.
+  $04:A1DA selects the fall on 1658. Y first changes on 1659.
+  Scripted `WalkTo` advances (+376,+64) in 1/256 px on the first
+  unsupported tick. The 32 $15 requests run from 1880 through 1942.
+  $3C:B7B0 requests $1A on 1944. From the 1553 seed all 238,720
+  compared bytes across 373 completed visits agree. The two device
+  waits were observed separately. These are request IDs only.
+
+### December 29 · R32 first scan after reuse
+
+Read ENG-20261229-15 again at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+The [X3 slot test](b180-x3-first-box.md) separates hit timing from
+damage. $04:CC64 reads the previous +$20 at age zero. $04:CC69
+exits on zero. The b278f85d pool holds the same word, while
+`NativeX3Buster.CanHit` sees $B7FB in the local state. Neon Tiger at
+the muzzle with an unused slot retains 24 HP on CPU and 23 on host.
+At +35 after ID $03, CPU leaves 23 and host 24. All 30 differences
+among 160 observations occur on the first visit. The age-one $B7FF
+and the one-HP cost of each accepted hit agree.
+
+### December 29 · Doppler III exit, Trapper, the stage 13 strip, Spark and Sea
+
+Reread ENG-20261229-14/15 through
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+The compiled controls use b278f85d with the independent
+`X3GravityWellLightTests.cs` excluded after CS0103.
+
+* **[B190 · Return](b190-doppler-return.md)**. All eight first and
+  final win paths take $06:8917 = $29 through $04:D8E4 before
+  checkpoint 1, $1F36 = $80, the completion bit and retirement.
+  `FinishDopplerRematch` emits zero command events at the queue
+  boundary in 16 invocations. Check the `ReloadingRoom` path.
+* **[B190–193 · Gate](b190-doppler-gate.md)**. Of all 256 masks
+  only $FF clears $1F5F bit zero at the dispenser. $01:E0AE reads
+  the latch even after retirement. At checkpoint 2, a clear bit
+  admits the door with $7F. With [package styles](b190-doppler-panels.md)
+  all three panels emit the start event even with both owners live.
+  Forcing `Room` blocks each one under $7F with either owner present.
+* **[Doctor admission](b190-doppler-gate.md#final-panel)**. $48/01
+  prepares the room, $04:D394 clears enemies on visit 1 and the
+  crossing 2431→2433 admits $48/00 on 106. $13:D634 publishes
+  $1F1F = $0D18 on 254 with $0040 clear. Forced admission before
+  the clear leaves $7E:FB1A occupied and the room empty. Also check
+  the [factory gap](b195-doppler-objects.md) independently.
+* **[B193 · Trapper](b193-trapper-floor.md)**. Keep the eighth
+  segment at Y 1472, queue 4, OBJ 2. $01:FBF6 gives the flash at
+  Y 1480 queue 2, OBJ 0. On display 1557 at (135,192), slots 16
+  and 17 beat 41. BG1 low covers the selected flash. At (130,191)
+  slot 41 wins. Across 93 paired displays 683 beam points survive
+  at the edge, none below it. Preserve the first opaque OBJ during
+  the BG comparison. Both roles use palette 5 in this room.
+* **[R47 · B194](b194-doppler-opacity.md)**. At (256,3584) BG1
+  covers the 33 transparent bottom rows. At (1792,3584) both planes
+  are clear there. At Y 3552 the undriven path leaves 17 clear
+  rows versus one native. BG1 covers the whole view on all 256
+  negative secondary Y samples. These are opacity checks only.
+* **[B167 · Electric Spark](b167-x1-electric-spark.md)**. The drill
+  reflection at age 4 preserves +$30 = 1 through $83:9710. First
+  children at 11 versus 16. With a charged shot the recovering
+  receiver blocks a hit on B at 64 px. B ends at HP 56 versus
+  54. At 96 px the final totals agree.
+* **[P04 · Sea Canthller](p04-sea-wait.md)**. $08:A73E has 224
+  visits over 229 displays. The retained states are 249, 259, 266,
+  272 and 279. The wait object matches every position, velocity
+  and cell. The trace reports air 27/2 on all 47 airborne displays,
+  while the wait cell is 27/4. Capture the player-pass owner through
+  release on 467.
+
+### December 29 · B167 target selection, held shots and the B193 display check
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+These compiled controls use b278f85d on .NET 9, excluding the
+unrelated `X3GravityWellLightTests.cs` after CS0103.
+
+* **[B167 / G03 · X1 Homing Torpedo](b167-x1-homing-torpedo.md)**.
+  Check acquisition before steering. Mole Borer finishes on the
+  drill with +$28 = 0. $83:9064 skips it despite 60 HP. From
+  (328,2452) this gives a reflection at age 39. The host locks,
+  hits the body at 27 and leaves 59 HP. Supplying only row 9 at
+  the first sweep reproduces the lock. A later zero does not undo it.
+* **[B167 · X3 Ray Splasher](b167-x3-ray.md)**. A held orb can
+  debit 9 on visit 1 while invisible. In the
+  [compiled control](b167-x3-ray-managed.md) the first debit needs
+  both the offset (+2,−44) and positive damage. Test two receivers
+  at 1,12 HP on visit 69. Native HP goes to 0,3 and then 0,0.
+  The host spends the fresh ray immediately and stays at 0,7.
+* **[R46 / B193 · Trapper](b193-trapper-floor.md)**. Two runs
+  agree on the full display and five memory domains on each of
+  118 advances, including 25 before the detailed floor window.
+  The same 3,131 callbacks replay in order. The 93 displays used
+  for the priority analysis still give 683 beam pixels on the
+  top floor row and zero below. The reported scene has no frame
+  number for direct matching.
+
+### December 29 · R13 second Pararoid deployment and reused slots
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+
+* **[B164 · Marker 118](b164-pararoid-return.md)**. In the
+  continuous control, parasite $0DD8 allocates $0D18 after the
+  pool cursor has passed it. Reversing only the marker slot in the
+  aligned CPU setup moves the first center and feet requests from
+  2388 to 2389. The parasite still enters on 2389. In the continuous
+  route all three enter on +4355. Three parasite pixels survive,
+  while the center first shows color from +4375 and the feet from
+  +4470. Use the **next** display at each boundary.
+* **[B165 · Opaque samples](b164-pararoid-return.md#opaque-overlaps-for-the-engine-team)**.
+  Side 04 beats the rear arm at +4455 (169,190). Near arm beats
+  center at +4887 (80,145). Rear arm beats feet at +5018 (162,159).
+  Compare each pair independently. Changing only the order of the
+  seven main owners with geometry and fetch held fixed changes
+  152,927 color samples over 640 eligible displays. This is a
+  sensitivity check against the isolated host order.
+* The new [observer](../../../tools/parity/linux_x2_pararoid_return.py)
+  verifies 975 command/display pairs, including 720 detailed
+  comparisons. Both views agree on all 5,644 memory samples.
+  Each process logged one Waterbox hash warning and two X11
+  BadMatch warnings. Inputs after the private movie are synthetic.
+
+### December 29 · P04 Sea Canthller from allocation through the delayed bubble
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+For X2, check these three decisions in order.
+
+* **[Before placement](p04-sea-fraction.md)**. The free $0D18
+  record retains fractions 231 and 45. At $07:D858 an initial X
+  fraction of 159 delays the first request to display 239, while
+  160 permits it on 238. The two compiled import paths preserve
+  the fractions when supplied. Both pass all 256 X values in
+  b278f85d, with the unrelated `X3GravityWellLightTests.cs` excluded
+  after CS0103.
+* **[Before admitting X on 249](p04-sea-clock.md)**. The return
+  address is $D2AA. Right is already held but the player does not
+  advance. With the nine submissions fixed, removing only the 226
+  HDMA stalls on 248 permits the player call. Keeping HDMA requires
+  waiving at least five of seven window loads for the same outcome.
+  The original timing predicts all 661 low-WRAM blocks and 20,401
+  callbacks through display 660 under the documented ready-port
+  assumption. The source run reports one Waterbox hash warning.
+* **[Before emitting the bubble](p04-sea-parts.md)**. The volley
+  occupies $1318/1358/1398 on 508. Command 4 starts the launcher
+  at age zero on 509. Only 86 turns occur through 660. Advancing
+  on those turns matches all 152 state, marker and timer samples.
+  The isolated control first requests a slot at age 112. Its exact
+  display in the recording is outside this window.
+
+### December 29 · B167 Mad Pecker contacts and linked Bomb targets
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+
+* **[X1 · Mad Pecker](b167-x1-pecker.md)**. At the first change to
+  HP, the default amount and overlap in `b278f85d` give different HP
+  histories in 22 of 32 cases and different survival outcomes in 16.
+  Supplying Standard leaves five histories and one outcome different.
+  Including the edges as well matches all 32 HP histories. Check slot
+  consumption independently. Presenting every eligible charged Torpedo
+  can debit two slots before the next visit. The 136 .NET 9 controls
+  exclude `X3GravityWellLightTests.cs` due to the unrelated unresolved
+  `StepGravityPlatform` call. They do not establish global touch order.
+* **[X3 · Parasitic Bomb](b167-x3-bomb.md)**. On Earth Commander,
+  check `+$38` and `+$33` at capture. The other part can already take
+  15 on the next visit, with column $1E and the original rectangle.
+  The body and rotor can exchange roles. On the substituted row 7,
+  $01:974E consumes a byte immediate at $01:9754, restores mode 2
+  and leaves both velocities unchanged. Test this case separately
+  from a row that occurs on the placed enemy.
+* **[X3 · Compiled capture](b167-x3-bomb-managed.md)**. Both
+  directions capture the correct first part in `b278f85d`. On body
+  capture the first mismatch is already at t4. The host relocates
+  the bomb to X 2481, reports column 30 and disables damage. The CPU
+  keeps X 2472 and column 8 on this visit. Restoring either 1 or 15
+  immediately before the receiver passes gives a 15-point event
+  but also breaks the captive too soon. Check the link lifetime
+  before changing the damage gate. The same build exclusion applies.
+
+### December 29 · P04 Sea Canthller through 805 and B167 charged Bomb
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+
+* **[X2 · Sea Canthller](p04-sea-bubble.md)**. The launcher reaches
+  its marker after checking the attack on display 701. There is no
+  actor turn on 702. At 703 the launcher consumes the flag and claims
+  $1318 for ID $12, retaining fractions 223 and 179. At 711 the beam
+  clears the parent order while the launcher stays armed. At 800 the
+  launcher disarms itself. Check the two turret slots on 802 and the
+  next command 4 on 804. The 145 displays contain 78 player turns.
+  Four interrupted word writes need the first byte only at H0.
+* **[X3 · Charged Bomb](b167-x3-bees.md)**. Two separate reservations
+  can still send both five-point debits to the first Crablaster.
+  With starting HP (6,12), compare (1,12) on t53 and (0,7) on t59.
+  The second child can hit both in sequence if it kills the first.
+  Check the incoming coordinate at $01:AED6, before movement.
+* **[X3 · Host timing](b167-x3-bees-managed.md)**. In `b278f85d`
+  compare `NotifySpawn` and `PostSpawn` on the same turn. Child offsets
+  change from (−14,−4) to (−17,−2). With held input, hits land on
+  t49 and t52. Restoring only the child origins shifts them to t50
+  and t53. Releasing Shot on the first eligible visit cancels both
+  hits here. The CPU still delivers both. The .NET 9 probe checks
+  496 visits and 48 spawns, excluding `X3GravityWellLightTests.cs`
+  due to the missing `StepGravityPlatform` call.
+
+### December 29 · B167 Armor Soldier and Bomb capacity, P04 first movement
+
+Reread through ENG-20261229-15 at
+`ab70edc5a767eb97815d43e18522a6efc54d80ce`.
+The two compiled controls below use the private .NET 9 build of
+`b278f85d` with `X3GravityWellLightTests.cs` excluded because
+`StepGravityPlatform` is unresolved.
+
+* **[X1 · Armor Soldier](b167-x1-armor-soldier.md)**. The first
+  floor pass gives pilot Y 1389 on the CPU and 1392 in the host.
+  Boarding is on visits 101 and 100 respectively. While occupied,
+  a nonlethal hit selects row 5 for the next five checks. At the
+  second charged Spark debit, age 23, $84:9EA9 still uses the sign
+  of weapon velocity. The host uses relative X and reverses the
+  impulse in both approaches. Correcting HP alone leaves this error.
+* **[X2 · Sea Canthller](p04-sea-linked-managed.md)**. First compare
+  $1318 on display 509. The host advances its Y by −511/256 pixel
+  during setup. On 705 the bubble is already at the position reached
+  on 707 in the ROM. Keeping spawn callbacks and delaying just the
+  first actor turn of the new shots removes 460 differences and
+  matches all 468 initialized positions. Four pending positions and
+  two retained velocity samples still differ. This isolates the two
+  parts with an external body, camera and player.
+* **[X3 · Bomb capacity](b167-x3-bees-reserve.md)**. With one unit,
+  $11D8 gets the last paid child on t34. The other locked cursor
+  still launches on t40, reusing $1158. With no slot at launch, a
+  request can still cost energy. Check the previous link and the
+  callee's carry separately from the byte comparison at $01:AE24.
+  This capacity check is on the CPU.
+
+### December 30 · Sea Canthller and the final Parasitic Bomb debit
+
+Reread through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35`.
+For R48 / B195 the next comparison starts with the visible
+replacement body. The controller handoff and visit 827 are already
+covered on the engine side. I will separate map selection, palette,
+scroll and priority from the $5F and $44 actor coordinates and
+check the defeat transition. No visual match is claimed here.
+
+* **[X2 · Player breath](p04-sea-breath.md)**. On display 145 the
+  request uses Y 962 at $08:C12D, before the correction to 959.
+  The object starts at Y 957 and rises on that same display.
+  Even with all forty slots occupied, $08:C16C clears the count.
+  The next request needs sixty qualifying visits.
+* **[X3 · Bomb reserve](b167-x3-bees-reserve-managed.md)**. At
+  `b278f85d` starting with 256 or 512 spends the last subunit.
+  The next cursor update removes the children before either
+  hit. Starting with 257 or 513 retains one or two hits respectively.
+  Check cursor lifetime separately from the allocation failure
+  that still debits energy in the original.

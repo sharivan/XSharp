@@ -1,0 +1,1562 @@
+{
+  "schema": 1,
+  "revision": "b278f85d130287be3f85d863e2b8356148211937",
+  "blob": "fb63419a6b91a9e08d990cab96330a017503f88d",
+  "path": "docs/parity/cloud-reviews/field-reports-2026-12-27.md",
+  "rows": [
+    {
+      "id": "P01",
+      "line": 49,
+      "status": "Partial",
+      "next": "Check continuous actor, graphics and display timing through the first enemy slot reuse after both openings.",
+      "game": "X2",
+      "finding": "The original admits 727 Neons and 609 Burner player calls. Neons holds 484 and 491.",
+      "evidence": [
+        "p01-moth-full.md",
+        "p01-moth-entry.md",
+        "p01-moth-workers.md"
+      ],
+      "topic": "Moth worker returns",
+      "basis": "Playback"
+    },
+    {
+      "id": "P02",
+      "line": 50,
+      "status": "Partial",
+      "next": "Check the arc slot at 2973, landing at 4384 and firing counter at 5294–5408. On 5032 preserve 3 HP and test child routine 8 separately from the restricted effect passes.",
+      "game": "X3",
+      "finding": "The 5,515 inputs include 5,482 player updates. Restricted visits at 349–357 change the free $18B8 slot and the exit at 5451. All restricted passes recover 5,419 owner or retained-coordinate observations.",
+      "evidence": [
+        "b167-x3-tail.md",
+        "p02-frost-origin.md",
+        "p02-frost-complete.md",
+        "p02-frost-engine.md",
+        "p02-frost-clock.md",
+        "../native-x3-catfish-arm-exit/README.md",
+        "../native-x3-frost-freeze/README.md",
+        "../native-x3-frost-spark/README.md",
+        "../native-x3-frost-rotor/README.md",
+        "b167-x3-frost-managed.md",
+        "b167-x3-earth.md",
+        "b167-x3-child.md"
+      ],
+      "topic": "Frost Shield",
+      "basis": "Playback"
+    },
+    {
+      "id": "P03",
+      "line": 51,
+      "status": "Covered"
+    },
+    {
+      "id": "P04",
+      "line": 52,
+      "status": "Partial",
+      "next": "Check the five deferred CX4 commands separately from the two Basic returns after command submission. Verify the heart pause and the Gap 2185 decoder boundary. Preserve the 18 cave-route order differences.",
+      "game": "All",
+      "finding": "The full Wire replays match 4,186 and 6,842 low-WRAM blocks. Gap loses one player visit across 52 interruptions. All seven Basic interruptions block a new player visit, five also delay the CX4 command.",
+      "evidence": [
+        "p04-wire-full.md",
+        "p04-stag-climb.md",
+        "p04-power-on.md",
+        "p04-stag-actors.md",
+        "p04-moth-replays.md",
+        "p04-moth-capsule-replays.md",
+        "p04-catfish-heart.md",
+        "../native-x3-catfish-drill-full/README.md",
+        "p04-wire-weather.md",
+        "p04-wire-gap.md",
+        "p04-wire-basic.md",
+        "../native-x3-frost-rotor/README.md",
+        "b167-x3-frost-managed.md",
+        "b167-x3-earth.md",
+        "b90-wire-heart.md"
+      ],
+      "topic": "Remaining recordings",
+      "basis": "Playback"
+    },
+    {
+      "id": "G01",
+      "line": 69,
+      "status": "Covered"
+    },
+    {
+      "id": "G02",
+      "line": 70,
+      "status": "Covered"
+    },
+    {
+      "id": "G03",
+      "line": 71,
+      "status": "Covered"
+    },
+    {
+      "id": "G04",
+      "line": 72,
+      "status": "Covered"
+    },
+    {
+      "id": "G05",
+      "line": 73,
+      "status": "Covered"
+    },
+    {
+      "id": "G06",
+      "line": 74,
+      "status": "Covered"
+    },
+    {
+      "id": "G07",
+      "line": 75,
+      "status": "Covered"
+    },
+    {
+      "id": "G08",
+      "line": 76,
+      "status": "Covered"
+    },
+    {
+      "id": "G09",
+      "line": 77,
+      "status": "Covered"
+    },
+    {
+      "id": "A01",
+      "line": 83,
+      "status": "Covered"
+    },
+    {
+      "id": "A02",
+      "line": 84,
+      "status": "Covered"
+    },
+    {
+      "id": "A03",
+      "line": 85,
+      "status": "Covered"
+    },
+    {
+      "id": "A04",
+      "line": 86,
+      "status": "Covered"
+    },
+    {
+      "id": "A05",
+      "line": 87,
+      "status": "Covered"
+    },
+    {
+      "id": "A06",
+      "line": 88,
+      "status": "Covered"
+    },
+    {
+      "id": "A07",
+      "line": 89,
+      "status": "Covered"
+    },
+    {
+      "id": "A08",
+      "line": 90,
+      "status": "Covered"
+    },
+    {
+      "id": "A09",
+      "line": 91,
+      "status": "Covered"
+    },
+    {
+      "id": "A10",
+      "line": 92,
+      "status": "Covered"
+    },
+    {
+      "id": "A11",
+      "line": 93,
+      "status": "Covered"
+    },
+    {
+      "id": "A12",
+      "line": 94,
+      "status": "Covered"
+    },
+    {
+      "id": "A13",
+      "line": 95,
+      "status": "Covered"
+    },
+    {
+      "id": "A14",
+      "line": 96,
+      "status": "Covered"
+    },
+    {
+      "id": "A15",
+      "line": 97,
+      "status": "Covered"
+    },
+    {
+      "id": "A16",
+      "line": 98,
+      "status": "Covered"
+    },
+    {
+      "id": "A17",
+      "line": 99,
+      "status": "Covered"
+    },
+    {
+      "id": "B01",
+      "line": 105,
+      "status": "Covered"
+    },
+    {
+      "id": "B02",
+      "line": 106,
+      "status": "Covered"
+    },
+    {
+      "id": "B03",
+      "line": 107,
+      "status": "Covered"
+    },
+    {
+      "id": "B04",
+      "line": 108,
+      "status": "Covered"
+    },
+    {
+      "id": "B05",
+      "line": 109,
+      "status": "Covered"
+    },
+    {
+      "id": "B06",
+      "line": 110,
+      "status": "Covered"
+    },
+    {
+      "id": "B07",
+      "line": 111,
+      "status": "Covered"
+    },
+    {
+      "id": "B08",
+      "line": 112,
+      "status": "Covered"
+    },
+    {
+      "id": "B09",
+      "line": 113,
+      "status": "Covered"
+    },
+    {
+      "id": "B10",
+      "line": 114,
+      "status": "Covered"
+    },
+    {
+      "id": "B11",
+      "line": 115,
+      "status": "Covered"
+    },
+    {
+      "id": "B12",
+      "line": 116,
+      "status": "Covered"
+    },
+    {
+      "id": "B13",
+      "line": 117,
+      "status": "Covered"
+    },
+    {
+      "id": "B14",
+      "line": 118,
+      "status": "Covered"
+    },
+    {
+      "id": "B15",
+      "line": 119,
+      "status": "Covered"
+    },
+    {
+      "id": "B16",
+      "line": 120,
+      "status": "Covered"
+    },
+    {
+      "id": "B17",
+      "line": 121,
+      "status": "Covered"
+    },
+    {
+      "id": "B18",
+      "line": 122,
+      "status": "Covered"
+    },
+    {
+      "id": "B19",
+      "line": 123,
+      "status": "Covered"
+    },
+    {
+      "id": "B20",
+      "line": 124,
+      "status": "Covered"
+    },
+    {
+      "id": "B21",
+      "line": 125,
+      "status": "Covered"
+    },
+    {
+      "id": "B22",
+      "line": 126,
+      "status": "Covered"
+    },
+    {
+      "id": "B23",
+      "line": 127,
+      "status": "Covered"
+    },
+    {
+      "id": "B24",
+      "line": 128,
+      "status": "Covered"
+    },
+    {
+      "id": "B25",
+      "line": 129,
+      "status": "Covered"
+    },
+    {
+      "id": "B26",
+      "line": 130,
+      "status": "Covered"
+    },
+    {
+      "id": "B27",
+      "line": 131,
+      "status": "Covered"
+    },
+    {
+      "id": "B28",
+      "line": 132,
+      "status": "Covered"
+    },
+    {
+      "id": "B29",
+      "line": 133,
+      "status": "Covered"
+    },
+    {
+      "id": "B30",
+      "line": 134,
+      "status": "Covered"
+    },
+    {
+      "id": "B31",
+      "line": 135,
+      "status": "Covered"
+    },
+    {
+      "id": "B32",
+      "line": 136,
+      "status": "Covered"
+    },
+    {
+      "id": "B33",
+      "line": 137,
+      "status": "Covered"
+    },
+    {
+      "id": "B34",
+      "line": 138,
+      "status": "Covered"
+    },
+    {
+      "id": "B35",
+      "line": 139,
+      "status": "Covered"
+    },
+    {
+      "id": "B36",
+      "line": 140,
+      "status": "Covered"
+    },
+    {
+      "id": "B37",
+      "line": 141,
+      "status": "Testing",
+      "next": "Compare the three timing controls with real pixels on all five shafts. Check both sides at closure and defeat separately.",
+      "game": "X2",
+      "finding": "All 3,635 Slidame fronts agree on two host revisions. Attachments and joints differ on 142 upper visits per placement. None of the 1,040 submission changes reverses overlapping components.",
+      "evidence": [
+        "../native-x2-slidame-draw/README.md",
+        "../native-field-dec29/README.md",
+        "../native-x2-slidame-closure/README.md",
+        "../native-x2-slidame-order/README.md",
+        "../native-x2-slidame-pieces/README.md"
+      ],
+      "topic": "Slidame walls",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B38",
+      "line": 142,
+      "status": "Testing",
+      "next": "Compare alternate ladder entries at 56, 55 and 40 with the camera and current field order. Check the seam independently of contact.",
+      "game": "X2",
+      "finding": "Four wall jumps expose a three-visit delay in crushing. The lower floor admits the second Jump at +72 after parking.",
+      "evidence": [
+        "../native-x2-slidame-order/README.md",
+        "../native-x2-slidame-landing/README.md",
+        "@docs/parity/x2-slidame-closed-fields.md",
+        "../native-x2-slidame-draw/README.md"
+      ],
+      "topic": "Trapped jump",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B39",
+      "line": 143,
+      "status": "Covered"
+    },
+    {
+      "id": "B40",
+      "line": 144,
+      "status": "Covered"
+    },
+    {
+      "id": "B41",
+      "line": 145,
+      "status": "Covered"
+    },
+    {
+      "id": "B42",
+      "line": 146,
+      "status": "Covered"
+    },
+    {
+      "id": "B43",
+      "line": 147,
+      "status": "Covered"
+    },
+    {
+      "id": "B44",
+      "line": 148,
+      "status": "Covered"
+    },
+    {
+      "id": "B45",
+      "line": 149,
+      "status": "Covered"
+    },
+    {
+      "id": "B46",
+      "line": 150,
+      "status": "Testing",
+      "next": "Check the existing decoder and playback boundary privately. Preserve the package and report metadata only.",
+      "game": "X2",
+      "finding": "Stage 09 maps to command $29. The field report records a discontinuity in two decoders.",
+      "evidence": [
+        "@docs/native-audio-loops.md"
+      ],
+      "topic": "Violen loop click",
+      "basis": "Report"
+    },
+    {
+      "id": "B47",
+      "line": 151,
+      "status": "Covered"
+    },
+    {
+      "id": "B48",
+      "line": 152,
+      "status": "Covered"
+    },
+    {
+      "id": "B49",
+      "line": 153,
+      "status": "Covered"
+    },
+    {
+      "id": "B50",
+      "line": 154,
+      "status": "Testing",
+      "next": "Measure launch, selection, first and repeat load separately. Check allocations, invalidation and retained resources before choosing a cache.",
+      "game": "All",
+      "finding": "The level catalog is a starting point for timing. The field report gives no breakdown for this Windows host.",
+      "evidence": [
+        "@XSharp.LevelSandbox/SandboxLevelCatalog.cs"
+      ],
+      "topic": "LevelSandbox load time",
+      "basis": "Source"
+    },
+    {
+      "id": "B51",
+      "line": 155,
+      "status": "Covered"
+    },
+    {
+      "id": "B52",
+      "line": 156,
+      "status": "Partial",
+      "next": "Check the priority of freshly created Kaiser bursts separately from pending slot restoration. Compare each X2 boss from the real release through the task start.",
+      "game": "X2+X3",
+      "finding": "Cap and Kaiser switch OBJ2 on 94 and 153. In each cyan and white window 10,834 of 23,958 submitted burst pixels change. Both host forms switch on 123, with no orange discrepancy reproduced inside those windows.",
+      "evidence": [
+        "x3-b52-sigma-flashes.md",
+        "b52-effect-indices.md",
+        "../native-x3-defeat-priority/README.md",
+        "@docs/parity/cloud-reviews/room-defeat.md",
+        "../native-x3-defeat-managed/README.md"
+      ],
+      "topic": "Defeat colors",
+      "basis": "CPU"
+    },
+    {
+      "id": "B53",
+      "line": 157,
+      "status": "Covered"
+    },
+    {
+      "id": "B54",
+      "line": 158,
+      "status": "Covered"
+    },
+    {
+      "id": "B55",
+      "line": 159,
+      "status": "Partial",
+      "next": "Compare READY and play with both resource routes, including sky, cloud split and camera movement.",
+      "game": "X2",
+      "finding": "The field report confirms a module-only scenery path. It leaves visible scrolling open.",
+      "evidence": [
+        "@XSharp/Engine/X2StagScenery.cs",
+        "@docs/levels/x2-stag-shaft.md"
+      ],
+      "topic": "Stag opening sky",
+      "basis": "Source"
+    },
+    {
+      "id": "B56",
+      "line": 160,
+      "status": "Covered"
+    },
+    {
+      "id": "B57",
+      "line": 161,
+      "status": "Covered"
+    },
+    {
+      "id": "B58",
+      "line": 162,
+      "status": "Partial",
+      "next": "Check occlusion, contact and cue requests against the live background throughout sinking.",
+      "game": "X2",
+      "finding": "The pillars and lava run in separate pools. The report covers the 80 motion steps.",
+      "evidence": [
+        "@docs/levels/x2-stag-lava.md",
+        "../native-code/x2/x2-pool-f59a-12.md"
+      ],
+      "topic": "Sinking pillars",
+      "basis": "Source"
+    },
+    {
+      "id": "B59",
+      "line": 163,
+      "status": "Covered"
+    },
+    {
+      "id": "B60",
+      "line": 164,
+      "status": "Covered"
+    },
+    {
+      "id": "B61",
+      "line": 165,
+      "status": "Partial",
+      "next": "Check live player damage, actor and vent order, the first damaging object near 499 and both displayed approaches.",
+      "game": "X2",
+      "finding": "The revised actor matches 684 active body visits and six lethal shots. Zeroing only admission fractions changes 231 integer positions. The exact corner still misses in Entity.CheckTouching.",
+      "evidence": [
+        "p04-stag-body.md",
+        "p04-stag-climb.md",
+        "p04-stag-actors.md",
+        "p04-stag-vents.md",
+        "../native-morgun/contacts.md",
+        "@docs/parity/cloud-reviews/x2-morgun-stage.md"
+      ],
+      "topic": "Morgun and gas vents",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B62",
+      "line": 166,
+      "status": "Testing",
+      "next": "Measure the live pass count and GPU stalls beside palette work, simulation and present in the Windows corridor. Retain the corrected four peaks.",
+      "game": "X2",
+      "finding": "Three 4× passes move 21 MiB. The measured color loop allocates zero after setup. Both pinned actors disagree on 56 red values while selecting the same 124 passes.",
+      "evidence": [
+        "b62-alarm-passes.md",
+        "b62-centipede-alarm.md",
+        "@docs/levels/x2-centipede-alarm.md"
+      ],
+      "topic": "Centipede alarm slowdown",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B63",
+      "line": 167,
+      "status": "Testing",
+      "next": "Measure device composition in both desktop paths. Check live sprite ordering, the player and overlapping effects before generalizing to other games.",
+      "game": "All",
+      "finding": "DX9 and SDL read each completed pass. A separate GLSL test on llvmpipe matches 11,927,552 synthetic pixel results, including both OBJ palette ranges.",
+      "evidence": [
+        "b62-alarm-passes.md",
+        "b62-centipede-alarm.md",
+        "@docs/development/shader-portability.md",
+        "@docs/levels/x2-centipede-alarm.md"
+      ],
+      "topic": "Native shader passes",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B64",
+      "line": 168,
+      "status": "Testing",
+      "next": "Compare the four differing indices on replacements and installed receivers before the red pass. Identify the exact shaft in the screenshot.",
+      "game": "X2",
+      "finding": "Breakable Installers emit OBJ 5 and solid ones emit 4. The compiled actors use a single base key on 591 observations.",
+      "evidence": [
+        "b64-centipede-palettes.md",
+        "@docs/parity/x2-centipede-blocks.md"
+      ],
+      "topic": "Skull block colors",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B65",
+      "line": 169,
+      "status": "Covered"
+    },
+    {
+      "id": "B66",
+      "line": 170,
+      "status": "Partial",
+      "next": "Check owner admission before the descent, then the first capture, map commits, draw commands and late release on one continuous route.",
+      "game": "X2",
+      "finding": "Marker 59 owns 108 drops. At ca446c28 the two extra actions are Hunter doors. The plan still ignores marker 59 and direct $41 creation fails in eight configurations.",
+      "evidence": [
+        "b66-b90-admission.md",
+        "b66-scanner-admission.md",
+        "b66-scanner-blocks.md"
+      ],
+      "topic": "Scanner and falling blocks",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B67",
+      "line": 171,
+      "status": "Covered"
+    },
+    {
+      "id": "B68",
+      "line": 172,
+      "status": "Testing",
+      "next": "Check facing, helmet, palette and cockpit occlusion during boarding, idle and motion with both armor states.",
+      "game": "X2",
+      "finding": "The player vehicle uses $0CC8. The Rideroid G has its own pilot.",
+      "evidence": [
+        "@docs/parity/x2-rabbit-ride-armor.md",
+        "../native-code/x2/x2-actor-rideroid-g.md"
+      ],
+      "topic": "Rabbit cockpit",
+      "basis": "Source"
+    },
+    {
+      "id": "B69",
+      "line": 173,
+      "status": "Covered"
+    },
+    {
+      "id": "B70",
+      "line": 174,
+      "status": "Covered"
+    },
+    {
+      "id": "B71",
+      "line": 175,
+      "status": "Covered"
+    },
+    {
+      "id": "B72",
+      "line": 176,
+      "status": "Testing",
+      "next": "Retest the door and crossing after the scroll change. In Kuwanger compare position after the camera. Both policies accept all 126 contacts. Only the indexed path retires all 14 regions beyond the limit.",
+      "game": "All",
+      "finding": "At 5093 the CPU accepts the right-hand door. The two 999a448e approaches are one visit late.",
+      "evidence": [
+        "b72-snail-passage.md",
+        "b72-snail-cliff.md",
+        "b72-snail-impact.md",
+        "b72-snail-door.md",
+        "../native-x1-kuwanger-policy/README.md",
+        "../native-x1-kuwanger-regions/README.md",
+        "../native-field-dec29/README.md"
+      ],
+      "topic": "Snail ledge and camera",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B73",
+      "line": 177,
+      "status": "Partial",
+      "next": "Check shell palette, transparency and the held player in the composed stage and rematch.",
+      "game": "X2",
+      "finding": "X still submits a display record after the crystal grows at the left wall.",
+      "evidence": [
+        "../native-snail-capture/README.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "topic": "Empty crystal shell",
+      "basis": "CPU"
+    },
+    {
+      "id": "B74",
+      "line": 178,
+      "status": "Partial",
+      "next": "Compare the published angle and centered pivot in both rendered landing sequences.",
+      "game": "X2",
+      "finding": "The last three requests use angle zero. The next rotation stores 504. The detached body keeps its facing through floor responses.",
+      "evidence": [
+        "../native-snail-shell/README.md",
+        "../native-snail-shell/detached.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "topic": "Snail shell landing",
+      "basis": "CPU"
+    },
+    {
+      "id": "B75",
+      "line": 179,
+      "status": "Partial",
+      "next": "Inspect the final plume, shell, layer order and offsets on the same completed page in both rooms.",
+      "game": "X2",
+      "finding": "The propulsion trail moves independently of three shell requests.",
+      "evidence": [
+        "../native-snail-shell/trail.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "topic": "Shell propulsor",
+      "basis": "CPU"
+    },
+    {
+      "id": "B76",
+      "line": 180,
+      "status": "Partial",
+      "next": "Repeat the six crossings with competing actors, effects and adjacent wall contacts in a full fight.",
+      "game": "X2",
+      "finding": "Three crossings agree with isolated shots. The first wall-script coordinate differs by 16 pixels in either direction.",
+      "evidence": [
+        "../native-snail-capture/crossings.md",
+        "@docs/parity/cloud-reviews/x2-crystal-contacts.md"
+      ],
+      "topic": "Crystal shot crossings",
+      "basis": "CPU"
+    },
+    {
+      "id": "B77",
+      "line": 181,
+      "status": "Covered"
+    },
+    {
+      "id": "B78",
+      "line": 182,
+      "status": "Covered"
+    },
+    {
+      "id": "B79",
+      "line": 183,
+      "status": "Testing",
+      "next": "Compare player and hull separately on the slope, turn and release. Test T52 pose 107 and T61 X position. Repeat on the Windows build before changing the crest calculation.",
+      "game": "X2",
+      "finding": "At T2 the native hull follows separate equipment and X submissions. In b278f85d X is hidden. The host draws cell 11 for all six equipment masks. At T59 the center floor probe accepts material $3F too early.",
+      "evidence": [
+        "b79-x2-ride-chaser-gear.md",
+        "@docs/levels/x2-ride-chaser.md",
+        "../native-code/x2/x2-pool-f653-35.md"
+      ],
+      "topic": "Ride Chaser armor",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B80",
+      "line": 184,
+      "status": "Covered"
+    },
+    {
+      "id": "B81",
+      "line": 185,
+      "status": "Covered"
+    },
+    {
+      "id": "B82",
+      "line": 186,
+      "status": "Covered"
+    },
+    {
+      "id": "B83",
+      "line": 187,
+      "status": "Covered"
+    },
+    {
+      "id": "B84",
+      "line": 188,
+      "status": "Testing",
+      "next": "Check the fixed addition, upper OBJ coverage and boss flash precedence on the rendered launch.",
+      "game": "X2",
+      "finding": "Stage 07 marker 122 is the rocket. Marker 123 is a separate trigger at the same X.",
+      "evidence": [
+        "@docs/bosses/review/X2-OverdriveRocket.md",
+        "../native-ostrich-runner/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "topic": "Rocket background",
+      "basis": "Source"
+    },
+    {
+      "id": "B85",
+      "line": 189,
+      "status": "Partial",
+      "next": "Compare live XSharp output on approach and after death. Trace the rematch separately, including the owner and OBJ order.",
+      "game": "X2",
+      "finding": "Both paths reload eight rows before the selector runs. The reference reconstruction with two camera bands and OBJ0 ordering matches 1,315 approach images.",
+      "evidence": [
+        "@docs/parity/cloud-reviews/x2-ostrich-bands.md",
+        "../native-ostrich-transfer/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "topic": "Arena sky corruption",
+      "basis": "CPU"
+    },
+    {
+      "id": "B86",
+      "line": 190,
+      "status": "Partial",
+      "next": "Check the assembled weakness poses, fragment ordering and cue requests in the stage and rematch.",
+      "game": "X2",
+      "finding": "The reviewed Crystal Hunter branch has a recoil and ground interval independent of the battle entry.",
+      "evidence": [
+        "@docs/bosses/review/X2-OverdriveOstrich.md",
+        "../native-ostrich-battle/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "topic": "Ostrich weakness",
+      "basis": "Source"
+    },
+    {
+      "id": "B87",
+      "line": 191,
+      "status": "Covered"
+    },
+    {
+      "id": "B88",
+      "line": 192,
+      "status": "Covered"
+    },
+    {
+      "id": "B89",
+      "line": 193,
+      "status": "Partial",
+      "next": "Trace a live death between checkpoint writes. Extend the first-entry versus retry comparison to the remaining games.",
+      "game": "All",
+      "finding": "A checkpoint base copy changes the input to the later selector. A marker crossing can inherit a different bank.",
+      "evidence": [
+        "../native-checkpoint-colors/README.md",
+        "../native-ostrich-transfer/README.md",
+        "@docs/parity/cloud-reviews/x2-ostrich-transfer.md"
+      ],
+      "topic": "Transfer versus retry",
+      "basis": "CPU"
+    },
+    {
+      "id": "B90",
+      "line": 194,
+      "status": "Testing",
+      "next": "Check actual marker ownership separately from the busy-slot mask. Compare 4,024 clocks on the fourth scan with 2,174 if preclaimed. Keep the $1F29 gate separate from $09CC continuity at 3795.",
+      "game": "X2",
+      "finding": "At 2713 the Croaker child retains +$0C = $FA2A. Only $0D58 owns the marker. All four free $20/00 cases reach an unsupported startup in b278f85d. The heart pause skips 89 weather calls and preserves the reload at 4090.",
+      "evidence": [
+        "b90-wire-orb-reuse.md",
+        "b90-wire-heart.md",
+        "b66-b90-admission.md",
+        "p04-wire-weather.md",
+        "../native-weather/admission.md",
+        "../native-weather/README.md",
+        "../native-weather/commands.md",
+        "p04-wire-basic.md"
+      ],
+      "topic": "Weather orb creation",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B91",
+      "line": 195,
+      "status": "Testing",
+      "next": "Check stage palettes on all seven markers, draw order on 143–151 and the independent stem and charge releases through 157.",
+      "game": "X2",
+      "finding": "At marker 11 all 610 sampled body states agree. Each direction lacks 303 stem and 9 charge submissions in b278f85d. Pose 35 reaches 56 pixels below the body.",
+      "evidence": [
+        "b91-solar-attachments.md",
+        "../native-sole-solar/README.md",
+        "x2-solar-weapons.md"
+      ],
+      "topic": "Sole Solar stem",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B92",
+      "line": 196,
+      "status": "Testing",
+      "next": "Check the support range X=1014–1048, previous mask, direction while carrying X, side kicks and underside. Keep the stem out of the body response.",
+      "game": "X2",
+      "finding": "b278f85d makes contact on 96 and takes 2 HP on 97. X2 USA corrects Y on 98 and carries X on 143–184. Suppressing contact damage alone still leaves the beam 30 pixels high at 206.",
+      "evidence": [
+        "b92-solar-contact.md",
+        "../native-sole-solar/support.md",
+        "x2-solar-weapons.md"
+      ],
+      "topic": "Riding Sole Solar",
+      "basis": "Compiled"
+    },
+    {
+      "id": "B93",
+      "line": 197,
+      "status": "Covered"
+    },
+    {
+      "id": "B94",
+      "line": 198,
+      "status": "Partial",
+      "next": "Check cancellation before palette advancement in the stage. Confirm the glass appearance and the second deployment on Windows.",
+      "game": "X2",
+      "finding": "At +284 the native transfer changes 24 BG1 words. The stage fixture at b278f85d replaces all eight maps. In isolation its palette 1E continues after the crack and would switch at +285.",
+      "evidence": [
+        "b94-moth-glass.md",
+        "b94-moth-approach.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md"
+      ],
+      "topic": "Central tube",
+      "basis": "Playback"
+    },
+    {
+      "id": "B95",
+      "line": 199,
+      "status": "Partial",
+      "next": "Compare the feet with BG1 present and removed in the host. Align each command with the following image.",
+      "game": "X2",
+      "finding": "In the first approach the lower part has a command on +26 and ink on +33. Its first visible row is 190 on +601, four steps before the other path. In the second fixture 36 requests precede the first cursor advance.",
+      "evidence": [
+        "b95-moth-parts.md",
+        "b95-moth-underground.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
+        "b164-pararoid-display.md"
+      ],
+      "topic": "Missing lower parts",
+      "basis": "Playback"
+    },
+    {
+      "id": "B96",
+      "line": 200,
+      "status": "Partial",
+      "next": "Compare each detaching piece and the last ten submitted center poses with the actual Windows output.",
+      "game": "X2",
+      "finding": "The center still submits for 423 updates after zero HP. It last wins a visible point on +1056 and last contributes OAM on +1066.",
+      "evidence": [
+        "b96-moth-finish.md",
+        "b96-moth-fall.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
+        "b164-pararoid-display.md"
+      ],
+      "topic": "Disappearing torso",
+      "basis": "Playback"
+    },
+    {
+      "id": "B97",
+      "line": 201,
+      "status": "Partial",
+      "next": "Compare remaining columns with multiple simultaneous shots. In the marker 118 control check the 2518 leading edge, eight charged return scans and the three intercepted visits.",
+      "game": "X2",
+      "finding": "Two shots can hit different parts on +601. The upper shot deflects while the center takes three HP.",
+      "evidence": [
+        "b96-moth-finish.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
+        "b167-chain-assembly.md"
+      ],
+      "topic": "Miniboss weak spot",
+      "basis": "Playback"
+    },
+    {
+      "id": "B98",
+      "line": 202,
+      "status": "Partial",
+      "next": "Compare all four partial blinks at +959, +961, +963 and +965 with the host composite. Verify maximum X restores to 3312 before leaving.",
+      "game": "X2",
+      "finding": "Of 90 submitted S-38 blinks in 180 visits, 86 show all 401 points. Only four have partial occlusion. The last visible command is +1137 and the item claims $1518 on +1139.",
+      "evidence": [
+        "b99-moth-refill.md",
+        "b96-moth-finish.md",
+        "@docs/parity/cloud-reviews/x2-pararoid-assembly.md",
+        "b164-pararoid-display.md"
+      ],
+      "topic": "Miniboss final blink",
+      "basis": "Playback"
+    },
+    {
+      "id": "B99",
+      "line": 203,
+      "status": "Partial",
+      "next": "Check moving platforms, X3 and an assembled host replay. Retain X1 walk timing and separate the scripted Moth hold from item recovery.",
+      "game": "All",
+      "finding": "At 27/28 HP the X2 large drop awards on 4 and restores motion on 6. The jump reveals ten pixels at 1 without advancing X’s pose. Supplying the previous player position delays only airborne contact.",
+      "evidence": [
+        "b99-moth-refill.md",
+        "b99-moth-managed.md",
+        "../native-x1-pickup-walk/README.md",
+        "../native-x1-pickup-actions/README.md",
+        "p01-moth-workers.md",
+        "@docs/parity/cloud-reviews/ordinary-health-recovery.md"
+      ],
+      "topic": "Health refill animation",
+      "basis": "Playback"
+    },
+    {
+      "id": "B100",
+      "line": 204,
+      "status": "Covered"
+    },
+    {
+      "id": "B101",
+      "line": 205,
+      "status": "Covered"
+    },
+    {
+      "id": "B102",
+      "line": 206,
+      "status": "Covered"
+    },
+    {
+      "id": "B103",
+      "line": 207,
+      "status": "Covered"
+    },
+    {
+      "id": "B104",
+      "line": 208,
+      "status": "Covered"
+    },
+    {
+      "id": "B105",
+      "line": 209,
+      "status": "Covered"
+    },
+    {
+      "id": "B106",
+      "line": 210,
+      "status": "Covered"
+    },
+    {
+      "id": "B107",
+      "line": 211,
+      "status": "Testing",
+      "next": "Check the remaining offscreen actors, random draws, cues and handoff to live input after the two READY passes.",
+      "game": "X2",
+      "finding": "At the checkpoint-zero release the CPU already has player X 660 and camera X 652. Copying initial origins gives 128 and 0.",
+      "evidence": [
+        "../native-intro-arrival/README.md",
+        "@docs/parity/cloud-reviews/x2-intro-arrival.md",
+        "b160-x2-intro-first.md"
+      ],
+      "topic": "Intro riders",
+      "basis": "Playback"
+    },
+    {
+      "id": "B108",
+      "line": 212,
+      "status": "Covered"
+    },
+    {
+      "id": "B109",
+      "line": 213,
+      "status": "Covered"
+    },
+    {
+      "id": "B110",
+      "line": 214,
+      "status": "Covered"
+    },
+    {
+      "id": "B111",
+      "line": 215,
+      "status": "Covered"
+    },
+    {
+      "id": "B112",
+      "line": 216,
+      "status": "Covered"
+    },
+    {
+      "id": "B113",
+      "line": 217,
+      "status": "Covered"
+    },
+    {
+      "id": "B114",
+      "line": 218,
+      "status": "Covered"
+    },
+    {
+      "id": "B115",
+      "line": 219,
+      "status": "Covered"
+    },
+    {
+      "id": "B116",
+      "line": 220,
+      "status": "Covered"
+    },
+    {
+      "id": "B117",
+      "line": 221,
+      "status": "Covered"
+    },
+    {
+      "id": "B118",
+      "line": 222,
+      "status": "Covered"
+    },
+    {
+      "id": "B119",
+      "line": 223,
+      "status": "Covered"
+    },
+    {
+      "id": "B120",
+      "line": 224,
+      "status": "Covered"
+    },
+    {
+      "id": "B121",
+      "line": 225,
+      "status": "Covered"
+    },
+    {
+      "id": "B122",
+      "line": 226,
+      "status": "Covered"
+    },
+    {
+      "id": "B123",
+      "line": 227,
+      "status": "Covered"
+    },
+    {
+      "id": "B124",
+      "line": 228,
+      "status": "Covered"
+    },
+    {
+      "id": "B125",
+      "line": 229,
+      "status": "Covered"
+    },
+    {
+      "id": "B126",
+      "line": 230,
+      "status": "Covered"
+    },
+    {
+      "id": "B127",
+      "line": 231,
+      "status": "Covered"
+    },
+    {
+      "id": "B128",
+      "line": 232,
+      "status": "Unlabelled",
+      "next": "Replay the full stage from before entry through the last explosion and room exit.",
+      "game": "X3",
+      "finding": "The handoff describes shared entry and exit bits, a beam and CX4 projection. The source row has no status prefix.",
+      "evidence": [
+        "@docs/parity/cloud-reviews/x3-genjibo.md"
+      ],
+      "topic": "Hornet miniboss room",
+      "basis": "Source"
+    },
+    {
+      "id": "B129",
+      "line": 233,
+      "status": "Covered"
+    },
+    {
+      "id": "B130",
+      "line": 234,
+      "status": "Covered"
+    },
+    {
+      "id": "B131",
+      "line": 235,
+      "status": "Covered"
+    },
+    {
+      "id": "B132",
+      "line": 236,
+      "status": "Covered"
+    },
+    {
+      "id": "B133",
+      "line": 237,
+      "status": "Covered"
+    },
+    {
+      "id": "B134",
+      "line": 238,
+      "status": "Covered"
+    },
+    {
+      "id": "B135",
+      "line": 239,
+      "status": "Covered"
+    },
+    {
+      "id": "B136",
+      "line": 240,
+      "status": "Covered"
+    },
+    {
+      "id": "B137",
+      "line": 241,
+      "status": "Covered"
+    },
+    {
+      "id": "B138",
+      "line": 242,
+      "status": "Covered"
+    },
+    {
+      "id": "B139",
+      "line": 243,
+      "status": "Covered"
+    },
+    {
+      "id": "B140",
+      "line": 244,
+      "status": "Covered"
+    },
+    {
+      "id": "B141",
+      "line": 245,
+      "status": "Covered"
+    },
+    {
+      "id": "B142",
+      "line": 246,
+      "status": "Covered"
+    },
+    {
+      "id": "B143",
+      "line": 247,
+      "status": "Covered"
+    },
+    {
+      "id": "B144",
+      "line": 248,
+      "status": "Covered"
+    },
+    {
+      "id": "B145",
+      "line": 249,
+      "status": "Covered"
+    },
+    {
+      "id": "B146",
+      "line": 250,
+      "status": "Covered"
+    },
+    {
+      "id": "B147",
+      "line": 251,
+      "status": "Covered"
+    },
+    {
+      "id": "B148",
+      "line": 252,
+      "status": "Covered"
+    },
+    {
+      "id": "B149",
+      "line": 253,
+      "status": "Covered"
+    },
+    {
+      "id": "B150",
+      "line": 254,
+      "status": "Covered"
+    },
+    {
+      "id": "B151",
+      "line": 255,
+      "status": "Covered"
+    },
+    {
+      "id": "B152",
+      "line": 256,
+      "status": "Covered"
+    },
+    {
+      "id": "B153",
+      "line": 257,
+      "status": "Covered"
+    },
+    {
+      "id": "B154",
+      "line": 258,
+      "status": "Covered"
+    },
+    {
+      "id": "B155",
+      "line": 259,
+      "status": "Covered"
+    },
+    {
+      "id": "B156",
+      "line": 260,
+      "status": "Covered"
+    },
+    {
+      "id": "B157",
+      "line": 261,
+      "status": "Covered"
+    },
+    {
+      "id": "B158",
+      "line": 262,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Searchlight and laser",
+      "basis": "Playback",
+      "evidence": [
+        "b158-emitter.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "On the first crossings of both beam widths, the odd submission retains the emitter color and the even submission masks it. The two shapes overlap.",
+      "next": "Compare the window and the object pass independently at the first four crossings, then check restoration."
+    },
+    {
+      "id": "B159",
+      "line": 263,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Stag volley after load",
+      "basis": "Compiled",
+      "evidence": [
+        "b159-morgun-precache.md",
+        "@XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+        "p04-stag-actors.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "In ca446c28 the first available slot reproduces the missing MorgunFlame exception at 95, 98 or 99. Running the flame action during setup permits the first shot with the guard enabled.",
+      "next": "Test the stage 04 checkpoint 1 load on Windows, including an initial full pool. Preserve the sound and index advance on failed attempts."
+    },
+    {
+      "id": "B160",
+      "line": 264,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Intro prompt and facing",
+      "basis": "Playback",
+      "evidence": [
+        "b160-x2-intro-first.md",
+        "../native-intro-arrival/README.md",
+        "@docs/parity/cloud-reviews/x2-intro-arrival.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "On Game Start the first READY stays off the left edge. The landing banner first glints at F1781, then shows R at F1782. At T1 the reflected rider has 287 opaque points on screen. The host transform retains 391.",
+      "next": "Check both banner origins and the rider pivot in the running stage. Keep the stationary prompts. Compare fresh inventory separately from the four synthetic attachments."
+    },
+    {
+      "id": "B161",
+      "line": 265,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Factory effect and charge",
+      "basis": "Compiled",
+      "evidence": [
+        "b161-factory-cues.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "The factory belt can request $72 every eight ticks. Its second byte carries displacement. The charge starts once in the held control. With pending device-free outputs the host rotates belt requests through channels 4, 6 and 7.",
+      "next": "Identify the actual command at R08 with output disabled. Compare voice levels, pending tails, extraction gain and mixer behavior separately from charge."
+    },
+    {
+      "id": "B162",
+      "line": 266,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Scrap corridor damage",
+      "basis": "Playback",
+      "evidence": [
+        "b162-pararoid-shot.md",
+        "b162-pararoid-shot-display.md",
+        "b162-moth-scraps-managed.md",
+        "b162-moth-scraps.md",
+        "../native-code/x2/x2-actor-pararoid-s38.md",
+        "../native-code/x2/x2-pool-fa37-22.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b162-moth-scrap-door.md",
+        "b162-pararoid-scraps.md"
+      ],
+      "finding": "On a controlled continuation the guard at +542, rear arm at +1108 and projectile at +1235 cause separate debits. A visible ID $2B effect conceals 61 guard points. The shot can hit without sharing an opaque point with X.",
+      "next": "Identify the first writer in the reported room. Confirm the shot's rebound, the floor-dependent miss and the off-center returning scraps independently."
+    },
+    {
+      "id": "B163",
+      "line": 267,
+      "status": "Testing",
+      "game": "All",
+      "topic": "Held frame advance",
+      "basis": "Compiled",
+      "evidence": [
+        "b163-frame-step.md",
+        "@tests/XSharp.LevelSmoke/FrameAdvanceBindingsSmoke.cs",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "Held Backslash and F6 yield one console request. The binding masks the raw one-second hold. Refocusing with the key down gives a fresh request. BizHawk 2.11 uses a configurable 500 ms default.",
+      "next": "Test elapsed-time boundaries on the bound action, ordinary timing and release to pause. Check focus, an intervening Pause and rebinding while held."
+    },
+    {
+      "id": "B164",
+      "line": 268,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "First S-38 dive",
+      "basis": "Playback",
+      "evidence": [
+        "b164-pararoid-display.md",
+        "b164-pararoid-stacking.md",
+        "b95-moth-parts.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b94-moth-glass.md"
+      ],
+      "finding": "On the first continuation BG1 covers 18 parasite pixels on +343. The first of 30 missed draws follows on +344. On +404 the center and upper guard hide 48 of the 68 points of the small pose.",
+      "next": "Check the final layer on Windows. The actor at b278f85d keeps Visible true on all 30 missed native draws despite matching all 339 integer origins. Compare room two and recycled slots independently."
+    },
+    {
+      "id": "B165",
+      "line": 269,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "S-38 arm order",
+      "basis": "Playback",
+      "evidence": [
+        "b164-pararoid-display.md",
+        "b165-pararoid-draw.md",
+        "b164-pararoid-stacking.md",
+        "b164-b165-x1-road-order.md",
+        "b164-b165-x3-object-order.md",
+        "b164-b165-x3-earth-draw.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "The near arm wins four distinguishable points over the center in the first fight and 257 in the turn trial. At +727 the lateral plate would win under the isolated host order. The rear arm stays behind.",
+      "next": "Match the seven coordinates in the stage renderer before changing insertion. Compare second-room and recycled allocations without forcing the first layout."
+    },
+    {
+      "id": "B166",
+      "line": 270,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Boss corridor lock",
+      "basis": "Compiled",
+      "evidence": [
+        "b166-moth-corridor.md",
+        "../native-code/x2/x2-camera-scroll.md",
+        "@XSharp/Engine/Entities/NativeCameraBoundsController.cs",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "At X=4976 marker 154 writes the pair 4864 / 4608 before checkpoint 4. The CPU clips the upper edge first and keeps X=4864. The host throws when the observer receives the request on both checked builds.",
+      "next": "Verify that the engine retains the directed limits while exposing a whole viewport. Check the next door replacing both edges, a wider lock and restart from checkpoint 4."
+    },
+    {
+      "id": "B167",
+      "line": 271,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Weapon recontact",
+      "basis": "Compiled",
+      "evidence": [
+        "b167-chain-assembly.md",
+        "b167-strike-chain.md",
+        "b167-x3-child.md",
+        "b167-spin-assembly.md",
+        "b167-spin-wheel.md",
+        "b167-speed-burner.md",
+        "b51-jelly-chain.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b167-x3-fang.md",
+        "b167-x3-scanner.md",
+        "b167-x3-hamma.md",
+        "b167-x3-fang-managed.md",
+        "b167-x3-hamma-managed.md",
+        "b167-x3-blade.md",
+        "b167-x3-blade-managed.md",
+        "b167-x3-acid.md",
+        "b167-x3-acid-managed.md",
+        "b167-x3-triad.md",
+        "b167-x3-triad-managed.md",
+        "b167-x3-frost-managed.md",
+        "x2-solar-weapons.md",
+        "b167-x3-earth.md",
+        "b167-x3-tail.md",
+        "b167-x1-storm.md",
+        "b167-x1-fire-wave.md"
+      ],
+      "finding": "The second S-38 keeps 25 HP after five charged chain hits and three reflections. In b278f85d the body passes the hook through and armor breaks at 2508. The first ordinary edge at 2518 also differs by two pixels.",
+      "next": "Check X2 facing, interception and damage 5/1 separately. In X1 test Storm Tornado recovery at 17 and the Fire Wave drill and body contacts at 25 and 53. Keep X3 arc and landing tests independent."
+    },
+    {
+      "id": "B168",
+      "line": 272,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Magna Quartz core",
+      "basis": "Compiled",
+      "evidence": [
+        "b168-quartz-contact.md",
+        "../native-code/x2/x2-actor-53.md",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md",
+        "b168-quartz-alignment.md"
+      ],
+      "finding": "The ca446c28 receiver rejects exact tangency on all four sides. Every eligible ordinary bullet centered on a red-dominant sample in four packaged poses still reaches the inset, even when mirrored.",
+      "next": "On the first reported miss, identify the shot, center, pose, prior inhibition, active satellite, damage timer and first responding slot. Keep the confirmed edge rule separate."
+    },
+    {
+      "id": "B169",
+      "line": 273,
+      "status": "Testing",
+      "game": "X2",
+      "topic": "Crystal Snail presentation",
+      "basis": "Compiled",
+      "evidence": [
+        "b169-snail-jet.md",
+        "../native-code/x2/x2-crystal-snail.md",
+        "@XSharp.Bosses.X2/CrystalSnail.cs",
+        "@docs/parity/cloud-reviews/field-reports-2026-12-29.md"
+      ],
+      "finding": "Both controls settle at Y=686 above the same floor. The CX4 shell ends at 701 and the packaged crop at 700. Nine ring origins per heading differ after contact corrections.",
+      "next": "Preserve the contact position. Check the zero-angle sampling, the origin before the ceiling correction at +64 and the first visible ring difference at +68, then the optional plume texture on +82 through +84."
+    }
+  ]
+}

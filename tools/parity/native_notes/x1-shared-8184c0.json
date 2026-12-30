@@ -1,0 +1,289 @@
+{
+  "id": "x1-shared-8184c0",
+  "game": "X1",
+  "title": "Player actions under grounded goo and the later floor correction",
+  "summary": "X1 USA v1.0, $81:84C0 at headerless file offset $0084C0. Controller edges reach the goo counter during the room lock. Once the lock clears, a jump and a shot both begin during capture. On the next visit the prior goo status reaches the jump test. Integer placement is followed by a separate realignment each time.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-03.md",
+    "docs/parity/native-code/x1/x1-pool-f793-19.md",
+    "docs/parity/native-code/x1/x1-pool-f793-18.md",
+    "docs/parity/native-code/x1/x1-event-00.md",
+    "docs/parity/native-code/x1/x1-event-0d.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "tools/parity/test_x1_chameleon_axemax.py",
+    "tools/parity/test_x1_sky_claw_capture.py",
+    "tools/parity/test_x1_slimer_anchor.py",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/SlimerProjectile.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerCaptureDamage.cs",
+    "tools/parity/test_x1_slimer_goo.py"
+  ],
+  "blocks": [
+    {
+      "at": "81813C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot status before the player action.",
+      "notes": {
+        "81813E": "Merge floor four with goo eight.",
+        "818140": "Result twelve."
+      }
+    },
+    {
+      "at": "818160",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player action and local status clear.",
+      "notes": {
+        "818162": "Dispatch with the merged status.",
+        "818165": "Drop the transient byte."
+      }
+    },
+    {
+      "at": "80D230",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduler before the later pools.",
+      "notes": {
+        "80D230": "Clear $0BD4. The goo can post again later."
+      }
+    },
+    {
+      "at": "8184BC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Jump branch when the held input continues.",
+      "notes": {
+        "8184BE": "Test bit three of the merged byte.",
+        "8184C2": "An upgrade check may still allow continuation.",
+        "8184C5": "Z set selects the fall route."
+      }
+    },
+    {
+      "at": "819E97",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First upgrade gate.",
+      "notes": {
+        "819E99": "Clear the result before testing.",
+        "819EA0": "Skip the body when the upgrade bit is clear."
+      }
+    },
+    {
+      "at": "819EE4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the result on return.",
+      "notes": {
+        "819EE6": "Bit two stays clear on visit 757."
+      }
+    },
+    {
+      "at": "8184D6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Jump interruption.",
+      "notes": {
+        "8184D6": "Tail to fall setup."
+      }
+    },
+    {
+      "at": "819658",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start fall.",
+      "notes": {
+        "81965C": "Action eight.",
+        "81965E": "First substate.",
+        "819662": "Airborne byte eight."
+      }
+    },
+    {
+      "at": "819472",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Base shot slot activation.",
+      "notes": {
+        "819476": "Raise the shot count.",
+        "819478": "Enable the slot indexed by X.",
+        "81947B": "Clear the variant."
+      }
+    },
+    {
+      "at": "8195F2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Accept jump.",
+      "notes": {
+        "8195F4": "Action six.",
+        "8195F8": "Use ordinary jump setup."
+      }
+    },
+    {
+      "at": "81A231",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile velocity.",
+      "notes": {
+        "81A238": "Direction bit fourteen selects positive $0400.",
+        "81A23A": "Otherwise use −1024.",
+        "81A23F": "No vertical rate."
+      }
+    },
+    {
+      "at": "8496B5",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Terrain realignment with the player offset in X.",
+      "notes": {
+        "8496BB": "Extend the local correction to a word.",
+        "8496C5": "Apply the low seven bits to the existing world Y.",
+        "8496CA": "Integer write after goo placement.",
+        "8496CE": "Clear the airborne byte."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "A surviving goo sibling hit by the first shot.",
+      "notes": {
+        "849E6B": "Remove the high status bit for arithmetic.",
+        "849E6E": "Subtract the indexed weapon amount.",
+        "849E75": "Store the positive remainder.",
+        "849E7F": "Set the weapon dispatch byte to eight.",
+        "849E8F": "Increment the weapon flag."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Previous transient status.",
+      "refs": [
+        "81813E",
+        "818165"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Merged status.",
+      "refs": [
+        "818140",
+        "8184BC"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action.",
+      "refs": [
+        "81965C",
+        "8195F4"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Upgrade result.",
+      "refs": [
+        "819E99",
+        "819EE4"
+      ]
+    },
+    {
+      "base": "Player weapon",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed.",
+      "refs": [
+        "81A23D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Sibling HP.",
+      "refs": [
+        "849E69",
+        "849E75"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 1,
+      "meaning": "Player transient status.",
+      "refs": [
+        "80D230"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Upgrades.",
+      "refs": [
+        "819E9B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8184C3",
+      "width": 2,
+      "bank": "81",
+      "target": "819E97",
+      "use": "8184C2",
+      "meaning": "Upgrade result."
+    },
+    {
+      "at": "8184D7",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "8184D6",
+      "meaning": "Fall."
+    },
+    {
+      "at": "8195F9",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "8195F8",
+      "meaning": "Jump setup."
+    }
+  ],
+  "gaps": [
+    "Stage 06, checkpoint zero. Use the foreground and READY sequence from test_x1_chameleon_axemax and right through visit 215. Run the reset seed store and align once on the upper corridor at (2846,591), camera (2718,512) with horizontal bounds 0 and 2816 and vertical bounds 512. Only raw input and queue consumption follow. Visit numbers count scheduler calls. The route to that starting alignment, cartridge checks, device responses, interrupts and presentation remain outside the probes.",
+    "Use right through 333, down through 425, left through 523, right through 727 and no input through 747. The shared action and facing windows keep WRAM. Fall entry stops at $81:8526 and a separate suffix starts at $81:8542 with the CPU return stack intact. This occurs on visits 223, 268, 313, 418, 514 and 537 during the approach.",
+    "Real overlap stops before $84:9D07. Continue independently at $84:9D23 with the same WRAM and CPU return stack. No device read or counter update is supplied. The scheduler tests only the sign of $1F9F. Two increments from zero would still leave this clear. The suffix checks that no other reader consults that counter. Later observations are conditional on these windows.",
+    "Alternate right and left from 748 through 767. Hold jump from 756. Add shot on 748, 756 and 765. Keep left on 768 and 769, then resume alternating from 770 through 792. An additional fall-entry suffix is used on 758.",
+    "No weapon occupies $1228 on visits 748 through 755. On 755 placement precedes the parent's room release. On 756 jump starts at upward speed 1363 and the shot at (3120,940) has horizontal rate 1024. That visit a sibling at $14E8 ends with $83 HP, the captor still has four and the weapon already has dispatch eight. On 757 the shot clears and the sibling has three. The same visit interrupts the jump. The second shot at (3075,938) on 765 has rate −1024.",
+    "On 758 through 767 the player's pre-projectile integer X alternates 3106 and 3102, with fractions 64 and 200. Each return restores X 3104 with the corresponding fraction. From 748 through 769 the Y writes have low bytes 176 and 175 in order. Goo places at 944, then terrain corrects to 943.",
+    "A04 in docs/parity/cloud-reviews/field-reports-2026-12-27.md. Source comparison to XSharp master 999a448e642383ac27becbd99b747a622864db12. ICaptureActionPolicy permits actions for goo. SlimerProjectile.PlacePlayer uses SetCapturedPose. Player.TryCapture sets Static and disables CheckCollisionWithWorld, CheckCollisionWithSolidSprites and CheckTouchingEntities. A managed comparison should include the second Y write and the X fractions as well as attack acceptance. Source alone does not establish the final managed position."
+  ]
+}

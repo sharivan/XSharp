@@ -1,0 +1,351 @@
+{
+  "id": "x2-shared-15fa1f",
+  "game": "X2",
+  "title": "B61. Morgun projectile position, contact eligibility and final movement",
+  "summary": "Entry $15:FA1F at file $0AFA1F, M8/X8 and DBR=$06, D at the projectile. ID $0E loads the direction selected by its parent. The first movement can publish the slot but cannot harm the player yet. A later visit may harm the player without a fresh submission. These tests use a real release from each facing, with controlled positions for the player and camera edges.",
+  "sources": [
+    "tools/parity/native_notes/x2-shared-02bb7d.json",
+    "docs/parity/native-morgun/firing.md",
+    "docs/parity/native-code/x2/x2-actor-morgun.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs",
+    "tools/parity/test_x2_morgun_fire.py",
+    "tools/parity/test_x2_morgun_flame.py"
+  ],
+  "blocks": [
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile after copying both integer coordinates.",
+      "notes": {
+        "00D1AE": "The projectile was reserved with whole X and Y only.",
+        "00D1B8": "Clear bit seven without removing retained bit zero.",
+        "00D1BE": "ID $0E selects byte offset $1C."
+      }
+    },
+    {
+      "at": "00FADE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the bank-$15 projectile controller.",
+      "notes": {
+        "00FADE": "D remains at the projectile."
+      }
+    },
+    {
+      "at": "15FA1F",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "First visit after reservation.",
+      "notes": {
+        "15FA21": "The phase byte begins at zero.",
+        "15FA29": "Retain the direction set by the parent.",
+        "15FA2D": "Three damage.",
+        "15FA2F": "Three HP.",
+        "15FA37": "Ninety before the first decrement.",
+        "15FA3D": "Byte index four times the direction code.",
+        "15FA40": "Horizontal speed from the first word.",
+        "15FA45": "Upward speed from the second word.",
+        "15FA4D": "Store $DF25, a horizontal displacement of magnitude one with radii four.",
+        "15FA53": "Program five starts on frame 28 with three remaining.",
+        "15FA59": "No player check or movement yet."
+      }
+    },
+    {
+      "at": "15FA5A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Range check, decrement, move, player and optional submission.",
+      "notes": {
+        "15FA5E": "Outside the larger rectangle, retire without decrementing.",
+        "15FA60": "At age 90 the timer reaches zero.",
+        "15FA68": "One through 89 integrate the signed pair.",
+        "15FA6C": "Player only. No weapon scan here.",
+        "15FA74": "Thirty remaining still submits regardless of the phase.",
+        "15FA7A": "Even late phases return with the previous low bit.",
+        "15FA7C": "On 179 this call clears eligibility after the player check."
+      }
+    },
+    {
+      "at": "15FA80",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire on range failure or zero time.",
+      "notes": {
+        "15FA80": "Both cases clear the leading word."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the position bytes for possible reuse.",
+      "notes": {
+        "00DB69": "Clear occupancy and phase together.",
+        "00DB6D": "Clear the submission and script marker pair.",
+        "00DB6F": "The prior position and its fractions survive."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-movement range check.",
+      "notes": {
+        "00D822": "Allow relative X -64 through 319.",
+        "00D82E": "Allow relative Y -64 through 287.",
+        "00D831": "Preserve carry for $15:FA5E."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate with retained fractions.",
+      "notes": {
+        "00D9B4": "The first right-facing control adds 284 to X.",
+        "00D9C1": "Extend the sign and carry to the upper byte.",
+        "00D9CA": "Subtract upward speed 425.",
+        "00D9DC": "Extend the sign and borrow.",
+        "00D9E1": "Restore the projectile status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the restored widths.",
+      "notes": {
+        "00D9E2": "The probe enters with byte registers."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the player check using prior submission.",
+      "notes": {
+        "08D75A": "On 97 the slot has moved but +$0E is zero.",
+        "08D76E": "On 98 compare after the second movement.",
+        "08D774": "The ordinary unarmored player loses three."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Add the shot and player radii.",
+      "notes": {
+        "08D8A5": "Shot horizontal radius four.",
+        "08D8A9": "Player radius six.",
+        "08D8B0": "Shot vertical radius four.",
+        "08D8B4": "Player vertical radius fourteen or eight."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Mirror the signed horizontal displacement.",
+      "notes": {
+        "08D8D7": "The $DF25 X byte is -1. The following byte is the Y displacement.",
+        "08D8E7": "On a right-facing projectile negate -1 to +1."
+      }
+    },
+    {
+      "at": "08D925",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the vertical displacement.",
+      "notes": {
+        "08D925": "At $DF25 this byte is zero."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Post-movement submission window.",
+      "notes": {
+        "00D868": "Relative X -32 through 287.",
+        "00D877": "Relative Y -16 through 239.",
+        "00D87B": "The first rejection at marker 76 occurs on 179."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish in range.",
+      "notes": {
+        "00D882": "Write $81. The next slot wrapper retains one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero at reservation and one after initialization.",
+      "refs": [
+        "15FA1F",
+        "15FA57"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction code used to index the pair of speed words.",
+      "refs": [
+        "15FA39",
+        "15FA3D"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission marker and retained eligibility.",
+      "refs": [
+        "00D1B8",
+        "08D758",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward velocity words.",
+      "refs": [
+        "15FA43",
+        "15FA48",
+        "00D9B4",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining movement lifetime including the final zero exit.",
+      "refs": [
+        "15FA37",
+        "15FA60",
+        "15FA70"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit controls late submission.",
+      "refs": [
+        "15FA76"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA53",
+      "width": 2,
+      "target": "00FADE",
+      "use": "00D1BE",
+      "meaning": "Projectile ID $0E.",
+      "bank": "00"
+    },
+    {
+      "at": "00FADF",
+      "width": 3,
+      "target": "15FA1F",
+      "use": "00FADE",
+      "meaning": "Flame controller."
+    },
+    {
+      "at": "15FA5B",
+      "width": 3,
+      "target": "00D813",
+      "use": "15FA5A",
+      "meaning": "Range before movement."
+    },
+    {
+      "at": "15FA69",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "15FA68",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "15FA6D",
+      "width": 3,
+      "target": "08D752",
+      "use": "15FA6C",
+      "meaning": "Test player."
+    },
+    {
+      "at": "15FA7D",
+      "width": 3,
+      "target": "00D859",
+      "use": "15FA7C",
+      "meaning": "Submit after movement."
+    },
+    {
+      "at": "15FA81",
+      "width": 3,
+      "target": "00DB67",
+      "use": "15FA80",
+      "meaning": "Retire."
+    }
+  ],
+  "gaps": [
+    "At marker 76 the slot reserved on 95 at (2659,273) initializes on 96 with speed (+284,+425) in native 1/256 pixels. On 97 it moves to (2660,271) with fractions (28,87), without player damage. On 98 a centered player loses three HP. At marker 71 the first isolated slot uses code 25 and speed (-501,+99). Both cases save the pre-move position, use program five and give the same setup and contact delay.",
+    "The $DF25 descriptor offsets X by -1 or +1 according to facing. The normal player interval is X -11 through 9 against a left-facing shot and -9 through 11 against a right-facing one. Y is -17 through 19 for both. A dash changes Y to -17 through 7. A normal buster at the same center receives no projectile-side weapon test. In XSharp 999a448e MorgunFlame.GetHitbox at Morgun.cs:364-367 centers the box at (0,-1), leaving its X center unchanged under mirroring.",
+    "In the marker 76 run the timer reaches 30 on 156. On 158 the even phase skips submission with 28 left, retains +$0E equal to one and can still issue player hurt. On 179 the player can be hit before the draw check rejects Y 135. This clears the gate for 180. The last movement on 185 reaches (2757,125) with fractions (188,63). On 186 decrement to zero precedes movement and clears the record. A fresh player position on each repeated visit avoids carrying an earlier hurt request.",
+    "The controls test both camera rectangles and all 32 velocity records, including directions outside the ordinary aim fold. Changing retained fractions to (240,200) before initialization makes the first integer position (2661,272) at unchanged speed. Submission here means CPU eligibility and queue code, without an assertion of displayed frames or measured XSharp runtime order."
+  ],
+  "dataReads": [
+    {
+      "at": "06F324",
+      "count": 32,
+      "stride": 4,
+      "meaning": "Two signed velocity words. The controlled codes span a complete rotation in 32 steps.",
+      "uses": [
+        "15FA40",
+        "15FA45"
+      ]
+    },
+    {
+      "at": "060000",
+      "count": 1,
+      "stride": 4,
+      "meaning": "Projectile center adjustment and radii.",
+      "uses": [
+        "08D8D7",
+        "08D8A5",
+        "08D8B0"
+      ],
+      "firstIndex": 57125
+    }
+  ]
+}

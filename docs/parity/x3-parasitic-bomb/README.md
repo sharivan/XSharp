@@ -10,11 +10,16 @@ checks that bit at load time to select directory 15 in the
 ## Normal projectile and carrier
 
 * $01:96EA launches a single horizontal shot at three pixels per update.
-  $06:B925 has half extents 13 by 12. $01:974E reverses horizontal speed.
+  $06:B925 has half extents 13 by 12. On a $80 response,
+  $01:974E restores mode two and spends one visit without motion.
+  With byte A and index registers, horizontal speed keeps its sign.
+  The shot stays gated. See the [contact controls](../cloud-reviews/b167-x3-bomb.md).
 * $04:CEDC reads attack column 8. $04:D00E links the special receivers
-  instead of subtracting their response byte from HP. $02:DE62 follows
-  the carrier with integer positions. $01:9761 changes the attack to
-  $1E, plays command $3B and selects the wrapping sequence. Images
+  instead of subtracting their response byte from HP. $02:DE63 tests
+  the link. Carrier bit 6 selects the full integer position copy.
+  $01:9761 changes the attack to $1E, issues command $3B and selects
+  the wrapping sequence. An eligible second receiver can already
+  take damage on that visit using the $06:B925 box. Images
   4 through 12 take three ticks each. The end marker hands off to
   selector 2 with the 16 by 16 half extents at $06:B92F.
 * $82 (receiver 03) seeks for up to 180 updates. $01:9927 compares

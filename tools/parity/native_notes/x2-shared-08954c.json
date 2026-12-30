@@ -1,0 +1,622 @@
+{
+  "id": "x2-shared-08954c",
+  "game": "X2",
+  "title": "B107. Stage-zero arrival, retry and the partner crossing",
+  "summary": "Entry $08:954C at file $04154C. M8/X8, DBR=$06 and D=$09D8 in player setup. The stage and checkpoint together select action $5A. The earlier Ready camera test instead combines the stage with a resource selector. Stage zero at point zero moves the camera before either bike record exists. The same ride repeats on a retry at zero. Both exported later points take the ordinary $22 player route. On visit two of the ride, player setup allocates the bike and the partner before the small-object pass. The partner remains outside the submission rectangle until visit 155.",
+  "sources": [
+    "docs/parity/native-checkpoints/README.md",
+    "docs/parity/native-code/x2/x2-event-0b.md",
+    "docs/parity/native-code/x2/x2-shared-0098b7.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0a.md",
+    "docs/parity/native-code/x2/x2-pool-f653-14.md",
+    "docs/parity/native-code/x2/x2-shared-03eb84.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/HUD/ReadyHUD.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2IntroBikeSignal.cs",
+    "tools/parity/test_x2_intro_arrival.py",
+    "tools/parity/test_x2_intro_effects.py"
+  ],
+  "blocks": [
+    {
+      "at": "00976C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the checkpoint on new-stage entry.",
+      "notes": {
+        "00976C": "A value supplied before $972A is lost here.",
+        "009772": "Zero keeps point zero. The independent override chooses point three."
+      }
+    },
+    {
+      "at": "0099AA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Restart with lives remaining.",
+      "notes": {
+        "0099AD": "No spare life takes a separate exit.",
+        "0099AF": "The stored life count falls by one.",
+        "0099B6": "Start the loader with submode and step zero.",
+        "0099C2": "Stage zero skips the checkpoint-one override used by stage $0C."
+      }
+    },
+    {
+      "at": "0099D3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Clear actors and presentation before retry.",
+      "notes": {
+        "0099D6": "The range includes $1F53 and excludes $1FB4 and $1FB5. Stop at the presentation boundary after this setup."
+      }
+    },
+    {
+      "at": "009870",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the opening camera from ordinary checkpoint preloads.",
+      "notes": {
+        "009873": "Resource zero at point zero. Points one and two both have one here.",
+        "009876": "A nonzero stage or resource bypasses the moving bound.",
+        "00987A": "Initialize camera D=$1E58."
+      }
+    },
+    {
+      "at": "00987F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set the bound and both speeds after restoring P.",
+      "notes": {
+        "009881": "The requested left bound becomes $0500.",
+        "009886": "Maximum step four.",
+        "00988B": "Converge by four per repeated visit."
+      }
+    },
+    {
+      "at": "009890",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the separate override at later points.",
+      "notes": {
+        "009893": "The normal later-point controls leave Ready active."
+      }
+    },
+    {
+      "at": "00E0B3",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Limit the camera before copying the new bound.",
+      "notes": {
+        "00E0B3": "D=$1E58, so +$0E is the current left limit.",
+        "00E0B9": "Write the camera position from this limit.",
+        "00E0C4": "Equality with player X minus eight does not move the player.",
+        "00E0CC": "During Ready this first changes X on the 32nd pass."
+      }
+    },
+    {
+      "at": "08954C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Select the opening through the player gate.",
+      "notes": {
+        "08954F": "Combine checkpoint with stage rather than the earlier resource byte.",
+        "089552": "Only zero selects the ride.",
+        "089556": "Store action $5A. Its initializer runs one player visit later.",
+        "089558": "Preserve the action in the shared byte.",
+        "089565": "Four and five use a separate exit at $953B.",
+        "08956D": "One and two retain $22 in the retry controls.",
+        "089571": "Three selects $62."
+      }
+    },
+    {
+      "at": "08A8B3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Assign parameters before the new coordinates.",
+      "notes": {
+        "08A8B5": "Enter phase two.",
+        "08A8C1": "The first record gets zero.",
+        "08A8C6": "The second gets one.",
+        "08A8C9": "The pair is dynamic. There is no ID $14 placement at either checkpoint."
+      }
+    },
+    {
+      "at": "08AA63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search the small pool.",
+      "notes": {
+        "08AA63": "The allocator returns Z set for success, M8/X16."
+      }
+    },
+    {
+      "at": "08AA67",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate up to two slots independently.",
+      "notes": {
+        "08AA67": "An exhausted pool still reaches the player placement.",
+        "08AA74": "Parameter zero.",
+        "08AA7B": "A failed second search leaves the first allocation intact.",
+        "08AA88": "Parameter one. Neither allocation directly writes a coordinate."
+      }
+    },
+    {
+      "at": "08AA8D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Position the player before the camera correction.",
+      "notes": {
+        "08AA95": "Integer X equals the previous camera minus 32, initially 624.",
+        "08AA9E": "Integer Y is camera plus 147, initially 659.",
+        "08AAA3": "Vertical speed magnitude one.",
+        "08AAAE": "Two visits between direction changes."
+      }
+    },
+    {
+      "at": "2AF5DF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Use the common lookup for parameters zero, one, four and five.",
+      "notes": {
+        "2AF5E3": "Both initial arrivals clear the flag.",
+        "2AF5E8": "The normal bike uses queue offset four. Its partner uses eight.",
+        "2AF5ED": "The two selectors belong to distinct groups.",
+        "2AF5FA": "Select the index into the two installed WRAM arrays.",
+        "2AF60F": "The active substate runs immediately."
+      }
+    },
+    {
+      "at": "2AF71B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Run the partner before its clock and submission.",
+      "notes": {
+        "2AF71D": "Offsets zero through eight.",
+        "2AF724": "Even the retirement request is followed by a submission attempt."
+      }
+    },
+    {
+      "at": "2AF732",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Follow off camera until the player reaches 1536.",
+      "notes": {
+        "2AF73A": "Camera X minus 48.",
+        "2AF743": "Player Y minus ten.",
+        "2AF74B": "Switch on the first qualifying X. Motion starts next visit.",
+        "2AF754": "Eight pixels per visit."
+      }
+    },
+    {
+      "at": "2AF759",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "After passing the player by more than 32, attempt one reverse link.",
+      "notes": {
+        "2AF765": "Equality still moves eight and stays in action two.",
+        "2AF769": "Switch to four before checking capacity.",
+        "2AF76F": "On exhaustion the previous pointer survives.",
+        "2AF781": "The later slot points back to this actor.",
+        "2AF784": "This actor points to the later slot.",
+        "2AF78D": "Apply the eight-pixel step on either result."
+      }
+    },
+    {
+      "at": "2AF792",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Read the other integer X without validating its header.",
+      "notes": {
+        "2AF796": "A stale pointer can also reach this comparison.",
+        "2AF79D": "The other actor must be strictly to the left to change action.",
+        "2AF7A3": "Control transfer reaches the impact request on visit 268.",
+        "2AF7A9": "Replace the former link with two twelve-visit counters.",
+        "2AF7B6": "Reduce horizontal speed from eight to five before moving."
+      }
+    },
+    {
+      "at": "2AF7BF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check the camera threshold before moving.",
+      "notes": {
+        "2AF7CB": "A strict shortfall still moves and can request a small effect.",
+        "2AF7D7": "At equality the 30-visit countdown is loaded without a step."
+      }
+    },
+    {
+      "at": "2AF83A",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Count visits and choose terminal fragments.",
+      "notes": {
+        "2AF842": "Odd ticks mask three bits.",
+        "2AF84A": "The first 29 visits run the helper. Zero on the thirtieth marks retirement.",
+        "2AF859": "A failed reservation ends the burst.",
+        "2AF86D": "TAY replaces the original loop index.",
+        "2AF86E": "Choose one of eight parameter entries.",
+        "2AF87D": "A zero index before DEY ends the burst after a successful reservation."
+      }
+    },
+    {
+      "at": "2AF9C3",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Select the speed and dispatch offset of a passing record.",
+      "notes": {
+        "2AF9C5": "The two low bits of the preceding draw select a queue.",
+        "2AF9D2": "Start at camera X plus 304.",
+        "2AF9E8": "Four signed speeds, from four through sixteen pixels to the left.",
+        "2AF9F3": "Only index three reaches this request site."
+      }
+    },
+    {
+      "at": "03EAC9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a periodic ID $10 parameter.",
+      "notes": {
+        "03EACB": "The zero parameter emitted by $2A:F80B uses the first row.",
+        "03EAD0": "Read the first resource index."
+      }
+    },
+    {
+      "at": "03EAF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve routing and start the program.",
+      "notes": {
+        "03EAF2": "Fourth byte of the row.",
+        "03EAF7": "Second byte of the row.",
+        "03EAFC": "Third byte of the row."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint retained by the stage-zero retry.",
+      "refs": [
+        "00976C",
+        "0099C6",
+        "08954F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Resource selector for the independent Ready gate.",
+      "refs": [
+        "009873"
+      ]
+    },
+    {
+      "base": "Camera D=$1E58",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Effective left limit used before convergence.",
+      "refs": [
+        "00E0B3",
+        "00E0C2"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Ride action or special arrival action.",
+      "refs": [
+        "089556",
+        "089571"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X before camera correction.",
+      "refs": [
+        "08AA95",
+        "00E0CC"
+      ]
+    },
+    {
+      "base": "Small D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "ID $14 parameter.",
+      "refs": [
+        "08AA74",
+        "08AA88",
+        "2AF5E6"
+      ]
+    },
+    {
+      "base": "Partner D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Other slot address replaced by counters after the crossing.",
+      "refs": [
+        "2AF784",
+        "2AF794",
+        "2AF7A9",
+        "2AF7AB"
+      ]
+    },
+    {
+      "base": "Partner D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in 1/256 pixels.",
+      "refs": [
+        "2AF754",
+        "2AF7B6"
+      ]
+    },
+    {
+      "base": "Small D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset for the two arrivals and passing variants.",
+      "refs": [
+        "2AF5EB",
+        "2AF9C8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Release flag initially cleared by both allocations.",
+      "refs": [
+        "2AF5E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AF728",
+      "width": 2,
+      "target": "2AF732",
+      "use": "2AF71D",
+      "meaning": "Follow camera.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF72A",
+      "width": 2,
+      "target": "2AF759",
+      "use": "2AF71D",
+      "meaning": "Pass and link.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF72C",
+      "width": 2,
+      "target": "2AF792",
+      "use": "2AF71D",
+      "meaning": "Read linked X.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF72E",
+      "width": 2,
+      "target": "2AF7BF",
+      "use": "2AF71D",
+      "meaning": "Test leading limit.",
+      "bank": "2A"
+    },
+    {
+      "at": "2AF730",
+      "width": 2,
+      "target": "2AF83A",
+      "use": "2AF71D",
+      "meaning": "Final countdown.",
+      "bank": "2A"
+    },
+    {
+      "at": "0099D7",
+      "width": 2,
+      "target": "00DA55",
+      "use": "0099D6",
+      "meaning": "Bulk clear.",
+      "bank": "00"
+    },
+    {
+      "at": "00987B",
+      "width": 2,
+      "target": "00DDDC",
+      "use": "00987A",
+      "meaning": "Initialize camera.",
+      "bank": "00"
+    },
+    {
+      "at": "08A8CA",
+      "width": 2,
+      "target": "08AA63",
+      "use": "08A8C9",
+      "meaning": "Create the pair.",
+      "bank": "08"
+    },
+    {
+      "at": "08AA64",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08AA63",
+      "meaning": "First search."
+    },
+    {
+      "at": "08AA78",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08AA77",
+      "meaning": "Second search."
+    },
+    {
+      "at": "2AF610",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AF60F",
+      "meaning": "Initial program."
+    },
+    {
+      "at": "2AF721",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AF720",
+      "meaning": "Tick the partner."
+    },
+    {
+      "at": "2AF725",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AF724",
+      "meaning": "Check submission."
+    },
+    {
+      "at": "2AF76C",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2AF76B",
+      "meaning": "Search for the reverse link."
+    },
+    {
+      "at": "2AF7A4",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "2AF7A3",
+      "meaning": "Crossing response."
+    },
+    {
+      "at": "2AF856",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2AF855",
+      "meaning": "Terminal search."
+    },
+    {
+      "at": "2AF87A",
+      "width": 2,
+      "target": "2AFA12",
+      "use": "2AF879",
+      "meaning": "Copy burst position.",
+      "bank": "2A"
+    }
+  ],
+  "gaps": [
+    "Stage entry $00:972A clears a supplied checkpoint two at $976C. A retry uses $99AA instead. Type 2 marker six at $29:D422 selects one only above X 4192. Marker 63 at $29:D5D5 selects two only above X 7232. In a retry with a spare life the original clear loop erases 2767 words from $09D8, including both records and the shared release flag. The checkpoint, retained directory flag and frame counter survive. The probe supplies the marker approach, health zero and one remaining wait. Campaign and scripted endings are separate.",
+    "At point zero, the package and the $00:E65B player copy agree at (128,384) with camera (0,512). The first repeated Ready visit changes the effective left bound to four. The second moves camera X to four. The 32nd clamps player X to 132. On release at visit 164 the pair is 660 and 652. In the XSharp 999a448e source, ReadyHUD.OnAnimationEnd calls SpawnPlayer, which takes the checkpoint pair 128 and zero and invokes Player.OnSpawn with the usual downward spawn. The same package lookup agrees with the native release positions at points one and two. These are source comparisons. No live XSharp frame or renderer was measured.",
+    "Count gameplay visits again from one. Visit two creates $14/00 and $14/01. Parameter zero is queued that visit. Parameter one starts 48 pixels left of the camera and ten above the player. At player X 1538 on visit 147 it arms eight pixels per visit. Its slot appears in the $0840 queue on visits 155 through 388. It creates parameter two on 256. The new slot moves left four immediately and reaches the $07C0 queue on 258 through 289. On 268 the partner replaces its link word with two counters, changes speed to five and reaches request site $08:E0F3. The linked record holds X for one visit on 269. It clears on 292.",
+    "On 358 the camera plus 96 reaches partner X 2772. The partner remains still on this transition and counts down for 30 visits. It moves on the first 29. The expiry at X 2917 on 388 submits a final time then retires on 389. One $2B record is created in this run. Controls exercise all eight variant indexes and exhaustion. The initial Y of fifteen is overwritten by a three-bit draw inside the loop. It cannot be used as a fixed child count. Appearance here measures CPU queue addresses, without asserting pixel visibility, sound output or presentation timing."
+  ],
+  "dataReads": [
+    {
+      "at": "06E7EF",
+      "count": 1,
+      "stride": 4,
+      "meaning": "ID $10 parameter zero from the moving partner.",
+      "uses": [
+        "03EAD0",
+        "03EAF7",
+        "03EAFC",
+        "03EAF2"
+      ]
+    },
+    {
+      "at": "06E8EA",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Queue indexes for the four passing variants.",
+      "use": "2AF9C5"
+    },
+    {
+      "at": "06E8EE",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Signed horizontal speed indexed by twice the variant.",
+      "use": "2AF9E8"
+    },
+    {
+      "at": "06E8F6",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Arrival parameters zero and one. Queue offsets.",
+      "use": "2AF5E8"
+    },
+    {
+      "at": "06E8FC",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Arrival parameters zero and one. Program groups.",
+      "use": "2AF5ED"
+    },
+    {
+      "at": "06E902",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Arrival parameters zero and one. WRAM indexes.",
+      "use": "2AF5FA"
+    },
+    {
+      "at": "06E8F6",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Separate parameters four and five. Queue offsets.",
+      "use": "2AF5E8",
+      "firstIndex": 4
+    },
+    {
+      "at": "06E8FC",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Separate parameters four and five. Program groups.",
+      "use": "2AF5ED",
+      "firstIndex": 4
+    },
+    {
+      "at": "06E902",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Separate parameters four and five. WRAM indexes.",
+      "use": "2AF5FA",
+      "firstIndex": 4
+    },
+    {
+      "at": "06E908",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Eight possible burst parameters. The probe exercises each first index with four available slots.",
+      "use": "2AF86E"
+    }
+  ]
+}

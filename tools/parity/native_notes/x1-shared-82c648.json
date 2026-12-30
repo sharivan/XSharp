@@ -1,0 +1,210 @@
+{
+  "id": "x1-shared-82c648",
+  "game": "X1",
+  "title": "Stage 01 successive segment carries and an unlinked flat support test",
+  "summary": "X1 USA v1.0, $82:C648 at headerless file offset $014648. A single enemy sweep can move X several times. With the player 16 pixels above the first follower, offset 14 to the right, the horizontal encounter carries X twice on visit 116. Offset 15 leaves only follower two. In the vertical encounter the same change replaces six carries with a one-pixel side correction. All use the curved test at $82:C533. The adjacent $82:C648 has a different width of support, writes the player contact word alone and shares the earlier RTS. Its caller is unknown. The flat cases enter it directly with the neighboring code’s word widths.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-shared-82c533.md",
+    "docs/parity/native-code/x1/x1-shared-82c7ce.md",
+    "tools/parity/test_x1_terminal_segment.py",
+    "tools/parity/test_x1_control_transfers.py",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/IO/JsonLevelLoader.cs",
+    "XSharp/Engine/Demos/X1PlacementState.cs",
+    "tools/parity/test_x1_segment_support.py"
+  ],
+  "blocks": [
+    {
+      "at": "82C3E0",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Actual $24 follower path after testing its old position against the player. D is the current follower, DBR $86 and C reports rectangle overlap.",
+      "notes": {
+        "82C3E2": "A miss still advances the history sample.",
+        "82C3E4": "The encoded target is the curved resolver. This call never falls through to $C648.",
+        "82C3E7": "Replace the old position from the head history.",
+        "82C3EA": "Each follower checks its own low byte. A previous follower may already have set player contact bit two.",
+        "82C3EE": "Add this sample’s displacement to the current player coordinates. The next follower receives the result."
+      }
+    },
+    {
+      "at": "82C633",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Curved support and common exit. The final RTS ends the ordinary path immediately before $C648.",
+      "notes": {
+        "82C633": "Use the curved surface computed at $C612.",
+        "82C63A": "Write surface Y minus 15 before reading the next history coordinates.",
+        "82C640": "Set the shared player flag.",
+        "82C643": "Only the curved sequence also marks the current object for transport.",
+        "82C645": "All four exits from $C648 also reach this width reset. It truncates X and Y and preserves A including its hidden high byte.",
+        "82C647": "Return short. There is no fall-through edge into $C648."
+      }
+    },
+    {
+      "at": "82C648",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Isolated entry. Assume D on an object, DBR $86, M16/X16, binary arithmetic and no coordinate wrap unless stated. The first SEC makes incoming C immaterial.",
+      "notes": {
+        "82C648": "Read object X. No HP, movement or overlap gate here.",
+        "82C64B": "Subtract player X.",
+        "82C652": "Compare object X minus player X plus 23 as an unsigned word with 46.",
+        "82C655": "Accept player minus object X from −22 to +23 inclusive. Outside this range C is set, and the foot scratch remains untouched."
+      }
+    },
+    {
+      "at": "82C657",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "The caller would need to establish the word at $000E. The ordinary curved path sets zero or four at $C5EC depending on the low byte of $0BD7.",
+      "notes": {
+        "82C65B": "Start with player Y plus 16.",
+        "82C65F": "Add the supplied reach without incoming carry.",
+        "82C662": "Store the test foot even on subsequent rejection.",
+        "82C66E": "Foot greater than object Y plus 16 returns with C clear.",
+        "82C675": "Foot less than or equal to object Y returns with C set. Exact equality therefore fails. Both comparisons use wrapped unsigned words."
+      }
+    },
+    {
+      "at": "82C677",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Flat acceptance covers foot offsets one through 16. X and Y here denote world coordinates.",
+      "notes": {
+        "82C677": "The preceding BCS fell through, leaving C clear. Adding $FFF1 subtracts 15.",
+        "82C67A": "Write player Y relative to the object center.",
+        "82C680": "A stays four. Z indicates that player bit two was clear before this TSB. C survives from ADC and is clear for object Y below 15.",
+        "82C683": "The branch skips the local TSB at $C643. A pre-existing local flag survives unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Object integer X.",
+      "refs": [
+        "82C648"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Object integer Y, used in both unsigned comparisons and as the flat support plane.",
+      "refs": [
+        "82C665",
+        "82C670"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 2,
+      "meaning": "Only the curved path sets bit two. The caller tests the low byte after advancing the history.",
+      "refs": [
+        "82C643",
+        "82C3EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Flat foot scratch. The horizontal rejection does not write here.",
+      "refs": [
+        "82C662",
+        "82C66B",
+        "82C672"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000A",
+      "size": 2,
+      "meaning": "Computed surface used only in the curved path.",
+      "refs": [
+        "82C633"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Additional foot reach supplied to the direct call.",
+      "refs": [
+        "82C65F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. The flat block only reads it.",
+      "refs": [
+        "82C64B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y at the current follower’s turn.",
+      "refs": [
+        "82C63A",
+        "82C657",
+        "82C67A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 2,
+      "meaning": "Shared contact word. TSB preserves other contacts and the high byte.",
+      "refs": [
+        "82C640",
+        "82C680"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82C3E5",
+      "width": 2,
+      "bank": "82",
+      "target": "82C533",
+      "use": "82C3E4",
+      "meaning": "Curved contact before motion."
+    },
+    {
+      "at": "82C3E8",
+      "width": 2,
+      "bank": "82",
+      "target": "82C6B9",
+      "use": "82C3E7",
+      "meaning": "Apply the delayed position."
+    },
+    {
+      "at": "82C3EF",
+      "width": 3,
+      "target": "82C70E",
+      "use": "82C3EE",
+      "meaning": "Player displacement on local support."
+    }
+  ],
+  "gaps": [
+    "The short word $C648 is absent from bank $82. The preceding RTS, the three backward conditional branches and the final BRA support this isolated decode. No path into it is established. Another bank, computed address or different index width remains possible.",
+    "The marker tests use the camera and object set from test_x1_terminal_segment. Visit 116 follows 115 controlled sweeps and runs the enemy pass with supplied player coordinates. At marker 46, position (6050,1158) moves through (6048,1151) to (6047,1151). One pixel farther right ends at (6050,1149). At marker 52, (6414,756) ends at (6414,739) whereas (6415,756) reaches (6416,756). These are separate initial conditions. Player motion, scene timing and normal traversal remain open.",
+    "XSharp b92b4c05 retains both type 2 $14 rows in events/native.json. The package check finds no entity origin at either marker and finds the four nearby $15 splitters. In MMXCoreLoader.LoadEventsToEngine the type 2 switch has no $14 case. In LevelEntityLoader the native pass reaches eventId minus $15, giving −1 and continuing. JsonLevelLoader’s stage 01 native display checks use type 1. X1PlacementState.ConsumedEnemies selects type 3. This source and package check identifies no $14 constructor through those paths. No managed gameplay run or check of alternative scripted creation is included."
+  ]
+}
