@@ -121,7 +121,45 @@ def check_chest(w, n, entries, owners, points, plane):
                 "Same-ink overlap lost the arm or chest row")
 
 
-def observe(folder, image, n):
+def check_dust(w, image, camera, entries, vram, plane, sheet):
+    """Compare the existing six poses before OBJ arbitration and row limits."""
+    counts = Counter()
+    available = None
+    for s in range(0x1818, 0x1D18, 32):
+        if not w[s] or w[s+10] != 0x16:
+            continue
+        if available is None:
+            available = Counter(map(cells, entries))
+        item = Submission(s, w[s+18], u16(w, s+5), u16(w, s+8),
+                          w[s+17], w[s+22], w[s+23], w[s+24])
+        pose = w[s+23] & 127
+        require(41 <= pose <= 46 and w[s+22] == 0x14 and w[s+17] == 0x29, "Dust art")
+        require(item.y - camera[1] == 192 and w[s+14] == 0x81, "Dust anchor")
+        counts["poses"] += 1
+        counts["starts"] += int(pose in (41, 44) and w[s+19] == 7)
+        projected, = project("X2", image, [item], camera, 0)
+        cell = projected.entry
+        available[cells(cell)] -= 1
+        require(available[cells(cell)] >= 0, "Missing dust submission")
+        # The sheet has eight columns of 48 by 55. The 16px poses
+        # have transparent lower rows beneath the opaque floor.
+        u, v = pose % 8 * 48, pose // 8 * 55
+        for x, y, _, index in inked(cell, vram):
+            if not (0 <= x < 256 and 0 <= y < 224):
+                continue
+            pixel = sheet.getpixel((u+x-cell.x, v+y-cell.y))
+            obj = plane.palette[index]
+            win = colors(cell, obj, plane.layers(x, y), plane.palette[0])[0]
+            if not pixel[3]:
+                require(win == "BG1H", "An omitted texel extends above the floor")
+                counts["covered"] += 1
+            else:
+                require(rgb5(pixel[:3]) == obj, "Wrong dust color")
+                counts[win] += 1
+    return counts
+
+
+def observe(folder, image, n, *, dust=None):
     from PIL import Image
     w = (folder/f"{n}-WRAM.bin").read_bytes()
     camera = u16(w, 0x1E5D), u16(w, 0x1E60)
@@ -137,6 +175,9 @@ def observe(folder, image, n):
     points, cut = coverage(entries, vram, rejected)
     if n >= 1776:
         check_chest(w, n, entries, owners, points, plane)
+        if dust is not None:
+            sheet, stats = dust
+            stats.update(check_dust(w, image, camera, entries, vram, plane, sheet))
     result = Counter(assigned=len(owners), overflow=bool(rejected), cut=sum(map(len, cut.values())))
     witnesses = {}
     with Image.open(folder/f"{frame}.png") as screen:
@@ -188,13 +229,18 @@ def shot_trace(folder, start, end):
 
 
 def verify(root):
+    from PIL import Image
     confirm_pair(root)
+    assets = Path(__file__).resolve().parents[2]/"XSharp.Enemies.X2"/"Assets"/"Enemies"
+    with Image.open(assets/"PararoidS38Part.png") as atlas:
+        sheet = atlas.convert("RGBA")
+    dust = Counter()
     image = load_game("X2")
     totals, first, maxima = Counter(), {}, (0, 0)
     parent, trace, player = {}, sha256(), sha256()
     stage, relative, scroll = sha256(), sha256(), []
     for n in range(FIRST, LAST+1):
-        values, witnesses, objects, columns, parts = observe(root/"normal", image, n)
+        values, witnesses, objects, columns, parts = observe(root/"normal", image, n, dust=(sheet, dust))
         totals.update(values)
         maxima = max(objects, maxima[0]), max(columns, maxima[1])
         for pair, item in witnesses.items():
@@ -224,7 +270,7 @@ def verify(root):
                 require(witnesses["1506>1404"] == (156, 101, 32, 40), "Near arm witness changed")
             if n == 2039:
                 require(u16(w, 0x9D6) == 0x8D7B, "Unexpected initial attack seed")
-    return dict(totals=totals, first=first, maximum=maxima, parent=parent,
+    return dict(totals=totals, first=first, maximum=maxima, parent=parent, dust=dust,
                 approach=shot_trace(root/"normal", 1277, 1445), combat=shot_trace(root/"normal", 1776, LAST),
                 assembly=trace.hexdigest().upper(), player=player.hexdigest().upper(),
                 stage=stage.hexdigest().upper(), relative=relative.hexdigest().upper(), scroll=scroll)

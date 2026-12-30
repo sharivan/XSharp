@@ -266,3 +266,30 @@ slot order the little-endian 16-bit slot address and world X and Y,
 the X fraction and the main routine byte. These are controlled sections
 of the route. The intervening cutscene and the unresolved small effects
 are outside the pellet comparison.
+
+## Dust at the floor
+
+The upper guard's small effect (`16`) is separate from the flying
+fragments (`2B`). The [paired replay](../../../tools/parity/linux_x2_pararoid_floor.py)
+identifies each request by matching X, Y, tile, attribute and size with
+an unused OAM entry on the next display. The 131 starts produce 2,943
+requests. All stay at Y 192 relative to the view and use attribute
+`29`, queue zero. Subtypes 2 through 5 use poses A9–AB (7, 9 and 7
+updates). The others use AC–AE (7, 8 and 7 updates).
+
+The existing `PararoidS38Part.png` sheet contains these six poses in
+columns 1–6 of strip 5, starting at (48,275), outside the 41 poses
+currently listed in the actor metadata. Count each opaque OBJ sample
+independently of other objects and of the scanline budget. Compare
+against BG1 using the effective vertical offset on the submitted frame.
+
+| Existing sheet at the sample | Winner against the map | Samples |
+| --- | --- | ---: |
+| Same RGB555 | OBJ2 | 35,173 |
+| Same RGB555 | BG1 high | 19,866 |
+| Transparent | BG1 high | 43,920 |
+
+The last exposed row is 190. The high foreground hides the absent
+lower halves of the larger poses in this room. These counts establish
+which art is usable. Spawning the requests at the correct time and
+checking reuse of the 40 small slots are separate tasks.
