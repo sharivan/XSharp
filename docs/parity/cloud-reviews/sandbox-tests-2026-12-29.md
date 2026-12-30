@@ -41,10 +41,8 @@ The silent package host loaded X3 stages 00–13, including Gravity
 Beetle checkpoint 1 and the nominal checkpoint 0 on the others.
 It also went from the default Doppler II route to Vile alive and
 back. This exercises the catalog, loading and initial logical updates
-with memory textures. It does not rule out a failure specific to the
-Windows host, the local asset set or a longer session. B173, B176,
-B177, B178, B181, B182, B183 and B189 remain open pending a matching
-underlying failure.
+with memory textures. The [later session](#session-with-a-missing-victory-cue) supplies
+additional evidence about the earlier selection failures.
 
 For B174, all seven Blizzard Buffalo placements for ID `$23` were
 checked against the module. Rows 81, 82, 83, 85 and 88 carry subtype
@@ -52,3 +50,90 @@ checked against the module. Rows 81, 82, 83, 85 and 88 carry subtype
 All five foot rows failed before the subtype registration. The seven
 rows passed after the correction. An ejection still comes from vehicle
 destruction. The precise row shown by the user is unknown.
+
+## Session with a missing victory cue
+
+[R49](field-reports-2026-12-29.md#r49-new-levelsandbox-session-and-crash-b196)
+covers one process on `bbbfb700`. The first error in the session log
+was at 22:10:15 UTC on 29 December. The separate crash log records
+22:34:23 UTC. The minidump one second later has the same process ID
+and lists the X1, X2 and X3 asset assemblies. It has no exception
+stream. The managed stack and exception below come from the crash log.
+All diagnostic files remain private.
+
+### X1 stage 08, checkpoint 2
+
+At frame 67,498 Chill Penguin notified the game manager of his defeat.
+`BeginBossVictory` called `PlayVictorySound` before scheduling departure.
+The X1 sound dictionary lacked `Boss Defeated` and threw
+`KeyNotFoundException`. The earlier level selection errors did not end
+the process.
+
+The shared boss declaration used to run once per engine. Preparing an
+X2 or X3 boss first selected command `$24` for that game's bank. Loading
+X1 later reused the completed declaration, leaving the X1 victory cue
+unprepared. Both orders reproduced the exception before the fix. The
+boss declaration now runs when needed in each level, reusing previously
+decoded sounds. The X1 exit can proceed if only the optional victory
+file or its cache key is missing. The host emits a single warning to the
+console and local log until a successful precache. A missing decoder or
+an invalid audio file remains a load error.
+
+The tests exercise the timed sandbox exit, verify the 390-tick delay
+and advance the counter. They use the victory handoff without replaying
+the entire fight. The strict X1 walk to center has separate tests.
+
+### Earlier level selections
+
+The session contained eleven failed reads of eight distinct banks.
+The remaining four errors followed the failed Crawfish load.
+
+| Game and stage | Checkpoint and variant | Unavailable bank or duplicate |
+| --- | --- | --- |
+| X3 Blast Hornet | 0 original and Beetle defeated | `ShaftLift.bin` |
+| X3 Gravity Beetle | 0 original | `ShaftLift.bin` |
+| X3 Volt Catfish | 0 original | `GravityWellPlatform.bin` |
+| X3 Crush Crawfish | 0 original | `CrawfishDebris.bin` |
+| X3 Neon Tiger | 0 automatic | Hamma Hamma palette |
+| X3 Doppler I | 0 original and Bit and Byte destroyed | Hamma Hamma palette |
+| X3 Doppler II | 0 Vile alive | Hamma Hamma palette |
+| X3 Doppler III | 0 automatic | `DoctorDoppler.bin` |
+| X3 final | 0 automatic | `DopplerHatch.bin` |
+| X1 Launch Octopus | 0 automatic | `LaunchWhirlpool.bin` |
+| X1 Storm Eagle | 0 automatic, twice | `Airport.Programs.bin` |
+| X1 Spark Mandrill | 0 original | `ThunderSlimerPalette.bin` |
+
+The local clean build supplied all eight banks. The dump cannot establish
+the contents of the specific packages on Windows. To test the missing-bank
+case, the silent host withheld generated object banks from the mounted
+profiles. All thirteen original stage and checkpoint checks then failed.
+The X1 object and X3 enemy modules now supply the same banks as the
+profile builds. Explicit mounted packages retain precedence, including
+an explicitly declared resource whose stream fails to open. A required
+resource that no provider can supply still aborts that selection.
+
+Hamma Hamma registered its palette before requesting the separate
+Crawfish floor fragments. Failure left the action incomplete and its
+palette registered. Repeating the action then failed on the name. The change resolves
+the independent dependency first. The duplicate-name check stays in place.
+A one-read failure now allows Buffalo to be restored, Crawfish to be
+retried and Tiger to be selected, each with a logical update.
+
+`SandboxStageRecoveryTests` compares the eight fallback banks byte for
+byte with the generated fixtures. It tests individual stage starts and
+the fifteen selections in log order followed by the X1 victory handoff.
+The latter is a stress test. The log records errors only and does not
+identify every intervening successful selection. Extra controls cover
+Beetle checkpoint 1, Vile Mk-II stage 09 and both Doppler II routes.
+The selector's stage 11 uses internal stage 14 for the Vile-alive route.
+The new log does not name stage 09 or Beetle checkpoint 1. Their earlier
+Windows failures cannot be attributed to a specific exception from this log.
+
+```sh
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~SandboxStageRecovery|FullyQualifiedName~BossMusic|FullyQualifiedName~LocalWarningLog|FullyQualifiedName~EnemyContentRegistry'
+```
+
+Rebuild the host and its project references together. On Windows, check
+the level selector, the audio device and the end of the fight after
+switching from X3 to X1. The tests here use memory textures and silent
+streams. They do not exercise the Windows device drivers.
