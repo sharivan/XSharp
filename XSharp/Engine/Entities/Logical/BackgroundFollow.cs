@@ -217,7 +217,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
         TrackCamera();
     }
 
-    internal static Vector Advance(Vector previous, Vector camera, Vector offset, BackgroundFollowMode mode)
+    public static Vector Advance(Vector previous, Vector camera, Vector offset, BackgroundFollowMode mode)
     {
         if (mode == BackgroundFollowMode.Hold) return previous;
         int x = camera.X.Floor(), y = camera.Y.Floor();

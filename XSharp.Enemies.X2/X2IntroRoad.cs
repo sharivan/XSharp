@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 
@@ -21,9 +22,18 @@ public sealed partial class X2ActorDispatcher
 
 /// <summary>Stage zero $12, $04:D722. The two bands are built from the
 /// last published scroll before the controller tests for the handoff.</summary>
-internal sealed class X2IntroRoad : Entity
+internal sealed class X2IntroRoad : Entity, IBackgroundScrollSource
 {
     private SnesObjectSlot slot;
+    private Vector page, offset;
+
+    // $04:D7C4 supplies the horizontal scroll while $1E99 holds
+    // the page loaded at READY. The later CP1 marker only saves a retry.
+    // The opaque road begins at Horizon and covers the lower band.
+    public bool ControlsBackground => true;
+    public bool RepeatHorizontally => Enabled;
+    public Vector BackgroundCameraPosition => Enabled ? new(Upper, page.Y) : page;
+
     internal ushort Address => slot.Address;
     internal int Timer { get; private set; }
     internal bool Enabled { get; private set; }
@@ -47,6 +57,8 @@ internal sealed class X2IntroRoad : Entity
     {
         base.OnSpawn();
         CheckTouchingEntities = KillOnOffscreen = false;
+        page = Engine.CurrentCheckpoint.BackgroundPos;
+        offset = Engine.CurrentCheckpoint.ForceBackground;
         Enabled = true;
         Timer = Signals = 0;
         ReadBands();
@@ -64,6 +76,10 @@ internal sealed class X2IntroRoad : Entity
     {
         base.OnThink();
         ReadBands();
+        // $04:D776 changes the selector after the camera pass. Start
+        // tracking the factory on the next visit, even on a turn back.
+        if (!Enabled)
+            page = BackgroundFollow.Advance(page, Engine.Camera.LeftTop, offset, BackgroundFollowMode.Half);
         if (Engine.Player.Origin.X.Floor() >= 0x10C0)
         {
             if (Enabled)

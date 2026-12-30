@@ -83,7 +83,10 @@ public sealed partial class X2ActorDispatcher : IStageArrival, IPlayerControlSou
         if (scene.State == X2IntroControl.Phase.Done)
         {
             var box = Engine.CameraConstraintsBox;
-            Engine.CameraConstraintsBox = new Box(scene.CameraX, box.Top, box.Right - scene.CameraX, box.Height);
+            // $08:A89D ends with the same near limit in $1E66 and
+            // $1E6E. Replace the request queued while follow was off.
+            Engine.SetCameraConstraints(Engine.CameraConstraintsOrigin, Engine.CameraConstraints.ToArray(),
+                new CameraConstraintRequest(scene.CameraX, box.Right, box.Top, box.Bottom, CameraConstraintEdges.Left));
             Engine.Camera.NoConstraints = unconstrained;
             Engine.Camera.FocusOn = player;
             player.CanGoOutOfCameraBounds = false;
