@@ -143,6 +143,54 @@ class QuartzContact(unittest.TestCase):
                         self.assertEqual(visit.trace.index(DRONE) < visit.trace.index(0x2ACE5B), reverse)
                         self.assertEqual(visit.scans[-1][1:], (127, 0, 1))
 
+    def test_recycled_slot_waits_until_the_next_pass_for_its_first_sweep(self):
+        for lower in (False, True):
+            with self.subTest(lower=lower):
+                p = fork(self.room)
+                if lower:
+                    swap(p)
+                parent, child = (NEXT, BODY) if lower else (BODY, NEXT)
+                # Prepare a clean vacancy and the last count before a second request.
+                for i in range(64):
+                    p.put(child+i, 0)
+                p.put(parent+55, 1, 2)
+                first = advance(p, FIRST)
+                self.assertEqual((p.word(parent+55), p.word(child+10)), (0, 0x4C))
+                if lower:
+                    self.assertNotIn(DRONE, first.trace)
+                    self.assertFalse(first.scans)
+                    self.assertEqual((p.byte(child+1), p.byte(child+14)), (0, 0))
+                    first = advance(p, FIRST+1)
+                self.assertIn(DRONE, first.trace)
+                self.assertEqual(first.scans, ((child, 127, 0, 0),))
+                self.assertEqual((point(p, child), p.byte(child+4), p.byte(child+7)), ((2994, 910), 203, 212))
+                second = advance(p, FIRST+1+int(lower))
+                self.assertEqual(second.scans, ((child, 127, 0, 1),))
+                self.assertEqual((point(p, child), p.byte(child+4), p.byte(child+7)), ((2998, 913), 23, 12))
+
+    def test_shared_launch_on_the_first_eligible_satellite_pass(self):
+        for right in (False, True):
+            for hp in (1, 20):
+                with self.subTest(right=right, hp=hp):
+                    p = request(self.room, 0, right, CX+(-25 if right else 25), CY+8, rising=True)
+                    p.put(BODY+39, hp)
+                    first = advance(p, FIRST)
+                    expected = ([(BODY, W, 1, 6, 0), (NEXT, W, 128, 4, 1)] if hp == 1 else [(BODY, W, 1, 8, 1)])
+                    self.assertEqual([(h.receiver, h.weapon, h.response, h.routine, h.inhibit) for h in first.hits],
+                                     expected)
+                    self.assertEqual((point(p, W), point(p, NEXT), p.byte(NEXT+39)), ((CX, CY), (2998, 913), 127))
+                    self.assertEqual(p.byte(BODY+39) & 127, hp-1)
+                    self.assertFalse(advance(p, FIRST+1).hits)
+                    self.assertEqual(point(p, NEXT), (3001, 915))
+                    if hp != 1:
+                        self.assertEqual(p.byte(W), 0)
+                        continue
+                    self.assertEqual((p.byte(W+1), point(p, W)), (2, (CX, CY)))
+                    for i in range(1, 4):
+                        self.assertFalse(advance(p, FIRST+1+i).hits)
+                        self.assertEqual(point(p, W), (CX+(-4 if right else 4)*i, CY-3*i))
+                        self.assertEqual((point(p, NEXT), p.byte(NEXT+39)), ((3001, 915), 127))
+
     def test_prescribed_facing_does_not_shift_the_core(self):
         for bit in (0, 64):
             for dx in (-15, -14, 14, 15):

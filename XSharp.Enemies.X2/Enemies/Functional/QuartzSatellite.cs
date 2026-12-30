@@ -29,10 +29,16 @@ internal sealed class QuartzSatellite : X2RoomEnemy
     [Precache]
     internal static void Precache() { }
 
-    internal void Launch(Vector point)
+    [XSharp.Serialization.NamedSnapshotOnly] private bool initializeOnAllocation;
+    public override bool InitializeInCurrentUpdate => initializeOnAllocation;
+
+    internal void Launch(MagnaQuartz owner)
     {
-        Origin = point;
+        Origin = owner.PixelOrigin;
         ReserveLinked();
+        // $00:D1C1 visits a higher enemy slot later in the same pass.
+        // A recycled slot below the crystal waits until the following pass.
+        initializeOnAllocation = ControllerPriority > owner.ControllerPriority;
         Spawn();
     }
 
@@ -49,6 +55,16 @@ internal sealed class QuartzSatellite : X2RoomEnemy
         if (Engine.GetPaletteByName(Sheet) != null) PaletteName = Sheet;
         Orient();
         Velocity = VelocityForDirection(Heading);
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (!initializeOnAllocation) return;
+        // Late spawns initialize without a controller update. $29:900C
+        // moves and submits the first pose, still ineligible for reflection.
+        AdvanceSweep();
+        ShowPose(pose.Frame);
     }
 
     public override bool OwnsWeaponCollisionPass => true;
@@ -69,6 +85,25 @@ internal sealed class QuartzSatellite : X2RoomEnemy
         return (value.X, -value.Y);
     }
 
+    private void AdvanceSweep()
+    {
+        if (timer == 0)
+        {
+            if (segment == Intervals.Length)
+            {
+                Phase = QuartzFlight.Fire;
+                return;
+            }
+            timer = Intervals[segment++];
+            Heading = (Heading - 1) & 31;
+        }
+        timer--;
+        // The old vector is integrated before the new angle is projected.
+        Origin += Velocity;
+        Orient();
+        Velocity = VelocityForDirection(Heading);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -80,21 +115,7 @@ internal sealed class QuartzSatellite : X2RoomEnemy
         switch (Phase)
         {
             case QuartzFlight.Sweep:
-                if (timer == 0)
-                {
-                    if (segment == Intervals.Length)
-                    {
-                        Phase = QuartzFlight.Fire;
-                        break;
-                    }
-                    timer = Intervals[segment++];
-                    Heading = (Heading - 1) & 31;
-                }
-                timer--;
-                // The old vector is integrated before the new angle is projected.
-                Origin += Velocity;
-                Orient();
-                Velocity = VelocityForDirection(Heading);
+                AdvanceSweep();
                 break;
             case QuartzFlight.Fire:
                 timer = 1;

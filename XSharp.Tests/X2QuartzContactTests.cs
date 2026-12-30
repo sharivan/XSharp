@@ -106,13 +106,32 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((18, ticks, 1), (core.Health.Floor(), core.HitTicks, shot.LastDamage));
     }
 
-    [Fact]
-    public void MagnaQuartzSatelliteFirstReceivesAfterItsInitialSubmissionAndMovement()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MagnaQuartzSatelliteFirstReceivesAfterItsInitialSubmissionAndMovement(bool recycledLowerSlot)
     {
-        StartQuartz();
+        var core = EnterQuartz();
+        if (recycledLowerSlot)
+        {
+            var slots = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
+            var earlier = new Scriver { Index = 600 };
+            slots.ReleaseEnemySlot(core);
+            Assert.True(slots.AllocateLinkedEnemy(earlier, out _));
+            Assert.True(slots.AllocateEnemySlot(core));
+            slots.ReleaseEnemySlot(earlier);
+        }
+        StepCrystalRoom(core, 2);
+        var shot = QuartzBullet(core, 2, 2);
+        StepCrystalRoom(core);
         var drone = Assert.Single(engine.Entities.OfType<QuartzSatellite>());
-        var shot = QuartzBullet(drone, 0, 0);
-        StepCrystalRoom(drone);
+        Assert.Equal(recycledLowerSlot, drone.ControllerPriority < core.ControllerPriority);
+        Assert.Equal(!recycledLowerSlot, drone.Visible);
+        if (recycledLowerSlot)
+        {
+            Assert.Equal(core.PixelOrigin, drone.Origin);
+            StepCrystalRoom(drone);
+        }
         Assert.Equal((2994, 910, 0), (drone.PixelOrigin.X.Floor(), drone.PixelOrigin.Y.Floor(), shot.Reflections));
         // At X=3007 the shot is outside the old box. The new center
         // is 2997 with the drone facing right, exactly ten pixels away.
@@ -121,7 +140,7 @@ public partial class CommonEnemyIntegrationTests
         StepCrystalRoom(drone);
         Assert.Equal((2998, 913, 1), (drone.PixelOrigin.X.Floor(), drone.PixelOrigin.Y.Floor(), shot.Reflections));
         Assert.Equal(127, drone.Health.Floor());
-        Assert.Equal(0, shot.Hits);
+        Assert.Equal(1, shot.Hits);
     }
 
     [Fact]

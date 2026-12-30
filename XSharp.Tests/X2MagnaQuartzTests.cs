@@ -93,7 +93,7 @@ public partial class CommonEnemyIntegrationTests
         StepCrystalRoom(actor);
         Assert.Equal(QuartzPhase.Active, actor.Phase);
         Assert.Equal(1279, actor.NextAttack);
-        Assert.Equal(new Vector(2992, 908), Assert.Single(engine.Entities.OfType<QuartzSatellite>()).Origin);
+        Assert.Equal(new Vector(2994.79296875, 910.828125), Assert.Single(engine.Entities.OfType<QuartzSatellite>()).Origin);
         Assert.False(engine.Player.InputLocked);
         actor.Kill();
         Assert.Equal(QuartzApproach, engine.CameraConstraintsBox);
@@ -107,7 +107,7 @@ public partial class CommonEnemyIntegrationTests
         var satellite = Assert.Single(engine.Entities.OfType<QuartzSatellite>());
         Assert.Equal(2, satellite.ContactDamage.Floor());
         Assert.True(satellite.ReflectShots);
-        StepCrystalRoom(satellite, 3);
+        StepCrystalRoom(satellite, 2);
         Assert.Equal(new Vector(3001.38671875, 915.265625), satellite.Origin);
         StepCrystalRoom(satellite, 72);
         Assert.Equal(QuartzFlight.Sweep, satellite.Phase);
@@ -156,7 +156,7 @@ public partial class CommonEnemyIntegrationTests
     {
         StartQuartz();
         var satellite = Assert.Single(engine.Entities.OfType<QuartzSatellite>());
-        StepCrystalRoom(satellite, 77);
+        StepCrystalRoom(satellite, 76);
         var shot = Assert.Single(engine.Entities.OfType<QuartzShot>());
         StepCrystalRoom(shot, 21);
         int echoes = engine.Entities.OfType<QuartzTrail>().Count();
@@ -181,7 +181,7 @@ public partial class CommonEnemyIntegrationTests
         var satellite = Assert.Single(engine.Entities.OfType<QuartzSatellite>());
         IX2ProjectileSlotSource slots = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
         for (int i = 0; i < 8; i++) Assert.True(slots.ReserveProjectile(new Scriver { Index = 700 + i }, out _));
-        StepCrystalRoom(satellite, 77);
+        StepCrystalRoom(satellite, 76);
         Assert.Empty(engine.Entities.OfType<QuartzShot>());
         Assert.Equal(QuartzFlight.Hold, satellite.Phase);
         StepCrystalRoom(satellite, 48);

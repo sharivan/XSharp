@@ -173,7 +173,7 @@ internal sealed partial class MagnaQuartz : X2RoomEnemy
     {
         if (!Dispatcher.HasFreeEnemySlot || !Engine.Entities.TryCreate<QuartzSatellite>(out var result)) return;
         children.Add(result);
-        result.Target.Launch(PixelOrigin);
+        result.Target.Launch(this);
     }
 
     protected override Box GetHitbox() => new(-24, -40, 48, 80);

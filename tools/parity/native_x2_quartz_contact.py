@@ -16,7 +16,9 @@ LIST = (7, 9, 10, 12, 13, 14, 18, 21, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34
 
 def advance(p, tick):
     """Use the cartridge page-two vector command with the existing sine math input."""
-    bridge = SynchronousMath(p.image, Sine()).attach(p) if p.byte(NEXT) or tick <= 2 else nullcontext()
+    # The second request can allocate a fresh satellite in this pass.
+    needs_math = p.byte(NEXT) or tick <= 2 or p.word(BODY+55) == 1
+    bridge = SynchronousMath(p.image, Sine()).attach(p) if needs_math else nullcontext()
     with bridge:
         return step(p, tick)
 
@@ -42,15 +44,17 @@ def opening(image):
     return p
 
 
-def request(source, column, right, x, y):
-    """Use the player's pose 6 and the real allocation helper. No movement after the request."""
+def request(source, column, right, x, y, *, rising=False):
+    """Request through the player helper with pose 6 or 4. Hold the player still afterwards."""
     p = fork(source)
     player(p, x, y)
     counterfire(p, p.image, 8 if column == 10 else 0, 4 if column == 3 else 0)
     p.d = PLAYER
+    if rising:
+        p.put(PLAYER+15, 2)  # $08:B781 reads the low flags before $08:B78A stores pose 4.
     p.put(PLAYER+17, 64 if right else 0)
     p.run(0x08B711, limit=5000)
-    require(0x08B737 in p.trace and (p.byte(W), p.byte(W+10), p.byte(W+60)) == (1, column, 6),
+    require(0x08B737 in p.trace and (p.byte(W), p.byte(W+10), p.byte(W+60)) == (1, column, 4 if rising else 6),
             "Different shot request")
     return p
 
