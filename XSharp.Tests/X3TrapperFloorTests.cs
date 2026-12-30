@@ -12,7 +12,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private sealed class TrapperSheet : SpriteSheet
+    private sealed class RegionSheet : SpriteSheet
     {
         public override Frame AddFrame(Box box, Box hitbox)
         {
@@ -20,6 +20,16 @@ public partial class CommonEnemyIntegrationTests
             frames.Add(frame);
             return frame;
         }
+    }
+
+    private EnemyDefinition PrepareRegionSheet(Type actor)
+    {
+        var definition = Prepare(actor);
+        var sheet = new RegionSheet();
+        EnemyDefinition.AddSequences(sheet, definition);
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        sheets[Get<Dictionary<string, int>>("spriteSheetsByName")[definition.Key]] = sheet;
+        return definition;
     }
 
     [Theory]
@@ -33,11 +43,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(0x82, -64, true)]
     public void TrapperFlashMasksOnlyTheOverlappingHalfOfTheFinalSegment(ushort subtype, int range, bool missed)
     {
-        var definition = Prepare(typeof(Trapper));
-        var sheet = new TrapperSheet();
-        EnemyDefinition.AddSequences(sheet, definition);
-        var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        sheets[Get<Dictionary<string, int>>("spriteSheetsByName")[definition.Key]] = sheet;
+        var definition = PrepareRegionSheet(typeof(Trapper));
         Floor();
         var player = Target();
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort)12);

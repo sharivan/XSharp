@@ -1,3 +1,5 @@
+using Moq;
+using XSharp.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
@@ -351,6 +353,84 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
         Assert.Empty(engine.Entities.OfType<X3SmallExplosionEffect>());
         Assert.Equal(expected, engine.Entities.OfType<Item>().SingleOrDefault()?.GetType());
+    }
+
+    [Theory]
+    [InlineData((ushort)0)]
+    [InlineData((ushort)1)]
+    [InlineData((ushort)3)]
+    public void MetaCapsuleMountOccludesTheBodyBeforeTerrainComposition(ushort variant)
+    {
+        PrepareRegionSheet(typeof(MetaCapsule));
+        Floor();
+        var player = Target();
+        var body = PlaceMetaCapsule(variant);
+        CompleteSpawns();
+        var mount = Assert.Single(engine.Entities.OfType<MetaCapsuleMount>());
+        var renderer = Mock.Get(engine);
+        renderer.Setup(t => t.TryRenderRegion(It.IsAny<ITexture>(), It.IsAny<Palette>(),
+            It.IsAny<FadingControl>(), It.IsAny<Box>(), It.IsAny<Vector>(),
+            It.IsAny<XSharp.Math.Geometry.Matrix>())).Returns(true);
+        var calls = renderer.Invocations;
+        void Draw(int? height)
+        {
+            calls.Clear();
+            body.Render(null!);
+            if (!height.HasValue)
+            {
+                Assert.DoesNotContain(calls, c => c.Method.Name == nameof(BaseEngine.TryRenderRegion));
+                Assert.Contains(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite));
+                return;
+            }
+            var draw = Assert.Single(calls, c => c.Method.Name == nameof(BaseEngine.TryRenderRegion));
+            Assert.Equal(new Box(0, 0, 32, height.Value), (Box)draw.Arguments[3]);
+            Assert.Equal(body.PixelOrigin + (-16, 16 - height.Value), (Vector)draw.Arguments[4]);
+            Assert.DoesNotContain(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite));
+        }
+        player.Origin = (180, 100);
+        AdvanceMetaCapsule(mount);
+        Assert.True(mount.Visible);
+        Assert.Equal((byte)6, body.ReleasedQueue);
+        Assert.Equal((byte)0, mount.ReleasedQueue);
+        Assert.Equal((byte)2, body.OriginalObjectPriority);
+        Assert.Equal((byte)0, mount.OriginalObjectPriority);
+        if (!body.SingleUse)
+        {
+            Assert.Equal(24, body.CurrentAnimation.CurrentFrame);
+            Draw(null);
+        }
+        for (int visit = 0; visit <= 20; visit++)
+        {
+            AdvanceMetaCapsule(body);
+            AdvanceMetaCapsule(mount);
+            int image = 10 - (visit + 1) / 2;
+            Assert.Equal(image, body.CurrentAnimation.CurrentFrame);
+            Draw(image > 2 ? 30 - 2 * image : null);
+            if (image == 10)
+            {
+                mount.Visible = false;
+                Draw(null);
+                mount.Visible = true;
+            }
+        }
+        Assert.True(mount.MarkedToRemove);
+        if (!body.SingleUse) return;
+
+        AdvanceMetaCapsule(body, 81); // Visit 102 starts closing with a fresh mount.
+        CompleteSpawns();
+        var closing = Assert.Single(engine.Entities.OfType<MetaCapsuleMount>(), cover => !cover.MarkedToRemove);
+        Assert.NotSame(mount, closing);
+        for (int step = 1; step <= 20; step++)
+        {
+            if (step > 1) AdvanceMetaCapsule(body);
+            AdvanceMetaCapsule(closing);
+            int image = step / 2;
+            Assert.Equal(image, body.CurrentAnimation.CurrentFrame);
+            Draw(image > 2 ? 30 - 2 * image : null);
+        }
+        AdvanceMetaCapsule(body);
+        AdvanceMetaCapsule(closing);
+        Assert.True(closing.MarkedToRemove);
     }
 
     [Fact]

@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
@@ -27,6 +28,10 @@ public sealed class MetaCapsule : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
+    // $07:C084. The mount precedes the body in OAM even though BG1 can cover it.
+    protected override byte? OriginalObjectQueue => 6;
+    public override byte? OriginalObjectPriority => 2;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<MetaCapsuleMount> mount;
     public bool CeilingMounted { get; set; }
     public bool SingleUse { get; set; }
     public int Cooldown { get; private set; }
@@ -68,7 +73,7 @@ public sealed class MetaCapsule : ContentEnemy
         age = hold = Cooldown = 0;
         exit = Exit.None;
         dropRow = 3;
-        MetaCapsuleMount.Emit(this);
+        mount = MetaCapsuleMount.Emit(this);
         Enter(SingleUse ? Phase.Opening : Phase.Dormant);
         ShowPose();
     }
@@ -146,7 +151,7 @@ public sealed class MetaCapsule : ContentEnemy
                 if (SingleUse)
                 {
                     Enter(Phase.Closing);
-                    MetaCapsuleMount.Emit(this);
+                    mount = MetaCapsuleMount.Emit(this);
                 }
                 else if (--Cooldown == 0)
                     Enter(Phase.Ready);
@@ -163,6 +168,25 @@ public sealed class MetaCapsule : ContentEnemy
         elapsed++;
         ShowPose();
         if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // The opaque 32x32 mount wins OBJ selection before BG1 hides it.
+        // Clip in frame coordinates so the ceiling flip keeps the same pivot.
+        if (mount?.Target is { Alive: true, MarkedToRemove: false, Visible: true, InvisibleOnNextFrame: false } cover &&
+            cover.PixelOrigin == PixelOrigin + (0, CeilingMounted ? -32 : 32))
+        {
+            var frame = animation.CurrentFrameBoundingBox;
+            var exposed = 16 - frame.Mins.Y;
+            if (exposed <= 0) return;
+            if (exposed < frame.Height)
+            {
+                animation.RenderRegion(target, new Box(0, 0, frame.Width, exposed));
+                return;
+            }
+        }
+        base.RenderAnimation(target, animation);
     }
 
     private void ShowPose()
@@ -259,17 +283,18 @@ public sealed class MetaCapsuleMount : SpriteEffect
     // $02:F70A clears bits 4 and 5 on the mount, preserving the body's
     // palette and flip. Its opaque lower half belongs behind the ground.
     public override byte? OriginalObjectPriority => 0;
+    protected override byte? OriginalObjectQueue => 0;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
     [Precache]
     internal static void Precache() { }
 
-    internal static void Emit(MetaCapsule body)
+    internal static EntityReference<MetaCapsuleMount> Emit(MetaCapsule body)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return null;
         var slots = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
-        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate<MetaCapsuleMount>(out var reference)) return;
+        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate<MetaCapsuleMount>(out var reference)) return null;
         var mount = reference.Target;
         mount.owner = Engine.Entities.GetReferenceTo(body);
         mount.Origin = body.PixelOrigin + (0, body.CeilingMounted ? -32 : 32);
@@ -281,6 +306,7 @@ public sealed class MetaCapsuleMount : SpriteEffect
         }
         mount.Layer = body.Layer;
         mount.Spawn();
+        return reference;
     }
 
     protected override void OnCreate()

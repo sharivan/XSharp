@@ -70,11 +70,37 @@ A spark leaving a wall can return to diagonal flight. The original
 spark and its copy have already spent their split opportunity.
 The tests cover a floor-to-wall turn, a wall exit and a later impact.
 
+## Floor and ceiling occlusion
+
+The six placements in stage 08, object set 4 use a queue 6 body at OBJ
+priority 2 and a queue 0 mount at priority 0. The branch at `$07:C2A7`
+offsets the mount 32 pixels toward the terrain. `$02:F702` preserves the
+orientation. The earlier mount wins overlapping OBJ pixels even where
+BG1 wins the final comparison. Moving the whole capsule behind the map
+would also hide the deployed body. The renderer crops the covered part
+at local Y +16 before the flip, only while the matching mount is drawn.
+`test_x3_meta_mount.py` runs the initialization and queue selection on
+the supplied image. The managed tests check the actual draw region.
+
+A muted BSNESv115+ pair used checkpoint 1 and repositioned the player
+and camera on updates 1250 and 1300 to reach both mounts. No capsule
+writes were made. Across 1284–1480 inclusive, 197 consecutive 256×224
+RGBA buffers, the dispatch log and the WRAM, VRAM, CGRAM, OAM and APURAM
+hashes agreed at normal speed and paused frame advance. Both runs logged
+two X11 BadMatch messages and zero Waterbox hash mismatches. At 1294
+the floor mount's four 16×16 tiles start at OAM 16, tile `$DE`, flags
+`$0D` before horizontal mirroring, Y 97–128. The lip ends at Y 96.
+At 1340 the ceiling mount uses `$8D`, Y 4–35 and the lip starts at 36.
+The RGBA stream SHA-256 is
+`85a808698e88c6030fcbb2c787bb28f6c009d8c54a4b430779e22e9050ba65c5`.
+The deliberate moves can leave unrelated scenery stale. This comparison
+covers the native OBJ order and geometry only.
+
 ## Limits
 
 The 84 response is treated as zero damage. The full weapon link still
 needs validation. The arena uses entity references for ownership and
 occupancy. Recycled native pointers and raw event-bit transitions have
 no direct test. Special materials, outside ceiling turns and subpixel
-corner corrections still need trace comparisons. No original capture
-or complete runtime parity is claimed.
+corner corrections still need trace comparisons. Complete runtime parity
+remains unverified.
