@@ -640,7 +640,11 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
         return false;
     }
 
-    protected internal virtual bool UseX1DefeatSequence => false;
+    // The eight stage bosses share the $84:A66D hold in both physics
+    // profiles. Only the strict profile borrows X's native action slot,
+    // pose clocks and scatter sequence.
+    protected virtual bool IsX1Maverick => false;
+    protected internal virtual bool UseX1DefeatSequence => IsX1Maverick && Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
 
     // A mid-stage refight temporarily borrows the room slot from the dormant final boss.
     [field: XSharp.Serialization.NamedSnapshotOnly]
@@ -659,12 +663,11 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             BeginX3Dying();
             return;
         }
+        // The stage bosses already requested $13 on the lethal visit.
+        // Only the freeze callback starts $21 after 60 restricted visits.
+        if (IsX1Maverick || UseX1DefeatSequence) return;
         Engine.StopAllSounds();
-        // X1 $84:A6C6 saves the player action during the restricted
-        // visits. Only the freeze callback may restore it at $84:A762
-        // and start the explosion. An early Explode makes that call a no-op.
-        if (!UseX1DefeatSequence)
-            Explode();
+        Explode();
     }
 
     protected virtual bool KeepVelocityOnDefeat => false;
@@ -674,7 +677,10 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
         Invincible = true;
         if (!KeepVelocityOnDefeat)
             Velocity = Vector.NULL_VECTOR;
-        Engine.StopBossBattleOST();
+        if (IsX1Maverick || UseX1DefeatSequence)
+            Engine.GetSoundChannelByIndex(3)?.StopStream();
+        else
+            Engine.StopBossBattleOST();
         if (LockPlayerOnDefeat && Engine.Player is { Alive: true } player)
             player.BeginBossDefeatHold(UseX1DefeatSequence, UsesX2Defeat);
         if (UsesX2Defeat)

@@ -50,13 +50,15 @@ def _queue_reset(p, age):
     p.put(0xB9C, age)
 
 
-def _scan(p, age, *, stop=(), on_command=None):
+def _scan(p, age, *, stop=(), on_command=None, on_sound=None):
     """Admit only the first record through the ordinary or restricted walker."""
     restricted = bool(p.byte(0x1F15))
     entry, end = (0x80D51D, 0x80D538) if restricted else (0x80D500, 0x80D50F)
     select(p, 0)
     _queue_reset(p, age)
     hooks = {} if on_command is None else {0x8087A2: on_command}
+    if on_sound is not None:
+        hooks[0x8088A2] = on_sound
     p.run(entry, limit=40000, stop=(end, *BOUNDARIES, *stop), hooks=hooks)
     if p.pc == end:
         _require((p.d, p.db, p.s) == (B, 0x86, 0x1FF), "Unbalanced boss record")
@@ -116,7 +118,7 @@ def _opening(image, stage):
     return p, target.word(B + 5) + dx, target.word(B + 8) + dy, shape
 
 
-def receiver(image, stage, *, hp=1, dx=0):
+def receiver(image, stage, *, hp=1, dx=0, on_sound=None):
     """Launch an ordinary pellet at the measured descriptor center and run the full body action."""
     base, x, y, shape = _opening(image, stage)
     p = deepcopy(base)
@@ -132,7 +134,7 @@ def receiver(image, stage, *, hp=1, dx=0):
     _require((p.word(W + 5), p.word(W + 8), p.word(W + 32)) == (x + dx, y, 0xBE1D),
              f"Wrong pellet at stage {stage}")
     p.put(B + 39, hp)
-    _scan(p, CASES[stage][2])
+    _scan(p, CASES[stage][2], on_sound=on_sound)
     _require(CASES[stage][3] in p.trace and p.word(B + 32) == shape and p.pc == 0x80D50F,
              f"Boss did not take the expected action at stage {stage}")
     return p
@@ -270,6 +272,33 @@ class BossVictory(unittest.TestCase):
                         self.assertEqual((p.byte(0x1F0C), p.byte(0xBD8)), (int(stage not in (2, 6)),) * 2)
                         self.assertEqual((0x848000 in p.trace, p.word(0xA5)),
                                          (stage == 4, 144 if stage == 4 else 0))
+
+    def test_lethal_hit_command_survives_sixty_visits_before_the_burst(self):
+        # The first scatter is gated by the running $0B9C counter.
+        # The command at $84:A77F precedes that gate for all eight.
+        for stage, first in enumerate((64, 64, 62, 62, 64, 62, 64, 63), 1):
+            with self.subTest(stage=stage):
+                sounds = []
+                def sound(cpu):
+                    sounds.append((t, cpu.trace[-1], cpu.a & 255))
+
+                t = 0
+                p = receiver(self.image, stage, on_sound=sound)
+                self.assertEqual((sounds[-1][0], sounds[-1][2]), (0, 0x13))
+                sounds.clear()
+                for t in range(1, first + 1):
+                    # Bypass the external player transfer at $84:9FBF on
+                    # release, as in the full zero-HP Penguin trace below.
+                    if t == 61:
+                        p.put(0xBCF, 0x80)
+                    _scan(p, CASES[stage][2] + t, on_sound=sound)
+                    self.assertEqual(0x84AA63 in p.trace, t >= 61)
+                    self.assertEqual(0x84A4DA in p.trace, t == first)
+                    self.assertEqual(any(p.byte(a) and p.byte(a + 10) == 9
+                                         for a in range(0x1928, 0x1D08, 32)), t == first)
+                self.assertEqual(sounds[0], (61, 0x84A77F, 0x21))
+                self.assertEqual(len(sounds), 2)
+                self.assertEqual(sounds[1][:2], (first, 0x84A4DA))
 
     def test_impact_pose_and_first_real_queue_insert(self):
         for stage, rows in self.rows.items():

@@ -29,7 +29,7 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
     public override OriginalGame SoundGame => OriginalGame.X1;
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
-    protected override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
+    protected override bool IsX1Maverick => true;
 
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.State == Phase.Admission &&
         cameraLeftTop == Origin - new Vector(208, 8);

@@ -24,7 +24,7 @@ public sealed class Kuwanger : Boss
     public override OriginalGame SoundGame => OriginalGame.X1;
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
-    protected override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
+    protected override bool IsX1Maverick => true;
 
     internal Body Control { get; private set; } = new(0, 0);
     private KuwangerCapture capture = new();

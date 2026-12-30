@@ -1215,7 +1215,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         State = ChillPenguinState.IDLE;
     }
 
-    protected internal override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
+    protected override bool IsX1Maverick => true;
 
     // $81:B6A2 (USA 1.0) enters phase $06 without clearing +$1A/$1C.
     // The defeat handler never integrates them, even on its hidden visits.

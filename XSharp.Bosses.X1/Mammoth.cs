@@ -30,7 +30,7 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
         Control.Step == 8 ? (Engine.Camera.Width.Floor() / 2, 2) : (focus, 8);
 
     public override bool OwnsWeaponCollisionPass => true;
-    protected override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
+    protected override bool IsX1Maverick => true;
 
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.Phase == Phase.Waiting &&
         cameraLeftTop == Origin - new Vector(255, 160);

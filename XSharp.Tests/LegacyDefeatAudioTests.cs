@@ -1,6 +1,7 @@
 using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
@@ -83,6 +84,59 @@ public partial class CommonEnemyIntegrationTests
         pcm.SetupGet(s => s.BlockAlign).Returns(1);
         pcm.SetupGet(s => s.Length).Returns(8192);
         return new PrecachedSound(name, "battle-test", pcm.Object);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void X1MaverickKeepsTheLethalHitUntilTheFirstExplosionVisit(bool chameleon, bool strict)
+    {
+        var player = Target();
+        typeof(Player).GetProperty(nameof(Player.Physics))!.SetValue(player,
+            strict ? PlayerPhysicsProfile.MegaManXStrict : PlayerPhysicsProfile.MegaManX);
+        Boss boss = chameleon ? new XSharp.Bosses.X1.Chameleon() : new XSharp.Bosses.X1.Octopus();
+        boss.Alive = true;
+        boss.LockPlayerOnDefeat = false;
+        Set("freezingSpriteExceptions", new EntitySet<Sprite>());
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, new FadingControl());
+        var effects = typeof(BaseEngine).GetMethod("HandleScreenEffects",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.CreateDelegate<Action>(engine);
+
+        using var impact = DefeatTrack("Native/X1/Common/13");
+        using var battle = DefeatTrack("Native/X1/Music/2E");
+        using var explosion = DefeatTrack("Boss Explosion");
+        var waves = new Mock<WaveStreamFactory>();
+        waves.Setup(x => x.TimeToBytePosition(It.IsAny<IWaveStream>(), 5.651)).Returns(5651L);
+        waves.Setup(x => x.TimeToBytePosition(It.IsAny<IWaveStream>(), 0.323)).Returns(323L);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.WaveStreamUtil))!.SetValue(engine, waves.Object);
+        Set("precachedSounds", new List<PrecachedSound> { explosion });
+        Set("precachedSoundsByName", new Dictionary<string, int> { ["Boss Explosion"] = 0 });
+        using var hit = new DefeatAudioChannel();
+        using var music = new DefeatAudioChannel();
+        Set("soundChannels", new List<SoundChannel> { hit, hit, hit, music });
+        hit.Stream.UpdateSource(impact, 8192L, 0L);
+        music.Stream.UpdateSource(battle, 8192L, 0L);
+        hit.Stream.Play();
+        music.Stream.Play();
+
+        boss.Die();
+        for (int i = 0; i <= 60; i++)
+        {
+            if (i != 0) effects();
+            Assert.True(engine.FreezingSprites);
+            Assert.False(boss.Exploding);
+            Assert.True(hit.Playing);
+            Assert.False(music.Playing);
+            Assert.Equal(0, music.Starts);
+        }
+        effects();
+        Assert.False(engine.FreezingSprites);
+        Assert.True(boss.Exploding);
+        Assert.Equal(0, boss.ExplodingFrameCounter);
+        Assert.Same(explosion, music.Stream.Source);
+        Assert.Equal(1, music.Starts);
     }
 
     private void AssertFortressFade(Boss boss, bool started)
