@@ -1,3 +1,5 @@
+using XSharp.Engine.Parity;
+
 namespace XSharp.Gameplay.X2;
 
 internal readonly record struct X2LockedFallTail(X2NormalDisplayResult Display, long CameraEntry, long CameraReturn,
@@ -6,6 +8,32 @@ internal readonly record struct X2LockedFallTail(X2NormalDisplayResult Display, 
 public sealed partial class X2LockedFallStageTasks
 {
     [XSharp.Serialization.NamedSnapshotOnly] private readonly byte ownerSlot;
+
+    /// <summary>
+    /// $07:934F, after the actor selected its entry routine. The owner stages
+    /// both requests before it reads $1F39. The timing of the blocked wait
+    /// comes from the host's comparison outcomes. Skip it for a zero link.
+    /// </summary>
+    internal static X2PortSelectionClock? BeginGateRequest(SnesNtscCpuClock clock, byte link, ReadOnlySpan<byte> image)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        // Setup and JSL, $AD18 through RTL, then either BEQ or LDA and JSL.
+        const int setup = 266 + 762;
+        int work = setup + (link == 0 ? 110 : 182);
+        if (clock.AdvanceCpuWork(work).VBlankEdges != 0)
+            throw new NotSupportedException("Interrupted X2 gate setup before the port selection.");
+        return link == 0 ? null : new(clock, 0x26, image);
+    }
+
+    /// <summary>$07:9377 JML to the palette service after the optional port selection.</summary>
+    internal static void EnterGatePalette(SnesNtscCpuClock clock, X2PortSelectionClock? port)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (port != null && !port.ReturnedTo(clock))
+            throw new InvalidOperationException("Expected the caller at the return from the X2 control-port command.");
+        if (clock.AdvanceCpuWork(32).VBlankEdges != 0)
+            throw new NotSupportedException("Interrupted X2 palette tail call.");
+    }
 
     /// <summary>
     /// Resume the setup visit at $00:B1A8, after any control-port command

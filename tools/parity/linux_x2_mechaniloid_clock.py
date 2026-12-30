@@ -14,6 +14,42 @@ LENGTH = 6920
 SAMPLES = (*range(5388, 5470), *range(6834, 6917))
 DOMAINS = "242575a8842af81c4ea1a013b89fb1f29e886002d360aad142cee36fe94e9b21"
 INTERRUPTS = "64d03dfe35fa28116ab489c91af55843a82f9eef7821b7953174ab8238c0ba0b"
+PORT_LENGTH = 6870
+PORT_SAMPLES = (*range(5388, 5421), *range(6834, 6867))
+PORT_DOMAINS = "56a16cf020685acae3fa239efa4e4e98f466dbc577dcc7fdb3aa9474c573627a"
+PORT_INTERRUPTS = "d95dedac6f1f874b41568e9601f6d51778a377d048f994bc9d80eaf0a732ed3e"
+PORT_COMPARISONS = "aaa09ea90b31ce42177bf886921343cb56d6548100cc542d37c646efdea9b3d5"
+PORT_SNAPSHOTS = "f530cb3a8cc319e0e551bd3c9eab98bae8dc646b84efc4b5d954c7997e714f59"
+# Record only the control comparison bit. Never inspect a transfer's payload.
+PORT_OPEN = r""" local f=assert(io.open(out.."pad.tsv","w"))
+ local irqs=assert(io.open(out.."interrupts.csv","w"))
+ local field=0
+ local hand=assert(io.open(out.."handshake.csv","w"))
+ hand:write("field,site,cycles,ack\n")
+ irqs:write("field,site,cycles,v,h,pc,sp,p,d,db,ps,ret,frame,logic,latch,video,busy,owner,decoder,task,taskStack,strip,fx,random,link\n")
+ local function mark(pc)
+   local r=emu.getregisters()
+   if pc==0x83B9 or pc==0x83CA or pc==0x83EE or pc==0x83FE or pc==0x844A then
+     hand:write(field,",",pc,",",emu.totalexecutedcycles(),",",math.floor(r.P/2)%2,"\n")
+     return
+   end
+   local s=r.S or r.SP
+   local line={field,pc,emu.totalexecutedcycles(),r.V,r.H,r.PC,s,r.P,r.D,r.B,
+      b(s+1),memory.read_u24_le(s+2,"WRAM"),b(0x9CB),b(0x9CC),b(0x9CE),b(0x9CF),b(0x9D0),
+      b(0x40),b(0x90),b(0xA0),w(0x34),w(0xA6),b(0x9D5),w(0x9D6),b(0x1F39)}
+   irqs:write(table.concat(line,","),"\n")
+   if pc==0x01DDCF or pc==0x07934F or pc==0x008457 or pc==0x00B1A8 or pc==0x00CF26 or pc==0x00CF49 or pc==0x00812B then
+      dump(field.."-"..pc,"WRAM",131072)
+   end
+ end
+ local sites={0x7E2000,0x7E2027,0x7E2034,0x7E2042,0x7E2079,0x7E2096,0x7E209A,0x7E20B9,0x7E20BB,0x7E23C3,
+    0x7E2407,0x7E226D,0x7E2303,0x008105,0x00810A,0x008118,0x00812B,0x008148,0x008156,0x008157,0x008175,0x00819D,
+    0x008457,0x008465,0x00837B,0x0083B9,0x0083CA,0x0083EE,0x0083FE,0x00844A,0x008456,0x008462,0x008404,
+    0x0098FB,0x00CE75,0x00CEA4,0x00CEA8,0x00CEAB,0x00CECA,0x00CED7,0x00CEE4,0x00CEF1,0x00CF1A,0x00CF1E,0x00CF26,
+    0x00CF2F,0x00CF49,0x00CF4E,0x00D25A,0x00D36D,0x00DC50,0x00DD18,0x009F3E,0x08BE18,0x08BE58,
+    0x07934F,0x079362,0x079366,0x079373,0x079377,0x07937B,0x01DDCF,0x00AD18,0x00AD38,0x00AD6F,0x00ADBC,
+    0x00B1A8,0x00B236,0x00B25E}
+"""
 OPEN = r""" local f=assert(io.open(out.."pad.tsv","w"))
  local irqs=assert(io.open(out.."interrupts.csv","w"))
  local field=0
@@ -35,7 +71,8 @@ OPEN = r""" local f=assert(io.open(out.."pad.tsv","w"))
     0x00CEF1,0x00CF1A,0x00CF1E,0x00CF26,0x00CF2F,0x00CF49,0x00CF4E,0x00D25A,0x00D36D,0x00DC50,0x00DD18,0x009F3E,0x08BE18,0x08BE58,
     0x07934F,0x07937B,0x079380,0x0793D7,0x0793D8,0x0793E4,0x01DDCF,0x00AD18,0x00AD38,0x00AD6F,0x00ADBC,0x00B1A8,0x00B236,
     0x00B25E,0x00B33A,0x00B342}
- local handles={}
+"""
+HOOKS = r""" local handles={}
  local function observe(pc,mirror)
     local id=event.on_bus_exec(function() mark(pc) end,pc+mirror,"CF-0 timing","System Bus")
     assert(id and #id>1)
@@ -64,25 +101,33 @@ OBSERVE = r"""   f:write(n,'\t',token=='-' and '' or token,'\n')
    if n%100==0 then hashes:flush();f:flush() end"""
 
 
-def pads():
-    return list(islice(pad_lines(read_pad()), LENGTH))
+def pads(ports=False):
+    return list(islice(pad_lines(read_pad()), PORT_LENGTH if ports else LENGTH))
 
 
-def script(folder):
-    tokens = (line.split("\t")[1].strip() for line in pads())
+def script(folder, ports=False):
+    tokens = (line.split("\t")[1].strip() for line in pads(ports))
     commands = " ".join(str(len(list(group))) + (button or "-") for button, group in groupby(tokens))
-    lua = ppu.controller_script(folder, "normal", "X2", LENGTH, commands, OPEN, OBSERVE)
+    if ports:
+        hooks = HOOKS.replace("n<=5469", "n<=5420").replace("n<=6916", "n<=6866")
+        opening, length = PORT_OPEN + hooks, PORT_LENGTH
+        observe = OBSERVE.replace("    irqs:flush()", "    irqs:flush()\n    hand:flush()")
+    else:
+        opening, length, observe = OPEN + HOOKS, LENGTH, OBSERVE
+    lua = ppu.controller_script(folder, "normal", "X2", length, commands, opening, observe)
     # The existing graphical comparator owns the images. This run only needs
     # the five independent domain digests, observer events and WRAM.
     lua = lua.replace("   client.screenshot(out..n..'.png')\n", "")
     lua = lua.replace("   joypad.set(keys,1)", "   observe_window(n)\n   joypad.set(keys,1)")
     lua = lua.replace(" hashes:close()", " irqs:close()\n hashes:close()")
+    if ports:
+        lua = lua.replace(" hashes:close()", " hand:close()\n hashes:close()")
     require("client.screenshot(" not in lua and lua.count("observe_window(n)") == 2 and
             lua.count(" irqs:close()") == 1, "Unexpected controller template")
     return lua
 
 
-def capture(folder, emulator, rom, firmware, timeout):
+def capture(folder, emulator, rom, firmware, timeout, ports=False):
     folder = private(folder)
     require(not folder.exists() and sys.platform == "linux" and emulator.name == "EmuHawk.exe" and timeout > 0,
             "Choose a fresh private directory and BizHawk 2.11 on Linux")
@@ -92,32 +137,41 @@ def capture(folder, emulator, rom, firmware, timeout):
     require(firmware is not None, "Missing CX4 in the active installation and no private fallback supplied")
     check_inputs("X2", rom, firmware)
     audit.capture(folder, emulator, None, rom, firmware, "X2", "normal", timeout,
-                  script_text=script(folder), x11_shm=False)
+                  script_text=script(folder, ports), x11_shm=False)
 
 
-def verify(folder, compare=None):
+def verify(folder, compare=None, ports=False):
+    length, samples = (PORT_LENGTH, PORT_SAMPLES) if ports else (LENGTH, SAMPLES)
     folder = private(folder)
     check_inputs("X2", folder / "source.sfc", folder / "emulator/Firmware/SNES_cx4.rom")
-    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder), "Unexpected observer")
+    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder, ports), "Unexpected observer")
     warnings = audit.playback_checks(folder, "normal", "X2")
-    require((folder / "pad.tsv").read_text(encoding="ascii") == "".join(pads()), "Controller input differs")
+    require((folder / "pad.tsv").read_text(encoding="ascii") == "".join(pads(ports)), "Controller input differs")
     hashes = (folder / "domains.csv").read_bytes()
-    require(sha256(hashes).hexdigest() == DOMAINS, "Domain history differs from the normal run")
-    require(sha256((folder / "interrupts.csv").read_bytes()).hexdigest() == INTERRUPTS,
+    require(sha256(hashes).hexdigest() == (PORT_DOMAINS if ports else DOMAINS), "Domain history differs from the normal run")
+    require(sha256((folder / "interrupts.csv").read_bytes()).hexdigest() == (PORT_INTERRUPTS if ports else INTERRUPTS),
             "Different scheduler trace")
+    if ports:
+        require(sha256((folder / "handshake.csv").read_bytes()).hexdigest() == PORT_COMPARISONS,
+                "Different port comparison results")
+        observed = sha256()
+        for name in sorted(folder.glob("*-*-WRAM.bin")):
+            observed.update(name.name.encode("ascii"))
+            observed.update(name.read_bytes())
+        require(observed.hexdigest() == PORT_SNAPSHOTS, "Different state at the observed calls")
     rows = hashes.decode("ascii").splitlines()
     if compare is not None:
         compare = private(compare)
-        require(folder != compare and rows == (compare / "domains.csv").read_text().splitlines()[:LENGTH + 1],
+        require(folder != compare and rows == (compare / "domains.csv").read_text().splitlines()[:length + 1],
                 "Expected independent matching domain histories")
-    for n in SAMPLES:
+    for n in samples:
         name = f"{n}-WRAM.bin"
         ram = (folder / name).read_bytes()
         require(len(ram) == 131072 and sha256(ram).hexdigest().upper() == rows[n].split(",")[1],
                 f"WRAM disagrees with the digest on field {n}")
         if compare is not None:
             require(ram[:8192] == (compare / name).read_bytes(), f"Low WRAM differs on field {n}")
-    return dict(fields=LENGTH, samples=len(SAMPLES), warnings=warnings)
+    return dict(fields=length, samples=len(samples), warnings=warnings)
 
 
 def main():
@@ -125,6 +179,8 @@ def main():
     parser.add_argument("output", type=Path, help="Private run outside Git. Verify an existing run by default.")
     parser.add_argument("--compare", type=Path, help="Normal run of linux_x2_mechaniloid.py")
     parser.add_argument("--capture", action="store_true", help="Request a fresh controller-only replay")
+    parser.add_argument("--ports", action="store_true",
+                        help="Read the comparison bit during the two original control-port waits")
     parser.add_argument("--emulator", type=Path)
     parser.add_argument("--rom", type=Path)
     parser.add_argument("--firmware", type=Path, help="Private fallback if the active CX4 is missing")
@@ -133,8 +189,8 @@ def main():
     if args.capture:
         if not args.emulator or not args.rom:
             parser.error("Capture requires --emulator and --rom")
-        capture(args.output, args.emulator, args.rom, args.firmware, args.timeout)
-    print(verify(args.output, args.compare))
+        capture(args.output, args.emulator, args.rom, args.firmware, args.timeout, args.ports)
+    print(verify(args.output, args.compare, args.ports))
 
 
 if __name__ == "__main__":

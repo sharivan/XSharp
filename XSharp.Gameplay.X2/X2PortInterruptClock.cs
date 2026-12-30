@@ -9,7 +9,7 @@ namespace XSharp.Gameplay.X2;
 /// </summary>
 internal sealed class X2PortInterruptClock
 {
-    private enum Effect : byte { None, PortWrite, StoreMarker, CallNext, Return }
+    private enum Effect : byte { None, PortWrite, StoreMarker, CallNext, Return, ComparisonBranch }
     private readonly record struct Instruction(int Cycles, int Last, bool Implied = false,
         Effect Event = Effect.None, ushort NextPc = 0);
 
@@ -24,6 +24,8 @@ internal sealed class X2PortInterruptClock
     public int CallerWork { get; private set; }
     internal X2GraphicsInterruptTiming Timing => timing;
     internal ushort InterruptedAt { get; private set; }
+    internal long CallEntry { get; private set; }
+    internal long LastComparisonBranch { get; private set; }
     internal long? FinalReturn { get; private set; }
     internal long InterruptWork { get; private set; }
     internal long? LastVector { get; private set; }
@@ -68,6 +70,7 @@ internal sealed class X2PortInterruptClock
 
     private void Entry()
     {
+        CallEntry = timing.Clock.MasterCycles;
         source = transfer.SourceAddress;
 
         // $837B..83A0. Selector zero branches past the queue and shadow.
@@ -120,15 +123,18 @@ internal sealed class X2PortInterruptClock
     // $8498 restores Y, skips the completed entry and checks for $FF.
     // The head uses the alternate path back through $8475. Both start
     // at the instruction after RTS and keep the existing NMI line.
-    internal void ContinueSelection(X2PortTransferWork next, bool primary)
+    internal void ContinueSelection(X2PortTransferWork next, bool primary) =>
+        ContinueSelection(next, primary, 0);
+
+    // The unindexed overload covers low descriptors. The descriptor walker
+    // itself increments Y before the next $8088,Y read, including page carry.
+    internal void ContinueSelection(X2PortTransferWork next, bool primary, byte currentIndex)
     {
         if (Boundary != X2PortTransferPoll.Completed || AwaitingNmi || CallerWork != 0 || instructions.Count != 0 ||
             next.Boundary != X2PortTransferPoll.Shadow || next.IntrinsicMasterCycles != next.EntryMasterCycles)
             throw new InvalidOperationException("Expected a fresh selection after the previous RTS.");
-        const int nextIndex = 28 + 14 + 22 + 32 + 16;
-        const int dependent = 16 + 22 + 16 + 46;
-        const int head = 22 + 42 + 28 + 40 + 16 + 24;
-        timing.CompleteCheckpoint(nextIndex + (primary ? head : dependent));
+        timing.CompleteCheckpoint(X2PortSelectorWork.AfterDependent +
+            X2PortSelectorWork.Visit(currentIndex, primary));
         transfer = next;
         FinalReturn = null;
         Entry();
@@ -150,10 +156,10 @@ internal sealed class X2PortInterruptClock
             NextPc: dataLoop ? (ushort)0x83EE : previous == X2PortTransferPoll.Ready ? (ushort)0x83C8 : (ushort)0));
         if (previous == X2PortTransferPoll.Ready)
             Add(new(22, 6, NextPc: 0x83CA)); // SEP before BNE
-        if (dataLoop && !acknowledged)
-            Add(new(22, 6, NextPc: 0x83EB));
-        else
-            Branch(!acknowledged);
+        // Preserve the exact branch entry even if service interrupted the
+        // comparison or the SEP immediately after it.
+        Add(new(acknowledged ? 16 : 22, acknowledged ? 8 : 6, Event: Effect.ComparisonBranch,
+            NextPc: dataLoop && !acknowledged ? (ushort)0x83EB : (ushort)0));
         if (!acknowledged)
         {
             if (previous == X2PortTransferPoll.Ready)
@@ -331,6 +337,8 @@ internal sealed class X2PortInterruptClock
         {
             if (instruction.Event == Effect.PortWrite)
                 transfer.RecordWrite(timing.Clock);
+            if (instruction.Event == Effect.ComparisonBranch)
+                LastComparisonBranch = timing.Clock.MasterCycles;
             if (instruction.Event == Effect.Return)
                 FinalReturn = timing.Clock.MasterCycles;
             bool interrupt = timing.Instruction(instruction.Cycles, instruction.Last, instruction.Implied);

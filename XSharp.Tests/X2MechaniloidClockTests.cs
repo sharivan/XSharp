@@ -13,13 +13,109 @@ public partial class CommonEnemyIntegrationTests
 {
     private sealed class MechaniloidCaptureTheoryAttribute : TheoryAttribute
     {
-        public MechaniloidCaptureTheoryAttribute()
+        public MechaniloidCaptureTheoryAttribute(bool withPort = false)
         {
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")) ||
                 !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_INTERRUPTS")))
                 Skip = "Requires local X2 USA and the private output of linux_x2_mechaniloid_clock.py.";
+            else if (withPort && !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_PORTS")))
+                Skip = "Requires a second private output of linux_x2_mechaniloid_clock.py --ports.";
         }
     }
+
+    private static (byte[] Start, SnesNtscCpuClock Clock) ObserveGateSelection(
+        byte[] image, int request, int palette, X2ObjectGraphicsLoader loader)
+    {
+        string root = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_PORTS")!;
+        byte[] Sample(int field, int pc) => File.ReadAllBytes(Path.Combine(root, $"{field}-{pc}-WRAM.bin"));
+        var sites = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
+            .Select(r => (Field: int.Parse(r[0]), Pc: int.Parse(r[1]), Cycle: long.Parse(r[2])))
+            .Where(r => r.Field >= request && r.Field <= palette).ToArray();
+        long Arrival(int pc) => Assert.Single(sites.Where(r => r.Pc == pc)).Cycle;
+
+        byte[] initial = Sample(request, 0x07934F);
+        // Project the already issued high-level request into the single
+        // initial work area. No post-wait state is imported.
+        Assert.Equal((1, 0, 14, 0, 0), ((int)initial[0xD18], (int)initial[0xD19], (int)initial[0xD22],
+            (int)initial[0x40], (int)initial[0x41]));
+        initial[0xD19] = initial[0xCF] = 2;
+        initial[0xA7A] |= 0x30;
+        initial[0x40] = initial[0x41] = 1;
+        initial[0x1F18] = checked((byte) loader.LoadSet);
+        initial[0x1F1A] = 5;
+        byte[] staged = Sample(request, 0x8457);
+        Assert.True(initial.AsSpan(0, 256).SequenceEqual(staged.AsSpan(0, 256)));
+        Assert.True(initial.AsSpan(512).SequenceEqual(staged.AsSpan(512)));
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(Arrival(0x07934F));
+        var port = X2LockedFallStageTasks.BeginGateRequest(clock, initial[0x1F39], image);
+        Assert.NotNull(port);
+        long atWrapper = Arrival(0x8457);
+        long afterHead = Arrival(0x8462);
+        Queue<long> Visits(int pc) => new(sites.Where(r => r.Cycle > atWrapper && r.Cycle < afterHead &&
+            r.Pc == pc).Select(r => r.Cycle));
+        var entries = Visits(0x837B);
+        var returns = Visits(0x8456);
+        var interrupts = Visits(0x7E2000);
+        void Resume()
+        {
+            while (port.AwaitingNmi)
+            {
+                port.ResumeInterrupt();
+                Assert.Equal(interrupts.Dequeue(), port.LastVector);
+            }
+        }
+        var selectors = new Queue<byte>([0x4D, 0x4F, 0x54, 0x26]);
+        bool entering = true;
+        foreach (var row in File.ReadLines(Path.Combine(root, "handshake.csv")).Skip(1).Select(l => l.Split(',')))
+        {
+            int field = int.Parse(row[0]);
+            if (field < request || field > palette)
+                continue;
+            Resume();
+            var poll = port.Comparison;
+            if (entering)
+            {
+                Assert.Equal(entries.Dequeue(), port.TransferEntry);
+                Assert.Equal(selectors.Dequeue(), poll.Selector);
+                entering = false;
+            }
+            int site = poll.Poll switch
+            {
+                X2PortTransferPoll.Shadow => 0x83B9,
+                X2PortTransferPoll.Ready => 0x83CA,
+                X2PortTransferPoll.Header => 0x844A,
+                X2PortTransferPoll.Data => poll.ByteIndex + 1 == poll.BlockLength ? 0x83FE : 0x83EE,
+                _ => throw new InvalidOperationException()
+            };
+            Assert.Equal(int.Parse(row[1]), site);
+            long? prior = port.LastReturn;
+            // Use only the comparison result, never the observed timing.
+            port.Advance(row[3] switch { "0" => false, "1" => true, _ => throw new InvalidDataException() });
+            Resume();
+            Assert.Equal(long.Parse(row[2]), port.LastComparisonBranch);
+            if (port.LastReturn != prior)
+            {
+                Assert.Equal(returns.Dequeue(), port.LastReturn);
+                entering = true;
+            }
+        }
+        Assert.True(port.Complete);
+        Assert.Empty(interrupts);
+        Assert.Empty(entries);
+        Assert.Empty(returns);
+        Assert.Empty(selectors);
+        Assert.Equal(Arrival(0x079377), clock.MasterCycles);
+        X2LockedFallStageTasks.EnterGatePalette(clock, port);
+        Assert.Equal(Arrival(0xB1A8), clock.MasterCycles);
+        return (initial, clock);
+    }
+
+    [MechaniloidCaptureTheory(withPort: true)]
+    [InlineData(5418, 46, 614, 278, 0)]
+    [InlineData(6864, 47, 943, 582, 312)]
+    public void X2MechaniloidCarriesThePortWaitThroughTheLockedFall(int first, int admission,
+        int at35, int at36, int at37) =>
+        TrackMechaniloidFall(first, false, false, admission, at35, at36, at37, withPort: true);
 
     // Cross the initial height/history or the charge/pose/effect and pad between
     // the two starts. Only rows with both switches off are BSNES comparisons.
@@ -31,7 +127,11 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(5418, false, true, 47, 864, 558, 159)]
     [InlineData(6864, false, true, 45, 226, 0, 0)]
     public void X2MechaniloidTracksTheDecoderThroughBothLockedFalls(int first, bool crossHeight,
-        bool crossCharge, int admission, int at35, int at36, int at37)
+        bool crossCharge, int admission, int at35, int at36, int at37) =>
+        TrackMechaniloidFall(first, crossHeight, crossCharge, admission, at35, at36, at37, withPort: false);
+
+    private void TrackMechaniloidFall(int first, bool crossHeight, bool crossCharge, int admission,
+        int at35, int at36, int at37, bool withPort)
     {
         string root = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_INTERRUPTS")!;
         byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
@@ -59,7 +159,9 @@ public partial class CommonEnemyIntegrationTests
         // Slot zero is still running during the control-port wait. Import
         // the request once and resume on return to the palette service.
         // The crossed controls isolate the later fall at the first $812B.
-        byte[] start = Sample(observed ? request : first);
+        var (start, clock) = withPort ? ObserveGateSelection(image, request, palette, loader) :
+            (Sample(observed ? request : first), SnesNtscCpuClock.FromNonInterlacedPowerOn(observed ?
+                Arrival(palette, 0xB1A8) : Arrival(first, 0x812B)));
         if (!observed)
         {
             byte[] other = Sample(first == 5418 ? 6864 : 5418);
@@ -78,8 +180,6 @@ public partial class CommonEnemyIntegrationTests
                 other.AsSpan(0xA8, 2).CopyTo(start.AsSpan(0xA8));
             }
         }
-        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(observed ?
-            Arrival(palette, 0xB1A8) : Arrival(first, 0x812B));
         var tiles = X2CameraTileQueue.FromDescriptors(start.AsSpan(0xF000, Word(start, 0xA6)));
         var memory = start[..8192];
         var gameplay = X2NormalGameplayClock.FromInitialState(clock, loader, tiles, memory,

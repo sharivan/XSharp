@@ -115,8 +115,10 @@ dotnet test XSharp.Tests --filter 'FullyQualifiedName~X2MechaniloidTracksTheDeco
 
 ## Still open
 
-The earlier hold at the control ports precedes this alignment. The
-managed test uses a clear tile probe for the unobstructed fall and the
+A [separate comparison](x2-mechaniloid-ports.md) now covers the
+earlier hold from the hatch request through the same two falls. Its
+control comparisons still come from the separate private replay.
+The managed test uses a clear tile probe for the unobstructed fall and the
 resident sprite command path. It does not reconstruct the full
 prehistory, prove complete PPU state or replay every actor through
 the whole introduction. The default host without a running graphics
