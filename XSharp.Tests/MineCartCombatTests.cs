@@ -83,6 +83,9 @@ public partial class CommonEnemyIntegrationTests
         engine.RNG.Advanced += (_, _) => draws++;
         engine.World.ForegroundLayout.AddMap((144, 176), CollisionData.SOLID2);
         StepCart(cart);
+        Assert.Equal(CollisionData.SOLID, cart.CollisionData);
+        Assert.Equal(0, draws);
+        StepCart(cart); // $88:9A67 consumes the previous visit's collision.
         Assert.Equal(CollisionData.NONE, cart.CollisionData);
         Assert.Equal(16, draws);
         draws = 0;

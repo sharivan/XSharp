@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X1;
+using XSharp.Enemies.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.Common;
@@ -24,10 +25,13 @@ public sealed class MineCart : OriginalObjectSprite, INativeWeaponAttack
     private static readonly ControlData Control = LoadControl();
     public Direction StartDirection { get; set; } = Direction.RIGHT;
     private FixedSingle[] historyY = new FixedSingle[8];
-    private byte historyIndex, mode, animationTick, bodyFrame, crashTimer;
+    private byte historyIndex, animationTick, bodyFrame, crashTimer;
     private short vx, vy;
     private bool hadRider;
-    private CollisionData floor;
+    private enum Motion : byte { Idle, Roll, Fall, Rise, Wreck, StartRoll }
+    private Motion mode;
+    private byte contact, below, side, airborne;
+    private bool uphill;
     [Precache]
     internal static void Precache()
     {
@@ -39,7 +43,8 @@ public sealed class MineCart : OriginalObjectSprite, INativeWeaponAttack
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        mode = historyIndex = bodyFrame = 0;
+        mode = Motion.Idle;
+        historyIndex = bodyFrame = 0;
         animationTick = 3;
         crashTimer = 0;
         vx = vy = 0;
@@ -47,189 +52,164 @@ public sealed class MineCart : OriginalObjectSprite, INativeWeaponAttack
         Visible = true;
         historyY = Enumerable.Repeat(Origin.Y, 8).ToArray();
         CollisionData = CollisionData.SOLID;
-        floor = CollisionData.NONE;
+        contact = below = side = airborne = 0;
+        uphill = false;
         CheckCollisionWithWorld = false;
         Direction = StartDirection;
     }
+    // $86:CE43. The rider uses the wider 24x11 box independently.
+    private static readonly X1TerrainCollider Terrain = new(0, 4, 15, 12, 12);
+    private static byte ReadTerrain(X1TerrainSample p) =>
+        (byte) (Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
+
     protected override void OnThink()
     {
         base.OnThink();
-        historyY[historyIndex] = Origin.Y.Floor();
-        historyIndex = (byte) ((historyIndex + 1) & 7);
-        if (mode == 4)
+        if (mode == Motion.Wreck)
         {
             AdvanceCrash();
             return;
         }
-        if (mode == 0)
+
+        Vector previous = Origin;
+        bool riding = HasRider();
+        historyY[historyIndex] = previous.Y.Floor();
+        historyIndex = (byte) ((historyIndex + 1) & 7);
+        // $88:9809 writes this before processing last visit's side contact.
+        if (vx != 0)
+            Direction = vx < 0 ? Direction.LEFT : Direction.RIGHT;
+
+        switch (mode)
         {
-            if (HasRider())
-            {
-                vx = (short) (StartDirection.GetHorizontalSignal() * 0x100);
-                mode = 1;
-                hadRider = true;
-                if (FindRail(Origin.X.Floor(), Origin.Y.Floor() + RailFoot, 4, Origin.Y.Floor() + RailFoot, out floor, out int height))
+            case Motion.Idle:
+                if (riding)
                 {
-                    var old = Origin;
-                    Origin += (0, height - RailFoot - 1 - Origin.Y.Floor());
-                    Engine.Player.Origin += Origin - old;
+                    vx = (short) (StartDirection.GetHorizontalSignal() * 0x100);
+                    mode = Motion.StartRoll;
                 }
-            }
-            return;
-        }
-        if (mode == 1)
-        {
-            if ((Engine.FrameCounter & 3) == 0)
-                Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x37, "Mine Cart rolling", GetType().FullName); // $8898D7.
-            int tile = (int)floor & 127;
-            int category = tile is 1 or 2 ? 0 : tile is 3 or 4 ? 1 : tile is >= 5 and <= 8 ? 2 : tile is >= 9 and <= 12 ? 3 : 4;
-            if (vx >= 0 && category < 4)
-                category = Control.SlopeReverse[category];
-            int acceleration = Control.AccelerationFlags[category * 2];
-            bool inverted = (Control.AccelerationFlags[category * 2 + 1] & 32) != 0;
-            vx = (short) System.Math.Clamp(vx + (vx >= 0 ? 1 : -1) * (inverted ? -acceleration : acceleration), -0x500, 0x500);
-            vy = 0;
-            bool landed = MoveOnRail();
-            if (mode == 4) return;
-            if (!landed || inverted && !floor.IsSlope())
-            {
-                mode = 2;
-                // $88:98E7 reads one word beyond the advanced ring cursor
-                // on the following dispatch. Include this resolved position.
-                int earlier = historyY[(historyIndex + 2) & 7].Floor();
-                int launch = inverted ? (earlier - Origin.Y.Floor()) * 32 : 0;
-                vy = (short) System.Math.Clamp(launch, 0, short.MaxValue);
+                break;
+
+            case Motion.StartRoll:
+                // $88:98B6 resets the wheel clock. The first step is on
+                // the following update, both at boarding and on landing.
+                animationTick = 3;
+                bodyFrame = 0;
                 SetCurrentAnimationByName("Original", 0);
-            }
-            else
-            {
+                Animating = false;
+                uphill = false;
+                mode = Motion.Roll;
+                break;
+
+            case Motion.Roll:
+                if (HandleWall()) return;
+                Roll();
+                break;
+
+            case Motion.Rise:
+            case Motion.Fall:
+                if (HandleWall()) return;
                 TickRolling();
-            }
-        }
-        else
-        {
-            vy = (short) System.Math.Max(vy - 13, -0x300);
-            short impact = vy;
-            bool landed = MoveOnRail();
-            if (mode == 4) return;
-            TickRolling();
-            if (landed)
-            {
-                short rebound = (short) (-impact / 4);
-                if (rebound < 0xC0)
+                if (mode == Motion.Fall && (contact & 4) != 0)
                 {
-                    mode = 1;
-                    vy = 0;
+                    int rebound = -vy >> 2;
+                    if (rebound < 0xC0)
+                        mode = Motion.StartRoll;
+                    else
+                    {
+                        vy = (short) rebound;
+                        mode = Motion.Rise;
+                    }
                 }
                 else
-                    vy = rebound;
-            }
+                {
+                    vy -= 13;
+                    Move();
+                    if (mode == Motion.Rise && vy < 0)
+                        mode = Motion.Fall;
+                    else if (vy < -0x300)
+                        vy = -0x300;
+                }
+                break;
         }
-        Direction = vx < 0 ? Direction.LEFT : Direction.RIGHT;
-    }
 
-    // $86:CE43 holds two different rectangles. The 24x11 half extents
-    // support the player. Terrain uses (0,+4), half extents 15x12.
-    private const int RailFoot = 16, RailHalfWidth = 15;
-
-    private static bool SlopeBase(CollisionData cell) =>
-        cell is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE;
-
-    private static CollisionData TerrainAt(int x, int y) =>
-        Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
-
-    // $84:9242, $84:95C4. Only the center can resolve slopes. The base
-    // metatile redirects the center probe to the slope one cell above.
-    private static bool FindRail(int x, int foot, int reach, int previousFoot, out CollisionData material, out int height)
-    {
-        int sample = foot + reach;
-        material = TerrainAt(x, sample);
-        if (SlopeBase(material))
-        {
-            sample -= 16;
-            material = TerrainAt(x, sample);
-        }
-        height = sample & ~15;
-        if (SnesSlopeSurface.TryGetHeight(material, x & 15, out int offset))
-        {
-            height += offset;
-            return height <= foot + reach;
-        }
-        if (material.IsSolidBlock()) return true;
-        height = (foot + reach) & ~15;
-        foreach (int sign in SideProbes)
-        {
-            material = TerrainAt(x + sign * RailHalfWidth, foot + reach);
-            // When falling beside a vertical face, a lateral probe can
-            // enter the side of a block below its top. Only accept a new
-            // landing on an exposed top crossed during this step.
-            if (material.IsSolidBlock() && previousFoot < height &&
-                !TerrainAt(x + sign * RailHalfWidth, height - 1).IsSolidBlock()) return true;
-        }
-        material = CollisionData.NONE;
-        return false;
-    }
-
-    private static ReadOnlySpan<int> SideProbes => [-1, 1];
-
-    private bool MoveOnRail()
-    {
-        var old = Origin;
-        bool riding = HasRider();
-        var next = old + new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        int x = next.X.Floor();
-        // $84:92AC tests only the leading side. All three Y offsets
-        // coincide for the cart because the vertical inset is 12.
-        int sign = System.Math.Sign(vx);
-        int edge = x + sign * RailHalfWidth;
-        int cy = next.Y.Floor() + 4;
-        var wall = TerrainAt(edge, cy);
-        if (x != old.X.Floor() && wall.IsSolidBlock() && !SlopeBase(wall))
-        {
-            int stop = sign > 0 ? (edge & ~15) - RailHalfWidth - 1 : (edge & ~15) + 16 + RailHalfWidth;
-            next += (stop - x, 0);
-            x = stop;
-            if (wall == CollisionData.SOLID2)
-            {
-                ScatterImpactDust(next, sign);
-                mode = 4;
-                crashTimer = 0;
-                CollisionData = CollisionData.NONE;
-                vx = vy = 0;
-            }
-            else if (wall == CollisionData.BREAKABLE)
-            {
-                for (int dy = 16; dy >= -16; dy -= 16)
-                    Engine.World.ForegroundLayout.TryBreakMap(new Vector(x + sign * 27, next.Y.Floor() + dy) + Consts.WORLD_OFFSET);
-            }
-            else
-                vx = (short)-vx;
-        }
-        bool grounded = false;
-        floor = CollisionData.NONE;
-        if (vy <= 0 && FindRail(x, next.Y.Floor() + RailFoot, mode == 1 ? 4 : 0, old.Y.Floor() + RailFoot, out floor, out int height))
-        {
-            next += (0, height - RailFoot - 1 - next.Y.Floor());
-            grounded = true;
-        }
-        else if (vy > 0 && TerrainAt(x, next.Y.Floor() - 8).IsSolidBlock())
-        {
-            next += (0, 16 - ((next.Y.Floor() - 8) & 15));
-            vy = 0;
-        }
-        Origin = next;
+        // $88:981D runs even on a parked cart and on state transitions.
+        var result = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
+            vy, 0, airborne, Direction == Direction.RIGHT, Terrain, ReadTerrain, below, side);
+        Origin = result.Origin;
+        contact = result.Contact;
+        below = result.Below;
+        side = result.Side;
+        airborne = result.Airborne;
         Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        // $88:982C..984F adds the resolved cart delta to the rider.
-        // Sweeping X independently against a low overhang can strand the
-        // player behind the deck while the cart clears the shaft.
-        // First contact only aligns the feet. Sustained contact also writes
-        // the signed cart speed to the player's independent $0C21 field.
+
+        // $88:982C..984F copies only the integer displacement. First
+        // contact aligns the feet without transferring the cart's speed.
+        var delta = Origin.RoundToFloor() - previous.RoundToFloor();
         if (riding && hadRider)
-            Engine.Player.CarryWithMomentum(next - old, Velocity.X);
+            Engine.Player.CarryWithMomentum(delta, Velocity.X);
         else if (riding)
-            Engine.Player.Origin += (next - old).YVector;
+            Engine.Player.Origin += delta.YVector;
         hadRider = riding;
-        return grounded;
+    }
+
+    private void Move() =>
+        Origin += new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
+
+    private void Roll()
+    {
+        if ((Engine.FrameCounter & 3) == 0)
+            Engine.PlayNativeSound(OriginalGame.X1, 0x37, "Mine Cart rolling", GetType().FullName);
+        int slope = below switch { 1 or 2 => 0, 3 or 4 => 1, >= 5 and <= 8 => 2, >= 9 and <= 12 => 3, _ => 4 };
+        if (uphill && slope == 4)
+        {
+            // $88:98E7 indexes one word past the advanced ring cursor.
+            int rise = historyY[(historyIndex + 1) & 7].Floor() - Origin.Y.Floor();
+            vy = (short) (System.Math.Max(0, rise) * 32);
+            airborne = 0xFF;
+            mode = Motion.Rise;
+            return;
+        }
+        if ((contact & 4) == 0)
+        {
+            airborne = 13;
+            mode = Motion.Fall;
+            return;
+        }
+
+        bool right = vx > 0 || (vx == 0 && Direction == Direction.RIGHT);
+        int category = slope == 4 ? right ? 4 : 5 : right ? Control.SlopeReverse[slope] : slope;
+        int acceleration = Control.AccelerationFlags[category * 2];
+        uphill = (Control.AccelerationFlags[category * 2 + 1] & 32) != 0;
+        // $82:8174/8195 integrate both components before $88:9952
+        // limits the stored horizontal speed. Landing keeps the old vy.
+        vx += (short) (right == uphill ? -acceleration : acceleration);
+        Move();
+        vx = (short) System.Math.Clamp((int)vx, -0x500, 0x500);
+        TickRolling();
+    }
+
+    private bool HandleWall()
+    {
+        if ((contact & 3) == 0)
+            return false;
+        int sign = vx < 0 ? -1 : 1;
+        if (side == (byte) CollisionData.SOLID2)
+        {
+            ScatterImpactDust(Origin, sign);
+            mode = Motion.Wreck;
+            crashTimer = 0;
+            CollisionData = CollisionData.NONE;
+            vx = vy = 0;
+            return true;
+        }
+        if (side == (byte) CollisionData.BREAKABLE)
+        {
+            for (int dy = 16; dy >= -16; dy -= 16)
+                Engine.World.ForegroundLayout.TryBreakMap(Origin.RoundToFloor() + (sign * 27, dy) + Consts.WORLD_OFFSET);
+        }
+        else
+            vx = (short) -vx;
+        return false;
     }
 
     // $88:9BC5 creates attack 1B only on boarding. $81:A76E mirrors the
@@ -237,7 +217,7 @@ public sealed class MineCart : OriginalObjectSprite, INativeWeaponAttack
     // is identical to the deck, so use the cart's own contact pair.
     private void Strike(Entity entity)
     {
-        if (mode != 0 && entity is Enemy enemy)
+        if (mode != Motion.Idle && entity is Enemy enemy)
             Hurt(enemy, X1EnemyDamageData.Common[NativeWeaponIndex]);
     }
 

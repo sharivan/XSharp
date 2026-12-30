@@ -124,6 +124,9 @@ public sealed partial class LadderGapPhysicsTests
         AdvanceMineCart(cart);
         player.Tick(Keys.NONE);
         AdvanceMineCart(cart);
+        Assert.Equal(256, player.Origin.X);
+        player.Tick(Keys.NONE);
+        AdvanceMineCart(cart);
         Assert.Equal(256 + sign, player.Origin.X);
         player.Tick(Keys.JUMP);
         if (player.Velocity.Y >= 0)
