@@ -171,6 +171,48 @@ public sealed class SandboxStageRecoveryTests
         source.Verify(a => a.GetManifestResourceStream(Debris), Times.Exactly(2));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SelectorReachesVileAfterTigerAndAfterTheVileAliveDopplerRoute(bool limited)
+    {
+        using var stage = new PackagedStage(limited, nativeCameraBounds: true) { IncludeStageObject = _ => false };
+        var engine = stage.Game;
+        stage.LoadX3(2, 0, levelTest: true);
+        ReachControl(2, 0);
+        Switch(3, 1);
+        Switch(8, 0);
+        Switch(9, 0);
+        Switch(11, 0, StageVariant.VileAlive);
+        Switch(9, 0);
+
+        void Switch(int level, ushort point, StageVariant variant = StageVariant.Automatic)
+        {
+            engine.LoadLevel(Level(OriginalGame.X3, level, variant), point);
+            ReachControl(StageNumber(level, variant), point);
+        }
+
+        void ReachControl(int number, ushort point)
+        {
+            for (int tick = 0; tick < 480; tick++)
+            {
+                stage.Tick();
+                if (engine.Player is not { Alive: true, PlayerSpawning: false, InputLocked: false, Landed: true }) continue;
+                Assert.Equal(OriginalGame.X3, engine.CurrentGame);
+                Assert.Equal(number, engine.CurrentStage);
+                Assert.Equal(point, engine.CurrentCheckpoint.Point);
+                Assert.True(engine.LevelAssetsPrecached);
+                int x = engine.Player.PixelOrigin.X.Floor();
+                for (int move = 0; move < 12; move++)
+                    stage.Tick(Keys.RIGHT);
+                Assert.True(engine.Player.Alive);
+                Assert.True(engine.Player.PixelOrigin.X.Floor() > x, $"No movement at X3 {number}/{point}");
+                return;
+            }
+            Assert.Fail($"X3 stage {number} checkpoint {point} did not release control.");
+        }
+    }
+
     [Fact]
     public void OneSandboxCanSelectTheReportedStagesThenFinishPenguin()
     {

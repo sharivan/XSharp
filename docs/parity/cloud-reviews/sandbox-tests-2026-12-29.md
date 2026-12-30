@@ -137,3 +137,32 @@ Rebuild the host and its project references together. On Windows, check
 the level selector, the audio device and the end of the fight after
 switching from X3 to X1. The tests here use memory textures and silent
 streams. They do not exercise the Windows device drivers.
+
+### Switching to Gravity Beetle and Vile during play
+
+The [live selection regression](../../../XSharp.Tests/SandboxStageRecoveryTests.cs)
+uses a single sandbox per allocation profile, with the optional object
+banks absent from the mounted profile. The selector's level manager
+loads Buffalo, then switches without restarting. Each stage must finish
+teleporting, land, unlock input and advance X to the right within twelve
+updates. Being alive for the first time was an insufficient check. In
+the initial probe every stage reached that state on update 274 while
+still in `SPAWN`.
+
+| Selection | Internal stage | Checkpoint | First grounded input in the probe |
+| --- | ---: | ---: | ---: |
+| Buffalo | 2 | 0 | 294 |
+| Gravity Beetle | 3 | 1 | 296 |
+| Tiger | 8 | 0 | 294 |
+| Vile Mk-II | 9 | 0 | 296 |
+| Doppler II with Vile alive | 14 | 0 | 296 |
+| Vile Mk-II again | 9 | 0 | 296 |
+
+Both profiles completed all six entries, including the return from the
+internal stage 14 variant to stage 9. Update indices begin at zero.
+The probe measured X moving two pixels on all twelve entries. The test
+requires forward progress without fixing a speed. Direct starts at
+Gravity Beetle checkpoint 1, Vile and the Doppler II variant also passed.
+This exercises the actual package switch and player controller using
+silent streams and memory textures. The two earlier wrapper messages
+still cannot identify the exceptions from the Windows runs.
