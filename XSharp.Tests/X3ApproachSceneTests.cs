@@ -116,7 +116,7 @@ public sealed class X3ApproachSceneTests
     [InlineData(true)]
     public void RexApproachAndDialogueIgnoreMovementUntilZeroLeaves(bool visiting)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true)
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true)
         {
             ProfileOverride = visiting ? PlayerProfile.X1Strict : PlayerProfile.X3
         };
@@ -130,6 +130,26 @@ public sealed class X3ApproachSceneTests
         X3CapsuleDialogueHUD Window() => game.Entities.OfType<X3CapsuleDialogueHUD>().SingleOrDefault(h => h.Alive);
         for (int i = 0; i < 620 && Window() == null; i++) stage.Tick();
         var first = Assert.IsType<X3CapsuleDialogueHUD>(Window());
+        var pilot = Assert.Single(game.Entities.OfType<RexAttachment>());
+        // $01:D3B2 adds one row to the parent's OBJ selector, including
+        // the contact update. Compare rendered colors, not just OAM metadata.
+        void CheckPilot(bool flashing, bool render = false)
+        {
+            Assert.True(pilot.Visible);
+            Assert.Equal((byte)(flashing ? 1 : 5), pilot.OriginalObjectPalette);
+            Assert.Equal(flashing ? new Color(232, 224, 64, 255) : new Color(96, 160, 96, 255),
+                pilot.Palette.GetColor(2));
+            if (!render) return;
+            var pose = game.GetSpriteSheetByName(Rex.Sheet).GetFrameSequence("Original")[pilot.CurrentAnimation.CurrentFrame];
+            var calls = Mock.Get(game).Invocations;
+            int before = calls.Count;
+            game.DrawWorldActors(pilot.ObjectPlane);
+            Assert.Contains(calls.Skip(before), call => call.Method.Name == nameof(BaseEngine.RenderSprite)
+                && ReferenceEquals(call.Arguments[0], pose.Texture) && ReferenceEquals(call.Arguments[1], pilot.Palette));
+        }
+        CheckPilot(false, render: true);
+        Assert.Equal(new Color(64, 64, 64, 255), body.Palette.GetColor(2));
+        Assert.Equal(new Color(96, 160, 224, 255), Assert.Single(game.Entities.OfType<RexPartner>()).Palette.GetColor(2));
         Assert.Equal(0x48, first.InitialMessageId);
         var held = player.Origin;
         for (int i = 0; i < 1050 && first.Alive; i++)
@@ -152,6 +172,7 @@ public sealed class X3ApproachSceneTests
         Assert.InRange(body.Health.Floor(), 1, 31);
         Assert.Equal(60, body.Control.Flash);
         Assert.NotSame(normal, body.Palette);
+        CheckPilot(true, render: true);
         for (int t = 1; t <= 60; t++)
         {
             stage.Tick();
@@ -159,6 +180,7 @@ public sealed class X3ApproachSceneTests
             bool flash = t < 60 && (player.X3LogicCounter & 2) == 0;
             Assert.Equal(flash, body.OriginalObjectPalette == 0);
             Assert.Equal(flash, body.Palette != normal);
+            CheckPilot(flash);
         }
         stage.Tick(Keys.SHOT);
         Assert.True(player.Shooting);

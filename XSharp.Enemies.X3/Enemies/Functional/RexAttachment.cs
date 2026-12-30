@@ -18,8 +18,24 @@ public sealed class RexAttachment : SpriteEffect
     public override byte? OriginalObjectPriority => 2;
     public override byte? OriginalObjectPalette => (byte)((body?.Target?.OriginalObjectPalette ?? 4) + 1);
 
-    [Precache]
-    internal static void Precache() { }
+    // $01:D3B2 copies the live body attribute and adds two before
+    // submission. During a hit this selects OBJ 1, not the body's OBJ 0.
+    private const string Pilot = Rex.Sheet + ".Pilot";
+    private const string PilotHit = Pilot + ".Hit";
+
+    public override Palette Palette
+    {
+        get => OriginalObjectPalette == 1 ? Engine.GetPaletteByName(PilotHit) ?? base.Palette : base.Palette;
+        set => base.Palette = value;
+    }
+
+    [Precache(PerLevel = true)]
+    internal static void Precache()
+    {
+        var assembly = typeof(Rex).Assembly;
+        Engine.PrecacheObjectPalette(Pilot, "Objects/X3/RexPilot.bin", assembly);
+        Engine.PrecacheObjectPalette(PilotHit, "Objects/X3/RexPilotHit.bin", assembly);
+    }
 
     internal static void Allocate(Rex owner)
     {
@@ -34,7 +50,8 @@ public sealed class RexAttachment : SpriteEffect
     {
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
-        SpriteSheetName = PaletteName = Rex.Sheet;
+        SpriteSheetName = Rex.Sheet;
+        PaletteName = Pilot;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
     }

@@ -1591,6 +1591,16 @@
                 data.Write(rom, offset(pointer(0x3F8000 + 3 * group)), gate ? 41 : 250);
                 if (!gate) data.Write(rom, offset(0x06F0A9), 32);
             }
+            else if (Game == "RexPilot" || Game == "RexPilotHit")
+            {
+                // $01:D3B2 copies the body attribute, then advances one
+                // OBJ row. Set 3 transfers both rows. Hit row 1 is resident.
+                int program = 0x06867E;
+                if (rom[offset(program)] != 0x20 || word(program + 1) != 0xEE08)
+                    throw new InvalidDataException("Unexpected REX-2000 palette transfer.");
+                int source = Game == "RexPilot" ? 0x0C0000 | (word(program + 1) + 32) : 0x0CA400;
+                data.Write(rom, offset(source), 32);
+            }
             else if (Game == "RexPartner")
             {
                 // $0CC8 uses the companion's landing and departure
@@ -2149,6 +2159,8 @@
                 : Game == "FlightSaber" ? "7B8A9D74A7D9893F6F92A245700501B93AB2E3A5430BD7003BFE4B76C41D37BB"
                 : Game == "Rex" ? "D8118A931D5CBF1EB7FDF01B2B3541EF3421DB82EBD1D88AE0E9327AFE0F4BAA"
                 : Game == "RexGate" ? "13313BF68A032E14C959656F573D074B0B8CEB9E3BE82541F3992C794A15C62A"
+                : Game == "RexPilot" ? "F555E92C6356161D898498572E3006BF6C3B11EEAE8F07E5BF308D72A669A6B9"
+                : Game == "RexPilotHit" ? "6173D5014B07BA08102D6B5A77DEEBB18A6939EC002E38F6336F1C03A2E82D15"
                 : Game == "RexPartner" ? "17F734D026ABEF8589498CE117D3ACB833A39710EC571486F59F08BFFF301ADC"
                 : Game == "Mac" ? "55AEB673CBF6935554D162DE9A7B902713E1F5668641A880D5AFA12782403B87"
                 : Game == "CapturedX" ? "9EFE89B43AB03E4505EDD93A3E354629D4C4497CA269E46E389C98F0996AECDF"
@@ -2222,7 +2234,7 @@
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
-    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPilot;RexPilotHit;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>
