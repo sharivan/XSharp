@@ -45,7 +45,9 @@ public partial class CommonEnemyIntegrationTests
         TickCragManActor(crag);
         Assert.Equal(start, crag.Origin);
         TickCragManActor(crag);
-        Assert.Equal("Move", crag.CurrentAnimationName);
+        Assert.Equal("Original", crag.CurrentAnimationName);
+        Assert.Equal(0, crag.CurrentAnimation.CurrentFrame);
+        Assert.Equal(((ushort) 0xA94E, (byte) 2), crag.ScriptClock);
         Assert.True(crag.Origin.Y > start.Y);
         Assert.True(crag.Velocity.Y > 0);
     }

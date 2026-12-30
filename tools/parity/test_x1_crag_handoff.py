@@ -1,4 +1,5 @@
 """X1 USA. Crag Man's two landing rows and the incoming rock handshake."""
+from copy import deepcopy
 import os
 from pathlib import Path
 import sys
@@ -7,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotated_routines as asm
 from native_probe import M, X, Probe
-from test_x1_bank81_actors import B, P, SHOT, put_fields
+from test_x1_bank81_actors import B, P, SHOT, W, put_fields
 from test_x1_shared_queue import terrain
 
 
@@ -52,6 +53,32 @@ class CragHandoff(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = asm.load_game('X1')
+
+    def test_covered_fall_and_buster_row_at_the_end_of_the_rise(self):
+        p = arena(self.rom)
+        for n in range(277):
+            parent(p)
+            if n < 26:
+                self.assertEqual(clock(p), (2 if n == 0 else 4, 0xA94E, 2))
+                self.assertEqual(p.byte(B + 23), 0x80)
+            if n == 26:
+                self.assertEqual(p.byte(B + 23), 0x81)
+            self.assertEqual(p.word(B + 39), 0x007F if n < 123 else 0x0308, n)
+            if n in (25, 26, 35, 122, 123, 152, 153, 200, 275):
+                self.hit(p, 0, n)
+                self.hit(p, 6, n)
+            rock(p)
+
+    def hit(self, parent_state, column, visit):
+        p = deepcopy(parent_state)
+        p.d, p.p = B, M | X
+        put_fields(p, W, {0: 1, 1: 2, 10: column, 14: 129, 17: 64, 19: 2, 22: 8, 23: 12,
+                          31: 0 if column else 64})
+        put_fields(p, W, {5: p.word(B + 5), 8: p.word(B + 8), 20: 0xA855,
+                          26: 1536 if column else 1152, 32: 0xBE1D}, 2)
+        p.run(0x849B43, hooks={0x8088A2: lambda _: None}, limit=3000)
+        expected = (127, 4, True) if visit < 123 else (134 if column else 135, 8, False)
+        self.assertEqual((p.byte(B + 39), p.byte(W + 1), 0x849EE9 in p.trace), expected, (visit, column))
 
     def through_reload(self):
         p = arena(self.rom)

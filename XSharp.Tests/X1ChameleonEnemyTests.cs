@@ -186,12 +186,17 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(marker, actor.Origin);
         TickRecoveryActor(actor);
         Assert.Equal(marker + (0, 0.25), actor.Origin);
-        Assert.Equal("Move", actor.CurrentAnimationName);
+        Assert.Equal("Original", actor.CurrentAnimationName);
+        Assert.Equal(0, actor.CurrentAnimation.CurrentFrame);
         Assert.Empty(sounds);
         for (int i = 0; i < 60 && sounds.Count == 0; i++)
         {
+            Assert.Equal(((ushort) 0xA94E, (byte) 2), actor.ScriptClock);
+            Assert.Equal(0, actor.CurrentAnimation.CurrentFrame);
             TickRecoveryActor(actor);
         }
+        Assert.Equal(1, actor.CurrentAnimation.CurrentFrame);
+        Assert.Equal(((ushort) 0xA984, (byte) 34), actor.ScriptClock);
         Assert.Equal(0x20, Assert.Single(sounds).Command);
         Assert.Equal(floor - 17, actor.Origin.Y.Floor());
         Assert.Equal(floor - 1, actor.Hitbox.Bottom.Floor());

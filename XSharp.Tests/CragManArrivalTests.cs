@@ -4,7 +4,9 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using Xunit;
@@ -136,6 +138,7 @@ public partial class CommonEnemyIntegrationTests
         }
 
         Clock(0xA99B, 1);
+        Assert.Equal(HitResponse.ACCEPT, crag.HitResponse);
         var incoming = Assert.Single(Rocks());
         Assert.True(incoming.ControllerPriority < crag.ControllerPriority);
         Assert.Equal((ushort) 0, incoming.Subtype);
@@ -177,7 +180,48 @@ public partial class CommonEnemyIntegrationTests
         Clock(0xA9DE, 255);
         Assert.Equal(30, crag.ReloadRemaining);
         Assert.Single(Rocks(), enemy => enemy.Subtype == 0x17);
-        Assert.Equal(HitResponse.REFLECT, crag.HitResponse);
+        Assert.Equal(HitResponse.ACCEPT, crag.HitResponse);
+    }
+
+    // $83:D909 and $83:D985 leave the shield on while the body
+    // drops and unfolds. $83:D998 installs row 3 before the reload.
+    [Theory]
+    [InlineData(25, false, 8)]
+    [InlineData(26, true, 8)]
+    [InlineData(35, false, 8)]
+    [InlineData(122, true, 8)]
+    [InlineData(123, false, 7)]
+    [InlineData(123, true, 6)]
+    [InlineData(152, false, 7)]
+    [InlineData(153, true, 6)]
+    public void CragManRespondsToBusterShotsOnTheFirstOpenVisit(int visit, bool dash, int health)
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(CragMan));
+        Floor();
+        var player = Target();
+        engine.PlayerBuster = BusterProfile.X1Strict;
+        var crag = (CragMan) Spawn(typeof(CragMan));
+        crag.KillOnOffscreen = false;
+        engine.RNG.UpdateSeed(0x0109);
+        for (int i = 0; i < visit; i++) TickCragManActor(crag);
+
+        PrepareBusterSheet();
+        PrepareEnemyExplosion();
+        Get<Dictionary<string, int>>("precachedSoundsByName")["Small Hit"] = 0;
+        Get<Dictionary<string, int>>("precachedSoundsByName")["Enemy Helmet Hit"] = 0;
+        var type = typeof(X1LemonImpact);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var shot = (BusterLemon) engine.ShootLemon(player, player.Origin, dash, 42).Target;
+        engine.spawnedEntities.Remove(shot);
+        FinishSpawn(shot);
+        shot.Origin = crag.PixelOrigin;
+        Assert.True(shot.CanHit(crag));
+        shot.Hit(crag);
+        Assert.Equal((FixedSingle) health, crag.Health);
+        Assert.Equal(visit < 123 ? LemonState.SHOOTING : LemonState.EXPLODING, shot.State);
+        Assert.Equal(visit < 123, shot.Reflected);
+        Assert.Equal((byte?) (visit < 123 ? 0 : 3), crag.X1WeaponResponseRow);
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -36,6 +37,13 @@ public sealed class CragMan : ContentEnemy
     public static EnemyDefinition Data { get; } = new(typeof(CragMan), new(EnemyMotion.Stationary, EnemyAttack.Aimed, EnemyDefense.ClosedUntilNear, Health: 8, Damage: 2, Speed: 0, Range: 176, Period: 104, Active: 32, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    public override byte? X1WeaponResponseRow => AcceptShots ? (byte)3 : (byte)0;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack
+            ? X1EnemyDamageData.Standard[attack.NativeWeaponIndex]
+            : base.GetWeaponDamage(attacker, damage);
     public override int ControllerAge => controllerAge;
 
     private Arrival arrival;
@@ -70,6 +78,8 @@ public sealed class CragMan : ContentEnemy
         released = false;
         lostSupport = false;
         attackAnimation = new();
+        // $83:D8D6 keeps selector zero at $A94E until first contact.
+        SetAttackAnimation(0);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
     }
 
@@ -135,7 +145,6 @@ public sealed class CragMan : ContentEnemy
         if (arrival == Arrival.Triggered)
         {
             arrival = Arrival.Falling;
-            CurrentAnimationName = "Move";
         }
         else if (arrival == Arrival.Waiting &&
             Engine.Player is { Alive: true, Dying: false } player && System.Math.Abs((int) Origin.X.Floor() - (int) player.Origin.X.Floor()) < 80)
@@ -203,7 +212,9 @@ public sealed class CragMan : ContentEnemy
         arrival = Arrival.Ready;
         reloadUpdates = ReloadUpdates;
         fallingRock = null;
-        HitResponse = HitResponse.REFLECT;
+        // $83:D998..D9AC installs receiver row three as soon as
+        // selector five finishes and retains it across all rock cycles.
+        HitResponse = HitResponse.ACCEPT;
         SetAttackAnimation(16);
     }
 
@@ -225,7 +236,6 @@ public sealed class CragMan : ContentEnemy
         // $83:A7DA sets the catch signal only. $83:DA1E advances
         // the held selector seven once when the parent next runs.
         released = false;
-        HitResponse = HitResponse.ACCEPT;
         return true;
     }
 
