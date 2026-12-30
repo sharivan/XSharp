@@ -18,6 +18,7 @@ public partial class CommonEnemyIntegrationTests
         public override OriginalGame SoundGame => Game;
         protected override void OnCreate() { }
         public void StartFade() => BeginDefeatMusicFade();
+        public void EndFade() => StopDefeatMusic();
     }
 
     private sealed class DefeatAudioChannel : SoundChannel
@@ -40,6 +41,69 @@ public partial class CommonEnemyIntegrationTests
         actor.Alive = true;
         actor.LockPlayerOnDefeat = false;
         return actor;
+    }
+
+    [Theory]
+    [InlineData("Native/X2/Music/1A", true)]
+    [InlineData("Native/X2/Music/1B", true)]
+    [InlineData("Native/X2/Music/29", false)]
+    [InlineData("Native/X2/Music/2B", false)]
+    [InlineData("Native/X3/Music/1B", false)]
+    public void X2DefeatFadesOnlyTheCurrentBattleTrack(string name, bool battle)
+    {
+        var boss = CreateAudioBoss(OriginalGame.X2);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.WaveStreamUtil))!.SetValue(engine, new Mock<WaveStreamFactory>().Object);
+        using var track = DefeatTrack(name);
+        using var channel = new DefeatAudioChannel();
+        Set("soundChannels", Enumerable.Repeat<SoundChannel>(channel, 4).ToList());
+        channel.Stream.UpdateSource(track, 8192L, 0L);
+        channel.Stream.Play();
+        Assert.Equal(1, boss.StageMusicGain);
+        var fade = new NativeMusicFadeControl();
+        fade.Submit(0xF6, 3);
+        boss.StartFade();
+        for (int frame = 0; frame < 90; frame++)
+        {
+            boss.AdvanceAudioFrame();
+            fade.Advance();
+            Assert.Equal(battle ? fade.Gain : 1, boss.StageMusicGain);
+        }
+        Assert.Equal(battle ? 0 : 1, boss.StageMusicGain);
+        Assert.True(channel.Playing);
+        boss.EndFade();
+        Assert.Equal(!battle, channel.Playing);
+        Assert.Equal(1, boss.StageMusicGain);
+    }
+
+    private static PrecachedSound DefeatTrack(string name)
+    {
+        var pcm = new Mock<IWaveStream>();
+        pcm.SetupGet(s => s.BlockAlign).Returns(1);
+        pcm.SetupGet(s => s.Length).Returns(8192);
+        return new PrecachedSound(name, "battle-test", pcm.Object);
+    }
+
+    private void AssertFortressFade(Boss boss, bool started)
+    {
+        // Put only the real battle command on a silent channel for this
+        // observation. Leave the encounter's other audio fixtures intact.
+        var original = Get<List<SoundChannel>>("soundChannels");
+        var factory = typeof(BaseEngine).GetProperty(nameof(BaseEngine.WaveStreamUtil))!;
+        var previous = engine.WaveStreamUtil;
+        using var channel = new DefeatAudioChannel();
+        using var battle = DefeatTrack("Native/X2/Music/1B");
+        try
+        {
+            factory.SetValue(engine, new Mock<WaveStreamFactory>().Object);
+            Set("soundChannels", Enumerable.Repeat<SoundChannel>(channel, 4).ToList());
+            channel.Stream.UpdateSource(battle, 8192L, 0L);
+            Assert.Equal(started, boss.StageMusicGain < 1);
+        }
+        finally
+        {
+            Set("soundChannels", original);
+            factory.SetValue(engine, previous);
+        }
     }
 
     // Use the actual stream and channel wire formats. The fake device records

@@ -70,7 +70,8 @@ public abstract partial class Boss
             if (defeatMusic == null || Engine.WaveStreamUtil == null ||
                 Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names is not { } names)
                 return false;
-            return SoundGame == OriginalGame.X2 ? names.Contains("Native/X2/Music/1A") :
+            return SoundGame == OriginalGame.X2 ?
+                names.Contains("Native/X2/Music/1A") || names.Contains("Native/X2/Music/1B") :
                 SoundGame == OriginalGame.X3 && (names.Contains("Native/X3/Music/1A") || names.Contains("Native/X3/Music/22"));
         }
     }

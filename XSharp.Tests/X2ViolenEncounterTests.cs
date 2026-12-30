@@ -360,6 +360,8 @@ public partial class CommonEnemyIntegrationTests
         hud.InputOverride = Keys.START;
         VisitViolen(boss, 2);
         Assert.Equal(Phase.Dialogue, boss.Control.State);
+        Assert.False(boss.Exploding);
+        AssertFortressFade(boss, started: false);
         for (int i = 0; i < 300 && hud.DialogueSignals.Printing; i++) VisitViolenSprite(hud);
         Assert.False(hud.DialogueSignals.Printing);
         VisitViolen(boss);
@@ -368,6 +370,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(boss.Exploding);
         VisitViolen(boss);
         Assert.True(boss.Exploding);
+        AssertFortressFade(boss, started: true);
         var channel = new Mock<SoundChannel>(1f);
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
         Set("soundChannels", Enumerable.Repeat(channel.Object, 4).ToList());

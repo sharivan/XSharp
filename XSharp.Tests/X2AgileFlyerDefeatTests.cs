@@ -73,6 +73,8 @@ public partial class CommonEnemyIntegrationTests
             hud.InputOverride = Keys.START;
             TickAgile(boss, 2);
             Assert.Equal(Phase.Dialogue, boss.Control.Phase);
+            Assert.False(boss.Exploding);
+            AssertFortressFade(boss, started: false);
             for (int i = 0; i < 300 && hud.DialogueSignals.Printing; i++) StepCrystalRoom(hud);
             Assert.False(hud.DialogueSignals.Printing);
         }
@@ -93,6 +95,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(boss.Exploding);
         TickAgile(boss);
         Assert.True(boss.Exploding);
+        AssertFortressFade(boss, started: true);
         Assert.Equal(0, boss.ExplodingFrameCounter);
         var channel = new Mock<SoundChannel>(1f);
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);

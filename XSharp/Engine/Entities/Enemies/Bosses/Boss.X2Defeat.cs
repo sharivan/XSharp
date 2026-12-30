@@ -55,8 +55,12 @@ public abstract partial class Boss
     protected void FreezeX2Defeat()
     {
         BeginDefeatMusicFade();
-        Engine.FreezeSprites(X2HoldTicks, this);
+        FreezeX2DefeatMotion();
     }
+
+    // $29:A75A and $02:D045 stop motion before the defeat message.
+    // Only the later common opening at $2A:BFE7 sends $F6/$03.
+    protected void FreezeX2DefeatMotion() => Engine.FreezeSprites(X2HoldTicks, this);
 
     protected void BeginX2Opening() => x2Opening = X2HoldTicks + 2;
 

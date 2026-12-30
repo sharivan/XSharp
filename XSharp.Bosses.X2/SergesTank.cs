@@ -274,7 +274,7 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
 
     private void AdvanceDefeat(Phase phase)
     {
-        if (phase == Phase.Defeat && Control.Delay == 60) FreezeX2Defeat();
+        if (phase == Phase.Defeat && Control.Delay == 60) FreezeX2DefeatMotion();
         if (phase == Phase.Falling && Control.VelocityY == 0)
         {
             SergesTankPart.Explosion(PixelOrigin);

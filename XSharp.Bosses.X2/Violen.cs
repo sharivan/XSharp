@@ -248,7 +248,7 @@ public sealed class Violen : Boss, ICameraShakeSource
         }
         else if (previous >= Phase.Lethal)
         {
-            if (output.Freeze) FreezeX2Defeat();
+            if (output.Freeze) FreezeX2DefeatMotion();
             if (output.Release)
             {
                 Engine.UnfreezeSprites();

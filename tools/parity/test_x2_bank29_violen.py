@@ -166,6 +166,8 @@ class X2Bank29Violen(unittest.TestCase):
                  0x15F9E3: "burst", 0x2AC0E3: "smoke", 0x2AC03F: "status5", 0x2AC05C: "statusFF",
                  0x2AC07F: "complete", 0x29A846: "victory"}
         for t, trace in defeat_visits(p, d, 173, 713, 65, 69):
+            fades = [p.word(0x09A2 + i) for i in range(0, p.byte(0x09D3), 2) if p.byte(0x09A2 + i) == 0xF6]
+            self.assertEqual(fades, [0x03F6] if t == 70 else [])
             for pc, name in names.items():
                 if pc in trace:
                     milestones.setdefault(name, t)

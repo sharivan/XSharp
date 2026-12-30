@@ -265,6 +265,13 @@ def fortress_samples(p, close):
     }
     for t in range(1, close + 900):
         tr = fortress_visit(p, t, moments.get("register"))
+        # $2A:C082 alone only suspends motion. Drain the sound queue
+        # between visits and require the first real fade on $2A:BFEF.
+        for i in range(0, p.byte(0x09D3), 2):
+            if p.word(0x09A2 + i) == 0x03F6:
+                if 0x2ABFEF not in tr or "fade" in moments:
+                    raise ValueError("Unexpected fortress music fade")
+                moments["fade"] = t
         for pc, label in labels.items():
             if pc in tr:
                 moments.setdefault(label, t)
@@ -387,7 +394,7 @@ class X2BossExceptions(unittest.TestCase):
             with self.subTest(setup=setup.__name__, commands=commands):
                 p = setup(self.image, commands) if commands else setup(self.image)
                 expected = dict(freeze=1, release=close - 5, dialogue=close - 5,
-                                common=register - 61, register=register, burst=register + 1,
+                                common=register - 61, fade=register - 61, register=register, burst=register + 1,
                                 smoke=(register + 4) & ~3, status5=register + 489,
                                 statusFF=register + 521, complete=register + 581, victory=register + 582)
                 self.assertEqual(fortress_samples(p, close), expected | extra)
