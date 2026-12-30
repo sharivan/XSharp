@@ -70,6 +70,7 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
         if (Emitter)
         {
             CheckTouchingEntities = false;
+            Damage = 0;
             Emit();
         }
         else if (Charged)
@@ -106,9 +107,6 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
         Visible = !Emitter && phase != Phase.Wait &&
             (uint)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 32) < 320 &&
             (uint)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 16) < 256;
-        // $08:D7AC checks weapon occupancy and +$30. A charged child has
-        // its +$20 hit descriptor even before its first OAM submission.
-        Damage = !Emitter && phase is not (Phase.Pop or Phase.Burst or Phase.Dispose) ? BaseDamage : 0;
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
     }
@@ -211,12 +209,9 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
 
     private void Burst()
     {
-        if (Emitter || phase is Phase.Burst or Phase.Dispose) return;
         if (!Charged) Sound(0x41);
         Select(Charged ? Program.Orbit(Slot, true) : Program.Burst(flight));
         phase = Phase.Burst;
-        Velocity = Vector.NULL_VECTOR;
-        Damage = 0;
         // $01:910F skips the large $31 vapor request after the last float tick.
         if (!Charged && timer != 0)
             Engine.EmitX2WaterVapor(Origin, Direction, Layer);
@@ -227,6 +222,23 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
         !enemy.OwnsWeaponCollisionPass && CanHit(enemy) : base.CheckTouching(entity);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy e && CanHit(e)) Hit(e); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy e && CanHit(e)) Hit(e); }
-    protected override void OnHit(Enemy enemy, FixedSingle damage) { base.OnHit(enemy, damage); Burst(); }
-    public override void Reflect() { Burst(); PlayReflectionSound(); }
+
+    // $01:90E5 and $01:A0BB start the burst on the next weapon visit.
+    // A lethal hit preserves the scan through the burst and can restart
+    // it. A survivor or reflection inhibits every subsequent scan.
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        base.OnHit(enemy, damage);
+        if (Emitter) return;
+        phase = Phase.Pop;
+        if (enemy.Invincible || damage <= 0 || damage < enemy.Health)
+            Damage = 0;
+    }
+
+    public override void Reflect()
+    {
+        if (!Emitter) phase = Phase.Pop;
+        Damage = 0;
+        PlayReflectionSound();
+    }
 }
