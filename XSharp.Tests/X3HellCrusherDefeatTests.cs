@@ -142,4 +142,49 @@ public partial class CommonEnemyIntegrationTests
             Assert.Same(actor, engine.WorldSpritePalette(new PaletteBank(3) { Palette = actor }));
         });
     }
+
+    [Theory]
+    [InlineData(false, 20)]
+    [InlineData(true, 34)]
+    public void HellCrusherDefeatHoldsTheExtendedDrillWithoutPlayerOrWeaponContacts(bool vertical, int launch)
+    {
+        var body = PrepareHellCrusher();
+        var player = CreateX3ContactTarget();
+        player.Origin = (64, vertical ? 70 : 135);
+        var entrance = Assert.Single(engine.Entities.OfType<X3MovieShake>());
+        while (entrance.CameraShakeActive) entrance.AdvancePulse();
+        var shots = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        shots.Release(2000, Vector.NULL_VECTOR);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 12; i++) effects.Release(3000 + i, (0.25, 0.75));
+        StepGansekiCarrier(body, 59 + launch);
+        var drill = Assert.Single(engine.Entities.OfType<HellCrusherDrill>());
+        Assert.Equal(vertical, drill.Vertical);
+        drill.NotifySpawn();
+        drill.PostSpawn();
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        for (int visit = 1; visit <= 10; visit++)
+        {
+            clock.SetValue(engine, (long)visit);
+            StepGansekiCarrier(drill);
+            StepGansekiCarrier(body);
+        }
+        Assert.NotEmpty(engine.Entities.OfType<HellCrusherLink>());
+        var position = drill.Origin;
+        body.Health = 1;
+        new GansekiMineAttack(OriginalGame.X3, 2) { Alive = true }.Hurt(body, 1);
+        Assert.Equal(HellCrusher.Phase.Defeat, body.Action);
+        player.Origin = position;
+        player.Contacts.Clear();
+        for (int visit = 11; visit <= 151; visit++)
+        {
+            clock.SetValue(engine, (long)visit);
+            StepGansekiCarrier(drill);
+            Assert.Empty(player.Contacts);
+            Assert.Equal(position, drill.Origin);
+            Assert.True(drill.Visible);
+            Assert.False(drill.MarkedToRemove);
+            Assert.False(drill.ReflectShots);
+        }
+    }
 }

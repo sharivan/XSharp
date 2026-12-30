@@ -396,6 +396,34 @@ class X3HellCrusherTests(unittest.TestCase):
         p.run(0x3CA2DA)
         self.assertEqual((p.byte(0x0D4D), p.word(0x0D34)), (4, 304))
 
+    def test_defeat_holds_both_live_drills_until_hide_without_collision_passes(self):
+        for mode in (0, 2):
+            p = self.probe(d=0x0D18)
+            for a, value in ((0x0D18, 1), (0x0D19, 4), (0x1FAE, 7), (0x09FF, 16),
+                             (0x1F72, 1), (0x0A08, 17), (0x1318, 1), (0x1319, 2), (0x131A, mode)):
+                p.put(a, value)
+            p.put(0x1356, 0x0D18, 2)
+            p.put(0x131D, 75, 2)
+            p.put(0x1320, 114, 2)
+            for visit in range(1, 95):
+                p.d = 0x0D18
+                p.put(0x09CC, (visit + 143) & 255)
+                p.run(0x3CA5BD, hooks={0x00856D: lambda c: None}, limit=6400)
+                self.assertEqual(p.byte(0x0D53), 2)
+                p.d = 0x1318
+                p.run(0x39B3F1)
+                self.assertIn(0x39B40E, p.trace)
+                self.assertFalse(set(p.trace) & {0x39B41C, 0x04CB74, 0x04CB31})
+                self.assertEqual((p.word(0x131D), p.word(0x1320)), (75, 114))
+                self.assertEqual((p.byte(0x1319), p.byte(0x131A)), (2, mode))
+            p.d = 0x0D18
+            p.put(0x58, 5)
+            p.run(0x3CA5BD)
+            self.assertEqual(p.byte(0x0D1B), 4)
+            p.d = 0x1318
+            p.run(0x39B3F1)
+            self.assertEqual((p.byte(0x1319), p.byte(0x131A)), (4, 4))
+
     def test_projectile_recombines_the_cached_attribute_before_testing_the_owner(self):
         p = self.probe(d=0x1318)
         p.put(0x1328, 0x29)

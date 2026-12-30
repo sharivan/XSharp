@@ -121,6 +121,14 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
             return;
         }
         Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        // $39:B402 checks the owner's defeat flag before dispatching either
+        // axis or testing contacts. Keep the links in place until the hide.
+        if (body.Action == HellCrusher.Phase.Defeat)
+        {
+            HitResponse = HitResponse.IGNORE;
+            ContactDamage = 0;
+            return;
+        }
         if (returning)
         {
             Origin += Velocity;
