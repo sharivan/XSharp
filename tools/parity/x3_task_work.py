@@ -182,6 +182,57 @@ class MotionTrace:
         return dict(Moves=moves, Other=other)
 
 
+class WindowTrace:
+    """Observe the visibility and lifetime branches, including rejected actors."""
+
+    entries = (0x02D58A, 0x02D5AB, 0x02D5DA, 0x02D611, 0x02D636)
+    returns = (0x02D5AA, 0x02D5D9, 0x02D635, 0x02D65A, 0x02D68E,
+               0x02D6A3, 0x02D6B8, 0x02D6CD, 0x02D6E2, 0x02D6F7)
+
+    def __init__(self):
+        self.calls = []
+        self.active = None
+        self.counts = bytes(6)
+
+    def observe(self, p, index, pc):
+        if self.calls is None:
+            return
+        if pc in self.entries:
+            # Rebuild only complete lists. Another producer between
+            # services must leave this pass in the measured interval.
+            if self.active or p.d > 0x1FED or memory(p, 0xE8, 6) != self.counts:
+                self.calls = None
+                return
+            kind = self.entries.index(pc)
+            entry = dict(Kind=kind, Page=p.d, X=p.word(p.d+5), Y=p.word(p.d+8),
+                         CameraX=p.word(0x1E5D), CameraY=p.word(0x1E60),
+                         Margin=p.a & 255 if kind in (1, 2) else 0, Priority=p.byte(p.d+0x12))
+            self.active = index, entry
+        elif self.active and pc in self.returns:
+            start, entry = self.active
+            require(p.d == entry["Page"], "Window check changed its direct page")
+            if entry["Kind"] < 2:
+                inside = not (p.p & 1)
+            else:
+                flag = p.byte(p.d + 14)
+                require(flag in (0, 0x81), "Unexpected actor visibility flag")
+                inside = flag != 0
+            self.counts = memory(p, 0xE8, 6)
+            self.calls.append((start, index+1, dict(Entry=entry, Inside=inside)))
+            self.active = None
+
+    def project(self, p, windows, clocks, other):
+        if not self.calls or self.active or memory(p, 0xE8, 6) != self.counts:
+            return None
+        checks = []
+        for start, stop, call in self.calls:
+            if not any(a <= start and stop <= b for a, b in windows):
+                return None
+            checks.append(call)
+            other -= sum(clocks[start:stop])
+        return dict(Checks=checks, Other=other)
+
+
 class CameraTrace(PlayerTrace):
     """Separate ordinary camera work from the remaining actor prefix."""
 
@@ -190,13 +241,16 @@ class CameraTrace(PlayerTrace):
         self.camera = None
         self.display = DisplayTrace()
         self.motion = MotionTrace()
+        self.visibility = WindowTrace()
         self.terrain = []
         self.contacts = []
         self.contact = None
 
     def append(self, address):
         p = self.cpu
-        if 0x02D6F8 <= address <= 0x02D831:
+        if 0x02D58A <= address <= 0x02D6F7:
+            self.visibility.observe(p, len(self), address)
+        elif 0x02D6F8 <= address <= 0x02D831:
             self.motion.observe(p, len(self), address)
         if address in (0x04AF13, 0x04B94A, 0x04BCA2, 0x04BC95, 0x04AF23, 0x01802B,
                        0x04AF66, 0x04B9B1, 0x04BC94, 0x04BD4E, 0x048090, 0x04809E,
@@ -315,6 +369,10 @@ class CameraTrace(PlayerTrace):
         motion = self.motion.project(windows, clocks, residual)
         if motion:
             result["Motion"] = motion
+            residual = motion["Other"]
+        visibility = self.visibility.project(self.cpu, windows, clocks, residual)
+        if visibility:
+            result["Visibility"] = visibility
         return result
 
     def other_work(self, clocks):

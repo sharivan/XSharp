@@ -1124,3 +1124,46 @@ or establish that the recorded path reaches this edge.
 (cd tools/parity && python3 -B -m unittest test_x3_frost_recoil)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3FrostShieldTests'
 ```
+
+## Visibility and list order before the CX4 pass
+
+The 41 inputs pass through 388 lifetime tests at `$02:D58A` and 623
+submissions at `$02:D636`. The model starts with six empty lists,
+computes acceptance from the actor, camera and selector, and rebuilds
+all 575 active pointer words in service order. Compare both the counts
+at `$E8..ED` and each active word in the lists at `$0700..087F` with
+the private CPU result. This catches reordering even when the clock
+and total number of visible actors agree.
+
+The lifetime test returns carry without writing a sprite list. The
+submission routine sets `+0E=$81` before checking capacity. A full
+32-entry list therefore keeps the visibility flag and drops the
+pointer. Negative selectors choose list zero, as does `$0A`. Selector
+`$0C` returns with no append. The additional `$D5AB`, `$D5DA` and
+`$D611` controls cover variable margins and the larger window.
+`$D5DA` deliberately uses the padded width on both axes.
+
+| Input | Checks | Pointers | Window clocks | Still measured |
+| --- | ---: | ---: | ---: | ---: |
+| Frost 722 | 21 | 11 | 13,264 | 58,182 |
+| Frost 732 | 22 | 11 | 13,676 | 59,320 |
+| Frost 733 | 22 | 11 | 13,676 | 59,320 |
+| Frost 735 | 22 | 11 | 13,676 | 59,320 |
+| Frost 789 | 46 | 24 | 29,200 | 97,892 |
+| Frost 827 | 23 | 11 | 14,088 | 73,700 |
+| Frost 2904 | 21 | 14 | 14,554 | 123,836 |
+| Frost 3984 | 27 | 16 | 17,886 | 109,576 |
+| Frost 4354 | 27 | 13 | 16,596 | 79,410 |
+| Catfish Begin 537 | 12 | 9 | 8,696 | 57,486 |
+| Catfish Climb 154 | 19 | 16 | 14,896 | 106,880 |
+
+Removing the 661,496 clocks without a replacement failed all four
+task comparisons. The updated projection leaves any incomplete list
+in the measured interval. The comparison ends at the CPU submission
+order. Later OAM composition, priority against the background and
+full-scene pixel agreement still require their own evidence.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_actor_window_work test_x3_frost_recoil test_x3_actor_motion_work test_x3_actor_dispatch_work test_x3_actor_display_work test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorWindowClock|FullyQualifiedName~X3TaskClockCapture'
+```

@@ -50,8 +50,12 @@ public sealed class X3TaskClockCaptureTests
 
     private sealed record MotionInput(MotionCall[] Moves, int Other);
 
+    private sealed record WindowCall(X3ActorWindowClock Entry, bool Inside);
+
+    private sealed record VisibilityInput(WindowCall[] Checks, int Other);
+
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null,
-        DisplayInput? Display = null, MotionInput? Motion = null);
+        DisplayInput? Display = null, MotionInput? Motion = null, VisibilityInput? Visibility = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -87,11 +91,32 @@ public sealed class X3TaskClockCaptureTests
         return (x, y) => (byte)lookup(x, y);
     });
 
-    private static int MotionWork(MotionInput? motion, int other)
+    private static int VisibilityWork(VisibilityInput? input, byte[] ram, byte[] expected, int other)
     {
-        if (motion is null) return other;
+        if (input is null) return other;
+        Assert.NotEmpty(input.Checks);
+        int clocks = input.Other;
+        foreach (var call in input.Checks)
+        {
+            Assert.Equal(call.Inside, call.Entry.Advance(ram, out int work));
+            clocks += work;
+        }
+        Assert.Equal(other, clocks);
+        // Rebuild each active list in service order, before its
+        // independent traversal by the CX4 sprite producer.
+        Assert.Equal(expected[0xE8..0xEE], ram[0xE8..0xEE]);
+        for (int group = 0; group < 6; group++)
+        {
+            int start = 0x700 + group * 64, end = start + ram[0xE8 + group] * 2;
+            Assert.Equal(expected[start..end], ram[start..end]);
+        }
+        return clocks;
+    }
+
+    private static int MotionWork(MotionInput? motion, int other, int clocks)
+    {
+        if (motion is null) return clocks;
         Assert.NotEmpty(motion.Moves);
-        int clocks = motion.Other;
         foreach (var call in motion.Moves)
         {
             Assert.Equal(call.After, call.Entry.Advance(call.Before, out int work));
@@ -185,7 +210,8 @@ public sealed class X3TaskClockCaptureTests
         if (visit.Sweep is { } pass)
         {
             int otherWork = pass.Display?.Other ?? pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
-            int actors = MotionWork(pass.Motion, otherWork);
+            int actors = VisibilityWork(pass.Visibility, ram, input.Memory, pass.Motion?.Other ?? otherWork);
+            actors = MotionWork(pass.Motion, otherWork, actors);
             if (pass.Display is { } display)
                 actors = DisplayWork(display, image, actors);
             if (pass.Terrain is { } terrain)
