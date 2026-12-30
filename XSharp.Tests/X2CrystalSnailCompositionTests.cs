@@ -44,7 +44,7 @@ public partial class CommonEnemyIntegrationTests
 
     // Compare the visible OBJ plane. A transparent sample lets the next object
     // through. The engine draws back to front, while OAM lists the nearest first.
-    private void AppendSnailPlane(IncrementalHash sequence, IEnumerable<Sprite> actors)
+    private int[] AppendSnailPlane(IncrementalHash sequence, IEnumerable<Sprite> actors)
     {
         var queue = new Dictionary<Sprite, BaseEngine.MovieDraw>();
         engine.ObserveMovieDrawQueues(queue);
@@ -74,6 +74,7 @@ public partial class CommonEnemyIntegrationTests
             frame.AppendData(pixel);
         }
         sequence.AppendData(frame.GetHashAndReset().AsSpan(0, 16));
+        return screen;
     }
 
     [Theory]
@@ -116,8 +117,17 @@ public partial class CommonEnemyIntegrationTests
         for (int t = 0; t < 692; t++)
         {
             Tick(t, false);
-            if (t is 2 or 5 or 370 or 385 or 413 or 437 or 457 or 473 or 503)
-                AppendSnailPlane(sequence, [boss]);
+            if (t is not (2 or 5 or 370 or 385 or 413 or 437 or 457 or 473 or 503)) continue;
+            var plane = AppendSnailPlane(sequence, [boss]);
+            if (t < 385) continue;
+
+            // B267. Both BSNES captures show a 22-pixel contour on line 189,
+            // then a clear line at 190. BG1 starts at 191. The closed shell
+            // therefore has a visible gap even on the five contact frames.
+            Assert.Equal(top + 174, body.Position.Y >> 8);
+            Assert.Equal(Enumerable.Range(195, 22),
+                Enumerable.Range(0, 256).Where(x => plane[189 * 256 + x] != 0));
+            Assert.Equal(-1, Array.FindIndex(plane, 190 * 256, pixel => pixel != 0));
         }
         Assert.Equal(Snail.Phase.Idle, body.State);
         typeof(Snail).GetProperty(nameof(Snail.Right))!.SetValue(body, right);
