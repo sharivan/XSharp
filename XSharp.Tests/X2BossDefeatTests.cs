@@ -80,6 +80,39 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData(typeof(MorphMoth))]
+    [InlineData(typeof(WireSponge))]
+    [InlineData(typeof(BubbleCrab))]
+    [InlineData(typeof(FlameStag))]
+    [InlineData(typeof(MagnaCentipede))]
+    [InlineData(typeof(CrystalSnail))]
+    [InlineData(typeof(OverdriveOstrich))]
+    [InlineData(typeof(WheelGator))]
+    [InlineData(typeof(Violen))]
+    [InlineData(typeof(SergesTank))]
+    [InlineData(typeof(AgileFlyer))]
+    public void X2BodyIsAlreadyHiddenWhenTheRoomReceivesVictory(Type actor)
+    {
+        var boss = (Boss) Activator.CreateInstance(actor)!;
+        Assert.True(boss.UsesX2Defeat);
+        boss.Visible = true;
+        typeof(Boss).GetProperty(nameof(Boss.Exploding))!.SetValue(boss, true);
+        typeof(Boss).GetProperty(nameof(Boss.ExplodingFrameCounter))!.SetValue(boss, actor == typeof(MorphMoth) ? 580 : 581);
+        int notifications = 0;
+        boss.BossDefeatedEvent += (_, _) =>
+        {
+            notifications++;
+            Assert.False(boss.Visible);
+            Assert.False(boss.Exploding);
+        };
+        var finish = typeof(Boss).GetMethod("FinishExplosion", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        finish.Invoke(boss, null);
+        finish.Invoke(boss, null);
+        Assert.Equal(1, notifications);
+        Assert.False(boss.Visible);
+    }
+
     [Fact]
     public void X2DefeatTaskRestoresTheBufferOneVisitBeforeTheBodyReadsItsFinalStatus()
     {

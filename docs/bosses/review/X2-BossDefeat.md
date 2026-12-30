@@ -204,6 +204,27 @@ sprite and stage targets to check for a visible explosion and both
 extremes of the palette cycle. Source clocks count updates. Pixel checks
 on this host do not establish complete playback parity on a console.
 
+### Last draw before removal
+
+The last body sample belongs to count 487. Count 488 stops body
+submissions even though the burst controller is still running. On the
+victory update the game clears the actor slot. In XSharp a queued removal
+can leave the actor alive until the next update. Dropping the explosion
+flag used to expose the pose for one draw in between. The shared finish
+now preserves the hidden body before notifying the room. Agile Flyer also
+uses the visibility cutoff on its background plane.
+
+`test_x2_boss_victory.py` checks the empty device list at victory for
+all eight stages, both Sponge routes and the separate rematch returns.
+`X2BossDefeatTests` checks visibility inside the callback for eleven
+shared X2 callers. `X2WireSpongeDefeatTests` takes a lethal buster hit
+in the packaged room, checks the last visible draw and all suppressed
+draws through retirement. It uses the ordinary route. X1 stops submitting
+during the countdown (`X1PenguinDefeatTests`). X3 already clears
+visibility before its terminal poll (`X3BossDefeatTests`). The CF-0
+background controller and hunters that leave the room under their own
+control have separate departure paths.
+
 ## Resuming a defeat
 
 The pending hit is saved before its controller consumes it, including the

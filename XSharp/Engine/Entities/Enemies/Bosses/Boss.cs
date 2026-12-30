@@ -438,10 +438,13 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     // The encounter reads $0058 after the base update increments the counter.
     protected byte X2DefeatStatus => X2DefeatPalette.Status(ExplodingFrameCounter - 1);
 
+    // $2A:C02C stops submitting the X2 body at status five. Keep the
+    // same cut-off for a body drawn on the background plane.
+    protected bool HideDefeatBody => UsesX2Defeat && X2DefeatStatus >= 5 || UsesX3Defeat && HideX3DefeatBody;
+
     public override void Render(IRenderTarget target)
     {
-        // $2A:C02C stops submitting the body when the task reaches five.
-        if (Exploding && (UsesX2Defeat && X2DefeatStatus >= 5 || UsesX3Defeat && HideX3DefeatBody))
+        if (Exploding && HideDefeatBody)
             return;
         base.Render(target);
     }
@@ -587,6 +590,10 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     protected void FinishExplosion()
     {
         if (!Exploding) return;
+        // KillOnNextFrame leaves the actor drawable on the victory update.
+        // Preserve a suppressed body before releasing the effect and notifying the room.
+        if (HideDefeatBody)
+            Visible = false;
         Exploding = false;
         if (holdingDefeatedPlayer)
         {

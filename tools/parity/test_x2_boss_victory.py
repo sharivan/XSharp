@@ -268,6 +268,8 @@ class X2BossVictory(unittest.TestCase):
                     expected.update(settle=78, split=108, fragment=114, driftEnd=174)
                 self.assertEqual(calls, expected)
                 self.assertEqual((p.byte(BODY), p.byte(0x1F36), p.byte(0xA7B)), (0, 1, 0))
+                # Victory does not resubmit the last pose before the room takes over.
+                self.assertIsNone(submission(deepcopy(p)))
                 p.d = 0
                 p.p |= M | X
                 p.put(0xD1, 6)
@@ -287,6 +289,7 @@ class X2BossVictory(unittest.TestCase):
             p = receiver(self.image, stage)
             # Isolate the final pre/post-poll decision. No rematch room traversal is assumed.
             p.put(0x1FAD, 12)
+            clear_queues(p)
             p.put(BODY + 0x33, 255)
             if stage == 1:
                 p.put(BODY + 0x3E, 6)
@@ -302,6 +305,7 @@ class X2BossVictory(unittest.TestCase):
             p.p |= M | X
             p.run(0xD211, hooks={0x8457: lambda c: None}, limit=8000)
             self.assertIn(0x08E2F1, p.trace)
+            self.assertIsNone(submission(deepcopy(p)))
             self.assertEqual((p.byte(BODY), p.byte(0x1F36), p.byte(0x1FB4), p.byte(0x1FD9)),
                              (0, 128, 1, 1 << (stage - 1)))
             p.d = 0

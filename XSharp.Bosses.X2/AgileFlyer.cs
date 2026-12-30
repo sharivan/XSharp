@@ -35,8 +35,7 @@ public sealed class AgileFlyer : Boss, IBackgroundScrollSource, ICameraShakeSour
     public override bool OwnsPlayerCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
     public bool ControlsBackground => reserved;
-    public bool BackgroundVisible => Control.Phase >= Phase.Descending &&
-        (!Exploding || X2DefeatStatus < 5);
+    public bool BackgroundVisible => Control.Phase >= Phase.Descending && !HideDefeatBody;
     public (int Red, int Green, int Blue) BackgroundAddition =>
         Control.Flash > 0 && (ILogicClockSource.GetTick(this) & 2) != 0 ? (31, 31, 31) :
         Control.Action == AgileFlyerAction.Charge ? (Control.Brightness, 0, 0) :
