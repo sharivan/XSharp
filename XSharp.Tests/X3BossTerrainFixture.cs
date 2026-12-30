@@ -10,6 +10,11 @@ internal static class X3BossTerrainFixture
     {
         using var stream = File.OpenRead(Path.Combine(Path.GetDirectoryName(source)!,
             "..", "XSharp.LevelSandbox", "Assets", "Levels", "X3", stage + ".xlevel"));
+        return Read(stream);
+    }
+
+    internal static Func<int, int, CollisionData> Read(Stream stream)
+    {
         var entries = LevelPackage.Read(stream).Entries;
         var layout = entries["layouts/layouts.json"][0].GetProperty("scenes");
         var scenes = entries["scenes/scenes.json"];

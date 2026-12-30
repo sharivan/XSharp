@@ -51,6 +51,8 @@ class CameraTrace(PlayerTrace):
         super().__init__(cpu)
         self.camera = None
         self.terrain = []
+        self.contacts = []
+        self.contact = None
 
     def append(self, address):
         p = self.cpu
@@ -63,6 +65,20 @@ class CameraTrace(PlayerTrace):
             require(self.camera is not None, "Secondary camera without ordinary primary")
             self.camera.update(NextX=p.word(0x9DD),
                                Expected=b64encode(memory(p, 0x1E58, 128)).decode("ascii"))
+        elif address == 0x04C0F7 and self.contacts is not None:
+            # Save the actor at call entry. Neither the generated
+            # offsets nor the resulting contact mask are inputs.
+            if self.contact or p.db != 6 or p.d > 0x1FD0:
+                self.contacts = None
+            else:
+                actor = b64encode(memory(p, p.d, 48)).decode("ascii")
+                self.contact = len(self), dict(Page=p.d, Actor=actor, Control=p.byte(0x1F2E))
+        elif address == 0x04C116 and self.contact and self.contacts is not None:
+            start, call = self.contact
+            require(call["Page"] == p.d, "Terrain dispatcher did not restore D")
+            call.update(X=p.word(p.d+5), Y=p.word(p.d+8), Flags=p.byte(p.d+0x2B))
+            self.contacts.append((start, len(self)+1, call))
+            self.contact = None
         elif address in (0x04BE53, 0x04BE62) and self.terrain is not None:
             direct = address == 0x04BE53
             actor = p.d if direct else p.x
@@ -129,7 +145,21 @@ class CameraTrace(PlayerTrace):
                 remainder -= sum(clocks[i:stop])
                 queries.append(dict(Direct=direct, WideIndex=self.operations[i][0].x == 16,
                                     OffsetX=dx, OffsetY=dy))
-            result["Terrain"] = dict(Queries=queries, Other=remainder)
+            terrain = result["Terrain"] = dict(Queries=queries, Other=remainder)
+            if self.contacts and not self.contact:
+                # A direct lookup stays independent. Each indexed read
+                # must belong to one of the ordinary contact calls.
+                if any(not any(a <= i and stop <= b for a, b in windows)
+                       for i, stop, _ in self.contacts):
+                    return result
+                if any(direct == any(a <= i < b for a, b, _ in self.contacts)
+                       for i, direct, _, _ in self.terrain):
+                    return result
+                residual = measured - sum(sum(clocks[a:b]) for a, b, _ in self.contacts)
+                for i, direct, _, _ in self.terrain:
+                    if direct:
+                        residual -= sum(clocks[i:self.index(0x04BEBF, i+1)+1])
+                terrain.update(Contacts=[call for _, _, call in self.contacts], Residual=residual)
         return result
 
     def other_work(self, clocks):

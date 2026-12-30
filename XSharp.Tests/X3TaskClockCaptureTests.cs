@@ -25,7 +25,10 @@ public sealed class X3TaskClockCaptureTests
         }
     }
 
-    private sealed record TerrainInput(X3TerrainLookupClock[] Queries, int Other);
+    private sealed record ContactInput(ushort Page, byte[] Actor, byte Control, ushort X, ushort Y, byte Flags);
+
+    private sealed record TerrainInput(X3TerrainLookupClock[] Queries, int Other,
+        ContactInput[]? Contacts = null, int? Residual = null);
 
     private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null);
 
@@ -56,10 +59,42 @@ public sealed class X3TaskClockCaptureTests
         return markers;
     }
 
+    private static readonly Lazy<Func<int, int, byte>> Material = new(() =>
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "Catfish.xlevel"));
+        var lookup = X3BossTerrainFixture.Read(stream);
+        return (x, y) => (byte)lookup(x, y);
+    });
+
+    private static int TerrainWork(TerrainInput terrain, byte[] image)
+    {
+        int previous = terrain.Other + terrain.Queries.Sum(query => query.CpuMasterCycles);
+        if (terrain.Contacts is not { } contacts)
+        {
+            Assert.Null(terrain.Residual);
+            return previous;
+        }
+
+        Assert.NotEmpty(contacts);
+        Assert.NotNull(terrain.Residual);
+        int clocks = terrain.Residual.Value + terrain.Queries.Where(q => q.Direct).Sum(q => q.CpuMasterCycles);
+        var generated = new List<X3TerrainLookupClock>();
+        foreach (var call in contacts)
+        {
+            var result = X3TerrainContactClock.Advance(call.Page, call.Actor, call.Control,
+                image.AsSpan(6 * 0x8000, 0x8000), Material.Value, generated.Add);
+            Assert.Equal((call.X, call.Y, call.Flags), (result.X, result.Y, result.Flags));
+            clocks += result.CpuMasterCycles;
+        }
+        Assert.Equal(terrain.Queries.Where(q => !q.Direct), generated);
+        Assert.Equal(previous, clocks);
+        return clocks;
+    }
+
     // The optional projection splits $DFC6 and $E0C6 out of the
     // instruction count. Neither final plane nor the expected total
     // participates in the prediction.
-    private static int FrontWork(TaskInput input)
+    private static int FrontWork(TaskInput input, byte[] image)
     {
         if (input.CameraVisit is not { } visit) return input.Front;
         var ram = new byte[8192];
@@ -79,7 +114,7 @@ public sealed class X3TaskClockCaptureTests
             if (pass.Terrain is { } terrain)
             {
                 Assert.NotEmpty(terrain.Queries);
-                actors = terrain.Other + terrain.Queries.Sum(query => query.CpuMasterCycles);
+                actors = TerrainWork(terrain, image);
                 Assert.Equal(pass.Measured, actors);
             }
             other = actors + X3ActorSweepClock.CpuMasterCycles(pass.Visits);
@@ -95,7 +130,7 @@ public sealed class X3TaskClockCaptureTests
     private static X3SpriteTaskResume Run(TaskInput input, SnesNtscCpuClock clock, byte[] image,
         bool resident = true)
     {
-        Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input)).VBlankEdges);
+        Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input, image)).VBlankEdges);
         if (input.Camera != 0)
             Assert.Equal(input.Camera, clock.MasterCycles);
         Assert.Equal(8192, input.Memory.Length);
@@ -253,7 +288,7 @@ public sealed class X3TaskClockCaptureTests
         var inputs = Read("Frost Shield", "visits.jsonl").ToDictionary(row => row.Sample);
         X3TaskReturn Stop(TaskInput input, SnesNtscCpuClock clock)
         {
-            Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input)).VBlankEdges);
+            Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input, image)).VBlankEdges);
             return X3TaskReturnClock.AcknowledgeFromCameraEvents(clock, input.Memory, Markers(input), new(image));
         }
 

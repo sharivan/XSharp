@@ -902,3 +902,53 @@ live actors, the remaining work and the live 734 hold open.
 (cd tools/parity && python3 -B -m unittest test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TerrainLookupClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Rebuilding the indexed probes from actor and terrain data
+
+In the 41 selected visits, every indexed query originates in the
+`$04:C0F7` dispatcher. The 133 entries include one null descriptor.
+The clock reads each actor at entry and uses its descriptor in bank
+`$06` to generate the signed offsets. The packaged foreground supplies
+the material at each generated position. All 576 indexed probes agree
+in order, with 525 empty cells and 51 flat floor contacts. The 135
+direct queries remain separate.
+
+The side pass compares integer X words, then uses the sign of their
+low-byte difference to choose the offset. Its response depends on
+the sign of that offset. A hit shortens the pass and moves X before
+the vertical probes. The sign of the integer Y difference selects the
+upper or lower edge. Equal Y words use the positive-up speed instead.
+`$1F2E` and actor byte `+$2F` select the floor lookahead. A null descriptor
+returns without clearing the old contact mask.
+
+| Input | Entries | Dispatch clocks excluding lookups | Still measured |
+| --- | ---: | ---: | ---: |
+| Frost 722 | 3 | 25,318 | 90,606 |
+| Frost 732 | 4 | 29,642 | 92,734 |
+| Frost 733 | 4 | 29,642 | 104,408 |
+| Frost 735 | 4 | 29,708 | 92,734 |
+| Frost 789 | 3 | 19,044 | 166,380 |
+| Frost 827 | 3 | 23,168 | 118,426 |
+| Frost 2904 | 1 | 7,410 | 154,786 |
+| Frost 3984 | 1 | 7,412 | 148,434 |
+| Frost 4354 | 3 | 19,392 | 123,154 |
+| Catfish Begin 537 | 2 | 10,492 | 79,140 |
+| Catfish Climb 154 | 2 | 18,166 | 130,554 |
+
+Removing the measured dispatcher without replacing it left the
+733 actor total at 153,480 instead of 183,122. The two weapons, item
+and player add 8,098, 9,808, 4,324 and 7,412 clocks respectively,
+excluding the 19 indexed probes. The preceding 732 has identical
+dispatch and lookup work. At 733 the camera adds 55,832 clocks and
+the measured remainder adds 11,674 compared with 732. On 735 the
+remainder returns to 92,734. Of the 278,306 CPU master clocks on 733,
+173,898 now have separate models. The selected calls compare the final integer
+positions and masks as well as the generated probes. Only empty and
+`$3B` surfaces are supported. Scratch, actor side effects and the live
+schedule are still outside this clock. The continuous control still
+uses measured prefixes.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_terrain_contact_work test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TerrainContactClock|FullyQualifiedName~X3TaskClockCapture'
+```
