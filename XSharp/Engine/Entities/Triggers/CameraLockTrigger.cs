@@ -19,15 +19,15 @@ public class CameraLockTrigger : BaseTrigger
     // controller after its position bytes have become a table pointer.
     internal byte? X1RegionIndex { get; set; }
 
-    internal bool UsesX2EventSlot => SpawnOnNear && SpawnOnCameraColumn && CameraEntryOffset.HasValue &&
-        Engine.CurrentGame == Content.OriginalGame.X2 && Engine.UseOriginalObjectSlots &&
+    internal bool UsesNativeEventSlot => SpawnOnNear && SpawnOnCameraColumn && CameraEntryOffset.HasValue &&
+        Engine.UseOriginalObjectSlots && Engine.CurrentGame is (Content.OriginalGame.X2 or Content.OriginalGame.X3) &&
         CameraEventSlotAddress is >= 0x1D18 and < 0x1E18;
 
     protected override void OnThink()
     {
         base.OnThink();
         if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue || X1RegionIndex.HasValue ||
-            UsesX2EventSlot || Engine.IsInterfaceEntity(this)) return;
+            UsesNativeEventSlot || Engine.IsInterfaceEntity(this)) return;
         // X2 02:EB99 and X3 03:DDF3 run after the player test. Both axes use 384 pixels,
         // including the bottom edge of the original 256-pixel scroll page.
         if (OutsideCameraRegion(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
@@ -51,8 +51,8 @@ public class CameraLockTrigger : BaseTrigger
     internal bool TryRetireForCamera()
     {
         // X1 $81:F722 uses the newly scrolled position, including shake.
-        // X2 $02:EB99 compares the region with the published event scroll.
-        if ((!X1RegionIndex.HasValue && !UsesX2EventSlot) || !Alive || MarkedToRemove)
+        // X2 $02:EB99 and X3 $03:DDF3 compare against the published event scroll.
+        if ((!X1RegionIndex.HasValue && !UsesNativeEventSlot) || !Alive || MarkedToRemove)
             return false;
         var scroll = X1RegionIndex.HasValue ? Engine.WorldCameraLeftTop : Engine.Camera.EventScroll;
         if (!OutsideCameraRegion(scroll.X.Floor(), scroll.Y.Floor()))

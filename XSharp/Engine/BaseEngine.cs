@@ -2210,7 +2210,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private Entity[] CameraParticipants() => aliveEntities.Where(e =>
         (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }
-            or CameraLockTrigger { UsesX2EventSlot: true } or XSharp.Engine.Entities.Logical.X1ForegroundEdit) &&
+            or CameraLockTrigger { UsesNativeEventSlot: true } or XSharp.Engine.Entities.Logical.X1ForegroundEdit) &&
         CanUpdateGameplayEntity(e)).ToArray();
 
     private void RetireX1Splitters(Entity[] participants)
@@ -2257,13 +2257,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     RemoveEntity(edit);
             }
         }
-        else if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && UseOriginalObjectSlots)
+        else if (UseOriginalObjectSlots && CurrentGame is
+            XSharp.Engine.Content.OriginalGame.X2 or XSharp.Engine.Content.OriginalGame.X3)
         {
-            // $01:FD29 and $02:EB99 test the published scroll before $00:DC59
-            // admits the entering band. Its first claim can reuse this slot.
+            // X2 $01:FD29 and $02:EB99 run before $00:DC59. In X3, $03:DDF3
+            // runs before $00:DE3A. Both use the new scroll and can release
+            // a slot that the entering band immediately claims again.
             foreach (var entity in participants)
                 if ((entity is ChangeDynamicPropertyTrigger { UsesX2EventSlot: true } line && line.TryRetireForCamera() ||
-                     entity is CameraLockTrigger { UsesX2EventSlot: true } region && region.TryRetireForCamera()) &&
+                     entity is CameraLockTrigger { UsesNativeEventSlot: true } region && region.TryRetireForCamera()) &&
                     removedEntities.Remove(entity))
                     RemoveEntity(entity);
         }

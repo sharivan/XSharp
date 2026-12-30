@@ -252,6 +252,8 @@ public partial class CommonEnemyIntegrationTests
         engine.Camera.SetOrigin(left + 128, top + 128, false);
         region.PreThink();
         region.DoFrame();
+        Assert.False(region.MarkedToRemove);
+        Assert.Equal(retire, region.TryRetireForCamera());
         Assert.Equal(retire, region.MarkedToRemove);
         Assert.Equal(retire ? 0 : 0x1D18, region.CameraEventSlotAddress);
         if (!retire) return;
