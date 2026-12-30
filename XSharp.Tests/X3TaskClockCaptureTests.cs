@@ -25,7 +25,9 @@ public sealed class X3TaskClockCaptureTests
         }
     }
 
-    private sealed record SweepInput(ulong[] Visits, int Measured);
+    private sealed record TerrainInput(X3TerrainLookupClock[] Queries, int Other);
+
+    private sealed record SweepInput(ulong[] Visits, int Measured, TerrainInput? Terrain = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -73,7 +75,14 @@ public sealed class X3TaskClockCaptureTests
         int other = visit.Other;
         if (visit.Sweep is { } pass)
         {
-            other = pass.Measured + X3ActorSweepClock.CpuMasterCycles(pass.Visits);
+            int actors = pass.Measured;
+            if (pass.Terrain is { } terrain)
+            {
+                Assert.NotEmpty(terrain.Queries);
+                actors = terrain.Other + terrain.Queries.Sum(query => query.CpuMasterCycles);
+                Assert.Equal(pass.Measured, actors);
+            }
+            other = actors + X3ActorSweepClock.CpuMasterCycles(pass.Visits);
             Assert.Equal(visit.Other, other);
         }
         int predicted = other + camera.CpuMasterCycles;

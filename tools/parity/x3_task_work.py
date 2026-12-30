@@ -50,6 +50,7 @@ class CameraTrace(PlayerTrace):
     def __init__(self, cpu):
         super().__init__(cpu)
         self.camera = None
+        self.terrain = []
 
     def append(self, address):
         p = self.cpu
@@ -62,6 +63,15 @@ class CameraTrace(PlayerTrace):
             require(self.camera is not None, "Secondary camera without ordinary primary")
             self.camera.update(NextX=p.word(0x9DD),
                                Expected=b64encode(memory(p, 0x1E58, 128)).decode("ascii"))
+        elif address in (0x04BE53, 0x04BE62) and self.terrain is not None:
+            direct = address == 0x04BE53
+            actor = p.d if direct else p.x
+            # The indexed entry expects an aligned scratch page at zero.
+            if (not direct and p.d) or actor > 0x1FD5:
+                self.terrain = None
+            else:
+                dx, dy = unpack_from("bb", memory(p, actor + 0x29, 2))
+                self.terrain.append((len(self), direct, dx, dy))
         super().append(address)
 
     def sweep(self, clocks):
@@ -104,11 +114,23 @@ class CameraTrace(PlayerTrace):
 
         # Count only the calls' contents. $DFC6 and $E0C6 have their own
         # model. The wrapper before $D957 remains measured independently.
-        measured = sum(clocks[:head]) + sum(clocks[end+1:])
+        windows = [(0, head), (end + 1, len(self))]
         for i in jobs:
             after = self[i] + len(self.operations[i][0].raw)
-            measured += sum(clocks[i+1:self.index(after, i+1, end)])
-        return dict(Visits=masks, Measured=measured)
+            windows.append((i+1, self.index(after, i+1, end)))
+        measured = sum(sum(clocks[a:b]) for a, b in windows)
+        result = dict(Visits=masks, Measured=measured)
+        if self.terrain:
+            queries, remainder = [], measured
+            for i, direct, dx, dy in self.terrain:
+                stop = self.index(0x04BEBF, i+1) + 1
+                if not any(a <= i and stop <= b for a, b in windows):
+                    return result
+                remainder -= sum(clocks[i:stop])
+                queries.append(dict(Direct=direct, WideIndex=self.operations[i][0].x == 16,
+                                    OffsetX=dx, OffsetY=dy))
+            result["Terrain"] = dict(Queries=queries, Other=remainder)
+        return result
 
     def other_work(self, clocks):
         require(self.camera is not None and "Expected" in self.camera, "Missing camera visits")

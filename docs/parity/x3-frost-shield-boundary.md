@@ -865,3 +865,40 @@ This accounting does not yet schedule the live return at 734.
 (cd tools/parity && python3 -B -m unittest test_x3_actor_sweep_work test_linux_x3_task_clock)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3ActorSweepClock|FullyQualifiedName~X3TaskClockCapture'
 ```
+
+## Collision lookups inside the measured actor work
+
+The X3 USA terrain lookup can start from the actor's direct page at
+`$04:BE53` or from X at `$04:BE62` with D already zero. Both entries
+reach the same room and tile lookup at `$04:BF2F` and return at
+`$04:BEBF`. Only the offsets' signs affect the branch costs. Extending
+each negative axis saves six clocks on the branch and spends 38 on
+the high-byte decrement. Saving and restoring a wide index adds 16.
+The direct entry takes 88 additional clocks to select the record and
+scratch page. The caller still owns the JSR.
+
+| Input | Direct | Indexed | Lookup clocks | Actor and wrapper work still measured |
+| --- | ---: | ---: | ---: | ---: |
+| Frost 722 | 3 | 16 | 42,356 | 115,924 |
+| Frost 732 | 3 | 19 | 49,072 | 122,376 |
+| Frost 733 | 3 | 19 | 49,072 | 134,050 |
+| Frost 735 | 3 | 19 | 49,072 | 122,442 |
+| Frost 789 | 3 | 11 | 31,312 | 185,424 |
+| Frost 827 | 5 | 13 | 40,240 | 141,594 |
+| Frost 2904 | 3 | 4 | 15,780 | 162,196 |
+| Catfish Begin 537 | 5 | 6 | 24,644 | 89,632 |
+| Catfish Climb 154 | 3 | 12 | 33,636 | 148,720 |
+
+The private projections check 711 calls across 41 ordinary visits,
+including 135 direct entries. The controls execute both entries at
+both accumulator and index widths with offsets −128, −1, 0 and 127
+on each axis. They include a low-byte carry, a wrapped coordinate and
+restoration of X and D. On 733 the camera, dispatcher and queries
+account for 144,256 of the 278,306 CPU master clocks. Query inputs
+are sampled at call entry. This check leaves their generation by the
+live actors, the remaining work and the live 734 hold open.
+
+```sh
+(cd tools/parity && python3 -B -m unittest test_x3_terrain_lookup_work test_x3_actor_sweep_work test_linux_x3_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3TerrainLookupClock|FullyQualifiedName~X3TaskClockCapture'
+```
