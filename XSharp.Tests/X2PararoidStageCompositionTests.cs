@@ -4,6 +4,7 @@ using Moq;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -36,7 +37,26 @@ public sealed class X2PararoidStageCompositionTests
     private static PararoidS38CenterVisual Center(BaseEngine game) =>
         Assert.Single(game.Entities.OfType<PararoidS38CenterVisual>().Where(s => s.Alive && s.Visible));
 
-    private static void EnterRoom(PackagedStage stage)
+    private static void RecordShots(BaseEngine game, BinaryWriter output)
+    {
+        var pool = game.X2WeaponPool().Pool;
+        var shots = game.Entities.OfType<BusterLemon>().Where(p => p.Alive).Select(shot =>
+        {
+            Assert.True(pool.TryGetOwnedSlot(shot.Index, out var slot));
+            return (slot.Address, Shot: shot);
+        }).OrderBy(p => p.Address).ToArray();
+        output.Write((byte)shots.Length);
+        foreach (var (address, shot) in shots)
+        {
+            output.Write((ushort)address);
+            output.Write((ushort)shot.Origin.X.Floor());
+            output.Write((ushort)shot.Origin.Y.Floor());
+            output.Write((byte)(shot.Origin.X.RawValue >> 8));
+            output.Write(shot.X2OriginalState!.Value.Routine);
+        }
+    }
+
+    private static void EnterRoom(PackagedStage stage, BinaryWriter? approach = null)
     {
         stage.LoadX2(1, 1);
         var game = stage.Game;
@@ -45,7 +65,15 @@ public sealed class X2PararoidStageCompositionTests
         bool settled = false;
         for (int tick = 0; tick < 1700; tick++)
         {
-            stage.Tick(Keys.RIGHT);
+            // The first controllable update after the checkpoint is
+            // producer 1277. It accepts the first shot one tick into the
+            // ten-on, twelve-off cycle. Carry the spent slots into the room.
+            var input = Keys.RIGHT;
+            if (approach != null && tick >= 305 && (tick - 304) % 22 < 10)
+                input |= Keys.SHOT;
+            stage.Tick(input);
+            if (approach != null && tick is >= 305 and <= 473)
+                RecordShots(game, approach);
             var insect = game.Entities.OfType<PararoidS38>().FirstOrDefault(s => s.Alive);
             if (!settled && insect is { Visible: true } &&
                 insect.Assembly?.Opening.Phase == PararoidS38OpeningPhase.Settling)
@@ -64,9 +92,18 @@ public sealed class X2PararoidStageCompositionTests
     public void TheAssembledChassisDrawsBothArmsInOrderDuringItsRiseAndFirstAttacks()
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
-        EnterRoom(stage);
+        using var approach = new MemoryStream();
+        using var approachWriter = new BinaryWriter(approach);
+        EnterRoom(stage, approachWriter);
+        Assert.Equal("4326AE10567C3A242F614B8C84327C36FF688BC8C5B164B16BD1E1E63E2B5D3B",
+            Convert.ToHexString(SHA256.HashData(approach.ToArray())));
         var game = stage.Game;
+        var pool = game.X2WeaponPool().Pool;
+        Assert.Equal(0xC0, pool.VacantRecord(0)[4]);
+        Assert.Equal(0x80, pool.VacantRecord(1)[4]);
         var start = game.Camera.LeftTop; // The stage scroll has a separate impact shake.
+        using var combat = new MemoryStream();
+        using var shotWriter = new BinaryWriter(combat);
         using var projected = new MemoryStream();
         using var projectedPlayer = new MemoryStream();
         using var screenWriter = new BinaryWriter(projected);
@@ -86,6 +123,7 @@ public sealed class X2PararoidStageCompositionTests
             if ((age + 16) % 22 < 10)
                 buttons |= Keys.SHOT;
             stage.Tick(buttons);
+            RecordShots(game, shotWriter);
             int shake = age is >= 377 and <= 405 && (age & 1) != 0 ? 2 : 0;
             Assert.Equal(start, game.Camera.LeftTop);
             // A headless update defers sampling until the first effect or draw.
@@ -94,10 +132,10 @@ public sealed class X2PararoidStageCompositionTests
             Assert.Equal(shake, (game.Camera.EventScroll.Y - start.Y).Floor());
             Assert.Equal(shake / 2, game.BackgroundShakeOffset.Y.Floor());
             var center = Center(game);
-            var (_, draws, _, _, layer) = Observe(game, center, Direction.LEFT);
+            var (actors, draws, _, _, layer, inks) = Observe(game, center, Direction.LEFT);
             bodyWriter.Write((center.PixelOrigin.X - start.X).Floor());
             bodyWriter.Write((center.PixelOrigin.Y - start.Y).Floor());
-            var image = Indices(center, game, layer);
+            var image = Indices(center, game, inks);
             bodyWriter.Write(image);
             screenWriter.Write((center.PixelOrigin.X - view.X).Floor());
             screenWriter.Write((center.PixelOrigin.Y - view.Y).Floor());
@@ -109,6 +147,29 @@ public sealed class X2PararoidStageCompositionTests
             playerWriter.Write((game.Player.PixelOrigin.Y - start.Y).Floor());
             playerWriter.Write(game.Player.Health.Floor());
 
+            if (age is >= 199 and <= 244)
+            {
+                bool hit = age is 200 or 222 or 243;
+                Assert.Equal(hit, center.PaletteName == "flashingPalette");
+                foreach (var part in actors.Where(p => p != center))
+                    Assert.NotEqual("flashingPalette", part.PaletteName);
+                Assert.Same(center.Palette, draws[3].Arguments[1]);
+                if (hit)
+                    for (int i = 1; i <= 15; i++)
+                        Assert.Equal(new Color(256 - 8 * i, 248, 248, 255), center.Palette.GetColor(i));
+            }
+            if (age == 222)
+            {
+                // At (221,174) both sheets use ink 15. Only the chest
+                // flashes, so the arm must still win in its normal row.
+                const int p = 174 * 256 + 221;
+                var arm = X2IndexedActorPlane.Compose(game, draws[4])[p];
+                var chest = X2IndexedActorPlane.Compose(game, draws[3])[p];
+                Assert.Equal(new Color(32, 32, 40, 255).ToBgra(), arm);
+                Assert.Equal(new Color(136, 248, 248, 255).ToBgra(), chest);
+                Assert.Equal(arm, layer[p]);
+                Assert.Equal(0, Foreground(game, layer)[p]);
+            }
             if (age is 370 or 483)
             {
                 // Chest over the far arm at 2146. Near arm over the chest at 2259.
@@ -125,6 +186,8 @@ public sealed class X2PararoidStageCompositionTests
                 Assert.Equal(0, Foreground(game, layer)[p]);
             }
         }
+        Assert.Equal("935728FEA68E9EB2B8E0DBF75536E3D535F0C62F6BD746EA003C8A46E663616E",
+            Convert.ToHexString(SHA256.HashData(combat.ToArray())));
         Assert.Equal("6499246C7E4E514220360AA72560ACA9AB3A2467655ED92EE51ADEE366ECC276",
             Convert.ToHexString(SHA256.HashData(projected.ToArray())));
         Assert.Equal("65853F109EEF2D0F613875B1A58683FF83F672B1A334C12312079BD2EC88F6BC",
@@ -154,7 +217,7 @@ public sealed class X2PararoidStageCompositionTests
         Assert.Equal(18, Foreground(game, pixels).Count(p => p != 0));
     }
 
-    private static (Sprite[] Parts, IInvocation[] Draws, IInvocation[] Calls, int Split, int[] Layer)
+    private static (Sprite[] Parts, IInvocation[] Draws, IInvocation[] Calls, int Split, int[] Layer, byte[] Inks)
         Observe(BaseEngine game, PararoidS38CenterVisual center, Direction facing)
     {
         var sides = game.Entities.OfType<PararoidS38Part>().Where(p => p.Alive).ToDictionary(p => p.Motion.Subtype);
@@ -179,18 +242,19 @@ public sealed class X2PararoidStageCompositionTests
         var textures = parts.Select(Cell).ToArray();
         var draws = calls.Where(c => textures.Contains(c.Arguments[0])).ToArray();
         Assert.Equal(textures, draws.Select(c => (ITexture)c.Arguments[0]));
-        return (parts, draws, calls, split, X2IndexedActorPlane.Compose(game, draws));
+        var inks = new byte[256 * 224];
+        return (parts, draws, calls, split, X2IndexedActorPlane.Compose(game, draws, inks), inks);
     }
 
     private static void CheckAssembly(BaseEngine game, PararoidS38CenterVisual center, int age)
     {
-        var (parts, draws, calls, split, partsOnly) = Observe(game, center, age == 0 ? Direction.LEFT : Direction.RIGHT);
+        var (parts, draws, calls, split, partsOnly, inks) = Observe(game, center, age == 0 ? Direction.LEFT : Direction.RIGHT);
         var arm = X2IndexedActorPlane.Compose(game, draws[1]);
         var plate = X2IndexedActorPlane.Compose(game, draws[2]);
         var below = X2IndexedActorPlane.Compose(game, calls[..split]);
         var high = Foreground(game, partsOnly);
         var above = X2IndexedActorPlane.Compose(game, calls[split..]);
-        var frame = Indices(center, game, partsOnly);
+        var frame = Indices(center, game, inks);
         string expected = age == 0
             ? "7BACF1455D8B69D602E37E06BD97C5D761114133FBD62989FFDD681F3B62123E"
             : "57F7161B7B324F3AD44555B022CB9E2BA6E0ACEA458FA64052848FEF611618DB";
@@ -217,13 +281,12 @@ public sealed class X2PararoidStageCompositionTests
         Assert.Equal(age == 0 ? (50, 4) : (33, 33), (overlap, visible));
     }
 
-    private static byte[] Indices(PararoidS38CenterVisual center, BaseEngine game, int[] partsOnly)
+    private static byte[] Indices(PararoidS38CenterVisual center, BaseEngine game, byte[] partsOnly)
     {
-        // Both sheets use the same row. Keep the actual facing and translate
+        // Keep the actual facing and translate
         // the seven submissions to a fixed window around the chassis pivot.
         int x = (center.PixelOrigin.X - game.Camera.Left).Floor();
         int y = (center.PixelOrigin.Y - game.Camera.Top).Floor();
-        var row = Enumerable.Range(1, 15).ToDictionary(i => center.Palette.GetColor(i).ToBgra(), i => (byte)i);
         var frame = new byte[128 * 128];
         for (int i = 0; i < partsOnly.Length; i++)
         {
@@ -232,7 +295,7 @@ public sealed class X2PararoidStageCompositionTests
             int v = i / 256 - y + 64;
             Assert.InRange(u, 0, 127);
             Assert.InRange(v, 0, 127);
-            frame[v * 128 + u] = row[partsOnly[i]];
+            frame[v * 128 + u] = partsOnly[i];
         }
         return frame;
     }

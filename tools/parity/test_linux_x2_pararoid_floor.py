@@ -32,6 +32,8 @@ class Composition(unittest.TestCase):
     def test_all_872_producers(self):
         summary = check.verify(Path(os.environ["XSHARP_TEST_PARAROID_FLOOR"]))
         self.assertEqual(summary["maximum"], (25, 36))
+        self.assertEqual(summary["approach"], "4326AE10567C3A242F614B8C84327C36FF688BC8C5B164B16BD1E1E63E2B5D3B")
+        self.assertEqual(summary["combat"], "935728FEA68E9EB2B8E0DBF75536E3D535F0C62F6BD746EA003C8A46E663616E")
         self.assertEqual(summary["totals"], {
             "OBJ2": 2004939, "BG1H": 621718, "parent": 89868, "assigned": 41874, "overflow": 28,
             "cut": 66, "1404>1504": 47851, "1504>1508": 15616, "1506>1404": 118, "1404>1508": 49})

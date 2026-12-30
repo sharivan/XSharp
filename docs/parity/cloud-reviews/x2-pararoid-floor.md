@@ -152,10 +152,9 @@ Three observations are tracked separately from the seven-part ordering.
 * The upper guard calls `$04:9096` on even ticks and `$04:90D7` for the
   intermittent debris. The reference allocates small records 16 and
   2B. The observed seed diverges again at 2154 after the landing.
-* At 1998 the near arm and chest use local color 15 at (221,174).
-  In the original they select CGRAM entries 207 and 143 during the hit.
-  The host uses the same color for both. The test uses 2259 to check
-  ordering when the palette indices are distinct even without the flash.
+* The [one-update center flash](#contacts-at-the-edge-and-the-center-flash)
+  now distinguishes the near arm and chest even with the same local
+  color at (221,174) on producer 1998.
 * The first comparison missed the 15 displaced screens on landing.
   The [landing pulse](#landing-pulse) now has a separate check.
 
@@ -225,3 +224,45 @@ saves keep the ordinary ordering.
 The paired reference covers one controlled entrance. Simultaneous
 overlap with all damage receivers, legacy cover flags in reused slots
 and the complete movie scene still require comparison in the game.
+
+## Contacts at the edge and the center flash
+
+The two branches of [the receiver probe](../../../tools/parity/test_x2_pararoid_receivers.py)
+exercise positions where just the upper guard, center or feet can take
+a pellet. The guard at `$04:8BBE` and feet at `$04:8FFE` call
+`$08:D752` then `$08:D79A`. The center calls the latter at `$04:8A58`.
+Each scan consults the **previous** display byte at +$0E. Clearing that
+byte prevents the hit for this visit, even though the next submission
+writes `81` at all three positions. The center's visible sheet supplies
+this bit for the separate damage receiver in XSharp.
+
+On the approach from checkpoint 1, the pellet in `$10D8` is at
+(2999,427) on producer 1391. The upper guard at (3022,444) is still
+outside the window. The earlier host reflected the pellet and left
+fraction `00` in the first slot. The reference lets it pass. At 1394
+the record clears with X at 3017 and fraction `C0`. The next slot,
+`$1118`, clears at 1445 with fraction `80`. These low bytes survive
+the room transition. The test now fires on approach and recovers both
+fractions through gameplay.
+
+| Producer | Pellet X and fraction | Armor HP | +$27 | Center row |
+| ---: | --- | ---: | --- | ---: |
+| 1976 | 195 + 00/256 | 27 | 9B | 0 |
+| 1998 | 194 + C0/256 | 24 | 98 | 0 |
+| 2019 | 189 + 00/256 | 21 | 95 | 0 |
+
+X is relative to the room here. The former early reflection shifted the
+third contact to 2020. The center now uses the same flash as its receiver,
+while the other six sheets stay on row 4. The next update restores row 4
+on the center. At (221,174) on producer 1998, OAM 44 over 52 resolves to
+CGRAM 207 (`1484`) over 143 (`7FF1`). Both pieces use local ink 15.
+The test checks the two colors independently and keeps the index of the
+winning texel during composition.
+
+The [display replay](../../../tools/parity/test_linux_x2_pararoid_floor.py)
+and the packaged test compare 210 active pellet records during 1277–1445
+and 916 more during 1776–2269. Each update stores a byte count, then in
+slot order the little-endian 16-bit slot address and world X and Y,
+the X fraction and the main routine byte. These are controlled sections
+of the route. The intervening cutscene and the unresolved small effects
+are outside the pellet comparison.

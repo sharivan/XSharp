@@ -217,13 +217,18 @@ class PararoidReceivers(unittest.TestCase):
             self._priority(start, [(x, y)], [receiver])
         for gates, receiver in (([], BODY), ([BODY], TOP), ([BODY, TOP], CENTER)):
             self._priority(start, [(0, -16)], [receiver], gates)
+        # The shifted anchor will be inside during this visit. The
+        # weapon check still reads the previous display byte at +$0E.
+        for x, y, hidden in ((-23, -17, TOP), (-4, -15, CENTER), (-4, 14, LOW)):
+            self._priority(start, [(x, y)], [hidden])
+            self._priority(start, [(x, y)], [None], hidden=hidden)
         self._priority(start, [(-4, 13)], [LOW], [CENTER])
         self._priority(start, [(-4, 13)], [None], [SHOT])
         self._priority(start, [(-4, -15), (-4, -16)], [CENTER, TOP])
         self._priority(start, [(0, -16)] * 4, [BODY, TOP, CENTER, None])
         self._priority(start, [(0, -16), (-4, -16), (-4, -15), (-4, 14)], SCANS)
 
-    def _priority(self, start, offsets, results, gates=()):
+    def _priority(self, start, offsets, results, gates=(), hidden=None):
         p = fork(start)
         for i, (x, y) in enumerate(offsets):
             slot = SHOT + 64 * i
@@ -234,6 +239,8 @@ class PararoidReceivers(unittest.TestCase):
             p.put(slot + 8, 444 + y, 2)
         for s in gates:
             p.put(s + 48, 1)
+        if hidden is not None:
+            p.put(hidden + 14, 0)
         scans, touches, hits = [], [], []
 
         def inspect(pc):
@@ -247,6 +254,8 @@ class PararoidReceivers(unittest.TestCase):
         with patch.object(p, "trace", Watch(inspect)):
             _enemy_pass(p, 2555)
         self.assertEqual((scans, touches), (SCANS, CONTACTS))
+        if hidden is not None:
+            self.assertEqual(p.byte(hidden + 14), 0x81)
         wanted = [(s, SHOT + 64 * results.index(s), *((0x06F4C8, 3) if s == CENTER else (0x06F456, 128)))
                   for s in SCANS if s in results]
         self.assertEqual(hits, wanted, (offsets, gates))

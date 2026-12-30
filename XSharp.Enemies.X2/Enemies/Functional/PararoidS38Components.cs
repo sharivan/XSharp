@@ -130,7 +130,9 @@ internal sealed class PararoidS38Components : Entity
                 else
                     limb.Motion.Advance(subtype == 10 ? origin : history[(cursor - delay) & 3], pose, pose != previousPose);
                 limb.Direction = facing;
-                limb.SetContactEnabled(active && !falling);
+                // $08:D752 and $08:D79A both read +$0E from the previous
+                // submission before $00:D859 updates it for this visit.
+                limb.SetContactEnabled(active && !falling && limb.Visible);
                 if (subtype == 0) upper = limb;
                 if (subtype == 10) feet = limb;
                 limb.Sync();
@@ -159,7 +161,8 @@ internal sealed class PararoidS38Components : Entity
         {
             receiver.Origin = origin;
             receiver.Direction = facing;
-            PararoidS38.ScanAssemblyWeapon(receiver);
+            if (center is { Visible: true })
+                PararoidS38.ScanAssemblyWeapon(receiver);
         }
         ScanParentBefore(feet);
         PararoidS38.ScanAssemblyWeapon(feet);
@@ -174,7 +177,9 @@ internal sealed class PararoidS38Components : Entity
         }
         // +$39 blocks contact. The center still follows and draws until
         // the chassis header clears, long after the free body takes over.
-        center?.Advance(origin, facing, pose);
+        // The collider and the drawing share slot $14/04 on the SNES.
+        // Only this sheet uses row 0 for the hit, never the arms or plates.
+        center?.Advance(origin, facing, pose, receiver?.PaletteName == "flashingPalette");
     }
 
     protected override void OnSpawn()

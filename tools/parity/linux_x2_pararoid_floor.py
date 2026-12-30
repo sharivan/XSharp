@@ -101,6 +101,26 @@ def projection(entries, vram, owners, origin):
     return struct.pack("<ii", x0, y0) + image
 
 
+def check_chest(w, n, entries, owners, points, plane):
+    # $14/04 occupies $0E58 throughout this encounter. +$27 carries
+    # both the remaining HP and the one-update hit latch.
+    hits = (1976, 1998, 2019)
+    hp = 30 - 3 * sum(at <= n for at in hits)
+    flash = n in hits
+    require(w[0xE62:0xE64] == b"\x14\x04" and w[0xE7F] == hp + 128 * flash,
+            f"Center hit at {n}")
+    require(w[0xE69] == (0x20 if flash else 0x28), f"Center attributes at {n}")
+    for slot, role in owners.items():
+        if role in FRONT:
+            row = 0 if flash and role == 0x1404 else 4
+            require((entries[slot].attr >> 1) & 7 == row, f"OBJ palette at {n}, slot {slot}")
+    if flash:
+        require(plane.palette[129:144] == tuple(range(0x7FFF, 0x7FF0, -1)), f"Hit colors at {n}")
+    if n == 1998:
+        require(points[221, 174] == [(44, 207), (52, 143)] and plane.palette[207] == 0x1484,
+                "Same-ink overlap lost the arm or chest row")
+
+
 def observe(folder, image, n):
     from PIL import Image
     w = (folder/f"{n}-WRAM.bin").read_bytes()
@@ -115,6 +135,8 @@ def observe(folder, image, n):
     owners = identify(tuple(map(cells, entries)), projected)
     objects, columns, rejected = fetch_rows(entries)
     points, cut = coverage(entries, vram, rejected)
+    if n >= 1776:
+        check_chest(w, n, entries, owners, points, plane)
     result = Counter(assigned=len(owners), overflow=bool(rejected), cut=sum(map(len, cut.values())))
     witnesses = {}
     with Image.open(folder/f"{frame}.png") as screen:
@@ -148,6 +170,21 @@ def observe(folder, image, n):
     center, = (s for s in actors if s.owner == 0x1404)
     origin = center.x-camera[0], center.y-camera[1]
     return result, witnesses, objects, columns, projection(entries, vram, owners, origin)
+
+
+def shots(w):
+    # One count byte and a sequence of little-endian address, X, Y,
+    # X fraction and routine bytes in controller order.
+    live = [s for s in range(0x10D8, 0x1318, 64) if w[s]]
+    return bytes([len(live)]) + b"".join(struct.pack("<HHHBB", s, u16(w, s+5), u16(w, s+8),
+                                                     w[s+4], w[s+1]) for s in live)
+
+
+def shot_trace(folder, start, end):
+    digest = sha256()
+    for n in range(start, end + 1):
+        digest.update(shots((folder/f"{n}-WRAM.bin").read_bytes()))
+    return digest.hexdigest().upper()
 
 
 def verify(root):
@@ -188,5 +225,6 @@ def verify(root):
             if n == 2039:
                 require(u16(w, 0x9D6) == 0x8D7B, "Unexpected initial attack seed")
     return dict(totals=totals, first=first, maximum=maxima, parent=parent,
+                approach=shot_trace(root/"normal", 1277, 1445), combat=shot_trace(root/"normal", 1776, LAST),
                 assembly=trace.hexdigest().upper(), player=player.hexdigest().upper(),
                 stage=stage.hexdigest().upper(), relative=relative.hexdigest().upper(), scroll=scroll)

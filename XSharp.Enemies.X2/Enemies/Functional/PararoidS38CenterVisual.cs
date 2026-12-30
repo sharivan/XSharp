@@ -50,11 +50,14 @@ internal sealed class PararoidS38CenterVisual : Sprite
         Visible = PararoidS38.RequestsDraw(Origin);
     }
 
-    internal void Advance(Vector origin, Direction facing, byte pose)
+    internal void Advance(Vector origin, Direction facing, byte pose, bool hit)
     {
         motion.Advance(origin, pose, pose != previousPose);
         previousPose = pose;
         Direction = facing;
+        string row = hit ? "flashingPalette" : Data.Key;
+        if (PaletteName != row)
+            PaletteName = row;
         Sync();
         Visible = PararoidS38.RequestsDraw(Origin);
     }

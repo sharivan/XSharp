@@ -14,7 +14,12 @@ namespace XSharp.Tests;
 // sample leaves the earlier object visible.
 internal static class X2IndexedActorPlane
 {
-    internal static int[] Compose(BaseEngine engine, params IInvocation[] calls)
+    internal static int[] Compose(BaseEngine engine, params IInvocation[] calls) =>
+        Compose(engine, calls, null);
+
+    // Keep pixel identity across palette changes, even when two entries
+    // map to the same color. The caller supplies a blank viewport.
+    internal static int[] Compose(BaseEngine engine, IInvocation[] calls, byte[]? indices)
     {
         var screen = new int[256 * 224];
         foreach (var call in calls)
@@ -42,7 +47,10 @@ internal static class X2IndexedActorPlane
                     int y = top + v;
                     if ((uint)x >= 256 || (uint)y >= 224) continue;
                     int ink = Marshal.ReadByte(region.DataPointer + v * region.Pitch + u);
-                    if (ink > 0) screen[256 * y + x] = colors[ink];
+                    if (ink == 0) continue;
+                    int p = 256 * y + x;
+                    screen[p] = colors[ink];
+                    if (indices != null) indices[p] = (byte)ink;
                 }
             }
             finally { texture.UnlockRectangle(); }

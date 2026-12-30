@@ -31,6 +31,10 @@ public partial class CommonEnemyIntegrationTests
         body.Health = 36;
         body.Direction = right ? Direction.RIGHT : Direction.LEFT;
         body.Origin = (4034, 1966);
+        // Match the second room before priming the component history.
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin(3968, 1920, false);
+        Assert.Equal(new Vector(3840, 1792), engine.Camera.EventScroll);
         typeof(PararoidS38).GetMethod("EnableCombat", flags)!.Invoke(body, null);
         CompleteSpawns();
         typeof(ContentEnemy).GetMethod("RefreshProfile", flags)!.Invoke(body, null);
@@ -70,6 +74,29 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(body.CheckTouchingEntities);
         Assert.True(body.ReflectShots);
         Assert.True(armor.AcceptShots);
+    }
+
+    [Theory]
+    [InlineData(-23, -17, 4)]
+    [InlineData(-18, -3, 8)]
+    [InlineData(-4, 24, 4)]
+    public void PararoidWaitsForThePreviousDisplayByteBeforeScanning(int dx, int dy, int reaction)
+    {
+        var (body, pieces, tip) = ArmPararoidReceiver(false, false, true);
+        var origin = body.Origin;
+        tip.Origin = origin + (dx, dy);
+        // Move outside the draw window for one visit with no active tip.
+        tip.Alive = false;
+        engine.Camera.SetOrigin(3520, 1920, false);
+        pieces.Advance(origin, body.Direction, 2);
+        tip.Alive = true;
+        engine.Camera.SetOrigin(3968, 1920, false);
+        pieces.Advance(origin, body.Direction, 2);
+        Assert.Equal(2, tip.Control.Snapshot.Routine);
+        Assert.Equal(30, body.Armor!.Health.Floor());
+        pieces.Advance(origin, body.Direction, 2);
+        Assert.Equal(reaction, tip.Control.Snapshot.Routine);
+        Assert.Equal(reaction == 8 ? 25 : 30, body.Armor.Health.Floor());
     }
 
     [Theory]
