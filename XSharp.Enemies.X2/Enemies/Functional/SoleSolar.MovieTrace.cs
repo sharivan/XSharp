@@ -22,7 +22,7 @@ public sealed partial class SoleSolar
         var sequence = Poses[(int)pose];
         return new
         {
-            routine = Broke ? 4 : 2,
+            routine = Broke || Phase == SoleSolarPhase.LeavingRange ? 4 : 2,
             HomingBurst,
             stemIndex = stem?.Target?.Index ?? -1,
             chargeIndex = spark?.Target?.Index ?? -1,

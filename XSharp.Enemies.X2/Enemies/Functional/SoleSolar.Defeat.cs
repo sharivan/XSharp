@@ -46,6 +46,38 @@ public sealed partial class SoleSolar
         base.Kill();
     }
 
+    private bool AdvanceCameraDeparture()
+    {
+        if (Phase == SoleSolarPhase.LeavingRange)
+        {
+            // $07:B2A8..B2CA skips the burst and descent. The pickup
+            // roll still precedes the release of the placement marker.
+            stem?.Target?.Kill();
+            stem = null;
+            StopCharge();
+            X2RowThreeDrop.Spawn(Engine, Origin);
+            if (SpawnOnNear)
+                RetireForProximity();
+            else
+                base.Kill();
+            return true;
+        }
+
+        if (!KillOnOffscreen || ControllerPriority == 0 ||
+            !X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+            return false;
+
+        // The outer window changes the routine before the pose or any
+        // contact can advance. Both links stay allocated until next time.
+        Phase = SoleSolarPhase.LeavingRange;
+        Visible = CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
+        contact = Direction.NONE;
+        lifted = false;
+        return true;
+    }
+
     private void AdvanceDefeat()
     {
         if (SimulationFrame == defeatFrame)

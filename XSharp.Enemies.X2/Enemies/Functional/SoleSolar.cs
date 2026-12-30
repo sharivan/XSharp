@@ -12,7 +12,7 @@ public enum SoleSolarLight { Bright, Partial, Dim, Dark }
 public enum SoleSolarPhase
 {
     Initializing, Dormant, Waking, Rising, Open, Charging, Aligning, Beam, Recovering,
-    OpeningBurst, Burst, BetweenShots, ClosingBurst, Retracting, Closing, Lowering, Collapsing
+    OpeningBurst, Burst, BetweenShots, ClosingBurst, Retracting, Closing, Lowering, Collapsing, LeavingRange
 }
 
 /// <summary>X2 $07:AE25. The placement selects a straight beam or a volley of seekers.</summary>
@@ -43,6 +43,8 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
         new(contact, contact & Direction.BOTH_HORIZONTAL) { CarriesUp = lifted };
 
     public override int ControllerAge => age;
+    public override int ControllerPriority => X2ActorDispatcher.SlotPriority(this);
+    protected override bool AutomaticallyRetireOffscreen => ControllerPriority == 0;
     public SoleSolarPhase Phase { get; private set; }
     public bool HomingBurst { get; set; }
 
@@ -119,6 +121,8 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
             return;
         }
 
+        if (AdvanceCameraDeparture())
+            return;
         if (IX2WeatherSource.Read(this) is byte scene && scene <= (byte) SoleSolarLight.Dark)
             Light = (SoleSolarLight) scene;
         var player = Engine.Player;
