@@ -123,7 +123,7 @@ public partial class CommonEnemyIntegrationTests
     public void SoleSolarLethalHitPreservesBothCurrentRequestsAndLowersOnlyTheStem(bool limited)
     {
         var body = SpawnSolarWithLinks(limited);
-        PrepareEnemyExplosion();
+        PrepareSlidameDestruction();
         body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
         body.NothingDropOdd = 100;
         for (int n = 1; n <= 154; n++)

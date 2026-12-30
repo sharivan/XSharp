@@ -76,6 +76,7 @@ The [cycle comparison](../../../XSharp.Tests/X2SoleSolarAttachmentTests.cs)
 and [slot tests](../../../XSharp.Tests/X2SoleSolarLinkTests.cs) use the
 engine's after-camera controller pass. The [CPU tests](../../../tools/parity/test_x2_sole_solar_contact.py)
 exercise the original support, reversal, link allocation and coordinate
-writes with the authorized X2 image. These controls do not verify every
-field of the stage, the five debris effects on death, full scanline
-contention, terrain occlusion or the displayed image.
+writes with the authorized X2 image. See the [defeat sequence](x2-sole-solar-descent.md)
+for the five fragments, slot reuse and final item draw. These controls
+do not verify every field of the stage, full scanline contention,
+terrain occlusion or the displayed image.

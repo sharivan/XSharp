@@ -34,7 +34,8 @@ internal sealed class X2DebrisMotion
     {
         if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28) and not (>= 39 and <= 42)
             and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x99)
-            and not (>= 0xA0 and <= 0xA4) and not (>= 0xC4 and <= 0xCC) and not (>= 0xF7 and <= 0xF9))
+            and not (>= 0xA0 and <= 0xA4) and not (>= 0xAE and <= 0xB3)
+            and not (>= 0xC4 and <= 0xCC) and not (>= 0xF7 and <= 0xF9))
             throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin;
         Counter = 0;
@@ -44,6 +45,11 @@ internal sealed class X2DebrisMotion
         {
             Animation = new BeetronDebrisAnimation();
             Animation.Set((byte) (0x11 + subtype - 0xC4));
+        }
+        else if (subtype is >= 0xAE and <= 0xB3)
+        {
+            Animation = new SolarDebrisAnimation();
+            Animation.Set(subtype);
         }
         else if (subtype is >= 0xA0 and <= 0xA4 or >= 0xF7 and <= 0xF9)
         {
@@ -218,6 +224,20 @@ internal sealed class X2DebrisMotion
         Animation = new WeatherDebrisAnimation();
         Animation.Set((byte)(subtype - 0xB1));
     }
+
+    // Assembly $15, scripts $B18C..$B1A5. The two volleys overlap
+    // in four selectors but neither orders these by drawing number.
+    [Serializable]
+    private sealed class SolarDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript[] Parts = new byte[] { 46, 45, 48, 49, 50, 47 }
+            .Select(frame => new X2AnimationScript((ushort)(0xB18C + 5 * (frame - 45)),
+                [new(1, 0x80, frame)], 0)).ToArray();
+        protected override X2AnimationScript Script(byte id) => Parts[id - 0xAE];
+    }
+
+    internal void ReplacePositionWords(Vector position) =>
+        Origin = position.RoundToFloor() + (Origin - Origin.RoundToFloor());
 
     [Serializable]
     private sealed class WeatherDebrisAnimation : X2AnimationCursor

@@ -9,11 +9,13 @@ namespace XSharp.Enemies.X2;
 internal sealed class SoleSolarLink : Sprite
 {
     private SnesObjectSlot slot;
+    internal ushort NativeSlotAddress => slot.Address;
     private bool charge;
     private Direction launchFacing;
     private byte bank;
     private int ticks;
     private long? detachedAt;
+    [XSharp.Serialization.NamedSnapshotOnly] private int finalPoseTicks;
 
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
@@ -86,20 +88,21 @@ internal sealed class SoleSolarLink : Sprite
     internal void Detach()
     {
         detachedAt = SimulationFrame;
+        finalPoseTicks = ticks;
         ticks = 0;
     }
 
     protected override void OnThink()
     {
         base.OnThink();
-        if (detachedAt is not long last)
+        // $00:D008 still runs after a lethal hit in the main bank.
+        if (detachedAt is not long last || last == SimulationFrame)
         {
-            ticks++;
-            Select(charge ? 36 + ((ticks >> 2) & 7) : 35, true);
+            // Keep the animation counter separate from the falling delay.
+            int elapsed = detachedAt.HasValue ? ++finalPoseTicks : ++ticks;
+            Select(charge ? 36 + ((elapsed >> 2) & 7) : 35, true);
             return;
         }
-        if (last == SimulationFrame)
-            return;
         // $07:B225 removes the charge and selects the falling stem on
         // the visit after a lethal hit. $B2A8 frees it before the last draw.
         if (charge || ++ticks == 66)

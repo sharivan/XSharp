@@ -12,11 +12,11 @@ public enum SoleSolarLight { Bright, Partial, Dim, Dark }
 public enum SoleSolarPhase
 {
     Initializing, Dormant, Waking, Rising, Open, Charging, Aligning, Beam, Recovering,
-    OpeningBurst, Burst, BetweenShots, ClosingBurst, Retracting, Closing, Lowering
+    OpeningBurst, Burst, BetweenShots, ClosingBurst, Retracting, Closing, Lowering, Collapsing
 }
 
 /// <summary>X2 $07:AE25. The placement selects a straight beam or a volley of seekers.</summary>
-public sealed class SoleSolar : ContentEnemy, IPlayerSolidContactSource
+public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
 {
     public static EnemyDefinition Data { get; } = new(typeof(SoleSolar),
         new(EnemyMotion.Wave, EnemyAttack.Horizontal, Health: 8, Damage: 0, Speed: 1, Range: 128, ShotSpeed: 4),
@@ -72,6 +72,8 @@ public sealed class SoleSolar : ContentEnemy, IPlayerSolidContactSource
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<SoleSolarSeeker>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<X2EnemyDebris>();
     }
 
     protected override void OnCreate()
@@ -92,6 +94,7 @@ public sealed class SoleSolar : ContentEnemy, IPlayerSolidContactSource
         bank = AttachmentPalette;
         chargingFlash = false;
         stem = spark = null;
+        ResetDefeat();
         age = remaining = charge = 0;
         contact = Direction.NONE;
         lifted = riderAscending = false;
@@ -109,6 +112,12 @@ public sealed class SoleSolar : ContentEnemy, IPlayerSolidContactSource
     protected override void UpdateController()
     {
         age++;
+        if (Phase == SoleSolarPhase.Collapsing)
+        {
+            AdvanceDefeat();
+            return;
+        }
+
         if (IX2WeatherSource.Read(this) is byte scene && scene <= (byte) SoleSolarLight.Dark)
             Light = (SoleSolarLight) scene;
         var player = Engine.Player;
@@ -309,16 +318,8 @@ public sealed class SoleSolar : ContentEnemy, IPlayerSolidContactSource
 
     protected override void OnDeath()
     {
-        if (Broke)
-        {
-            stem?.Target?.Detach();
-            spark?.Target?.Detach();
-        }
-        else
-        {
-            stem?.Target?.Kill();
-            StopCharge();
-        }
+        stem?.Target?.Kill();
+        StopCharge();
         base.OnDeath();
     }
 
