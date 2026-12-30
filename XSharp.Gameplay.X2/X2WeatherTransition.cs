@@ -164,6 +164,7 @@ internal sealed partial class X2WeatherTransition
             Toggle = 0;
             if (Phase == 2)
             {
+                RainY = 0;
                 Transition = 12;
                 RowTimer = 3; // $F8BA, before this visit's first $FEF7 decrement.
             }

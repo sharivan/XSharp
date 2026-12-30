@@ -1129,6 +1129,28 @@
                     }
                 }
             }
+            else if (Game == "StormRain")
+            {
+                // $00:9D67 requests $68 then $6E. The second map page at
+                // VRAM word $0C00 repeats the same 4x4 tile block throughout.
+                Func<int,int,byte[]> page = (selector, size) =>
+                {
+                    int list = 0x060000 | word(0x06F831 + selector);
+                    int entry = 0x06FA01 + 5 * rom[offset(list)];
+                    if (word(entry + 3) != size || word(list + 1) != size)
+                        throw new InvalidDataException("Unexpected Sponge weather page.");
+                    var result = new byte[size];
+                    decompress(offset(pointer(entry)), result);
+                    return result;
+                };
+                var map = page(0x68, 0x1000);
+                for (int i = 0; i < 1024; i++)
+                    if (BitConverter.ToUInt16(map, 0x800 + 2 * i) != 0x2C30 + (i & 3) + ((i >> 3) & 12))
+                        throw new InvalidDataException("Unexpected Sponge weather map.");
+                data.Write(page(0x6E, 0x400), 0x300, 0x100);
+                // Group $B1 sends four overlapping 256-byte DMA requests.
+                data.Write(rom, offset(0x2BCAA0), 0x280);
+            }
             else if (Game == "WeatherOrb")
             {
                 // Stage 02, $04:98D3 and $04:9A03. The last four palette
@@ -2013,6 +2035,7 @@
                 : Game == "RaiderKiller" ? "F312043B8D27C51D6437D86946057183FADA69DD5AE20C1250B60BE0A4900952"
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
                 : Game == "IceBlock" ? "9710C102182E4C580B7488BE676710C4F11003D8CED93A8AEDD77A2B454009FE"
+                : Game == "StormRain" ? "B9F4BCA7D1BD0085E77AD41774D3B93B59D9BD7BB98B8328C082E6CE33034A17"
                 : Game == "WeatherOrb" ? "912EB5D24A6597CB50C833571EAB28025E8733D6F6F870118308DDB67AF343B6"
                 : Game == "WheelGatorBarrier" ? "25871C6DCBDEFF1D1692F2B91DF3AEEE10041AB7991BB357C315350352AE68D8"
                 : Game == "MechaArm" ? "4D686BC6075137F07BBCC9C35A3B07723302CD53896E66BBF24A0170B3BEEC39"
@@ -2115,7 +2138,7 @@
     <StageEffectGame Update="AgileFlyer;Mechaniloid;MechaniloidHead;AssemblyBelt;AssemblyCover;MechaArm" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SergesTank" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="SlidamePalette;SlidameIntro;SlidameFortress" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="WeatherOrb" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="WeatherOrb;StormRain" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalBlock;MagnaQuartz;IceBlock;WheelGatorBarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="RematchFlash" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="FortressDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

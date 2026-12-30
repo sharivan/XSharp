@@ -20,7 +20,7 @@ public abstract partial class BaseEngine
             return ConfigureX2Flash(flash);
         if (ConfigureOstrichLaunch()) return true;
         if (Boss is not IX2BeamSource { ActiveBeam: { } beam })
-            return ConfigureCentipedeAlarm();
+            return ConfigureX2StormColor() || ConfigureCentipedeAlarm();
 
         // $29:8E9C passes two equal slopes and a 15-pixel bias to $22.
         // Both endpoints are inclusive. $29:8F19 swaps the two HDMA

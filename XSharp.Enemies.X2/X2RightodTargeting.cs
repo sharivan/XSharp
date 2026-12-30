@@ -92,8 +92,9 @@ internal struct RightodMarker
     }
 }
 
-public sealed partial class X2RightodLightning
+public sealed partial class X2RightodLightning : IX2StormLight
 {
+    byte? IX2StormLight.FixedLight => phase is 2 or 6 ? brightness : null;
     [NamedSnapshotOnly] private byte phase;
     [NamedSnapshotOnly] private ushort target;
     [NamedSnapshotOnly] private ushort distance;

@@ -751,6 +751,8 @@ internal sealed partial class JsonLevelLoader
             PrepareVolcanoTransfers(engine);
         }
         PreparePropellerTransfers(engine);
+        if (Game == Content.OriginalGame.X2 && Stage == 2 && NativeBackdrop.HasValue && package.NativeControllersEnabled)
+            engine.PrepareStormRain();
         if (Game == Content.OriginalGame.X2 && Stage == 7 && NativeBackdrop.HasValue)
         {
             if (graphics.Keys.Any(state => state.ObjectTile == 11))

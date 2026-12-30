@@ -1,3 +1,5 @@
+using System.Text.Json;
+using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 
@@ -7,7 +9,7 @@ namespace XSharp.Gameplay.X2;
 /// The per-update selector owned by Sponge's native small-pool controller 0x19.
 /// A low-memory import cannot reconstruct the upper-bank queue.
 /// </summary>
-public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource, IX2LogicClockReceiver
+public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource, IX2LogicClockReceiver, IX2StormDisplay
 {
     private X2WeatherTransition transition = new();
     private byte initialCounter;
@@ -17,6 +19,10 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     private bool openingOwner;
     [XSharp.Serialization.NamedSnapshotOnly] private bool initialized;
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<Entity>? storm;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte rainPage, rainScroll;
+    X2StormFrame? IX2StormDisplay.StormFrame => MovesAir
+        ? new(rainScroll, transition.RainY, transition.RainPalette, transition.Phase == 6, rainPage) : null;
+
     public byte? AppliedWeather => transition.AppliedWeather;
     public bool MovesAir => transition.AppliedWeather != null && transition.Action == 8;
     public bool LightningBlocked => transition.LightningBlocked;
@@ -95,6 +101,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         openingOwner = initialized = false;
         pickupFrame = null;
         storm = null;
+        rainPage = rainScroll = 0;
         initialCounter = 0;
         initialFrame = Engine.FrameCounter;
         Candidate = 0;
@@ -125,6 +132,31 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         pickupFrame = Engine.FrameCounter;
     }
 
+    // Recover the original selector $19 placement in the initial
+    // ten-column scan. Subsequent markers do not reset a live owner.
+    private byte InitialRainY()
+    {
+        static int Field(JsonElement row, string name) =>
+            row.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.Number &&
+            item.TryGetInt32(out int value) ? value : -1;
+        if (Engine.CurrentLevelPackage is { NativeControllersEnabled: true } package &&
+            package.Entries.TryGetValue("events/native.json", out var rows) && rows.ValueKind == JsonValueKind.Array)
+        {
+            var camera = Engine.Camera.EventScroll;
+            int left = (camera.X.Floor() & ~31) - 32, top = camera.Y.Floor() - 32;
+            foreach (var row in rows.EnumerateArray())
+            {
+                if (row.ValueKind != JsonValueKind.Object || Field(row, "type") != 1 || Field(row, "id") != 0x19)
+                    continue;
+                int x = Field(row, "x"), y = Field(row, "y");
+                if ((uint)x < 8192 && (uint)y <= ushort.MaxValue &&
+                    (uint)(x - left) < 320 && unchecked((ushort)(y - top)) < 288)
+                    return unchecked((byte)y);
+            }
+        }
+        return unchecked((byte)Origin.Y.Floor());
+    }
+
     private void SelectWeather()
     {
         if (pickupFrame == Engine.FrameCounter) return;
@@ -133,7 +165,11 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
             return;
         if (!initialized)
         {
-            if (Engine.CurrentStage == 2 && !IX2WeatherEffects.AdmitOwner(this)) return;
+            if (Engine.CurrentStage == 2)
+            {
+                if (!IX2WeatherEffects.AdmitOwner(this)) return;
+                transition.SeedRain(InitialRainY());
+            }
             initialized = true;
         }
         // $07:F75D bypasses the candidate and budget during Giga Crush.
@@ -142,7 +178,13 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
             Engine.RNG.NextValue, out byte candidate, out byte region);
         Candidate = candidate;
         Region = region;
+        // The enemy pass submits the page before this small-pool pass.
+        // A failed allocation or a pending request leaves the old page.
+        if (storm?.Target is IX2StormTransfer { SubmittedPage: > 0 and <= 4 } transfer)
+            rainPage = transfer.SubmittedPage;
         transition.Advance(region, candidate, LogicCounter, AcquireStorm, ReleaseStorm);
+        if (MovesAir)
+            rainScroll = unchecked((byte)((Engine.Camera.EventScroll.X.Floor() >> 1) + transition.RainX));
         // $07:F6CE performs this signed test after the owner's visit. A
         // map-only selector has no imported slot lifetime to retire.
         if (CameraEventSlotAddress != 0 && unchecked((short)(player.Origin.X.Floor() - 0x1780)) >= 0)

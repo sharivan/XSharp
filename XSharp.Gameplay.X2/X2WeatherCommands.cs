@@ -11,6 +11,15 @@ internal sealed partial class X2WeatherTransition
     [XSharp.Serialization.NamedSnapshotOnly] private byte brightness, interval;
     [field: XSharp.Serialization.NamedSnapshotOnly] internal bool LightningBlocked { get; private set; }
 
+    // BG3 shares the owner's two coordinate words. $07:FACC clears
+    // only the horizontal word on entry. The previous vertical byte
+    // survives a direct bridge and is zero after the low sky program.
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte RainX { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte RainY { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte RainPalette { get; private set; }
+
+    internal void SeedRain(byte y) => RainY = y;
+
     internal ushort RefreshBudget => refresh;
     internal byte[] Pending
     {
@@ -106,6 +115,7 @@ internal sealed partial class X2WeatherTransition
                     break;
                 case 2:
                     published = 0;
+                    RainY = 0;
                     RowTimer = 3;
                     Transition = 12;
                     break;
@@ -118,6 +128,7 @@ internal sealed partial class X2WeatherTransition
                     break;
                 case 8:
                     published = 3;
+                    RainX = 0;
                     LightningBlocked = true;
                     Transition = acquireTransfer?.Invoke() == true ? (byte)1 : (byte)0;
                     if (Transition == 0) Hold = 0;
@@ -177,6 +188,11 @@ internal sealed partial class X2WeatherTransition
             }
         }
         if (Phase == 4 && Hold != 0) Hold--;
+        if (Action == 8)
+        {
+            RainX = unchecked((byte)(RainX + 1));
+            RainY = unchecked((byte)(RainY - 1));
+        }
         if (Action is 2 or 10)
         {
             RowTimer = RowTimer == 1 ? (ushort)5 : unchecked((ushort)(RowTimer - 1));
@@ -190,6 +206,7 @@ internal sealed partial class X2WeatherTransition
     {
         if (--interval != 0) return false;
         interval = 2;
+        if (Action == 8) RainPalette = brightness;
         if (brightness == (entering ? 15 : 0)) return true;
         brightness = (byte)(brightness + (entering ? 1 : -1));
         return false;

@@ -7,13 +7,24 @@ public enum SnesColorLayer
     Bg1, Bg2, Bg3, Bg4, ObjectLow, ObjectHigh, Backdrop
 }
 
-/// <summary>Two native windows and fixed-color math, independently of devices.
-/// Inputs are rendered main-screen pixels with a transparent sub screen, as
-/// used by X2 Giga Crush. General opaque-subscreen blending is a separate path.</summary>
+/// <summary>Native windows and color math for one main-screen pass.
+/// With no secondary image the second operand uses the fixed color.</summary>
 public sealed class SnesWindowColorFrame
 {
     private readonly byte[] one = new byte[448], two = new byte[448];
     private int[] previousSourceRow = [];
+    private ReadOnlyMemory<int> subscreen;
+
+    /// <summary>Supply the already resolved 256 by 224 secondary pixels
+    /// for this configuration. Transparent pixels fall back to COLDATA.
+    /// The caller owns this memory until the last pass of the frame.</summary>
+    public void SetSubscreen(ReadOnlyMemory<int> pixels)
+    {
+        if (pixels.Length != 256 * 224)
+            throw new ArgumentException("A complete native secondary frame is required.", nameof(pixels));
+        subscreen = pixels;
+    }
+
     /// <summary>Optional precache for scaled nearest-neighbor targets. Repeated
     /// source rows can reuse their completed transform without per-frame allocation.</summary>
     public void Prepare(int width)
@@ -79,6 +90,7 @@ public sealed class SnesWindowColorFrame
             throw new ArgumentException("Two complete native window rows are required.");
         windowOne[..448].CopyTo(one);
         windowTwo[..448].CopyTo(two);
+        subscreen = default;
         MainScreen = mainScreen;
         MainWindow = mainWindow;
         Select12 = select12;
@@ -144,20 +156,25 @@ public sealed class SnesWindowColorFrame
         bool mathEnabled = (MathEnable & (1 << source)) != 0 && layer != SnesColorLayer.ObjectLow;
         bool subtract = (MathEnable & 128) != 0;
         int offsetX = (viewWidth - 256) / 2, offsetY = (viewHeight - 224) / 2;
-        int previousNativeRow = -1;
+        ReadOnlySpan<int> secondary = mathEnabled && (MathSelect & 2) != 0 ? subscreen.Span : default;
+        int previousNativeRow = int.MinValue;
         for (int y = 0; y < height; y++)
         {
-            int row = System.Math.Clamp((int) ((long) y * viewHeight / height) - offsetY, 0, 223) * 2;
+            int nativeY = (int) ((long) y * viewHeight / height) - offsetY;
+            int row = System.Math.Clamp(nativeY, 0, 223) * 2;
+            // Window bounds extend to the viewport margins. A secondary
+            // image does not, including the cached rows above and below it.
+            bool hasSecondary = !secondary.IsEmpty && (uint)nativeY < 224;
             if (previousSourceRow.Length == width)
             {
                 var sourceRow = pixels.Slice(y * width, width);
-                if (row == previousNativeRow && sourceRow.SequenceEqual(previousSourceRow))
+                if (nativeY == previousNativeRow && sourceRow.SequenceEqual(previousSourceRow))
                 {
                     pixels.Slice((y - 1) * width, width).CopyTo(sourceRow);
                     continue;
                 }
                 sourceRow.CopyTo(previousSourceRow);
-                previousNativeRow = row;
+                previousNativeRow = nativeY;
             }
             (int Left, int Right) Bounds(byte left, byte right)
             {
@@ -168,7 +185,7 @@ public sealed class SnesWindowColorFrame
             }
             var firstBounds = Bounds(one[row], one[row + 1]);
             var secondBounds = Bounds(two[row], two[row + 1]);
-            uint lastColor = 0;
+            uint lastColor = 0, lastOperand = 0;
             int lastFlags = -1, lastResult = 0;
             for (int x = 0; x < width; x++)
             {
@@ -187,14 +204,22 @@ public sealed class SnesWindowColorFrame
                 bool main = Region(MathSelect >> 6, insideColor);
                 bool math = mathEnabled && Region(MathSelect >> 4, insideColor);
                 int flags = (main ? 1 : 0) | (math ? 2 : 0);
-                if (color == lastColor && flags == lastFlags)
+                uint operand = 0;
+                if (math && hasSecondary)
+                {
+                    int nativeX = (int) ((long) x * viewWidth / width) - offsetX;
+                    if ((uint)nativeX < 256)
+                        operand = unchecked((uint)secondary[nativeY * 256 + nativeX]);
+                }
+                if (color == lastColor && flags == lastFlags && operand == lastOperand)
                 {
                     pixels[at] = lastResult;
                     continue;
                 }
                 // A transparent sub screen uses fixed color and suppresses half
                 // math when CGWSEL selects the sub screen (bsnes screen.cpp).
-                bool half = main && (MathEnable & 64) != 0 && (MathSelect & 2) == 0;
+                bool opaque = operand >> 24 != 0;
+                bool half = main && (MathEnable & 64) != 0 && ((MathSelect & 2) == 0 || opaque);
                 int Channel(int shift, int fixedColor)
                 {
                     int value = (int) (color >> shift & 255);
@@ -204,12 +229,14 @@ public sealed class SnesWindowColorFrame
                         value = 0;
                     if (!math)
                         return value;
+                    if (opaque) fixedColor = (int) (operand >> (shift + 3) & 31);
                     int five = value >> 3;
                     int result = subtract ? System.Math.Max(0, five - fixedColor) : five + fixedColor;
                     result = half ? result >> 1 : System.Math.Min(31, result);
                     return result << 3 | result >> 2;
                 }
                 pixels[at] = unchecked((int) ((uint) (alpha << 24) | (uint) Channel(16, Red) << 16 | (uint) Channel(8, Green) << 8 | (uint) Channel(0, Blue)));
+                lastOperand = operand;
                 lastColor = color;
                 lastFlags = flags;
                 lastResult = pixels[at];
