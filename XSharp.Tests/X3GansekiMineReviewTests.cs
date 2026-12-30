@@ -299,6 +299,25 @@ public partial class CommonEnemyIntegrationTests
         Assert.Single(engine.Entities.OfType<X3MovieShake>());
     }
 
+    [Theory]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    public void GansekiMineReflectsVisitingBustersAndStillBreaksOnAPunch(OriginalGame game)
+    {
+        Floor();
+        var mine = PlaceGansekiMine(1);
+        for (byte column = 0; column <= 3; column++)
+        {
+            var buster = new VisitingBuster(game, column) { Alive = true };
+            Assert.Equal((FixedSingle) 0, mine.ResolvePersistentWeaponDamage(buster, 4));
+            buster.Hurt(mine, 4);
+            Assert.True(buster.Reflected);
+            Assert.Equal((FixedSingle) 5, mine.Health);
+        }
+        new GansekiMineAttack(OriginalGame.X3, 25) { Alive = true }.Hurt(mine, 1);
+        Assert.True(mine.Health <= 0);
+    }
+
     [Fact]
     public void GansekiMineReflectsOnlyTheHighBitResponsesInReceiver0C()
     {

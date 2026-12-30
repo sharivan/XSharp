@@ -324,7 +324,9 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
             25 or 26 or 34 or 35 or 36 => 16,
             _ => 0x80
         }
-        : -1;
+        // $06:E9D1 reflects every buster strength. A visiting player's
+        // index belongs to its own game, not the X3 ride armor columns.
+        : attacker is IBusterAttack ? 0x80 : -1;
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         damage > 0 && ReceiverResponse(attacker) is >= 0 and var response
