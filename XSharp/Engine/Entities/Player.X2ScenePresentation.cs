@@ -21,6 +21,9 @@ public partial class Player
         {
             if (MountedVehicle is IX2PilotPresentation vehicle && vehicle.GetPilotPose(this) is { } pilot)
                 return new X2SceneImage(pilot.Image, pilot.Ticks, pilot.Rebind);
+            if (sceneInputOwner?.Target is { Alive: true, MarkedToRemove: false } and IX2PilotPresentation rider &&
+                rider.GetPilotPose(this) is { } scripted)
+                return new X2SceneImage(scripted.Image, scripted.Ticks, scripted.Rebind);
             X2SceneImage? selected = null;
             if (InputLocked)
                 foreach (var entity in Engine.Entities)

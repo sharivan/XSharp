@@ -13,7 +13,7 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Fact]
-    public void IntroBikeUsesEquippedPartsOnlyForTheMountedImages()
+    public void IntroBikeKeepsEquippedPartsThroughTheJumpAndReady()
     {
         using var graphics = new StageGraphics(engine);
         var (player, driver) = PrepareIntroRide(0);
@@ -40,12 +40,27 @@ public partial class CommonEnemyIntegrationTests
             engine.Camera.PostThink();
             AdvanceIntroActors();
             int image = scene.Pose;
-            if (image is not (104 or 105 or 106 or 23) || !seen.Add(image)) continue;
+            if (image is not (104 or 105 or 106 or 23 or 24 or 25 or 0) || !seen.Add(image)) continue;
 
-            if (image == 23)
+            if (image is 23 or 24 or 25 or 0)
             {
-                Assert.Equal(new PlayerPoseOverlay(X2IntroBike.RiderSheet, 3), poses.GetPlayerPose(player));
-                break;
+                int offset = image == 0 ? 3 : image - 23;
+                engine.EquipArmor(ArmorLoadout.FromParts(ArmorParts.None, OriginalGame.X2));
+                Assert.Equal(new PlayerPoseOverlay(X2IntroBike.RiderSheet, 3 + offset), poses.GetPlayerPose(player));
+                if (typeof(X2IntroBike).Assembly.GetManifestResourceInfo("Objects/X2/IntroXArmor.bin") == null)
+                    continue;
+
+                for (int bits = 1; bits < 16; bits++)
+                {
+                    engine.EquipArmor(ArmorLoadout.FromParts((ArmorParts)bits, OriginalGame.X2));
+                    var pose = Assert.IsType<PlayerPoseOverlay>(poses.GetPlayerPose(player));
+                    Assert.Equal((bits & 1) != 0 ? X2IntroBike.ArmorSheet : X2IntroBike.RiderSheet, pose.Sheet);
+                    Assert.Equal((bits & 1) != 0 ? offset : 3 + offset, pose.Base);
+                    Assert.Equal((bits & 4) != 0 ? 4 + offset : (int?)null, pose.Arms);
+                    Assert.Equal((bits & 8) != 0 ? 8 + offset : (int?)null, pose.Legs);
+                    Assert.Equal((bits & 2) != 0 ? 12 + offset : (int?)null, pose.Body);
+                }
+                continue;
             }
             if (typeof(RideChaserPilot).Assembly.GetManifestResourceInfo("Objects/X2/RideChaserPilot.bin") == null)
             {
@@ -61,6 +76,6 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal(expected, poses.GetPlayerPose(player));
             }
         }
-        Assert.Equal(new[] { 23, 104, 105, 106 }, seen.Order().ToArray());
+        Assert.Equal(new[] { 0, 23, 24, 25, 104, 105, 106 }, seen.Order().ToArray());
     }
 }

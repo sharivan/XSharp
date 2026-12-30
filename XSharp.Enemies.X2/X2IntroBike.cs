@@ -16,6 +16,7 @@ namespace XSharp.Enemies.X2;
 internal sealed class X2IntroBike : Sprite
 {
     internal const string RiderSheet = "X2.IntroXRide";
+    internal const string ArmorSheet = "X2.IntroXArmor";
     internal const string BikeSheet = "X2.IntroXBike";
     internal const string PartnerSheet = "X2.IntroGreenBike";
     private const string TrafficSheet = "X2.IntroFlyby";
@@ -45,6 +46,8 @@ internal sealed class X2IntroBike : Sprite
         // The rider cells face left in the bank, but are drawn by Player
         // (default right), independently of the left-facing bike sprite.
         Engine.PrecacheObjectBank("Objects/X2/IntroXRide.bin", [RiderSheet], 0, 7, 0, 64, 64, 1, 96, fallback,
+            mirrorHorizontally: true);
+        Engine.PrecacheObjectBank("Objects/X2/IntroXArmor.bin", [ArmorSheet], 0, 16, 0, 64, 64, 1, 96, fallback,
             mirrorHorizontally: true);
         Engine.PrecacheObjectBank("Objects/X2/IntroXBike.bin", [BikeSheet], 156, 14, 0, 0, 64, 1, 96, fallback);
         Engine.PrecacheObjectBank("Objects/X2/IntroGreenBike.bin", [PartnerSheet], 54, 14, 0, 0, 64, 1, 96, fallback);
@@ -109,6 +112,9 @@ internal sealed class X2IntroBike : Sprite
     {
         base.OnPostSpawn();
         Advance(true);
+        // The first small-object pass selects +$12 after insertion.
+        // $00:D88C submits X before the hull ($04) and partner ($08).
+        if (queue != 0) RefreshObjectOrder();
     }
 
     protected override void OnThink()
