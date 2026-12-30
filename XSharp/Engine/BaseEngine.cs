@@ -2294,17 +2294,33 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         bool x3 = Player != null && PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3;
         if (!x3RecoveryReleased)
             x3LateWeaponPass = x3 && HasLateWeaponPass();
+        bool lateChain = false;
+        SnesObjectPoolController chainPool = null;
         // Leave space for the X3 item and type-2 passes between explicit
         // controller priorities. Equal priorities retain their stable order.
         long Priority(Entity entity)
         {
             int priority = entity.ControllerPriority;
+            if (lateChain)
+            {
+                // $00:CEF1 runs $10D8 and $0B48 in address order after
+                // enemy records (100..123), before small effects (200..239).
+                if (IsPlayerWeapon(entity))
+                    return 19L * 125 + (chainPool != null && chainPool.Pool.TryGetOwnedSlot(entity.Index, out var slot)
+                        ? (slot.Address - 0x10D8) / 64 : 9);
+                if (entity is X2StrikeChainSegment segment)
+                    return 19L * 126 + (segment.NativeSlot.Address == 0 ? 12 : (segment.NativeSlot.Address - 0x0B48) / 32);
+            }
             if (priority != 0) return 19L * priority;
             // X2 00:D05E and X3 00:DB5D visit the 16 type-2 slots after ordinary actors.
             // A reused low slot must run before a surviving higher slot,
             // even with a player profile from another game.
             if (entity.CameraEventSlotAddress is >= 0x1D18 and < 0x1E18)
-                return 3 + ((entity.CameraEventSlotAddress - 0x1D18) >> 4);
+            {
+                // $00:CF46 follows both the late pass and $00:D008 in X2.
+                long pass = CurrentGame == XSharp.Engine.Content.OriginalGame.X2 ? 19L * 250 : 3;
+                return pass + ((entity.CameraEventSlotAddress - 0x1D18) >> 4);
+            }
             if (!x3) return 0;
             // $00:D9BE..D9C8 scans $1518 between the earlier enemy
             // projectiles and the ordinary body pass, in slot order.
@@ -2354,8 +2370,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             CompleteEntitySpawn(shot);
             shot.PreThink();
         }
+        // X2 $01:9855 and $01:A6DB set $1F35 at hook initialization.
+        // Admission above includes the new tip on the firing update.
+        lateChain = PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X2 &&
+            aliveEntities.Any(entity => entity is X2StrikeChainWeapon { Alive: true, MarkedToRemove: false } &&
+                IsPlayerWeapon(entity));
+        if (lateChain && UseOriginalObjectSlots)
+            chainPool = SnesObjectPoolController.FindX2PlayerWeapons(this);
         foreach (var entity in aliveEntities)
-            if (!x3LateWeaponPass && CanUpdateGameplayEntity(entity) && IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+            if (!x3LateWeaponPass && !lateChain && CanUpdateGameplayEntity(entity) && IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
             {
                 entity.DoFrame();
                 if (UpdatePlayerPhysicsBeforeActors)
@@ -2365,7 +2388,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
             }
         var remaining = earlyMotion ? aliveEntities.Where(entity => !entity.UpdateBeforePlayerMotion) : aliveEntities;
-        DispatchRemainingActors(remaining.OrderBy(Priority), initialFreeze, spritesFrozen);
+        DispatchRemainingActors(remaining.OrderBy(Priority), initialFreeze, spritesFrozen, lateChain);
     }
 
     /// <summary>Optional content phase after the camera has consumed completed actor motion.</summary>

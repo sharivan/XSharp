@@ -127,6 +127,25 @@ class X2Bank01Special(unittest.TestCase):
                 self.assertEqual((p.byte(0xA4), p.byte(0xE9), p.byte(0xEA)), (16, int(not charged), int(charged)))
                 self.assertEqual(0x8549 in p.trace, not charged)
 
+    def test_chain_defers_the_weapon_and_link_pools_while_the_wheel_stays_early(self):
+        weapons = [0xD0A0, 0xD0F0, 0xD107]
+        actors = [0xD15A, 0xCFA1, 0xD1C1, 0xCEF1]
+        tail = [0xCF10, 0xD008, 0xD05E]
+        passes = set(weapons + actors + tail)
+        for command in (0x0C, 0x15, 0x0A, 0x13):
+            chain = command in (0x0C, 0x15)
+            p = projectile(self.image, command)
+            # Omit camera motion but retain the small and type-2 passes.
+            p.put(0x1F2B, 1)
+            for visit in range(2):
+                for field in (0xE9, 0xEA, 0xA4, 0x1F38):
+                    p.put(field, 0)
+                p.run(0xCEAB, stop={0xCF49}, limit=7000)
+                self.assertEqual(p.byte(0x1F35), 255 if chain else 0)
+                early = weapons if visit == 0 or not chain else []
+                late = weapons if chain else []
+                self.assertEqual([pc for pc in p.trace if pc in passes], early + actors + late + tail)
+
     def test_9858_and_a6de_late_scheduler_gate_can_admit_two_passes(self):
         for charged in (False, True):
             for gate in (0, 255):

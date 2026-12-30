@@ -215,11 +215,17 @@ public sealed partial class SnesObjectPoolController : Entity
         return null;
     }
 
-    internal static SnesObjectPoolController FindX3PlayerWeapons(BaseEngine engine)
+    internal static SnesObjectPoolController FindX2PlayerWeapons(BaseEngine engine) =>
+        FindPlayerWeapons(engine, OriginalGame.X2);
+
+    internal static SnesObjectPoolController FindX3PlayerWeapons(BaseEngine engine) =>
+        FindPlayerWeapons(engine, OriginalGame.X3);
+
+    private static SnesObjectPoolController FindPlayerWeapons(BaseEngine engine, OriginalGame game)
     {
         for (var e = engine.Entities.FirstEntity; e != null; e = e.next)
-            if (e is SnesObjectPoolController { addressSpace: OriginalGame.X3,
-                StartAddress: 0x10D8, SlotSize: 64, Capacity: 9 } slots)
+            if (e is SnesObjectPoolController { StartAddress: 0x10D8, SlotSize: 64, Capacity: 9 } slots &&
+                slots.addressSpace == game)
                 return slots;
         return null;
     }
@@ -312,11 +318,8 @@ public sealed partial class SnesObjectPoolController : Entity
             Engine.Player == null || shot.Shooter != Engine.Player ||
             shot is not INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 })
             return null;
-        for (var e = Engine.Entities.FirstEntity; e != null; e = e.next)
-            if (e is SnesObjectPoolController { addressSpace: OriginalGame.X2,
-                StartAddress: 0x10D8, SlotSize: 64, Capacity: 9 } slots && slots.Pool.TryGetOwnedSlot(shot.Index, out _))
-                return slots;
-        return null;
+        var slots = FindX2PlayerWeapons(Engine);
+        return slots != null && slots.Pool.TryGetOwnedSlot(shot.Index, out _) ? slots : null;
     }
 
     public static Vector? X2BusterSlotVelocity(Weapons.Weapon shot) => X2PlayerWeaponOwner(shot)?.RetainedVelocity(shot);

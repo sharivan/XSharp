@@ -174,6 +174,47 @@ class SolarChainTests(unittest.TestCase):
                             q.run(0x08D865, limit=500)
                             self.assertEqual(bool(q.p & C), not beyond, (left, charged, dx, dy))
 
+    def test_late_pass_with_the_falling_gun_against_a_seeker_and_its_source(self):
+        base = stage(self.image)
+        event = solar(self.image)[0]
+        for left in (False, True):
+            initial = launch(base, event, left, 0)
+            for charged in (False, True):
+                p = fork(initial)
+                p.put(PLAYER + 8, 888, 2)
+                writes, releases, debits, drops = [], [], [], []
+                tips = []
+                energy = 0xDB80
+                for age in range(1, 25):
+                    if age == 3:
+                        _fire(p, self.image, charged, left)
+                    turn = _scan(p, 212 + age, age)
+                    writes.extend((age, h.receiver, h.hp) for h in turn.hits)
+                    if turn.drops:
+                        drops.append(age)
+                    if not p.byte(BODY + 62):
+                        releases.append(age)
+                    if age < 3:
+                        continue
+                    if energy != turn.energy:
+                        debits.append((age, energy - turn.energy))
+                        energy = turn.energy
+                    if p.byte(WEAPON):
+                        self.assertEqual(turn.y, 880)
+                        tips.append((turn.x - 904) * (-1 if left else 1))
+                if charged:
+                    expected = [(10, SHOT, 2), (11, SHOT, 1)]
+                    expected += [(age, BODY, 27 - age) for age in range(19, 25)]
+                    self.assertEqual(tips, [39] * 12 + list(range(33, -22, -6)))
+                else:
+                    expected = [(8, SHOT, 2), (13, BODY, 8)]
+                    self.assertEqual(tips, [39, 39, 39, 35, 31, 31, 27, 23, 19, 15, 15])
+                self.assertEqual(writes, expected)
+                self.assertEqual(releases, list(range(12 if charged else 9, 20)))
+                self.assertEqual(debits, [(age, 16 if charged else 128) for age, _, _ in expected])
+                self.assertEqual(drops, [11] if charged else [])
+                self.assertEqual(p.byte(BODY + 39) & 127, 2 if charged else 3)
+
     def test_one_charge_two_late_item_requests_and_the_overwritten_selector(self):
         samples, visits = cases(self.image)
         launch = visits[3]

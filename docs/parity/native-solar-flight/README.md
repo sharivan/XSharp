@@ -43,17 +43,13 @@ rightward case, including the first pixel outside each limit.
 For a charged Strike Chain launched on visit 3, the first pass through
 `$00:D0F0` sets `$1F35` to `$FF`. The CPU reaches that dispatcher again
 after the items on the same visit. Visits 4–37 keep the late pass. The
-managed control uses this order explicitly, a fixed standing gun, a clear
+managed control uses this order explicitly, a fixed gun at offset (0,+6), a clear
 path and the body's ordinary contact callback. One tip hits two seekers
 twice each. The second inherits fractions 160 and 24 from the first.
 The lethal hit on 24 allows a body hit on the same visit. Twelve contacts
 consume eleven debits. [Item requests](../native-solar-chain/README.md)
 occur on 19 and 37. This isolates the receivers and chain state machine.
-Automatic dispatch of the player weapon pool and the complete scene still
-require separate checks.
-
-The table below preserves the earlier generic host measurements. It
-predates both reserved controllers.
+The next trial checks automatic dispatch with a different gun pose.
 
 ## Weapon edges on the plant
 
@@ -71,7 +67,46 @@ pixels along each axis. The [host test](../../../XSharp.Tests/X2SoleSolarWeaponB
 checks all 32 cases through the hook's own overlap predicate. All four
 direction and charge combinations failed before the change.
 
+## Automatic pass with the falling gun
+
+In the [X2 USA dispatcher](../../../tools/parity/test_x2_bank01_special.py),
+`$00:CEAB` tests the weapon gate and `$00:CEF1` reads it again. On the
+first visit, `$01:9855` or `$01:A6DB` sets `$1F35` to `$FF` while preparing
+the hook. This gives the tip an initialization visit and a late visit on
+launch. Subsequent visits use the late pass. Both Spin Wheel variants leave
+the gate clear and advance before enemy projectiles.
+
+The [order tests](../../../XSharp.Tests/X2StrikeChainDispatchTests.cs) check
+these two orders with and without original slot limits. During a chain,
+enemy shots, items and bodies precede the player weapon records at
+`$10D8`. The links at `$0B48` follow the weapons. Small effects and type-2
+camera records then run. A second weapon reusing a lower slot goes first,
+and the last link sees the moved tip on that same visit.
+
+For the [CPU comparison](../../../tools/parity/test_x2_solar_chain.py),
+the seeker is reserved on tick 212. Age 1 is its first visit. At age 3,
+`$08:98CD` prepares the falling shot with pose `$08`. The player stays at
+(968,888) or (840,888) facing the plant at (904,888). The tip starts at
+(943,880) or (865,880). Results for the first 24 visits agree on both sides.
+
+| Hook | Seeker hits | Slot free from | Plant hits | Remaining plant HP | Energy after launch spent on hits |
+| --- | --- | --- | --- | --- | --- |
+| Held normal | 8 | 9 | 13 | 3 | 2 × 128 |
+| Charged | 10, 11 | 12 | 19 through 24 | 2 | 8 × 16 |
+
+The [managed comparison](../../../XSharp.Tests/X2SoleSolarWeaponPassTests.cs)
+admits a prepared hook through the real controller loop. Initially all
+four trials advanced the tip before the receiver could react. They now
+check the tip position, phase, receiver HP changes, slot count and debit
+on each visit. A replacement seeker is reserved on visit 20. The test
+holds the falling player still and permits simultaneous weapon families
+to isolate dispatch. It leaves input, player movement and the complete
+stage encounter for separate tests.
+
 ## Contact and end of flight in the baseline recording
+
+The table below preserves the earlier generic host measurements. It
+predates both reserved controllers.
 
 Paired ages are CPU / XSharp. Age 1 is setup, one tick after reservation.
 The first difference covers all 11 shared fields, including source frame.

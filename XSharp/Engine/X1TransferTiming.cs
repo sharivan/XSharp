@@ -316,7 +316,7 @@ public abstract partial class BaseEngine
 
     private bool dispatchInitialFreeze, dispatchSpritesFrozen;
 
-    private void DispatchRemainingActors(IEnumerable<Entity> actors, bool initialFreeze, bool spritesFrozen)
+    private void DispatchRemainingActors(IEnumerable<Entity> actors, bool initialFreeze, bool spritesFrozen, bool lateChain = false)
     {
         bool CanUpdate(Entity e) => !(FreezingSprites != initialFreeze ? FreezingSprites : spritesFrozen) ||
             e is not Sprite || freezingSpriteExceptions.Contains(e);
@@ -329,7 +329,7 @@ public abstract partial class BaseEngine
                 continue;
             }
             if (!CanUpdateGameplayEntity(entity) || entity == Player || entity == Camera ||
-                (!x3LateWeaponPass && IsPlayerWeapon(entity)) || entity.UpdateAfterCamera || !CanUpdate(entity))
+                (!x3LateWeaponPass && !lateChain && IsPlayerWeapon(entity)) || entity.UpdateAfterCamera || !CanUpdate(entity))
                 continue;
 
             if (timed && entity is IX1MusicTransferClient)
