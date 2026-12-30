@@ -12,6 +12,8 @@ from test_x2_solar_flight import (
     BODY, PLAYER, SHOT, WEAPON, Watch, clear, coordinate, counterfire, fork, launch, point, solar, stage,
 )
 from test_x2_bank01_special import projectile, update
+from test_x2_strike_receivers import _fire, _scan
+from native_probe import C, M, X
 
 
 TRIALS = tuple((age, hp, body, unit) for unit in (0, 1) for age, hp, body in (
@@ -144,6 +146,33 @@ class SolarChainTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = load_game("X2")
+
+    def test_tip_at_c525_in_both_directions(self):
+        base = stage(self.image)
+        event = solar(self.image)[0]
+        for left in (False, True):
+            initial = launch(base, event, left, 0)
+            for charged, radius, shape in ((False, 5, 0xB790), (True, 8, 0xBA17)):
+                p = fork(initial)
+                p.put(PLAYER + 8, 888, 2)
+                for age in range(1, 4):
+                    if age == 3:
+                        _fire(p, self.image, charged, left)
+                    _scan(p, 212 + age, age)
+                self.assertEqual((p.word(BODY + 32), p.word(WEAPON + 32)), (0xC525, shape))
+                self.assertEqual((p.db, p.byte(BODY + 17) & 64), (6, 0 if left else 64))
+                x, y = point(p, BODY)
+                x += 1 if left else -1
+                y -= 3
+                for side in (-1, 1):
+                    for beyond in (0, 1):
+                        for dx, dy in ((side * (11 + radius + beyond), 0), (0, side * (13 + radius + beyond))):
+                            q = fork(p)
+                            q.put(WEAPON + 5, x + dx, 2)
+                            q.put(WEAPON + 8, y + dy, 2)
+                            q.d, q.x, q.p = BODY, WEAPON, (q.p | M) & ~X
+                            q.run(0x08D865, limit=500)
+                            self.assertEqual(bool(q.p & C), not beyond, (left, charged, dx, dy))
 
     def test_one_charge_two_late_item_requests_and_the_overwritten_selector(self):
         samples, visits = cases(self.image)

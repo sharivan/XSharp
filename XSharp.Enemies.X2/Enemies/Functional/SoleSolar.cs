@@ -29,6 +29,10 @@ public sealed partial class SoleSolar : ContentEnemy, IPlayerSolidContactSource
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         X2CommonDamage.ClassThreeDamage(attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
+    // $06:C525 is also the platform descriptor read by $07:B3AE.
+    // The +1 horizontal offset is mirrored by Entity.Hitbox on the right.
+    protected override Box GetHitbox() => new(Vector.NULL_VECTOR, (-10, -16), (12, 10));
+
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override bool OwnsPlayerCollisionPass => true;

@@ -55,6 +55,22 @@ require separate checks.
 The table below preserves the earlier generic host measurements. It
 predates both reserved controllers.
 
+## Weapon edges on the plant
+
+The body points at `$06:C525`. Its center is (+1,−3) facing left
+and (−1,−3) facing right. Horizontal and vertical radii are 11 and 13.
+The earlier art box in the right-facing case reached X 913 and Y 894
+at (904,888). The native box reaches X 914 and Y 898. Its top is Y 872.
+The standing support check already used these numbers. The body now
+exposes the same edges to player weapons.
+
+The [CPU trial](../../../tools/parity/test_x2_solar_chain.py) initializes
+both hooks through the falling attack. It replays `$08:D865` with the
+active plant and hook descriptors at the last included and first excluded
+pixels along each axis. The [host test](../../../XSharp.Tests/X2SoleSolarWeaponBoundsTests.cs)
+checks all 32 cases through the hook's own overlap predicate. All four
+direction and charge combinations failed before the change.
+
 ## Contact and end of flight in the baseline recording
 
 Paired ages are CPU / XSharp. Age 1 is setup, one tick after reservation.
