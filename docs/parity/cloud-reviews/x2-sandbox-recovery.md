@@ -81,6 +81,39 @@ The [developer console guide](../../developer-console.md#engine-diagnostics)
 describes local files, rotation and the fallback if the log cannot be opened.
 No sound output or crash-dump publication is needed to exercise these paths.
 
+## Relocking the X2 Intro camera
+
+This is a separate sandbox reproduction found while checking B161.
+It has no matching user dump. Start X2 Intro at checkpoint 1 and turn
+on `camera_unlocked`. At the factory, the first room limit raises the
+maximum scroll Y from 512 to 784. A later request changes only the top
+and right edges. Turn the limits back on with X at (5915, 911) and the
+camera at (5787, 802).
+
+* With both triggers, the new range is 768 through 784. The viewport
+  overshoots by 18 pixels. Restoring the old range sent the camera to
+  512 and killed X on the next update. The [controller](../../../XSharp/Engine/Entities/NativeCameraBoundsController.cs)
+  can now adopt the pending room before the player step when the free
+  camera was active and only that room contains X. The same handoff
+  initializes follow if the sandbox loaded with the constraints off.
+  The two runs from the checkpoint retained 14 HP and continued walking.
+* Moving X manually past the first trigger leaves the former world
+  bottom at 736, above the requested top at 768. The old code passed
+  an empty height to `NativeCameraBoundsControl.Request`. A top-only
+  request now keeps the top and expands that stale bottom to 992. The
+  warning records all three values. Repeating the request uses the
+  corrected edge and emits no duplicate. At scroll Y 768 the viewport
+  contains X. A valid range produces no warning.
+
+The [automated cases](../../../XSharp.Tests/CameraConstraintObserverTests.cs)
+supply the requests, positions and initial limits directly. They check
+both startup states, repeated requests, warnings, ordinary follow and
+players outside the destination. The walks and manual relocations were
+separate packaged-level checks. The change preserves the independent
+horizontal destination, complete rectangle validation and door tests.
+The sandbox toggle is a debugging feature. The correction does not
+establish an original-game route past the first trigger.
+
 ## Windows follow-up
 
 Run the DX11 sandbox with output muted from channel creation. Check the
