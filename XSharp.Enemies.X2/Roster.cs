@@ -52,6 +52,13 @@ public static class X2EnemyRoster
                 throw new InvalidDataException("Enemy registered against another original game.");
             OriginalObjectFactory create = (engine, subtype, origin) =>
             {
+                // $29:8000 redispatches the existing sword placement on
+                // the return visit. The level still contains event $08.
+                if (definition.Art.EventId == 0x08 && subtype == 0 && engine.X2FinalStage)
+                {
+                    engine.Content.TryCreate(OriginalGame.X2, 0x68, engine, subtype, origin, out var encounter);
+                    return encounter;
+                }
                 if (definition.Art.EventId == 0x2F && subtype == 1) return null;
                 // Prepare the optional dispatcher during level load, even in
                 // rooms without Aclanda, Scriver or Slidame.

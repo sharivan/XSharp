@@ -200,6 +200,31 @@ class X2Bank29Fortress(unittest.TestCase):
         self.assertEqual(meter, [(857 + i * 2, 129 + i) for i in range(32)])
         self.assertEqual((t, p.byte(d + 2), p.byte(d + 3)), (929, 4, 0))
 
+    def test_first_choice_to_next_idle_visits_with_sealed_walls(self):
+        for _, state, _, _ in fortress_scene(self.image, 0, 921):
+            pass
+        d = FIRST
+        for dx, dy, choice, end, x, fraction, velocity, pose in (
+                (-20, -1, 6, 975, 3642, 248, -2072, 18),
+                (-65, 0, 2, 971, 3760, 0, -4224, 9),
+                (-127, 0, 4, 1023, 3760, 0, -4224, 8),
+                (-23, 50, 8, 983, 3760, 0, -4224, 29),
+                (-90, 40, 8, 1021, 3700, 240, -1568, 29)):
+            with self.subTest(dx=dx, dy=dy):
+                p = deepcopy(state)
+                p.put(0x09DD, 3760 + dx, 2)
+                p.put(0x09E0, 441 - dy, 2)
+                p.put(0x0A62, 255)  # Probe the rush without moving X into custody.
+                for t in range(922, end + 1):
+                    fortress_tick(p, t)
+                    if t == 928:
+                        self.assertEqual(p.byte(d + 0x33), 1)
+                    if 929 <= t < end:
+                        self.assertEqual(p.byte(d + 2), choice)
+                self.assertEqual((p.byte(d + 2), p.word(d + 5), p.byte(d + 4), p.word(d + 8),
+                                  p.word(d + 0x1A), p.byte(d + 0x17) & 127),
+                                 (0, x, fraction, 441, velocity & 65535, pose))
+
     def test_idle_countdown_alignment_and_low_byte_distance(self):
         d = FIRST
         for dy, dx, expected in (

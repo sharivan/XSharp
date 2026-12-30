@@ -17,6 +17,21 @@ public abstract partial class BaseEngine
                 ? start.LowRam.Span[0x1FAE] == 4
                 : GameManager?.Context is CampaignContext { NativeStageVariant: 4 }));
 
+    // $29:BBBB tests the sign bits of all three inventory bytes.
+    public bool X2RecoveredZero
+    {
+        get
+        {
+            if (CurrentGame != OriginalGame.X2) return false;
+            if (Demo.ImportedStart is { Game: OriginalGame.X2 } start)
+            {
+                var ram = start.LowRam.Span;
+                return (ram[0x1FD6] & ram[0x1FD7] & ram[0x1FD8] & 0x80) != 0;
+            }
+            return GameManager?.Context is CampaignContext { ZeroParts: X2ZeroParts.All };
+        }
+    }
+
     // Override only the dependency of the selected map. Other weapons and
     // the player's actual ammunition remain available to gameplay.
     internal bool HasStageWeapon(string weapon)

@@ -101,6 +101,8 @@ public abstract class X2HunterBody : Boss
             ? ResolveResponse(Receiver, weapon.NativeWeaponIndex)
             : Receiver == 0 ? (byte)0x80 : Receiver == 5 ? (byte)0 : null;
 
+    protected virtual void OnWeaponReflected() { }
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (!scanning || IgnoreShots || Exploding) return false;
@@ -112,6 +114,7 @@ public abstract class X2HunterBody : Boss
             {
                 shot.ReflectionSoundGame = SoundGame;
                 shot.Reflect();
+                OnWeaponReflected();
             }
             else NotifyBlockedWeapon(shot);
         }

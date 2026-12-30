@@ -26,6 +26,11 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
     private byte mouth, visible;
     private bool printing;
     private long initializedFrame;
+    private ushort sceneSlot;
+
+    // $00:CF2F visits the scene pool after actors. A recycled low entity
+    // index must not let a speaker consume $1F3F one visit too early.
+    public override int ControllerPriority => sceneSlot == 0 ? base.ControllerPriority : 200 + (sceneSlot - 0x1818) / 32;
     [NotSerializable] private uint[] pixels;
     [NotSerializable] private int[] row;
     public static bool HasPreparedMessage(BaseEngine engine, byte id) =>
@@ -45,8 +50,9 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40);
         if (!pool.Pool.HasFree || !engine.Entities.TryCreate<X2CapsuleDialogueHUD>(out var hud,
             new { InitialMessageId = message, Layer = 0 })) return null;
-        if (!pool.TryReserveUntilDeath(hud.Target, out _))
+        if (!pool.TryReserveUntilDeath(hud.Target, out var slot))
             throw new InvalidOperationException("The checked X2 dialogue slot became unavailable.");
+        hud.Target.sceneSlot = slot.Address;
         hud.Target.Spawn();
         return hud;
     }
