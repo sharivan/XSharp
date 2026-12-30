@@ -18,6 +18,42 @@ public sealed class X3NeonTigerTerrainTests
         }
     }
 
+    [Fact]
+    public void ChargeThroughRecoveryMatchesTheBodyAndDisplayedPaletteOnEveryVisit()
+    {
+        var map = X3BossTerrainFixture.Arena("08");
+        var tiger = new NeonTigerControl((7632, 1408));
+        var room = new NeonTigerInput((7470, 1455), (7424, 1280))
+        {
+            PlayerGrounded = true,
+            Probe = (origin, velocity, flight) => Resolve(origin, velocity, flight, map)
+        };
+        for (int i = 0; i < 3 + 66 + 10 + 50 + 66; i++) tiger.Advance(room);
+        tiger.Advance(room with { Damage = 23 });
+        for (int i = 1; i < 270; i++) tiger.Advance(room); // First idle and traverse, then idle again.
+        Assert.Equal(9, tiger.Health);
+
+        string csv = Path.Combine(NativeLevelAnimationTests.Root, "docs/bosses/review/neon-tiger/charge.csv");
+        int update = 2076;
+        foreach (string line in File.ReadLines(csv).Skip(1))
+        {
+            var row = Array.ConvertAll(line.Split(','), int.Parse);
+            Assert.Equal(update++, row[0]);
+            var result = tiger.Advance(room with { Player = (row[1], row[2]), Random = 2 });
+            Assert.Equal(row[0] == 2155, result.Projectile is { Kind: NeonTigerProjectileKind.GroundClaw });
+            Assert.Equal((row[4], row[5], row[6]), ((int)tiger.Action, tiger.Step, tiger.Pose));
+            Assert.Equal(At(row[7], row[8]), tiger.Origin);
+            Assert.Equal(At(row[9], row[10]), tiger.Velocity);
+            Assert.Equal((row[11], row[12], row[14]), (tiger.ChargeLevel, tiger.Timer, tiger.Receiver));
+            string suffix = row[13] switch { 0 => "", 255 => ".ChargeBlack", int n => $".Charge{n}" };
+            Assert.Equal("X3.NeonTiger" + suffix, NeonTigerPalette.Body(tiger, row[3]));
+        }
+        Assert.Equal(2312, update);
+
+        static Vector At(int x, int y) => new(XSharp.Math.Fixed.FixedSingle.FromSubpixels(x),
+            XSharp.Math.Fixed.FixedSingle.FromSubpixels(y));
+    }
+
     [SourceFact]
     public void ProjectileAndWindupRowsMatchTheStagePaletteTable()
     {

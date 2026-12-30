@@ -131,7 +131,7 @@ public sealed class NeonTiger : Boss
         Visible = Control.Phase >= Phase.Falling &&
             X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         if (Visible) SetCurrentAnimationByName("Body", Control.Pose);
-        PaletteName = NeonTigerPalette.Body(Control, Engine.FrameCounter);
+        PaletteName = NeonTigerPalette.Body(Control, player.X3LogicCounter);
         Animating = false;
         HitResponse = Control.Phase == Phase.Combat ? HitResponse.ACCEPT : HitResponse.IGNORE;
     }

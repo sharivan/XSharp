@@ -53,22 +53,55 @@ initial body row during indexing. The renderer binds the ray palette at
 draw time. Color zero stays transparent.
 
 $13:E3BF looks up +$36 modulo four in the two tables at $06:EC91 and
-$06:EC99 and calls $01:804A for offsets $C0 and $E0. The latter writes
-row 7 after the row 6 upload, including when $0122 supplied two rows.
+$06:EC99. The $C0 and $E0 arguments to $01:804A are CGRAM word offsets.
+They start at OBJ rows 4 and 6. The $0122 upload also contains the next
+row, including the ray colors from $8C:EC28.
 
-| Charge | Row 6 descriptor | Row 6 source | Row 7 descriptor |
+| Charge | Row 4 descriptor | Row 4 source | Row 6 descriptor |
 | --- | --- | --- | --- |
 | 0 | $0122 | $8C:EC08 | $0124 |
 | 1 | $0124 | $8C:EC48 | $0122 |
 | 2 | $0126 | $8C:EC68 | $0122 |
 | 3 | $0128 | $8C:EC88 | $0122 |
 
-At $13:E109, bit 1 of $09CB selects row 6 when set and row 4 when
-clear. Entry resets the charge counter without calling the loader. The
-first ten updates therefore depend on the existing row 6 contents. The
-calls at $13:E106 reload levels 1–3. Level 4 restores row 4 at $13:E10D.
-Recovery ($13:E26A and $13:E26F) and recoil ($13:E369) call the loader
-without calling the alternating-row selector.
+The entry at $13:E0F1 uses the ordinary body colors. The alternating
+selector ($13:E109, $13:E3E8) uses row 6 when bit 1 of $09CB is set and
+row 4 otherwise. Entry resets the counter without loading either row.
+Row 6 is black on the first windup. A completed recovery leaves $0124
+there for the next windup. $13:E106 uploads levels 1–3. At level 4
+$13:E10D selects row 4 without replacing the gold colors of level 3.
+These persist during the dash, ground claw, jump and landing. Recovery
+($13:E26A and $13:E26F) and recoil ($13:E369) reload the rows without
+running the alternating selector. Save the most recent upload separately
+from the current charge counter.
+
+## Low-health charge reference
+
+For X3 USA on BSNESv115+, press Start on updates 636 and 720, select
+stage 08 and checkpoint 2 ($1FAE/$1FAF/$1FB5 = 08/01/02) at the first
+$00:9ABC on update 828, then hold Right from 1120 while X is below
+7470. On the first $13:DE40 visit at 1806, set body +$27 to $89 to
+exercise the low-health branch. The native decision selected a traverse
+and then a charge. No trajectory, attack, pose or color writes were used.
+
+Normal and paused runs at 100% matched on every image from 2070 through
+2340 (271 frames, 256 by 224), on CPU site logs and on WRAM, VRAM, CGRAM,
+OAM and APURAM hashes. Consecutive RGBA SHA-256
+`ec9c2bccc2108a30cfd661842443ae555912394c14156266edbd512554932c57`.
+
+[charge.csv](charge.csv) covers all 236 updates from the decision at 2076
+to the end of recovery at 2311. Read body $0D18 after each update, with
+positions and stored velocities in units of 1/256 pixel and positive Y
+downward. Clock is $09CB. Check +$11 against each body OAM piece on the
+following display update and index that update's CGRAM row. Palette 255
+means black, 0 means the base row and 1–3 mean the three charged rows.
+The uploads begin at 2087, 2097 and 2107. The dash commits at 2117,
+the ground claw fires at 2155 and the jump and landing occur at 2197 and
+2260. The final level-zero upload is at 2310.
+`ChargeThroughRecoveryMatchesTheBodyAndDisplayedPaletteOnEveryVisit`
+replays these body measurements against stage terrain. A separate
+controller test checks a subsequent windup after a snapshot round trip.
+The reference covers one native attack, not a full arena replay.
 
 ## Reproduction
 

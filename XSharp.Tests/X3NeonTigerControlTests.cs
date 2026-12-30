@@ -46,17 +46,25 @@ public class X3NeonTigerControlTests
     }
 
     [Fact]
-    public void ChargePalettePulsesOnlyDuringTheFirstThreeSteps()
+    public void ChargeRecolorsTheBodyBankAndAlternatesWithTheBackupOnlyDuringWindup()
     {
         var tiger = Choose(2, 23);
-        tiger.Advance(Room);
-        string normal = NeonTigerPalette.Body(tiger, 2);
-        for (int level = 1; level <= 4; level++)
+        string normal = NeonTigerPalette.Body(tiger, 0);
+        for (int visit = 0; visit <= 40; ++visit)
         {
-            Run(tiger, 10, Room);
+            tiger.Advance(Room);
+            int level = visit / 10;
             Assert.Equal(level, tiger.ChargeLevel);
-            Assert.Equal(normal, NeonTigerPalette.Body(tiger, 0));
-            Assert.Equal(level == 4 ? normal : $"{normal}.Charge{level}", NeonTigerPalette.Body(tiger, 2));
+            Assert.Equal(visit == 40 ? 4 : 2, tiger.Step);
+            string primary = level == 0 ? normal : $"{normal}.Charge{System.Math.Min(level, 3)}";
+            // $13:E0F1 returns before the selector. At $13:E10D the body
+            // returns to row 4 while the last charge colors are still there.
+            string backup = level == 0 ? $"{normal}.ChargeBlack" : normal;
+            for (int phase = 0; phase < 4; ++phase)
+            {
+                bool alternate = phase >= 2 && visit is > 0 and < 40;
+                Assert.Equal(alternate ? backup : primary, NeonTigerPalette.Body(tiger, phase));
+            }
         }
     }
 
@@ -333,13 +341,38 @@ public class X3NeonTigerControlTests
         tiger.Advance(Room with { Floor = true });
         Assert.Equal(new Vector(204, 280), tiger.Origin);
         Assert.Equal(12, tiger.Script);
-        Run(tiger, 10 + 39, Room);
+        const string normal = "X3.NeonTiger";
+        Run(tiger, 10, Room);
+        for (int tick = 0; tick < 39; ++tick)
+        {
+            int level = System.Math.Min(3, 4 - tick / 10);
+            Assert.Equal($"{normal}.Charge{level}", NeonTigerPalette.Body(tiger, tick));
+            tiger.Advance(Room);
+        }
         Assert.Equal(1, tiger.ChargeLevel);
         Assert.Equal(1, tiger.Receiver);
         tiger.Advance(Room);
         Assert.Equal(0, tiger.ChargeLevel);
         Assert.Equal(0x19, tiger.Receiver);
         Assert.Equal(NeonTigerAction.Idle, tiger.Action);
+        Assert.Equal(normal, NeonTigerPalette.Body(tiger, 2));
+
+        // $13:E26F has now restored row 4 and loaded $0124 into row 6.
+        // A later charge inherits that backup through the next nine visits.
+        tiger = BossSnapshot.Restore(tiger);
+        Run(tiger, 61, Room with { Random = 2 });
+        Assert.Equal(NeonTigerAction.Charge, tiger.Action);
+        tiger.Advance(Room);
+        Assert.Equal(normal, NeonTigerPalette.Body(tiger, 2));
+        for (int visit = 1; visit < 10; ++visit)
+        {
+            tiger.Advance(Room);
+            Assert.Equal(normal + ".Charge1", NeonTigerPalette.Body(tiger, 2));
+            Assert.Equal(normal, NeonTigerPalette.Body(tiger, 1));
+        }
+        tiger.Advance(Room);
+        Assert.Equal(normal, NeonTigerPalette.Body(tiger, 2));
+        Assert.Equal(normal + ".Charge1", NeonTigerPalette.Body(tiger, 1));
     }
 
     [Fact]

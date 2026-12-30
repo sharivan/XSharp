@@ -5,7 +5,7 @@ namespace XSharp.Bosses.X3;
 
 public static class NeonTigerPalette
 {
-    // Slot 5 at $8C:EC28 and the three non-default slot 6 rows selected by $06:EC91.
+    // Slot 5 at $8C:EC28 and the three non-default slot 4 rows selected by $06:EC91.
     private static readonly ushort[][] Rows =
     [
         [0x35D0, 0x739C, 0x669C, 0x5A37, 0x59D4, 0x5110, 0x5BBE, 0x32DC,
@@ -23,14 +23,29 @@ public static class NeonTigerPalette
 
     public static ReadOnlySpan<ushort> Row(int index) => Rows[index];
 
-    // $13:E3E8 reads bit 1 of the global clock only during the wind-up.
-    // $13:E10D restores slot 4 at level 4. Cooling only changes the stored rows.
-    public static string Body(NeonTigerControl body, long tick) =>
-        body.Action == NeonTigerAction.Charge && body.Step == 2 && body.ChargeLevel is > 0 and < 4 && (tick & 2) != 0
-            ? Names[body.ChargeLevel] : NeonTiger.Sheet;
+    private const string EmptyBackup = NeonTiger.Sheet + ".ChargeBlack";
+
+    public static string Body(NeonTigerControl body, long tick)
+    {
+        // $13:E3E8 changes the OBJ selector, independently of the row uploads.
+        // The entry at $13:E0F1 and the dash at $13:E10D both use row 4.
+        if (body.Action == NeonTigerAction.Charge && body.Step == 2 &&
+            (body.ChargeLevel != 0 || body.Timer != 10) && (tick & 2) != 0)
+            return body.LoadedChargeLevel switch
+            {
+                null => EmptyBackup,
+                0 => Names[1],
+                _ => NeonTiger.Sheet
+            };
+
+        return body.LoadedChargeLevel is int level and > 0 ? Names[level] : NeonTiger.Sheet;
+    }
 
     internal static void Precache(BaseEngine engine)
     {
+        var black = new Color[16];
+        Array.Fill(black, new Color(0, 0, 0, 255), 1, 15);
+        engine.PrecachePalette(EmptyBackup, black);
         for (int index = 0; index < Rows.Length; index++)
         {
             var colors = new Color[16];

@@ -60,6 +60,10 @@ public sealed class NeonTigerControl
     public int Invulnerability { get; private set; }
     public int Timer { get; private set; }
     public int ChargeLevel { get; private set; }
+    // $13:E3BF writes two palette rows. Neither entering charge nor
+    // reaching level four calls it. The first wind-up has no backup yet.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal int? LoadedChargeLevel { get; private set; }
     public int Leg { get; private set; }
     public int LegStep { get; private set; }
     public int Script { get; private set; }
@@ -469,6 +473,7 @@ public sealed class NeonTigerControl
             case 2 when --Timer == 0:
                 if (++ChargeLevel != 4)
                 {
+                    LoadedChargeLevel = ChargeLevel;
                     Timer = 10;
                     break;
                 }
@@ -549,7 +554,8 @@ public sealed class NeonTigerControl
                 Select(0);
                 break;
             case 24 when --Timer == 0:
-                if (--ChargeLevel != 0)
+                LoadedChargeLevel = --ChargeLevel;
+                if (ChargeLevel != 0)
                     Timer = 10;
                 else
                 {
@@ -571,10 +577,13 @@ public sealed class NeonTigerControl
             Step = 4;
             return;
         }
-        if (ChargeLevel > 0 && --Timer == 0)
+        // $13:E35B reloads the default rows even at zero charge.
+        if (ChargeLevel == 0)
+            LoadedChargeLevel = 0;
+        else if (--Timer == 0)
         {
             Timer = 10;
-            ChargeLevel--;
+            LoadedChargeLevel = --ChargeLevel;
         }
         var hit = Move(input, gravity: true);
         if (hit.Wall)
