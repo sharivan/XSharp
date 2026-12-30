@@ -672,20 +672,27 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
     protected virtual bool KeepVelocityOnDefeat => false;
 
+    // A room-specific destruction controller may own both the freeze
+    // callback and the point at which the battle track starts fading.
+    protected virtual bool ControlsDefeatEffects => false;
+
     public void Die()
     {
         Invincible = true;
         if (!KeepVelocityOnDefeat)
             Velocity = Vector.NULL_VECTOR;
-        if (IsX1Maverick || UseX1DefeatSequence)
-            Engine.GetSoundChannelByIndex(3)?.StopStream();
-        else
-            Engine.StopBossBattleOST();
+        if (!ControlsDefeatEffects)
+        {
+            if (IsX1Maverick || UseX1DefeatSequence)
+                Engine.GetSoundChannelByIndex(3)?.StopStream();
+            else
+                Engine.StopBossBattleOST();
+        }
         if (LockPlayerOnDefeat && Engine.Player is { Alive: true } player)
             player.BeginBossDefeatHold(UseX1DefeatSequence, UsesX2Defeat);
         if (UsesX2Defeat)
             PrepareX2Defeat();
-        else if (!UsesX3Defeat)
+        else if (!UsesX3Defeat && !ControlsDefeatEffects)
             Engine.FreezeSprites(60, Explode);
 
         OnDying();

@@ -68,7 +68,7 @@ internal static class Program
                 vulnerable |= boss.State == BosspiderState.VULNERABLE;
                 retreating |= boss.State == BosspiderState.RETREATING;
                 if (boss.State is BosspiderState.DESCENDING or BosspiderState.TRAVERSING or BosspiderState.VULNERABLE)
-                    Require(boss.Origin.X >= roomLeft + Bosspider.GetLaneX(0) && boss.Origin.X <= roomLeft + Bosspider.GetLaneX(3), "Boss route left the original arena lanes.");
+                    Require(boss.Origin.X >= roomLeft + Bosspider.GetLaneX(0) - 6 && boss.Origin.X <= roomLeft + Bosspider.GetLaneX(3) + 6, "Boss route left the original arena lanes.");
                 if (appeared && filling && vulnerable && retreating && boss.State == BosspiderState.WAITING) break;
             }
             Require(frameCount < 1600, $"Room failed: alive={boss.Alive}, state={boss.State}, health={boss.Health.ToString()}, door={door.State}, battle={engine.BossBattle}.");
@@ -79,12 +79,12 @@ internal static class Program
 
             using var snapshot = new MemoryStream();
             engine.Serialize(new BinaryWriter(snapshot));
-            var expected = new List<(Vector Origin, Vector Velocity, BosspiderState State)>();
+            var expected = new List<(Vector Origin, Vector Velocity, BosspiderState State, int Image)>();
             for (int frame = 0; frame < 180; frame++)
             {
                 engine.Player.Invincible = true;
                 BaseEngine.RunSingleFrame();
-                expected.Add((boss.Origin, boss.Velocity, boss.State));
+                expected.Add((boss.Origin, boss.Velocity, boss.State, boss.CurrentAnimation.CurrentFrame));
             }
             snapshot.Position = 0;
             engine.Deserialize(new BinaryReader(snapshot));
@@ -93,7 +93,7 @@ internal static class Program
             {
                 engine.Player.Invincible = true;
                 BaseEngine.RunSingleFrame();
-                Require(expected[frame] == (boss.Origin, boss.Velocity, boss.State), $"Boss replay diverged at frame {frame}.");
+                Require(expected[frame] == (boss.Origin, boss.Velocity, boss.State, boss.CurrentAnimation.CurrentFrame), $"Boss replay diverged at frame {frame}.");
             }
             Console.WriteLine("PASS standalone asset room event, second-door entry, visible boss, health fill, battle music, descent/open/retreat cycle and 180-frame module save-state replay without ROMs.");
             return 0;

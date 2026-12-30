@@ -70,6 +70,8 @@ public abstract partial class Boss
             if (defeatMusic == null || Engine.WaveStreamUtil == null ||
                 Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names is not { } names)
                 return false;
+            if (SoundGame == OriginalGame.X1)
+                return names.Contains("Sigma Boss Battle");
             return SoundGame == OriginalGame.X2 ?
                 names.Contains("Native/X2/Music/1A") || names.Contains("Native/X2/Music/1B") ||
                 names.Contains("Native/X2/Music/2D") || names.Contains("Native/X2/Music/2E") :

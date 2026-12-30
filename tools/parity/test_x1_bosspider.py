@@ -72,6 +72,10 @@ def _reserve(p, slots):
         p.put(s, 0x100, 2)  # Word busy for allocation, low byte inactive for the scan.
 
 
+def _clock(p, slot):
+    return p.byte(slot + 0x17) & 127, p.byte(slot + 0x0F), p.byte(slot + 0x13)
+
+
 def _pair(p, addr):
     return p.word(addr), p.word(addr + 3)
 
@@ -153,6 +157,57 @@ class BosspiderRoute(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = asm.load_game("X1")
+
+    def test_body_and_bridge_command_clocks_on_every_visit(self):
+        p = _room(self.image)
+        for t in range(446):
+            _scan(p, t)
+            if t < 125:
+                continue
+            if 348 <= t < 373:
+                if t <= 356:
+                    expected = (21, 128 if t == 356 else 0, 8 - (t - 348) % 8)
+                elif t < 366:
+                    expected = (17, 0, 366 - t)
+                else:
+                    expected = (18, 0, 376 - t)
+            else:
+                if t <= 141:
+                    tick = t - 125
+                elif t < 190:
+                    tick = t - 142
+                elif t <= 252:
+                    tick = 0
+                elif t < 348:
+                    tick = t - 252
+                else:
+                    tick = min(t, 444) - 372
+                frame = tick // 4 % 4
+                expected = (frame, 128 if frame == 3 else 0, 4 - tick % 4)
+            self.assertEqual(_clock(p, B), expected, t)
+            if 191 <= t < 196 or 373 <= t < 378:
+                image = 12 + t - 191 if t < 196 else 16 - (t - 373)
+                for slot in SMALL[:8]:
+                    self.assertEqual(_clock(p, slot), (image, 128 if t in (195, 377) else 0, 1), t)
+
+    def test_landing_marker_is_read_before_both_walking_periods(self):
+        p = _child_wave(self.image)
+        for t in range(269, 367):
+            _scan(p, t)
+            for slot, landing, period in zip(CHILD[:4], (317, 317, 322, 322), (4, 4, 2, 2)):
+                if t < 270:
+                    continue
+                if t < landing:
+                    self.assertEqual(_clock(p, slot), (4, 128, 16 - (t - 270) % 16), t)
+                    continue
+                step = t - landing
+                if step < 33:
+                    frame = next(image for until, image in ((16, 5), (18, 6), (20, 7), (30, 8),
+                                                            (32, 7), (33, 6)) if step < until)
+                    self.assertEqual(_clock(p, slot)[:2], (frame, 128 if step == 32 else 0), t)
+                else:
+                    cell = (step - 33) // period % 2
+                    self.assertEqual(_clock(p, slot), (5 + cell, 128 * cell, period - (step - 33) % period), t)
 
     def test_real_entrance_preview_and_six_bridge_turns(self):
         _, steps = _path(self.image)
@@ -405,6 +460,8 @@ class BosspiderHit(unittest.TestCase):
             if t >= 900:
                 handoff.append((t, terminal, prior, p.word(P + 2), p.byte(0x1F23),
                                 p.byte(0x1F10), p.byte(0x1F7B)))
+            if t <= 837:
+                self.assertEqual(_clock(p, B), (21, 0, 7), t)
             if not state or state[-1][1] != p.word(B + 1):
                 state.append((t, p.word(B + 1), p.byte(B + 53)))
             self.assertEqual((p.word(0x1F13), p.byte(0x1F17)), (0x101, 1) if t < 390 else (0, 0))

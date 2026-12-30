@@ -812,11 +812,25 @@ public sealed class Dx9SpriteImageTests
             ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
+    // The PNG decoder fixture predates the packed object group used in gameplay.
+    private static readonly Color[] LegacyBosspiderPalette =
+    [
+        Color.Transparent,
+        Color.FromBgra(0xFF2838B0), Color.FromBgra(0xFF287858),
+        Color.FromBgra(0xFF303030), Color.FromBgra(0xFF38B8A0),
+        Color.FromBgra(0xFF5078E0), Color.FromBgra(0xFF686868),
+        Color.FromBgra(0xFF7020B0), Color.FromBgra(0xFF888888),
+        Color.FromBgra(0xFF98C0F8), Color.FromBgra(0xFFA830E0),
+        Color.FromBgra(0xFFB0B0B0), Color.FromBgra(0xFFD080F0),
+        Color.FromBgra(0xFFF02810), Color.FromBgra(0xFFF0F0F0),
+        Color.FromBgra(0xFFF880F8)
+    ];
+
     private static (Assembly Assembly, string Path, Color[] Palette) Asset(bool boss)
     {
         return boss
         ? (typeof(Bosspider).Assembly, "Sprites.Enemies.Bosses.X1.Bosspider.png",
-            (Color[]) typeof(Bosspider).GetField("PALETTE", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!)
+            LegacyBosspiderPalette)
         : (typeof(Scriver).Assembly, "Sprites.Enemies.X2.scriver-native.png", Scriver.SCRIVER_PALETTE);
     }
 

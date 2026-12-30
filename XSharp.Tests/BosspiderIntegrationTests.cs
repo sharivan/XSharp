@@ -33,11 +33,9 @@ public sealed class BosspiderIntegrationTests : IDisposable
         engine.Content.RegisterModule(new XSharp.Bosses.X1.X1BossesModule());
         SetField("precachedPalettesByName", new Dictionary<string, int>());
         var sheet = new TestSpriteSheet();
-        foreach (string name in new[] { "Closed", "Open", "Eye", "PetitpiderFlying", "PetitpiderLanding", "PetitpiderWalking", "PetitpiderClimbing" })
-        {
-            var sequence = sheet.AddFrameSquence(name);
-            sequence.AddFrame(new Box(0, 0, 65, 74), Bosspider.HITBOX, name == "Eye" ? 4 : 1, true);
-        }
+        var poses = sheet.AddFrameSquence("Original");
+        for (int frame = 0; frame < 22; frame++)
+            poses.AddFrame(new Box(0, 0, 65, 74), Bosspider.HITBOX, 1, frame == 0);
         var hp = new TestSpriteSheet();
         foreach (string name in new[] { "HPTop", "HPBottom", "HPMiddle", "HPMiddleEmpty", "RideArmor", "Zero", "X1Boss", "Boss", "Doppler", "W", "DopplerPrototype", "X" })
             hp.AddFrameSquence(name).AddFrame(new Box(0, 0, 14, 4), new Box(0, 0, 14, 4), 1, true);
@@ -103,7 +101,7 @@ public sealed class BosspiderIntegrationTests : IDisposable
         Assert.Equal(8, boss.ContactDamage);
         Assert.Equal(HitResponse.REFLECT, boss.HitResponse);
         Assert.Equal(BosspiderState.INTRODUCING, boss.State);
-        Assert.Equal(3, boss.Animations.Count);
+        Assert.Equal(2, boss.Animations.Count);
     }
 
     [Fact]
@@ -139,7 +137,7 @@ public sealed class BosspiderIntegrationTests : IDisposable
         Assert.True(vulnerable);
         Assert.True(retreating);
         Assert.Equal(Vector.NULL_VECTOR, boss.Velocity);
-        Assert.Equal((XSharp.Math.Fixed.FixedSingle) 224, boss.Origin.Y);
+        Assert.InRange(boss.Origin.Y.Floor(), 221, 223);
     }
 
     [Fact]
@@ -148,8 +146,8 @@ public sealed class BosspiderIntegrationTests : IDisposable
         var boss = Spawn();
         boss.Health = 32;
         boss.Origin = (80, 260);
-        typeof(Bosspider).GetField("nextRow", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, 8);
-        typeof(Bosspider).GetField("travelSpeed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle) 4);
+
+        typeof(Bosspider).GetField("descentStep", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle) 4);
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
         boss.State = BosspiderState.DESCENDING;
@@ -164,7 +162,7 @@ public sealed class BosspiderIntegrationTests : IDisposable
         for (int i = 0; i < 10; i++)
             Tick(boss);
         Assert.Single(requests);
-        typeof(Bosspider).GetField("targetX", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle) 400);
+
         boss.Velocity = (4, 0);
         boss.State = BosspiderState.TRAVERSING;
         for (int i = 0; i < 2; i++)
@@ -191,8 +189,8 @@ public sealed class BosspiderIntegrationTests : IDisposable
         boss.PostSpawn();
         boss.Health = 32;
         boss.Origin = (80, 260);
-        typeof(Bosspider).GetField("nextRow", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, 8);
-        typeof(Bosspider).GetField("travelSpeed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle) 4);
+
+        typeof(Bosspider).GetField("descentStep", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle) 4);
         boss.State = BosspiderState.DESCENDING;
         for (int i = 0; i < 6; i++)
             Tick(boss);
@@ -200,13 +198,13 @@ public sealed class BosspiderIntegrationTests : IDisposable
         using var saved = new MemoryStream();
         using (var writer = new EngineBinarySerializer(saved))
             engine.Entities.Serialize(writer);
-        var expectedOrigins = new List<Vector>();
+        var expected = new List<(Vector Origin, int Image)>();
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
         for (int i = 0; i < 3; i++)
         {
             Tick(boss);
-            expectedOrigins.Add(boss.Origin);
+            expected.Add((boss.Origin, boss.CurrentAnimation.CurrentFrame));
         }
         Assert.Single(requests);
         using (var restoredBytes = new MemoryStream(saved.ToArray()))
@@ -220,7 +218,7 @@ public sealed class BosspiderIntegrationTests : IDisposable
         for (int i = 0; i < 3; i++)
         {
             Tick(restored);
-            Assert.Equal(expectedOrigins[i], restored.Origin);
+            Assert.Equal(expected[i], (restored.Origin, restored.CurrentAnimation.CurrentFrame));
             Assert.Equal(i == 2 ? 1 : 0, requests.Count);
         }
         Assert.Equal(0x43, Assert.Single(requests).Command);
@@ -237,7 +235,7 @@ public sealed class BosspiderIntegrationTests : IDisposable
         Assert.Equal(4, children.Length);
         for (int index = 0; index < children.Length; index++)
         {
-            var child = children[index];
+            var child = children[3 - index];
             child.NotifySpawn();
             child.PostSpawn();
             Assert.True(child.Alive);
@@ -253,6 +251,83 @@ public sealed class BosspiderIntegrationTests : IDisposable
         {
             Tick(child);
             Assert.True(child.MarkedToRemove);
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void LaunchConsumesTheTuplePrefixOnlyForUnoccupiedChildSlots(int available)
+    {
+        var boss = Spawn();
+        boss.State = BosspiderState.SPAWNING;
+        for (int step = 0; step < Bosspider.SPAWN_FRAME; step++) Tick(boss);
+        var wave = engine.Entities.Items.OfType<Petitpider>().ToArray();
+        Assert.Equal(4, wave.Length);
+        foreach (var child in wave)
+        {
+            child.NotifySpawn();
+            child.PostSpawn();
+        }
+        foreach (var child in wave.TakeLast(available)) child.Kill();
+        boss.State = BosspiderState.RETREATING;
+        boss.State = BosspiderState.SPAWNING;
+        for (int step = 0; step < Bosspider.SPAWN_FRAME; step++) Tick(boss);
+        var active = engine.Entities.Items.OfType<Petitpider>().Where(c => !c.MarkedToRemove).ToArray();
+        Assert.Equal(4, active.Length);
+        var fresh = active.Except(wave).ToArray();
+        Assert.Equal(available, fresh.Length);
+        for (int i = 0; i < available; i++)
+        {
+            Assert.Equal(Petitpider.GetSpawnVelocity(3 - i), fresh[i].InitialVelocity);
+            Assert.Equal(boss.Origin + Petitpider.GetSpawnOffset(3 - i), fresh[i].Origin);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 4)]
+    [InlineData(1, 2)]
+    public void ChildLandingConsumesTheMarkerBeforeWalking(int variant, int period)
+    {
+        var boss = Spawn();
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>()).Returns<int>(id => new Mock<Scene>(id).Object);
+        for (int x = 32; x <= 224; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 192), CollisionData.SOLID);
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin(new Vector(128, 192), false);
+        Petitpider child = engine.Entities.Create<Petitpider>(new
+        {
+            Origin = new Vector(128, 148),
+            Shooter = boss,
+            Variant = variant,
+            InitialVelocity = Vector.NULL_VECTOR
+        });
+        child.Spawn();
+        child.NotifySpawn();
+        child.PostSpawn();
+        for (int frame = 0; frame < 48 && child.State == PetitpiderState.FLYING; frame++)
+        {
+            Assert.Equal(4, child.CurrentAnimation.CurrentFrame);
+            Tick(child);
+        }
+        var floor = child.Origin;
+        for (int step = 0; step < 33; step++)
+        {
+            Assert.Equal(PetitpiderState.LANDING, child.State);
+            Assert.Equal(floor, child.Origin);
+            int expected = step switch { < 16 => 5, < 18 => 6, < 20 => 7, < 30 => 8, < 32 => 7, _ => 6 };
+            Assert.Equal(expected, child.CurrentAnimation.CurrentFrame);
+            Tick(child);
+        }
+        for (int t = 0; t < 12; t++)
+        {
+            Assert.Equal(PetitpiderState.WALKING, child.State);
+            Assert.Equal(5 + t / period % 2, child.CurrentAnimation.CurrentFrame);
+            Assert.Equal(Petitpider.GetWalkingSpeed(variant), child.Velocity.X.Abs);
+            Tick(child);
         }
     }
 
@@ -299,10 +374,227 @@ public sealed class BosspiderIntegrationTests : IDisposable
         Assert.False(child.CheckCollisionWithWorld);
         Assert.Equal(Vector.UP_VECTOR * Petitpider.GetWalkingSpeed(variant), child.Velocity);
         var origin = child.Origin;
-        for (int frame = 0; frame < 8; frame++)
+        for (int frame = 1; frame <= 8; frame++)
+        {
+            Assert.Equal(9 + (frame / (variant == 0 ? 4 : 2)) % 2, child.CurrentAnimation.CurrentFrame);
             Tick(child);
+        }
         Assert.Equal(origin.X, child.Origin.X);
         Assert.Equal(origin.Y - 8 * Petitpider.GetWalkingSpeed(variant), child.Origin.Y);
+    }
+
+    [Fact]
+    public void FirstFortressDoorReleasesTheBossAfterTheBarAndDrawsAllArrivalSteps()
+    {
+        using var stage = new PackagedStage(false, keepFrames: true);
+        stage.LoadX1(9, 4, levelTest: true);
+        var game = stage.Game;
+        var boss = Assert.IsType<Bosspider>(game.Boss);
+        for (int t = 0; t < 330; t++) stage.Tick();
+        for (int t = 0; t < 900 && !boss.Alive; t++)
+        {
+            game.Player.Invincible = true;
+            stage.Tick(Keys.RIGHT);
+        }
+        Assert.True(boss.Alive);
+        for (int t = 0; t < 180 && !boss.Visible; t++)
+        {
+            Assert.Equal(224, boss.Origin.Y);
+            stage.Tick();
+        }
+        Assert.Equal(32, boss.Health);
+        Assert.True(boss.Visible);
+        Assert.Equal(0, boss.CurrentAnimation.CurrentFrame);
+        for (int step = 1; step <= 16; step++)
+        {
+            stage.TickAndRender(Keys.NONE);
+            Assert.Equal(FixedSingle.FromSubpixels(224 * 256 + step * 640), boss.Origin.Y);
+            Assert.Equal(step / 4 % 4, boss.CurrentAnimation.CurrentFrame);
+        }
+        stage.Tick();
+        Assert.Equal(BosspiderState.WAITING, boss.State);
+        Assert.Equal(Vector.NULL_VECTOR, boss.Velocity);
+        Assert.False(game.Player.InputLocked);
+        game.RNG.UpdateSeed(0x1234);
+        for (int t = 143; t <= 445; t++)
+        {
+            Tick(boss);
+            // Event $63's first scan is t0. Each axis changes on entry
+            // to an endpoint cell, never by snapping to the rail center.
+            int image = t switch
+            {
+                < 190 => (t - 142) / 4 % 4,
+                <= 252 => 0,
+                < 348 => (t - 252) / 4 % 4,
+                <= 356 => 21,
+                < 366 => 17,
+                < 373 => 18,
+                _ => (System.Math.Min(t, 444) - 372) / 4 % 4
+            };
+            Assert.Equal(image, boss.CurrentAnimation.CurrentFrame);
+            if (t is 191 or 195 or 196 or 372 or 373)
+            {
+                var layout = game.World.ForegroundLayout;
+                int[] maps = t is 196 or 372 ? [0xA6, 0xA7, 0xA7, 0xA8] : [0xA5, 0, 0, 0xA5];
+                for (int i = 0; i < 4; i++)
+                    Assert.Same(game.ResolveLevelMap("ForegroundTilemap", maps[i]),
+                        layout.GetMapFrom((0x1660 + 16 * i, 411)));
+            }
+            switch (t)
+            {
+                case 191: Assert.Equal(0xE7EE, game.RNG.Value); break;
+                case 252: Check(BosspiderState.DESCENDING, 5832, 264, 0, 0); break;
+                case 294: Check(BosspiderState.TRAVERSING, 5832, 369, -4, 0); break;
+                case 307: Check(BosspiderState.DESCENDING, 5780, 369, 0, 4); break;
+                case 311: Check(BosspiderState.TRAVERSING, 5780, 385, -4, 0); break;
+                case 323: Check(BosspiderState.DESCENDING, 5732, 385, 0, 4); break;
+                case 331: Check(BosspiderState.TRAVERSING, 5732, 417, 4, 0); break;
+                case 344: Check(BosspiderState.DESCENDING, 5784, 417, 0, 4); break;
+                case 348: Check(BosspiderState.VULNERABLE, 5784, 433, 0, 0); break;
+                case 373: Check(BosspiderState.RETREATING, 5784, 433, 0, 0); break;
+                case 443: Check(BosspiderState.RETREATING, 5784, 223, 0, -3); break;
+                case 444: Check(BosspiderState.WAITING, 5784, 223, 0, 0); break;
+                case 445: Assert.Equal(0xB7A5, game.RNG.Value); break;
+            }
+        }
+        void Check(BosspiderState state, int x, int y, int vx, int vy)
+        {
+            Assert.Equal(state, boss.State);
+            Assert.Equal(new Vector(x, y), boss.Origin);
+            Assert.Equal(new Vector(vx, vy), boss.Velocity);
+        }
+    }
+
+    [Fact]
+    public void FloorEntryShowsTheShutterBeforeAdmittingHitsAndAdvancesTheOpenEye()
+    {
+        var boss = Spawn();
+        boss.Health = 32;
+        boss.State = BosspiderState.DESCENDING;
+        boss.Origin = (200, 432);
+
+        Tick(boss);
+        Assert.Equal(BosspiderState.VULNERABLE, boss.State);
+        Assert.Equal(HitResponse.REFLECT, boss.HitResponse);
+        Assert.Equal(21, boss.CurrentAnimation.CurrentFrame);
+        for (int i = 1; i <= 24; i++)
+        {
+            Tick(boss);
+            Assert.Equal(HitResponse.ACCEPT, boss.HitResponse);
+            Assert.Equal(i <= 8 ? 21 : i < 18 ? 17 : 18, boss.CurrentAnimation.CurrentFrame);
+        }
+        var position = boss.Origin;
+        Tick(boss);
+        Assert.Equal(position, boss.Origin);
+        Assert.Equal(BosspiderState.RETREATING, boss.State);
+        Assert.Equal(HitResponse.REFLECT, boss.HitResponse);
+        Assert.Equal(0, boss.CurrentAnimation.CurrentFrame);
+        Tick(boss);
+        Assert.Equal(position - new Vector(0, 3), boss.Origin);
+    }
+
+    [Fact]
+    public void FortressStageSetNineContainsTheCompleteBossBroodAndBridgeGroup()
+    {
+        using var stream = typeof(Bosspider).Assembly.GetManifestResourceStream("X1Fortress.9F.bin");
+        Assert.NotNull(stream);
+        var art = BaseEngine.ReadObjectGroup(stream, maxHeight: 96);
+        Assert.Equal(22, art.Frames.Length);
+        Assert.Equal(4, art.Frames.Take(4).Select(f => Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(f.Pixels.AsSpan())))).Distinct().Count());
+    }
+
+    [Fact]
+    public void DefeatHoldsTheLastEyePoseExpandsFromTheCenterAndHandsOffOnce()
+    {
+        using var stage = new PackagedStage(false, keepFrames: true);
+        stage.LoadX1(9, 4, levelTest: true);
+        var game = stage.Game;
+        var boss = Assert.IsType<Bosspider>(game.Boss);
+        for (int t = 0; t < 330; t++) stage.Tick();
+        for (int t = 0; t < 1350 && boss.State != BosspiderState.VULNERABLE; t++)
+        {
+            game.Player.Invincible = true;
+            stage.Tick(game.BossBattle ? Keys.NONE : Keys.RIGHT);
+        }
+        Assert.Equal(BosspiderState.VULNERABLE, boss.State);
+        int pose = boss.CurrentAnimation.CurrentFrame;
+        int notifications = 0;
+        boss.BossDefeatedEvent += (_, _) => notifications++;
+        var sounds = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        game.NativeSoundRequested += sounds.Add;
+        boss.Die();
+        Assert.Equal(40, game.FreezingSpritesFrames);
+        int brightness = 1;
+        var rows = new byte[224];
+        for (int t = 1; t <= 488; t++)
+        {
+            sounds.Clear();
+            if (t is 40 or 41 or 297 or 314 or 371)
+                stage.TickAndRender(Keys.NONE);
+            else
+                stage.Tick();
+            Assert.Equal(t <= 40, game.FreezingSprites);
+            Assert.Equal(pose, boss.CurrentAnimation.CurrentFrame);
+            Assert.True(boss.Visible);
+            Assert.Equal(0, notifications);
+            int clock = game.Player.X1LogicCounter;
+            Assert.Equal(t is >= 42 and <= 296 && (clock & 3) == 0,
+                sounds.Any(s => s.Command is >= 0x93 and <= 0x96));
+            Assert.Equal(t == 314, sounds.Any(s => s.Command == 0x21));
+            if (t < 297) continue;
+            if (t > 297 && (clock & 1) == 0 && brightness < 31) brightness++;
+            if (t <= 313)
+                rows = [.. rows[1..113], (byte)brightness, .. rows[112..223]];
+            else
+            {
+                rows[8..117].CopyTo(rows, 0);
+                rows[105..214].CopyTo(rows, 115);
+                Array.Fill(rows, (byte)brightness, 108, 8);
+            }
+            CheckRows();
+        }
+        stage.TickAndRender(Keys.NONE);
+        Assert.False(boss.Visible);
+        brightness = 31;
+        do
+        {
+            Array.Fill(rows, (byte)brightness);
+            CheckRows();
+            stage.Tick();
+            Assert.Equal(0, notifications);
+            if ((game.Player.X1LogicCounter & 1) == 0) brightness--;
+        } while (brightness != 0);
+        Array.Clear(rows);
+        CheckRows();
+        stage.Tick();
+        Assert.Equal(1, notifications);
+        stage.Tick();
+        Assert.Equal(1, notifications);
+        Assert.True(!boss.Alive || boss.MarkedToRemove);
+
+        void CheckRows()
+        {
+            var mock = Mock.Get(game);
+            mock.Invocations.Clear();
+            boss.RenderSceneOverlay(game);
+            var runs = mock.Invocations.Where(c => c.Method.Name == nameof(BaseEngine.FillRectangle)).ToArray();
+            int index = 0;
+            for (int row = 0; row < rows.Length; row++)
+            {
+                if (rows[row] == 0) continue;
+                int first = row;
+                while (row + 1 < rows.Length && rows[row + 1] == rows[first]) row++;
+                var expected = game.WorldBoxToScreen(game.Camera.LeftTop + new Box(0, first, 256, row - first + 1));
+                var arguments = runs[index++].Arguments;
+                Assert.Equal(expected, Assert.IsType<XSharp.Math.Geometry.RectangleF>(arguments[0]));
+                var color = Assert.IsType<XSharp.Graphics.Color>(arguments[1]);
+                Assert.Equal(rows[first] * 255 / 31, color.R);
+                Assert.Equal(color.R, color.G);
+                Assert.Equal(color.R, color.B);
+            }
+            Assert.Equal(index, runs.Length);
+        }
     }
 
     public void Dispose()

@@ -2,7 +2,7 @@ namespace XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
 
 using System;
 using XSharp.Engine.Graphics;
-using XSharp.Graphics;
+using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -15,10 +15,11 @@ public enum BosspiderState
     VULNERABLE,
     RETREATING,
     SPAWNING,
-    DYING
+    DYING,
+    ENTERING
 }
 
-public class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
+public partial class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
 {
     public const int ROUTE_ROWS = 8;
     public const int WAIT_FRAMES = 48;
@@ -31,81 +32,23 @@ public class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
 
     public static readonly Box OPEN_HITBOX = ((0, -10), (-16, -22), (16, 22));
 
-    private static readonly Color[] PALETTE =
-    [
-        Color.Transparent,
-        Color.FromBgra(0xFF2838B0), Color.FromBgra(0xFF287858),
-        Color.FromBgra(0xFF303030), Color.FromBgra(0xFF38B8A0),
-        Color.FromBgra(0xFF5078E0), Color.FromBgra(0xFF686868),
-        Color.FromBgra(0xFF7020B0), Color.FromBgra(0xFF888888),
-        Color.FromBgra(0xFF98C0F8), Color.FromBgra(0xFFA830E0),
-        Color.FromBgra(0xFFB0B0B0), Color.FromBgra(0xFFD080F0),
-        Color.FromBgra(0xFFF02810), Color.FromBgra(0xFFF0F0F0),
-        Color.FromBgra(0xFFF880F8)
-    ];
-
     [Precache]
-    internal static void Precache()
-    {
-        var palette = Engine.PrecachePalette("BosspiderPalette", PALETTE);
-        var sheet = Engine.CreateSpriteSheet("Bosspider", true, true);
-        sheet.CurrentPalette = palette;
-        sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(typeof(Bosspider).Assembly, "Sprites.Enemies.Bosses.X1.Bosspider.png");
-
-        var sequence = sheet.AddFrameSquence("Closed");
-        sequence.OriginOffset = (32, 37);
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(0, 0, 137, 4, 65, 74, 1, true);
-
-        sequence = sheet.AddFrameSquence("Open");
-        sequence.OriginOffset = (32, 37);
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(0, 0, 137, 4, 65, 74, 1, true);
-
-        sequence = sheet.AddFrameSquence("PetitpiderFlying");
-        sequence.OriginOffset = (12, 10);
-        sequence.Hitbox = Petitpider.HITBOX;
-        sequence.AddFrame(0, 0, 26, 62, 25, 18, 4, true);
-        sequence.AddFrame(0, 0, 51, 62, 25, 18, 4);
-
-        sequence = sheet.AddFrameSquence("PetitpiderLanding");
-        sequence.OriginOffset = (12, 10);
-        sequence.Hitbox = Petitpider.HITBOX;
-        sequence.AddFrame(0, 0, 26, 62, 25, 18, 8);
-
-        sequence = sheet.AddFrameSquence("PetitpiderWalking");
-        sequence.OriginOffset = (12, 10);
-        sequence.Hitbox = Petitpider.HITBOX;
-        sequence.AddFrame(0, 0, 26, 62, 25, 18, 4, true);
-        sequence.AddFrame(0, 0, 51, 62, 25, 18, 4);
-
-        sequence = sheet.AddFrameSquence("PetitpiderClimbing");
-        sequence.OriginOffset = (12, 10);
-        sequence.Hitbox = Petitpider.HITBOX;
-        sequence.AddFrame(0, 0, 80, 62, 25, 18, 4, true);
-        sequence.AddFrame(0, 0, 106, 62, 25, 18, 4);
-
-        sequence = sheet.AddFrameSquence("Eye");
-        sequence.OriginOffset = (8, 5);
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(0, 0, 52, 5, 16, 9, 1, true);
-        sequence.AddFrame(0, 0, 72, 5, 16, 9, 1);
-        sequence.AddFrame(0, 0, 92, 5, 16, 9, 1);
-        sequence.AddFrame(0, 0, 112, 5, 16, 9, 1);
-        sheet.ReleaseCurrentTexture();
-    }
+    internal static void Precache() =>
+        Engine.PrecacheObjectGroup(typeof(Bosspider).Assembly, "Bosspider", "X1Fortress.9F.bin", maxHeight: 96);
 
     private Vector arenaOffset;
     private int[] bridges = new int[ROUTE_ROWS];
     private EntityReference<Petitpider>[] children = new EntityReference<Petitpider>[4];
-    private int nextRow;
-    private FixedSingle targetX;
-    private bool previewing;
-    private bool skipSpawn;
-    private FixedSingle travelSpeed;
-    private byte movementSoundDelay;
-    private Animation eye;
+    private NativeSpriteAnimation body = new(), span = new();
     private BosspiderState resumeAfterSpawning;
+    private FixedSingle travelSpeed, descentStep;
+    private byte movementSoundDelay, previousMarker;
+    private int enterDelay, waitLeft, previewAge;
+    private bool chooseLane, skipSpawn, checkedLaunch, previewing;
+    private Animation bridge;
+
+    protected override byte? OriginalObjectQueue => 4;
+    public override byte? OriginalObjectPriority => 2;
 
     public BosspiderState State
     {
@@ -149,163 +92,272 @@ public class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
 
     protected override void OnCreateResources()
     {
-        if (ResourcesCreated)
-            return;
+        if (ResourcesCreated) return;
         base.OnCreateResources();
-        eye = Animations.Create("Eye", (1, -5), 1, 1);
+        bridge = Animations.Create("Original", Vector.NULL_VECTOR, 1, 1, startOn: false);
+        bridge.Name = "Bridge";
     }
 
     protected override void OnCreate()
     {
         base.OnCreate();
         SpriteSheetName = "Bosspider";
-        PaletteName = "BosspiderPalette";
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
         CheckCollisionWithWorld = false;
         ContactDamage = CONTACT_DAMAGE;
         InvincibilityFrames = VULNERABLE_FRAMES;
-        SetAnimationNames("Closed", "Open");
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
 
         SetupStateArray<BosspiderState>();
-        RegisterState(BosspiderState.INTRODUCING, OnIntroducing, "Closed");
-        RegisterState(BosspiderState.WAITING, OnWaiting, "Closed");
-        RegisterState(BosspiderState.DESCENDING, OnDescending, "Closed");
-        RegisterState(BosspiderState.TRAVERSING, OnTraversing, "Closed");
-        RegisterState(BosspiderState.VULNERABLE, OnVulnerable, "Open");
-        RegisterState(BosspiderState.RETREATING, OnRetreating, "Closed");
-        RegisterState(BosspiderState.SPAWNING, OnSpawning, "Closed");
-        RegisterState(BosspiderState.DYING, "Closed");
+        RegisterState(BosspiderState.INTRODUCING, OnIntroducing, -1);
+        RegisterState(BosspiderState.ENTERING, OnEntering, -1);
+        RegisterState(BosspiderState.WAITING, OnWaiting, -1);
+        RegisterState(BosspiderState.DESCENDING, OnDescending, -1);
+        RegisterState(BosspiderState.TRAVERSING, OnTraversing, -1);
+        RegisterState(BosspiderState.VULNERABLE, OnVulnerable, -1);
+        RegisterState(BosspiderState.RETREATING, OnRetreating, -1);
+        RegisterState(BosspiderState.SPAWNING, OnSpawning, -1);
+        RegisterState(BosspiderState.DYING, OnDefeat, -1);
     }
 
     protected override void OnSpawn()
     {
-        PaletteName = "BosspiderPalette";
         base.OnSpawn();
         CheckCollisionWithWorld = false;
-        // The ROM event is at the rightmost lane (room left + 200), not the room center.
-        // The Sigma I arena occupies one horizontally aligned 256-pixel scene.
+        // Event $63 is on the rightmost lane, 32 pixels above the viewport.
         arenaOffset = (Origin.X - Origin.X % Consts.SCENE_SIZE, Origin.Y - 224);
         Array.Clear(children);
+        ResetDestruction();
         Array.Clear(bridges);
         Velocity = Vector.NULL_VECTOR;
         HitResponse = HitResponse.REFLECT;
-        previewing = false;
-        skipSpawn = false;
-        movementSoundDelay = 4; // $82:DBDF..DBE1; only descent/traversal decrement this counter.
+        previewing = skipSpawn = checkedLaunch = chooseLane = false;
+        previousMarker = 0;
+        movementSoundDelay = 4;
+        enterDelay = previewAge = 0;
+        waitLeft = WAIT_FRAMES;
+        travelSpeed = 4;
+        descentStep = FixedSingle.FromSubpixels(0x280);
+        body.Select(0);
+        Visible = Animating = false;
         State = BosspiderState.INTRODUCING;
     }
 
-    public override FixedSingle GetGravity()
+    // The original moves before probing the bridge, the floor and the child
+    // trigger. A generic post-think displacement would apply the new axis early.
+    protected override void DoPhysics() { }
+    public override FixedSingle GetGravity() => 0;
+    protected override Box GetHitbox() => HITBOX;
+
+    private void Present()
     {
-        return 0;
+        if (CurrentAnimation != null)
+            CurrentAnimation.CurrentFrame = body.Frame;
     }
 
-    protected override Box GetHitbox()
-    {
-        return State == BosspiderState.VULNERABLE ? OPEN_HITBOX : HITBOX;
-    }
+    protected override void OnHealthFilled() => enterDelay = 3;
 
     private void OnIntroducing(EntityState state, long frame)
     {
         if (frame == 60)
             StartHealthFilling();
+        // $82:DC03 sees full HP on the next alternate visit after the final increment.
+        if (enterDelay == 0 || --enterDelay != 0) return;
+        body.Select(0);
+        Present();
+        Visible = true;
+        State = BosspiderState.ENTERING;
+        OnStartBattle();
     }
 
-    protected override void OnStartBattle()
+    private void OnEntering(EntityState state, long frame)
     {
-        base.OnStartBattle();
-        State = BosspiderState.WAITING;
+        if (frame == 16)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            State = BosspiderState.WAITING;
+            return;
+        }
+        Velocity = (0, descentStep);
+        Origin += Velocity;
+        body.Tick();
+        Present();
     }
 
     private void OnWaiting(EntityState state, long frame)
     {
-        Velocity = Vector.NULL_VECTOR;
-        if (!previewing && frame >= WAIT_FRAMES)
+        if (chooseLane)
         {
-            if (!skipSpawn && !HasChildren() && (Engine.RNG.NextValue() & 3) == 0)
+            chooseLane = false;
+            Origin = (arenaOffset.X + GetLaneX(3 - (Engine.RNG.NextValue() & 3)), Origin.Y);
+            travelSpeed = descentStep = GetTravelSpeed((int)Health);
+            checkedLaunch = false;
+            waitLeft = WAIT_FRAMES;
+            return;
+        }
+
+        if (Origin.Y < arenaOffset.Y + 256)
+        {
+            Velocity = (0, descentStep);
+            Origin += Velocity;
+            body.Tick();
+            Present();
+            return;
+        }
+
+        Velocity = Vector.NULL_VECTOR;
+        if (!checkedLaunch)
+        {
+            checkedLaunch = true;
+            if (!skipSpawn && (Engine.RNG.NextValue() & 3) == 0)
             {
                 skipSpawn = true;
-                BeginSpawning(BosspiderState.WAITING);
+                BeginSpawning(BosspiderState.RETREATING);
                 return;
             }
-
             skipSpawn = false;
-            int lane = 3 - (Engine.RNG.NextValue() & 3);
-            travelSpeed = GetTravelSpeed((int) Health);
+        }
+
+        if (waitLeft > 0)
+        {
+            if (--waitLeft == 0)
+                body.Select(0);
+            else
+                body.Tick();
+            Present();
+            return;
+        }
+
+        if (!previewing)
+        {
+            // $82:DD31 includes a ninth allocation at row $FF. It still
+            // advances the RNG, but its Y word is outside the arena.
             int previous = -1;
             for (int row = ROUTE_ROWS - 1; row >= 0; row--)
-            {
-                previous = SelectBridge(previous, Engine.RNG.NextValue());
-                bridges[row] = previous;
-            }
-
-            Origin = arenaOffset + (GetLaneX(lane), 224);
-            nextRow = 0;
+                bridges[row] = previous = SelectBridge(previous, Engine.RNG.NextValue());
+            Engine.RNG.NextValue();
+            span.Select(7);
+            previewAge = 0;
             previewing = true;
+            return;
         }
-        else if (previewing && frame >= WAIT_FRAMES + ROUTE_PREVIEW_FRAMES)
-        {
+
+        if (++previewAge <= 4)
+            span.Tick();
+        else if (previewAge == 5)
+            SetBridgeMaps(true);
+        else if (previewAge > ROUTE_PREVIEW_FRAMES)
             State = BosspiderState.DESCENDING;
+    }
+
+    private Vector BridgeCenter(int row) =>
+        arenaOffset + (GetLaneX(bridges[row]) + 24, GetBridgeY(row));
+
+    // $82:E2C6 and E2FE replace the two ends and both middle cells once the
+    // marker animation has run. Local writes keep the rest of the stage intact.
+    private void SetBridgeMaps(bool connected)
+    {
+        if (Engine.CurrentGame != Content.OriginalGame.X1 || Engine.CurrentStage != 9)
+            return;
+
+        var layout = Engine.World.ForegroundLayout;
+        var left = Engine.ResolveLevelMap("ForegroundTilemap", connected ? 0xA6 : 0xA5);
+        var middle = Engine.ResolveLevelMap("ForegroundTilemap", connected ? 0xA7 : 0);
+        var right = Engine.ResolveLevelMap("ForegroundTilemap", connected ? 0xA8 : 0xA5);
+        for (int row = 0; row < bridges.Length; row++)
+        {
+            var center = BridgeCenter(row) + Consts.WORLD_OFFSET;
+            layout.SetMapLocal(center + (-32, 0), left);
+            layout.SetMapLocal(center + (-16, 0), middle);
+            layout.SetMapLocal(center, middle);
+            layout.SetMapLocal(center + (16, 0), right);
         }
     }
 
-    private void OnDescending(EntityState state, long frame)
+    // $82:E0EF looks 16 pixels up and eight behind horizontal motion.
+    // The bridge is sampled in 16-pixel cells. A second visit to the
+    // same end does not cause a turn and fractions survive a turn.
+    private byte ProbeBridge()
+    {
+        var point = Origin - arenaOffset;
+        int x = point.X.Floor() + (Velocity.X < 0 ? 8 : Velocity.X > 0 ? -8 : 0);
+        if (Engine.CurrentGame == Content.OriginalGame.X1 && Engine.CurrentStage == 9)
+        {
+            var address = arenaOffset + (x, point.Y.Floor() - 16) + Consts.WORLD_OFFSET;
+            return (byte)(Engine.World.ForegroundLayout.GetMapFrom(address)?.CollisionData ?? 0);
+        }
+        // Isolated actors outside the fortress have no room tilemap.
+        int row = ((point.Y.Floor() - 16) >> 4) - (GetBridgeY(0) >> 4);
+        if ((uint)row >= ROUTE_ROWS) return 0;
+        int col = (x >> 4) - (GetLaneX(bridges[row]) >> 4);
+        return col switch { 0 => 0x14, 1 or 2 => 0x15, 3 => 0x16, _ => 0 };
+    }
+
+    private void OnDescending(EntityState state, long frame) => Travel(true);
+    private void OnTraversing(EntityState state, long frame) => Travel(false);
+
+    private void Travel(bool down)
     {
         UpdateMovementSound();
-        var speed = travelSpeed;
-        FixedSingle relativeY = Origin.Y - arenaOffset.Y;
-        if (TrySpawnDuringTravel(BosspiderState.DESCENDING))
-            return;
-        if (nextRow < ROUTE_ROWS && relativeY >= GetBridgeY(nextRow))
+        if (down)
+            Velocity = (0, descentStep);
+        Origin += Velocity;
+        body.Tick();
+        if (down && Origin.Y >= arenaOffset.Y + 432)
         {
-            int bridge = bridges[nextRow];
-            nextRow++;
-            var left = arenaOffset.X + GetLaneX(bridge);
-            var right = left + 48;
-            if (Origin.X == left || Origin.X == right)
-            {
-                targetX = Origin.X == left ? right : left;
-                Origin = (Origin.X, arenaOffset.Y + GetBridgeY(nextRow - 1));
-                Velocity = (Origin.X < targetX ? speed : -speed, 0);
-                State = BosspiderState.TRAVERSING;
-                return;
-            }
-        }
-
-        if (relativeY >= 432)
-        {
-            Origin = (Origin.X, arenaOffset.Y + 432);
             Velocity = Vector.NULL_VECTOR;
-            HitResponse = HitResponse.ACCEPT;
+            body.Select(9);
             State = BosspiderState.VULNERABLE;
-            return;
         }
-
-        Velocity = (0, speed);
-    }
-
-    private void OnTraversing(EntityState state, long frame)
-    {
-        UpdateMovementSound();
-        if (TrySpawnDuringTravel(BosspiderState.TRAVERSING))
-            return;
-        if (Velocity.X > 0 ? Origin.X >= targetX : Origin.X <= targetX)
+        else
         {
-            Origin = (targetX, Origin.Y);
-            Velocity = (0, travelSpeed);
-            State = BosspiderState.DESCENDING;
+            byte marker = ProbeBridge();
+            if (marker != previousMarker && marker is 0x14 or 0x16)
+            {
+                if (down)
+                {
+                    Velocity = (marker == 0x14 ? travelSpeed : -travelSpeed, 0);
+                    State = BosspiderState.TRAVERSING;
+                }
+                else
+                {
+                    descentStep = travelSpeed;
+                    Velocity = (0, descentStep);
+                    State = BosspiderState.DESCENDING;
+                }
+            }
+            previousMarker = marker;
+            var player = Engine.Player;
+            if (player != null && Origin.Y - arenaOffset.Y < 378 &&
+                System.Math.Abs(player.Origin.Y.Floor() - Origin.Y.Floor()) < 32 && FreeChildSlot() >= 0)
+                BeginSpawning(State);
         }
+        Present();
     }
 
     private void OnVulnerable(EntityState state, long frame)
     {
+        // $82:DF4F tests the previous marker before ticking the new image.
         if (frame >= VULNERABLE_FRAMES)
         {
             HitResponse = HitResponse.REFLECT;
-            Velocity = (0, -3);
             State = BosspiderState.RETREATING;
+            body.Select(0);
+            if (previewing)
+            {
+                SetBridgeMaps(false);
+                span.Select(8);
+            }
         }
+        else
+        {
+            HitResponse = HitResponse.ACCEPT;
+            if ((body.Flags & 0x80) != 0) body.Select(1);
+        }
+        body.Tick();
+        Present();
     }
 
     private void UpdateMovementSound()
@@ -321,49 +373,57 @@ public class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
 
     private void OnRetreating(EntityState state, long frame)
     {
-        if (Origin.Y <= arenaOffset.Y + 224)
+        if (previewing)
         {
-            Origin = (Origin.X, arenaOffset.Y + 224);
+            if ((span.Flags & 0x80) == 0) span.Tick();
+            else previewing = false;
+        }
+
+        if (Origin.Y < arenaOffset.Y + 224)
+        {
             Velocity = Vector.NULL_VECTOR;
-            previewing = false;
+            chooseLane = true;
             State = BosspiderState.WAITING;
         }
-    }
-
-    private bool TrySpawnDuringTravel(BosspiderState resume)
-    {
-        var player = Engine.Player;
-        if (player == null || Origin.Y - arenaOffset.Y >= 378 || (player.Origin.Y - Origin.Y).Abs >= 32 || HasChildren())
-            return false;
-        BeginSpawning(resume);
-        return true;
-    }
-
-    private bool HasChildren()
-    {
-        foreach (var reference in children)
+        else
         {
-            Petitpider child = reference;
-            if (child != null && child.Alive && !child.MarkedToRemove)
-                return true;
+            Velocity = (0, -3);
+            Origin += Velocity;
         }
-
-        return false;
+        body.Tick();
+        Present();
     }
+
+    private int FreeChildSlot()
+    {
+        for (int slot = 0; slot < children.Length; slot++)
+        {
+            Petitpider child = children[slot];
+            if (child == null || child.MarkedToRemove || !(child.Alive || child.Spawning))
+                return slot;
+        }
+        return -1;
+    }
+
+    private Vector savedVelocity;
 
     private void BeginSpawning(BosspiderState resume)
     {
         resumeAfterSpawning = resume;
+        savedVelocity = Velocity;
         Velocity = Vector.NULL_VECTOR;
         State = BosspiderState.SPAWNING;
     }
 
     private void OnSpawning(EntityState state, long frame)
     {
-        if (frame == SPAWN_FRAME)
+        if (frame + 1 == SPAWN_FRAME)
         {
-            for (int i = 0; i < children.Length; i++)
+            // The tuple cursor counts down from the end of the table.
+            for (int i = children.Length - 1; i >= 0; i--)
             {
+                int slot = FreeChildSlot();
+                if (slot < 0) break;
                 Petitpider child = Engine.Entities.Create<Petitpider>(new
                 {
                     Shooter = this,
@@ -371,51 +431,33 @@ public class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
                     Origin = Origin + Petitpider.GetSpawnOffset(i),
                     InitialVelocity = Petitpider.GetSpawnVelocity(i)
                 });
-                children[i] = Engine.Entities.GetReferenceTo(child);
+                if (child == null) break;
+                children[slot] = Engine.Entities.GetReferenceTo(child);
                 child.Spawn();
             }
         }
-        else if (frame >= SPAWNING_FRAMES)
+        else if (frame + 1 == SPAWNING_FRAMES)
         {
             State = resumeAfterSpawning;
-            if (State == BosspiderState.TRAVERSING)
-                Velocity = (Origin.X < targetX ? travelSpeed : -travelSpeed, 0);
-            else if (State == BosspiderState.DESCENDING)
-                Velocity = (0, travelSpeed);
+            Velocity = savedVelocity;
+            body.Select(0);
+            Present();
         }
-    }
-
-    protected override void OnDying()
-    {
-        State = BosspiderState.DYING;
-        Velocity = Vector.NULL_VECTOR;
-        previewing = false;
-        HitResponse = HitResponse.IGNORE;
-        foreach (var reference in children)
-        {
-            Petitpider child = reference;
-            child?.Kill();
-        }
-
-        base.OnDying();
     }
 
     public override void Render(IRenderTarget target)
     {
-        if (Alive && Visible && previewing && !Exploding)
+        if (Alive && Visible && !MarkedToRemove && previewing && !Exploding && bridge != null &&
+            (State == BosspiderState.RETREATING || previewAge < 5))
         {
+            bridge.CurrentFrame = span.Frame;
             for (int row = 0; row < bridges.Length; row++)
             {
-                var left = arenaOffset + (GetLaneX(bridges[row]), GetBridgeY(row));
-                Engine.DrawLine(left, left + (48, 0), 2, Color.FromBgra(0xFF98C0F8));
+                bridge.Offset = BridgeCenter(row) - PixelOrigin;
+                bridge.Render(target);
             }
         }
 
         base.Render(target);
-        if (Alive && !MarkedToRemove && Visible && !InvisibleOnNextFrame && eye != null)
-        {
-            eye.CurrentFrame = State == BosspiderState.VULNERABLE ? 3 : 0;
-            eye.Render(target);
-        }
     }
 }

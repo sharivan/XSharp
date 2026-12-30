@@ -31,6 +31,14 @@ public class BosspiderRomTests
     }
 
     [X1RomFact]
+    public void AllTwelveAnimationSelectorsIncludeTheNativeDurationsFlagsAndBackBranches()
+    {
+        byte[] rom = OriginalRom();
+        Assert.Equal(0x9C, BosspiderAnimation.Commands.Length);
+        Assert.Equal(rom.AsSpan(0x17E52D, 0x9C).ToArray(), BosspiderAnimation.Commands.ToArray());
+    }
+
+    [X1RomFact]
     public void RouteCoordinatesAndSpeedBandsMatchUsaRomTables()
     {
         byte[] rom = OriginalRom();

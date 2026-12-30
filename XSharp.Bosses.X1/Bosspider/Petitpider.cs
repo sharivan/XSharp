@@ -1,5 +1,6 @@
 using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
+using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -85,19 +86,23 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
         return variant == 0 ? 1 : 3;
     }
 
+    private NativeSpriteAnimation pose = new();
+    protected override byte? OriginalObjectQueue => 6;
+    public override byte? OriginalObjectPriority => 2;
+
     protected override void OnCreate()
     {
         base.OnCreate();
         SpriteSheetName = "Bosspider";
-        PaletteName = "BosspiderPalette";
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
-        SetAnimationNames("PetitpiderFlying", "PetitpiderLanding", "PetitpiderWalking", "PetitpiderClimbing");
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
         SetupStateArray<PetitpiderState>();
-        RegisterState(PetitpiderState.FLYING, OnFlying, "PetitpiderFlying");
-        RegisterState(PetitpiderState.LANDING, "PetitpiderLanding");
-        RegisterState(PetitpiderState.WALKING, OnWalking, "PetitpiderWalking");
-        RegisterState(PetitpiderState.CLIMBING, "PetitpiderClimbing");
+        RegisterState(PetitpiderState.FLYING, OnFlying, -1);
+        RegisterState(PetitpiderState.LANDING, OnLanding, -1);
+        RegisterState(PetitpiderState.WALKING, OnWalking, -1);
+        RegisterState(PetitpiderState.CLIMBING, OnClimbing, -1);
     }
 
     protected override Box GetHitbox()
@@ -113,17 +118,28 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        PaletteName = "BosspiderPalette";
         Health = HEALTH;
         ContactDamage = CONTACT_DAMAGE;
         Velocity = InitialVelocity;
+        CheckCollisionWithWorld = true;
+        Animating = false;
+        pose.Select(2);
         State = PetitpiderState.FLYING;
+        Present();
+    }
+
+    private void Present()
+    {
+        if (CurrentAnimation != null)
+            CurrentAnimation.CurrentFrame = pose.Frame;
     }
 
     private void OnFlying(EntityState state, long frame)
     {
         if (BlockedLeft || BlockedRight)
             Velocity = Velocity.YVector;
+        pose.Tick();
+        Present();
     }
 
     protected override void OnLanded()
@@ -133,18 +149,25 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
         {
             Velocity = Vector.NULL_VECTOR;
             State = PetitpiderState.LANDING;
+            pose.Select(3);
+            Present();
         }
     }
 
-    protected override void OnAnimationEnd(Animation animation)
+    // $88:81FC reads the end marker before advancing the clock. The last
+    // landing cell is therefore visible for one visit before the walk.
+    private void OnLanding(EntityState state, long frame)
     {
-        base.OnAnimationEnd(animation);
-        if (State == PetitpiderState.LANDING && animation.Name == "PetitpiderLanding")
+        if ((pose.Flags & 0x80) == 0)
+            pose.Tick();
+        else
         {
             FaceToPlayer();
             Velocity = (GetWalkingSpeed(Variant) * Direction.GetHorizontalSignal(), 0);
             State = PetitpiderState.WALKING;
+            pose.Select(Variant == 0 ? 4 : 10);
         }
+        Present();
     }
 
     private void OnWalking(EntityState state, long frame)
@@ -159,14 +182,24 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
             CheckCollisionWithWorld = false;
             Velocity = (0, -GetWalkingSpeed(Variant));
             State = PetitpiderState.CLIMBING;
+            pose.Select(Variant == 0 ? 5 : 11);
         }
+        // $88:82B6 also ticks the newly selected climb sequence on the turn.
+        pose.Tick();
+        Present();
+    }
+
+    private void OnClimbing(EntityState state, long frame)
+    {
+        pose.Tick();
+        Present();
     }
 
     protected override void OnThink()
     {
         base.OnThink();
         var boss = Shooter;
-        if (boss == null || !boss.Alive || boss.Exploding || boss.MarkedToRemove)
+        if (boss == null || !boss.Alive || boss.DestructionStarted || boss.MarkedToRemove)
             Kill();
     }
 }

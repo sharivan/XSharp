@@ -2,13 +2,18 @@
   <!-- The actor task and the authorized source are shared by the X1 encounter targets. -->
   <Target Name="ExtractX1FortressActors"
           Inputs="$(X1EncounterSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
-          Outputs="$(IntermediateOutputPath)X1Fortress.A0.bin">
+          Outputs="$(IntermediateOutputPath)X1Fortress.9F.bin;$(IntermediateOutputPath)X1Fortress.A0.bin">
+    <ReadX1ActorSprites Source="$(X1EncounterSource)" Group="159" Graphics="151" Palette="472" Count="22"
+                        Digest="EC116372A4E43329EC0FC4AFCC02899661E4A20F2E1F3D9A98841FDF60334624"
+                        Destination="$(IntermediateOutputPath)X1Fortress.9F.bin" />
     <ReadX1ActorSprites Source="$(X1EncounterSource)" Group="160" Graphics="152" Palette="474" Count="25"
                         Digest="7B3E98437CD62E3C0969E8A9D714EB091C59400C7F692555FCD83BF2ABFC7E6A"
                         Destination="$(IntermediateOutputPath)X1Fortress.A0.bin" />
   </Target>
   <Target Name="IncludeX1FortressActors" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1FortressActors">
     <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.9F.bin" LogicalName="X1Fortress.9F.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Fortress.9F.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.A0.bin" LogicalName="X1Fortress.A0.bin" />
       <FileWrites Include="$(IntermediateOutputPath)X1Fortress.A0.bin" />
     </ItemGroup>

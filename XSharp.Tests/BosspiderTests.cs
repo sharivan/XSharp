@@ -29,6 +29,8 @@ public class BosspiderTests
         typeof(Entity).GetField("stateArray", PrivateInstance)!.SetValue(boss, states);
         typeof(Bosspider).GetField("bridges", PrivateInstance)!.SetValue(boss, bridges);
         typeof(Bosspider).GetField("travelSpeed", PrivateInstance)!.SetValue(boss, (FixedSingle) speed);
+        typeof(Bosspider).GetField("descentStep", PrivateInstance)!.SetValue(boss, (FixedSingle) speed);
+        boss.HitResponse = HitResponse.REFLECT;
         boss.State = BosspiderState.DESCENDING;
         return boss;
     }
@@ -119,19 +121,31 @@ public class BosspiderTests
                         int previous = -1;
                         int[] bridges = Enumerable.Range(0, 8).Select(row => previous = Bosspider.SelectBridge(previous, seed >> (row % 4))).ToArray();
                         int expectedLane = startLane;
+                        int expectedX = Bosspider.GetLaneX(startLane);
                         foreach (int bridge in bridges)
                             if (expectedLane == bridge || expectedLane == bridge + 1)
+                            {
+                                bool right = expectedLane == bridge;
                                 expectedLane = bridge * 2 + 1 - expectedLane;
+                                int target = Bosspider.GetLaneX(expectedLane);
+                                // The probe behind the moving body first enters a right
+                                // endpoint at x >= target and a left endpoint at x < target.
+                                expectedX += right
+                                    ? ((target - expectedX + speed - 1) / speed) * speed
+                                    : -((expectedX - target) / speed + 1) * speed;
+                            }
                         var boss = CreateBoss(startLane, speed, bridges);
                         int frames = 0;
                         while (boss.State != BosspiderState.VULNERABLE && frames++ < 1000)
                         {
                             Tick(boss, boss.State == BosspiderState.DESCENDING ? "OnDescending" : "OnTraversing");
-                            boss.Origin += boss.Velocity;
                         }
                         Assert.True(frames < 1000);
-                        Assert.Equal(new Vector(Bosspider.GetLaneX(expectedLane), 432), boss.Origin);
+                        int floorY = 224 + ((432 - 224 + speed - 1) / speed) * speed;
+                        Assert.Equal(new Vector(expectedX, floorY), boss.Origin);
                         Assert.Equal(Vector.NULL_VECTOR, boss.Velocity);
+                        Assert.Equal(HitResponse.REFLECT, boss.HitResponse);
+                        Tick(boss, "OnVulnerable", 0);
                         Assert.Equal(HitResponse.ACCEPT, boss.HitResponse);
                         Tick(boss, "OnVulnerable", 23);
                         Assert.Equal(BosspiderState.VULNERABLE, boss.State);
@@ -140,11 +154,10 @@ public class BosspiderTests
                         Assert.Equal(HitResponse.REFLECT, boss.HitResponse);
                         for (int frame = 0; frame < 100 && boss.State == BosspiderState.RETREATING; frame++)
                         {
-                            boss.Origin += boss.Velocity;
                             Tick(boss, "OnRetreating");
                         }
                         Assert.Equal(BosspiderState.WAITING, boss.State);
-                        Assert.Equal((FixedSingle) 224, boss.Origin.Y);
+                        Assert.Equal((FixedSingle)(floorY - ((floorY - 224) / 3 + 1) * 3), boss.Origin.Y);
                         Assert.Equal(Vector.NULL_VECTOR, boss.Velocity);
                     }
         }
