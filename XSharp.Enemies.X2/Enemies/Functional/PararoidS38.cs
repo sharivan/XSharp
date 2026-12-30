@@ -124,6 +124,7 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Engine.PrecacheEntityAssets<PararoidS38Free>();
         Engine.PrecacheEntityAssets<PararoidS38Scrap>();
         Engine.PrecacheEntityAssets<PararoidS38Debris>();
+        Engine.PrecacheEntityAssets<CrystalImpact>();
         Engine.PrecacheEntityAssets<PararoidS38Components>();
         Engine.PrecacheEntityAssets<PararoidS38Part>();
         Engine.PrecacheEntityAssets<PararoidS38CenterVisual>();

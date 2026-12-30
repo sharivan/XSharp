@@ -397,6 +397,25 @@ class X2Bank04Pararoid(unittest.TestCase):
                 self.assertEqual((p.byte(JUNK + 39), p.byte(JUNK + 24), p.byte(0x09D3)), (6, 0, 0))
                 self.assertEqual(p.word(JUNK + 26), 0 if contacts & 3 else 140)
 
+    def test_landing_scroll_includes_the_contact_tick_and_restarts_at_the_next_impact(self):
+        for origin in (256, 1792):
+            p = self.probe(JUNK)
+            for length in (9, 32):
+                p.d = JUNK
+                p.p |= M | X
+                p.put(JUNK + 39, 6)
+                p.put(JUNK + 28, 0xFFFF, 2)
+                p.put(JUNK + 30, 64)
+                p.run(0x0487CB, hooks={0x08CD5E: lambda cpu: cpu.put(JUNK + 43, 4)})
+                p.d = 0x1E58
+                for t in range(length):
+                    self.assertTrue(p.byte(0x1E88) & 2)
+                    p.put(0x1E60, origin, 2)
+                    p.run(0x00E135)
+                    self.assertEqual(p.word(0x1E60), origin + (2 if t % 2 and t < 31 else 0))
+                    self.assertEqual(p.byte(0x1E8A), 31 - t)
+            self.assertEqual(p.byte(0x1E88) & 2, 0)
+
     def test_wait_action_counts_immediate_visit_and_accepts_exit_request(self):
         for request in (0, 1, 5):
             p = self.probe(JUNK)

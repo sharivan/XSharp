@@ -89,7 +89,7 @@ public abstract partial class BaseEngine
     }
 
     // $00:E104 updates the foreground before the column scan. Gator's
-    // $16 scenery and crystal impacts write it. Ordinary visual effects
+    // $16 scenery, crystal impacts and chassis landings write it. Visual effects
     // must not admit an event or advance the logical tracking camera.
     internal Vector X2EventCameraPulse()
     {

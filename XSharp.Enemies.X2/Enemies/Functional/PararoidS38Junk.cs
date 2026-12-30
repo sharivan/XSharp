@@ -105,6 +105,8 @@ internal sealed class PararoidS38Junk : Entity
         byte cue = Motion.Advance(playerX, Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter,
             Engine.RNG.NextValue, CollisionAt, () => dispatcher.SpawnPararoidScrap(Motion.Origin, Motion.Facing));
         Origin = Motion.Origin;
+        if (cue == 0x32) // $04:87F8 requests a vertical impact on touchdown.
+            CrystalImpact.RequestChassisLanding();
         if (cue != 0)
             body.PlayJunkCue(cue);
         // A reused lower slot moves the chassis before the parasite.

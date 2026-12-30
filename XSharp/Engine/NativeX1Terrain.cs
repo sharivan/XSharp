@@ -54,7 +54,7 @@ public abstract partial class BaseEngine
             {
                 var offset = source.CameraShakeOffset;
                 foreground += offset;
-                if (source.ShakeBackground) background += offset;
+                background += source.GetBackgroundShakeOffset(offset);
             }
         return (foreground, background);
     }

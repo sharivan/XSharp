@@ -5,23 +5,32 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Stage $06 impact requests outlast the moving solid. Each
-/// axis restarts independently at $08:DF87 or $08:DFA9.</summary>
+/// <summary>X2 camera impacts outlast the moving actor. Each axis
+/// restarts independently. Retain the type name for existing saves.</summary>
 internal sealed class CrystalImpact : Entity, ICameraShakeSource
 {
     private SteppedShakeControl horizontal = new(), vertical = new();
     [XSharp.Serialization.NamedSnapshotOnly] private long horizontalRequest = -1;
     [XSharp.Serialization.NamedSnapshotOnly] private long verticalRequest = -1;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private bool halfVerticalBackground;
+
     public override bool InitializeInCurrentUpdate => true;
     public bool PublishesEventScroll => true;
     public bool CameraShakeActive => horizontal.Active || vertical.Active;
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
+    public Vector GetBackgroundShakeOffset(Vector foreground) => halfVerticalBackground
+        ? new Vector(foreground.X, foreground.Y / 2) : foreground;
 
     [Precache]
     internal static void Precache() { }
 
-    internal static void Request(bool y)
+    internal static void Request(bool y) => StartImpact(y, 30, 3, false);
+
+    // $04:87F8 -> $08:DFB2. BG1 moves by two pixels, BG2 by one.
+    internal static void RequestChassisLanding() => StartImpact(true, 32, 2, true);
+
+    private static void StartImpact(bool y, byte duration, byte amplitude, bool halfBackground)
     {
         var actor = Engine.Entities.OfType<CrystalImpact>().FirstOrDefault(a => !a.MarkedToRemove);
         if (actor is null)
@@ -30,11 +39,12 @@ internal sealed class CrystalImpact : Entity, ICameraShakeSource
             actor = result.Target;
             actor.Spawn();
         }
-        // $08:DF87 / $08:DFA9 precede $00:E104 on the same visit.
+        // The original consumes one tick on the impact update.
         // The new controller joins the scene after the ordinary actor
         // snapshot, while a live one can run on either side of this call.
         var axis = y ? actor.vertical : actor.horizontal;
-        axis.Begin(30, 3, 1);
+        if (y) actor.halfVerticalBackground = halfBackground;
+        axis.Begin(duration, amplitude, 1);
         axis.Advance();
         if (y) actor.verticalRequest = Engine.FrameCounter;
         else actor.horizontalRequest = Engine.FrameCounter;

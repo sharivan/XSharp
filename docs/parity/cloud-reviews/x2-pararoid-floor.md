@@ -147,7 +147,7 @@ image occurs at 2050. The center position diverges at 2058. Starting
 the generator at `$1921` before 1776 still gives three missing advances
 at 1778, when the upper guard creates the first two effects.
 
-Three differences are tracked separately from the seven-part ordering.
+Three observations are tracked separately from the seven-part ordering.
 
 * The upper guard calls `$04:9096` on even ticks and `$04:90D7` for the
   intermittent debris. The reference allocates small records 16 and
@@ -156,14 +156,46 @@ Three differences are tracked separately from the seven-part ordering.
   In the original they select CGRAM entries 207 and 143 during the hit.
   The host uses the same color for both. The test uses 2259 to check
   ordering when the palette indices are distinct even without the flash.
-* At 2152 the impact requests `$08:DFB2` with (32,2,1). The original
-  camera has Y 258 on the 15 odd producers from 2153 through 2181
-  and 256 on the other producers. The packaged control recorded 256
-  throughout. The original test checks the submitted screen coordinates
-  and the scroll sequence separately from the stage-relative positions.
+* The first comparison missed the 15 displaced screens on landing.
+  The [landing pulse](#landing-pulse) now has a separate check.
 
 These are controlled rendering and contact checks. This route does
 not establish a full movie match.
+
+## Landing pulse
+
+The [landing test](../../../tools/parity/test_x2_bank04_pararoid.py)
+runs the contact branch at `$04:87CB` and follows the vertical request
+at `$04:87F8` through `$08:DFB2`. It writes duration 32, amplitude 2 and
+period 1 before the sound command. The camera calls `$00:E135` with
+direct page `$1E58`. The impact itself consumes the first tick and
+toggles the phase to zero displacement. A second hit replaces the
+countdown. Both room heights have the same relative motion.
+
+| Producer | Remaining | BG1 Y | BG2 Y |
+| ---: | ---: | ---: | ---: |
+| 2151 | 0 | 256 | 128 |
+| 2152 | 31 | 256 | 128 |
+| 2153 | 30 | 258 | 129 |
+| 2154 | 29 | 256 | 128 |
+| 2181 | 2 | 258 | 129 |
+| 2182 | 1 | 256 | 128 |
+| 2183 | 0 | 256 | 128 |
+
+XSharp retains the tracking camera. The same impact controller that
+survives the stage 06 blocks supplies the foreground offset and the
+event scroll. On an S-38 drop the background uses half the vertical
+offset. Other impacts keep their independent request settings.
+
+The [packaged room](../../../XSharp.Tests/X2PararoidStageCompositionTests.cs)
+checks the first room's 494 submissions both in the room and relative
+to the moving view. It samples the pending effect scroll before reading
+the layer offsets, as a headless tick can omit rendering. The earlier
+build returned zero on the first displaced update. The comparison now
+matches the 15 two-pixel displacements, the 15 corresponding one-pixel
+background shifts and the unaffected visits. The seed setup above still
+applies to the attack branch. This does not compare every pixel in the
+full room or the second room's background.
 
 ## An earlier chassis slot
 

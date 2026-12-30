@@ -177,6 +177,9 @@ def verify(root):
                 require(base == (2816, 256), "Unexpected camera at release")
             if camera != base:
                 scroll.append((n, *camera))
+            if 2152 <= n <= 2183:
+                require(u16(w, 0xB7) == camera[1] and u16(w, 0xBB) == u16(w, 0x1EA0) == camera[1]//2,
+                        f"Impact layers at {n}")
             x, y = struct.unpack("<ii", parts[:8])
             stage.update(struct.pack("<ii", x+camera[0]-base[0], y+camera[1]-base[1]) + parts[8:])
             relative.update(struct.pack("<iii", u16(w, 0x9DD)-base[0], u16(w, 0x9E0)-base[1], w[0x9FF] & 127))

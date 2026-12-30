@@ -67,6 +67,10 @@ public sealed class X2PararoidStageCompositionTests
         EnterRoom(stage);
         var game = stage.Game;
         var start = game.Camera.LeftTop; // The stage scroll has a separate impact shake.
+        using var projected = new MemoryStream();
+        using var projectedPlayer = new MemoryStream();
+        using var screenWriter = new BinaryWriter(projected);
+        using var screenPlayer = new BinaryWriter(projectedPlayer);
         using var parts = new MemoryStream();
         using var player = new MemoryStream();
         using var bodyWriter = new BinaryWriter(parts);
@@ -82,11 +86,25 @@ public sealed class X2PararoidStageCompositionTests
             if ((age + 16) % 22 < 10)
                 buttons |= Keys.SHOT;
             stage.Tick(buttons);
+            int shake = age is >= 377 and <= 405 && (age & 1) != 0 ? 2 : 0;
+            Assert.Equal(start, game.Camera.LeftTop);
+            // A headless update defers sampling until the first effect or draw.
+            var view = game.EffectCameraLeftTop;
+            Assert.Equal(shake, (view.Y - start.Y).Floor());
+            Assert.Equal(shake, (game.Camera.EventScroll.Y - start.Y).Floor());
+            Assert.Equal(shake / 2, game.BackgroundShakeOffset.Y.Floor());
             var center = Center(game);
             var (_, draws, _, _, layer) = Observe(game, center, Direction.LEFT);
             bodyWriter.Write((center.PixelOrigin.X - start.X).Floor());
             bodyWriter.Write((center.PixelOrigin.Y - start.Y).Floor());
-            bodyWriter.Write(Indices(center, game, layer));
+            var image = Indices(center, game, layer);
+            bodyWriter.Write(image);
+            screenWriter.Write((center.PixelOrigin.X - view.X).Floor());
+            screenWriter.Write((center.PixelOrigin.Y - view.Y).Floor());
+            screenWriter.Write(image);
+            screenPlayer.Write((game.Player.PixelOrigin.X - view.X).Floor());
+            screenPlayer.Write((game.Player.PixelOrigin.Y - view.Y).Floor());
+            screenPlayer.Write(game.Player.Health.Floor());
             playerWriter.Write((game.Player.PixelOrigin.X - start.X).Floor());
             playerWriter.Write((game.Player.PixelOrigin.Y - start.Y).Floor());
             playerWriter.Write(game.Player.Health.Floor());
@@ -107,6 +125,10 @@ public sealed class X2PararoidStageCompositionTests
                 Assert.Equal(0, Foreground(game, layer)[p]);
             }
         }
+        Assert.Equal("6499246C7E4E514220360AA72560ACA9AB3A2467655ED92EE51ADEE366ECC276",
+            Convert.ToHexString(SHA256.HashData(projected.ToArray())));
+        Assert.Equal("65853F109EEF2D0F613875B1A58683FF83F672B1A334C12312079BD2EC88F6BC",
+            Convert.ToHexString(SHA256.HashData(projectedPlayer.ToArray())));
         Assert.Equal("90655B94050ED28F66BE3A990F63C54FE2E6179A0AE09D82DDCEDE7E61707068",
             Convert.ToHexString(SHA256.HashData(parts.ToArray())));
         Assert.Equal("9F31E3BC498B57944CCC67A4DC77A22253B2A0F03C072B5F4F25D0A728309FF1",

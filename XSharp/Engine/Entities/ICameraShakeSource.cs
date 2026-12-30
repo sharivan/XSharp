@@ -11,5 +11,7 @@ public interface ICameraShakeSource
     // A stepped shake can have zero offset on alternate updates.
     bool CameraShakeActive => CameraShakeOffset != Vector.NULL_VECTOR;
     bool ShakeBackground => true;
+    // The background may scroll at a different rate. Reuse the sampled offset.
+    Vector GetBackgroundShakeOffset(Vector foreground) => ShakeBackground ? foreground : Vector.NULL_VECTOR;
     bool PublishesEventScroll => false;
 }
