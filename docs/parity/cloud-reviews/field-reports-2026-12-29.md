@@ -2207,3 +2207,67 @@ Received at 21:09 on 30 December UTC. The Doppler I miniboss stays in its normal
 > Esse miniboss ao ser atingido, não exibe iframes.
 
 Check damage acceptance and draw-time palette changes on all the linked objects.
+
+## R245. Rex scripted walk shot pose, B392
+
+Received at 21:10 on 30 December UTC. The scripted approach occurs but X remains in the firing pose up to the final dialogue.
+
+> Após X derrotar esse miniboss, ele fica travado na animação de tiro enquanto anda em direção ao Zero (faz parte da cutscene ele andar ate lá).
+
+Compare the post-fight approach command with the same action in the submarine room.
+
+## R246. Doppler spiked balls, B393
+
+Received at 21:12 on 30 December UTC. Common shots should reflect from the spiked balls. The user asks whether only ride armor attacks can destroy them.
+
+> Essas bolas de espinho deveriam refletir tiros comuns, apesar delas serem destrutíveis. Salvo engano, apenas golpes de ride armor as destrói. Recomendo análise no jogo original para confirmação.
+
+Identify the actor and its receiver from the placement, original spawn code and damage lookup before making any change.
+
+## R247. Bit and Bite introduction, B394
+
+Received at 21:13 on 30 December UTC. The stage track continues after the door and Bit and Bite speak through a generic dialogue window.
+
+> Durante a apresentação de Bit e Bite na Doppler I, a música do stage não para de tocar após X atravessar a porta, além do diálogo usado não usar as fontes do próprio jogo original.
+
+Exercise the shared high-bit door and native message display with the dual introduction path.
+
+## R248. Bit and Bite fusion frames, B395
+
+Received at 21:13 on 30 December UTC. The formation and motion of the combined boss look different from the original.
+
+> A fusão de Bit e Bite parece ter ocorrida diferente do original, sugiro verificação frame a frame no original para confirmação.
+
+Check the individual pose scripts, movements, relative parts and palette events through the handoff to the combined boss.
+
+## R249. Godkarmachine hit flash, B396
+
+Received at 21:16 on 30 December UTC. The lower body disappears on alternate frames while the upper part independently switches colors.
+
+> Quando Godkarmachine toma dano, sua animação de iframes está sendo exibida de forma totalmente incorreta.
+
+Follow the post-hit palette selection and BG enable mask of actor $5D.
+
+## R250. Godkarmachine battle music, B397
+
+Received at 21:16 on 30 December UTC. The user reports missing elements during the Godkarmachine battle and asks for a source comparison.
+
+> A música que toca nessa boss fight não parece estar correta, há elementos faltando nela. Sugiro re-analise no original para verificar se algo de errado ocorreu na extração dela.
+
+Compare the native cue and routing to the local playback path, extracted bank metadata and voice activity.
+
+## R251. Godkarmachine split wave, B398
+
+Received at 21:17 on 30 December UTC. The wave hits the left wall but no smaller waves travel up and down.
+
+> Quando a onda de energia lançada por Godkarmachine atinge a parece, ela deveria se dividir em duas ondas menores onde uma vai pra cima e outra pra baixo. Isso não ocorre no XSharp.
+
+Check the horizontal receiver, split slots, vertical velocities and alternate image scripts.
+
+## R252. Godkarmachine open hand, B399
+
+Received at 21:19 on 30 December UTC. The upper open palm stays at head height on its return instead of travelling diagonally toward the boss.
+
+> O ataque em que ele lança as mãos está incorreto, a mão com punho aberto deveria retornar diagonalmente pro boss e não horizontalmente na altura da cabeça.
+
+Inspect the shared launch, the two independent palm paths and the position, direction and velocity at the turn.
