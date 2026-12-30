@@ -45,6 +45,8 @@ public sealed class Violen : Boss, ICameraShakeSource
     public ViolenControl Control { get; private set; } = new();
     public ViolenWeapon? WeaponPart => weapon?.Target;
     public ushort NativeSlot { get; private set; }
+    // $5A/00 precedes X, the flail and its seven links in both rooms.
+    protected override byte? OriginalObjectQueue => 2;
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public override bool OwnsPlayerCollisionPass => true;

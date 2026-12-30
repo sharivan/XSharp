@@ -105,6 +105,21 @@ class X2Bank29Violen(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    def test_body_flail_and_links_keep_distinct_submission_queues(self):
+        # +$11 selects a plane. +$12 resolves the overlaps on that plane,
+        # including the seven links stacked across the body while at rest.
+        for stage in (9, 1):
+            p, body, weapon = room(self.image, stage)
+            for visit in range(1, 71):
+                tick(p, visit)
+                links = [s for s in range(0x1818, 0x1D18, 32) if p.byte(s) and p.byte(s + 10) == 0x34]
+                self.assertEqual(len(links), 7)
+                self.assertEqual([p.byte(s + 0x12) for s in [body, weapon, *links]], [2, 4] + [6] * 7)
+                self.assertEqual({p.byte(s + 0x11) & 0x30 for s in [body, weapon, *links]},
+                                 {p.byte(body + 0x11) & 0x30})
+                if visit in (7, 36, 70):
+                    self.assertEqual(p.byte(body + 0x17) & 127, {7: 5, 36: 1, 70: 0}[visit])
+
     def test_overlay_and_music_at_entry_and_after_gauge_fill(self):
         for stage, entry in ((1, 0x1B), (9, 0x26)):
             p, _, _ = room(self.image, stage)

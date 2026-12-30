@@ -5,6 +5,21 @@ at (2768,16), ID $5A, subtype zero. The package already had both doors.
 The module had no factory for the marker. The second door can now schedule
 a single body. The roaming $36 reward route remains separate.
 
+## B252. Flail and chain
+
+All three actors share the same OBJ plane. The [object list](cloud-reviews/object-order.md)
+submits the body in queue 2, the flail in 4 and each of the seven links in
+6. Submission starts with the frontmost sprite. Using allocation order put
+the coiled links over the face even before Violen landed. The ordering
+belongs to the three pieces and does not move the fragments or either map
+layer.
+
+The bank 29 probe covers the first 70 visits in both rooms, including
+descent, landing and idle. The packaged stage 09 regression follows both
+slot configurations from the last door through the first extended attack,
+checking layer, queue, active poses and relative list order on each update.
+This checks submission order, without sampling pixels on a graphics device.
+
 ## Source and controls
 
 The supplied level, [body dispatch](native-code/x2/x2-shared-29a3be.md),

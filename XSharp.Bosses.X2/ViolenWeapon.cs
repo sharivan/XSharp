@@ -17,6 +17,7 @@ public sealed class ViolenWeapon : Enemy
 
     public Violen? Owner => owner?.Target;
     public ushort NativeSlot { get; private set; }
+    protected override byte? OriginalObjectQueue => 4;
     public override OriginalGame SoundGame => OriginalGame.X2;
     public override bool OwnsWeaponCollisionPass => true;
     public override bool OwnsPlayerCollisionPass => true;
@@ -99,6 +100,7 @@ public sealed class ViolenEffect : Sprite
     private int age;
     public ushort NativeSlot { get; private set; }
     public bool IsLink => index >= 0;
+    protected override byte? OriginalObjectQueue => IsLink ? (byte)6 : base.OriginalObjectQueue;
     public Violen? Owner => owner?.Target;
 
     [Precache]
