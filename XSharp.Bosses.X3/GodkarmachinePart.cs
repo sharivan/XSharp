@@ -4,6 +4,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -85,6 +86,41 @@ public sealed class GodkarmachinePart : Enemy
         animation.Set(part <= FusionPart.Byte ? Godkarmachine.Intro : GodkarmachineControl.Scripts, next, Godkarmachine.Read);
     }
 
+    // Only the speaker changes mouth poses. $07:8CDE and $8D52
+    // examine $1F50/$1F51, not simply whether a window is open.
+    internal void PresentOfficer(Godkarmachine body, bool speaking, byte mouth)
+    {
+        if (MarkedToRemove) return;
+        var c = body.Control;
+        if (c.Phase >= FusionPhase.Reveal) { Kill(); return; }
+        bool isBit = part == FusionPart.Bit;
+        int x = isBit ? 160 + c.Convergence : 208 - c.Convergence;
+        PlaceWithoutCollision(body.Room + (x, c.ArrivalY));
+        string row = isBit ? Godkarmachine.Bit : Godkarmachine.Byte;
+        if (c.Phase == FusionPhase.Merge && c.Timer > 0)
+        {
+            // $02:E016 increments each 5-bit channel independently, saturating at 31.
+            PaletteName = row + ".Merge";
+            System.Span<Color> colors = stackalloc Color[16];
+            Engine.GetPaletteByName(row).CopyColors(colors);
+            for (int i = 1; i < colors.Length; i++)
+            {
+                var color = colors[i];
+                colors[i] = new Color(Raise(color.R), Raise(color.G), Raise(color.B), color.A);
+            }
+            Palette.SetColors(0, colors);
+            byte Raise(byte value) => (byte)System.Math.Min(248, value + c.Timer * 8);
+        }
+        else if (c.Phase != FusionPhase.Flash)
+            PaletteName = row;
+
+        Select((isBit ? 3 : 5) + (speaking && mouth == 0 ? 1 : 0));
+        Visible = true;
+        SetCurrentAnimationByName("Original", animation.Frame);
+        Animating = false;
+        animation.Advance(0x3F0000, Godkarmachine.Read);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -98,11 +134,7 @@ public sealed class GodkarmachinePart : Enemy
         {
             case FusionPart.Bit:
             case FusionPart.Byte:
-                if (c.Phase >= FusionPhase.Reveal) { Kill(); return; }
-                int dx = c.Phase == FusionPhase.Flash ? 24 : c.Convergence;
-                PlaceWithoutCollision(body.Room + (part == FusionPart.Bit ? 160 + dx : 208 - dx, c.ArrivalY));
-                Select((part == FusionPart.Bit ? 3 : 5) + (c.Phase == FusionPhase.Dialogue ? 1 : 0));
-                break;
+                return; // Presented together by the owner.
             case FusionPart.Cannon:
                 PlaceWithoutCollision(body.Origin);
                 if (c.Phase == FusionPhase.Close)

@@ -29,7 +29,16 @@ public sealed class GodkarmachineControl
     public int Fill { get; private set; }
     public int Pose => animation.Frame;
     public int ArrivalY => 160 + ((Timer & 1) == 0 ? -distance : distance);
-    public int Convergence => Phase == FusionPhase.Merge ? Timer : 0;
+    // $07:8D16/$8D8F stop at 24. The independent color pass at
+    // $07:8BF1 still runs until both rows reach white.
+    public int Convergence => Phase == FusionPhase.Flash ? 24 :
+        Phase == FusionPhase.Merge ? System.Math.Min(Timer, 24) : 0;
+
+    // $05:8E52 waits for the stage transfer before $02:E1FD starts
+    // restoring colors. Both $1E countdowns and their setup visits follow.
+    private const int RevealVisits = 19 + 254 + 30 + 31 + 1;
+    public int RevealWhite => Phase == FusionPhase.Reveal
+        ? System.Math.Clamp(31 - (RevealVisits - Timer - 17) / 8, 0, 31) : 0;
     public bool Fighting => Phase >= FusionPhase.Idle && Phase < FusionPhase.Defeated;
 
     public static int Damage(int column)
@@ -55,13 +64,17 @@ public sealed class GodkarmachineControl
                 if (!speaking) Phase = FusionPhase.Merge;
                 break;
             case FusionPhase.Merge:
-                if (++Timer == 24) { Timer = 0; Phase = FusionPhase.Flash; }
+                if (++Timer == 30) { Timer = 0; Phase = FusionPhase.Flash; }
                 break;
             case FusionPhase.Flash:
                 // $07:8C32 expands a window from column 176 to both edges.
-                Timer++;
-                FlashRadius += Timer < 16 ? 1 : Timer < 32 ? 2 : 4;
-                if (FlashRadius >= 176) Enter(FusionPhase.Reveal, 256 + 30 + 30 + 2, 0);
+                // $07:8C5E checks the edge before moving it.
+                if (FlashRadius >= 176) Enter(FusionPhase.Reveal, RevealVisits, 0);
+                else
+                {
+                    Timer++;
+                    FlashRadius += Timer < 16 ? 1 : Timer < 32 ? 2 : 4;
+                }
                 break;
             case FusionPhase.Reveal:
                 if (--Timer == 0) { Phase = FusionPhase.Filling; Timer = 2; }

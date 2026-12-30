@@ -16,7 +16,39 @@ public sealed class X3FusionStageTests
     public void DopplerEntranceUsesNativeMessagesAndReleasesAfterFusion()
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
-        EnterBattle(stage);
+        var boss = EnterBattle(stage);
+        var player = stage.Game.Player;
+        var row = boss.Palette;
+        stage.Game.PlayerGodMode = true;
+        player.Hurt(boss, 1);
+        Assert.Equal(31, boss.Health.Floor());
+        Assert.NotSame(row, boss.Palette);
+        Assert.True(boss.BackgroundVisible);
+        for (int t = 1; t <= 60; t++)
+        {
+            stage.Tick();
+            Assert.True(boss.BackgroundVisible);
+            Assert.Equal(t < 60, boss.Invincible);
+            bool flash = t < 60 && (player.X3LogicCounter & 2) == 0;
+            Assert.Equal(flash, boss.Palette != row);
+            Assert.Equal(flash, boss.OriginalObjectPalette == 0);
+            if (t == 22)
+            {
+                var frozen = boss.Palette;
+                stage.Game.FreezeSprites(5, player);
+                for (int k = 0; k < 4; k++)
+                {
+                    stage.Tick();
+                    Assert.True(boss.BackgroundVisible);
+                    Assert.Same(frozen, boss.Palette);
+                }
+                stage.Game.UnfreezeSprites();
+            }
+            if (t == 30) player.Hurt(boss, 1);
+            Assert.Equal(31, boss.Health.Floor());
+        }
+        player.Hurt(boss, 1);
+        Assert.Equal(30, boss.Health.Floor());
     }
 
     private static Godkarmachine EnterBattle(PackagedStage stage)
@@ -52,7 +84,33 @@ public sealed class X3FusionStageTests
         }
         Assert.True(printed);
         Assert.False(hud.Alive);
-        for (int t = 0; t < 610 && !boss.Control.Fighting; t++) stage.Tick();
+        var parts = game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive).ToArray();
+        Assert.Equal(2, parts.Length);
+        var colors = parts.Select(p => p.Palette.GetColor(1)).ToArray();
+        for (int t = 0; t < 30; t++)
+        {
+            for (int i = 0; i < parts.Length; i++)
+            {
+                var pixel = parts[i].Palette.GetColor(1);
+                Assert.Equal(System.Math.Min(248, colors[i].R + 8 * t), (int)pixel.R);
+                Assert.Equal(System.Math.Min(248, colors[i].G + 8 * t), (int)pixel.G);
+                Assert.Equal(System.Math.Min(248, colors[i].B + 8 * t), (int)pixel.B);
+                Assert.Equal(0, parts[i].Palette.GetColor(0).A);
+            }
+            int dx = System.Math.Min(t, 24);
+            Assert.Equal(new[] {160 + dx, 208 - dx},
+                parts.Select(p => (p.Origin.X - boss.Room.X).Floor()).Order().ToArray());
+            stage.Tick();
+        }
+        Assert.Equal(FusionPhase.Flash, boss.Control.Phase);
+        for (int t = 0; t < 65; t++) stage.Tick();
+        Assert.Equal(FusionPhase.Reveal, boss.Control.Phase);
+        Assert.Equal(1f, game.World.ForegroundLayout.FadingControl.FadingLevel.X);
+        Assert.Equal(1f, game.World.BackgroundLayout.FadingControl.FadingLevel.X);
+        Assert.Equal(0f, player.FadingControl.FadingLevel.X);
+        for (int t = 0; t < 430 && !boss.Control.Fighting; t++) stage.Tick();
+        Assert.Equal(0f, game.World.ForegroundLayout.FadingControl.FadingLevel.X);
+        Assert.Equal(0f, game.World.BackgroundLayout.FadingControl.FadingLevel.X);
         Assert.True(boss.Control.Fighting);
         Assert.False(player.InputLocked);
         Assert.Equal(32, boss.Control.Fill);

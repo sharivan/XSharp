@@ -26,9 +26,10 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     private const int BitOnly = 0x40, ByteOnly = BitOnly + 139, Both = ByteOnly + 145;
     private EntityReference<X3CapsuleDialogueHUD> dialogue;
     private EntityReference<GodkarmachineShot> left, right;
-    private EntityReference<GodkarmachinePart> hook, fist;
+    private EntityReference<GodkarmachinePart> bit, bite, hook, fist;
+    protected override byte? OriginalObjectQueue => 6;
     private int message;
-    private bool guard;
+    private bool guard, hitPalette;
     public GodkarmachineControl Control { get; private set; } = new();
     public Vector Room { get; private set; }
     public override bool ControlsDoorIntroduction => true;
@@ -37,9 +38,17 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     // $05:921A decrements on setup. Two separate dispatches ($9230,
     // $9236) follow. $925D takes positive +$34 into the final 30-count.
     protected override X3DefeatSchedule X3Defeat => new(30 + 2 + 1, ExitDelay: 30, ExitFromHide: true);
+    // $05:8F92 changes only OBJ bits. BG2 is still submitted on every
+    // recovery visit. Hold the last OBJ row when actor dispatch is frozen.
     public bool BackgroundVisible => Control.Phase >= FusionPhase.Reveal &&
-        (Control.Phase == FusionPhase.Defeated ? ExplodingFrameCounter < X3Defeat.HideVisit :
-            !Invincible || (Engine.FrameCounter & 1) == 0);
+        (Control.Phase != FusionPhase.Defeated || ExplodingFrameCounter < X3Defeat.HideVisit);
+    protected override bool UsesSingleHitFlash => false;
+    public override byte? OriginalObjectPalette => hitPalette ? (byte)0 : (byte)4;
+    public override Palette Palette
+    {
+        get => hitPalette ? Engine.GetPaletteByName("flashingPalette") ?? base.Palette : base.Palette;
+        set => base.Palette = value;
+    }
     public bool UpperBackgroundOverTerrain => true;
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition => Room + (-1792, -256 + 138 - Control.Y.Floor());
@@ -48,7 +57,14 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     internal static void Precache()
     {
         intro = Engine.PrecacheObjectBank("Objects/X3/BitAndByte.bin", [Sheet + ".0", Sheet + ".1", Bit, Byte],
-            157, 9, Both + 200, maxHeight: 88);
+            157, 9, Both + 200, 0, maxHeight: 88, indexedSheetCount: 4);
+        foreach (string officer in new[] { Bit, Byte })
+        {
+            if (Engine.GetPaletteByName(officer) is not { } source) continue;
+            var colors = new Color[16];
+            source.CopyColors(colors);
+            Engine.PrecachePalette(officer + ".Merge", colors, raiseExceptionIfNameAlreadyExists: false);
+        }
         scripts = Engine.PrecacheObjectBank("Objects/X3/Godkarmachine.bin", [Sheet, ShotSheet],
             169, 44, 0xFE, 64, maxHeight: 64, indexedSheetCount: 1);
         Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
@@ -79,6 +95,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     {
         base.OnSpawn();
         Control = new();
+        hitPalette = false;
         dialogue = null;
         hook = fist = null;
         left = right = null;
@@ -91,8 +108,8 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         player.InputLocked = player.Invincible = true;
         player.StopMoving();
         message = Engine.BitDestroyed ? 1 : Engine.ByteDestroyed ? 0 : 2;
-        if (message != 1) GodkarmachinePart.Attach(this, FusionPart.Bit);
-        if (message != 0) GodkarmachinePart.Attach(this, FusionPart.Byte);
+        bit = message != 1 ? GodkarmachinePart.Attach(this, FusionPart.Bit) : null;
+        bite = message != 0 ? GodkarmachinePart.Attach(this, FusionPart.Byte) : null;
     }
 
     protected override void DoPhysics() { }
@@ -141,23 +158,29 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
             if (Control.Phase == FusionPhase.Aim && previous == FusionPhase.Idle)
                 GodkarmachinePart.Attach(this, FusionPart.Cannon);
         }
+        // $45/00 runs before $45/01 and $45/02 in the original actor list.
+        // Both must observe the same movement and palette visit even when
+        // one of their engine slots precedes the boss slot.
+        if (previous < FusionPhase.Reveal)
+        {
+            var text = dialogue?.Target?.TextState;
+            bit?.Target?.PresentOfficer(this, text?.Visible == 2, text?.Mouth ?? 0);
+            bite?.Target?.PresentOfficer(this, text?.Visible == 1, text?.Mouth ?? 0);
+        }
         Visible = Control.Phase >= FusionPhase.Flash;
         if (Control.Phase < FusionPhase.Reveal) return;
         PlaceWithoutCollision(Room + (156, Control.Y));
         SetCurrentAnimationByName("Original", Control.Pose);
         Animating = false;
-        if (Control.Phase == FusionPhase.Reveal)
-        {
-            float level = System.Math.Max(0, (Control.Timer - 62) / 8) / 32f;
-            FadingControl.FadingColor = Color.White;
-            FadingControl.FadingLevel = new Vector4(level, level, level, 0);
-        }
+        if (Control.Phase == FusionPhase.Reveal && (previous != Control.Phase || FadingControl.FadingLevel.X != Control.RevealWhite / 31f))
+            SetRevealWhite(Control.RevealWhite);
         if (fill != Control.Fill)
         {
             InitializeHealth(Control.Fill);
             Cue(0x15);
         }
         if (!Control.Fighting) return;
+        hitPalette = Invincible && (player.X3LogicCounter & 2) == 0;
         if (step.Start)
         {
             HitResponse = HitResponse.ACCEPT;
@@ -195,6 +218,19 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         static bool Active(Entity e) => e is { Spawning: true } or { Alive: true, MarkedToRemove: false };
     }
 
+    // $05:8E65 restores BG1, BG2 and the boss together, leaving X and
+    // the HUD untouched. Never apply the reveal to the entire screen.
+    private void SetRevealWhite(int component)
+    {
+        float intensity = component / 31f;
+        var level = new Vector4(intensity, intensity, intensity, 0);
+        var world = Engine.World;
+        world.ForegroundLayout.FadingControl.FadingColor = world.BackgroundLayout.FadingControl.FadingColor =
+            FadingControl.FadingColor = Color.White;
+        world.ForegroundLayout.FadingControl.FadingLevel = world.BackgroundLayout.FadingControl.FadingLevel =
+            FadingControl.FadingLevel = level;
+    }
+
     public override void Render(IRenderTarget target)
     {
         if (Control.Phase != FusionPhase.Flash) base.Render(target);
@@ -203,8 +239,20 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
             float scale = (float)Engine.DrawScale;
             float center = (float)(Room.X + 176 - Engine.Camera.LeftTop.X) * scale;
             Engine.FillRectangle(new XSharp.Math.Geometry.RectangleF(center - Control.FlashRadius * scale, 0,
-                2 * Control.FlashRadius * scale, (float)Engine.StageSize.Y), Color.White);
+                (2 * Control.FlashRadius + 1) * scale, (float)Engine.StageSize.Y), Color.White);
         }
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        hitPalette = Health > 0 && !Exploding;
+    }
+
+    protected override void OnEndInvincibility()
+    {
+        hitPalette = false;
+        base.OnEndInvincibility();
     }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
@@ -230,6 +278,8 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     protected override void OnDeath()
     {
         dialogue?.Target?.Kill();
+        if (Control.Phase == FusionPhase.Reveal && FadingControl.FadingLevel.X > 0)
+            SetRevealWhite(0);
         Engine.Player?.ReleaseCaptureIntoFall(this);
         base.OnDeath();
     }
@@ -237,6 +287,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     protected override void OnDying()
     {
         Engine.Player?.ReleaseCapture(this, Vector.NULL_VECTOR);
+        hitPalette = false;
         Control.Defeat();
         HitResponse = HitResponse.IGNORE;
         BeginDefeatMusicFade(1); // $05:8FD1 precedes the worker's F6/03.

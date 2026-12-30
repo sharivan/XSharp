@@ -29,7 +29,7 @@ public sealed class GodkarmachineTests
     private static GodkarmachineControl Start()
     {
         var c = new GodkarmachineControl();
-        for (int i = 0; i < 510; i++)
+        for (int i = 0; i < 540; i++)
             if (c.Advance(default, () => throw new InvalidOperationException(), Read).Start) return c;
         throw new InvalidOperationException("Intro did not return control.");
     }
@@ -48,15 +48,29 @@ public sealed class GodkarmachineTests
         for (int i = 0; i < 100; i++) Tick(true);
         Assert.Equal(FusionPhase.Dialogue, c.Phase);
         Tick();
-        for (int i = 0; i < 24; i++) { Assert.Equal(i, c.Convergence); Tick(); }
+        // $07:8BF1 brightens both 16-color rows until the last component
+        // reaches white. $8D1E and $8D97 stop moving after 24 visits.
+        for (int i = 0; i < 30; i++)
+        {
+            Assert.Equal(FusionPhase.Merge, c.Phase);
+            Assert.Equal(System.Math.Min(i, 24), c.Convergence);
+            Tick();
+        }
         Assert.Equal(FusionPhase.Flash, c.Phase);
         for (int i = 1; i <= 64; i++)
         {
             Tick();
             Assert.Equal(i < 16 ? i : i < 32 ? 15 + (i - 15) * 2 : 47 + (i - 31) * 4, c.FlashRadius);
         }
+        Assert.Equal(FusionPhase.Flash, c.Phase);
+        Tick(); // $07:8C5E checks the previous left edge.
         Assert.Equal(FusionPhase.Reveal, c.Phase);
-        for (int i = 0; i < 318; i++) Tick();
+        // Spawn, DMA wait and palette transition, two 30-counts and setup.
+        for (int i = 0; i < 335; i++)
+        {
+            Assert.Equal(FusionPhase.Reveal, c.Phase);
+            Assert.False(Tick().Start);
+        }
         Assert.Equal(FusionPhase.Filling, c.Phase);
         for (int i = 1; i <= 65; i++)
         {
