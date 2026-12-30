@@ -99,3 +99,52 @@ excluded `X3GravityWellLightTests.cs` due to CS0103. The test
 checks PE/PDB identity and source digests. It uses in-memory
 fixture graphics, stops before activation, and does not establish
 which bridge placement the user saw.
+
+## The ledge beside the broken overpass
+
+The [terrain check](../../../tools/parity/test_x3_snow_rider_admission.py)
+locates the R26 view using the uploaded screenshot, the first foreground
+tile bank for stage 2 and its collision map. The client image is scaled
+four times. The coordinates below are relative to the 256 × 224 playfield.
+The marks were read by hand. They avoid X and the mounted rider.
+
+Assume the ice ledge starts at cell (134, 144) on screen. For every
+nonzero material cell that permits a whole viewport here, compare
+selected foreground pixels. The test expands the initial sixteen tiles
+and the stage transfer from resource `$0C` in memory.
+
+| Check | Remaining camera positions |
+| --- | ---: |
+| Whole viewport with the ledge aligned to a map cell | 7,318 |
+| Platform begins at X 134 on row 160 | 198 |
+| Wall begins at X 246 on row 96 | 4 |
+| Lamp post covers X 72 through 76 on row 160 | 1 |
+| Broken upper beam on row 42 and gap in the lower deck on row 207 | 1 |
+
+That gives (3962, 752) for the camera and (4096, 896) for the first
+ledge cell. **Row 81 is the only Snow Rider placement in this view.**
+Its origin is (4184, 878) and the original reader supplies `$0223`.
+Row 82 on the higher ledge is beyond the right edge. This identifies
+the likely source placement. A screenshot alone cannot establish the
+live actor's history.
+
+The CPU test advances the camera from X 3904 to 3962, then holds it.
+The test supplies player and camera coordinates and runs the camera
+reader and enemy passes. At update zero the pilot enters state `$0A`.
+At update one it enters `$0C`. The flags request shots at updates
+77 and 178, one update after the flags become visible. Both shots
+start at the pilot origin before the separate projectile routine
+offsets them to (4162, 874). The first movement reaches (4159, 874).
+The two calls for each bullet leave the first slot busy. Giving the
+second slot an initial X fraction of 192/256 preserves that fraction
+through the first movement. This checks the treatment of a supplied
+fraction independently of the slot history.
+
+The [packaged test](../../../XSharp.Tests/X3SnowRiderBridgeTests.cs)
+places X west of the admission column, then walks, jumps and wall kicks.
+The player is protected and the camera can follow outside the checkpoint.
+The pilot stays at the marker and never takes the ejected branch. The
+test aligns the camera after the jump and checks the first moving
+pixel of both bullets with each allocation mode. The full playthrough
+from the checkpoint and a pixel comparison against a live capture
+remain separate checks.
