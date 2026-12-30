@@ -47,6 +47,10 @@ public abstract partial record CommonAudioProfile
     {
         get; init;
     }
+    // X2 $04:9CED and X3 $03:CA5F/$07:95D6 select $21, not
+    // the surviving ordinary enemy's $20.
+    internal static byte BossHit(OriginalGame game) => game == OriginalGame.X1 ? (byte)0x13 : (byte)0x21;
+
     public NativeAudioCue Resolve(CommonAudioAction action, OriginalGame sourceGame, byte? sourceCommand = null)
     {
         var explicitCue = action switch
@@ -65,7 +69,7 @@ public abstract partial record CommonAudioProfile
         {
             CommonAudioAction.EnemyExplosion => 0x23,
             CommonAudioAction.EnemyDamage => game == OriginalGame.X1 ? (byte) 0x11 : (byte) 0x20,
-            CommonAudioAction.BossDamage => game == OriginalGame.X1 ? (byte) 0x13 : (byte) 0x20,
+            CommonAudioAction.BossDamage => BossHit(game),
             CommonAudioAction.ShotReflection => game == OriginalGame.X1 ? (byte) 0x10 : (byte) 0x2A,
             CommonAudioAction.RideArmorPunch => game == OriginalGame.X1 ? (byte) 0x3C : (byte) 0x34,
             _ => throw new ArgumentOutOfRangeException(nameof(action))

@@ -20,7 +20,7 @@ public sealed class CommonAudioProfileTests
         profile.Validate();
         var cue = profile.Resolve(action, source);
         var expectedGame = name == "custom" ? source : Enum.Parse<OriginalGame>(name, true);
-        byte[] x1 = [0x23, 0x11, 0x13, 0x10, 0x3C], later = [0x23, 0x20, 0x20, 0x2A, 0x34];
+        byte[] x1 = [0x23, 0x11, 0x13, 0x10, 0x3C], later = [0x23, 0x20, 0x21, 0x2A, 0x34];
         Assert.Equal(new NativeAudioCue(expectedGame, (expectedGame == OriginalGame.X1 ? x1 : later)[(int) action]), cue);
     }
     [Fact]

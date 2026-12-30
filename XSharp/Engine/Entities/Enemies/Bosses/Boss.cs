@@ -30,8 +30,7 @@ public abstract class FortressBoss : Boss
 
 public abstract partial class Boss : Enemy, IStageMusicEffect
 {
-    protected override byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1
-        ? (byte) 0x13 : base.NativeDamageCommand;
+    protected override byte NativeDamageCommand => XSharp.Engine.Players.CommonAudioProfile.BossHit(SoundGame);
     #region StaticFields
     // The interval between each position is five frames.
     private static readonly Vector[] EXPLOSION_ORIGIN_OFFSETS =

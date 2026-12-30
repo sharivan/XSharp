@@ -226,6 +226,8 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
         damage > 0 && Column(attacker) is byte index ? Contact.Response(Control.Receiver, index) :
             base.GetWeaponDamage(attacker, damage);
 
+    public override bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage) => true;
+
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         if (Health > 0 && damage > 0) MakeBlinking(60);
