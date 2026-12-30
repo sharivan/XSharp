@@ -16,7 +16,7 @@ public sealed class X2EnemiesModule : IGameContentModule
         registry.RegisterObjectAssets(typeof(X2EnemiesModule).Assembly);
         X2EnemyRoster.Register(registry);
         registry.RegisterSilentX2Explosion(static (engine, origin) =>
-            X2ActorDispatcher.SpawnExplosionEffect(engine, origin, soundHandled: true));
+            X2ActorDispatcher.SpawnExplosionEffect(engine, origin, soundHandled: true), typeof(X2EnemyExplosion));
         registry.Register(OriginalGame.X2, 0x33, RaiderKiller.Create, typeof(RaiderKiller));
         registry.Register(OriginalGame.X2, 0x3D, TargetingScanner.Create, typeof(TargetingScanner));
         registry.RegisterSubtype(OriginalGame.X2, 0x1C, 0, GreenhousePlatform.Create);

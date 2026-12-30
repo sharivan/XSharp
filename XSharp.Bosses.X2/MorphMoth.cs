@@ -64,6 +64,8 @@ public sealed class MorphMoth : X2Maverick, ICameraShakeSource, IX2BeamSource, X
         MorphMothAtlas.Precache(Engine);
         Engine.PrecacheEntityAssets<MorphMothShot>();
         Engine.PrecacheEntityAssets<MorphMothLink>();
+        if (Engine.Content.SilentX2ExplosionType is { } explosion)
+            Engine.PrecacheEntityAssets(explosion);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A);
@@ -214,6 +216,8 @@ public sealed class MorphMoth : X2Maverick, ICameraShakeSource, IX2BeamSource, X
                 KillOnNextFrame();
                 break;
             case Event.Begin:
+                if (Control.Rematch)
+                    X2BossRoom.SetRoom(new Box(1024, 1280, 256, 224));
                 Engine.Player.InputLocked = Engine.Player.Invincible = true;
                 Engine.Player.StopMoving();
                 if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x27);
@@ -243,8 +247,11 @@ public sealed class MorphMoth : X2Maverick, ICameraShakeSource, IX2BeamSource, X
                     (x, y) => Engine.SpawnSilentX2Explosion(new Vector(x, y)));
                 break;
             case Event.AttachWings:
-                Engine.SetCameraConstraints(Origin, Array.Empty<Vector>(),
-                    new CameraConstraintRequest(5120, 5376, 1568, 2016, CameraConstraintEdges.All));
+                // $29:8834 opens the ceiling above the cocoon. The short
+                // reload uses the same controller in a different column.
+                X2BossRoom.SetRoom(Control.Rematch
+                    ? new Box(1024, 1024, 256, 480)
+                    : new Box(5120, 1568, 256, 448));
                 break;
             case Event.WingPose:
                 wingScript = signal.Value & 127;

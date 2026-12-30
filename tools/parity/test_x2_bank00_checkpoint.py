@@ -23,6 +23,23 @@ class X2Bank00Checkpoint(unittest.TestCase):
     def probe(self, d=0, **registers):
         return Probe(self.image, db=6, d=d, **registers)
 
+    def test_short_reload_uses_camera_y_for_current_and_requested_top(self):
+        # Each record has an independent top word at +20. The hub and
+        # cocoon rematch have space above the entry viewport.
+        for point, camera, minimum, maximum in ((1, 768, 512, 784), (2, 1280, 1024, 1280),
+                                                (5, 1024, 1024, 1280), (8, 1792, 1792, 1808)):
+            p = self.probe()
+            p.put(0x1FAD, 12)
+            p.put(0x1FB4, point)
+            p.run(0xE5E2)
+            self.assertIn(0xE609, p.trace)
+            directory = 0x06A4C5
+            checkpoints = directory + p.word(directory + 12 * 2)
+            row = directory + p.word(checkpoints + point * 2)
+            self.assertEqual(p.word(row + 20), minimum)
+            self.assertEqual(tuple(p.word(a) for a in (0x1E60, 0x1E6A, 0x1E78)), (camera,) * 3)
+            self.assertEqual((p.word(0x1E6C), p.word(0x1E7E)), (maximum, maximum))
+
     def test_9823_checkpoint_precedes_the_command_selector_and_its_single_exception(self):
         for stage in range(13):
             for mode in (0, 4):

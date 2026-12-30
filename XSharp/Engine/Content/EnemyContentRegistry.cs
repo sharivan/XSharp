@@ -138,12 +138,18 @@ public sealed class EnemyContentRegistry
     // without requiring the boss module to reference the enemy assembly.
     internal Action<BaseEngine, Vector> SilentX2Explosion { get; private set; }
 
-    public void RegisterSilentX2Explosion(Action<BaseEngine, Vector> spawn)
+    public Type SilentX2ExplosionType { get; private set; }
+
+    public void RegisterSilentX2Explosion(Action<BaseEngine, Vector> spawn) =>
+        RegisterSilentX2Explosion(spawn, null);
+
+    public void RegisterSilentX2Explosion(Action<BaseEngine, Vector> spawn, Type effectType)
     {
         ArgumentNullException.ThrowIfNull(spawn);
         if (SilentX2Explosion != null)
             throw new InvalidOperationException("The X2 small explosion is already registered.");
         SilentX2Explosion = spawn;
+        SilentX2ExplosionType = effectType;
     }
 
     /// <summary>Reserve a camera-spawned enemy before any of its child controllers run.</summary>
@@ -243,6 +249,7 @@ public sealed class EnemyContentRegistry
             gameControllers = new(gameControllers),
             namedEntities = new(namedEntities, namedEntities.Comparer),
             SilentX2Explosion = SilentX2Explosion,
+            SilentX2ExplosionType = SilentX2ExplosionType,
             cameraAdmissions = new(cameraAdmissions),
             x1ActorImporters = new(x1ActorImporters),
             x1EffectImporters = new(x1EffectImporters)
@@ -260,6 +267,7 @@ public sealed class EnemyContentRegistry
         gameControllers = staged.gameControllers;
         namedEntities = staged.namedEntities;
         SilentX2Explosion = staged.SilentX2Explosion;
+        SilentX2ExplosionType = staged.SilentX2ExplosionType;
         cameraAdmissions = staged.cameraAdmissions;
         x1ActorImporters = staged.x1ActorImporters;
         x1EffectImporters = staged.x1EffectImporters;
