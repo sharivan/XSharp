@@ -708,7 +708,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public int WallJumpAge => WallJumping ? wallJumpFrameCounter : 0;
 
     private bool UsesX2WallKickDispatch => Physics is MegaManX2PhysicsProfile { UseOriginalWallJumpTiming: true };
-    private bool X2WallKickRequest => state == PlayerState.WALL_JUMP && WallJumpAge == 1 && UsesX2WallKickDispatch;
+    private bool UsesX23WallKickDispatch => UsesX2WallKickDispatch ||
+        Physics is MegaManX3PhysicsProfile { UseOriginalWallJumpTiming: true } &&
+        Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3;
+    private bool X23WallKickRequest => state == PlayerState.WALL_JUMP && WallJumpAge == 1 && UsesX23WallKickDispatch;
+    private bool X2WallKickRequest => X23WallKickRequest && UsesX2WallKickDispatch;
 
     /// <summary>Native idle resume counter; a slide can also retain the wall-kick direction byte here.</summary>
     public int WalkingResumeUpdatesRemaining
@@ -1424,10 +1428,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
     {
-        // X1 Rev 1 $81:9691 and X2 $08:BA54 write the kick action
-        // before changing the outgoing row on the next dispatch.
+        // X1 Rev 1 $81:9691, X2 $08:BA54 and X3 $04:A77D write the
+        // action first. The following dispatch changes the animation.
         if (IsX1OwnedAction(state) ||
-            state == PlayerState.WALL_JUMP && (X1WallKickRequest || X2WallKickRequest))
+            state == PlayerState.WALL_JUMP && (X1WallKickRequest || X23WallKickRequest))
             return CurrentAnimation;
         if (state == PlayerState.FALL && ArmorAirDashUsesDashPose)
             state = PlayerState.DASH;
@@ -3158,8 +3162,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // X2 $08:9B40/9B59 and X3 $04:890B exit before
                                 // advancing the current kick. Its cell survives $10/00.
                                 if (WallJumping && wallJumpFrameCounter >= 6 && wallJumpFrameCounter <= Physics.WallJumpDuration &&
-                                    (UsesX2WallKickDispatch || Physics is MegaManX3PhysicsProfile &&
-                                     Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3))
+                                    UsesX23WallKickDispatch)
                                 {
                                     x3RepeatedKickAge = (byte)wallJumpFrameCounter;
                                     x3RepeatedKickShooting = Shooting;
@@ -3176,7 +3179,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     x1DashShotArmed = false; // $81:9693 precedes the wall impulse.
                                 // X1 $81:9690 and X2 $08:BA50 store the wall in +$4F.
                                 // The outgoing fall can still face away from it.
-                                if (UsesX1WallKickDispatch || UsesX2WallKickDispatch)
+                                if (UsesX1WallKickDispatch || UsesX23WallKickDispatch)
                                     kickWall = wallJumpDir;
                                 if (UsesX2WallKickDispatch)
                                     Direction = lastDirection;
@@ -3383,11 +3386,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // X3 $04:8873 also issues the effect on this visit.
                                 if (wallJumpFrameCounter == 2 && (UsesX1MovementEffects || UsesX3MovementFlashes))
                                     Engine.StartWallKickEffect(this);
-                                bool earlyKick = UsesX1WallKickDispatch || UsesX2WallKickDispatch;
+                                bool earlyKick = UsesX1WallKickDispatch || UsesX23WallKickDispatch;
                                 if (wallJumpFrameCounter == 2 && earlyKick ||
                                     wallJumpFrameCounter == 3 && (!earlyKick || state != PlayerState.WALL_JUMP))
                                 {
-                                    // Older X1 and X2 saves at age two can still
+                                    // Older saves at age two can still
                                     // hold the outgoing action. Bind its side before launch.
                                     SetState(PlayerState.WALL_JUMP, 0);
                                 }
@@ -3608,7 +3611,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 if (UsesX1WallKickDispatch)
                     RequestX1WallKick(kickWall, enteringFall);
                 else
-                    RequestX2WallKick(kickWall);
+                    RequestX23WallKick(kickWall);
             }
             AdvanceX1StandPresentation();
             AdvanceX3StandingPresentation(wasShooting);

@@ -354,19 +354,19 @@ public partial class Player
 
     public X1RequestPose? X1WallSlidePresentation => Physics is StrictMegaManXPhysicsProfile ? WallSlidePresentation : null;
 
-    // $08:9C20 -> $BA47 requests $10/00 after the slide has handled
-    // its gun and clock. A direct kick from fall instead keeps the air
-    // cell. Write both fields even on a re-kick so an old fall cannot leak.
-    private void RequestX2WallKick(Direction wall)
+    // X2 $08:9C20 and X3 $04:890B request $10/00 after the slide
+    // handles its gun and clock. A kick from fall keeps the air cell.
+    // Write both fields on a re-kick so an old fall cannot leak.
+    private void RequestX23WallKick(Direction wall)
     {
         var air = Falling ? AirPresentation : null;
         bool fromSlide = WallSliding;
         SetState(PlayerState.WALL_JUMP, wall, 0);
-        if (!X2WallKickRequest)
+        if (!X23WallKickRequest)
             return;
         // $08:9BED..9C01 applies the newly selected cell's flip to
         // +$69. The atlas and the following preparation keep the wall.
-        if (fromSlide)
+        if (fromSlide && UsesX2WallKickDispatch)
             Direction = NextX2WallFacing(wall);
         x1RequestImage = air?.Image;
         x2MovementRequestTicks = air?.Ticks;
@@ -374,7 +374,7 @@ public partial class Player
 
     internal X1RequestPose? WallSlidePresentation =>
         UsesOriginalWallPresentation && (WallSliding ||
-            wallKickFromSlide && (X1WallKickRequest || X2WallKickRequest && x3RepeatedKickAge == 0)) &&
+            wallKickFromSlide && (X1WallKickRequest || X23WallKickRequest && x3RepeatedKickAge == 0)) &&
         WallJumpAge < 2 && (wallSlideFrameCounter > 0 || WallJumping)
             ? WallSlideCell(wallSlideFrameCounter + WallJumpAge) : null;
 

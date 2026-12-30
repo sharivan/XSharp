@@ -34,3 +34,33 @@ horizontal and vertical edge cases remain covered.
 ```sh
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~Camera|FullyQualifiedName~AscendingBand|FullyQualifiedName~PreviousX3Owner'
 ```
+
+## Wall kick action and image
+
+On X3 USA, `$04:A77D` selects action `$10/00`. The outgoing animation
+survives the request. The row change occurs at `$04:8876` on the next
+visit. In the neons recording the slide at 48 still has image `$27`
+and three ticks. At 49 its last advance leaves two ticks and the raw
+action is already a wall kick. At 50 the action is `$10/02` with
+image `$2A` and three ticks. A repeat at 58 retains the outgoing
+`$2B` and its timer. Holding the old action as well as the image hid
+this discrepancy when comparing only the effective action or motion.
+
+| Recording | Compared states | Raw action differences before | After ordinary kick dispatch | Unread |
+| --- | ---: | ---: | ---: | ---: |
+| Catfish neons to heart tank | 702 | 12 | 0 | 186 |
+| Catfish heart tank | 482 | 4 | 1 | 119 |
+| Tornado Fang | 2,036 | 2 | 0 | 0 |
+
+All three runs start from the movie state. Position, stored velocity,
+camera, requested and effective bounds, HP, effective action, image
+and timer agree throughout. The remaining raw action difference at
+Heart 264 is the separate airborne arm interruption. Matching these
+fields does not verify the unseen actors or their drawing order.
+
+The controls cover direct kicks, slides, repeated kicks and the
+adjacent X1, X2, custom-profile and scripted-walk paths.
+
+```sh
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~WallKick|FullyQualifiedName~FirstFallKick|FullyQualifiedName~SlideSpendsItsLast|FullyQualifiedName~ScriptedWalkDrops'
+```

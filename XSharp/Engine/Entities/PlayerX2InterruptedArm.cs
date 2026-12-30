@@ -65,7 +65,7 @@ public partial class Player
         WallJumping = jumping = true;
         jumpingFrames = wallJumpFrameCounter = 1;
         baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
-        RequestX2WallKick(retained);
+        RequestX23WallKick(retained);
         x1RequestImage = image;
         x2MovementRequestTicks = remaining;
         return true;
