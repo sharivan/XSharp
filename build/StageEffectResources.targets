@@ -194,7 +194,7 @@
                 data.Write(rom, offset(0x050000 | word(program + 1)), 32);
             }
             else if (Game == "AgileBody" || Game == "AgileBlade" || Game == "SergesBody" ||
-                     Game == "X2FinalZero" || Game == "X2NeoSigma")
+                     Game == "X2FinalZero" || Game == "X2FinalDebris" || Game == "X2NeoSigma")
             {
                 // $04:B7DD selects the same three load sets in all eight
                 // stages. Violen already uses the corresponding $4E bank.
@@ -205,6 +205,7 @@
                     "SergesBody" => (0x2ABF5A, 0x7E, 0x1000, 0x0130, 174, 0x7C, 28, 14),
                     // Stage 05 set 04 loads both bodies. Set 0F reloads
                     // only the latter actor during the descent.
+                    "X2FinalDebris" => (0x2AB8D6, 0x85, 0x0480, 0x0154, 14, 0x7F, 9, 9),
                     "X2FinalZero" => (0x2AB8E2, 0x39, 0x1800, 0x015C, 128, 0x3A, 54, 26),
                     "X2NeoSigma" => (0x2AB96D, 0x9B, 0x1000, 0x0154, 208, 0x94, 36, 18),
                     _ => throw new InvalidDataException("Unknown Hunter group.")
@@ -2050,6 +2051,7 @@
                 : Game == "AgileBody" ? "227DCC9D0BE609528B142544C79ECB20F1B21BAEC668BF38E89EA58286EE8953"
                 : Game == "AgileBlade" ? "C92ACD8B57FE9948B5C23364F8BA9C578F40542BEBBB8275CE48C85A3A7FADBE"
                 : Game == "X2FinalZero" ? "07BF644279DCE912BEC5A055AAC650A78B2027300028759C5B171FF1FCBE995F"
+                : Game == "X2FinalDebris" ? "8CB4C1B0507F081F8E7B62B1BBD6F3817DDEEE63C7513BFA4C1A7264B80DCFBB"
                 : Game == "X2NeoSigma" ? "6F0495E1183C41F749D6C4BBCE351CC51F79C68997194179AD26B254A736647C"
                 : Game == "X2FinalDialogue" ? "694E303412831618EF37B22FDD191C391FA41E1B2FD38ACC44EBC2ECEA7ED48A"
                 : Game == "SergesBody" ? "FAD6F0B30F55A481EEA190014B9C6B87F9095B5CF4A4B840DCBE6FC8AF36F535"
@@ -2176,7 +2178,7 @@
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2NeoSigma;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

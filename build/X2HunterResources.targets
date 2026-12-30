@@ -81,10 +81,12 @@
             // $04:BDFE chooses the exit for each stage. $29:D34F requests
             // a separate entrance in the Crab room. Both use $2A:A800 with
             // a zero anchor, as in Mmx2MapRecipes.ReadForeground.
-            for (int i = 1; i <= 9; i++)
+            // The return visit to stage 05 uses entries $08..$0D. Keep the
+            // coordinates relative for the two wall commands ($2A:A811).
+            for (int i = 1; i <= 15; i++)
             {
-                int stage = i == 9 ? 3 : i;
-                int selector = i == 9 ? 11 : rom[offset(0x06D007 + stage)];
+                int stage = i > 9 ? 5 : i == 9 ? 3 : i;
+                int selector = i > 9 ? i - 2 : i == 9 ? 11 : rom[offset(0x06D007 + stage)];
                 int directory = 0x04DE24 + word(0x04DE24 + stage * 2);
                 int recipe = 0x040000 | word(directory + selector * 2);
                 if (rom[offset(recipe)] != 1) throw new InvalidDataException("Expected an X2 foreground program.");
@@ -108,7 +110,7 @@
                 writer.Write(checked((byte)((end - count - 1) / 6)));
                 output.Position = end;
             }
-            save(Scene, output.ToArray(), "3FC7F0B7A1D616BB89A7537DFBCD50B9D981D70BC152E0A2AEDDB4FF6B2D7EED");
+            save(Scene, output.ToArray(), "3A3912A4A46A9AA06ACE38DE196622618719AB48E571A3A15818B825E5E4E151");
         }
         using (var output = new MemoryStream())
         {

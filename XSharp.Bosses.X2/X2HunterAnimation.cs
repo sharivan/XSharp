@@ -3,7 +3,7 @@ using XSharp.Engine;
 
 namespace XSharp.Bosses.X2;
 
-/// <summary>Animation cursor for groups $3A, $43, $45, $7C and $94. Selection loads
+/// <summary>Animation cursor for groups $3A, $43, $45, $7C, $7F and $94. Selection loads
 /// the first record immediately. Countdown is a separate dispatch.</summary>
 public sealed class X2HunterAnimation
 {
@@ -59,6 +59,7 @@ internal static class X2HunterArt
     internal const string Blade = "X2.Agile.Blade";
     internal const string Serges = "X2.Serges";
     internal const string Zero = "X2.Final.Zero";
+    internal const string Debris = "X2.Final.Debris";
     internal const string Sigma = "X2.Final.Sigma";
     internal const string Original = "Original";
 
@@ -75,6 +76,9 @@ internal static class X2HunterArt
         byte[] zero = engine.PrecacheObjectBank("Objects/X2/X2FinalZero.bin",
             [Zero, Zero + ".Alternate", Zero + ".Shadow"], 128, 54, 293, 0, 64, 3, 67, typeof(X2HunterArt).Assembly);
         if (zero.Length != 0) graphics[Zero] = new(zero, 26, 54);
+        byte[] debris = engine.PrecacheObjectBank("Objects/X2/X2FinalDebris.bin",
+            [Debris, Debris + ".Alternate"], 14, 9, 46, 0, 16, 2, 16, typeof(X2HunterArt).Assembly);
+        if (debris.Length != 0) graphics[Debris] = new(debris, 9, 9);
         byte[] sigma = engine.PrecacheObjectBank("Objects/X2/X2NeoSigma.bin",
             [Sigma, Sigma + ".Alternate"], 208, 36, 259, 0, 112, 2, 88, typeof(X2HunterArt).Assembly);
         if (sigma.Length != 0) graphics[Sigma] = new(sigma, 18, 36);

@@ -7,7 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Games;
 
 /// <summary>Original camera limits and foreground writes for the temporary
-/// Hunter rooms. Their exits have different widths and can span two doors.</summary>
+/// Hunter rooms and the return visit to stage 05.</summary>
 public static class X2HunterScene
 {
     public readonly record struct Cell(Vector Position, ushort Map);
@@ -19,10 +19,10 @@ public static class X2HunterScene
     {
         using var source = typeof(X2HunterScene).Assembly.GetManifestResourceStream("Levels/X2/HunterScene.bin");
         if (source == null) return null;
-        var bytes = new byte[481];
+        var bytes = new byte[919];
         source.ReadExactly(bytes);
         if (source.ReadByte() >= 0 || Convert.ToHexString(SHA256.HashData(bytes)) !=
-            "3FC7F0B7A1D616BB89A7537DFBCD50B9D981D70BC152E0A2AEDDB4FF6B2D7EED")
+            "3A3912A4A46A9AA06ACE38DE196622618719AB48E571A3A15818B825E5E4E151")
             throw new InvalidDataException("Invalid X2 Hunter exit tables.");
 
         int p = 0;
@@ -40,7 +40,7 @@ public static class X2HunterScene
             // $1E70 and $1E7E are limits for the upper left camera pixel.
             bounds[stage] = new Box(left, top, right - left + 256, bottom - top + 224);
         }
-        var programs = new Cell[9][];
+        var programs = new Cell[15][];
         for (int i = 0; i < programs.Length; i++)
         {
             var program = new Cell[bytes[p++]];
@@ -59,8 +59,11 @@ public static class X2HunterScene
 
     public static ReadOnlySpan<Cell> CrabEntrance => Available ? tables.Value.Programs[8] : [];
 
+    public static ReadOnlySpan<Cell> FinalStage(int selector) =>
+        selector is >= 8 and <= 13 && Available ? tables.Value.Programs[9 + selector - 8] : [];
+
     // Validate the complete strip set before committing any changes.
-    public static bool Apply(BaseEngine engine, ReadOnlySpan<Cell> cells)
+    public static bool Apply(BaseEngine engine, ReadOnlySpan<Cell> cells, Vector anchor = default)
     {
         var layout = engine.World?.ForegroundLayout;
         if (cells.IsEmpty || layout == null || engine.CurrentGame != Content.OriginalGame.X2 ||
@@ -70,14 +73,14 @@ public static class X2HunterScene
         {
             for (int i = 0; i < cells.Length; i++)
             {
-                if (!layout.BoundingBox.Contains(cells[i].Position)) return false;
+                if (!layout.BoundingBox.Contains(cells[i].Position + anchor)) return false;
                 maps[i] = engine.ResolveLevelMap("ForegroundTilemap", cells[i].Map);
                 if (maps[i] == null) return false;
             }
         }
         catch (ArgumentOutOfRangeException) { return false; }
 
-        for (int i = 0; i < cells.Length; i++) layout.SetMapLocal(cells[i].Position, maps[i]);
+        for (int i = 0; i < cells.Length; i++) layout.SetMapLocal(cells[i].Position + anchor, maps[i]);
         return true;
     }
 }

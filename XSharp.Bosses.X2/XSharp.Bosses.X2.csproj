@@ -36,7 +36,7 @@
     <StageEffectGame Include="CrystalSnailShell" />
     <StageEffectGame Include="OstrichIce" />
     <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />
-    <StageEffectGame Include="X2FinalZero;X2NeoSigma" />
+    <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma" />
     <StageEffectGame Include="Violen;ViolenVolley;SergesTank;AgileFlyer;Mechaniloid;MechaniloidHead" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />

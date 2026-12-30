@@ -61,8 +61,46 @@ public partial class CommonEnemyIntegrationTests
     [Fact]
     public void X2HunterMessagesKeepTheAdjacentRangesSeparate()
     {
-        foreach (byte id in new byte[] { 0x19, 0x20, 0x2C, 0x31, 0x37, 0x3B })
+        // Final Stage supplies $14 and $31..37 separately. These IDs are
+        // valid scene requests, but the hunter bank must not serve them.
+        foreach (byte id in new byte[] { 0x14, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37 })
+        {
+            Assert.False(X2CapsuleDialoguePresentation.IsHunterMessage(id));
+            Assert.Null(X2CapsuleDialogueHUD.RequestFortressMessage(engine, id));
+        }
+        foreach (byte id in new byte[] { 0x13, 0x15, 0x19, 0x20, 0x2C, 0x3B })
             Assert.Throws<ArgumentOutOfRangeException>(() => X2CapsuleDialogueHUD.RequestFortressMessage(engine, id));
+    }
+
+    [Fact]
+    public void X2FinalStageKeepsAbsoluteStripsAndRelativeGateCommandsSeparate()
+    {
+        if (!X2HunterScene.Available)
+        {
+            Assert.False(File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")));
+            return;
+        }
+
+        var file = Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2");
+        var rom = File.Exists(file) ? File.ReadAllBytes(file) : null;
+        Assert.True(X2HunterScene.FinalStage(7).IsEmpty);
+        Assert.True(X2HunterScene.FinalStage(14).IsEmpty);
+        int[] counts = [17, 24, 14, 13, 1, 3];
+        for (int command = 8; command <= 13; command++)
+        {
+            var cells = X2HunterScene.FinalStage(command);
+            Assert.Equal(counts[command - 8], cells.Length);
+            if (rom == null) continue;
+            var writes = XSharp.MegaEDX.Mmx2MapRecipes.ReadForeground(rom, 5, command);
+            Assert.Equal(writes.Length, cells.Length);
+            for (int i = 0; i < writes.Length; i++)
+            {
+                Assert.Equal(new Vector(writes[i].X, writes[i].Y), cells[i].Position);
+                Assert.Equal(writes[i].Map, cells[i].Map);
+            }
+        }
+        Assert.Equal(new Vector(3600, 3328), X2HunterScene.FinalStage(10)[0].Position);
+        Assert.Equal(new Vector(0, 32), X2HunterScene.FinalStage(13)[2].Position);
     }
 
     [Fact]
