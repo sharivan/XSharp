@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -68,6 +69,27 @@ public sealed class LevelAtlas
         }
         MapOffsets = offsets;
         MapCount = nextMap;
+    }
+
+    // Only internal prepared layers share pixels. Public atlas construction
+    // still owns its mutable byte array. All snapshots of a layout use the
+    // same reservation if even one variant needs the extra empty map.
+    internal LevelAtlas ForSnapshot(LevelPackage snapshot, bool sameTileData)
+    {
+        if (!sameTileData)
+            return new LevelAtlas(snapshot, MapOffsets.Keys);
+        if (ReservesEmptyMap || MapCount == 0)
+            return this;
+
+        // An identical index image can become visible when palette alpha
+        // changes. Do not let this move map zero in only one snapshot.
+        var colors = snapshot.Resources("palettes").First(value =>
+            value.GetProperty("name").GetString() == PaletteName).GetProperty("colors");
+        for (int row = 0; row < MAP_SIZE; row++)
+            for (int col = 0; col < MAP_SIZE; col++)
+                if (!colors[Pixels[row * Width + col]].GetString().AsSpan(1, 2).SequenceEqual("00"))
+                    return new LevelAtlas(snapshot, MapOffsets.Keys);
+        return this;
     }
 
     private static bool IsTransparent(JsonElement[] tiles, JsonElement cells, JsonElement colors)

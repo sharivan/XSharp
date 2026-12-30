@@ -28,6 +28,12 @@ public sealed partial class LevelPackage
     private LevelPackage ResourceRoot { get; init; }
     private readonly Dictionary<string, byte[]> snapshots;
     private readonly Dictionary<string, LevelPackage> loadedSnapshots = [];
+
+    // Shared XLEVEL snapshots often repeat both map and tile JSON unchanged.
+    // Retain their source bytes only while loading this package's snapshots.
+    // Comparing the bytes preserves numeric spellings and all validation rules.
+    private Dictionary<string, byte[]> graphicsSources;
+    private int graphicsSnapshotCount;
     private readonly Dictionary<LevelResourceState, string> resourceIndex = [];
     public Content.OriginalGame Game => Entries.TryGetValue("level.json", out var level) && level.TryGetProperty("game", out var game)
         ? Enum.Parse<Content.OriginalGame>(game.GetString(), ignoreCase: true) : Content.OriginalGame.X1;
@@ -160,18 +166,20 @@ public sealed partial class LevelPackage
         if (selected.Game != Game || selected.Stage != Stage)
             throw new InvalidDataException("Resource snapshot belongs to another level.");
         loadedSnapshots.Add(path, selected);
+        if (loadedSnapshots.Count == graphicsSnapshotCount)
+            graphicsSources = null;
         return selected;
     }
 
     private LevelPackage(Dictionary<string, JsonElement> entries, Dictionary<string, byte[]> resources, Dictionary<string, string> scripts,
-        Dictionary<string, string> dialogues, Dictionary<string, byte[]> dialogueImages)
+        Dictionary<string, string> dialogues, Dictionary<string, byte[]> dialogueImages, LevelPackage basis = null)
     {
         Entries = new ReadOnlyDictionary<string, JsonElement>(entries);
         ScriptSources = new ReadOnlyDictionary<string, string>(scripts);
         DialogueSources = new ReadOnlyDictionary<string, string>(dialogues);
         DialogueImages = new ReadOnlyDictionary<string, byte[]>(dialogueImages);
         snapshots = resources;
-        Validate();
+        Validate(basis);
         if (entries.TryGetValue("resources/index.json", out var index))
             foreach (var entry in index.EnumerateArray())
             {
@@ -249,6 +257,10 @@ public sealed partial class LevelPackage
         var entries = basis == null ? new Dictionary<string, JsonElement>(StringComparer.Ordinal) : new Dictionary<string, JsonElement>(basis.Entries, StringComparer.Ordinal);
         if (basis != null)
             entries.Remove("resources/index.json");
+        Dictionary<string, byte[]> graphics = basis == null &&
+            archive.Entries.Any(e => e.FullName.StartsWith("resources/", StringComparison.Ordinal) &&
+                e.FullName.EndsWith(".xlevel", StringComparison.Ordinal))
+            ? new(StringComparer.Ordinal) : null;
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var dialoguePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var scripts = basis == null ? new Dictionary<string, string>(StringComparer.Ordinal) : new Dictionary<string, string>(basis.ScriptSources, StringComparer.Ordinal);
@@ -313,7 +325,10 @@ public sealed partial class LevelPackage
 
             try
             {
-                using var input = entry.Open();
+                if (basis?.graphicsSources != null &&
+                    basis.graphicsSources.TryGetValue(entry.FullName, out var original) && Matches(entry, original))
+                    continue; // The validated JsonElement is already present in entries.
+                using var input = OpenJson(entry, graphics);
                 using var document = JsonDocument.Parse(input);
                 entries[entry.FullName] = document.RootElement.Clone();
             }
@@ -325,16 +340,59 @@ public sealed partial class LevelPackage
 
         try
         {
-            return new LevelPackage(entries, resources, scripts, dialogues, dialogueImages)
+            var package = new LevelPackage(entries, resources, scripts, dialogues, dialogueImages, basis)
             {
                 ResourceRoot = basis,
                 AnimationAssets = ReadSpriteAnimations(archive, basis)
             };
+            if (graphics?.Count > 0)
+            {
+                // Several selectors may share a path and some resources
+                // may be unused by this route. Count only reachable paths.
+                var initial = package.DefaultResources;
+                package.graphicsSnapshotCount = package.resourceIndex
+                    .Where(pair => pair.Key != initial && pair.Value != null)
+                    .Select(pair => pair.Value).Distinct(StringComparer.Ordinal).Count();
+                if (package.graphicsSnapshotCount > 0)
+                    package.graphicsSources = graphics;
+            }
+            return package;
         }
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
         {
             throw new InvalidDataException("The level archive contains invalid or missing data.", exception);
         }
+    }
+
+    private static Stream OpenJson(ZipArchiveEntry entry, Dictionary<string, byte[]> graphics)
+    {
+        if (graphics == null || !(entry.FullName.StartsWith("tilesets/", StringComparison.Ordinal) ||
+            entry.FullName.StartsWith("tilemaps/", StringComparison.Ordinal)))
+            return entry.Open();
+
+        using var input = entry.Open();
+        var bytes = new byte[checked((int)entry.Length)];
+        input.ReadExactly(bytes);
+        if (input.ReadByte() != -1)
+            throw new InvalidDataException("Invalid graphics entry size.");
+        graphics.Add(entry.FullName, bytes);
+        return new MemoryStream(bytes, writable: false);
+    }
+
+    private static bool Matches(ZipArchiveEntry entry, ReadOnlySpan<byte> expected)
+    {
+        if (entry.Length != expected.Length)
+            return false;
+        using var input = entry.Open();
+        Span<byte> buffer = stackalloc byte[8192];
+        while (!expected.IsEmpty)
+        {
+            int count = input.Read(buffer);
+            if (count == 0 || count > expected.Length || !buffer[..count].SequenceEqual(expected[..count]))
+                return false;
+            expected = expected[count..];
+        }
+        return input.ReadByte() == -1;
     }
 
     /// <summary>Read-only JSON resource definitions for authoring tools and other device-free consumers.</summary>
@@ -387,41 +445,33 @@ public sealed partial class LevelPackage
         foreach (var cell in Matrix(matrix, rows, columns))
         {
             int id = cell.GetInt32();
-            Require(id >= -1 && id < count, $"Invalid resource reference {id}.");
+            if (id < -1 || id >= count)
+                throw new InvalidDataException($"Invalid resource reference {id}.");
         }
     }
 
-    private void Validate()
+    // JsonElement equality here is document and element identity. Any
+    // changed or added definition takes the full validation path.
+    internal bool SharesTileData(LevelPackage other)
     {
-        if (Entries.TryGetValue("level.json", out var metadata))
-        {
-            if (metadata.TryGetProperty("game", out var game))
-                Require(Enum.TryParse<Content.OriginalGame>(game.GetString(), true, out var parsed) && Enum.IsDefined(parsed), "Invalid original game identity.");
-            _ = Stage;
-            _ = NativeControllersEnabled;
-            ReadSpriteLayers(metadata);
-            Require(metadata.GetProperty("version").GetInt32() == 1, "Unsupported level format version.");
-            foreach (string key in new[] { "spawn", "camera" })
-                if (metadata.TryGetProperty(key, out var position))
-                {
-                    var vector = JsonLevelLoader.Position(position);
-                    Require(double.IsFinite((double) vector.X) && double.IsFinite((double) vector.Y), "Invalid level position.");
-                }
-        }
-        var palettes = NamedResources("palettes");
-        var tilesets = NamedResources("tilesets");
-        var tilemaps = NamedResources("tilemaps");
-        foreach (var palette in palettes.Values)
-        {
-            var colors = palette.GetProperty("colors");
-            Require(colors.GetArrayLength() is > 0 and <= 256, "Invalid palette size.");
-            foreach (var color in colors.EnumerateArray())
-            {
-                string text = color.GetString();
-                Require(text != null && text.Length == 9 && text[0] == '#' && uint.TryParse(text.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out _), "Expected a packed #AABBGGRR color.");
-            }
-        }
+        static bool Graphics(KeyValuePair<string, JsonElement> item) =>
+            item.Key.StartsWith("tilesets/", StringComparison.Ordinal) ||
+            item.Key.StartsWith("tilemaps/", StringComparison.Ordinal);
+        return Entries.Where(Graphics).SequenceEqual(other.Entries.Where(Graphics));
+    }
 
+    private bool CanReuseTileValidation(LevelPackage basis, Dictionary<string, JsonElement> palettes)
+    {
+        // Pixel indices and references are unchanged, but the palette
+        // can be shorter or have a different name in an overlay.
+        return SharesTileData(basis) && basis.Resources("palettes").All(source =>
+            palettes.TryGetValue(source.GetProperty("name").GetString(), out var current) &&
+            current.GetProperty("colors").GetArrayLength() >= source.GetProperty("colors").GetArrayLength());
+    }
+
+    private static void ValidateTileReferences(Dictionary<string, JsonElement> tilesets,
+        Dictionary<string, JsonElement> tilemaps, Dictionary<string, JsonElement> palettes)
+    {
         // A partial final bank is valid when every referenced pixel fits.
         // Cache the peak index while validating each tile, once per tileset.
         var highestIndices = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -463,6 +513,41 @@ public sealed partial class LevelPackage
                 }
             }
         }
+    }
+
+    private void Validate(LevelPackage basis)
+    {
+        if (Entries.TryGetValue("level.json", out var metadata))
+        {
+            if (metadata.TryGetProperty("game", out var game))
+                Require(Enum.TryParse<Content.OriginalGame>(game.GetString(), true, out var parsed) && Enum.IsDefined(parsed), "Invalid original game identity.");
+            _ = Stage;
+            _ = NativeControllersEnabled;
+            ReadSpriteLayers(metadata);
+            Require(metadata.GetProperty("version").GetInt32() == 1, "Unsupported level format version.");
+            foreach (string key in new[] { "spawn", "camera" })
+                if (metadata.TryGetProperty(key, out var position))
+                {
+                    var vector = JsonLevelLoader.Position(position);
+                    Require(double.IsFinite((double) vector.X) && double.IsFinite((double) vector.Y), "Invalid level position.");
+                }
+        }
+        var palettes = NamedResources("palettes");
+        var tilesets = NamedResources("tilesets");
+        var tilemaps = NamedResources("tilemaps");
+        foreach (var palette in palettes.Values)
+        {
+            var colors = palette.GetProperty("colors");
+            Require(colors.GetArrayLength() is > 0 and <= 256, "Invalid palette size.");
+            foreach (var color in colors.EnumerateArray())
+            {
+                string text = color.GetString();
+                Require(text != null && text.Length == 9 && text[0] == '#' && uint.TryParse(text.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out _), "Expected a packed #AABBGGRR color.");
+            }
+        }
+
+        if (basis == null || !CanReuseTileValidation(basis, palettes))
+            ValidateTileReferences(tilesets, tilemaps, palettes);
 
         var blocks = IdArray(Entries["blocks/blocks.json"]);
         foreach (var block in blocks)

@@ -536,8 +536,11 @@ internal sealed partial class JsonLevelLoader
         var sets = new Dictionary<LevelPackage, Dictionary<string, LevelAtlas>> { [package] = atlases };
         foreach (var snapshot in root.AvailableResourceStates.Select(root.ForResources).Distinct())
             if (snapshot != package)
+            {
+                bool sameTiles = snapshot.SharesTileData(package);
                 sets.Add(snapshot, atlases.ToDictionary(pair => pair.Key,
-                    pair => new LevelAtlas(snapshot, pair.Value.MapOffsets.Keys)));
+                    pair => pair.Value.ForSnapshot(snapshot, sameTiles)));
+            }
 
         foreach (var name in atlases.Keys.ToArray())
         {
