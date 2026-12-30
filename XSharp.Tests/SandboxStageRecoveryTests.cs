@@ -47,6 +47,35 @@ public sealed class SandboxStageRecoveryTests
         Assert.True(stage.Game.LevelAssetsPrecached);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AValidatedMapSwitchCancelsThePreviousScreenAndMusicCallbacks(bool dying)
+    {
+        using var stage = new PackagedStage(false);
+        stage.LoadX1(9, 4, levelTest: true);
+        var game = stage.Game;
+        var next = Level(OriginalGame.X1, 10);
+        if (dying) game.StartDyingEffect();
+        else game.OnPlayerTeleported();
+        bool stopped = false;
+        game.StartFadingOST(0, 2, () => stopped = true);
+        var callback = game.FadingControl.OnFadingComplete;
+        Assert.NotNull(callback);
+        Assert.Throws<ArgumentOutOfRangeException>(() => game.LoadLevel(next, ushort.MaxValue));
+        Assert.Same(callback, game.FadingControl.OnFadingComplete);
+        Assert.True(game.FadingOST);
+        game.LoadLevel(next, 1);
+        Assert.False(game.FadingControl.Fading);
+        Assert.Null(game.FadingControl.OnFadingComplete);
+        Assert.False(game.FadingOST);
+        Assert.Null(game.OnFadingOSTComplete);
+        Assert.False(game.DyingEffectActive);
+        for (int i = 0; i < 4; i++) stage.Tick();
+        Assert.False(stopped);
+        Assert.Equal(1, game.CurrentCheckpoint.Point);
+    }
+
     [Fact]
     public void RetryAfterUnavailableCrawfishDebrisDoesNotDuplicateTheMaceOwner()
     {

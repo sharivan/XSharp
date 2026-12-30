@@ -3021,6 +3021,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         using var gameplayScope = BeginGameplayLoad();
         var (prepared, initialResources) = preparation;
         UnloadLevelLogic();
+        // The selector can replace a stage during its exit or death fade.
+        // A pending teleport completion would reload the new map at point
+        // zero while its startup screen is still black. Cancel only after
+        // validation, so a rejected selection leaves the current exit intact.
+        FadingControl.Reset();
+        FadingOST = false;
+        FadingOSTLevel = 0;
+        FadingOSTTick = FadingOSTFrames = 0;
+        OnFadingOSTComplete = null;
+        DyingEffectActive = false;
+        DyingEffectFrameCounter = 0;
         if (GameManager != null)
             GameManager.Context.VileOrigin = origin;
         CurrentLevelDefinition = definition;
