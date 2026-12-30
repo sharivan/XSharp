@@ -1,0 +1,126 @@
+using XSharp.Enemies.X3;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+[Collection("Engine singleton")]
+public sealed class X3ApproachSceneTests
+{
+    private static void Enter(PackagedStage stage, int level, int left, int top, int x, int y)
+    {
+        stage.LoadX3(level, 0, levelTest: true);
+        var game = stage.Game;
+        for (int i = 0; i < 480 && game.Player is not { Alive: true, PlayerSpawning: false, InputLocked: false }; i++) stage.Tick();
+        var player = game.Player;
+        Assert.True(player.Alive);
+        for (int t = 0; t < 30; t++) stage.Tick();
+        var camera = Assert.Single(game.Entities.OfType<X3CameraBoundsController>());
+        camera.OnCameraConstraintsRequested(new Box(left, top, 256, 224));
+        player.Origin = (x, y);
+        var scanner = Assert.Single(game.Entities.OfType<CameraEventSpawner>());
+        var viewport = game.Camera;
+        for (int cx = left - 9; cx <= left; cx++)
+        {
+            viewport.SetOrigin(viewport.Origin + new Vector(cx, top) - viewport.LeftTop, false);
+            scanner.OnCameraUpdated();
+        }
+        camera.CompleteDoorScroll(true);
+        camera.CompleteDoorScroll(false);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3CrawfishCoreLowersTheBusterDuringAutomaticApproach(bool visiting)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true)
+        {
+            ProfileOverride = visiting ? PlayerProfile.X1Strict : PlayerProfile.X3
+        };
+        Enter(stage, 6, 5376, 2560, 5424, 2735);
+        var game = stage.Game;
+        var player = game.Player;
+        var body = Assert.Single(game.Entities.OfType<CrawfishControlUnit>());
+        for (int i = 0; i < 15 && !body.Alive; i++) stage.Tick();
+        Assert.True(body.Alive);
+        for (int i = 0; i < 10; i++) stage.Tick();
+        stage.Tick(Keys.SHOT);
+        Assert.True(player.Shooting);
+        body.Break();
+        for (int i = 0; i < 4 && !player.InputLocked; i++) stage.Tick();
+        Assert.True(player.InputLocked);
+        stage.Tick();
+        Assert.False(player.Shooting);
+        for (int i = 0; i < 65; i++) stage.Tick(Keys.LEFT);
+        Assert.InRange(player.Origin.X.Floor(), 5471, 5473);
+        Assert.True(player.Standing);
+        Assert.False(player.Shooting);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RexApproachAndDialogueIgnoreMovementUntilZeroLeaves(bool visiting)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true)
+        {
+            ProfileOverride = visiting ? PlayerProfile.X1Strict : PlayerProfile.X3
+        };
+        Enter(stage, 10, 2304, 512, 2512, 575);
+        var game = stage.Game;
+        var player = game.Player;
+        var body = Assert.Single(game.Entities.OfType<Rex>());
+        for (int i = 0; i < 240 && !body.Alive; i++) stage.Tick(Keys.RIGHT);
+        Assert.True(body.Alive);
+        Assert.True(player.CrossingBossDoor);
+        X3CapsuleDialogueHUD Window() => game.Entities.OfType<X3CapsuleDialogueHUD>().SingleOrDefault(h => h.Alive);
+        for (int i = 0; i < 620 && Window() == null; i++) stage.Tick();
+        var first = Assert.IsType<X3CapsuleDialogueHUD>(Window());
+        Assert.Equal(0x48, first.InitialMessageId);
+        var held = player.Origin;
+        for (int i = 0; i < 1050 && first.Alive; i++)
+        {
+            Assert.True(player.InputLocked, $"first dialogue at {i}");
+            Assert.Equal(held, player.Origin);
+            stage.Tick(Keys.LEFT | ((i & 1) == 0 ? Keys.JUMP : Keys.NONE));
+        }
+        Assert.False(first.Alive);
+        var zero = Assert.Single(game.Entities.OfType<RexPartner>());
+        for (int i = 0; i < 220 && (!body.CheckTouchingEntities || player.InputLocked); i++) stage.Tick();
+        Assert.Equal(RexPartnerControl.Step.Watch, zero.Control.Phase);
+        Assert.False(player.InputLocked);
+        // The release visit itself still belongs to the wait controller.
+        for (int t = 0; t < 4; t++) stage.Tick();
+        stage.Tick(Keys.SHOT);
+        Assert.True(player.Shooting);
+        player.Hurt(body, 32);
+        bool walked = false;
+        for (int i = 0; i < 600 && Window() == null; i++)
+        {
+            stage.Tick();
+            if (i > 2 && body.Control.Phase == RexPhase.Defeat) Assert.False(player.Shooting);
+            if (zero.Control.Phase != RexPartnerControl.Step.Approach || !player.Walking) continue;
+            walked = true;
+            Assert.True(player.InputLocked);
+            Assert.False(player.Shooting);
+        }
+        Assert.True(walked);
+        var last = Assert.IsType<X3CapsuleDialogueHUD>(Window());
+        Assert.Equal(0x49, last.InitialMessageId);
+        Assert.InRange(player.Origin.X.Floor(), zero.Control.Target - 1, zero.Control.Target + 1);
+        Assert.True(player.Standing);
+        Assert.False(player.Shooting);
+        for (int i = 0; i < 1450 && zero.Alive; i++)
+        {
+            if (last.Alive) Assert.True(player.InputLocked);
+            stage.Tick((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
+        }
+        Assert.False(zero.Alive);
+        Assert.False(player.InputLocked);
+    }
+}

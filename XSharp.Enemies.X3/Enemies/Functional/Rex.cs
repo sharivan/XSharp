@@ -99,6 +99,15 @@ public sealed class Rex : ProjectionActor, IX3WeaponTarget
         Health = 32;
         ContactDamage = 8;
         CanGoOutOfMapBounds = true;
+        // The event may be admitted while the entrance door still owns
+        // the player. $3C:CA41 samples the camera on the first active
+        // enemy pass, immediately before $CA96 takes control of X.
+        initialized = -1;
+        if (Engine.Player is not { CrossingBossDoor: true }) StartRoom();
+    }
+
+    private void StartRoom()
+    {
         previousBounds = Engine.CameraConstraintsBox;
         initialized = Engine.FrameCounter;
         Control.Start(Engine.Camera.LeftTop, Origin - PixelOrigin, Read);
@@ -114,7 +123,7 @@ public sealed class Rex : ProjectionActor, IX3WeaponTarget
         base.OnPostSpawn();
         // TryLockSceneInput needs a published owner. The first movement
         // and the partner handoff both follow this same setup visit.
-        BeginProjection();
+        if (initialized >= 0) BeginProjection();
     }
 
     internal void Publish(int count) => Countdown = count;
@@ -159,6 +168,13 @@ public sealed class Rex : ProjectionActor, IX3WeaponTarget
     protected override void OnThink()
     {
         base.OnThink();
+        if (initialized < 0)
+        {
+            if (Engine.Player is not { Alive: true, Dying: false, CrossingBossDoor: false, InputLocked: false }) return;
+            StartRoom();
+            BeginProjection();
+            return;
+        }
         if (initialized == Engine.FrameCounter || Restricted) return;
         if (Control.Phase == RexPhase.Combat)
         {

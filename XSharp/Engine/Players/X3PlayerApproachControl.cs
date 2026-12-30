@@ -64,6 +64,9 @@ public sealed class X3PlayerApproachControl
             player.RestartIdleAfterX3Wait();
             return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, ResetMovement: true);
         }
+        // $04:A1C9 selects the unarmed idle/fall pose before $04:A1EF
+        // requests the walk. The regular firing clock is suspended here.
+        if (step == Step.Initial) player.EndFiringPose();
         var result = Tick(player.Origin.X.Floor(), player.HasFloorContact, player.Velocity, player.Direction);
         player.Direction = result.Direction;
         return result.Frame;
