@@ -58,10 +58,6 @@ public partial class Player
         NativeArmFallRemainder = false;
         nativeArmMotionPrepared = true;
         nativeArmMotion = Vector.NULL_VECTOR;
-        // $04:A77D requests $10/00. Age one retains the previous image,
-        // origin and both speeds, as on the regular wall kick path.
-        x1RequestImage = outgoing;
-        x2MovementRequestTicks = outgoingTicks;
         wallKickFromSlide = false;
         WallJumping = true;
         BreakArmorBootTerrain(side);
@@ -76,6 +72,12 @@ public partial class Player
         baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
         jumping = true;
         jumpingFrames = wallJumpFrameCounter = 1;
+        // $04:A77D requests $10/00 even when the pending shot has
+        // already been debited. Preserve the interrupted arm cell
+        // across the state change until $04:8876 selects the kick row.
+        SetState(PlayerState.WALL_JUMP, side, 0);
+        x1RequestImage = outgoing;
+        x2MovementRequestTicks = outgoingTicks;
         return true;
     }
 

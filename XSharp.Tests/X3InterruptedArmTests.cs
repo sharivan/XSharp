@@ -86,6 +86,7 @@ public sealed partial class LadderGapPhysicsTests
         const Keys held = Keys.LEFT | Keys.SHOT | Keys.JUMP | Keys.DASH;
         player.Tick(held);
         Assert.Equal(1, player.WallJumpAge);
+        Assert.Equal(PlayerState.WALL_JUMP, player.State);
         Assert.Equal(Direction.LEFT, player.Direction);
         Assert.Equal(0x40, player.WalkingResumeUpdatesRemaining);
         Assert.False(player.NativeArmFiringState.Active);
@@ -166,6 +167,7 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(travel | Keys.SHOT | Keys.JUMP);
         Assert.Equal(before, (player.Origin, player.Velocity));
         Assert.Equal(1, player.WallJumpAge);
+        Assert.Equal(PlayerState.WALL_JUMP, player.State);
         Assert.False(player.NativeArmFiringState.Active);
         Assert.Equal(0, player.NativeBusterChargeState.SecondStored);
         Assert.Equal(8, player.PendingX3ArmRequest);
@@ -252,6 +254,7 @@ public sealed partial class LadderGapPhysicsTests
         var interrupt = typeof(Player).GetMethod("TryInterruptX3ArmWithKick",
             BindingFlags.Instance | BindingFlags.NonPublic)!;
         Assert.True((bool)interrupt.Invoke(player, null)!);
+        Assert.Equal(PlayerState.WALL_JUMP, player.State);
         Assert.Equal(request, player.PendingX3ArmRequest);
         Assert.Equal(wall, player.WalkingResumeUpdatesRemaining);
     }

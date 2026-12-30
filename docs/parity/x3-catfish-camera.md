@@ -64,3 +64,27 @@ adjacent X1, X2, custom-profile and scripted-walk paths.
 ```sh
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~WallKick|FullyQualifiedName~FirstFallKick|FullyQualifiedName~SlideSpendsItsLast|FullyQualifiedName~ScriptedWalkDrops'
 ```
+
+### Airborne arm interruption
+
+`$04:A77D` also requests the kick when the player interrupts the first
+or second arm shot. The pending attack and debit survive the change
+to `$10/00`. In the heart tank recording, update 263 is `$50/02` with
+image `$5F` and timer two. Update 264 is already `$10/00`, still showing
+that same cell with the same timer. Update 265 selects `$10/02` and
+image `$2F` with timer three. Restoring the old image after the state
+change keeps it through the first kick update.
+
+The previous interruption path still reported a fall in the eight
+focused cases, including direct and fresh input and both arm sides.
+The corrected run from the movie state removes the last readable raw
+action difference on heart tank. Across that recording, neons to heart
+tank and Tornado Fang, 2,915 of 3,220 raw actions are now readable and
+agree. The same 305 remain unread. No other field count changed in
+those three comparisons. On the separate 1,364-state climb control,
+motion and camera still diverge first at 155 after the hold at 154.
+These comparisons do not establish full scene parity.
+
+```sh
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X3InterruptedArm|FullyQualifiedName~WallKick'
+```
