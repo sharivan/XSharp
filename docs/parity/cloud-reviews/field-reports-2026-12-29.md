@@ -700,3 +700,326 @@ Received at 11:14 on 30 December UTC. The screenshot shows a leftward horizontal
 > Parece que a ponta do chicote do Sponge está desacoplada do cabo.
 
 Check the tip, every link and the hand against the original on both sides. Include extension, contact and retraction.
+
+## R63. Wire Sponge whip gaps during retraction, B210
+
+Received at 11:15 on 30 December UTC. Seven screenshots show the returning tip moving through disconnected runs of green cable. Some links remain beyond the moving tip.
+
+> Encontrei problemas na hora que ele retrai o chicote, com algumas descontinuidades ao longo do cabo e outros problemas de renderização.
+
+Track each link before and after the turn, its retirement order and any overlay on the tip or the hand separately from the extension report.
+
+## R64. Wire Sponge thrown spikes and sprouts, B211
+
+Received at 11:16 on 30 December UTC. The image shows the hanging throw, a small orange projectile in flight and two rooted spikes on the left.
+
+> Verifique também se os espinhos que ele lança estão mesmo sendo desenhados corretamente.
+
+Check the airborne image, growth, orientation, order and placement of segments on floor and walls using the original.
+
+## R65. Wire Sponge planted spikes when the special attack starts, B212
+
+Received at 11:17 on 30 December UTC. Rooted spikes disappear without the expected explosion animation.
+
+> Quando Sponge vai realizar seu desperate attack, os espinhos que estavam plantados no chão deveriam explodir (com uma animação de explosão), mas no XSharp eles simplesmente desaparecem.
+
+Check the activation signal, which slots request explosions, order of damage removal and graphics in the original.
+
+## R66. Wire Sponge overhead cable priority, B213
+
+Received at 11:18 on 30 December UTC. Sponge is suspended over one rooted spike. The green tether draws across the raised hand and the upper body.
+
+> O cabo que Sponge usa pra se pendurar no teto também sofre do mesmo problema de prioriade de renderização.
+
+Verify body, ceiling hook and vertical links where they overlap, including ceiling tiles and the lift and release transitions.
+
+## R67. Wire Sponge planted spikes destroyed by X, B214
+
+Received at 11:19 on 30 December UTC. This also occurs when X destroys the rooted target with a shot.
+
+> Os espinhos plantados no chão pelo Sponge também não explodem quando são destruídos pelo X, simplesmente desaparecem.
+
+Compare lethal, nonlethal and rejected hits with special-attack cancellation. Check effect count and timing at each segment.
+
+## R68. Boss body reappears after the explosion, B215
+
+Received at 11:21 on 30 December UTC. After the explosion the intact body reappears in front of the arena with the life bar empty.
+
+> Após Sponge terminar sua sequencia de explosão ao ser derrotado, por um frame ele reaparece, o que não deveria ocorrer. Verifique se isso não é um bug exclusivo do Sponge ou se ocorre com todos os bosses do jogo, então corrija-os.
+
+Inspect shared and per-boss paths as well as split defeat and rematch. Check actual draws across the last burst, completion and removal.
+
+## R69. Initial facing at Morph Moth checkpoint 3, B216
+
+Received at 11:25 on 30 December UTC. The screenshot shows X facing right just to the left of a tall grate at the start of a route to the left.
+
+> No spawn número 3 da fase do Moth, X não deveria aparecer de face para à esquerda após o spawn? Verifique isso no jogo original e confirme se está correto. Talvez existam spawns em que a direção para qual X aponta importa, necessitando saber o que no jogo original é usado para representar tal comportamento.
+
+Verify the checkpoint number against the coordinates. Trace player initialization in the original with no input and compare all other starts.
+
+## R70. Enemy volley before X in Wire Sponge, B217
+
+Received at 11:26 on 30 December UTC. Three green shots travel into the room while READY is visible, with one still level with the beam on entry.
+
+> Antes mesmo de X spawnar no spawn número 1 da fase do Sponge, um inimigo que estava ali já está ativo e atirando, creio que não seja esse o comportamento esperado de acordo com o jogo original.
+
+Identify the shooter and trace event admission and AI ticks independently of rendering. Compare the original entry and ordinary in-level approach.
+
+## R71. Player priority during teleport, B218
+
+Received at 11:27 on 30 December UTC. The question concerns both the arrival and the departure, including frames before and after the beam.
+
+> Verifique também no jogo original se quando o X está no estado de spawn ou teleporting (entrando ou saindo da fase), se a prioridade de rendererização dele não deve ser a maior possível.
+
+Trace priority bits and object ordering separately. Check arrival and exit, including stage exceptions and the return to ordinary priority.
+
+## R72. Sea Canthler during READY, B219
+
+Received at 11:29 on 30 December UTC. Sea Canthler has entered from the lower left before READY clears and is further into the screen as the beam arrives.
+
+> O problema apontado no spawn do Sponge parece ser geral, percebi o mesmo problema no spawn número 1 da fase do Crab. O Sea Canthler é ativado antes mesmo do X terminar de spawnar, sendo que (até onde me recorde) no jogo original isso só ocorre após X terminar de spawnar.
+
+Compare the sandbox and campaign gates for Sponge and Crab with original player and actor visits. Check level admission as well as movement.
+
+## R73. Bubble Crab underwater colors after checkpoint 1, B220
+
+Received at 11:30 on 30 December UTC. Sea Canthler and X are darkened next to a purple structure. Further right the background is harsh teal and black and even the HUD appears dark.
+
+> Percebe-se aqui também um problema de renderização dos gráficos ao fundo, exibindo cores (paletas) não esperadas.
+
+Compare the original palette loads, brightness and color math with the scene entered from the checkpoint and from the beginning of the stage.
+
+## R74. Recheck the original stage entry paths, B221
+
+Received at 11:31 on 30 December UTC. The color failure may share the same cause as the earlier Morph Moth checkpoint 1 issue. Check the common path before specific rooms.
+
+> Tal problema parece ser o mesmo que ocorria no spawn número 1 da fase do Moth, ou seja, parece ser um problema geral e não específico daquele stage, um problema com a forma como os spawns funcionam. Analise novamente como os spawns funcionam nos jogos originais e aplique as devidas correções.
+
+Trace record data, initial graphics and palette state, spawning gates and player admission in each game. Include the third Bubble Crab image showing the brown horizon and a dark HUD to the right of the checkpoint.
+
+## R75. Bubble Crab checkpoint 2 water line, B222
+
+Received at 11:32 on 30 December UTC. The corridor is submerged through arrival. The water then falls when X steps forward.
+
+> Verifique no jogo original se o spawn número 2 da fase do Crab deveria já começar inundado para só então ocorrer a drenagem da água. Aqui a drenagem ocorreu apenas quando eu avancei um pouco para frente com o X após o spawn.
+
+Trace the original entry, camera admission and the player coordinate comparison on both sides. Separate the initial water line from its palette.
+
+## R76. Flame Stag gas nozzles and buster contact, B223
+
+Received at 11:37 on 30 December UTC. X fires left between two horizontal gas nozzles. A small pellet is travelling up and back toward the right.
+
+> Verifique se esses emissores de gás deveriam mesmo repelir tiros do X.
+
+Identify the placed housing and the emitted gas separately. Compare small, charged and returning pellets in the original receiver.
+
+## R77. Gas Pipe flame reflects shots, B224
+
+Received at 11:38 on 30 December UTC. A shot is deflected next to a burning nozzle while Morgun crosses the stream. The projectile travels back up to the right.
+
+> Até mesmo as chamas estão repelindo tiros, isso não deveria ocorrer.
+
+Check mixed overlaps, dormant and burning phases. Retain the damage inflicted on the player by contact with fire.
+
+## R78. Morgun reappears after destruction, B225
+
+Received at 11:39 on 30 December UTC. The vertical section with Gas Pipes has two visible Morgun bodies at different heights.
+
+> Esses esquilos robóticos (que incendeiam os emissores de gás) não deveriam respawnar após serem destruídos.
+
+Track each original placement independently. Compare a lethal hit with offscreen retirement and a fresh checkpoint load.
+
+## R79. Weapon meter uses a retired texture after a renderer reset, B226
+
+Received at 11:39 on 30 December UTC. The private log names build `17a0d9fc`, X2 stage 04, checkpoint 1, frame 182149. The SDL backend rejected a texture from another device when the weapon HUD rendered the icon. There was also a matching private minidump.
+
+> Ocorreu um crash ali.
+
+Trace the device reset and its preparation of the icon atlas. Keep the renderer ownership check intact and protect other graphics from the same stale reference.
+
+## R80. Alarm and searchlight frame time in Magna Centipede, B227
+
+Received at 11:43 on 30 December UTC. The moving cone and sentry view shows 34.90 FPS (28.66 ms). The red alarm shows 39.84 FPS (25.10 ms).
+
+> Os alarmes da fase do Centipede ainda fazem o fps cair abruptamente.
+
+Measure the moving searchlight window and full red alarm separately, alongside the rain and CF-0 sequence. Preserve alarm logic, masks and colors.
+
+## R81. Flying enemy clipped by the elevator column, B228
+
+Received at 11:44 on 30 December UTC. The screenshot shows only the rear half of the purple flying enemy as it crosses the column between the searchlight and the blue sentry.
+
+> Aquele inimigo voador à esquerda não deveria ser renderizado atrás daqueles tiles. Novamente o clássico problema da prioridade de renderização de gráficos.
+
+Identify the stage event and compare its OBJ and map priority with the actual column drawing pass.
+
+## R82. Upper block in the Centipede stack, B229
+
+Received at 11:45 on 30 December UTC. The top of the right column shows the same gray skull and red core as both supporting columns.
+
+> O bloco de cima era pra usar uma paleta diferente dos demais.
+
+Compare the active block and the stationary tiles in this stack. Verify which one changes palette and when.
+
+Clarified at 11:45 UTC. The color identifies breakable blocks in every formation.
+
+> Seriam os blocos destrutíveis, eles possuem coloração diferente dos não destrutíveis.
+
+## R83. Installed formation repeats on camera reentry, B230
+
+Received at 11:46 on 30 December UTC. The upper block returns to its starting height as the four lower blocks remain stacked.
+
+> Uma vez que os blocos se movem e são montados ali, eles não deveriam reaparecer em suas posições originais e realizarem a sequencia de montagem novamente.
+
+Compare the source placement flag after installation, removal by a shot and scroll-out during movement. Test leaving and revisiting the same columns.
+
+## R84. Chop Register and the sprite priority audit, B231
+
+Received at 11:48 on 30 December UTC. The sword tip is cut by the floor. The same class of overlap affects the flying enemy and other actors.
+
+> Chop Register deveria ser renderizado à frente dos tiles do mapa. Novamente o clássico problema de prioridade de renderização de sprites que merece revisão geral de tudo que foi implementado até então.
+
+Audit shared composition and the actor inventory. Separately check OBJ queue order, OBJ priority against the map, state transitions and exceptions.
+
+## R85. Chop Register reward after the explosion, B232
+
+Received at 11:49 on 30 December UTC. The report describes a guaranteed pickup on defeat.
+
+> Chop Register no original sempre dropa algo após explodir. Verifique tal lógica no original e corrija-a no XSharp.
+
+Check death dispatch, reward selector and allocation in the original. Preserve the explosion timing and avoid duplicates.
+
+## R86. Blocks missing from the scanner shaft, B233
+
+Received at 11:51 on 30 December UTC. The upper view is empty during targeting. The lower view shows a continuous wall under the shaft. The suggested source for the falling sprites is that lower wall.
+
+> Nessa seção, ainda não foi implementado a chuva de blocos.
+>
+> Os blocos que me refiro que deveriam chover naquela parte, são retirados de tiles que se situam logo abaixo (fora do alcance da câmera, vide segundo print em anexo). Ao que parece, o jogo original simplesmente transporta tile por tile (talvez de forma aleatória) para cima, fazendo-os cair na forma de um sprite que ao tocar o chão, se transforma no tile original.
+
+Trace shaft entry, source cell order, actor creation, gravity, impact and map writes, including both slot settings.
+
+## R87. Scanner lock cue, B234
+
+Received at 11:51 on 30 December UTC. The scanner reaches X in the shaft but does not play the expected signal.
+
+> Quando a mira me alcança, não toca o som característico emitido por ela.
+
+Verify the lock condition and sound command, including release and subsequent locks.
+
+## R88. Raider Killer entrance effect, B235
+
+Received at 11:51 on 30 December UTC. The image shows a fully opaque opponent in the entrance room with the scanner console behind it.
+
+> A apresentação do Rider Killer não exibe o efeito esperado.
+
+Trace the scanner to room handoff, palette and display registers during materialization in each slot mode.
+
+## R89. Raider Killer shots pass through, B236
+
+Received at 11:53 on 30 December UTC. Some shots pass through without damaging the enemy.
+
+> Algumas vezes meus tiros atravessam Ride Killer sem atingi-lo. Verifique se sua hitbox foi implementada corretamente.
+
+Check buster contact on the body, arms and other hitboxes in each pose. Include immunity gates separately.
+
+## R90. Magna Centipede teleport presentation, B237
+
+Received at 11:54 on 30 December UTC. Four frames show a uniform reduction around the body during the start of a teleport.
+
+> O efeito de teleport do Centipede ainda está incorreto. Verifique no original como é feito e corrija no XSharp.
+
+Compare the native transform command, image source, priority and visibility throughout the departure and return.
+
+## R91. Icy slope speed through a dash or charged Speed Burner, B238
+
+Received at 11:58 on 30 December UTC. The crystal cave image shows the charged burner leaving a downhill ice ramp immediately before a drill enemy.
+
+> A velocidade de um declive escorregadio deveria se somar com a de um dash comum ou a de um Speed Burner carregado. Verifique como isso é feito no original e corrija no XSharp.
+
+Trace the stored dash and slide velocities, signed external displacement and the last grounded visit. Check both directions and the transition into the air.
+
+## R92. Weapon selection while piloting a Ride Armor, B239
+
+Received at 11:59 on 30 December UTC. The image shows the X2 drill armor with a special weapon already selected.
+
+> X deveria poder trocar de arma enquanto está em uma ride armor, ao menos nas ride armors do X e X2.
+
+Verify the mounted path for weapon cycling, pause selection and retention on dismount. Keep the vehicle actions and X3 rules independent.
+
+## R93. Ride Armor pilot priority, B240
+
+Received at 12:00 on 30 December UTC. The pilot appears at the wrong depth while the vehicle is active. The previous image also shows the weapon meter.
+
+> Além disso, ainda pode-se perceber um problema de prioridade de renderização do X em relação a ride armor.
+
+Audit the pilot, body, arms and effects as a composite. Cover the reciprocal overlaps while facing either way.
+
+## R94. Drill armor landing on the crystal bridge, B241
+
+Received at 12:00 on 30 December UTC. The vehicle is standing on the intact narrow horizontal strip between the shaft wall and the taller cliff.
+
+> Esse chão de cristal na fase do Snail deveria se quebrar assim que a ride armor aterrissa ali.
+
+Locate the encounter and trace the native landing condition, map mutation, collision and debris. Check X on foot and adjacent solid tiles as controls.
+
+## R95. Ride Chaser boarding cue, B242
+
+Received at 12:04 on 30 December UTC. Two images show the stationary vehicle and the first downhill stretch with X aboard.
+
+> Quando X monta em uma Ride Chaser, o som emitido no XSharp é o mesmo som que ela emite quando vira. No jogo original isso não ocorre.
+
+Trace boarding and turning separately in the X2 sound dispatch, including command order, bank and the first running request.
+
+## R96. Ride Chaser hull damage, B243
+
+Received at 12:06 on 30 December UTC. The report concerns the ride through Overdrive Ostrich after boarding.
+
+> X fica invencível quando está na Ride Chaser no XSharp, o que não deveria ocorrer.
+
+> Explicando melhor, a Ride Chaser fica invencível.
+
+The clarification concerns the durability of the vehicle itself. Trace
+the hull receiver, damage, blinking, destruction and release of the
+rider. Keep the player's HP as a separate control.
+
+## R97. Extra life sound stops early, B244
+
+Received at 12:07 on 30 December UTC. The report concerns the duration of the pickup sound. The preceding section is X2.
+
+> X ao coletar uma vida, no XSharp o som toca apenas os primeiros frames do som característico e logo se encerra. Alguma coisa está fazendo esse som ser encerrado cedo demais.
+
+Check source extent, loop and stop requests, shared channel reuse and removal of the pickup object. Compare walking and mounted pickups.
+
+## R98. Jump under the low corridor ceiling, B245
+
+Received at 12:08 on 30 December UTC. The four views show the stance moving down and a transient jump pose through the floor before the original stance returns. The HUD has Spin Wheel selected.
+
+> Quando X está nesse corredor estreito, se eu pressionar pulo acontece algo que não deveria ocorrer no jogo original, conforme mostrado nas imagens em anexo.
+
+Locate the matching ceiling. Compare jump admission, velocity, upward and supporting hits and the selected pose. Check the open edge and adjacent heights as controls.
+
+## R99. Frozen dash jump in the same passage, B246
+
+Received at 12:09 on 30 December UTC. A second approach is near the left lip of the same two-cell gap. The pose overlaps the floor while the player remains wedged at the upper edge.
+
+> Se eu tentar dar um dash ali dentro e depois um pulo com dash, ocorre isso (vide imagem em anexo). Ele fica congelado nessa animação.
+
+> Fica congelado nessa animação enquanto eu estiver segurando botão de pulo.
+
+The freeze lasts while jump is held. Check jump admission from pre-dash
+and active dash, floor and ceiling order, the release tick, movement to
+open ground and restoration of the idle pose.
+
+## R100. Missing rocket contact in Overdrive Ostrich, B247
+
+Received at 12:10 on 30 December UTC. The first image is at the bottom left ledge in the vertical launch shaft, with the rocket still at rest.
+
+> O foguete do stage do Ostrich está sem colisão.
+
+> Antes tinha colisão na base dele, só não havia colisão na parte superior. Ocorreu alguma regressão. Corrija tal problema e evite que ele reapareça no futuro por meio dos testes.
+
+The base used to block movement. Compare the earlier revision with
+the actual loaded shaft. Check lower and upper boundaries separately,
+including top and side contacts, lifting, release and nearby architecture.
+Keep a regression at the placement as well as the contact routine.
