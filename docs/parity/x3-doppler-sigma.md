@@ -59,12 +59,44 @@ The `$60` controller handles the initial rotation and scale sequence,
 then requests a type 2 `$20` ascent controller from the same pool used
 by camera markers. The dynamic event has no placement. Its allocation
 can retry and its lifetime is independent of the departing body.
-The virus's wireframe presentation, complete pursuit, later hazards and
-ending remain open. This stage is outside the six X3 movie comparisons.
+
+## Pursuit timing and contact
+
+Once the event is admitted, `$05:A0DC` runs the motion subroutine before
+storing the new world coordinates in `+05,+08`. The chase at `$05:A129`
+checks `$0A62` and then tests the **previous** center against the player's
+current rectangle. The `$06:EDAF` rectangle extends 24 pixels in each
+direction. Inclusive offsets from that center are as follows.
+
+| Player rectangle | Horizontal | Vertical |
+| --- | --- | --- |
+| X, `$B404` | −30 to 30 | −37 to 39 |
+| X dashing, `$B418` | −30 to 30 | −37 to 27 |
+| Alternate player, `$B40E` | −30 to 30 | −45 to 39 |
+
+An overlap posts cue `$0D` and changes the face to phase 4. The call to
+`$04:D1CA` requests wait `$9E` when the player is alive and available.
+It leaves HP alone. A nonzero `$0A62` skips the test and motion while
+the scale timer continues. On a miss, the pursuit compares low bytes.
+X wraps on subtraction. Y stops tracking once bit 7 is set. In phase 6
+a move **up** to 32 returns at `$05:A1AE` before the scale check, even
+on a multiple of four. The gameplay clock for both paths is `$09CC`.
+
+The [CPU checks](../../tools/parity/test_x3_sigma_pursuit.py) and
+[controller tests](../../XSharp.Tests/DopplerSigmaVirusTests.cs)
+compare action, phase, X, Y, scale, activity and contact across 513
+synthetic inputs, with additional checks on both sides of the thresholds.
+These controls drive the camera and player independently. The stage
+uses the movement and scale rules. The control accepts a player box and
+reports the wait request separately. Wiring the request into the stage
+depends on displaying the face and resolving the subsequent release.
+The wireframe display, hazards and ending remain open. This stage is
+outside the six X3 movie comparisons.
 
 With the authorized X3 USA image available at build time, run
 
 ```sh
+python -B tools/parity/test_x3_sigma_pursuit.py
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~DopplerSigma|FullyQualifiedName~DopplerHatch|FullyQualifiedName~DopplerFlash'
 ```
 

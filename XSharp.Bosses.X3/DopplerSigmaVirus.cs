@@ -4,6 +4,7 @@ using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
@@ -27,7 +28,12 @@ public sealed class DopplerVirusControl
     public int Y { get; private set; }
     public bool Ready => Action == 2 && Step == 0 && Phase == 4 && Timer == 0;
 
-    public void Advance(bool allocated, Vector camera, Vector player, int clock)
+    public Vector Center { get; private set; }
+
+    // $05:A0DC returns the contact request before the next player pass.
+    // Keep +05,+08 separate from $0884,$0886: the camera can have moved.
+    public bool Advance(bool allocated, Vector camera, Vector player, int clock,
+        Box? playerBox = null, bool protectedPlayer = false)
     {
         Transfer = Worker = 0;
         if (Action == 0)
@@ -40,6 +46,7 @@ public sealed class DopplerVirusControl
                 case 2:
                     X = 128;
                     Y = 72;
+                    Center = camera + (X, Y);
                     Active = true;
                     Timer = 126;
                     Transfer = 0xA2;
@@ -58,10 +65,10 @@ public sealed class DopplerVirusControl
                     Step = 0;
                     break;
             }
-            return;
+            return false;
         }
 
-        if (Action != 2) return;
+        if (Action != 2) return false;
         Worker = 16;
         if (Step == 0)
         {
@@ -89,38 +96,66 @@ public sealed class DopplerVirusControl
                     }
                     break;
             }
-            return;
+            return false;
         }
 
-        // $05:A0DC reads the actual camera words after applying the
-        // current motion, independently of the new requested bounds.
+        bool contact = false;
         switch (Phase)
         {
             case 0:
                 if ((camera.Y.Floor() >> 8) < 8) Phase = 2;
                 break;
             case 2:
-                X += X >= (player.X.Floor() & 255) ? -1 : 1;
-                Y += Y >= 128 ? -1 : ((player.Y.Floor() + 8) & 255) < Y ? -1 : 1;
-                if ((clock & 15) == 0 && Scale > 0) Scale--;
+                if (!protectedPlayer)
+                {
+                    if (playerBox is Box target && X3BusterControl.Intersects(
+                        new Box(Center, (-24, -24), (24, 24)), target))
+                    {
+                        Phase = 4;
+                        contact = true;
+                    }
+                    else
+                    {
+                        X = (X + (X >= (player.X.Floor() & 255) ? -1 : 1)) & 255;
+                        if (Y < 128) Y += ((player.Y.Floor() + 8) & 255) < Y ? -1 : 1;
+                    }
+                }
+                Shrink(clock);
                 break;
             case 4:
                 Y = (Y - 2) & 255;
                 if (Y < 32) Phase = 2;
-                if ((clock & 15) == 0 && Scale > 0) Scale--;
+                Shrink(clock);
                 break;
             case 6:
                 X += System.Math.Sign(16 - X);
-                Y += System.Math.Sign(32 - Y);
+                if (Y > 32)
+                {
+                    Y--;
+                    break; // $05:A1AE returns before testing $09CC.
+                }
+                if (Y < 32) Y++;
                 if ((clock & 3) == 0 && Scale > 0) Scale--;
                 break;
         }
+        Center = camera + (X, Y);
         if (camera.Y.Floor() == 0x600)
         {
             Action = 4;
             Active = false;
         }
         else if (camera.Y.Floor() < 0x680) Phase = 6;
+        return contact;
+    }
+
+    private void Shrink(int clock)
+    {
+        if ((Scale & 128) != 0)
+        {
+            Scale = 0;
+            Phase = 6;
+        }
+        else if ((clock & 15) == 0 && Scale > 0) Scale--;
     }
 }
 
@@ -135,7 +170,7 @@ public sealed class DopplerSigmaVirus : Enemy, IMovieActorState
     object IMovieActorState.DescribeMovieActor() => new
     {
         dispatch = 0x60, Control.Action, Control.Step, Control.Phase, Control.Active, Control.Timer,
-        Control.Scale, Control.Angle, Control.Worker, Control.Transfer, Control.X, Control.Y
+        Control.Scale, Control.Angle, Control.Worker, Control.Transfer, Control.X, Control.Y, Control.Center
     };
 
     [Precache]
@@ -175,8 +210,8 @@ public sealed class DopplerSigmaVirus : Enemy, IMovieActorState
 
         var camera = Engine.WorldCameraLeftTop.RoundToFloor();
         Control.Advance(Control.Ready && DopplerSigmaAscent.TryEnter(), camera, player.PixelOrigin,
-            unchecked((int)Engine.FrameCounter));
-        if (Control.Active) PlaceWithoutCollision(camera + (Control.X, Control.Y));
+            player.X3LogicCounter, protectedPlayer: player.IsDamageImmune || player.TakingDamage);
+        if (Control.Active) PlaceWithoutCollision(Control.Center);
     }
 }
 

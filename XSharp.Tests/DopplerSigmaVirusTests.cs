@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using XSharp.Bosses.X3;
+using XSharp.Engine;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -7,6 +8,103 @@ namespace XSharp.Tests;
 
 public sealed class DopplerSigmaVirusTests
 {
+    private static DopplerVirusControl Pursuit()
+    {
+        var virus = new DopplerVirusControl();
+        for (int i = 0; i <= 377; i++) virus.Advance(virus.Ready, (1792, 2560), default, i);
+        virus.Advance(false, (1792, 2048), default, 0);
+        virus.Advance(false, (1792, 2047), default, 1);
+        Assert.Equal(2, virus.Phase);
+        return virus;
+    }
+
+    [Fact]
+    public void ThePursuitReadsThePriorCenterBeforeUpdatingTheWorldCoordinates()
+    {
+        foreach (var (dx, dy, expected) in new[]
+        {
+            (-30, -37, true), (30, 39, true), (-31, 0, false), (31, 0, false),
+            (0, -38, false), (0, 40, false)
+        })
+        {
+            var virus = Pursuit();
+            Vector previous = virus.Center;
+            Vector player = previous + (dx, dy);
+            Assert.Equal(expected, virus.Advance(false, (1856, 1940), player, 16, Consts.HITBOX + player));
+            Assert.Equal(expected ? 4 : 2, virus.Phase);
+            Assert.Equal(new Vector(1856 + virus.X, 1940 + virus.Y), virus.Center);
+            Assert.Equal(111, virus.Scale);
+            if (expected) Assert.Equal((128, 72), (virus.X, virus.Y));
+        }
+    }
+
+    [Fact]
+    public void ProtectionLeavesTheScaleClockActiveWithoutTestingContactOrMoving()
+    {
+        var virus = Pursuit();
+        var target = virus.Center;
+        Assert.False(virus.Advance(false, (1792, 2046), target, 16, Consts.HITBOX + target, true));
+        Assert.Equal((2, 128, 72, 111), (virus.Phase, virus.X, virus.Y, virus.Scale));
+        Assert.True(virus.Advance(false, (1792, 2045), target, 17, Consts.HITBOX + target));
+        Assert.Equal((4, 128, 72, 111), (virus.Phase, virus.X, virus.Y, virus.Scale));
+        for (int i = 0; i < 20; i++)
+            Assert.False(virus.Advance(false, (1792, 2045), target, 18 + i, Consts.HITBOX + target));
+        Assert.Equal((4, 32), (virus.Phase, virus.Y));
+        Assert.False(virus.Advance(false, (1792, 2045), target, 38, Consts.HITBOX + target));
+        Assert.Equal((2, 30), (virus.Phase, virus.Y));
+    }
+
+    [Fact]
+    public void EveryPursuitRowMatchesTheOriginalWithScriptedCameraAndPlayerInputs()
+    {
+        var virus = new DopplerVirusControl();
+        for (int i = 0; i <= 377; i++) virus.Advance(virus.Ready, (1792, 2560), default, i);
+        using var data = new MemoryStream();
+        for (int i = 0; i <= 512; i++)
+        {
+            Vector player = (1920, 2100 - i);
+            bool contact = virus.Advance(false, (1792, 2048 - i), player, i, Consts.HITBOX + player, i is >= 2 and < 8);
+            foreach (int field in new[]
+            {
+                virus.Action, virus.Phase, virus.X, virus.Y, virus.Scale, virus.Active ? 1 : 0, contact ? 1 : 0
+            }) data.WriteByte(checked((byte)field));
+        }
+        // tools/parity/test_x3_sigma_pursuit.py, $05:A0DC with no player update between calls.
+        Assert.Equal("A8CEEAE72E5FD5F0F594FDE71B3AA088EA56DAF860B54C810A292E46DC9EAC44",
+            Convert.ToHexString(SHA256.HashData(data.ToArray())));
+    }
+
+    [Fact]
+    public void HorizontalComparisonWrapsAtZeroAndTheVerticalHighBitStopsTracking()
+    {
+        var virus = Pursuit();
+        for (int i = 2; i <= 57; i++) virus.Advance(false, (1792, 2000), (1792, 1968), i);
+        Assert.Equal((72, 128), (virus.X, virus.Y));
+        virus.Advance(false, (1792, 2000), (1792, 1968), 58);
+        Assert.Equal((71, 128), (virus.X, virus.Y));
+        for (int i = 59; i <= 129; i++) virus.Advance(false, (1792, 2000), (1792, 1968), i);
+        Assert.Equal((0, 128), (virus.X, virus.Y));
+        virus.Advance(false, (1792, 2000), (1792, 1968), 130);
+        Assert.Equal((255, 128), (virus.X, virus.Y));
+    }
+
+    [Fact]
+    public void MovingUpToTheRetreatTargetReturnsBeforeTheFastScaleTick()
+    {
+        var virus = Pursuit();
+        virus.Advance(false, (1792, 1663), (1792, 1792), 3);
+        Assert.Equal((6, 71, 112), (virus.Phase, virus.Y, virus.Scale));
+        for (int i = 0; i < 39; i++)
+        {
+            virus.Advance(false, (1792, 1662), default, 4 * i);
+            Assert.Equal((70 - i, 112), (virus.Y, virus.Scale));
+        }
+        virus.Advance(false, (1792, 1662), default, 159);
+        Assert.Equal(112, virus.Scale);
+        virus.Advance(false, (1792, 1662), default, 160);
+        Assert.Equal((32, 111), (virus.Y, virus.Scale));
+    }
+
     [Fact]
     public void TheWorkerMatchesTheOriginalUntilTheDynamicEventIsPublished()
     {
