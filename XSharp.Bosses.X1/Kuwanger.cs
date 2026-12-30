@@ -26,6 +26,13 @@ public sealed class Kuwanger : Boss
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
 
+    // $87:8A8B admits the placed actor. $84:AAD3 skips the cleared-stage
+    // lookup in a fortress. The horizontal door scroll can finish at different
+    // heights after the shaft, while the event stays in the same scene.
+    public override bool IsDoorRematchAt(Vector cameraLeftTop) =>
+        Fortress && Control.Phase == Phase.Admission && cameraLeftTop.X.Floor() == Control.X - 128 &&
+        cameraLeftTop.Y.Floor() / Consts.SCENE_SIZE == Control.Y / Consts.SCENE_SIZE;
+
     internal Body Control { get; private set; } = new(0, 0);
     private KuwangerCapture capture = new();
     private (int Amount, bool Right, bool Extended)? pending;
@@ -118,8 +125,7 @@ public sealed class Kuwanger : Boss
         if (!admitted)
         {
             if (player.CrossingBossDoor || player.PlayerSpawning || player.InputLocked ||
-                camera.X.Floor() != Control.X - 128 || camera.Y.Floor() != Control.Y - 40 ||
-                !TryBeginPlacedEncounter(true)) return;
+                !IsDoorRematchAt(camera) || Engine.Boss != this && !TryBeginPlacedEncounter(true)) return;
             admitted = true;
         }
         var before = Control.Phase;
