@@ -43,10 +43,10 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
     private SteppedShakeControl shake = new();
     public Vector CameraShakeOffset => (0, shake.Offset);
     public bool CameraShakeActive => shake.Active;
-    private bool UsesLateContact => Engine.UpdatePlayerPhysicsBeforeActors &&
-        Engine.Player is { Physics: StrictMegaManXPhysicsProfile } &&
-        Engine.CurrentLevelPackage is not { NativeControllersEnabled: false } &&
+    private bool TowerRoute => Engine.CurrentLevelPackage is not { NativeControllersEnabled: false } &&
         RouteOrigin.X.Floor() == 0x580 && RouteOrigin.Y.Floor() == 0x1180;
+    private bool UsesLateContact => Engine.UpdatePlayerPhysicsBeforeActors &&
+        Engine.Player is { Physics: StrictMegaManXPhysicsProfile } && TowerRoute;
 
     // The ordinary sprite sweep would end FALL before the elevator dispatch,
     // align the rider to the platform fraction and move both a second time.
@@ -121,7 +121,7 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
                     phase = 2;
                     delay = 60;
                     motorDelay = motorInterval = 64;
-                    if (late)
+                    if (TowerRoute)
                     {
                         CloseEntrance();
                         RequestCameraWindow(arrival: false);
@@ -169,8 +169,8 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
                         // after speed zero. A supported rider receives +1.
                         Origin += (0, DestinationY.Floor() - Origin.Y.Floor());
                         shake.Begin(16, 1, 4);
-                        RequestCameraWindow(arrival: true);
                     }
+                    if (TowerRoute) RequestCameraWindow(arrival: true);
                     Engine.PlayNativeSound(OriginalGame.X1, 0x5D, "Kuwanger elevator arrival", GetType().FullName); // $87:AEB4
                 }
                 break;
@@ -239,15 +239,22 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite, IMovieActorSt
     private void RequestCameraWindow(bool arrival)
     {
         if (Engine.Camera is not { Width: var width, Height: var height } camera ||
-            width != 256 || height != 224 || camera.FocusOn != Engine.Player)
+            width != 256 || height != 224 || camera.FocusOn != Engine.Player ||
+            Engine.Player is not { NoClip: false } player || camera.NoConstraints || Engine.NoCameraConstraints)
             return;
 
         // $87:AE44..AE5C and $87:AEC2..AED4. Keep the opposite vertical
         // edge and convert the maximum camera origins to world edges.
         var bounds = Engine.CameraConstraintsBox;
-        camera.RequestX1FollowWindow(arrival
+        var window = arrival
             ? new Box(bounds.Left, bounds.Top, 0x600 + width - bounds.Left, 0xA00 + height - bounds.Top)
-            : new Box(0x500, 0xA00, width, bounds.Bottom - 0xA00), arrival ? 96 : 128);
+            : new Box(0x500, 0xA00, width, bounds.Bottom - 0xA00);
+        // The stage opens the shaft regardless of the order in which
+        // contacts are resolved. Only the original camera pans the limits.
+        if (player.Physics is StrictMegaManXPhysicsProfile && Engine.CameraFocusScreenBounds == null)
+            camera.RequestX1FollowWindow(window, arrival ? 96 : 128);
+        else
+            Engine.CameraConstraintsBox = window;
     }
 
     private bool HasControllerContact()

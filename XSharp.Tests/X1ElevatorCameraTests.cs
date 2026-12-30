@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using XSharp.Engine;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -7,6 +8,35 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData("x1")]
+    [InlineData("legacy")]
+    [InlineData("x1-strict")]
+    public void X1ElevatorOpensTheShaftWithOrdinaryPlayerContact(string profile)
+    {
+        var (player, lift) = PrepareKuwangerElevator(PlayerPhysicsProfile.FromName(profile));
+        engine.UpdatePlayerPhysicsBeforeActors = false;
+        player.Origin = (1408, lift.Origin.Y - 19 - (player.Hitbox.Bottom - player.Origin.Y));
+        player.UpdatePartition(true);
+        var camera = engine.Camera;
+        camera.FocusOn = player;
+        player.ConfirmFloorContact();
+        TickKuwangerElevator(lift);
+        camera.PostThink();
+        Assert.Equal(new Box(1280, 2560, 256, 2016), engine.CameraConstraintsBox);
+        for (int t = 1; t <= 1370; t++)
+        {
+            player.Tick(Keys.NONE);
+            TickKuwangerElevator(lift);
+            camera.PostThink();
+            Assert.InRange((player.Origin.Y - camera.Top).Floor(), 0, 223);
+        }
+        Assert.True(lift.Arrived);
+        Assert.InRange((lift.Origin.Y - player.Hitbox.Bottom).Floor(), 18, 20);
+        Assert.Equal(2560, camera.Top.Floor());
+        Assert.Equal(new Box(1280, 2560, 512, 224), engine.CameraConstraintsBox);
+    }
+
     [Fact]
     public void X1ElevatorCarriesBothCameraPulsesThroughTheChangingLowerEdge()
     {

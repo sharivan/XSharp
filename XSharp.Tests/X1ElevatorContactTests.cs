@@ -12,7 +12,7 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private (Probe Player, BoomerKuwangerElevator Lift) PrepareKuwangerElevator()
+    private (Probe Player, BoomerKuwangerElevator Lift) PrepareKuwangerElevator(PlayerPhysicsProfile profile = null)
     {
         // Use the native route. The two actors have unrelated low bytes.
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.World))!.SetValue(engine, new World(20, 8));
@@ -28,7 +28,7 @@ public sealed partial class LadderGapPhysicsTests
         var type = typeof(BoomerKuwangerElevator);
         Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
             new PrecacheAction(type) { Called = true };
-        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        engine.PlayerPhysics = profile ?? PlayerPhysicsProfile.MegaManXStrict;
         Probe player = engine.Entities.Create<Probe>();
         player.Prepare(engine.PlayerPhysics);
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
