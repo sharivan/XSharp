@@ -159,6 +159,9 @@ while ((line = Console.ReadLine()) != null)
         engine.TrySetWeaponEnergy(BaseEngine.FrostShieldWeaponId, v[8]);
         engine.HealthCapacity = 22;
         type.GetMethod("Set", instance)!.Invoke(suite, new object[] { "aliveEntities", new EntitySet<Entity>() });
+        // Recovery can now complete late effect spawns on a held frame.
+        type.GetMethod("Set", instance)!.Invoke(suite, new object[] { "sprites",
+            Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray() });
         var fading = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!;
         if (fading.GetValue(engine) == null)
             fading.SetValue(engine, Activator.CreateInstance(fading.PropertyType));
@@ -185,6 +188,8 @@ while ((line = Console.ReadLine()) != null)
     player.Health = v[46];
     player.CheckTouchingEntities = true;
     Get<Dictionary<string, int>>("precachedSoundsByName")["X Hurt"] = 0;
+    // A rotor can explode on either route. Keep both commands silent.
+    Get<Dictionary<string, int>>("precachedSoundsByName")["Enemy Die (1)"] = 0;
     j += 2;
     var acts = Get<Dictionary<string, PrecacheAction>>("precacheActions");
     foreach (var kind in new[] { typeof(EarthCommander), typeof(EarthCommanderRotor),
@@ -204,7 +209,6 @@ while ((line = Console.ReadLine()) != null)
             ram[0x1518 + offset] = (byte)v[j++];
         if (stride)
         {
-            Get<Dictionary<string, int>>("precachedSoundsByName")["Enemy Die (1)"] = 0;
             var orb = typeof(X3ArmOrbWeapon);
             acts[orb.AssemblyQualifiedName!] = new PrecacheAction(orb) { Called = true };
             foreach (int offset in new[] { 4, 7, 26, 27, 28, 29, 48, 58 })
@@ -303,8 +307,14 @@ while ((line = Console.ReadLine()) != null)
         var vel = actor.Velocity;
         int kind = actor switch { EarthCommander => 6, EarthCommanderRotor => 3, EarthCommanderArc => 4,
                                   Crablaster => 17, CrablasterShot => 9, _ => -1 };
-        string prefix = $"{m} {kind} {(actor.Alive ? 1 : 0)} {pos.X.RawValue >> 8} {pos.Y.RawValue >> 8}";
-        if (!actor.Alive) return prefix;
+        bool active = actor.Alive;
+#if !X3_B167
+        // A rotor is reserved by the body after the projectile sweep.
+        // Its first hidden managed visit still corresponds to +01 = 0.
+        if (actor is EarthCommanderRotor { FrameCounter: 1, Visible: false }) active = false;
+#endif
+        string prefix = $"{m} {kind} {(active ? 1 : 0)} {pos.X.RawValue >> 8} {pos.Y.RawValue >> 8}";
+        if (!active) return prefix;
         prefix += $" {actor.Health.Floor()} {actor.CurrentAnimation?.CurrentFrame ?? -1}" +
                   $" {(actor.Direction == Direction.RIGHT ? 1 : 0)}";
         if (actor is CrablasterShot spark)
@@ -670,6 +680,17 @@ while ((line = Console.ReadLine()) != null)
         if (!frost || !engine.Freezing)
         {
             Bodies();
+#if !X3_B167
+            // Complete the streamed companion's reservation update in the
+            // same pass as its body. The next sweep initializes the rotor.
+            foreach (var part in engine.Entities.OfType<EarthCommanderRotor>()
+                .Where(f => f.Spawning && !f.MarkedToRemove).ToArray())
+            {
+                Activate(part);
+                if (part.Visible || part.FrameCounter != 1)
+                    throw new InvalidOperationException("Expected a hidden rotor reservation");
+            }
+#endif
             if (late)
             {
                 foreach (var weapon in live) VisitLateWeapon(weapon);

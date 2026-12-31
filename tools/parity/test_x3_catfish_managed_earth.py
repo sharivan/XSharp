@@ -43,20 +43,17 @@ class CatfishEarth(unittest.TestCase):
 
     def test_player_and_pool_occupancy_from_the_initial_state(self):
         base = self.scene.sample(0)
-        counts, changes = Counter(), []
+        counts = Counter()
         for t, (_, fields, actors) in self.main.items():
             r = self.scene.sample(t)
             player, _ = observed(r, base)
-            self.assertEqual(fields[1:], [*player[1:], r[0x09FF], r[0x0A0B]], t)
-            if fields[0] != player[0]:
-                changes.append((t, fields[0], player[0]))
+            self.assertEqual(fields, [*player, r[0x09FF], r[0x0A0B]], t)
             self.assertEqual((word(r, 0x09DD) - word(r, 0x1E5D), word(r, 0x1E60)), (128, 1024), t)
             self.assertEqual((word(r, FIRST), r[FIRST + 10]), (0x0201, 55), t)
             self.assertEqual(set(actors), {m for m in ACTORS if r[m]}, t)
             for m, actor in actors.items():
                 self.assertEqual(actor[:2], [r[m + 10], int(r[m + 1] != 0)], (t, m))
                 counts[tuple(actor[:2])] += 1
-        self.assertEqual(changes, [(784, 15, 16), (1820, 15, 16)])
         self.assertEqual(counts, {
             (17, 0): 3, (17, 1): 526, (6, 0): 4, (6, 1): 524, (3, 0): 4, (3, 1): 520,
             (4, 0): 48, (4, 1): 348, (9, 0): 7, (9, 1): 543,
