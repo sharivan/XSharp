@@ -242,6 +242,10 @@ public abstract partial class BaseEngine
         }
     }
 
+    private SpriteSheet.Frame X2BlueFrame(SpriteSheet.Frame frame) =>
+        PlayerProfile.SourceGame == OriginalGame.X2 && playerArmorFrames.TryGetValue(frame, out var atlas)
+            && atlas.TryGetValue((ArmorParts.None, OriginalGame.X2), out var blue) ? blue : null;
+
     internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, int frameIndex)
     {
         if (PlayerArmorEquipment.Parts == ArmorParts.None && PlayerProfile.SourceGame != OriginalGame.X2)
@@ -262,8 +266,7 @@ public abstract partial class BaseEngine
         var equipment = PlayerArmorEquipment;
         bool layered = TryGetPlayerArmorLayers(frame, equipment, out var layers);
         var baseFrame = layers.Base;
-        if (equipment.Helmet == null && PlayerProfile.SourceGame == OriginalGame.X2 &&
-            playerArmorFrames.TryGetValue(frame, out var atlas) && atlas.TryGetValue((ArmorParts.None, OriginalGame.X2), out var blue))
+        if (equipment.Helmet == null && X2BlueFrame(frame) is { } blue)
             baseFrame = blue;
         else if (!layered)
             return false;

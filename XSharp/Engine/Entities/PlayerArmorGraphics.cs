@@ -284,9 +284,14 @@ public partial class Player
             if (NativeRecoilPresentation is { } recoil &&
                 RenderX1Cell(animation, target, recoil.Sequence, recoil.Index, X1RecoilFacing))
                 return;
-            if ((X2LandingPresentation ?? X3LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation ??
+            var x2Landing = X2LandingPresentation;
+            // X2 $2F:A4AF selects image $3F. Its last opaque row stays on
+            // the same scanline as both neighbours in the shared atlas.
+            Vector? anchor = x2Landing is { Image: 0x3F, Sequence: "SpawnEnd" }
+                ? animation.DrawOrigin - (0, 1) : null;
+            if ((x2Landing ?? X3LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation ??
                 X1PreWalkFiringPresentation) is { } held &&
-                RenderX1Cell(animation, target, held.Sequence, held.Index))
+                RenderX1Cell(animation, target, held.Sequence, held.Index, presentationOrigin: anchor))
                 return;
             if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&
                 RenderX1Cell(animation, target, request.Sequence, request.Index, WallAtlasDirection(request)))

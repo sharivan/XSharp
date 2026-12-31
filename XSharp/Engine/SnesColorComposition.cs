@@ -220,12 +220,40 @@ public abstract partial class BaseEngine
         }
     }
 
+    // $00:98FF packs X between the same OBJ lists as the moving beam.
+    // During the two stationary visits X has no live actor yet. Use the
+    // regular insertion rule without touching the simulation or the list.
+    private int X2BeamIndex(int plane)
+    {
+        if (Player is not { Alive: false, State: PlayerState.NONE } p || p.ObjectPlane != plane ||
+            ReadyHUD is not { Alive: true, AdmitsX2Enemies: true, X2Opening: null } ||
+            !drawX || !Demo.ShowPlayer || IsInterfaceEntity(p) || Stage.EntityLayer(p) != "actors" ||
+            p.SpriteSheet?.GetFrameSequence("Spawn") is not { Count: > 0 } row || row[0].Texture == null)
+            return -1;
+        var layer = sprites[p.Layer];
+        int position = p.GetSpawnPriority(layer);
+        return position < 0 ? layer.Count : position;
+    }
+
+    private void DrawX2StationaryBeam()
+    {
+        var cell = Player.SpriteSheet.GetFrameSequence("Spawn")[0];
+        if (PlayerArmorEquipment.Helmet == null) cell = X2BlueFrame(cell) ?? cell;
+        var origin = Player.PixelOrigin + cell.BoundingBox;
+        RenderSprite(cell.Texture, GetPaletteByName(NormalPlayerPalette), null,
+            origin.LeftTop, XSharp.Math.Geometry.Matrix.Scaling(AnimationDrawScale));
+    }
+
     internal void DrawWorldActors(int plane)
     {
         int layer = System.Math.Max(plane, 0);
         BeginSearchlightLayer(layer);
-        foreach (var sprite in sprites[layer])
+        int beam = X2BeamIndex(plane);
+        var queue = sprites[layer];
+        for (int i = 0; i < queue.Count; i++)
         {
+            if (i == beam) DrawX2StationaryBeam();
+            var sprite = queue[i];
             if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.ObjectPlane != plane || IsInterfaceEntity(sprite)
                 || Stage.EntityLayer(sprite) != "actors" || sprite == Player && (!drawX || !Demo.ShowPlayer))
                 continue;
@@ -233,6 +261,7 @@ public abstract partial class BaseEngine
                 continue;
             sprite.Render(this);
         }
+        if (beam == queue.Count) DrawX2StationaryBeam();
         EndSearchlightLayer(layer);
     }
 
@@ -271,8 +300,18 @@ public abstract partial class BaseEngine
     {
         int layer = System.Math.Max(plane, 0);
         bool pending = false;
-        foreach (var sprite in sprites[layer])
+        int beam = X2BeamIndex(plane);
+        var queue = sprites[layer];
+        for (int i = 0; i < queue.Count; i++)
         {
+            if (i == beam)
+            {
+                // The beam uses OBJ palette 1, outside color math.
+                if (pending) FinishSnesPass(SnesColorLayer.ObjectHigh);
+                pending = false;
+                DrawX2StationaryBeam();
+            }
+            var sprite = queue[i];
             if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.ObjectPlane != plane || sprite == Player && !drawX)
                 continue;
             if (worldActorsOnly && (IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors" ||
@@ -294,6 +333,7 @@ public abstract partial class BaseEngine
         }
         if (pending)
             FinishSnesPass(SnesColorLayer.ObjectHigh);
+        if (beam == queue.Count) DrawX2StationaryBeam();
     }
 
     private bool RenderGigaColorWorld(Color backdrop)
