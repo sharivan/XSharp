@@ -1,0 +1,174 @@
+using System.Security.Cryptography;
+using XSharp.Enemies.X2;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class X2AirborneSearchTests
+{
+    // X2 USA $01:C2A5. Independent controls from native_x2_neons_impact.py.
+    // The weapon sweep has completed. Neither satellite is being submitted.
+    private static X2ArmFlightActor Satellite(bool first, int x, int y) =>
+        new((ushort)(first ? 0x1118 : 0x1158), (byte)(first ? 2 : 1), 0x10D8,
+            x << 8, y << 8, (short)(first ? 256 : 2048), (short)(first ? 2560 : 256),
+            0, 0, 0, 0x66, 502, false);
+
+    [Theory]
+    [InlineData(942, 814, 1, 13278, true)]
+    [InlineData(942, 814, 9, 13278, true)]
+    [InlineData(942, 814, 10, 13294, true)]
+    [InlineData(943, 814, 1, 13278, true)]
+    [InlineData(944, 814, 1, 7710, false)]
+    [InlineData(942, 837, 1, 13810, true)]
+    [InlineData(942, 838, 1, 8506, false)]
+    public void HiddenSatelliteStillTestsTheSupportAfterSway(int x, int y, byte hp, int expected, bool lethal)
+    {
+        var support = new X2ContactBox(929, 848, 0, -34, 6, 15, false);
+        X2ArmFlightActor[] shots = [Satellite(true, 925, 784), Satellite(false, x, y)];
+        Assert.Equal(expected, support.WeaponScan(true, shots, out bool depleted, hp));
+        Assert.Equal(lethal, depleted);
+    }
+
+    [Fact]
+    public void SupportChecksTheReceiverAndWeaponMaskIndependentlyOfSatelliteSubmission()
+    {
+        var support = new X2ContactBox(929, 848, 0, -34, 6, 15, false);
+        var first = Satellite(true, 925, 784);
+        var second = Satellite(false, 942, 814);
+
+        Assert.Equal(356, support.WeaponScan(false, [first, second], out bool hit, 1));
+        Assert.False(hit);
+        Assert.Equal(5346, support.WeaponScan(true, [first, second with { InhibitContact = true }], out hit, 1));
+        Assert.False(hit);
+        Assert.Equal(10172, support.WeaponScan(true, [first with { Released = true }, second], out hit, 1));
+        Assert.True(hit);
+        Assert.Equal(13278, support.WeaponScan(true, [first with { Submitted = true }, second with { Submitted = true }], out hit, 1));
+        Assert.True(hit);
+        Assert.Equal(9420, support.WeaponScan(true, [Satellite(true, 925, 814), second], out hit, 1));
+        Assert.True(hit);
+    }
+
+    private static X2ReploidWork CheckSatelliteImpact(HangedReploidMotion body, X2AirborneBusterTask task,
+        X2ArmFlightWork flight, X2NormalGameplayClock game, ReadOnlySpan<byte> bank, X2ReploidWork previous,
+        ref X2ReploidSupport support, ref bool alerted)
+    {
+        ushort priorX = (ushort)body.Origin.X.Floor();
+        Assert.True(previous.Sprite.HasValue);
+        Assert.Equal(2, flight.Weapons.Length);
+        Assert.False(flight.Weapons[0].Submitted);
+        Assert.False(flight.Weapons[1].Submitted);
+        Assert.Equal(0, body.Advance(flight.Player.Motion.XRaw >> 8, Approach.Material, checkHangingShots: position =>
+        {
+            Assert.Equal((929, 217216), (position.X.Floor(), position.Y.RawValue >> 8));
+            Assert.True(task.ConfirmSatelliteDepletion(position + HangedReploid.SupportBox, out var address, out var impact));
+            Assert.Equal(0x1158, address);
+            Assert.Equal(new Vector(934, 814), impact);
+            body.QueueHit(HangedReploidHitZone.Support);
+        }));
+        // Use the immutable flight record as it entered the receiver. The
+        // notification changed the next weapon visit only.
+        var cost = X2ReploidWork.Hanging((ushort)body.Origin.X.Floor(), (ushort)body.Origin.Y.Floor(),
+            game.CameraX, game.CameraY, previous.Sprite.HasValue, previous.Animation, bank, flight.Player,
+            ref support, ref alerted, flight.Weapons, beforeSway: priorX);
+        Assert.Equal(18278, cost.HandlerMasterCycles);
+        var pose = body.Animation;
+        Assert.Equal(new X2PlayerAnimationState(pose.Remaining, pose.Flags, (byte)(pose.Frame | 128),
+            (ushort)pose.ScriptAddress), cost.Animation);
+        return cost;
+    }
+
+    private static X2ReploidWork CheckSupportRelease(X2AirborneBusterTask task, X2ArmFlightWork flight,
+        X2NormalGameplayClock game, HangedReploidMotion body, X2ReploidWork previous,
+        X2ReploidSupport support, ref ulong occupied, ReadOnlySpan<byte> bank)
+    {
+        Assert.Equal(0, body.Health);
+        Assert.Equal(0, body.Step);
+        CheckWeaponScan(531, task, flight);
+        var origin = body.Origin;
+        var released = X2ReploidWork.Unlink((ushort)origin.X.Floor(), (ushort)origin.Y.Floor(),
+            game.CameraX, game.CameraY, previous.Sprite.HasValue, previous.Animation, bank,
+            flight.Player, support, ref occupied, flight.Weapons);
+        Assert.Equal(14890, released.HandlerMasterCycles);
+        Assert.Equal(0UL, occupied);
+        Assert.Equal(0, body.Advance(flight.Player.Motion.XRaw >> 8, Approach.Material));
+        Assert.Equal(origin, body.Origin);
+        Assert.Equal(8, body.Health);
+        Assert.Equal(2, body.Step);
+        return released;
+    }
+
+    // Isolate the remaining $00:CEA8..CEBD scans after the connected prefix.
+    // Hold the player and camera fixed, outside the scheduler.
+    private static void CheckSatelliteRetirement(int display, X2AirborneBusterTask task, X2NormalGameplayClock game)
+    {
+        var player = game.Player;
+        for (int t = display + 1; t <= 562; t++)
+        {
+            var visit = task.Visit(new(0, player, 0, null, null, []), game.CameraX, game.CameraY,
+                new(), X2PlayerGraphicsData.Bank05);
+            player = visit.Player;
+            CheckWeaponScan(t, task, visit);
+        }
+    }
+
+    private static void CheckWeaponScan(int t, X2AirborneBusterTask task, X2ArmFlightWork visit)
+    {
+        int empty = X2MainActorWorkPlanner.BetweenPlayerCalls();
+        // The idle nine-slot sweep takes 2,462 master clocks.
+        int elapsed = 2462 + X2MainActorWorkPlanner.BetweenPlayerCalls(visit.WeaponHandlers) - empty;
+        int expected = t switch
+        {
+            531 => 4256,
+            532 => 4448,
+            < 549 => 4266,
+            549 => 4580,
+            < 562 => 3364,
+            _ => 3678
+        };
+        Assert.Equal(expected, elapsed);
+        int count = t < 549 ? 2 : t < 562 ? 1 : 0;
+        Assert.Equal(count, visit.Player.Shot.Active35);
+        Assert.Equal(count, visit.Player.Arm.Charged7D);
+        Assert.Equal(t < 549 ? 6 : t < 562 ? 4 : 0, task.WeaponMask);
+    }
+
+    [CartridgeFact]
+    public void JumpCommandUsesTheCurrentPlayerDistanceAndDelaysMovement()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        var initial = X2AirborneBusterWorkTests.Load(X2AirborneBusterWorkTests.Initial()).Player;
+        foreach (var (px, clocks) in new[] { (390, 3932), (391, 3914), (644, 3914), (645, 3932), (898, 3932), (899, 3972) })
+        {
+            var player = initial with { Motion = initial.Motion with { XRaw = px << 8, YRaw = 788 << 8 } };
+            var cue = X2ReploidWork.PrepareHop(8, 644, 927, true, false, 686, 682, new(6, 128, 0x85, 0xADD1),
+                bank, player, [], out byte step, out bool right);
+            Assert.Equal(clocks, cue.HandlerMasterCycles);
+            Assert.Equal(10, step);
+            Assert.True(right);
+            Assert.Null(cue.Sprite);
+            Assert.Equal(new X2PlayerAnimationState(5, 128, 0x85, 0xADD1), cue.Animation);
+        }
+    }
+
+    // Cumulative stamps and state from the paired BSNES studies and the
+    // independent 535 CPU prefix checked in test_x2_neons_hop.py.
+    private static void CheckNeonsPrefix(int display, BinaryWriter clocks, BinaryWriter state)
+    {
+        (string dispatch, string selected) = display switch
+        {
+            529 => ("193CE263A13C1BF9E3628F9AF5CC89479C614FFECEC81B6E4E92A7371BC3E2EB",
+                    "585C5887262B89FF787A6507D44AC938AD304A6299356F38C5E7C15725C206BA"),
+            530 => ("22BCBB207093D249B5B36A81756C4B005715B4B6E0299542C4A29D39DEAC05EF",
+                    "50BA29DD55AD87447ACA61ED771471E21762FC640217D117796EFC4E8E23B73B"),
+            531 => ("ED0A616A3E0B4BBB22FA1A0D8684DAFF7DE0B6A6C200521E1B27C70ADEAB10BC",
+                    "926F79D21532B5858E7C30400F09B475C2D862A02B15FA2BF4644D6BDD998672"),
+            535 => ("2B3AC1AEBA4608EE22D0DE9EC62C6B6E2002E50552AC7B74EB96800852782C7D",
+                    "B89EACD229F2729C1AAD22F010F3BF4D40398A0C3A5976A53CAF7543769D4571"),
+            _ => throw new ArgumentOutOfRangeException(nameof(display))
+        };
+        Assert.Equal(dispatch, Convert.ToHexString(SHA256.HashData(((MemoryStream)clocks.BaseStream).ToArray())));
+        Assert.Equal(selected, Convert.ToHexString(SHA256.HashData(((MemoryStream)state.BaseStream).ToArray())));
+    }
+}

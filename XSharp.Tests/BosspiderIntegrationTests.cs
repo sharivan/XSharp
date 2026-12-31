@@ -240,6 +240,10 @@ public sealed class BosspiderIntegrationTests : IDisposable
             child.PostSpawn();
             Assert.True(child.Alive);
             Assert.Same(boss, child.Shooter);
+            Assert.Equal((byte)6, child.ReleasedQueue);
+            Assert.Equal((byte)2, child.OriginalObjectPriority);
+            Assert.Equal((byte)4, child.OriginalObjectPalette);
+            Assert.Equal("Bosspider", child.PaletteName);
             Assert.Equal(Petitpider.GetSpawnVariant(index), child.Variant);
             Assert.Equal(Petitpider.GetSpawnVelocity(index), child.Velocity);
             Assert.Equal(2, child.Health);
@@ -383,10 +387,12 @@ public sealed class BosspiderIntegrationTests : IDisposable
         Assert.Equal(origin.Y - 8 * Petitpider.GetWalkingSpeed(variant), child.Origin.Y);
     }
 
-    [Fact]
-    public void FirstFortressDoorReleasesTheBossAfterTheBarAndDrawsAllArrivalSteps()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FirstFortressDoorReleasesTheBossAfterTheBarAndDrawsAllArrivalSteps(bool originalSlots)
     {
-        using var stage = new PackagedStage(false, keepFrames: true);
+        using var stage = new PackagedStage(originalSlots, keepFrames: true);
         stage.LoadX1(9, 4, levelTest: true);
         var game = stage.Game;
         var boss = Assert.IsType<Bosspider>(game.Boss);
@@ -493,6 +499,115 @@ public sealed class BosspiderIntegrationTests : IDisposable
         Assert.Equal(position - new Vector(0, 3), boss.Origin);
     }
 
+    private static Bosspider EnterFirstRoute(PackagedStage stage)
+    {
+        stage.LoadX1(9, 4, levelTest: true);
+        var game = stage.Game;
+        var boss = Assert.IsType<Bosspider>(game.Boss);
+        for (int t = 0; t < 330; t++) stage.Tick();
+        for (int t = 0; t < 1350 && boss.State != BosspiderState.WAITING; t++)
+        {
+            game.Player.Invincible = true;
+            stage.Tick(game.BossBattle ? Keys.NONE : Keys.RIGHT);
+        }
+        Assert.Equal(BosspiderState.WAITING, boss.State);
+        game.RNG.UpdateSeed(0x1234);
+        return boss;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void APlayerPelletChangesTheBodyPaletteForOneDraw(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, keepFrames: true);
+        var boss = EnterFirstRoute(stage);
+        var game = stage.Game;
+        for (int t = 143; t < 357; t++)
+            stage.Tick();
+        Assert.Equal(BosspiderState.VULNERABLE, boss.State);
+        Assert.Equal(HitResponse.ACCEPT, boss.HitResponse);
+        game.Player.Invincible = true;
+        game.Player.Direction = Direction.RIGHT;
+        // The full stage consumes RNG outside the actor pass. Use the same
+        // offset as the CPU fixture, relative to the lane actually selected.
+        game.Player.Origin = boss.PixelOrigin - (16, 7);
+        for (int t = 357; t <= 381; t++)
+        {
+            stage.TickAndRender(t == 357 ? Keys.SHOT : Keys.NONE);
+            Assert.Equal(31, boss.Health);
+            Assert.Equal(381 - t, boss.RemainingInvincibilityFrames);
+            Assert.Equal(t < 381, boss.Invincible);
+            var row = game.GetPaletteByName(t == 357 ? "flashingPalette" : "Bosspider");
+            Assert.NotNull(row);
+            var texture = boss.SpriteSheet.GetFrameSequence("Original")[boss.CurrentAnimation.CurrentFrame].Texture;
+            var draw = Assert.Single(Mock.Get(game).Invocations.Where(c =>
+                c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], texture)));
+            Assert.Same(row, draw.Arguments[1]);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(false, 349)]
+    [InlineData(false, 357)]
+    [InlineData(false, 372)]
+    [InlineData(true, 0)]
+    [InlineData(true, 349)]
+    [InlineData(true, 357)]
+    [InlineData(true, 372)]
+    public void BodyFlashesOnlyOnAcceptedImpactAndBridgesKeepTheirOwnObjectRow(bool originalSlots, int hit)
+    {
+        using var stage = new PackagedStage(originalSlots, keepFrames: true);
+        var boss = EnterFirstRoute(stage);
+        var game = stage.Game;
+        Assert.Equal((byte)4, boss.ReleasedQueue);
+        Assert.Equal((byte)2, boss.OriginalObjectPriority);
+        var calls = Mock.Get(game).Invocations;
+        for (int t = 143; t <= 397; t++)
+        {
+            Tick(boss);
+            if (t == hit || hit == 349 && t == 369 || hit == 0 && t is 348 or 373)
+            {
+                // Check both reflected boundaries and an otherwise valid hit
+                // while the previous hit's invulnerability timer is running.
+                Assert.Equal(t is 348 or 373 ? HitResponse.REFLECT : HitResponse.ACCEPT, boss.HitResponse);
+                game.Player.Hurt(boss, 1);
+            }
+            if (t is < 191 or > 196 and < 348) continue;
+            bool damaged = hit > 0 && t >= hit;
+            Assert.Equal(damaged ? 31 : 32, boss.Health);
+            Assert.Equal(damaged ? System.Math.Max(0, hit + 24 - t) : 0, boss.RemainingInvincibilityFrames);
+            Assert.True(boss.Visible);
+            bool flash = t == hit;
+            Assert.Equal((byte)(flash ? 0 : 4), boss.OriginalObjectPalette);
+            string body = flash ? "flashingPalette" : "Bosspider";
+            Assert.Equal(body, boss.PaletteName);
+            calls.Clear();
+            boss.Render(null!);
+            var draws = calls.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+            int bridges = t is >= 191 and < 196 or >= 373 and < 378 ? 8 : 0;
+            Assert.Equal(1 + bridges, draws.Length);
+            Assert.All(draws, draw => Assert.Equal(XSharp.Graphics.Format.L8,
+                Assert.IsType<LevelReaderTests.MemoryTexture>(draw.Arguments[0]).Format));
+            var bodyRow = Assert.IsAssignableFrom<Palette>(draws[^1].Arguments[1]);
+            Assert.Same(game.GetPaletteByName(body), bodyRow);
+            if (flash)
+                for (int i = 1; i < 16; i++)
+                    Assert.Equal(((256 - i * 8) << 16) | 0xF8F8, bodyRow.GetColor(i).ToBgra() & 0xFFFFFF);
+            else
+                Assert.Equal(0x38B8A0, bodyRow.GetColor(1).ToBgra() & 0xFFFFFF);
+            Assert.All(draws.Take(bridges), draw =>
+            {
+                var row = Assert.IsAssignableFrom<Palette>(draw.Arguments[1]);
+                Assert.Equal("Bosspider.Bridge", row.Name);
+                Assert.Equal(0xF8F8F8, row.GetColor(1).ToBgra() & 0xFFFFFF);
+                Assert.Equal(0x809860, row.GetColor(9).ToBgra() & 0xFFFFFF);
+            });
+            Assert.Equal(body, boss.PaletteName);
+        }
+    }
+
     [Fact]
     public void FortressStageSetNineContainsTheCompleteBossBroodAndBridgeGroup()
     {
@@ -504,10 +619,12 @@ public sealed class BosspiderIntegrationTests : IDisposable
             System.Security.Cryptography.SHA256.HashData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(f.Pixels.AsSpan())))).Distinct().Count());
     }
 
-    [Fact]
-    public void DefeatHoldsTheLastEyePoseExpandsFromTheCenterAndHandsOffOnce()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DefeatHoldsTheLastEyePoseExpandsFromTheCenterAndHandsOffOnce(bool originalSlots)
     {
-        using var stage = new PackagedStage(false, keepFrames: true);
+        using var stage = new PackagedStage(originalSlots, keepFrames: true);
         stage.LoadX1(9, 4, levelTest: true);
         var game = stage.Game;
         var boss = Assert.IsType<Bosspider>(game.Boss);

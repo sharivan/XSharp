@@ -34,6 +34,9 @@ def neo_room(image):
         p.put(a, v, 2)
     for a, v in ((0x1FAE, 4), (0x0A03, 4), (0x09FF, 16), (0x1FD1, 16), (0x1F39, 1), (0x09E6, 0x81)):
         p.put(a, v)
+    # B275: the continuous stage route reaches the lower arena with
+    # TM=$13, TS=$00. The dialogue temporarily enables BG3.
+    p.put(0xC1, 0x13)
     p.run(0xCE41, limit=1400)
     p.put(0x7F5E, 0)
     for a in range(0x7F80, 0x7F92):
@@ -148,7 +151,10 @@ class X2Bank2ANeo(unittest.TestCase):
                 hp = 0 if t < 718 else min(32, (t - 718) // 2 + 1) | 128
                 self.assertEqual(p.byte(d + 0x27), hp)
                 self.assertEqual(0x2AE195 in trace, 718 <= t <= 780 and t % 2 == 0)
+            if t in (385, 386, 609, 610, 782):
+                self.assertEqual(span(p, 0xC1, 2), bytes([0x17 if 386 <= t < 610 else 0x13, 0]))
             if t == 782:
+                self.assertEqual(span(p, 0xC9, 5), bytes([0, 16, 0, 0, 0]))
                 self.assertEqual((p.byte(0x0A7B), p.byte(0x1F60), p.word(d + 0x20)), (128, 255, 0))
             if t == 783:
                 self.assertEqual((p.word(0x09DA), p.word(d + 0x20), p.word(0x09D6)), (0x0200, 0xDC37, 0x2974))

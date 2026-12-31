@@ -115,12 +115,43 @@ public sealed partial class PaletteAnimation : LogicalEntity
     private bool UsesX2SmallSlot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18 &&
         Engine.CurrentGame == Content.OriginalGame.X2 && SpawnOnCameraColumn &&
         !InitializeImmediately && InitialDelay == 0 && HorizontalStep == 0;
-    public override bool InitializeInCurrentUpdate => IsOstrichSand || base.InitializeInCurrentUpdate;
-    public override bool UpdateAfterCamera => UsesX2SmallSlot || IsOstrichSand;
+    [NotStartupable]
+    public bool DynamicX2Small
+    {
+        get => GetConfigurationValue(nameof(DynamicX2Small), false);
+        private set => SetConfigurationValue(nameof(DynamicX2Small), value);
+    }
+    public override bool InitializeInCurrentUpdate => DynamicX2Small || IsOstrichSand || base.InitializeInCurrentUpdate;
+    public override bool UpdateAfterCamera => DynamicX2Small || UsesX2SmallSlot || IsOstrichSand;
     public override int ControllerPriority => UpdateAfterCamera
         ? CameraEventSlotAddress == 0 ? 200 : 200 + (CameraEventSlotAddress - 0x1818) / 32
         : base.ControllerPriority;
     [Precache] internal static void Precache() { }
+
+    // $00:DA97 creates an effect in the actor pass. Its first small
+    // visit arms it immediately. Only the next visit tests the gate.
+    public static void LaunchX2SmallProgram(string program, PaletteAnimationData definition, Vector origin, Box bounds)
+    {
+        if (Engine.CurrentGame != Content.OriginalGame.X2 ||
+            !SnesObjectPoolController.TryGetEffectPool(Engine, 0x1818, 32, 40, out var pool) ||
+            !Engine.Entities.TryCreate<PaletteAnimation>(out var created)) return;
+
+        var actor = created.Target;
+        actor.DynamicX2Small = true;
+        actor.Program = program;
+        actor.Prepare(definition);
+        actor.ActivationBounds = bounds;
+        actor.Origin = origin;
+        if (pool != null)
+        {
+            var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+            if (!slots.TryReserveUntilDeath(actor, out var slot))
+                throw new InvalidOperationException("The checked X2 palette slot became unavailable.");
+            actor.CameraEventSlotAddress = slot.Address;
+            actor.Origin = slot.ApplyFractions(origin);
+        }
+        actor.Spawn();
+    }
 
     internal void Prepare(PaletteAnimationData definition)
     {

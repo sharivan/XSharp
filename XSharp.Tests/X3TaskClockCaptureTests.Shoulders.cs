@@ -8,12 +8,12 @@ public sealed partial class X3TaskClockCaptureTests
 {
     private sealed record ShoulderInput(int Other, X3PlayerShoulderClock Entry, byte DelayAfter, bool Selector);
 
-    private static int ShoulderWork(ShoulderInput? input, int before)
+    private static int ShoulderWork(ShoulderInput? input, int before, int? nested = null)
     {
-        if (input == null) return before;
+        if (input == null) return nested ?? before;
         Assert.InRange(input.Other, 0, before);
         var entry = input.Entry;
-        int clocks = input.Other + entry.Cursor() + entry.Fang();
+        int clocks = (nested ?? input.Other) + entry.Cursor() + entry.Fang();
         byte delay = entry.Delay;
         if (input.Selector)
             clocks += entry.Selection(out delay);

@@ -1139,7 +1139,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool DeferPlayerCeiling(SpriteCollider sweep) =>
         (Physics.DeferWorldCeilingContact || IsX3RiseCeiling(sweep)) && !spawning && !teleporting &&
-        !CrossingBossDoor && !TakingDamage && !Dying && !OnLadder && CheckCollisionWithWorld &&
+        !CrossingBossDoor && (!TakingDamage || X2CeilingRecoil) && !Dying && !OnLadder && CheckCollisionWithWorld &&
         !HasSolidContact(Direction.UP) && !(CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
 
     private bool IsX3RiseCeiling(SpriteCollider sweep)
@@ -1255,7 +1255,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool ConsumeCeilingContact()
     {
         bool field = X2FieldCeilingRequest;
-        if (Engine.Paused || Velocity.Y >= 0 || !field && (!UsesDeferredWorldCeilingContact || !WasBlockedUp))
+        if (Engine.Paused || Velocity.Y >= 0 || !field && (X2CeilingRecoil || !UsesDeferredWorldCeilingContact || !WasBlockedUp))
             return false;
         if (WallJumping || state != PlayerState.FALL)
         {
@@ -2730,6 +2730,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter) &&
                         RecoilWallSide == Direction.NONE)
                         X1HurtPulse.Emit();
+                    else if (UsesX3MovementFlashes && X3RecoilPresentation is { Index: 4 })
+                        X3RecoilSpark.Emit(this);
                 }
                 else
                 {
@@ -5115,6 +5117,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // Walking control initializes and advances the native jump in one update,
         // so its previous floor contact must not suppress this update's gravity.
         PrepareNativeArmFallMotion();
+        if (blockedUp && X2CeilingRecoil && UsesDeferredWorldCeilingContact)
+            blockedUp = false;
         bool grounded = landed && !(immediateWalkingJump && jumping && jumpingFrames == 1);
         Vector motion;
         if (Falling && x2FallInitializedThisStep && (x2LineWaterGravity ?? Underwater))

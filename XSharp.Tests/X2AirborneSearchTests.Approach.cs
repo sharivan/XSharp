@@ -56,6 +56,7 @@ public sealed partial class X2AirborneSearchTests
 
     internal sealed class Approach
     {
+        internal Dictionary<int, SnesObjectSlot> RetiredBodies { get; init; } = [];
         internal readonly HangedReploidMotion Surviving = new((643, 880));
         private readonly HangedReploidMotion front = new((661, 864));
         private readonly DiskBoyMotion boy = new((720, 896), 576);
@@ -66,7 +67,7 @@ public sealed partial class X2AirborneSearchTests
         private bool visible = true;
         internal ushort Seed { get; private set; } = 0x6BAA;
 
-        private static CollisionData Material(Vector v) => (CollisionData)Tile((ushort)v.X.Floor(), (ushort)v.Y.Floor());
+        internal static CollisionData Material(Vector v) => (CollisionData)Tile((ushort)v.X.Floor(), (ushort)v.Y.Floor());
         private ushort Draw() => Seed = X2NormalPlayerAdmission.NextSeed(Seed);
 
         internal Approach(HangedReploidMotion survivor, DiskBoyMotion active, DiskBoyShieldMotion guard,
@@ -268,13 +269,34 @@ public sealed partial class X2AirborneSearchTests
             var pose = new X2PlayerAnimationState(script.Remaining, script.Flags,
                 (byte)(script.Frame | 128), (ushort)script.ScriptAddress);
             var origin = Surviving.Origin;
-            var waiting = X2ReploidWork.PrepareHop(Surviving.Step, (ushort)origin.X.Floor(),
-                (ushort)origin.Y.Floor(), Surviving.Facing == Direction.RIGHT, visible, cx, cy, pose, bank,
-                flight.Player, flight.Weapons, out byte step, out bool right);
-            Assert.Equal(0, Surviving.Advance(playerX, Material));
-            Assert.Equal((origin, step, right), (Surviving.Origin, Surviving.Step, Surviving.Facing == Direction.RIGHT));
-            Assert.Equal(step == 8 ? (right ? 384 : -384, -512) : (0, 0),
-                (Surviving.Velocity.X.RawValue >> 8, Surviving.Velocity.Y.RawValue >> 8));
+            X2ReploidWork waiting;
+            if (Surviving.Step == 10)
+            {
+                waiting = CheckJump(Surviving, visible, cx, cy, pose, bank, flight.Player, flight.Weapons, Tile);
+                if (Surviving.Step == 12)
+                {
+                    Assert.Equal(0, sound);
+                    sound = 9;
+                }
+            }
+            else
+            {
+                waiting = X2ReploidWork.PrepareHop(Surviving.Step, (ushort)origin.X.Floor(),
+                    (ushort)origin.Y.Floor(), Surviving.Facing == Direction.RIGHT, visible, cx, cy, pose, bank,
+                    flight.Player, flight.Weapons, out byte step, out bool right);
+                byte cue = Surviving.Advance(playerX, Material);
+                if (step == 10)
+                {
+                    Assert.Equal(8, cue);
+                    Assert.Equal(0, sound);
+                    Assert.Equal(3932, waiting.HandlerMasterCycles);
+                    sound = cue;
+                }
+                else Assert.Equal(0, cue);
+                Assert.Equal((origin, step, right), (Surviving.Origin, Surviving.Step, Surviving.Facing == Direction.RIGHT));
+                Assert.Equal(step is 8 or 10 ? (right ? 384 : -384, -512) : (0, 0),
+                    (Surviving.Velocity.X.RawValue >> 8, Surviving.Velocity.Y.RawValue >> 8));
+            }
             visible = waiting.Sprite.HasValue;
             if (waiting.Sprite is { } sprite)
             {
@@ -450,9 +472,11 @@ public sealed partial class X2AirborneSearchTests
         ushort enemySlots = 0b1101; // Disk Boy, the surviving Reploid and the shield.
         X2PendingEnemy? pending = null;
         X2ReploidWork? hanging = null;
+        HangedReploidMotion? hangingMotion = null;
+        bool alerted = false;
         X2ReploidSupport? support = null;
         ulong supportSlots = 0;
-        int continuation = inputs is null ? 0 : 38;
+        int continuation = inputs is null ? 0 : 44;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -480,9 +504,9 @@ public sealed partial class X2AirborneSearchTests
             }
             var timeline = new SnesNtscCpuClock(clock.MasterCycles, clock.HorizontalMasterCycles,
                 clock.Scanline, clock.OddField);
-            var work = game.DispatchAirborneBuster(task, occupied | sparkSlots | fieldSlots, Tile, out var move);
+            var work = game.DispatchAirborneBuster(task, occupied | sparkSlots | fieldSlots | supportSlots, Tile, out var move);
             X2NormalStageTasks.AllocateEffects(prior.Player, move, effects, fractionsY);
-            sparkSlots = move.SmallSlots & ~(occupied | fieldSlots);
+            sparkSlots = move.SmallSlots & ~(occupied | fieldSlots | supportSlots);
             if (stored)
                 audio = work.Display.NotifyStoredShot ? new(true, true, 7) :
                     work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) :
@@ -511,20 +535,47 @@ public sealed partial class X2AirborneSearchTests
                     before.Insert(0, sprite);
                 }
             }
+            if (cursor >= 532)
+                CheckWeaponScan(cursor, task, work);
             var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank,
                 before, after, counts, row, out byte sound);
             if (pending is { } body)
             {
                 if (hanging is null)
+                {
+                    var reused = encounter.RetiredBodies[body.Slot];
+                    Assert.Equal(new SnesObjectSlot(0x0D58, 0, 128), reused);
+                    hangingMotion = new(reused.ApplyFractions((body.X, body.Y)));
                     hanging = X2ReploidWork.Initialize(bank);
-                else
+                }
+                else if (hangingMotion!.Step == 2)
                 {
                     Assert.Null(support);
+                    hanging = CheckFall(hangingMotion, hanging.Value, game, work, bank);
+                }
+                else if (hangingMotion.State == 4)
+                {
+                    Assert.NotNull(support);
+                    hanging = CheckSupportRelease(task, work, game, hangingMotion, hanging.Value,
+                        support.Value, ref supportSlots, bank);
+                    support = null;
+                }
+                else if (support is null)
+                {
                     ulong busy = occupied | sparkSlots | fieldSlots;
                     hanging = X2ReploidWork.RequestSupport(body.X, body.Y, game.CameraX, game.CameraY,
                         hanging.Value.Animation, bank, ref busy, out support);
+                    Assert.Equal(0, hangingMotion.Advance(work.Player.Motion.XRaw >> 8, Approach.Material,
+                        supportAvailable: support.HasValue));
                     if (support is { } anchor)
                         supportSlots = anchor.Mask;
+                }
+                else
+                {
+                    var anchor = support.Value;
+                    hanging = CheckSatelliteImpact(hangingMotion, task, work, game, bank,
+                        hanging.Value, ref anchor, ref alerted);
+                    support = anchor;
                 }
                 enemies = [enemies[0], hanging.Value.HandlerMasterCycles, .. enemies.AsSpan(1)];
                 if (hanging.Value.Sprite is { } bodySprite)
@@ -582,7 +633,12 @@ public sealed partial class X2AirborneSearchTests
                 var visit = X2ReploidWork.VisitSupport(ref rope, game.CameraX, game.CameraY, bank);
                 support = rope;
                 handlersAfterTracking = [.. handlersAfterTracking, visit.HandlerMasterCycles];
-                Assert.Null(visit.Sprite);
+                if (visit.Sprite is { } supportSprite)
+                {
+                    Assert.Equal(1886, X2MainActorWorkPlanner.LongHandler(visit.HandlerMasterCycles));
+                    after.Add(supportSprite);
+                    counts[3]++;
+                }
             }
             if (palette is not null)
             {
@@ -659,6 +715,8 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
                 WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
+                if (cursor is 529 or 530 or 531)
+                    CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
 
@@ -746,13 +804,10 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(529, cursor);
-            clocks.BaseStream.Position = 0;
-            state.BaseStream.Position = 0;
-            Assert.Equal("193CE263A13C1BF9E3628F9AF5CC89479C614FFECEC81B6E4E92A7371BC3E2EB",
-                Convert.ToHexString(SHA256.HashData(clocks.BaseStream)));
-            Assert.Equal("585C5887262B89FF787A6507D44AC938AD304A6299356F38C5E7C15725C206BA",
-                Convert.ToHexString(SHA256.HashData(state.BaseStream)));
+            Assert.Equal(535, cursor);
+            CheckNeonsPrefix(cursor, clocks, state);
+            Assert.Null(support);
+            CheckSatelliteRetirement(cursor, task, game);
         }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
             .Skip(1).Select(line => line.Split(',')).Where(f => f[0] == "x2" && f[1] == "474" &&

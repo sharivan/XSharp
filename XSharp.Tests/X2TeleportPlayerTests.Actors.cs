@@ -20,6 +20,7 @@ public sealed partial class X2TeleportPlayerTests
     {
         private readonly MemoryStream visits = new();
         private readonly Dictionary<int, HangedReploidMotion> bodies = [];
+        private readonly Dictionary<int, SnesObjectSlot> retiredBodies = [];
         private sealed class Hanging
         {
             internal bool Visible, Alerted;
@@ -106,6 +107,11 @@ public sealed partial class X2TeleportPlayerTests
                     EnemyWork.Add(X2ReploidWork.Retire(links.ContainsKey(slot)));
                 Assert.Null(hanging[slot].Support);
                 hanging.Remove(slot);
+                // $00:DB5C clears the header, leaving the subpixels available
+                // when $00:DD63 later overwrites only the integer coordinates.
+                var origin = bodies[slot].Origin;
+                retiredBodies[slot] = new((ushort)(0x0D18 + 64 * slot),
+                    (byte)(origin.X.RawValue >> 8), (byte)(origin.Y.RawValue >> 8));
                 bodies.Remove(slot);
                 links.Remove(slot);
                 Occupied &= (ushort)~(1 << slot);
@@ -445,7 +451,10 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Equal(new[] { 2, 3, 4, 5, 6, 7 }, fragmentSlots);
             Assert.Null(flash);
             Assert.Empty(queued);
-            return new(Assert.Single(bodies.Values), disk!, shield!, shieldReceiver, fragments.ToArray(), seed);
+            return new(Assert.Single(bodies.Values), disk!, shield!, shieldReceiver, fragments.ToArray(), seed)
+            {
+                RetiredBodies = retiredBodies
+            };
         }
 
         public void RestartDigest() => visits.SetLength(0);

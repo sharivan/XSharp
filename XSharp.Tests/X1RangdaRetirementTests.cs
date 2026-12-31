@@ -9,15 +9,21 @@ namespace XSharp.Tests;
 public sealed class X1RangdaRetirementTests
 {
     [Theory]
-    [InlineData("RLN", 0x1239)]
-    [InlineData("LRN", 0x1204)]
-    [InlineData("LNR", 0x1200)]
-    [InlineData("RNL", 0x122D)]
-    [InlineData("NLR", 0x1210)]
-    [InlineData("NRL", 0x120D)]
-    public void DestroyedNoseLeavesBothShuttersClosedThroughVictory(string order, int seed)
+    [InlineData("RLN", 0x1239, true)]
+    [InlineData("RLN", 0x1239, false)]
+    [InlineData("LRN", 0x1204, true)]
+    [InlineData("LRN", 0x1204, false)]
+    [InlineData("LNR", 0x1200, true)]
+    [InlineData("LNR", 0x1200, false)]
+    [InlineData("RNL", 0x122D, true)]
+    [InlineData("RNL", 0x122D, false)]
+    [InlineData("NLR", 0x1210, true)]
+    [InlineData("NLR", 0x1210, false)]
+    [InlineData("NRL", 0x120D, true)]
+    [InlineData("NRL", 0x120D, false)]
+    public void DestroyedNoseLeavesBothShuttersClosedThroughVictory(string order, int seed, bool originalSlots)
     {
-        using var level = new PackagedStage(true);
+        using var level = new PackagedStage(originalSlots);
         var room = Enter(level, seed);
         var game = level.Game;
         var parts = game.Entities.OfType<RangdaPart>().Where(p => p.Alive).ToDictionary(
@@ -66,10 +72,12 @@ public sealed class X1RangdaRetirementTests
             game.World.ForegroundLayout.GetMapFrom(room.At(x * 16, y * 16)));
     }
 
-    [Fact]
-    public void AReturnedLiveNoseStillOpensBothShuttersForTheEyes()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AReturnedLiveNoseStillOpensBothShuttersForTheEyes(bool originalSlots)
     {
-        using var level = new PackagedStage(true);
+        using var level = new PackagedStage(originalSlots);
         var room = Enter(level, 0x1200);
         var game = level.Game;
         var nose = Assert.Single(game.Entities.OfType<RangdaPart>(), p => p.Alive && p.IsNose);

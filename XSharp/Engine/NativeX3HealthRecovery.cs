@@ -41,7 +41,7 @@ public abstract partial class BaseEngine
     {
         if (!UsesX3StageSlots || paused || loadingLevel || Camera == null) return;
         bool Eligible(Entity entity) =>
-            entity is X3FrostFragment or X3GroundDashSpark && !entity.MarkedToRemove &&
+            entity is X3FrostFragment or X3GroundDashSpark or X3RecoilSpark && !entity.MarkedToRemove &&
             (!FreezingSprites || freezingSpriteExceptions.Contains(entity)) && CanUpdateGameplayEntity(entity);
 
         foreach (var effect in aliveEntities.Where(Eligible).ToArray())

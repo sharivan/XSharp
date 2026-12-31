@@ -306,8 +306,13 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
 
     protected override void OnExplode()
     {
+        // $07:B7CB emits four $2B pieces before $04:D6B9 claims the
+        // first free small slot for $02/05. A full pool still gets the cue.
         CrablasterShellPiece.Emit(this, destroyed: true);
-        base.OnExplode();
+        if (Engine.CurrentGame == OriginalGame.X3)
+            Engine.EmitX3SmallExplosion(ExplosionOrigin, GetType().FullName);
+        else
+            base.OnExplode();
     }
 
     protected override void DropItems()

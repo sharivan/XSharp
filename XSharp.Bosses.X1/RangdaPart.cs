@@ -21,17 +21,23 @@ public sealed class RangdaPart : Enemy
     private enum Step { Idle, Opening, Aim, Out, Wait, Back, Closing, Lower, Bounce, Raise }
     private Step step;
     private bool bounced;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool attackingList;
     internal bool IsNose { get; private set; }
     internal bool Busy => step != Step.Idle;
     internal int Cooldown => cooldown;
+    // The fixed player slot precedes both lists. An active part is
+    // submitted ahead of the closed sockets, still at OBJ priority 2.
+    protected override byte? OriginalObjectQueue => attackingList ? (byte)4 : (byte)6;
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress == 0 ? owner?.Target?.SubmissionIndex(this) : null;
+    public override byte? OriginalObjectPriority => 2;
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X1;
 
-    internal void Attach(RangdaRoom parent, Vector home, bool isNose)
+    internal void Attach(RangdaRoom parent, bool isNose)
     {
         owner = Engine.Entities.GetReferenceTo(parent);
         IsNose = isNose;
-        Origin = socket = home;
+        socket = Origin;
         Spawn();
     }
 
@@ -49,6 +55,7 @@ public sealed class RangdaPart : Enemy
         InitializeHealth(IsNose ? 12 : 10);
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         step = Step.Idle;
+        attackingList = false;
         cooldown = 0;
         Expose(false);
         Show(IsNose ? 7 : 0);
@@ -136,6 +143,13 @@ public sealed class RangdaPart : Enemy
             return;
         }
         if (FadingControl.FadingLevel.X > 0) FadingControl.Reset();
+        // Sample the incoming command. $88:AE93 and $88:B2A2 restore
+        // list 6 on the idle visit after the final closing image.
+        if (attackingList != Busy)
+        {
+            attackingList = Busy;
+            RefreshObjectOrder();
+        }
         if (IsNose) AdvanceNose();
         else AdvanceEye();
         if (AcceptShots) CheckOriginalWeapons(true);

@@ -252,7 +252,7 @@
     <StageEffectGame Include="OstrichSand" />
     <StageEffectGame Include="GatorOil" />
     <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />
-    <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" />
+    <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2ShaftColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" />
     <StageEffectGame Include="Violen;ViolenVolley" />
     <StageEffectGame Include="CrashRoaderPalette" />
     <StageEffectGame Include="OstrichRamp" />

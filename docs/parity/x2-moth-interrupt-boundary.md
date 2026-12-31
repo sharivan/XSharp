@@ -1513,10 +1513,89 @@ compare all four regions, both sides of each endpoint and the three
 gravity values with their bank 06 tables. They do not establish
 which weather changes occur later in this scene.
 
+### Hidden satellite, support release and jump cue
+
+The continuous Neons check reaches display **531**. For displays
+492–531 it checks 320 dispatch timestamps and 2,160 selected bytes.
+It retains the [529 and 530 checks](cloud-reviews/p01-neons-exit.md)
+and adds the [531 check](cloud-reviews/p01-neons-release.md). A CPU
+replay with the approved X2 USA image and the Neons movie reproduced
+the published cumulative digests through 574. This extends the managed
+comparison by two displays. It does not establish later managed timing.
+
+Before the change, six contact cases rejected a live satellite and the
+connected check requested a second support despite the slot still
+being occupied. After the impact fix, both the jump test and the
+connected check reached the unsupported step 8 marker at 531.
+The [managed cases](../../XSharp.Tests/X2AirborneSearchTests.Satellite.cs)
+now check the following behavior.
+
+* Slot $0D58 retains the old half-pixel in Y. At 530 the body moves
+  from X928 to X929 before testing the support. Both satellites have
+  left the drawing queue. $1118 misses, then $1158 still hits at
+  (934,814). The [CPU contact controls](cloud-reviews/p01-neons-invisible-satellite.md)
+  cover both axes, exact depletion and overkill. The owner costs 18,278
+  clocks. Its support remains in queue 3 after the body for 1,886 clocks.
+* $2A:C399 resumes the projectile before checking the old draw flag.
+  The [CPU cases](../../tools/parity/test_x2_neons_satellite_resume.py)
+  measure 76 additional clocks with either flag. On 531 the weapon
+  sweep takes 4,256. The owner removes $1858, regains eight HP and
+  stays at the same position for 14,890 clocks. The [older survivor](cloud-reviews/p01-neons-reploid.md)
+  posts cue 08 and enters the jump step for 3,932 clocks. Six controls
+  straddle the signed cue-distance boundaries.
+* Isolated weapon scans continue from this state with a stationary
+  camera and player. They compare costs and both active counters
+  through slot releases on 549 and 562. Overlap still requires the
+  caller to report depletion to the weapon task before its next visit.
+
+Run with audio output muted, `XSHARP_TEST_ROM_X2` and
+`XSHARP_TEST_MOVIES` set to the authorized private inputs.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_neons_impact test_x2_neons_exit test_x2_neons_release test_x2_neons_reploid test_x2_neons_satellite_resume)
+XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests.BothEntrancesMatchEveryTeleportVisit&DisplayName~neons'
+```
+
+### Reploid side probes and ascent
+
+At 532 the existing motion controller tested the upper side at Y911,
+then the center at Y925 and the lower side at Y939. It skipped the
+ceiling. The [CPU controls](../../tools/parity/test_x2_neons_hop.py)
+record the actual $08:CB6F probe arguments. The leading side for
+the first rightward hop is X650. Its opposite-direction control
+uses X637. In either case $06:C2FE gives a half-height of 16 and
+an inset of 4. The two axes use this order.
+
+| Axis | Positions |
+| --- | --- |
+| Horizontal | Leading edge at Y925, Y913 and Y937 |
+| Upward | Y909 at the corrected X, X−5 and X+5 |
+| Downward | Bottom plus four at X, X−5 and X+5 |
+
+The [managed tests](../../XSharp.Tests/X2AirborneSearchTests.Hop.cs)
+check the first 13 movement calls in either direction and six cases
+with one solid cell. A wall or ceiling stops horizontal velocity and
+keeps the moving Y velocity. The snap preserves both fractional
+bytes. X keeps his original terrain dimensions. The actor skips
+the extra player write at $08:CF9F.
+
+The connected Neons check reached the unimplemented jump at 532
+after the 531 hashes passed. It now checks 352 dispatch timestamps
+and 2,376 selected bytes for displays 492–535. The CPU comparison
+derives the 535 prefix from the same approved Neons recording
+and checks the cumulative digests published through 574 in the
+[release study](cloud-reviews/p01-neons-release.md). The managed
+comparison continues weapon scans in isolation from 536 through
+562. It does not advance the entire scene during those scans.
+
+```sh
+(cd tools/parity && python3.14 -B -m unittest test_x2_neons_hop)
+```
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the new support's first sway at 530 and compare
+the connected interrupt window. Continue from the first side contact with the second arm shot on 536. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

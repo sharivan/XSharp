@@ -16,6 +16,7 @@ public sealed class RangdaWall : Sprite, IPlayerSolidContactSource
 
     private Direction blocking, wallJump;
     protected override byte? OriginalObjectQueue => 4;
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress == 0 ? owner?.Target?.SubmissionIndex(this) : null;
     public override byte? OriginalObjectPriority => front ? (byte)3 : (byte)2;
     public override byte? OriginalObjectPalette => 7;
 
@@ -69,12 +70,12 @@ public sealed class RangdaWall : Sprite, IPlayerSolidContactSource
     {
         var reference = Engine.Entities.Create<RangdaWall>();
         var wall = reference.Target;
-        if (!pool.TryReserveUntilDeath(wall, out _)) throw new InvalidOperationException("Lost Rangda wall slot.");
+        var origin = room.At(closing ? (east ? 246 : 8) : (east ? 183 : 72), 103);
+        if (!pool.TryAdmitX1Actor(wall, origin)) throw new InvalidOperationException("Lost Rangda wall slot.");
         wall.owner = Engine.Entities.GetReferenceTo(room);
         wall.east = east;
         wall.closing = closing;
         wall.SetFront(!closing);
-        wall.Origin = room.At(closing ? (east ? 246 : 8) : (east ? 183 : 72), 103);
         wall.Spawn();
         return reference;
     }

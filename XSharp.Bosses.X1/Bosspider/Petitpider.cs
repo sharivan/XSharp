@@ -89,11 +89,12 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
     private NativeSpriteAnimation pose = new();
     protected override byte? OriginalObjectQueue => 6;
     public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)4;
 
     protected override void OnCreate()
     {
         base.OnCreate();
-        SpriteSheetName = "Bosspider";
+        SpriteSheetName = PaletteName = "Bosspider";
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
         SetAnimationNames("Original");

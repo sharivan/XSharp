@@ -219,7 +219,7 @@ internal sealed class HangedReploidMotion
                     break;
                 case 10:
                     Move(gravity);
-                    var contact = Resolve(collisionAt);
+                    var contact = ResolveJump(collisionAt);
                     if ((contact & Direction.DOWN) != 0)
                     {
                         cue = 9;
@@ -376,6 +376,32 @@ internal sealed class HangedReploidMotion
     {
         upward = unchecked((short) (upward - gravity));
         Origin += Velocity;
+    }
+
+    // $01:C00C uses $06:C2FE (half extents 5,16 and inset 4).
+    // $08:CE4C resolves the leading edge before $CD8D checks the
+    // opposite axis. Keep the fractions when the integer part snaps.
+    private Direction ResolveJump(Func<Vector, CollisionData> collisionAt)
+    {
+        int x = Origin.X.Floor(), y = Origin.Y.Floor();
+        var fraction = Origin - Origin.RoundToFloor();
+        Direction contact = Direction.NONE;
+        int edge = x + (horizontal > 0 ? 5 : -5);
+        if (horizontal != 0 && (Solid(edge, y) || Solid(edge, y - 12) || Solid(edge, y + 12)))
+        {
+            x = (edge & ~15) + (horizontal > 0 ? -6 : 21);
+            contact = horizontal > 0 ? Direction.RIGHT : Direction.LEFT;
+        }
+        int row = y + (upward > 0 ? -16 : 20);
+        if (Solid(x, row) || Solid(x - 5, row) || Solid(x + 5, row))
+        {
+            y = (row & ~15) + (upward > 0 ? 32 : -17);
+            contact |= upward > 0 ? Direction.UP : Direction.DOWN;
+        }
+        Origin = new Vector(x, y) + fraction;
+        return contact;
+
+        bool Solid(int px, int py) => collisionAt((px, py)).IsSolidBlock();
     }
 
     private Direction Resolve(Func<Vector, CollisionData> collisionAt, bool head = false)
