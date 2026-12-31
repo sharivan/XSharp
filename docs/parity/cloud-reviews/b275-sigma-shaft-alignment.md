@@ -53,11 +53,40 @@ ordinary movement to integrate another 1472/256 pixel.
 
 The test compares X, Y and support on every visit through the final
 lighting change. The shaft now uses the existing wait adapter, including
-its helmet-dependent air and ground poses. Raw velocity comparisons
-are scoped to the wait. During action `$3A` the CPU retains some speeds
-between movements while the host reports zero for idle axes. The
-position checks include those visits. The direct arena and full small
-pool controls still exercise admission and failed allocation separately.
+its helmet-dependent air and ground poses. The direct arena and full
+small pool controls exercise admission and failed allocation separately.
+
+## Speeds during the three walks
+
+At revision `2d73749ed`, the position checks passed but a second
+comparison found a speed difference during grounded action `$3A`.
+Both Zero checks and all seven virus routes reported (0,0) instead
+of (−376,0) after accepting the target. All three lower corridor
+checks reported (0,0) instead of (0,1408) on D640.
+
+Trace the grounded branch of `$08:B634` at offsets 45, 47, 48,
+49 and 51 from the left camera edge, with four incoming speed
+pairs. Only `$08:B68A` writes `$09F2–3` in the eight visits after
+takeover. It sets the horizontal speed on entry to phase 6. The
+test before `$08:B6C0` allows one pixel on either side. Accepting
+the target switches the phase and facing without clearing either
+speed. The engine now keeps these stored speeds separate from
+the displacement requested for the visit.
+
+* The historical CPU start at Y 440 reaches Y 447 by falling.
+  A second CPU setup puts the player on that floor, walking right,
+  as in the packaged approach to Zero. It preserves vertical
+  speed zero and reaches the same two release positions. The
+  first visit of ordinary movement after release resets the speed.
+* In Neo Sigma's room the player retains the terminal speed 1408.
+  D641 selects −376 and D642 begins walking. The player stops
+  on D690 or D691 and faces right. Both speeds remain stored
+  through the last lighting update.
+* At the start of the virus encounter the player is already at
+  X 3633 + 232/256. The second visit selects −376. The third
+  visit faces the player right again without taking a step.
+  The packaged test checks the stationary position, direction
+  and speed through the release on visit 427, counting from zero.
 
 ## Indexed layers
 

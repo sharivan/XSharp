@@ -84,7 +84,9 @@ public abstract class X2HunterBody : Boss
     }
 
     // $08:B634 aligns to camera + 48. The acceptance test runs before
-    // horizontal motion. Preserve both fractional coordinates on arrival.
+    // horizontal motion. Only $08:B68A writes the horizontal speed.
+    // Grounded visits preserve the vertical speed and $08:B6B4 changes
+    // the pose and facing without clearing either speed on arrival.
     protected static PlayerControlFrame AlignForFinalRoom(Player player, ref int walk, ref int speed)
     {
         int dx = player.PixelOrigin.X.Floor() - Engine.Camera.LeftTop.X.Floor() - 48;
@@ -92,20 +94,20 @@ public abstract class X2HunterBody : Boss
         {
             case 2:
                 walk = 4;
-                return new(default, default, PlayerState.STAND, true);
+                return new(player.Velocity, default, PlayerState.STAND, true);
             case 4:
                 speed = dx < 0 ? 376 : -376;
                 player.Direction = speed > 0 ? Direction.RIGHT : Direction.LEFT;
                 walk = 6;
-                return new(Position(speed, 0), default, PlayerState.WALK);
+                return new(new Vector(FixedSingle.FromSubpixels(speed), player.Velocity.Y), default, PlayerState.WALK);
             case 6 when dx is < -1 or > 1:
-                return new(Position(speed, 0), Position(speed, 0), PlayerState.WALK, AnimationStart: -1);
+                return new(player.Velocity, Position(speed, 0), PlayerState.WALK, AnimationStart: -1);
             case 6:
                 player.Direction = Direction.RIGHT;
                 walk = 8;
-                return new(default, default, PlayerState.STAND);
+                return new(player.Velocity, default, PlayerState.STAND);
             default:
-                return new(default, default, PlayerState.STAND, AnimationStart: -1);
+                return new(player.Velocity, default, PlayerState.STAND, AnimationStart: -1);
         }
     }
 

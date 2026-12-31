@@ -184,6 +184,16 @@ public sealed class X2SigmaShaftTests
                     (p.Velocity.X.RawValue >> 8, p.Velocity.Y.RawValue >> 8));
             }
         }
+        if (d == 1) Assert.Equal(Vector.NULL_VECTOR, p.Velocity);
+        if (d >= 640)
+        {
+            // Action $3A retains the terminal speed even while grounded.
+            // Accepting the horizontal target changes the pose, not $1A.
+            bool walking = d >= 641 && d < 642 + lowerSteps;
+            Assert.Equal((d, d == 640 ? 0 : -376, 1408), (d, p.Velocity.X.RawValue >> 8, p.Velocity.Y.RawValue >> 8));
+            Assert.Equal(walking, p.Walking);
+            Assert.Equal(walking ? Direction.LEFT : Direction.RIGHT, p.Direction);
+        }
         if (d is 320 or 607) Assert.Equal(Neo.Descent, neo.Control.State);
         if (d == 608) Assert.Equal(Neo.Settle, neo.Control.State);
         return y256;

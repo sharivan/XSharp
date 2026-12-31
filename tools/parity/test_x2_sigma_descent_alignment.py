@@ -187,6 +187,66 @@ class Alignment(unittest.TestCase):
                 self.assertEqual(0x08D8A5 in p.trace, not p.byte(0x09CC) & 1)
                 self.assertEqual(p.byte(VIRUS+39) & 127, hp[i-6])
 
+    def test_supported_approach_to_zero_starts_with_no_vertical_speed(self):
+        # The historical handoff at Y=440 falls to the floor. The packaged
+        # corridor reaches the same X already walking on the floor at 447.
+        image = asm.load_game("X2")
+        for x, steps in ((3648, 10), (3649, 11)):
+            p = drop.initial(image)
+            for a in (0x09DD, 0x09FA):
+                p.put(a, x, 2)
+            p.put(0x09E0, 447, 2)
+            p.put(0x09F2, 376, 2)
+            p.put(0x09DA, 0x0202, 2)
+            observed = []
+
+            def visit(_=0):
+                p.put(0xA1, 0)
+                p.put(0xA2, 0)
+                drop.play(p, 0)
+                observed.append((p.word(0x09DA), p.byte(0x0A7B), p.word(0x09F2), p.word(0x09F4),
+                                 p.word(0x09DD) * 256 + p.byte(0x09DC)))
+
+            while len(observed) < 22:
+                if p.byte(0x40):
+                    drop.Resources(p, visit)
+                else:
+                    visit()
+            self.assertEqual(observed[2][1], 0xBA)
+            self.assertEqual(observed[3], (0x043A, 0, 0, 0, x * 256))
+            for i, row in enumerate(observed[4:]):
+                self.assertEqual(row, (0x063A if i <= steps else 0x083A, 0, 65536 - 376, 0,
+                                       x * 256 - min(i, steps) * 376))
+
+    def test_alignment_changes_the_stored_horizontal_speed_only_once(self):
+        from test_x2_hunter_walk import PLAYER, start, step
+
+        image = asm.load_game("X2")
+        for x in (45, 47, 48, 49, 51):
+            for vx, vy in ((376, 0), (0, 512), (0, 1408), (944, -784)):
+                with self.subTest(x=x, vx=vx, vy=vy):
+                    p = start(image, x, 192)
+                    p.put(PLAYER + 26, vx, 2)
+                    p.put(PLAYER + 28, -vy & 65535, 2)
+                    pos = 256 * x + 192
+                    speed = 376 if x < 48 else -376
+                    for t in range(8):
+                        phase = step(p, True)
+                        writes = [a & 65535 for a, _ in p.writes if 0x09F2 <= a & 65535 < 0x09F6]
+                        self.assertEqual(writes, [0x09F2, 0x09F3] if t == 1 else [], t)
+                        self.assertEqual((p.word(0x09F2), -p.word(0x09F4) & 65535),
+                                         ((vx if t == 0 else speed) & 65535, vy & 65535), t)
+                        if t < 2:
+                            self.assertEqual(phase, 4 + 2 * t)
+                        elif abs((pos >> 8) - 48) < 2:
+                            self.assertEqual(phase, 8)
+                            self.assertNotIn(0x08B6C0, p.trace)
+                        else:
+                            self.assertIn(0x08B6C0, p.trace)
+                            pos += speed
+                        self.assertEqual((p.word(PLAYER + 5) - 3072) * 256 + p.byte(PLAYER + 4), pos)
+                        self.assertEqual((p.word(PLAYER + 8), p.byte(PLAYER + 7)), (655, 0))
+
     def test_entry_command_support_and_lower_walk(self):
         image = drop.asm.load_game("X2")
         for start, held, release, upper, lower in ((3648, 52, 2136, 10, 48), (3649, 54, 2135, 11, 49)):
@@ -208,6 +268,10 @@ class Alignment(unittest.TestCase):
                     self.assertEqual(r[d].player[1], 4 if d <= 50 or d >= 607 else 0, d)
                     if 319 <= d <= 639:
                         self.assertEqual((vx, vy), (0, min(1408, 64 * second)), d)
+                    if d >= 640:
+                        self.assertEqual((vx, vy), (0 if d == 640 else 65536 - 376, 1408), d)
+                        expected = 0x043A if d == 640 else 0x063A if d < 642 + lower else 0x083A
+                        self.assertEqual(r[d].player[0], expected, d)
                     if d >= 354:
                         cy = min(3328, (y >> 8) - 128)
                         self.assertEqual(r[d].world[2:], (3584, cy), d)
