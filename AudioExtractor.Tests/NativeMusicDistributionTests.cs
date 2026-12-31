@@ -32,6 +32,64 @@ public sealed class NativeMusicDistributionTests : IDisposable
         }
     }
     [EncoderFact]
+    public void ReplacingTheX3BattleCaptureRefreshesTheMp3AndItsSourceReferences()
+    {
+        // A short diagnostic pulse stands in for the two local captures.
+        var song = new AudioSong(0x22, 0x22, [0x4E, 0x4F, 0x50, 0x52]);
+        string source = Path.Combine(Source, "X3", "Music");
+        string target = Path.Combine(Output, "X3", "Music");
+        string path = Path.Combine(source, "manifest.json");
+        Directory.CreateDirectory(source);
+        JsonNode Read() => JsonNode.Parse(File.ReadAllText(Path.Combine(target, "manifest.json")))!;
+
+        void Capture(bool refreshed)
+        {
+            short[] pcm = new short[6408];
+            pcm[320] = 12000;
+            if (refreshed) pcm[321] = -12000;
+            // The resume importer stages a replacement in a fresh directory.
+            string work = Path.Combine(root, refreshed ? "refresh" : "first");
+            var audio = AudioExport.Write(work, "battle", pcm, 32040, "wav", null, 2,
+                new AudioLoop(512, 3204, 1, 8, 512));
+            File.Move(Path.Combine(work, audio.File), Path.Combine(source, audio.File), overwrite: true);
+            var entry = System.Text.Json.JsonSerializer.SerializeToNode(audio, Json)!.AsObject();
+            entry["id"] = song.Id;
+            entry["sourceAudioFrames"] = 3204;
+            entry["end"] = "native-sequence-loop";
+            entry["sequence"] = new JsonObject { ["periodTicks"] = 8 };
+            if (refreshed)
+                entry["captureBanks"] = new JsonArray(song.CaptureBanks("x3").Select(b => (JsonNode)(int)b).ToArray());
+            var manifest = new JsonObject
+            {
+                ["schema"] = 3, ["game"] = "x3", ["format"] = "wav", ["coreSampleRate"] = 32040,
+                ["captureProfile"] = "canonical-music-v1", ["entries"] = new JsonArray(entry)
+            };
+            File.WriteAllText(path, manifest.ToJsonString());
+        }
+
+        Capture(false);
+        Assert.Equal(1, NativeMusicDistribution.Prepare(Source, Output, ["X3"], true).EncodedFiles);
+        var old = Read()["entries"]![0]!;
+        Assert.Null(old["captureBanks"]);
+        Assert.True(NativeMusicDistribution.Prepare(Source, Output, ["X3"], true).Reused);
+
+        Capture(true);
+        Assert.Equal(1, NativeMusicDistribution.Prepare(Source, Output, ["X3"], true).EncodedFiles);
+        var published = Read();
+        var track = published["entries"]![0]!;
+        var original = JsonNode.Parse(File.ReadAllText(path))!["entries"]![0]!;
+        Assert.Equal(0x22, track["id"]!.GetValue<int>());
+        Assert.Equal(new[] { 81, 78, 79, 80, 82 }, track["captureBanks"]!.AsArray().Select(v => v!.GetValue<int>()));
+        Assert.Equal(AudioExport.Hash(path), published["sourceManifestSha256"]!.GetValue<string>());
+        Assert.Equal(original["pcmSha256"]!.GetValue<string>(), track["sourcePcmSha256"]!.GetValue<string>());
+        Assert.NotEqual(old["sourcePcmSha256"]!.GetValue<string>(), track["sourcePcmSha256"]!.GetValue<string>());
+        Assert.NotEqual(old["sha256"]!.GetValue<string>(), track["sha256"]!.GetValue<string>());
+        Assert.Equal(AudioExport.Hash(Path.Combine(target, "battle.mp3")), track["sha256"]!.GetValue<string>());
+        Assert.True(NativeMusicDistribution.Prepare(Source, Output, ["X3"], true).Reused);
+        Assert.True(JsonNode.DeepEquals(published, Read()));
+    }
+
+    [EncoderFact]
     public void Mp3TagsAndManifestKeepTheLastPartialResamplerIntervalOnlyAtEof()
     {
         string ffmpeg = NativeMusicDistribution.FindEncoder();
