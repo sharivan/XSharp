@@ -4,7 +4,7 @@ using XSharp.Engine.Players;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>
-/// $08:B6E7 release and $02:B04C of one carried Speed Burner in dry air.
+/// $08:B6E7 release and $02:B04C of one carried Speed Burner on dry terrain.
 /// The caller owns the other actor pools. The weapon runs after the
 /// player and arms the next player visit through +$A3.
 /// </summary>
@@ -34,6 +34,16 @@ internal sealed class X2AirborneBurnerTask
         this.slot = slot;
     }
 
+    // $1F25 selects the held scan before the heart handler. Neither
+    // the animation nor the contact toggle changes on a resubmission.
+    internal void Hold()
+    {
+        if (Carrier is not { Submitted: true } || !aura.Alive || retiring)
+            throw new InvalidOperationException("Expected a visible carried Speed Burner.");
+        Audio = default;
+        HandlerMasterCycles = 0;
+    }
+
     internal X2PlayerDispatchState Visit(X2PlayerDispatchState player, X2GraphicsTransferQueue queue,
         ReadOnlySpan<byte> bank05)
     {
@@ -55,7 +65,7 @@ internal sealed class X2AirborneBurnerTask
         bool advance = first || aura.Remaining == 1;
         if (first)
         {
-            // The owner has completed $9827, including its vertical movement.
+            // The owner has completed its jump or kick displacement.
             aura.Begin(submerged: false);
             graphics.Reset(0xFF);
             HandlerMasterCycles = 6760 + 42;
@@ -64,6 +74,8 @@ internal sealed class X2AirborneBurnerTask
         }
         else
         {
+            if (Dash.SoundRequested)
+                Audio = new(true, true, 0x3A);
             bool loop = aura.LoopMarker;
             aura.Step(player.Mode == 0x5E, submerged: false, frame: 0);
             if (!aura.Alive)
@@ -80,8 +92,6 @@ internal sealed class X2AirborneBurnerTask
                 };
                 return player;
             }
-            if (Dash.SoundRequested)
-                Audio = new(true, true, 0x3A);
             // $C673 advances the pending flag only at countdown expiry.
             // $B125 restores the row for phase 0 or loads it for phases 1/2.
             HandlerMasterCycles = 2406 + 42;
@@ -120,13 +130,17 @@ public static partial class X2PlayerDispatchWorkPlanner
     {
         var before = charge.Snapshot;
         bool right = (player.Flags11 & 0x40) != 0;
-        if (player is not { Mode: 6, Substate: 2, Contacts2B: 0, Descriptor20: 0xA153 } ||
+        bool live = player is { Shot: { Timer50: 255, Active35: 0 },
+            Arm: { Weapon33: 0x10, Active7E: 0 or 64, TriggerA5: <= 1, Charged7D: 0 } } &&
+            player.ArmCharge == before;
+        if (player is not ({ Mode: 6, Substate: 2 } or { Mode: 0x10, Substate: 4 }) ||
+            player is not { Contacts2B: 0, Descriptor20: 0xA153 } ||
             before is not { Phase: 8 or 10, PaletteLevel: 1, PaletteTimer: 1 or 2, FirstStored: 1 or 2 } ||
-            before.FirstStored != before.SecondStored || player.Shot != default || !HasOnlyChargeFlag(player.Arm) ||
+            before.FirstStored != before.SecondStored || (!live && (player.Shot != default || !HasOnlyChargeFlag(player.Arm))) ||
             player.Motion.VelocityY < 0 || input.Pressed != 0 ||
             (input.Held & ~Dash) != (JumpButton | (right ? Right : Left)))
-            throw new NotSupportedException("Expected a stored Speed Burner release on a free rising jump.");
-        var work = MeasureNormal(player, input, readTile);
+            throw new NotSupportedException("Expected a stored Speed Burner release on a free rise or wall kick.");
+        var work = MeasureNormal(live ? player with { Shot = default, Arm = default } : player, input, readTile);
         // Replace the no-charge $BBD1 call and the no-shot branch already
         // included in MeasureNormal. The allocator scans the weapon pool.
         int clocks = work.IntrinsicMasterCycles + (7804 - 900) + (4256 - 46) + task.SearchMasterCycles;
@@ -153,15 +167,21 @@ public static partial class X2PlayerDispatchWorkPlanner
     {
         var motion = player.Motion;
         bool right = (player.Flags11 & 0x40) != 0;
-        bool entering = player is { Mode: 6, Substate: 2 };
+        bool entering = player is { Mode: 6, Substate: 2 } or { Mode: 0x10, Substate: 4 };
         bool recovering = player is { Mode: 0x56, Substate: 0 };
+        bool groundRecovery = player is { Mode: 0x20, Substate: 0, Contacts2B: 4 };
+        int contacts = player.Contacts2B | player.Contact2C;
+        bool grounded = (contacts & 4) != 0;
+        bool blocked = (contacts & (right ? 1 : 2)) != 0;
+        bool reverse = (input.Held & (right ? Left : Right)) != 0;
         int direction = input.Held & (Right | Left);
-        if ((!entering && !recovering && player is not { Mode: 0x5E, Substate: 1 }) ||
+        if ((!entering && !recovering && !groundRecovery && player is not { Mode: 0x5E, Substate: 1 }) ||
             player.Arm is not { Weapon33: 0x10, Charged7D: 1 } || player.Shot.Active35 != 1 ||
-            player.Contacts2B != 0 || input.Pressed != 0 || direction != (right ? Right : Left) ||
-            (input.Held & ~(JumpButton | Dash | Left | Right)) != 0 || motion.SurfaceDrift != 0 ||
+            (contacts & ~7) != 0 || (input.Pressed & ~input.Held) != 0 || direction == (Right | Left) ||
+            (input.Pressed & Dash) != 0 && (!player.AirDashEquipped || entering || groundRecovery || recovering) ||
+            (input.Held & ~(JumpButton | Dash | Left | Right | FireButton)) != 0 || motion.SurfaceDrift != 0 ||
             readTile((ushort)(motion.XRaw >> 8), unchecked((ushort)((motion.YRaw >> 8) + 8))) == 0x0E)
-            throw new NotSupportedException("Expected the dry airborne Speed Burner without a reversal or obstruction.");
+            throw new NotSupportedException("Expected the dry airborne Speed Burner or its first recovery visit.");
 
         // Normal $9428..95CB with the +$35 and +$7D gates. $C52E and
         // $BAE7 still run while the direction and tap windows count down.
@@ -171,11 +191,27 @@ public static partial class X2PlayerDispatchWorkPlanner
         // The totals below use the complete $95CB call. Remove the JSL
         // already covered by the common entry work.
         clocks += 996 + 148 + 500 + 116 - 62;
+        if ((input.Pressed & FireButton) != 0)
+            clocks += 46; // $BBD1 observes a new trigger during the active shot.
+        if ((input.Pressed & Dash) != 0)
+            clocks += 710; // $BB65 observes an equipped dash on this action.
         var animation = new X2PlayerAnimationClock();
         ulong slots = input.SmallSlots;
         int? spark = null;
         IReadOnlyList<X2SpriteTileTransfer> transfers;
-        if (recovering)
+        if (groundRecovery)
+        {
+            // $9D85 restores the regular descriptor. A fresh jump at
+            // $9DBB precedes the branch on held direction.
+            // $9611..$9D85 and the common $947E tail, excluding
+            // the shared dispatch already counted.
+            clocks += 128 + 1760 - 222;
+            player = player with { DamageGate8A = 0 };
+            clocks += RecoverDash(ref player, ref motion, ref timers, direction, animation,
+                out int animationEntry, (input.Pressed & JumpButton) != 0);
+            clocks += Animate(animation, player.CachedFrame, animationEntry, out transfers);
+        }
+        else if (recovering)
         {
             // $56 loads script $60 without advancing it, then leaves $08
             // for the next dispatch. The old air speed remains in +$5C.
@@ -191,6 +227,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             {
                 // $AD01 sets the high byte of +$1C and loads the dash pose.
                 dash.Begin(false, right, motion.VelocityY);
+                timers = timers with { DustCount = 0 };
                 animation.Set(0x5C);
                 clocks += 3480 + (right ? 0 : 18);
             }
@@ -201,25 +238,48 @@ public static partial class X2PlayerDispatchWorkPlanner
                 if (!dash.Active || dash.Timer != timers.DashTime)
                     throw new InvalidOperationException("Missing the active Speed Burner timer.");
             }
-            dash.Step(new(false, false, false, false));
-            short dx = (short)(dash.Motion.X.RawValue >> 8);
-            motion = motion with { XRaw = (motion.XRaw + dx) & 0xFFFFFF, VelocityX = dx,
-                VelocityY = (short)-(dash.Velocity.Y.RawValue >> 8), AirSpeed = X2SpeedBurnerDashControl.Speed };
-            timers = timers with { DashTime = dash.Timer };
-            player = player with { Mode = (byte)(dash.Active ? 0x5E : 0x56), Substate = (byte)(dash.Active ? 1 : 0),
-                Descriptor20 = 0xB045, DashBoost55 = 16, DamageGate8A = 0x80 };
-            // $AD4C moves horizontally even on the visit where +$52
-            // underflows. That visit branches to $BA79 before the spark.
-            clocks += 3238 - 502 + (right ? 0 : 26);
-            if (dash.Active)
+            // $AD27 BIT $04 compares contacts to the low X fraction.
+            if ((contacts & motion.XRaw) != 0)
+                clocks += 24; // STZ +$2F
+            dash.Step(new(grounded, blocked, reverse, false));
+            if (entering)
             {
-                clocks += DashSpark(animation, ref slots, out spark);
-                clocks += Animate(animation, player.CachedFrame, 62, out transfers);
+                // Even an immediate cancellation retains the speed,
+                // countdown and invulnerability from $AD01.
+                motion = motion with { VelocityX = (short)(dash.Velocity.X.RawValue >> 8),
+                    VelocityY = (short)-(dash.Velocity.Y.RawValue >> 8), AirSpeed = X2SpeedBurnerDashControl.Speed };
+                player = player with { Descriptor20 = 0xB045, DashBoost55 = 16, DamageGate8A = 128 };
+            }
+            timers = timers with { DashTime = dash.Timer };
+            player = player with { Mode = (byte)(dash.Active ? 0x5E : grounded ? 0x20 : 0x56),
+                Substate = (byte)(dash.Active ? 1 : 0) };
+            if (blocked || reverse)
+            {
+                // $AD39 or $AD45 branches to $AD47 before the X
+                // integrator, decrement, spark and animation advance.
+                clocks += (blocked ? 202 : 310) + (right ? 0 : blocked ? 10 : 20);
+                clocks += (grounded ? 2068 : 2040) - 42;
+                transfers = [];
+                if (entering)
+                    clocks += LoadFrame(animation, player.CachedFrame, out transfers);
             }
             else
             {
-                clocks += 168; // $AD47, $BA79.
-                transfers = [];
+                // $AD4C moves horizontally even on the visit where +$52
+                // underflows. That visit branches to $BA79 before the spark.
+                short dx = (short)(dash.Motion.X.RawValue >> 8);
+                motion = motion with { XRaw = (motion.XRaw + dx) & 0xFFFFFF };
+                clocks += 3238 - 502 + (right ? 0 : 26);
+                if (dash.Active)
+                {
+                    clocks += DashSpark(animation, ref slots, out spark);
+                    clocks += Animate(animation, player.CachedFrame, 62, out transfers);
+                }
+                else
+                {
+                    clocks += 168 + (grounded ? 28 : 0); // $AD47, $BA79.
+                    transfers = [];
+                }
             }
         }
         player = player with { Motion = motion, Timers = timers, Animation = animation.State,
@@ -239,13 +299,24 @@ public sealed partial class X2NormalGameplayClock
             (!task.Active && (energy & 0x3F) < 2) || bank05.Length != 0x8000)
             throw new NotSupportedException("Expected the equipped X2 Speed Burner, arm upgrade and transfer bank.");
         Start(X2NormalGameplayPhase.Player);
-        previousX = X;
-        previousY = Y;
-        Charge(X2MainActorWorkPlanner.NormalEntryMasterCycles);
+        bool held = heldSubstateA6.HasValue && lockedFall.Lock6E != 0;
+        if (!held)
+        {
+            previousX = X;
+            previousY = Y;
+        }
+        Charge(held ? X2MainActorWorkPlanner.HeartEntryMasterCycles : X2MainActorWorkPlanner.NormalEntryMasterCycles);
         LogicCounter = unchecked((byte)(LogicCounter + 1));
         var input = new X2PlayerDispatchInput(Held, Pressed, LogicCounter, smallSlots, Seed);
         X2PlayerDispatchWork work;
-        if (!task.Active)
+        if (held)
+        {
+            if (lockedFall.Previous6A != 0x5E || heldSubstateA6 != 1)
+                throw new NotSupportedException("Expected the held X2 Speed Burner dash.");
+            task.Hold();
+            work = X2PlayerDispatchWorkPlanner.MeasureHeartPause(Player, input, ref lockedFall, heldLowHealth);
+        }
+        else if (!task.Active)
         {
             work = X2PlayerDispatchWorkPlanner.ReleaseAirborneBurner(Player, input, readTile, charge, Loader.Queue, task);
             // The HUD removes the dirty bit on this display.
@@ -253,12 +324,27 @@ public sealed partial class X2NormalGameplayClock
         }
         else
         {
+            // $08:962B restores the saved substate after initialization,
+            // skipping $AD01 and preserving the original dash countdown.
+            bool resume = heldSubstateA6.HasValue;
+            if (resume)
+            {
+                if (Player.Mode != 0x18 || (Player.Arm.TriggerA5 & 128) == 0 || heldSubstateA6 != 1 ||
+                    lockedFall is not { Previous6A: 0x5E, ActionA3: 0xDE, Lock6E: 0 })
+                    throw new NotSupportedException("Expected a pending Speed Burner dash after a heart grant.");
+                Player = Player with { Mode = lockedFall.Previous6A, Substate = heldSubstateA6.Value,
+                    Arm = Player.Arm with { TriggerA5 = (byte)(Player.Arm.TriggerA5 & 127) } };
+                heldSubstateA6 = null;
+                lockedFall = lockedFall with { ActionA3 = 0 };
+            }
             work = X2PlayerDispatchWorkPlanner.MeasureAirborneBurner(Player, input, readTile, task.Dash);
+            if (resume)
+                work = work with { IntrinsicMasterCycles = work.IntrinsicMasterCycles + 588 };
             Loader.Queue.Append(work.Transfers);
         }
         Charge(work.IntrinsicMasterCycles);
         if (work.RefreshArmor) pendingArmor = activeArmor;
-        Player = task.Visit(work.Player, Loader.Queue, bank05);
+        Player = held ? work.Player : task.Visit(work.Player, Loader.Queue, bank05);
         Phase = X2NormalGameplayPhase.Terrain;
         return work;
     }

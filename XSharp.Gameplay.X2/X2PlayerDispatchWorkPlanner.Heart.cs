@@ -10,24 +10,27 @@ public static partial class X2PlayerDispatchWorkPlanner
         var arm = player.Arm;
         var timers = player.Timers;
         bool entering = state.ActionA3 == 0x98;
-        if (state.Lock6E != 1 ||
-            !(entering && player is { Mode: 8, Substate: 2 } ||
+        bool carrying = state.Previous6A == 0x5E;
+        bool valid = carrying
+            ? player is { Contacts2B: 4, Descriptor20: 0xB045, Shot: { Timer50: 255, Active35: 1, ChargeMode58: 0 },
+                Arm: { Weapon33: 0x10, Charged7D: 1, TriggerA5: 0, Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0 } }
+            : player is { Contacts2B: 0, Descriptor20: 0xA153, Shot: { Timer50: 255, Active35: 0, ChargeMode58: 6 },
+                Arm: { Weapon33: 0, Charged7D: 0, Active7E: 0 or 64, Stock8E: 0, Stock8F: 0,
+                    PaletteTimer5B: 2, PaletteCountdown5A: 1 or 2, TriggerA5: 10 or 11 } };
+        if (!valid || state.Lock6E != 1 || player.Contact2C != 0 ||
+            !(entering && (carrying ? player is { Mode: 0x5E, Substate: 1 } : player is { Mode: 8, Substate: 2 }) ||
                 state.ActionA3 == 0 && player is { Mode: 0x18, Substate: 0 }) ||
-            player is not { Contacts2B: 0, Contact2C: 0, Descriptor20: 0xA153 } ||
             player.Motion is not { GravityY: 64, SurfaceDrift: 0, VelocityY: <= 0 } ||
-            player.Shot is not { Timer50: 255, Active35: 0, ChargeMode58: 6 } ||
-            arm is not { Weapon33: 0, Charged7D: 0, Active7E: 0 or 64, Stock8E: 0, Stock8F: 0,
-                PaletteTimer5B: 2, PaletteCountdown5A: 1 or 2, TriggerA5: 10 or 11 } ||
             input.SmallSlots >> 40 != 0 || input.WeaponSlots is > 0)
-            throw new NotSupportedException("Expected a dry X2 heart lock with a held charge and no weapons.");
+            throw new NotSupportedException("Expected a dry X2 heart lock with a held charge or carried Speed Burner.");
 
         bool right = (player.Flags11 & 64) != 0;
         // $CEA4..$08:C52E. +$6E returns from $BECC before weapon selection.
-        int clocks = 5344 + Facing(player.Motion.VelocityX, player.Slope2E, right);
+        int clocks = (carrying ? 4340 + 240 + 560 : 5344) + Facing(player.Motion.VelocityX, player.Slope2E, right);
         clocks += DirectionTimers(ref timers, input.Held & 0xF00, right, input.Pressed);
         // $9602..$9613 with the two variable timer paths split out above
         // and below. The counter at +$57 stays at its previous value.
-        clocks += 296 + 120 + 554 + 486;
+        clocks += carrying ? 552 + 892 : 296 + 120 + 554 + 486;
         clocks += ArmDisplay(ref arm, input.LogicCounter, out var display);
         if (player.Wall.DashWindow56 != 0)
         {

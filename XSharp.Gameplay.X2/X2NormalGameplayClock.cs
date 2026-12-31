@@ -50,6 +50,7 @@ public sealed partial class X2NormalGameplayClock
     public ushort Pressed { get; private set; }
     public ushort Seed { get; private set; }
     public byte LogicCounter { get; private set; }
+    internal byte? SelectedEnergy => selectedEnergy;
     public X2PlayerDispatchState Player { get; private set; }
     public ushort CameraX { get; private set; }
     public ushort CameraY { get; private set; }
@@ -121,7 +122,7 @@ public sealed partial class X2NormalGameplayClock
             new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
             (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A))
         {
-            Contact2C = p[0x2C], HelmetEquipped = (memory[0x1FD0] & 1) != 0
+            Contact2C = p[0x2C], DamageGate8A = p[0x8A], HelmetEquipped = (memory[0x1FD0] & 1) != 0
         };
         var armed = player with
         {
@@ -134,6 +135,7 @@ public sealed partial class X2NormalGameplayClock
         };
         if (player.Mode is 0x1E or 0x4E or 0x50 || p[0xA3] == 0x9E ||
             armed.MovingWithSecondArm || armed.ResumingArmCharge ||
+            armed is { Arm.Weapon33: 0x10, Shot.Timer50: 255 } ||
             player.Mode is 8 or 0x54 && p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0)
             player = armed;
         var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
@@ -145,6 +147,9 @@ public sealed partial class X2NormalGameplayClock
             backgroundOffsetX = Signed(memory, 0x1EA2),
             backgroundOffsetY = Signed(memory, 0x1EA4),
             lockedFall = new(p[0x6E], p[0x73], p[0xA3], p[0xA2], p[0x5E], p[0x6A]),
+            weaponStock = memory.Slice(0x1FB9, 21).ToArray(),
+            selectedWeapon = player.Arm.Weapon33,
+            selectedEnergy = player.Arm.Weapon33 is > 0 and <= 20 ? memory[0x1FB9 + player.Arm.Weapon33] : null,
             activeArmor = armor.ActiveMask,
             pendingArmor = armor.PendingMask
         };
@@ -366,7 +371,11 @@ public sealed partial class X2NormalGameplayClock
         var work = X2LatePlayerWorkPlanner.Measure(previousX, previousY, X, Y, Player.Motion.VelocityY,
             Player.Flags11, launch ? (byte) 8 : floorState2F, skip64, Player.Descriptor20, Sample);
         byte contacts = work.Contacts2B ?? Player.Contacts2B;
-        bool landing = Player.Mode == 8 && Player.Contacts2B == 0 && contacts == 4 && Player.Motion.VelocityY <= 0;
+        // The airborne Burner can reach a floor through the short
+        // descriptor without changing its horizontal-only action.
+        bool airborne = Player.Mode == 8 || Player is { Mode: 0x5E, Substate: 1, Descriptor20: 0xB045,
+            Shot.Active35: 1, Arm: { Weapon33: 0x10, Charged7D: 1 } };
+        bool landing = airborne && Player.Contacts2B == 0 && contacts == 4 && Player.Motion.VelocityY <= 0;
         bool rising = Player.Mode == 6 && !launch && Player.Motion.VelocityY > 0 &&
             (contacts == 0 || contacts == ((Player.Flags11 & 0x40) != 0 ? 1 : 2));
         bool slide = Player.Mode == 0x12 && contacts == (Player.Timers.StepTime == 0x40 ||
@@ -418,8 +427,13 @@ public sealed partial class X2NormalGameplayClock
         previousCameraY = CameraY;
         var foreground = X2TrackingCameraWorkPlanner.AppendForeground(Tiles, bounds,
             CameraX, CameraY, X, Y, previousX, previousY);
+        // $E0B0/$E0CC overwrite the integer word after the weapon
+        // pass. Keep the fraction, velocity and already submitted aura.
         if (foreground.PlayerX != X)
-            throw new NotSupportedException("The X2 camera moved the player against a boundary.");
+            Player = Player with
+            {
+                Motion = Player.Motion with { XRaw = (foreground.PlayerX << 8) | (Player.Motion.XRaw & 255) }
+            };
         Charge(foreground.IntrinsicMasterCycles);
         Charge(anchor?.AdjustmentMasterCycles ?? X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles);
         var background = anchor is { } direct

@@ -818,7 +818,8 @@ public static partial class X2PlayerDispatchWorkPlanner
     // $9D85. Recovery replaces the dash box and air speed before
     // checking the direction, but does not yet replace the velocity.
     private static int RecoverDash(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
-        ref X2PlayerDispatchTimers timers, int direction, X2PlayerAnimationClock animation, out int animationEntry)
+        ref X2PlayerDispatchTimers timers, int direction, X2PlayerAnimationClock animation, out int animationEntry,
+        bool jump = false)
     {
         animationEntry = 0;
         int clocks = 0;
@@ -839,6 +840,12 @@ public static partial class X2PlayerDispatchWorkPlanner
             player = player with { Mode = 0, Substate = 0, DashBoost55 = 0 };
             timers = timers with { WalkGrace = 0 };
             return clocks + 464;
+        }
+        if (jump)
+        {
+            // $9DC1 jumps straight to $B9C8 after restoring the normal box.
+            TakeDashJump(ref player, ref motion);
+            return clocks + (1824 - 1772) + 266 + 476 + ((player.Flags11 & 0x40) != 0 ? 500 : 532);
         }
         if (direction != 0)
         {
@@ -1041,10 +1048,15 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (player.Descriptor20 != 0xB045 || player.DashBoost55 == 0)
             throw new NotSupportedException("Expected the active X2 dash box and speed latch.");
         int checks = CheckHead(motion, readTile);
+        TakeDashJump(ref player, ref motion);
+        return 422 + checks + 148 + 476 + (right ? 500 : 532);
+    }
+
+    private static void TakeDashJump(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion)
+    {
         // $B9C8 changes +2F but leaves +2B/+2E to the late terrain pass.
         player = player with { Mode = 6, Substate = 0, Descriptor20 = 0xA153 };
         motion = motion with { VelocityX = 0, VelocityY = 0x553, GravityY = 64, AirSpeed = 0x375 };
-        return 422 + checks + 148 + 476 + (right ? 500 : 532);
     }
 
     // $D5B5 tests the same three coordinates for $B045 and $A153.
