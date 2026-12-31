@@ -25,6 +25,8 @@ public sealed class BizHawkStart
     internal X3SchedulerWait? InitialX3Load { get; private init; }
     /// <summary>Saved staging task. RTI resumes at $00:B779.</summary>
     internal X3SchedulerWait? InitialX3Jump { get; private init; }
+    /// <summary>X3's saved gameplay records behind the normal pause menu.</summary>
+    internal ReadOnlyMemory<byte> InitialX3PauseEffects { get; private init; }
     public X2PortState? InitialX2Port { get; private init; }
     public int? InitialX2ReceiverPulse { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
@@ -161,6 +163,8 @@ public sealed class BizHawkStart
                 ? BsnesCx4Waterbox.PendingX3Load(state, master.Value, state[offset + 0x9CE]) : null,
             InitialX3Jump = game == OriginalGame.X3 && master.HasValue
                 ? BsnesCx4Waterbox.PendingX3Jump(state, master.Value, state.Slice(offset, 8192)) : null,
+            InitialX3PauseEffects = game == OriginalGame.X3 && master.HasValue && state[offset + 0x1ED9] == 4
+                ? BsnesCx4Waterbox.X3PauseEffects(state) : default,
             InitialX2Port = port,
             InitialX2ReceiverPulse = port.HasValue ? BsnesCx4Waterbox.FirstReceiverPulse(state) : null,
             X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000

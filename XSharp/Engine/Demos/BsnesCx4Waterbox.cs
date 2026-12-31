@@ -8,7 +8,7 @@ namespace XSharp.Engine.Demos;
 internal readonly record struct X3SchedulerWait(int Clocks, ushort A, ushort X, ushort Y);
 
 /// <summary>BizHawk 2.11 BSNESv115+ NTSC CX4, US X2 and X3. Only the
-/// timing, scheduler wait and pending port handshake are decoded here. All are optional
+/// timing, scheduler wait, X3 pause records and pending port handshake are decoded here. All are optional
 /// for input playback. The receiver memory and transferred data stay opaque.</summary>
 internal static class BsnesCx4Waterbox
 {
@@ -68,6 +68,16 @@ internal static class BsnesCx4Waterbox
         }
         if (preceding >= (state.Length - Data - Footer) / PageSize) return default;
         return state.Slice(Data + preceding * PageSize, PageSize);
+    }
+
+    // X3 US $00:C679 saves seven small effects at $7F:C840. The menu
+    // temporarily owns their low WRAM slots. Only ask after verifying the
+    // CX4 layout, and account for the omitted pages preceding WRAM.
+    internal static ReadOnlyMemory<byte> X3PauseEffects(ReadOnlySpan<byte> state)
+    {
+        const int saved = 0x5AE46C + 0x1C840;
+        var page = Page(state, saved / PageSize);
+        return page.IsEmpty ? default : page.Slice(saved % PageSize, 7 * 32).ToArray();
     }
 
     /// <summary>Remaining clocks for X3's taken $00:8106 BEQ. The CPU

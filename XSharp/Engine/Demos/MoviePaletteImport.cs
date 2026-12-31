@@ -12,10 +12,11 @@ public abstract partial class BaseEngine
 {
     // Partial imports can meet a live checkpoint enemy that has no
     // decoder yet. Never evict it or steal another recorded actor's slot.
-    private ushort ImportAddress(SnesObjectPoolController slots, ushort requested, ReadOnlySpan<byte> ram)
+    private ushort ImportAddress(SnesObjectPoolController slots, ushort requested, ReadOnlySpan<byte> ram,
+        int? recordCount = null)
     {
         if (slots.Pool.IsVacant((requested - slots.StartAddress) / slots.SlotSize)) return requested;
-        for (int i = 0; i < slots.Capacity; i++)
+        for (int i = 0; i < (recordCount ?? slots.Capacity); i++)
         {
             ushort address = (ushort)(slots.StartAddress + i * slots.SlotSize);
             if (!slots.Pool.IsVacant(i) || BinaryPrimitives.ReadUInt16LittleEndian(ram[address..]) != 0)
@@ -95,10 +96,11 @@ public abstract partial class BaseEngine
     ];
 
     private void RestoreMoviePalettes(ReadOnlySpan<byte> ram, PaletteAnimation[] palettes,
-        SnesObjectPoolController slots, ReadOnlySpan<ushort> starts, bool restoreColors, bool opening = false)
+        SnesObjectPoolController slots, ReadOnlySpan<ushort> starts, bool restoreColors, bool opening = false,
+        int recordCount = 40)
     {
         var matches = new System.Collections.Generic.Dictionary<PaletteAnimation, (ushort Source, int Frame)>();
-        for (ushort source = 0x1818; source < 0x1D18; source += 32)
+        for (ushort source = 0x1818; source < 0x1818 + 32 * recordCount; source += 32)
         {
             var row = ram.Slice(source, 32);
             int id = row[11];
@@ -141,7 +143,7 @@ public abstract partial class BaseEngine
             var row = ram.Slice(state.Source, 32);
             if (slots != null)
             {
-                ushort address = ImportAddress(slots, state.Source, ram);
+                ushort address = ImportAddress(slots, state.Source, ram, recordCount);
                 if (address == 0 || !slots.TryRestoreUntilDeath(actor, address, row)) continue;
             }
             EnsureImportedSpawn(actor);

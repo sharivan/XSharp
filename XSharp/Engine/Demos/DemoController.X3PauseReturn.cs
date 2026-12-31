@@ -90,7 +90,13 @@ public sealed partial class DemoController
         x3PauseReturn.Advance();
         // $00:CB35..CB45 restores the saved draw gates before the fade.
         if (x3PauseReturn.Snapshot.Frame == x3PauseReturn.Timing.ClosingFadeInFirst - 1)
+        {
             player.X3Followers?.RestoreGates();
+            // $00:CB54 restores the saved gameplay effects after the gates.
+            // Starts already in the fade have passed this copy.
+            if (host is BaseEngine engine && ImportedStart is { InitialX3PauseEffects.IsEmpty: false } start)
+                engine.RestoreX3PauseEffects(start);
+        }
         if (x3PauseReturn.Phase == NativePauseMenuPhase.Gameplay)
         {
             x3PauseReturn = null;

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Content;
 using XSharp.Serialization;
 
@@ -34,14 +35,21 @@ public abstract partial class BaseEngine
     private bool resumingX3Pickup;
     internal bool ResumingX3Pickup => resumingX3Pickup;
 
+    // $00:DA7F still copies the final player position on pickup.
+    internal bool X3HealthPickupContact => UsesX3StageSlots && x3RecoveryStarted && !AcquiringX3HeartTank;
+
     // $00:DB34 admits negative small-object headers. During health
-    // recovery the $37 ice and $0B/01 spark have $88 and $81. Dust
-    // and unrelated controllers keep their ordinary schedule.
+    // recovery the $37 ice and $0B/01 spark have $88 and $81. The $81
+    // palette programs already ran on contact in the normal logical pass.
+    // An uninitialized $33 is still waiting for $02:FECA to set bit 7.
     private void AdvanceX3RecoveryEffects(bool contact)
     {
         if (!UsesX3StageSlots || paused || loadingLevel || Camera == null) return;
         bool Eligible(Entity entity) =>
-            entity is X3FrostFragment or X3GroundDashSpark or X3RecoilSpark && !entity.MarkedToRemove &&
+            (entity is X3FrostFragment or X3GroundDashSpark or X3RecoilSpark ||
+                !contact && entity is PaletteAnimation { UseControllerSlot: false, Remaining: >= 0,
+                    CameraEventSlotAddress: >= 0x1818 and < 0x1D18 }) &&
+            !entity.MarkedToRemove &&
             (!FreezingSprites || freezingSpriteExceptions.Contains(entity)) && CanUpdateGameplayEntity(entity);
 
         foreach (var effect in aliveEntities.Where(Eligible).ToArray())
