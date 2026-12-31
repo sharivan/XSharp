@@ -16,6 +16,8 @@ from test_x2_airborne_buster_work import PlayerTrace, cost
 from test_x3_sprite_list_work import SpriteTask
 from test_x3_task_resume import asm
 from x3_crablaster_work import CrablasterTrace
+from x3_crablaster_break import CrablasterBreakTrace
+from x3_fragment_start import FragmentStartTrace
 from x3_dash_dust_work import DashDustTrace, MovementSparkTrace
 from x3_earth_arc_work import EarthArcTrace
 import x3_frost_windup as windup
@@ -1289,6 +1291,8 @@ class CameraTrace(PlayerTrace):
         self.charge = ChargeTrace()
         self.frost = FrostTrace()
         self.crabs = CrablasterTrace()
+        self.breaks = CrablasterBreakTrace()
+        self.fragment_starts = FragmentStartTrace()
         self.environment = EnvironmentTrace()
         self.rotor = RotorTrace()
         self.health_item = HealthItemTrace()
@@ -1340,6 +1344,10 @@ class CameraTrace(PlayerTrace):
             self.frost.observe(self, address)
         if address == self.crabs.ENTRY or self.crabs.active:
             self.crabs.observe(self, address)
+        if address == self.breaks.ENTRY or self.breaks.active:
+            self.breaks.observe(self, address)
+        if address in FragmentStartTrace.BODIES or self.fragment_starts.active:
+            self.fragment_starts.observe(self, address)
         if address == 0x0184C1 or self.charge.active:
             self.charge.observe(p, len(self), address)
         if address == 0x01836B or self.armor.active:
@@ -1597,6 +1605,12 @@ class CameraTrace(PlayerTrace):
             residual = warm["Other"]
         if crabs := self.crabs.project(self, result, clocks, residual):
             result["Crabs"] = crabs
+            residual = crabs["Other"]
+        if starts := self.fragment_starts.project(result, clocks, residual):
+            result["FragmentStarts"] = starts
+            residual = starts["Other"]
+        if breaks := self.breaks.project(result, clocks, residual):
+            result["CrabBreaks"] = breaks
         return result
 
     def player_post(self, result, clocks, other):

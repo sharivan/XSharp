@@ -71,7 +71,8 @@ public sealed partial class X3TaskClockCaptureTests
         PrepassInput? Prepass = null, ShoulderInput? Shoulders = null, TailInput? Tail = null,
         ActionInput? Action = null, ArcInput? Arcs = null, DustInput? Dust = null, SparkInput? Sparks = null,
         RecoveryInput? Recovery = null, MarkerInput? Markers = null, IdleInput? Idle = null, TapInput? Taps = null,
-        WindupInput? Windups = null, CrablasterInput? Crabs = null);
+        WindupInput? Windups = null, CrablasterInput? Crabs = null,
+        FragmentStartInput? FragmentStarts = null, CrabBreakInput? CrabBreaks = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
