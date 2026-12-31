@@ -23,6 +23,10 @@ public sealed class AgileFlyerSatellite : Enemy
     public ushort NativeSlot { get; private set; }
     public AgileSatellitePhase Phase { get; private set; }
     public int FlightStep { get; private set; }
+    protected override byte? OriginalObjectQueue => 2;
+    public override byte? OriginalObjectPriority => FlightStep < 4 ? (byte)2 : (byte)3;
+    public override byte? OriginalObjectPalette => 4;
+    protected override int? ObjectSubmissionIndex => NativeSlot == 0 ? null : NativeSlot;
     public int ScaleFrame { get; private set; }
     public int BurstTimer { get; private set; }
     public override bool OwnsPlayerCollisionPass => true;
@@ -151,6 +155,8 @@ public sealed class AgileFlyerSatellite : Enemy
                     body.StartShock();
                     body.PlayCue(0x73);
                     FlightStep = 4;
+                    // $29:B684 sets the OBJ priority bits without changing +$12.
+                    Layer = 1;
                     HitResponse = HitResponse.ACCEPT;
                 }
                 return;

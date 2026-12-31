@@ -41,6 +41,9 @@ public sealed class AgileFlyer : Boss, IBackgroundScrollSource, ICameraShakeSour
         Control.Action == AgileFlyerAction.Charge ? (Control.Brightness, 0, 0) :
         (Control.Brightness, Control.Brightness, Control.Brightness);
     public bool UpperBackgroundOverTerrain => BackgroundVisible;
+    // Mode 1 resolves OBJ2 first. Opaque high BG2 cells hide those
+    // winners, including the two extended arms, but leave OBJ3 above.
+    public bool UpperBackgroundOverActors => BackgroundVisible;
     public bool RepeatHorizontally => false;
     public Vector BackgroundCameraPosition =>
         AgileFlyerArt.Pivot + Engine.Camera.LeftTop.RoundToFloor() - PixelOrigin;

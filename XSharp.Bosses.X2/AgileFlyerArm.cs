@@ -24,6 +24,10 @@ public sealed class AgileFlyerArm : Sprite, IPlayerSolidContactSource
     public int Selector { get; private set; } = -1;
     public int RetirementBursts { get; private set; }
     public ushort NativeSlot { get; private set; }
+    protected override byte? OriginalObjectQueue => 4;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 6;
+    protected override int? ObjectSubmissionIndex => NativeSlot == 0 ? null : NativeSlot;
     private int Sign => Mirrored ? -1 : 1;
     private int OffsetX => Selector * 8;
     private int Command => Mirrored ? Owner!.Control.RightCommand : Owner!.Control.LeftCommand;
