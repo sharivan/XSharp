@@ -23,7 +23,7 @@ public sealed class DopplerSigmaStageTests
         }
     }
 
-    private static DopplerSigmaAscent BeginAscent(PackagedStage stage, bool render = false)
+    internal static DopplerSigmaAscent BeginAscent(PackagedStage stage, bool render = false)
     {
         bool originalSlots = stage.Game.UseOriginalObjectSlots;
         stage.LoadX3(13, 0, levelTest: true);
@@ -191,7 +191,7 @@ public sealed class DopplerSigmaStageTests
 
     // From the first update of event $20. The three dash kicks clear
     // the offsets in the right wall. Keep the pad independent of state.
-    private static IEnumerable<Keys> CorridorRoute()
+    internal static IEnumerable<Keys> CorridorRoute()
     {
         const Keys right = Keys.RIGHT;
         const Keys jump = right | Keys.JUMP;
@@ -238,13 +238,17 @@ public sealed class DopplerSigmaStageTests
         Assert.False(player.GodMode);
         Assert.False(player.Invincible);
         int tick = 0;
-        foreach (var keys in CorridorRoute())
+        var corridor = Assert.Single(engine.Entities.OfType<DopplerCorridor>());
+        // $66 spends its first two visits standing and choosing direction.
+        // Remove right input as soon as the camera placement requests control.
+        foreach (var keys in CorridorRoute().Concat([Keys.NONE, Keys.NONE]))
         {
             int previousLeft = engine.Camera.Left.Floor();
-            stage.Tick(keys);
+            stage.Tick(corridor.Started ? Keys.LEFT | Keys.JUMP : keys);
+            Assert.Equal(tick >= 1240, corridor.Started);
             Assert.True(player.Alive && !player.Dying);
             Assert.Equal(tick switch { < 807 => 16, < 992 => 15, _ => 14 }, player.Health.Floor());
-            Assert.Equal(tick is >= 789 and < 807 or >= 974 and < 992, player.InputLocked);
+            Assert.Equal(tick is >= 789 and < 807 or >= 974 and < 992 or >= 1240, player.InputLocked);
             if (tick is 807 or 992) Assert.Equal(PlayerState.FALL, player.State);
             if (tick is 808 or 993) Assert.Equal(PlayerState.TAKING_DAMAGE, player.State);
             Assert.InRange(player.PixelOrigin.Y.Floor() - engine.Camera.Top.Floor(), 0, 223);
@@ -255,12 +259,12 @@ public sealed class DopplerSigmaStageTests
                 Assert.NotEqual(CollisionData.SOLID, layout.GetMapAtCell(row, col)?.CollisionData);
 
             if (tick > 0) Assert.Equal(previousLeft, ascent.Control.Background.X.Floor());
-            Assert.Equal(tick < 1425 ? 2 : 4, ascent.Control.Action);
-            if (tick == 1424) Assert.Equal(new Vector(2303, 1695), player.PixelOrigin);
+            Assert.Equal(tick < 1427 ? 2 : 4, ascent.Control.Action);
+            if (tick == 1426) Assert.Equal(new Vector(2303, 1695), player.PixelOrigin);
             tick++;
         }
 
-        Assert.Equal(1426, tick);
+        Assert.Equal(1428, tick);
         Assert.Equal(new Vector(2304, 1695), player.PixelOrigin);
         Assert.Equal(PlayerState.WALK, player.State);
         Assert.Equal(new Vector(2176, 1536), engine.Camera.LeftTop);
@@ -276,7 +280,7 @@ public sealed class DopplerSigmaStageTests
         Assert.False(ascent.ControlsBackground);
         Assert.Same(normalScroll, BackgroundLayout.FindScroll());
         Assert.All(bands, a => Assert.False(a.Alive));
-        Assert.False(player.InputLocked);
+        Assert.True(player.InputLocked);
         Assert.Equal(new Vector(2306, 1695), player.PixelOrigin);
         Assert.Equal(PlayerState.WALK, player.State);
     }

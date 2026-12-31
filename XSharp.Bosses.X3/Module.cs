@@ -16,6 +16,14 @@ public sealed class X3BossesModule : IGameContentModule
             panel.Place(respawnable: false);
             return panel;
         });
+        registry.RegisterEntityFactory("logic_x3_corridor", (engine, origin) =>
+        {
+            if (engine.CurrentGame != OriginalGame.X3 || engine.CurrentStage != 13)
+                throw new InvalidOperationException("The escape corridor requires the X3 final stage.");
+            var marker = engine.Entities.Create<DopplerCorridor>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            marker.Place(respawnable: false);
+            return marker;
+        });
         // The final room admits one body while the hatch is moving.
         // $05:97F1 changes its selector in place after the first defeat.
         registry.Register(OriginalGame.X3, 0x5E, (engine, variant, origin) =>

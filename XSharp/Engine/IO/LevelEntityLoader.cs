@@ -251,6 +251,14 @@ internal static class LevelEntityLoader
                     ostrichSand = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
                     continue;
                 }
+                // $03:C142. Other $30 selectors on this map have independent programs.
+                if (package.Game == Content.OriginalGame.X3 && package.Stage == 13 && type == 1 &&
+                    record.GetProperty("id").GetInt32() == 0x30 && record.GetProperty("subtype").GetInt32() == 4)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("logic_x3_corridor", engine, marker, out _));
+                    continue;
+                }
                 // $01:DCC7 uses the stage-object pool. This horizontal
                 // panel has a different program from $07 and $11 doors.
                 if (package.Game == Content.OriginalGame.X3 && package.Stage == 13 && type == 0 &&
