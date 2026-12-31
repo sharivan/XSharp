@@ -140,11 +140,22 @@ internal sealed class X3IntroPartner
                     BeginDialogue = true;
                     State = Phase.Talk;
                     timer = 60;
+                    frame = 8;
                 }
                 break;
             case Phase.Talk:
-                Pose = Speaking ? 99 : 0;
-                if (!messageOpen) State = Phase.Pause;
+                // $03:BAD1 advances $87 only while printing. The second
+                // cell may finish during a pause, but the first one waits.
+                if (!messageOpen)
+                {
+                    Pose = 0;
+                    State = Phase.Pause;
+                }
+                else if ((Speaking || Pose == 99) && --frame == 0)
+                {
+                    Pose = Pose == 0 ? 99 : 0;
+                    frame = 8;
+                }
                 break;
             case Phase.Pause:
                 if (--timer == 0)

@@ -1527,7 +1527,8 @@
                 // $04:BCA2. The fixed actor switches between the two
                 // Zero assemblies when the saber action begins and ends.
                 bool x = Game == "FlightX", slash = Game == "FlightSaber";
-                data.Write(rom, offset(x ? 0x0CA400 : slash ? 0x0CA460 : 0x0CB580), 32);
+                // The opening loads Zero and the blade together in OBJ rows 6 and 7.
+                data.Write(rom, offset(x ? 0x0CA400 : slash ? 0x0CB5A0 : 0x0CB580), 32);
                 int[] poses = slash ? new int[0] : x ? new[] { 0,25,27,35,36,39,40,41,46 }
                     : new[] { 0,1,2,24,25,26,27,39,40,41,42,43,60,61,62,63,64,65,66,99,100,101 };
                 for (int i = 0; i < poses.Length + (x ? 0 : 7); i++)
@@ -2159,7 +2160,7 @@
                 : Game == "IntroCarrier" ? "741A2742E7A998984B1AF300831FBA73F43879C946AA45576A1CA2BE2A1ECEAB"
                 : Game == "FlightX" ? "0A325DC6D01C206DCFF9454FE02202A1BC1147D34C59B9F329F6539F41655AB3"
                 : Game == "FlightZero" ? "E2D612E3D883321DAC1CA4A20266B8509EFC80177D6AF53DE261C67A876E9420"
-                : Game == "FlightSaber" ? "7B8A9D74A7D9893F6F92A245700501B93AB2E3A5430BD7003BFE4B76C41D37BB"
+                : Game == "FlightSaber" ? "F54CC585C0FC2C94A20DFDD4B41A072347DF441EB6E1A09CC08B319E73CC7BF1"
                 : Game == "Rex" ? "D8118A931D5CBF1EB7FDF01B2B3541EF3421DB82EBD1D88AE0E9327AFE0F4BAA"
                 : Game == "RexGate" ? "13313BF68A032E14C959656F573D074B0B8CEB9E3BE82541F3992C794A15C62A"
                 : Game == "RexPilot" ? "F555E92C6356161D898498572E3006BF6C3B11EEAE8F07E5BF308D72A669A6B9"

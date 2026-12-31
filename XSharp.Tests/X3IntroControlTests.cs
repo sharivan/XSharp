@@ -47,10 +47,9 @@ public sealed class X3IntroControlTests
         for (int turn = 0; turn <= 1824; turn++)
         {
             var zero = scene.Partner;
-            // The window is external to both movement routines. Supply
-            // the printing latch and mouth transitions of the CPU test.
-            zero.Speaking = turn is >= 1296 and < 1336 && ((turn - 1296) & 8) == 0 ||
-                turn is >= 1378 and < 1418 && ((turn - 1378) & 8) == 0;
+            // Inputs from $1F50/$1F51 on entry to $03:BAD1. The two
+            // single ticks during scrolling must not force an open mouth.
+            zero.Speaking = turn is >= 1289 and < 1333 or 1370 or >= 1372 and < 1414 or 1443;
             var frame = scene.Advance(origin, landed, turn < 1494, random, Floor);
             origin += frame.Motion;
             if (scene.State == X3IntroControl.Phase.Fall && Floor(origin.X.Floor(), origin.Y.Floor() + 17) is int floor)

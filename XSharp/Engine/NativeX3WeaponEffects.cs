@@ -87,7 +87,7 @@ public abstract partial class BaseEngine
         return true;
     }
 
-    internal void EmitX3WeaponImpact(Vector contact, int layer)
+    public void EmitX3WeaponImpact(Vector contact, int layer, bool afterCamera = false)
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
         if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
@@ -100,6 +100,7 @@ public abstract partial class BaseEngine
         }
         impact.Origin = contact.RoundToFloor();
         impact.Layer = layer;
+        impact.AfterCamera = afterCamera;
         impact.Spawn();
     }
 }

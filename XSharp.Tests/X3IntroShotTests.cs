@@ -9,6 +9,20 @@ namespace XSharp.Tests;
 
 public sealed class X3IntroShotTests
 {
+    // CGRAM rows 9, 14 and 15 during the opening slash on BSNES.
+    [Theory]
+    [InlineData("FlightX", "6173D5014B07BA08102D6B5A77DEEBB18A6939EC002E38F6336F1C03A2E82D15")]
+    [InlineData("FlightZero", "E143EA5CDED333194DF5D7C20E5C55AAC18ED19CBC3888F106DAE2711D34682C")]
+    [InlineData("FlightSaber", "671499E065773BEF97CC677A8CFF6D6974CFEC78B8A0C6CD66B00FC61B26647D")]
+    public void TheOpeningUsesTheDisplayedSpriteColors(string name, string row)
+    {
+        using var bank = typeof(X3IntroScene).Assembly.GetManifestResourceStream($"Objects/X3/{name}.bin");
+        Assert.NotNull(bank);
+        Span<byte> colors = stackalloc byte[32];
+        bank.ReadExactly(colors);
+        Assert.Equal(row, Convert.ToHexString(SHA256.HashData(colors)));
+    }
+
     [Fact]
     public void TheSaberClaimsTheCarrierBeforeTheConcurrentPelletIsTested()
     {

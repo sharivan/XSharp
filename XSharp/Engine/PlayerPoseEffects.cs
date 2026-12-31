@@ -22,7 +22,7 @@ public abstract partial class BaseEngine
         var body = sheet.GetFrame(frames.Base);
         if (frames.UseEquipment && RenderPlayerArmor(animation, target, body))
             return true;
-        animation.Render(target, body);
+        animation.Render(target, body, presentationPalette: frames.UseSheetPalette ? sheet.CurrentPalette : null);
         Render(frames.Arms, frames.ArmsSheet);
         Render(frames.Legs, frames.LegsSheet);
         Render(frames.Body, frames.BodySheet);

@@ -28,6 +28,47 @@ the ordinary camera action.
   The scene restores the saved random seed and gives control back at CP0.
   The next checkpoint belongs to ordinary gameplay.
 
+## Pilot, impacts and speech
+
+The private BSNESv115+ check begins at power-on and supplies only buttons.
+It compares updates 1720–2950, including the visible flight and the
+conversation on the ground. The normal and paused runs give the same
+1,231 video buffers, CPU visits and hashes of WRAM, VRAM, CGRAM, OAM
+and APURAM. WRAM completed on update n feeds the display on n+1.
+The player routine first runs on 1219. Numbers in the following table
+refer to completed updates in that run.
+
+| Update | Measurement |
+| --- | --- |
+| 1969 | X becomes visible. All nine assemblies point right with the hardware horizontal flip. The original OBJ group is authored facing left. |
+| 2098–2194 | Thirteen pellets make contact eight visits apart. The next weapon pass releases effect 09/01 at the saved overlap, starting at (2452, 366). Its three cells last 4, 2 and 1 updates. |
+| 2197–2221 | Zero's saber reads OBJ row 7. The two adjacent color rows begin at `$0C:B580` for Zero and `$0C:B5A0` for the blade. The earlier blade bank had used `$0C:A460`. The fourteenth pellet loses contact priority to the slash and creates no flash. |
+| 2414–2417 | The window requests its font. The transfer list at `$A4` still contains eight bytes on the next visit. The window then backs up the palette and begins opening. |
+| 2508–2834 | `$03:BAD1` advances group `$4A` script `$87` while `$1F50 = 1` and `$1F51 = 0`. On a pause the second cell finishes and the first cell retains its remaining delay. Each cell lasts eight advances. |
+
+`linux_x3_flight.py` gets the pilot's tile data from `$05:CE45` and
+the pivots and ordering from OAM. It checks transferred tiles against
+the retained VRAM samples every eighth update. On all visible updates
+486,487 opaque points match the displayed RGB values. The comparison
+excludes 22,898 points covered by earlier OBJ rectangles. The digest
+of the signed bounds and every index in all nine images also checks
+the packaged pilot frames. A separate test verifies the three CGRAM
+rows and the palette selection during the ride, shooting and landing.
+
+The live runs pulse advance twice every six visits while the window is
+active. They check the four changing pixels on Zero's face and eleven
+mouth openings. The CPU test and the packaged stage hold advance. They
+observe six openings and retain the original actor trace digest. These
+input schedules have different text durations.
+
+To reproduce, run `tools/parity/linux_x3_flight.py` in `normal` and
+`paused` mode with separate new folders outside Git, supplying `--rom`,
+`--cx4` and `--emulator`. Set `XSHARP_TEST_ROM_X3` to the same
+headerless USA image. For `compare`, pass the normal folder and
+`--paused` with the other folder. Set `XSHARP_TEST_X3_FLIGHT` to
+the private parent of `normal` and `paused` to enable the recording
+test in `test_linux_x3_flight.py`. Keep images and dumps private.
+
 ## Verification
 
 Run `python -m unittest test_x3_intro_flight test_x3_story_dialogue` in

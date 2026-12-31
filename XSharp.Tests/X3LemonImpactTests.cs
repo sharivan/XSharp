@@ -117,10 +117,20 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(119, 101), impact.Origin);
         Assert.True(effects.TryAllocate(2000, out var next));
         Assert.Equal(0x18B8, next.Address);
+        Assert.False(impact.UpdateAfterCamera);
+        impact.CreateResources();
         impact.NotifySpawn();
         impact.PostSpawn();
         Assert.Equal(new Vector(119.25, 101.5), impact.Origin);
-        impact.Kill();
+        // The ordinary pass also initializes a late effect without DoFrame.
+        for (int tick = 0; tick <= 7; tick++)
+        {
+            impact.PreThink();
+            if (tick != 0) impact.DoFrame();
+            impact.PostThink();
+            Assert.Equal(tick == 7, impact.MarkedToRemove);
+            if (tick < 7) Assert.Equal(tick, impact.CurrentAnimation.CurrentFrame);
+        }
         Assert.True(effects.TryAllocate(2001, out var reused));
         Assert.Equal(0x1898, reused.Address);
     }

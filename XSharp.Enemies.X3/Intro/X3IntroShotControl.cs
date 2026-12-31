@@ -18,6 +18,7 @@ internal sealed class X3IntroShotControl
     private bool hit;
     private int cell, remaining;
 
+    internal Vector? PendingImpact => pellet?.PendingLemonImpact;
     internal bool Saber => pellet == null;
     internal bool Alive { get; private set; } = true;
     internal int Routine => pellet?.OriginalState.Routine ?? (remaining == 0 ? 10 : hit ? 8 : 2);

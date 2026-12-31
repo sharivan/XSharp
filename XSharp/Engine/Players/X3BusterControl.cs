@@ -28,7 +28,7 @@ public sealed class X3BusterControl
     public bool CanDamage => Alive && canDamage;
     // $01:8968/$8B5C call $04:D757 before cleanup on both hit exits.
     // A lethal hit may still be replaced by a later receiver in the same pass.
-    internal Vector? PendingLemonImpact => Alive && id is (0 or 6) && routine is (6 or 8) ? impact : null;
+    public Vector? PendingLemonImpact => Alive && id is (0 or 6) && routine is (6 or 8) ? impact : null;
     // An out-of-range shot keeps its last flight script while its slot
     // awaits disposal. Impact and deflection scripts have their own last cell.
     public bool DrawRequested => Alive && animationInitialized &&

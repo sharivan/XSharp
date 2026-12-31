@@ -83,7 +83,12 @@ internal sealed class X3IntroShot : Sprite
         }
         // InitializeLateSpawns publishes the first cell on creation.
         // This first controller visit belongs to the following update.
+        // The previous receiver saved the overlap before the carrier moved.
+        // $01:8968 consumes it on the next weapon pass, even in the opening.
+        var impact = shot.PendingImpact;
         shot.Advance(scene.Partner, scene.CameraX, scene.CameraY);
+        if (impact is Vector contact)
+            Engine.EmitX3WeaponImpact(contact, Layer, UpdateAfterCamera);
         if (!shot.Alive)
         {
             Kill();

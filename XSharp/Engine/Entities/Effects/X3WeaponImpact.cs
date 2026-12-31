@@ -10,7 +10,9 @@ public sealed class X3WeaponImpact : SpriteEffect
     [Precache] internal new static void Precache() => Engine.PrecacheX3WeaponEffects();
 
     public SnesObjectSlot NativeSlot { get; set; }
+    internal bool AfterCamera { get; set; }
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => AfterCamera;
 
     protected override void OnCreate()
     {
@@ -26,10 +28,17 @@ public sealed class X3WeaponImpact : SpriteEffect
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
     }
 
+    protected override void OnPostRender()
+    {
+        // A late spawn already carries the first visible tick. Count it
+        // once before advancing the 4/2/1 sequence on subsequent updates.
+        if (FrameCounter != 0) base.OnPostRender();
+    }
+
     protected override void OnAnimationEnd(Animation animation)
     {
         base.OnAnimationEnd(animation);
-        KillOnNextFrame();
+        Kill();
     }
 
     protected override void OnDeath()

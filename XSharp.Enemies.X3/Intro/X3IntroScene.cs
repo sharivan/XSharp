@@ -3,6 +3,7 @@ using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
@@ -26,7 +27,8 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
     internal static void Prepare()
     {
         var fallback = typeof(X3IntroScene).Assembly;
-        Engine.PrecacheObjectBank("Objects/X3/FlightX.bin", [Pilot], 0, PlayerPoses.Length, 0, 64, 64, 1, 96, fallback);
+        Engine.PrecacheObjectBank("Objects/X3/FlightX.bin", [Pilot], 0, PlayerPoses.Length, 0, 64, 64, 1, 96,
+            fallback, mirrorHorizontally: true);
         var message = Engine.PrecacheObjectBank("Objects/X3/FlightZero.bin", [X3IntroActor.PartnerSheet],
             0, X3IntroActor.PartnerPoses.Length + 7, 119, 64, 64, 1, 96, fallback);
         Engine.PrecacheObjectBank("Objects/X3/IntroPlanes.bin", [X3IntroActor.PlaneSheet], 98, 12, 0, 0, 128, 1, 256, fallback);
@@ -34,7 +36,11 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
             232, 24, 0, 0, 128, 2, 256, fallback);
         Engine.PrecacheObjectBank("Objects/X3/FlightSaber.bin", [X3IntroShot.SaberSheet], 0, 7, 0, 96, 96, 1, 128, fallback);
         Programs.AddOrUpdate(Engine, message);
-        if (message.Length != 0) Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
+        if (message.Length != 0)
+        {
+            Engine.PrecacheEntityAssets<X3WeaponImpact>();
+            Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
+        }
     }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
@@ -103,6 +109,7 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
         if (flight is not { State: X3IntroControl.Phase.Arriving }) return false;
         priorInvincibility = player.Invincible;
         priorVisibility = player.Visible;
+        player.Direction = Direction.RIGHT;
         player.Invincible = true;
         player.Visible = false;
         return controlling = true;
@@ -123,7 +130,10 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
         var before = scene.State;
         var dialogue = window?.Target;
         var signals = dialogue?.DialogueSignals ?? default;
-        scene.Partner.Speaking = signals.Mouth != 0;
+        // $1818 requests the font on creation. Its next visit is still
+        // waiting on that transfer before the window can save the palette.
+        if (dialogue != null) dialogue.ResourceBusy = scene.Partner.BeginDialogue;
+        scene.Partner.Speaking = signals.Visible && signals.Mouth == 0;
         var frame = scene.Advance(player.Origin, player.Landed, signals.Printing ||
             dialogue is { Spawning: true }, Engine.RNG, Floor);
         player.Visible = scene.Visible;
@@ -170,6 +180,7 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
     {
         if (!controlling || player != Engine.Player || flight is not { Visible: true }) return null;
         int index = Array.IndexOf(PlayerPoses, flight.Pose);
-        return index >= 0 && Engine.GetSpriteSheetByName(Pilot) != null ? new(Pilot, index) : null;
+        return index >= 0 && Engine.GetSpriteSheetByName(Pilot) != null
+            ? new(Pilot, index) { UseSheetPalette = true } : null;
     }
 }
