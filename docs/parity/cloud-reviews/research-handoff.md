@@ -169,6 +169,21 @@ repete as 442 posições verticais do jogador e da câmera. A cor diverge
 em 429 visitas. A mesma rota mede a ordem de Zero e Sigma e a ausência
 das oito explosões inferiores.
 
+### Pausa da pesquisa em 31 de dezembro
+
+O [último retorno à equipe](engine-replies.md) registra o ponto de
+retomada. No X1, conferir [o dano de Wolf Sigma](b353-wolf-damage.md)
+na entrada real da luta. No X2, conferir [o custo do alarme](b227-alarm-render.md)
+no dispositivo de destino e a [fila de respostas de Zero](b408-zero-receiver-host.md).
+Para Gator, conferir a transferência de paleta em cada interrupção
+antes de comparar as durações na tela.
+
+Ainda faltam as duas execuções completas de pausa nas oito salas e
+a verificação das cores animadas da água no ponto 1 de Bubble Crab.
+No X3, a equivalência de uma gravação completa continua em aberto.
+Os ensaios de fragmentos, custo do jogador e Neons abrangem
+somente as janelas indicadas nas fichas.
+
 São dez novos IDs além dos 430 históricos. As linhas e os rótulos do registro
 permanecem iguais desde a atualização de 15 resultados. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
 colocaram o link antes do resultado. Os rótulos não medem compreensão

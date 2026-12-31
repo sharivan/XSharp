@@ -176,6 +176,28 @@ Collapsing adjacent duplicate triples yields the same {runs} runs as
 the independent 521-sample clock. This comparison preserves order
 and does not establish equal display durations.
 
+## Palette transfer timing
+
+The [interrupt gate](../native-code/x2/x2-interrupts.md) at $7E:2303
+(ROM $08:8303, offset $040303) combines $09CE with $09D0 in A8. If
+either byte is set, the transfer calls are skipped. Otherwise the
+[upload helper](../native-code/x2/x2-service-7e2043.md) checks $A1
+at $7E:2079 with A8 and X16. The full path selects $0300, length
+$0200, and writes one to $420B at $7E:2093. Check CGRAM at the common
+tail $7E:232B and the next recorded display.
+
+A separate replay reproduces all four memory and event logs. Across
+844 adjacent display pairs, 169 full requests reach the DMA start
+and 130 change the three sampled entries. The delay from the first
+changed low WRAM sample to the changed CGRAM sample is one display
+five times, two displays 112 times and three displays 13 times.
+At 2758 and 2759 the pending byte is $FF. The full request is
+already set on the second skipped pass. The 2760 interrupt submits
+the transfer, producing the first white triple on display 2761.
+The 2762 interrupt accepts restoration immediately. In all 845
+images the BG3 control changes at least one pixel. There are
+2,157,795 differences in total, counting ambiguous colors once.
+
 ## Reproduction
 
 From `tools/parity` run `python -B native_x2_gator_flash.py --write`
@@ -183,6 +205,11 @@ to regenerate this note and `python -B -m unittest test_x2_gator_flash`
 to check it. Set `XSHARP_TEST_ROM_X2` for the two CPU walks and
 `XSHARP_TEST_B404_BUILD` to the pinned Release output of XSharp.Tests
 for the compiled draw test. Keep private captures outside both projects.
+For the [Linux replay](../../../tools/parity/linux_x2_gator_flash.py),
+run `python -B linux_x2_gator_flash.py PRIVATE --emulator EMU --rom ROM --cx4 CX4`
+with a new directory outside Git, the Linux EmuHawk executable
+and private inputs. Recheck that directory with the same command
+and no options, or set `XSHARP_TEST_B404_RUN` for the tests.
 The oil experiment is specific to X2.
 """
 

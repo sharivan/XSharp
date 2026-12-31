@@ -32,6 +32,11 @@ to the next load request. Compare the [shaft palette task](b275-sigma-descent.md
 with the [compiled descent](b275-sigma-descent-host.md) separately
 from camera position.
 
+The December 31 pause is recorded in [engine replies](engine-replies.md).
+For the last comparisons see [Wolf Sigma damage](b353-wolf-damage.md),
+[alarm transfers](b227-alarm-render.md), [Gator publication](b404-gator-flash.md)
+and the [Zero receiver in the compiled build](b408-zero-receiver-host.md).
+
 The [59 additional contact rectangles](../native-contact-followup/README.md)
 span all three games. For X2, keep the record type when resolving
 the [first fragment reads](../native-x2-fragment-reads/README.md).

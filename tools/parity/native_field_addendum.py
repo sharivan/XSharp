@@ -46,6 +46,8 @@ TRIAGE = {
              "Determine the display writes during the fall and their restoration at the lower arena. Keep B409 separate."),
 }
 STUDIES = {
+    "B227": ("Alarm draw traffic", "b227-alarm-render.md",
+             "Measure the three transfer pairs on the target Direct3D 9 device. Keep the no-contact control."),
     "B275": ("Shaft palette and host", "b275-sigma-descent-host.md",
              "Track the five palette steps. The 442 player and camera Y pairs match while 429 color samples differ."),
     "B402": ("Contact and opaque rows", "b402-stag-floor.md",
@@ -64,8 +66,8 @@ STUDIES = {
              "The host reloads stage 12 checkpoint 1. Check the campaign target alongside the short exit at visit 65."),
     "B407": ("Projection order", "b407-zero-sigma-order.md",
              "Compare the first speech at the 130 common opaque points. The second speech lacks overlap."),
-    "B408": ("Hit command", "b408-zero-receiver.md",
-             "Compare the command for a surviving hit and the zero-value recovery case. Keep lethal and reflected hits separate."),
+    "B408": ("Compiled impact request", "b408-zero-receiver-host.md",
+             "Check the numeric request on nine differing contacts. Both reflections and all 114 response bytes agree."),
     "B409": ("Burst groups", "b409-zero-floor-bursts.md",
              "Measure eight lower and four upper bursts. With the prior-change flag keep the eight lower bursts and tremor."),
 }

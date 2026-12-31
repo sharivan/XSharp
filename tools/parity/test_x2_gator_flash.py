@@ -43,6 +43,26 @@ class Palette(unittest.TestCase):
         import managed_x2_gator_flash as managed
         study.compare(managed.run(os.environ["XSHARP_TEST_B404_BUILD"]))
 
+    def test_plane_bounds_and_equal_colors(self):
+        import linux_x2_gator_flash as live
+        rgb = bytearray(256 * 224 * 3)
+        hidden = bytes(rgb)
+        rgb[(176*256 + 16)*3] = 8
+        self.assertEqual(live.affected(rgb, hidden, (1, 2, 1)), {(1, 3): 1})
+        with self.assertRaises(ValueError):
+            live.affected(rgb, hidden, (2, 3, 4))
+        rgb[(176*256 + 15)*3] = 8
+        with self.assertRaises(ValueError):
+            live.affected(rgb, hidden, (1, 2, 3))
+        with self.assertRaises(ValueError):
+            live.script(live.Path("unsafe]]"), "paused")
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_B404_RUN"), "Requires private BSNESv115+ capture")
+    def test_private_capture(self):
+        import linux_x2_gator_flash as live
+        result = live.verify(live.Path(os.environ["XSHARP_TEST_B404_RUN"]))
+        self.assertEqual((result["changes"], result["displays"], result["pixels"]), (130, 845, 2157795))
+
     def test_document(self):
         self.assertEqual(study.DEST.read_text(encoding="utf-8"), study.render())
 

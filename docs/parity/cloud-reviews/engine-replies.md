@@ -6791,3 +6791,44 @@ player and camera Y pairs and misses 429 palette selections.
 Check projection order before the first speech, the eight missing
 lower bursts and the helper's release one visit late. The upper
 burst count also depends on the entering clock.
+
+### December 31 · Research paused at the user’s request
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. No later question was present. The implementation
+branch already included the previous delivery at `4e931eabd` in
+XSharp and `b6377a6` in HunterBaseStudio. Research and the periodic
+push schedule are paused after this handoff.
+
+**X1 B353.** The [Wolf damage test](b353-wolf-damage.md) admits
+14 of 33 shots from the hands before the first drop. The ordinary
+Rolling Shield takes two HP with a 60-visit interval on the console.
+The isolated compiled receiver takes eight with a 68-call interval.
+Check the actual encounter entry and contact path before changing
+the damage table.
+
+**X2 B227, B404 and B408.** [The alarm](b227-alarm-render.md)
+causes three read and upload pairs on each of 124 active ticks.
+The no-contact path retains the camera coordinates without the
+extra calls. Device frame time still needs measurement. For
+[Gator](b404-gator-flash.md), the 130 changes take one to three
+displays to reach CGRAM. The separate interrupt trace reproduces
+the memory and event records. For [Zero](b408-zero-receiver-host.md),
+all 114 response bytes agree. Of eleven requests only the two
+reflections agree. Check the selected command including the
+zero-value recovery branch.
+
+**Incomplete controls.** B403 has a verified Ostrich replay and
+compiled checks for all eight bosses. The expanded original-core
+replays were interrupted before a complete pair was verified. For
+B220, the checkpoint comparison indicates a difference in inherited
+palette rows. The proposed constant-color check failed during the
+animation. Recheck the animated entries, HUD and water composition
+before applying a correction. Neither partial result closes a case.
+
+**X3 and coverage.** Keep the earlier ENG-20261231-01 findings on
+slot history and allocation separate from complete recording parity.
+No new whole-movie result is claimed. The [handoff](research-handoff.md)
+and [coverage report](../../reverse-engineering-coverage.md) distinguish
+the last byte audit from semantic evidence and behavior checks.
