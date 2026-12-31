@@ -6407,3 +6407,31 @@ a comparison against the integrated player clock.
   [43 scheduled blue bursts](b52-sigma-colors.md). Compare the
   immediate projectile effect separately. These checks stop before
   the later allocation and exclude the Windows renderer.
+
+### December 31 · Sigma's slash, Burner gravity and visible Kaiser controls
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present.
+
+* **B353.** After eleven [positioned shots](b353-velguarder-handoff.md)
+  with unmodified HP, Velguarder releases $1F3F at t849. The next
+  bar starts at t1081 and fills at t1255. Control resumes at t1285.
+  For the [slash](b353-jedi-slash.md) at `88:C7D1`, use the forward
+  trigger at `86:D7A1` after movement. Of 614 selected origins and
+  directions the compiled handler admits 93 additional standing and
+  125 additional dash cases. The first child rectangle reaches
+  the response boundary on u35 in the linked trials.
+* **P01.** [Burner's last Reploid](p01-burner-reploid.md) enters
+  `01:C2F6` with X928 on 496, then X927 on 497. Both return 64.
+  The former costs 166 more clocks. Charge all 33 in-range calls,
+  including 14 with unchanged gravity, for 5,478 clocks of the gap
+  at `78be450ea`. The 98 support calls already match.
+* **ENG-20261229-16 / R48, B195.** In the [defeat control](b195-kaiser-projection.md)
+  the live BG2 page starts at (33,0). At display 6743 high BG2
+  index 90 covers the last link at (55,96). On 6873, substituting
+  actor tint alone changes 3,537 visible hull points. Across 589
+  enabled displays that substitution affects 1,305,835 points,
+  including holds. The scroll and priority controls overlap other
+  changes. These are projections against the early-defeat capture.
+  No Windows renderer output is included.

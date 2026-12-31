@@ -494,6 +494,12 @@ estados iniciais delimitados.
   o primeiro tiro em t362. Inverter os slots ou atrasar a confirmação
   em uma visita desloca a primeira colisão para t364. Os seletores
   00–03, já ativos, causam 1, 2, 3 e 3 pontos de dano.
+- **B353.** Na [derrota de Velguarder](b353-velguarder-handoff.md),
+  separar a liberação de $1F3F em t849, a troca de barra em t1081 e
+  a volta do controle em t1285. No [golpe de Sigma](b353-jedi-slash.md),
+  medir o alcance após o movimento. Com X 24 pixels à frente e 29
+  abaixo de Sigma, o dash impede o disparo. O código compilado
+  inicia o golpe nessa posição. Testar o filho $2C à parte em u35.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -713,6 +719,11 @@ estados iniciais delimitados.
   nessas visitas. O corpo deixa de aparecer em 503 e ainda usa a
   rotina 06 até 505. O cristal libera o corpo antes da varredura em
   506. Conferir o custo dos atores separadamente dos disparos.
+- **P01, Burner.** No [Reploid](p01-burner-reploid.md), usar o X
+  anterior à oscilação em 01:C2F6. Em 496 a entrada é 928 e o custo
+  é 452. Em 497 a entrada é 927 e o custo cai para 286. A gravidade
+  fica em 64 nas duas chamadas. A diferença acumulada com a arma
+  retirada é de 5.478 ciclos do relógio mestre em 33 chamadas.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -819,6 +830,11 @@ estados iniciais delimitados.
   os 43 pedidos de explosão por forma com a paleta azul. Separar o
   impacto imediato do projétil e a paleta vermelha comum. Ainda falta
   comparar a composição da engine no Windows.
+- **B195.** No [controle de derrota](b195-kaiser-projection.md),
+  conferir a prioridade do último elo em (55,96) na tela 6743.
+  Em 6873, aplicar a cor do ator aos índices originais altera
+  todos os 3.537 pontos visíveis do casco. As diferenças de câmera,
+  prioridade e paleta podem coincidir no mesmo ponto.
 - **B195.** O [míssil redirecionado](b195-kaiser-redirect.md)
   mira X no contato com o terreno em t134 e mata X em t149. A peça
   2 reflete o tiro do jogador em t137. A última transferência do

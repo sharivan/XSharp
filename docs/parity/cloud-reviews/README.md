@@ -157,6 +157,9 @@ comparisons with the managed implementation.
   bosses start the damage subtraction at one HP in this control.
   [The 43 scheduled bursts per form](b52-sigma-colors.md) use a
   different palette from the immediate projectile impact.
+- **B195, X3.** Use [the four display controls](b195-kaiser-projection.md)
+  to distinguish the scroll, last link, resource input and tint
+  across the 589 enabled displays in the defeat control.
 - **B194 and B195, X3.** Compare [secondary scroll](b194-doppler-background.md)
   and [visible source rows](b194-doppler-opacity.md) separately.
   For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
@@ -236,6 +239,10 @@ comparisons with the managed implementation.
 - **B353, X1.** [Velguarder's first bar](b353-velguarder-opening.md)
   belongs to the child while Sigma waits. Check the slot order and
   the message acknowledgement before the first hit at t362 or t364.
+- **B353, X1.** Follow [the second descent](b353-velguarder-handoff.md)
+  from eleven controlled hits to the first player update. Compare
+  the [slash trigger](b353-jedi-slash.md) against each target
+  rectangle before testing the four child contacts.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
@@ -274,6 +281,9 @@ comparisons with the managed implementation.
 - **P01, X2.** The [Disk Boy shield](p01-burner-guard.md) needs two
   visits to leave after capture. The hidden body keeps its slot
   through 505.
+- **P01, X2.** In [Burner](p01-burner-reploid.md), sample X
+  before the hanging body moves. Include the neutral returns from
+  the field and account for the support's 98 calls separately.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
