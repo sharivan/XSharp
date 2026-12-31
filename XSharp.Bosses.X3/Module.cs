@@ -75,6 +75,13 @@ public sealed class X3BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage != 10) return null;
             return engine.CreateBoss<Godkarmachine>(origin)?.Target;
         }, typeof(Godkarmachine));
+        registry.Register(OriginalGame.X3, MaohControl.EventId, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage != 0) return null;
+            var body = engine.CreateBoss<Maoh>(origin)?.Target;
+            if (engine.UseOriginalObjectSlots) body?.Place(respawnable: false);
+            return body;
+        }, typeof(Maoh));
         registry.Register(OriginalGame.X3, PressDisposerControl.Event, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage != 10) return null;

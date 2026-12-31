@@ -3,5 +3,6 @@
   <ItemGroup>
     <StageEffectGame Include="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerVirus;DopplerRise;DopplerHatch;DopplerCorridor;DopplerRescue;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" />
     <StageEffectGame Include="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky" />
+    <StageEffectGame Include="Maoh" />
   </ItemGroup>
 </Project>

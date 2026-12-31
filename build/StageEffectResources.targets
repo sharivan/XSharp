@@ -526,6 +526,25 @@
                 }
                 data.Write(rom, offset(pointer(0x3F8000 + group * 3)), rider ? 0x11B : 0xBB);
             }
+            else if (Game == "Maoh")
+            {
+                // Stage 00 transfer 6. $06:F730 indexes the compressed
+                // page, with the decompressed size after its pointer.
+                int entry = 0x06F730 + 5 * 0x48 + 2;
+                if (word(entry + 3) != 201 * 32)
+                    throw new InvalidDataException("Unexpected Maoh object page.");
+                data.Write(rom, offset(0x0CE908), 32);
+                var tiles = new byte[201 * 32];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int poses = pointer(0x0D8000 + 3 * 0x45);
+                for (int i = 0; i < 19; i++)
+                {
+                    int at = offset(pointer(poses + 3 * i));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + 3 * 0x45)), 0x89);
+            }
             else if (Game == "DopplerSigma" || Game == "DopplerKaiser")
             {
                 // Both programs use the same placement. Its first form
@@ -2307,6 +2326,7 @@
                 : Game == "X2VirusColors" ? "3FB2A313B5D514A1F5859DB92626D6ED3A894A7A344154E43BDB1971DB38A516"
                 : Game == "ChopRegisterGeometry" ? "EDC0A443493D3DFE49B9269ECE5B2112A85668231D6FDFE3BE445504BB3157E2"
                 : Game == "PressFlood" ? "F12FC372AC05DCD071F8034992679770940ABD651796086A2F1D28CBF0D3BB93"
+                : Game == "Maoh" ? "A048B35E4B6E1164A15B73D23896CBBBE52223162A056AB8029D97880AA0CAD2"
                 : Game == "PressDisposer" ? "6F3422B2E700A24C0F8FC458499EC8C77E113DE68DA52194A27B8F3D70AC19B3"
                 : Game == "VileFloor" ? "F55A4A4DB8D259993701704A23A3FEFC6700189E7D16A249BE691CBF267A5282"
                 : Game == "VileCountdown" ? "61B914BC826BC6B78575B5F9CDA80E2042F649947958B78ABC8D07925E5352FA"
@@ -2332,6 +2352,7 @@
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
     <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerVirus;DopplerRise;DopplerHatch;DopplerCorridor;DopplerRescue;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
+    <StageEffectGame Update="Maoh" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="Maoh" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
