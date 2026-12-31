@@ -5955,8 +5955,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
-    // Native pause admission runs before the stage simulation. Keep this aligned with gameplay control gates.
-    internal bool CanEnterNativePauseMenu => Alive && !InputLocked && !Freezed && !Dying && !spawning &&
+    // X2 $00:9F3E checks Start on short-room arrival and through $0A46.
+    // Keep unrelated scene and encounter holds independent of the boss.
+    private bool X2RematchAllowsPause => Engine.InX2RematchRoom && Health > 0 && !NoClip && !IsCaptured &&
+        !EncounterHeld && sceneInputOwner?.Target is not { Alive: true, MarkedToRemove: false } &&
+        (!inputLocked || Engine.BossIntroducing && Engine.Boss is IX2RematchBoss rematch &&
+            Engine.IsX2RematchRoom(rematch.RematchCheckpoint) &&
+            Engine.Boss is IPlayerControlSource source && source.ControlsPlayer(this));
+
+    internal bool CanEnterNativePauseMenu => Alive && ((!InputLocked && !spawning) || X2RematchAllowsPause) && !Freezed && !Dying &&
         !teleporting && !VictoryPosing && !CrossingBossDoor && !ScriptedWalking && !CaptureBlocksPause;
 
     private FixedSingle EffectiveLadderSpeed => Engine.GetArmoredLadderSpeed(Physics.LadderSpeed);

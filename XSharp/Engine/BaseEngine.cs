@@ -2576,7 +2576,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (AdvancePausedLayouts(keys))
             return false;
 
-        if (TryOpenNativePauseFromInput(keys))
+        // $00:E52E samples the edge before the rematch. $00:9F3E tests
+        // admission after the actor pass, including its final camera work.
+        bool rematch = keys.HasFlag(Keys.START) && InX2RematchRoom &&
+            PauseMenu?.SourceGame == XSharp.Engine.Content.OriginalGame.X2;
+        var startPlayer = rematch && Player is { } candidate && !candidate.Keys.HasFlag(Keys.START)
+            ? candidate : null;
+        if (!rematch && TryOpenNativePauseFromInput(keys))
         {
             AdvanceHUDLayouts(keys);
             return false;
@@ -2722,7 +2728,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
             }
         }
-        return FinishGameplayUpdate();
+        bool completed = FinishGameplayUpdate();
+        if (completed && startPlayer != null && startPlayer == Player && InX2RematchRoom &&
+            keys.HasFlag(Keys.START) && !loadingLevel && !Freezing && !paused && startPlayer.CanEnterNativePauseMenu)
+            PauseGame();
+        return completed;
     }
 
     private bool FinishGameplayUpdate()

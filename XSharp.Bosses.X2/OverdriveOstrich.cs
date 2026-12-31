@@ -125,7 +125,9 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
             // $08:E722 reads the previous contact. During the rocket
             // fall X first touches down in $1E/02, then stands in $1E/04.
             if (!player.Landed || player.Falling || player.NoClip || player.InputLocked || player.PlayerSpawning ||
-                player.CrossingBossDoor || !TryBeginPlacedEncounter(Rematch))
+                // $08:E72A skips the idle-action check only in stage $07.
+                // In the rematch a grounded beam can still be in $22/04.
+                player.CrossingBossDoor || Rematch && !player.Standing || !TryBeginPlacedEncounter(Rematch))
                 return;
         }
 

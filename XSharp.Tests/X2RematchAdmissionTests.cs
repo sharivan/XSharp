@@ -42,11 +42,25 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(player.Landed);
         Assert.False(boss.ControlsDoorIntroduction);
         Assert.Null(engine.Boss);
+        if (boss is OverdriveOstrich)
+        {
+            // A previous floor contact while walking still has +$02 != 0.
+            VisitRematchActor(boss);
+            Assert.Null(engine.Boss);
+            Assert.False(player.InputLocked);
+            player.SetStandState();
+        }
         VisitRematchActor(boss);
         Assert.Same(boss, engine.Boss);
         if (boss is MorphMoth)
             Assert.Equal(new Box(1024, 1280, 256, 224), engine.CameraConstraintsBox);
         Assert.True(engine.BossBattle);
+        Assert.True(player.CanEnterNativePauseMenu);
+        player.BeginEncounterHold(boss);
+        Assert.True(player.EncounterHeld);
+        Assert.False(player.CanEnterNativePauseMenu);
+        player.EndEncounterHold(boss);
+        Assert.True(player.CanEnterNativePauseMenu);
         Assert.Equal(point, engine.CurrentCheckpoint!.Point);
         Assert.Equal(0, engine.X2RematchMask);
         Assert.Null(Get<IRoomTransferSource>("pendingTransport"));

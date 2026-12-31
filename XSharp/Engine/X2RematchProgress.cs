@@ -70,6 +70,9 @@ public abstract partial class BaseEngine
         marker.Place(respawnable: false);
     }
 
+    internal bool InX2RematchRoom => CurrentGame == OriginalGame.X2 && CurrentStage == 12 &&
+        CurrentCheckpoint is { Point: >= 2 and <= 9 } room && IsX2RematchRoom((byte)room.Point);
+
     public bool IsX2RematchRoom(byte point) =>
         CurrentGame == OriginalGame.X2 && CurrentStage == 12 && point is >= 2 and <= 9 &&
         CurrentCheckpoint?.Point == point && (X2RematchMask & X2RematchPad.Mask(point)) == 0;
