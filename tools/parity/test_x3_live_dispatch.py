@@ -313,6 +313,112 @@ class LiveFrostDispatch(unittest.TestCase):
         self.assertEqual(0, word(after, 0))
         self.assertNotIn("Ticks", retire)
 
+    def test_commander_and_rotor_use_opposite_sides_of_the_same_projectile_pass(self):
+        for n, occupied, allocated, rotor in (
+            (264, 0, 1, None), (273, 1, 6, 2), (297, 7, 24, 2), (378, 5, 10, 2),
+            (395, 5, 10, 4), (712, 0, 1, None), (721, 1, 6, 2),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                body, = sweep["Commanders"]["Calls"]
+                self.assertEqual((0x0D98, occupied, allocated, rotor),
+                                 (body["Page"], body["Occupied"], body["Allocated"], body["Rotor"]))
+                self.assertEqual(0x1318, word(b64decode(body["After"]), 60))
+                if rotor is not None:
+                    blade = sweep["Rotor"]["Calls"][0]
+                    self.assertEqual((0x1318, 2, rotor), (blade["Page"], blade["Owner"], b64decode(blade["After"])[1]))
+                else:
+                    self.assertNotIn("Rotor", sweep)
+        for family in ("Rotor", "Commanders"):
+            retired, = self.sweep(396)[family]["Calls"]
+            self.assertEqual((4, 0), (b64decode(retired["Before"])[1], b64decode(retired["After"])[0]))
+
+    def test_held_actor_calls_switch_pools_on_the_two_edges(self):
+        for n, rotor, body in ((349, True, False), (350, False, False), (357, False, False), (358, False, True)):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                self.assertEqual((rotor, body), ("Rotor" in sweep, "Commanders" in sweep))
+                self.assertEqual([0x01D6BD], sweep["HealthItems"]["DirectEntries"])
+                if rotor:
+                    self.assertEqual([0x04EB26], sweep["Rotor"]["DirectEntries"])
+                if body:
+                    self.assertEqual([0x07995D], sweep["Commanders"]["DirectEntries"])
+
+    def test_item_keeps_last_contact_through_the_settling_visit_and_reuse(self):
+        for n, phase, mode, fraction, support, vy in (
+            (307, 2, 1, 237, 0, 0), (324, 2, 1, 204, 4, -935), (325, 4, 0, 170, 4, -990),
+            (326, 4, 1, 170, 4, -990), (359, 0, 0, 170, 4, -990), (722, 0, 0, 170, 4, -990),
+            (723, 0, 1, 170, 4, 757), (733, 0, 1, 233, 0, 207),
+        ):
+            with self.subTest(sample=n):
+                item, = self.sweep(n)["HealthItems"]["Calls"]
+                after = b64decode(item["After"])
+                self.assertEqual((0x1518, phase, mode, fraction, support, vy & 0xFFFF),
+                                 (item["Page"], after[2], after[3], after[7], after[43], word(after, 28)))
+
+    def test_recovery_requests_bracket_the_two_health_writes(self):
+        for n, hp, after, saved, request in (
+            (349, 19, 19, 8, 0x98), (353, 19, 20, 20, 0), (357, 20, 21, 20, 0),
+            (358, 21, 21, 20, 0x94), (359, 21, 21, 20, 0),
+        ):
+            with self.subTest(sample=n):
+                item, = self.sweep(n)["HealthItems"]["Calls"]
+                self.assertEqual((hp, after, saved, request),
+                                 (item["Meters"]["Health"], item["Health"], item["Meters"]["SavedAction"],
+                                  item["Request"]))
+
+    def test_explosion_retires_after_the_terminal_tick_but_before_submission(self):
+        for n, setup, active, tick, draw in (
+            (291, 0, 1, False, True), (313, 1, 0, True, False),
+            (721, 0, 1, False, True), (733, 1, 1, True, True),
+        ):
+            with self.subTest(sample=n):
+                blade, burst = self.sweep(n)["Rotor"]["Calls"]
+                self.assertEqual((0x1318, 0x1958, setup, active, tick, draw),
+                                 (blade["Page"], burst["Page"], b64decode(burst["Before"])[1],
+                                  b64decode(burst["After"])[0], "Ticks" in burst, "Window" in burst))
+
+    def test_crab_hit_queues_the_shield_burst_after_its_normal_return(self):
+        for n, timer in ((290, 4), (720, 5)):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                first = sweep["Shields"]["Calls"][0]
+                self.assertEqual((0x10D8, 2), (first["Page"], b64decode(first["After"])[1]))
+                self.assertIn((0x0D58, 0x10D8),
+                              [(c["Before"]["Page"], c["Slot"]) for c in sweep["Collisions"]["Scans"]])
+                self.assertEqual(6, self.scene.sample(n)[0x10D9])
+                following = self.sweep(n + 1)["Shields"]["Calls"][0]
+                before, after = b64decode(following["Before"]), b64decode(following["After"])
+                self.assertEqual((6, 2, 2, 4, 8, timer, 2),
+                                 (before[1], before[2], after[1], after[2], after[48], after[58], after[59]))
+                self.assertEqual(dict(Occupied=3, Count=0, Next=63, Total=4), following["Burst"])
+
+    def test_shield_landing_growth_and_offscreen_exit_use_distinct_flags(self):
+        for n, phase, following, timer, flags, live in (
+            (342, 4, 6, 4, 0, 2), (363, 6, 8, 4, 0, 2),
+            (417, 8, 10, 240, 128, 2), (502, 10, 10, 155, 128, 10),
+        ):
+            with self.subTest(sample=n):
+                call, = self.sweep(n)["Shields"]["Calls"]
+                before, after = b64decode(call["Before"]), b64decode(call["After"])
+                self.assertEqual((phase, following, 4, timer, flags, live),
+                                 (before[2], after[2], after[43], after[58], after[55], after[1]))
+                self.assertEqual(flags, after[15])
+
+    def test_second_shield_switches_from_windup_to_flight_in_its_own_slot(self):
+        for n in (644, 653, 654, 733):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                calls = sweep["Shields"]["Calls"]
+                self.assertEqual(int(n < 654), sweep["Shields"]["Skipped"])
+                self.assertEqual(0x10D8, calls[0]["Page"])
+                if n < 654:
+                    self.assertEqual(0x1118, sweep["Windups"]["Calls"][0]["Page"])
+                else:
+                    self.assertEqual(0x1118, calls[1]["Page"])
+                    self.assertEqual((0, 1) if n == 654 else (7, 0),
+                                     (b64decode(calls[1]["Before"])[58], b64decode(calls[1]["After"])[58]))
+
 
 if __name__ == "__main__":
     unittest.main()
