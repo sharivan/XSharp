@@ -84,6 +84,7 @@ internal sealed class X2AirborneBurnerTask
                 // more scan but do not draw it or perform another hit.
                 retiring = true;
                 HandlerMasterCycles = 9566 + 42;
+                queue.Video?.StageBuster();
                 queue.RequestPalette();
                 queue.RestoreWeaponPage();
                 Carrier = Carrier!.Value with
@@ -102,6 +103,10 @@ internal sealed class X2AirborneBurnerTask
                 HandlerMasterCycles += 574 + (loop ? 108 : 0);
                 HandlerMasterCycles += (aura.PalettePhase == 0 ? 5296 : 5372) - 140;
                 HandlerMasterCycles += 3044 - 230;
+                if (aura.PalettePhase == 0)
+                    queue.Video?.StageBuster();
+                else
+                    queue.Video?.StageProgram((ushort)(2 * (0x13 + aura.PalettePhase)), 0x10);
                 queue.RequestPalette();
             }
         }

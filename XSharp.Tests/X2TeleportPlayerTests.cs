@@ -31,7 +31,7 @@ public sealed partial class X2TeleportPlayerTests
         var inputs = Bk2MovieFile.Read(path);
         using var movie = ZipFile.OpenRead(path);
         var start = BizHawkStart.TryRead("BSNESv115+", "637079014421563283CDED6AEAA0604597B2E33C",
-            movie.GetEntry("Core.bin.zst")!, includeX2Video: variant == "neons");
+            movie.GetEntry("Core.bin.zst")!, includeX2Video: true);
         Assert.NotNull(start);
         var ram = start.LowRam.Span;
         ushort inventory = 0;
@@ -48,14 +48,14 @@ public sealed partial class X2TeleportPlayerTests
             cursor++;
         }
         var ready = new X2ReadyAdmission(incoming, (ushort)start.CameraY, ram[0x9FF], (byte)start.HealthCapacity);
-        using var projection = variant == "neons" ? new X2AirborneSearchTests.Presentation(start, image, cursor) : null;
-        ready.Loader.Queue.Video = projection?.Memory;
+        using var projection = new X2AirborneSearchTests.Presentation(start, image, cursor, variant == "burner");
+        ready.Loader.Queue.Video = projection.Memory;
         while (!ready.PlayerRequested)
         {
             ready.Advance(image);
             if (!ready.PlayerRequested)
             {
-                projection?.Ready(start, ready);
+                projection.Ready(start, ready);
                 cursor++;
             }
         }
@@ -477,8 +477,7 @@ public sealed partial class X2TeleportPlayerTests
                     occupied &= ~(1UL << slot);
             lists.Check(170, 1257, "7192756B998376A9373C8BCCA3D352B4DF3009859A8923E1A4CBC7699B59C8FE");
             CheckReleasedShot(run, bounds, image, inputs, cursor, ram, entrants, occupied, terrain, items,
-                RecordCamera, palette, RecordTiming, projection!);
-            projection!.Check();
+                RecordCamera, palette, RecordTiming, projection);
         }
 
         if (neons)
@@ -500,8 +499,9 @@ public sealed partial class X2TeleportPlayerTests
             lists.Check(110, 716, "0B217693ABECFEE4BD0D60B2A0DE245B1C3C617CAD8C444EED94313DAE11A531");
             Assert.Empty(locks);
             VerifyRecovery(run, bounds, image, inputs, cursor, terrain, entrants, occupied, palette,
-                paletteLink, items, audio, ram, burner.ReleasedSlot, particle);
+                paletteLink, items, audio, ram, burner.ReleasedSlot, particle, projection);
         }
+        projection.Check();
     }
 
     [Theory]

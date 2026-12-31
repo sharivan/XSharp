@@ -11,7 +11,8 @@ public sealed partial class X2TeleportPlayerTests
     private static void VerifyRecovery(X2NormalGameplayClock run, X2CameraBoundsControl bounds, byte[] image,
         DemoMovie inputs, int cursor, Func<ushort, ushort, byte> terrain, Entrants entrants, ulong occupied,
         X2PaletteUploadTask palette, ushort paletteLink, byte[] items, X2NmiAudioState audio,
-        ReadOnlySpan<byte> initial, SnesObjectSlot releasedSlot, X2ChargeParticleTask particle)
+        ReadOnlySpan<byte> initial, SnesObjectSlot releasedSlot, X2ChargeParticleTask particle,
+        X2AirborneSearchTests.Presentation projection)
     {
         Assert.Equal(367, cursor);
         byte equipment = initial[0x1FD0];
@@ -19,7 +20,7 @@ public sealed partial class X2TeleportPlayerTests
         var inventory = new X2HeartInventory(initial[0x1FD1], initial[0x1FD1], initial[0x1FD3]);
         var handlers = new int[40];
         var sprites = new X2Cx4SpriteRecord[64];
-        using var proof = new X2AirborneSearchTests.SpriteLists();
+        using var proof = new X2AirborneSearchTests.SpriteLists(projection);
         using var state = new BinaryWriter(new MemoryStream());
         using var timing = new BinaryWriter(new MemoryStream());
         var crystal = new X2CrystalHunterTask(releasedSlot, terrain);
@@ -174,7 +175,7 @@ public sealed partial class X2TeleportPlayerTests
                 entrants.Occupied, true, occupied, [.. links]) { CollectMagneticFields = true };
             byte[] counts = [(byte)first, (byte)(front - first), (byte)(count - front), (byte)entrants.Behind.Count, 0, 0];
             var behind = entrants.Behind.ToArray();
-            proof.Append(run, sprites.AsSpan(0, count), behind, counts, inventory.Health);
+            proof.Append(run, sprites.AsSpan(0, count), behind, counts, inventory.Health, inventory.Capacity);
             audio = commands.TryPeek(out command) ? new(true, true, command) : default;
             var end = run.CompleteDisplay(image, 1, [update, .. supports, .. handlers.AsSpan(0, visited)],
                 triggers, inventory.Health, inventory.Capacity, true, sprites.AsSpan(0, count), behind,

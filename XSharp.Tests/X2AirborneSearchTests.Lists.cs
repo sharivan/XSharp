@@ -78,7 +78,7 @@ public sealed partial class X2AirborneSearchTests
         private int visits, submissions;
 
         public void Append(X2NormalGameplayClock game, ReadOnlySpan<X2Cx4SpriteRecord> before,
-            ReadOnlySpan<X2Cx4SpriteRecord> after, ReadOnlySpan<byte> counts, byte life = 26)
+            ReadOnlySpan<X2Cx4SpriteRecord> after, ReadOnlySpan<byte> counts, byte life = 26, byte capacity = 26)
         {
             Assert.Equal(6, counts.Length);
             Assert.Equal(before.Length, counts[0] + counts[1] + counts[2]);
@@ -86,7 +86,7 @@ public sealed partial class X2AirborneSearchTests
             Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[64];
             int count = game.ComposeRecords(true, before, after, records, out var armor);
             projection?.Submit(records[..count], new(game.CameraX, game.CameraY, game.BackgroundX, game.BackgroundY, 15),
-                life, life);
+                life, capacity, game.SelectedEnergy);
             visits++;
             submissions += count;
             stream.Write(counts[..3]);

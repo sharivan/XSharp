@@ -62,6 +62,8 @@ public sealed class X2Mode1VideoMemoryTests
         Assert.Throws<InvalidDataException>(() => video.StageProgram(0xFFFF, 0));
         Assert.Throws<InvalidDataException>(() => video.StageProgram(0, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => video.StageBuster(8));
+        Assert.Throws<ArgumentOutOfRangeException>(() => video.StageWeapon(1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => video.StageWeapon(22));
     }
 
     [Theory]

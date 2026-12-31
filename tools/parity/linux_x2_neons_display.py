@@ -1,7 +1,8 @@
-"""P01. Observe the original Neons OBJ command and the following BSNES display."""
+"""P01. Observe the original Moth OBJ command and the following BSNES display."""
 import argparse
 from collections import defaultdict
 import csv
+from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 from shutil import disk_usage
@@ -11,10 +12,20 @@ from linux_movie_audit import require
 from linux_x2_water import private
 from linux_wram_reference import references
 
-MOVIE = "Moth Stage (begin with neons).bk2"
+
+@dataclass(frozen=True)
+class Series:
+    movie: str
+    inputs: int
+    code: str
+
+
+NEONS = Series("Moth Stage (begin with neons).bk2", 917, "MN")
+BURNER = Series("Moth Stage (begin with burner).bk2", 797, "MB")
+MOVIES = {"neons": NEONS, "burner": BURNER}
 MODES = "normal", "paused-a"
-N = 917
 BLOCKS = {"VRAM": 65536, "CGRAM": 512, "OAM": 544, "low": 8192, "queues": 8192}
+# Keep the common callback names unchanged to verify both archived observers.
 OBSERVER = r"""
 local streams={}
 for _,name in ipairs({"VRAM","CGRAM","OAM","low","queues"}) do
@@ -59,9 +70,9 @@ end
 """
 
 
-def script(folder, mode):
+def script(folder, mode, series=NEONS):
     text = audit.through_last_input(audit.render(folder, "X2", mode))
-    for old, new in (("local LAST = 60", f"local LAST = {N}"),
+    for old, new in (("local LAST = 60", f"local LAST = {series.inputs}"),
                      ("local function sample(i)", OBSERVER+"local function sample(i)"),
                      (" file:write(i)", " observe()\n file:write(i)"),
                      (" emu.frameadvance()", " frame=i\n emu.frameadvance()"),
@@ -72,15 +83,15 @@ def script(folder, mode):
     return text
 
 
-def check_inputs(movie, rom, firmware):
-    ref = next(r for r in references() if r["game"] == "x2" and r["movie"] == MOVIE)
-    require(audit.digest(movie) == ref["movie_sha256"] and ref["inputs"] == N and
-            audit.inspect(movie, rom, firmware) == ("X2", N), "Different movie or hardware")
+def check_inputs(movie, rom, firmware, series=NEONS):
+    ref = next(r for r in references() if r["game"] == "x2" and r["movie"] == series.movie)
+    require(audit.digest(movie) == ref["movie_sha256"] and ref["inputs"] == series.inputs and
+            audit.inspect(movie, rom, firmware) == ("X2", series.inputs), "Different movie or hardware")
 
 
-def capture(folder, emulator, movies, rom, firmware):
-    movie = movies / MOVIE
-    check_inputs(movie, rom, firmware)
+def capture(folder, emulator, movies, rom, firmware, series=NEONS):
+    movie = movies / series.movie
+    check_inputs(movie, rom, firmware, series)
     require(not folder.exists() and disk_usage(folder.parent).free >= 768 * 2**20,
             "Use a fresh private directory with 768 MiB available")
     folder.mkdir(mode=0o700)
@@ -88,17 +99,17 @@ def capture(folder, emulator, movies, rom, firmware):
         path = folder / mode
         print("Starting", mode, flush=True)
         audit.capture(path, emulator, movie, rom, firmware, "X2", mode, 600,
-                      script_text=script(path, mode))
+                      script_text=script(path, mode, series))
         print("Complete", mode, audit.playback_checks(path, mode, "X2"), flush=True)
 
 
-def verify(folder):
+def verify(folder, series=NEONS):
     runs = []
     for mode in MODES:
         path = folder / mode
-        check_inputs(path / "recording.bk2", path / "source.sfc", path / "emulator/Firmware/SNES_cx4.rom")
-        require((path / "read.lua").read_text(encoding="utf-8") == script(path, mode), "Unexpected observer")
-        runs.append(audit.read_run(path, mode, "X2", N, visits=N+1))
+        check_inputs(path / "recording.bk2", path / "source.sfc", path / "emulator/Firmware/SNES_cx4.rom", series)
+        require((path / "read.lua").read_text(encoding="utf-8") == script(path, mode, series), "Unexpected observer")
+        runs.append(audit.read_run(path, mode, "X2", series.inputs, visits=series.inputs+1))
     normal, paused = runs
     audit.compare(normal, paused, "paused")
     require(set(normal["dimensions"]) == {(256, 224)}, "Unexpected native picture size")
@@ -109,7 +120,7 @@ def verify(folder):
         if name == "queues":
             continue
         path = folder / MODES[0] / (name+".bin")
-        require(path.stat().st_size == size*(N+1), f"Truncated {name}")
+        require(path.stat().st_size == size*(series.inputs+1), f"Truncated {name}")
         if name == "low":
             continue
         column = normal["fields"].index(f"{name}:{size}")
@@ -120,12 +131,12 @@ def verify(folder):
     return normal
 
 
-def rgb24_index(path):
+def rgb24_index(path, series=NEONS):
     """One unscaled RGB24 SHA-256 per displayed frame, no cropping or offsets."""
     from PIL import Image
 
     result = bytearray()
-    for t in range(N+1):
+    for t in range(series.inputs+1):
         with Image.open(path / f"native-{t}.png") as image:
             require(image.mode == "RGB" and image.size == (256, 224), f"Non-native display {t}")
             result.extend(sha256(image.tobytes()).digest())
@@ -163,7 +174,7 @@ def command(image, w, rows):
     return project("X2", image, records, (u16(w, 0x1E5D), u16(w, 0x1E60)), w[0xE4])
 
 
-def presentation(path):
+def presentation(path, series=NEONS):
     """Follow actual submissions across the posted waits and compare accepted slots."""
     from linux_x2_pararoid_order import fetch_rows
     from native_obj_order import unpack
@@ -172,22 +183,22 @@ def presentation(path):
     with (path / "calls.csv").open(newline="") as stream:
         for row in csv.reader(stream):
             t, pc, _, x, clock, reserved = map(int, row)
-            require(1 <= t <= N, "Call beyond the movie")
+            require(1 <= t <= series.inputs, "Call beyond the movie")
             calls[t].append((pc, x, clock, reserved))
     with (path / "ports.csv").open(newline="") as stream:
         for row in csv.reader(stream):
             t, bus, value, *_ = map(int, row)
-            require(1 <= t <= N, "Port beyond the movie")
+            require(1 <= t <= series.inputs, "Port beyond the movie")
             ports[t].append((bus & 0xFFFF, value))
     image = (path / "source.sfc").read_bytes()
     oam, low = [(path / name).read_bytes() for name in ("OAM.bin", "low.bin")]
-    require(len(oam) == (N+1)*544 and len(low) == (N+1)*8192, "Incomplete display stream")
+    require(len(oam) == (series.inputs+1)*544 and len(low) == (series.inputs+1)*8192, "Incomplete display stream")
     last, scroll = oam[:544], low[0xB5:0xBD]
     views = sha256(scroll+bytes([0]))
     pending = None
     posted = players = submits = records = accepted = displayed = objects = tiles = 0
     with (path / "queues.bin").open("rb") as stream:
-        for t in range(1, N+1):
+        for t in range(1, series.inputs+1):
             rows = calls[t]
             admitted = bool(rows and rows[0][0] == 0x8105)
             table = oam[544*t:544*(t+1)]
@@ -228,11 +239,11 @@ def presentation(path):
                 oam=sha256(oam).hexdigest(), views=views.hexdigest())
 
 
-def analyze(folder, *, write=False):
-    normal = verify(folder)
+def analyze(folder, *, series=NEONS, write=False):
+    normal = verify(folder, series)
     path = folder / MODES[0]
-    result = presentation(path)
-    index = rgb24_index(path)
+    result = presentation(path, series)
+    index = rgb24_index(path, series)
     target = folder / "rgb24.sha256"
     require(not target.is_symlink(), "Do not follow an RGB index symlink")
     if target.exists():
@@ -248,14 +259,16 @@ def main():
     parser.add_argument("output", type=Path)
     for name in ("emulator", "movies", "rom", "cx4"):
         parser.add_argument("--"+name, type=Path)
+    parser.add_argument("--movie", choices=MOVIES, default="neons")
     parser.add_argument("--capture", action="store_true")
     parser.add_argument("--index", action="store_true", help="Store missing binary RGB24 hashes privately")
     args = parser.parse_args()
+    series = MOVIES[args.movie]
     folder = private(args.output)
     if args.capture:
         require(all((args.emulator, args.movies, args.rom, args.cx4)), "Supply all private inputs")
-        capture(folder, args.emulator, args.movies, args.rom, args.cx4)
-    print(analyze(folder, write=args.capture or args.index))
+        capture(folder, args.emulator, args.movies, args.rom, args.cx4, series)
+    print(analyze(folder, series=series, write=args.capture or args.index))
 
 
 if __name__ == "__main__":

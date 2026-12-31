@@ -117,6 +117,30 @@ public sealed class X2SpawnDispatchTests
         }
     }
 
+    [X2UploadLists]
+    public void EveryOwnedWeaponStagesBothPaletteRowsBeforeTheNextNmi()
+    {
+        byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        ReadOnlyMemory<byte> rom = image.AsMemory(image.Length % 0x8000);
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(
+            System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (ushort edge in new ushort[] { 16, 32, 48 })
+        for (byte weapon = 0; weapon <= 20; weapon += 2)
+        for (byte stock = 0; stock <= 1; stock++)
+        {
+            var video = new X2Mode1VideoMemory(rom, new byte[65536], new byte[512], new byte[512]);
+            var queue = new X2GraphicsTransferQueue { Video = video };
+            var result = X2SpawnDispatch.Select(new(edge, edge, 0, 0), (ushort)(1 << (weapon / 2)),
+                rom.Span.Slice(0x30000, 0x8000), 0, stock, queue);
+            Assert.Equal(edge == 48 ? 0 : weapon, result.Weapon);
+            Assert.True(video.Cgram.IndexOfAnyExcept((byte)0) < 0);
+            queue.ServiceNormalNmi(new(), default, default);
+            hash.AppendData(video.Cgram);
+        }
+        Assert.Equal("EEAFCEB6D0EAEE508278B09F5FCE7209BDAA5E35CB8575E6CACC740238C128F8",
+            Convert.ToHexString(hash.GetHashAndReset()));
+    }
+
     // The table consists of pointers and seven-byte descriptors. The
     // synthetic payload sizes deliberately differ from the retail pointers.
     private static byte[] Bank()
