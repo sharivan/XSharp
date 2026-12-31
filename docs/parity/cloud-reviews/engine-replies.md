@@ -5909,3 +5909,32 @@ a direct comparison.
   10. For Zero, $03:BAD1 uses the previous window signals and an
   animation timer. Mapping $1F51 straight to pose 99 or 0 disagrees
   on 151 of 298 interior visits with A held during the text.
+
+### December 31 · B60, B97 and B362
+
+Read through ENG-20261229-16 again at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after fetching both
+research branches. No new request appeared. These measurements
+refer to the [field register](field-progress.md) at `79557df3a`.
+
+* **[B60, X2](b60-beetron-pieces.md)**. Check the wall edit before
+  interpreting an empty image. Contact at 56 cancels the terminal
+  burst. Contact at 57 permits all seven pieces. They can be clipped
+  together. The isolated OBJ comparison finds 413 different color
+  indices when changing the draw queue at the wall.
+* **[B97, X2](b97-pararoid-competition.md)**. In 1,444 ordered pairs
+  at (−4,−16) relative to the attachment, the center receives the
+  second slot in 1,368 cases. $04 and $0F remain eligible after
+  reflection. The managed class-three row matches all 38 responses.
+  In a separate Giga Crush control the first native age already
+  damages the center, but the compiled CanDamage first admits age 1.
+  At matched steps the gates differ on all 120 active ages. Trace
+  Step and the first enemy scan together before changing the engine.
+  The test uses the blast slot after allocation and an isolated
+  controller. It does not establish packaged scene timing.
+* **[B362, X3](b362-maoh-room.md)**. The CPU entrance from checkpoint 2
+  reaches the door without inserting the boss. At 487 record both
+  writes to $1549. The active transition is at 488, BG2 resets at
+  620 and the fade starts at 653. The first pellet at 1091 takes
+  two HP. Check admission again at 1151 and keep the mixed and X3
+  packaged runs open.

@@ -26,10 +26,14 @@ STUDIES = (
      "Keep the burst row separate from white changes in the background and check the winning OBJ slot."),
     (("B58",), "Stag pillar", "b58-stag-pillar.md",
      "Compare the pre-scroll submission window and the still visible object at the left edge."),
+    (("B60",), "Beetron fragments", "b60-beetron-pieces.md",
+     "Separate a canceled burst at 56 from seven pieces clipped after the contact at 57."),
     (("B61",), "Morgun", "b61-morgun-display.md",
      "Compare the contact rectangle to the moving shot before checking visible pixels."),
     (("B68",), "Rabbit cockpit", "b68-rabbit-cockpit.md",
      "Check the first opaque pilot and chassis slots at equal priority."),
+    (("B97",), "Pararoid weapon order", "b97-pararoid-competition.md",
+     "Shift both shots up one pixel and check which slot reaches the center. Compare Giga Crush at age zero."),
     (("B194", "B195"), "Doppler IV ascent", "b194-doppler-ascent.md",
      "Check the secondary origin, hatch release and the first body turn before the owner is set."),
     (("B195",), "Kaiser layers", "b195-kaiser-layers.md",
@@ -48,6 +52,8 @@ STUDIES = (
      "Check the two planes, independent palette changes and the energy ball row."),
     (tuple(f"B{i}" for i in range(355, 360)), "Opening aircraft", "b355-aircraft.md",
      "Compare the incoming shots, horizontal flip, blade color math and the script timer during speech."),
+    (("B362",), "Maoh room", "b362-maoh-room.md",
+     "Separate the door threshold from the BG2 reset, fade and the first two admitted hits."),
 )
 
 

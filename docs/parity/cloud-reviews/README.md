@@ -51,6 +51,9 @@ comparisons with the managed implementation.
 - **B58, X2.** At [the leftmost visible edge of the pillar](b58-stag-pillar.md)
   check the pre-scroll camera for admission. The origin can be outside
   the screen when the image still contributes 163 pixels.
+- **B60, X2.** The [Beetron fragment test](b60-beetron-pieces.md)
+  distinguishes a canceled burst from seven off-screen pieces.
+  At a wall, compare the winning OBJ slots in addition to piece count.
 - **B64, X2.** Compare [the two block families](b64-centipede-palettes.md)
   before applying the alarm. The breakable Installer uses OBJ 5 and
   the solid one uses OBJ 4. The paired Bleckers share the same colors.
@@ -87,6 +90,9 @@ comparisons with the managed implementation.
   [first Basic Movements pause](p04-wire-basic.md) depends on two
   column changes. The [later builds](b66-b90-admission.md) still
   miss the four lookups, even with the automatic owner present.
+- **B97, X2.** In the [1,444 ordered pairs](b97-pararoid-competition.md),
+  the upper guard leaves two attack IDs eligible. Check the first
+  Giga Crush visit before comparing totals across the next 120.
 - **B158, X2.** Check the [emitter under the two beams](b158-emitter.md)
   on images 347–348 and 433–434. The first active line crosses
   the opaque mouth. Odd submissions retain the OBJ color and even
@@ -159,6 +165,9 @@ comparisons with the managed implementation.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
+- **B362, X3.** The [Maoh entrance from checkpoint 2](b362-maoh-room.md)
+  separates the door and the BG2 load. Watch both writes at visit
+  487 before comparing the plane reset at 620 and fade at 653.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
