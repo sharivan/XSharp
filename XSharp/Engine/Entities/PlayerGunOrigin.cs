@@ -182,7 +182,7 @@ public partial class Player
         if (WallSliding)
         {
             byte pose = wallSlideFrameCounter switch { < 6 => 48, < 12 => 50, _ => 52 };
-            return (pose, NextX2WallFacing(WallSlideDirection));
+            return (pose, NextX23WallFacing(WallSlideDirection));
         }
         // $08:B31C chooses the direction from input before allocating $22.
         if (OnLadderOnly)

@@ -364,10 +364,10 @@ public partial class Player
         SetState(PlayerState.WALL_JUMP, wall, 0);
         if (!X23WallKickRequest)
             return;
-        // $08:9BED..9C01 applies the newly selected cell's flip to
-        // +$69. The atlas and the following preparation keep the wall.
-        if (fromSlide && UsesX2WallKickDispatch)
-            Direction = NextX2WallFacing(wall);
+        // X2 $08:9BED..9C01 and X3 $04:89B2..89BA apply the outgoing
+        // slide cell's flip. Preparation restores the saved wall next.
+        if (fromSlide)
+            Direction = NextX23WallFacing(wall);
         x1RequestImage = air?.Image;
         x2MovementRequestTicks = air?.Ticks;
     }

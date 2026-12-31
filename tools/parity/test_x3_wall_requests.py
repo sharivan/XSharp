@@ -46,6 +46,40 @@ class WallRequests(unittest.TestCase):
         cls.image = asm.load_game("X3")
         cls.base = foreground(cls.image, 5, 5)
 
+    def test_outgoing_slide_flips_even_when_it_requests_a_wall_kick(self):
+        # Start at $12/00 so that the native animation owns the age.
+        # Stage 05 has a right wall and stage 0A a left wall.
+        for stage, x, y, left, top, wall, horizontal in (
+                (5, 1625, 1124, 1497, 1024, 64, RIGHT),
+                (10, 2587, 684, 2560, 512, 0, LEFT)):
+            base = self.base if stage == 5 else foreground(self.image, stage, stage)
+            for elapsed in (0, 4, 5, 6, 8):
+                with self.subTest(stage=stage, elapsed=elapsed):
+                    p = player(self.image, 0x0012, x=x, y=y, stage=stage, base=base)
+                    p.d = D
+                    p.put(0x1E5D, left, 2)
+                    p.put(0x1E60, top, 2)
+                    p.put(D + 0x6F, 0)
+                    p.run(0x04A63C)
+                    p.a = 0x16
+                    p.run(0x04B8F4)
+                    for offset, value in ((4, 17), (7, 33), (0x11, wall | 0x22), (0x2B, 1 if wall else 2),
+                                          (0x2D, 0x3B), (0x4E, 64), (0x4F, wall), (0x5E, 1), (0x69, wall)):
+                        p.put(D + offset, value)
+                    p.put(D + 26, 256 if wall else -256, 2)
+                    for t in range(elapsed):
+                        step(p, t, horizontal, 0)
+                    step(p, elapsed, horizontal | JUMP, JUMP)
+                    self.assertIn(0x0489B2, p.trace)
+                    self.assertIn(0x04A786, p.trace)
+                    facing = wall if elapsed < 5 else wall ^ 64
+                    self.assertEqual((p.word(D + 2), p.byte(D + 0x69), p.byte(D + 17) & 64,
+                                      p.byte(D + 0x4F)), (0x10, facing, facing, wall))
+                    step(p, elapsed + 1, horizontal | JUMP, 0)
+                    self.assertIn(0x048858, p.trace)
+                    self.assertEqual((p.word(D + 2), p.byte(D + 0x69), p.byte(D + 17) & 64),
+                                     (0x0210, wall, wall))
+
     def test_falling_shot_uses_the_previous_facing_until_wall_preparation(self):
         # $04:8523 accepts Jump before horizontal steering. $04:A786
         # records the wall separately. The next $04:8858 restores it.

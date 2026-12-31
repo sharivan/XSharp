@@ -3,7 +3,7 @@
 At Climb 100 the player switches from $06/02 to $4E/02. The charge
 counter still reads 201 while its phase drops from 10 to zero. The
 counter clears on 101. In the [local control](../../../tools/parity/test_x3_catfish_managed_arm.py)
-using XSharp `999a448e`, `Player.State` reads `FALL` on 100 and the
+with the current player, `Player.State` reads `FALL` on 100 and the
 arm snapshot already owns the airborne action. That explains why
 `movie_scene_controller_x3.dispatch` can identify `AIR_ARM_FIRST`
 while the first `rawStateFamily` comparison is missing.
@@ -44,6 +44,18 @@ Heart Tank 264 queues 8 and clears the second. The CPU consumes those
 requests on 457 and 265. The [kick check](../native-x3-catfish-managed-kicks/README.md)
 continues through the wall action.
 
+On the Heart Tank route, the interrupted shot leaves its last image
+visible during the first kick update. The published action is already
+`WALL_JUMP` at 264. After $04:9C68 debits the second shot, $04:AD88
+resets the palette. The loader leaves Y clear. $04:A786 stores $40 in
++$4F even though the physical contact was on the left. Facing stays left
+through 264. On 265, $04:8858 loads that retained value into +$69,
+$04:8871 publishes the new facing, and the new projectile faces right.
+The ROM test follows the writes through the next dispatch. The player
+tests cover both stock tiers, the preserved saber path and the mirrored
+wall. See the [wall checks](../native-x3-catfish-managed-kicks/README.md)
+for the following impulse and motion.
+
 All 123 managed comparisons agree on exact displacement, controller
 velocity, charge counter and phase, palette level, timer and index,
 both stored tiers, saber stock and the pending arm request. This
@@ -63,7 +75,7 @@ PYTHONPATH=tools/parity python3 -B -m unittest test_x3_catfish_managed_arm
 
 Use the [Catfish inputs](../native-x3-catfish-complete/README.md) and
 X3 USA. For the optional player test set `XSHARP_TEST_X3_WALL_MANAGED`
-to the trusted local .NET 9 test build of `999a448e`. Each airborne
+to a trusted local .NET 9 build of the current test project. Each airborne
 run places the player and a nine-column, fourteen-row material grid in
 the no-display fixture, preserving both fractions. The ROM reader at
 $04:BE53 supplies the grid from the preceding state. Both starts from

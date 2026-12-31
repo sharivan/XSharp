@@ -66,7 +66,8 @@ public partial class Player
         // returns Y=0 ($01:807D..80B7), even for a wall on the left.
         // The outgoing image still turns only on the next visit.
         bool resetsPalette = PendingX3ArmRequest is 2 or 8 && NativeBusterChargeState.SaberStored == 0;
-        WalkingResumeUpdatesRemaining = resetsPalette || side == Direction.RIGHT ? 0x40 : 0;
+        var retainedWall = resetsPalette ? Direction.RIGHT : side;
+        WalkingResumeUpdatesRemaining = retainedWall == Direction.RIGHT ? 0x40 : 0;
         if (PendingX3ArmRequest == 0)
             Direction = side;
         baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
@@ -75,7 +76,9 @@ public partial class Player
         // $04:A77D requests $10/00 even when the pending shot has
         // already been debited. Preserve the interrupted arm cell
         // across the state change until $04:8876 selects the kick row.
-        SetState(PlayerState.WALL_JUMP, side, 0);
+        // The next preparation restores +$4F, which can differ from the
+        // physical wall after $AD88. Keep that side for the impulse as well.
+        SetState(PlayerState.WALL_JUMP, retainedWall, 0);
         x1RequestImage = outgoing;
         x2MovementRequestTicks = outgoingTicks;
         return true;

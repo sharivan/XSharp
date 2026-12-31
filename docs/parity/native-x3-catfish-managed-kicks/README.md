@@ -1,7 +1,7 @@
 # P04 • XSharp wall controllers across the six Catfish recordings
 
 The [managed test](../../../tools/parity/test_x3_catfish_managed_kicks.py)
-runs the XSharp `999a448e` player on local wall fixtures with the private
+runs the current XSharp player on local wall fixtures with the private
 P1 input and the measured logic schedule. All 35 requests agree on
 horizontal and vertical displacement and on both components of
 `Player.ControllerVelocity` over 451 active visits. Eight more comparisons
@@ -17,23 +17,31 @@ including sign reversal for the native positive-up speed.
 | Frost Shield | 0 | 0 | 0 |
 | Tornado Fang | 1 | 13 | 0 |
 
-## The first reported differences
+## The slide image and the following impulse
 
-At Neons 49, Heart Tank 209 and Tornado Fang 869 the
-[native task](../native-x3-wall-posts/README.md) writes action $10.
-XSharp's `Player.WallJumpAge` is already 1. Its `Player.State` still
-says `WALL_SLIDE`. On the next visit the age reaches 2 and the state
-label remains unchanged. It becomes `WALL_JUMP` on the third visit.
+At revision `999a448e`, 56 visits still reported `WALL_SLIDE` and
+12 reported `FALL` at ages one or two. The current controller reports
+`WALL_JUMP` for all 451 active visits. The test checks that label
+directly, including a second kick on Neons 58. It also checks the facing
+bit and the saved wall byte on every active and held observation.
+
+The physical wall, outgoing image and saved direction can differ.
+
+* At Climb 319 and Tornado Fang 869, $04:89B2 and $04:89BA keep the
+  outgoing slide turned away from the wall. $04:A786 retains the wall
+  direction. $04:8858 restores it one visit later. The stage 05 and
+  stage 0A probes in [the request test](../../../tools/parity/test_x3_wall_requests.py)
+  enter slide at $12/00. They compare jump edges after zero, four,
+  five, six and eight visits on opposite walls. The first flipped
+  image is the sixth slide visit.
+* At Heart Tank 264 the [second stock debit](../native-x3-catfish-managed-arm/README.md)
+  leaves $40 in +$4F. The old arm image still faces left. The kick
+  and the shot turn right on 265. Restoring the physical contact at
+  that point used to reverse the following impulse as well. The
+  corrected kick retains the right-facing pose and travels left,
+  including both ledge contacts at 271 and 272.
+
 The launch speed appears on visit six. Displacement begins on visit seven.
-
-Across the 451 visits there are 56 `WALL_SLIDE`, 12 `FALL` and 383
-`WALL_JUMP` labels. All 68 differences are at ages one or two. Neons
-58 starts a second kick after nine visits of the preceding kick. It
-already has the `WALL_JUMP` label, so its age reset adds no label
-difference. The test excludes active arm, air dash and acquisition
-owners before applying the age rule in `compare_movie_scene.controller_fields`.
-That rule identifies the active controller throughout. Altering gravity
-would disturb the measured positions.
 
 ## How the local test is prepared
 
@@ -72,7 +80,7 @@ effect.
 
 Use `XSHARP_TEST_ROM_X3` for X3 USA and `XSHARP_TEST_X3_CAPTURES` for
 the private scene directory. Set `XSHARP_TEST_X3_WALL_MANAGED` to the
-absolute directory of a trusted .NET 9 test build of XSharp `999a448e`
+absolute directory of a trusted .NET 9 test build of the current sources
 containing `XSharp.Tests.dll`, `XSharp.dll`, `XSharpShared.dll` and their
 dependencies. The helper uses the installed .NET 9 SDK in a temporary
 directory. It does not edit the engine or write to the build.

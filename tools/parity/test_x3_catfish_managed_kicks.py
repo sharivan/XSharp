@@ -167,14 +167,14 @@ while ((line = Console.ReadLine()) != null)
             offset = flash.Origin.Y.Floor() - player.Origin.Y.Floor();
         }
         Console.WriteLine($"{player.WallJumpAge} {player.State} {d.X.RawValue} {d.Y.RawValue} " +
-                          $"{vxy.X.RawValue} {vxy.Y.RawValue} {offset}");
+                          $"{vxy.X.RawValue} {vxy.Y.RawValue} {offset} {player.Direction} {player.WalkingResumeUpdatesRemaining}");
     }
 }
 """
 
 
 @unittest.skipUnless(ROOT and BIN and os.environ.get("XSHARP_TEST_ROM_X3"),
-                     "Requires X3 USA, private Catfish scenes and the local 999a448e test build")
+                     "Requires X3 USA, private Catfish scenes and the current local test build")
 class Kicks(unittest.TestCase):
     def test_projection_of_all_wall_controllers(self):
         from managed_clock_control import run_control
@@ -214,14 +214,15 @@ class Kicks(unittest.TestCase):
                         held += 1
                     self.assertIsNotNone(result, where)
                     self.assertEqual(int(result[0]), age, where)
-                    effective = "WALL_JUMP" if age in (1, 2) else result[1]
-                    self.assertEqual(effective, "WALL_JUMP", where)
+                    self.assertEqual(result[1], "WALL_JUMP", where)
+                    self.assertEqual(result[7], "RIGHT" if r[0x09E9] & 64 else "LEFT", where)
+                    self.assertEqual(int(result[8]), r[0x0A27], where)
                     xy = [position(r, a) - position(before, a) for a in (0x09DD, 0x09E0)]
                     expected = [*xy, signed(r, 0x09F2), -signed(r, 0x09F4)]
                     self.assertEqual(list(map(int, result[2:6])), [v << 8 for v in expected], where)
             self.assertEqual((requests, steps, held), SCOPES[scene.name])
         self.assertIsNone(next(rows, None))
-        self.assertEqual(labels, {"WALL_SLIDE": 56, "FALL": 12, "WALL_JUMP": 383})
+        self.assertEqual(labels, {"WALL_JUMP": 451})
         self.assertEqual(heights, {18: 29, 0: 3, -16: 1})
 
 

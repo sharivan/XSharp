@@ -739,7 +739,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // when the X2 controller publishes the second cell's facing.
     internal Direction WallSideOrFacing => WallSliding && UsesX2SlideFacing ? stateDirection : Direction;
 
-    private Direction NextX2WallFacing(Direction wall) =>
+    private Direction NextX23WallFacing(Direction wall) =>
         wallSlideFrameCounter < 5 ? wall : wall.Oposite();
 
     public bool WallJumpingToLeft => MovementState == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
@@ -4604,7 +4604,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // $08:9BEA advances the wall script. $9BED..9C01 publishes the
         // new facing before checking floor or side contact. +$4E stays put.
         if (UsesX2SlideFacing)
-            Direction = NextX2WallFacing(stateDirection);
+            Direction = NextX23WallFacing(stateDirection);
         if (Landed)
         {
             // $08:9BB9 prepares slide speeds before $9C23 consumes the old floor

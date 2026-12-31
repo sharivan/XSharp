@@ -12,6 +12,37 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    // X3 $04:89B2 uses the facing of the outgoing slide pose, even
+    // when the same update requests a kick. $04:8858 restores the wall.
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, 4)]
+    [InlineData(true, 4)]
+    [InlineData(false, 5)]
+    [InlineData(true, 5)]
+    [InlineData(false, 6)]
+    [InlineData(true, 6)]
+    [InlineData(false, 8)]
+    [InlineData(true, 8)]
+    public void X3WallKickPublishesSlideFacingBeforeRestoringTheWall(bool left, int elapsed)
+    {
+        var player = PrepareX3DustSlide(left, false);
+        var wall = left ? Direction.LEFT : Direction.RIGHT;
+        Keys horizontal = left ? Keys.LEFT : Keys.RIGHT;
+        for (int visit = 0; visit < elapsed; visit++)
+            player.Tick(horizontal);
+        Assert.True(player.WallSliding);
+        player.Tick(horizontal | Keys.JUMP);
+        Assert.Equal(PlayerState.WALL_JUMP, player.State);
+        Assert.Equal(1, player.WallJumpAge);
+        Assert.Equal(elapsed < 5 ? wall : wall.Oposite(), player.Direction);
+        Assert.Equal(left ? 0 : 0x40, player.WalkingResumeUpdatesRemaining);
+        player.Tick(horizontal | Keys.JUMP);
+        Assert.Equal(2, player.WallJumpAge);
+        Assert.Equal(wall, player.Direction);
+    }
+
     [Theory]
     [InlineData(true, 256, 18)]
     [InlineData(false, 256, 18)]

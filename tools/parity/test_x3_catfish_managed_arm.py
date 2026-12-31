@@ -53,7 +53,7 @@ class Writes(TaskProbe):
 
     def _write(self, addr, value, bits):
         low = addr & 65535
-        if low in (0x09DA, 0x0A31, 0x0A66, 0x0A67) and self.byte(addr) != (value & 255):
+        if low in (0x09DA, 0x09E9, 0x0A27, 0x0A31, 0x0A41, 0x0A66, 0x0A67) and self.byte(addr) != (value & 255):
             self.changes.append((self.trace[-1], low, value & 255))
         super()._write(addr, value, bits)
 
@@ -175,6 +175,17 @@ class ArmRequests(unittest.TestCase):
                         debits.append((t, pc, address, value))
                     if address == 0x0A31:
                         requests.append((t, pc, value))
+                if scene.name == HEART and t == 264:
+                    # The second stock debit restores the palette. That call
+                    # clobbers Y before the kick saves +$4F, even on a left wall.
+                    self.assertLess(p.trace.index(0x049C68), p.trace.index(0x04AD88))
+                    self.assertLess(p.trace.index(0x04AD88), p.trace.index(0x04A786))
+                    self.assertIn((0x04A786, 0x0A27, 0x40), p.changes)
+                    self.assertEqual((p.word(0x09DA), p.byte(0x09E9) & 0x40), (0x0010, 0))
+                if scene.name == HEART and t == 265:
+                    self.assertIn((0x048858, 0x0A41, 0x40), p.changes)
+                    self.assertIn((0x048871, 0x09E9, 0x62), p.changes)
+                    self.assertEqual((p.word(0x09DA), p.byte(0x10E9) & 0x40), (0x0210, 0x40))
                 if 0x04986B in p.trace:
                     actions = [value for _, address, value in p.changes if address == 0x09DA]
                     transfers.append((t, actions))
@@ -192,7 +203,7 @@ class ArmRequests(unittest.TestCase):
         self.assertEqual(transfers, [(205, [0x4C, 0x50]), (832, [0x4C, 0x50]),
                                      (380, [0x4A, 0x4E]), (535, [0x4C, 0x50])])
 
-    @unittest.skipUnless(BIN, "Requires the local .NET 9 build of the 999a448e fixture")
+    @unittest.skipUnless(BIN, "Requires the current local .NET 9 test build")
     def test_player_from_the_previous_charge_and_movement(self):
         from managed_clock_control import run_control
 
@@ -239,7 +250,7 @@ class ArmRequests(unittest.TestCase):
         self.assertEqual(pending, [(205, 73), (832, 76), (380, 67), (535, 76)])
         self.assertEqual(exits, [
             (121, 8, "FALL", 0), (223, 0x12, "WALL_SLIDE", 0), (456, 0x12, "WALL_SLIDE", 0),
-            (848, 8, "FALL", 0), (264, 0x10, "FALL", 1), (402, 8, "FALL", 0),
+            (848, 8, "FALL", 0), (264, 0x10, "WALL_JUMP", 1), (402, 8, "FALL", 0),
             (551, 8, "FALL", 0), (1136, 0, "STAND", 0),
         ])
         self.assertIsNone(next(observations, None))
