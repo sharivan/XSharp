@@ -1702,7 +1702,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 if (sceneControlPrepared || X2VictoryActive || X3VictoryActive)
                     return;
                 if (state == PlayerState.FALL && !ContainsAnimation(PlayerState.LAND, CurrentAnimation, true))
-                    PlaySound("X Land");
+                    PlayLandingSound();
 
                 if (Physics.UseOriginalLandingTiming)
                 {
@@ -3116,6 +3116,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 }
                                 else if (x3GroundDashRequest)
                                 {
+                                    PlayGroundDashSound();
                                     // $04:8A46 selects the dash row before $A74A
                                     // requests jump. Neither path ticks $3F:D03E/D06E.
                                     dashPose = X2DashPose(0);
@@ -3279,7 +3280,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                             EmitX1DashDust();
                                         else if (!idleDashReversal)
                                             X3DashDust.Emit(this, ref x3DashDustCount);
-                                        PlaySound("X Dash");
+                                        PlayGroundDashSound();
                                     }
                                 }
                                 else if (!Landed && !WallJumping && !WallSliding && !OnLadder)

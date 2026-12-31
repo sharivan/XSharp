@@ -90,6 +90,24 @@ public sealed class X3FrostSubmissionOrderTests
         }
     }
 
+    private static byte Event(Sprite sprite) => sprite switch
+    {
+        Player => 0,
+        ChargingEffect => 1,
+        EarthCommander => 6,
+        EarthCommanderRotor rotor => rotor.NativeProjectileId,
+        EarthCommanderArc arc => arc.NativeProjectileId,
+        Crablaster => 0x11,
+        CrablasterShot shot => shot.NativeProjectileId,
+        CrablasterShellPiece => 0x2B,
+        X3FrostShieldWeapon shield => shield.NativeWeaponIndex,
+        X3FrostFragment => 0x37,
+        X3SmallExplosionEffect or Item => 2,
+        X3DashDust => 0x31,
+        X3GroundDashSpark => 0x0B,
+        _ => throw new InvalidDataException($"Unreviewed OBJ event {sprite.GetType()}.")
+    };
+
     private static int[] CheckDeviceWork(int sample, byte[] image, BaseEngine game, Actor[] actors, byte[] memory, byte[] ram)
     {
         ushort camera = (ushort)game.Camera.Top.Floor();
@@ -121,8 +139,11 @@ public sealed class X3FrostSubmissionOrderTests
         ram.AsSpan(0x700, 6 * 64).Clear();
         ram.AsSpan(0xE8, 6).Clear();
         ram[0xE4] = ram[0x9E6] = ram[0xAE8] = ram[0xB08] = ram[0xB28] = 0;
+        foreach (var (slot, sprite) in actors)
+            ram[slot + 10] = Event(sprite);
         foreach (var (slot, record) in submitted)
         {
+            Assert.Equal(memory[slot + 10], ram[slot + 10]);
             if (slot == 0x9D8) ram[0x9E6] = 1;
             else if (slot < 0xB48) ram[slot] = ram[slot + 14] = 1;
             else
@@ -375,23 +396,46 @@ public sealed partial class X3TaskClockCaptureTests
         }
     }
 
+    // Ordinary gameplay after the pause. Supply only the scheduler words
+    // and guard bytes read on this route. Every inactive task, optional
+    // transfer and secondary controller starts clear and is checked below.
+    private static byte[] NormalTask(byte[] initial, TaskInput row, byte video)
+    {
+        byte[] ram = new byte[8192];
+        ram[0x30] = 3;
+        ram[0x9CE] = 0xFF;
+        ram[0x9CF] = video;
+        foreach (int at in new[] { 0x36, 0x37, 0xC3, 0x13C, 0x13D, 0xA56, 0x1FAE })
+            ram[at] = initial[at];
+        foreach (int at in new[] { 0x30, 0x36, 0x37, 0x40, 0x50, 0x60, 0x70, 0x80, 0xA0, 0xA3, 0xA5, 0xAE,
+            0xAF, 0xC3, 0xC4, 0x13C, 0x13D, 0x9CE, 0x9CF, 0x9D0, 0x9D1, 0x9D5, 0xA56, 0x1F36, 0x1F5D,
+            0x1F63, 0x1F67, 0x1F69, 0x1F6A, 0x1F6B, 0x1F6C, 0x1FAE })
+            Assert.True(row.Memory[at] == ram[at],
+                $"Task {row.Sample} / ${at:X4}. Expected {row.Memory[at]}, supplied {ram[at]}.");
+        return ram;
+    }
+
     // Carry the pause phase, camera and input through the first interrupted
-    // task. The clock still needs measured actor work and command-port requests.
+    // task. The clock still needs measured actor work before the camera.
     // The game only receives the BK2, never a predicted or captured state.
     internal static void CheckFrostVideoTasks(DemoMovie movie, byte[] image, BaseEngine game,
         Func<int, byte[], byte[], int[]> projectActors)
     {
-        var display = new FrostDisplayState(movie.BizHawk!.LowRam.ToArray());
+        byte[] initial = movie.BizHawk!.LowRam.ToArray();
+        var display = new FrostDisplayState(initial);
+        using var queue = new FrostCommandQueue(game, initial);
         var events = new FrostEventSlots(movie.BizHawk.InitialX3EventLinks.Span);
         var clock = X3PauseReturnTests.AfterPause(image);
         var anchors = Read("Frost Shield", "visits.jsonl").Where(r => r.Sample <= 733).ToDictionary(r => r.Sample);
         ushort Joy(int n) => (ushort)X2OpeningCapture.Joy(movie[n]);
         int sample = 13;
+        byte video = unchecked((byte)(initial[0x9CF] + sample));
         foreach (var row in Read("Frost Shield", "continuous.jsonl"))
         {
             Assert.Equal(sample, row.Sample);
-            byte[] ram = (byte[])row.Memory.Clone();
+            byte[] ram = NormalTask(initial, row, video);
             int[] slots = projectActors(sample, row.Memory, ram);
+            queue.Project(row, ram);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
             display.ProjectPalettes(game, ram, row);
             display.ProjectUploads(game, image, ram, row);
@@ -401,6 +445,7 @@ public sealed partial class X3TaskClockCaptureTests
             var input = row with { Memory = ram, Links = links, CameraVisit = camera, First = Joy(sample), Second = Joy(sample + 1) };
             long start = clock.MasterCycles;
             var result = Run(input, clock, image);
+            video = result.Task.NormalHandler.VideoCounter;
             Assert.Equal(slots, result.Records.Select(call => call.Slot));
             Assert.Equal(sample == 733, result.Task.DiscardedPost.HasValue);
             if (anchors.Remove(sample, out var anchor))
@@ -420,6 +465,7 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((178, 5, 431, 181568), (display.PoseUploads, display.WeaponLists, display.Packets, display.PayloadBytes));
         Assert.Equal((181, 26, 12), (display.FullPalettes, display.PartialPalettes, display.SimultaneousPalettes));
         Assert.Equal(62727, events.Checks);
+        Assert.Equal((36, 36), (queue.Requests, queue.Accepted));
         Assert.Empty(anchors);
         Assert.Equal((733, 712, 9), (sample, display.Movements, display.Held));
     }
