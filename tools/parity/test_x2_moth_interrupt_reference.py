@@ -59,3 +59,19 @@ class MothInterruptReference(unittest.TestCase):
             for broken in (self.rows[:-1], self.rows + self.rows[-1:]):
                 with self.assertRaises(ValueError):
                     check.check_schedule(broken)
+
+    def test_the_beam_fingerprint_is_sensitive_to_order_and_every_coordinate(self):
+        rows = [dict(frame=str(i), event="player", cycles=str(10*i), h="3", v="12") for i in range(474, 494)]
+        rows.extend([dict(frame="493", event=name, cycles="4990", h="5", v="12") for name in ("rti", "resume")])
+        expected = sha256("".join(",".join(row.values()) + "\n" for row in rows).encode("ascii")).hexdigest()
+        with patch.dict(check.BEAM, {check.BURNER: (len(rows), expected)}):
+            self.assertEqual(check.beam_events(rows, check.BURNER)["players"], 20)
+            for key in ("event", "cycles", "h", "v", "frame"):
+                bad = rows[:-1] + [{**rows[-1], key: "0"}]
+                with self.assertRaises(ValueError):
+                    check.beam_events(bad, check.BURNER)
+            for bad in (rows[:-1], rows[:-2] + rows[-2:][::-1], rows + rows[-1:], rows[1:]):
+                with self.assertRaises(ValueError):
+                    check.beam_events(bad, check.BURNER)
+            with self.assertRaises(ValueError):
+                check.beam_events(rows, check.MOVIE)

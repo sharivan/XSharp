@@ -1,4 +1,4 @@
-"""Reproduce the two observed X2 Moth interrupt returns without publishing a trace.
+"""Reproduce the X2 Moth interrupt returns and compare both entrances without publishing traces.
 
 The observer starts at the embedded state. Only the pre-instruction callbacks
 are bounded. Keep the portable instance, movie, WRAM and logs outside Git.
@@ -17,7 +17,13 @@ from linux_movie_audit import digest, require
 
 
 WINDOW = (474, 493)
+WIDE = (468, 499)
 MOVIE = "Moth Stage (begin with neons).bk2"
+BURNER = "Moth Stage (begin with burner).bk2"
+BEAM = {
+    MOVIE: (2631, "b5d1e5e0bd6f9110cbc67f2834226edd9ff6e744605f51b03fc63744d283837e"),
+    BURNER: (2561, "0cdc0cdd0ec5ad216fae0f5b0f53176459de4ac4a3bce5bfb7b782f3bbf00ae2"),
+}
 ARRIVALS = ("main", "armor", "event-scan", "hud", "ack-slot")
 EXPECTED = "A012FD99F164FAB091CC90D5EE01EF493366766A311396BB1CE05BF3201C98BD"
 
@@ -60,45 +66,66 @@ def check_schedule(rows):
     return result
 
 
-def check(folder, ref):
+def beam_events(rows, movie):
+    """Check every observation in the common interval, independent of the hook's start time."""
+    count, expected = BEAM[movie]
+    players = [int(r["frame"]) for r in rows if r["event"] == "player"]
+    holds = (484, 491) if movie == MOVIE else ()
+    require(players == [f for f in range(WINDOW[0], WINDOW[1] + 1) if f not in holds],
+            "Wrong player admissions")
+    require(len(rows) == count, "Wrong number of scheduler callbacks")
+    data = "".join(",".join(r[k] for k in ("frame", "event", "cycles", "h", "v")) + "\n" for r in rows)
+    actual = sha256(data.encode("ascii")).hexdigest()
+    require(actual == expected, "The order, event clock or beam coordinates changed")
+    return dict(callbacks=count, players=len(players), beam_sha256=actual)
+
+
+def check(folder, ref, window=WINDOW):
     movie = folder / "recording.bk2"
     require(digest(movie) == ref["movie_sha256"] and
             audit.inspect(movie, folder / "source.sfc", folder / "emulator/Firmware/SNES_cx4.rom")
             == ("X2", ref["inputs"]), "Private source mismatch")
     warnings = audit.playback_checks(folder, "normal", "X2")
     samples = wram.check_samples(folder, ref)
-    report = scheduler_report(folder, WINDOW)
+    report = scheduler_report(folder, window)
     with (folder / report["file"]).open(newline="") as stream:
-        arrivals = check_schedule(csv.DictReader(stream))
-    return dict(samples=samples["samples"], arrivals_sha256=arrivals, warnings=warnings,
-                scope="BSNESv115+ low WRAM and two interrupted passes. No image comparison.")
+        rows = [row for row in csv.DictReader(stream) if WINDOW[0] <= int(row["frame"]) <= WINDOW[1]]
+    result = beam_events(rows, ref["movie"])
+    if ref["movie"] == MOVIE:
+        result["arrivals_sha256"] = check_schedule(rows)
+    return dict(**result, movie=ref["movie"], samples=samples["samples"], warnings=warnings,
+                scope="BSNESv115+ low WRAM and scheduler visits on 474..493. No image comparison.")
 
 
 def run(opt):
     folder = opt.folder.resolve()
     require(not any((parent / ".git").exists() for parent in (folder, *folder.parents)),
             "Use a private directory outside Git")
-    ref, = (r for r in wram.references() if r["movie"] == MOVIE)
+    name = BURNER if opt.burner else MOVIE
+    window = WIDE if opt.wide else WINDOW
+    ref, = (r for r in wram.references() if r["movie"] == name)
     if opt.capture:
         require(all((opt.movies, opt.rom, opt.cx4, opt.emulator)), "Missing private inputs")
-        movie = opt.movies / MOVIE
+        movie = opt.movies / name
         require(digest(movie) == ref["movie_sha256"] and
                 audit.inspect(movie, opt.rom, opt.cx4) == ("X2", ref["inputs"]), "Wrong recording or hardware")
         sources = (movie, opt.rom, opt.cx4, opt.emulator)
         before = list(map(digest, sources))
         try:
             audit.capture(folder, opt.emulator, movie, opt.rom, opt.cx4, "X2", "normal", opt.timeout,
-                          script_text=wram.script(folder, "X2", ref["inputs"], scheduler_window=WINDOW),
+                          script_text=wram.script(folder, "X2", ref["inputs"], scheduler_window=window),
                           x11_shm=False)
         finally:
             require(before == list(map(digest, sources)), "Private source changed")
-    return check(folder, ref)
+    return check(folder, ref, window)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--burner", action="store_true", help="Use the Burner entrance")
+    parser.add_argument("--wide", action="store_true", help="Observe 468..499 and compare the common 474..493")
     parser.add_argument("--timeout", type=int, default=3600)
     for name in ("emulator", "movies", "rom", "cx4"):
         parser.add_argument("--" + name, type=Path)

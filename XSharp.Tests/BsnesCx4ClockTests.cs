@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Parity;
@@ -169,30 +171,61 @@ public sealed class BsnesCx4ClockTests
         }
     }
 
+    private const string Historical = "XSHARP_TEST_X2_INTERRUPT";
+    private const string Neons = "XSHARP_TEST_X2_NEONS_SCHEDULER";
+    private const string Burner = "XSHARP_TEST_X2_BURNER_SCHEDULER";
+
     private sealed class PrivateScheduleAttribute : FactAttribute
     {
-        public PrivateScheduleAttribute()
+        public PrivateScheduleAttribute(string variable)
         {
-            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_INTERRUPT")))
-                Skip = "Set XSHARP_TEST_X2_INTERRUPT to the private Moth scheduler.csv.";
+            if (!File.Exists(Environment.GetEnvironmentVariable(variable)))
+                Skip = $"Set {variable} to the corresponding private scheduler.csv.";
         }
     }
 
-    [PrivateSchedule]
-    public void EveryInterruptCallbackHasAnIndependentBeamCoordinate()
+    // The December 29 file has a different callback census. Keep this
+    // separate so no modern recording can satisfy the old count by accident.
+    [PrivateSchedule(Historical)]
+    public void EveryInterruptCallbackHasAnIndependentBeamCoordinate() =>
+        CheckSchedule(Historical, 2833);
+
+    [PrivateSchedule(Neons)]
+    public void NeonsReturnsFromBothInterruptsInTheOriginalBeamOrder() =>
+        CheckSchedule(Neons, 2631, "b5d1e5e0bd6f9110cbc67f2834226edd9ff6e744605f51b03fc63744d283837e");
+
+    [PrivateSchedule(Burner)]
+    public void BurnerUsesTheSameBeamButAdmitsTwoMoreUpdates() =>
+        CheckSchedule(Burner, 2561, "0cdc0cdd0ec5ad216fae0f5b0f53176459de4ac4a3bce5bfb7b782f3bbf00ae2");
+
+    private static void CheckSchedule(string variable, int expected, string? fingerprint = null)
     {
-        using var rows = File.ReadLines(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_INTERRUPT")!).GetEnumerator();
+        using var rows = File.ReadLines(Environment.GetEnvironmentVariable(variable)!).GetEnumerator();
         Assert.True(rows.MoveNext());
         var columns = rows.Current.Split(',');
         int time = Array.IndexOf(columns, "cycles"), h = Array.IndexOf(columns, "h"), v = Array.IndexOf(columns, "v");
-        int count = 0;
+        int frame = Array.IndexOf(columns, "frame"), kind = Array.IndexOf(columns, "event");
+        Assert.All(new[] { frame, kind, time, h, v }, column => Assert.True(column >= 0));
+        using var events = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        int count = 0, players = 0;
+        long prior = -1;
         while (rows.MoveNext())
         {
             var row = rows.Current.Split(',');
-            var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(long.Parse(row[time], System.Globalization.CultureInfo.InvariantCulture));
+            long cycles = long.Parse(row[time], System.Globalization.CultureInfo.InvariantCulture);
+            Assert.True(cycles >= prior);
+            prior = cycles;
+            var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(cycles);
             Assert.Equal((int.Parse(row[v]), int.Parse(row[h])), (clock.Scanline, clock.HorizontalDot));
+            if (row[kind] == "player") players++;
+            // The observer's instruction count and first previous PC depend on
+            // the attachment time. These five fields agree across both windows.
+            events.AppendData(Encoding.ASCII.GetBytes($"{row[frame]},{row[kind]},{row[time]},{row[h]},{row[v]}\n"));
             count++;
         }
-        Assert.Equal(2833, count);
+        Assert.Equal(expected, count);
+        if (fingerprint == null) return;
+        Assert.Equal(variable == Neons ? 18 : 20, players);
+        Assert.Equal(fingerprint, Convert.ToHexStringLower(events.GetHashAndReset()));
     }
 }
