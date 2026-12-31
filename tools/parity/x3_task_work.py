@@ -1161,6 +1161,49 @@ class PlayerShoulderTrace:
                     Selector=selector, Other=other-work)
 
 
+class PlayerTailTrace:
+    """The caller around the pose request. Display owns the gate, JSL and transfer."""
+
+    SITES = (0x048059, 0x048090, 0x0480A2, 0x0480BE)
+
+    def __init__(self):
+        self.boundaries = []
+
+    def observe(self, trace, pc):
+        p, d = trace.cpu, 0x09D8
+        if (p.db, p.m, p.ix, p.p & 8) != (6, 8, 8, 0):
+            return
+        if pc == self.SITES[-1]:
+            if p.d or p.s != 0x133 or p.word(p.s+1) != 0xD98E or p.byte(p.s+3):
+                return
+            self.after = dict(Flags11=p.byte(d+0x11), Flags7E=p.byte(d+0x7E), SavedPose=p.byte(d+0xA4),
+                              SavedTable=p.byte(d+0xB3), Copy66=p.byte(d+0x66), Gate19=p.byte(d+0x19),
+                              Contact2C=p.byte(d+0x2C), Held9C=p.word(d+0x9C), Pressed9E=p.word(d+0x9E))
+        elif p.d != d or p.s != 0x130:
+            return
+        elif pc == self.SITES[0]:
+            if p.word(0x1F40) or p.byte(d+0x70) or p.byte(0x0CD3) & 0x40:
+                return
+            action, inhibit = p.byte(d+2), p.byte(d+0x6E)
+            if not inhibit and action not in (0x6E, 0x70, 0x72) and (p.word(d+0xA7) or p.word(d+0xB4)):
+                return
+            self.entry = dict(Action=action, Inhibit=inhibit, Index65=p.byte(d+0x65))
+        elif pc == self.SITES[2]:
+            # Use the post-transfer pose. The service may have cleared bit seven.
+            self.saved = dict(Flags11=p.byte(d+0x11), Flags7E=p.byte(d+0x7E), FlagsA2=p.byte(d+0xA2),
+                              Flags69=p.byte(d+0x69), Pose=p.byte(d+0x17), Table=p.byte(d+0x31))
+        self.boundaries.append((pc, len(trace)))
+
+    def project(self, windows, clocks, other):
+        if tuple(pc for pc, _ in self.boundaries) != self.SITES:
+            return None
+        start, gate, save, rtl = (i for _, i in self.boundaries)
+        if not any(a <= start and rtl < b for a, b in windows):
+            return None
+        work = sum(clocks[start:gate]) + sum(clocks[save:rtl+1])
+        return dict(Entry=dict(self.entry, **self.saved), After=self.after, Other=other-work)
+
+
 class SweepServiceTrace:
     """The vehicle dispatch and camera anchor, inside the sweep's JSRs."""
 
@@ -1231,6 +1274,7 @@ class CameraTrace(PlayerTrace):
         self.sweep_services = SweepServiceTrace()
         self.prepass = PlayerPrepassTrace()
         self.shoulders = PlayerShoulderTrace()
+        self.tail = PlayerTailTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -1243,6 +1287,8 @@ class CameraTrace(PlayerTrace):
             self.prepass.observe(self, address)
         if address in PlayerShoulderTrace.SITES:
             self.shoulders.observe(self, address)
+        if address in PlayerTailTrace.SITES:
+            self.tail.observe(self, address)
         if address in (0xDA3B, 0xDD27, 0xDA13):
             self.sweep_services.observe(self, address)
         if address == EarthCommanderTrace.ENTRY or self.commander.active:
@@ -1472,6 +1518,10 @@ class CameraTrace(PlayerTrace):
         shoulders = self.shoulders.project(self, windows, clocks, residual)
         if shoulders:
             result["Shoulders"] = shoulders
+            residual = shoulders["Other"]
+        tail = self.tail.project(windows, clocks, residual)
+        if tail:
+            result["Tail"] = tail
         return result
 
     def player_post(self, result, clocks, other):
