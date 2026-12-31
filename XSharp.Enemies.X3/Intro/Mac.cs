@@ -47,6 +47,7 @@ public sealed class Mac : Sprite, IPlayerControlSource, IStageMusicEffect
     internal static void Precache()
     {
         var assembly = typeof(Mac).Assembly;
+        X3IntroArmor.Precache(Engine);
         var bank = Engine.PrecacheObjectBank("Objects/X3/Mac.bin", [Sheet, ProjectileSheet],
             127, 22, 185 + 54 + 211 + 249 + 142 + 162, 0, 128, 2, 128, assembly);
         var hero = Engine.PrecacheObjectBank("Objects/X3/CapturedX.bin", [CapturedSheet],

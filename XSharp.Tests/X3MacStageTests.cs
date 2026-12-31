@@ -162,7 +162,10 @@ public sealed class X3MacStageTests
     [MacRoomFact]
     public void MacAlsoCapturesAnX1PilotInTheSandbox() => Capture(PlayerProfile.X1Strict);
 
-    private static void Capture(PlayerProfile? profile)
+    [MacRoomFact]
+    public void ArmoredXKeepsHisEquipmentWhenStunnedAndLifted() => Capture(null, armored: true);
+
+    private static void Capture(PlayerProfile? profile, bool armored = false)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = profile };
         var commands = new List<byte>();
@@ -181,6 +184,7 @@ public sealed class X3MacStageTests
             Assert.Contains("Native/X3/Music/12", music.Stream.Source.Names);
         }
         commands.Clear();
+        if (armored) X3IntroArmorStageTests.Equip(engine);
         var player = engine.Player;
         // The intact route writes both vertical limits to $0600.
         // The four-pixel steps of the hanger start at camera + (256,64).
@@ -272,6 +276,7 @@ public sealed class X3MacStageTests
                     Assert.Equal(Direction.RIGHT, pilot.DefaultDirection);
                     Assert.Equal((byte?)1, pilot.OriginalObjectPalette);
                     Assert.Equal((byte?)2, pilot.OriginalObjectPriority);
+                    if (armored) X3IntroArmorStageTests.CheckCaptive(engine, pilot, right: true);
                 }
                 if (fixedActor.ShowBeam)
                 {

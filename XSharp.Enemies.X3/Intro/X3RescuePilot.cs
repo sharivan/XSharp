@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
@@ -66,6 +67,14 @@ internal sealed class X3RescuePilot : Sprite
 
     protected override void DoPhysics() { }
     protected override Box GetHitbox() => Box.EMPTY_BOX;
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (role == Role.Captive)
+            Engine.RenderScenePose(animation, target, X3IntroArmor.Pose(Engine, Mac.CapturedSheet, animation.CurrentFrame));
+        else
+            base.RenderAnimation(target, animation);
+    }
 
     internal void Present()
     {

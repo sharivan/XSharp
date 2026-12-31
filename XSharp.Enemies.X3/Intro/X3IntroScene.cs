@@ -27,6 +27,7 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
     internal static void Prepare()
     {
         var fallback = typeof(X3IntroScene).Assembly;
+        X3IntroArmor.Precache(Engine);
         Engine.PrecacheObjectBank("Objects/X3/FlightX.bin", [Pilot], 0, PlayerPoses.Length, 0, 64, 64, 1, 96,
             fallback, mirrorHorizontally: true);
         var message = Engine.PrecacheObjectBank("Objects/X3/FlightZero.bin", [X3IntroActor.PartnerSheet],
@@ -188,6 +189,6 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
         if (!controlling || player != Engine.Player || flight is not { Visible: true }) return null;
         int index = Array.IndexOf(PlayerPoses, flight.Pose);
         return index >= 0 && Engine.GetSpriteSheetByName(Pilot) != null
-            ? new(Pilot, index) { UseSheetPalette = true } : null;
+            ? X3IntroArmor.Pose(Engine, Pilot, index) : null;
     }
 }

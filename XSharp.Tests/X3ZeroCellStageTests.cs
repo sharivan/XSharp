@@ -45,6 +45,22 @@ public sealed class X3ZeroCellStageTests
         return player;
     }
 
+    internal static byte[] IndexedView(SpriteSheet.Frame frame, bool right)
+    {
+        var art = Assert.IsType<Texture>(frame.Texture);
+        Assert.Equal(Format.L8, art.Format);
+        var plane = new byte[128 * 128];
+        for (int v = 0; v < art.Height; v++)
+        for (int u = 0; u < art.Width; u++)
+        {
+            int x = u + frame.BoundingBox.Left.Floor();
+            int y = v + frame.BoundingBox.Top.Floor();
+            if (!right) x = -x - 1;
+            plane[(64 + y) * 128 + 64 + x] = art.Bytes[v * art.Pitch + u];
+        }
+        return plane;
+    }
+
     [MacRoomFact]
     public void EveryBodyAndBladeCellRetainsTheOriginalOpaquePixelsAndPivot()
     {
@@ -61,19 +77,9 @@ public sealed class X3ZeroCellStageTests
             var frames = stage.Game.GetSpriteSheetByName(name).GetFrameSequence("Original");
             Assert.Equal(blade ? 14 : 126, frames.Count);
             var frame = frames[blade ? index - 126 : index];
-            var art = Assert.IsType<Texture>(frame.Texture);
-            Assert.Equal(Format.L8, art.Format);
             for (int right = 0; right <= 1; right++)
             {
-                var plane = new byte[128 * 128];
-                for (int v = 0; v < art.Height; v++)
-                for (int u = 0; u < art.Width; u++)
-                {
-                    int x = u + frame.BoundingBox.Left.Floor();
-                    int y = v + frame.BoundingBox.Top.Floor();
-                    if (right == 0) x = -x - 1;
-                    plane[(64 + y) * 128 + 64 + x] = art.Bytes[v * art.Pitch + u];
-                }
+                var plane = IndexedView(frame, right != 0);
                 count += plane.Count(b => b != 0);
                 if (expected.Frames[index][right] != Convert.ToHexString(SHA256.HashData(plane)))
                     differences.Add(2 * index + right);

@@ -1836,22 +1836,29 @@
                     data.Write(rom, at, 1 + 4 * rom[at]);
                 }
             }
-            else if (Game == "CapturedX" || Game == "ZeroBody" || Game == "ZeroBlade")
+            else if (Game == "CapturedX" || Game == "IntroArmor" || Game == "ZeroBody" || Game == "ZeroBlade")
             {
-                bool captured = Game == "CapturedX", blade = Game == "ZeroBlade";
-                int[] images = { 0, 1, 2, 51, 52, 0, 1, 3, 4, 5, 42, 43, 27 };
-                data.Write(rom, offset(captured ? 0x0CA400 : blade ? 0x0CB5A0 : 0x0CB580), 32);
+                bool armor = Game == "IntroArmor", captured = Game == "CapturedX", blade = Game == "ZeroBlade";
+                bool x = armor || captured;
+                // $33 images 42/43 use the same base lists and transfers as
+                // $00 images 51/52. Only $18:52 has a complete helmet page.
+                int[] images = armor ? new[] { 0, 1, 2, 25, 27, 35, 36, 39, 40, 41, 46, 51, 52, 0, 1, 3, 4, 5 }
+                    : new[] { 0, 1, 2, 51, 52, 0, 1, 3, 4, 5, 42, 43, 27 };
+                int[] primary = { 0x18, 0x5D, 0x5F, 0x5E }, secondary = { 0x34, 0x35, 0x37, 0x36 };
+                data.Write(rom, offset(x ? 0x0CA400 : blade ? 0x0CB5A0 : 0x0CB580), 32);
                 // $03:AA02 switches the fixed actor from group 0 to $33.
                 // $04:A63C and $04:A68A select Zero's $4A and $4B pages.
-                int count = captured ? images.Length : blade ? 14 : 112 + 14;
+                int count = armor ? images.Length * 4 : captured ? images.Length : blade ? 14 : 112 + 14;
                 for (int i = 0; i < count; i++)
                 {
-                    bool hero = i < 5 || i == 12;
-                    int group = captured ? (hero ? 0 : 0x33) : blade ? 0x50 : i < 112 ? 0x4A : 0x4B;
-                    int table = captured ? (hero ? 0x05CE45 : 0x05D334) :
+                    int poseIndex = armor ? i / 4 : i;
+                    bool hero = armor ? poseIndex < 13 : i < 5 || i == 12;
+                    int group = armor ? (hero ? primary : secondary)[i % 4] :
+                        captured ? (hero ? 0 : 0x33) : blade ? 0x50 : i < 112 ? 0x4A : 0x4B;
+                    int table = x ? (hero ? 0x05CE45 : 0x05D334) :
                         blade ? 0x05E6E0 : i < 112 ? 0x05D6A8 : 0x05DB47;
                     int poses = pointer(0x0D8000 + group * 3);
-                    int image = captured ? images[i] : i < 112 ? i : i - 112;
+                    int image = x ? images[poseIndex] : i < 112 ? i : i - 112;
                     // Rebind inherited pages for independent frame access.
                     int source = image;
                     if (blade)
@@ -1860,7 +1867,7 @@
                         if (cell == 1) source--;
                         if (cell >= 5) source -= cell - 4;
                     }
-                    else if (i == 2 || i == 76) source--;
+                    else if (poseIndex == 2 || poseIndex == 76) source--;
                     // $04:BCA2 adds a signed table offset within bank 05.
                     int row = 0x050000 | ((table + word(table + source * 2)) & 0xFFFF);
                     while (rom[offset(row)] != 0)
@@ -1880,7 +1887,7 @@
                     data.Write(rom, at, 1 + 4 * rom[at]);
                 }
                 if (captured) data.Write(rom, offset(0x3FCB64), 0x3FD1E9 - 0x3FCB64);
-                else if (!blade) data.Write(rom, offset(0x3FCC74), 0x3FD0E8 - 0x3FCC74);
+                else if (!x && !blade) data.Write(rom, offset(0x3FCC74), 0x3FD0E8 - 0x3FCC74);
             }
             else if (Game == "Mosquitus" || Game == "MosquitusHazard")
             {
@@ -2334,6 +2341,7 @@
                 : Game == "RexPartner" ? "17F734D026ABEF8589498CE117D3ACB833A39710EC571486F59F08BFFF301ADC"
                 : Game == "MaohExit" ? "1019F87331596864BBDD47249873CBB90A27238CD0786AABDC13406D43E8E98B"
                 : Game == "Mac" ? "55AEB673CBF6935554D162DE9A7B902713E1F5668641A880D5AFA12782403B87"
+                : Game == "IntroArmor" ? "43B7D8C77A363D281E545B59BE2891CBD72D6A5F188FECD053D53C10A1E4AD8E"
                 : Game == "CapturedX" ? "9EFE89B43AB03E4505EDD93A3E354629D4C4497CA269E46E389C98F0996AECDF"
                 : Game == "ZeroBody" ? "D740F39D2DCB9313DD5C4073E2B75CB28BE2D5D3518B4414EA145D8384D7C537"
                 : Game == "ZeroBuster" ? "45D23A1D7381E15D2FA0130D013CCBA7BD397DF984D178115460278D697AAB65"
@@ -2408,7 +2416,7 @@
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ZeroBuster" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
-    <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightTrail;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightTrail;FlightX;FlightZero;FlightSaber;Mac;CapturedX;IntroArmor;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPilot;RexPilotHit;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="MacCharacters;MaohExit" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />

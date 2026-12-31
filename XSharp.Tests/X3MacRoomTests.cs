@@ -19,12 +19,16 @@ public sealed class X3MacRoomTests
     public void AVisitingX1PilotRecoversHisOwnMovementAndWeaponsAfterTheRescue()
         => FightAndRescue(Engine.Players.PlayerProfile.X1Strict);
 
-    private static void FightAndRescue(Engine.Players.PlayerProfile? profile)
+    [MacRoomFact]
+    public void ArmoredXStaysVisibleOnTheHangerWhileZeroIsPlaying() => FightAndRescue(null, armored: true);
+
+    private static void FightAndRescue(Engine.Players.PlayerProfile? profile, bool armored = false)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true) { ProfileOverride = profile };
+        using var stage = new PackagedStage(true, keepFrames: armored, nativeCameraBounds: true) { ProfileOverride = profile };
         X3MacStageTests.Arrival(stage);
         var engine = stage.Game;
         var player = engine.Player;
+        if (armored) X3IntroArmorStageTests.Equip(engine);
         var previous = player.Physics;
         var scene = Assert.Single(engine.Entities.OfType<X3RescueScene>());
         Assert.False(scene.BlocksRoomDoor);
@@ -82,6 +86,13 @@ public sealed class X3MacRoomTests
         Assert.Equal(new Vector(6272, 560), hanger.Origin.RoundToFloor());
         Assert.Equal(32, (int)mac.Health);
         Assert.True(hanger.IsLinked);
+        if (armored)
+        {
+            Assert.True(player.PlayingX3Zero);
+            var captive = Assert.Single(engine.Entities.OfType<X3RescuePilot>(),
+                s => s.Visible && s.SpriteSheetName == Mac.CapturedSheet);
+            X3IntroArmorStageTests.CheckCaptive(engine, captive, right: false);
+        }
         Assert.Same(mac, hanger.LinkedActor.Target);
         hanger.Hurt(hanger, 5);
         Assert.Equal(5, (int)hanger.Health);
