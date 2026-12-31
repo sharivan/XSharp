@@ -1,0 +1,215 @@
+using Moq;
+using XSharp.Bosses.X3;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+[Collection("Engine singleton")]
+public sealed class MaohStageTests
+{
+    [Fact]
+    public void TheModuleReservesTheIntroBossMarkerOnlyForX3()
+    {
+        var content = new EnemyContentRegistry();
+        content.RegisterModule(new X3BossesModule());
+        Assert.Null(content.GetDefaultActorType(OriginalGame.X1, 0x50));
+        Assert.Null(content.GetDefaultActorType(OriginalGame.X2, 0x50));
+        Assert.Equal(typeof(Maoh), content.GetDefaultActorType(OriginalGame.X3, 0x50));
+    }
+
+    private static Keys Approach(int t)
+    {
+        var held = t < 480 ? Keys.RIGHT : Keys.NONE;
+        if (t is >= 60 and <= 224 && (t - 60) % 25 < 23) held |= Keys.JUMP;
+        return held;
+    }
+
+    [MacRoomFact]
+    public void TheLastCheckpointDispatchesTheBoss()
+    {
+        foreach (bool originalSlots in new[] { true, false })
+        {
+            using var stage = new PackagedStage(originalSlots, keepFrames: true, nativeCameraBounds: true);
+            stage.LoadX3(0, 2);
+            var game = stage.Game;
+            var player = game.Player;
+            var boss = Assert.Single(game.Entities.OfType<Maoh>());
+            Assert.False(boss.Alive);
+            for (int i = 0; i < 450 && !player.Alive; i++) stage.Tick();
+            for (int t = 3; t <= 493; t++)
+            {
+                stage.Tick(Approach(t));
+                if (t is < 487 or > 490) continue;
+                Assert.Equal(t == 490, boss.Visible);
+                Assert.Equal(t switch
+                {
+                    < 489 => new Vector(6688, 368),
+                    489 => new Vector(6912, 472),
+                    _ => new Vector(6784, 472)
+                }, boss.Origin);
+            }
+            Assert.True(boss.Alive, $"slots={originalSlots}, X={player.Origin}, camera={game.Camera.LeftTop}");
+            Assert.True(player.InputLocked);
+            Assert.Equal(MaohControl.Phase.Waiting, boss.Control.State);
+            var arms = game.Entities.OfType<MaohArm>().Where(a => a.Alive).ToArray();
+            Assert.Equal(new[] { 1, 0, 2, 3, 4, 5, 6, 7 }, arms.Select(a => a.Part));
+            if (originalSlots)
+            {
+                Assert.Equal(0xD18, boss.CameraEventSlotAddress);
+                for (int i = 0; i < arms.Length; i++)
+                    Assert.Equal(0xD58 + 64 * i, arms[i].CameraEventSlotAddress);
+            }
+            VerifyProjection(stage, boss, arms);
+            Fight(stage, boss, arms);
+            Defeat(stage, boss, arms);
+        }
+    }
+
+    // Inputs from native_x3_maoh_floor.controls. The only controlled field
+    // after the unassisted approach is the seed at the combat boundary.
+    private static Keys Pilot(int t, int x)
+    {
+        if (t < 1065) return Keys.NONE;
+        int step = (t - 1065) % 67;
+        bool left = (step < 16 && x > (t < 2601 ? 6911 : 6834)) || t is >= 2601 and < 2683;
+        var keys = left ? Keys.LEFT : step is 16 or 17 ? Keys.RIGHT : Keys.NONE;
+        if (step < 32) keys |= Keys.JUMP;
+        if (step is 19 or 27) keys |= Keys.SHOT;
+        return keys;
+    }
+
+    private static void VerifyProjection(PackagedStage stage, Maoh boss, MaohArm[] arms)
+    {
+        var game = stage.Game;
+        var plane = Assert.Single(game.Entities.OfType<ParallaxPlane>(), p => p.BackgroundRisePixels > 0);
+        for (int t = 494; t <= 1034; t++)
+        {
+            if (t is >= 809 and <= 938 or 968 or 1034) stage.TickAndRender(Keys.NONE);
+            else stage.Tick();
+            Assert.Equal(t < 1034, game.Player.InputLocked);
+            Assert.Equal(t < 1034, game.BossIntroducing);
+            if (t is 647 or 648)
+                Assert.Equal(t == 647 ? 6975 : 6976, boss.Origin.X.Floor());
+            if (t < 809) continue;
+            int shake = t is >= 811 and <= 935 ? t & 1 : 0;
+            Assert.Equal(256 + 2 * shake, game.WorldCameraLeftTop.Y.Floor());
+            Assert.Equal(shake, game.BackgroundShakeOffset.Y.Floor());
+            int y = System.Math.Max(315, 472 - System.Math.Max(0, t - 810));
+            Assert.Equal(new Vector(6976, y), boss.Origin);
+            Assert.Equal(t switch
+            {
+                809 => MaohControl.Phase.Waiting,
+                <= 967 => MaohControl.Phase.Rising,
+                < 1034 => MaohControl.Phase.Filling,
+                _ => MaohControl.Phase.Choosing
+            }, boss.Control.State);
+            Assert.Equal((int)System.Math.Clamp((t - 968) / 2, 0, 32), boss.Control.Fill);
+            Assert.Equal(1136 + 472 - y, plane.BackgroundCameraPosition.Y.Floor());
+            if (t is 968 or 1034)
+            {
+                Assert.Equal(t == 968 ? 2 : 6, boss.CurrentAnimation.CurrentFrame);
+                var calls = Mock.Get(game).Invocations.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite));
+                foreach (var sprite in new Sprite[] { boss, arms[1] })
+                {
+                    var image = sprite.CurrentAnimation;
+                    var texture = sprite.SpriteSheet.GetFrameSequence(image.FrameSequenceName)[image.CurrentFrame].Texture;
+                    Assert.Contains(calls, c => ReferenceEquals(texture, c.Arguments[0]));
+                }
+            }
+        }
+        Assert.Equal(32, boss.Health.Floor());
+        Assert.True(boss.HealthHUD.Visible);
+        Assert.Equal(new Vector(6784, 256), game.Camera.LeftTop);
+        Assert.Equal(new Vector(3648, 1293), plane.BackgroundCameraPosition);
+        Assert.Equal((byte?)6, boss.ReleasedQueue);
+        Assert.Equal((byte?)2, boss.OriginalObjectPriority);
+        Assert.All(arms, a =>
+        {
+            Assert.Equal((byte?)4, a.ReleasedQueue);
+            Assert.Equal((byte?)2, a.OriginalObjectPriority);
+            Assert.Equal(a.Part < 2, a.Visible);
+        });
+    }
+
+    private static void Fight(PackagedStage stage, Maoh boss, MaohArm[] arms)
+    {
+        var game = stage.Game;
+        var plane = Assert.Single(game.Entities.OfType<ParallaxPlane>(), p => p.BackgroundRisePixels > 0);
+        var player = game.Player;
+        game.RNG.UpdateSeed(0x5034);
+        int hits = 0;
+        for (int t = 1035; t <= 4000 && !boss.Exploding; t++)
+        {
+            int hp = boss.Health.Floor();
+            var input = Pilot(t, player.Origin.X.Floor());
+            if (t is >= 1180 and <= 1210 or >= 1276 and <= 1306)
+            {
+                stage.TickAndRender(input);
+                int age = t - (t < 1276 ? 1180 : 1276);
+                int shake = age < 29 ? age & 1 : 0;
+                Assert.Equal(256 + 2 * shake, game.WorldCameraLeftTop.Y.Floor());
+                Assert.Equal(shake, game.BackgroundShakeOffset.Y.Floor());
+            }
+            else stage.Tick(input);
+            Assert.True(player.Alive && !player.Dying);
+            if (hp > boss.Health.Floor())
+            {
+                hits++;
+                Assert.Equal(32 - 2 * hits, boss.Health.Floor());
+            }
+            if (t is 1035 or 1163 or 1259)
+                Assert.Equal(t == 1035 ? MaohControl.Phase.Oscillating :
+                    t == 1163 ? MaohControl.Phase.Vertical : MaohControl.Phase.Aiming, boss.Control.State);
+            if (t < 1162) Assert.Equal(1293 + boss.Control.Lift, plane.BackgroundCameraPosition.Y.Floor());
+            if (t is 1180 or 1181)
+            {
+                int Map(int x, int y) => game.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.ID ?? 0;
+                int[] lower = t == 1180 ? [294, 295, 294, 295, 294] : [294, 176, 241, 25, 294];
+                for (int i = 0; i < 5; i++)
+                {
+                    Assert.Equal(lower[i], Map(7057 + 32 - 16 * i, 403));
+                    Assert.Equal(t == 1180 ? 292 : 0, Map(7057 - 32 + 16 * i, 387));
+                }
+            }
+            if (t is 1180 or 1276)
+            {
+                var leader = arms[t == 1180 ? 0 : 1];
+                Assert.Equal(MaohArmControl.Phase.Holding, leader.Control.State);
+                Assert.Equal(383, leader.Origin.Y.Floor());
+                Assert.Equal(t == 1180 ? 45561 : 27090, game.RNG.Value);
+                Assert.Equal(4, game.Entities.OfType<MaohDebris>().Count(a => a.Alive));
+            }
+        }
+        Assert.True(boss.Exploding);
+        Assert.Equal(16, hits);
+        Assert.True(player.Health > 0 && player.Health < 16);
+        Assert.True(player.InputLocked);
+    }
+
+    private static void Defeat(PackagedStage stage, Maoh boss, MaohArm[] arms)
+    {
+        var game = stage.Game;
+        var plane = Assert.Single(game.Entities.OfType<ParallaxPlane>(), p => p.BackgroundRisePixels > 0);
+        for (int age = 1; age < 894; age++)
+        {
+            if (age is 63 or 432 or 433 or 551 or 552) stage.TickAndRender(Keys.NONE);
+            else stage.Tick();
+            Assert.True(game.Player.InputLocked);
+            Assert.Equal(age, boss.ExplodingFrameCounter);
+            Assert.Equal(age < 552, boss.Visible);
+            if (age is >= 433 and <= 449)
+                Assert.Equal(768 - 16 * (age - 433), plane.BackgroundCameraPosition.Y.Floor());
+            if (age is 623 or 624 or 754)
+                Assert.Equal(age == 623 ? 8 : age == 624 ? 7 : 0, arms.Count(a => a.Alive));
+        }
+        stage.Tick();
+        Assert.False(boss.HealthHUD.Visible);
+        Assert.Empty(game.Entities.OfType<MaohArm>().Where(a => a.Alive));
+        Assert.True(game.Player.Alive);
+    }
+}
