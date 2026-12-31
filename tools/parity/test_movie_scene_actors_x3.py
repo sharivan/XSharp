@@ -209,20 +209,53 @@ class X3MovieSceneActorsTests(unittest.TestCase):
             self.assertEqual(count, pools[name]['unlinked'])
             self.assertEqual(0, pools[name]['matched'])
 
-    def test_ordinary_drill_row_counter_is_an_offset_and_held_drill_has_no_pose_timer(self):
+    def test_ordinary_drill_row_and_offset_are_distinct_and_held_drill_has_no_pose_timer(self):
         slot = bytearray(64)
-        slot[1], slot[3], slot[10], slot[55], slot[58], slot[59] = 2, 10, 0x0E, 18, 52, 2
+        slot[1], slot[3], slot[10], slot[55], slot[58], slot[59] = 2, 2, 0x0E, 18, 52, 2
         actor = managed(WEAPON + 'X3TornadoFangWeapon', 0x10D8, dispatch=0x0E, phase=0,
                         motionRow=2, motionTimer=2, admission=52, timer=18)
         fields = measurements('weapon', actor, slot)
+        self.assertEqual((2, 2), fields['motionRow'])
         self.assertEqual((10, 10), fields['motionOffset'])
         self.assertEqual((2, 2), fields['motionTimer'])
         self.assertEqual((18, 18), fields['timer'])
+        # The old comparison accepted a byte offset in place of the row.
+        slot[3] = 10
+        fields = measurements('weapon', actor, slot)
+        self.assertEqual((10, 2), fields['motionRow'])
+        self.assertEqual((50, 10), fields['motionOffset'])
+        slot[3] = 52
+        actor['nativeActor']['motionRow'] = 52
+        fields = measurements('weapon', actor, slot)
+        self.assertEqual((52, 52), fields['motionRow'])
+        self.assertEqual((4, 4), fields['motionOffset'])
+        del actor['nativeActor']['motionRow']
+        fields = measurements('weapon', actor, slot)
+        self.assertEqual((52, None), fields['motionRow'])
+        self.assertEqual((4, None), fields['motionOffset'])
         slot[10] = 0x17
         actor['nativeActor'] = dict(dispatch=0x17, age=18, graphicsClock=52, contacts=2)
         fields = measurements('weapon', actor, slot)
         self.assertNotIn('animationRemaining', fields)
+        self.assertNotIn('motionRow', fields)
+        self.assertNotIn('motionOffset', fields)
         self.assertEqual((52, 52), fields['graphicsClock'])
+
+    def test_wrong_drill_row_reports_both_raw_values_and_derived_offsets(self):
+        memory = bytearray(8192)
+        address = 0x10D8
+        memory[address:address+4] = bytes((1, 2, 0, 1))
+        memory[address+10] = 0x0E
+        actor = managed(WEAPON + 'X3TornadoFangWeapon', address, dispatch=0x0E, motionRow=1)
+        audit = ActorComparison('x3')
+        audit.observe(0, {'drill': actor}, memory)
+        memory[address+3] = 5
+        audit.observe(1, {'drill': actor}, memory)
+        fields = audit.report()['pools']['weapon']['metrics']
+        for name, native, host in (('motionRow', 5, 1), ('motionOffset', 25, 5)):
+            self.assertEqual((1, 1), (fields[name]['equal'], fields[name]['different']))
+            diff = fields[name]['firstDifference']
+            self.assertEqual((1, native, host), (diff['frame'], diff['native'], diff['managed']))
 
     def test_orb_core_and_child_reuse_the_same_timer_byte_differently(self):
         slot = bytearray(64)
