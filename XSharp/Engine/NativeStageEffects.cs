@@ -138,7 +138,7 @@ public abstract partial class BaseEngine
         using var reader = new BinaryReader(stream);
         var colors = NativeObjectArt.ReadColors(reader);
         var tiles = reader.ReadBytes(1024);
-        var group = NativeObjectArt.ReadGroup(reader, "Original", 4, tiles, colors);
+        var group = NativeObjectArt.ReadGroup(reader, "Original", 6, tiles, colors);
         UploadObjectGroup(CreateSpriteSheet(nameof(X3CrawfishFloorFragment), true, true), group);
     }
 

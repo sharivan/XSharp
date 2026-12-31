@@ -5,5 +5,6 @@ namespace XSharp.Engine.Players;
 internal static class X3BusterDamageData
 {
     private static readonly byte[] row = [3, 5, 10, 8, 48, 4, 5, 128, 16, 15, 25, 4, 0, 5, 128, 30, 3, 0, 48, 50, 1, 0, 5, 1, 15, 16, 32, 15, 1, 10, 0, 30, 30, 10, 30, 1, 7, 127];
+    internal static System.ReadOnlySpan<byte> Receiver03 => [3, 5, 30, 9, 18, 4, 5, 9, 130, 15, 9, 5, 2, 15, 2, 9, 9, 5, 15, 30, 9, 4, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
     internal static byte Common(byte weapon) => weapon < row.Length ? row[weapon] : throw new System.ArgumentOutOfRangeException(nameof(weapon));
 }

@@ -1,4 +1,7 @@
 using System.Buffers.Binary;
+using Moq;
+using Moq.Protected;
+using XSharp.Engine.World;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Objects;
@@ -51,6 +54,7 @@ public partial class CommonEnemyIntegrationTests
     public void VileLiftChecksPowerBoardingAndUpperStop(int shaft, int x, int y, int center, bool powered)
     {
         PrepareTerrainGroup(false, 0);
+        PrepareFacingSprite<VileShaftRock>("X3CrawfishFloorFragment", "Original", 6);
         PrepareFacingSprite<VileLift>(nameof(VileLift), "Original", 4);
         typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(engine, (ushort)9);
         var route = powered ? XSharp.Engine.Levels.StageVariant.CatfishDefeated : XSharp.Engine.Levels.StageVariant.Original;
@@ -284,5 +288,292 @@ public partial class CommonEnemyIntegrationTests
         engine.RestoreX3Terrain(new byte[8192]);
         Assert.False(lift.Alive || lift.Spawning);
         Assert.Equal(15, CameraEventSpawner.X3EnemySlots.Pool.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(0, false, 1152, 1696)]
+    [InlineData(0, true, 1152, 1696)]
+    [InlineData(1, false, 3712, 1184)]
+    [InlineData(1, true, 3712, 1184)]
+    public void VileShaftAllocatesTheGeneratorBeforePowerIsChecked(int shaft, bool powered, int center, int home)
+    {
+        PrepareTerrainGroup(true, 0);
+        PrepareFacingSprite<VileShaftRock>("X3CrawfishFloorFragment", "Original", 6);
+        PrepareFacingSprite<VileLift>(nameof(VileLift), "Original", 4);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(engine, (ushort)9);
+        var route = powered ? XSharp.Engine.Levels.StageVariant.CatfishDefeated : XSharp.Engine.Levels.StageVariant.Original;
+        typeof(BaseEngine).GetProperty("CurrentLevelDefinition")!.SetValue(engine, XSharp.Engine.Levels.LevelDefinition.FromFile("09.xlevel", route));
+        var lift = Assert.IsType<VileLift>(engine.AddObjectEvent(0x31, (ushort)shaft, new Vector(center - 48, home)));
+        lift.Spawn();
+        FinishSpawn(lift);
+        var generator = Assert.IsAssignableFrom<Sprite>(Assert.Single(engine.Entities.OfType<INativeProjectileContact>()
+            .Where(shot => shot.NativeProjectileId == 0x16)));
+        Assert.Equal(0x1318, generator.CameraEventSlotAddress);
+        Assert.Equal(new Vector(center, home), generator.Origin);
+        Assert.Equal(7, SnesObjectPoolController.X3EnemyProjectiles(engine).Pool.FreeCount);
+    }
+
+    private (VileLift Lift, VileShaftRock Source) PrepareRockShaft(int reserved = 0, bool bounded = true)
+    {
+        PrepareTerrainGroup(bounded, 0);
+        PrepareVictoroidEffects();
+        var fragments = typeof(XSharp.Engine.Entities.Effects.X3WeaponFragment);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[fragments.AssemblyQualifiedName!] =
+            new(fragments) { Called = true };
+        PrepareFacingSprite<VileShaftRock>("X3CrawfishFloorFragment", "Original", 6);
+        PrepareFacingSprite<VileLift>(nameof(VileLift), "Original", 4);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(engine, (ushort)9);
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine);
+        for (int i = 0; i < reserved; i++)
+            Assert.True(pool.Pool.TryAllocate(3000 + i, out _));
+        engine.Camera.SetOrigin(1152, 1464, false);
+        Assert.Equal(new Vector(1024, 1336), engine.WorldCameraLeftTop);
+        var lift = Assert.IsType<VileLift>(engine.AddObjectEvent(0x31, 0, new Vector(1104, 1696)));
+        lift.Spawn();
+        FinishSpawn(lift);
+        engine.RNG.UpdateSeed(0x1234);
+        var source = engine.Entities.OfType<VileShaftRock>().SingleOrDefault();
+        if (source != null)
+        {
+            FinishSpawn(source);
+            VisitRock(source);
+            Assert.False(source.Visible || source.CheckTouchingEntities);
+            Assert.True(source.ExcludeFromShieldScan);
+            Assert.Equal(1, source.Delay);
+        }
+        return (lift, source);
+    }
+
+    private static void VisitRock(VileShaftRock rock)
+    {
+        rock.PreThink();
+        rock.DoFrame();
+    }
+
+    private VileShaftRock FirstRock(VileShaftRock source)
+    {
+        VisitRock(source);
+        Assert.Equal(90, source.Delay);
+        Assert.Equal(0xA30D, engine.RNG.Value);
+        var rock = Assert.Single(engine.Entities.OfType<VileShaftRock>().Where(r => !r.Generator));
+        Assert.Equal(new Vector(1130, 1366), rock.Origin);
+        FinishSpawn(rock);
+        return rock;
+    }
+
+    [Theory]
+    [InlineData(-81, 96, false)]
+    [InlineData(-80, 96, true)]
+    [InlineData(79, 671, true)]
+    [InlineData(80, 671, false)]
+    [InlineData(0, 95, false)]
+    [InlineData(0, 672, false)]
+    public void VileShaftUsesStationaryHalfOpenWindow(int dx, int height, bool launch)
+    {
+        var (lift, source) = PrepareRockShaft();
+        var player = Target();
+        player.Origin = (1152 + dx, 1696 - height);
+        lift.Origin -= (0, 96);
+        VisitRock(source);
+        Assert.Equal(new Vector(1152, 1696), source.Origin);
+        Assert.Equal(launch ? 90 : 1, source.Delay);
+        Assert.Equal(launch ? 0xA30D : 0x1234, engine.RNG.Value);
+        var rocks = engine.Entities.OfType<VileShaftRock>().Where(r => !r.Generator);
+        if (launch) Assert.Equal(new Vector(1130, 1568 - height), Assert.Single(rocks).Origin);
+        else Assert.Empty(rocks);
+    }
+
+    [Fact]
+    public void VileShaftFullGeneratorRequestDoesNotRetry()
+    {
+        var (lift, source) = PrepareRockShaft(8);
+        Assert.Null(source);
+        SnesObjectPoolController.X3EnemyProjectiles(engine).Pool.Release(3000, default);
+        for (int i = 0; i < 4; i++)
+        {
+            lift.PreThink();
+            lift.DoFrame();
+        }
+        Assert.Empty(engine.Entities.OfType<VileShaftRock>());
+        Assert.Equal(0x1234, engine.RNG.Value);
+    }
+
+    [Fact]
+    public void VileShaftFullRockRequestStillDrawsDelayOnly()
+    {
+        var (_, source) = PrepareRockShaft(7);
+        Target().Origin = (1152, 1494);
+        VisitRock(source);
+        Assert.Equal(60, source.Delay);
+        Assert.Equal(0x366A, engine.RNG.Value);
+        Assert.Single(engine.Entities.OfType<VileShaftRock>());
+    }
+
+    [Fact]
+    public void VileShaftEarlierRecordWaitsForItsNextVisitAndRetainsFractions()
+    {
+        var (_, source) = PrepareRockShaft(1);
+        Target().Origin = (1152, 1494);
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        pool.Release(3000, new Vector(10.25, 10.5));
+        VisitRock(source);
+        var rock = Assert.Single(engine.Entities.OfType<VileShaftRock>().Where(r => !r.Generator));
+        Assert.False(rock.InitializeInCurrentUpdate);
+        Assert.Equal(0x1318, rock.CameraEventSlotAddress);
+        FinishSpawn(rock);
+        Assert.Equal(0xA30D, engine.RNG.Value);
+        VisitRock(rock);
+        Assert.Equal(5, rock.Image);
+        Assert.Equal(0xE9F6, engine.RNG.Value);
+        Assert.Equal(new Vector(1130.25, 1366.5), rock.Origin);
+        VisitRock(rock);
+        Assert.Equal(new Vector(1130.25, 1370.5), rock.Origin);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void VileShaftFallDrawsOnceAndRetiresQuietlyOnTheNextVisit(bool bounded)
+    {
+        var (_, source) = PrepareRockShaft(bounded: bounded);
+        Target().Origin = (1152, 1494);
+        var rock = FirstRock(source);
+        Assert.True(rock.InitializeInCurrentUpdate);
+        Assert.Equal(bounded ? 0x1358 : 0, rock.CameraEventSlotAddress);
+        Assert.False(rock.Visible);
+        Assert.Equal(0xE9F6, engine.RNG.Value);
+        Assert.Equal(5, rock.Image);
+        Assert.Equal((byte?)4, rock.OriginalObjectPalette);
+        Assert.Equal((byte?)4, rock.ReleasedQueue);
+        Assert.Equal(16, rock.Hitbox.Width.Floor());
+        Assert.Equal(new Vector(0, 4), rock.Velocity);
+        for (int i = 1; i <= 57; i++)
+        {
+            VisitRock(rock);
+            Assert.True(rock.Visible && rock.CheckTouchingEntities);
+            Assert.Equal(new Vector(1130, 1366 + 4 * i), rock.Origin);
+            Assert.Equal(5, rock.Image);
+            Assert.Equal(new Vector(0, 4), rock.Velocity);
+        }
+        VisitRock(rock);
+        Assert.False(rock.Visible || rock.CheckTouchingEntities || rock.MarkedToRemove);
+        Assert.Equal(new Vector(1130, 1594), rock.Origin);
+        VisitRock(rock);
+        Assert.True(rock.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<VileRockFragment>());
+        if (bounded) Assert.Equal(7, SnesObjectPoolController.X3EnemyProjectiles(engine).Pool.FreeCount);
+        for (int i = 1; i < 90; i++)
+        {
+            VisitRock(source);
+            Assert.Equal(90 - i, source.Delay);
+            Assert.Equal(0xE9F6, engine.RNG.Value);
+        }
+        VisitRock(source);
+        Assert.Equal(45, source.Delay);
+        Assert.Equal(0x39EC, engine.RNG.Value);
+        Assert.Equal(new Vector(1143, 1366), Assert.Single(engine.Entities.OfType<VileShaftRock>()
+            .Where(r => !r.Generator && !r.MarkedToRemove)).Origin);
+    }
+
+    [Theory]
+    [InlineData(-47, -2, true)]
+    [InlineData(47, 2, true)]
+    [InlineData(-48, 0, false)]
+    [InlineData(48, 0, false)]
+    [InlineData(0, -3, false)]
+    [InlineData(0, 3, false)]
+    public void VileShaftBreaksAtMovingRoofOnlyAfterMotion(int dx, int dy, bool hit)
+    {
+        var (lift, source) = PrepareRockShaft();
+        Target().Origin = (1152, 1494);
+        var rock = FirstRock(source);
+        lift.Origin = (1130 + dx, 1370 + 48 + dy);
+        VisitRock(rock);
+        Assert.Equal(new Vector(1130, 1370), rock.Origin);
+        Assert.Equal(!hit, rock.CheckTouchingEntities);
+        Assert.True(rock.Visible);
+        Assert.Empty(engine.Entities.OfType<VileRockFragment>());
+        if (!hit) return;
+
+        VisitRock(rock);
+        Assert.True(rock.MarkedToRemove);
+        var pieces = engine.Entities.OfType<VileRockFragment>().OrderBy(p => p.NativeSlot.Address).ToArray();
+        Assert.Equal(new byte[] { 2, 3, 6, 7 }, pieces.Select(p => p.Selector));
+        Assert.Equal(0xE9F6, engine.RNG.Value);
+        foreach (var piece in pieces)
+        {
+            Assert.Equal(rock.Origin, piece.Origin);
+            Assert.Equal((byte?)2, piece.ReleasedQueue);
+            FinishSpawn(piece);
+            Assert.Equal(piece.Selector < 4 ? piece.Selector + 2 : piece.Selector - 4, piece.CurrentAnimation.CurrentFrame);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void VileShaftAcceptedPlayerDamageBreaksTheRockAndRejectedDamageLetsItFall(bool accept)
+    {
+        var (_, source) = PrepareRockShaft();
+        var player = CreateX3ContactTarget();
+        player.AcceptContact = accept;
+        player.Origin = (1152, 1494);
+        var rock = FirstRock(source);
+        player.Origin = (1130, 1370);
+        VisitRock(rock);
+        Assert.Equal(1, Assert.Single(player.Contacts));
+        Assert.Equal(accept ? 31 : 32, player.Health.Floor());
+        Assert.Equal(!accept, rock.CheckTouchingEntities);
+        player.Origin = (1100, 1400);
+        VisitRock(rock);
+        Assert.Equal(accept, rock.MarkedToRemove);
+        Assert.Equal(accept ? 4 : 0, engine.Entities.OfType<VileRockFragment>().Count());
+        Assert.Empty(engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3SmallExplosionEffect>());
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(14, 1)]
+    public void VileShaftWeaponHitAddsTheFifthEffectEvenWithOneHpLeft(byte column, int hp)
+    {
+        var (_, source) = PrepareRockShaft();
+        Target().Origin = (1152, 1494);
+        var rock = FirstRock(source);
+        VisitRock(rock);
+        var attack = new GansekiMineAttack(XSharp.Engine.Content.OriginalGame.X3, column) { Alive = true };
+        attack.Hurt(rock, 1);
+        Assert.True(attack.HitNotified);
+        Assert.Equal(hp, rock.Health.Floor());
+        Assert.False(rock.CheckTouchingEntities || rock.MarkedToRemove);
+        VisitRock(rock);
+        Assert.True(rock.MarkedToRemove);
+        Assert.Equal(4, engine.Entities.OfType<VileRockFragment>().Count());
+        Assert.Equal(rock.Origin, Assert.Single(engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3SmallExplosionEffect>()).Origin);
+    }
+
+    [Fact]
+    public void VileShaftFloorResponseCorrectsYBeforeSpawningThePieces()
+    {
+        var (_, source) = PrepareRockShaft();
+        Target().Origin = (1152, 1494);
+        var rock = FirstRock(source);
+        // Translate the factory fixture by whole pages into the test room.
+        engine.Camera.SetOrigin(128, 184, false);
+        rock.Origin = (158, 86);
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>())
+            .Returns<int>(id => new Mock<Scene>(id).Object);
+        engine.World.ForegroundLayout.AddMap((160, 208), XSharp.Engine.Collision.CollisionData.SOLID);
+        for (int i = 1; i <= 27; i++)
+        {
+            VisitRock(rock);
+            Assert.True(rock.CheckTouchingEntities);
+            Assert.Equal(86 + 4 * i, rock.Origin.Y.Floor());
+        }
+        VisitRock(rock);
+        Assert.False(rock.CheckTouchingEntities);
+        Assert.Equal(new Vector(158, 199), rock.Origin);
+        VisitRock(rock);
+        Assert.Equal(4, engine.Entities.OfType<VileRockFragment>().Count());
+        Assert.All(engine.Entities.OfType<VileRockFragment>(), piece => Assert.Equal(rock.Origin, piece.Origin));
     }
 }

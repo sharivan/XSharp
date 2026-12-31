@@ -25,7 +25,11 @@ public sealed class VileLift : Sprite, IPlayerSolidContactSource
     };
 
     [Precache]
-    internal static void Precache() => Engine.PrecacheVileLift();
+    internal static void Precache()
+    {
+        Engine.PrecacheVileLift();
+        Engine.PrecacheCrawfishDebris();
+    }
 
     protected override void OnCreate()
     {
@@ -44,6 +48,9 @@ public sealed class VileLift : Sprite, IPlayerSolidContactSource
     {
         base.OnSpawn();
         home = ProximitySpawnOrigin.Y.Floor();
+        // $04:E094 requests the stationary $16 controller once, even
+        // when the lift has no power. Use the corrected shaft column.
+        VileShaftRock.RequestGenerator(this, new Vector(ShaftCenter == 0 ? Origin.X.Floor() : ShaftCenter, home));
         State = Engine.HasStageWeapon("triad_thunder") ? Phase.Waiting : Phase.Unpowered;
         ticks = 0;
         contact = Direction.NONE;

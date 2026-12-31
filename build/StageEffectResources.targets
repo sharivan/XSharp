@@ -463,7 +463,10 @@
                 decompress(offset(pointer(descriptor)), tiles);
                 data.Write(tiles, 0, tiles.Length);
                 int table = pointer(0x0D8000 + 3 * 0x7F);
-                for (int i = 4; i < 8; i++)
+                // The factory loads the same $A7 transfer with OBJ row 4.
+                // Keep the Crawfish frame indices and append the two other
+                // assemblies requested by $3F:F04C when a rock breaks.
+                foreach (int i in new[] { 4, 5, 6, 7, 2, 3 })
                 {
                     int at = offset(pointer(table + 3 * i));
                     data.Write(rom, at, 1 + rom[at] * 4);
@@ -2066,7 +2069,7 @@
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "X2DefeatEffects" ? "BDE11C2EF9748829D2046989E4DF91DC83D28DDDF5F488FF84BA5E636A3ED842"
                 : Game == "BeetleSky" ? "67E74574384233A1C82D820ED04175A6F4F1DD34E93343D277D1707B1BC0380C"
-                : Game == "CrawfishDebris" ? "3CEBE3D16B4F7887AA8ECE13E5074E5F2BA7E21E509CB946B140DE12E7361E4D"
+                : Game == "CrawfishDebris" ? "32555851882F48AC3A5892430C7062C1900E2A64AA2774DC42451E3573A41846"
                 : Game == "DopplerFloor" ? "71A1F18306C3795EFCFC735DD6D9FACED232C3A720A9CE274D97F549758C65CF"
                 : Game == "DopplerBackground" ? "BDA9DA01E9FC2C37E2CCDD2357BF87A85303825C6EFD554ED775F77191534989"
                 : Game == "ToxicPropellers" ? "8FB10E2BA20BD64D976FED28AA6C67CBDF22304BF8DFEFBD71A592D4F9619178"
