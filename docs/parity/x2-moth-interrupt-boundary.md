@@ -2370,6 +2370,41 @@ python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO"
 (cd tools/parity && python -B -m unittest test_linux_x2_initial_video)
 ```
 
+### Three suspended Moth loads
+
+The [slope study](cloud-reviews/p01-moth-slope.md) restored the CPU
+through all 568 displays. To check the corresponding managed start,
+the [first-dispatch test](../../XSharp.Tests/X2SchedulerStartTests.cs)
+uses only the embedded BSNESv115+ state, the first physical pad and
+the local X2 image. A new wait loop at this position put the first
+vector at +116 in all three cases. The [CPU controls](../../tools/parity/test_x2_moth_saved_load.py)
+measure the following master clocks from each movie's V225 H0.
+
+| Movie suffix | Suspended read | Remaining | NMI | $CE75 | $CEA4 | $CEA8 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| slope jumps | $00:8100 | 26 | 120 | 15966 | 16562 | 28520 |
+| reaching the capsule | $00:8101 | 20 | 114 | 15960 | 16556 | 34434 |
+| capsule | $06:09CE | 4 | 120 | 15952 | 16548 | 28636 |
+
+The reader verifies the fetch, saved caller, registers and both
+clock dividers. A four-clock debt on the opcode gives 24 clocks
+remaining in the synthetic neighbor. At the data read the NMI
+sample has already passed. The CPU finishes the zero load, takes
+the 22-clock branch and enters the interrupt before the next fetch.
+For the two earlier reads that branch runs after RTI.
+
+The managed caller keeps the live inventory and the arm state.
+This lets a stationary player retain the shot command bits through
+an idle selector visit. The charged start continues from $4F to
+$50 with its existing effect slot. These checks finish at the
+first return from the player handler. The later route and video
+are independent coverage goals.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_moth_saved_load)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter FullyQualifiedName~X2SchedulerStartTests
+```
+
 ## Limits and reproduction
 
 The Neons and Burner checks combine the connected gameplay controls

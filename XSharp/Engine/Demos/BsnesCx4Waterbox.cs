@@ -108,6 +108,36 @@ internal static class BsnesCx4Waterbox
         return state.Slice(Data + preceding * PageSize, count * PageSize);
     }
 
+    /// <summary>Remaining clocks in X2's $00:8100 LDA $09CE. The opcode,
+    /// first operand and data read have different saved callers. The last
+    /// one has already passed its interrupt sample.</summary>
+    internal static int? PendingX2Load(ReadOnlySpan<byte> state, long master, byte post)
+    {
+        if (master < 0 || post != 0) return null;
+        var cpu = Page(state, 0x5AE);
+        var receiver = Page(state, 0x22D);
+        if (cpu.IsEmpty || receiver.IsEmpty) return null;
+        int address = BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x418..]) | cpu[0x41A] << 16;
+        if (address is not (0x8100 or 0x8101 or 0x0609CE)) return null;
+        int pc = address == 0x0609CE ? 0x8103 : address + 1;
+        if (BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x3F8..]) != pc || cpu[0x3FA] != 0 ||
+            !cpu[0x3FC..].StartsWith<byte>([0, 1, 255, 0, 0, 0]) || // A, X, Y
+            !cpu[0x404..].StartsWith<byte>([255, 2, 0, 0, 6, 0, 1, 1, 0, 1, 1, 0, 0, 0]) || // S, D, DB, P, E
+            BinaryPrimitives.ReadInt64LittleEndian(cpu[0x438..]) != X2PortState.CpuRate ||
+            BinaryPrimitives.ReadInt64LittleEndian(receiver[0x100..]) != X2PortState.ReceiverRate ||
+            !SavedSchedulerAccess(state, address))
+            return null;
+
+        long secondary = BinaryPrimitives.ReadInt64LittleEndian(receiver[0x108..]);
+        int debt = SchedulerDebt(master, secondary);
+        if (debt == 0 || address != 0x8100 && debt != 4 || !DividerAligned(state, master, debt))
+            return null;
+        // The trailing half of the opcode has already spent four clocks.
+        // Both other cases are on the first half of the indicated read.
+        int done = address switch { 0x8100 => 4, 0x8101 => 8, _ => 24 };
+        return 32 - done - debt;
+    }
+
     /// <summary>Remaining clocks for X3's taken $00:8106 BEQ. The CPU
     /// exposes PC after the opcode fetch and MAR on that fetch. Verify
     /// which half of the bus access is suspended before using either.</summary>
@@ -152,35 +182,39 @@ internal static class BsnesCx4Waterbox
             !cpu[0x408..].StartsWith(status) ||
             BinaryPrimitives.ReadInt64LittleEndian(cpu[0x438..]) != X2PortState.CpuRate ||
             BinaryPrimitives.ReadInt64LittleEndian(receiver[0x100..]) != X2PortState.ReceiverRate ||
-            !SavedX3Access(state, address))
+            !SavedSchedulerAccess(state, address))
             return null;
 
         long secondary = BinaryPrimitives.ReadInt64LittleEndian(receiver[0x108..]);
         // The S-CPU settles groups of two clocks with the secondary
         // thread at the end of each step. The branch is on the trailing
         // half of its opcode read. LDA and JMP are on the first half.
-        for (int debt = 2; debt <= 4; debt += 2)
+        int debt = SchedulerDebt(master, secondary);
+        if (debt == 0) return null;
+        int clocks = (access switch
         {
-            if (((master % X2PortState.CpuRate - debt) * X2PortState.ReceiverRate +
-                secondary % X2PortState.CpuRate) % X2PortState.CpuRate != 0)
-                continue;
-            int clocks = (access switch
-            {
-                X3Access.Branch => 22 - 4,
-                X3Access.Load => 32 - 8 * (address - 0x8103),
-                _ => 24
-            }) - debt;
-            // lastCycle sees the pending NMI from H=6. A later fetch
-            // can reach that test too early even with a valid divider.
-            if (access != X3Access.Branch && (clocks - 8 < 6 || !X3DividerAligned(state, master, debt))) return null;
-            return new(clocks, BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x3FC..]),
-                BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x3FE..]),
-                BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x400..]));
-        }
-        return null;
+            X3Access.Branch => 22 - 4,
+            X3Access.Load => 32 - 8 * (address - 0x8103),
+            _ => 24
+        }) - debt;
+        // lastCycle sees the pending NMI from H=6. A later fetch
+        // can reach that test too early even with a valid divider.
+        if (access != X3Access.Branch && (clocks - 8 < 6 || !DividerAligned(state, master, debt))) return null;
+        return new(clocks, BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x3FC..]),
+            BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x3FE..]),
+            BinaryPrimitives.ReadUInt16LittleEndian(cpu[0x400..]));
     }
 
-    private static bool X3DividerAligned(ReadOnlySpan<byte> state, long master, int debt)
+    private static int SchedulerDebt(long master, long secondary)
+    {
+        for (int debt = 2; debt <= 4; debt += 2)
+            if (((master % X2PortState.CpuRate - debt) * X2PortState.ReceiverRate +
+                secondary % X2PortState.CpuRate) % X2PortState.CpuRate == 0)
+                return debt;
+        return 0;
+    }
+
+    private static bool DividerAligned(ReadOnlySpan<byte> state, long master, int debt)
     {
         // Validate the read substep against the independently saved CX4
         // clock. The S-CPU debits four clocks before the first half.
@@ -192,7 +226,7 @@ internal static class BsnesCx4Waterbox
         return ((master % cpuRate + 4 - debt) * deviceRate + carry % cpuRate) % cpuRate == 0;
     }
 
-    private static bool SavedX3Access(ReadOnlySpan<byte> state, int address)
+    private static bool SavedSchedulerAccess(ReadOnlySpan<byte> state, int address)
     {
         // In this Waterbox build the live thread stacks are the final
         // four written pages before GuestThreadSet. Reject other layouts.
@@ -211,13 +245,15 @@ internal static class BsnesCx4Waterbox
         var thread = state.Slice(start, PageSize);
         const long host = 0x36F00000000;
         if (BinaryPrimitives.ReadInt64LittleEndian(thread[0xF28..]) != host + 0x11EB17) return false;
-        if (address == 0x8106)
-            return BinaryPrimitives.ReadInt64LittleEndian(thread[0xEC8..]) == host + 0x10EBB8;
-        // The opcode and its two operand fetches have distinct callers.
+        if (address is 0x8100 or 0x8106)
+            return BinaryPrimitives.ReadInt64LittleEndian(thread[0xEC8..]) == host + 0x10EBB8 &&
+                (address == 0x8106 || BinaryPrimitives.ReadInt64LittleEndian(thread[0xEF8..]) == host + 0x35681);
+        // The opcode, operands and final data read have distinct callers.
         var (slot, caller, target) = address switch
         {
             0x8103 or 0xB806 => (0xEC8, 0xEF8, 0x35681),
-            0x8104 => (0xED8, 0xF08, 0x313B4),
+            0x8101 or 0x8104 => (0xED8, 0xF08, 0x313B4),
+            0x0609CE => (0xED8, 0xF08, 0x313F6),
             _ => (0xED8, 0xF08, 0x313D4)
         };
         return BinaryPrimitives.ReadInt64LittleEndian(thread[slot..]) == host + 0x10E977 &&

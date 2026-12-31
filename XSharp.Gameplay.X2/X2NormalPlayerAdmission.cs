@@ -84,7 +84,36 @@ public static class X2NormalPlayerAdmission
             if (interruptedLoad)
                 clock.AdvanceCpuWork(22);
         }
-        if (clock.AdvanceCpuWork(controller.IntrinsicMasterCycles).VBlankEdges != 0)
+        return Finish(timing, controller, interruptedLoad);
+    }
+
+    internal static X2MainAdmission Resume(SnesNtscCpuClock clock, X2ObjectGraphicsLoader loader,
+        int remaining, ushort pad, ushort previous, ushort seed, ReadOnlySpan<byte> bindings)
+    {
+        if (clock.Scanline != 225 || clock.HorizontalMasterCycles != 0 || loader.DisplaySignalPending ||
+            loader.DecoderBoundary != X2GraphicsDispatchBoundary.BetweenPasses ||
+            remaining is not (4 or 20 or 24 or 26))
+            throw new NotSupportedException("Expected a verified X2 scheduler load at V225 H0.");
+
+        var controller = Decode(pad, previous, seed, bindings);
+        var timing = new X2GraphicsInterruptTiming(clock);
+        // The last data read has sampled already. Finish its remaining
+        // four clocks and the taken BEQ before accepting the interrupt.
+        bool interruptedLoad = remaining > 4;
+        bool sampled = interruptedLoad ? timing.Instruction(remaining)
+            : !timing.Instruction(remaining, remaining) && timing.Instruction(22, 6);
+        if (!sampled)
+            throw new InvalidOperationException("Unexpected X2 scheduler interrupt sample.");
+        Service(timing, clock, loader, default, default);
+        if (interruptedLoad)
+            clock.AdvanceCpuWork(22);
+        return Finish(timing, controller, interruptedLoad);
+    }
+
+    private static X2MainAdmission Finish(X2GraphicsInterruptTiming timing, X2MainControllerWork controller,
+        bool interruptedLoad)
+    {
+        if (timing.Clock.AdvanceCpuWork(controller.IntrinsicMasterCycles).VBlankEdges != 0)
             throw new NotSupportedException("The ordinary X2 resume crossed another display interrupt.");
         return new(controller, timing.Count == 0 ? null : timing.LastEntry, interruptedLoad);
     }

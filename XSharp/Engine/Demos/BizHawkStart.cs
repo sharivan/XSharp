@@ -29,6 +29,8 @@ public sealed class BizHawkStart
     internal ReadOnlyMemory<byte> InitialX2PendingOam { get; private init; }
     internal ReadOnlyMemory<byte> InitialX2Vram { get; private init; }
     internal ReadOnlyMemory<byte> InitialX2Cgram { get; private init; }
+    /// <summary>Remaining clocks of a verified X2 $00:8100 LDA $09CE at V225 H0.</summary>
+    public int? InitialX2LoadClocks { get; private init; }
     public X2PortState? InitialX2Port { get; private init; }
     public int? InitialX2ReceiverPulse { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
@@ -168,6 +170,8 @@ public sealed class BizHawkStart
                 ? BsnesCx4Waterbox.PendingX3Load(state, master.Value, state[offset + 0x9CE]) : null,
             InitialX3Jump = game == OriginalGame.X3 && master.HasValue
                 ? BsnesCx4Waterbox.PendingX3Jump(state, master.Value, state.Slice(offset, 8192)) : null,
+            InitialX2LoadClocks = game == OriginalGame.X2 && master.HasValue
+                ? BsnesCx4Waterbox.PendingX2Load(state, master.Value, state[offset + 0x9CE]) : null,
             InitialX2Port = port,
             InitialX2Oam = video.Oam,
             InitialX2PendingOam = video.PendingOam,

@@ -11,12 +11,16 @@ public static partial class X2PlayerDispatchWorkPlanner
         ReadOnlySpan<byte> bank06, ushort inventory, bool armUpgrade)
     {
         var arm = player.Arm;
-        if (player.Mode is not (8 or 0x54) || player.Contacts2B != 0 || (input.Pressed & ~input.Held) != 0 ||
+        bool standing = player is { Mode: 0, Substate: 2, Contacts2B: 4, Contact2C: 0 } &&
+            player.Motion is { VelocityX: 0, VelocityY: 0 } && (input.Held & ~0x30) == 0;
+        if (!standing && (player.Mode is not (8 or 0x54) || player.Contacts2B != 0) ||
+            (input.Pressed & ~input.Held) != 0 ||
             ((input.Held | input.Pressed) & FireButton) != 0 || input.WeaponSlots != 0 ||
             arm.Active7E is not (0 or 0x40) || arm.Weapon33 > 0x14 || (arm.Weapon33 & 1) != 0 ||
             player.Shot is not { Timer50: 255, ChargeMode58: 0, Active35: 0 } ||
-            arm is not { Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: 0, TriggerA5: 0 })
-            throw new NotSupportedException("Expected an idle weapon in a free fall or an air dash.");
+            arm is not { Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: 0 } ||
+            arm.TriggerA5 != 0 && !(standing && arm.TriggerA5 == 0x0A))
+            throw new NotSupportedException("Expected a stationary, falling or air-dashing X2 weapon selector.");
 
         // $9D51 tests the fire edge only during an active dash.
         // Keep the held bit and all directional edges for movement.
