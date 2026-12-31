@@ -32,14 +32,14 @@ public static partial class X2PlayerDispatchWorkPlanner
         var wall = player.Wall;
         if (player.Substate == 0)
         {
-            // $9BAF. Save the vertical speed from $06:AE93 before the delay
-            // clears it. The late terrain probes can restore dry gravity.
+            // $9BAF sets both +$1C and +$61 from $06:AE93. An immediate
+            // kick or exit returns before the delay can clear +$1C.
             clocks += 2982 + (right ? 0 : 32);
             player = player with { Substate = 2 };
             wall = wall with { SlideDelay77 = 8, SlideVelocity61 = -512 };
             timers = timers with { StepTime = (byte) (right ? 0x40 : 0) };
             motion = motion with { VelocityX = (short) (right ? 256 : -256), AirSpeed = 376,
-                GravityY = 0, SurfaceDrift = 0 };
+                VelocityY = wall.SlideVelocity61, GravityY = 0, SurfaceDrift = 0 };
             animation.Set(0x61);
         }
 

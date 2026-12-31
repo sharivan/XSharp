@@ -73,6 +73,135 @@ public sealed partial class X2AirborneSearchTests
         }
     }
 
+    [CartridgeFact]
+    public void HeldShouldersKeepTheCounterAndOnlyStoredShotsProtectTheBlink()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(6 * 32768, 32768);
+        const ushort inventory = 1 << 1 | 1 << 4 | 1 << 6 | 1 << 8 | 1 << 10;
+        // Charge bytes after $08:BBD1. Include the visits immediately
+        // before the faster blink and both stock transitions.
+        (byte Counter, byte Phase, byte Level, byte Timer, byte Selector, byte Stock)[] cases =
+        [
+            (20, 4, 4, 4, 0, 0), (49, 4, 4, 1, 2, 0), (79, 4, 4, 1, 0, 0),
+            (80, 6, 2, 2, 2, 0), (99, 6, 2, 1, 0, 0), (139, 6, 2, 1, 0, 0),
+            (140, 8, 1, 1, 4, 1), (199, 8, 1, 2, 4, 1), (200, 10, 1, 1, 4, 2)
+        ];
+        (byte Source, ushort Held, ushort Pressed)[] shoulders =
+            [(20, 32, 32), (2, 32, 32), (0, 16, 16), (16, 48, 32), (16, 32, 0)];
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        foreach (var c in cases)
+        foreach (var (source, held, pressed) in shoulders)
+        foreach (byte marker in new byte[] { 0, 64 })
+        {
+            var player = AfterAura(source, marker);
+            player = player with
+            {
+                Shot = new(255, c.Counter, c.Phase, 0),
+                Arm = player.Arm with
+                {
+                    PaletteTimer5B = c.Level, PaletteCountdown5A = c.Timer, PaletteSelector82 = c.Selector,
+                    Stock8E = c.Stock, Stock8F = c.Stock
+                }
+            };
+            var queue = new X2GraphicsTransferQueue();
+            var step = X2PlayerDispatchWorkPlanner.MeasureHeldWeapon(player,
+                new((ushort)(0x4100 | held), pressed, 0, 0, WeaponSlots: 0), (_, _) => 0,
+                queue, bank, inventory, true);
+            queue.ApplyArmDisplay(step.ArmDisplay, false);
+            var charge = step.Player.ArmCharge;
+            Assert.Equal(System.Math.Min(200, c.Counter + 1), charge.Counter);
+            Assert.Equal(pressed != 0 && step.Player.Arm.Weapon33 != 0 && c.Stock == 0 ? (byte?)3 : null,
+                step.SelectionSound);
+            Assert.Equal((140, 194), (step.Player.Motion.XRaw >> 8, step.Player.Motion.YRaw >> 8));
+            writer.Write(step.IntrinsicMasterCycles);
+            writer.Write(step.Player.Arm.Weapon33);
+            writer.Write(charge.Counter);
+            writer.Write(charge.Phase);
+            writer.Write(charge.PaletteLevel);
+            writer.Write(charge.PaletteTimer);
+            writer.Write(charge.PaletteIndex);
+            writer.Write(charge.FirstStored);
+            writer.Write(charge.SecondStored);
+            writer.Write((byte)queue.Transfers.Length);
+            writer.Write(queue.UsedUnits);
+            writer.Write(queue.PlayerPaletteRequests);
+            writer.Write(step.SelectionSound.HasValue);
+            writer.Write(step.ArmDisplay.CopiedSelector.HasValue);
+        }
+        Assert.Equal("A508E6B704F8ED935F6908A322A4F2317F5825E7ADD5482035167C64EE8D4DEB",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream.ToArray())));
+    }
+
+    [Theory]
+    [InlineData(-716)]
+    [InlineData(0)]
+    [InlineData(256)]
+    [InlineData(-512)]
+    public void ImmediateKickRetainsTheSlideSpeedUntilLaunch(short entrySpeed)
+    {
+        var player = AfterAura(16) with
+        {
+            Mode = 0x12, Substate = 0, Contacts2B = 1, SideTile2D = 0x3B, DashBoost55 = 0,
+            Motion = AfterAura(16).Motion with { VelocityY = entrySpeed }, Shot = default, Arm = default
+        };
+        foreach (bool jump in new[] { false, true })
+        {
+            ushort edge = jump ? (ushort)0x8000 : (ushort)0;
+            var step = X2PlayerDispatchWorkPlanner.MeasureNormal(player,
+                new((ushort)(0x100 | edge), edge, 0, 0), (x, _) => x >= 144 ? (byte)0x3B : (byte)0);
+            Assert.Equal(-512, step.Player.Wall.SlideVelocity61);
+            Assert.Equal(jump ? -512 : 0, step.Player.Motion.VelocityY);
+            Assert.Equal(jump ? 0x10 : 0x12, step.Player.Mode);
+        }
+    }
+
+    [CartridgeFact]
+    public void LeavingTheRetentionWindowClearsTheLinkedSupportBeforeItsOwnVisit()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        (ushort X, ushort Y, int Clocks, bool Retire)[] limits =
+        [
+            (765, 561, 6012, false), (765, 560, 5992, true),
+            (609, 560, 5844, true), (610, 560, 5992, true), (610, 561, 5848, false),
+            (993, 561, 5848, false), (994, 560, 5844, true)
+        ];
+        var player = AfterAura(20);
+        player = player with { Motion = player.Motion with { XRaw = 897 << 8, YRaw = 655 << 8 } };
+        foreach (var (x, y, clocks, retire) in limits)
+        {
+            bool alerted = true;
+            ulong occupied = 0xFD;
+            var support = new X2ReploidSupport(7, 928, 828, 929, 816, 5, default);
+            var work = X2ReploidWork.Hanging(929, 848, x, y, false, new(4, 0, 0x83, 0xADAC), bank,
+                player, ref support, ref alerted);
+            Assert.Equal(clocks, work.HandlerMasterCycles);
+            Assert.Equal(retire, work.Retiring);
+            Assert.Null(work.Sprite);
+            Assert.Equal(!retire, work.KeepSupport(ref occupied, support).HasValue);
+            Assert.Equal(retire ? 0x7DUL : 0xFDUL, occupied);
+        }
+    }
+
+    [CartridgeFact]
+    public void RetirementDuringAllocationReturnsTheSlotAndPreservesOtherOwners()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        var initial = X2ReploidWork.Initialize(bank);
+        foreach (int n in new[] { 0, 1, 3, 40 })
+        foreach (bool outsideX in new[] { false, true })
+        {
+            ulong occupied = (1UL << n) - 1;
+            var work = X2ReploidWork.RequestSupport(373, 872, outsideX ? (ushort)53 : (ushort)196, 584,
+                initial.Animation, bank, ref occupied, out var support);
+            Assert.Equal((n == 40 ? 9038 : 4284 + n * 174) - (outsideX ? 148 : 0), work.HandlerMasterCycles);
+            Assert.True(work.Retiring);
+            Assert.Null(work.Sprite);
+            Assert.Null(support);
+            Assert.Equal((1UL << n) - 1, occupied);
+        }
+    }
+
     [Fact]
     public void IdleSelectionRejectsAnUnknownOrOccupiedPoolAndAnyActiveShot()
     {

@@ -12,4 +12,11 @@ public sealed class X3BusterChargeControl : SnesBusterChargeControl
 public sealed class X2BusterChargeControl : SnesBusterChargeControl
 {
     public X2BusterChargeControl() : base(OriginalGame.X2) { }
+
+    /// <summary>
+    /// The X2 selector runs before the held-fire update. A return to the
+    /// buster skips the special reset and still restores ordinary colors.
+    /// </summary>
+    public void SelectWhileCharging(bool special) =>
+        Restore(special ? TransferHeldSpecial(Snapshot) : Snapshot, Gameplay.SnesChargePalette.Normal);
 }
