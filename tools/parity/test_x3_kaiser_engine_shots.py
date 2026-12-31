@@ -1,0 +1,311 @@
+"""B195. Preserve the X3 projectile slot and distinguish impact from retirement."""
+from copy import deepcopy
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import linux_x3_kaiser_display as display
+import linux_x3_kaiser_live as live
+import native_x3_kaiser_redirect as redirect
+import test_x3_kaiser_attacks as attacks
+
+BASE = os.getenv("XSHARP_TEST_KAISER_MISSILES")
+ROOM = os.getenv("XSHARP_TEST_KAISER_LIVE")
+ROM = os.getenv("XSHARP_TEST_ROM_X3")
+ROOT, SHOT = redirect.ROOT, redirect.SHOT
+SNAPSHOTS = frozenset(range(6490, 6923))
+
+
+def observer(folder, mode):
+    """Extend the established pair with eight projectile slots and the VRAM through the burst."""
+    code = live.script(folder, mode)
+    for old, new in (
+        (' local combat,hit={},{}', ' local projectiles=assert(io.open(out.."projectiles.bin","wb"))\n local combat,hit={},{}'),
+        ('   if states[n] then', '   keep(projectiles,"WRAM",0x1318,512)\n   if states[n] or n>=6490 and n<=6922 then'),
+        (' input:close()', ' projectiles:close()\n input:close()')
+    ):
+        live.require(code.count(old) == 1, "Changed Kaiser observer")
+        code = code.replace(old, new)
+    return code
+
+
+TRIAL = live.Trial(live.LAST, live.SITES, live.STATES | SNAPSHOTS, observer, 0)
+
+
+class Observer(unittest.TestCase):
+    def test_only_add_readers_to_the_original_route(self):
+        with TemporaryDirectory() as work:
+            for mode in live.MODES:
+                folder = Path(work).resolve()
+                code = observer(folder, mode)
+                self.assertEqual(code.count("memory.write_u8("), 4)
+                self.assertIn('keep(projectiles,"WRAM",0x1318,512)', code)
+                self.assertLess(code.index("emu.frameadvance()"), code.index("if STEP then client.pause() end"))
+                self.assertLess(code.index("if STEP then client.pause() end"), code.index("  display(n)"))
+
+
+def motion(cpu, slot):
+    """Return raw 8.8 motion in the engine's downward-positive coordinates."""
+    def signed(value):
+        return value if value < 32768 else value - 65536
+
+    x = cpu.word(slot+5)*256 + cpu.byte(slot+4)
+    y = cpu.word(slot+8)*256 + cpu.byte(slot+7)
+    return x, y, signed(cpu.word(slot+26)), -signed(cpu.word(slot+28))
+
+
+@unittest.skipUnless(ROM, "Requires X3 USA")
+class Launch(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.start = attacks.room_start(attacks.asm.load_game("X3"))
+
+    def test_clock_launch_uses_the_current_position_and_the_old_slot(self):
+        p = deepcopy(self.start)
+        for t in range(1, 94):
+            attacks.with_projectiles(p, 162+t)
+        self.assertEqual(attacks.position(p, attacks.BODY), (1946, 2623))
+        for index, (x, y, queue) in enumerate(((1897, 2567, 8), (1889, 2583, 4),
+                                               (1993, 2563, 0), (1993, 2579, 2))):
+            with self.subTest(index=index):
+                branch = deepcopy(p)
+                branch.put(attacks.BODY+53, index)
+                for offset, value in ((4, 120), (7, 204), (18, queue)):
+                    branch.put(SHOT+offset, value)
+                vx = -512 if index < 2 else 512
+                for t in range(94, 97):
+                    attacks.with_projectiles(branch, 162+t)
+                    self.assertEqual(branch.word(SHOT+10), 0x062C)
+                    self.assertEqual(branch.byte(SHOT+55), index)
+                    self.assertEqual(branch.byte(SHOT+18), queue)
+                    self.assertEqual(branch.byte(SHOT+17), 0x39)
+                    self.assertNotIn(SHOT+18, [a & 65535 for a, _ in branch.writes])
+                    if t == 94:
+                        self.assertIn(0x059F29, branch.trace)
+                        self.assertEqual(attacks.position(branch, attacks.BODY), (1945, 2623))
+                        self.assertEqual(motion(branch, SHOT)[:2], (1945*256+120, 2623*256+204))
+                    else:
+                        self.assertEqual(0x04E4C4 in branch.trace, t == 95)
+                        self.assertEqual(motion(branch, SHOT), (x*256+120+vx*(t-95), y*256+204, vx, 0))
+
+    def test_burst_keeps_four_independent_slot_histories(self):
+        p = deepcopy(self.start)
+        for t in range(1, 237):
+            attacks.with_projectiles(p, 827+t)
+        slots = range(0x13D8, 0x14D8, 64)
+        for j, slot in enumerate(slots):
+            for offset, value in ((4, 120+j), (7, 204+j), (18, 2+2*j)):
+                p.put(slot+offset, value)
+        for t in range(237, 240):
+            attacks.with_projectiles(p, 827+t)
+            for j, slot in enumerate(slots):
+                self.assertEqual((p.word(slot+10), p.byte(slot+55)), (0x082C, 3-j))
+                self.assertEqual(p.byte(slot+18), 2+2*j)
+                self.assertNotIn(slot+18, [a & 65535 for a, _ in p.writes])
+                if t == 237:
+                    self.assertEqual(motion(p, slot)[:2], (1888*256+120+j, 2688*256+204+j))
+                else:
+                    x, y = 1912 - 8*j, 2621 if j == 3 else 2624
+                    vx, vy = (228, -457) if j % 2 == 0 else (124, -496)
+                    self.assertEqual(motion(p, slot), (x*256+120+j+vx*(t-238), y*256+204+j+vy*(t-238), vx, vy))
+
+    def test_half_turns_and_terminal_terrain_contacts(self):
+        p = deepcopy(self.start)
+        impacts = {305: (0x1418, 477120, 703264, 30), 306: (0x1458, 474714, 703428, 32),
+                   310: (0x1498, 471686, 703304, 33), 311: (0x13D8, 472466, 703244, 34)}
+        slots = range(0x13D8, 0x14D8, 64)
+        for t in range(1, 313):
+            attacks.with_projectiles(p, 827+t)
+            if t < 239:
+                continue
+            self.assertEqual(attacks.position(p, redirect.HERO), (1856, 2743))
+            if t == 240:
+                self.assertEqual([p.byte(slot+58) for slot in slots], [3, 0, 3, 2])
+                self.assertEqual([motion(p, slot)[2:] for slot in slots], [(307, -409), (0, -512), (307, -409), (228, -457)])
+            if t == 241:
+                self.assertEqual([p.byte(slot+23) & 127 for slot in slots], [33, 31, 33, 33])
+            if t == 256:
+                self.assertEqual([p.byte(slot+17) for slot in slots], [249, 57, 249, 249])
+            self.assertEqual(0x04E9A0 in p.trace, t in impacts)
+            if t in impacts:
+                slot, x, y, frame = impacts[t]
+                self.assertIn(0x04D6E0, p.trace)
+                self.assertIn(0x02D859, p.trace)
+                self.assertEqual(p.word(slot), 0x0401)
+                self.assertEqual(motion(p, slot)[:2], (x, y))
+                self.assertEqual((p.byte(slot+17), p.byte(slot+23) & 127), (185, frame))
+            if t-1 in impacts:
+                self.assertEqual(p.word(impacts[t-1][0]), 0)
+
+
+@unittest.skipUnless(ROOM and ROM, "Requires the X3 opening pair and USA image")
+class Impact(unittest.TestCase):
+    def test_nonlethal_hit_releases_on_the_next_pass(self):
+        scene = redirect.evidence(Path(ROOM))
+        start = redirect.prepare(scene)
+        for shift, contact in ((49, 149), (0, 174)):
+            for hp in (3, 16):
+                with self.subTest(shift=shift, hp=hp):
+                    p = deepcopy(start)
+                    p.put(redirect.HERO+39, hp)
+                    p.put(SHOT+18, 4)
+                    probe = redirect.Observe(p)
+                    for t in range(1, contact+2):
+                        probe.step(t, shift, 185)
+                        if t < 94:
+                            continue
+                        self.assertEqual(p.byte(SHOT+18), 4)
+                        self.assertEqual(p.byte(redirect.HERO+39) & 127, hp if t < contact else max(0, hp-8))
+                        state = 1 if t == 94 else 0x0201 if t < contact else 0x0401 if t == contact or hp == 3 else 0
+                        self.assertEqual(p.word(SHOT), state, t)
+                        if t == 134:
+                            self.assertIn(0x04E90A, p.trace)
+                            self.assertEqual(motion(p, SHOT)[:2], (1812*256, 2583*256))
+                        if t == contact:
+                            for pc in (0x04CE04, 0x04E8CD, 0x04D6E0, 0x02D859):
+                                self.assertIn(pc, p.trace)
+                            bursts = [(p.word(a+5), p.word(a+8), p.byte(a+17), p.byte(a+18))
+                                      for a in range(0x1818, 0x1D18, 32) if p.byte(a) and p.word(a+10) == 0x0502]
+                            self.assertEqual(bursts, [(1819, 2612, 36, 0) if shift == 49 else (1812, 2663, 36, 0)])
+                            self.assertEqual(0x04CE17 in p.trace, hp == 3)
+                        if t >= contact:
+                            self.assertEqual(motion(p, SHOT)[:2], (1819*256+68, 2612*256+16) if shift == 49
+                                             else (1812*256, 2663*256))
+                    self.assertEqual([row[0] for row in probe.hurt], [contact])
+                    self.assertEqual(p.word(redirect.HERO+2), 0x020C if hp == 3 else 0x020E)
+
+
+def impact_frame(scene, shots, t):
+    """Associate one complete producer with the next physical display."""
+    from collections import Counter
+    from PIL import Image
+
+    n = ROOT+t+1
+    c, dma = scene.active(n)
+    _, oam, colors = scene.state(n)
+    vram = scene.vram(n)
+    live.require((c.start, dma) == (n-1, n), f"Unexpected display offset at {t}")
+    ports = scene.ports[dma]
+    live.require(display.order.match(scene.image, c, oam) and ports[0x2102] == ports[0x2103] == 0, f"OAM at {n}")
+    live.require(tuple(ports[k] for k in (0x2100, 0x2105, 0x212C, 0x212D, 0x2130, 0x2131)) == (15, 9, 19, 0, 0, 0),
+                 f"Display setup at {n}")
+    slot = (c.start-live.FIRST)*512 + SHOT-0x1318
+    row = shots[slot:slot+64]
+    live.require((display.word(row, 0), display.word(row, 10), row[17], row[18], row[23] & 127)
+                 == (0x0201 if t < 149 else 0x0401 if t < 180 else 0, 0x062C, 57, 4, 29), f"Projectile record at {t}")
+    x, y = (display.word(row, i) for i in (5, 8))
+    actors = [(a.owner, k, a.attr, a.queue, a.pose & 127, a.x, a.y) for a, k in zip(c.actors, c.kinds, strict=True)
+              if a.owner == SHOT or a.owner == 0x1898 and k == 0x0502]
+    expected = [(SHOT, 0x062C, 57, 4, 29, x, y)] if t < 180 else []
+    if t >= 149:
+        poses = (5, 6, 6, 5, 5, 5, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 13, 13)
+        expected.insert(0, (0x1898, 0x0502, 36, 0, poses[max(0, t-179)], 1819, 2612))
+    live.require(actors == expected, f"Missile submissions at {t}: {actors}")
+
+    # The first opaque physical object wins before Mode 1 compares backgrounds.
+    owners = {item.entry.slot:item.owner for item in c.project(scene.image)}
+    selected = {a[0] for a in expected}
+    entries = display.unpack(oam)
+    points = display.oam_points([e for e in entries if owners.get(e.slot) in selected], vram)
+    all_obj = display.oam_points(entries, vram, points)
+    fx, fy, h, v = scene.scrolls(dma)
+    page = display.high_page(vram)
+    for line in {y for _, y in points}:
+        a, b = display.row_budget(entries, line)
+        live.require(a <= 32 and b <= 34, f"Excess OAM on {n}, line {line}")
+    with Image.open(scene.folder/f"native-{n}.png") as image:
+        frame = image.convert("RGB")
+    pixels = bytearray(256*224)
+    counts = Counter()
+    for (x, y), (own, color) in points.items():
+        pixels[y*256+x] = color
+        obj, index = all_obj[x,y]
+        kind = {}
+        indices = {f"OBJ{obj.priority}": index}
+        _, attr = display.descriptor(vram, 1, fx+x, fy+y+1)
+        if i := display.lookup(vram, attr, fx+x, fy+y+1):
+            kind[1] = bool(attr & 8192)
+            indices["BG1H" if kind[1] else "BG1L"] = i
+        if i := page.get(((x+h)&255, (y+v+1)&255)):
+            kind[2] = True
+            indices["BG2H"] = i
+        winner = display.mode1_winner(9, obj, kind)
+        observed = display.rgb5(frame.getpixel((x,y)))
+        live.require(observed == display.palette(colors, indices[winner]), f"Color mismatch at {n} ({x},{y})")
+        counts[("other" if obj.slot != own.slot else "shot" if owners[obj.slot] == SHOT else "effect")
+               if winner.startswith("OBJ") else winner] += 1
+    return pixels, counts, colors
+
+
+def projectile_windows(scene, shots):
+    """Digest only the two submitted objects. Check all occluders against the actual pixels separately."""
+    from collections import Counter
+
+    live.require(len(shots) == (live.LAST-live.FIRST+1)*512, "Incomplete projectile history")
+    cpu = redirect.prepare(scene)
+    cpu.put(SHOT+18, 4)
+    probe = redirect.Observe(cpu)
+    for t in range(1, 150):
+        probe.step(t, 49, 185)
+        if t < 93:
+            continue
+        slot = (ROOT+t-live.FIRST)*512 + SHOT-0x1318
+        row = shots[slot:slot+64]
+        if t == 93:
+            live.require((display.word(row, 0), display.word(row, 10), row[18]) == (0, 0x022C, 4),
+                         "Different Cap predecessor")
+            continue
+        for i in (0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 17, 18):
+            live.require(row[i] == cpu.byte(SHOT+i), f"Different shot field +{i} at {t}")
+        if t > 94:
+            live.require(row[26:30] == bytes(cpu.byte(SHOT+i) for i in range(26, 30)), f"Velocity at {t}")
+    total = Counter()
+    windows = []
+    for first, last in ((96, 133), (134, 148), (149, 149), (150, 179), (180, 200)):
+        digest = sha256()
+        for t in range(first, last+1):
+            pixels, counts, palette = impact_frame(scene, shots, t)
+            total.update(counts)
+            digest.update(pixels)
+            bank = tuple(sha256(palette[2*i+2:2*i+32]).hexdigest().upper() for i in (192, 160))
+            if t == 96:
+                colors = bank
+            live.require(bank == colors, f"Color change at {t}")
+        windows.append(dict(first=first, last=last, indices=digest.hexdigest().upper()))
+    live.require(total == Counter(shot=12418, effect=14196, other=2729, BG1H=607), f"Changed composition: {total}")
+    return dict(missile=colors[0], impact=colors[1], windows=windows)
+
+
+def paired_projection(base):
+    folder, raw, visits, pixels, _ = live.pairs(base, TRIAL)
+    live.require(pixels == "a06060b63c4717d9cb6047af31636bec3e1d36b1add476bb6b1de4f8d895591f",
+                 "Unexpected opening RGBA sequence")
+    for name, expected in display.PRODUCTS.items():
+        live.require(display.digest(folder/name) == expected, f"Changed {name}")
+    shots = (folder/"projectiles.bin").read_bytes()
+    live.require((base/live.MODES[1]/"projectiles.bin").read_bytes() == shots, "Projectile histories diverged")
+    scene = display.Scene(folder, raw, visits, display.asm.load_game("X3"))
+    return projectile_windows(scene, shots)
+
+
+DEST = display.DEST.with_name("b195-kaiser-engine-missiles.json")
+
+
+@unittest.skipUnless(BASE and ROM, "Requires both private missile runs and X3 USA")
+class PhysicalImpact(unittest.TestCase):
+    def test_missile_and_effect_through_the_release(self):
+        self.assertEqual(paired_projection(Path(BASE)), json.loads(DEST.read_text(encoding="utf-8")))
+
+
+if __name__ == "__main__":
+    import sys
+
+    if "--capture" in sys.argv:
+        live.main(TRIAL)
+    elif sys.argv[1:] == ["--write"]:
+        DEST.write_text(json.dumps(paired_projection(Path(BASE)), indent=2)+"\n", encoding="utf-8")
+    else:
+        unittest.main()
