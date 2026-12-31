@@ -11,7 +11,7 @@ public partial class Player
     // therefore reload even the neutral row without consuming a tick.
     [XSharp.Serialization.NamedSnapshotOnly] private bool x3NeutralRecoilExpiry;
 
-    private void InitializeX3IdleAfterRequest()
+    private void InitializeX3IdleAfterRequest(bool fromWalk)
     {
         // $04:82D0..82F7 restores motion and binds the row before
         // accepting steering. The teleport end callback already ran
@@ -25,7 +25,9 @@ public partial class Player
         UpdateWeaponInput();
         AdvanceX3StandingPresentation(wasShooting);
         UpdateBusterChargeEffects();
-        x3NeutralRecoilExpiry = !Shooting;
+        // At a normal side stop +$50 is already $FF. Reloading the
+        // neutral row again would add a visit before the first blink.
+        x3NeutralRecoilExpiry = !fromWalk && !Shooting;
     }
 
     // $04:8435 requests fall before the walk tail at $8458. Both
@@ -115,6 +117,13 @@ public partial class Player
     {
         if (!UsesX3GroundPresentation || IsCaptured || EncounterHeld || ScriptedWalking)
             return null;
+
+        // The $06/00 request leaves the idle cursor, image and remaining
+        // ticks untouched. The first moving dispatch selects $3F:CF03.
+        if (next == PlayerState.JUMP && Standing && jumping && !immediateWalkingJump &&
+            JumpScriptAge == 0 && !Shooting && !PressedShot && !PressedUnblockedDash &&
+            !horizontalDashRequestPose.HasValue)
+            return IdleRequestCell(false);
 
         // $04:83D8 and $8441 return before advancing the outgoing row.
         if (next == PlayerState.WALK && X3PreWalkTicks is byte ticks)

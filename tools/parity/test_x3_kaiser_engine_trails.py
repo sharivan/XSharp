@@ -104,6 +104,11 @@ def physical(scene, n):
                 hidden[kind, labels[winner]] += 1
     bg, fg = bytearray(256*224), bytearray(256*224)
     pixels, counts, palette = resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels, (bg, fg))
+    mask, ink, planes = lifted_colors(pixels, palette, bg, fg)
+    return mask, ink, counts, hidden, planes
+
+
+def lifted_colors(pixels, palette, bg, fg):
     under, over = bytearray(len(pixels)*2), bytearray(len(pixels)*2)
     ink = bytearray(len(pixels)*2)
     for p, index in enumerate(pixels):
@@ -111,7 +116,7 @@ def physical(scene, n):
             ink[2*p:2*p+2] = (0x8000 | display.palette(palette, index)).to_bytes(2, "little")
             under[2*p:2*p+2] = (0x8000 | display.palette(palette, bg[p] or index)).to_bytes(2, "little")
             over[2*p:2*p+2] = (0x8000 | display.palette(palette, fg[p] or bg[p] or index)).to_bytes(2, "little")
-    return bytes(int(bool(i)) for i in pixels), ink, counts, hidden, (bg, fg, under, over)
+    return bytes(int(bool(i)) for i in pixels), ink, (bg, fg, under, over)
 
 
 def record(small, n, address):

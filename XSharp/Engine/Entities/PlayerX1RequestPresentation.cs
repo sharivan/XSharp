@@ -14,7 +14,9 @@ public partial class Player
         Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) &&
         x1RequestImage is byte image && !EncounterHeld && !ScriptedWalking &&
         (Standing || Walking && initializeWalkingAfterTransition ||
-         WallSliding && wallSlideFrameCounter == 0 || Falling && initializeFallAfterTransition)
+         WallSliding && wallSlideFrameCounter == 0 || Falling && initializeFallAfterTransition ||
+         UsesX3GroundPresentation && X3JumpScript && !immediateWalkingJump && JumpScriptAge == 0 &&
+             !WallJumping && !horizontalDashRequestPose.HasValue)
             // $08:9BEA already serviced the slide. Weapon input can
             // still replace its row before the managed update completes.
             ? X2SlideIdleRequest ? WallSlideCell(wallSlideFrameCounter + 1) : OutgoingPose(image)
@@ -105,8 +107,13 @@ public partial class Player
         }
         if ((x2GroundRequest ?? ReadX3GroundRequest(next)) is { } held &&
             (Walking || next is PlayerState.PRE_WALK or PlayerState.WALK ||
-             Landing && next == PlayerState.STAND && x2GroundRequest.HasValue))
+             Landing && next == PlayerState.STAND && x2GroundRequest.HasValue ||
+             UsesX3GroundPresentation && Standing && next == PlayerState.JUMP))
         {
+            // A collision can also request idle during the movement pass.
+            // Bind the new row on the next dispatch, as on a side stop.
+            if (UsesX3GroundPresentation && WalkingOnly && next == PlayerState.STAND)
+                x3WalkIdlePending = true;
             x1RequestImage = held.Image;
             x2MovementRequestTicks = held.Ticks;
             return;
