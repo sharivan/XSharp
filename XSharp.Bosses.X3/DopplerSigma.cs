@@ -45,7 +45,10 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     public override OriginalGame SoundGame => OriginalGame.X3;
     public override byte? OriginalObjectPriority => Kaiser ? (byte)3 : (byte)2;
     public override byte? OriginalObjectPalette => 4;
-    protected override byte? OriginalObjectQueue => Kaiser && Opening.Action is 6 or 8 ? (byte)12 : (byte)6;
+    // After the dialogue and its signed timer, $05:9AE4 clears
+    // the link hold and restores queue six on the same visit.
+    internal bool KaiserLinksHeld => Kaiser && Opening.Action >= 6 && Opening.Step < 6;
+    protected override byte? OriginalObjectQueue => KaiserLinksHeld ? (byte)12 : (byte)6;
     protected override int? DamageFlashTicks => flash;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override X3DefeatSchedule X3Defeat => Kaiser ? new(93, 30, true) : new(34);
@@ -116,6 +119,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         base.OnSpawn();
         Opening = new();
         Battle = new();
+        revealX = 128;
         approach = new();
         dialogue = null;
         wait = null;
@@ -183,6 +187,10 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         if (loading) transfer--;
         bool floor = player.Landed && !player.InputLocked;
         var request = Opening.Advance(Engine.Camera.LeftTop, player.PixelOrigin.X.Floor(), floor, loading, Window, Read);
+        // $00:E118 limits each reveal scroll to 16 pixels. The combat
+        // controller continues to own the unmodified low offset bytes.
+        if (Kaiser)
+            revealX = Opening.Action < 10 ? 128 : System.Math.Max(Battle.BackgroundX, revealX - 16);
         if (Opening.Action >= 4 || Opening.Combat) PlaceWithoutCollision(Opening.Origin);
         if (Health != Opening.Health) InitializeHealth(Opening.Health);
         switch (request)
@@ -261,7 +269,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
                 }
                 break;
         }
-        Present(Opening.Submitted, Opening.Image);
+        Present(Opening.Submitted && !KaiserLinksHeld, Opening.Image);
     }
 
     private void Present(bool requested, int image)
