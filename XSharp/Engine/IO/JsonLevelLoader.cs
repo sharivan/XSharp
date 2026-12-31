@@ -828,6 +828,7 @@ internal sealed partial class JsonLevelLoader
             !paletteWrites.TryGetRows(state.Palette, alternate, out byte rows))
         {
             BindGraphics(engine, layers);
+            if (request == null) RestoreCrabMapRows(engine, state);
             if (request == null || request == DynamicProperty.PALETTE) SelectBackdrop(state.Palette);
             return;
         }
@@ -847,6 +848,7 @@ internal sealed partial class JsonLevelLoader
         paletteSources[nextFront].WriteRows(front, nextFront, rows);
         if (nextBack != nextFront)
             paletteSources[nextBack].WriteRows(back, nextBack, rows);
+        if (reloadMapPalette && request == DynamicProperty.PALETTE) RestoreCrabMapRows(engine, state);
         if ((rows & 1) != 0) SelectBackdrop(state.Palette);
 
         // A new cached bank represents the same live buffer. A held animation must
@@ -885,6 +887,31 @@ internal sealed partial class JsonLevelLoader
             if (layer.Palette == palette)
                 return true;
         return false;
+    }
+
+    // The old Crab export walked groups 0..9 cumulatively. Group 6
+    // belongs to the dry room and erased water colors that $00:9F2A
+    // never writes on a group-9 restart. Groups 0 and 9 replace the
+    // same four rows, so the other rows in the root are the map's own.
+    private void RestoreCrabMapRows(BaseEngine engine, LevelResourceState state)
+    {
+        if (Game != Content.OriginalGame.X2 || Stage != 3 || state.Palette != 9 ||
+            !paletteWrites.TryGetRows(state.Palette, false, out byte written) ||
+            !paletteWrites.TryGetRows(0, false, out byte initial) || initial != written ||
+            (resourceRoot ?? package).DefaultResources is not { Palette: 0 } map)
+            return;
+
+        foreach (var layer in graphics[map])
+        {
+            var target = layer.Name switch
+            {
+                "ForegroundLayout" => engine.ForegroundPalette,
+                "BackgroundLayout" when engine.BackgroundPalette != engine.ForegroundPalette => engine.BackgroundPalette,
+                _ => null
+            };
+            if (target?.Capacity == 256 && layer.Palette?.Capacity == 256)
+                paletteSources[layer.Palette].WriteRows(target, target, (byte)~written);
+        }
     }
 
     private void BindGraphics(BaseEngine engine, PreparedLayer[] layers)

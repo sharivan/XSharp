@@ -105,6 +105,22 @@ class X2Water(unittest.TestCase):
             (3, 4): (12, 6), (3, 5): (13, 0), (10, 0): (2, 0), (10, 1): (6, 1), (12, 4): (4, 0),
         })
 
+    def test_crab_checkpoint_map_before_animation_and_light_writes(self):
+        # $00:9E66, $00:9EEE and $00:9F2A load the map, then apply a single
+        # selector. Keep the same normalization as the exported map tiles.
+        expected = (
+            "ebb0b3175b60024ddcdeae7b06503e357eee2f41e2beae167979dbaaaabaf5ef",
+            "aba4d02382c863a917909ed3e9fe11f8f8861dc6c2875523b91b7439be850c07",
+            "783cf3965cd9f3ea258dc8498acbcf1078e36747e2dfd5a9df475a8b62d8027f",
+            "20552fa5cf51aa89ebeba3ed15e7a95dcc00bc7b57e24eff1460d2d16305fa6a",
+        )
+        for point, digest in enumerate(expected):
+            with self.subTest(point=point):
+                p, _ = checkpoint(self.image, 3, point)
+                colors = [palettes._rgba(p.word(0x300 + i * 2), i) for i in range(128)]
+                self.assertEqual(0x1840, p.word(0x31A))
+                self.assertEqual(digest, palettes._digest(colors))
+
     def test_surface_palette_replacement_is_separate_from_marker_admission(self):
         for selector in range(10):
             p = self.probe()
