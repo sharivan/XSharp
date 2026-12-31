@@ -11,6 +11,33 @@ namespace XSharp.Tests;
 public sealed partial class X2AirborneSearchTests
 {
     [CartridgeFact]
+    public void AReploidReadsFieldBoundsBeforeRequestingItsSupport()
+    {
+        var image = BootstrapGraphicsSource.ReadImage();
+        var bank = image.AsSpan(0x2F * 32768, 32768);
+        var bank06 = image.AsSpan(6 * 32768, 32768);
+        var initial = X2ReploidWork.Initialize(bank);
+        for (byte offset = 0; offset <= 27; offset += 9)
+        {
+            int left = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(bank06[(0x69DA + offset)..]);
+            int right = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(bank06[(0x69DC + offset)..]);
+            foreach (var (x, extra) in new[] { (left - 1, 0), (left, 166), (right - 1, 166), (right, 56) })
+            for (byte mode = 0; mode < 3; mode++)
+            {
+                var field = new X2ReploidField(offset, mode);
+                Assert.Equal(extra, field.Sample((ushort)x, out byte gravity));
+                Assert.Equal(left <= x && x < right ? bank06[0x431D + mode] : 64, gravity);
+                ulong busy = 3;
+                var work = X2ReploidWork.RequestSupport((ushort)x, 872, (ushort)(x - 160), 760,
+                    initial.Animation, bank, ref busy, out var support, field);
+                Assert.Equal(5036 + extra, work.HandlerMasterCycles);
+                Assert.Equal(2, support!.Value.Slot);
+                Assert.Equal(7UL, busy);
+            }
+        }
+    }
+
+    [CartridgeFact]
     public void ReploidChoosesTheFirstVacancyAndRetriesAfterAFullScan()
     {
         var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);

@@ -25,12 +25,13 @@ public readonly partial record struct X2ReploidWork
     // $01:BE4F calls $00:DA97. An exhausted pool leaves the body in
     // action zero and does not restart the animation.
     internal static X2ReploidWork RequestSupport(ushort x, ushort y, ushort cameraX, ushort cameraY,
-        X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, ref ulong occupied, out X2ReploidSupport? support)
+        X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, ref ulong occupied, out X2ReploidSupport? support,
+        X2ReploidField field = default)
     {
         if (occupied >= (1UL << 40))
             throw new ArgumentOutOfRangeException(nameof(occupied));
         int slot = System.Numerics.BitOperations.TrailingZeroCount(~occupied);
-        int clocks = 574 + 62 + 46 + 174 * slot;
+        int clocks = 574 + field.Sample(x, out _) + 62 + 46 + 174 * slot;
         if (slot == 40)
         {
             clocks += -6 + 82 + 86;
@@ -52,13 +53,15 @@ public readonly partial record struct X2ReploidWork
     // and the old timer. There are four weapon searches before $BF1A.
     internal static X2ReploidWork Hanging(ushort x, ushort y, ushort cameraX, ushort cameraY, bool visible,
         X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, X2PlayerDispatchState player,
-        ref X2ReploidSupport support, ref bool alerted, ReadOnlySpan<X2ArmFlightActor> weapons = default)
+        ref X2ReploidSupport support, ref bool alerted, ReadOnlySpan<X2ArmFlightActor> weapons = default,
+        X2ReploidField field = default, ushort? beforeSway = null)
     {
         if (support.Timer is 0 or > 8)
             throw new ArgumentOutOfRangeException(nameof(support));
         support = support.Follow(x);
         int dx = unchecked((short)((player.Motion.XRaw >> 8) - x));
         int clocks = 574 + 580 + (support.Timer < 5 ? 0 : 16) + (dx < 0 ? 32 : 0);
+        clocks += field.Sample(beforeSway ?? x, out _);
         if (System.Math.Abs(dx) < 16)
         {
             // $BF1F keeps the link for this small-object pass.
@@ -103,12 +106,13 @@ public readonly partial record struct X2ReploidWork
     // $01:BF7E clears the linked small slot before testing the body.
     internal static X2ReploidWork Unlink(ushort x, ushort y, ushort cameraX, ushort cameraY, bool visible,
         X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, X2PlayerDispatchState player,
-        X2ReploidSupport support, ref ulong occupied, ReadOnlySpan<X2ArmFlightActor> weapons = default)
+        X2ReploidSupport support, ref ulong occupied, ReadOnlySpan<X2ArmFlightActor> weapons = default,
+        X2ReploidField field = default)
     {
         if ((occupied & support.Mask) == 0)
             throw new InvalidOperationException("The Reploid lost its support before release.");
         occupied &= ~support.Mask;
-        return Released(1356, x, y, false, visible, cameraX, cameraY, pose, bank2F, player, weapons);
+        return Released(1356 + field.Sample(x, out _), x, y, false, visible, cameraX, cameraY, pose, bank2F, player, weapons);
     }
 
     // $C270/C294 and $00:DB4B. A placement link adds the DB switch
@@ -121,12 +125,12 @@ public readonly partial record struct X2ReploidWork
     internal static X2ReploidWork Fall(ushort x, int yRaw, short velocityY, ushort cameraX, ushort cameraY,
         bool visible, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, X2PlayerDispatchState player,
         Func<ushort, ushort, byte> readTile, out int nextYRaw, out short nextVelocity, out bool landed,
-        ReadOnlySpan<X2ArmFlightActor> weapons = default)
+        ReadOnlySpan<X2ArmFlightActor> weapons = default, X2ReploidField field = default)
     {
         if ((uint)yRaw > 0xFFFFFF || velocityY is > 0 or < -1472)
             throw new NotSupportedException("Expected the ordinary vertical Reploid fall.");
         var floor = X2ActorFloorWork.Measure(x, (ushort)(yRaw >> 8), 5, 16, false, true, velocityY == 0, 0, readTile);
-        int clocks = 666 + 62 + floor.IntrinsicMasterCycles;
+        int clocks = 666 + field.Sample(x, out byte gravity) + 62 + floor.IntrinsicMasterCycles;
         landed = floor.Landed;
         if (landed)
         {
@@ -139,7 +143,7 @@ public readonly partial record struct X2ReploidWork
         else
         {
             clocks += 62 + 1064 + 42;
-            nextVelocity = (short)(velocityY - 64);
+            nextVelocity = (short)(velocityY - gravity);
             nextYRaw = (yRaw - nextVelocity) & 0xFFFFFF;
         }
         return Released(clocks, x, (ushort)(nextYRaw >> 8), false, visible, cameraX, cameraY, pose, bank2F, player, weapons);

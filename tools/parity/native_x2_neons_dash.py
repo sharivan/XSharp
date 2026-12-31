@@ -71,11 +71,12 @@ def managed(build, rows):
 
 
 def synthetic(image, *, right=True, vy=-557, mode=8, gear=0x6B, air=0x178,
-              held=None, edge=0x80, parts=3, flags=0, tiles=()):
+              held=None, edge=0x80, parts=3, flags=0, tiles=(), animation_offset=0):
     p=arm(image,0)
     p.d=0
     p.trace=Trace(p)
     p.put(0x1FD0,gear)
+    p.put(P+0x6F,animation_offset)
     X2Bank08Player.terrain(p,tiles)
     sign=1 if right else -1
     face=64*int(right)

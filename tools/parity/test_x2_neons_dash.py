@@ -15,6 +15,45 @@ class NeonsDash(unittest.TestCase):
         cls.data = dash.read()
         cls.row = {r["t"]:r for r in cls.data["rows"]}
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "requires X2 USA")
+    def test_last_motion_and_recovery_with_both_shot_slots_active(self):
+        image = dash.asm.load_game("X2")
+        for right, steer, expected in (
+            (True, True, [10964, 15980, 18716, 12936]),
+            (False, True, [11000, 15990, 18722, 12932]),
+            (True, False, [10964, 17380, 12158, *([11584]*5), 10110, 18438, 12800]),
+            (False, False, [11000, 17390, 12178, *([11604]*5), 10130, 18458, 12820]),
+        ):
+            p = dash.synthetic(image, right=right, parts=2, animation_offset=0x49)
+            sign = 1 if right else -1
+            leave = 1 if steer else 8
+            for i in range(-15, len(expected)):
+                held = 0x4080
+                if steer or i <= 0:
+                    held |= 0x100 if right else 0x200
+                dash.empty_queues(p)
+                p.put(dash.P+0x38, p.word(dash.P+0x36), 2)
+                p.put(dash.P+0x36, held, 2)
+                p.put(dash.P+0x3A, 0, 2)
+                p.trace = dash.Trace(p)
+                p.run(0x089428, limit=5000)
+                if i < 0:
+                    continue
+                with self.subTest(right=right, steer=steer, visit=i):
+                    self.assertEqual(expected[i], p.trace.elapsed+62)
+                    steps = max(0, i-leave)
+                    gravity = steps if steer else i-1 if i >= leave else i
+                    script = 0xA61D if not i else 0xA530 if steps else 0xA622 if i == 1 else 0xA625
+                    self.assertEqual(script, p.word(dash.P+20))
+                    self.assertEqual([0x56 if i < leave else 8,
+                                      0 if i in (0, leave) else 1 if i < leave else 2,
+                                      136*256+sign*(17+(steps if steer else 0))*885,
+                                      192*256+32*gravity*(gravity+1),
+                                      sign*885 if i == 0 or steer and steps else 0,
+                                      -45 if not i else -64*gravity, 0xB045 if not i else 0xA153,
+                                      255, 64, 2, 2, 4 if i == leave else 0,
+                                      0 if not i else 8-min(i, leave)], dash.player(p))
+
     def test_receipt_and_report(self):
         self.assertEqual(dash.DEST.with_suffix(".md").read_text(encoding="utf-8"), dash.render(self.data))
         self.assertEqual(self.row[509]["elapsed"]-self.row[509]["cost"],31*40)

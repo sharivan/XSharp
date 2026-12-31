@@ -1,5 +1,34 @@
 namespace XSharp.Gameplay.X2;
 
+// $01:C2F6 samples the body's integer X before the action. $1F54
+// indexes nine-byte regions in $06:E9D9 and $1F53 selects gravity.
+// Costs below are relative to the short left-hand exit at $C306.
+internal readonly record struct X2ReploidField(byte Offset, byte Applied)
+{
+    internal int Sample(ushort x, out byte gravity)
+    {
+        (int left, int right) = Offset switch
+        {
+            0 => (928, 1728),
+            9 => (3616, 4128),
+            18 => (3424, 4224),
+            27 => (3872, 4064),
+            _ => throw new ArgumentOutOfRangeException(nameof(Offset))
+        };
+        gravity = 64;
+        if (x < left) return 0;
+        if (x >= right) return 56;
+        gravity = Applied switch
+        {
+            0 => 64,
+            1 => 32,
+            2 => 128,
+            _ => throw new ArgumentOutOfRangeException(nameof(Applied))
+        };
+        return 166;
+    }
+}
+
 /// <summary>Group $0D scripts and CPU work for Hanged Reploid and
 /// its small slots. Body times include the trampoline. Small handlers
 /// exclude it so that ScanNormal charges it only once.</summary>
@@ -19,7 +48,8 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
     // last landing visit schedules the turn without executing it yet.
     internal static X2ReploidWork PrepareHop(byte step, ushort x, ushort y, bool right, bool wasVisible,
         ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F,
-        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons, out byte nextStep, out bool facingRight)
+        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons, out byte nextStep, out bool facingRight,
+        X2ReploidField field = default)
     {
         nextStep = step;
         facingRight = right;
@@ -47,6 +77,7 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
             default:
                 throw new NotSupportedException("Expected a stationary Reploid before the jump cue.");
         }
+        clocks += field.Sample(x, out _);
         return Released(clocks, x, y, facingRight, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons);
     }
 

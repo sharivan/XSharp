@@ -96,6 +96,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool fresh = strideDash || immediateLaunch || player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
         bool strideJump = player.Mode == 4 && player.Substate == 2 && input.Pressed == JumpButton;
         bool dash = fresh || (player.Mode == 0x14 && player.Substate == 1);
+        bool airRecovery = player.Mode == 0x56 && player.Substate is 0 or 1;
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
         bool falling = player.Mode == 8 && player.Substate is 0 or 2;
@@ -117,11 +118,11 @@ public static partial class X2PlayerDispatchWorkPlanner
             player.Motion.AirSpeed != 0x375 && player.Descriptor20 is 0xA153 or 0xB045;
         bool buttonDash = manual || (player.Arm.Active7E & 0x40) != 0;
         int airButtons = Left | Right | JumpButton | (buttonDash ? Dash : 0);
-        bool stored = (falling || player.Mode == 0x54) && player.Contacts2B == 0 &&
+        bool stored = (falling || player.Mode == 0x54 || airRecovery) && player.Contacts2B == 0 &&
             player.Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 2, PaletteTimer5B: 1, Charged7D: <= 1 } &&
             player.Shot is { ChargeMode58: 0, Timer50: 255 } && player.Shot.Active35 == player.Arm.Charged7D &&
             (input.Held & ~airButtons) == 0;
-        bool second = (falling || player.Mode == 0x54) && player.SecondArmInFlight && player.Contacts2B == 0 &&
+        bool second = (falling || player.Mode == 0x54 || airRecovery) && player.SecondArmInFlight && player.Contacts2B == 0 &&
             (input.Pressed == 0 || manual) && (input.Held & FireButton) != 0 &&
             (input.Held & ~(airButtons | FireButton)) == 0;
         bool dashTap = (jumping || falling) && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
@@ -136,8 +137,11 @@ public static partial class X2PlayerDispatchWorkPlanner
             player.Motion.SurfaceDrift != 0 || (!stored && !second && player.Shot != default) ||
             ((input.Held & Dash) != 0) != buttonDash ||
             (!startAirDash && (player.Substate != 1 || player.Descriptor20 != 0xB045 || input.Pressed != 0 ||
-                player.Timers.DashTime is 0 or > 15 || player.Motion.VelocityX != (right ? 0x375 : -0x375)))))
+                player.Timers.DashTime > 15 || player.Motion.VelocityX != (right ? 0x375 : -0x375)))))
             throw new NotSupportedException("Expected an unobstructed X2 air dash with the original heading.");
+        if (airRecovery && (player.Contacts2B != 0 || player.Motion.SurfaceDrift != 0 || input.Pressed != 0 ||
+            player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) || (!stored && !second && player.Shot != default)))
+            throw new NotSupportedException("Expected unobstructed X2 air dash recovery.");
         bool fire = input.Pressed == FireButton && input.CanStartDashShot && player.Shot == default;
         bool shooting = fire || (!stored && !second && player.Shot != default);
         if (shooting && (!jumping || player.Substate != 2 || player.Motion.VelocityY < 0 ||
@@ -151,11 +155,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (shooting || second) buttons |= FireButton;
         if (seek || ladder) buttons |= Up | Down;
         // $97DB tests a new press. A held jump can survive a walking landing.
-        if (airDash || strideJump || launch || jumping || falling || sliding || kicking || ladder ||
+        if (airDash || airRecovery || strideJump || launch || jumping || falling || sliding || kicking || ladder ||
             (player.Mode == 4 && ground && (input.Pressed & JumpButton) == 0))
             buttons |= JumpButton;
         if ((input.Held & ~buttons) != 0 || direction == (Right | Left) ||
-            (!ground && !dash && !airDash && !recovering && !falling && !jumping && !sliding && !kicking && !ladder) ||
+            (!ground && !dash && !airDash && !airRecovery && !recovering && !falling && !jumping && !sliding && !kicking && !ladder) ||
             (input.Pressed & ~input.Held) != 0)
             throw new NotSupportedException("Expected normal ground controls, a manual dash, jump or free fall.");
         if (player.Ladder.Skip64 != (climbing && player.Substate == 1 ? 1 : 0))
@@ -320,6 +324,11 @@ public static partial class X2PlayerDispatchWorkPlanner
                 player = player with { Wall = wall };
             }
             clocks += AirDash(ref player, ref motion, ref timers, startAirDash, manual, right, animation, readTile, ref slots, out spark);
+            if (player.Mode == 0x56) animationEntry = 0;
+        }
+        else if (airRecovery)
+        {
+            clocks += RecoverAirDash(ref player, ref motion, ref timers, direction, animation, out animationEntry);
         }
         else if (strideJump)
         {
@@ -770,11 +779,58 @@ public static partial class X2PlayerDispatchWorkPlanner
             // The initial $BBCB path already includes this test.
             clocks += 68;
         }
-        clocks += DashSpark(animation, ref slots, out spark);
         motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };
-        timers = timers with { DashTime = (byte)(timers.DashTime - 1) };
+        timers = timers with { DashTime = unchecked((byte)(timers.DashTime - 1)) };
+        // $9D70 moves before DEC. BMI goes straight to $BA79 before
+        // the spark and animation calls even if the cue is already set.
+        if (timers.DashTime == 255)
+        {
+            spark = null;
+            player = player with { Mode = 0x56, Substate = 0 };
+            return clocks + 1456 + (right ? 0 : 26);
+        }
+        clocks += DashSpark(animation, ref slots, out spark);
         // The common dispatch already includes $9611..9631.
         return clocks + (1420 - 128) + (right ? 0 : 26);
+    }
+
+    // $9DD2. Recovery always installs the standing box, cancels both
+    // velocity words and restores gravity. It keeps the unsigned speed
+    // at +$5C. Steering or expiry hands the next movement to $98AB.
+    private static int RecoverAirDash(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, int direction, X2PlayerAnimationClock animation, out int animationEntry)
+    {
+        int clocks = 0;
+        if (player.Substate == 0)
+        {
+            player = player with { Substate = 1, Descriptor20 = 0xA153 };
+            motion = motion with { VelocityX = 0, VelocityY = 0, GravityY = 64 };
+            timers = timers with { StepTime = 8 };
+            animation.Set(0x60);
+            clocks += 1730; // $9DD6..9DF4 instead of the taken branch
+        }
+
+        if (timers.StepTime is 0 or > 8)
+            throw new NotSupportedException("Unexpected X2 air dash recovery timer.");
+        timers = timers with { StepTime = (byte)(timers.StepTime - 1) };
+        if (timers.StepTime == 0 || direction != 0)
+        {
+            // $9E0A..$9E10 precedes the movement call and bypasses
+            // animation. The last neutral visit retains its velocity.
+            animationEntry = 0;
+            timers = timers with { WalkGrace = 0 };
+            player = player with { Mode = 8, Substate = 0, FallFlags87 = (byte)(player.FallFlags87 | 4) };
+            return clocks + 614 + (timers.StepTime != 0 ? 74 : 0);
+        }
+
+        // $9E19..$9E1E advances gravity only on the ordinary airborne
+        // path. The trailing jump enters the animation at $B957.
+        if (motion.VelocityX != 0 || motion.GravityY != 64 || motion.VelocityY > 0 || motion.VelocityY <= motion.TerminalY)
+            throw new NotSupportedException("Expected an ordinary vertical X2 dash recovery.");
+        short vy = (short)(motion.VelocityY - motion.GravityY);
+        motion = motion with { VelocityY = vy, YRaw = (motion.YRaw - vy) & 0xFFFFFF };
+        animationEntry = 180;
+        return clocks + 1676;
     }
 
     // $97DB..$97EA enters $9827 immediately. The ordinary walking

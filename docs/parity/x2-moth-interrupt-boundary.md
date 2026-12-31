@@ -1456,8 +1456,8 @@ and joins queue $E9 before the body in $EA.
 ### End of landing, shot retirement and magnetic field
 
 The linked [entrance](../../XSharp.Tests/X2AirborneSearchTests.Approach.cs)
-now reaches display 524. Across displays 492–524 the two independent
-checks cover 264 absolute dispatch times and 1,782 selected state
+now reaches display 529. Across displays 492–529 the two independent
+checks cover 304 absolute dispatch times and 2,052 selected state
 bytes. The player, shot pools, enemies and small actors advance from
 the entrance without resetting the clock or supplying phase hints.
 
@@ -1486,10 +1486,37 @@ the entrance without resetting the clock or supplying phase hints.
   model handles the request only. Palette contents, in-range
   emission and gravity changes remain outside this check.
 
+### Last dash step and second support
+
+The last dash step moves X before decrementing the timer. The
+underflow at `$08:9D70` takes the branch to `$9D6D` and skips both
+the spark request and the animation tick. The body still has the
+compact descriptor. On the next dispatch `$08:9DD2` restores the
+standing descriptor, zeroes both signed velocities and keeps
+the unsigned air speed. Steering takes the fall exit immediately.
+With no direction held, the eight-visit timer runs through zero.
+The [cartridge controls](../../tools/parity/test_x2_neons_dash.py)
+and [recovery tests](../../XSharp.Tests/X2ArmRecoveryTests.cs)
+use both headings and hold both second-shot slots. They check the
+timer, velocity, pose, movement and dispatch cost through the next
+fall visits. See the [independent trace](cloud-reviews/p01-neons-air-dash.md).
+
+In the continuous entrance the spark vacates `$1858` at 525. The
+placement scan reserves enemy slot 1 for a second hanging Reploid at
+527. Its actor initializes at 528 and requests the first free small
+slot at 529. The left edge of the first field is inclusive. The
+`$01:C2F6` comparison costs an extra 166 clocks inside the field
+even with the neutral strength. At or beyond the right edge it costs
+56 extra clocks. The first support call at X = 928 therefore costs
+5,202 clocks with two busy slots. The [boundary tests](../../XSharp.Tests/X2AirborneSearchTests.Reploid.cs)
+compare all four regions, both sides of each endpoint and the three
+gravity values with their bank 06 tables. They do not establish
+which weather changes occur later in this scene.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the air dash exit at 525 and compare
+the connected interrupt window. Continue from the new support's first sway at 530 and compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
@@ -1508,6 +1535,6 @@ image configured. No movie file is required for the synthetic tests.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2FirstArmBuster|FullyQualifiedName~X2GroundEntry|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
-(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_magnetic_field_work test_x2_reploid_entrance_work test_x2_stage_task_clock test_x2_moth_approach test_x2_airborne_buster_work test_x2_first_arm_flight test_x2_arm_flight_work test_x2_moth_interrupt_reference)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2ArmRecovery|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2FirstArmBuster|FullyQualifiedName~X2GroundEntry|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
+(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_magnetic_field_work test_x2_neons_dash test_x2_arm_recovery test_x2_reploid_entrance_work test_x2_stage_task_clock test_x2_moth_approach test_x2_airborne_buster_work test_x2_first_arm_flight test_x2_arm_flight_work test_x2_moth_interrupt_reference)
 ```

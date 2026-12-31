@@ -447,7 +447,12 @@ public sealed partial class X2AirborneSearchTests
         var fractionsY = new byte[40];
         ulong sparkSlots = 0, fieldSlots = 0;
         X2MagneticFieldTask? field = null;
-        int continuation = inputs is null ? 0 : 33;
+        ushort enemySlots = 0b1101; // Disk Boy, the surviving Reploid and the shield.
+        X2PendingEnemy? pending = null;
+        X2ReploidWork? hanging = null;
+        X2ReploidSupport? support = null;
+        ulong supportSlots = 0;
+        int continuation = inputs is null ? 0 : 38;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -508,6 +513,26 @@ public sealed partial class X2AirborneSearchTests
             }
             var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank,
                 before, after, counts, row, out byte sound);
+            if (pending is { } body)
+            {
+                if (hanging is null)
+                    hanging = X2ReploidWork.Initialize(bank);
+                else
+                {
+                    Assert.Null(support);
+                    ulong busy = occupied | sparkSlots | fieldSlots;
+                    hanging = X2ReploidWork.RequestSupport(body.X, body.Y, game.CameraX, game.CameraY,
+                        hanging.Value.Animation, bank, ref busy, out support);
+                    if (support is { } anchor)
+                        supportSlots = anchor.Mask;
+                }
+                enemies = [enemies[0], hanging.Value.HandlerMasterCycles, .. enemies.AsSpan(1)];
+                if (hanging.Value.Sprite is { } bodySprite)
+                {
+                    after.Insert(work.PriorityCounts[3], bodySprite);
+                    counts[3]++;
+                }
+            }
             if (sound != 0)
             {
                 Assert.False(audio.Pending);
@@ -549,6 +574,16 @@ public sealed partial class X2AirborneSearchTests
             int[] handlersAfterTracking = fieldWork == 0
                 ? [marker, .. sparks.AsSpan(0, sparksVisited), .. small]
                 : [marker, .. sparks.AsSpan(0, sparksVisited), fieldWork, .. small];
+            if (support is { } rope)
+            {
+                Assert.Equal(0, sparksVisited);
+                Assert.Equal(0, fieldWork);
+                Assert.Empty(small);
+                var visit = X2ReploidWork.VisitSupport(ref rope, game.CameraX, game.CameraY, bank);
+                support = rope;
+                handlersAfterTracking = [.. handlersAfterTracking, visit.HandlerMasterCycles];
+                Assert.Null(visit.Sprite);
+            }
             if (palette is not null)
             {
                 var update = palette.Visit(loader.Queue, image.AsSpan(5 * 32768, 32768),
@@ -566,8 +601,8 @@ public sealed partial class X2AirborneSearchTests
                     game.Player.Timers.SequenceTime, arm.PaletteTimer5B, arm.PaletteCountdown5A, arm.PaletteSelector82,
                     arm.Stock8F, loader.Queue.PalettePending ? 1 : 0, loader.Queue.PlayerPaletteRequests, audio.Command });
             }
-            var placements = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1), null, false,
-                occupied | sparkSlots | fieldSlots, field is null ? [] : [field.PlacementAddress])
+            var placements = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1), enemySlots, true,
+                occupied | sparkSlots | fieldSlots | supportSlots, field is null ? [] : [field.PlacementAddress])
             {
                 CollectMagneticFields = true
             };
@@ -584,6 +619,14 @@ public sealed partial class X2AirborneSearchTests
                 Assert.False(visit.Retired);
                 Assert.Equal(0, visit.BoundWrites);
                 triggers[i] = visit.Retain(triggers[i]);
+            }
+            if (placements.PendingEnemies.Count != 0)
+            {
+                Assert.Null(pending);
+                pending = Assert.Single(placements.PendingEnemies);
+                Assert.Equal(new X2PendingEnemy(1, 0x11, 0, 928, 848, 0xFA43), pending.Value);
+                enemySlots = placements.OccupiedEnemies.Value;
+                Assert.Equal(0b1111, enemySlots);
             }
             if (placements.Fields.Count != 0)
             {
@@ -615,7 +658,7 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.EventScanEntry);
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
-                WriteState(state, game, occupied | sparkSlots | fieldSlots);
+                WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
                 continue;
             }
 
@@ -703,12 +746,12 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(524, cursor);
+            Assert.Equal(529, cursor);
             clocks.BaseStream.Position = 0;
             state.BaseStream.Position = 0;
-            Assert.Equal("166B7F7756C797CFEF395D5B29A8FD363ED39B487C71D67AB54910DF2D0BBE0A",
+            Assert.Equal("193CE263A13C1BF9E3628F9AF5CC89479C614FFECEC81B6E4E92A7371BC3E2EB",
                 Convert.ToHexString(SHA256.HashData(clocks.BaseStream)));
-            Assert.Equal("B71588C2E092F6A5CEF35FB28CD9EF96B2FEB63F4548DB434F77ECDC91C98554",
+            Assert.Equal("585C5887262B89FF787A6507D44AC938AD304A6299356F38C5E7C15725C206BA",
                 Convert.ToHexString(SHA256.HashData(state.BaseStream)));
         }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))

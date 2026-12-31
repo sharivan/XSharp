@@ -5,6 +5,55 @@ namespace XSharp.Tests;
 
 public sealed class X2ArmRecoveryTests
 {
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(-1, true)]
+    [InlineData(1, false)]
+    [InlineData(-1, false)]
+    public void TheLastAirDashStepMovesBeforeTheRecoveryBoxAndImmediateSteering(int sign, bool steer)
+    {
+        byte facing = (byte)(sign > 0 ? 64 : 0);
+        byte direction = (byte)(sign > 0 ? 1 : 2);
+        var p = new X2PlayerDispatchState
+        {
+            Motion = new(136 * 256 + 16 * sign * 885, 192 * 256, (short)(sign * 885), -45, 885, -1408, 64),
+            Animation = new(2, 131, 184, 0xA61D), CachedFrame = 56, Mode = 0x54, Substate = 1,
+            Descriptor20 = 0xB045, Flags11 = (byte)(facing | 2), DashBoost55 = 16,
+            AirDashEquipped = true, Timers = new(2, 2, 0, 0, 0, 0, TapDirection: direction),
+            Shot = new(255, 9, 2, 2),
+            Arm = new(64, 0, 2, facing) { Charged7D = 2 }
+        };
+        int[] costs = steer
+            ? sign > 0 ? [10964, 15980, 18716, 12936] : [11000, 15990, 18722, 12932]
+            : sign > 0 ? [10964, 17380, 12158, 11584, 11584, 11584, 11584, 11584, 10110, 18438, 12800]
+                       : [11000, 17390, 12178, 11604, 11604, 11604, 11604, 11604, 10130, 18458, 12820];
+        int exit = steer ? 1 : 8;
+        for (int i = 0; i < costs.Length; ++i)
+        {
+            ushort held = (ushort)(0x4080 | (steer || i == 0 ? direction << 8 : 0));
+            var work = X2PlayerDispatchWorkPlanner.MeasureNormal(p, new(held, 0, (byte)(168 + i), 0), (_, _) => 0);
+            p = work.Player;
+            int steps = System.Math.Max(0, i - exit);
+            int gravity = steer ? steps : i >= exit ? i - 1 : i;
+            Assert.Equal(costs[i], work.IntrinsicMasterCycles);
+            Assert.Equal(i < exit ? 0x56 : 8, p.Mode);
+            Assert.Equal(i == 0 || i == exit ? 0 : i < exit ? 1 : 2, p.Substate);
+            Assert.Equal(i == 0 ? 0xB045 : 0xA153, p.Descriptor20);
+            Assert.Equal(i == exit ? 4 : 0, p.FallFlags87);
+            Assert.Equal(255, p.Timers.DashTime);
+            Assert.Equal(i == 0 ? 0 : 8 - System.Math.Min(i, exit), p.Timers.StepTime);
+            Assert.Equal(885, p.Motion.AirSpeed);
+            Assert.Equal(i == 0 || (steer && steps > 0) ? sign * 885 : 0, p.Motion.VelocityX);
+            Assert.Equal(i == 0 ? -45 : -64 * gravity, p.Motion.VelocityY);
+            Assert.Equal(136 * 256 + sign * (17 + (steer ? steps : 0)) * 885, p.Motion.XRaw);
+            Assert.Equal(192 * 256 + 32 * gravity * (gravity + 1), p.Motion.YRaw);
+            Assert.Equal(i == 0 ? 0xA61D : steps > 0 ? 0xA530 : i == 1 ? 0xA622 : 0xA625, p.Animation.ScriptAddress);
+            Assert.Equal(2, p.Shot.Active35);
+            Assert.Equal(2, p.Arm.Charged7D);
+            Assert.Null(work.SparkSlot);
+        }
+    }
+
     private static X2PlayerDispatchWork Visit(int sign, bool active, bool dash, bool held,
         bool carry = true, byte countdown = 1, bool compact = false, byte contact = 0)
     {

@@ -126,6 +126,24 @@ class ReploidEntranceWork(unittest.TestCase):
                     self.assertEqual(4862, handler(p))
                     self.assertEqual(15, p.byte(BODY + 19))
 
+    def test_c2f6_before_support_uses_the_weather_region_and_unsigned_endpoints(self):
+        for offset, left, right in ((0, 928, 1728), (9, 3616, 4128),
+                                    (18, 3424, 4224), (27, 3872, 4064)):
+            for x, extra in ((left-1, 0), (left, 166), (right-1, 166), (right, 56)):
+                for applied, gravity in enumerate((64, 32, 128)):
+                    with self.subTest(offset=offset, x=x, weather=applied):
+                        p = spawn(self.image, 2)
+                        p.put(0x1E5D, x-160, 2)
+                        p.put(BODY+5, x, 2)
+                        p.put(0x1F53, applied)
+                        p.put(0x1F54, offset)
+                        self.assertEqual(2732, handler(p))
+                        self.assertNotIn(0x01C2F6, p.trace)
+                        self.assertEqual(5036+extra, handler(p))
+                        self.assertLess(p.trace.index(0x01C2F6), p.trace.index(0x01BE4F))
+                        self.assertEqual(gravity if left <= x < right else 64, p.byte(BODY+30))
+                        self.assertEqual(FIRST+64, p.word(BODY+54))
+
     def test_bfae_marker_then_bfca_unsigned_turn_and_first_crouch(self):
         self.assertEqual("95413AD49C0CCFBD3D574D55BA2C6E5088EAF6FF5E28C5ECBDAC64BD9B5571FA",
                          hop_receipt(self.image))
