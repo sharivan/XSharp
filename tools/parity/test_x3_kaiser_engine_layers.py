@@ -3,12 +3,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from struct import pack
 import sys
 import unittest
 
 import native_x3_kaiser_occlusion as source
 
 DEST = source.DEST.with_name("b195-kaiser-engine-layers.json")
+DEFEAT = DEST.with_name("b195-kaiser-engine-defeat.json")
 # These combat producers have independent VRAM snapshots in the opening pair.
 CAPTURED = (*range(18, 22), *range(102, 106), *range(126, 132), *range(141, 145))
 # Include command changes, both 255/0 page seams and samples of each fall.
@@ -68,6 +70,38 @@ def controls():
     return dict(ascentRow=sha256(palette).hexdigest().upper(), samples=rows)
 
 
+def physical_indices(entries, vram, h, v):
+    import linux_x3_kaiser_display as display
+
+    pixels = bytearray(256 * 224)
+    for (u, w), color in display.high_page(vram).items():
+        x, y = (u - h) & 255, (w - v - 1) & 255
+        if y < 224:
+            pixels[256 * y + x] = color
+    for (x, y), (sprite, color) in display.oam_points(entries, vram).items():
+        pos = 256 * y + x
+        if not pixels[pos] or sprite.priority == 3:
+            pixels[pos] = color
+    return sha256(pixels).hexdigest().upper()
+
+
+def defeat_colors():
+    from managed_x3_sigma_exit import worker
+
+    rows = worker(source.asm.load_game("X3"))
+    ranges = (153, 248, 316, 522, 643, 673, 674, 703)
+    out = []
+    for first, end in zip(ranges, ranges[1:]):
+        sample = dict(first=first, last=end - 1)
+        # BG2 and the four OBJ4 draws leave the command list at t643.
+        banks = ("tile", "armor", "effects") if first < 643 else ("effects",)
+        for bank in banks:
+            raw = b"".join(pack("<15H", *getattr(rows[t], bank)) for t in range(first, end))
+            sample[bank] = sha256(raw).hexdigest().upper()
+        out.append(sample)
+    return out
+
+
 @unittest.skipUnless(os.getenv("XSHARP_TEST_ROM_X3"), "Requires X3 USA")
 class KaiserEngineLayers(unittest.TestCase):
     def test_both_traversals_and_palette_source(self):
@@ -80,6 +114,9 @@ class KaiserEngineLayers(unittest.TestCase):
         self.assertEqual(rows[0]["indices"], rows[667]["indices"])
         for start in (152, 644):
             self.assertEqual([rows[start + i]["speed"] for i in (0, 1, 2, 22, 23)], [0, 64, 128, 1408, 1472])
+
+    def test_three_defeat_banks_through_both_waits(self):
+        self.assertEqual(defeat_colors(), json.loads(DEFEAT.read_text(encoding="utf-8")))
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_KAISER_LIVE"), "Requires both private opening runs")
     def test_captured_page_and_physical_oam_at_the_same_coordinates(self):
@@ -112,20 +149,46 @@ class KaiserEngineLayers(unittest.TestCase):
                 vram = scene.vram(n)
                 h, v = scene.scrolls(dma)[2:]
                 self.assertEqual((h & 255, v & 255), (sample["h"], sample["v"]))
-                pixels = bytearray(256 * 224)
-                for (u, w), color in display.high_page(vram).items():
-                    x, y = (u - h) & 255, (w - v - 1) & 255
-                    if y < 224:
-                        pixels[256 * y + x] = color
-                for (x, y), (sprite, color) in display.oam_points(entries, vram).items():
-                    pos = 256 * y + x
-                    if not pixels[pos] or sprite.priority == 3:
-                        pixels[pos] = color
-                self.assertEqual(sha256(pixels).hexdigest().upper(), sample["indices"])
+                self.assertEqual(physical_indices(entries, vram, h, v), sample["indices"])
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_KAISER_CONTROLS"), "Requires the private early wall pair")
+    def test_landing_draw_survives_until_the_last_enabled_defeat_display(self):
+        import linux_x3_kaiser_display as display
+        import linux_x3_kaiser_exit as late
+        from managed_x3_kaiser_projection import START, END, setup, snapshots
+
+        scene, _, _ = late.read(Path(os.environ["XSHARP_TEST_KAISER_CONTROLS"]), "lift")
+        clock = late.Clock(scene, 0x5F)
+        self.assertEqual(late.palette_clock(clock), ((6743, 6873, 7439, 7441, 7469), 727))
+        rows = json.loads(DEST.read_text(encoding="utf-8"))["samples"]
+        landing = next(r for r in rows if r["visit"] == 175)
+        starts = {cmd.start: i - clock.origin for i, cmd in enumerate(scene.commands)}
+        domains, blobs = snapshots(scene)
+        seen, pages, indices = [], {}, {}
+        for n in range(START, END + 1):
+            cmd, dma = scene.active(n)
+            t = starts[cmd.start]
+            seen.append(t)
+            key = domains[n][2]
+            # Check every admitted transfer, held display and full VRAM
+            # digest before reusing a projection with identical inputs.
+            owners, oam, _, _ = setup(scene, n, t, cmd, dma, blobs[key], pages)
+            self.assertEqual([o[-1] for o in display.owner(cmd)], landing["poses"], n)
+            entries = tuple(e for e in oam if owners.get(e.slot) in display.KAISER)
+            h, v = scene.scrolls(dma)[2:]
+            self.assertEqual((h & 255, v & 255), (landing["h"], landing["v"]), n)
+            signature = key, entries, h, v
+            if signature not in indices:
+                indices[signature] = physical_indices(entries, blobs[key], h, v)
+            self.assertEqual(indices[signature], landing["indices"], n)
+        self.assertEqual(len(seen), 589)
+        self.assertEqual(list(dict.fromkeys(seen)), list(range(153, 643)))
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--write"]:
+    if sys.argv[1:] == ["--write-defeat"]:
+        DEFEAT.write_text(json.dumps(defeat_colors(), indent=2) + "\n", encoding="utf-8")
+    elif sys.argv[1:] == ["--write"]:
         result = controls()
         rows = ",\n    ".join(map(json.dumps, result["samples"]))
         DEST.write_text('{\n  "ascentRow": "' + result["ascentRow"] + '",\n  "samples": [\n    '
