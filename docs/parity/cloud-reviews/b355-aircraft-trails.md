@@ -136,38 +136,56 @@ Queued and seen count distinct births with at least one submission or at
 least one visible point. The span covers linked displays including clips.
 Parts count projected OAM entries. Exposures count owner/display pairs
 with at least one matching foreground point. Pixels count all such points
-over time. Half-add counts points with a contributing BG3 pixel.
+over time. Half-add counts points with a contributing BG3 pixel. Masked
+counts opaque samples blocked by an earlier OBJ. BG1H counts the samples
+hidden by a high-priority foreground cell after resolving OBJ order.
 
-| Source | Births | Queued | Seen | Display span | Submissions | Parts | Exposures | Pixels | Half-add |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| $26 | 15 | 11 | 11 | 1295–2241 | 363 | 331 | 263 | 5339 | 683 |
-| $27 | 27 | 19 | 19 | 1287–2187 | 851 | 756 | 648 | 9793 | 1239 |
-| $28 | 30 | 25 | 25 | 1327–2161 | 284 | 1369 | 253 | 24012 | 2961 |
-| $29 | 14 | 10 | 10 | 1456–2214 | 259 | 736 | 209 | 10488 | 932 |
-| $2A | 22 | 15 | 15 | 1303–2216 | 462 | 452 | 360 | 7575 | 978 |
-| $0314 | 19 | 18 | 12 | 1587–1664 | 339 | 1076 | 229 | 90590 | 0 |
-| $0114 | 11 | 9 | 9 | 1659–1712 | 198 | 697 | 177 | 59029 | 0 |
-| $0214 | 16 | 15 | 15 | 1719–1796 | 330 | 1271 | 311 | 120011 | 0 |
-| $0317 | 37 | 37 | 37 | 2211–2376 | 814 | 3367 | 812 | 353560 | 0 |
+| Source | Births | Queued | Seen | Display span | Submissions | Parts | Exposures | Pixels | Half-add | Masked | BG1H |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $26 | 15 | 11 | 11 | 1295–2241 | 363 | 331 | 264 | 5341 | 683 | 833 | 44 |
+| $27 | 27 | 19 | 19 | 1287–2187 | 851 | 756 | 648 | 9793 | 1239 | 1158 | 0 |
+| $28 | 30 | 25 | 25 | 1327–2161 | 284 | 1369 | 253 | 24012 | 2961 | 75 | 0 |
+| $29 | 14 | 10 | 10 | 1456–2214 | 259 | 736 | 209 | 10488 | 932 | 1229 | 0 |
+| $2A | 22 | 15 | 15 | 1303–2216 | 462 | 452 | 360 | 7575 | 978 | 821 | 0 |
+| $0314 | 19 | 18 | 12 | 1587–1664 | 339 | 1076 | 229 | 90590 | 0 | 7331 | 0 |
+| $0114 | 11 | 9 | 9 | 1659–1712 | 198 | 697 | 177 | 59029 | 0 | 13383 | 0 |
+| $0214 | 16 | 15 | 15 | 1719–1796 | 330 | 1271 | 311 | 120011 | 0 | 21211 | 0 |
+| $0317 | 37 | 37 | 37 | 2211–2376 | 814 | 3367 | 814 | 354218 | 0 | 25858 | 0 |
 
 The two families account for 2219 and 1681 submissions. Each assignment
 is linked to the later $03:8F70 owner, the complete CX4 packet and the next
-OAM DMA. The first reserved OBJ slots remain outside the packet projection.
-For each affected line, check the 32-object and 34-tile budgets. Ignore
-transparent points and earlier opaque OAM coverage. At the measured palette
-indices only row 5 is eligible for OBJ color math. Through 2206, use the
-$2111/$2112 scroll, Mode 1 BG3 map and CGRAM to resolve the half-addition.
-From 2207 onward the sub-screen contribution is disabled.
+OAM DMA. For each affected line, evaluate the first 32 objects and fetch
+up to 34 tiles in reverse slot order before testing transparency. The first
+opaque OBJ at a point wins the OBJ plane. BG1 and BG2 high-priority cells
+can still cover the winning priority-2 sprite. Both maps use the preceding
+scroll mirrors at $B5–BC and the visible scanline starts at Y+1.
 
-Five owner/display pairs remain outside the pixel and exposure totals.
-They are included in the queue and OAM counts. At 2236–2238 the $1898
-diagonal disagrees with the direct OBJ color at the lower right. The first
-mismatches are (240,214), (247,216) and (255,218), all at CGRAM index
-215. Foreground coverage needs a separate priority check. At 2360,
-$18B8 and $1818 encounter a possible line budget overflow at Y = 150.
-The conservative check includes horizontally clipped tiles and cannot
-prove a hardware drop. The regression pins all five exact exceptions
-and rejects any change to the set.
+Through 2206, use $2111/$2112 and the BG3 map to resolve the sub-screen
+half-addition. Of the two effect palettes, only OBJ row 5 is eligible.
+From 2207 onward the sub-screen contribution is disabled. Across the
+753,000 opaque effect samples, 681,057 are visible.
+Earlier objects cover 71,899. High BG1 cells cover the other 44.
+The comparison checks the resulting display color in all three cases.
+
+### Two different display limits
+
+* The HUD reserves 16 slots. At 2215 and 2223 the packet would emit
+  113 and 117 parts without the reservation. Only 112 fit.
+  The trailing diagonal from $1898 would use zero-based packet positions
+  112 and 116 at (71,116) and (135,173). Both disappear before DMA.
+  The adjacent displays still contain the effect. This accounts for the
+  two missing parts in the [flight check](../x3-intro-flight.md#trails-and-falling-aircraft).
+* The lower-right diagonal from $1898 at 2236–2238 remains in OAM.
+  BG1 high priority hides 20, 22 and 2 samples. The first covered
+  points (240,214), (247,216) and (255,218) select CGRAM indices
+  119, 115 and 115. Two samples remain visible at 2236.
+* At 2360, lines 150–152 request 36, 35 and 35 tiles. Fetch drops
+  both tiles of slot 22 on line 150 and the right half of slot 17 on
+  the next two lines. Both slots belong to $0CC8. Seven changed
+  points reveal slots 23, 62 or 63. The eighth at (135,150) reveals
+  BG2 low priority. The $1818 and $18B8 effects on these lines keep
+  all their fetched tiles and contribute 68 and 590 visible points
+  across the display. No effect pair is excluded from the comparison.
 
 ## Evidence boundaries and engine handoff
 
@@ -182,27 +200,25 @@ Check the retiring ID and coordinates at $02:D8C1, then the retained tail
 and replacement $2833 at the display boundary. The final snapshot alone
 would hide this release.
 
-In XSharp `ce0f310a6`, `X3IntroAircraft.Advance` advances the four planes,
-`X3IntroControl.AdvanceCarrier` tracks the carrier and `X3IntroShot` emits
-weapon impacts. I found no corresponding diagonal or stationary child
-requests in those paths. Keep them separate from the thirteen shots.
-A regression should cover the old and new cameras, two allocations at
-1658, reuse at 2332, palette eligibility and both sides of the 2207 switch.
-The isolated full-pool tests consume one draw for the diagonal attempt
-and two or three for the falling producer. There was no such failure in
-the observed flight. No managed frame comparison, new damaging hitbox,
-or behavior outside this opening follows from these tests.
+The [managed flight tests](../x3-intro-flight.md#trails-and-falling-aircraft)
+cover the two independent producers added in `9906b93b`, separate from
+the thirteen shots. The isolated full-pool tests consume one draw for
+the diagonal attempt and two or three for a falling producer. There was
+no such failure in the observed flight. The hardware comparison above
+uses the original source and recorded state. It does not establish
+the final XSharp draw order, crash debris or an entire matching movie.
 
 ## Reproduction
 
 Use the original private neutral run from [B355–359](b355-aircraft.md).
-The additional uninterrupted cold start uses the same Start pulses at
+Both additional cold starts use the same Start pulses at
 636 and 720, and otherwise neutral input. Linux BizHawk 2.11, BSNESv115+,
-CX4, Xvfb, muted sound, 100% speed and zero skip. The pause at setup ends
-before the first advance. Compare all 2419 displayed images
+CX4, Xvfb, muted sound, 100% speed and zero skip. One run advances
+continuously. The second pauses after each advance. Compare all 2419 displayed images
 from 0 through 2418 and the corresponding WRAM, VRAM, CGRAM, OAM and
 APURAM hashes. From 1200 compare the original states and callback order
-after removing only the added BG3 register observations.
+after removing only the added BG3 register observations. The paused run
+must retain the same command CSV, trail CSV, memory buffers and pixels.
 
 | SHA-256 input | Digest |
 | --- | --- |
@@ -211,15 +227,17 @@ after removing only the added BG3 register observations.
 | Additional execution callbacks CSV | `93d7903c899f073c21b4233ba1fd3f06865c1e50e105a9e015168436437c6d84` |
 
 Keep all captures outside Git. From `tools/parity` use a private base
-directory and a new `trails` child for the additional run.
+directory with new `trails` and `paused` children.
 
 ```sh
 python -B linux_x3_aircraft.py "$XSHARP_TEST_X3_AIRCRAFT/normal" "$EMU" "$XSHARP_TEST_ROM_X3" "$CX4"
 python -B linux_x3_aircraft_trails.py "$XSHARP_TEST_X3_AIRCRAFT/trails" "$EMU" "$XSHARP_TEST_ROM_X3" "$CX4"
+python -B linux_x3_aircraft_trails.py "$XSHARP_TEST_X3_AIRCRAFT/paused" "$EMU" "$XSHARP_TEST_ROM_X3" "$CX4" --paused
 python -B x3_aircraft_trails_review.py "$XSHARP_TEST_X3_AIRCRAFT" --write
 python -B -m unittest test_x3_aircraft_trails
 ```
 
 Omit the first command when reusing the original run. The generator
-compares the report by default. The private regression runs only when
-the two captures and the X3 image are enabled.
+compares the report by default. The private comparison with the paused
+run can also use a separate directory set in `XSHARP_TEST_X3_AIRCRAFT_PAUSED`.
+The regression checks the original pair even if no paused capture is available.

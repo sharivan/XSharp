@@ -34,7 +34,7 @@ end
 """
 
 
-def script(folder):
+def script(folder, *, paused=False):
     base = flight.script(folder)
     observer = EXTRA.replace("@SITES@", ",".join(map(hex, SITES)))
     ports = ",".join(map(hex, flight.REGS))
@@ -49,18 +49,52 @@ def script(folder):
     ):
         require(base.count(before) == 1, "Review the original flight observer before recording")
         base = base.replace(before, after)
+    if paused:
+        before = "  emu.frameadvance()\n  assert(emu.framecount()==n and not client.ispaused())"
+        require(base.count(before) == 1, "Review the advance boundaries")
+        base = base.replace(" client.unpause()\n for n=1,", " for n=1,").replace(before,
+            "  client.unpause()\n  emu.frameadvance()\n  client.pause()\n"
+            "  assert(emu.framecount()==n and client.ispaused())")
     return base
 
 
-def capture(folder, emulator, rom, cx4, timeout):
+def capture(folder, emulator, rom, cx4, timeout, *, paused=False):
     root = flight.private(folder)
     require(not root.exists() and sys.platform == "linux" and emulator.name == "EmuHawk.exe" and timeout > 0,
             "Use a new private folder and the Linux BizHawk build")
     flight.check_inputs("X3", rom, cx4)
     root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     flight.audit.capture(root, emulator, None, rom, cx4, "X3", "normal", timeout,
-                         script_text=script(root), x11_shm=False)
-    return flight.audit.playback_checks(root, "normal", "X3")
+                         script_text=script(root, paused=paused), x11_shm=False)
+    return flight.audit.playback_checks(root, "paused" if paused else "normal", "X3")
+
+
+def compare_paused(folder, other):
+    """Compare each display, five domain hashes and all trace payloads to the paused run."""
+    from PIL import Image
+
+    folder = flight.private(folder)
+    other = flight.private(other)
+    require(other != folder, "Paired runs must have separate outputs")
+    flight.audit.playback_checks(other, "paused", "X3")
+    require((other / "read.lua").read_text(encoding="utf-8") == script(other, paused=True),
+            "Different paused observer")
+    require(not (other / "recording.bk2").exists(), "Unexpected movie input")
+    for name in ("source.sfc", "emulator/EmuHawk.exe", "emulator/dll/bsnes.wbx.zst",
+                 "emulator/Firmware/SNES_cx4.rom", "domains.csv", "states.csv", "events.csv", "trails.csv"):
+        require(flight.audit.digest(folder / name) == flight.audit.digest(other / name),
+                f"Paused input, memory or timing mismatch in {name}")
+    payloads = {p.name for p in folder.glob("*.bin")}
+    require(payloads == {p.name for p in other.glob("*.bin")}, "Different paused payload list")
+    for name in payloads:
+        require((folder / name).read_bytes() == (other / name).read_bytes(), f"Different paused data in {name}")
+    for t in range(LAST+1):
+        name = f"native-{t}.png"
+        with Image.open(folder / name) as a, Image.open(other / name) as b:
+            require(a.size == b.size == (256, 224) and
+                    a.convert("RGB").tobytes() == b.convert("RGB").tobytes(),
+                    f"Different paused display {t}")
+    return LAST+1
 
 
 def receipt(base):
@@ -138,4 +172,5 @@ if __name__ == "__main__":
     for key in ("folder", "emulator", "rom", "cx4"):
         parser.add_argument(key, type=Path)
     parser.add_argument("--timeout", type=int, default=3600)
+    parser.add_argument("--paused", action="store_true", help="Pause after each frame before reading the display")
     print(capture(**vars(parser.parse_args())))

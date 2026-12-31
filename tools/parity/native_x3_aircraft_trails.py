@@ -35,6 +35,9 @@ class Life:
     exposed: int = 0
     pixels: int = 0
     mixed: int = 0
+    covered: int = 0
+    masked: int = 0
+    cut: int = 0
 
 
 def spawn(image, event, busy, prior):
@@ -210,17 +213,82 @@ def replay(image, run, shown, lows):
     return [life for life, _ in births], counts, times, submissions
 
 
+def omitted_parts(t, image, command, placements, owners):
+    """Identify which in-bounds parts ran out of OAM after the reserved slots."""
+    from native_obj_order import project
+
+    if command.reserve + len(placements) < 128:
+        return []
+    full = project("X3", image, command.actors, command.camera, 0)
+    require(len(full) < 128, f"Check a larger unreserved packet at {t}")
+    return [(t, command.reserve, len(full), part.entry.slot, part.owner, part.entry.x, part.entry.y)
+            for part in full[len(placements):] if part.owner in owners]
+
+
+def check_display(t, projected, vram, oam, colors, scroll, subscroll, sample):
+    """Check every opaque effect point, including what appears in front of it."""
+    from linux_x2_water import half
+    from linux_x3_tunnel import object_colors, object_cutoffs, stage_cell, visible_objects, visible_source
+
+    x1, y1, x2, y2 = scroll
+    exposed = set()
+    # Apply range and tile limits to the entire OAM list, including the
+    # reserved slots. Keep each effect's unoccluded silhouette separately.
+    winners = visible_objects(vram, oam, colors)
+    cutoffs = object_cutoffs(oam)
+    losses = []
+    # Fetch can drop a different sprite on the same scanline, revealing
+    # an effect or the stage below. Check those coordinates as well.
+    for slot in projected.keys() | {s for s, _ in cutoffs}:
+        life = projected.get(slot)
+        attr = oam[4*slot+3]
+        priority, palette = attr >> 4 & 3, attr >> 1 & 7
+        if life:
+            require((priority, palette) == (2, 5 if life.label < 256 else 2),
+                    f"Effect priority {t} slot {slot}")
+        for (x, y), ink in object_colors(vram, oam, colors, (slot,), priority, palette).items():
+            cut = x >= cutoffs.get((slot, y), 256)
+            if not life and not cut:
+                continue
+            obj = winners.get((x, y))
+            bg1 = stage_cell(vram, 1, x+x1, y+y1+1)
+            bg2 = stage_cell(vram, 2, x+x2, y+y2+1)
+            source, value = visible_source(bg1, bg2, obj)
+            is_obj = source.startswith("OBJ")
+            expected = value if is_obj else u16(colors, 2*value) & 0x7fff
+            visible = is_obj and obj[2] == slot
+            if subscroll is not None and (not is_obj or oam[4*obj[2]+3] & 8):
+                u, v = subscroll
+                index = flight.sub(vram, x+u, y+v+1)
+                if index:
+                    expected = half(expected, u16(colors, 2*index))
+                    if visible and life:
+                        life.mixed += 1
+            actual = sample(x, y)
+            require(actual == expected, f"{source} pixel {t} {x},{y} slot {slot}, {actual} != {expected}")
+            if cut:
+                if life:
+                    life.cut += 1
+                if (not obj or obj[2] > slot) and actual != ink:
+                    losses.append((t, x, y, slot, source, obj[2] if obj else None))
+            elif obj[2] != slot:
+                life.masked += 1
+            elif not is_obj:
+                life.covered += 1
+            else:
+                life.pixels += 1
+                if life.owner not in exposed:
+                    life.exposed += 1
+                    exposed.add(life.owner)
+    return sorted(losses, key=lambda p: (p[2], p[1], p[3]))
+
+
 def pixels(folder, image, run, shown, offsets, ports, submissions):
-    """Use the observed scroll and sub-screen only for OBJ rows eligible for half-addition."""
-    # Leave these complete owner/display pairs outside the pixel totals.
-    # A new mismatch, a changed boundary or a newly resolved case must be reviewed.
-    unresolved = {
-        (2236, 0x1898): "Pixel 2236 240,214 source 215, 4290 != 26303",
-        (2237, 0x1898): "Pixel 2237 247,216 source 215, 20207 != 26303",
-        (2238, 0x1898): "Pixel 2238 255,218 source 215, 20207 != 26303",
-        (2360, 0x18B8): "Potential overflow at 2360 line 150",
-        (2360, 0x1818): "Potential overflow at 2360 line 150",
-    }
+    """Resolve $03:8F70 ownership on the display following each command."""
+    from PIL import Image
+    from linux_x2_water import rgb5
+
+    omitted, fetch = [], []
     for t, owners in sorted(submissions.items()):
         if not owners:
             continue
@@ -229,29 +297,35 @@ def pixels(folder, image, run, shown, offsets, ports, submissions):
         mixed = setup == (15, 9, 9, 0, 19, 4, 2, 127, 0)
         require(mixed or setup == (15, 9, 10, 0, 19, 0, 0, 0, 0), f"PPU setup {t}")
         require(mixed == (t <= 2206), f"Color math change {t}")
-        state = run["states"][t-capture.flight.FIRST]
-        context = None
+        require(ports[t][0x2102] == ports[t][0x2103] == 0, f"Rotated OAM at {t}")
+        projected = {}
+        command = shown[t]
+        placements = command.project(image)
+        omitted.extend(omitted_parts(t, image, command, placements, owners))
+        for part in placements:
+            if part.owner in owners:
+                life = owners[part.owner]
+                life.pieces += 1
+                projected[part.entry.slot] = life
+        if not projected:
+            continue
+
+        # CPU and scanout are consecutive in this interval. BG1 and BG2
+        # use the preceding scroll mirrors. BG3 uses the captured port writes.
+        low = (folder / f"{t-1}-LOW.bin").read_bytes()
+        scroll = tuple(u16(low, a) for a in range(0xB5, 0xBD, 2))
+        subscroll = None
         if mixed:
-            u, v = (lo+256*hi for lo, hi in (offsets[t, 0x2111], offsets[t, 0x2112]))
-            key = run["domains"][t]["VRAM"]
-            context = (folder / f"map-{key}.bin").read_bytes(), u, v
-        pieces = Counter(part.owner for part in shown[t].project(image))
-        for s, life in owners.items():
-            life.pieces += pieces[s]
-            if not pieces[s]:
-                continue
-            try:
-                observed, _ = flight.sample(folder, image, t, shown[t], state, s,
-                                            context if life.label < 256 else None)
-            except ValueError as error:
-                if str(error) != unresolved.get((t, s)):
-                    raise
-                del unresolved[t, s]
-                continue
-            life.exposed += int(bool(observed["points"]))
-            life.pixels += observed["points"]
-            life.mixed += observed["mixed"]
-    require(not unresolved, "Revisit previously unresolved exposures")
+            subscroll = tuple(lo+256*hi for lo, hi in (offsets[t, 0x2111], offsets[t, 0x2112]))
+        page = run["domains"][t]["VRAM"]
+        vram = (folder / f"map-{page}.bin").read_bytes()
+        oam = (folder / f"{t}-OAM.bin").read_bytes()
+        colors = (folder / f"{t}-CGRAM.bin").read_bytes()
+        with Image.open(folder / f"native-{t}.png") as frame:
+            screen = frame.convert("RGB")
+        fetch.extend(check_display(t, projected, vram, oam, colors, scroll, subscroll,
+                                   lambda x, y: rgb5(screen.getpixel((x, y)))))
+    return omitted, fetch
 
 
 def collect(base, image):
@@ -260,5 +334,7 @@ def collect(base, image):
     shown, offsets, ports = flight.stream(folder, image, run)
     lows = {t: (folder / f"{t}-LOW.bin").read_bytes() for t in range(capture.flight.FIRST, run["frames"])}
     lives, counts, times, submissions = replay(image, run, shown, lows)
-    pixels(folder, image, run, shown, offsets, ports, submissions)
-    return lives, counts, times, {k: run[k] for k in ("frames", "rgb", "low", "events")}
+    omitted, fetch = pixels(folder, image, run, shown, offsets, ports, submissions)
+    proof = {k: run[k] for k in ("frames", "rgb", "low", "events")}
+    proof.update(omitted=omitted, fetch=fetch)
+    return lives, counts, times, proof

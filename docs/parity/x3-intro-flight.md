@@ -97,10 +97,14 @@ The paired capture in `test_linux_x3_flight` independently covers the last
 1,233 and 1,142. The five diagonal poses and their pivots are checked with
 the uploaded tiles and OBJ row 5. From video 1721 through 2249, 1,534
 on-screen parts match the next OAM sample. The two additional in-bounds
-parts expected from WRAM at 2215 and 2223 are absent from OAM. The test
-pins both exceptions. A submission alone does not imply a displayed
-pixel. Absolute slot reuse, the final hardware object budget, the crash
-debris and color math over BG3 are outside the managed comparison.
+parts expected from WRAM at 2215 and 2223 are absent from OAM. The
+[hardware check](cloud-reviews/b355-aircraft-trails.md#two-different-display-limits)
+counts 113 and 117 pieces for 112 places after the 16 reserved HUD slots.
+Each missing part is the last piece, owned by $1898. On display 2360
+the per-line tile budget instead hides parts of $0CC8, leaving the
+effects intact. The test checks the eight resulting changes in visible
+ownership and color. Absolute slot reuse, hardware budgets in the
+managed renderer, crash debris and color math over BG3 remain open.
 
 ## Verification
 
