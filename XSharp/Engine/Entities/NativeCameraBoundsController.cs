@@ -342,6 +342,17 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         return true;
     }
 
+    // $39:C15B..C16A runs after the room rectangles and writes only Y.
+    // Leave X on the normal post-follow queue, including a crossed far edge.
+    public bool TrySetVerticalSceneBounds(int top, int bottom)
+    {
+        if (!initialized || !CanFollow) return false;
+        control.Request(control.Requested with { MinY = top, MaxY = bottom }, allowCrossedX: true);
+        if (hasPendingRequest)
+            pendingRequest = new Box(pendingRequest.Left, top, pendingRequest.Width, bottom - top + Engine.Camera.Height);
+        return true;
+    }
+
     private bool CanFollow => Engine.Camera != null && Engine.Player != null && Engine.Player.Alive &&
         Engine.Camera.FocusOn == Engine.Player && !Engine.NoCameraConstraints && !Engine.Camera.NoConstraints;
 
