@@ -485,7 +485,7 @@ public sealed partial class X2AirborneSearchTests
             new(0, 2, 2, 0, 800, 800, true, 0xFA2F, 1)
         ];
         VerifyWindow(game, task, bounds, image, encounter, occupied, triggers, items,
-            palette, entryPalette, stored, null);
+            palette, entryPalette, stored, null, new((byte)(entryPalette ? 1 : 0), 816, 768, 0xFA25));
     }
 
     // The isolated timing control supplies the original phase at the
@@ -494,7 +494,7 @@ public sealed partial class X2AirborneSearchTests
     internal static void VerifyWindow(X2NormalGameplayClock game, X2AirborneBusterTask task,
         X2CameraBoundsControl bounds, byte[] image, Approach encounter, ulong occupied,
         X2GraphicsTrigger[] triggers, byte[] items, X2PaletteUploadTask? palette, bool entryPalette,
-        bool stored, DemoMovie? inputs, int cursor = 0, byte lives = 0,
+        bool stored, DemoMovie? inputs, X2TracerPlacement tracer, int cursor = 0, byte lives = 0,
         X2HeartInventory inventory = default)
     {
         var clock = game.Clock;
@@ -538,8 +538,8 @@ public sealed partial class X2AirborneSearchTests
         ulong supportSlots = 0;
         byte floorState = 8;
         byte acquisition = 0;
-        int continuation = inputs is null ? 0 : 285;
-        for (int display = 1; display <= 16 + continuation; display++)
+        int displays = inputs is null ? 16 : inputs.FrameCount - cursor;
+        for (int display = 1; display <= displays; display++)
         {
             // The cartridge reference is only an assertion. Drive each
             // caller from the previous visit and the held input alone.
@@ -574,8 +574,9 @@ public sealed partial class X2AirborneSearchTests
                     work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) :
                     prior.Player.Mode != 0x54 && work.Player.Mode == 0x54 ? new(true, true, 10) :
                     // $08:998F and $08:9C81 use the same queue on a landing and dash.
-                    prior.Player.Mode == 8 && work.Player.Mode == 4 ? new(true, true, 9) :
-                    prior.Player.Mode != 0x14 && work.Player.Mode == 0x14 ? new(true, true, 10) :
+                    prior.Player.Mode == 8 && work.Player.Mode is 4 or 10 ? new(true, true, 9) :
+                    prior.Player.Mode != 0x14 && work.Player.Mode == 0x14 ||
+                    prior.Player.Mode == 0 && work.Player.Mode == 0x20 ? new(true, true, 10) :
                     // $08:983B, $08:9BB5 and $08:9AA3 post directly to $00:8549.
                     prior.Player is { Mode: 0x12, Substate: 0 } ? new(true, true, 0x12) :
                     prior.Player is { Mode: 6 or 0x10, Substate: 0 } ? new(true, true, 8) : default;
@@ -761,7 +762,7 @@ public sealed partial class X2AirborneSearchTests
             }
             // $BA5B and $BA31 clear the reach flag on slides and
             // landings. A direct kick from a fall retains +$2F.
-            if (work.Player.Mode == 0x12 || prior.Player.Mode == 8 && work.Player.Mode == 4)
+            if (work.Player.Mode == 0x12 || prior.Player.Mode == 8 && work.Player.Mode is 4 or 10)
                 floorState = 0;
             else if (work.Player.Mode == 8 && prior.Player.Mode != 8)
                 floorState = 8;
@@ -783,6 +784,8 @@ public sealed partial class X2AirborneSearchTests
             else
                 game.ResolvePlayer(floorState, 0, Tile, work.WeaponHandlers, effectHandlers,
                     pool1518: handlers, pool0D18: enemies);
+            if (cursor == 776)
+                Assert.Equal(151500, game.Player.Motion.YRaw);
             long resolved = held ? 0 : clock.MasterCycles;
             if (!held)
                 game.TrackCamera(bounds);
@@ -825,7 +828,7 @@ public sealed partial class X2AirborneSearchTests
             }
             else
             {
-                int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(816, 768, game.CameraX, game.CameraY, true, out bool retired);
+                int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(tracer.X, tracer.Y, game.CameraX, game.CameraY, true, out bool retired);
                 Assert.False(retired);
                 handlersAfterTracking = fieldWork == 0
                     ? [marker, .. sparks.AsSpan(0, sparksVisited), .. small]
@@ -863,8 +866,12 @@ public sealed partial class X2AirborneSearchTests
                     game.Player.Timers.SequenceTime, arm.PaletteTimer5B, arm.PaletteCountdown5A, arm.PaletteSelector82,
                     arm.Stock8F, loader.Queue.PalettePending ? 1 : 0, loader.Queue.PlayerPaletteRequests, audio.Command });
             }
+            // The vertical sweep can revisit a marker claimed during the entrance.
+            // Retain its link even when the small pool skips its handler.
+            Assert.NotEqual(0UL, occupied & (1UL << tracer.Slot));
             var placements = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1), enemySlots, true,
-                occupied | sparkSlots | fieldSlots | supportSlots, field is null ? [] : [field.PlacementAddress])
+                occupied | sparkSlots | fieldSlots | supportSlots, field is null
+                    ? [tracer.PlacementAddress] : [tracer.PlacementAddress, field.PlacementAddress])
             {
                 CollectMagneticFields = true
             };
@@ -875,6 +882,7 @@ public sealed partial class X2AirborneSearchTests
             var result = game.CompleteDisplay(image, 1, handlersAfterTracking, triggers, life, life, true, before.ToArray(), after.ToArray(),
                 true, true, audio: audio, placements: placements, priorityCounts: counts, itemSlots: items,
                 heldHiddenSmall: held ? 1 : 0, acquisition: acquisition);
+            Assert.Empty(placements.Markers);
             Assert.Equal(triggers.Length, result.Triggers.Count);
             for (int i = 0; i < triggers.Length; i++)
             {
@@ -956,7 +964,8 @@ public sealed partial class X2AirborneSearchTests
                 if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557
                     or 562 or 573 or 574 or 575 or 584 or 593 or 594 or 597 or 605 or 606 or 607
                     or 608 or 612 or 613 or 614 or 623 or 624 or 625 or 626 or 627 or 685 or 686
-                    or 687 or 766 or 770 or 774 or 775)
+                    or 687 or 766 or 770 or 774 or 775 or 776
+                    or 777 or 780 or 782 or 810 or 811 or 813 or 819 or 820 or 840 or 842 or 844 or 873)
                     CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
@@ -1024,7 +1033,7 @@ public sealed partial class X2AirborneSearchTests
             if (index == rows.Length - 1)
                 Assert.Equal((12, 0x36), (loader.LoadSet, (int)loader.Resource));
         }
-        Assert.Equal(rows.Length + continuation, admitted);
+        Assert.Equal(displays - waits.Count, admitted);
         if (stored)
         {
             // BSNES pre-instruction clock digest, five Int64 values per
@@ -1045,14 +1054,14 @@ public sealed partial class X2AirborneSearchTests
         {
             // Compare the observed boundaries and 54 selected state bytes.
             // The heart grant skips $CF26 until the release call.
-            Assert.Equal(776, cursor);
+            Assert.Equal(917, cursor);
             Assert.Equal(3, lives);
             Assert.Equal(0, acquisition);
             Assert.Equal(28, life);
             Assert.Equal(28, inventory.Capacity);
             Assert.Equal(0xB7, inventory.Owned);
             Assert.Equal(new byte[4], items[..4]);
-            Assert.Equal(151500, game.Player.Motion.YRaw);
+            Assert.Equal(167884, game.Player.Motion.YRaw);
             Assert.Equal(74, items[7]);
             Assert.Equal(4, items[0x2B]);
             Assert.Equal(599, items[8] | items[9] << 8);

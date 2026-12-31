@@ -1791,11 +1791,74 @@ connected comparison from 492 through 776 with 2,191 matching
 timestamps and 15,390 matching selected bytes. The landing during
 a continued charge on 777 is the next rejected dispatch.
 
+### Holding the arm charge through the last input
+
+The first unsupported dispatch on 777 had a floor contact, no
+direction and an inactive shot timer ($50 = $FF). $08:99AA decrements
+the landing delay on entry. A direction can shorten the pose for
+three visits. On the fourth visit $99AE clears the grace timer before
+checking direction. $B957 sees a negative timer on standing entry and
+advances the new image immediately. The charge reaches 140 on 782
+and 200 on 842. The first threshold stores both shots and selects
+the new blink. The second upgrades both shots without restarting it.
+
+On 811 a dash press and a left edge arrive together while X faces
+right. $BB4B saves two CMP/BEQ pairs (64 clocks) relative to a walk.
+$C2FC tests the opposite direction before checking the dash button.
+X emits dust and enters recovery without moving. $9DCA selects the
+walk on 812 and movement starts on 813. The late sweep loses the
+floor on 819. On 820 $97FA tests support before the D-pad. A fall
+is selected without moving or advancing the walk image. On a
+supported stop the player instead sets a ten-visit grace period.
+The [CPU controls](../../tools/parity/test_x2_neons_hop.py) and
+[managed calls](../../XSharp.Tests/X2AirborneSearchTests.Tail.cs)
+vary facing, edge, prior mode, support and landing countdown.
+
+The first event scan mismatch came at 840. A vertical sweep at
+camera (768,516) rediscovered the marker at (816,768). Losing the
+entrance link $FA25 at the handoff had allowed the camera to claim
+a second slot, adding 2,104 elapsed clocks at the HUD boundary.
+The entrance now passes that live owner along with its slot mask.
+It remains occupied through the last display.
+
+### Neons coverage and independent replay
+
+A muted, isolated BizHawk 2.11 task observation for the entire
+917-input BK2 reproduced both previous SHA-256 values for the
+918 low WRAM samples and 22,813 callbacks. The observer reported
+one Waterbox hash warning and two X11 BadMatch warnings. Both
+the source audit and the second offline verification passed.
+The trace has 892 scheduler admissions and 727 player calls.
+
+| Displays | Connected managed coverage |
+| --- | --- |
+| 1–23 | Resume the outstanding transfer from the saved state. The post remains blocked for 23 interrupts. The first admission is on interrupt 24. |
+| 24–189 | The ready check compares 994 timed events including the first player dispatch and return. |
+| 189–475 | 287 triples at $CF49, $D25A and $812B, from teleport to the weapon handoff. |
+| 476–491 | 70 timestamps over 14 admitted calls. Display 484 finishes the interrupted event scan and 491 the interrupted slot return. Neither takes another player input. |
+| 492–917 | 3,319 timestamps and 23,004 selected state bytes, checked against both CPU execution and the new observation. |
+
+The managed run starts with the BK2 core state, including its
+receiver pulse, low memory, equipment, seed and inventory.
+It uses the recorded input stream, X2 USA tables, the packaged
+stage 01 foreground, the entrance camera bounds, controller map
+and the actor models for this route. It carries the clock through
+the handoffs. The optional private observations supply checks.
+The last 54-byte selection per display covers motion, animation,
+arm state, cameras, RNG, logic counter and the small-pool mask.
+The comparison does not cover every WRAM byte, the unrestricted
+game host, rendered pixels or audio output.
+
+Set `XSHARP_TEST_X2_TASKS` to the parent of the Neons capture
+directory for `test_x2_neons_hop`, `test_x2_stage_task_clock`
+and the Neons case of `X2ReadyAdmissionTests`. The connected
+entry runs in `X2TeleportPlayerTests` with the ROM and BK2 alone
+when the packaged stage is installed.
+
 ## Limits and reproduction
 
-Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the landing at 777. Compare
-all invisible owners, layers, draw order and animations. Repeat with the
+Compare sprite attributes, layer priority, within-list draw order,
+actor visibility and animations throughout the route. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 

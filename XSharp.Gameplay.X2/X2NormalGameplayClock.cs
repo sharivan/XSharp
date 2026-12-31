@@ -348,8 +348,9 @@ public sealed partial class X2NormalGameplayClock
         // flat terrain. Speed and subpixel position survive both changes.
         bool trackFloor = contacts == 4 && Player.Contacts2B == 4 && floorState2F == 0 &&
             (slope is >= 1 and <= 12 || Player.Slope2E is >= 1 and <= 12);
+        bool walkOff = Player is { Mode: 4, Substate: 2, Contacts2B: 4 } && floorState2F == 0 && contacts == 0;
         if ((work.X != X && !lateral) || (work.Y != Y && !landing && !ceiling && !trackFloor) ||
-            (!landing && !lateral && !lostSlide && !kick && !ceiling && !clearCeiling &&
+            (!landing && !walkOff && !lateral && !lostSlide && !kick && !ceiling && !clearCeiling &&
                 contacts != (launch ? 0 : Player.Contacts2B)))
             throw new NotSupportedException("Unreviewed X2 terrain contact or correction.");
 
