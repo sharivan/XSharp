@@ -46,6 +46,7 @@ internal sealed class SlidameAttachment : OriginalAnimatedEnemy
 {
     public override EnemyDefinition Definition => Slidame.Data;
     public override bool UpdateAfterCamera => true;
+    public override bool InitializeInCurrentUpdate => true;
     public EntityReference<Slidame> Body { get; set; }
     public bool Rotor { get; set; }
     private bool deployed;

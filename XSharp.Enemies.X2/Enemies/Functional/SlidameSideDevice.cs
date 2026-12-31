@@ -369,6 +369,7 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
     }
     public override EnemyDefinition Definition => Slidame.Data;
     public override bool UpdateAfterCamera => true;
+    public override bool InitializeInCurrentUpdate => true;
     private bool waiting;
     private bool returning;
     private bool breaking;
@@ -402,7 +403,7 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
         }
         if (owner.Dismantling)
         {
-            if (returning && !breaking && owner.TrailCanAdvanceDuringDestruction && owner.Generation == Generation)
+            if (returning && !waiting && !breaking && owner.TrailCanAdvanceDuringDestruction && owner.Generation == Generation)
                 MoveOriginal(owner.ReturnSpeed, 0);
             Dismantle(owner.DestructionGeneration);
             return;
@@ -418,18 +419,24 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
         {
             waiting = true;
             returning = true;
+            // $01:E9E4 enters phase 06 and still runs the script at $01:E9E6.
             SetOriginalAnimation(9);
-            return;
         }
-        if (returning)
+        else if (returning)
         {
             if (owner.Generation < Generation)
             {
                 Kill();
                 return;
             }
+            // $01:E9FD selects the current joint. Only the following
+            // visit to phase 08 integrates its half-pixel velocity.
             if (owner.Generation == Generation)
-                MoveOriginal(owner.ReturnSpeed, 0);
+            {
+                if (!waiting)
+                    MoveOriginal(owner.ReturnSpeed, 0);
+                waiting = false;
+            }
         }
         else if (!waiting && owner.Generation == Generation)
             MoveOriginal((short) (owner.Right ? 0x200 : -0x200), 0);
