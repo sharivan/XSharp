@@ -75,7 +75,7 @@ public sealed class MaohStageTests
 
     // Inputs from native_x3_maoh_floor.controls. The only controlled field
     // after the unassisted approach is the seed at the combat boundary.
-    private static Keys Pilot(int t, int x)
+    internal static Keys Pilot(int t, int x)
     {
         if (t < 1065) return Keys.NONE;
         int step = (t - 1065) % 67;

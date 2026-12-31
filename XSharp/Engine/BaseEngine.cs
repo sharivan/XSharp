@@ -2314,10 +2314,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     /// <summary>Controller phase shared by normal and sprite-frozen updates; independent of rendering/audio.</summary>
     internal void AdvanceEntityControllers(bool spritesFrozen)
     {
-        // X1 $82:80B4 tests the preceding foreground before camera motion.
-        // A headless update may have skipped both Render and the effect
-        // viewport read. Sample the pending pulse before its owner advances.
-        if (effectScrollPending && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+        // X1 $82:80B4 and X3 room actors read the preceding foreground.
+        // If neither rendering nor effects sampled it, a finished impact
+        // could otherwise displace the next room for the entire encounter.
+        if (effectScrollPending && CurrentGame is
+            XSharp.Engine.Content.OriginalGame.X1 or XSharp.Engine.Content.OriginalGame.X3)
             RefreshEntityCameraShake();
 
         earlyPostThinkEntities.Clear();
