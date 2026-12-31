@@ -9,7 +9,6 @@ using XSharp.Enemies.X1;
 using XSharp.Gameplay.X1;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
-using Vector4 = XSharp.Math.Geometry.Vector4;
 
 namespace XSharp.Bosses.X1;
 
@@ -17,7 +16,7 @@ namespace XSharp.Bosses.X1;
 /// Stage eleven places the lower BG2 platform. The head has a separate
 /// regular slot and takes over the gauge only after settling.
 /// </summary>
-public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource, IMovieActorState
+public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource, IMovieActorState, ISceneOverlayEntity
 {
     internal const string Sheet = "DRex";
     internal const string Blast = "DRexBlast", Charge = "DRexCharge";
@@ -32,6 +31,7 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
     private bool constrained;
     private Direction blocked, side;
     private bool carriesUp;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte[]? light;
 
     internal DRexLower Platform { get; private set; } = new();
     internal DRexHead? Head => head?.Target;
@@ -46,6 +46,8 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
     // it before the first anchor write. The jaw uses high BG2 over low BG1.
     public bool BackgroundVisible => !finished && Platform.Phase != DRexPhase.Setup;
     public bool UpperBackgroundOverTerrain => true;
+    // $09 places BG2 high between the ball (OBJ2) and head (OBJ3).
+    public bool UpperBackgroundOverActors => true;
     public bool RepeatHorizontally => false;
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
     public bool CameraShakeActive => horizontal.Active || vertical.Active;
@@ -84,6 +86,7 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         admitted = awaitingHead = linkedGauge = finished = constrained = false;
         blocked = side = Direction.NONE;
         carriesUp = false;
+        light = null;
         horizontal = new();
         vertical = new();
         Engine.Player.InputLocked = true;
@@ -217,10 +220,26 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         var result = DRexPlatformContact.Resolve(previous, Platform.ContactPosition, x, y,
             new((short)(box.Center.X.Floor() - x), (short)(box.Center.Y.Floor() - y),
                 (byte)(box.Width.Floor() / 2), (byte)(box.Height.Floor() / 2)),
-            player.Landed, player.BlockedLeft && player.BlockedRight, player.Invincible);
+            player.Landed, player.HadOpposingWallContacts, player.IsDamageImmune || player.TakingDamage);
         (blocked, side, carriesUp) = (result.Sides.BlockingSides, result.Sides.WallJumpSide, result.Sides.CarriesUp);
         if (result.Damage > 0) Hurt(player, result.Damage);
-        player.Origin += (result.X, result.Y);
+        // $88:C002 pushes before the player's final terrain probe. Our
+        // ordinary movement sweep has already run, so sweep only the
+        // horizontal integer displacement supplied by this platform.
+        int dx = result.X;
+        if (dx != 0 && player.CheckCollisionWithWorld)
+        {
+            var collider = player.WorldCollider;
+            var before = collider.Box.Origin.X;
+            if (collider.MoveContactSolid((System.Math.Sign(dx), 0), System.Math.Abs(dx)))
+            {
+                // $88:C393 tests the two opposing contacts on the next
+                // visit. Merely reaching the edge does not pin the rider.
+                blocked |= dx < 0 ? Direction.LEFT : Direction.RIGHT;
+                dx = (collider.Box.Origin.X - before).Floor();
+            }
+        }
+        player.Origin += (dx, result.Y);
     }
 
     internal void Impact()
@@ -255,12 +274,18 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         if (upper.EndStep == 6)
         {
             if (upper.Ticks == 175) PlayCue(0x21);
-            Fade(upper.Shade);
+            AdvanceLight(upper);
         }
-        else if (upper.EndStep == 8) Fade(upper.Fade);
+        else if (upper.EndStep == 8)
+        {
+            // $88:BC87 retires HDMA, then $88:BCB5 fades a single
+            // fixed color while the base and head leave separately.
+            light ??= new byte[224];
+            Array.Fill(light, (byte)upper.Fade);
+        }
         if (!upper.EndLevel) return;
         finished = true;
-        Fade(0);
+        light = null;
         NotifyDefeated();
         KillOnNextFrame();
     }
@@ -277,13 +302,40 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         Engine.SpawnX1ImpactExplosion(point);
     }
 
-    private static void Fade(int amount)
+    // $88:AD92 and $88:ADB9 shift the 224 indirect COLDATA entries
+    // before the channel is published. The second wide copy must see
+    // the first one's changes at the center.
+    private void AdvanceLight(DRexHeadControl upper)
     {
-        float level = amount / 31f;
-        foreach (var control in new[] { Engine.World.ForegroundLayout.FadingControl, Engine.World.BackgroundLayout.FadingControl })
+        light ??= new byte[224];
+        if (upper.Ticks >= 176)
         {
-            control.FadingColor = Color.White;
-            control.FadingLevel = new Vector4(level, level, level, 0);
+            Array.Copy(light, 1, light, 0, 112);
+            Array.Copy(light, 112, light, 113, 111);
+            light[112] = (byte)upper.Shade;
+        }
+        else
+        {
+            Array.Copy(light, 8, light, 0, 109);
+            Array.Copy(light, 105, light, 115, 109);
+            Array.Fill(light, (byte)upper.Shade, 108, 8);
+        }
+    }
+
+    public void RenderSceneOverlay(IRenderTarget target)
+    {
+        if (light == null || finished) return;
+        // A zero transfer leaves all three channels alone. The fixed
+        // color starts at black and persists until the next write.
+        for (int start = 0, end; start < light.Length; start = end)
+        {
+            int level = light[start];
+            end = start + 1;
+            while (end < light.Length && (light[end] == 0 || light[end] == level)) end++;
+            if (level == 0) continue;
+            int amount = level * 255 / 31;
+            Engine.FillAdditiveWindow(Engine.Camera.LeftTop + new Box(0, start, 256, end - start),
+                new Color(amount, amount, amount, 255), FadingControl);
         }
     }
 

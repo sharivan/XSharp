@@ -432,6 +432,8 @@ internal sealed class DRexHeadControl : DRexMotion
             case 0:
                 EndStep = 2;
                 Ticks = 255;
+                // $88:BBE1 reloads row 5 even on the charged half of a volley.
+                JawWrite = DRexColor.Normal;
                 Color = DRexColor.Normal;
                 Animation.Start(10);
                 break;
