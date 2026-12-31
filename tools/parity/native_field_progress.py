@@ -1,0 +1,148 @@
+"""Compare a pinned implementation register with the historical field-evidence index.
+
+Keep register labels independent of technical findings. Rebuild the compact copy
+from Git, or verify it from a shallow checkout without changing either source.
+"""
+import argparse
+from collections import Counter
+import json
+import re
+import subprocess
+
+import native_field_index as base
+
+REVISION = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
+BLOB = "b4a0204f3cff94aaaafeb2ab5d179b7f38240102"
+DEST = base.FOLDER / "field-progress.json"
+PAGE = DEST.with_suffix(".md")
+REPORT = base.REPORT
+URL = "https://github.com/sharivan/XSharp/blob/" + REVISION + "/" + REPORT
+LABELS = (*base.PREFIXES, "Unlabelled")
+CASES = tuple(f"{family}{n:02d}" for family, size in (("P", 4), ("G", 9), ("A", 18), ("B", 399))
+              for n in range(1, size + 1))
+# These point to independent measurements, never to a replacement status.
+STUDIES = (
+    (("B52",), "Defeat flashes", "b52-x2-flashes.md",
+     "Keep the burst row separate from white changes in the background and check the winning OBJ slot."),
+    (("B68",), "Rabbit cockpit", "b68-rabbit-cockpit.md",
+     "Check the first opaque pilot and chassis slots at equal priority."),
+    (("B194", "B195"), "Doppler IV ascent", "b194-doppler-ascent.md",
+     "Check the secondary origin, hatch release and the first body turn before the owner is set."),
+    (("B195",), "Kaiser layers", "b195-kaiser-layers.md",
+     "Check row 5 at the upward crossing, then the map destination and both scroll bytes on reveal."),
+    (("B195",), "Kaiser overlap", "b195-kaiser-occlusion.md",
+     "Compare the final linked part with high BG2 where both planes are opaque."),
+    (("B321", "B322", "B323"), "Spark Mandrill", "b321-mandrill-planes.md",
+     "Check entrance masks, OBJ row 6 on arcs and the image 5 loop on defeat in both rooms."),
+    (tuple(f"B{i}" for i in range(346, 351)), "D-Rex", "b347-drex-planes.md",
+     "Check the two planes, independent palette changes and the energy ball row."),
+)
+
+
+def snapshot(source):
+    rows = base.parse(source)
+    candidates = [i for i, line in enumerate(source.splitlines(), 1)
+                  if re.match(r"\s*\|\s*[ABGP]\d+\b", line)]
+    base.require([r["line"] for r in rows] == candidates, "Malformed field row")
+    return dict(schema=1, revision=REVISION, blob=BLOB, path=REPORT, rows=rows)
+
+
+def from_git():
+    spec = REVISION + ":" + REPORT
+    blob = subprocess.check_output(["git", "rev-parse", spec], cwd=base.ROOT, text=True).strip()
+    base.require(blob == BLOB, "Register blob changed")
+    return snapshot(subprocess.check_output(["git", "show", spec], cwd=base.ROOT).decode("utf-8"))
+
+
+def validate(data):
+    base.require(set(data) == {"schema", "revision", "blob", "path", "rows"} and
+                 (data["schema"], data["revision"], data["blob"], data["path"]) == (1, REVISION, BLOB, REPORT),
+                 "Changed register pin")
+    rows = data["rows"]
+    base.require([r["id"] for r in rows] == list(CASES), "Missing, moved or duplicate register ID")
+    previous = 0
+    for row in rows:
+        base.require(row.keys() == base.FIELDS and row["status"] in LABELS and
+                     type(row["line"]) is int and previous < row["line"], "Invalid register row")
+        previous = row["line"]
+    old = json.loads(base.DATA.read_bytes())
+    base.check(old)
+    reference = {r["id"]: r["status"] for r in old["rows"]}
+    base.require(reference.keys() <= set(CASES), "Prior case missing from the register")
+    return reference
+
+
+def render(data):
+    previous = validate(data)
+    latest = {r["id"]: r for r in data["rows"]}
+
+    def link(key):
+        return f"[{key}]({URL}#L{latest[key]['line']})"
+
+    new = [k for k in latest if k not in previous]
+    differences = [k for k in latest if k in previous and previous[k] != latest[k]["status"]]
+    counts = Counter((key in previous, row["status"]) for key, row in latest.items())
+    lines = [
+        "# Field reports at the December 31 implementation checkpoint", "",
+        f"The [register at `{REVISION[:9]}`]({URL}) contains **{len(latest)} cases**. "
+        f"All {len(previous)} IDs from the [earlier evidence index](field-evidence.md) are present. "
+        f"{len(differences)} changed their leading label. The {len(new)} additions include "
+        f"{link('A18')} before the B series, so compare by ID even when a source line has moved.", "",
+        "The labels describe the first words of the implementation column. Covered can refer "
+        "to a single rule. A row with no leading label can already contain test results. "
+        "For example, read " + link("B128") + " before assigning the miniboss again. "
+        "These counts measure the register only. See the [research handoff](research-handoff.md) "
+        "for ROM bytes, tested instructions and whole-scene parity.", "",
+        "| Label | Earlier IDs now | Added IDs | Total |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for label in LABELS:
+        a, b = counts[True, label], counts[False, label]
+        lines.append(f"| {label} | {a} | {b} | {a + b} |")
+    lines.extend(["", "## Changes to earlier cases", ""])
+    for before, after in sorted({(previous[k], latest[k]["status"]) for k in differences}):
+        ids = [k for k in differences if previous[k] == before and latest[k]["status"] == after]
+        lines.append(f"- {before} → {after} ({len(ids)}) · " + ", ".join(map(link, ids)))
+    lines += ["", "## Research controls for the implementation review", "",
+              "The links below add evidence without revising the team's labels. "
+              "Each report gives its own revision and exclusions.", "",
+              "| Original rows | Study | First comparison |", "| --- | --- | --- |"]
+    for ids, name, path, comparison in STUDIES:
+        base.require((base.FOLDER / path).is_file(), "Missing study " + path)
+        lines.append(f"| {', '.join(map(link, ids))} | [{name}]({path}) | {comparison} |")
+    lines += ["", "## Explicit requests still in review", "",
+              "Follow the link to see the acceptance condition in the original row. "
+              "These groups include both earlier and newly added IDs. Recheck the target revision before assigning work."]
+    for label in ("Open", "Partial", "Testing"):
+        keys = [k for k in latest if latest[k]["status"] == label]
+        if not keys:
+            continue
+        lines += ["", f"### {label} ({len(keys)})", ""]
+        for start in range(0, len(keys), 8):
+            lines.append("- " + " · ".join(map(link, keys[start:start+8])))
+    lines += ["", "## Reproduction", "",
+              "The [machine-readable index](field-progress.json) retains all IDs, labels and line numbers. "
+              "Run `python -B tools/parity/native_field_progress.py --check-source` with the pinned "
+              "Git object available. Use `--write` to rebuild both files. With no flags only the "
+              "tracked index, evidence links and generated page are required.", ""]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check-source", action="store_true")
+    args = parser.parse_args()
+    data = from_git() if args.write or args.check_source else json.loads(DEST.read_bytes())
+    page = render(data)
+    payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    for path, expected in ((DEST, payload), (PAGE, page)):
+        if args.write:
+            path.write_text(expected, encoding="utf-8", newline="\n")
+        else:
+            base.require(path.read_text(encoding="utf-8") == expected, "Stale " + path.name)
+    print(len(data["rows"]), "IDs checked at", REVISION[:9])
+
+
+if __name__ == "__main__":
+    main()
