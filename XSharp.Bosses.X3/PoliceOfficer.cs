@@ -77,13 +77,16 @@ public abstract class PoliceOfficer : Boss
         player.StopMoving();
     }
 
+    private X3BossIntroduction Introduction =>
+        Officer == X3Officer.Bit ? X3BossIntroduction.Bit : X3BossIntroduction.Byte;
+
     private void Enter(Player player)
     {
         var local = player.Origin - Room;
         if (player.CrossingBossDoor || player.PlayerSpawning || player.InputLocked || Engine.BossBattle ||
             local.X < 0 || local.X >= 256 || local.Y < 0 || local.Y >= 224) return;
         var session = Engine.GameManager.Context;
-        bool retry = (Officer == X3Officer.Bit ? session.BitEncounter : session.ByteEncounter) != null;
+        bool retry = (session.X3BossIntroductions & Introduction) != 0;
         if (!Engine.TryEnterPoliceEncounter(Officer)) { Kill(); return; }
         if (!TryBeginPlacedEncounter(true)) return;
 
@@ -103,6 +106,30 @@ public abstract class PoliceOfficer : Boss
         started = true;
         // The last free pixel is one above the first solid row ($04:C0F7).
         StartEncounter(floor < 224 ? floor - 1 : floor, retry);
+    }
+
+    protected void Introduce(string text)
+    {
+        // $07:90C6 and $3C:C5D1 run before the effect pool is searched.
+        Engine.GameManager.Context.X3BossIntroductions |= Introduction;
+        Speak(text);
+    }
+
+    // $07:90E5 / $3C:C607 test the previous HP on each countdown expiry.
+    // An increment to 32 keeps X locked until the following two visits.
+    protected void UpdateFill(bool due, bool current)
+    {
+        if (current)
+        {
+            HealthHUD.Visible = true;
+            if (due)
+            {
+                InitializeHealth(Health + 1);
+                Engine.PlayNativeSound(SoundGame, 0x15, "Boss health fill tick", GetType().FullName, channelIndex: 0);
+            }
+        }
+        else if (due && Fighting)
+            OnStartBattle();
     }
 
     protected void Speak(string text)

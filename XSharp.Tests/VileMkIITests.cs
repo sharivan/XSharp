@@ -185,6 +185,26 @@ public sealed class VileMkIITests
         Assert.Equal(default, Tick());
     }
 
+    // The packaged actor locks X on spawn ($07:94B2). With the loader
+    // free, the following controller call runs $94D2 on visit 2.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FortressOscillatorHandsOffToTheWindowOrTheLongFillOnVisit65(bool seen)
+    {
+        var c = VileMkIIControl.InFortress();
+        for (int t = 2; t <= 65; t++)
+        {
+            c.Advance(new Vector(50, 175), () => throw new InvalidOperationException(), Read,
+                fortressIntroductionSeen: seen);
+            if (t < 65) Assert.Equal(VilePhase.Arrival, c.Phase);
+            if (t <= 32) Assert.Equal(32 - t, c.Timer);
+        }
+        Assert.Equal(160, c.Y.Floor());
+        Assert.Equal(seen ? VilePhase.Fill : VilePhase.Dialogue, c.Phase);
+        Assert.Equal(seen ? 120 : 0, c.Timer);
+    }
+
     [Theory]
     [InlineData(144, -64, 192)]
     [InlineData(143, -64, 191)]

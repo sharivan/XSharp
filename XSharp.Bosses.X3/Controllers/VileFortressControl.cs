@@ -15,7 +15,7 @@ public sealed partial class VileMkIIControl
     public bool WreckRight { get; private set; }
     public bool StandingPilot => Fortress && Phase == VilePhase.Reload && Timer < ReloadDuration;
 
-    public static VileMkIIControl InFortress() => new() { Fortress = true, Y = -80 };
+    public static VileMkIIControl InFortress() => new() { Fortress = true, Y = -80, count = -1 };
 
     /// <summary>$05:AAD1. The three effects may fail independently. Always apply
     /// the six foreground cells, walking the tables at $06:EDC5 in reverse.</summary>
@@ -55,9 +55,15 @@ public sealed partial class VileMkIIControl
         if (Phase == VilePhase.Explosion) { Phase = VilePhase.Departure; Timer = 30; }
     }
 
-    private VileStep AdvanceFortress(Vector player, Func<int, bool, int> read, bool speaking)
+    private VileStep AdvanceFortress(Vector player, Func<int, bool, int> read, bool speaking, bool introductionSeen)
     {
-        if (animation.ScriptAddress == 0) SetPair(VilePhase.Arrival, 0, 30);
+        if (animation.ScriptAddress == 0)
+        {
+            // $07:94D2 follows the player lock. The first $9534 countdown
+            // belongs to the next visit, once the pair is in place.
+            SetPair(VilePhase.Arrival, 0, 30);
+            return default;
+        }
         var step = default(VileStep);
         int delta = player.X.Floor() - X.Floor();
         bool inRange = delta is >= -48 and < 48;
@@ -67,11 +73,19 @@ public sealed partial class VileMkIIControl
         {
             case VilePhase.Arrival:
                 if (Timer > 0) { Timer--; break; }
+                // $953B selects the oscillator without moving this visit.
+                if (count < 0) { count = 0; break; }
                 // $07:94CC uses Y + 160 with the same oscillation as $05:98CA.
                 if ((++count & 7) == 0) speed >>= 1;
                 if ((count & 1) != 0) distance -= speed;
                 Y = 160 + ((count & 1) == 0 ? -distance : distance);
-                if (distance < 4 && (count & 1) == 0) { Y = 160; Phase = VilePhase.Dialogue; }
+                if (distance < 4 && (count & 1) == 0)
+                {
+                    Y = 160;
+                    // $07:9551. Reentry bypasses $1A and the $1F3F poll.
+                    Phase = introductionSeen ? VilePhase.Fill : VilePhase.Dialogue;
+                    if (introductionSeen) Timer = 120;
+                }
                 break;
             case VilePhase.Dialogue:
                 if (!speaking) { Phase = VilePhase.Fill; Timer = 2; }

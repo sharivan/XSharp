@@ -99,14 +99,15 @@ public sealed class ByteControl
             case BytePhase.Wait:
                 if (Timer > 0) { Timer--; break; }
                 Phase = retry ? BytePhase.Fill : BytePhase.Introduction;
-                Timer = 120;
+                if (retry) Timer = 120;
                 break;
             case BytePhase.Introduction:
                 if (!speaking) { Phase = BytePhase.Fill; Timer = 2; }
                 break;
             case BytePhase.Fill:
-                if (Timer > 0) Timer--;
-                else if (hp == 32) Select(BytePhase.Throw, 14);
+                if (--Timer != 0) break;
+                if (hp < 32) Timer = 2;
+                else Select(BytePhase.Throw, 14);
                 break;
             case BytePhase.Throw:
                 if (marker) { fired = true; action = ByteAction.Magnet; }

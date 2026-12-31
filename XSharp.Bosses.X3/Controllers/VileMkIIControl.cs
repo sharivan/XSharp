@@ -95,11 +95,11 @@ public sealed partial class VileMkIIControl
 
     public VileStep Advance(Vector player, Func<byte> random, Func<int, bool, int> read,
         bool speaking = false, bool snared = false, bool canGrab = false,
-        byte? taskClock = null, byte logicClock = 0)
+        byte? taskClock = null, byte logicClock = 0, bool fortressIntroductionSeen = false)
     {
         if (Phase == VilePhase.Defeated) return default;
         if (Fortress && !Pilot || Phase is VilePhase.Retreat or VilePhase.Departure or VilePhase.Explosion or VilePhase.Exit)
-            return AdvanceFortress(player, read, speaking);
+            return AdvanceFortress(player, read, speaking, fortressIntroductionSeen);
         if (animation.ScriptAddress == 0) Select(VilePhase.Arrival, 0, read, 30);
         var step = default(VileStep);
         bool end = (animation.Flags & 128) != 0;

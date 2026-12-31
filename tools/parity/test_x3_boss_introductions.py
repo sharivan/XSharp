@@ -107,3 +107,29 @@ class X3BossIntroductions(unittest.TestCase):
             p = PriorHistory(self.image, {grant: 16}).follow_select(54, owned)
             self.assertEqual(p.mode[-1], (end, 2, 4, 0, stage))
             self.assertEqual(p.byte(0x1FB2), 0x3D)
+
+    def test_armor_history_applies_only_to_the_underground_room(self):
+        from test_x3_vile_defeat import next_visit, room
+
+        for stage, mask, gate, request, entry in ((9, 0x10, 0x07956F, 0x1A, 65),
+                                                  (14, 0, 0x05AC1E, 0x1C, 64)):
+            for flags in (1, 0x1D):
+                p = room(self.image, stage)
+                p.put(0x1FB2, flags)
+                for t in range(1, entry + 1):
+                    next_visit(p, t)
+                    self.assertEqual(p.byte(0x1FB2), flags | (mask if t == entry else 0))
+                    if t < entry:
+                        self.assertNotIn(0x02FCB1, p.trace)
+                if not flags & mask:
+                    self.assertIn(gate, p.trace)
+                    self.assertEqual(p.byte(8), request)
+                    self.assertIn(0x02FCCE, p.trace)
+                    self.assertEqual(p.byte(BODY + 3), 4)
+                    continue
+                self.assertNotIn(0x02FCB1, p.trace)
+                self.assertEqual((p.byte(BODY + 3), p.byte(BODY + 57)), (6, 120))
+                for t in range(1, 185):
+                    next_visit(p, entry + t)
+                    self.assertEqual(p.byte(BODY + 39) & 127, min(32, max(0, (t - 118) // 2)))
+                    self.assertEqual(p.byte(BODY + 1) == 2, t == 184)
