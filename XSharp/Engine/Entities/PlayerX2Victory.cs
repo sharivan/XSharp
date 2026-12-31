@@ -3,6 +3,7 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
@@ -17,6 +18,7 @@ public partial class Player
     [field: XSharp.Serialization.NamedSnapshotOnly] internal bool X2VictoryBypass { get; set; }
     [XSharp.Serialization.NotSerializable] private bool x2VictoryFallStep;
     internal bool X2VictoryActive => x2VictoryPhase != X2VictoryPhase.None;
+    internal bool X2VictoryScanning => x2VictoryPhase is not (X2VictoryPhase.None or X2VictoryPhase.Fade);
     private bool X2VictoryPoseAllowed => !X2VictoryBypass &&
         Engine.GameManager?.Context is not CampaignContext { NativeStageVariant: 5 };
 
@@ -63,6 +65,17 @@ public partial class Player
                 x2VictoryPhase = X2VictoryPhase.Initialize; // $08:C664, $1A/$00
                 break;
             case X2VictoryPhase.Initialize:
+                // $08:B0C4 copies the previous scroll, including the pulse,
+                // to both requested limits before this camera pass. The
+                // existing bounds controller advances the effective pair.
+                if (Engine.CurrentStage == 12 && Engine.CurrentCheckpoint?.Point == 1)
+                {
+                    var camera = Engine.Camera;
+                    var bounds = Engine.CameraConstraintsBox;
+                    var pin = new Box(bounds.Left, camera.EventScroll.Y, bounds.Width, camera.Height);
+                    if (NativeCameraBoundsController.FindX2(Engine)?.TrySetSceneBounds(pin, out _) != true)
+                        Engine.CameraConstraintsBox = pin;
+                }
                 if (!HasFloorContact)
                 {
                     // $08:B0F4 selects $02 and loads the stationary fall
@@ -139,7 +152,7 @@ public partial class Player
             case X2VictoryPhase.Rise:
                 PlaceWithoutCollision(Origin + Velocity);
                 int x = Origin.X.Floor() - Engine.Camera.Left.Floor();
-                int y = Origin.Y.Floor() - Engine.Camera.Top.Floor();
+                int y = Origin.Y.Floor() - Engine.Camera.EventScroll.Y.Floor();
                 if (x is < -64 or >= 320 || y is < -64 or >= 288)
                 {
                     Visible = false;

@@ -85,7 +85,7 @@ public sealed class X2EnemyExplosion : SpriteEffect
     private bool InsideVisibilityWindow()
     {
         return unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 32)) < 320 &&
-        unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 16)) < 256;
+        unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.EventScroll.Y.Floor() + 16)) < 256;
     }
 
     private void SyncVisual()

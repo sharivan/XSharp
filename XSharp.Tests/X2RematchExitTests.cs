@@ -52,6 +52,13 @@ public partial class CommonEnemyIntegrationTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelDefinition))!.SetValue(engine, stage);
         PrepareX2RematchText();
 
+        // This test steps just the gate and the HUD, leaving no service
+        // for ambient effects. Hold the independent burst clock on an odd tick.
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(RocketClock).AssemblyQualifiedName!] =
+            new PrecacheAction(typeof(RocketClock)) { Called = true };
+        var clock = engine.Entities.Create<RocketClock>().Target;
+        clock.LogicCounter = 1;
+        clock.Alive = true;
         var type = typeof(X2RematchExit);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
             new PrecacheAction(type) { Called = true };

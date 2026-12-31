@@ -34,7 +34,9 @@ public partial class Player
         roomArrivalLives = lives;
         // $00:9D6E starts a fresh player slot. Initialization ($22/00)
         // and the first beam dispatch ($22/02) do not integrate position.
-        x2ArrivalSteps = Engine.CurrentCheckpoint is { Point: >= 2 and <= 9 } point &&
+        bool hub = Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 12 &&
+            Engine.CurrentCheckpoint?.Point == 1;
+        x2ArrivalSteps = hub || Engine.CurrentCheckpoint is { Point: >= 2 and <= 9 } point &&
             Engine.IsX2RematchRoom((byte)point.Point) ? (byte)2 : (byte)0;
         if (stock.Active && Engine.CurrentGame == OriginalGame.X3 && Engine.NativeHyperChargeSelected)
         {
