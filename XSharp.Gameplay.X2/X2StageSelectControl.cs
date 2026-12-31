@@ -7,6 +7,7 @@ namespace XSharp.Gameplay.X2;
 /// Existing progression at X2 USA $00:96D1. Gate is $1FD2, saved cursor
 /// is a byte offset at $1FD5, variant is $1FAE and override is $1FB2.
 /// </summary>
+[XSharp.Serialization.Serializable]
 public readonly record struct X2StageSelectRoute(byte Gate, byte SavedCursor = 0, byte WeaponMask = 0,
     byte Variant = 0, byte CheckpointOverride = 0, X2HunterPositions Hunters = default, byte PreviousStage = 0)
 {
@@ -30,6 +31,7 @@ public readonly record struct X2StageSelectRoute(byte Gate, byte SavedCursor = 0
 }
 
 /// <summary>Mode four starts with this stage and checkpoint at $00:9785.</summary>
+[XSharp.Serialization.Serializable]
 public readonly record struct X2StageHandoff(byte Stage, byte Checkpoint, byte SavedCursor,
     bool BypassPresentation, X2HunterPositions Hunters)
 {
@@ -51,6 +53,7 @@ public enum X2StageService : byte
     DisplayList, SetupCommand, ObjectGraphics, Palette
 }
 
+[XSharp.Serialization.Serializable]
 public readonly record struct X2StageWork(X2StageService Service, byte Argument);
 
 /// <summary>
@@ -59,6 +62,7 @@ public readonly record struct X2StageWork(X2StageService Service, byte Argument)
 /// scheduler waits, must finish before another visit can consume input.
 /// No rendering, global task scheduling, or automatic level load.
 /// </summary>
+[XSharp.Serialization.Serializable]
 public sealed partial class X2StageSelectControl
 {
     private static ReadOnlySpan<byte> SelectorLists => [0x2E, 0x72, 0x40, 0x20, 0x44, 0x42, 0x7A, 0x80];

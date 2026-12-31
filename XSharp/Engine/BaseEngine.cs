@@ -1296,7 +1296,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (entity is Sprite sprite)
                 sprite.OnDeviceReset();
         }
-        if (nativePausePackage != null && IntroPasswordScreen == null)
+        if (nativePausePackage != null && !PostStageMenuActive)
             PrecacheNativePauseMenu();
         if (PauseMenu?.SettingsEnabled == true)
             PrecacheNativeSettingsPresentation();
@@ -2503,6 +2503,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             AdvanceIntroPassword(keys);
             return false;
         }
+        if (RematchMenu is { } menu)
+        {
+            AdvanceX2RematchMenu(menu, keys);
+            return false;
+        }
         // NMI reads the controller during transfers. The mapped key history,
         // gameplay clock and RNG only advance at the next full stage update.
         if (PendingX1MainTask || pendingMusic != null || missedDispatches != 0)
@@ -2648,7 +2653,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         HandleScreenEffects();
-        if (IntroPasswordScreen != null)
+        if (PostStageMenuActive)
             return false;
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && Player is { Dying: true })
             AdvanceX2DeathClock();
@@ -3311,7 +3316,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         OnFreezeComplete = null;
         // On retries X has already been removed. Both retries and passwords
         // keep the session's spare count, including zero after the last spare.
-        int livesWithoutPlayer = respawning || IntroPasswordScreen != null
+        int livesWithoutPlayer = respawning || PostStageMenuActive
             ? GameManager?.Context.Lives ?? Player?.Lives ?? lastLives
             : X_INITIAL_LIVES;
         ClearEntities();
@@ -7529,6 +7534,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (CanShowIntroPassword && Player is { IsExitingX1Intro: true })
             EnterIntroPassword();
+        else if (CanShowX2RematchMenu && X2RematchMask == 0xFF &&
+            GameManager.Context is Games.CampaignContext { NativeStageVariant: 4 })
+            EnterX2RematchMenu();
         else if (GameManager is { } manager)
             manager.OnPlayerTeleportCompleted(this);
         else

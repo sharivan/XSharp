@@ -1,8 +1,10 @@
 namespace XSharp.Gameplay.X2;
 
+[XSharp.Serialization.Serializable]
 public readonly record struct X2StagePoint(ushort X, ushort Y);
 
 /// <summary>X2 USA $2A:AD62..AEF9. The map visits the old cursor before the pad reader.</summary>
+[XSharp.Serialization.Serializable]
 public sealed class X2StageSelectMap
 {
     private bool gridReady, markerReady;

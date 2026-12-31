@@ -134,6 +134,17 @@ public sealed class EnemyContentRegistry
     internal X1EffectImporter GetX1EffectImporter(byte kind, IReadOnlySet<Type> prepared) =>
         x1EffectImporters.TryGetValue(kind, out var entry) && prepared.Contains(entry.Actor) ? entry.Import : null;
 
+    internal Action<Stages.MenuLayout> X2RematchMenu { get; private set; }
+    internal Type X2RematchMenuType { get; private set; }
+
+    public void RegisterX2RematchMenu<T>() where T : X2RematchMenuHUD, new()
+    {
+        if (X2RematchMenu != null)
+            throw new InvalidOperationException("An X2 rematch menu is already registered.");
+        X2RematchMenu = layout => layout.Add<T>();
+        X2RematchMenuType = typeof(T);
+    }
+
     // Optional content modules may provide their native small-effect actor
     // without requiring the boss module to reference the enemy assembly.
     internal Action<BaseEngine, Vector> SilentX2Explosion { get; private set; }
@@ -250,6 +261,8 @@ public sealed class EnemyContentRegistry
             playerEffects = new(playerEffects),
             gameControllers = new(gameControllers),
             namedEntities = new(namedEntities, namedEntities.Comparer),
+            X2RematchMenu = X2RematchMenu,
+            X2RematchMenuType = X2RematchMenuType,
             SilentX2Explosion = SilentX2Explosion,
             SilentX2ExplosionType = SilentX2ExplosionType,
             cameraAdmissions = new(cameraAdmissions),
@@ -268,6 +281,8 @@ public sealed class EnemyContentRegistry
         playerEffects = staged.playerEffects;
         gameControllers = staged.gameControllers;
         namedEntities = staged.namedEntities;
+        X2RematchMenu = staged.X2RematchMenu;
+        X2RematchMenuType = staged.X2RematchMenuType;
         SilentX2Explosion = staged.SilentX2Explosion;
         SilentX2ExplosionType = staged.SilentX2ExplosionType;
         cameraAdmissions = staged.cameraAdmissions;

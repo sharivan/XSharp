@@ -31,6 +31,12 @@ public abstract partial class BaseEngine
     internal ushort PrepareX2RematchProgress(ushort level, ushort point)
     {
         if (ReloadingRoom) return point;
+        // $1FD9 survives the completed hub's handoff to the final visit.
+        if (CurrentGame == OriginalGame.X2 && level == 5 && !gameOver && X2RematchMask == 0xFF &&
+            GameManager?.Context is CampaignContext { NativeStageVariant: 4 } &&
+            CurrentLevelPackage?.NativeControllersEnabled == true &&
+            CurrentStageVariant is Levels.StageVariant.Automatic or Levels.StageVariant.X2Final)
+            return point;
         if (CurrentGame != OriginalGame.X2 || level != 12 || !respawning || gameOver ||
             CurrentLevelPackage?.NativeControllersEnabled == false)
         {

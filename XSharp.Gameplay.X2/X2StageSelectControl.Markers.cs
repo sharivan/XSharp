@@ -1,6 +1,7 @@
 namespace XSharp.Gameplay.X2;
 
 /// <summary>$1FD6..1FD8 in slot order. A set sign bit marks a recovered part.</summary>
+[XSharp.Serialization.Serializable]
 public readonly record struct X2HunterPositions(byte First, byte Second, byte Third)
 {
     internal byte this[int index] => index switch

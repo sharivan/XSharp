@@ -4,12 +4,15 @@ using System.Text;
 using XSharp.Bosses.X2;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
+using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -24,8 +27,13 @@ public sealed class X2RematchHubTests
     // match its incoming clock and seed before the first hub visit.
     private static CampaignContext ReturnFromOstrich(PackagedStage stage, byte clock)
     {
-        var game = stage.Game;
         stage.LoadX2(12, 1, levelTest: false);
+        return LastReturn(stage, clock);
+    }
+
+    private static CampaignContext LastReturn(PackagedStage stage, byte clock, int? spares = null)
+    {
+        var game = stage.Game;
         for (int i = 0; i < 330; i++) stage.Tick();
         var campaign = Assert.IsType<CampaignContext>(game.GameManager.Context);
         campaign.NativeStageVariant = 3;
@@ -40,6 +48,7 @@ public sealed class X2RematchHubTests
         Assert.False(game.Player.InputLocked);
         game.Player.Invincible = true;
         for (int i = 0; i < 256 && (byte)(game.FrameCounter + 1) != clock; i++) stage.Tick();
+        if (spares.HasValue) game.Player.Lives = spares.Value;
         typeof(Boss).GetMethod("NotifyDefeated", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(boss, null);
         Assert.Equal(0xBF, game.X2RematchMask);
         stage.Tick();
@@ -48,6 +57,148 @@ public sealed class X2RematchHubTests
         Assert.Equal(clock, (byte)ILogicClockSource.GetTick(game.Camera));
         game.RNG.UpdateSeed(clock == 108 ? (ushort)0xFFA7 : (ushort)0x9459);
         return campaign;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EighthClearWaitsForThePasswordThenRequiresANewMapConfirmation(bool selected)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var game = stage.Game;
+        if (!selected)
+            stage.LoadX2(12, 1, levelTest: false);
+        else
+        {
+            var bytes = X2SelectedStageTests.Progress();
+            bytes[0x1FAE - X2StageProgress.Address] = 3;
+            for (int i = 0; i < 8; i++)
+                bytes[0x1FBB - X2StageProgress.Address + i * 2] = 0x40;
+            var entry = X2SelectedStageTests.Select(bytes, moveLeft: false).PrepareStage(X2SelectedStageTests.LevelDirectory());
+            Assert.Equal(12, entry.Handoff.Stage);
+            Assert.Equal(0, entry.Handoff.Checkpoint);
+            stage.MountData(OriginalGame.X2);
+            game.PlayerProfile = PlayerProfile.X2;
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(game, entry.CreateCampaign("last"));
+            game.LoadLevel(entry.Level, entry.Handoff.Checkpoint);
+        }
+        var campaign = LastReturn(stage, 108, selected ? 0 : 5);
+        var before = game.Player;
+        if (selected)
+        {
+            campaign.WeaponEnergy[BaseEngine.CrystalHunterWeaponId] = 37;
+            campaign.ZeroParts = X2ZeroParts.All;
+        }
+        var commands = new List<byte>();
+        game.NativeMusicRequested += (g, command) => { if (g == OriginalGame.X2) commands.Add(command); };
+        for (int t = 0; t <= 398; t++)
+            stage.Tick(before.EncounterHeld ? Keys.START : Keys.NONE);
+        Assert.False(before.Visible);
+        Assert.Equal(0xBE5D, game.RNG.Value);
+        for (int t = 0; t < 240; t++)
+            stage.Tick(Keys.RIGHT);
+        Assert.Null(game.Player);
+        Assert.False(game.Stage.Gameplay.Active);
+        Assert.Equal(0xFF, campaign.X2RematchMask);
+        Assert.Equal(0x3B98, game.RNG.Value);
+        var menu = Assert.IsType<X2StageReturnHUD>(game.RematchMenu).Screen;
+        Assert.True(menu.AcceptsInput);
+        Assert.Equal(selected ? X2RematchReturn.Display(0x42, 0x80, false, new(128, 128, 128), 0x3B98) :
+            "7561385435248281", menu.Password);
+        Assert.Equal([0x1E], commands);
+        // Held confirmation clears the password but cannot select a stage.
+        for (int t = 0; t < (selected ? 122 : 240); t++)
+            stage.Tick(Keys.START);
+        Assert.Null(game.Player);
+        Assert.Equal([0x1E, 0x23], commands);
+        Assert.Equal(10, menu.Selector!.Phase);
+        if (!selected)
+        {
+            // An edge during map travel only brings it to the endpoint.
+            stage.Tick();
+            stage.Tick(Keys.JUMP);
+            Assert.Equal(10, menu.Selector.Phase);
+            Assert.Equal(0xFF, menu.Selector.Map.Latch);
+            stage.Tick();
+        }
+        stage.Tick(Keys.JUMP);
+        Assert.Equal(12, menu.Selector.Phase);
+        for (int t = 0; t < 49; t++)
+            stage.Tick();
+        Assert.Same(campaign, game.GameManager.Context);
+        Assert.Equal(5, game.CurrentStage);
+        Assert.Equal(0, game.CurrentCheckpoint.Point);
+        Assert.Equal(4, campaign.NativeStageVariant);
+        Assert.Equal(0xFF, campaign.X2RematchMask);
+        Assert.True(game.Stage.Gameplay.Active);
+        Assert.True(game.X2FinalStage);
+        Assert.Equal(selected, game.X2RecoveredZero);
+        Assert.Null(game.RematchMenu);
+        Assert.Equal(new Vector(0, 272), game.Camera.LeftTop);
+        if (selected)
+        {
+            Assert.Equal(8, campaign.WeaponEnergy.Count);
+            Assert.All(campaign.WeaponEnergy.Values, energy => Assert.Equal(28 * 256, energy));
+            Assert.Equal(3, ((X2StageCampaign)game.GameManager).Selection!.Progress[1]);
+            Assert.True(game.GameManager.HasDefeatedAllMavericks(OriginalGame.X2));
+        }
+
+        // READY admits the first stationary beam visit at host update 272.
+        for (int t = -272; t <= 71; t++)
+        {
+            stage.Tick(t >= 70 ? Keys.RIGHT : Keys.NONE);
+            var player = game.Player;
+            if (t is 0 or 1 or 2)
+            {
+                Assert.Equal(new Vector(128, t == 2 ? 280 : 272), player.Origin);
+                Assert.Equal(t == 2 ? new Vector(0, 8) : Vector.NULL_VECTOR, player.Velocity);
+            }
+            if (t < 69) continue;
+            Assert.Equal(t == 69 ? PlayerState.STAND : PlayerState.PRE_WALK, player.State);
+            int dx = t == 71 ? 1 : 0;
+            Assert.Equal(new Vector(128 + dx, 415), player.Origin);
+            Assert.Equal(new Vector(dx, 0), player.Velocity);
+            Assert.Equal(new Vector(dx, 280), game.Camera.LeftTop);
+            Assert.Equal(selected ? 0 : 5, player.Lives);
+        }
+        Assert.Equal([0x1E, 0x23, 0x2B], commands);
+    }
+
+    [Fact]
+    public void AuthoredMapTakesPriorityAfterTheDisplayAndUsesTheSameProgress()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        var game = stage.Game;
+        stage.MountData(OriginalGame.X2);
+        game.PlayerProfile = PlayerProfile.X2;
+        var hub = LevelDefinition.FromFile(Path.Combine(X2SelectedStageTests.LevelDirectory(), "12.xlevel"));
+        var map = LevelDefinition.FromFile(Path.Combine(X2SelectedStageTests.LevelDirectory(), "07.xlevel"));
+        var manager = new X2StageCampaign("authored", [hub, map], hub.Id) { StageSelectionLevelId = map.Id };
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(game, manager);
+        game.LoadLevel(hub, 1);
+        var campaign = LastReturn(stage, 108, 6);
+        for (int t = 0; t < 520; t++)
+            stage.Tick(game.Player is { EncounterHeld: true } ? Keys.START : Keys.NONE);
+        var menu = Assert.IsType<X2StageReturnHUD>(game.RematchMenu);
+        Assert.True(menu.Screen.AcceptsInput);
+        Assert.Same(hub, game.CurrentLevelDefinition);
+        stage.TickAndRender(Keys.NONE);
+        Assert.True(Moq.Mock.Get(game).Invocations.Count(i => i.Method.Name == nameof(BaseEngine.FillRectangle)) >= 17);
+        for (int t = 0; t < 34; t++)
+        {
+            stage.Tick(Keys.DASH);
+            Assert.Same(hub, game.CurrentLevelDefinition);
+            Assert.Null(menu.Screen.Selector);
+        }
+        stage.Tick();
+        Assert.Same(map, game.CurrentLevelDefinition);
+        Assert.Equal(7, game.CurrentStage);
+        Assert.Equal(0, game.CurrentCheckpoint.Point);
+        Assert.Same(campaign, game.GameManager.Context);
+        Assert.True(campaign.CompletedStages.Contains(hub.Id));
+        Assert.Equal(0, campaign.X2RematchMask);
+        Assert.Equal(6, campaign.Lives);
+        Assert.Null(game.RematchMenu);
     }
 
     [Theory]

@@ -38,6 +38,16 @@ public abstract partial class BaseEngine
         // never the destroyed player or checkpoint entity.
         var clock = Player.X1LogicCounter;
         var checkpoint = CurrentCheckpoint?.Point;
+        ClearDepartedStage();
+        var menu = Stage.CreateLayout("x1.password");
+        menu.Add<X1PasswordHUD>().Screen.RetainStage(checkpoint, clock);
+        for (int i = 0; i < X1PasswordScreen.Count; i++)
+            menu.Add<X1PasswordSlotHUD>(new { Slot = i, Order = i + 1 });
+        menu.Active = true;
+    }
+
+    private void ClearDepartedStage()
+    {
         lastLives = Player.Lives;
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
@@ -64,11 +74,6 @@ public abstract partial class BaseEngine
 
         var gameplay = Stage.Gameplay;
         gameplay.Active = gameplay.Visible = gameplay.ReceivesInput = gameplay.UpdatesEnabled = false;
-        var menu = Stage.CreateLayout("x1.password");
-        menu.Add<X1PasswordHUD>().Screen.RetainStage(checkpoint, clock);
-        for (int i = 0; i < X1PasswordScreen.Count; i++)
-            menu.Add<X1PasswordSlotHUD>(new { Slot = i, Order = i + 1 });
-        menu.Active = true;
     }
 
     private void AdvanceIntroPassword(Keys keys)

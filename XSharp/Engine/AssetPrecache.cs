@@ -209,9 +209,10 @@ public abstract partial class BaseEngine
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3HelmetRecoveryFlashEffect>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1TerrainDebrisEffect>();
         PrecacheIntroPassword();
+        PrecacheX2RematchMenu();
         // Restoring a post-stage snapshot must not recreate the gameplay pause
         // menus. The password layout already owns all the live HUD entities.
-        if (IntroPasswordScreen == null)
+        if (!PostStageMenuActive)
         {
             PrecacheNativePauseMenu();
             EnsureCustomEquipmentLayout();

@@ -26,6 +26,7 @@ public sealed class X2GameplayModule : IGameContentModule
     }
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterX2RematchMenu<X2StageReturnHUD>();
         registry.RegisterLevelController(OriginalGame.X2, 2,
             "weather-selection", engine => (WeatherSelectionController) engine.Entities.Create<WeatherSelectionController>());
         if (EnableNativeCameraBounds)
