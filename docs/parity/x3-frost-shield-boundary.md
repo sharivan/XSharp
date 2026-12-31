@@ -1881,6 +1881,42 @@ entry fields, all 12 exit fields and the work between them. The
 accounts for 20,713,808 master clocks across eight distinct costs
 from 3,600 through 3,814. The 25 pilot checks overlap these inputs.
 The remainder at 789 falls from 23,850 to 20,052. At 733 the next
-unassigned call is the shoulder selection at `$04:804B`. This comparison
+call is the shoulder selection at `$04:804B`. This comparison
 checks the distribution of work within a visit. It does not prove the
 complete frame schedule or the rendered image.
+
+## Shoulder selection and the two charge guards
+
+After the prepass, `$04:804B`, `$804E` and `$8051` call three separate
+routines. [The CPU trace](cloud-reviews/p02-frost-shoulders.md)
+includes the JSR and the matching RTS for each one. The
+[managed clock](../../XSharpShared/Engine/Parity/X3PlayerShoulderClock.cs)
+tests the delay before Zero, the locks and the shoulder edge.
+The Cursor and Tornado Fang checks use the weapon **after** selection.
+Only Fang tests the active count before the charge. With a blinking
+charge, bit zero of the held high byte decides whether the global gate
+is read. The high two bits of the meter do not count as energy.
+
+The selector reaches the weapon list six times in 5,482 visits. In
+those cases the trace keeps the search and transfer in the remainder
+and accounts for just the two charge guards. All other visits include
+the selector. Partial calls, cancellation and live charge allocations
+are excluded. The [native controls](../../tools/parity/test_x3_player_shoulders.py)
+cover a cut between calls, a longer cancellation, the timer and
+alternate guard exits. The [managed checks](../../XSharp.Tests/X3TaskClockCaptureTests.Shoulders.cs)
+restore these clocks inside the prepass remainder and compare the
+timer on return. Earlier exports without this block remain readable.
+
+| Display | Before | Selector | Cursor | Fang | Remaining |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 732, 733, 735 | 8,824 | 332 | 220 | 218 | 8,054 |
+| 789 | 20,052 | 332 | 220 | 218 | 19,282 |
+| 828 | 8,346 | 332 | 220 | 218 | 7,576 |
+| 996 | 30,004 | deferred | 220 | 628 | 29,156 |
+
+The projection assigns 4,863,122 clocks across all 5,482 visits.
+The 25 pilot visits overlap the same inputs. In the continuous
+comparison every earlier field, including the scheduler times,
+remains unchanged. The [five remaining spans](cloud-reviews/p02-frost-residual.md)
+on 733 still need independent clocks. The 9,636 additional clocks
+for presentation on this visit are already assigned elsewhere.

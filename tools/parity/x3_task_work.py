@@ -1112,6 +1112,55 @@ class PlayerPrepassTrace:
         return dict(Entry=self.entry, After=self.after, Other=other-work)
 
 
+class PlayerShoulderTrace:
+    """$04:804B through $8053, including the three JSRs and their returns."""
+
+    SITES = (0x04804B, 0x04804E, 0x048051, 0x048054)
+    # Charge cancellation, live-count handlers and allocation need separate clocks.
+    LONG_CHARGE = (0x04B7B6, 0x04B777, 0x04B788, 0x04B7EC, 0x04B7FD)
+
+    def __init__(self):
+        self.boundaries = []
+
+    def observe(self, trace, pc):
+        p = trace.cpu
+        if (p.d, p.db, p.m, p.ix, p.p & 8) != (0x09D8, 6, 8, 8, 0):
+            return
+        self.boundaries.append((pc, len(trace), p.s))
+        if pc == self.SITES[0]:
+            self.delay = p.byte(p.d+0xAB)
+        elif pc == self.SITES[1]:
+            # Both guards read the weapon after shoulder selection. On a
+            # switch the list loader itself remains in the residual.
+            self.entry = dict(Action=p.byte(p.d+2), Weapon=p.byte(p.d+0x33), Active=p.byte(p.d+0x35),
+                              Held37=p.byte(p.d+0x37), Pressed3A=p.byte(p.d+0x3A), Charge=p.byte(p.d+0x58),
+                              Blink=p.byte(p.d+0x5B), Lock6E=p.byte(p.d+0x6E), Flags7E=p.byte(p.d+0x7E),
+                              LockAA=p.byte(p.d+0xAA), Zero=p.byte(p.d+0xB6), Gate1F36=p.byte(0x1F36),
+                              Gate1F45=p.byte(0x1F45), Gate1F71=p.byte(0x1F71),
+                              CursorCount=p.byte(p.d+0x89), FangCount=p.byte(p.d+0xC4),
+                              CursorEnergy=p.byte(0x1FBE), FangEnergy=p.byte(0x1FCA))
+        elif pc == self.SITES[-1]:
+            self.after = p.byte(p.d+0xAB)
+
+    def project(self, trace, windows, clocks, other):
+        if (tuple(pc for pc, _, _ in self.boundaries) != self.SITES or
+                len({s for _, _, s in self.boundaries}) != 1):
+            return None
+        start, cursor, fang, stop = (i for _, i, _ in self.boundaries)
+        if not any(a <= start and stop <= b for a, b in windows):
+            return None
+        if (trace[start+1], trace[cursor+1], trace[fang+1]) != (0x04AFBF, 0x04B753, 0x04B7C5):
+            return None
+        if (trace[cursor-1] not in (0x04AFBE, 0x04AFC5, 0x04B096) or
+                trace[fang-1] != 0x04B7B5 or trace[stop-1] != 0x04B828 or
+                any(pc in self.LONG_CHARGE for pc in trace[cursor:stop])):
+            return None
+        selector = 0x04B0A5 not in trace[start:cursor]
+        work = sum(clocks[start if selector else cursor:stop])
+        return dict(Entry=dict(self.entry, Delay=self.delay), DelayAfter=self.after,
+                    Selector=selector, Other=other-work)
+
+
 class SweepServiceTrace:
     """The vehicle dispatch and camera anchor, inside the sweep's JSRs."""
 
@@ -1181,6 +1230,7 @@ class CameraTrace(PlayerTrace):
         self.commander = EarthCommanderTrace()
         self.sweep_services = SweepServiceTrace()
         self.prepass = PlayerPrepassTrace()
+        self.shoulders = PlayerShoulderTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -1191,6 +1241,8 @@ class CameraTrace(PlayerTrace):
         p = self.cpu
         if address in PlayerPrepassTrace.WATCH:
             self.prepass.observe(self, address)
+        if address in PlayerShoulderTrace.SITES:
+            self.shoulders.observe(self, address)
         if address in (0xDA3B, 0xDD27, 0xDA13):
             self.sweep_services.observe(self, address)
         if address == EarthCommanderTrace.ENTRY or self.commander.active:
@@ -1416,6 +1468,10 @@ class CameraTrace(PlayerTrace):
             prepass = self.prepass.project(self, windows, clocks, residual)
             if prepass:
                 result["Prepass"] = prepass
+                residual = prepass["Other"]
+        shoulders = self.shoulders.project(self, windows, clocks, residual)
+        if shoulders:
+            result["Shoulders"] = shoulders
         return result
 
     def player_post(self, result, clocks, other):

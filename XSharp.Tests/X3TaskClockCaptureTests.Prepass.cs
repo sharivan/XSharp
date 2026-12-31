@@ -7,14 +7,15 @@ public sealed partial class X3TaskClockCaptureTests
 {
     private sealed record PrepassInput(int Other, X3PlayerPrepassEntry Entry, X3PlayerPrepassResult After);
 
-    private static int PrepassWork(PrepassInput? input, int before)
+    private static int PrepassWork(PrepassInput? input, int before, int? nested = null)
     {
-        if (input == null) return before;
+        if (input == null) return nested ?? before;
         Assert.InRange(input.Other, 0, before);
         int work = X3PlayerPrepassClock.Ordinary(input.Entry, out var after);
         Assert.Equal(input.After, after);
-        Assert.Equal(before, input.Other + work);
-        return input.Other + work;
+        int total = (nested ?? input.Other) + work;
+        Assert.Equal(before, total);
+        return total;
     }
 
     [Fact]
