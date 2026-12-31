@@ -15,7 +15,7 @@ from linux_x3_task_clock import RAM, collect, private, review_samples
 from test_x2_airborne_buster_work import PlayerTrace, cost
 from test_x3_sprite_list_work import SpriteTask
 from test_x3_task_resume import asm
-from x3_dash_dust_work import DashDustTrace
+from x3_dash_dust_work import DashDustTrace, MovementSparkTrace
 from x3_earth_arc_work import EarthArcTrace
 from x3_player_action import PlayerActionTrace
 
@@ -1281,6 +1281,7 @@ class CameraTrace(PlayerTrace):
         self.action = PlayerActionTrace()
         self.arcs = EarthArcTrace()
         self.dust = DashDustTrace()
+        self.sparks = MovementSparkTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -1295,12 +1296,14 @@ class CameraTrace(PlayerTrace):
             self.shoulders.observe(self, address)
         if address in PlayerTailTrace.SITES:
             self.tail.observe(self, address)
-        if address in PlayerActionTrace.SITES or address == 0x04B42F:
+        if address in PlayerActionTrace.SITES or address in (0x04B42F, 0x04B497):
             self.action.observe(self, address)
         if address in (EarthArcTrace.ENTRY, EarthArcTrace.RTL):
             self.arcs.observe(p, len(self), address)
         if address == DashDustTrace.ENTRY or self.dust.active:
             self.dust.observe(p, len(self), address, WindowTrace.returns)
+        if address == MovementSparkTrace.ENTRY or self.sparks.active:
+            self.sparks.observe(p, len(self), address, WindowTrace.returns)
         if address in (0xDA3B, 0xDD27, 0xDA13):
             self.sweep_services.observe(self, address)
         if address == EarthCommanderTrace.ENTRY or self.commander.active:
@@ -1546,6 +1549,10 @@ class CameraTrace(PlayerTrace):
         dust = self.dust.project(self, windows, result, clocks, residual)
         if dust:
             result["Dust"] = dust
+            residual = dust["Other"]
+        sparks = self.sparks.project(self, windows, result, clocks, residual)
+        if sparks:
+            result["Sparks"] = sparks
         return result
 
     def player_post(self, result, clocks, other):
