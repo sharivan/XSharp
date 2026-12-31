@@ -12,6 +12,8 @@ public sealed class X3DashDust : SpriteEffect
     private int age;
     private long initialized;
 
+    protected override byte? OriginalObjectQueue => 0;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
 

@@ -14,6 +14,7 @@ public partial class ChargingEffect
     internal bool HasX3ParticleSlot => x3ParticleSlot.Address != 0;
     internal X3ChargeParticleState X3Particle => x3Particle;
     protected override byte? OriginalObjectQueue => HasX3ParticleSlot ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => HasX3ParticleSlot ? X3SubmissionOrder(x3ParticleSlot.Address) : base.ObjectSubmissionIndex;
     public override byte? OriginalObjectPriority => HasX3ParticleSlot ? (byte)2 : base.OriginalObjectPriority;
     public override byte? OriginalObjectPalette => HasX3ParticleSlot ? (byte)(x3Particle.Flags >> 1) : base.OriginalObjectPalette;
 

@@ -27,6 +27,8 @@ public abstract partial class BaseEngine
             if (!slots.TryReserveUntilDeath(effect, out var slot))
                 throw new InvalidOperationException("Small-effect slot changed during allocation.");
             if (source != null) StoreX3TrailOwner(slots.Pool, effect, source);
+            if (effect is X3DashDust or X3GroundDashSpark or X3RecoilSpark or X3SmallExplosionEffect)
+                effect.CameraEventSlotAddress = slot.Address;
             if (effect is X3FloorExplosion burst)
                 burst.InheritedQueue = slots.Pool.ReadRetainedByte(burst.Index, 0x12);
             point = slot.ApplyFractions(point);

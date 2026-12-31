@@ -182,6 +182,11 @@ public abstract partial class Sprite : Entity, IRenderable
         {
             Sprite other = sprites[i];
             if (other == this || other.DrawGroup is not int previous) continue;
+            // X3 can release a slot one tick before removing its render
+            // entry. That empty record cannot break the live submission order.
+            if (other.MarkedToRemove && Engine is { UseOriginalObjectSlots: true, CurrentGame: Content.OriginalGame.X3 }
+                && ObjectSubmissionIndex.HasValue)
+                continue;
             if (group > previous || group == previous && SubmittedAfter(other))
                 return i;
         }

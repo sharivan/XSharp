@@ -21,6 +21,8 @@ internal sealed class X3FloorExplosion : BossDefeatExplosion
 /// <summary>X3 small effect 02, sheet 08, selector 05. The caller owns the cue.</summary>
 internal sealed class X3SmallExplosionEffect : BossDefeatExplosion
 {
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
+
     internal static bool TryRead(ReadOnlySpan<byte> row, out int age)
     {
         age = -1;

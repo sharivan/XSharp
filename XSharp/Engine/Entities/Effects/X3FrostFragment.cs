@@ -8,6 +8,8 @@ namespace XSharp.Engine.Entities.Effects;
 public sealed class X3FrostFragment : X3WeaponFragment
 {
     [Graphics.Precache] internal new static void Precache() { }
+    protected override byte? OriginalObjectQueue => 0;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(NativeSlot.Address);
     protected override string Sheet => BaseEngine.FrostShieldSheet;
     protected override int Image => X3FrostShieldData.Get(Selector).Entries[0].Frame;
 }

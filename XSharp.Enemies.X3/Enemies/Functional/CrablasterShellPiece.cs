@@ -14,6 +14,10 @@ public sealed class CrablasterShellPiece : SpriteEffect
     private X2CrystalHunterFragmentControl motion = new();
     private SnesObjectSlot slot;
     private int image;
+    // $07:B889 emits images 13..16 on queue 2. The destroyed body
+    // uses images 17..20 on queue 6 behind the player.
+    protected override byte? OriginalObjectQueue => image >= 17 ? (byte)6 : (byte)2;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(slot.Address);
     private bool alternate, flipped;
     private Direction facing;
     private long initializedFrame;

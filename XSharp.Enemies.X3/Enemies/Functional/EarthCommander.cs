@@ -38,6 +38,7 @@ public sealed class EarthCommander : EarthCommanderReceiver
     private enum Exit { None, Shatter, Blast, Release, Offscreen, BombReleased }
     private Exit exit;
     internal override bool Retiring => exit != Exit.None;
+    internal bool StreamedBody => SpawnOnCameraColumn && CameraEventSlotAddress != 0;
     internal bool Flying => phase is not (Phase.Fall or Phase.Run);
 
     protected override void OnSpawn()
@@ -90,8 +91,11 @@ public sealed class EarthCommander : EarthCommanderReceiver
     {
         // $07:9971..99B2 initializes a streamed body and allocates its
         // rotor. The first hover step and volley decrement belong to mode 02.
-        if (SpawnOnCameraColumn && CameraEventSlotAddress != 0 && FrameCounter == 0)
-            return;
+        if (StreamedBody && FrameCounter <= 1)
+        {
+            Visible = FrameCounter != 0;
+            if (!Visible) return;
+        }
 
         // $07:9B5E distinguishes weapon defeat, the end of the run and
         // silent retirement. The blast and release never share a dispatch.
