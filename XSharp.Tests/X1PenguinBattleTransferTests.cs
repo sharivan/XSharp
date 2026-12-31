@@ -65,12 +65,12 @@ public sealed partial class LadderGapPhysicsTests
         typeof(Boss).GetProperty(nameof(Boss.HealthFillingFrameCounter))!.SetValue(boss, 62);
 
         var dispatch = typeof(BaseEngine).GetMethod("DispatchRemainingActors", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .CreateDelegate<Action<IEnumerable<Entity>, bool, bool>>(engine);
+            .CreateDelegate<Action<IEnumerable<Entity>, bool, bool, bool>>(engine);
         void Visit()
         {
             boss.PreThink();
             later.PreThink();
-            dispatch([boss, later], false, false);
+            dispatch([boss, later], false, false, false);
         }
         return (boss, later, Visit);
     }
