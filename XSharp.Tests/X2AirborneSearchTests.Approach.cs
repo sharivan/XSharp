@@ -476,7 +476,8 @@ public sealed partial class X2AirborneSearchTests
         bool alerted = false;
         X2ReploidSupport? support = null;
         ulong supportSlots = 0;
-        int continuation = inputs is null ? 0 : 44;
+        byte floorState = 8;
+        int continuation = inputs is null ? 0 : 53;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -510,7 +511,10 @@ public sealed partial class X2AirborneSearchTests
             if (stored)
                 audio = work.Display.NotifyStoredShot ? new(true, true, 7) :
                     work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) :
-                    prior.Player.Mode != 0x54 && work.Player.Mode == 0x54 ? new(true, true, 10) : default;
+                    prior.Player.Mode != 0x54 && work.Player.Mode == 0x54 ? new(true, true, 10) :
+                    // $08:9BB5 and $08:9AA3 post directly to $00:8549.
+                    prior.Player is { Mode: 0x12, Substate: 0 } ? new(true, true, 0x12) :
+                    prior.Player is { Mode: 0x10, Substate: 0 } ? new(true, true, 8) : default;
             long dispatched = clock.MasterCycles;
             if (row is not null)
             {
@@ -537,6 +541,8 @@ public sealed partial class X2AirborneSearchTests
             }
             if (cursor >= 532)
                 CheckWeaponScan(cursor, task, work);
+            if (cursor >= 536)
+                CheckWallVisit(cursor, move);
             var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank,
                 before, after, counts, row, out byte sound);
             if (pending is { } body)
@@ -589,7 +595,13 @@ public sealed partial class X2AirborneSearchTests
                 Assert.False(audio.Pending);
                 audio = new(true, true, sound);
             }
-            game.ResolvePlayer(8, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers, pool0D18: enemies);
+            // $BA5B clears the reach flag on a slide. A direct kick from
+            // a fall bypasses it and retains +$2F through the kick.
+            if (work.Player.Mode == 0x12)
+                floorState = 0;
+            else if (work.Player.Mode == 8 && prior.Player.Mode != 8)
+                floorState = 8;
+            game.ResolvePlayer(floorState, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers, pool0D18: enemies);
             long resolved = clock.MasterCycles;
             game.TrackCamera(bounds);
             long tracked = clock.MasterCycles;
@@ -673,8 +685,20 @@ public sealed partial class X2AirborneSearchTests
             {
                 var visit = result.Triggers[i];
                 Assert.False(visit.Retired);
-                Assert.Equal(0, visit.BoundWrites);
-                triggers[i] = visit.Retain(triggers[i]);
+                // $02:EF4D covers [800,832) × [800,960). Its two writes
+                // follow tracking and leave the previous X limits intact.
+                var actor = triggers[i];
+                bool inside = actor.PlacementAddress == 0xFA2F && game.Player.Motion.XRaw >> 8 is >= 800 and < 832 &&
+                    game.Player.Motion.YRaw >> 8 is >= 800 and < 960;
+                Assert.Equal(inside ? 2 : 0, visit.BoundWrites);
+                if (inside)
+                {
+                    var request = X2GraphicsTriggerWorkPlanner.ReadCameraRequest(actor, 1,
+                        image.AsSpan(2 * 32768, 32768), bounds.Requested);
+                    Assert.Equal(bounds.Requested with { MinY = 512, MaxY = 760 }, request);
+                    bounds.Request(request);
+                }
+                triggers[i] = visit.Retain(actor);
             }
             if (placements.PendingEnemies.Count != 0)
             {
@@ -715,7 +739,7 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
                 WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
-                if (cursor is 529 or 530 or 531)
+                if (cursor is 529 or 530 or 531 or 535)
                     CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
@@ -804,7 +828,7 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(535, cursor);
+            Assert.Equal(544, cursor);
             CheckNeonsPrefix(cursor, clocks, state);
             Assert.Null(support);
             CheckSatelliteRetirement(cursor, task, game);

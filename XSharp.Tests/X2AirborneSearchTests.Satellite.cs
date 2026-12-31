@@ -153,7 +153,7 @@ public sealed partial class X2AirborneSearchTests
     }
 
     // Cumulative stamps and state from the paired BSNES studies and the
-    // independent 535 CPU prefix checked in test_x2_neons_hop.py.
+    // independent CPU prefixes checked in test_x2_neons_hop.py.
     private static void CheckNeonsPrefix(int display, BinaryWriter clocks, BinaryWriter state)
     {
         (string dispatch, string selected) = display switch
@@ -166,6 +166,8 @@ public sealed partial class X2AirborneSearchTests
                     "926F79D21532B5858E7C30400F09B475C2D862A02B15FA2BF4644D6BDD998672"),
             535 => ("2B3AC1AEBA4608EE22D0DE9EC62C6B6E2002E50552AC7B74EB96800852782C7D",
                     "B89EACD229F2729C1AAD22F010F3BF4D40398A0C3A5976A53CAF7543769D4571"),
+            544 => ("A31A61E5F236B166A22C5DF1643EB256A1AFCBEB3410A70089CEB07732C26F1F",
+                    "403DEEE82EC412BA2F8E44441D3789158BDD59349A49B1697AA7E9EC32BA3AA3"),
             _ => throw new ArgumentOutOfRangeException(nameof(display))
         };
         Assert.Equal(dispatch, Convert.ToHexString(SHA256.HashData(((MemoryStream)clocks.BaseStream).ToArray())));

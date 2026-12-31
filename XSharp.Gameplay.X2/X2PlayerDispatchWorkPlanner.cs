@@ -31,6 +31,17 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     internal bool SecondArmInFlight =>
         Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: >= 1 and <= 3 } &&
         Shot is { Timer50: 255, ChargeMode58: 2 } && Shot.Active35 == Arm.Charged7D;
+
+    // $08:98DC can switch to a slide or kick without cancelling +$7D.
+    // The scheduler sees the new mode before visiting the remaining parts.
+    internal bool MovingWithSecondArm => SecondArmInFlight && (Mode switch
+    {
+        6 or 8 or 0x12 => Substate is 0 or 2,
+        0x10 => Substate is 0 or 2 or 4,
+        0x54 => Substate == 1,
+        0x56 => Substate is 0 or 1,
+        _ => false
+    });
 }
 
 /// <summary>
@@ -100,7 +111,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
         bool falling = player.Mode == 8 && player.Substate is 0 or 2;
-        bool airKick = falling && player.Substate == 2 && player.Contacts2B == 0 &&
+        bool airKick = falling && player.Substate == 2 &&
+            (player.Contacts2B == 0 || player.MovingWithSecondArm && player.Contacts2B is 1 or 2) &&
             player.Descriptor20 == 0xA153 && (input.Pressed == JumpButton || input.Pressed == (JumpButton | Dash));
         bool mounting = player.Mode == 0x24 && player.Substate is 0 or 1;
         bool climbing = player.Mode == 0x2A && player.Substate is 0 or 1;
@@ -122,8 +134,9 @@ public static partial class X2PlayerDispatchWorkPlanner
             player.Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 2, PaletteTimer5B: 1, Charged7D: <= 1 } &&
             player.Shot is { ChargeMode58: 0, Timer50: 255 } && player.Shot.Active35 == player.Arm.Charged7D &&
             (input.Held & ~airButtons) == 0;
-        bool second = (falling || player.Mode == 0x54 || airRecovery) && player.SecondArmInFlight && player.Contacts2B == 0 &&
-            (input.Pressed == 0 || manual) && (input.Held & FireButton) != 0 &&
+        bool second = player.MovingWithSecondArm && (player.Contacts2B is 0 or 1 or 2 || kicking) &&
+            (input.Pressed == 0 || manual || airKick || sliding && input.Pressed == JumpButton) &&
+            (input.Held & FireButton) != 0 &&
             (input.Held & ~(airButtons | FireButton)) == 0;
         bool dashTap = (jumping || falling) && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
             player.Timers.Tap == 2 && player.Timers.TapTime != 0 &&

@@ -133,8 +133,8 @@ public sealed partial class X2NormalGameplayClock
             }
         };
         if (player.Mode is 0x1E or 0x4E or 0x50 || p[0xA3] == 0x9E ||
-            player.Mode is 8 or 0x54 && (armed.SecondArmInFlight ||
-                p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0))
+            armed.MovingWithSecondArm ||
+            player.Mode is 8 or 0x54 && p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0)
             player = armed;
         var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),

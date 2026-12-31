@@ -1592,10 +1592,37 @@ comparison continues weapon scans in isolation from 536 through
 (cd tools/parity && python3.14 -B -m unittest test_x2_neons_hop)
 ```
 
+### The second arm shot stays active at the wall
+
+The [wall study](cloud-reviews/p01-neons-wall.md) separates early
+movement from the late terrain snap. In the connected test, the first
+side bit returned on 535 made the next call reject a live second shot
+as an ordinary dash shot. Loading the adjacent modes also lost the two
+part counts. The [dispatch planner](../../XSharp.Gameplay.X2/X2PlayerDispatchWorkPlanner.cs)
+and [weapon task](../../XSharp.Gameplay.X2/X2AirborneBusterTask.cs)
+now accept matching active counters after the slide and kick transitions.
+With a jump edge from free fall, the retained side bit still requires
+the head and wall probes. Twelve isolated CPU controls vary the
+jump edge, previous slide, side contact and number of parts.
+
+The connected replay additionally found three differences in the test's
+room state. The camera lock at $02:EF4D writes both Y limits after
+tracking. Entry into the slide clears +$2F at $08:BA5B, changing the
+floor probe cost by 18 master clocks. A direct kick from free fall keeps
+the previous value. The slide and kick post commands $12 and $08
+through $00:8549. Both commands cost time on the next NMI with playback
+disabled.
+
+[The managed check](../../XSharp.Tests/X2AirborneSearchTests.Wall.cs)
+now reaches the Reploid landing on 544 with the flash in slot 2
+allocated on 540. It compares 424 timestamps and 2,862 selected bytes
+for 492–544 with the CPU. The remaining weapon scans to 562 are
+isolated. These checks do not compare rendered pixels or audio samples.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the first side contact with the second arm shot on 536. Compare
+the connected interrupt window. Continue from the Reploid's landing pause on 545. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
