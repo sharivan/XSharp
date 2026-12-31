@@ -10,7 +10,7 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X1DRexStageTests
 {
-    private static DRexRoom Enter(PackagedStage stage)
+    internal static DRexRoom Enter(PackagedStage stage)
     {
         stage.LoadX1(11, 5, levelTest: true);
         var game = stage.Game;

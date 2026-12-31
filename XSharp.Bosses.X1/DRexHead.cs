@@ -40,6 +40,7 @@ public sealed class DRexHead : Enemy, IMovieActorState
         Origin = position;
         Control = new();
         Control.Place(Origin);
+        Layer = 1; // $88:B6C0 selects OBJ3 above the high BG2 jaw.
         Spawn();
     }
 
