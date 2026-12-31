@@ -62,6 +62,57 @@ class X2ReturnPassword(unittest.TestCase):
                                  (0xEFA9, 0x1E, 0x4A), (0xEFB1, 0x1E, 0x56)])
         self.assertEqual(ramp, [(b, 2) for b in (*range(1, 16), *range(14, -1, -1))])
 
+    def test_tank_grants_feed_the_live_display_instead_of_the_selection_bytes(self):
+        # One previously collected reserve (not placement number zero)
+        # and one heart. Run the successful grant handlers first.
+        p = Probe(self.image, db=6, d=0x1518)
+        p.put(0x1FB6, 0x8A)
+        p.put(0x1FD0, 0x42)
+        p.put(0x1FD3, 0x80)
+        p.put(0x09FF, 16)
+        p.put(0x1FD1, 18)
+        p.put(0x1FD2, 1)
+        for i in range(8):
+            p.put(0x1FBB + 2*i, 0xDC)
+
+        def display(expected):
+            p.d = 0x1E58
+            p.put(0x09D6, 0xBE5D, 2)
+            p.run(0xF013, limit=4000)
+            self.assertEqual(p.word(0x09D6), 0x3B98)
+            self.assertEqual("".join(str(1 + p.byte(0x7EFFCB+i)) for i in range(16)), expected)
+            p.d = 0x1518
+
+        display("2561385335247281")
+        for slot, mask, digits in ((1, 0x10, "2511385335247251"), (2, 0x80, "2561385315247251")):
+            p.put(p.d + 11, mask)
+            p.run(0x01DBF6, stop=(0x01DC1A, 0x01DC15))
+            self.assertEqual(p.pc, 0x01DC1A)
+            self.assertIn(0x01DC0B, p.trace)
+            self.assertEqual(p.byte(0x1FB6), 0x8A)
+            self.assertEqual(p.byte(0x1FB6 + slot), 0x80)
+            display(digits)
+        p.put(p.d + 11, 8)
+        p.run(0x01E463, stop=(0x01E47C,))
+        self.assertEqual(p.trace[-1], 0x01E479)
+        self.assertEqual((p.byte(0x1FD0), p.byte(0x1FD3)), (0xD2, 0x88))
+        display("7561385365247251")
+
+    def test_dead_or_full_reserve_pickup_cannot_publish_a_placement(self):
+        for hp, owned in ((0, 0), (0x80, 1), (16, 4)):
+            with self.subTest(hp=hp, owned=owned):
+                p = Probe(self.image, db=6, d=0x1518)
+                p.put(0x09FF, hp)
+                p.put(p.d + 11, 0x20)
+                p.put(0x1FD0, 0x4B)
+                for i in range(owned):
+                    p.put(0x1FB6+i, 0x80+i)
+                p.run(0x01DBF6, stop=(0x01DC1A, 0x01DC15))
+                self.assertEqual(p.pc, 0x01DC15)
+                self.assertNotIn(0x01DC0B, p.trace)
+                self.assertEqual(p.writes, [])
+                self.assertEqual(p.byte(0x1FD0), 0x4B)
+
     def test_sixteen_cells_after_the_eighth_clear(self):
         # All stages cleared. Vary gear, heart flags, the special move,
         # hunter slots including retrieved parts, and the low RNG bits.
