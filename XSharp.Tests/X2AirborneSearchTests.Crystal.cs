@@ -1,0 +1,116 @@
+using System.Security.Cryptography;
+using XSharp.Gameplay.X2;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class X2AirborneSearchTests
+{
+    // $08:B6E7. The earlier checks do not charge an allocation scan.
+    // The weapon-wide count and the energy checks come after it.
+    [CartridgeFact]
+    public void CrystalRequestsRespectAllThreeCountersAndTheHalfCostUpgrade()
+    {
+        byte[] image = BootstrapGraphicsSource.ReadImage();
+        X2CrystalEmission Emit(ushort energy = 0x5C00, byte equipment = 0x6B,
+            ushort used = 0, byte active = 0, byte total = 0, byte pending = 0, byte trigger = 0, byte gate = 0) =>
+            X2CrystalEmission.TryEmit(image.AsSpan(6 * 32768, 32768), energy, equipment, used,
+                active, total, pending, trigger, gate);
+
+        Assert.Equal(new X2CrystalEmission(254, 0x5C00), Emit(active: 1));
+        Assert.Equal(new X2CrystalEmission(302, 0x5C00, 1), Emit(pending: 1));
+        Assert.Equal(new X2CrystalEmission(410, 0x5C00), Emit(trigger: 4));
+        Assert.Equal(new X2CrystalEmission(2244, 0x5C00), Emit(used: 0x1FF));
+        Assert.Equal(new X2CrystalEmission(1038, 0x5C00), Emit(total: 3));
+        Assert.Equal(new X2CrystalEmission(1824, 0x4000), Emit(0x4000));
+        Assert.Equal(new X2CrystalEmission(1824, 0x40FF), Emit(0x40FF));
+        Assert.Equal(new X2CrystalEmission(3618, 0xDB00, 8), Emit(gate: 1));
+        Assert.Equal(new X2CrystalEmission(5920, 0xC000, 8, 0), Emit(0x4100));
+        Assert.Equal(new X2CrystalEmission(5920, 0xDB00, 8, 0), Emit(total: 2));
+        Assert.Equal(new X2CrystalEmission(5976, 0xDB80, 8, 0), Emit(equipment: 0x6F));
+        Assert.Equal(new X2CrystalEmission(6094, 0xDB00, 8, 1), Emit(used: 1));
+        Assert.Equal(new X2CrystalEmission(7312, 0xDB00, 8, 8), Emit(used: 255));
+        Assert.Throws<ArgumentException>(() => Emit(used: 512));
+    }
+
+    private static X2ArmFlightActor Crystal(int x, int y, bool right = true) =>
+        new X2ArmFlightActor(0x10D8, 0, 0, x << 8, y << 8, 0x340, 0, 0, 16, 3,
+            right ? (byte)0x66 : (byte)0x26, 0, true) { Group = 0x10 };
+
+    [Fact]
+    public void TheCrystalScanTestsBothMirrorsAndTheInclusiveReceiverEdges()
+    {
+        // Same 512 independent $08:D79A calls as test_x2_burner_selection.py.
+        using var data = new BinaryWriter(new MemoryStream());
+        static int[] Offsets(int radius) => [0, radius, -radius, radius + 1, -radius - 1,
+            radius + 8, -radius - 8, radius + 9];
+
+        foreach (bool shield in new[] { true, false })
+        foreach (bool owner in new[] { false, true })
+        foreach (bool right in new[] { false, true })
+        {
+            int offset = shield ? -15 : -1, height = shield ? 13 : 16, width = shield ? 5 : 9;
+            var target = new X2ContactBox(720, 896, offset, shield ? 1 : 2, width, height, owner);
+            int x = 720 + (owner ? -offset : offset), y = shield ? 897 : 898;
+            foreach (int dx in Offsets(width))
+            foreach (int dy in Offsets(height))
+            {
+                int cost = target.CrystalScan(true, Crystal(x - dx, y - dy, right), shield ? (ushort)658 : (ushort)696,
+                    shield ? (byte)1 : (byte)16, out bool hit);
+                Assert.Equal(System.Math.Abs(dx) <= width + 8 && System.Math.Abs(dy) <= height + 8, hit);
+                data.Write(cost);
+                data.Write(hit);
+            }
+        }
+        Assert.Equal("270C267C4A1E02C4A9726B9C657F98A025E02417F77DEA3506724F81DD5BDFA3",
+            Convert.ToHexString(SHA256.HashData(((MemoryStream)data.BaseStream).ToArray())));
+    }
+
+    [Fact]
+    public void TheReceiverMaskAndDepletionGatePrecedeThePositionedWordRequest()
+    {
+        var target = new X2ContactBox(720, 896, -1, 2, 9, 16, false);
+        var shot = Crystal(725, 908);
+        Assert.Equal(264, target.CrystalScan(false, shot, 696, 128, out _));
+        Assert.Equal(356, target.CrystalScan(false, shot, 696, 16, out _));
+        Assert.Equal(2186, target.CrystalScan(true, shot with { Released = true }, 696, 16, out _));
+        Assert.Equal(2240, target.CrystalScan(true, shot with { InhibitContact = true }, 696, 16, out _));
+        Assert.Equal(9504, target.CrystalScan(true, shot, 696, 129, out _));
+        Assert.Equal(10528, target.CrystalScan(true, shot with { Submitted = false }, 696, 16, out _));
+        Assert.Equal(10546, target.CrystalScan(true, shot, 0, 16, out _));
+    }
+
+    [Fact]
+    public void ImpactSparkUsesTheFirstVacancyAndAdvancesOnBothBoundaryVisits()
+    {
+        foreach (int count in new[] { 0, 1, 2, 3, 10, 39 })
+        {
+            var spark = X2ImpactSparkTask.Allocate((1UL << count) - 1, 701, 907, out int cost);
+            Assert.NotNull(spark);
+            Assert.Equal(count, spark.Slot);
+            Assert.Equal(1412 + count * 174, cost);
+            int[] clocks = [2966, 1328, 1328, 1328, 1902, 1328, 1980];
+            byte[] frames = [0, 0, 0, 0, 1, 1, 2];
+            for (int i = 0; i < clocks.Length; i++)
+            {
+                Assert.Equal(clocks[i], spark.Visit(600, 800));
+                Assert.Equal(new X2Cx4SpriteRecord(0x17, frames[i], 0x24, 907) { X = 701 }.InSmallSlot(count),
+                    spark.Sprite);
+                Assert.False(spark.Released);
+            }
+            Assert.Equal(740, spark.Visit(600, 800));
+            Assert.True(spark.Released);
+            Assert.Null(spark.Sprite);
+            Assert.Throws<InvalidOperationException>(() => spark.Visit(600, 800));
+        }
+        Assert.Null(X2ImpactSparkTask.Allocate((1UL << 40) - 1, 701, 907, out int exhausted));
+        Assert.Equal(7910, exhausted);
+        var edge = X2ImpactSparkTask.Allocate(0, 701, 907, out _)!;
+        Assert.Equal(2966, edge.Visit(733, 923));
+        Assert.Equal(770, edge.Visit(734, 923));
+        Assert.Null(edge.Sprite);
+        Assert.Equal(934, edge.Visit(733, 924));
+        Assert.Equal(1156, edge.Visit(733, 923, full: true));
+        Assert.Null(edge.Sprite);
+    }
+}

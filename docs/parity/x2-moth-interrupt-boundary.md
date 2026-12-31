@@ -1940,9 +1940,46 @@ same owner, image, attribute, Y and list checks as Neons.
 agree through 797 on 4,783 timestamps, 33,495 selected bytes and 3,535
 entries over 609 visits. The independent check also keeps the raw
 image byte, X and tile page. It does not extend the managed result.
-On 401, Fire during the air dash requests an ordinary Crystal Hunter
-projectile. The stored second-arm path rejects this input. See the
-[projectile study](cloud-reviews/p01-burner-crystal.md).
+### Crystal Hunter after the Burner recovery
+
+The connected control still starts from the embedded state. Before
+this change, the fire edge on 401 reached the stored second-arm path,
+which rejected the selected weapon. The [player dispatcher](../../XSharp.Gameplay.X2/X2PlayerDispatchWorkPlanner.Crystal.cs)
+now spends the selected inventory word and keeps the phase of the
+dash animation. In the [original player calls](cloud-reviews/p01-burner-player.md),
+both successful requests cost 5,920 master clocks. The airborne shot
+uses alignment $2C. The ground shot uses $28. The manual dash release
+on 406 keeps both countdowns and the current coordinates.
+
+The [weapon pass](../../XSharp.Gameplay.X2/X2CrystalHunterTask.cs)
+uses the released slot. It runs before the body and the shield.
+The [receiver study](cloud-reviews/p01-burner-guard.md) separates
+the shield loss on 402 from the surviving body hit on 419.
+On 403 the impact flash claims the first free small slot, advances
+on initialization and enters priority zero. It retains slot $1838
+through the Item Tracer allocation at $1858 and clears on 410.
+The camera scan admits the two accompanying triggers as well.
+The second shot starts with X fraction 64 and Y fraction 16,
+both left by the first. The body clears palette bits $0E for
+its hit submission. Later receivers see the inhibited shot.
+
+The [contact controls](../../tools/parity/test_x2_burner_selection.py)
+exercise both actor headings, both weapon headings and 512 pairs
+of inclusive edges and fallback boundaries. A right-facing receiver
+adds 40 clocks when the contact calculation uses the horizontal
+edge. The surviving branch pays for the word-indexed request
+at $08:DB0D. The probe also clocks all eight flash visits,
+including removal, and seven allocation capacities.
+
+On 401–419 the connected XSharp control, CPU replay and isolated
+BizHawk observations agree on 152 more timestamps, 1,166 selected
+bytes and 150 ordered submissions. The selected bytes add the energy
+word, total weapon count, frozen count and each live shot's subpixel
+position, velocity, countdown, animation address, image and contact
+mask. Across 189–419 the logical lists cover 231 visits and 1,378
+entries. This reaches the body request with the old weapon position.
+The following [capture pass](cloud-reviews/p01-burner-crystal.md)
+starts on 420.
 
 Use Python 3.14, the private X2 ROM and BK2 and the parent of the
 Burner capture produced by `x2_stage_task_clock.py --lists`.
@@ -2107,7 +2144,7 @@ python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO"
 The Neons display check combines the connected gameplay controls
 with the CPU-side Mode 1 renderer in the test harness. It does not
 exercise the live host's stage player, GPU presentation or PCM stream.
-Continue Burner from the first Crystal Hunter shot. Extend the
+Continue Burner from the Crystal Hunter attachment. Extend the
 timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 

@@ -124,8 +124,9 @@ public static partial class X2PlayerDispatchWorkPlanner
     }
 
     private static X2PlayerDispatchWork Move(X2PlayerDispatchState player, X2PlayerDispatchInput input,
-        Func<ushort, ushort, byte> readTile, bool inactiveShot)
+        Func<ushort, ushort, byte> readTile, bool inactiveShot, byte? firingTimer = null)
     {
+        bool firingPose = firingTimer.HasValue;
         int direction = input.Held & (Left | Right);
         bool standing = player.Mode == 0 && player.Substate is 0 or 2;
         bool idleDash = standing && player.Substate == 2 && player.Timers is { WalkGrace: 0, Tap: 0 } &&
@@ -183,10 +184,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool airDash = startAirDash || player.Mode == 0x54;
         // $08:96C3, $9C85 and $9D16 issue $B97C before a second
         // action can replace the visible result in the same pass.
+        bool releaseAir = player.Mode == 0x54 && buttonDash && (input.Held & Dash) == 0 && firingPose;
         bool refreshArmor = (standing && player.Substate == 0) || fresh || startAirDash;
         if (airDash && (direction != (right ? Right : Left) || player.Contacts2B != 0 ||
             player.Motion.SurfaceDrift != 0 || (!stored && !second && player.Shot != default) ||
-            ((input.Held & Dash) != 0) != buttonDash ||
+            (!releaseAir && ((input.Held & Dash) != 0) != buttonDash) ||
             (!startAirDash && (player.Substate != 1 || player.Descriptor20 != 0xB045 || input.Pressed != 0 ||
                 player.Timers.DashTime > 15 || player.Motion.VelocityX != (right ? 0x375 : -0x375)))))
             throw new NotSupportedException("Expected an unobstructed X2 air dash with the original heading.");
@@ -352,7 +354,16 @@ public static partial class X2PlayerDispatchWorkPlanner
             clocks += JumpShot(ref player, animation, fire, out pose);
         if (landing || settling)
         {
-            clocks += Land(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
+            clocks += Land(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry,
+                firingPose);
+        }
+        else if (releaseAir)
+        {
+            // $9D6D -> $BA79. Releasing a manual air dash exits before
+            // $C610, both countdowns and the stationary spark request.
+            player = player with { Mode = 0x56, Substate = 0 };
+            animationEntry = 0;
+            clocks += 928 + (right ? 0 : 26);
         }
         else if (airDash)
         {
@@ -380,7 +391,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         else if (airRecovery)
         {
-            clocks += RecoverAirDash(ref player, ref motion, ref timers, direction, animation, out animationEntry);
+            clocks += RecoverAirDash(ref player, ref motion, ref timers, direction, animation, out animationEntry,
+                firingPose);
         }
         else if (strideJump)
         {
@@ -389,7 +401,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         else if (ground)
         {
-            clocks += Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry, inactiveShot);
+            clocks += Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry,
+                inactiveShot, firingPose);
         }
         else if (recovering)
         {
@@ -416,7 +429,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                     GravityY = 0, AirSpeed = 0x375 };
                 timers = timers with { DashTime = 32, DustCount = 0 };
                 player = player with { Mode = 0x14, Substate = 1, Descriptor20 = 0xB045, DashBoost55 = 16 };
-                animation.Set(0x13 + 0x49);
+                animation.Set(firingPose ? (byte)0x13 : (byte)0x5C);
             }
             if (timers.DashTime > 128)
                 throw new NotSupportedException("Expected a continuing dash.");
@@ -491,6 +504,15 @@ public static partial class X2PlayerDispatchWorkPlanner
         // $947E..94C5 includes $C029, $C624/$C640 with zero impulse, $C12D
         // and the $949C cached-frame check. Charge a reload only if taken.
         clocks += 996 + 148 + 500 + 116;
+        if (firingTimer is byte countdown)
+        {
+            if (animationEntry == 212) // $B930 visits +50 before $C65F.
+            {
+                clocks += 60;
+                countdown--;
+            }
+            player = player with { Shot = player.Shot with { Timer50 = countdown } };
+        }
         clocks += Animate(animation, player.CachedFrame, animationEntry, out var transfers);
         if (sliding)
         {
@@ -635,13 +657,13 @@ public static partial class X2PlayerDispatchWorkPlanner
     // pose short until the last tick, which always returns to idle.
     private static int Land(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
         ref X2PlayerDispatchTimers timers, int direction, bool right, X2PlayerAnimationClock animation,
-        Func<ushort, ushort, byte> readTile, out int animationEntry)
+        Func<ushort, ushort, byte> readTile, out int animationEntry, bool firingPose = false)
     {
         int clocks = 190;
         if (player.Mode == 8)
         {
             clocks += 108 + 354 + 2332;
-            animation.Set(0x50);
+            animation.Set(firingPose ? (byte)7 : (byte)0x50);
             motion = motion with { AirSpeed = 0x178 };
             timers = timers with { StepTime = 4 };
             player = player with { Mode = 10, Substate = 2, DashBoost55 = 0 };
@@ -663,14 +685,15 @@ public static partial class X2PlayerDispatchWorkPlanner
         // $99C2 walks immediately, overwriting the landing animation.
         player = player with { Mode = 4, Substate = 0 };
         return clocks + 62 + 46 + 218 +
-            Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
+            Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry,
+                firingPose: firingPose);
     }
 
     // $969A, $974A and $97B1. The first directional press selects a
     // different routine for the next pass and still advances the idle script.
     private static int Ground(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
         ref X2PlayerDispatchTimers timers, int direction, bool right, X2PlayerAnimationClock animation,
-        Func<ushort, ushort, byte> readTile, out int animationEntry, bool inactiveShot = false)
+        Func<ushort, ushort, byte> readTile, out int animationEntry, bool inactiveShot = false, bool firingPose = false)
     {
         animationEntry = 180; // $B957..B967, then $C65F.
         int readDirection = direction == Right ? 188 : direction == Left ? 134 : 148; // $B96A.
@@ -733,7 +756,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             if (step)
                 timers = timers with { StepTime = 5 };
             player = player with { Substate = 2 };
-            animation.Set((byte) (step ? 0x66 : 0x52));
+            animation.Set((byte) (step ? 0x66 : firingPose ? 9 : 0x52));
             clocks += (step ? 2026 : 2174) + (right ? 0 : 32);
         }
 
@@ -925,7 +948,8 @@ public static partial class X2PlayerDispatchWorkPlanner
     // velocity words and restores gravity. It keeps the unsigned speed
     // at +$5C. Steering or expiry hands the next movement to $98AB.
     private static int RecoverAirDash(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
-        ref X2PlayerDispatchTimers timers, int direction, X2PlayerAnimationClock animation, out int animationEntry)
+        ref X2PlayerDispatchTimers timers, int direction, X2PlayerAnimationClock animation, out int animationEntry,
+        bool firingPose)
     {
         int clocks = 0;
         if (player.Substate == 0)
@@ -933,7 +957,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             player = player with { Substate = 1, Descriptor20 = 0xA153 };
             motion = motion with { VelocityX = 0, VelocityY = 0, GravityY = 64 };
             timers = timers with { StepTime = 8 };
-            animation.Set(0x60);
+            animation.Set(firingPose ? (byte)0x17 : (byte)0x60);
             clocks += 1730; // $9DD6..9DF4 instead of the taken branch
         }
 

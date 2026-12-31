@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_x2_burner_crystal as crystal
 import native_x2_burner_recovery as recovery
 import native_x2_neons_exit as ex
 from native_x2_moth_full import Workers, full, game, start
@@ -38,7 +39,7 @@ class Capture(Workers):
             self.visits.append(game.ready.state(cpu, pc, self.elapsed))
         if pc == 0xD36D:
             cpu.sprites.append(submissions(cpu.byte, cpu.word))
-        if pc == 0x8549 and 368 <= cpu.display <= 400 and self[-1] >> 16 == 8:
+        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 419 and self[-1] >> 16 in (5, 8):
             cpu.commands.append((cpu.display, self[-1], cpu.a & 255))
         super().append(pc)
 
@@ -75,6 +76,35 @@ class BurnerSelection(unittest.TestCase):
                         self.assertEqual([q.byte(ex.P + k) for k in (0x33, 0x57, 0x58, 0x7E)], [n*2, 150, 0, marker])
                         self.assertEqual((q.word(ex.P + 5), q.word(ex.P + 8)), (140, 194))
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires the approved X2 USA image")
+    def test_crystal_receiver_edges_and_orientation(self):
+        image = recovery.asm.load_game("X2")
+        digest = sha256()
+
+        class Facing(crystal.Probe):
+            def run(self, *args, **kwargs):
+                self.put(self.d + 17, 0x2F | owner)
+                self.put(crystal.W + 17, 0x26 | shot)
+                return super().run(*args, **kwargs)
+
+        # Include equality on both sides of the fallback and the outer
+        # inclusive contact edge. Mirroring changes the calculation at $E191.
+        def offsets(radius):
+            return (0, radius, -radius, radius+1, -radius-1, radius+8, -radius-8, radius+9)
+
+        with patch.object(crystal, "Probe", Facing):
+            for shield, ox, cy, hw, hh in ((True, 15, 897, 5, 13), (False, 1, 898, 9, 16)):
+                for owner in (0, 64):
+                    cx = 720 + (ox if owner else -ox)
+                    for shot in (0, 64):
+                        for dx in offsets(hw):
+                            for dy in offsets(hh):
+                                cpu = crystal.hit(image, wx=cx-dx, wy=cy-dy, shield=shield)
+                                hit = cpu.byte(crystal.W+1) != 2
+                                self.assertEqual(hit, abs(dx) <= hw+8 and abs(dy) <= hh+8)
+                                digest.update(pack("<i?", cpu.trace.elapsed, hit))
+        self.assertEqual(digest.hexdigest(), "270c267c4a1e02c4a9726b9c657f98a025e02417f77dea3506724f81dd5bdfa3")
+
     def check_route(self, sprites, frames):
         # Compare the full independent observations, including the unimplemented suffix.
         self.assertEqual(len(sprites), 609)
@@ -86,6 +116,7 @@ class BurnerSelection(unittest.TestCase):
             (69, 255, "8d4c5c1a164b277e69295fc3105b94cc69ca24dbc7798a5c3ad85402d0a76bf2"),
             (110, 716, "0b217693abecfee4bd0d60b2a0de245b1c3c617cad8c444eed94313dae11a531"),
             (33, 257, "5950efae99d161671711cf51efd3b49357cb34e523387fbf2ef2c0f522133464"),
+            (19, 150, "124fb58f6a66e3428c3dc6ffc66e499c102d3d3805a0fcf800c77a4e2d56538f"),
         ):
             section = [record for _, record in sprites[index:index+length]]
             self.assertEqual(sum(sum(row[:7]) for row in section), count)
@@ -93,6 +124,7 @@ class BurnerSelection(unittest.TestCase):
             index += length
 
         events, states, linked, selected = sha256(), sha256(), sha256(), sha256()
+        timing, weapons = sha256(), sha256()
         visits = 0
         for n, (t, low, schedule) in enumerate(frames, FIRST):
             self.assertEqual(t, n)
@@ -106,11 +138,20 @@ class BurnerSelection(unittest.TestCase):
                 self.assertEqual(tuple(pc for pc, _ in points), ex.POINTS)
                 linked.update(b"".join(pack("<Q", tick) for _, tick in points))
                 selected.update(row)
+            if 401 <= t <= 419:
+                self.assertEqual(tuple(pc for pc, _ in points), ex.POINTS)
+                timing.update(b"".join(pack("<Q", tick) for _, tick in points))
+                weapons.update(row + low[0x1FBA:0x1FBC] + bytes([low[ex.P+0xAA], low[0x1F45]]))
+                shot = low[crystal.W:crystal.W+64]
+                if shot[0]:
+                    weapons.update(shot[4:10] + shot[26:30] + shot[19:22] + bytes([shot[23], shot[48]]))
         self.assertEqual((t, visits), (LAST, 4783))
         self.assertEqual(events.hexdigest(), "bdfefb8b5168f958347d7968968ecdf1893910da6a2edb44ea1c98c86e4a4542")
         self.assertEqual(states.hexdigest(), "3e2668802c6888e630a33525421b929db2ae70e4c63a1a79f6ea5d00296ee9b2")
         self.assertEqual(linked.hexdigest(), "eaf878111d03dbc22a0f7849b3703a6a7fca707d0c55f147e5fc4a21c0008b75")
         self.assertEqual(selected.hexdigest(), "cdf1b47bd39d8ec0b6aa1944becfbaac716aba2499e201e2fa36820de9e5dc40")
+        self.assertEqual(timing.hexdigest(), "9bfb7f7e37fce624d0635ee1468498ad3050cc8594bc1b79a6447ddf0edb0c65")
+        self.assertEqual(weapons.hexdigest(), "0935add72058ba925b428a5fcbfc6422ee8892c042df9944b97d233bc5aa9b5e")
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2") and MOVIE.is_file() and
                          importlib.util.find_spec("compression"), "Needs the local X2 USA image, BK2 and Python 3.14")
@@ -120,7 +161,45 @@ class BurnerSelection(unittest.TestCase):
         cpu.sprites, cpu.commands, cpu.trace = [], [], Capture(cpu, None)
         rows = list(game.advance(cpu, phase, pc, offset, pads))
         self.check_route(cpu.sprites, ((r.phase.display, r.low, r.schedule) for r in rows))
-        self.assertEqual(cpu.commands, [(377, 0x08BD4A, 3), (394, 0x089D12, 10), (395, 0x08BD4A, 3)])
+        self.assertEqual(cpu.commands, [
+            (377, 0x08BD4A, 3), (394, 0x089D12, 10), (395, 0x08BD4A, 3),
+            (401, 0x08C518, 0x42), (402, 0x058EEB, 0x3E), (410, 0x08998F, 9),
+            (417, 0x089C81, 10), (419, 0x08C518, 0x42), (419, 0x08DB0D, 0x20)
+        ])
+        self.check_spark(rows)
+
+    def check_spark(self, rows):
+        # Vary the free slot on the original weapon release, then clock
+        # only actor $09 from consecutive snapshots of the same CPU run.
+        image = recovery.asm.load_game("X2")
+
+        def sample(t):
+            return rows[t - FIRST].low
+
+        def player(t):
+            cpu = recovery.dash.initialize(image, sample(400))
+            cpu._ram.update(enumerate(sample(t-1), 0x7E0000))
+            cpu.s, cpu.a, cpu.x, cpu.y = 0x136, 0, 0, 0
+            cpu._status(0x36)
+            recovery.dash.dispatch(cpu, crystal.word(sample(t), ex.P+0x36))
+            return cpu
+
+        for count in (0, 1, 2, 3, 10, 39, 40):
+            cpu = player(403)
+            for j in range(40):
+                cpu.put(0x1818+32*j, int(j < count), 2)
+            cpu.run(0xCEA8, stop=(0xCEBD,), limit=6000)
+            self.assertEqual(cpu.trace.elapsed - 2862, 7910 if count == 40 else 1412 + 174*count)
+        for t, expected in enumerate((2966, 1328, 1328, 1328, 1902, 1328, 1980, 740), 403):
+            cpu = player(t)
+            cpu.run(0xCEA8, stop=(0xCEBD,), limit=6000)
+            for d in range(0x1818, 0x1D18, 32):
+                if d != 0x1838:
+                    cpu.put(d, 0, 2)
+            cpu.trace.clear()
+            cpu.run(0xCF39, stop=(0xCF3C,), limit=800)
+            self.assertEqual(cpu.trace.elapsed - 7910 - 278, expected)
+            self.assertEqual(cpu.byte(0x1838), int(t != 410))
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_TASKS") and (FOLDER / "lists.bin").is_file(),
                          "Needs private Burner $D36D snapshots")

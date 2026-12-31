@@ -2,7 +2,7 @@ namespace XSharp.Gameplay.X2;
 
 /// <summary>$05:8C1F and $8E83. The shield uses a separate enemy slot
 /// and priority queue. Timing includes the long-call trampolines.</summary>
-internal readonly record struct X2DiskBoyGuardWork(
+internal readonly partial record struct X2DiskBoyGuardWork(
     int HandlerMasterCycles, X2PlayerAnimationState Animation, X2Cx4SpriteRecord? Sprite)
 {
     // $8C1F through $8D65 for an intact shield with the wait in progress.

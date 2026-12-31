@@ -19,6 +19,8 @@ internal sealed class X2AirborneBurnerTask
     // The host supplies the first free weapon slot. Each preceding
     // occupied entry executes one extra allocation loop in the player.
     private readonly SnesObjectSlot slot;
+    internal SnesObjectSlot ReleasedSlot => !Active ? slot :
+        throw new InvalidOperationException("The Speed Burner still holds its slot.");
     internal int SearchMasterCycles => 174 * ((slot.Address - 0x10D8) / 64);
     internal X2ArmFlightActor? Carrier { get; private set; }
     internal X2Cx4SpriteRecord? Sprite => Carrier is { Submitted: true } part ? part.Sprite : null;
