@@ -64,11 +64,9 @@ public sealed partial class X3TaskClockCaptureTests
             return slots;
         }
 
-        public SweepInput Project(CameraInput? camera, SweepInput? restricted, FrostTerrainContacts terrain, ushort pad,
-            byte[] observed, byte health)
+        public SweepInput Project(CameraInput? camera, SweepInput sweep, FrostTerrainContacts terrain, ushort pad,
+            byte[] observed, byte health, byte audioCursor)
         {
-            var sweep = camera?.Sweep ?? restricted;
-            Assert.NotNull(sweep);
             var before = previous;
             SampleVacancies(before);
             ActiveWeapons = (byte)before.Keys.Count(page => page is >= 0x10D8 and < 0x1318);
@@ -85,6 +83,7 @@ public sealed partial class X3TaskClockCaptureTests
             sweep = ProjectEnvironment(sweep, after, health);
             sweep = ProjectGroundEffects(sweep, before, after);
             sweep = ProjectShields(sweep, before, after);
+            sweep = ProjectCrabs(sweep, before, after, audioCursor);
             sweep = ProjectEnemyActors(sweep, before, after);
             bool recovery = held || game.Freezing;
             held = game.Freezing;
@@ -96,7 +95,6 @@ public sealed partial class X3TaskClockCaptureTests
             }
 
             Assert.NotNull(camera);
-            Assert.Null(restricted);
             Assert.Null(sweep.Repeated);
             Assert.NotNull(sweep.Wrappers);
             var visits = new ulong[Pools.Length];

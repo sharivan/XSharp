@@ -98,16 +98,10 @@ mode with `--emulator`, `--movies`, `--rom` and `--cx4` following
 the project rules. Keep normal speed and mute the audio output.
 A test skipped for missing inputs is still unverified.
 
-Next generate the remaining actor services active between 664 and
-733. Start with `X3TaskClockCaptureTests.EarthArc.cs`,
-`X3TaskClockCaptureTests.Crablaster.cs`,
-`X3TaskClockCaptureTests.FragmentStart.cs` (also covers crab destruction)
-and `X3TaskClockCaptureTests.Markers.cs`. The earlier interval also
-uses `X3TaskClockCaptureTests.Recovery.cs`,
-`X3TaskClockCaptureTests.Windups.cs` and
-`X3TaskClockCaptureTests.Idle.cs`. Preserve the independent
-[phase controls](p02-x3-phase-margin.md). No fixed display delay is
-justified by the companion test.
+The [next projection](#final-sweeps-before-the-first-hold) covers the
+last 70 sweeps. Earlier tasks still use `X3TaskClockCaptureTests.Recovery.cs`,
+`X3TaskClockCaptureTests.Windups.cs` and `X3TaskClockCaptureTests.Idle.cs`.
+Preserve the independent [phase controls](p02-x3-phase-margin.md).
 
 For the independent check, set `XSHARP_TRACE_MOVIE` to the original
 `Frost Shield.bk2` and `XSHARP_TRACE_OUTPUT` to a new private
@@ -122,3 +116,49 @@ This batch passed 52 CPU tests and 387 Release checks, including the
 11 focused package and pause tests. The first package run caught
 the commander's inherited group $20. Installation of group $09 now
 overwrites it while the slot's fractional position survives.
+
+## Final sweeps before the first hold
+
+The 20:30 UTC batch extends the .NET companion. The initial red checks
+reported zero calls and clocks in each of the following categories.
+The updated assertions count master clocks only once per service.
+
+| Service | Tasks 13–733, visits / clocks | Tasks 664–733, visits / clocks |
+| --- | ---: | ---: |
+| Flight arcs `$04:EC0A` | 108 / 239,416 | 18 / 39,636 |
+| Marker `$39:BF8D` and `$03:C473` | 745 / 587,750 | 49 / 38,240 |
+| Crablaster `$07:B68F` | 79 / 116,834 | 30 / 43,906 |
+| Defeat `$07:B7CB` | 2 / 42,920 | 1 / 21,512 |
+| Fragment startup `$02:FD23/FD2B` | 16 / 50,256 | 8 / 25,128 |
+| Total | 950 / 1,037,176 | 106 / 168,422 |
+
+* Project the flight pool before its owner, including six paired volleys.
+  Keep rotation separate. Check both the owner link and the post-call record.
+* Markers cross the palette boundary on tasks 127, 516 and 547. Two
+  requests can overlap. Preserve stale fields on release and test reuse.
+* Initialize Crablaster from the stage group at `$08:8623`. Both shots
+  and sound command `$38` precede lethal contact at 290. The other
+  defeat at 720 has no such volley. Use the reflected shield hit point,
+  not the projectile centre. At 290 the horizontal values were 1930
+  and 1910 respectively, at 720 they were 1931 and 1912.
+* Carry the post-input seed into the actor walk. After the ice and sound
+  reservations, check four shell draws, explosion and drop in order.
+  Task 291 produces small health and 721 large health. Keep fractions
+  and the limit slot (`$10D8` or `$1198`) through the launch handoff.
+  Zeroing the latter broke the first field comparison at offset 12.
+
+Re-run `X3FrostSubmissionOrderTests.ManagedActorsMatchTheSixQueuesOnTheWayToTheFirstInterruption`
+and `X3TaskClockCaptureTests` with the live inputs above. The 70 final
+sweeps check 811 wrappers and 12,342,858 front clocks including camera,
+of which 9,118,574 are actor work. Each has zero unassigned clocks
+and no idle, recovery or windup input. Earlier sweeps retain 870,718
+clocks across 278 records through 663 (2,512 there). Derive those services
+next, including the 172 idle, 152 windup (213 calls) and 10 recovery
+records. Keep the captured interstitial checks separate from independent
+timing. Check the 135 reads and 20 retries at `$03:8DF0` at the boundary
+before considering an engine change.
+
+The focused CPU rerun passed 79 cases and the broader Release filter
+passed 744. A fresh unassisted run still reports the same first extra
+update at 734 across 5,516 states. No fixed delay or movie-specific
+condition has been added to the engine.

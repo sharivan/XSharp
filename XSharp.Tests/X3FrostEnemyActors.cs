@@ -74,6 +74,8 @@ public sealed partial class X3TaskClockCaptureTests
                 Assert.Equal(expected[start..end], actual[start..end]);
         }
 
+        public int ArcVisits { get; private set; }
+        public int ArcClocks { get; private set; }
         public int RotorVisits { get; private set; }
         public int RotorClocks { get; private set; }
         public int CommanderVisits { get; private set; }
@@ -86,6 +88,7 @@ public sealed partial class X3TaskClockCaptureTests
         private SweepInput ProjectEnemyActors(SweepInput sweep, Dictionary<ushort, Slot> before,
             Dictionary<ushort, Slot> after)
         {
+            var arcs = new List<ArcCall>();
             var rotor = new List<RotorCall>();
             var items = new List<HealthItemCall>();
             var commanders = new List<CommanderCall>();
@@ -95,8 +98,12 @@ public sealed partial class X3TaskClockCaptureTests
             // subsequently sees this visit's rotor state, even if dying.
             if (!held)
                 foreach (var (page, old) in before.OrderBy(p => p.Key))
+                {
                     if (old.Owner is EarthCommanderRotor)
                         rotor.Add(ProjectRotor(sweep, page, old, before));
+                    if (old.Owner is EarthCommanderArc { Rotating: false } arc)
+                        arcs.Add(ProjectArc(sweep, page, old, arc, before, after));
+                }
             foreach (var (page, old) in before.OrderBy(p => p.Key))
             {
                 after.TryGetValue(page, out var current);
@@ -116,11 +123,14 @@ public sealed partial class X3TaskClockCaptureTests
             Assert.Equal(sweep.Rotor?.Calls.Length ?? 0, rotor.Count);
             Assert.Equal(sweep.HealthItems?.Calls.Length ?? 0, items.Count);
             Assert.Equal(sweep.Commanders?.Calls.Length ?? 0, commanders.Count);
+            Assert.Equal(sweep.Arcs?.Calls.Length ?? 0, arcs.Count);
+            ArcVisits += arcs.Count;
             RotorVisits += rotor.Count;
             ItemVisits += items.Count;
             CommanderVisits += commanders.Count;
             return sweep with
             {
+                Arcs = arcs.Count == 0 ? null : new(arcs.ToArray(), 0, sweep.Arcs!.Other),
                 Rotor = rotor.Count == 0 ? null : new(rotor.ToArray(), 0, sweep.Rotor!.Other,
                     direct ? rotor.Select(c => c.Before.Length == 32 ? 0x01F31C : 0x04EB26).ToArray() : null),
                 HealthItems = items.Count == 0 ? null : new(items.ToArray(), 0, sweep.HealthItems!.Other,
@@ -128,6 +138,57 @@ public sealed partial class X3TaskClockCaptureTests
                 Commanders = commanders.Count == 0 ? null : new(commanders.ToArray(), 0, sweep.Commanders!.Other,
                     direct ? Enumerable.Repeat(0x07995D, commanders.Count).ToArray() : null)
             };
+        }
+
+        // $04:EC0A sees the owner's preceding state. The projectile pool
+        // runs before $07:995D. Spinning arcs take a different handler.
+        private ArcCall ProjectArc(SweepInput sweep, ushort page, Slot old, EarthCommanderArc arc,
+            Dictionary<ushort, Slot> before, Dictionary<ushort, Slot> after)
+        {
+            var links = new ActorLinks(sweep, page);
+            var (owner, body) = before.Single(pair => ReferenceEquals(pair.Value.Owner, arc.Owner.Target));
+            var state = actorRows[owner];
+            var motion = body.Motion;
+            var parent = new X3ArcParent(state[1], state[2], (byte)(body.Visible ? 0x81 : 0),
+                motion.X, motion.Y, (short)ActorWord(state, 26), (short)ActorWord(state, 28), false);
+            var start = ActorRecord(page, 64);
+            start[0] = 1;
+            start[10] = old.Family;
+            start[11] = (byte)(arc.Mirrored ? 0 : 1);
+            start[22] = 9;
+            ActorWord(start, 62, owner);
+            ActorPosition(start, old.Motion);
+            var entry = new X3EarthArcClock(page, start[1], start[57], start[14] != 0);
+            var step = entry.Advance(parent, links.Inside, links.Hit, links.Draw);
+            ArcClocks += step.CpuMasterCycles;
+            var end = (byte[])start.Clone();
+            (end[0], end[1], end[57]) = (step.Active, step.Routine, step.Timer);
+            end[14] = (byte)(links.Draw == true ? 0x81 : 0);
+            if (entry.Routine == 0)
+            {
+                ActorWord(end, 32, 0xD17D);
+                end[39] = 1;
+            }
+            if (step.X is int x && step.Y is int y)
+            {
+                var actual = after[page].Motion;
+                Assert.Equal((x, y), (actual.X, actual.Y));
+                ActorPosition(end, actual);
+            }
+            Assert.Equal(step.Active != 0, after.ContainsKey(page));
+            ActorScript(end, scripts[page]);
+            if (step.Active == 0) end[15] = 0;
+            RememberActor(page, end);
+
+            var call = new ArcCall(page, start, end, parent, links.Tick, links.Lifetime, links.Pair, links.Window);
+            var expected = sweep.Arcs!.Calls.Single(c => c.Page == page);
+            CheckActor(expected.Before, start, (0, 4), (10, 12), (14, 15), (22, 23), (62, 64));
+            if (entry.Routine != 0)
+                CheckActor(expected.Before, start, (15, 16), (19, 24), (32, 34), (39, 40), (57, 58));
+            if (step.X.HasValue) CheckActor(expected.After, end, (4, 10));
+            CheckActor(expected.After, end, (0, 4), (10, 12), (14, 16), (19, 24), (57, 58), (62, 64));
+            Assert.Equal(expected with { Before = start, After = end }, call);
+            return call;
         }
 
         private RotorCall ProjectRotor(SweepInput sweep, ushort page, Slot old, Dictionary<ushort, Slot> before)

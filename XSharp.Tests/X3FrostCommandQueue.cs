@@ -14,6 +14,7 @@ public sealed partial class X3TaskClockCaptureTests
         private readonly BaseEngine game;
         private readonly byte[] entries = new byte[32];
         private byte write, read;
+        public byte Cursor => write;
         public int Requests { get; private set; }
         public int Accepted { get; private set; }
 

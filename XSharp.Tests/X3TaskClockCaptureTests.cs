@@ -55,9 +55,12 @@ public sealed partial class X3TaskClockCaptureTests
     }
 
     private static X3SpriteTaskResume Run(TaskInput input, SnesNtscCpuClock clock, byte[] image,
-        bool resident = true)
+        bool resident = true) => Run(input, clock, image, out _, resident);
+
+    private static X3SpriteTaskResume Run(TaskInput input, SnesNtscCpuClock clock, byte[] image,
+        out int remainder, bool resident = true)
     {
-        Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input, image)).VBlankEdges);
+        Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input, image, out remainder)).VBlankEdges);
         if (input.Camera != 0)
             Assert.Equal(input.Camera, clock.MasterCycles);
         return ResumeTask(input, clock, image, resident);

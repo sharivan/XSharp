@@ -270,9 +270,10 @@ public sealed partial class X3TaskClockCaptureTests
         // Only the two restored $33 programs are active on this route.
         // The weapon selector makes three partial requests. The NMI
         // handles a coincident full-palette request first and clears both.
-        public void ProjectPalettes(BaseEngine game, byte[] ram, TaskInput row)
+        public (byte Palette, ushort Flags) ProjectPalettes(BaseEngine game, byte[] ram, TaskInput row)
         {
-            int full = stagePalette == game.Palette ? 0 : 1;
+            byte previous = (byte)stagePalette;
+            int full = 0;
             stagePalette = game.Palette;
             foreach (var cycle in game.Entities.OfType<PaletteAnimation>())
             {
@@ -288,6 +289,8 @@ public sealed partial class X3TaskClockCaptureTests
                 previousCharge.PaletteIndex != charge.PaletteIndex;
             previousCharge = charge;
             int part = selection != game.X3ChargeSelection ? 3 : blink ? 1 : 0;
+            ushort flags = (ushort)(full | part << 8);
+            if (previous != stagePalette) full++;
             Assert.True((row.Memory[0x1F1A], row.Memory[0xA1], row.Memory[0xA2]) == (stagePalette, full, part),
                 $"Task {row.Sample}. Expected palette {row.Memory[0x1F1A]} / {row.Memory[0xA1]},{row.Memory[0xA2]}, observed {stagePalette} / {full},{part}.");
             ram[0x1F1A] = (byte)stagePalette;
@@ -296,6 +299,7 @@ public sealed partial class X3TaskClockCaptureTests
             if (full != 0) FullPalettes++;
             if (part != 0) PartialPalettes++;
             if (full != 0 && part != 0) SimultaneousPalettes++;
+            return (previous, flags);
         }
 
         public void ProjectUploads(BaseEngine game, byte[] image, byte[] ram, TaskInput row)
@@ -460,23 +464,33 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(6, bindings.Length);
         display.FinishMenuInput(Joy, bindings);
         int sample = 13;
+        int lastResidual = 0, totalResidual = 0;
+        int finalCalls = 0, finalFront = 0, finalServices = 0;
+        int AdditionalWork() => actors.ArcClocks + actors.MarkerClocks + actors.CrabClocks +
+            actors.BreakClocks + actors.LaunchClocks;
         byte video = unchecked((byte)(initial[0x9CF] + sample));
         foreach (var row in Read("Frost Shield", "continuous.jsonl"))
         {
             Assert.Equal(sample, row.Sample);
             byte[] ram = NormalTask(initial, row, video);
+            int priorServices = AdditionalWork();
+            byte audioCursor = queue.Cursor;
             int[] slots = projectActors(sample, row.Memory, ram);
             queue.Project(row, ram);
             var charge = display.ChargeVisit(game);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
-            var sweep = actors.Project(camera, row.Restricted, terrain, Joy(sample - 1), row.Memory, ram[0x9FF]);
+            if (camera != null) Assert.Null(row.Restricted);
+            var sweep = camera?.Sweep ?? row.Restricted;
+            Assert.NotNull(sweep);
             sweep = display.ProjectInput(sweep, game, Joy(sample - 1), bindings, row.Memory);
+            sweep = actors.Project(camera, sweep, terrain, Joy(sample - 1), row.Memory, ram[0x9FF], audioCursor);
             sweep = display.ProjectPlayer(sweep, game, image, charge);
             sweep = display.ProjectActions(sweep, game, actors, ram);
             sweep = display.ProjectPlayerDispatch(sweep, game, actors);
+            var (palette, flags) = display.ProjectPalettes(game, ram, row);
+            sweep = actors.ProjectMarkers(sweep, ram, palette, flags);
             if (camera != null) camera = camera with { Sweep = sweep };
             var restricted = row.Restricted == null ? null : sweep;
-            display.ProjectPalettes(game, ram, row);
             display.ProjectUploads(game, image, ram, row);
             Assert.Equal(row.First, Joy(sample));
             Assert.Equal(row.Second, Joy(sample + 1));
@@ -487,7 +501,21 @@ public sealed partial class X3TaskClockCaptureTests
                 First = Joy(sample), Second = Joy(sample + 1)
             };
             long start = clock.MasterCycles;
-            var result = Run(input, clock, image);
+            var result = Run(input, clock, image, out int remainder);
+            if (remainder != 0) lastResidual = sample;
+            totalResidual += remainder;
+            // The suffix still uses the companion clock. No unpriced
+            // actor work may be supplied in any of these sweeps.
+            if (sample >= 664)
+            {
+                Assert.Equal(0, remainder);
+                Assert.Null(sweep.Idle);
+                Assert.Null(sweep.Windups);
+                Assert.Null(sweep.Recovery);
+                finalCalls += sweep.Wrappers!.Calls.Length;
+                finalFront += input.Front;
+                finalServices += AdditionalWork() - priorServices;
+            }
             video = result.Task.NormalHandler.VideoCounter;
             Assert.Equal(slots, result.Records.Select(call => call.Slot));
             Assert.Equal(sample == 733, result.Task.DiscardedPost.HasValue);
@@ -509,6 +537,9 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((181, 26, 12), (display.FullPalettes, display.PartialPalettes, display.SimultaneousPalettes));
         Assert.Equal(62727, events.Checks);
         Assert.Equal((711, 7757), (actors.Sweeps, actors.Calls));
+        Assert.InRange(lastResidual, 0, 663);
+        Assert.InRange(totalResidual, 0, 870718);
+        Assert.Equal((811, 12342858, 168422), (finalCalls, finalFront, finalServices));
         Assert.Equal((3122, 5518), (actors.Moves, actors.Checks));
         Assert.Equal((721, 721, 209, 649), (display.ChargeVisits, display.PoseGates, actors.Steering, actors.Flicker));
         Assert.Equal((4510, 678), (actors.Ticks, actors.PlayerTicks));
@@ -516,6 +547,11 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((20, 10880), (actors.FixedRecoveryTicks, actors.FixedRecoveryClocks));
         Assert.Equal((51, 63618), (actors.ParticleVisits, actors.ParticleClocks));
         Assert.Equal((424, 2, 421972), (actors.ShieldVisits, actors.ShieldBursts, actors.ShieldClocks));
+        Assert.Equal((108, 239416), (actors.ArcVisits, actors.ArcClocks));
+        Assert.Equal((745, 587750), (actors.MarkerVisits, actors.MarkerClocks));
+        Assert.Equal((79, 116834), (actors.CrabVisits, actors.CrabClocks));
+        Assert.Equal((2, 42920, 16, 50256),
+            (actors.BreakVisits, actors.BreakClocks, actors.LaunchVisits, actors.LaunchClocks));
         Assert.Equal((180, 122018), (actors.RotorVisits, actors.RotorClocks));
         Assert.Equal((146, 409384), (actors.CommanderVisits, actors.CommanderClocks));
         Assert.Equal((80, 141266), (actors.ItemVisits, actors.ItemClocks));
