@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Phase = XSharp.Bosses.X2.SergesTankPhase;
@@ -16,13 +17,14 @@ namespace XSharp.Bosses.X2;
 
 /// <summary>The door admits $61. The pilot ($63) owns the gauge, physical
 /// receiver and stage completion. The hull owns the moving BG2 page.</summary>
-public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSource
+public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSource, IPlayerControlSource, IPlayerPoseEffect
 {
     private const string Overlay = "Overlay-61";
     private const int PilotSlot = 11, CabinSlot = 12;
     private EntityReference<SergesTankPart>[] parts = new EntityReference<SergesTankPart>[13];
     private EntityReference<X2CapsuleDialogueHUD>? dialogue;
     private SteppedShakeControl shake = new();
+    [XSharp.Serialization.NamedSnapshotOnly] private X2PlayerWaitControl? arrival;
     private int admitted;
     private bool loading, fixedCamera, splitParity;
     private FixedSingle pilotFractionX;
@@ -48,6 +50,7 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
     internal static void Precache()
     {
         SergesTankArt.Precache(Engine);
+        X2PlayerWaitAdapter.Precache(Engine);
         Engine.PrecacheEntityAssets<SergesTankPart>();
         Engine.PrecacheEntityAssets<SergesTankShot>();
         Engine.PrecacheEntityAssets<SergesTankFragment>();
@@ -74,6 +77,7 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
         Control = new();
         shake = new();
         admitted = NativeSlot = 0;
+        arrival = null;
         dialogue = null;
         Array.Clear(parts);
         loading = fixedCamera = splitParity = false;
@@ -83,6 +87,16 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
         HitResponse = HitResponse.IGNORE;
         ContactDamage = 0;
     }
+
+    private bool ControlsArrival(Player player) => arrival != null && Engine.Boss == this &&
+        Engine.BossIntroducing && player.InputLocked && player == Engine.Player &&
+        player.Alive && !player.Dying && !player.NoClip && !player.IsCaptured && !player.Teleporting;
+
+    bool IPlayerControlSource.ControlsPlayer(Player player) => ControlsArrival(player);
+    PlayerControlFrame IPlayerControlSource.AdvancePlayerControl(Player player) =>
+        X2PlayerWaitAdapter.Advance(player, arrival!);
+    PlayerPoseOverlay? IPlayerPoseEffect.GetPlayerPose(Player player) =>
+        ControlsArrival(player) ? X2PlayerWaitAdapter.SelectPose(Engine, arrival!) : null;
 
     protected override void DoPhysics() { }
     protected override void OnPlayBossBattleOST() { }
@@ -203,8 +217,10 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
             Control.AdvanceHull(Engine.Camera.Left.Floor());
             if (phase == Phase.Waiting && Control.Phase == Phase.Approaching)
             {
+                // $03:D25A posts $1E after X's visit. Its first dispatch
+                // samples support, then gravity continues until landing.
+                arrival = new();
                 player.InputLocked = player.Invincible = true;
-                player.StopMoving();
             }
             if (signal < 3 && Control.Signal == 3)
             {
@@ -243,6 +259,7 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
         if (phase == Phase.Filling && Control.Phase == Phase.Cannons)
         {
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1B);
+            arrival = null;
             OnStartBattle();
         }
 

@@ -2210,6 +2210,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!HoldDoorLanding && resumeDoorIdle && !Engine.Paused)
         {
             resumeDoorIdle = false;
+            // A room may return control before the boss requests a second
+            // wait. Its new $1E must sample the current X2 support.
+            if (!CrossingBossDoor && !InputLocked && Physics is MegaManX2PhysicsProfile)
+                doorFloorReached = false;
             // An intervening room controller replaces the pending idle.
             // Grounded $1E keeps the restored VX without integrating it.
             if (waterIdlePending || sceneInputOwner?.Target is not { Alive: true, MarkedToRemove: false })
