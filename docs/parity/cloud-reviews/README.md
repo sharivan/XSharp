@@ -150,6 +150,9 @@ comparisons with the managed implementation.
   and [the compiled dispatcher](b195-doppler-objects.md).
   For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
   before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+- **B206, X2.** At the [two pipe openings](b206-sponge-pipe.md),
+  compare the half-pixel wind step with each foot test. The final
+  horizontal positions agree even where floor contact differs.
 - **B209–210, X2.** The [Wire Sponge cable](b209-b210-sponge-cable.md)
   stays continuous through 156 visible tips. Project the measured
   host link positions on the same objects to isolate the first gap.
@@ -167,6 +170,8 @@ comparisons with the managed implementation.
 - **B343, X1.** The [six defeat orders](b343-rangda-orders.md)
   separate a destroyed nose from one returning to its socket.
   Check the remaining eye and both walls before restarting the cycle.
+  From [checkpoint 3](b343-rangda-gate.md), preserve the global
+  draw between choosing the round count and issuing the first command.
 - **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
   distinguish the effect in the sub-screen from the water over it.
   Check the detached trunk on both sides of the defeat hold.
@@ -183,6 +188,10 @@ comparisons with the managed implementation.
 - **B362, X3.** The [Maoh entrance from checkpoint 2](b362-maoh-room.md)
   separates the door and the BG2 load. Watch both writes at visit
   487 before comparing the plane reset at 620 and fade at 653.
+  Follow [ten hand impacts and sixteen buster hits](b362-maoh-floor.md)
+  through the victory request at visit 4356.
+- **Blast Hornet, X3.** Check [the orbit and the tracker](x3-hornet-orbit.md)
+  with four bees out, then compare the distinct response to a full pool.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

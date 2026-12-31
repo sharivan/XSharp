@@ -45,6 +45,8 @@ STUDIES = (
      "Check row 5 at the upward crossing, then the map destination and both scroll bytes on reveal."),
     (("B195",), "Kaiser overlap", "b195-kaiser-occlusion.md",
      "Compare the final linked part with high BG2 where both planes are opaque."),
+    (("B206",), "Wire Sponge pipe", "b206-sponge-pipe.md",
+     "Check X at 1894 and 1978 with a half-pixel wind step before testing either foot."),
     (("B209", "B210"), "Wire Sponge cable", "b209-b210-sponge-cable.md",
      "Compare the two central rows during return and check the tip after the main slot retires."),
     (("B306",), "Armored Armadillo", "b306-armadillo-guard.md",
@@ -57,6 +59,8 @@ STUDIES = (
      "Check entrance masks, OBJ row 6 on arcs and the image 5 loop on defeat in both rooms."),
     (("B343",), "Rangda Bangda", "b343-rangda-orders.md",
      "Check if the nose survived before requesting the next wall opening. Compare both final burst phases."),
+    (("B343",), "Rangda entrance", "b343-rangda-gate.md",
+     "Record the global draw between the round count and the first eye selection after the gate."),
     (("B344", "B345"), "Sigma III defeats", "b344-sigma3-defeat.md",
      "Check the water layer on each screen and whether the detached trunk drew on the last ordinary visit."),
     (tuple(f"B{i}" for i in range(346, 351)), "D-Rex", "b347-drex-planes.md",
@@ -67,6 +71,8 @@ STUDIES = (
      "Check character bank 1 at the change to Zero and all 203 replacements before the first Mac actor."),
     (("B362",), "Maoh room", "b362-maoh-room.md",
      "Separate the door threshold from the BG2 reset, fade and the first two admitted hits."),
+    (("B362",), "Maoh floor and victory", "b362-maoh-floor.md",
+     "Check the eleventh write on impact, then the landing at 2110 and victory at 4356."),
 )
 
 

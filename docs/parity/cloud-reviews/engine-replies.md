@@ -6003,3 +6003,33 @@ scheduled CPU suite. Whole-scene parity remains open.
   values are 16, 32, 48, 64 and 480. Check the first complete cycle at
   289, 321, 353, 385 or 1,217 updates before the rider and hook
   comparison. This does not replace the [damage probe](b51-strike-laser.md).
+
+### December 31 · Gate timing, pipe edges and Maoh's floor
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` on the refreshed research
+branch. No additional question. These comparisons use the indicated
+source or compiled control and leave the field labels unchanged.
+
+* **[B343, X1](b343-rangda-gate.md)**. Check the count at 627 and
+  the command at 628 on the first approach. A global draw separates
+  them. With the same seed the single-call model changes the eye,
+  attack or repeats on five of six approaches. The lookup tables
+  agree. Confirm the incoming seed in the running room.
+* **[B206, X2](b206-sponge-pipe.md)**. At X=1894 above the upper
+  opening the ROM moves to 1893.5 and lands at Y=575. The compiled
+  player ends at the same X and Y=576 without support. Moving the
+  wind step before the player in the fixture removes 512 height
+  differences and 256 final support differences across 1,024 storm
+  controls for each setting of early player physics. Confirm the
+  reported opening and compare at the terrain call in the full room.
+* **[B362, X3](b362-maoh-floor.md)**. Ten impacts make 110 map
+  writes and admit 88 refreshes. Compare the left contact on visit
+  2110, the last of 16 hits at 2987 and the victory request at 4356.
+  The extra write reaches a shared definition in the test layout.
+  Its effect on the displayed room remains open.
+* **[Blast Hornet, X3](x3-hornet-orbit.md)**. Both isolated controls
+  wait at zero capacity until notified. A failed allocation with
+  capacity left preserves it and enters a delay. All 48 dispatch
+  cases and 2,048 flight updates agree on the measured fields.
+  A complete encounter still needs a playback comparison.
