@@ -58,7 +58,7 @@ def visit(p, t):
 def sigma_opening(p, *, body=BODY, links=LINKS):
     """Run until combat with resource workers and dialogue, starting at visit zero."""
     result = dict(states=[], jobs=[], request=[], cleared=[], links=[], wobble=[], gates=[],
-                  awards=[], refill=[], cues=[], releases=[], timer=[], palette=[], queues=[])
+                  awards=[], refill=[], cues=[], releases=[], timer=[], palette=[], queues=[], assembly=[])
     t = -1
 
     def step():
@@ -77,6 +77,9 @@ def sigma_opening(p, *, body=BODY, links=LINKS):
             result["timer"].append((t, p.byte(body + 57)))
         if 0x05998B in p.trace:
             result["gates"].append((t, p.byte(0x40)))
+        if 0x0599F5 in p.trace:
+            result["assembly"].append((t, p.byte(body + 2), p.byte(body + 17),
+                                       p.word(body + 5), p.word(body + 8)))
         if 0x059A37 in p.trace:
             result["links"] = [(i, p.word(i + 10), p.word(i + 62)) for i in links]
         if 0x02FCB1 in p.trace:
@@ -125,6 +128,27 @@ class X3SigmaOpeningTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
+
+    def test_a_lethal_cap_hit_on_either_side_rebuilds_the_same_kaiser_slot(self):
+        from test_x3_sigma_defeat import prepare_sigma, sigma_timeline
+
+        # Reuse WRAM across the two existing controlled runs. Supply only
+        # the starting side, facing and scheduler stacks of the opening.
+        initial = prepare_sigma(self.image, CAP)
+        for x, flags in ((2000, 0x29), (1840, 0x69)):
+            with self.subTest(x=x):
+                p = deepcopy(initial)
+                p.put(BODY + 5, x, 2)
+                p.put(BODY + 17, flags)
+                sigma_timeline(p)
+                self.assertEqual((p.byte(BODY + 10), p.word(BODY + 5), p.byte(BODY + 17)),
+                                 (KAISER, x, flags))
+                for slot in (0x10, 0x30, 0x60):
+                    p.put(0x36 + slot, p.word(0x068067 + slot // 8), 2)
+                result = sigma_opening(p)
+                self.assertEqual(result["assembly"], [(28, 6, 0x39, 1972, 2688)])
+                self.assertEqual((p.byte(BODY + 17), p.word(BODY + 5), p.word(BODY + 8)),
+                                 (0x39, 1972, 2688))
 
     def check_refill(self, p, result, start, row):
         expected = [(start + age, 2 - (age & 1),
