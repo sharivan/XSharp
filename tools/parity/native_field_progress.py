@@ -13,9 +13,11 @@ import native_field_index as base
 
 PRIOR = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
 INTERMEDIATE = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
-REVISION = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
-BLOB = "dde7a2ad9b3e95dfe8c06c3a1421dae7e4fc76c5"
-LATEST = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
+BEFORE_DASH = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
+REVISION = "654638a98a8a6a4031a8850a92b484a1a6c2c5a3"
+BLOB = "a883fec74ba834d1105a9465b88bd09eaf98e1c9"
+LATEST = ("P01", "P02")
+PRIOR_EDITS = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
           "B391", "B394", "B395", "B397", "B399")
 MOVED = tuple(f"B{i}" for i in (*range(346, 351), *range(355, 360)))
 REVISED = (*MOVED, "B388", "B399")
@@ -30,6 +32,16 @@ CASES = tuple(f"{family}{n:02d}" for family, size in (("P", 4), ("G", 9), ("A", 
 STUDIES = (
     (("P01",), "Neons dash", "p01-neons-air-dash.md",
      "Check the physical dash on 509 with all three shot parts retained. Advance the camera after the weapon scan."),
+    (("P01",), "Reploid landing", "p01-neons-reploid.md",
+     "Measure the old slot on 515. Landing changes the step, then the next visit prepares the jump."),
+    (("P01",), "Invisible satellite", "p01-neons-invisible-satellite.md",
+     "Keep the hidden weapon eligible on 530. The support belongs to the newer slot. Check trail expiry on 562."),
+    (("P01",), "Neons wall kicks", "p01-neons-wall.md",
+     "Check the fall on 561 with side contact still set. Compare the late terrain pass independently on all 74 calls."),
+    (("P02",), "Shoulder selection", "p02-frost-shoulders.md",
+     "At 733 take the active count exit. Charge 332, 220 and 218 before the phase index. Exclude held display 734."),
+    (("P02",), "Player clocks on 733", "p02-frost-residual.md",
+     "Split the remaining 8,054 clocks across five intervals. Avoid charging the palette, motion, animation or pose services twice."),
     (("B39", "B45"), "Mecha Arm grip", "b39-mecha-phase.md",
      "Align the five delays with the last link before the small-slot pass. Compare fall with release."),
     (("B52",), "Defeat flashes", "b52-x2-flashes.md",
@@ -54,6 +66,8 @@ STUDIES = (
      "Check row 5 at the upward crossing, then the map destination and both scroll bytes on reveal."),
     (("B195",), "Kaiser overlap", "b195-kaiser-occlusion.md",
      "Compare the final linked part with high BG2 where both planes are opaque."),
+    (("B195",), "Live Kaiser reveal", "b195-kaiser-display.md",
+     "Compare physical VRAM, page, OAM and color on four distinct displays. Align the first new combat list on 6399."),
     (("B195",), "Kaiser body and shield", "b195-kaiser-wall.md",
      "Compare release 187 with 188 and 208 with 209 before attributing a miss to the layer order."),
     (("B202", "B205"), "X2 rain and color passes", "b205-storm-cost.md",
@@ -68,6 +82,10 @@ STUDIES = (
      "Separate the claimed threat from the contact slot and check guard bit 0 before the radial response."),
     (("B306",), "Armadillo idle timer", "b306-armadillo-clock.md",
      "Watch the repeated request after the fan. Both gameplay delays agree while the pose duration differs."),
+    (("B306",), "Muzzle and wave order", "b306-armadillo-order.md",
+     "Check the damage event before boss update at 54 pixels. Compare first wave contact at 55 and 80 pixels."),
+    (("B306",), "Repeated reflection", "b306-armadillo-rebound.md",
+     "At 80 pixels check the first reflected shot again on the next visit. Compare fan origin before the release time."),
     (("B307",), "Factory chute", "b307-factory-chute.md",
      "Test the platform during descent, rebound and compression, then re-enter the source column."),
     (("B308",), "Factory press", "b308-factory-press.md",
@@ -88,6 +106,8 @@ STUDIES = (
      "Check if the nose survived before requesting the next wall opening. Compare both final burst phases."),
     (("B343",), "Rangda entrance", "b343-rangda-gate.md",
      "Record the global draw between the round count and the first eye selection after the gate."),
+    (("B343",), "Green eye timing", "b343-rangda-window.md",
+     "Use the first green command as zero. Test pellets at both boundaries and record the separate idle signal on 134."),
     (("B344", "B345"), "Sigma III defeats", "b344-sigma3-defeat.md",
      "Check the water layer on each screen and whether the detached trunk drew on the last ordinary visit."),
     (tuple(f"B{i}" for i in range(346, 351)), "D-Rex", "b347-drex-planes.md",
@@ -131,7 +151,7 @@ def check_revision(old_source, new_source):
         base.require("). " + label + ". " in new[k][1], "Review inline disposition")
 
 
-def check_latest(earlier, current):
+def check_latest(earlier, current, expected=LATEST):
     """A changed test description can have the very same label, ID and line."""
     a, b = (snapshot(text)["rows"] for text in (earlier, current))
     base.require(a == b and [r["id"] for r in a] == list(CASES), "Review label, ID or line movement")
@@ -143,7 +163,7 @@ def check_latest(earlier, current):
             left, right = (base.ROW.fullmatch(line.strip()) for line in (before[i], after[i]))
             base.require(left[2] == right[2], "Review a changed request")
             changes.append(row["id"])
-    base.require(tuple(changes) == LATEST, "Review the latest implementation edits")
+    base.require(tuple(changes) == expected, "Review the latest implementation edits")
 
 
 def from_git():
@@ -154,7 +174,9 @@ def from_git():
     old = subprocess.check_output(["git", "show", PRIOR + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
     middle = subprocess.check_output(["git", "show", INTERMEDIATE + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
     check_revision(old, middle)
-    check_latest(middle, current)
+    before_dash = subprocess.check_output(["git", "show", BEFORE_DASH + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
+    check_latest(middle, before_dash, PRIOR_EDITS)
+    check_latest(before_dash, current)
     return snapshot(current)
 
 
@@ -208,11 +230,20 @@ def render(data):
         ids = [k for k in differences if previous[k] == before and latest[k]["status"] == after]
         lines.append(f"- {before} → {after} ({len(ids)}) · " + ", ".join(map(link, ids)))
     intermediate = URL.replace(REVISION, INTERMEDIATE)
-    lines += ["", f"## Edits since {INTERMEDIATE[:9]}", "",
-              f"The [last register]({intermediate}) has the same 430 IDs, leading labels and line numbers. "
-              "Fifteen results changed. Keep the new controls when deciding whether another run is useful.", "",
-              "- " + link("P01") + " · Check the dash at 509 and the next Burner visits. The two Neons "
-              "approaches now include 1,712 arrival times.",
+    before_dash = URL.replace(REVISION, BEFORE_DASH)
+    lines += ["", f"## Edits since {BEFORE_DASH[:9]}", "",
+              f"The [previous register]({before_dash}) has the same 430 IDs, leading labels and line numbers. "
+              "Two implementation results moved forward.", "",
+              "- " + link("P01") + " · The air dash and the returning shield bring the Neons checks to "
+              "1,760 arrival times. Compare the surviving Reploid on display 515 and later Burner visits. "
+              "The [dash exception](p01-neons-air-dash.md) describes the earlier planner at `8a7af9301`.",
+              "- " + link("P02") + " · Separating the player prepass from three terrain reads across 5,482 "
+              "inputs accounts for 20,713,808 clocks. At 733 the gap fell from 12,622 to 8,824 clocks. "
+              "Start with shoulder selection at `04:804B`.", "",
+              f"## Earlier edits from {INTERMEDIATE[:9]} to {BEFORE_DASH[:9]}", "",
+              f"Fifteen results changed since the [intermediate register]({intermediate}). "
+              "The IDs, leading labels and line numbers stayed the same.", "",
+              "- " + link("P01") + " · The two Neons approaches reached 1,712 arrival times at that checkpoint.",
               "- " + link("P03") + " and " + link("P04") + " · Six Penguin transfer controls now use the "
               "current dispatcher. Separate these from the snow routes and the Catfish wall kick checks.",
               "- " + link("B348") + " and " + link("B349") + " · The D-Rex head and jaw flash a visit apart. "

@@ -318,15 +318,32 @@ class X3Bank07Tests(unittest.TestCase):
         parameters = [138, 138, 128, 138, 156, 156, 186, 186] + [128] * 9 + [0, 0, 186, 186, 128, 128, 128]
         counts = {0: 4, 128: 4, 138: 8, 156: 14, 186: 6}
         actors = [19] * 8 + [18] * 9 + [26, 26, 19, 26, 19, 26, 26]
+        # Effective reads in the CPU runner only. The oracle also inspects
+        # memory outside the runner and must not contribute to this set.
+        reads = {0x07B9FC: (0, 16), 0x07BA01: (2, 16), 0x07BA06: (4, 16),
+                 0x07BAD4: (6, 16), 0x07BADD: (8, 16), 0x07BAED: (10, 8),
+                 0x07BA16: (11, 8), 0x07BA7D: (12, 16), 0x07BA0B: (14, 16)}
         for row, (parameter, actor) in enumerate(zip(parameters, actors)):
             p = self.probe(d=0x0D18)
             p.put(p.d, 1)
             p.put(p.d + 10, actor)
             p.put(p.d + 11, row)
+            addr = 0x06BE51 + row * 16
+            data, fields = p._data, set()
+
+            def inspect(name, mode, arg, pc):
+                if pc in reads:
+                    offset, width = reads[pc]
+                    operation = "ADC" if offset in (6, 8) else "LDA"
+                    self.assertEqual((name, mode, p.m, p.ix, p.db), (operation, "wx", width, 16, 6))
+                    self.assertEqual((p.x, p._effective(mode, arg)), (addr & 65535, addr + offset))
+                    fields.update(range(offset, offset + width // 8))
+                return data(name, mode, arg, pc)
+
+            p._data = inspect
             p.run(0x07B9C5)
             self.assertEqual((p.byte(p.d + 1), p.byte(p.d + 56)), (2, parameter))
             origin = (p.word(p.d + 5), p.word(p.d + 8))
-            addr = 0x06BE51 + row * 16
             mask = p.word(addr + 12)
             commands, patches = [], []
             hooks = {0x018000: lambda q: commands.append((q.trace[-1], q.a & 255, q.word(0), q.word(2))),
@@ -356,6 +373,8 @@ class X3Bank07Tests(unittest.TestCase):
             expected = (p.byte(addr + 10), (origin[0] + p.word(addr + 6)) & 65535,
                         (origin[1] + p.word(addr + 8)) & 65535)
             self.assertEqual(patches, [expected] if row != 16 else [])
+            skipped = set(range(6, 11)) if row == 16 else set()
+            self.assertEqual(fields, set(range(16)) - skipped)
             self.assertEqual((p.word(p.d), p.m, p.ix, p.db), (0, 8, 16, 6))
             self.assertNotIn(0x04BE35, p.trace)
             self.assertEqual(len(commands), counts[parameter])

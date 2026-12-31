@@ -25,7 +25,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`00:8000`](../native-code/x3/x3-boot-scheduler.md) | `000000` | Reset, hardware setup stream and the first task switch | 10 | 278/281 | 17/18 | [3](../native-code/x3/x3-boot-scheduler.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-actor-meta-capsule.md) | `000036` | Meta Capsule launch, owner loss and late floor detachment | 0 | 523/1.352 | 61/146 | [3](../native-code/x3/x3-actor-meta-capsule.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-additional-checkpoints-14.md) | `000036` | Doppler II alternate checkpoint selection and reload | 0 | 386/483 | 19/40 | [4](../native-code/x3/x3-additional-checkpoints-14.md#open-questions) |
-| [`00:8036`](../native-code/x3/x3-blast-hornet.md) | `000036` | Blast Hornet targeting, return and swarm selection | 0 | 562/741 | 36/64 | [4](../native-code/x3/x3-blast-hornet.md#open-questions) |
+| [`00:8036`](../native-code/x3/x3-blast-hornet.md) | `000036` | Blast Hornet targeting, return and swarm selection | 12 | 573/741 | 41/64 | [4](../native-code/x3/x3-blast-hornet.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-event-03.md) | `000036` | Blizzard Buffalo snowfall and turbine shutdown | 0 | 296/625 | 19/50 | [4](../native-code/x3/x3-event-03.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-pool-f527-2f.md) | `000036` | Press Disposer water effects and the projectile owner link | 0 | 341/519 | 23/42 | [3](../native-code/x3/x3-pool-f527-2f.md#open-questions) |
 | [`00:8036`](../native-code/x3/x3-service-00872f.md) | `000036` | X3 VRAM request queue and bank boundary handling | 1 | 98/115 | 7/9 | [3](../native-code/x3/x3-service-00872f.md#open-questions) |
@@ -426,7 +426,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`08:8311`](../native-code/x3/x3-service-7e2388.md) | `040311` | One-shot VRAM transfer following the paired Cx4 record consumer | 1 | 23/23 | 1/1 | [3](../native-code/x3/x3-service-7e2388.md#open-questions) |
 | [`08:84C0`](../native-code/x3/x3-shared-0884e4.md) | `0404C0` | Odd opening IRQ, two channel-zero requests and scroll publication | 4 | 110/111 | 4/6 | [3](../native-code/x3/x3-shared-0884e4.md#open-questions) |
 | [`08:9303`](../native-code/x3/x3-shared-03b23b.md) | `041303` | Stage $0B room $5B, Zero's intervention and the saber grant | 35 | 393/402 | 30/39 | [7](../native-code/x3/x3-shared-03b23b.md#open-questions) |
-| [`08:A0D7`](../native-code/x3/x3-shared-08a55f.md) | `0420D7` | Blast Hornet bee orbit, marker-gated release and missing tracker handoff | 7 | 182/188 | 11/15 | [3](../native-code/x3/x3-shared-08a55f.md#open-questions) |
+| [`08:A0D7`](../native-code/x3/x3-shared-08a55f.md) | `0420D7` | Blast Hornet bee orbit, marker-gated release and missing tracker handoff | 7 | 182/188 | 12/15 | [3](../native-code/x3/x3-shared-08a55f.md#open-questions) |
 | [`08:A112`](../native-code/x3/x3-shared-08a2fa.md) | `042112` | Blast Hornet tracker display clock, target lock and expiry | 14 | 132/132 | 9/9 | [6](../native-code/x3/x3-shared-08a2fa.md#open-questions) |
 | [`08:A71F`](../native-code/x3/x3-shared-04dbc6.md) | `04271F` | Anchored Gravity Beetle field and the player Y displacement | 2 | 64/66 | 11/11 | [2](../native-code/x3/x3-shared-04dbc6.md#open-questions) |
 | [`08:B7B1`](../native-code/x3/x3-shared-08bc25.md) | `0437B1` | Mac attack choices and the last shot that extends his defeat | 10 | 77/77 | 7/7 | [4](../native-code/x3/x3-shared-08bc25.md#open-questions) |
@@ -667,7 +667,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`80:F71F`](../native-code/x3/x3-event-02.md) | `00771F` | Unplaced three-cell gate and checkpoint changes | 0 | — | — | [4](../native-code/x3/x3-event-02.md#open-questions) |
 | [`80:F72E`](../native-code/x3/x3-event-05.md) | `00772E` | Gravity Beetle BG2 transfers and alternating scroll | 0 | 102/188 | 5/11 | [4](../native-code/x3/x3-event-05.md#open-questions) |
 | [`80:F733`](../native-code/x3/x3-event-06.md) | `007733` | Unplaced BG3 scroll bands | 0 | — | — | [5](../native-code/x3/x3-event-06.md#open-questions) |
-| [`80:F748`](../native-code/x3/x3-event-0c.md) | `007748` | Terrain group admission, receiver rows and delayed retirement | 8 | 251/256 | 15/25 | [8](../native-code/x3/x3-event-0c.md#open-questions) |
+| [`80:F748`](../native-code/x3/x3-event-0c.md) | `007748` | Terrain group admission, receiver rows and delayed retirement | 17 | 251/256 | 15/25 | [8](../native-code/x3/x3-event-0c.md#open-questions) |
 | [`80:F757`](../native-code/x3/x3-event-0f.md) | `007757` | Intro fade, transfer waits and background tracking | 0 | — | — | [4](../native-code/x3/x3-event-0f.md#open-questions) |
 | [`80:F761`](../native-code/x3/x3-event-13.md) | `007761` | Neon Tiger flag and one-shot camera limit request | 0 | 19/46 | 3/7 | [3](../native-code/x3/x3-event-13.md#open-questions) |
 | [`80:F7F9`](../native-code/x3/x3-pool-f7a8-01.md) | `0077F9` | Semi-charged shot anchor, flight and two response paths | 0 | 359/391 | 22/34 | [2](../native-code/x3/x3-pool-f7a8-01.md#open-questions) |

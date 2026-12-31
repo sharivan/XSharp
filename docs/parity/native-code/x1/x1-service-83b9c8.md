@@ -1,6 +1,6 @@
 # X1 — Armored Armadillo animation requests and marker timing
 
-The X1 USA boss helper translates a request byte, not a final script number. Request $0B always selects assembly $63 and script zero. Other requests index $86:C95D, adding $0B after armor loss, then use assembly $62. The low word and bank of the script directory come from a three-byte entry at $AF:A000 + 3 * assembly. Each selector indexes a word relative to that directory. The rebound and health-fill transitions call the script loader directly with $02 and $15. They bypass the request map. Two projectile variants also initialize scripts directly and advance once during initialization. Marker ages below count calls to the animation advance routine, not video frames.
+The X1 USA boss helper translates a request byte, not a final script number. Request $0B always selects assembly $63 and script zero. Other requests index $86:C95D, adding $0B after armor loss, then use assembly $62. The low word and bank of the script directory come from a three-byte entry at $AF:A000 + 3 * assembly. Each selector indexes a word relative to that directory. The rebound and health-fill transitions call the script loader directly with $02 and $15. They bypass the request map. Two projectile variants also initialize scripts directly and advance once during initialization. Marker ages below count calls to the animation advance routine, not video frames. The two maps occupy 19 bytes. The body uses one of eleven selectors with armor or eight after armor loss. A separate ball request bypasses both maps in every tested configuration.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -47,6 +47,15 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `83:B9F1` | `07 8F 84` | encoded | `84:8F07` | `83:B9F0` | Shared initialization with ball selector zero. |
 | `AF:A126` | `B8 CC` | `AF` | `AF:CCB8` | `84:8F1C` | Assembly $62. Read the low word here and the bank at $AF:A128 through $84:8F24. The directory contains 23 relative words. |
 | `AF:A129` | `13 CE` | `AF` | `AF:CE13` | `84:8F1C` | Assembly $63. Read the low word here and the bank at $AF:A12B through $84:8F24. The directory contains seven relative words. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:C95D` | `03495D` | `83:B9D7` | 19 | 1 | 1 | 19 | Assembly $62 request map in bank $86. X is the low request byte for the first eleven entries, or request plus eleven for the eight reviewed exposed entries. Request $0B bypasses this load. |
+| `AF:A126` | `17A126` | `84:8F1C`, `84:8F24` | 2 | 3 | 2 + 1 | 6 | Operand `AF:A000`, first byte index 294. Three-byte pointers for assemblies $62 and $63. The word and bank loads share X = 3 times the assembly number. They select $AF:CCB8 and $AF:CE13 before the relative selector word is read. |
 
 ## Annotated 65C816 instructions
 
@@ -697,10 +706,11 @@ End the shot path before the adjacent body request helper.
 - `XSharp.Tests/X1ArmadilloAtlasTests.cs`
 - `docs/parity/native-code/x1/x1-armored-armadillo.md`
 - `docs/parity/native-code/x1/x1-boss-door.md`
+- `tools/parity/test_x1_armadillo_requests.py`
 
 ## Open questions
 
 - The 19-byte request map contains only eight exposed entries. There is no bounds check. Do not infer exposed mappings for requests $08 through $0A. Shock is selected with armor intact, guard acquisition tests armor and the guarded counter requires a prior reflection.
 - The original rebound handler stops advancing the script once +$03 is nonzero. Armadillo.cs can still call animation.Advance while the previous state is Rebound. How long selector $02 can remain active before landing, and whether any visible divergence occurs, require a live trace.
-- The original loader reinitializes a record on every request. Armadillo.cs generally restarts only when the selector or ball mode changes, or on exit from Delay. Repeated idle requests can therefore differ in internal timers even when the pose stays constant. No emulation, rendering or managed test run was performed.
+- A second request for idle script $07 reloads the entry at $AF:CD3C and resets its countdown to 20, even when eight visits remained. The host usually restarts only on selector, mode or exit from Delay. Compare a repeated idle request under the same conditions in a running scene. The direct request controls cover all 19 entries and both ball paths, including an explicit nonzero armor flag and both status widths. They do not prove reachability from each combat phase.
 - Only the directory lookup portion of the shared loader is included here to associate its indexed loads with these two verified long pointers. Script progression uses the existing X1 shared animation review. This is not a transfer or display-timing analysis.

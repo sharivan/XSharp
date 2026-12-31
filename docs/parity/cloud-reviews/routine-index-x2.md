@@ -258,7 +258,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`01:C475`](../native-code/x2/x2-shared-01c918.md) | `00C475` | Pararoid body reacquires its own hitbox and saved HP on action $0E | 2 | 24/24 | n/a | [3](../native-code/x2/x2-shared-01c918.md#open-questions) |
 | [`01:C48F`](../native-code/x2/x2-shared-01c48f.md) | `00C48F` | Detached Pararoid script selection, jump launch and wait | 10 | 108/108 | 5/5 | [4](../native-code/x2/x2-shared-01c48f.md#open-questions) |
 | [`01:C55B`](../native-code/x2/x2-shared-01c55b.md) | `00C55B` | Pararoid exit flight, two range checks and retry timing | 6 | 90/90 | 7/7 | [3](../native-code/x2/x2-shared-01c55b.md#open-questions) |
-| [`01:C5F2`](../native-code/x2/x2-shared-01c9d9.md) | `00C5F2` | Pararoid S-38 exit debris and the descent delay draw | 3 | 66/66 | 2/2 | [2](../native-code/x2/x2-shared-01c9d9.md#open-questions) |
+| [`01:C5F2`](../native-code/x2/x2-shared-01c9d9.md) | `00C5F2` | Pararoid S-38 exit debris and the descent delay draw | 7 | 66/66 | 2/2 | [2](../native-code/x2/x2-shared-01c9d9.md#open-questions) |
 | [`01:C666`](../native-code/x2/x2-shared-01c666.md) | `00C666` | Pararoid S-38 chassis attachment and delayed pose selection | 10 | 79/79 | 3/3 | [3](../native-code/x2/x2-shared-01c666.md#open-questions) |
 | [`01:C666`](../native-code/x2/x2-shared-01c6d9.md) | `00C666` | Pararoid S-38 one-update reflection during dismantling and the free-body hit | 14 | 86/86 | 6/6 | [5](../native-code/x2/x2-shared-01c6d9.md#open-questions) |
 | [`01:C823`](../native-code/x2/x2-shared-01c8b7.md) | `00C823` | Pararoid S-38 pulse gates, transformation, flight and off-center landing | 7 | 94/94 | 6/6 | [4](../native-code/x2/x2-shared-01c8b7.md#open-questions) |
@@ -405,7 +405,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`07:82C3`](../native-code/x2/x2-shared-0782c3.md) | `0382C3` | Patterned VRAM rows and the 2848-word zero tail | 3 | 33/33 | 4/4 | [3](../native-code/x2/x2-shared-0782c3.md#open-questions) |
 | [`07:859C`](../native-code/x2/x2-terrain-slopes.md) | `03859C` | X2 floor sampling, twelve ramp profiles and material-driven horizontal motion | 1 | 528/535 | 51/56 | [4](../native-code/x2/x2-terrain-slopes.md#open-questions) |
 | [`07:8CF9`](../native-code/x2/x2-shared-078cf9.md) | `038CF9` | Mecha Arm claw weapon results, reflection and published X | 2 | 11/11 | 1/1 | [5](../native-code/x2/x2-shared-078cf9.md#open-questions) |
-| [`07:8E68`](../native-code/x2/x2-shared-078e68.md) | `038E68` | Mecha Arm claw steering, shared angular commands and pose timing | 0 | 630/671 | 42/64 | [6](../native-code/x2/x2-shared-078e68.md#open-questions) |
+| [`07:8E68`](../native-code/x2/x2-shared-078e68.md) | `038E68` | Mecha Arm claw steering, shared angular commands and pose timing | 16 | 634/671 | 44/64 | [6](../native-code/x2/x2-shared-078e68.md#open-questions) |
 | [`07:935D`](../native-code/x2/x2-shared-07a3c4.md) | `03935D` | CF-0 defeat pulses override one row of the palette mirror | 1 | 77/77 | 6/6 | [3](../native-code/x2/x2-shared-07a3c4.md#open-questions) |
 | [`07:93EA`](../native-code/x2/x2-shared-08c7b1.md) | `0393EA` | B109. CF-0 role assembly under actor and small-slot pressure | 44 | 286/286 | 12/13 | [4](../native-code/x2/x2-shared-08c7b1.md#open-questions) |
 | [`07:989D`](../native-code/x2/x2-stage-route.md) | `03989D` | Stage Select return, confirmation and replay routing | 0 | 113/448 | 10/26 | [4](../native-code/x2/x2-stage-route.md#open-questions) |

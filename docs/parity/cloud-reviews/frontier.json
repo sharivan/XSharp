@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 194685,
-        "otherDocumented": 1293507,
+        "otherDocumented": 1293526,
         "localOnly": 1147,
-        "unaccounted": 83525
+        "unaccounted": 83506
       },
       "banks": [
         {
@@ -139,9 +139,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 25090,
+          "otherDocumented": 25109,
           "localOnly": 293,
-          "unaccounted": 7311,
+          "unaccounted": 7292,
           "unaccountedFileRanges": [
             "03007B..030132",
             "03087C..0308AF",
@@ -246,7 +246,7 @@
             "03490D..034912",
             "034917..034949",
             "03494F..034953",
-            "034959..03496F",
+            "034959..03495C",
             "034A43..034A43",
             "034A51..034A56",
             "034A5B..034A5B",
@@ -1396,7 +1396,7 @@
       "possibleSuccessors": [],
       "gapSurvey": {
         "uniformBytes": 70473,
-        "remainingBytes": 13052,
+        "remainingBytes": 13033,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -2599,12 +2599,6 @@
             "fileOffset": "0CECC0",
             "highMirror": "99:ECC0",
             "size": 24,
-            "targets": []
-          },
-          {
-            "fileOffset": "034959",
-            "highMirror": "86:C959",
-            "size": 23,
             "targets": []
           },
           {
@@ -4596,6 +4590,12 @@
           {
             "fileOffset": "0346FD",
             "highMirror": "86:C6FD",
+            "size": 4,
+            "targets": []
+          },
+          {
+            "fileOffset": "034959",
+            "highMirror": "86:C959",
             "size": 4,
             "targets": []
           },
@@ -6906,9 +6906,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 232445,
-        "otherDocumented": 1250758,
+        "otherDocumented": 1251070,
         "localOnly": 4025,
-        "unaccounted": 85636
+        "unaccounted": 85324
       },
       "banks": [
         {
@@ -7072,9 +7072,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 20762,
+          "otherDocumented": 21074,
           "localOnly": 1025,
-          "unaccounted": 10969,
+          "unaccounted": 10657,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -7163,7 +7163,6 @@
             "033B39..033B3C",
             "033B3F..033B40",
             "033B43..033B58",
-            "034069..0340E8",
             "0340ED..0341B6",
             "0342C3..0342CD",
             "0342D3..0342D7",
@@ -7174,7 +7173,14 @@
             "0343C9..0343CE",
             "034401..034406",
             "03441B..03442E",
-            "034437..034476",
+            "03443E..03443E",
+            "034446..034446",
+            "03444E..03444E",
+            "034456..034456",
+            "03445E..03445E",
+            "034466..034466",
+            "03446E..03446E",
+            "034476..034476",
             "034487..03449A",
             "0344A5..0344DA",
             "0344E7..034524",
@@ -7324,7 +7330,7 @@
             "0366AE..0366C3",
             "0366EE..036734",
             "036745..03674F",
-            "036755..0367EE",
+            "0367D5..0367EE",
             "0367F3..036806",
             "03681B..03682A",
             "03683B..03683E",
@@ -8194,7 +8200,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 20099,
+        "remainingBytes": 19787,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -9027,12 +9033,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036755",
-            "highMirror": "86:E755",
-            "size": 154,
-            "targets": []
-          },
-          {
             "fileOffset": "0354F9",
             "highMirror": "86:D4F9",
             "size": 146,
@@ -9077,12 +9077,6 @@
           {
             "fileOffset": "02EA98",
             "highMirror": "85:EA98",
-            "size": 128,
-            "targets": []
-          },
-          {
-            "fileOffset": "034069",
-            "highMirror": "86:C069",
             "size": 128,
             "targets": []
           },
@@ -9277,12 +9271,6 @@
           {
             "fileOffset": "0332F2",
             "highMirror": "86:B2F2",
-            "size": 64,
-            "targets": []
-          },
-          {
-            "fileOffset": "034437",
-            "highMirror": "86:C437",
             "size": 64,
             "targets": []
           },
@@ -9752,6 +9740,12 @@
             "fileOffset": "035EFC",
             "highMirror": "86:DEFC",
             "size": 27,
+            "targets": []
+          },
+          {
+            "fileOffset": "0367D5",
+            "highMirror": "86:E7D5",
+            "size": 26,
             "targets": []
           },
           {
@@ -12293,6 +12287,54 @@
             "targets": []
           },
           {
+            "fileOffset": "03443E",
+            "highMirror": "86:C43E",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "034446",
+            "highMirror": "86:C446",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "03444E",
+            "highMirror": "86:C44E",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "034456",
+            "highMirror": "86:C456",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "03445E",
+            "highMirror": "86:C45E",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "034466",
+            "highMirror": "86:C466",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "03446E",
+            "highMirror": "86:C46E",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "034476",
+            "highMirror": "86:C476",
+            "size": 1,
+            "targets": []
+          },
+          {
             "fileOffset": "034532",
             "highMirror": "86:C532",
             "size": 1,
@@ -13207,9 +13249,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 233250,
-        "otherDocumented": 1708260,
+        "otherDocumented": 1708991,
         "localOnly": 993,
-        "unaccounted": 154649
+        "unaccounted": 153918
       },
       "banks": [
         {
@@ -13444,9 +13486,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 20439,
+          "otherDocumented": 21170,
           "localOnly": 424,
-          "unaccounted": 11893,
+          "unaccounted": 11162,
           "unaccountedFileRanges": [
             "030087..03017F",
             "030807..03083A",
@@ -13512,8 +13554,8 @@
             "033CD7..033CDC",
             "033CE1..033CE6",
             "033CF7..033E08",
-            "033E51..033F60",
-            "033F81..03408A",
+            "033F57..033F5B",
+            "033FD1..03408A",
             "03408F..0340A8",
             "0340AD..034116",
             "03412D..0341E5",
@@ -13630,7 +13672,7 @@
             "036A7D..036AA4",
             "036ACB..036AD0",
             "036AD5..036ADA",
-            "036ADF..036C64",
+            "036ADF..036AE4",
             "036C69..036CAA",
             "036CC7..036CCE",
             "036CDB..036D47",
@@ -14923,7 +14965,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122987,
-        "remainingBytes": 31662,
+        "remainingBytes": 30931,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -15950,12 +15992,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036ADF",
-            "highMirror": "86:EADF",
-            "size": 390,
-            "targets": []
-          },
-          {
             "fileOffset": "0324A6",
             "highMirror": "86:A4A6",
             "size": 371,
@@ -15985,18 +16021,6 @@
             "fileOffset": "035305",
             "highMirror": "86:D305",
             "size": 274,
-            "targets": []
-          },
-          {
-            "fileOffset": "033E51",
-            "highMirror": "86:BE51",
-            "size": 272,
-            "targets": []
-          },
-          {
-            "fileOffset": "033F81",
-            "highMirror": "86:BF81",
-            "size": 266,
             "targets": []
           },
           {
@@ -16075,6 +16099,12 @@
             "fileOffset": "1C9166",
             "highMirror": "B9:9166",
             "size": 191,
+            "targets": []
+          },
+          {
+            "fileOffset": "033FD1",
+            "highMirror": "86:BFD1",
+            "size": 186,
             "targets": []
           },
           {
@@ -19220,6 +19250,12 @@
             "targets": []
           },
           {
+            "fileOffset": "036ADF",
+            "highMirror": "86:EADF",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "036D95",
             "highMirror": "86:ED95",
             "size": 6,
@@ -19420,6 +19456,12 @@
           {
             "fileOffset": "0334AE",
             "highMirror": "86:B4AE",
+            "size": 5,
+            "targets": []
+          },
+          {
+            "fileOffset": "033F57",
+            "highMirror": "86:BF57",
             "size": 5,
             "targets": []
           },
@@ -21528,7 +21570,7 @@
       }
     }
   },
-  "probeTests": 3270,
+  "probeTests": 3276,
   "followUps": [
     {
       "game": "X2",
@@ -315997,6 +316039,1133 @@
       "missing": [],
       "exits": [
         "RTS 07:DE9F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8EF1",
+      "source": "07:8EF1",
+      "fileOffset": "038EF1",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 42,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8F01",
+      "source": "07:8F01",
+      "fileOffset": "038F01",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8F0B",
+      "source": "07:8F0B",
+      "fileOffset": "038F0B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8F17",
+      "source": "07:8F17",
+      "fileOffset": "038F17",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8F1B",
+      "source": "07:8F1B",
+      "fileOffset": "038F1B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8F25",
+      "source": "07:8F25",
+      "fileOffset": "038F25",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8F31",
+      "source": "07:8F31",
+      "fileOffset": "038F31",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:8F36",
+      "source": "07:8F36",
+      "fileOffset": "038F36",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_claw_reads_every_signed_pair_and_preserves_caller_flags"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 07:8F37"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E7CF",
+      "source": "01:E7CF",
+      "fileOffset": "00E7CF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E7DF",
+      "source": "01:E7DF",
+      "fileOffset": "00E7DF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E7E9",
+      "source": "01:E7E9",
+      "fileOffset": "00E7E9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E7F5",
+      "source": "01:E7F5",
+      "fileOffset": "00E7F5",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E7F9",
+      "source": "01:E7F9",
+      "fileOffset": "00E7F9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E803",
+      "source": "01:E803",
+      "fileOffset": "00E803",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E80E",
+      "source": "01:E80E",
+      "fileOffset": "00E80E",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:E810",
+      "source": "01:E810",
+      "fileOffset": "00E810",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-078e68",
+      "group": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+      "title": "Mecha Arm claw steering, shared angular commands and pose timing",
+      "tests": [
+        "test_x2_mecha_angles.MechaOffsets.test_links_use_their_own_radius_without_twelve_extra_pixels"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:E811"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:C9F4",
+      "source": "01:C9F4",
+      "fileOffset": "00C9F4",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-01c9d9",
+      "group": "X2 Pararoid S-38 signed vector columns and attribute read before departure",
+      "title": "Pararoid S-38 exit debris and the descent delay draw",
+      "tests": [
+        "test_x2_bank01_actors.X2Bank01Actors.test_c5ff_three_exit_debris_attempts_precede_motion_and_delay_draw"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTS 01:CA39"
+      ],
+      "calls": [
+        "JSL 08:CB42"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:C9FA",
+      "source": "01:C9FA",
+      "fileOffset": "00C9FA",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-01c9d9",
+      "group": "X2 Pararoid S-38 signed vector columns and attribute read before departure",
+      "title": "Pararoid S-38 exit debris and the descent delay draw",
+      "tests": [
+        "test_x2_bank01_actors.X2Bank01Actors.test_c5ff_three_exit_debris_attempts_precede_motion_and_delay_draw"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 01:CA39"
+      ],
+      "calls": [
+        "JSL 08:CB42"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CA03",
+      "source": "01:CA03",
+      "fileOffset": "00CA03",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-01c9d9",
+      "group": "X2 Pararoid S-38 signed vector columns and attribute read before departure",
+      "title": "Pararoid S-38 exit debris and the descent delay draw",
+      "tests": [
+        "test_x2_bank01_actors.X2Bank01Actors.test_c5ff_three_exit_debris_attempts_precede_motion_and_delay_draw"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 01:CA39"
+      ],
+      "calls": [
+        "JSL 08:CB42"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CA17",
+      "source": "01:CA17",
+      "fileOffset": "00CA17",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-01c9d9",
+      "group": "X2 Pararoid S-38 signed vector columns and attribute read before departure",
+      "title": "Pararoid S-38 exit debris and the descent delay draw",
+      "tests": [
+        "test_x2_bank01_actors.X2Bank01Actors.test_c5ff_three_exit_debris_attempts_precede_motion_and_delay_draw"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 01:CA39"
+      ],
+      "calls": [
+        "JSL 08:CB42"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "39:A160",
+      "source": "39:A160",
+      "fileOffset": "1CA160",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 31,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A16F",
+      "source": "39:A16F",
+      "fileOffset": "1CA16F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A173",
+      "source": "39:A173",
+      "fileOffset": "1CA173",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A17C",
+      "source": "39:A17C",
+      "fileOffset": "1CA17C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A186",
+      "source": "39:A186",
+      "fileOffset": "1CA186",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A18E",
+      "source": "39:A18E",
+      "fileOffset": "1CA18E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A198",
+      "source": "39:A198",
+      "fileOffset": "1CA198",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A19C",
+      "source": "39:A19C",
+      "fileOffset": "1CA19C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_every_input_phase_wraps_and_preserves_both_fractions"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1A0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "39:A099",
+      "source": "39:A099",
+      "fileOffset": "1CA099",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_dispatch_keeps_zero_and_finished_counts_distinct"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 39:A0A8",
+        "RTS 39:A0B3"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSR 39:A1A1"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "39:A0A1",
+      "source": "39:A0A1",
+      "fileOffset": "1CA0A1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_dispatch_keeps_zero_and_finished_counts_distinct"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 39:A0A8"
+      ],
+      "calls": [
+        "JSR 39:A1A1"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "39:A0A9",
+      "source": "39:A0A9",
+      "fileOffset": "1CA0A9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_dispatch_keeps_zero_and_finished_counts_distinct"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 39:A0B3"
+      ],
+      "calls": [
+        "JSL 04:B967"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "39:A1B1",
+      "source": "39:A1B1",
+      "fileOffset": "1CA1B1",
+      "m": 8,
+      "x": 16,
+      "review": "x3-blast-hornet",
+      "group": "X3 Blast Hornet path sample, bee admission and notification wait",
+      "title": "Blast Hornet targeting, return and swarm selection",
+      "tests": [
+        "test_x3_hornet_orbit.HornetOrbit.test_dispatch_keeps_zero_and_finished_counts_distinct"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 39:A1D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "07:B9FC",
+      "source": "07:B9FC",
+      "fileOffset": "03B9FC",
+      "m": 16,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTL 07:BA1E"
+      ],
+      "calls": [
+        "JSR 07:BAC5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BA01",
+      "source": "07:BA01",
+      "fileOffset": "03BA01",
+      "m": 16,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTL 07:BA1E"
+      ],
+      "calls": [
+        "JSR 07:BAC5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BA06",
+      "source": "07:BA06",
+      "fileOffset": "03BA06",
+      "m": 16,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 07:BA1E"
+      ],
+      "calls": [
+        "JSR 07:BAC5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BAD4",
+      "source": "07:BAD4",
+      "fileOffset": "03BAD4",
+      "m": 16,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 07:BAF6"
+      ],
+      "calls": [
+        "JSL 02:C411"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BADD",
+      "source": "07:BADD",
+      "fileOffset": "03BADD",
+      "m": 16,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 07:BAF6"
+      ],
+      "calls": [
+        "JSL 02:C411"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BAED",
+      "source": "07:BAED",
+      "fileOffset": "03BAED",
+      "m": 8,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 07:BAF6"
+      ],
+      "calls": [
+        "JSL 02:C411"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BA16",
+      "source": "07:BA16",
+      "fileOffset": "03BA16",
+      "m": 8,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 07:BA1E"
+      ],
+      "calls": [
+        "JSR 07:BAC5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BA7D",
+      "source": "07:BA7D",
+      "fileOffset": "03BA7D",
+      "m": 16,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTL 07:BA98"
+      ],
+      "calls": [
+        "JSL 04:D5A2",
+        "JSR 07:BAAA"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:BA0B",
+      "source": "07:BA0B",
+      "fileOffset": "03BA0B",
+      "m": 16,
+      "x": 16,
+      "review": "x3-event-0c",
+      "group": "X3 terrain rows with both boxes and conditional foreground patch",
+      "title": "Terrain group admission, receiver rows and delayed retirement",
+      "tests": [
+        "test_x3_bank07.X3Bank07Tests.test_latched_terrain_reapplies_patch_after_retained_count_without_burst",
+        "test_x3_bank07.X3Bank07Tests.test_terrain_all_receiver_lists_latch_delay_and_full_pool_requests"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTL 07:BA1E"
+      ],
+      "calls": [
+        "JSR 07:BAC5"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9C8",
+      "source": "83:B9C8",
+      "fileOffset": "01B9C8",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9E9",
+        "RTS 83:B9FD"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9CD",
+      "source": "83:B9CD",
+      "fileOffset": "01B9CD",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9E9",
+        "RTS 83:B9FD"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9D4",
+      "source": "83:B9D4",
+      "fileOffset": "01B9D4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9E9"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9D7",
+      "source": "83:B9D7",
+      "fileOffset": "01B9D7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9E9"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9DE",
+      "source": "83:B9DE",
+      "fileOffset": "01B9DE",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9E9"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9E9",
+      "source": "83:B9E9",
+      "fileOffset": "01B9E9",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9E9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9EA",
+      "source": "83:B9EA",
+      "fileOffset": "01B9EA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9FD"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9F0",
+      "source": "83:B9F0",
+      "fileOffset": "01B9F0",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9FD"
+      ],
+      "calls": [
+        "JSL 84:8F07"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:B9FD",
+      "source": "83:B9FD",
+      "fileOffset": "01B9FD",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 83:B9FD"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:8F1C",
+      "source": "84:8F1C",
+      "fileOffset": "020F1C",
+      "m": 16,
+      "x": 16,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTL 84:8F51"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:8F24",
+      "source": "84:8F24",
+      "fileOffset": "020F24",
+      "m": 8,
+      "x": 16,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTL 84:8F51"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:8F34",
+      "source": "84:8F34",
+      "fileOffset": "020F34",
+      "m": 16,
+      "x": 16,
+      "review": "x1-service-83b9c8",
+      "group": "X1 Armored Armadillo body and ball selectors with both armor maps",
+      "title": "Armored Armadillo animation requests and marker timing",
+      "tests": [
+        "test_x1_armadillo_requests.Requests.test_only_the_nineteen_reviewed_bytes_and_both_ball_paths",
+        "test_x1_armadillo_requests.Requests.test_same_idle_request_reloads_without_waiting_for_timer"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTL 84:8F51"
       ],
       "calls": []
     }

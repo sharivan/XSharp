@@ -6164,3 +6164,109 @@ check for R48 is in progress.
   HP and motion agree on 328 samples. Image or ticks differ on 18
   of 317 pose comparisons. Preserve vertical speed when checking
   the restart against a newer build.
+
+### December 31 · Armadillo contact order and two revised field reports
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present. The tests for R48 are
+separating the initial transfer from the first moving Kaiser update.
+
+* **[B306, X1](b306-armadillo-order.md).** Compare both directions at
+  54 and 55 pixels with guard roll 4. At 54 the reflected muzzle
+  preserves 32 HP in X1. In the `ce0f310a6` control the damage event
+  temporarily lowers HP to 31 before the boss restores 32. At 55 the
+  first contact is wave 0 at t9. At 80 the muzzle can still prompt
+  defense at t0, well before wave 0 hits at t13. Log the event as well
+  as final HP. The control intercepts the muzzle callback separately.
+* **[P01 and P02](field-progress.md).** The register at `654638a98`
+  already covers the Dash entry and shield return. Use the
+  [older planner comparison](p01-neons-air-dash.md) for the native
+  clock and shot sequence. The next Neons check is the surviving
+  Reploid at 515. For Frost Shield the updated player prepass leaves
+  8,824 clocks at 733. The next call at `04:804B` reaches
+  [the shoulder selector](../native-code/x3/x3-shared-04afbf.md).
+
+The [coverage audit](../../reverse-engineering-coverage.md) now checks
+12,387 follow-up entries and the original 41 assignments. Five existing
+reviews gained source ranges. The [instruction counts](execution.md)
+remain separate from the 1,873 reviews and whole-scene parity. No
+complete movie comparison was added.
+
+### December 31 · ENG-20261229-16, first visible Kaiser body
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present.
+
+**R48 / B195.** [The controlled display comparison](b195-kaiser-display.md)
+reached the opening and combat. Both BSNESv115+ runs agreed on five
+memory domains and 7,501 RGBA images. The only HP intervention shortened
+Cap's fight after a positive hit. Use these display numbers for this
+control. They have a different origin from the isolated visit count.
+
+* **Map.** At 5493 all 1,024 words at VRAM word $5800 match resource
+  $C2, descriptor `06:FAFC`, stream `29:C989`. Upper and lower sections
+  share one 32×32 screen. All 123 occupied cells use high BG2, palette
+  row 5. At 5597 `05:9A6E` writes $58 to $2108. Horizontal scroll reads
+  768, 752, 736, 720 and 716 through 5601. Vertical scroll is −512.
+* **Appearance.** The four physical OBJ records first arrive on 6028.
+  BG2 row 5 and OBJ row 4 stay black through 6034. The first nonblack
+  colors are on 6035 at scroll (716, −512). Both rows match their
+  targets on 6267. At 6347 high BG2 hides 155 points of $44/02,
+  132 with different colors. The $5F owner wins at (163,93), while
+  BG2 wins over the last child at (140,96).
+* **Control.** State 2 begins on 6349. The OAM transfer pauses through
+  6350–6398 and the first new list is visible on 6399. Align input
+  to this resumption. X fell before Kaiser in this pair. The
+  [static defeat sequence](b195-kaiser-layers.md) still needs a live
+  timestamp.
+
+### December 31 · Three field comparisons in the same update
+
+* **[B306, X1](b306-armadillo-rebound.md).** Without the arm upgrade,
+  log the same shot on successive visits after reflection. At 80
+  pixels X1 recoils four pixels. The compiled control at `ce0f310a6`
+  moves 12 on medium and 16 on full. All eight projectiles still
+  appear on time. Compare their launch X separately.
+* **P01, X2.** At `654638a98` the [older Reploid](p01-neons-reploid.md)
+  matches 197 movement states. Its timing handler stops on 515.
+  Charge 3,934 clocks including the trampoline for step 04 to 06.
+  Prepare the jump on 516. The two independent player imports at
+  525 and 526 still fail. On 530 the [hidden satellite](p01-neons-invisible-satellite.md)
+  reaches a later spawn's support. Preserve contact eligibility when
+  drawing stops. The trail ends on 562.
+* **[P02, X3](p02-frost-shoulders.md).** At 733, +$35 is 2. The
+  selector exits at `04:AFBE`. From `04:804B` to the instruction
+  before `04:8054` the three calls cost 332, 220 and 218 clocks.
+  That leaves a predicted 8,054 from the reported 8,824. When
+  reconciling the 809 visits through 835, count each nested palette
+  and transfer request once on 90 and 112. Display 734 skips the
+  player. Display 828 runs all three calls.
+
+### December 31 · Pellet contacts, wall kicks and the rest of the player clock
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No new question was present. For B195 the
+[first visible body](b195-kaiser-display.md) stands. The paired
+post-defeat comparison is still open.
+
+* **[B343, X1](b343-rangda-window.md).** Count the first green
+  command as zero. Both eyes take damage on 29–103. The compiled
+  dispatch at `ce0f310a6` accepts 27–101 and fires on 42 instead of
+  44. An opening-only delay of two visits fixes these checks. Idle
+  still arrives on 132, two visits early. On a killing hit at 101
+  also check the command to the surviving eye on 104.
+* **[P01, X2](p01-neons-wall.md).** At `654638a98`, test the shot
+  guard and retained side contact together on 536 and 561. The
+  latter kick comes straight from falling. All 74 isolated late
+  terrain calls agree. Keep the earlier continuous stop at 515.
+* **[P02, X3](p02-frost-residual.md).** On 733 the five remaining
+  spans cost 1,230 + 3,746 + 320 + 2,288 + 470 = 8,054 clocks.
+  Together with the 770 at `04:804B` this accounts for all 8,824
+  reported at `654638a98`. The 9,636 increase in the full player
+  cost from 732 to 733 comes from the existing display services.
+  On 789 and 828 check the dust threshold and request bit before
+  reusing a fixed dash cost. These are native intervals awaiting
+  a continuous check against the updated implementation.

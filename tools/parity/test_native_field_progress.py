@@ -34,7 +34,7 @@ class FieldProgress(unittest.TestCase):
             if row["status"] in ("Testing", "Partial"):
                 self.assertIn(f"[{row['id']}]({progress.URL}#L{row['line']})", page)
         self.assertEqual(sha256(progress.DEST.read_text(encoding="utf-8").encode()).hexdigest(),
-                         "be12d0be0693888a41d6ab2fae185f800f4b7046810095deae762245ae4173f5")
+                         "4bbdfc39ca3975070e944a81d3741b4106e23f3a900fddf221ab70aa2e773a04")
 
     def test_inline_dispositions_remain_findable_after_a_link_moves(self):
         statuses = {r["id"]: r["status"] for r in self.data["rows"]}
@@ -75,9 +75,25 @@ class FieldProgress(unittest.TestCase):
             with self.assertRaises(ValueError):
                 progress.check_latest(a, bad)
         section = progress.render(self.data).split("## Edits since ")[1].split("## Earlier edits")[0]
-        self.assertIn(progress.INTERMEDIATE, section)
-        self.assertEqual(len(progress.LATEST), 15)
+        self.assertIn(progress.BEFORE_DASH, section)
+        self.assertEqual(progress.LATEST, ("P01", "P02"))
+        self.assertIn("8,824", section)
+        self.assertIn("1,760", section)
         for key in progress.LATEST:
+            self.assertIn(f"[{key}](", section)
+
+    def test_historical_changes_cannot_substitute_for_the_current_pair(self):
+        earlier = [f"| {k} | Actor | Testing. Base. |" for k in progress.CASES]
+        changes = [s.replace("Base.", "Initial.") if k in progress.PRIOR_EDITS else s
+                   for k, s in zip(progress.CASES, earlier)]
+        a, b = "\n".join(earlier), "\n".join(changes)
+        progress.check_latest(a, b, progress.PRIOR_EDITS)
+        with self.assertRaises(ValueError):
+            progress.check_latest(a, b)
+        section = progress.render(self.data).split("## Earlier edits")[1]
+        self.assertIn(progress.INTERMEDIATE, section)
+        self.assertEqual(len(progress.PRIOR_EDITS), 15)
+        for key in progress.PRIOR_EDITS:
             self.assertIn(f"[{key}](", section)
 
     def test_reject_incomplete_reordered_and_ambiguous_inputs(self):

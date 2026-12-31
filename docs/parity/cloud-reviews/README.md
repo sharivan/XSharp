@@ -18,9 +18,9 @@ The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
 The [430-case field report](field-progress.md) compares the December 27
-register at `8a7af9301` with the earlier [field report index](field-evidence.md).
-The latest update distinguishes 15 revised results even though no ID or
-leading label moved. Use the earlier index for evidence and a specific
+register at `654638a98` with the earlier [field report index](field-evidence.md).
+P01 and P02 advanced after the previous 15 revisions. All retained
+their IDs and leading labels. Use the earlier index for evidence and a specific
 next check for each of the 49 pending or unlabelled cases at `b278f85d`.
 Keep the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
@@ -157,6 +157,9 @@ comparisons with the managed implementation.
   and [the compiled dispatcher](b195-doppler-objects.md).
   For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
   before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+  The [physical transfer and reveal](b195-kaiser-display.md) put
+  the map, screen change, first objects and first color on four
+  different displays. Check 6347 for distinct overlapping colors.
   For a shot after the wall kick, [check the first receiver](b195-kaiser-wall.md)
   on releases 187, 188, 208 and 209.
 - **B202 and B205, X2.** [Rain over moving platforms](b205-storm-cost.md)
@@ -173,8 +176,12 @@ comparisons with the managed implementation.
 - **B306, X1.** In [Armadillo's guard](b306-armadillo-guard.md), follow
   the arm muzzle and three waves separately. The second and third
   contacts push the boss without delaying the radial volley.
+  At 54 pixels, [check the damage event before the boss update](b306-armadillo-order.md).
+  The final HP can hide a transient hit when the muzzle is reflected.
   After the fan, [compare both idle requests](b306-armadillo-clock.md)
   before changing the wait duration.
+  Without the upgrade, [check repeated reflections](b306-armadillo-rebound.md)
+  if the fan appears at the right time and the wrong X coordinate.
 - **B307 and B308, X1.** Follow [both factory outputs](b307-factory-chute.md)
   into the belt and [the press through the object queue](b308-factory-press.md).
   The render offset and conditional impact adjustment occur at different times.
@@ -195,6 +202,9 @@ comparisons with the managed implementation.
   Check the remaining eye and both walls before restarting the cycle.
   From [checkpoint 3](b343-rangda-gate.md), preserve the global
   draw between choosing the round count and issuing the first command.
+- **B343, X1.** Compare [both green eyes](b343-rangda-window.md)
+  on the first and last pellet contacts. The compiled damage window
+  starts and ends two visits early. Check idle separately on 134.
 - **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
   distinguish the effect in the sub-screen from the water over it.
   Check the detached trunk on both sides of the defeat hold.
@@ -218,8 +228,16 @@ comparisons with the managed implementation.
 - **Blast Hornet, X3.** Check [the orbit and the tracker](x3-hornet-orbit.md)
   with four bees out, then compare the distinct response to a full pool.
 - **P01, X2.** For [Neons 509–529](p01-neons-air-dash.md), check the
-  new Dash edge with the second arm shot in flight. The planner stops
-  before terrain. On the original, advance the camera after weapons.
+  new Dash edge with the second arm shot in flight. The planner at
+  `8a7af9301` stops before terrain. In `654638a98`, check the surviving
+  Reploid on 515. On the original, advance the camera after weapons.
+  [The landing at 515](p01-neons-reploid.md) concerns $0D98. The
+  [invisible shot on 530](p01-neons-invisible-satellite.md) reaches
+  a different support at $0D58. Keep both slots and separate the
+  work calculation from the state transition.
+- **P01, X2.** For the [Neons wall kicks](p01-neons-wall.md), use
+  539 and 589 as slide controls. On 561 X can kick during a fall
+  with the previous side contact still set. Test the shot guard first.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
@@ -248,6 +266,12 @@ comparisons with the managed implementation.
   and isolates the cost of a partial palette upload in the published planner.
   The [Moth observations](p01-moth-interrupt.md) distinguish
   two lost updates from the control.
+- **P02, X3.** [Shoulder selection and the next two calls](p02-frost-shoulders.md)
+  consume 770 clocks on 733. Stop at $04:8054 and keep the nested
+  palette work within each actual switch on 90 and 112.
+- **P02, X3.** [Five intervals](p02-frost-residual.md) account for
+  the other 8,054 clocks on 733. Compare the two grounded dashes
+  on 789 and 828 to identify the extra 64 clocks in the dust check.
 - **P02, X3.** Start with [the saved opcode and pause exit](p02-frost-origin.md)
   for channel 7, the first three vectors and the first six player calls.
   [The continuous run through 835](p02-frost-carry.md) predicts

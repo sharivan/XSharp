@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 3270 additional test methods exercise the 12334 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 3276 additional test methods exercise the 12387 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -14547,5 +14547,83 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`07:DDFB`](../native-code/x2/x2-shared-07dc95.md) | `07:DDFB` | `03DDFB` | 8/8 | 3 | — | Barite Laser carriers in the approach to the stage 09 wall |
 | X2 | [`07:DDFC`](../native-code/x2/x2-shared-07dc95.md) | `07:DDFC` | `03DDFC` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
 | X2 | [`07:DE99`](../native-code/x2/x2-shared-07dc95.md) | `07:DE99` | `03DE99` | 8/8 | 2 | — | Barite Laser carriers in the approach to the stage 09 wall |
+
+## X2 Mecha Arm signed pose pairs and preserved coordinates
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:8EF1`](../native-code/x2/x2-shared-078e68.md) | `07:8EF1` | `038EF1` | 8/16 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`07:8F01`](../native-code/x2/x2-shared-078e68.md) | `07:8F01` | `038F01` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`07:8F0B`](../native-code/x2/x2-shared-078e68.md) | `07:8F0B` | `038F0B` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`07:8F17`](../native-code/x2/x2-shared-078e68.md) | `07:8F17` | `038F17` | 16/16 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`07:8F1B`](../native-code/x2/x2-shared-078e68.md) | `07:8F1B` | `038F1B` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`07:8F25`](../native-code/x2/x2-shared-078e68.md) | `07:8F25` | `038F25` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`07:8F31`](../native-code/x2/x2-shared-078e68.md) | `07:8F31` | `038F31` | 16/16 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`07:8F36`](../native-code/x2/x2-shared-078e68.md) | `07:8F36` | `038F36` | 16/16 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E7CF`](../native-code/x2/x2-shared-078e68.md) | `01:E7CF` | `00E7CF` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E7DF`](../native-code/x2/x2-shared-078e68.md) | `01:E7DF` | `00E7DF` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E7E9`](../native-code/x2/x2-shared-078e68.md) | `01:E7E9` | `00E7E9` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E7F5`](../native-code/x2/x2-shared-078e68.md) | `01:E7F5` | `00E7F5` | 16/16 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E7F9`](../native-code/x2/x2-shared-078e68.md) | `01:E7F9` | `00E7F9` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E803`](../native-code/x2/x2-shared-078e68.md) | `01:E803` | `00E803` | 8/8 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E80E`](../native-code/x2/x2-shared-078e68.md) | `01:E80E` | `00E80E` | 16/16 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+| X2 | [`01:E810`](../native-code/x2/x2-shared-078e68.md) | `01:E810` | `00E810` | 16/16 | 1 | — | Mecha Arm claw steering, shared angular commands and pose timing |
+
+## X2 Pararoid S-38 signed vector columns and attribute read before departure
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:C9F4`](../native-code/x2/x2-shared-01c9d9.md) | `01:C9F4` | `00C9F4` | 16/16 | 1 | — | Pararoid S-38 exit debris and the descent delay draw |
+| X2 | [`01:C9FA`](../native-code/x2/x2-shared-01c9d9.md) | `01:C9FA` | `00C9FA` | 16/16 | 1 | — | Pararoid S-38 exit debris and the descent delay draw |
+| X2 | [`01:CA03`](../native-code/x2/x2-shared-01c9d9.md) | `01:CA03` | `00CA03` | 16/16 | 1 | — | Pararoid S-38 exit debris and the descent delay draw |
+| X2 | [`01:CA17`](../native-code/x2/x2-shared-01c9d9.md) | `01:CA17` | `00CA17` | 8/16 | 1 | — | Pararoid S-38 exit debris and the descent delay draw |
+
+## X3 Blast Hornet path sample, bee admission and notification wait
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`39:A160`](../native-code/x3/x3-blast-hornet.md) | `39:A160` | `1CA160` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A16F`](../native-code/x3/x3-blast-hornet.md) | `39:A16F` | `1CA16F` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A173`](../native-code/x3/x3-blast-hornet.md) | `39:A173` | `1CA173` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A17C`](../native-code/x3/x3-blast-hornet.md) | `39:A17C` | `1CA17C` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A186`](../native-code/x3/x3-blast-hornet.md) | `39:A186` | `1CA186` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A18E`](../native-code/x3/x3-blast-hornet.md) | `39:A18E` | `1CA18E` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A198`](../native-code/x3/x3-blast-hornet.md) | `39:A198` | `1CA198` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A19C`](../native-code/x3/x3-blast-hornet.md) | `39:A19C` | `1CA19C` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A099`](../native-code/x3/x3-blast-hornet.md) | `39:A099` | `1CA099` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A0A1`](../native-code/x3/x3-blast-hornet.md) | `39:A0A1` | `1CA0A1` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A0A9`](../native-code/x3/x3-blast-hornet.md) | `39:A0A9` | `1CA0A9` | 8/8 | 1 | — | Blast Hornet targeting, return and swarm selection |
+| X3 | [`39:A1B1`](../native-code/x3/x3-blast-hornet.md) | `39:A1B1` | `1CA1B1` | 8/16 | 1 | — | Blast Hornet targeting, return and swarm selection |
+
+## X3 terrain rows with both boxes and conditional foreground patch
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`07:B9FC`](../native-code/x3/x3-event-0c.md) | `07:B9FC` | `03B9FC` | 16/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA01`](../native-code/x3/x3-event-0c.md) | `07:BA01` | `03BA01` | 16/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA06`](../native-code/x3/x3-event-0c.md) | `07:BA06` | `03BA06` | 16/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BAD4`](../native-code/x3/x3-event-0c.md) | `07:BAD4` | `03BAD4` | 16/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BADD`](../native-code/x3/x3-event-0c.md) | `07:BADD` | `03BADD` | 16/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BAED`](../native-code/x3/x3-event-0c.md) | `07:BAED` | `03BAED` | 8/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA16`](../native-code/x3/x3-event-0c.md) | `07:BA16` | `03BA16` | 8/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA7D`](../native-code/x3/x3-event-0c.md) | `07:BA7D` | `03BA7D` | 16/16 | 1 | — | Terrain group admission, receiver rows and delayed retirement |
+| X3 | [`07:BA0B`](../native-code/x3/x3-event-0c.md) | `07:BA0B` | `03BA0B` | 16/16 | 2 | — | Terrain group admission, receiver rows and delayed retirement |
+
+## X1 Armored Armadillo body and ball selectors with both armor maps
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`83:B9C8`](../native-code/x1/x1-service-83b9c8.md) | `83:B9C8` | `01B9C8` | 8/8 | 2 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9CD`](../native-code/x1/x1-service-83b9c8.md) | `83:B9CD` | `01B9CD` | 8/8 | 2 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9D4`](../native-code/x1/x1-service-83b9c8.md) | `83:B9D4` | `01B9D4` | 8/8 | 1 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9D7`](../native-code/x1/x1-service-83b9c8.md) | `83:B9D7` | `01B9D7` | 8/8 | 2 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9DE`](../native-code/x1/x1-service-83b9c8.md) | `83:B9DE` | `01B9DE` | 8/8 | 2 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9E9`](../native-code/x1/x1-service-83b9c8.md) | `83:B9E9` | `01B9E9` | 8/8 | 2 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9EA`](../native-code/x1/x1-service-83b9c8.md) | `83:B9EA` | `01B9EA` | 8/8 | 1 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9F0`](../native-code/x1/x1-service-83b9c8.md) | `83:B9F0` | `01B9F0` | 8/8 | 1 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`83:B9FD`](../native-code/x1/x1-service-83b9c8.md) | `83:B9FD` | `01B9FD` | 8/8 | 1 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`84:8F1C`](../native-code/x1/x1-service-83b9c8.md) | `84:8F1C` | `020F1C` | 16/16 | 2 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`84:8F24`](../native-code/x1/x1-service-83b9c8.md) | `84:8F24` | `020F24` | 8/16 | 2 | — | Armored Armadillo animation requests and marker timing |
+| X1 | [`84:8F34`](../native-code/x1/x1-service-83b9c8.md) | `84:8F34` | `020F34` | 16/16 | 2 | — | Armored Armadillo animation requests and marker timing |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

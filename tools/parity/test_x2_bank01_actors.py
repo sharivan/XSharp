@@ -130,6 +130,9 @@ class X2Bank01Actors(unittest.TestCase):
         offset = (-12, -6, -6, -2, 2, 6, 6, 12)
         subtype = (5, 4, 4, 4, 4, 4, 3, 3)
         seen = [set(), set(), set()]
+        fetched = set()
+        readers = {0x01C9F4: ("LDA", 0, 16), 0x01C9FA: ("LDA", 2, 16),
+                   0x01CA03: ("ADC", 4, 16), 0x01CA17: ("ORA", 6, 8)}
         for free in range(4):
             for seed in (*range(8), 0x1234, 0xD8AB):
                 for cam_y in (185, 186):
@@ -146,7 +149,22 @@ class X2Bank01Actors(unittest.TestCase):
                         p.put(slot, int(i >= free))
                         p.put(slot + 4, 51)
                         p.put(slot + 7, 72)
+                    data, visits = p._data, []
+
+                    def inspect(name, mode, arg, pc):
+                        if pc in readers:
+                            operation, field, width = readers[pc]
+                            self.assertEqual((name, mode, p.m, p.ix, p.db), (operation, "wy", width, 16, 6))
+                            self.assertIn(p.y, range(0, 64, 8))
+                            base = p._effective(mode, arg)
+                            self.assertEqual(base, 0x06C437 + p.y + field)
+                            fetched.update(range(base, base + width // 8))
+                            visits.append((pc, p.y))
+                        return data(name, mode, arg, pc)
+
+                    p._data = inspect
                     p.run(0x01C5F2, limit=2000)
+                    self.assertEqual(len(visits), 4 * free)
                     self.assertEqual((p.trace.count(0x01C9D9), p.trace.count(0xDA97)), (3, 3))
                     self.assertEqual((p.word(ACTOR + 26), p.word(ACTOR + 5), p.word(ACTOR + 8)), (0, 3000, 442))
                     self.assertEqual((p.m, p.ix, p.db, p.d), (8, 8, 6, ACTOR))
@@ -156,6 +174,7 @@ class X2Bank01Actors(unittest.TestCase):
                         first = next_seed(current)
                         current = next_seed(first)
                         j, k = first & 7, current & 7
+                        self.assertEqual(visits[4*i:4*i+4], [(site, j * 8) for site in readers])
                         seen[0].add(j)
                         seen[1].add(k)
                         self.assertEqual((p.byte(slot), p.byte(slot + 10), p.byte(slot + 11)), (1, 43, subtype[k]))
@@ -173,6 +192,7 @@ class X2Bank01Actors(unittest.TestCase):
                     self.assertEqual((p.byte(ACTOR + 3), p.word(ACTOR + 54)), (4 if after else 2, delay))
                     self.assertEqual(p.word(0x09D6), current)
         self.assertEqual(seen, [set(range(8)), set(range(8)), set(range(4))])
+        self.assertEqual(fetched, {0x06C437 + i * 8 + field for i in range(8) for field in range(7)})
 
     def test_ca3a_selective_release_and_ca6b_staging_boundaries(self):
         p = self.probe(ACTOR)

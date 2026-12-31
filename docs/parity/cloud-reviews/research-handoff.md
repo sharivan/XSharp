@@ -19,8 +19,8 @@ oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **12.334 entradas**
-com 3.270 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **12.387 entradas**
+com 3.276 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -28,9 +28,9 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
-| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.898 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.716 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.720 |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.910 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.736 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.741 |
 
 ### Bytes
 
@@ -42,10 +42,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.488.192/1.572.864 | 94,617% | 1.147 | 83.525 | 70.473 | 13.052 |
-| X2 | 1.483.203/1.572.864 | 94,300% | 4.025 | 85.636 | 65.537 | 20.099 |
-| X3 | 1.941.510/2.097.152 | 92,578% | 993 | 154.649 | 122.987 | 31.662 |
-| Total | 4.912.905/5.242.880 | 93,706% | 6.165 | 323.810 | 258.997 | 64.813 |
+| X1 | 1.488.211/1.572.864 | 94,618% | 1.147 | 83.506 | 70.473 | 13.033 |
+| X2 | 1.483.515/1.572.864 | 94,319% | 4.025 | 85.324 | 65.537 | 19.787 |
+| X3 | 1.942.241/2.097.152 | 92,613% | 993 | 153.918 | 122.987 | 30.931 |
+| Total | 4.913.967/5.242.880 | 93,726% | 6.165 | 322.748 | 258.997 | 63.751 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -63,8 +63,8 @@ Os números abaixo medem trechos anotados que os testes executaram.
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 52.524/86.085 | 52.470 | 3.857/8.160 | 1.116 | 3.187 |
-| X2 | 67.470/102.269 | 67.357 | 4.926/8.986 | 1.120 | 2.940 |
-| X3 | 58.615/103.511 | 58.460 | 4.108/9.504 | 1.323 | 4.073 |
+| X2 | 67.474/102.269 | 67.361 | 4.928/8.986 | 1.118 | 2.940 |
+| X3 | 58.626/103.511 | 58.471 | 4.113/9.504 | 1.320 | 4.071 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
 Uma execução com entrada fornecida pode alcançar código ausente no fluxo
@@ -96,8 +96,8 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 33.561 | 54 | 2 | 0 | 0 | 1 |
-| X2 | 34.799 | 113 | 1 | 1 | 1 | 2 |
-| X3 | 44.896 | 155 | 0 | 6 | 0 | 3 |
+| X2 | 34.795 | 113 | 1 | 1 | 1 | 2 |
+| X3 | 44.885 | 155 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
    [X3](routine-index-x3.md). O link de cada limite abre `Open questions`
@@ -129,15 +129,24 @@ os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
 O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
-revisão `8a7af9301`. Desde `ce0f310a6`, a equipe atualizou 15 resultados
-sem mudar as linhas nem os rótulos iniciais. O histórico distingue
-as 12 mudanças anteriores desde `79557df3a`, incluindo os dez links
-que passaram a preceder o resultado. Os rótulos não medem compreensão
+revisão `654638a98`. A equipe atualizou P01 e P02 desde `8a7af9301`.
+Esta atualização e os 15 resultados da anterior mantêm as linhas
+e os rótulos. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
+colocaram o link antes do resultado. Os rótulos não medem compreensão
 das rotinas nem paridade da cena. As verificações de CPU abaixo usam
 estados iniciais delimitados.
 
 ### Mega Man X
 
+- **B306.** Ao [comparar o clarão do canhão e as ondas](b306-armadillo-order.md),
+  conferir o evento de dano antes da atualização do chefe. Com a defesa
+  ativa a 54 pixels, a vida cai para 31 e volta a 32 na mesma visita
+  em ce0f310a6. A ROM preserva 32. A 55 pixels, o primeiro contato
+  passa para a onda central nove visitas depois.
+- **B306.** Sem melhoria do canhão, [o mesmo tiro pode ser refletido
+  várias vezes](b306-armadillo-rebound.md) no controle compilado.
+  A 80 pixels, o recuo é 4 pixels na ROM, 12 com carga média e 16
+  com carga cheia em ce0f310a6. O leque sai na mesma atualização.
 - **B306–308.** Depois do contra-ataque do Armadillo, a ROM
   [pede a mesma pose duas vezes](b306-armadillo-clock.md). A espera
   da IA coincide nos 24 casos com contra-ataque. No controle compilado
@@ -155,6 +164,11 @@ estados iniciais delimitados.
   toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
   escolhem três poses. No aeroporto, verificar [o retorno das plataformas](b310-airport-returns.md)
   e a ordem dos eventos no [embarque](b314-airport-scene.md).
+- **B343.** Contar a partir da primeira ordem verde de Rangda.
+  A [janela de dano](b343-rangda-window.md) é de 29 a 103 em ambos
+  os olhos. A engine aceita de 27 a 101. Somar duas visitas à abertura
+  alinha o dano e o disparo, mas o sinal de repouso ainda chega em 132.
+  Na ROM, ele chega em 134. Conferir o marcador de fechamento.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -336,10 +350,22 @@ estados iniciais delimitados.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
-  chega com as três partes do segundo tiro ativas. O planejador
-  interrompe o cálculo antes de ler o terreno. A ROM executa 17
+  chega com as três partes do segundo tiro ativas. O planejador de
+  `8a7af9301` para antes de ler o terreno. Após `ad910d2f` e `a19980ac`,
+  conferir o Reploid ainda ativo em 515. A ROM executa 17
   movimentos até 525. Atualizar a câmera depois das armas para
   preservar a saída da primeira parte em 521. O ensaio termina em 529.
+- **P01, Neons.** Em `654638a98`, a [aterrissagem de $0D98](p01-neons-reploid.md)
+  em 515 custa 3.934 ciclos. O movimento coincide em 197 estados.
+  O cálculo do custo para na transição de 04 para 06. A
+  [peça invisível do segundo tiro](p01-neons-invisible-satellite.md)
+  atinge o suporte de $0D58 em 530. O rastro só termina em 562.
+  No controle isolado, conferir também o último movimento do dash
+  em 525 e a recuperação em 526.
+- **P01, Neons.** Nas [três saídas da parede](p01-neons-wall.md),
+  conferir o contato lateral da queda em 561. Em 539 e 589, X já
+  deslizava. O teste isolado de terreno acertou 74 de 74 chamadas.
+  Verificar o estado do segundo disparo antes de ajustar o movimento.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -423,6 +449,12 @@ estados iniciais delimitados.
   da [página de BG2 do Kaiser](b195-kaiser-layers.md) e da
   [sobreposição das partes](b195-kaiser-occlusion.md). O controle
   em emulador para a primeira passagem não estabelece a segunda forma.
+- **B195.** Na [medição em duas execuções](b195-kaiser-display.md),
+  o mapa já está na VRAM em 5493. O registrador $2108 muda em 5597,
+  os objetos aparecem na OAM em 6028 e as primeiras cores chegam
+  em 6035. A contagem de movimento deve partir da nova lista em 6399.
+  O controle reduziu a vida de Cap após confirmar o acerto e terminou
+  com a derrota de X. A derrota de Kaiser ainda requer outra execução.
 - **B195.** No [tiro após o salto na parede](b195-kaiser-wall.md),
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine
@@ -432,6 +464,14 @@ estados iniciais delimitados.
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
   separa a porta, o carregamento do fundo e o primeiro dano.
 
+- **P02, Frost Shield.** Em `654638a98` ainda faltam 8.824 ciclos
+  na visita 733. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
+  somam 770 entre `04:804B` e a entrada em `04:8054`. O contador +$35
+  vale 2 e encerra a primeira chamada antes da leitura de L e R.
+  Os [cinco intervalos restantes](p02-frost-residual.md) somam
+  8.054 ciclos em 732, 733 e 735. Na corrida, somam 7.512 em 789
+  e 7.576 em 828. Contabilizar uma só vez a paleta, o movimento,
+  a animação, o pedido de pose e a transferência.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.

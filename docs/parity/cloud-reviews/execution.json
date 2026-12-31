@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": 3366,
+  "tests": 3372,
   "tracked": [
     "x1-actor-01",
     "x1-actor-03",
@@ -99,6 +99,7 @@
     "x1-service-828011",
     "x1-service-8280b4",
     "x1-service-82e0ef",
+    "x1-service-83b9c8",
     "x1-service-83f67e",
     "x1-service-848fca",
     "x1-service-849b03",
@@ -654,6 +655,7 @@
     "x2-shared-0782c3",
     "x2-shared-078340",
     "x2-shared-078cf9",
+    "x2-shared-078e68",
     "x2-shared-07a3c4",
     "x2-shared-07a60e",
     "x2-shared-07b3ae",
@@ -875,6 +877,7 @@
     "x3-additional-checkpoints-12",
     "x3-air-dash",
     "x3-armor-shield",
+    "x3-blast-hornet",
     "x3-blizzard-buffalo",
     "x3-boot-scheduler",
     "x3-boss-door",
@@ -14550,11 +14553,11 @@
     "X2": {
       "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
       "instructions": 102269,
-      "reached": 67470,
-      "matchingWidths": 67357,
+      "reached": 67474,
+      "matchingWidths": 67361,
       "conditionals": 8986,
       "observed": 6046,
-      "bothDirections": 4926,
+      "bothDirections": 4928,
       "openStarts": 0,
       "candidateRuns": [],
       "partialBranches": [
@@ -16757,14 +16760,6 @@
           "unseenOutcome": "taken",
           "canonicalNext": "01:E78B",
           "review": "x2-actor-mecha-arm"
-        },
-        {
-          "fileOffset": "00E7FC",
-          "canonicalSite": "01:E7FC",
-          "condition": "BMI",
-          "unseenOutcome": "taken",
-          "canonicalNext": "01:E803",
-          "review": "x2-shared-078e68"
         },
         {
           "fileOffset": "00E865",
@@ -20021,14 +20016,6 @@
           "unseenOutcome": "taken",
           "canonicalNext": "07:8EE2",
           "review": "x2-actor-mecha-arm"
-        },
-        {
-          "fileOffset": "038F1E",
-          "canonicalSite": "07:8F1E",
-          "condition": "BMI",
-          "unseenOutcome": "taken",
-          "canonicalNext": "07:8F25",
-          "review": "x2-shared-078e68"
         },
         {
           "fileOffset": "038F45",
@@ -27642,11 +27629,11 @@
         },
         "x2-shared-078e68": {
           "instructions": 671,
-          "reached": 630,
-          "matchingWidths": 626,
+          "reached": 634,
+          "matchingWidths": 630,
           "conditionals": 64,
           "observed": 62,
-          "bothDirections": 42
+          "bothDirections": 44
         },
         "x2-shared-07a3c4": {
           "instructions": 77,
@@ -29349,11 +29336,11 @@
     "X3": {
       "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "instructions": 103511,
-      "reached": 58615,
-      "matchingWidths": 58460,
+      "reached": 58626,
+      "matchingWidths": 58471,
       "conditionals": 9504,
-      "observed": 5431,
-      "bothDirections": 4108,
+      "observed": 5433,
+      "bothDirections": 4113,
       "openStarts": 60,
       "candidateRuns": [
         {
@@ -39121,36 +39108,12 @@
           "review": "x3-blast-hornet"
         },
         {
-          "fileOffset": "1CA09B",
-          "canonicalSite": "39:A09B",
-          "condition": "BNE",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "39:A09D",
-          "review": "x3-blast-hornet"
-        },
-        {
           "fileOffset": "1CA134",
           "canonicalSite": "39:A134",
           "condition": "BEQ",
           "unseenOutcome": "taken",
           "canonicalNext": "39:A10B",
           "review": "x3-pool-f527-1d"
-        },
-        {
-          "fileOffset": "1CA164",
-          "canonicalSite": "39:A164",
-          "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "39:A180",
-          "review": "x3-blast-hornet"
-        },
-        {
-          "fileOffset": "1CA1A7",
-          "canonicalSite": "39:A1A7",
-          "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "39:A1D7",
-          "review": "x3-blast-hornet"
         },
         {
           "fileOffset": "1CA1E0",
@@ -40852,11 +40815,11 @@
         },
         "x3-blast-hornet": {
           "instructions": 741,
-          "reached": 562,
-          "matchingWidths": 562,
+          "reached": 573,
+          "matchingWidths": 573,
           "conditionals": 64,
-          "observed": 45,
-          "bothDirections": 36
+          "observed": 47,
+          "bothDirections": 41
         },
         "x3-blizzard-buffalo": {
           "instructions": 256,
@@ -44368,7 +44331,7 @@
           "matchingWidths": 182,
           "conditionals": 15,
           "observed": 15,
-          "bothDirections": 11
+          "bothDirections": 12
         },
         "x3-shared-08bc25": {
           "instructions": 77,
