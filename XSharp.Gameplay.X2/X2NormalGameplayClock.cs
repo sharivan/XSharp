@@ -551,7 +551,7 @@ public sealed partial class X2NormalGameplayClock
         // different component counts from the unarmored sheet.
         byte group = Player.HelmetEquipped ? (byte)0x18 : (byte)0;
         X2Cx4SpriteRecord? player = visible
-            ? new(group, Player.Animation.FrameFlags, Player.Flags11, Y) { OwnerAddress = X2SceneMemory.PlayerAddress }
+            ? new(group, Player.Animation.FrameFlags, Player.Flags11, Y) { OwnerAddress = X2SceneMemory.PlayerAddress, X = X }
             : null;
         armor = X2SpriteArmor.Follow(activeArmor, pendingArmor, player);
         int count = checked(beforePlayer.Length + afterPlayer.Length + armor.RecordCount + (visible ? 1 : 0));

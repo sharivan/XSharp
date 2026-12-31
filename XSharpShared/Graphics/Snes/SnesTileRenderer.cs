@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 
 namespace XSharp.Graphics.Snes;
 
@@ -121,11 +122,32 @@ public static class SnesTileRenderer
     /// The caller supplies OBSEL-decoded bases/sizes, avoiding game-specific assumptions.</summary>
     public static void Objects(Span<uint> pixels, int width, int height, ReadOnlySpan<byte> vram,
         ReadOnlySpan<uint> palette, ReadOnlySpan<byte> oam, int characterBase, int nameOffset,
-        int smallSize = 8, int largeSize = 16, int yOffset = 0, int? priority = null)
+        int smallSize = 8, int largeSize = 16, int yOffset = 0, int? priority = null) =>
+        PaintObjects(pixels, width, height, vram, palette, oam, characterBase, nameOffset, smallSize,
+            largeSize, yOffset, priority, default);
+
+    /// <summary>Resolve all OBJs before testing a background. Each opaque
+    /// point records its winning unrotated OAM index, with 255 for no OBJ.
+    /// The caller must verify that the scanline limits were respected.</summary>
+    public static void Objects(Span<uint> pixels, int width, int height, ReadOnlySpan<byte> vram,
+        ReadOnlySpan<uint> palette, ReadOnlySpan<byte> oam, int characterBase, int nameOffset,
+        Span<byte> ownerSlots, int smallSize = 8, int largeSize = 16, int yOffset = 0)
+    {
+        if (ownerSlots.Length != pixels.Length || ownerSlots.Overlaps(vram) || ownerSlots.Overlaps(oam) ||
+            ownerSlots.Overlaps(MemoryMarshal.AsBytes(pixels)) || ownerSlots.Overlaps(MemoryMarshal.AsBytes(palette)))
+            throw new ArgumentException("Supply one separate byte per pixel.", nameof(ownerSlots));
+        PaintObjects(pixels, width, height, vram, palette, oam, characterBase, nameOffset, smallSize,
+            largeSize, yOffset, null, ownerSlots);
+    }
+
+    private static void PaintObjects(Span<uint> pixels, int width, int height, ReadOnlySpan<byte> vram,
+        ReadOnlySpan<uint> palette, ReadOnlySpan<byte> oam, int characterBase, int nameOffset,
+        int smallSize, int largeSize, int yOffset, int? priority, Span<byte> ownerSlots)
     {
         Validate(pixels.Length, width, height, vram.Length, palette.Length);
         if (oam.Length != 544 || !ValidSize(smallSize) || !ValidSize(largeSize) || priority is < 0 or > 3)
             throw new ArgumentException("Invalid SNES object presentation data.");
+        ownerSlots.Fill(byte.MaxValue);
         for (int index = 127; index >= 0; index--)
         {
             int at = index * 4, flags = oam[at + 3], high = oam[512 + index / 4] >> (index % 4 * 2) & 3;
@@ -146,8 +168,10 @@ public static class SnesTileRenderer
                     int tile = (oam[at + 2] & 240) + ((oam[at + 2] + px / 8) & 15) + py / 8 * 16;
                     int address = characterBase + ((flags & 1) != 0 ? nameOffset : 0) + (tile & 255) * 32;
                     int color = Texel(vram, address, px & 7, py & 7, 4);
-                    if (color != 0)
-                        pixels[dy * width + dx] = palette[128 + (flags >> 1 & 7) * 16 + color];
+                    if (color == 0) continue;
+                    int dest = dy * width + dx;
+                    pixels[dest] = palette[128 + (flags >> 1 & 7) * 16 + color];
+                    if (!ownerSlots.IsEmpty) ownerSlots[dest] = (byte)index;
                 }
         }
     }

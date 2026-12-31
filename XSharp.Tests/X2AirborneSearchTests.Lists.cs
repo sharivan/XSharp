@@ -63,7 +63,7 @@ public sealed partial class X2AirborneSearchTests
         Assert.Equal((110, 0x7FCA), ((int)effects[0]!.X, effects[0]!.YRaw));
         Assert.Equal(1, Visit(Player(121, 119) with { Flags11 = 0x22 }));
         Assert.Equal((110, 0x7FCA), ((int)effects[0]!.X, effects[0]!.YRaw));
-        Assert.Equal(new X2Cx4SpriteRecord(0x60, 5, 0x62, 127) { OwnerAddress = 0x1818 }, draws[0]);
+        Assert.Equal(new X2Cx4SpriteRecord(0x60, 5, 0x62, 127) { OwnerAddress = 0x1818, X = 110 }, draws[0]);
         Assert.Equal(0, Visit(default));
         Assert.Null(effects[0]);
         Assert.Equal(0UL, occupied);
@@ -72,19 +72,21 @@ public sealed partial class X2AirborneSearchTests
 
     // This consumes the same records as the CX4 timer. Check the
     // boundaries as well, including empty lists and the fixed entries.
-    internal sealed class SpriteLists : IDisposable
+    internal sealed class SpriteLists(Presentation? projection = null) : IDisposable
     {
         private readonly BinaryWriter stream = new(new MemoryStream());
         private int visits, submissions;
 
         public void Append(X2NormalGameplayClock game, ReadOnlySpan<X2Cx4SpriteRecord> before,
-            ReadOnlySpan<X2Cx4SpriteRecord> after, ReadOnlySpan<byte> counts)
+            ReadOnlySpan<X2Cx4SpriteRecord> after, ReadOnlySpan<byte> counts, byte life = 26)
         {
             Assert.Equal(6, counts.Length);
             Assert.Equal(before.Length, counts[0] + counts[1] + counts[2]);
             Assert.Equal(after.Length, counts[3] + counts[4] + counts[5]);
             Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[64];
             int count = game.ComposeRecords(true, before, after, records, out var armor);
+            projection?.Submit(records[..count], new(game.CameraX, game.CameraY, game.BackgroundX, game.BackgroundY, 15),
+                life, life);
             visits++;
             submissions += count;
             stream.Write(counts[..3]);

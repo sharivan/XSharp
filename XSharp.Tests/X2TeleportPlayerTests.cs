@@ -48,11 +48,15 @@ public sealed partial class X2TeleportPlayerTests
             cursor++;
         }
         var ready = new X2ReadyAdmission(incoming, (ushort)start.CameraY, ram[0x9FF], (byte)start.HealthCapacity);
+        using var projection = variant == "neons" ? new X2AirborneSearchTests.Presentation(start, image, cursor) : null;
         while (!ready.PlayerRequested)
         {
             ready.Advance(image);
             if (!ready.PlayerRequested)
+            {
+                projection?.Ready(start, ready);
                 cursor++;
+            }
         }
         // Convert the display count to a zero-based input index.
         cursor--;
@@ -176,7 +180,7 @@ public sealed partial class X2TeleportPlayerTests
                 setup = true;
             }
         }
-        using var lists = new X2AirborneSearchTests.SpriteLists();
+        using var lists = new X2AirborneSearchTests.SpriteLists(projection);
         void Finish(int pass)
         {
             run.TrackCamera(bounds);
@@ -471,7 +475,9 @@ public sealed partial class X2TeleportPlayerTests
                 if (entrants.Effects[slot]?.Id == 0x0B && run.Player.Mode is not (0x14 or 0x54))
                     occupied &= ~(1UL << slot);
             lists.Check(170, 1257, "7192756B998376A9373C8BCCA3D352B4DF3009859A8923E1A4CBC7699B59C8FE");
-            CheckReleasedShot(run, bounds, image, inputs, cursor, ram, entrants, occupied, terrain, items, RecordCamera, palette, RecordTiming);
+            CheckReleasedShot(run, bounds, image, inputs, cursor, ram, entrants, occupied, terrain, items,
+                RecordCamera, palette, RecordTiming, projection!);
+            projection!.Check();
         }
 
         if (neons)

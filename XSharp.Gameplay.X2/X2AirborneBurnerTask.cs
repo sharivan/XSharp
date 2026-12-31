@@ -103,7 +103,7 @@ internal sealed class X2AirborneBurnerTask
         Carrier = new X2ArmFlightActor(slot.Address, 0, 0,
             (player.Motion.XRaw & ~255) | slot.FractionX, (player.Motion.YRaw & ~255) | slot.FractionY,
             0, 0, 0, aura.Remaining, aura.Image, (byte)((player.Flags11 & 0x70) | 6),
-            HandlerMasterCycles, true) { Group = 0x26, InhibitContact = !CanDamage };
+            HandlerMasterCycles, true) { Group = 0x26, TilePage = 2, InhibitContact = !CanDamage };
         return player;
     }
 }

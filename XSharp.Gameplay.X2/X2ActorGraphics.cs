@@ -41,6 +41,6 @@ internal readonly record struct X2ActorGraphics(byte Group, byte TilePage, byte 
     {
         if (sprite.Group != Group)
             throw new ArgumentException("The pose needs its own sheet.", nameof(sprite));
-        return sprite with { Flags = (byte)((sprite.Flags & 0xC0) | Flags11) };
+        return sprite with { Flags = (byte)((sprite.Flags & 0xC0) | Flags11), TilePage = TilePage };
     }
 }

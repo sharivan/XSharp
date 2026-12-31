@@ -62,8 +62,8 @@ public sealed partial class X2AirborneSearchTests
                 Assert.Equal(142, owner.Animation.FrameFlags);
                 Assert.Equal(149, shield.Animation.FrameFlags);
                 bool visible = cameraX > 432 && cameraY > 656;
-                Assert.Equal<X2Cx4SpriteRecord?>(visible ? new(0x7D, 14, flags, 896) : null, owner.Sprite);
-                Assert.Equal<X2Cx4SpriteRecord?>(visible ? new(0x7D, 21, flags, 896) : null, shield.Sprite);
+                Assert.Equal<X2Cx4SpriteRecord?>(visible ? new(0x7D, 14, flags, 896) { X = 720 } : null, owner.Sprite);
+                Assert.Equal<X2Cx4SpriteRecord?>(visible ? new(0x7D, 21, flags, 896) { X = 720 } : null, shield.Sprite);
             }
         }
     }
@@ -88,7 +88,7 @@ public sealed partial class X2AirborneSearchTests
             int expected = waiting ? (right ? waitingRight : waitingLeft) : (right ? freshRight : freshLeft);
             Assert.Equal(expected, work.HandlerMasterCycles);
             Assert.Equal(132, work.Animation.FrameFlags);
-            Assert.Equal<X2Cx4SpriteRecord?>(new(0x7D, 4, (byte)(right ? 64 : 0), 896), work.Sprite);
+            Assert.Equal<X2Cx4SpriteRecord?>(new(0x7D, 4, (byte)(right ? 64 : 0), 896) { X = 720 }, work.Sprite);
             Assert.Equal(798, X2DiskBoyHopWork.HiddenShieldMasterCycles);
         }
     }
@@ -145,7 +145,7 @@ public sealed partial class X2AirborneSearchTests
                 Assert.Equal(age < 4 ? 128 : 129, item.Animation.FrameFlags);
                 Assert.Equal(cy == 700, item.Sprite.HasValue);
                 if (item.Sprite.HasValue)
-                    Assert.Equal(new X2Cx4SpriteRecord(0x7D, (byte)(age < 4 ? 0 : 1), (byte)(right ? 64 : 0), floorY),
+                    Assert.Equal(new X2Cx4SpriteRecord(0x7D, (byte)(age < 4 ? 0 : 1), (byte)(right ? 64 : 0), floorY) { X = 720 },
                         item.Sprite.Value);
             }
         }
@@ -182,7 +182,7 @@ public sealed partial class X2AirborneSearchTests
                 Assert.Equal(cy >= 654, body.Sprite.HasValue);
                 Assert.Equal(cy >= 654, shield.Sprite.HasValue);
                 if (shield.Sprite.HasValue)
-                    Assert.Equal(new X2Cx4SpriteRecord(0x7D, 21, (byte)(right ? 64 : 0), 893), shield.Sprite.Value);
+                    Assert.Equal(new X2Cx4SpriteRecord(0x7D, 21, (byte)(right ? 64 : 0), 893) { X = 720 }, shield.Sprite.Value);
             }
         }
     }

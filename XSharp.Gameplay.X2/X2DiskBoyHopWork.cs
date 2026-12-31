@@ -45,7 +45,7 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         bool outsideY = unchecked((ushort)(y - cameraY + 16)) >= 256;
         clocks += 22 + 32 + (outsideX ? 294 : outsideY ? 458 : 842);
         return new(X2MainActorWorkPlanner.LongHandler(clocks), HiddenShieldMasterCycles,
-            outsideX || outsideY ? null : new(0x7D, 4, (byte)(right ? 0x40 : 0), y));
+            outsideX || outsideY ? null : new(0x7D, 4, (byte)(right ? 0x40 : 0), y) { X = x });
     }
 
     // $8E25..8E43. Read Y after motion and before snapping to the floor.

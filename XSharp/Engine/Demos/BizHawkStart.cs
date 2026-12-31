@@ -25,6 +25,7 @@ public sealed class BizHawkStart
     internal X3SchedulerWait? InitialX3Load { get; private init; }
     /// <summary>Saved staging task. RTI resumes at $00:B779.</summary>
     internal X3SchedulerWait? InitialX3Jump { get; private init; }
+    internal ReadOnlyMemory<byte> InitialX2Oam { get; private init; }
     public X2PortState? InitialX2Port { get; private init; }
     public int? InitialX2ReceiverPulse { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
@@ -149,7 +150,7 @@ public sealed class BizHawkStart
         ReadOnlySpan<byte> timing = [6,1,0,0,84,5,0,0,225,0,0,0,0,0,0,0,6,1,0,0,84,5,0,0];
         if (state.Length < offset + 8192 || !state[..offset].EndsWith(timing))
             return null;
-        long? master = BsnesCx4Waterbox.MasterCycles(state, game.Value);
+        long? master = BsnesCx4Waterbox.MasterCycles(state, game.Value, out var oam);
         var port = game == OriginalGame.X2 && master.HasValue
             ? BsnesCx4Waterbox.PendingPort(state, master.Value) : null;
         return new BizHawkStart(game.Value, state.Slice(offset, 8192))
@@ -162,6 +163,7 @@ public sealed class BizHawkStart
             InitialX3Jump = game == OriginalGame.X3 && master.HasValue
                 ? BsnesCx4Waterbox.PendingX3Jump(state, master.Value, state.Slice(offset, 8192)) : null,
             InitialX2Port = port,
+            InitialX2Oam = oam,
             InitialX2ReceiverPulse = port.HasValue ? BsnesCx4Waterbox.FirstReceiverPulse(state) : null,
             X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000
                 ? state.Slice(offset + 0xF800, 2048).ToArray() : default
