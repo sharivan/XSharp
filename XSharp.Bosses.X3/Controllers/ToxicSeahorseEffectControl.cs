@@ -60,8 +60,8 @@ public sealed class ToxicSeahorseEffectControl
         switch (Effect)
         {
             case Kind.Spray:
-                // $06:D912 selects group $17 script 0. Keep the slot and motion
-                // even though this group is not present in the boss atlas.
+                // $06:D912 selects group $17 script 0. Initialization alone has no OBJ.
+                // $02:F35B tests the old marker, advances, moves, then submits.
                 if (Age == 0)
                 {
                     Age = 1;
@@ -73,7 +73,8 @@ public sealed class ToxicSeahorseEffectControl
                     return;
                 }
                 Origin += Velocity;
-                Age++;
+                Image = Age++ - 1; // The common Smoke sequence expands all 24 ticks.
+                Visible = InWindow(camera, 32);
                 return;
             case Kind.Splash:
                 // $02:F2CE tests the old marker before advancing $3F:B8CD.

@@ -178,10 +178,14 @@ public sealed class X3ToxicSeahorseProjectileControlTests
         var effects = new List<Orb.Effect>();
         p.Advance(Room, Side, effect: effects.Add);
         Assert.Equal((new Vector(3.9375, 0.5), true, 3), (p.Velocity, p.FacingRight, effects.Count));
+        Assert.Equal(p.Origin.RoundToFloor() + (0, 9), effects[0].Origin);
         effects.Clear();
         p.Advance(Room, (point, v, r) => new(point, 5), effect: effects.Add);
         Assert.Equal((State.PrepareBounce, new Vector(1.3125, -4.5), 7), (p.State, p.Velocity, p.Age));
         Assert.Equal(4, effects.Count);
+        var bottom = p.Origin.RoundToFloor() + (0, 9);
+        Assert.Equal(new[] { bottom, bottom + (4, 0), bottom - (4, 0) },
+            effects.Take(3).Select(effect => effect.Origin));
         Assert.Equal(Orb.EffectKind.Splash, effects[3].Kind);
         Assert.Equal(p.Origin.RoundToFloor() + (0, 5), effects[3].Origin);
         var point = p.Origin;
@@ -195,6 +199,48 @@ public sealed class X3ToxicSeahorseProjectileControlTests
         Assert.Equal(new Vector(1.3125, -4.5), p.Velocity);
         p.Advance(Room, Side);
         Assert.Equal(State.Retiring, p.State);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AscendingWallSprayInheritsTheAbsoluteUpperProbeAndIsClipped(bool second)
+    {
+        var orb = Pair(second, true);
+        orb.Advance(Room, Floor);
+        orb.Advance(Room, Unexpected);
+        var effects = new List<Orb.Effect>();
+        orb.Advance(Room, Side, effect: effects.Add);
+        int y = orb.Origin.Y.Floor();
+        Assert.Equal(3, effects.Count);
+        foreach (var effect in effects)
+        {
+            Assert.Equal(y + y - 9, effect.Origin.Y.Floor());
+            var spray = new XSharp.Bosses.X3.ToxicSeahorseEffectControl();
+            spray.Initialize(effect, 0, () => 0);
+            for (int i = 0; i < 25; i++)
+            {
+                spray.Advance(Room.Camera, () => throw new InvalidOperationException());
+                Assert.True(spray.Active);
+                Assert.False(spray.Visible);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(1198, -16)]
+    [InlineData(1214, 16)]
+    [InlineData(1206, -24)]
+    public void PlayerSprayUsesSignedInclusiveVerticalOverlap(int victimCenter, int dy)
+    {
+        var orb = new Orb(new Body.Shot(new Vector(6181, 1206), false, true, true));
+        var room = Room with { Victim = new Box(6160, victimCenter - 14, 12, 28) };
+        orb.Advance(room, Unexpected);
+        var effects = new List<Orb.Effect>();
+        orb.Advance(room, Clear, touch: _ => true, effect: effects.Add);
+        Assert.Equal(State.Retiring, orb.State);
+        Assert.Equal(3, effects.Count);
+        Assert.All(effects, effect => Assert.Equal(1206 + dy, effect.Origin.Y.Floor()));
     }
 
     [Fact]

@@ -1,3 +1,6 @@
+using XSharp.Bosses.X3;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
@@ -46,15 +49,19 @@ public sealed class X3ToxicSeahorseEffectTests
         Assert.Equal(new Vector(0, -1.5), spray.Velocity);
         spray.Advance(Camera, NoDraw);
         Assert.Equal(Center, spray.Origin);
+        Assert.False(spray.Visible);
         spray = BossSnapshot.Restore(spray);
         for (int i = 1; i <= 24; i++)
         {
             spray.Advance(Camera, NoDraw);
             Assert.True(spray.Active);
+            Assert.True(spray.Visible);
+            Assert.Equal(i - 1, spray.Image);
             Assert.Equal(Center + (0, -1.5 * i), spray.Origin);
         }
         spray.Advance(Camera, NoDraw);
         Assert.False(spray.Active);
+        Assert.False(spray.Visible);
         Assert.Equal(Center + (0, -36), spray.Origin);
     }
 
@@ -128,5 +135,84 @@ public sealed class X3ToxicSeahorseEffectTests
             var vy = unchecked((short)rom.Number(0x06DAF6 + i, 2));
             Assert.Equal(new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy)), fragment.Velocity);
         }
+    }
+}
+
+[Collection("Engine singleton")]
+public sealed class X3ToxicSeahorseImpactTests
+{
+    [Fact]
+    public void PairSubmitsTheFloorSplashAndThreeRisingParticlesInTheSmallEffectPass()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX3(4, 2, levelTest: true);
+        var game = stage.Game;
+        for (int i = 0; i < 1000 && !game.Entities.OfType<ToxicSeahorse>().Any(b => b.Alive && b.Control.Mode == 2); i++)
+            stage.Tick(game.Camera.Left < 6144 ? Keys.RIGHT : Keys.NONE);
+        var boss = Assert.Single(game.Entities.OfType<ToxicSeahorse>(), b => b.Alive && b.Control.Mode == 2);
+        Assert.Equal(new Vector(6144, 1024), game.Camera.LeftTop);
+        // The first member starts at the captured throw point. It turns at
+        // the left wall before reaching the floor eighteen visits later.
+        Assert.True(ToxicSeahorseProjectile.Launch(boss, new Body.Shot(new Vector(6174, 1152), false, true, false)));
+        var orb = Assert.Single(game.Entities.OfType<ToxicSeahorseProjectile>());
+        for (int i = 0; i < 4; i++) stage.Tick();
+        Assert.Equal(new Vector(6169.0625, 1152.75), orb.Origin);
+        Assert.Equal(new Vector(3.9375, 0.5), orb.Velocity);
+        Assert.True(orb.Control.FacingRight);
+        for (int i = 0; i < 17; i++) stage.Tick();
+        Assert.Equal(new Vector(6227.5, 1199.5), orb.Origin);
+        Assert.Empty(game.Entities.OfType<ToxicSeahorseEffect>().Where(e => e.Alive && e.Control.Effect == Kind.Splash));
+        stage.Tick();
+        Assert.Equal(new Vector(6230.375, 1206.5), orb.Origin);
+        Assert.Equal(new Vector(1.3125, -4.5), orb.Velocity);
+        Assert.Equal(Acid.Phase.PrepareBounce, orb.Control.State);
+        var impact = game.Entities.OfType<ToxicSeahorseEffect>().Where(e => e.Alive && e.Origin.Y >= 1211).ToArray();
+        var splash = Assert.Single(impact, e => e.Control.Effect == Kind.Splash);
+        var drops = impact.Where(e => e.Control.Effect == Kind.Spray).OrderBy(e => e.Origin.X.Floor()).ToArray();
+        Assert.Equal(3, drops.Length);
+        Assert.Equal(new Vector(6230, 1211), splash.Origin.RoundToFloor());
+        Assert.True(splash.Visible);
+        Assert.Equal((byte)5, splash.OriginalObjectPalette);
+        Assert.Equal((byte)3, splash.OriginalObjectPriority);
+        Assert.Equal(1211, splash.CurrentAnimation.DrawBox.Bottom.Floor());
+        Assert.True(splash.CurrentAnimation.Flipped);
+        Assert.Equal(7, splash.CurrentAnimation.CurrentFrame);
+        for (int i = 0; i < drops.Length; i++)
+        {
+            var drop = drops[i];
+            Assert.False(drop.Visible);
+            Assert.Equal(new Vector(6226 + 4 * i, 1215), drop.Origin.RoundToFloor());
+            Assert.Equal("X3DefeatEffects", drop.SpriteSheetName);
+            Assert.Equal("X3DefeatEffects", drop.PaletteName);
+            Assert.Equal("Smoke", drop.CurrentAnimation.Name);
+            Assert.Equal((byte)2, drop.OriginalObjectPalette);
+            Assert.Equal((byte)2, drop.OriginalObjectPriority);
+        }
+
+        var origin = drops.Select(e => e.Origin).ToArray();
+        for (int tick = 1; tick <= 24; tick++)
+        {
+            stage.Tick();
+            if (tick < 6)
+            {
+                Assert.True(splash.Visible);
+                Assert.Equal(7 + (tick + 1) / 3, splash.CurrentAnimation.CurrentFrame);
+            }
+            else Assert.True(!splash.Alive || splash.MarkedToRemove);
+            for (int i = 0; i < drops.Length; i++)
+            {
+                var drop = drops[i];
+                Assert.True(drop.Alive && drop.Visible);
+                Assert.Equal(tick - 1, drop.CurrentAnimation.CurrentFrame);
+                if (tick == 1)
+                {
+                    Assert.Equal(drop.Origin.Y.Floor() - 4, drop.CurrentAnimation.DrawBox.Top.Floor());
+                    Assert.True(drop.CurrentAnimation.DrawBox.Bottom >= 1216);
+                }
+                Assert.Equal(origin[i] + drop.Control.Velocity * tick, drop.Origin);
+            }
+        }
+        stage.Tick();
+        Assert.All(drops, drop => Assert.True(!drop.Alive || drop.MarkedToRemove));
     }
 }

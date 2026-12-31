@@ -13,7 +13,8 @@ public sealed class ToxicSeahorseProjectileControl
     public enum Phase { Charging, Waiting, Launched, Droplet, PairStart, Falling, PrepareBounce, Bouncing, ResetBounce, Retiring, Retired }
 
     public readonly record struct Input(Vector Camera, int PlayerX, byte OwnerMode = 2,
-        Body.Move OwnerAction = Body.Move.Single, byte OwnerSubstep = 0, int FreeProjectiles = 0);
+        Body.Move OwnerAction = Body.Move.Single, byte OwnerSubstep = 0, int FreeProjectiles = 0,
+        Box? Victim = null);
     public readonly record struct Contact(Vector Position, int Flags = 0);
     public readonly record struct Child(Vector Origin, bool FacingRight, int Index);
     public enum EffectKind { Spray, Splash, Fragments, FrozenFragments, Cleanup }
@@ -132,7 +133,17 @@ public sealed class ToxicSeahorseProjectileControl
         }
         if (Visible && touch?.Invoke(this) == true && Paired)
         {
-            Spray(effect);
+            // $04:CD3B..CD5D leaves the signed inclusive penetration in
+            // $0002. Read the target box captured before the damage reaction.
+            int dy = 0;
+            if (input.Victim is { } victim)
+            {
+                var bounds = victim.RoundOriginToFloor();
+                int delta = Origin.Y.Floor() - bounds.Center.Y.Floor();
+                int overlap = Radius + bounds.Height.Floor() / 2 + 1 - System.Math.Abs(delta);
+                dy = delta < 0 ? overlap : -overlap;
+            }
+            Spray(effect, dy);
             Retire();
         }
         Refresh(input.Camera);
@@ -201,7 +212,7 @@ public sealed class ToxicSeahorseProjectileControl
                     // $39:A7EB forces bit 6 on, unlike the later ricochet.
                     FacingRight = true;
                     Velocity = (-Velocity.X, Velocity.Y);
-                    Spray(effect);
+                    Spray(effect, Radius);
                 }
                 else Slow();
                 // $39:A7B4 executes both helpers before returning to the common pass.
@@ -224,15 +235,14 @@ public sealed class ToxicSeahorseProjectileControl
                 }
                 else if ((contact & 3) != 0)
                 {
-                    if (Index == 0)
-                    {
-                        Spray(effect);
-                        Retire();
-                    }
+                    // On ascent $04:BE87 leaves the absolute upper probe
+                    // in $0002. $39:AA68 adds it again, usually off screen.
+                    // Both records spray before the second one flips.
+                    Spray(effect, Velocity.Y < 0 ? Origin.Y.Floor() - Radius : Radius);
+                    if (Index == 0) Retire();
                     else
                     {
                         Velocity = (-Velocity.X, Velocity.Y);
-                        Spray(effect);
                         FacingRight = !FacingRight;
                     }
                 }
@@ -259,10 +269,10 @@ public sealed class ToxicSeahorseProjectileControl
             Velocity += (FixedSingle.FromSubpixels(Velocity.X < 0 ? 16 : -16), 0);
     }
 
-    private void Spray(Action<Effect>? effect)
+    private void Spray(Action<Effect>? effect, int offsetY)
     {
         if (effect == null) return;
-        var point = Origin.RoundToFloor();
+        var point = Origin.RoundToFloor() + (0, offsetY);
         effect(new(EffectKind.Spray, point, FacingRight));
         effect(new(EffectKind.Spray, point + (4, 0), FacingRight));
         effect(new(EffectKind.Spray, point + (-4, 0), FacingRight));
@@ -270,8 +280,10 @@ public sealed class ToxicSeahorseProjectileControl
 
     private void Land(Action<Effect>? effect)
     {
-        Spray(effect);
-        effect?.Invoke(new(EffectKind.Splash, Origin.RoundToFloor() + (0, 5), FacingRight, Floor: true));
+        // $04:C525 leaves the lower probe offset in $0002 for $39:AA68.
+        // $39:A9AD subtracts four only for the separate inverted sheet-$93 splash.
+        Spray(effect, Radius);
+        effect?.Invoke(new(EffectKind.Splash, Origin.RoundToFloor() + (0, Radius - 4), FacingRight, Floor: true));
     }
 
     private void Retire(bool explode = false)

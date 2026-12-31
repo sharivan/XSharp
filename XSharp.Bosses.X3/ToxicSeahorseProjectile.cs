@@ -111,7 +111,8 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
         if (FrameCounter == 0 && !initializedOnSplit) return;
         var input = new Acid.Input(Engine.WorldCameraLeftTop, Engine.Player?.Origin.X.Floor() ?? 0,
             body.Exploding ? (byte)4 : body.Control.Mode, body.Control.CurrentMove,
-            body.Control.Substep, X3BossProjectiles.FreeSlots());
+            body.Control.Substep, X3BossProjectiles.FreeSlots(),
+            Control.Paired ? (Engine.Player?.MountedVehicle ?? Engine.Player)?.Hitbox : null);
         var result = Control.Advance(input, Terrain, ScanWeapons, TouchPlayer, SpawnEffect, DamageReceived);
         if (Control.State == Acid.Phase.Retired)
         {
