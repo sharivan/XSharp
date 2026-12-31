@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Phase = XSharp.Bosses.X2.X2NeoSigmaControl.Phase;
@@ -16,13 +17,14 @@ namespace XSharp.Bosses.X2;
 
 /// <summary>$29:E71A, the event in the shaft. Loading the lower room may
 /// start in midair. Only $2A:DFC1 closes the ceiling, on ground contact.</summary>
-public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActorState, IX2FlashSource
+public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IPlayerPoseEffect, IMovieActorState, IX2FlashSource
 {
     private const string SceneColors = "Objects/X2/X2FinalColors.bin";
     private const string ShaftColors = "Objects/X2/X2ShaftColors.bin";
     private sealed record Lighting(Color[] Arena, Box Bounds, PaletteAnimationData? Shaft);
     private static readonly ConditionalWeakTable<BaseEngine, Lighting> palettes = new();
     private EntityReference<X2CapsuleDialogueHUD>? dialogue;
+    [XSharp.Serialization.NamedSnapshotOnly] private X2PlayerWaitControl? descent;
     private int walk, speed;
     public X2NeoSigmaControl Control { get; private set; } = new();
     protected override byte? OriginalObjectQueue => 2;
@@ -43,6 +45,7 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
     internal static void Precache()
     {
         X2HunterArt.PrecacheFinal(Engine);
+        X2PlayerWaitAdapter.Precache(Engine);
         Engine.PrecacheEntityAssets<X2SigmaVirus>();
         Engine.PrecacheEntityAssets<X2NeoSigmaShot>();
         Engine.PrecacheEntityAssets<X2NeoSigmaWeapon>();
@@ -122,14 +125,25 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
         base.OnSpawn();
         Control = new();
         dialogue = null;
+        descent = null;
         walk = speed = 0;
     }
 
-    public bool ControlsPlayer(Player player) => walk != 0 && Engine.Boss == this &&
+    public bool ControlsPlayer(Player player) => (descent != null || walk != 0) && Engine.Boss == this &&
         player.Alive && !player.Dying && player.Health > 0 && !player.NoClip && !player.TakingDamage &&
         !player.PlayerSpawning && !player.Teleporting && !player.IsCaptured && !player.Shoryukening;
 
-    public PlayerControlFrame AdvancePlayerControl(Player player) => AlignForFinalRoom(player, ref walk, ref speed);
+    public PlayerControlFrame AdvancePlayerControl(Player player)
+    {
+        if (walk == 0) return X2PlayerWaitAdapter.Advance(player, descent!);
+        // $08:DD29 requests $3A. The wait pose remains visible on the
+        // request visit and releases on the next player dispatch.
+        descent = null;
+        return AlignForFinalRoom(player, ref walk, ref speed);
+    }
+
+    public PlayerPoseOverlay? GetPlayerPose(Player player) =>
+        descent != null && ControlsPlayer(player) ? X2PlayerWaitAdapter.SelectPose(Engine, descent) : null;
 
     protected override void OnThink()
     {
@@ -150,7 +164,7 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
         if (previous == Phase.Waiting && (player.Dying || player.NoClip || player.Health <= 0 ||
             player.PlayerSpawning || player.Teleporting || !Reserve() || !TryBeginPlacedEncounter(rematch: true))) return;
         var input = new X2NeoSigmaControl.Input(player.PixelOrigin.X.Floor(), player.PixelOrigin.Y.Floor(),
-            player.Landed, MaterialAt)
+            player.Landed && descent?.Snapshot.Phase != X2PlayerWaitControl.Phase.Air, MaterialAt)
         {
             GraphicsBusy = Engine.X2ObjectGraphicsBusy || Engine.X2GraphicsTransfersPending,
             PlayerReady = walk == 8,
@@ -169,6 +183,10 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
                 Engine.NotifyX2ObjectGraphicsRequest(14);
                 return;
             }
+            // $08:DCED posts $9E. Action $1E consumes the request on the
+            // next player visit, then takes the previous support result
+            // before advancing from the falling pose to the ground wait.
+            descent = new();
             Engine.NotifyX2ObjectGraphicsRequest(15);
         }
         if (result.ColorStep is int band) Light(band, previous == Phase.Darken);

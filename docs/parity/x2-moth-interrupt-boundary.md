@@ -1693,10 +1693,68 @@ check both axes, the shorter draw window, and both placement cases.
 The same movie replay now agrees with the connected comparison
 on 928 timestamps and 6,264 selected bytes from 492 through 607.
 
+### Extra life, ramp and heart placement
+
+The next unsupported visit was 613, after the last horizontal
+miss at 612. The [extra life](cloud-reviews/p01-neons-life.md)
+now takes the spare count from the initial state. At 613 X earns
+the third life and the item posts command $1A. The selected sprite
+remains in the queue and the animation waits. The next pass clears
+the header only. The two calls cost 12,360 and 792 clocks.
+
+The [contact controls](../../XSharp.Tests/X2AirborneSearchTests.Life.cs)
+check masked HP, the cap at nine and both player descriptors.
+The item offset is (+1,−2) from its current integer origin.
+With the item resting at (848,687) both descriptors accept
+player X from 837 through 861. The standing Y interval is
+663–709. The shorter dash box accepts 663–697. The falling
+path uses a different jump to the same award routine.
+
+The clock then rejected landing on material 02 at 617. Both
+classifications on 617–620 now use the actual material. The
+[84 speed controls](cloud-reviews/p01-neons-climb.md) cover the
+previous velocity, stationary facing and requested direction.
+The landing clears the floor reach and posts command 9. The dash
+posts $0A on 621.
+
+At 623 selector $0B reuses the vacant item slot. Its integer
+origin, mask and link replace the old ones. It inherits Y fraction
+$DC, vertical speed −110 and floor bit 2. The connected comparison
+now covers 1,056 timestamps and 7,128 selected bytes through
+placement. This does not include the first heart handler on 624.
+
+### Heart descent, dash effects and the second jump
+
+The first missing handler was the heart at 624. It reads resource
+$36 and the current stage priority, producing tile page $70 and
+attributes $28 in this run. The item keeps the old floor bit until
+the fourth visit, when $01:E3F6 consumes it before integrating the
+new velocity. The [five slot controls](../../XSharp.Tests/X2AirborneSearchTests.Heart.cs)
+compare twelve consecutive handler times per case. Removing the
+floor bit delays support by four visits with fraction $DC and by
+five with fraction zero. The raw final Y varies from 153,418 to
+153,530.
+
+At 624 a spark and dust coexist for the first time in this window.
+The stage check now submits the dust after the item in $E9 and
+the spark after the charge particle in $EA. Both submissions use
+the small pool order. Omitting command 8 from $08:983B on the jump
+at 645 made the next entry 386 clocks early with identical selected
+state. The [CPU check](../../tools/parity/test_x2_neons_hop.py)
+observes that call, the slide and the wall kick without playback.
+
+The connected input run now matches all 1,552 timestamps and 10,476
+selected bytes from 492 through 685. The heart still misses X by
+four pixels on that final visit. Isolated calls at $00:F603 confirm
+that the next contact keeps the sprite, sets the ownership bit and
+closes seven gates before the camera check. At full capacity the
+mask changes and removal follows without a pause. These contact
+controls do not establish the full interrupted dispatch.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue to the ramp from 608. Compare
+the connected interrupt window. Continue from the heart contact at 686. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

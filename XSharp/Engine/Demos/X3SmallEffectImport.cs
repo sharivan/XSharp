@@ -58,30 +58,50 @@ public abstract partial class BaseEngine
         RefreshEntityCameraShake();
     }
 
-    internal void RestoreX3SmallEffects(ReadOnlySpan<byte> ram)
+    internal void RestoreX3PauseEffects(BizHawkStart start)
+    {
+        // The stage has not dispatched since import. Reconstruct the WRAM
+        // seen by the slot allocator without changing the original movie.
+        byte[] ram = start.LowRam.ToArray();
+        var saved = start.InitialX3PauseEffects.Span;
+        saved.CopyTo(ram.AsSpan(0x1818));
+        RestoreX3SmallEffects(ram, saved.Length / 32);
+    }
+
+    internal void RestoreX3SmallEffects(ReadOnlySpan<byte> ram) => RestoreX3SmallEffects(ram, 40);
+
+    private void RestoreX3SmallEffects(ReadOnlySpan<byte> ram, int recordCount)
     {
         bool hasCurrent = Entities.OfType<CurrentParticles>().Any(e => !IsInterfaceEntity(e));
-        var palettes = Entities.OfType<PaletteAnimation>().Where(p => !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray();
+        var palettes = Entities.OfType<PaletteAnimation>().Where(p => !p.MarkedToRemove && !IsInterfaceEntity(p) &&
+            (recordCount == 40 || p.CameraEventSlotAddress == 0 ||
+                p.CameraEventSlotAddress >= 0x1818 && p.CameraEventSlotAddress < 0x1818 + 32 * recordCount)).ToArray();
         var lifts = Entities.OfType<VerticalLift>().Where(l => !IsInterfaceEntity(l)).ToArray();
-        foreach (var old in Entities.Where(e => (e is CurrentParticle or VerticalLiftMotor or X3SmallExplosionEffect or X3WaterSplash) && !IsInterfaceEntity(e)).ToArray())
+        // Only the initial import replaces the checkpoint effects. The
+        // pause overlay must leave the other 33 records and owners alive.
+        if (recordCount == 40)
         {
-            old.Kill();
-            if (old.MarkedToRemove && removedEntities.Remove(old)) RemoveEntity(old, force: true);
+            foreach (var old in Entities.Where(e => (e is CurrentParticle or VerticalLiftMotor or X3SmallExplosionEffect or X3WaterSplash) && !IsInterfaceEntity(e)).ToArray())
+            {
+                old.Kill();
+                if (old.MarkedToRemove && removedEntities.Remove(old)) RemoveEntity(old, force: true);
+            }
         }
 
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
-        slots?.Pool.RestoreVacantRecords(ram);
+        slots?.Pool.RestoreVacantRecords(ram, recordCount);
         // Palette programs can still run far beyond the camera column that
         // created them. Bind them before the fresh scan of the restored view.
-        if (palettes.Length > 0) RestoreMoviePalettes(ram, palettes, slots, X3PaletteStarts, restoreColors: false);
-        if (lifts.Length > 0) RestoreX3LiftMotors(ram, lifts, slots);
-        for (ushort source = 0x1818; source < 0x1D18; source += 32)
+        if (palettes.Length > 0)
+            RestoreMoviePalettes(ram, palettes, slots, X3PaletteStarts, restoreColors: false, recordCount: recordCount);
+        if (lifts.Length > 0) RestoreX3LiftMotors(ram, lifts, slots, recordCount);
+        for (ushort source = 0x1818; source < 0x1818 + 32 * recordCount; source += 32)
         {
             var row = ram.Slice(source, 32);
             bool burst = X3SmallExplosionEffect.TryRead(row, out int age);
             bool splash = X3WaterSplash.TryRead(row, out int splashAge);
             if (!burst && !splash && (!hasCurrent || !IsCurrentSpray(row))) continue;
-            ushort address = slots == null ? source : ImportAddress(slots, source, ram);
+            ushort address = slots == null ? source : ImportAddress(slots, source, ram, recordCount);
             if (address == 0) continue;
             if (splash)
             {
@@ -116,7 +136,8 @@ public abstract partial class BaseEngine
         }
     }
 
-    private void RestoreX3LiftMotors(ReadOnlySpan<byte> ram, VerticalLift[] lifts, SnesObjectPoolController slots)
+    private void RestoreX3LiftMotors(ReadOnlySpan<byte> ram, VerticalLift[] lifts, SnesObjectPoolController slots,
+        int recordCount)
     {
         // Actor slots can be remapped around live checkpoint owners. Bind
         // through the recorded placement, not the host's current slot number.
@@ -129,7 +150,7 @@ public abstract partial class BaseEngine
             if (state.Address != 0) owners[state.Address] = lift;
         }
 
-        for (ushort source = 0x1818; source < 0x1D18; source += 32)
+        for (ushort source = 0x1818; source < 0x1818 + 32 * recordCount; source += 32)
         {
             var row = ram.Slice(source, 32);
             if (row[0] == 0 || row[10] != 0x1E || row[22] != 0x41 || row[1] is not (2 or 4) ||
@@ -144,7 +165,7 @@ public abstract partial class BaseEngine
             owners.TryGetValue(parent, out var owner);
             if (!ending && (owner == null || BinaryPrimitives.ReadUInt16LittleEndian(ram[(parent + 62)..]) != source))
                 continue;
-            ushort address = slots == null ? source : ImportAddress(slots, source, ram);
+            ushort address = slots == null ? source : ImportAddress(slots, source, ram, recordCount);
             if (address == 0 || !Entities.TryCreate<VerticalLiftMotor>(out var reference)) continue;
             var motor = reference.Target;
             if (slots != null && !slots.TryRestoreUntilDeath(motor, address, row))

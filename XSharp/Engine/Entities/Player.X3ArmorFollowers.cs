@@ -36,7 +36,7 @@ public partial class Player
     internal void AdvanceX3ArmorFollowers(bool reloadArrival = false)
     {
         if (x3ArmorFollowers == null || !Alive || MarkedToRemove || Engine.Paused ||
-            Engine.Freezing || !UsesX3ArmorFollowers)
+            (Engine.Freezing && !Engine.X3HealthPickupContact) || !UsesX3ArmorFollowers)
             return;
 
         // $04:92B9 releases all three fixed components at the death burst.

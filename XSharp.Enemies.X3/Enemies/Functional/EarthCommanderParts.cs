@@ -310,7 +310,12 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
             }
             retiring = true;
         }
-        var projection = body.Origin + body.Velocity;
+        // $02:D917 leaves the motion coordinates in the released record.
+        // A streamed owner can have reset to its placement before this
+        // final visit. The placement assignment saved that point in LastOrigin.
+        var anchor = native && body is { Dead: true, KilledOnOffscreen: true, SpawnOnNear: true }
+            ? body.LastOrigin : body.Origin;
+        var projection = anchor + body.Velocity;
         if (Rotating)
         {
             // $04:ECDA seeds +38 opposite the owner. The current arc facing

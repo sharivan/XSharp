@@ -13,6 +13,10 @@ public sealed class X2ShoryukenWeapon : Weapon, INativeWeaponAttack
     [Precache] internal new static void Precache() { }
     private X2ShoryukenFlameControl control = new();
     private long initializedFrame;
+    // $01:8C96 reads $09CC. The first visit guard still counts engine
+    // updates, independently of the eight-bit counter and its wrap.
+    private int FlameClock => unchecked((int)(Engine.CurrentGame == OriginalGame.X2
+        ? ILogicClockSource.GetTick(this) : Engine.FrameCounter));
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public OriginalGame WeaponGame => OriginalGame.X2;
     public byte NativeWeaponIndex => 4;
@@ -29,12 +33,12 @@ public sealed class X2ShoryukenWeapon : Weapon, INativeWeaponAttack
         initializedFrame = Engine.FrameCounter; KillOnOffscreen = false;
         PaletteName = BaseEngine.ShoryukenFlameSheet;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        control.InitializeWeapon(PlayerOwner.Origin, Direction == Direction.RIGHT, unchecked((int)Engine.FrameCounter)); Sync();
+        control.InitializeWeapon(PlayerOwner.Origin, Direction == Direction.RIGHT, FlameClock); Sync();
     }
     protected override void OnThink()
     {
         base.OnThink(); if (Engine.Paused || Engine.FrameCounter == initializedFrame) return;
-        control.Step(PlayerOwner.Origin, unchecked((int)Engine.FrameCounter), PlayerOwner.Alive && PlayerOwner.Health > 0 && PlayerOwner.ShoryukenDamaging);
+        control.Step(PlayerOwner.Origin, FlameClock, PlayerOwner.Alive && PlayerOwner.Health > 0 && PlayerOwner.ShoryukenDamaging);
         Sync(); if (!control.Alive) Kill();
     }
     private void Sync()

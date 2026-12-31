@@ -54,7 +54,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     internal int AllocationCount => allocations?.Count ?? 0;
     internal Allocation Attempt(int index) => allocations![index];
 
-    /// <summary>Updated $1518..1817 if a life needed a slot. The caller's input is unchanged.</summary>
+    /// <summary>Updated $1518..1817 if an item needed a slot. The caller's input is unchanged.</summary>
     public ReadOnlySpan<byte> ItemSlots => items;
 
     public ushort? OccupiedEnemies { get; private set; } = occupiedEnemies;
@@ -129,8 +129,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         int type = bank[pos] & 15;
         if (type == 0)
         {
-            if (bank[pos + 3] != 4 || bank[pos + 4] != 0x80 || itemSlots.Length != 0x300)
-                throw new NotSupportedException("Expected a placed X2 extra life and all sixteen item slots.");
+            // $DD69 copies the heart mask as-is. The first $01:E345
+            // visit checks ownership after the slot has been selected.
+            if ((bank[pos + 3], bank[pos + 4]) is not ((4, 0x80) or (0x0B, _)) || itemSlots.Length != 0x300)
+                throw new NotSupportedException("Expected a placed X2 extra life or heart and all sixteen item slots.");
             items ??= itemSlots.ToArray();
         }
         else if (type == 1)

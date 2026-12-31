@@ -204,6 +204,7 @@ public sealed partial class X2TeleportPlayerTests
             entrants.Digest());
         Assert.Equal((0x812E, 4), ((int)palette.Instruction, (int)palette.Remaining));
         X2AirborneSearchTests.VerifyWindow(run, task, bounds, image, entrants.Transfer(run.Seed),
-            occupied, triggers, items, palette, entryPalette: true, stored: true, inputs, cursor);
+            occupied, triggers, items, palette, entryPalette: true, stored: true, inputs, cursor, ram[0x1FB3],
+            new(ram[0x9FF], ram[0x1FD1], ram[0x1FD3], ram[0x1F1D] != 0));
     }
 }

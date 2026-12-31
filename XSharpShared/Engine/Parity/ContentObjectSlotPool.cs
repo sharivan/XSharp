@@ -104,6 +104,10 @@ public sealed class ContentObjectSlotPool
     /// <summary>Seed recycled bytes only where both sides have a vacant slot at movie start.</summary>
     public void RestoreVacantRecords(ReadOnlySpan<byte> lowWram) => NativeMemory.RestoreVacantRecords(lowWram);
 
+    /// <summary>Seed only the leading records saved by a temporary overlay.</summary>
+    public void RestoreVacantRecords(ReadOnlySpan<byte> lowWram, int recordCount) =>
+        NativeMemory.RestoreVacantRecords(lowWram, recordCount);
+
     public bool TryRestoreOwner(int owner, int address, ReadOnlySpan<byte> record) =>
         NativeMemory.TryRestoreOwner(owner, address, record);
 

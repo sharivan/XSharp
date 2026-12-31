@@ -159,18 +159,26 @@ public sealed class X2FinalRouteTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    public void BothRoutesResolveTheTwoLowerEncounters(bool recovered, bool escape)
+    [InlineData(false, false, 0, 0, 113)]
+    [InlineData(true, false, 0, 0, 188)]
+    [InlineData(false, true, 0, 0, 113)]
+    [InlineData(false, false, 0, 1, 114)]
+    [InlineData(true, false, 0, 1, 189)]
+    [InlineData(false, false, 5, 0, 118)]
+    [InlineData(true, false, 8, 0, 196)]
+    public void BothRoutesResolveTheTwoLowerEncounters(bool recovered, bool escape, int wait, int delay, int firstClock)
     {
         using var stage = new PackagedStage(true, keepFrames: recovered, nativeCameraBounds: true);
-        var (commands, requests) = RunZero(stage, recovered, 0, recovered ? 3 : 7);
+        var (commands, requests) = RunZero(stage, recovered, wait, ((recovered ? 3 : 7) + wait) & 15);
         var player = stage.Game.Player;
         player.GodMode = false;
+        // A neutral visit after Zero flips emission parity independently of
+        // the sword strike. Waits of five and eight before Zero also exercise
+        // the B409 burst phases at the start of the same route.
+        for (int i = 0; i < delay; i++) stage.Tick();
         for (int i = 0; i < 54; i++) stage.Tick(Keys.RIGHT);
         var virus = ReachLowerRoom(stage, recovered, commands);
-        RunVirus(stage, virus, recovered, commands, escape);
+        RunVirus(stage, virus, recovered, commands, escape, firstClock);
         Assert.DoesNotContain(requests, r => r.Command == 0x63 && r.Source == typeof(X2NeoSigma).FullName);
         if (recovered)
             Assert.Equal(new byte[] { 0x75, 0x75, 0x76 }, requests.Where(r => r.Source == typeof(X2FinalShot).FullName).Select(r => r.Command));
@@ -579,7 +587,7 @@ public sealed class X2FinalRouteTests
         Assert.Equal(new byte[] { 0x73, 0x74 }, cues);
     }
 
-    private static void RunVirus(PackagedStage stage, X2SigmaVirus virus, bool recovered, List<byte> commands, bool escape)
+    private static void RunVirus(PackagedStage stage, X2SigmaVirus virus, bool recovered, List<byte> commands, bool escape, int firstClock)
     {
         var game = stage.Game;
         var player = game.Player;
@@ -663,13 +671,22 @@ public sealed class X2FinalRouteTests
         player.Origin = (virus.Origin.X - 12, player.Origin.Y);
         foreach (var key in new[] { Keys.RIGHT, Keys.DOWN, Keys.DOWN | Keys.RIGHT, Keys.SHOT })
             stage.Tick(key);
-        for (int i = 0; i < 10; i++) stage.Tick();
-        // The two paths arrive on opposite collision parities. The last
-        // nonlethal contact was one tick later after the duel.
-        Assert.Equal(recovered ? 54 : 46, control.Health);
+        for (int i = 0; i < 5; i++) stage.Tick();
+
+        // $01:8C96 inhibits the flame on odd $09CC. The first accepted
+        // contact uses receiver 28, then receiver 5 applies eight damage.
+        bool firstEven = (firstClock & 1) == 0;
+        int[] hp = firstEven ? [62, 62, 54, 54, 46] : [64, 62, 62, 54, 54];
+        for (int i = 0; i < hp.Length; i++)
+        {
+            stage.Tick();
+            Assert.Equal(firstClock + i, ILogicClockSource.GetTick(virus));
+            Assert.Equal(hp[i], control.Health);
+            Assert.Equal(hp[i] == 64 ? 28 : 5, control.Receiver);
+        }
         virus.Health = 8;
         stage.Tick();
-        if (!recovered)
+        if (firstEven)
         {
             Assert.Equal(8, control.Health);
             stage.Tick();

@@ -20,7 +20,7 @@ public class PlayerCrossingTrigger : SplitterTrigger
         if (Engine.IsInterfaceEntity(this)) return;
         if (Enabled && GameplayPlayer is { } player)
             ObserveSide(player);
-        if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
+        if (KillOnOffscreen && !Engine.UsesX3CameraMarker(this) && !IsInLiveArea(VectorKind.ORIGIN))
             RetireForProximity();
     }
 

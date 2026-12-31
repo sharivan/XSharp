@@ -61,11 +61,15 @@ public sealed class SnesObjectSlotPool
 
     // Partial movie imports cannot replace live owners or reserve slots
     // for source actors that have no corresponding live engine entity.
-    internal void RestoreVacantRecords(ReadOnlySpan<byte> lowWram)
+    internal void RestoreVacantRecords(ReadOnlySpan<byte> lowWram) => RestoreVacantRecords(lowWram, slotCount);
+
+    internal void RestoreVacantRecords(ReadOnlySpan<byte> lowWram, int recordCount)
     {
         if (lowWram.Length != 8192)
             throw new ArgumentException("A complete initial low-WRAM record is required.", nameof(lowWram));
-        for (int index = 0; index < slotCount; index++)
+        if ((uint)recordCount > (uint)slotCount)
+            throw new ArgumentOutOfRangeException(nameof(recordCount));
+        for (int index = 0; index < recordCount; index++)
         {
             int offset = index * stride;
             var source = lowWram.Slice(startAddress + offset, stride);
