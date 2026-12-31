@@ -105,6 +105,11 @@ internal sealed class X3ArmorFollowers
     private bool? pending = false;
     private bool alternate;
 
+    // $0A7C caches the image at the transfer gate. A later drill
+    // rewrite can change the submitted pose without changing this key.
+    internal byte? TransferImage => previousImage;
+    internal bool? PlayerPending => pending;
+
     internal IEnumerable<X3ArmorFollower> Active
     {
         get

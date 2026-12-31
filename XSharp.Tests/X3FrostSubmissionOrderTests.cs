@@ -117,6 +117,20 @@ public sealed class X3FrostSubmissionOrderTests
         Assert.Equal(0, memory[0xE4]);
         Assert.Equal(0, memory[0x1F22]);
         const int reserved = 16;
+        // $04:8090 precedes the fixed-slot pass, even while X blinks.
+        // This movie has no later Tornado Fang rewrite of the player pose.
+        var armor = game.Player.X3Followers;
+        void Pose(int address, byte? imageIndex, bool? pending)
+        {
+            Assert.True(imageIndex.HasValue && pending.HasValue);
+            byte value = (byte)(imageIndex.Value | (pending.Value ? 128 : 0));
+            Assert.True(memory[address] == value,
+                $"Sample {sample} / ${address:X4}. Expected ${memory[address]:X2}, observed ${value:X2}.");
+            ram[address] = value;
+        }
+        Pose(0x09EF, armor.TransferImage, armor.PlayerPending);
+        foreach (var part in armor.Active)
+            Pose(part.Address + 23, part.Pose.Image, part.Pose.Pending);
         var submitted = Project(actors).ToArray();
         var measured = new Cx4SpriteRecord[submitted.Length];
         for (int index = 0; index < submitted.Length; index++)
@@ -295,7 +309,7 @@ public sealed partial class X3TaskClockCaptureTests
                 queue.AppendRequest(bank06, (byte)(0x3E + selection));
                 WeaponLists++;
             }
-            byte next = game.Player.X3Followers.Arms.Pose.Image!.Value;
+            byte next = game.Player.X3Followers.TransferImage!.Value;
             Assert.Equal(Word(row.Memory, 0xA09), table);
             if (new X3PlayerPoseGate((byte)table, (byte)table, next, pose).Requested)
             {
