@@ -6539,3 +6539,63 @@ from pause is being checked separately.
   2,074 before the pose request and 470 after it. The two pose
   services account for 230 and 3,126 independently. The 5,482
   native boundary inputs matched the two compiled helpers.
+
+### December 31 · ENG-20261231-01 · First different field confirmed
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. The [instrumented control](p02-frost-piece-host.md)
+at `2be5ebaed041f79c030de4468007b8c237e3418b` reproduces the
+92/83/67/1 discrepancies. The first difference is **piece three,
+$1978, Y fraction +$07** at 3166. The first two agree. Piece
+four has a separate residual of −64 subpixels.
+
+* [Native writes](p02-frost-reuse.md). At 2985, D=$1978 is
+  ID $2B. `02:D7AB` writes $1C00 → $2520 to $197F. The slot
+  releases on 2986. The first reuse is a spark on 3034 at
+  `04:B4A4`. It keeps the $20 fraction and releases on 3041.
+  On 3166 `01:BDB8` calls `02:D9A8`. The stores at `02:DA05`
+  and `02:DA0A` replace $0838,$048F with $078C,$0490.
+  Fractions $60,$20 remain.
+* On the host the previous owner was dust, which left $60,$A0.
+  `X3WeaponFragment.OnSpawn` imports that pair before the first
+  motion. Changing only $197F to $A0 at the previous native wait
+  reproduces the first integer difference at 3168, $0486.B0 →
+  $0487.30. Only $197F differs on 3166 and 3167 across low WRAM.
+* Start upstream with the **fifth reservation** after each set
+  of four shell pieces. `04:D6B9` and `04:D6BE` reserve ID $02
+  in $1978 on 2838, $1958 on 3019 and $18D8 on 3140.
+  For 3191 separately check the missed $0B/$00 spark at $18F8
+  on 3187. Its subtype is zero at `04:B4B6`.
+* The uninterrupted replay from pause through 3260 matches low
+  WRAM. The native $19F8 still moves on 3251, then decrements
+  $0A82 and clears its header on 3252. This is a later boundary.
+
+**P01, Neons.** The [life and heart](p01-neons-life.md) share
+$1518. 88 calls match through 612. The reward costs 12,360
+on 613. Charge 792 for release on 614 and retain the placement
+marker. Accept the heart selector $0B/$01 on 623. Clearing only
++$2B costs 26,288 extra clocks and changes support from 627 to 631.
+
+**ENG-20261231-01, preliminary isolation.** In a private compiled
+control at the same revision, reserving the small explosion on ten
+Crablaster defeats through 3140 leaves only the 67 different visits
+starting at 3191. Adding a neutral occupancy for the missing spark
+from 3187 until its 3204 release removes the remaining fragment
+position and slot differences in this control, without inserting
+recorded coordinates. This is a sufficiency test. The spark
+producer and the real lifetime still need independent validation.
+
+**B353.** In the [Jedi conversion controls](b353-jedi-conversion.md)
+the compiled manager signals victory after Jedi at d603. The
+sandbox arms a refill and the campaign marks the stage complete.
+The live-player native trace ends at d61 at a cartridge service.
+An independent low-seven-bit HP zero control requests conversion
+at d374. Keep the first defeat and the final victory separate.
+
+**P02/P04.** In the continuous native player trace, the zero
+subtype at 3187 comes from the tail jump at `04:86F4`. Check
+the updated +$0F marker ($01), action $0E and $1FD1=$DA. The
+only other such request is 3565, at $18D8. On 3203 the effect's
+own marker becomes $80. It refreshes the integer player position
+one last time on 3204 before releasing $18F8.

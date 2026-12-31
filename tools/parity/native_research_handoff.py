@@ -508,6 +508,11 @@ estados iniciais delimitados.
   nessa ordem. A peça $1D do disparo melhorado pode alcançar ambos
   na mesma visita. O Electric Spark carregado pode atingir o corpo
   pelo lado oposto depois de 16 respostas de reflexão.
+- **B353.** Na [derrota de Jedi](b353-jedi-conversion.md), o controle
+  compilado emite vitória em d603 e altera o gerenciador. No SNES,
+  o ensaio com X vivo alcança d61. A solicitação de formação em
+  d374 foi medida separadamente, com HP baixo zerado e ocupação
+  controlada. Reservar a conclusão da fase para a forma final.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -699,6 +704,10 @@ estados iniciais delimitados.
   Disk Boy](p01-neons-second-hop.md), medir Y antes de mover. Em 605
   a distância inicial é 287. Em 606, corpo e escudo entram em
   retirada. Os dois slots ficam livres em 607.
+- **P01, Neons.** Na [troca da vida pelo coração](p01-neons-life.md),
+  conferir a coleta em 613 e a liberação em 614. Preservar em
+  $1518 os campos de fração, velocidade e chão. Zerar apenas
+  +$2B adia o apoio de 627 para 631 e custa 26.288 clocks.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
   `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
@@ -903,6 +912,12 @@ estados iniciais delimitados.
   O seletor e a transferência já contabilizam 230 e 3.126. As duas
   funções compiladas reproduziram 5.482 entradas reais. Em 1.295 delas
   o bit 7 de +$17 estava ativo sem haver pedido de transferência.
+- **P02/P04, Frost Shield.** O [terceiro fragmento](p02-frost-piece-host.md)
+  de 3166 vem de $1978. A [última escrita em $197F](p02-frost-reuse.md)
+  ocorreu em 2985. A faísca de 3034 preserva $20. Na execução
+  compilada a poeira deixou $A0. Conferir a explosão que ocupa
+  o quinto slot em 2838 e 3019, o primeiro Y inteiro em 3168
+  e a faísca de subtipo zero em $18F8 em 3187.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.
