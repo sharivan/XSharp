@@ -9,10 +9,13 @@
   </ItemGroup>
   <Target Name="ExtractX1FortressActors"
           Inputs="$(X1EncounterSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
-          Outputs="$(IntermediateOutputPath)X1Fortress.9F.bin;$(IntermediateOutputPath)X1Fortress.A0.bin;@(X1FortressPalette->'$(IntermediateOutputPath)X1Fortress.A0.%(Identity).bin')">
+          Outputs="$(IntermediateOutputPath)X1Fortress.9F.bin;$(IntermediateOutputPath)X1Fortress.9F.Bridge.bin;$(IntermediateOutputPath)X1Fortress.A0.bin;@(X1FortressPalette->'$(IntermediateOutputPath)X1Fortress.A0.%(Identity).bin')">
     <ReadX1ActorSprites Source="$(X1EncounterSource)" Group="159" Graphics="151" Palette="472" Count="22"
                         Digest="EC116372A4E43329EC0FC4AFCC02899661E4A20F2E1F3D9A98841FDF60334624"
                         Destination="$(IntermediateOutputPath)X1Fortress.9F.bin" />
+    <ReadX1PaletteRow Source="$(X1EncounterSource)" Selector="472" Row="1"
+                      Digest="01FEFD0EDF1604ADF94661F1625195225841A2A6D84EFC98BB5CA8B1CA04926B"
+                      Destination="$(IntermediateOutputPath)X1Fortress.9F.Bridge.bin" />
     <ReadX1ActorSprites Source="$(X1EncounterSource)" Group="160" Graphics="152" Palette="474" Count="25"
                         Digest="7B3E98437CD62E3C0969E8A9D714EB091C59400C7F692555FCD83BF2ABFC7E6A"
                         Destination="$(IntermediateOutputPath)X1Fortress.A0.bin" />
@@ -23,6 +26,8 @@
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.9F.bin" LogicalName="X1Fortress.9F.bin" />
       <FileWrites Include="$(IntermediateOutputPath)X1Fortress.9F.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.9F.Bridge.bin" LogicalName="X1Fortress.9F.Bridge.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Fortress.9F.Bridge.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.A0.bin" LogicalName="X1Fortress.A0.bin" />
       <FileWrites Include="$(IntermediateOutputPath)X1Fortress.A0.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.A0.%(X1FortressPalette.Identity).bin"

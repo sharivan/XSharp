@@ -32,9 +32,17 @@ public partial class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
 
     public static readonly Box OPEN_HITBOX = ((0, -10), (-16, -22), (16, 22));
 
+    private const string BridgePalette = "Bosspider.Bridge";
+
     [Precache]
-    internal static void Precache() =>
-        Engine.PrecacheObjectGroup(typeof(Bosspider).Assembly, "Bosspider", "X1Fortress.9F.bin", maxHeight: 96);
+    internal static void Precache()
+    {
+        // $86:AF43 loads two rows at OBJ 4. The body and brood use the
+        // first row, the small slots drawing the eight bridges use OBJ 5.
+        var assembly = typeof(Bosspider).Assembly;
+        Engine.PrecacheIndexedObjectGroup(assembly, "Bosspider", "X1Fortress.9F.bin", maxHeight: 96);
+        Engine.PrecacheObjectPalette(BridgePalette, "X1Fortress.9F.Bridge.bin", assembly);
+    }
 
     private Vector arenaOffset;
     private int[] bridges = new int[ROUTE_ROWS];
@@ -49,6 +57,36 @@ public partial class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
 
     protected override byte? OriginalObjectQueue => 4;
     public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => PaletteName switch
+    {
+        "flashingPalette" => 0,
+        BridgePalette => 5,
+        _ => 4
+    };
+
+    // $82:DCB7 clears the palette bits for a surviving hit. $DCCC
+    // restores them on the next miss. The +$3F timer never hides the body.
+    protected override bool UsesSingleHitFlash => false;
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (Health > 0) PaletteName = "flashingPalette";
+    }
+
+    protected override void AdvanceInvincibility()
+    {
+        // A pellet can connect before PostThink. $82:DCB7 leaves +$3F at
+        // 24 on that pass. Only a later pass decrements the counter.
+        if (PaletteName != "flashingPalette")
+            base.AdvanceInvincibility();
+    }
+
+    protected override bool OnPreThink()
+    {
+        if (PaletteName == "flashingPalette") PaletteName = SpriteSheetName;
+        return base.OnPreThink();
+    }
 
     public BosspiderState State
     {
@@ -101,7 +139,7 @@ public partial class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
     protected override void OnCreate()
     {
         base.OnCreate();
-        SpriteSheetName = "Bosspider";
+        SpriteSheetName = PaletteName = "Bosspider";
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
         CheckCollisionWithWorld = false;
@@ -450,11 +488,20 @@ public partial class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
         if (Alive && Visible && !MarkedToRemove && previewing && !Exploding && bridge != null &&
             (State == BosspiderState.RETREATING || previewAge < 5))
         {
-            bridge.CurrentFrame = span.Frame;
-            for (int row = 0; row < bridges.Length; row++)
+            string bodyPalette = PaletteName;
+            try
             {
-                bridge.Offset = BridgeCenter(row) - PixelOrigin;
-                bridge.Render(target);
+                PaletteName = BridgePalette;
+                bridge.CurrentFrame = span.Frame;
+                for (int row = 0; row < bridges.Length; row++)
+                {
+                    bridge.Offset = BridgeCenter(row) - PixelOrigin;
+                    bridge.Render(target);
+                }
+            }
+            finally
+            {
+                PaletteName = bodyPalette;
             }
         }
 
