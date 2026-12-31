@@ -3,7 +3,8 @@ import argparse
 from copy import deepcopy
 from dataclasses import dataclass
 from io import BytesIO
-from struct import unpack
+from hashlib import sha256
+from struct import pack, unpack
 from zipfile import ZipFile
 
 import annotated_routines as asm
@@ -14,6 +15,7 @@ import native_x3_maoh_room as room
 from native_x3_mac_room import PACKAGE, layer, read
 from test_x3_boot_tail import Retired
 from test_x3_maoh_exit import MaohText
+from test_x3_last_window import stage_visit
 from test_x3_stage01_checkpoint import scene
 
 DEST = asm.ROOT / "docs/parity/cloud-reviews/b362-maoh-floor.md"
@@ -183,6 +185,35 @@ def fight(p):
     return hits, hurts, patches, levels, branch, feet
 
 
+def departure_digest(rows):
+    data = bytearray()
+    for x, y, left, top, timer, pose, mode in rows:
+        data.extend(pack("<iiiiHBBBB", x, y, left, top, timer, pose == 0x0A1A,
+                         pose == 0x0C1A, pose == 0x0E1A or mode == 10, mode == 8))
+    return sha256(data).hexdigest().upper()
+
+
+def departure(p, now):
+    """Continue the existing task in mode 08, with the Cx4 ready between visits."""
+    def sample():
+        def position(offset):
+            return p.word(offset) * 256 + p.byte(offset - 1)
+        return (position(0x09DD), position(0x09E0), p.word(0x1E5D), p.word(0x1E60),
+                p.word(0xD6), p.word(0x09DA), p.byte(0xD2))
+
+    rows = [sample()]
+    initialized = False
+    p.put(0x6620, 0)
+    for i in range(1, 482):
+        stage_visit(p, now + i)
+        if i == 1:
+            initialized = 0x049D12 in p.trace
+        rows.append(sample())
+        if p.byte(0xD2) == 10:
+            return rows, initialized
+    raise ValueError("Stage victory failed to hand off")
+
+
 def finish(p, death):
     """Let the palette and dialogue services run with real stacks and shared WRAM."""
     t = death
@@ -228,9 +259,9 @@ def finish(p, death):
     p.d = 0
     p.run(0x009C5D)
     end = t, p.byte(0xD2), p.word(0xD6), p.word(0x09DA), p.byte(0x09FF)
-    p.run(0x048000, limit=5000)
+    rows, initialized = departure(p, t)
     return dict(states=states, phases=phases, jobs=jobs, slots=slots, windows=windows,
-                end=(*end, p.word(0x09DA), 0x049D12 in p.trace))
+                end=(*end, rows[1][5], initialized), departure=rows)
 
 
 def floor_materials(image, fg, patches):
@@ -451,8 +482,24 @@ linked parts. The next table uses raw little-endian words.
 * On {exit_t} the script publishes $1F36=01. The tail at $00:9C5D
   selects $D2={mode:02X}, $D6={timer:04X} ({timer} visits).
   The raw HP byte is ${health:02X}, with {health & 127} HP in its low seven
-  bits. A separate player entry from that state follows $04:9D12
-  and changes $09DA from {hold:04X} to {pose:04X}.
+  bits. The next stage visit calls $04:9D12 and changes $09DA
+  from {hold:04X} to {pose:04X}.
+
+## From the signal to the stage transition
+
+The continuation calls $00:9D5F with the Cx4 ready and drains the
+previous lists before each visit. The signal is visit zero. The
+victory pose starts at +251. The departure starts at +309 and the
+upward velocity at +317. The first displacement is one visit later.
+At +{len(end["departure"])-1}, X reaches the upper retirement margin
+and $D2 advances to 10 with {end["departure"][-1][4]} visits left.
+
+The [packaged test](../../../XSharp.Tests/MaohStageTests.cs)
+compares both object allocation policies. Each sample contains Q8
+coordinates, integer camera position, the deadline and four flags
+for victory, preparation, teleport and visibility. SHA-256 over
+{len(end["departure"])} samples is `{departure_digest(end["departure"])}`.
+The ensuing fade and single-level campaign callback are host checks.
 
 ## Engine checks and limits
 
@@ -461,9 +508,9 @@ collision edits and display refresh as separate operations.
 At XSharp `ce0f310a6`, `MapPatch.Write` bounds each destination
 against the layout. This does not model the shared blank-scene
 lookup. Its visible consequence remains unverified. Use the
-observed landing and subsequent handoff as checks in both mixed
-and X3 profiles. No packaged fight, PPU image, audio timing or
-X1/X2 equivalent is asserted.
+observed landing and subsequent handoff as checks in mixed profiles.
+The packaged X3 route controls the seed at combat entry. PPU output,
+audio timing and X1/X2 equivalents are outside this comparison.
 
 Reproduce in `tools/parity` with the pinned private image.
 
@@ -473,7 +520,7 @@ python -B -m unittest test_x3_maoh_floor
 ```
 
 Omit `--write` to compare the report. The full CPU replay runs
-through 4,357 gameplay visits plus the separate controls.
+through {exit_t + len(end["departure"]):,} gameplay visits plus the separate controls.
 """
 
 

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Moq;
 using XSharp.Bosses.X3;
 using XSharp.Engine;
@@ -310,9 +311,51 @@ public sealed class MaohStageTests
         }
         Assert.True(game.Player.StageExitActive);
         Assert.Equal(480, game.Player.VictoryTimer);
+        VerifyDeparture(stage);
+    }
+
+    private static void VerifyDeparture(PackagedStage stage)
+    {
+        var game = stage.Game;
+        var x = game.Player;
+        // The signal belongs to the same visit as the last fixed-slot
+        // update. $00:9D5F first decrements the deadline on the next visit.
+        using var samples = new MemoryStream();
+        using var writer = new BinaryWriter(samples);
+        for (int n = 0; n <= 336; ++n)
+        {
+            if (n > 0) stage.Tick();
+            if (n == 1)
+            {
+                Assert.Empty(game.Entities.OfType<MaohPartner>());
+                Assert.Empty(game.Entities.OfType<X3CapsuleDialogueHUD>());
+            }
+            Assert.True(x.InputLocked && x.StageExitActive && x.Invincible);
+            Assert.False(game.FadingControl.Fading);
+            Assert.Equal(480 - n, x.VictoryTimer);
+            Assert.Equal(n is >= 251 and < 309, x.VictoryPosing);
+            Assert.Equal(n is >= 309 and < 317, x.State == PlayerState.PRE_TELEPORTING);
+            Assert.Equal(n >= 317, x.Teleporting);
+            Assert.Equal(n < 336, x.Visible);
+            writer.Write(x.Origin.X.RawValue >> 8);
+            writer.Write(x.Origin.Y.RawValue >> 8);
+            writer.Write(game.WorldCameraLeftTop.X.Floor());
+            writer.Write(game.WorldCameraLeftTop.Y.Floor());
+            writer.Write((ushort)x.VictoryTimer);
+            writer.Write(x.VictoryPosing);
+            writer.Write(x.State == PlayerState.PRE_TELEPORTING);
+            writer.Write(x.Teleporting);
+            writer.Write(x.Visible);
+        }
+        Assert.Equal("7082F5618B761B9A4EAC34F1B0D912F2E9E1825FB5D9BCCC6BFBD85CEF6C09F1",
+            Convert.ToHexString(SHA256.HashData(samples.ToArray())));
+        // The one-level test campaign uses the standard fade callback.
         stage.Tick();
-        Assert.Equal(479, game.Player.VictoryTimer);
-        Assert.Empty(game.Entities.OfType<MaohPartner>());
-        Assert.Empty(game.Entities.OfType<X3CapsuleDialogueHUD>());
+        Assert.True(game.FadingControl.Fading);
+        for (int i = 0; i < 65 && game.Player == x; i++) stage.Tick();
+        Assert.NotSame(x, game.Player);
+        Assert.NotNull(game.Player);
+        Assert.False(game.BossBattle);
+        Assert.False(game.FadingControl.Fading);
     }
 }

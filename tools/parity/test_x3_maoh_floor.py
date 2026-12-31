@@ -85,6 +85,19 @@ class MaohFloor(unittest.TestCase):
                                                (4237, ((0x1858, 4),)), (4270, ((0x1858, 6),)), (4271, ())])
         self.assertEqual(self.end["end"], (4356, 8, 480, 0x001A, 0x88, 0x041A, True))
 
+    def test_victory_timer_and_rise_on_the_same_player(self):
+        rows = self.end["departure"]
+        self.assertEqual(len(rows), 337)
+        self.assertEqual([(i, r[4], r[5]) for i, r in enumerate(rows)
+                          if i == 0 or r[5] != rows[i-1][5]],
+                         [(0, 480, 0x001A), (1, 479, 0x041A), (2, 478, 0x061A),
+                          (3, 477, 0x081A), (251, 229, 0x0A1A), (309, 171, 0x0C1A),
+                          (317, 163, 0x0E1A), (336, 144, 0x0018)])
+        self.assertEqual([r[1] for r in rows[317:]], [0x17FDF - 2726*i for i in range(20)])
+        self.assertEqual([r[6] for r in rows], [8]*336 + [10])
+        self.assertEqual(fight.departure_digest(rows),
+                         "7082F5618B761B9A4EAC34F1B0D912F2E9E1825FB5D9BCCC6BFBD85CEF6C09F1")
+
     def test_generated_report(self):
         self.assertEqual(fight.DEST.read_text(encoding="utf-8"), fight.render(*self.study))
 
