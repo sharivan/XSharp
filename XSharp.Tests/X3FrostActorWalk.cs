@@ -83,6 +83,7 @@ public sealed partial class X3TaskClockCaptureTests
             sweep = ProjectServices(sweep, camera, observed);
             sweep = ProjectCollisions(sweep, before, after);
             sweep = ProjectEnvironment(sweep, after, health);
+            sweep = ProjectGroundEffects(sweep, before, after);
             bool recovery = held || game.Freezing;
             held = game.Freezing;
             if (recovery)

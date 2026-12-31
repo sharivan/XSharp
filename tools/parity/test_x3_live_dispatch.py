@@ -268,6 +268,51 @@ class LiveFrostDispatch(unittest.TestCase):
         following = self.sweep(684)["Action"]["Prepare"]
         self.assertEqual((4, 20), (following["Level"], following["Timer"]))
 
+    def test_ground_spark_only_samples_the_owner_on_birth(self):
+        for n, x, old, flags, alive in (
+            (118, 1633, 1671, 0, 0x81), (119, 1637, 1633, 0, 0x81),
+            (132, None, 1633, 0x80, 0x81), (133, None, 1633, 0, 0),
+        ):
+            with self.subTest(sample=n):
+                call, = self.sweep(n)["Sparks"]["Calls"]
+                before, after = b64decode(call["Before"]), b64decode(call["After"])
+                if x is not None:
+                    self.assertEqual(x, call["X"])
+                self.assertEqual((0x1878, old, 1633, 1167),
+                                 (call["Page"], word(before, 5), word(after, 5), word(after, 8)))
+                for record in before, after:
+                    self.assertEqual((136, 128), (record[4], record[7]))
+                self.assertEqual((flags, alive), (after[15], after[0]))
+
+    def test_ground_dust_continues_after_pickup_but_spark_exits_on_owner_action(self):
+        for n, count, action, marker, slot in (
+            (349, 0, 0x14, 0, 0x81), (350, 0, 0x18, 128, 0),
+            (450, 3, 0x20, 0, 0), (528, 4, 0x20, 0, 0),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                self.assertEqual(count, len(sweep.get("Dust", {}).get("Calls", ())))
+                call, = sweep["Sparks"]["Calls"]
+                self.assertEqual((action, marker, slot),
+                                 (call["Action"], b64decode(call["Before"])[15], b64decode(call["After"])[0]))
+        self.assertNotIn("Dust", self.sweep(357))
+        first = self.sweep(358)["Dust"]["Calls"]
+        self.assertEqual(4, len(first))
+        self.assertEqual(0x1958, first[0]["Page"])
+        self.assertEqual(3, b64decode(first[0]["Before"])[19])
+
+    def test_dust_retirement_preserves_the_last_subpixels_and_velocity(self):
+        final = self.sweep(139)["Dust"]["Calls"][0]
+        retire = self.sweep(140)["Dust"]["Calls"][0]
+        self.assertEqual((0x1858, 0x1858), (final["Page"], retire["Page"]))
+        end = b64decode(final["After"])
+        before, after = b64decode(retire["Before"]), b64decode(retire["After"])
+        self.assertEqual((128, 128, 0), (end[15], before[15], after[15]))
+        for state in end, before, after:
+            self.assertEqual((128, 152, 384), (state[4], state[7], word(state, 28)))
+        self.assertEqual(0, word(after, 0))
+        self.assertNotIn("Ticks", retire)
+
 
 if __name__ == "__main__":
     unittest.main()

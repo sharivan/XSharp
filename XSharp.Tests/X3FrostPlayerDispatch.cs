@@ -32,7 +32,7 @@ public sealed partial class X3TaskClockCaptureTests
         public int ShoulderClocks { get; private set; }
         public int TailClocks { get; private set; }
 
-        private static byte Movement(PlayerState state) => state switch
+        public static byte Movement(PlayerState state) => state switch
         {
             PlayerState.STAND => 0,
             PlayerState.PRE_WALK => 2,

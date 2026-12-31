@@ -69,9 +69,27 @@ the command cursor advances from 18 to 20, the latch from 8 to 9,
 and the first particle controller receives the newly reserved effect
 slot at $0B48.
 
+## Ground effects
+
+The small pool supplies all 1,248 dust visits at $01:FE20 and 136 spark
+visits at $01:F5BC. Their controller costs add 400,032 and 60,132
+master clocks respectively. The package rebuilds the fields used by
+these clocks, including both retained fractions, the preceding marker,
+the live script and the links to motion and submission. It leaves
+unread slot bytes out of the comparison. A fresh spark overwrites its
+old integer position before using it.
+
+At 118 the spark adopts X = 1633, Y = 1167 and retains fractions 136
+and 128. On the next visit X moves to 1637 but the spark stays put.
+The marker appears on 132, followed by removal at 133. Dust follows
+the same marker order at 139 and 140. Its last speed is 384 subpixels
+per visit. At pickup the spark still submits on 349 and exits on 350
+because of action $18. The four ordinary dust slots remain suspended
+until 358. On 450 and 528 the spark exits on action $20 with no marker.
+
 ## Scope
 
-Run `python -B -m unittest test_x3_live_dispatch test_x3_player_prepass test_x3_player_shoulders test_x3_player_tail test_x3_palette_program_work test_x3_player_taps test_x3_player_action_work`
+Run `python -B -m unittest test_x3_live_dispatch test_x3_player_prepass test_x3_player_shoulders test_x3_player_tail test_x3_palette_program_work test_x3_player_taps test_x3_player_action_work test_x3_dash_dust_work test_x3_movement_spark_work`
 under `tools/parity` and the Release filters `X3FrostSubmissionOrderTests`
 and `X3TaskClockCaptureTests` with private inputs and muted output.
 CPU probes use the preceding WRAM window. The packaged stage starts
