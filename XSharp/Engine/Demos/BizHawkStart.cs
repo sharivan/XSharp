@@ -26,6 +26,9 @@ public sealed class BizHawkStart
     /// <summary>Saved staging task. RTI resumes at $00:B779.</summary>
     internal X3SchedulerWait? InitialX3Jump { get; private init; }
     internal ReadOnlyMemory<byte> InitialX2Oam { get; private init; }
+    internal ReadOnlyMemory<byte> InitialX2PendingOam { get; private init; }
+    internal ReadOnlyMemory<byte> InitialX2Vram { get; private init; }
+    internal ReadOnlyMemory<byte> InitialX2Cgram { get; private init; }
     public X2PortState? InitialX2Port { get; private init; }
     public int? InitialX2ReceiverPulse { get; private init; }
     // Only the eight Maverick slots carry acquisition flags. Charge and
@@ -103,7 +106,10 @@ public sealed class BizHawkStart
         CameraY = BinaryPrimitives.ReadUInt16LittleEndian(ram[(camera + 3)..]);
     }
 
-    internal static BizHawkStart TryRead(string core, string sha, ZipArchiveEntry entry)
+    internal static BizHawkStart TryRead(string core, string sha, ZipArchiveEntry entry) =>
+        TryRead(core, sha, entry, includeX2Video: false);
+
+    internal static BizHawkStart TryRead(string core, string sha, ZipArchiveEntry entry, bool includeX2Video)
     {
         if (entry?.FullName != "Core.bin.zst" || entry.Length > 2 * 1024 * 1024)
             return null;
@@ -150,7 +156,7 @@ public sealed class BizHawkStart
         ReadOnlySpan<byte> timing = [6,1,0,0,84,5,0,0,225,0,0,0,0,0,0,0,6,1,0,0,84,5,0,0];
         if (state.Length < offset + 8192 || !state[..offset].EndsWith(timing))
             return null;
-        long? master = BsnesCx4Waterbox.MasterCycles(state, game.Value, out var oam);
+        long? master = BsnesCx4Waterbox.MasterCycles(state, game.Value, out var video, includeX2Video);
         var port = game == OriginalGame.X2 && master.HasValue
             ? BsnesCx4Waterbox.PendingPort(state, master.Value) : null;
         return new BizHawkStart(game.Value, state.Slice(offset, 8192))
@@ -163,7 +169,10 @@ public sealed class BizHawkStart
             InitialX3Jump = game == OriginalGame.X3 && master.HasValue
                 ? BsnesCx4Waterbox.PendingX3Jump(state, master.Value, state.Slice(offset, 8192)) : null,
             InitialX2Port = port,
-            InitialX2Oam = oam,
+            InitialX2Oam = video.Oam,
+            InitialX2PendingOam = video.PendingOam,
+            InitialX2Vram = video.Vram,
+            InitialX2Cgram = video.Cgram,
             InitialX2ReceiverPulse = port.HasValue ? BsnesCx4Waterbox.FirstReceiverPulse(state) : null,
             X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000
                 ? state.Slice(offset + 0xF800, 2048).ToArray() : default

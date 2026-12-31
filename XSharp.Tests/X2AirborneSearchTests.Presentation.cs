@@ -25,8 +25,9 @@ public sealed partial class X2AirborneSearchTests
         {
             this.image = image;
             Assert.Equal(544, start.InitialX2Oam.Length);
-            pending = start.InitialX2Oam.ToArray();
-            pending.CopyTo(visible, 0);
+            Assert.Equal(544, start.InitialX2PendingOam.Length);
+            pending = start.InitialX2PendingOam.ToArray();
+            start.InitialX2Oam.Span.CopyTo(visible);
             if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_NEONS_VIDEO") is { Length: > 0 } path)
                 video = new(path);
             var ram = start.LowRam.Span;

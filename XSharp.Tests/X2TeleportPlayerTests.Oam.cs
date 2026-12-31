@@ -34,15 +34,34 @@ public sealed partial class X2TeleportPlayerTests
         using var decoder = new Decompressor();
         var state = buffer.AsSpan(0, decoder.Unwrap(compressed.AsSpan(), buffer.AsSpan()));
         BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X3, out var wrongGame);
-        Assert.True(wrongGame.IsEmpty);
+        Assert.True(wrongGame.Oam.IsEmpty);
         BsnesCx4Waterbox.MasterCycles(state[..^1], OriginalGame.X2, out var truncated);
-        Assert.True(truncated.IsEmpty);
+        Assert.True(truncated.Oam.IsEmpty);
         const int status = 0x10C, dirty = status + 0xC568;
+        int pages = 0;
+        for (int i = 0; i < 0x52A; i++)
+            if (i != 0x210) pages += state[dirty + i];
+        int first = dirty + 0xC568 + pages * 4096 + 0x52C;
+        foreach (int field in new[] { 1, 4, 5, 6, 7, 8, 9 })
+        {
+            state[first + field] ^= 128;
+            Assert.NotNull(BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X2, out var invalidSprite));
+            Assert.True(invalidSprite.Oam.IsEmpty && invalidSprite.PendingOam.IsEmpty);
+            state[first + field] ^= 128;
+        }
+        for (int page = 0x51A; page <= 0x52A; page++)
+        {
+            state[status + page] ^= 2;
+            BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X2, out var partial, includeTilesAndColors: true);
+            Assert.True(partial.Vram.IsEmpty && partial.Cgram.IsEmpty);
+            Assert.NotNull(BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X2));
+            state[status + page] ^= 2;
+        }
         foreach (int offset in new[] { 0, 0xA8, 0xDC, status + 0x52C, dirty + 0x52C, dirty + 0x500 })
         {
             state[offset] ^= 2;
             BsnesCx4Waterbox.MasterCycles(state, OriginalGame.X2, out var invalid);
-            Assert.True(invalid.IsEmpty);
+            Assert.True(invalid.Oam.IsEmpty);
             state[offset] ^= 2;
         }
     }

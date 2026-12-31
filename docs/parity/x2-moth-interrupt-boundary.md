@@ -1972,11 +1972,9 @@ line needs at most 24 objects and 28 eight-pixel columns. A separate
 control rejects lines that could lose objects or tiles at the hardware
 limits.
 
-* The saved OAM in this Waterbox build occupies 544 bytes at page
-  $52C + $C80. The [reader](../../XSharp/Engine/Demos/BsnesCx4Waterbox.cs)
-  requires the verified X2 block, clock and dirty map. Two entrances
-  with the same initial table and an independent Slope Jumps start
-  with a different table match their frame-zero domain digests.
+* The saved state supplies two distinct object tables. They happen
+  to agree at the Neons entrance. The frame-zero checks below cover
+  starts where the pending upload differs from the current display.
 * The first post on display 24 reuses the saved table. Later posts
   display the preceding command. The pass started at 483 submits at
   484, when no upload takes place. The command at 490 waits through
@@ -2016,6 +2014,45 @@ python -B tools/parity/linux_x2_neons_display.py "$XSHARP_TEST_X2_NEONS_VIDEO" -
   --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
 (cd tools/parity && python -B -m unittest test_linux_x2_neons_display test_native_obj_order)
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2SpriteProjectionTests|FullyQualifiedName~X2AirborneSearchTests'
+```
+
+### Initial video domains across X2 states
+
+The compact 544-byte table at $52C + $C80 belongs to the next CX4
+upload. It matches the visible object table at the Neons and Burner
+entrances and at Slope Jumps. Testing all ten X2 starts with embedded
+states exposed two counterexamples. Reaching the Capsule differed by
+70 bytes and Sea Canthller by four. Both failed the managed digest
+before separating the two tables.
+
+The BSNESv115+ PPU stores its 128 objects after CGRAM at page $52A +
+$52C. Each ten-byte record has a nine-bit X, biased Y, tile, name
+select, two flips, priority, palette and size. Repacking those fields
+reproduces the visible 544 bytes for all ten starts. The CX4 table
+stays separate for the following upload. A full import additionally
+reads VRAM and CGRAM at page $51A + $32C and page $52A + $32C. The
+[reader](../../XSharp/Engine/Demos/BsnesCx4Waterbox.cs) requires the
+verified X2 memory block, timing, page states and dirty map. An
+invalid page or object flag prevents the optional video import while
+the independently verified CPU counter stays usable.
+
+The [per-state test](../../XSharp.Tests/X2TeleportPlayerTests.Video.cs)
+hashes the three binary SHA-256 values in VRAM, CGRAM, OAM order.
+It also checks the matching WRAM palette shadows. The controls use
+the Neons and Slope Jumps recordings already observed. The Burner
+and Neons embedded states are byte-identical. The seven remaining
+starts were read while paused with no input applied and no frame
+advance. The X2 recording from reset has no embedded state.
+
+To reproduce one of those [paused reads](../../tools/parity/linux_x2_initial_video.py)
+in an unused private directory, select its BK2 explicitly.
+
+```sh
+export XSHARP_TEST_X2_INITIAL_VIDEO="$PRIVATE/sea-start"
+python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO" --capture \
+  --movie "$XSHARP_TEST_MOVIES/Sea Canthller.bk2" --emulator "$EMUHAWK" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+(cd tools/parity && python -B -m unittest test_linux_x2_initial_video)
 ```
 
 ## Limits and reproduction

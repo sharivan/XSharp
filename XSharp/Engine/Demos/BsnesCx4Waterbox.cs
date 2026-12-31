@@ -8,7 +8,7 @@ namespace XSharp.Engine.Demos;
 internal readonly record struct X3SchedulerWait(int Clocks, ushort A, ushort X, ushort Y);
 
 /// <summary>BizHawk 2.11 BSNESv115+ NTSC CX4, US X2 and X3. Only the
-/// timing, scheduler wait, pending port handshake and initial X2 object table
+/// timing, scheduler wait, pending port handshake and initial X2 video memories
 /// are decoded here. All are optional for input playback.</summary>
 internal static class BsnesCx4Waterbox
 {
@@ -53,25 +53,48 @@ internal static class BsnesCx4Waterbox
         return clock.Scanline == 225 && clock.HorizontalMasterCycles == 0 ? master : null;
     }
 
-    // In this layout the saved display's full 544-byte OAM, including stale
-    // fields, starts at page $52C + $C80. Never search for a loose match.
+    internal readonly record struct X2VideoStart(ReadOnlyMemory<byte> Oam, ReadOnlyMemory<byte> PendingOam,
+        ReadOnlyMemory<byte> Vram, ReadOnlyMemory<byte> Cgram);
+
+    // The CX4 command table can already contain the next frame. Repack
+    // the PPU objects separately to recover the currently visible table.
     internal static long? MasterCycles(ReadOnlySpan<byte> state, OriginalGame game,
-        out ReadOnlyMemory<byte> initialX2Oam)
+        out X2VideoStart video, bool includeTilesAndColors = false)
     {
-        initialX2Oam = default;
+        video = default;
         var master = MasterCycles(state, game);
-        if (master.HasValue && game == OriginalGame.X2)
+        if (!master.HasValue || game != OriginalGame.X2) return master;
+        var cx4 = Page(state, 0x52C);
+        var ppu = includeTilesAndColors ? Page(state, 0x51A, 17) : Page(state, 0x52A);
+        if (cx4.IsEmpty || ppu.IsEmpty) return master;
+        var objects = ppu[^PageSize..].Slice(0x52C, 1280);
+        var oam = new byte[544];
+        for (int i = 0; i < 128; i++)
         {
-            var page = Page(state, 0x52C);
-            if (!page.IsEmpty) initialX2Oam = page.Slice(0xC80, 544).ToArray();
+            var slot = objects.Slice(i * 10, 10);
+            if (slot[1] > 1 || slot[4] > 1 || slot[5] > 1 || slot[6] > 1 ||
+                slot[7] > 3 || slot[8] > 7 || slot[9] > 1)
+                return master;
+            oam[i * 4] = slot[0];
+            oam[i * 4 + 1] = unchecked((byte)(slot[2] - 1));
+            oam[i * 4 + 2] = slot[3];
+            oam[i * 4 + 3] = (byte)(slot[4] | slot[8] << 1 | slot[7] << 4 | slot[6] << 6 | slot[5] << 7);
+            oam[512 + (i >> 2)] |= (byte)((slot[1] | slot[9] << 1) << (2 * (i & 3)));
         }
+        // VRAM starts at $51A + $32C. CGRAM immediately follows it.
+        video = new(oam, cx4.Slice(0xC80, 544).ToArray(),
+            includeTilesAndColors ? ppu.Slice(0x32C, 65536).ToArray() : default,
+            includeTilesAndColors ? ppu.Slice(0x1032C, 512).ToArray() : default);
         return master;
     }
 
-    private static ReadOnlySpan<byte> Page(ReadOnlySpan<byte> state, int index)
+    private static ReadOnlySpan<byte> Page(ReadOnlySpan<byte> state, int index, int count = 1)
     {
-        if (state.Length < Data + Footer || state[Status + index] != 2 || state[Dirty + index] != 1)
+        if (state.Length < Data + Footer || count < 1 || index < 0 || count > PageCount - index)
             return default;
+        for (int p = index; p < index + count; p++)
+            if (p == Invisible || state[Status + p] != 2 || state[Dirty + p] != 1)
+                return default;
         // The same page has different file offsets as earlier pages get
         // dirtied. Waterbox omits the ELF .invis page from this sequence.
         int preceding = 0;
@@ -81,8 +104,8 @@ internal static class BsnesCx4Waterbox
             if (dirty > 1) return default;
             if (page != Invisible) preceding += dirty;
         }
-        if (preceding >= (state.Length - Data - Footer) / PageSize) return default;
-        return state.Slice(Data + preceding * PageSize, PageSize);
+        if (preceding + count > (state.Length - Data - Footer) / PageSize) return default;
+        return state.Slice(Data + preceding * PageSize, count * PageSize);
     }
 
     /// <summary>Remaining clocks for X3's taken $00:8106 BEQ. The CPU
