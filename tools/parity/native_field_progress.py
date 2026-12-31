@@ -14,8 +14,9 @@ import native_field_index as base
 PRIOR = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
 INTERMEDIATE = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
 BEFORE_DASH = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
-REVISION = "654638a98a8a6a4031a8850a92b484a1a6c2c5a3"
-BLOB = "a883fec74ba834d1105a9465b88bd09eaf98e1c9"
+BEFORE_TURN = "654638a98a8a6a4031a8850a92b484a1a6c2c5a3"
+REVISION = "78be450ea58391343df487a277d8339b13e9d38e"
+BLOB = "806dcbc559e4a97aeae90cb6c0e1155271cff61b"
 LATEST = ("P01", "P02")
 PRIOR_EDITS = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
           "B391", "B394", "B395", "B397", "B399")
@@ -44,6 +45,10 @@ STUDIES = (
      "Compare shield and body on 402 and 419. The position request takes 842 clocks with 16-bit indexes. Check retirement on 506."),
     (("P01",), "Burner player", "p01-burner-player.md",
      "Distinguish firing from the transfer replaced on 419. Retain the actor floor for 440 and handle Jump before checking it on 445."),
+    (("P01",), "Burner guard", "p01-burner-guard.md",
+     "Keep the shield through 420 and charge the exit on 421. The body remains in routine 06 until the crystal releases it on 506."),
+    (("P02",), "All weapon calls", "p02-frost-switches.md",
+     "Reconcile 4,990,992 clocks over 5,482 visits. The injected L edge works on 1206. The next recorded one is on 1219."),
     (("P02",), "Shoulder selection", "p02-frost-shoulders.md",
      "At 733 take the active count exit. Charge 332, 220 and 218 before the phase index. Exclude held display 734."),
     (("P02",), "Player clocks on 733", "p02-frost-residual.md",
@@ -76,6 +81,10 @@ STUDIES = (
      "Compare the final linked part with high BG2 where both planes are opaque."),
     (("B195",), "Live Kaiser reveal", "b195-kaiser-display.md",
      "Compare physical VRAM, page, OAM and color on four distinct displays. Align the first new combat list on 6399."),
+    (("B195",), "Kaiser display after defeat", "b195-kaiser-exit.md",
+     "Compare the hide request at 7331, main mask at 7332 and physical OAM at 7333. The two 30-update waits take 60 and 78 displays."),
+    (("B52", "B195"), "Sigma burst colors", "b52-sigma-colors.md",
+     "Separate the projectile impact from 43 scheduled bursts per form. Compare the replacement row at 6743 and ordinary OBJ 2 at 7439."),
     (("B52", "B195"), "Kaiser tint", "b195-kaiser-tint.md",
      "Compare the hull to BG2 from 248. Check the hide signal on 643, OBJ 2 on 673 and the separate palette task on 674."),
     (("B195",), "Kaiser redirect", "b195-kaiser-redirect.md",
@@ -126,12 +135,16 @@ STUDIES = (
      "Use the first green command as zero. Test pellets at both boundaries and record the separate idle signal on 134."),
     (("B344",), "Octopus layers", "b344-octopus-layers.md",
      "Separate the boss queue from the plane sampled by both effects on creation. Check the first live insertion order."),
+    (("B345",), "Mammoth trunk", "b345-mammoth-trunk-clock.md",
+     "Check the ordinary profile on u445–602. Separate a still-attached child from the cut that releases at t519."),
     (("B344", "B345"), "Sigma III defeats", "b344-sigma3-defeat.md",
      "Check the water layer on each screen and whether the detached trunk drew on the last ordinary visit."),
     (tuple(f"B{i}" for i in range(346, 351)), "D-Rex", "b347-drex-planes.md",
      "Check the two planes, independent palette changes and the energy ball row."),
     (tuple(f"B{i}" for i in range(355, 360)), "Opening aircraft", "b355-aircraft.md",
      "Compare the incoming shots, horizontal flip, blade color math and the script timer during speech."),
+    (("B353",), "Velguarder opening", "b353-velguarder-opening.md",
+     "Keep the first health bar on $26. Check the order of $65 and $26 and the message acknowledgement before testing a shot."),
     (("B355",), "Flight trails", "b355-aircraft-trails.md",
      "Compare the producer camera with the later object camera and keep pilot impacts separate."),
     (("B360", "B361"), "Mac room characters", "b361-mac-room.md",
@@ -194,7 +207,9 @@ def from_git():
     check_revision(old, middle)
     before_dash = subprocess.check_output(["git", "show", BEFORE_DASH + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
     check_latest(middle, before_dash, PRIOR_EDITS)
-    check_latest(before_dash, current)
+    before_turn = subprocess.check_output(["git", "show", BEFORE_TURN + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
+    check_latest(before_dash, before_turn)
+    check_latest(before_turn, current)
     return snapshot(current)
 
 
@@ -249,15 +264,24 @@ def render(data):
         lines.append(f"- {before} → {after} ({len(ids)}) · " + ", ".join(map(link, ids)))
     intermediate = URL.replace(REVISION, INTERMEDIATE)
     before_dash = URL.replace(REVISION, BEFORE_DASH)
-    lines += ["", f"## Edits since {BEFORE_DASH[:9]}", "",
-              f"The [previous register]({before_dash}) has the same 430 IDs, leading labels and line numbers. "
-              "Two implementation results moved forward.", "",
+    before_turn = URL.replace(REVISION, BEFORE_TURN)
+    lines += ["", f"## Edits since {BEFORE_TURN[:9]}", "",
+              f"The [previous register]({before_turn}) has the same 430 IDs, leading labels and line numbers. "
+              "The following two results changed.", "",
+              "- " + link("P01") + " · Neons reaches display 524. The two routes now check 1,840 arrival times. "
+              "Continue at the air dash exit on 525 and the later Burner contacts.",
+              "- " + link("P02") + " · The original player accounts for 8,824 clocks at 733. "
+              "Keep the [three calls](p02-frost-shoulders.md) separate from the "
+              "[five other spans](p02-frost-residual.md) and the display services. "
+              "Recheck the managed integration before changing the case status.", "",
+              f"## Previous edits from {BEFORE_DASH[:9]} to {BEFORE_TURN[:9]}", "",
+              f"The [earlier register]({before_dash}) also retained its 430 labels.", "",
               "- " + link("P01") + " · The air dash and the returning shield bring the Neons checks to "
-              "1,760 arrival times. Compare the surviving Reploid on display 515 and later Burner visits. "
+              "1,760 arrival times. The surviving Reploid on display 515 was the next check. "
               "The [dash exception](p01-neons-air-dash.md) describes the earlier planner at `8a7af9301`.",
               "- " + link("P02") + " · Separating the player prepass from three terrain reads across 5,482 "
               "inputs accounts for 20,713,808 clocks. At 733 the gap fell from 12,622 to 8,824 clocks. "
-              "Start with shoulder selection at `04:804B`.", "",
+              "The next interval starts with shoulder selection at `04:804B`.", "",
               f"## Earlier edits from {INTERMEDIATE[:9]} to {BEFORE_DASH[:9]}", "",
               f"Fifteen results changed since the [intermediate register]({intermediate}). "
               "The IDs, leading labels and line numbers stayed the same.", "",

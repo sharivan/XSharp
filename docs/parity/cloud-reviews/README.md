@@ -18,8 +18,8 @@ The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
 The [430-case field report](field-progress.md) compares the December 27
-register at `654638a98` with the earlier [field report index](field-evidence.md).
-P01 and P02 advanced after the previous 15 revisions. All retained
+register at `78be450ea` with the earlier [field report index](field-evidence.md).
+Both of the latest updates changed P01 and P02 after the preceding 15 edits. All retained
 their IDs and leading labels. Use the earlier index for evidence and a specific
 next check for each of the 49 pending or unlabelled cases at `b278f85d`.
 Keep the case IDs across checkouts.
@@ -152,6 +152,11 @@ comparisons with the managed implementation.
 - **B52 and B195, X3.** In the [Kaiser defeat](b195-kaiser-tint.md)
   compare the hull with the BG2 row from 248. Check the two palette
   restorations separately after the hull disappears.
+- **B195 and B52, X3.** The [shortened defeat](b195-kaiser-exit.md)
+  separates the main-screen mask from the sprites leaving OAM. Both
+  bosses start the damage subtraction at one HP in this control.
+  [The 43 scheduled bursts per form](b52-sigma-colors.md) use a
+  different palette from the immediate projectile impact.
 - **B194 and B195, X3.** Compare [secondary scroll](b194-doppler-background.md)
   and [visible source rows](b194-doppler-opacity.md) separately.
   For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
@@ -218,6 +223,9 @@ comparisons with the managed implementation.
 - **B344, X1.** [Octopus and the two effects](b344-octopus-layers.md)
   distinguish the body queue from smoke priority at birth. Check the
   actual insertion order before attributing an overlap to the queue.
+- **B345, X1.** Compare [Mammoth and the attached trunk](b345-mammoth-trunk-clock.md)
+  on u374 and u445 with the profile recorded. Check the cut branch on
+  t519 using the logic counter.
 - **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
   distinguish the effect in the sub-screen from the water over it.
   Check the detached trunk on both sides of the defeat hold.
@@ -225,6 +233,9 @@ comparisons with the managed implementation.
   BG2 is enabled one visit before its new anchor. The first head
   flash precedes the first BG row change. The energy ball selects
   another OBJ row from the same three-row upload.
+- **B353, X1.** [Velguarder's first bar](b353-velguarder-opening.md)
+  belongs to the child while Sigma waits. Check the slot order and
+  the message acknowledgement before the first hit at t362 or t364.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
@@ -242,8 +253,8 @@ comparisons with the managed implementation.
   with four bees out, then compare the distinct response to a full pool.
 - **P01, X2.** For [Neons 509–529](p01-neons-air-dash.md), check the
   new Dash edge with the second arm shot in flight. The planner at
-  `8a7af9301` stops before terrain. In `654638a98`, check the surviving
-  Reploid on 515. On the original, advance the camera after weapons.
+  `8a7af9301` stops before terrain. The comparison at `78be450ea` reaches
+  display 524 including the Reploid turn. Check the exit on 525. On the original, advance the camera after weapons.
   [The landing at 515](p01-neons-reploid.md) concerns $0D98. The
   [invisible shot on 530](p01-neons-invisible-satellite.md) reaches
   a different support at $0D58. Keep both slots and separate the
@@ -260,6 +271,9 @@ comparisons with the managed implementation.
 - **P01, X2.** The [Burner player call](p01-burner-player.md) replaces
   an image transfer on 419. Test the crystal floor at 440 and the
   earlier Jump branch at 445 separately.
+- **P01, X2.** The [Disk Boy shield](p01-burner-guard.md) needs two
+  visits to leave after capture. The hidden body keeps its slot
+  through 505.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
@@ -297,6 +311,10 @@ comparisons with the managed implementation.
 - **P02, X3.** Keep [Fang ownership and energy](p02-frost-stock.md)
   separate on 996. Check both stock markers on 997 before the next
   blink. The two altered charge transfers have their own controls.
+- **P02, X3.** [The full weapon trace](p02-frost-switches.md) has
+  six accepted changes and three blocked presses. Compare the 23
+  windows. The injected L press at 1206 precedes the next recorded
+  change at 1219.
 - **P02, X3.** Start with [the saved opcode and pause exit](p02-frost-origin.md)
   for channel 7, the first three vectors and the first six player calls.
   [The continuous run through 835](p02-frost-carry.md) predicts

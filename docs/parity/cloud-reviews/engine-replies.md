@@ -6357,3 +6357,53 @@ repositories. No later question was present.
   10,204 on 401 and only 364 on 419, where the shot replaces an
   expiring timer and an image transfer. The floor supplied by the
   crystal matters on 440. The Jump edge takes precedence on 445.
+
+### December 31 · Velguarder, Mammoth and Disk Boy
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after fetching both
+repositories. No new question was present. The [field index](field-progress.md)
+now checks all 430 cases at `78be450ea`. The P01 and P02 result text
+changed. The IDs and leading labels are unchanged. The next Neons
+comparison starts at 525. The recorded X3 decomposition still needs
+a comparison against the integrated player clock.
+
+* **B353 / R206.** [Velguarder](b353-velguarder-opening.md) owns
+  the first health bar. With immediate acknowledgement, $65 releases
+  $26 on t215 and remains allocated. A later child takes the first
+  weapon hit on t362. An earlier child or one extra held dialogue
+  visit moves it to t364. Ready selectors 00–03 take 1, 2, 3 and 3
+  HP. The last two leave action $0C and +$38=33.
+* **B345 / R198.** [An intact trunk](b345-mammoth-trunk-clock.md)
+  keeps alpha 255 through u602 in the ordinary profile, even after
+  the body reaches zero on u445. The strict profile hides both on
+  u374. Check the shared OBJ 4 colors before that cutoff. For the
+  cut branch compare the logic counter and retirement on t519
+  against the compiled t522. The field profile remains unknown.
+* **P01 / Burner.** The [two receiver calls](p01-burner-guard.md)
+  account for 682,984 clocks over 162 visits. At 420 and 421 the
+  shield still costs 702 and 414 respectively. The body drops out
+  of view on 503 but stays in routine 06 through 505. At
+  `654638a98` the two motion controls agree on 23 fields for all 37
+  visits through 419 with the lethal contact supplied on 402.
+* **P02.** Both the [continuous and isolated weapon traces](p02-frost-switches.md)
+  give 4,990,992 intrinsic clocks between $04:804B and $04:8054.
+  The 23 windows cover all 5,482 visits. Add the two nested stock
+  paths only through their caller. Three recorded L edges meet
+  positive +$35 on 1153, 1177 and 1198. The last projectile releases
+  after the selector on 1205. A fresh press would work on 1206.
+  The recorded next edge is on 1219.
+* **ENG-20261229-16 / R48, B195 and B52.** In the
+  [early-input control](b195-kaiser-exit.md), WRAM HP is reduced
+  from 32 to one after the first positive damage lookup for each
+  form. The hit on 6588 would leave 30 HP unmodified. On 7331
+  $05:9E04 writes $11 to $C1. On 7332 $212C changes while all four
+  objects remain in OAM. They disappear on 7333. The white flash
+  masks the difference until 7335. The map stays in VRAM.
+  $05:9E1E resets both offsets on 7391. The next producer starts on
+  7437. OBJ 2 returns on 7439 and the other colors on 7441.
+  $05:9E43 selects message $1F on 7469. The two waits of 30 updates
+  take 60 and 78 physical displays. Both forms have
+  [43 scheduled blue bursts](b52-sigma-colors.md). Compare the
+  immediate projectile effect separately. These checks stop before
+  the later allocation and exclude the Windows renderer.

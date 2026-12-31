@@ -33,7 +33,7 @@ def observe(tr, pc, rows):
         rows.append(row)
 
 
-def visits(image, root, last):
+def visits(image, root, last, *, marks=MARKS):
     # Only the archive drives execution. The pinned independent samples are comparisons.
     archive = root/scenes.FROST/"source.bk2"
     reference = scenes.load_scene(root, scenes.FROST)
@@ -44,7 +44,7 @@ def visits(image, root, last):
 
     class Timed(carry.Drive):
         def append(self, pc):
-            if pc in MARKS:
+            if pc in marks:
                 observe(self, pc, rows)
             super().append(pc)
 
