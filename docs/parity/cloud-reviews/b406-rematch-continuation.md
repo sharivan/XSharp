@@ -90,3 +90,35 @@ explicit inputs. The two map counts refer to this harness. They do not
 establish displayed frame durations. No controller movie, PPU output,
 audio waveform, intermission artwork, alternate Zero route or managed
 campaign is certified by this test.
+
+## B406 · Intermission control after the eighth victory
+
+The intermediate screen is the password display. The
+[worker regression](../../../tools/parity/test_x2_return_password.py)
+runs the separate display branch at `$00:EF41` with the map gate open.
+Run `python -B tools/parity/test_x2_return_password.py` with the same
+authorized image. The test follows the fade loops, observes every wait
+count and resumes the tail jump at its actual stacked return. It does
+not require a savestate.
+
+* `$F013` consumes one random draw and sets sixteen zero-based labels
+  at `$7E:FFCB`. The test reports one-based digits for six progress
+  states, varying both tank masks, the special move, possession of Zero
+  parts and hunter placement. For instance, seed `BE5D` becomes `3B98`
+  with no upgrades, producing `7561 3854 3524 8281`. The six fields
+  include an inverted weapon mask, zero on this route.
+* The worker requests command `1E` and lists `7C`, `4A`, `56`.
+  Three list waits and one phase-two wait precede 15 levels of
+  brightness, each held for two waits. Phase four yields before
+  the first button test.
+* `$EFE1` reads the current word at `$A8`, masked with `D0C0`.
+  All sixteen one-bit values were tested against opposite edge bits.
+  Holding a face button or Start advances the worker. Directions,
+  Select and shoulders do not. The subsequent map needs a fresh
+  edge even if the confirmation button stayed down through the fade.
+* Phase six yields, then the reverse ramp holds 14 down to zero for
+  two waits each. Forced blank yields at `$863E`. The remaining
+  waits come from `$F006` and `$EF6C` before returning to the caller.
+
+These are worker waits with presentation queues serviced by the harness.
+The counts do not measure PPU frames, transfer stalls, or audible output.
