@@ -48,6 +48,7 @@ public sealed class X2FinalRouteTests
         Assert.True(player.Standing);
         Assert.False(player.Shooting);
         Assert.Equal("Stand", player.CurrentAnimationName);
+        Assert.Equal((-376, 0), (player.Velocity.X.RawValue >> 8, player.Velocity.Y.RawValue >> 8));
     }
 
     // Keep the real channels and their stop/loop semantics. Supply silence
@@ -592,9 +593,16 @@ public sealed class X2FinalRouteTests
         var game = stage.Game;
         var player = game.Player;
         var control = virus.Control;
+        // Already within one pixel of the target. $3A selects the leftward
+        // speed but accepts the current X before applying any displacement.
+        var parked = player.Origin;
+        Assert.Equal(3633, parked.X.Floor());
         for (int t = 0; t <= 427; t++)
         {
             stage.Tick();
+            Assert.Equal(parked, player.Origin);
+            Assert.Equal((t == 0 ? 0 : -376, 0), (player.Velocity.X.RawValue >> 8, player.Velocity.Y.RawValue >> 8));
+            Assert.Equal(t == 1 ? Direction.LEFT : Direction.RIGHT, player.Direction);
             Assert.False(virus.HealthHUD.Visible);
             Assert.Equal(t < 427, player.InputLocked);
             Assert.Equal(t >= 130, virus.Visible);
