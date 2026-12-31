@@ -498,6 +498,53 @@ dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargetin
 (cd tools/parity && python -B -m unittest discover -v -s . -p 'test_x3_zero*.py')
 ```
 
+## Lote de 20h15 UTC
+
+Às 20h00, as pontas publicadas de XSharp e HunterBaseStudio eram
+`b545a7666` e `b46b95f77`. A conferência incluiu as duas branches de
+entrega e a de pesquisa em cada repositório. O intervalo para os lotes
+validados é de 15 minutos.
+
+### P01 em X2
+
+O commit `231d3f1d6` reúne a correção e as regressões.
+
+* Duas execuções privadas em BSNESv115+ coincidiram nos **569 quadros**
+  de Slope Jumps, do estado salvo até o último comando do controle. O
+  [registro de vídeo](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
+  inclui os avisos de carregamento, os comandos de reprodução e os limites.
+* No quadro 52, a fila do teste antecipava a ponta comum da Strike Chain
+  em relação ao escudo de Disk Boy. A CPU e o teste geram agora o mesmo
+  resumo de 4.186 registros, incluindo as três peças de armadura e X.
+* No quadro 359, a primeira diferença de cor estava no byte `$20` da
+  CGRAM. O motor já contava os ciclos da troca de paleta. Agora copia as
+  linhas descritas pela fase antes da transferência na interrupção
+  vertical. Os testes cobrem os dois sentidos, igualdade, sobreposição,
+  lista vazia e preservação das cores visíveis até a transferência.
+* O limite de 34 colunas de sprites afeta 62 linhas em 16 quadros. A
+  comparação dos 15.872 pixels dessas linhas detectaria 428 cores
+  incorretas sem esse limite. O teste C# também compara todas as imagens,
+  OAM, VRAM, CGRAM, brilho e rolagem nos três percursos.
+* Passaram os seis testes do observador com Pillow e os três de CPU com
+  Python 3.14, incluindo Begin with Neons e Burner. Em Release, 26 testes
+  focados passaram. Na bateria ampliada, 673 passaram e duas teorias
+  de CF-0 aguardavam capturas específicas de interrupções e portas.
+  Foram iniciadas as coletas isoladas para executar os oito casos dessas
+  teorias. Registrar o resultado no próximo lote.
+
+O comparador de vídeo usa a composição por software. Ainda falta medir o
+estado completo da partida independente. Nenhuma gravação foi certificada
+por esses resultados.
+
+### P02 em X3
+
+O ponto de partida para a [retomada](RETOMADA.md) passou em 52 testes de
+CPU e 142 de Release, inclusive a reprodução até a primeira interrupção
+com os custos de referência. A próxima etapa é gerar os dados dos arcos e
+dos demais atores no intervalo de 664 a 733 de Frost Shield e conferir
+novamente a partida independente no quadro 734. Os [comandos e os limites
+da comparação](p02-x3-live-actors.md) estão no mapa de rotinas.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.

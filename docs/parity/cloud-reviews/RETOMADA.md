@@ -1,6 +1,6 @@
 # Retomada da meta Cloud de XSharp e HunterBaseStudio
 
-**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h00 UTC.
+**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h15 UTC.
 O trabalho continua em português do Brasil. O objetivo é corrigir os relatos de
 jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
@@ -36,16 +36,16 @@ No HunterBaseStudio, `git show origin/master:docs/research/xsharp/parity/cloud-r
 A data na nota pode anteceder o último push. Consulte o histórico de cada
 arquivo e os descendentes da revisão indicada. A tabela usa um marco
 anterior verificável para a entrega. Leia as pontas atuais com o bloco
-acima. Para confirmar que o último lote está presente, use
-`git merge-base --is-ancestor 7d600900a origin/master` e
-`git merge-base --is-ancestor 141fdb691 origin/master` no XSharp.
+acima. Para conferir a integração de 20h15, execute
+`git merge-base --is-ancestor 231d3f1d6 origin/master` no XSharp.
+Esse marco inclui `7d600900a` e `141fdb691` do lote anterior.
 Na cópia do Studio a nota e os estudos correspondentes devem coincidir
 com o XSharp ao rodar o verificador do espelho.
 
-| Repositório | Base publicada e conferida às 19h45 UTC | Pesquisa incorporada ao lote de 20h00 |
+| Repositório | Base publicada e conferida às 20h00 UTC | Pesquisa incorporada ao lote de 20h00 |
 | --- | --- | --- |
-| sharivan/XSharp | `d7a95239c66b9a0bbacb15e2989d2b8f6a807366` | `712d852939af4091889c18139a03e0ed91fa5319` |
-| sharivan/HunterBaseStudio | `7039b541d4014a9d66cf138b4aed0999d49622dc` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
+| sharivan/XSharp | `b545a7666ee92461cc234bb58ec19e6e283be934` | `712d852939af4091889c18139a03e0ed91fa5319` |
+| sharivan/HunterBaseStudio | `b46b95f776ae6b450005d23d62dea51c047c1951` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
 
 `master` e `parity/trilogy-dec29-followup` são as duas pontas de entrega.
 `research/snes-trilogy-native-routines` é a pesquisa independente nos dois projetos.
@@ -63,24 +63,24 @@ Confira autores, testes, diferenças e os seis hashes remotos. Nunca force o env
 
 ## Primeira tarefa
 
-**Comece por P01, a sequência de imagens de Slope Jumps.** A lógica
-projetada já passou nas 568 entradas. A comparação visual ainda não foi
-executada. Use esta ordem para distinguir o que falta do que já foi corrigido.
+**Comece por P02, Frost Shield em X3.** O teste de cena independente
+ainda avança uma vez a mais no quadro 734. Em P01, a comparação por
+software dos 569 quadros de Slope Jumps passou. Preserve esse controle
+junto com Begin with Neons e Burner.
 
 1. Rode `python -B tools/parity/test_cloud_resume.py` e
    `python -B tools/parity/native_research_handoff.py` na raiz do XSharp.
    Ambos funcionam sem ROM. Verifique o espelho no comando da última seção.
    O [índice de 39 IDs](field-reports-2026-12-31.md) liga cada relato
    recente à implementação e ao próximo teste de jogo.
-2. Procure as capturas privadas e confirme o nome `Moth Stage (slope jumps).bk2`.
-   Use a [seção da última entrada](../x2-moth-interrupt-boundary.md#slope-jumps-through-the-last-input).
-   Ela contém as duas linhas de regressão, o código de coleta e a lista
-   de arquivos. Reaproveite capturas válidas. Se faltarem, use o observador
-   em duas passagens isoladas com som mudo e compare os **569 quadros**
-   incluindo o estado inicial, VRAM, CGRAM, OAM e RGB24. Registre o
-   primeiro desvio, o domínio e os vizinhos antes de alterar o motor.
-3. Se esses dados não estiverem disponíveis, prossiga com P02 a partir
-   do [mapa das rotinas de Frost Shield](p02-x3-live-actors.md).
+2. Leia o [mapa das rotinas de Frost Shield](p02-x3-live-actors.md)
+   e o [limite do quadro 734](p02-x3-phase-margin.md). Com o filme,
+   o pacote de fase e a captura privada, rode `X3FrostSubmissionOrderTests`
+   e `X3TaskClockCaptureTests`. Compare as rotinas ainda sem custo gerado
+   entre 664 e 733 com as chamadas da CPU. Rode o teste independente
+   indicado no fim do mapa após cada mudança.
+3. Em P01, use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
+   para repetir o caso com a referência local ou reconstituí-la.
    P04 também tem um [diagnóstico reproduzível de
    Catfish](p04-x3-catfish-buster-order.md) com a primeira inversão
    antes da interrupção. Os arquivos, entradas e limites de cada
@@ -144,8 +144,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   cobre Neons e Burner até os recortes 918 e 798. Em Slope Jumps,
   `ff3571d62` e `166e8cd53` cobrem a última entrada. Conferidos
   43.168 bytes de jogador e mundo, 3.976 tempos, 8.212 bytes em três
-  trajetórias da Strike Chain e 568 valores do checkpoint. Seguir com
-  as imagens, como indicado acima.
+  trajetórias da Strike Chain e 568 valores do checkpoint. Em `231d3f1d6` os 569
+  quadros coincidem em OAM, VRAM, CGRAM, rolagem, brilho e RGB24. A CPU e
+  o teste em C# concordam na ordem de 4.186 registros. O resultado usa
+  as rotinas projetadas. Ainda é preciso comparar a partida independente
+  desde o estado inicial, inclusive os atores invisíveis.
 * **X2, CF-0.** A pendência de uma visita citada no roteiro de 29/12
   agora tem [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary).
   O segundo recurso termina uma visita depois no retorno, com admissão
